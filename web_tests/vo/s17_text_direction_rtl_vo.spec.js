@@ -54,7 +54,6 @@ async function walkOnce(page, voiceOver, browserName) {
     next: () => voiceOver.next(),
     previous: () => voiceOver.previous(),
     capture,
-    start: await cursorBounds(),
     max: 40,
   });
 }
@@ -82,7 +81,9 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
           // and the title, description, and heading it read. Every stop is
           // on the row, a help message included (walkRowStops), an empty
           // phrase written "(empty)", and a walk with no stops "(nothing)";
-          // the cursor's position at each stop is on a row of its own,
+          // what was captured before the first move is on its own row,
+          // `<slug>-walk-<n>-start`, and the cursor's position at each stop
+          // on another,
           // `<slug>-walk-<n>-positions`, so that a help message is left out
           // again by the same rule (helpAfterStop) when the transcript is
           // judged. A walk that read its end witness logs it,
@@ -96,6 +97,7 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
           const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
           const row = `S17VO ${browserName} ${slug}-walk-${walk}`;
           console.log(`${row} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
+          console.log(`${row}-start | "${current.start.phrase}" at ${current.start.position}`);
           console.log(`${row}-positions | ${current.positions.join(' / ') || NO_STOPS}`);
           if (current.witness) console.log(`${row}-end | ${witnessText(current.witness)}`);
           console.log(`${row}-unresolved | ${unresolvedText(current.unresolved)}`);

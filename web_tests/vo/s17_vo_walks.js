@@ -232,6 +232,7 @@ const ROW = /^\| `([a-z-]+)-walk-(\d+)` \| (.*) \((complete|wrong|incomplete): (
 const END_ROW = /^\| `([a-z-]+)-walk-(\d+)-end` \| back "(.*)" at (.*) \/ forward "(.*)" at (.*) \|$/;
 const UNRESOLVED_ROW = /^\| `([a-z-]+)-walk-(\d+)-unresolved` \| (.*) \|$/;
 const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
+const START_ROW = /^\| `([a-z-]+)-walk-(\d+)-start` \| "(.*)" at (.+) \|$/;
 const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
 
 /**
@@ -240,8 +241,9 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
  * judged with (judgeWalk). The VoiceOver spec logs every try whole, as it
  * was captured: `<slug>-walk-<n>` its stops (help messages included, an
  * empty phrase "(empty)"), `-positions` the cursor's position at each stop,
- * `-unresolved` its unresolved reads ("none" or each), and `-end` its end
- * witness when one was read; tool/voiceover_web.py writes them under a
+ * `-start` what was captured before the first move, `-unresolved` its
+ * unresolved reads ("none" or each), and `-end` its end witness when one
+ * was read; tool/voiceover_web.py writes them under a
  * heading per browser. Returns the problems found, empty when the
  * transcript is right:
  *
@@ -250,8 +252,11 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
  *   a walk that is not there is a problem;
  * - every browser in BROWSERS and every example in EXPECTED_STOPS must have
  *   walks, numbered 1, 2, … with no gap and no repeat, at most three;
- * - every walk must have its `-positions` row, one position per stop, and
- *   its `-unresolved` row; a walk with no `-end` row did not reach its end
+ * - every walk must have its `-start` row, its `-positions` row, one
+ *   position per stop, and its `-unresolved` row; every unresolved read
+ *   must be at the position before it (the start's, or the stop's before
+ *   it), as an unchanged read is, and one with words other than the phrase
+ *   before it is judged as a stop (judgeWalk); a walk with no `-end` row did not reach its end
  *   (it ran out of moves), and one whose end row is not a witness of the
  *   end (the move back on the stop before the last at another position
  *   than the move forward's, which read the last stop at its own) failed
@@ -270,7 +275,7 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
 export function judgeTranscript(text) {
   const problems = [];
   const walks = new Map(); // "browser slug" -> Map(n -> { stops, was })
-  const extras = { end: new Map(), unresolved: new Map(), positions: new Map() }; // "browser slug n" -> row
+  const extras = { end: new Map(), unresolved: new Map(), positions: new Map(), start: new Map() }; // "browser slug n" -> row
   let browser = null;
   const known = (slug) => BROWSERS.includes(browser) && slug in EXPECTED_STOPS;
   const keep = (kind, slug, n, value, line) => {
@@ -290,6 +295,11 @@ export function judgeTranscript(text) {
     let m = UNRESOLVED_ROW.exec(line);
     if (m) {
       keep('unresolved', m[1], m[2], m[3], line);
+      continue;
+    }
+    m = START_ROW.exec(line);
+    if (m) {
+      keep('start', m[1], m[2], { phrase: m[3], position: m[4] }, line);
       continue;
     }
     m = POSITIONS_ROW.exec(line);
@@ -349,6 +359,11 @@ export function judgeTranscript(text) {
         const reads = take('unresolved');
         const positions = take('positions');
         const end = take('end');
+        const start = take('start');
+        if (start === undefined) {
+          problems.push(`${key}: walk ${n} has no start row`);
+          continue;
+        }
         if (reads === undefined) {
           problems.push(`${key}: walk ${n} has no unresolved-reads row`);
           continue;
@@ -362,11 +377,20 @@ export function judgeTranscript(text) {
           problems.push(`${key}: walk ${n} has no positions row, or one that does not have a position for each of its ${stops.length} stops`);
           continue;
         }
+        // An unresolved read is an unchanged read: at the position the
+        // cursor had before it (the start's, or the stop's before it), after
+        // a stop the walk has.
+        const misplaced = unresolved.find((u) => u.after > stops.length
+          || u.position !== (u.after === 0 ? start.position : positions[u.after - 1]));
+        if (misplaced) {
+          problems.push(`${key}: walk ${n} has an unresolved read that is not an unchanged one: after stop ${misplaced.after} at ${misplaced.position}`);
+          continue;
+        }
         let problem = null;
         if (end && !witnessHolds(end, stops, positions)) {
           problem = `the end is not witnessed: back "${end.back.phrase}" at ${end.back.position}, forward "${end.forward.phrase}" at ${end.forward.position}`;
         }
-        const judged = judgeWalk({ stops, positions, reachedEnd: Boolean(end), unresolved, problem },
+        const judged = judgeWalk({ start, stops, positions, reachedEnd: Boolean(end), unresolved, problem },
           EXPECTED_STOPS[slug], screenStops(slug)).verdict;
         if (last && (was !== 'complete' || judged !== 'complete')) {
           problems.push(`${key}: the last walk, ${n}, was recorded ${was} and judges ${judged}`);
@@ -413,6 +437,11 @@ export function witnessHolds(witness, stops, positions) {
 export function transcriptRow(slug, n, stops, verdict, reason) {
   const shown = stops.map((x) => (x === '' ? EMPTY_STOP : x)).join(' / ') || NO_STOPS;
   return `| \`${slug}-walk-${n}\` | ${shown} (${verdict}: ${reason}) |`;
+}
+
+/** A walk's start row: what was captured before the first move. */
+export function startRow(slug, n, start) {
+  return `| \`${slug}-walk-${n}-start\` | "${start.phrase}" at ${start.position} |`;
 }
 
 /** A walk's positions row: the cursor's position at each stop. */
@@ -478,28 +507,35 @@ export function positionsRow(slug, n, positions) {
 
 /**
  * Walks forward with `next()` (one move), reading `capture()` (resolves to
- * `{ phrase, position }`) after each, from the start, which it also
- * captures before the first move (the cursor's position
- * before the first move); at most `max` moves. At the apparent end, moves
- * back with `previous()` and forward again with `next()`, capturing after
- * each (the witness, above). Resolves to `{ stops, positions, reachedEnd,
- * witness, problem }`: `witness` is `{ back, forward }`, each a capture,
- * when it was read; `problem` says why the walk failed for good, or is
- * null.
+ * `{ phrase, position }`) after each; at most `max` moves. It captures
+ * the start too, before the first move (where the cursor is and what it
+ * said there), so that the first move is judged as every other is: a
+ * non-empty phrase other than the one before it is a stop, even at the
+ * same bounds (S16's fourth review: with no phrase before the first move,
+ * a wrong title read at the start's stale bounds went to the unresolved
+ * reads, whatever its words). At the apparent end, moves back with
+ * `previous()` and forward again with `next()`, capturing after each (the
+ * witness, above). Resolves to `{ start, stops, positions, reachedEnd,
+ * witness, problem, unresolved }`: `start` is the capture before the first
+ * move; `witness` is `{ back, forward }`, each a capture, when it was read;
+ * `problem` says why the walk failed for good, or is null.
  */
-export async function collectWalk({ next, previous, capture, start, max = 40 }) {
+export async function collectWalk({ next, previous, capture, max = 40 }) {
   const stops = [];
   const positions = [];
   const unresolved = [];
-  let position = start;
+  const start = await capture();
+  let position = start.position;
+  // The phrase before each move: the start's, then the last stop's.
+  let said = start.phrase;
   let unmoved = 0;
   let pending = null;
-  // Every return carries the unresolved reads, so the log shows them.
-  const done = (reachedEnd, witness, problem) => ({ stops, positions, reachedEnd, witness, problem, unresolved });
+  // Every return carries the start and the unresolved reads, so the log shows them.
+  const done = (reachedEnd, witness, problem) => ({ start, stops, positions, reachedEnd, witness, problem, unresolved });
   for (let i = 0; i < max; i++) {
     await next();
     const { phrase, position: now } = await capture();
-    const spokeAnew = phrase !== '' && stops.length > 0 && phrase !== stops[stops.length - 1];
+    const spokeAnew = phrase !== '' && phrase !== said;
     if (now === position && !spokeAnew) {
       unmoved++;
       if (unmoved < 2) {
@@ -533,6 +569,7 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
     unmoved = 0;
     pending = null;
     position = now;
+    said = phrase;
     stops.push(phrase);
     positions.push(now);
   }
@@ -549,7 +586,11 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
  * 1. A failed end witness (`problem`) is wrong for good. A walk that did
  *    not reach its end (it ran out of moves) is wrong for good too.
  * 2. Help messages are left out by helpAfterStop, from the positions.
- * 3. Each unresolved read is a gap after the stops captured before it
+ *    An unresolved read whose phrase is not empty and not the phrase
+ *    before it (the start's, `walk.start`, for a read before the first
+ *    stop) is not a gap but a stop, judged in its place: an unresolved read
+ *    never hides words (S16's fourth review).
+ * 3. Each other unresolved read is a gap after the stops captured before it
  *    (its "after stop K", counted among the stops kept). The stops are
  *    compared in order with the whole screen (`screen`, the heading, then
  *    `expected`): before the first gap they must be the expected prefix
@@ -573,14 +614,37 @@ export function judgeWalk(walk, expected, screen) {
   if (walk.problem) return { verdict: 'wrong', reason: walk.problem };
   if (!walk.reachedEnd) return { verdict: 'wrong', reason: 'the walk ran out of moves without an end' };
   const whole = [...screen, EXAMPLE_HEADING, ...expected];
+  // An unresolved read never hides words: one whose phrase is not empty and
+  // not the phrase before it (the start's, or the stop's before it) is a
+  // stop, judged in its place; only the others are gaps (S16's fourth
+  // review). collectWalk records no such read; a transcript may.
+  const reads = [...(walk.unresolved ?? [])].sort((x, y) => x.after - y.after);
+  const stops = [];
+  const positions = Array.isArray(walk.positions) ? [] : undefined;
+  const gapAfter = []; // per gap, how many stops (worded reads included) came before it
+  let r = 0;
+  const take = (phrase, position) => {
+    stops.push(phrase);
+    if (positions) positions.push(position);
+  };
+  for (let i = 0; i <= walk.stops.length; i++) {
+    for (; r < reads.length && reads[r].after <= i; r++) {
+      const u = reads[r];
+      const before = stops.length > 0 ? stops[stops.length - 1] : walk.start?.phrase;
+      if (u.phrase !== '' && u.phrase !== before) take(u.phrase, u.position);
+      else gapAfter.push(stops.length);
+    }
+    if (i < walk.stops.length) take(walk.stops[i], positions ? walk.positions[i] : undefined);
+  }
+  for (; r < reads.length; r++) gapAfter.push(stops.length);
   const kept = [];
-  walk.stops.forEach((stop, i) => {
-    if (!helpAfterStop(walk.stops, walk.positions, i)) kept.push({ stop, raw: i });
+  stops.forEach((stop, i) => {
+    if (!helpAfterStop(stops, positions, i)) kept.push({ stop, raw: i });
   });
-  // gaps[k]: how many unresolved reads came after the first k stops kept.
+  // gaps[k]: how many gaps came after the first k stops kept.
   const gaps = new Map();
-  for (const u of walk.unresolved ?? []) {
-    const k = kept.filter((x) => x.raw < u.after).length;
+  for (const after of gapAfter) {
+    const k = kept.filter((x) => x.raw < after).length;
     gaps.set(k, (gaps.get(k) ?? 0) + 1);
   }
   let e = 0;
