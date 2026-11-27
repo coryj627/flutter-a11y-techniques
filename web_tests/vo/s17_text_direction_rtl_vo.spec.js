@@ -23,48 +23,39 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
-import { EXPECTED_STOPS, helpAfterStop, judgeExampleWalk, runWalks, screenStops } from './s17_vo_walks.js';
+import {
+  EXPECTED_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, witnessText,
+} from './s17_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
 
 const EXAMPLES = EXPECTED_STOPS;
 
 /**
- * walkToEnd (vo_helpers.js), keeping the cursor's position at each stop, so
- * that the judge can tie a help message to the stop before it. walkToEnd
- * returns no positions, so the walk is made here: walkToEnd with no moves
- * starts it exactly as the shared walk does (from Back, once VoiceOver is
- * quiet), and the moves follow its rule (stopsToEnd in vo_logic.js: a move
- * is a stop when the cursor moved or a new phrase was spoken; two moves in
- * a row that do neither are the end), with `loggedForHelp` as the form
- * techniques use it (phraseForMove). The one difference is that each
- * stop's position is kept. Resolves to `{ stops, positions, reachedEnd }`.
+ * One walk of the screen: walkToEnd (vo_helpers.js) with no moves starts it
+ * exactly as the shared walk does (from Back, once VoiceOver is quiet), and
+ * collectWalk (s17_vo_walks.js) moves on from there, keeping each stop's
+ * cursor position, and accepts the end only with its witness, a move back
+ * and a move forward again. A help message VoiceOver gives for a move is
+ * replaced by the phrase Guidepup logged for it (phraseForMove), as the
+ * form techniques' walks do.
  */
-async function walkWithPositions(page, voiceOver, browserName, max = 40) {
+async function walkOnce(page, voiceOver, browserName) {
   await walkToEnd(page, voiceOver, browserName, 0);
-  const stops = [];
-  const positions = [];
-  let position = await cursorBounds();
-  let unmoved = 0;
-  for (let i = 0; i < max; i++) {
-    await voiceOver.next();
+  const capture = async () => {
     let phrase = await lastPhrase();
     if (VO_HELP.test(phrase)) {
       phrase = phraseForMove(phrase, (await voiceOver.lastSpokenPhrase()).replace(/\s+/g, ' ').trim());
     }
-    const now = await cursorBounds();
-    const spokeAnew = phrase !== '' && stops.length > 0 && phrase !== stops[stops.length - 1];
-    if (now === position && !spokeAnew) {
-      unmoved++;
-      if (unmoved === 2) return { stops, positions, reachedEnd: true };
-      continue;
-    }
-    unmoved = 0;
-    position = now;
-    stops.push(phrase);
-    positions.push(now);
-  }
-  return { stops, positions, reachedEnd: false };
+    return { phrase, position: await cursorBounds() };
+  };
+  return collectWalk({
+    next: () => voiceOver.next(),
+    previous: () => voiceOver.previous(),
+    capture,
+    start: await cursorBounds(),
+    max: 40,
+  });
 }
 
 for (const [slug, expected] of Object.entries(EXAMPLES)) {
@@ -72,18 +63,16 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
     await page.goto(`/#/t/S17/${slug}`, { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
     await page.waitForTimeout(600);
-    let positions;
+    let current;
     const { verdict, reason, walks } = await runWalks(
-      // A help message VoiceOver gives for a move is replaced by the phrase
-      // Guidepup logged for it (phraseForMove), as the form techniques'
-      // walks do; one that comes anyway is left out by the judge only when
-      // it is about the stop before it, at the same position.
       async () => {
-        const walk = await walkWithPositions(page, voiceOver, browserName, 40);
-        positions = walk.positions;
-        return walk;
+        current = await walkOnce(page, voiceOver, browserName);
+        return current;
       },
-      (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screenStops(slug), positions),
+      // A help message that comes anyway is left out by the judge only when
+      // it is about the stop before it, at the same position; a failed end
+      // witness is wrong for good (judgeCollectedWalk).
+      () => judgeCollectedWalk(current, expected, screenStops(slug)),
       {
         log: (walk, stops, judged) => {
           // Every walk is shown whole, the screen's title, its lines, and
@@ -91,12 +80,16 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
           // and the attempt, so that judgeTranscript (s17_vo_walks.js) can
           // judge the committed transcript again from it. A help message
           // the judge left out by the cursor's position is taken out here
-          // too, so the row judges the same with no positions.
-          const kept = stops.filter((_, i) => !helpAfterStop(stops, positions, i));
+          // too, so the row judges the same with no positions. The end
+          // witness, when one was read, is its own row.
+          const kept = stops.filter((_, i) => !helpAfterStop(stops, current.positions, i));
           const shown = kept.join(' / ') || '(nothing)';
           const left = stops.length - kept.length;
           const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
           console.log(`S17VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
+          if (current.witness) {
+            console.log(`S17VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(current.witness)}`);
+          }
         },
       });
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
