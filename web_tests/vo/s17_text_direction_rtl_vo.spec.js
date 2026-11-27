@@ -6,14 +6,14 @@
 // No test in this file is retried by the runner. The shared config retries
 // a failed test twice, and a retry that passes makes the run pass, so a wrong
 // reading on the first attempt would be hidden. Each test retries instead,
-// itself, only a walk cut short before the end of the screen with every stop
-// right so far, or a walk whose capture failed (a stop read as an empty
-// phrase) with nothing wrong read in it (runWalks and judgeExampleWalk in
-// s17_vo_walks.js, S08's judge). Every walk must read the whole screen, the
+// itself, only a walk whose capture failed (a stop read as an empty phrase,
+// or an unresolved read, a gap) with nothing wrong read in it (runWalks and
+// judgeWalk in s17_vo_walks.js). Every walk must read the whole screen, the
 // title and the description, the "Example" heading, and every expected stop
-// after it, each in its place: a wrong stop, or a walk that reached the end
-// with any expected stop not read, fails the test for good, and every try
-// is logged, so every attempt is in the transcript.
+// after it, each in its place: a wrong stop, before a gap or after it, a
+// walk that reached the end with any expected stop not read, a walk that ran
+// out of moves, or a failed end witness, fails the test for good, and every
+// try is logged, so every attempt is in the transcript.
 //
 // The expected lists (EXPECTED_STOPS in s17_vo_walks.js) were written as
 // predictions from the document's order, measured by the web tree spec,
@@ -72,28 +72,33 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
       },
       // A help message that comes anyway is left out by the judge only when
       // it is about the stop before it, at the same position; a failed end
-      // witness is wrong for good (judgeCollectedWalk).
+      // witness is wrong for good (judgeCollectedWalk, judgeWalk).
       () => judgeCollectedWalk(current, expected, screenStops(slug)),
       {
         log: (walk, stops, judged) => {
-          // Every try is logged whole, the screen's own stops included, as
-          // S12's spec logs it, so that the transcript keeps each walk's
-          // identity: its browser, its example, its try, and the title,
-          // description, and heading it read. A help message the judge
-          // left out by the cursor's position is taken out of the row
-          // (walkRowStops), an empty phrase is written "(empty)", and a walk
-          // with no stops "(nothing)". A walk that read its end witness
-          // logs it on a row of its own, `<slug>-walk-<n>-end`, and every
-          // walk logs its unresolved reads, `<slug>-walk-<n>-unresolved`
-          // ("none" or each). judgeTranscript in s17_vo_walks.js reads them
-          // back, and web_tests/s17_text_direction_rtl.spec.js judges the
-          // committed transcript again from these rows alone.
+          // Every try is logged whole, as it was captured, the screen's own
+          // stops included, as S12's spec logs it, so that the transcript
+          // keeps each walk's identity: its browser, its example, its try,
+          // and the title, description, and heading it read. Every stop is
+          // on the row, a help message included (walkRowStops), an empty
+          // phrase written "(empty)", and a walk with no stops "(nothing)";
+          // the cursor's position at each stop is on a row of its own,
+          // `<slug>-walk-<n>-positions`, so that a help message is left out
+          // again by the same rule (helpAfterStop) when the transcript is
+          // judged. A walk that read its end witness logs it,
+          // `<slug>-walk-<n>-end`, and every walk logs its unresolved reads,
+          // `<slug>-walk-<n>-unresolved` ("none" or each). judgeTranscript in
+          // s17_vo_walks.js reads them back and judges every walk again with
+          // judgeWalk, and web_tests/s17_text_direction_rtl.spec.js judges
+          // the committed transcript from these rows alone.
           const shown = walkRowStops(current).join(' / ') || NO_STOPS;
           const left = stops.filter((_, i) => helpAfterStop(stops, current.positions, i)).length;
           const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
-          console.log(`S17VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
-          if (current.witness) console.log(`S17VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(current.witness)}`);
-          console.log(`S17VO ${browserName} ${slug}-walk-${walk}-unresolved | ${unresolvedText(current.unresolved)}`);
+          const row = `S17VO ${browserName} ${slug}-walk-${walk}`;
+          console.log(`${row} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
+          console.log(`${row}-positions | ${current.positions.join(' / ') || NO_STOPS}`);
+          if (current.witness) console.log(`${row}-end | ${witnessText(current.witness)}`);
+          console.log(`${row}-unresolved | ${unresolvedText(current.unresolved)}`);
         },
       });
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
