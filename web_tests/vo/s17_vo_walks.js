@@ -478,7 +478,8 @@ export function positionsRow(slug, n, positions) {
 
 /**
  * Walks forward with `next()` (one move), reading `capture()` (resolves to
- * `{ phrase, position }`) after each, from `start` (the cursor's position
+ * `{ phrase, position }`) after each, from the start, which it also
+ * captures before the first move (the cursor's position
  * before the first move); at most `max` moves. At the apparent end, moves
  * back with `previous()` and forward again with `next()`, capturing after
  * each (the witness, above). Resolves to `{ stops, positions, reachedEnd,
