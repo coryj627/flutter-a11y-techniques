@@ -13,8 +13,8 @@ Result: PASS
 
 | Example | Spoken, in swipe order |
 | --- | --- |
-| `good-locale` | Once opened, the app reads as Arabic until restarted. / ١ اختر / ٢ ادفع / ٣ استلم / السابق زر / التالي زر / Previous: 0 / Next: 0 |
-| `good-number` | Once opened, the app reads as Arabic until restarted. / للمساعدة اتصل على / +1 555 0100 |
+| `good-locale` | Once opened, the app is marked as Arabic until restarted. / ١ اختر / ٢ ادفع / ٣ استلم / السابق زر / التالي زر / Previous: 0 / Next: 0 |
+| `good-number` | Once opened, the app is marked as Arabic until restarted. / للمساعدة اتصل على / +1 555 0100 |
 | `bad-directionality-only` | ٣ استلم / ٢ ادفع / ١ اختر / التالي Button / السابق Button / Previous: 0 / Next: 0 |
-| `bad-fixed-direction` | Once opened, the app reads as Arabic until restarted. / ٣ استلم / ٢ ادفع / ١ اختر / السابق زر / التالي زر / Previous: 0 / Next: 0 |
-| `bad-number-mixed` | Once opened, the app reads as Arabic until restarted. / للمساعدة اتصل على +1 555 0100 |
+| `bad-fixed-direction` | Once opened, the app is marked as Arabic until restarted. / ٣ استلم / ٢ ادفع / ١ اختر / السابق زر / التالي زر / Previous: 0 / Next: 0 |
+| `bad-number-mixed` | Once opened, the app is marked as Arabic until restarted. / للمساعدة اتصل على +1 555 0100 |
