@@ -19,15 +19,17 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 
 | Element | Spoken |
 | --- | --- |
-| `s17-good-locale-1` | ١ اختر |
-| `s17-good-locale-2` | ٢ ادفع |
-| `s17-good-locale-3` | ٣ استلم |
-| `s17-good-locale-4` | السابق / Button / Press select to activate |
-| `s17-good-locale-5` | التالي / Button / Press select to activate |
-| `s17-good-locale-6` | Previous: 0 |
-| `s17-good-locale-7` | Next: 0 |
-| `s17-good-number-1` | للمساعدة اتصل على |
-| `s17-good-number-2` | +1 555 0100 |
+| `s17-good-locale-1` | Once opened, the app reads as Arabic until restarted. |
+| `s17-good-locale-2` | ١ اختر |
+| `s17-good-locale-3` | ٢ ادفع |
+| `s17-good-locale-4` | ٣ استلم |
+| `s17-good-locale-5` | السابق / Button / Press select to activate |
+| `s17-good-locale-6` | التالي / Button / Press select to activate |
+| `s17-good-locale-7` | Previous: 0 |
+| `s17-good-locale-8` | Next: 0 |
+| `s17-good-number-1` | Once opened, the app reads as Arabic until restarted. |
+| `s17-good-number-2` | للمساعدة اتصل على |
+| `s17-good-number-3` | +1 555 0100 |
 | `s17-bad-directionality-only-1` | ٣ استلم |
 | `s17-bad-directionality-only-2` | ٢ ادفع |
 | `s17-bad-directionality-only-3` | ١ اختر |
@@ -35,11 +37,13 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `s17-bad-directionality-only-5` | السابق / Button / Press select to activate |
 | `s17-bad-directionality-only-6` | Previous: 0 |
 | `s17-bad-directionality-only-7` | Next: 0 |
-| `s17-bad-fixed-direction-1` | ٣ استلم |
-| `s17-bad-fixed-direction-2` | ٢ ادفع |
-| `s17-bad-fixed-direction-3` | ١ اختر |
-| `s17-bad-fixed-direction-4` | السابق / Button / Press select to activate |
-| `s17-bad-fixed-direction-5` | التالي / Button / Press select to activate |
-| `s17-bad-fixed-direction-6` | Previous: 0 |
-| `s17-bad-fixed-direction-7` | Next: 0 |
-| `s17-bad-number-mixed-1` | للمساعدة اتصل على +1 555 0100 |
+| `s17-bad-fixed-direction-1` | Once opened, the app reads as Arabic until restarted. |
+| `s17-bad-fixed-direction-2` | ٣ استلم |
+| `s17-bad-fixed-direction-3` | ٢ ادفع |
+| `s17-bad-fixed-direction-4` | ١ اختر |
+| `s17-bad-fixed-direction-5` | السابق / Button / Press select to activate |
+| `s17-bad-fixed-direction-6` | التالي / Button / Press select to activate |
+| `s17-bad-fixed-direction-7` | Previous: 0 |
+| `s17-bad-fixed-direction-8` | Next: 0 |
+| `s17-bad-number-mixed-1` | Once opened, the app reads as Arabic until restarted. |
+| `s17-bad-number-mixed-2` | للمساعدة اتصل على +1 555 0100 |
