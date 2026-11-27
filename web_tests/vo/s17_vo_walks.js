@@ -140,27 +140,29 @@ export function helpAfterStop(stops, positions, i) {
  * `expected`, everything VoiceOver must say after the "Example" heading to
  * the end of the screen, in order, and `screen`, the stops the screen has
  * before the heading (screenStops), and `positions`, the cursor's position
- * at each stop, when the walk recorded them. The walk must read the whole screen:
+ * at each stop, when the walk recorded them. It is judgeWalk for a walk
+ * with no unresolved reads. The walk must read the whole screen:
  * `screen`, then the heading, then `expected`, every stop in its place and
  * nothing else. Returns `{ verdict, reason }`, the verdict one of:
  *
  * - "wrong": a stop that READ something other than the one expected in its
  *   place (a stop read in other words, a stop skipped so that a later one
- *   comes early, a stop after the last expected one), or a walk that
- *   reached the end of the screen with any expected stop not read, the
- *   title, the description, the heading, or a list item included. This
- *   fails the test whichever try it is in, and is looked for first: a walk
- *   with a wrong reading is wrong even if a capture in it also failed.
- * - "incomplete": a walk whose capture failed or fell short, with nothing
- *   wrong read in it: a stop read as an empty phrase (the AppleScript read
- *   of VoiceOver's last phrase gave nothing for a move that changed the
- *   cursor's position), or a walk cut short before the end (it ran out of
- *   moves) with every stop so far the expected one in its place. Only such
- *   a walk may be walked again (runWalks, at most three walks, each
- *   logged), and an empty phrase never passes: no expected stop is empty,
- *   so three such walks fail the test. An empty stop past the last expected
- *   one is not a failed capture but an element the screen does not have:
- *   it is wrong, as any stop there is.
+ *   comes early, a stop after the last expected one), a walk that reached
+ *   the end of the screen with any expected stop not read, the title, the
+ *   description, the heading, or a list item included, or a walk that did
+ *   not reach the end (it ran out of moves; S17's rule since S12's fourth
+ *   review). This fails the test whichever try it is in, and is looked for
+ *   first: a walk with a wrong reading is wrong even if a capture in it
+ *   also failed.
+ * - "incomplete": a walk that reached the end whose capture failed, with
+ *   nothing wrong read in it: a stop read as an empty phrase (the
+ *   AppleScript read of VoiceOver's last phrase gave nothing for a move
+ *   that changed the cursor's position). Only such a walk may be walked
+ *   again (runWalks, at most three walks, each logged), and an empty phrase
+ *   never passes: no expected stop is empty, so three such walks fail the
+ *   test. An empty stop past the last expected one is not a failed capture
+ *   but an element the screen does not have: it is wrong, as any stop
+ *   there is.
  * - "complete": the walk reached the end and read exactly the whole screen,
  *   with no empty stop.
  *
@@ -195,44 +197,9 @@ export function helpAfterStop(stops, positions, i) {
  * WebKit's level 1 heading. S08's lets it stand for nothing.
  */
 export function judgeExampleWalk(walked, reachedEnd, expected, screen = [], positions = undefined) {
-  // VoiceOver's own help message (VO_HELP, vo_logic.js), when it is about
-  // the element just read, is not a stop of the page (helpAfterStop).
-  const stops = walked.filter((stop, i) => !helpAfterStop(walked, positions, i));
-  const whole = [...screen, EXAMPLE_HEADING, ...expected];
-  const empty = [];
-  for (let i = 0; i < stops.length; i++) {
-    // A stop past the end of the screen is wrong, empty or not: an empty
-    // phrase there is an element the screen does not have, not a failed
-    // capture of one it does.
-    if (i >= whole.length) {
-      return { verdict: 'wrong', reason: `"${stops[i]}" was read after the last expected stop` };
-    }
-    if (stops[i] === '') {
-      empty.push(i + 1);
-      continue;
-    }
-    if (stops[i] !== whole[i]) {
-      return { verdict: 'wrong', reason: `stop ${i + 1} was "${stops[i]}" where "${whole[i]}" was expected` };
-    }
-  }
-  if (reachedEnd && stops.length < whole.length) {
-    return {
-      verdict: 'wrong',
-      reason: `the walk reached the end after ${stops.length} of the ${whole.length} expected stops; "${whole[stops.length]}" was never read`,
-    };
-  }
-  if (empty.length > 0) {
-    return {
-      verdict: 'incomplete',
-      reason: `the capture failed: stop${empty.length > 1 ? 's' : ''} ${empty.join(', ')} read as an empty phrase, nothing else wrong`,
-    };
-  }
-  if (stops.length === whole.length) {
-    return reachedEnd
-      ? { verdict: 'complete', reason: 'the whole screen, every stop in its place' }
-      : { verdict: 'incomplete', reason: 'every expected stop was read, but the walk did not reach the end' };
-  }
-  return { verdict: 'incomplete', reason: `the walk was cut short after ${stops.length} of the ${whole.length} expected stops, all right so far` };
+  // One judge for every walk: a walk with no unresolved reads and no end
+  // witness problem, judged by judgeWalk.
+  return judgeWalk({ stops: walked, positions, reachedEnd, unresolved: [], problem: null }, expected, screen);
 }
 
 /**
@@ -264,45 +231,54 @@ export const BROWSERS = ['chromium', 'webkit'];
 const ROW = /^\| `([a-z-]+)-walk-(\d+)` \| (.*) \((complete|wrong|incomplete): (.*)\) \|$/;
 const END_ROW = /^\| `([a-z-]+)-walk-(\d+)-end` \| back "(.*)" at (.*) \/ forward "(.*)" at (.*) \|$/;
 const UNRESOLVED_ROW = /^\| `([a-z-]+)-walk-(\d+)-unresolved` \| (.*) \|$/;
+const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
+const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
 
 /**
  * Judges a committed web VoiceOver transcript (docs/evidence/S17/voiceover-web.md)
- * again, from its rows alone. The VoiceOver spec logs every try whole, the
- * screen's own stops included, as `<slug>-walk-<n>`, and tool/voiceover_web.py
- * writes them under a heading per browser. Returns the problems found, empty
- * when the transcript is right:
+ * again, from its rows alone, with the same function the live walk was
+ * judged with (judgeWalk). The VoiceOver spec logs every try whole, as it
+ * was captured: `<slug>-walk-<n>` its stops (help messages included, an
+ * empty phrase "(empty)"), `-positions` the cursor's position at each stop,
+ * `-unresolved` its unresolved reads ("none" or each), and `-end` its end
+ * witness when one was read; tool/voiceover_web.py writes them under a
+ * heading per browser. Returns the problems found, empty when the
+ * transcript is right:
  *
- * (A copy of S12's judgeTranscript, web_tests/vo/s12_vo_walks.js at 5cf361a,
- * with S17's examples. A position is the cursor's bounds,
- * "318, 411, 1011, 431": END_ROW reads it whole.)
- *
- * - every table row must be a walk row in a known browser's section; a
- *   malformed one, or one outside a browser's section, is a problem;
+ * - every table row must be one of those rows in a known browser's
+ *   section, for a known example; a malformed one, a duplicate, or one for
+ *   a walk that is not there is a problem;
  * - every browser in BROWSERS and every example in EXPECTED_STOPS must have
- *   walks, numbered 1, 2, … with no gap and no repeat, at most three, and
- *   nothing else may have any;
- * - every walk is judged again by judgeExampleWalk on the stops it
- *   recorded, with nothing put back: the last must be recorded complete
- *   and judge complete (as having reached the end); every earlier one must
- *   be recorded incomplete and judge incomplete as a walk cut short;
- * - every walk must have its unresolved-reads row
- *   (`<slug>-walk-<n>-unresolved`, collectWalk's unresolved reads), once:
- *   "none" for the last walk; an earlier walk with unresolved reads is
- *   incomplete whatever its stops say;
- * - the last walk must have its end witness row (`<slug>-walk-<n>-end`,
- *   collectWalk's witness): the move back read the stop before the last,
- *   at a position other than the move forward's, which read the last
- *   stop; no other walk may have one, and none may appear twice. The
- *   transcript holds no cursor positions; S17's spec takes a help message
- *   the judge left out by its position out of the row it logs
- *   (walkRowStops), so that the row judges again as the walk did.
+ *   walks, numbered 1, 2, … with no gap and no repeat, at most three;
+ * - every walk must have its `-positions` row, one position per stop, and
+ *   its `-unresolved` row; a walk with no `-end` row did not reach its end
+ *   (it ran out of moves), and one whose end row is not a witness of the
+ *   end (the move back on the stop before the last at another position
+ *   than the move forward's, which read the last stop at its own) failed
+ *   it;
+ * - every walk is judged again by judgeWalk from those rows, help messages
+ *   left out by the same rule as in the walk (helpAfterStop, from the
+ *   recorded positions): the last must be recorded complete and judge
+ *   complete; every earlier one must be recorded incomplete and judge
+ *   incomplete, never wrong: a wrong earlier walk fails the transcript,
+ *   whatever came after it.
+ *
+ * (Built from S12's judgeTranscript at 5cf361a; the positions row, end rows
+ * on every walk that reached its end, and judgeWalk are S17's, after S12's
+ * fourth review and S16's third.)
  */
 export function judgeTranscript(text) {
   const problems = [];
   const walks = new Map(); // "browser slug" -> Map(n -> { stops, was })
-  const ends = new Map(); // "browser slug n" -> the end witness
-  const unresolvedRows = new Map(); // "browser slug n" -> "none" or the reads
+  const extras = { end: new Map(), unresolved: new Map(), positions: new Map() }; // "browser slug n" -> row
   let browser = null;
+  const known = (slug) => BROWSERS.includes(browser) && slug in EXPECTED_STOPS;
+  const keep = (kind, slug, n, value, line) => {
+    const key = `${browser} ${slug} ${n}`;
+    if (!known(slug)) problems.push(`a ${kind} row for an unknown browser or example: ${line}`);
+    else if (extras[kind].has(key)) problems.push(`${browser} ${slug}: the ${kind} row of walk ${n} appears twice`);
+    else extras[kind].set(key, value);
+  };
   for (const line of text.split('\n')) {
     const section = /^## (\S+)$/.exec(line);
     if (section) {
@@ -311,33 +287,22 @@ export function judgeTranscript(text) {
       continue;
     }
     if (!line.startsWith('| ') || line.startsWith('| Example |') || line.startsWith('| --- |')) continue;
-    const unresolvedRow = UNRESOLVED_ROW.exec(line);
-    if (unresolvedRow) {
-      const [, slug, n, reads] = unresolvedRow;
-      const key = `${browser} ${slug} ${n}`;
-      if (!BROWSERS.includes(browser) || !(slug in EXPECTED_STOPS)) {
-        problems.push(`an unresolved-reads row for an unknown browser or example: ${line}`);
-      } else if (unresolvedRows.has(key)) {
-        problems.push(`${browser} ${slug}: the unresolved reads of walk ${n} appear twice`);
-      } else {
-        unresolvedRows.set(key, reads);
-      }
+    let m = UNRESOLVED_ROW.exec(line);
+    if (m) {
+      keep('unresolved', m[1], m[2], m[3], line);
       continue;
     }
-    const end = END_ROW.exec(line);
-    if (end) {
-      const [, slug, n, back, backAt, forward, forwardAt] = end;
-      const key = `${browser} ${slug}`;
-      if (!BROWSERS.includes(browser) || !(slug in EXPECTED_STOPS)) {
-        problems.push(`an end row for an unknown browser or example: ${line}`);
-      } else if (ends.has(`${key} ${n}`)) {
-        problems.push(`${key}: the end of walk ${n} appears twice`);
-      } else {
-        ends.set(`${key} ${n}`, { back, backAt, forward, forwardAt });
-      }
+    m = POSITIONS_ROW.exec(line);
+    if (m) {
+      keep('positions', m[1], m[2], m[3] === NO_STOPS ? [] : m[3].split(' / '), line);
       continue;
     }
-    const m = ROW.exec(line);
+    m = END_ROW.exec(line);
+    if (m) {
+      keep('end', m[1], m[2], { back: { phrase: m[3], position: m[4] }, forward: { phrase: m[5], position: m[6] } }, line);
+      continue;
+    }
+    m = ROW.exec(line);
     if (!m) {
       problems.push(`a malformed row: ${line}`);
       continue;
@@ -357,7 +322,7 @@ export function judgeTranscript(text) {
       problems.push(`${key}: walk ${n} appears twice`);
       continue;
     }
-    const stops = shown === NO_STOPS ? [] : shown.split(' / ').map((s) => (s === EMPTY_STOP ? '' : s));
+    const stops = shown === NO_STOPS ? [] : shown.split(' / ').map((x) => (x === EMPTY_STOP ? '' : x));
     walks.get(key).set(Number(n), { stops, was });
   }
   for (const b of BROWSERS) {
@@ -376,46 +341,83 @@ export function judgeTranscript(text) {
       for (const n of numbers) {
         const { stops, was } = tries.get(n);
         const last = n === numbers.length;
-        const reads = unresolvedRows.get(`${key} ${n}`);
-        unresolvedRows.delete(`${key} ${n}`);
-        if (reads === undefined) problems.push(`${key}: walk ${n} has no unresolved-reads row`);
-        if (last && reads !== undefined && reads !== 'none') {
-          problems.push(`${key}: the last walk, ${n}, had unresolved reads: ${reads}`);
+        const take = (kind) => {
+          const v = extras[kind].get(`${key} ${n}`);
+          extras[kind].delete(`${key} ${n}`);
+          return v;
+        };
+        const reads = take('unresolved');
+        const positions = take('positions');
+        const end = take('end');
+        if (reads === undefined) {
+          problems.push(`${key}: walk ${n} has no unresolved-reads row`);
+          continue;
         }
-        // An earlier walk with unresolved reads is incomplete whatever its
-        // stops say, as judgeCollectedWalk judged it.
-        const judged = reads !== undefined && reads !== 'none'
-          ? 'incomplete'
-          : judgeExampleWalk(stops, last, EXPECTED_STOPS[slug], screenStops(slug)).verdict;
+        const unresolved = parseUnresolved(reads);
+        if (unresolved === null) {
+          problems.push(`${key}: walk ${n}'s unresolved-reads row is malformed: ${reads}`);
+          continue;
+        }
+        if (positions === undefined || positions.length !== stops.length) {
+          problems.push(`${key}: walk ${n} has no positions row, or one that does not have a position for each of its ${stops.length} stops`);
+          continue;
+        }
+        let problem = null;
+        if (end && !witnessHolds(end, stops, positions)) {
+          problem = `the end is not witnessed: back "${end.back.phrase}" at ${end.back.position}, forward "${end.forward.phrase}" at ${end.forward.position}`;
+        }
+        const judged = judgeWalk({ stops, positions, reachedEnd: Boolean(end), unresolved, problem },
+          EXPECTED_STOPS[slug], screenStops(slug)).verdict;
         if (last && (was !== 'complete' || judged !== 'complete')) {
           problems.push(`${key}: the last walk, ${n}, was recorded ${was} and judges ${judged}`);
         }
         if (!last && (was !== 'incomplete' || judged !== 'incomplete')) {
           problems.push(`${key}: walk ${n}, before the last, was recorded ${was} and judges ${judged}`);
         }
-        const end = ends.get(`${key} ${n}`);
-        ends.delete(`${key} ${n}`);
-        if (last) {
-          const before = stops[stops.length - 2];
-          const lastStop = stops[stops.length - 1];
-          if (!end) {
-            problems.push(`${key}: the last walk, ${n}, has no end witness`);
-          } else if (end.back !== before || end.forward !== lastStop || end.back === '' || end.backAt === end.forwardAt) {
-            problems.push(`${key}: walk ${n}'s end witness read back "${end.back}" at ${end.backAt} and forward "${end.forward}" at ${end.forwardAt}, where "${before}" and then "${lastStop}" at another position were expected`);
-          }
-        }
       }
     }
   }
-  for (const key of ends.keys()) problems.push(`${key}: an end witness for a walk that is not the last, or that does not exist`);
-  for (const key of unresolvedRows.keys()) problems.push(`${key}: an unresolved-reads row for a walk that does not exist`);
+  for (const kind of Object.keys(extras)) {
+    for (const key of extras[kind].keys()) problems.push(`${key}: a ${kind} row for a walk that does not exist`);
+  }
   return problems;
+}
+
+/** A walk's unresolved reads from its row: [] for "none", null if malformed. */
+export function parseUnresolved(text) {
+  if (text === 'none') return [];
+  const out = [];
+  for (const part of text.split(' ; ')) {
+    const m = UNRESOLVED_READ.exec(part);
+    if (!m) return null;
+    out.push({ after: Number(m[1]), phrase: m[2], position: m[3] });
+  }
+  return out;
+}
+
+/**
+ * Whether an end witness holds for a walk's stops and positions, as
+ * collectWalk checks it: the move back read the stop before the last, not
+ * empty, at a position other than the last stop's; the move forward read
+ * the last stop at its position.
+ */
+export function witnessHolds(witness, stops, positions) {
+  if (stops.length < 2) return false;
+  const { back, forward } = witness;
+  const lastAt = positions[positions.length - 1];
+  return back.phrase !== '' && back.phrase === stops[stops.length - 2] && back.position !== lastAt
+    && forward.phrase === stops[stops.length - 1] && forward.position === lastAt;
 }
 
 /** One transcript row, as the VoiceOver spec logs a walk and the tool writes it. */
 export function transcriptRow(slug, n, stops, verdict, reason) {
-  const shown = stops.map((s) => (s === '' ? EMPTY_STOP : s)).join(' / ') || NO_STOPS;
+  const shown = stops.map((x) => (x === '' ? EMPTY_STOP : x)).join(' / ') || NO_STOPS;
   return `| \`${slug}-walk-${n}\` | ${shown} (${verdict}: ${reason}) |`;
+}
+
+/** A walk's positions row: the cursor's position at each stop. */
+export function positionsRow(slug, n, positions) {
+  return `| \`${slug}-walk-${n}-positions\` | ${positions.join(' / ') || NO_STOPS} |`;
 }
 
 // --- The walk and its end witness -----------------------------------------
@@ -454,13 +456,16 @@ export function transcriptRow(slug, n, stops, verdict, reason) {
 // past it. A real transient capture failure looks like that: the read came
 // before VoiceOver had updated its last phrase and cursor, and the next
 // move reads fresh. So it is treated as the empty-capture rule treats an
-// empty phrase: a failed capture, not a wrong reading. A walk with any
-// unresolved read is "incomplete" whatever its stops say (they may lack an
-// element, so they cannot be trusted either way), and is walked again, at
-// most three walks; an incomplete walk never passes, so three such walks
-// fail. Each walk logs its unresolved reads ("none", or each with the stop
-// it came after, its phrase, and its position). Two unchanged reads in a
-// row are still the end, with its witness.
+// empty phrase: a failed capture, not a wrong reading. It is a gap in the
+// walk after the stops captured before it, and the judge (judgeWalk) lets
+// the stop after it be the next expected one or the one after that; any
+// other reading, before the gap or after it, is wrong for good, so a lost
+// read never hides a wrong one. A walk with a gap and nothing wrong is
+// "incomplete" and is walked again, at most three walks; an incomplete walk
+// never passes, so three such walks fail. Each walk logs its unresolved
+// reads ("none", or each with the stop it came after, its phrase, and its
+// position). Two unchanged reads in a row are still the end, with its
+// witness. A walk that runs out of moves before an end is wrong for good.
 //
 // What the witness cannot show: that the last stop is the screen's last
 // element. If the capture froze exactly at the screen's real last element,
@@ -534,15 +539,95 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
 }
 
 /**
- * Judges a collected walk: a failed witness is wrong for good; otherwise
- * judgeExampleWalk on its stops and positions.
+ * Judges one walk, live or from its transcript rows, with gaps where its
+ * unresolved reads were (S17's rule, after S12's fourth review and S16's
+ * third; it replaces "any unresolved read makes the walk incomplete",
+ * which let a wrong reading before a lost read be walked again and a clean
+ * second walk pass):
+ *
+ * 1. A failed end witness (`problem`) is wrong for good. A walk that did
+ *    not reach its end (it ran out of moves) is wrong for good too.
+ * 2. Help messages are left out by helpAfterStop, from the positions.
+ * 3. Each unresolved read is a gap after the stops captured before it
+ *    (its "after stop K", counted among the stops kept). The stops are
+ *    compared in order with the whole screen (`screen`, the heading, then
+ *    `expected`): before the first gap they must be the expected prefix
+ *    exactly. Across a gap after the stop that matched whole[i], the next
+ *    stop must be whole[i + 1] (the lost read was an extra or repeated
+ *    element, which cannot be told) or whole[i + 2] (the lost read was
+ *    whole[i + 1]); either makes the walk incomplete. Anything else is a
+ *    wrong reading. A stop past the end of the screen is wrong, empty or
+ *    not; an empty phrase in an expected place is a failed capture
+ *    (incomplete), as in S08's judge. A walk that reached the end with
+ *    expected stops not read is wrong, unless the only one missing is the
+ *    last and a gap is at the end, where it may have been lost
+ *    (incomplete).
+ * 4. A wrong reading always wins: it is looked for first, whatever gaps or
+ *    empty stops the walk also has. Only a walk with no wrong reading and
+ *    at least one gap or empty stop is incomplete, and is walked again (at
+ *    most three walks); an incomplete walk never passes. Otherwise it is
+ *    complete.
  */
-export function judgeCollectedWalk(walk, expected, screen) {
+export function judgeWalk(walk, expected, screen) {
   if (walk.problem) return { verdict: 'wrong', reason: walk.problem };
-  if (walk.unresolved.length > 0) {
-    return { verdict: 'incomplete', reason: `${unresolvedText(walk.unresolved)}: a move mid-walk read no new element and the walk moved on, so an element may be missing from it` };
+  if (!walk.reachedEnd) return { verdict: 'wrong', reason: 'the walk ran out of moves without an end' };
+  const whole = [...screen, EXAMPLE_HEADING, ...expected];
+  const kept = [];
+  walk.stops.forEach((stop, i) => {
+    if (!helpAfterStop(walk.stops, walk.positions, i)) kept.push({ stop, raw: i });
+  });
+  // gaps[k]: how many unresolved reads came after the first k stops kept.
+  const gaps = new Map();
+  for (const u of walk.unresolved ?? []) {
+    const k = kept.filter((x) => x.raw < u.after).length;
+    gaps.set(k, (gaps.get(k) ?? 0) + 1);
   }
-  return judgeExampleWalk(walk.stops, walk.reachedEnd, expected, screen, walk.positions);
+  let e = 0;
+  // skip: how many expected stops the lost reads not yet passed may hold.
+  // It is used up by the next stop that reads (an empty one holds a place
+  // and leaves it for the stop after).
+  let skip = 0;
+  const unsure = [];
+  for (let k = 0; k < kept.length; k++) {
+    const lost = gaps.get(k) ?? 0;
+    if (lost > 0) unsure.push(`a lost read after stop ${k}`);
+    skip += lost;
+    const { stop } = kept[k];
+    if (e >= whole.length) {
+      return { verdict: 'wrong', reason: `"${stop}" was read after the last expected stop` };
+    }
+    if (stop === '') {
+      unsure.push(`stop ${k + 1} read as an empty phrase`);
+      e += 1;
+      continue;
+    }
+    let matched = false;
+    for (let j = 0; j <= skip && e + j < whole.length; j++) {
+      if (stop === whole[e + j]) {
+        e += j + 1;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      return { verdict: 'wrong', reason: `stop ${k + 1} was "${stop}" where "${whole[e]}" was expected${skip ? ' (or the stop after it, across a lost read)' : ''}` };
+    }
+    skip = 0;
+  }
+  const tail = gaps.get(kept.length) ?? 0;
+  if (tail > 0) unsure.push(`a lost read after the last stop`);
+  skip += tail;
+  const missing = whole.length - e;
+  if (missing > 0 && missing > skip) {
+    return { verdict: 'wrong', reason: `the walk reached the end after ${e} of the ${whole.length} expected stops; "${whole[e]}" was never read` };
+  }
+  if (unsure.length > 0) return { verdict: 'incomplete', reason: `the capture failed: ${unsure.join('; ')}; nothing read wrong` };
+  return { verdict: 'complete', reason: 'the whole screen, every stop in its place' };
+}
+
+/** Judges a collected walk (judgeWalk). */
+export function judgeCollectedWalk(walk, expected, screen) {
+  return judgeWalk(walk, expected, screen);
 }
 
 /** The transcript row's text for a walk's unresolved reads: "none", or each read. */
@@ -570,11 +655,11 @@ export function unresolvedRow(slug, n, unresolved) {
 
 /**
  * The stops of a collected walk as its transcript row shows them: every
- * stop, any help message the judge leaves out by its position taken out
- * (S17's addition to S12's rows), an empty phrase written EMPTY_STOP.
+ * stop as it was captured, help messages included, an empty phrase written
+ * EMPTY_STOP (transcriptRow does the same). Its positions go on the
+ * `-positions` row, so that judgeTranscript applies the help rule as the
+ * walk judge did.
  */
 export function walkRowStops(walk) {
-  return walk.stops
-    .filter((_, i) => !helpAfterStop(walk.stops, walk.positions, i))
-    .map((s) => (s === '' ? EMPTY_STOP : s));
+  return walk.stops.map((x) => (x === '' ? EMPTY_STOP : x));
 }

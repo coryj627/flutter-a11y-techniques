@@ -12,8 +12,8 @@ import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
   ARABIC_NOTE, BROWSERS, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
-  collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeTranscript, runWalks, screenStops,
-  spokenRole, transcriptRow, unresolvedRow, walkRowStops,
+  collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeTranscript, positionsRow, runWalks,
+  screenStops, spokenRole, transcriptRow, unresolvedRow, walkRowStops,
 } from './vo/s17_vo_walks.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
@@ -370,9 +370,11 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       ['no title', [own[1], EXAMPLE_HEADING, ...expected], true, 'wrong'],
       ['another example\'s title', [...screenStops('bad-fixed-direction'), EXAMPLE_HEADING, ...expected], true, 'wrong'],
       ['no heading', [...own, ...expected], true, 'wrong'],
-      ['an empty walk cut short', [], false, 'incomplete'],
-      ['a walk cut short after the heading', screen(), false, 'incomplete'],
-      ['every stop read, but the end not reached', screen(...expected), false, 'incomplete'],
+      // A walk that runs out of moves before an end is wrong for good
+      // (judgeWalk, S17's rule since S12's fourth review).
+      ['an empty walk cut short', [], false, 'wrong'],
+      ['a walk cut short after the heading', screen(), false, 'wrong'],
+      ['every stop read, but the end not reached', screen(...expected), false, 'wrong'],
     ];
     const got = cases.map(([what, stops, reachedEnd]) => [what, judgeExampleWalk(stops, reachedEnd, expected, own).verdict]);
     expect(got).toEqual(cases.map(([what, , , verdict]) => [what, verdict]));
@@ -449,9 +451,8 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       ['an empty first stop, then a right walk', [emptyTitle, right], 'complete', 2],
       ['an empty first stop, then a wrong reading', [emptyTitle, wrong, right], 'wrong', 2],
       ['three empty captures', [emptyTitle, emptyTitle, emptyTitle, right], 'incomplete', 3],
-      ['a short walk, then a wrong one', [short, wrong, right], 'wrong', 2],
-      ['a short walk, then a right one', [short, right], 'complete', 2],
-      ['three short walks', [short, short, short, right], 'incomplete', 3],
+      ['a short walk, then a right one', [short, right], 'wrong', 1],
+      ['three short walks', [short, short, short, right], 'wrong', 1],
     ];
     const got = [];
     for (const [what, list] of cases) {
@@ -464,8 +465,8 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
 
   test('every try of an example walk is logged', async () => {
     const judge = (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, own);
-    const list = [{ stops: screen(expected[0]), reachedEnd: false }, { stops: screen(expected[0]), reachedEnd: false },
-      { stops: screen(...expected), reachedEnd: true }];
+    const emptyTitle = { stops: ['', ...own.slice(1), EXAMPLE_HEADING, ...expected], reachedEnd: true };
+    const list = [emptyTitle, emptyTitle, { stops: screen(...expected), reachedEnd: true }];
     let i = 0;
     const logged = [];
     await runWalks(async () => list[i++], judge, { log: (n, stops, judged) => logged.push([n, judged.verdict]) });
@@ -531,13 +532,17 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
         await run(fake(whole, { forward: { phrase: 'Extra button', position: POS_OTHER } })), 'wrong'],
       ['the move forward again reads the last words elsewhere',
         await run(fake(whole, { forward: { phrase: whole.at(-1), position: POS_OTHER } })), 'wrong'],
-      ['a walk that runs out of moves', await run(fake(whole), 3), 'incomplete'],
+      ['a walk that runs out of moves', await run(fake(whole), 3), 'wrong'],
       ['a screen of one stop', await run(fake([whole[0]])), 'wrong'],
     ];
     for (const [what, walk, verdict] of cases) {
       expect(judged(walk), `${what}: ${walk.problem ?? ''}`).toBe(verdict);
+      if (what === 'a walk that runs out of moves') {
+        expect([walk.reachedEnd, walk.problem], what).toEqual([false, null]);
+        continue;
+      }
       if (verdict === 'wrong') expect(walk.problem, what).toMatch(/^the end is not witnessed/);
-      if (verdict !== 'incomplete' && what !== 'a screen of one stop') expect(walk.stops, what).toEqual(whole);
+      if (what !== 'a screen of one stop') expect(walk.stops, what).toEqual(whole);
     }
   });
 
@@ -615,6 +620,95 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
     expect(judgedAs(ex, lost)).toBe('incomplete');
   });
 
+  // S12's fourth review and S16's third (the same code was in S17): an
+  // unresolved read made the walk incomplete before any stop was judged, so
+  // a wrong reading before it was walked again and a clean second walk
+  // passed. The stops are now judged across the gap (judgeWalk): each case
+  // below is wrong for good, in the collector, in the retry loop (a clean
+  // walk after it does not rescue it), and in the transcript judge (the
+  // transcript test below).
+  const otherTitle = screenStops('bad-fixed-direction')[0];
+  const wrongTitle = [otherTitle, ...exWhole.slice(1)];
+  const step = exWhole.indexOf(STEPS[1]);
+  const REGRESSIONS = {
+    'a wrong title, then one stale read': { elements: wrongTitle, lose: { move: moveOnto(step), as: 'stale' } },
+    'a wrong title, then one empty read': { elements: wrongTitle, lose: { move: moveOnto(step), as: 'empty' } },
+    'an extra stop before the lost read': {
+      elements: [...exWhole.slice(0, heading + 1), 'Extra', ...exWhole.slice(heading + 1)],
+      lose: { move: moveOnto(step + 1) },
+    },
+    'a wrong stop after the gap (two expected stops skipped)': {
+      elements: exWhole.filter((_, i) => i !== step + 1),
+      lose: { move: moveOnto(step) },
+    },
+  };
+  // These stay incomplete: a correct prefix, one lost read, then the next
+  // expected stop (the lost read was an element the screen should not
+  // have, or one read twice: it cannot be told), or the one after it (the
+  // lost read was the expected stop between).
+  const STAY_INCOMPLETE = {
+    'a correct prefix, one lost read, then expected[i + 1]': { elements: injected, lose: { move: moveOnto(heading + 1) } },
+    'a correct prefix, one lost read, then expected[i + 2]': { elements: exWhole, lose: { move: moveOnto(step) } },
+  };
+  const walkOf = ({ elements, lose }) => run(fake(elements, { lose }));
+
+  test('a wrong reading before or after a lost read is wrong for good, and a clean walk after it does not rescue it', async () => {
+    for (const [what, made] of Object.entries(REGRESSIONS)) {
+      const walk = await walkOf(made);
+      expect(walk.unresolved, what).toHaveLength(1);
+      expect([walk.reachedEnd, walk.problem], what).toEqual([true, null]);
+      expect(judgedAs(ex, walk), what).toBe('wrong');
+      let walked = 0;
+      let latest;
+      const result = await runWalks(async () => {
+        walked++;
+        latest = walked === 1 ? walk : await run(fake(exWhole));
+        return latest;
+      }, () => judgeCollectedWalk(latest, EXPECTED_STOPS[ex], screenStops(ex)));
+      expect([what, result.verdict, walked]).toEqual([what, 'wrong', 1]);
+    }
+    for (const [what, made] of Object.entries(STAY_INCOMPLETE)) {
+      const walk = await walkOf(made);
+      expect(walk.unresolved, what).toHaveLength(1);
+      expect(judgedAs(ex, walk), what).toBe('incomplete');
+      let walked = 0;
+      let latest;
+      const result = await runWalks(async () => {
+        walked++;
+        latest = walked === 1 ? walk : await run(fake(exWhole));
+        return latest;
+      }, () => judgeCollectedWalk(latest, EXPECTED_STOPS[ex], screenStops(ex)));
+      expect([what, result.verdict, walked]).toEqual([what, 'complete', 2]);
+    }
+  });
+
+  test('a walk exhausted at the move limit is wrong for good, and a clean walk after it does not rescue it', async () => {
+    const exhausted = await run(fake(exWhole), 5);
+    expect([exhausted.reachedEnd, exhausted.problem, exhausted.stops.length]).toEqual([false, null, 5]);
+    expect(judgedAs(ex, exhausted)).toBe('wrong');
+    let walked = 0;
+    let latest;
+    const result = await runWalks(async () => {
+      walked++;
+      latest = walked === 1 ? exhausted : await run(fake(exWhole));
+      return latest;
+    }, () => judgeCollectedWalk(latest, EXPECTED_STOPS[ex], screenStops(ex)));
+    expect([result.verdict, walked]).toEqual(['wrong', 1]);
+  });
+
+  test('a help message is kept in the row as it was captured, with the positions that tie it to its stop', async () => {
+    const BUTTON_HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
+    const button = exWhole.indexOf(`${PREVIOUS} button`);
+    const stops = [...exWhole.slice(0, button + 1), BUTTON_HELP, ...exWhole.slice(button + 1)];
+    const positions = stops.map((_, i) => pos(i <= button ? i : i - 1));
+    const walk = { stops, positions, reachedEnd: true, unresolved: [], problem: null, witness: null };
+    expect(walkRowStops(walk)).toEqual(stops);
+    expect(judgedAs(ex, walk)).toBe('complete');
+    expect(positionsRow(ex, 1, positions)).toBe(`| \`${ex}-walk-1-positions\` | ${positions.join(' / ')} |`);
+    // At a new position it is a stop of its own, and wrong.
+    expect(judgedAs(ex, { ...walk, positions: stops.map((_, i) => pos(i)) })).toBe('wrong');
+  });
+
   test('a frozen capture would pass without the witness, and the witness is recorded', async () => {
     const walk = await run(fake([...whole, '3', 'Extra button'], { after: whole.length, capture: 'frozen' }));
     expect(walk.stops).toEqual(whole);
@@ -635,33 +729,78 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
 // The committed web VoiceOver transcript, judged again from its rows alone
 // (judgeTranscript): every browser and example exactly once, walks numbered
 // from 1, no duplicate or malformed row, each walk judged on the stops it
-// recorded, one unresolved-reads row per walk ("none" on the last), an end
-// row on the last walk only. The judge is tested first on made-up
-// transcripts; each case is named.
+// recorded and its positions (judgeWalk, the walk judge, help messages
+// kept in the row and left out again by position), one positions row and
+// one unresolved-reads row per walk, an end row on every walk that reached
+// its end. The judge is tested first on made-up transcripts; each case is
+// named.
 test.describe('the committed web VoiceOver transcript is judged from its rows alone', () => {
   const walk = (slug) => [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
   const LOST = [{ after: 3, phrase: EXAMPLE_HEADING, position: POS_OTHER }];
-  const row = (slug, n, stops, verdict, end = verdict === 'complete', unresolved = []) => [
+  // One position per stop, the last one POS_LAST, as collectWalk records
+  // them; the end witness reads the stop before the last at POS_BACK and the
+  // last at POS_LAST.
+  const positionsOf = (stops) => stops.map((_, i) => (i === stops.length - 1 ? POS_LAST : pos(i)));
+  const witnessOf = (stops) => ({
+    back: { phrase: stops.at(-2), position: POS_BACK }, forward: { phrase: stops.at(-1), position: POS_LAST },
+  });
+  const rows = (slug, n, stops, verdict, { end = witnessOf(stops), unresolved = [], positions = positionsOf(stops) } = {}) => [
     transcriptRow(slug, n, stops, verdict, 'x'),
-    ...(end ? [endRow(slug, n, {
-      back: { phrase: stops.at(-2), position: POS_BACK }, forward: { phrase: stops.at(-1), position: POS_LAST },
-    })] : []),
-    unresolvedRow(slug, n, unresolved),
+    ...(positions ? [positionsRow(slug, n, positions)] : []),
+    ...(end ? [endRow(slug, n, end)] : []),
+    ...(unresolved ? [unresolvedRow(slug, n, unresolved)] : []),
   ].join('\n');
-  const withoutUnresolved = (slug, n, stops, verdict, end) => [
-    transcriptRow(slug, n, stops, verdict, 'x'),
-    ...(end ? [endRow(slug, n, {
-      back: { phrase: stops.at(-2), position: POS_BACK }, forward: { phrase: stops.at(-1), position: POS_LAST },
-    })] : []),
-  ].join('\n');
+  const row = (slug, n, stops, verdict, end = true, unresolved = []) => rows(slug, n, stops, verdict, {
+    end: end ? witnessOf(stops) : null, unresolved,
+  });
+  const withoutUnresolved = (slug, n, stops, verdict, end) => rows(slug, n, stops, verdict, {
+    end: end ? witnessOf(stops) : null, unresolved: null,
+  });
   const right = (slug) => row(slug, 1, walk(slug), 'complete');
   const transcript = (sections) => Object.entries(sections)
     .map(([b, rows]) => [`## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows, ''].join('\n'))
     .join('\n');
   const all = () => Object.fromEntries(BROWSERS.map((b) => [b, Object.keys(EXPECTED_STOPS).map(right)]));
 
+  // The regressions of the collector's tests above, as a first walk's rows
+  // of good-locale: its stops, the gap after stop K (an unresolved read),
+  // and its end witness.
+  const gl = 'good-locale';
+  const glWhole = walk(gl);
+  const glStep = glWhole.indexOf(STEPS[1]);
+  const glHeading = glWhole.indexOf(EXAMPLE_HEADING);
+  const gap = (after, phrase = glWhole[after - 1]) => [{ after, phrase, position: pos(after - 1) }];
+  const wrongTitled = [screenStops('bad-fixed-direction')[0], ...glWhole.slice(1)];
+  const lostStep = (stops) => stops.filter((_, i) => i !== glStep);
+  const REGRESSIONS = {
+    'a wrong title, then one stale read': (n) => row(gl, n, lostStep(wrongTitled), 'incomplete', true, gap(glStep)),
+    'a wrong title, then one empty read': (n) => row(gl, n, lostStep(wrongTitled), 'incomplete', true, gap(glStep, '')),
+    'an extra stop before the lost read': (n) => row(gl, n,
+      [...glWhole.slice(0, glHeading + 1), 'Extra', ...lostStep(glWhole).slice(glHeading + 1)],
+      'incomplete', true, gap(glStep + 1, glWhole[glStep - 1])),
+    'a wrong stop after the gap (two expected stops skipped)': (n) => row(gl, n,
+      glWhole.filter((_, i) => i !== glStep && i !== glStep + 1), 'incomplete', true, gap(glStep)),
+  };
+  const STAY_INCOMPLETE = {
+    'a correct prefix, one lost read, then expected[i + 1]': (n) => row(gl, n, glWhole, 'incomplete', true,
+      gap(glHeading + 1)),
+    'a correct prefix, one lost read, then expected[i + 2]': (n) => row(gl, n, lostStep(glWhole), 'incomplete', true,
+      gap(glStep)),
+  };
+  // good-locale with a button's help message after "السابق button": at that
+  // button's position (`tied`), or at a new one.
+  const helpRows = (slug, tied) => {
+    const HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
+    const w = walk(slug);
+    const button = w.indexOf(`${PREVIOUS} button`);
+    const stops = [...w.slice(0, button + 1), HELP, ...w.slice(button + 1)];
+    const positions = positionsOf(stops).map((p, i) => (tied && i === button + 1 ? pos(button) : p));
+    return rows(slug, 1, stops, 'complete', { positions });
+  };
+
   test('every made-up transcript is judged as its case says', () => {
     const slugs = Object.keys(EXPECTED_STOPS);
+    expect(slugs[0]).toBe(gl);
     const first = right(slugs[0]);
     const withRows = (edit) => {
       const t = all();
@@ -715,30 +854,22 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
       }), false],
       ['an end witness whose move back read the last stop again (a frozen capture)', withRows((t) => {
         const w = walk(slugs[0]);
-        t.chromium[0] = [transcriptRow(slugs[0], 1, w, 'complete', 'x'),
-          endRow(slugs[0], 1, { back: { phrase: w.at(-1), position: POS_LAST }, forward: { phrase: w.at(-1), position: POS_LAST } }),
-          unresolvedRow(slugs[0], 1, [])].join('\n');
+        t.chromium[0] = rows(slugs[0], 1, w, 'complete', { end: { back: { phrase: w.at(-1), position: POS_LAST }, forward: { phrase: w.at(-1), position: POS_LAST } } });
       }), false],
       ['an end witness whose move back read the right words at the last position', withRows((t) => {
         const w = walk(slugs[1]);
-        t.chromium[1] = [transcriptRow(slugs[1], 1, w, 'complete', 'x'),
-          endRow(slugs[1], 1, { back: { phrase: w.at(-2), position: POS_LAST }, forward: { phrase: w.at(-1), position: POS_LAST } }),
-          unresolvedRow(slugs[1], 1, [])].join('\n');
+        t.chromium[1] = rows(slugs[1], 1, w, 'complete', { end: { back: { phrase: w.at(-2), position: POS_LAST }, forward: { phrase: w.at(-1), position: POS_LAST } } });
       }), false],
       ['an end witness whose move back read an empty phrase', withRows((t) => {
         const w = walk(slugs[2]);
-        t.webkit[2] = [transcriptRow(slugs[2], 1, w, 'complete', 'x'),
-          endRow(slugs[2], 1, { back: { phrase: '', position: POS_BACK }, forward: { phrase: w.at(-1), position: POS_LAST } }),
-          unresolvedRow(slugs[2], 1, [])].join('\n');
+        t.webkit[2] = rows(slugs[2], 1, w, 'complete', { end: { back: { phrase: '', position: POS_BACK }, forward: { phrase: w.at(-1), position: POS_LAST } } });
       }), false],
       ['an end witness whose move forward read another stop', withRows((t) => {
         const w = walk(slugs[3]);
-        t.webkit[3] = [transcriptRow(slugs[3], 1, w, 'complete', 'x'),
-          endRow(slugs[3], 1, { back: { phrase: w.at(-2), position: POS_BACK }, forward: { phrase: 'Extra button', position: POS_OTHER } }),
-          unresolvedRow(slugs[3], 1, [])].join('\n');
+        t.webkit[3] = rows(slugs[3], 1, w, 'complete', { end: { back: { phrase: w.at(-2), position: POS_BACK }, forward: { phrase: 'Extra button', position: POS_OTHER } } });
       }), false],
       ['an end witness row twice', withRows((t) => {
-        t.webkit[4] = `${t.webkit[4]}\n${t.webkit[4].split('\n')[1]}`;
+        t.webkit[4] = `${t.webkit[4]}\n${t.webkit[4].split('\n').find((l) => /-walk-\d+-end` \|/.test(l))}`;
       }), false],
       // The unresolved reads (collectWalk), as the transcript records them.
       ['a last walk with an unresolved read', withRows((t) => {
@@ -752,15 +883,15 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
           withoutUnresolved(slugs[0], 1, ['', ...walk(slugs[0]).slice(1)], 'incomplete', false),
           row(slugs[0], 2, walk(slugs[0]), 'complete'));
       }), false],
-      ['a first walk with an unresolved read, recorded incomplete though its stops judge complete, then complete',
+      ['a first walk with an unresolved read, recorded incomplete, its stops right across the gap, then complete',
         withRows((t) => {
           t.webkit.splice(0, 1,
-            row(slugs[0], 1, walk(slugs[0]), 'incomplete', false, LOST),
+            row(slugs[0], 1, walk(slugs[0]), 'incomplete', true, LOST),
             row(slugs[0], 2, walk(slugs[0]), 'complete'));
         }), true],
       ['a first walk with an unresolved read recorded complete, then complete', withRows((t) => {
         t.webkit.splice(0, 1,
-          row(slugs[0], 1, walk(slugs[0]), 'complete', false, LOST),
+          row(slugs[0], 1, walk(slugs[0]), 'complete', true, LOST),
           row(slugs[0], 2, walk(slugs[0]), 'complete'));
       }), false],
       ['an unresolved-reads row twice', withRows((t) => {
@@ -779,10 +910,58 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
       ['a stop past the end', withRows((t) => {
         t.webkit[3] = row(slugs[3], 1, [...walk(slugs[3]), ''], 'complete');
       }), false],
+      // The positions row (the cursor's position at each stop).
+      ['a walk with no positions row', withRows((t) => {
+        t.chromium[0] = rows(slugs[0], 1, walk(slugs[0]), 'complete', { positions: null });
+      }), false],
+      ['a positions row with one position too few', withRows((t) => {
+        t.chromium[0] = rows(slugs[0], 1, walk(slugs[0]), 'complete', { positions: positionsOf(walk(slugs[0])).slice(1) });
+      }), false],
+      ['a positions row twice', withRows((t) => {
+        t.webkit[4] = `${t.webkit[4]}\n${t.webkit[4].split('\n').find((l) => /-walk-\d+-positions` \|/.test(l))}`;
+      }), false],
+      ['a positions row for a walk that is not there', withRows((t) => {
+        t.webkit[4] = `${t.webkit[4]}\n${positionsRow(slugs[4], 2, ['1, 2, 3, 4'])}`;
+      }), false],
+      ['an end witness whose forward read is not at the last stop\'s recorded position', withRows((t) => {
+        const w = walk(slugs[0]);
+        t.chromium[0] = rows(slugs[0], 1, w, 'complete', { positions: w.map((_, i) => pos(i)) });
+      }), false, /the end is not witnessed|judges wrong/],
+      // Help messages stay in the row, as captured; the positions row ties
+      // them to their stop, as the walk judge did (helpAfterStop).
+      ['a help message kept in the row, at the position of the button before it', withRows((t) => {
+        t.chromium[0] = helpRows(slugs[0], true);
+      }), true],
+      ['the same help message at a new position', withRows((t) => {
+        t.chromium[0] = helpRows(slugs[0], false);
+      }), false, /the last walk, 1, was recorded complete and judges wrong/],
+      // S12's fourth review and S16's third: a wrong reading with a lost
+      // read is wrong for good; a clean walk after it does not rescue it.
+      ...Object.keys(REGRESSIONS).map((what) => [`${what}, then a complete walk`, withRows((t) => {
+        t.chromium.splice(0, 1, REGRESSIONS[what](1), row(slugs[0], 2, walk(slugs[0]), 'complete'));
+      }), false, /walk 1, before the last, was recorded incomplete and judges wrong/]),
+      ['a walk exhausted at the move limit, recorded incomplete, then a complete walk', withRows((t) => {
+        t.chromium.splice(0, 1,
+          row(slugs[0], 1, walk(slugs[0]).slice(0, 5), 'incomplete', false),
+          row(slugs[0], 2, walk(slugs[0]), 'complete'));
+      }), false, /walk 1, before the last, was recorded incomplete and judges wrong/],
+      ['a walk exhausted at the move limit, recorded wrong, then a complete walk', withRows((t) => {
+        t.chromium.splice(0, 1,
+          row(slugs[0], 1, walk(slugs[0]).slice(0, 5), 'wrong', false),
+          row(slugs[0], 2, walk(slugs[0]), 'complete'));
+      }), false, /walk 1, before the last, was recorded wrong and judges wrong/],
+      ...Object.keys(STAY_INCOMPLETE).map((what) => [`${what}, recorded incomplete, then a complete walk`, withRows((t) => {
+        t.chromium.splice(0, 1, STAY_INCOMPLETE[what](1), row(slugs[0], 2, walk(slugs[0]), 'complete'));
+      }), true]),
+      ...Object.keys(STAY_INCOMPLETE).map((what) => [`${what}, as the last walk`, withRows((t) => {
+        t.chromium[0] = STAY_INCOMPLETE[what](1).replace('(incomplete:', '(complete:');
+      }), false, /the last walk, 1, was recorded complete and judges incomplete/]),
     ];
-    for (const [what, text, passes] of cases) {
+    // A case may name why it fails: the problem it must be failed for.
+    for (const [what, text, passes, because] of cases) {
       const problems = judgeTranscript(text);
       expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(passes);
+      if (because) expect(problems.join('; '), what).toMatch(because);
     }
   });
 
@@ -794,8 +973,10 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
     const walks = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+` \|/.test(l));
     const unresolved = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-unresolved` \|/.test(l));
     expect(unresolved).toHaveLength(walks.length);
+    const positions = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-positions` \|/.test(l));
+    expect(positions).toHaveLength(walks.length);
     const ends = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-end` \|/.test(l));
-    expect(ends).toHaveLength(BROWSERS.length * Object.keys(EXPECTED_STOPS).length);
+    expect(ends.length).toBeGreaterThanOrEqual(BROWSERS.length * Object.keys(EXPECTED_STOPS).length);
     for (const line of ends) expect(line, line).toMatch(/ at \d+, \d+, \d+, \d+ \/ forward ".*" at \d+, \d+, \d+, \d+ \|$/);
   });
 });
