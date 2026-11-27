@@ -619,9 +619,9 @@ test.describe('collectWalk: the end only with its witness, on made-up screens', 
         true, 'wrong'],
       ['a wrong witness: the move back lands two elements back', els(all), { backBy: 2 }, false, 'wrong'],
       ['a stale read at an unexpected element in the middle', [...els(all).slice(0, 6), { phrase: 'Unexpected', position: 'px', stale: true },
-        ...els(all).slice(6)], {}, true, 'wrong'],
+        ...els(all).slice(6)], {}, true, 'incomplete'],
       ['an empty read at an unexpected element in the middle', [...els(all).slice(0, 6), { phrase: 'Unexpected', position: 'px', empty: true },
-        ...els(all).slice(6)], {}, true, 'wrong'],
+        ...els(all).slice(6)], {}, true, 'incomplete'],
     ];
     const got = [];
     for (const [what, elements, opts] of cases) {
@@ -655,7 +655,16 @@ test.describe('collectWalk: the end only with its witness, on made-up screens', 
     expect(walk.unresolved).toEqual([{ after: 6, phrase: all[5], position: 'p5' }]);
     expect(walk.stops).toEqual(all);
     expect(walkRowStops(walk)).toEqual([...all.slice(0, 6), unresolvedText(walk.unresolved[0]), ...all.slice(6)]);
-    expect(judgeCollectedWalk(walk, expected, own).verdict).toBe('wrong');
+    expect(judgeCollectedWalk(walk, expected, own).verdict).toBe('incomplete');
+    // Walked again up to three times, it never passes.
+    let walked = 0;
+    let latest;
+    const result = await runWalks(async () => {
+      walked++;
+      latest = await collectWalk({ ...screen(withStale), max: 60 });
+      return latest;
+    }, () => judgeCollectedWalk(latest, expected, own));
+    expect([result.verdict, walked]).toEqual(['incomplete', 3]);
     // The true end: the last stop, then two unchanged reads, settled by the
     // witness; no unresolved read.
     const right = await collectWalk({ ...screen(els(all)), max: 60 });
