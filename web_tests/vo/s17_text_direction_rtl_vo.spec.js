@@ -15,13 +15,15 @@
 // with any expected stop not read, fails the test for good, and every try
 // is logged, so every attempt is in the transcript.
 //
-// The expected lists (EXPECTED_STOPS in s17_vo_walks.js) were written from
-// the document's order, measured by the web tree spec, before any
-// recording.
+// The expected lists (EXPECTED_STOPS in s17_vo_walks.js) are predictions,
+// written from the document's order, measured by the web tree spec, before
+// any recording; the first recording is to correct them. Every walk is
+// logged whole, so that the web tree spec can judge the committed
+// transcript again (judgeTranscript).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
-import { EXAMPLE_HEADING, EXPECTED_STOPS, judgeExampleWalk, runWalks, screenStops } from './s17_vo_walks.js';
+import { EXPECTED_STOPS, helpAfterStop, judgeExampleWalk, runWalks, screenStops } from './s17_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
 
@@ -84,12 +86,17 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
       (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screenStops(slug), positions),
       {
         log: (walk, stops, judged) => {
-          // A complete walk read the screen's own stops exactly as listed,
-          // so only what follows the heading is shown; any other try is
-          // shown whole.
-          const start = stops.indexOf(EXAMPLE_HEADING);
-          const shown = (judged.verdict === 'complete' ? stops.slice(start + 1) : stops).join(' / ') || '(nothing)';
-          console.log(`S17VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
+          // Every walk is shown whole, the screen's title, its lines, and
+          // the "Example" heading included, with the browser, the example,
+          // and the attempt, so that judgeTranscript (s17_vo_walks.js) can
+          // judge the committed transcript again from it. A help message
+          // the judge left out by the cursor's position is taken out here
+          // too, so the row judges the same with no positions.
+          const kept = stops.filter((_, i) => !helpAfterStop(stops, positions, i));
+          const shown = kept.join(' / ') || '(nothing)';
+          const left = stops.length - kept.length;
+          const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
+          console.log(`S17VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
         },
       });
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');

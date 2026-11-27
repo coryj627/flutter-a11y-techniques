@@ -22,6 +22,7 @@ WEB_VO_SPEC = "s17_text_direction_rtl_vo.spec.js"
 # presses; the walk waits 5 seconds after each press.
 _STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
 _PARTS = {
+    "note": ["Once opened, the app reads as Arabic until restarted."],
     "step-1": [_STEPS[0]],
     "step-2": [_STEPS[1]],
     "step-3": [_STEPS[2]],
@@ -35,21 +36,25 @@ _PARTS = {
 }
 _MEANT = ["step-1", "step-2", "step-3", "previous", "next", "previous-count", "next-count"]
 
+# Every example with the Arabic override starts with its note (FL-360, S16):
+# opening it marks the app Arabic for assistive technology.
+
+
 # The order each example is read in, one part per press of TalkBack's
 # "next" after the "Example" heading: the order the Android tree test
 # measures (S17TextDirectionRtlTest).
 _ORDERS = {
-    "good-locale": _MEANT,
-    "good-number": ["help", "phone"],
+    "good-locale": ["note"] + _MEANT,
+    "good-number": ["note", "help", "phone"],
     # From the left: 3, 2, 1, and "Next" before "Previous" (FL-370).
     "bad-directionality-only": ["step-3", "step-2", "step-1", "next", "previous",
                                 "previous-count", "next-count"],
     # Step 1, drawn on the left, last.
-    "bad-fixed-direction": ["step-3", "step-2", "step-1", "previous", "next",
+    "bad-fixed-direction": ["note", "step-3", "step-2", "step-1", "previous", "next",
                             "previous-count", "next-count"],
     # One node, the text in its logical order: the defect is in how it is
     # drawn, which TalkBack does not show.
-    "bad-number-mixed": ["help-and-phone"],
+    "bad-number-mixed": ["note", "help-and-phone"],
 }
 
 
@@ -92,7 +97,7 @@ VOICEOVER_IOS_METHOD = (
     "starting on Back. Every stop before the \"Example\" heading must be this "
     "example's own screen (its title read as a heading, and its lines), and the "
     "heading itself must be read with that screen's role word (\"Heading\", or "
-    "\"عنوان\" where the Arabic override's locale is the app's, FL-371), or the "
+    "\"عنوان\" where the Arabic override's locale is the app's, S16's FL-360), or the "
     "walk fails; what is shown is everything after the heading, in the order "
     "VoiceOver moved, and a walk that does not reach the end fails",
     "Spoken, in swipe order",

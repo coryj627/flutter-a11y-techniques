@@ -9,7 +9,13 @@ import '../../catalog/test_id.dart';
 // which makes the layout, the keyboard's order, and the screen reader's
 // order right to left together; and a left-to-right number kept whole in
 // right-to-left text. The rest of this app is in English, so the examples
-// give only their own part an Arabic locale.
+// give only their own part an Arabic locale, with `Localizations.override`.
+// That is how this catalog shows a right-to-left locale on one screen; a real
+// app in Arabic gives the locale once, to its `MaterialApp` (`locale`,
+// `localizationsDelegates`, `supportedLocales`). The override has a cost:
+// it gives its locale to the whole app for assistive technology, and keeps
+// it after the screen is closed (docs/flutter-limitations.md, S16's FL-360),
+// so each example with it says so on screen.
 
 // #region shared
 /// Three steps of an order, meant to be read in this order: 1 choose, 2
@@ -24,15 +30,27 @@ const nextLabel = 'التالي';
 const helpText = 'للمساعدة اتصل على';
 const phoneNumber = '+1 555 0100';
 
+/// The warning each example with the Arabic override shows above it: the
+/// override's locale becomes the whole app's for assistive technology, and
+/// stays.
+const arabicNote = 'Once opened, the app reads as Arabic until restarted.';
+
 /// An Arabic locale for [child], from the SDK's own localizations
-/// (flutter_localizations). Its `WidgetsLocalizations` give the text
-/// direction, right to left, to the layout, to the keyboard's order, and to
-/// the order a screen reader reads in.
-Widget arabic(BuildContext context, Widget child) => Localizations.override(
-  context: context,
-  locale: const Locale('ar'),
-  delegates: GlobalMaterialLocalizations.delegates,
-  child: child,
+/// (flutter_localizations), under [arabicNote]. Its `WidgetsLocalizations`
+/// give the text direction, right to left, to the layout, to the keyboard's
+/// order, and to the order a screen reader reads in.
+Widget arabic(BuildContext context, Widget child) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  spacing: 8,
+  children: [
+    const Text(arabicNote),
+    Localizations.override(
+      context: context,
+      locale: const Locale('ar'),
+      delegates: GlobalMaterialLocalizations.delegates,
+      child: child,
+    ),
+  ],
 );
 
 /// A 2 pixel outline in the page's text colour while a `TextButton` has

@@ -174,8 +174,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-315](#fl-315) | On the web a list item whose text is merged into it has the text only as its `aria-label`, and VoiceOver read it as "empty group" | Web (VoiceOver in Chromium and WebKit) | Observed |
 | [FL-320](#fl-320) | Off the web Flutter has no named group: a group's name is read as text of its own before its controls, and a control inside is read without it | Android, iOS | Confirmed |
 | [FL-370](#fl-370) | A `Directionality` that is not the locale's mirrors the layout and turns Tab right to left, but a screen reader is still given the parts left to right: the order is sorted in the locale's direction | All | Confirmed |
-| [FL-371](#fl-371) | A `Localizations.override` gives its locale to the whole app for assistive technology, not only to its part, and the whole app keeps it after the part is gone | All | Confirmed |
-| [FL-372](#fl-372) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read) | Confirmed on the web; Observed (source read) on Android and iOS |
+| [FL-371](#fl-371) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read) | Confirmed on the web; Observed (source read) on Android and iOS |
 | **FL-400 to FL-499** | Wave 4, focus and keyboard | | |
 | [FL-400](#fl-400) | A `CupertinoListTile` with `onTap` takes no keyboard focus, and is not a button on Android and iOS | All (no focus); Android, iOS (no role) | Confirmed |
 | [FL-401](#fl-401) | An `InkWell` with `onTap` is not a button on Android and iOS | Android, iOS | Confirmed |
@@ -5338,11 +5337,12 @@ yet), **Fixed in x.y** (verified on that version).
   "Next" before "Previous". The keyboard and the screen reader go
   opposite ways. On the web Tab can then go round two controls for ever
   ([FL-421](#fl-421)).
-- Workaround, in the SDK: give the app, or the part, a right-to-left
-  locale, which needs flutter_localizations (`MaterialApp(locale:,
-  localizationsDelegates: GlobalMaterialLocalizations.delegates,
-  supportedLocales:)`, or `Localizations.override`), as S17's
-  `good-locale` does. `Semantics(textDirection: TextDirection.rtl)` round
+- Workaround, in the SDK: give the app a right-to-left locale, which needs
+  flutter_localizations: `MaterialApp(locale:, localizationsDelegates:
+  GlobalMaterialLocalizations.delegates, supportedLocales:)`. For one part
+  of an app, `Localizations.override` does the same for the order, as
+  S17's `good-locale` does, but it gives its locale to the whole app for
+  assistive technology, and keeps it (S16's FL-360, not yet on main). `Semantics(textDirection: TextDirection.rtl)` round
   the content also sorts it right to left (o6), but that parameter is
   documented as the reading direction of a node's label, value, and hint,
   not as an order, so S17 does not use it.
@@ -5351,68 +5351,6 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 ## FL-371
-
-**A `Localizations.override` gives its locale to the whole app for assistive technology, not only to its part, and the whole app keeps it after the part is gone.**
-
-- Status: Confirmed, Flutter 3.47.5: the web (Chromium), the Android 17
-  emulator, and VoiceOver on the iOS 27.0 simulator. Found in the S17
-  probe (`/lang`, and every fixture). Asserted by S17's web tree spec
-  ("opening good-locale makes the whole page lang="ar", and it stays
-  after Back", with a control, an example with no override) and its
-  Android tree test (`theOverrideGivesItsLocaleToTheWholeScreen`, with the
-  same control). Framework source read: `_LocalizationsState.locale`
-  (`widgets/localizations.dart`), which calls
-  `PlatformDispatcher.setApplicationLocale` for every `Localizations` that
-  loads a locale, at application level or not. Engine source read: the
-  web's `FullPageEmbeddingStrategy.setLocale` (the `html` element's
-  `lang`); Android's `FlutterJNI.setApplicationLocale`,
-  `AccessibilityBridge.setLocale` and `getEffectiveLocale` (the locale of
-  every node with none of its own); iOS's `PlatformViewIOS::SetApplicationLocale`,
-  `FlutterViewController.applicationLocale`, and
-  `SemanticsObject.accessibilityLanguage` (the same).
-- WCAG: 3.1.1 Language of Page and 3.1.2 Language of Parts: S16's
-  subject, which S17 does not judge.
-- What happens: `Localizations.override` marks its own part with its
-  locale (`localeForSubtree`: on the web `lang="ar"` on its element, on
-  Android a `LocaleSpan`), as documented, and also sets the application's
-  locale, which each platform gives everything that has no locale of its
-  own. Nothing sets it back when the override is gone: the app's own
-  `Localizations` sets it only when its own locale changes.
-  - Web (`web.txt`): `html lang="en"` on the English `/lang` screen;
-    `lang="ar"` once `/o1`, with its override, has been opened; still
-    `lang="ar"` after Back. Every page with an override had
-    `html lang="ar"`; the two without (o2, o6), `en`.
-  - Android (`android-tree.txt`): every node's content description has a
-    `LocaleSpan`. On `/lang` "Language check" was `en`; on `/o1` the
-    Arabic steps and the English "Before o1", outside the override, were
-    `ar`; after Back "Language check" was `ar`. What TalkBack does with a
-    `LocaleSpan` (which voice it chooses) was not measured; its log shows
-    the text only.
-  - iOS (`ios.txt`, "LANG"): VoiceOver read the English button of `/lang`
-    "Open o1 Button" at first, and "Open o1 زر" ("button" in Arabic)
-    after `/o1` had been opened and closed. Inside the override VoiceOver
-    says a button's role in Arabic too ("السابق زر", `ios-round1.txt`).
-    On S17's example screens with the override, VoiceOver read the
-    screen's own English title and "Example" heading with "عنوان", Arabic
-    for heading, where the screen with no override has "Heading"
-    (`docs/evidence/S17/voiceover-ios.md`; asserted by the S17 iOS
-    VoiceOver test).
-- Effect: in an app in one language with a part in another, from the
-  moment that part is first shown every screen of the app is marked as
-  being in the other language: on iOS VoiceOver says roles in it, on the
-  web the page's language is wrong, and on Android every node carries it.
-  In this app, opening S17's `good-locale`, `good-number`,
-  `bad-fixed-direction`, or `bad-number-mixed` does that to the screens
-  shown after it: measured for the screen under it after Back, and
-  nothing in the source sets it back before the app is started again.
-- Workaround: none found in the SDK for a part of an app. An app in one
-  right-to-left language sets its locale once, in `MaterialApp`, and has
-  no override; then the application's locale is the app's own.
-- How to read this entry: Flutter has not yet kept a subtree's locale to
-  its subtree.
-- Upstream issue: not searched yet (D25).
-
-## FL-372
 
 **Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS.**
 

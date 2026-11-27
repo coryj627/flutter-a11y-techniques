@@ -118,7 +118,7 @@ final class ProbeS17UITests: XCTestCase {
 
   /// The English `/lang` screen read by VoiceOver before and after `/o1`,
   /// with its Arabic `Localizations.override`, has been shown and closed in
-  /// the same launch (FL-371: the application's locale, which iOS gives
+  /// the same launch (S16's FL-360: the application's locale, which iOS gives
   /// every element with no locale of its own as its language).
   func testLang() throws {
     #if compiler(>=6.4)

@@ -47,29 +47,38 @@ export const PREVIOUS = 'السابق';
 export const NEXT = 'التالي';
 export const HELP_TEXT = 'للمساعدة اتصل على';
 export const PHONE = '+1 555 0100';
+/** The note above every example with the Arabic override (FL-360, S16). */
+export const ARABIC_NOTE = 'Once opened, the app reads as Arabic until restarted.';
 const COUNTS = ['Previous: 0', 'Next: 0'];
 
 // slug -> everything VoiceOver speaks (web_tests/vo/s17_text_direction_rtl_vo.spec.js,
 // which judges each walk against it; kept here so that the web tree spec
-// can judge the committed transcripts with it too) after the "Example"
+// can judge the committed transcript with it too) after the "Example"
 // heading, to the end of the screen, in order, one entry for each element
-// its cursor stops on. Written from the document's order (the web tree
-// spec's ORDERS) before any recording: VoiceOver on the web reads the
-// document's order (S11's recordings), and reads a button as its name and
-// then "button" (S11, C18).
+// its cursor stops on.
+//
+// PREDICTIONS, not yet heard: written from the document's order (the web
+// tree spec's ORDERS) before any recording, with the role words VoiceOver
+// used in S11's and C18's recordings ("button" after the name, "heading
+// level n" before it). On a screen with the Arabic override the whole page
+// is lang="ar" (FL-360, S16), and VoiceOver on iOS said roles in Arabic
+// there ("زر", "عنوان"), so the role words, and the title's, may differ on
+// the web too. The first recording is to be read against these lists, and
+// they are to be corrected from it, never the other way round.
 export const EXPECTED_STOPS = {
-  // Right to left: step 1 first, then "Previous", then "Next".
-  'good-locale': [...STEPS, `${PREVIOUS} button`, `${NEXT} button`, ...COUNTS],
-  // The sentence, then the number, two elements.
-  'good-number': [HELP_TEXT, PHONE],
+  // The note; right to left: step 1 first, then "Previous", then "Next".
+  'good-locale': [ARABIC_NOTE, ...STEPS, `${PREVIOUS} button`, `${NEXT} button`, ...COUNTS],
+  // The note; the sentence, then the number, two elements.
+  'good-number': [ARABIC_NOTE, HELP_TEXT, PHONE],
   // Bad examples: the defect must be audible where the web shows it.
-  // Read from the left: 3, 2, 1, and "Next" before "Previous" (FL-370).
+  // No override, no note. Read from the left: 3, 2, 1, and "Next" before
+  // "Previous" (FL-370).
   'bad-directionality-only': [...[...STEPS].reverse(), `${NEXT} button`, `${PREVIOUS} button`, ...COUNTS],
-  // Step 1 drawn on the left, read last.
-  'bad-fixed-direction': [...[...STEPS].reverse(), `${PREVIOUS} button`, `${NEXT} button`, ...COUNTS],
-  // One element, the text in its logical order: the defect is in how it is
-  // drawn, which a screen reader does not show (spec, section 3).
-  'bad-number-mixed': [`${HELP_TEXT} ${PHONE}`],
+  // The note; step 1 drawn on the left, read last.
+  'bad-fixed-direction': [ARABIC_NOTE, ...[...STEPS].reverse(), `${PREVIOUS} button`, `${NEXT} button`, ...COUNTS],
+  // The note; one element, the text in its logical order: the defect is in
+  // how it is drawn, which a screen reader does not show (spec, section 3).
+  'bad-number-mixed': [ARABIC_NOTE, `${HELP_TEXT} ${PHONE}`],
 };
 
 /** The stops VoiceOver reads above the "Example" heading of `slug`'s screen. */
@@ -244,4 +253,88 @@ export async function runWalks(walkOnce, judge, { tries = 3, log = () => {} } = 
     if (judged.verdict !== 'incomplete') return { ...judged, walks: walk };
   }
   return { ...judged, walks: tries };
+}
+
+/** The browsers the web VoiceOver spec runs in. */
+export const BROWSERS = ['chromium', 'webkit'];
+
+/**
+ * Judges a committed web VoiceOver transcript again, from its recorded
+ * stops: `markdown` is docs/evidence/S17/voiceover-web.md as
+ * tool/voiceover_web.py writes it, a "## <browser>" section per browser and
+ * a row per walk, "| `<slug>-walk-<n>` | <stops, joined by " / "> (<verdict>:
+ * <reason>) |". The spec logs every walk whole, the screen's own stops and
+ * the "Example" heading included, with any VoiceOver help message that the
+ * judge left out by the cursor's position already taken out (helpAfterStop),
+ * so each row can be judged again with no positions.
+ *
+ * Every browser in BROWSERS and every slug in EXPECTED_STOPS must have its
+ * walks numbered 1, 2, ... with no gap and no row twice, at most three;
+ * every walk but the last must be recorded "incomplete" and must not judge
+ * "complete" again, and the last must be recorded and judge "complete".
+ * A row in a browser section that is not a walk row of that form, a row
+ * for an unknown slug or browser, a duplicate row, and a missing browser
+ * and slug pair are each a reason to fail. Returns `{ ok, reasons }`.
+ */
+export function judgeTranscript(markdown) {
+  const reasons = [];
+  const walks = new Map();
+  let browser = null;
+  for (const line of markdown.split('\n')) {
+    const section = /^## (\S+)$/.exec(line);
+    if (section) {
+      browser = section[1];
+      if (!BROWSERS.includes(browser)) reasons.push(`unknown browser section "${browser}"`);
+      continue;
+    }
+    if (!line.startsWith('| `')) continue;
+    if (browser === null || !BROWSERS.includes(browser)) {
+      reasons.push(`a walk row outside a known browser's section: ${line}`);
+      continue;
+    }
+    const row = /^\| `([a-z0-9-]+)-walk-(\d+)` \| (.*) \((complete|wrong|incomplete): ([^()]*)\) \|$/.exec(line);
+    if (!row) {
+      reasons.push(`a malformed row in ${browser}: ${line}`);
+      continue;
+    }
+    const [, slug, n, shown, recorded] = row;
+    if (!(slug in EXPECTED_STOPS)) {
+      reasons.push(`an unknown example in ${browser}: ${slug}`);
+      continue;
+    }
+    const key = `${browser} ${slug}`;
+    if (!walks.has(key)) walks.set(key, new Map());
+    const byNumber = walks.get(key);
+    if (byNumber.has(Number(n))) {
+      reasons.push(`${key}: walk ${n} is in the transcript twice`);
+      continue;
+    }
+    const stops = shown === '(nothing)' ? [] : shown.split(' / ');
+    byNumber.set(Number(n), { recorded, stops });
+  }
+  for (const b of BROWSERS) {
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      const key = `${b} ${slug}`;
+      const byNumber = walks.get(key);
+      if (!byNumber) {
+        reasons.push(`${key}: no walk in the transcript`);
+        continue;
+      }
+      const numbers = [...byNumber.keys()].sort((x, y) => x - y);
+      if (numbers.length > 3 || numbers.some((n, i) => n !== i + 1)) {
+        reasons.push(`${key}: walks ${numbers.join(', ')} are not 1 to at most 3 with no gap`);
+        continue;
+      }
+      numbers.forEach((n, i) => {
+        const { recorded, stops } = byNumber.get(n);
+        const last = i === numbers.length - 1;
+        const verdict = judgeExampleWalk(stops, true, EXPECTED_STOPS[slug], screenStops(slug)).verdict;
+        const want = last ? 'complete' : 'incomplete';
+        if (recorded !== want) reasons.push(`${key}: walk ${n} was recorded "${recorded}", not "${want}"`);
+        if (last && verdict !== 'complete') reasons.push(`${key}: walk ${n} judges "${verdict}" again`);
+        if (!last && verdict === 'complete') reasons.push(`${key}: walk ${n} judges "complete", and another walk followed it`);
+      });
+    }
+  }
+  return { ok: reasons.length === 0, reasons };
 }

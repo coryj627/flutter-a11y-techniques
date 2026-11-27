@@ -290,7 +290,7 @@ void main() {
         ) async {
           final handle = tester.ensureSemantics();
           await _openAt(tester, 'good-locale', size, textScale: scale);
-          expect(_reading(tester), _meant);
+          expect(_reading(tester), [arabicNote, ..._meant]);
           // Mirrored: step 1 on the right, then 2, then 3; "Previous" on the
           // right of "Next".
           expect(_left(tester, steps[0]), greaterThan(_left(tester, steps[1])));
@@ -342,7 +342,7 @@ void main() {
         'left of the sentence', (tester) async {
       final handle = tester.ensureSemantics();
       await _open(tester, 'good-number');
-      expect(_reading(tester), [helpText, phoneNumber]);
+      expect(_reading(tester), [arabicNote, helpText, phoneNumber]);
       final number = tester.getSemantics(find.text(phoneNumber));
       expect(number.textDirection, TextDirection.ltr);
       expect(
@@ -487,7 +487,9 @@ void main() {
             _left(tester, previousLabel),
             greaterThan(_left(tester, nextLabel)),
           );
-          final read = _reading(tester);
+          final all = _reading(tester);
+          expect(all.first, arabicNote);
+          final read = all.sublist(1);
           expect(read, [...steps.reversed, _previous, _next, ..._counts]);
           expect(read, isNot(_meant));
           expect(read.toSet(), _meant.toSet(), reason: 'every part is read');
@@ -541,7 +543,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await _open(tester, 'bad-number-mixed');
       const text = '$helpText $phoneNumber';
-      expect(_reading(tester), [text]);
+      expect(_reading(tester), [arabicNote, text]);
       final at = _drawnAt(tester, text, ['555', '0100']);
       expect(
         at['0100'],
