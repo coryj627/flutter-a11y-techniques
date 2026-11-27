@@ -93,10 +93,18 @@ labels are written `<U+xxxx>` in every file):
   fixture (`ios-<id>.png`, scaled down); `testLang`, VoiceOver's walk of
   `/lang`, then of `/o1` opened from it, then of `/lang` after Back.
 
-After the examples were built, S17's Android suite was run once at CI's
-screen size, 320 by 640 at 160 dpi, by `android_320x640.sh.txt`: every
-test passed and `talkBackWalk` was skipped (TalkBack off), and the size
-and density were set back (`android_320x640.txt`).
+After the examples were built, S17's Android suite was run at CI's
+screen size, 320 by 640 at 160 dpi, by `android_320x640.sh.txt`, which
+sets the size and density back afterwards. The first run passed. After
+the note was added above the Arabic examples (the review), the second
+failed one test, `tabGoesRightToLeftInEveryPagerAndShiftTabGoesBack`:
+with keyboard focus on `bad-directionality-only`'s Next, a second node
+with an empty identifier and no name was focused too
+(`android_320x640_round2_fail.txt`). The test now leaves out a focused
+node with neither a name nor an identifier, an empty identifier counting
+as none, as S06's does; the third run passed, `talkBackWalk` skipped
+(TalkBack off) (`android_320x640.txt`). What that node was was not
+found.
 
 ## What was found
 

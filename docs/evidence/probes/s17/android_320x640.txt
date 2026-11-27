@@ -14,8 +14,8 @@ Pixel_10a(AVD) - 17 Tests 1/8 completed. (0 skipped) (0 failed)
 Pixel_10a(AVD) - 17 Tests 2/8 completed. (0 skipped) (0 failed)
 Pixel_10a(AVD) - 17 Tests 3/8 completed. (0 skipped) (0 failed)
 Pixel_10a(AVD) - 17 Tests 4/8 completed. (0 skipped) (0 failed)
-Pixel_10a(AVD) - 17 Tests 5/8 completed. (0 skipped) (0 failed)
+Pixel_10a(AVD) - 17 Tests 6/8 completed. (0 skipped) (0 failed)
 dev.fluttera11y.flutter_a11y_techniques.S17TextDirectionRtlTest > talkBackWalk[Pixel_10a(AVD) - 17] SKIPPED 
-BUILD SUCCESSFUL in 2m 32s
+BUILD SUCCESSFUL in 2m 28s
 Physical size: 1080x2424
 Physical density: 420

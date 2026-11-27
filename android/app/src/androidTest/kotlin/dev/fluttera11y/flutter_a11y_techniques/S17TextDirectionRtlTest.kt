@@ -153,9 +153,15 @@ class S17TextDirectionRtlTest : TechniqueTest("S17") {
 
     private fun left(name: String): Int = Rect().also { named(name).getBoundsInScreen(it) }.left
 
-    /** The control with keyboard focus: "back", "previous", "next", or "none". */
+    /**
+     * The control with keyboard focus: "back", "previous", "next", or "none".
+     * A focused node with neither a name nor an identifier is not a control
+     * and is left out; Flutter gives some nodes an empty identifier (S06),
+     * which counts as none. At CI's 320 by 640 one such node was focused
+     * beside the button (docs/evidence/probes/s17/android_320x640_round2_fail.txt).
+     */
     private fun stop(slug: String): String {
-        val focused = all().filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+        val focused = all().filter { it.isFocused && (!it.viewIdResourceName.isNullOrEmpty() || it.name().isNotEmpty()) }
         if (focused.isEmpty()) return "none"
         assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
         val node = focused.single()
