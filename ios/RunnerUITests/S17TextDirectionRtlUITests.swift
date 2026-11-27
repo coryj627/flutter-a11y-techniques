@@ -45,7 +45,7 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   static let phone = "+1 555 0100"
   static let counts = ["Previous: 0", "Next: 0"]
   /// The note above every example with the Arabic override (FL-360, S16).
-  static let note = "Once opened, the app reads as Arabic until restarted."
+  static let note = "Once opened, the app is marked as Arabic until restarted."
 
   private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     open(slug, waitingFor: element(labelled: Self.screens[slug]![0]), settle: 500_000, file: file, line: line)

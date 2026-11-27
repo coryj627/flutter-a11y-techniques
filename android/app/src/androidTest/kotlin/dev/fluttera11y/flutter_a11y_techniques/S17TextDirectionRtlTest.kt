@@ -80,7 +80,7 @@ private const val PHONE = "+1 555 0100"
 private val COUNTS = listOf("Previous: 0", "Next: 0")
 
 /** The note above every example with the Arabic override (FL-360, S16). */
-private const val NOTE = "Once opened, the app reads as Arabic until restarted."
+private const val NOTE = "Once opened, the app is marked as Arabic until restarted."
 
 /** The order meant: the steps 1, 2, 3, "Previous", "Next", then the counts. */
 private val MEANT = STEPS + listOf("$PREVIOUS | button", "$NEXT | button") + COUNTS

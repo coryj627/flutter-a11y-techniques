@@ -258,5 +258,5 @@ Text to add:
     `bad-fixed-direction`, or `bad-number-mixed` does this to the screens
     shown after it (measured for the screen under it after Back; nothing
     in the source sets it back before the app is restarted). Each of them
-    says so on screen: "Once opened, the app reads as Arabic until
+    says so on screen: "Once opened, the app is marked as Arabic until
     restarted."

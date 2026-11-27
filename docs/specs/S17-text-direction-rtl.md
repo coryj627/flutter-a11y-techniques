@@ -181,7 +181,7 @@ locale to the whole app for assistive technology and keeps it, so opening
 `good-locale`, or any example here but `bad-directionality-only`, leaves
 the app marked Arabic for assistive technology until it is restarted
 (section 8, item 2). Each of those examples says so on screen, above it:
-"Once opened, the app reads as Arabic until restarted."
+"Once opened, the app is marked as Arabic until restarted."
 
 ### Good
 
@@ -232,7 +232,7 @@ Every order is read stop by stop and compared as a whole list, from the
 first stop after the "Example" heading to the end of the screen, the two
 counts included, so a stop missing, added, or out of its place fails. In
 every example but `bad-directionality-only` the first stop after the
-heading is the note, "Once opened, the app reads as Arabic until
+heading is the note, "Once opened, the app is marked as Arabic until
 restarted.", and every order below holds it in that place (in the widget
 tests, the web, Android, TalkBack, and VoiceOver on iOS);
 `bad-directionality-only` has none.
@@ -471,7 +471,7 @@ answers has come yet.
    which the SDK-alone widget test reads in the same order; the override
    is how this catalog shows a right-to-left locale on one screen of an
    English app. Each example with the override says so on screen, above
-   it: "Once opened, the app reads as Arabic until restarted." S17's
+   it: "Once opened, the app is marked as Arabic until restarted." S17's
    requirements (sections 1 and 4) are met by `good-locale` on every
    platform, so its platforms stay "applies". Whether the catalog may ship
    such an example is the owner's call, which the principal has asked for

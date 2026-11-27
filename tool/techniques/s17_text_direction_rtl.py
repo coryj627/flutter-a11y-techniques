@@ -22,7 +22,7 @@ WEB_VO_SPEC = "s17_text_direction_rtl_vo.spec.js"
 # presses; the walk waits 5 seconds after each press.
 _STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
 _PARTS = {
-    "note": ["Once opened, the app reads as Arabic until restarted."],
+    "note": ["Once opened, the app is marked as Arabic until restarted."],
     "step-1": [_STEPS[0]],
     "step-2": [_STEPS[1]],
     "step-3": [_STEPS[2]],

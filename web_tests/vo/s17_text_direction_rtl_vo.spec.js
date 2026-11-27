@@ -24,7 +24,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
-  EXPECTED_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, witnessText,
+  EXPECTED_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, walkRowStops, witnessText,
 } from './s17_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
@@ -80,11 +80,12 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
           // and the attempt, so that judgeTranscript (s17_vo_walks.js) can
           // judge the committed transcript again from it. A help message
           // the judge left out by the cursor's position is taken out here
-          // too, so the row judges the same with no positions. The end
+          // too, so the row judges the same with no positions, and an
+          // unresolved unchanged read is shown in its place. The end
           // witness, when one was read, is its own row.
-          const kept = stops.filter((_, i) => !helpAfterStop(stops, current.positions, i));
+          const kept = walkRowStops(current);
           const shown = kept.join(' / ') || '(nothing)';
-          const left = stops.length - kept.length;
+          const left = stops.filter((_, i) => helpAfterStop(stops, current.positions, i)).length;
           const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
           console.log(`S17VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
           if (current.witness) {
