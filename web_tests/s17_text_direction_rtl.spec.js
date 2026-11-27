@@ -476,17 +476,14 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
 // The committed web VoiceOver transcript, judged again from its recorded
 // stops and end witnesses (judgeTranscript in s17_vo_walks.js), and that
 // judge and the walk's end witness (collectWalk) on made-up transcripts and
-// screens. The recording of 2026-11-27 (the principal's) was made before
-// the walk had its end witness, so it has no end rows and cannot pass the
-// present judge; the test skips until the principal records again.
+// screens. The committed recording (the principal's, 2026-11-27, the second
+// that day, with the end witness) read every example on its first walk, in
+// Chromium and WebKit, each with its end row.
 const TRANSCRIPT = new URL('../docs/evidence/S17/voiceover-web.md', import.meta.url);
 
 test('the committed web VoiceOver transcript (docs/evidence/S17/voiceover-web.md) judges complete for every browser and example', () => {
   expect(existsSync(TRANSCRIPT), 'the transcript is committed').toBe(true);
-  const text = readFileSync(TRANSCRIPT, 'utf8');
-  test.skip(!/-walk-\d+-end` \|/.test(text),
-    'the committed recording (2026-11-27) was made before the end witness; it is to be recorded again');
-  const { ok, reasons } = judgeTranscript(text);
+  const { ok, reasons } = judgeTranscript(readFileSync(TRANSCRIPT, 'utf8'));
   expect(reasons).toEqual([]);
   expect(ok).toBe(true);
 });
@@ -496,7 +493,12 @@ test.describe('judgeTranscript on made-up transcripts', () => {
   const row = (slug, n, stops, verdict = 'complete', reason = 'the whole screen, every stop in its place') =>
     `| \`${slug}-walk-${n}\` | ${stops.join(' / ') || '(nothing)'} (${verdict}: ${reason}) |`;
   const whole = (slug) => [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
-  const witnessOf = (stops, { back = stops.at(-2), forward = stops.at(-1), backAt = 'b', forwardAt = 'f' } = {}) =>
+  // Positions as cursorBounds gives them, with spaces and commas, as in the
+  // recordings (an earlier form of the judge took them as one word, and
+  // read every recorded end row as malformed).
+  const AT_BACK = '318, 411, 1011, 431';
+  const AT_FORWARD = '318, 439, 1000, 459';
+  const witnessOf = (stops, { back = stops.at(-2), forward = stops.at(-1), backAt = AT_BACK, forwardAt = AT_FORWARD } = {}) =>
     ({ back: { phrase: back, position: backAt }, forward: { phrase: forward, position: forwardAt } });
   const end = (slug, n, opts) => endRow(slug, n, witnessOf(whole(slug), opts));
   const section = (browser, rows) => [`## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows, ''];
@@ -548,7 +550,7 @@ test.describe('judgeTranscript on made-up transcripts', () => {
       ['an end witness whose move forward read another stop', doc(
         [row(first, 1, whole(first)), end(first, 1, { forward: whole(first).at(-2) }), ...others], rightRows()), false],
       ['an end witness read at one position both ways (a frozen capture)', doc(
-        [row(first, 1, whole(first)), end(first, 1, { backAt: 'f' }), ...others], rightRows()), false],
+        [row(first, 1, whole(first)), end(first, 1, { backAt: AT_FORWARD }), ...others], rightRows()), false],
       ['an end witness for a walk that was not the last', doc(
         [row(first, 1, short(first), 'incomplete', 'x'), end(first, 1), row(first, 2, whole(first)), end(first, 2), ...others],
         rightRows()), false],

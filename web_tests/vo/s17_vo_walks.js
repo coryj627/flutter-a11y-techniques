@@ -299,7 +299,9 @@ export function judgeTranscript(markdown) {
       reasons.push(`a walk row outside a known browser's section: ${line}`);
       continue;
     }
-    const end = /^\| `([a-z0-9-]+)-walk-(\d+)-end` \| back "(.*)" at (\S+) \/ forward "(.*)" at (\S+) \|$/.exec(line);
+    // A position is the cursor's bounds as cursorBounds gives them,
+    // "318, 411, 1011, 431": it holds spaces and commas, never a quote.
+    const end = /^\| `([a-z0-9-]+)-walk-(\d+)-end` \| back "(.*?)" at ([^"|]+?) \/ forward "(.*)" at ([^"|]+?) \|$/.exec(line);
     if (end) {
       const [, slug, n, back, backAt, forward, forwardAt] = end;
       const key = `${browser} ${slug} ${n}`;
