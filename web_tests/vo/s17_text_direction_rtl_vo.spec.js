@@ -24,7 +24,8 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
-  EXPECTED_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, walkRowStops, witnessText,
+  EXPECTED_STOPS, NO_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, unresolvedText,
+  walkRowStops, witnessText,
 } from './s17_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
@@ -75,22 +76,24 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
       () => judgeCollectedWalk(current, expected, screenStops(slug)),
       {
         log: (walk, stops, judged) => {
-          // Every walk is shown whole, the screen's title, its lines, and
-          // the "Example" heading included, with the browser, the example,
-          // and the attempt, so that judgeTranscript (s17_vo_walks.js) can
-          // judge the committed transcript again from it. A help message
-          // the judge left out by the cursor's position is taken out here
-          // too, so the row judges the same with no positions, and an
-          // unresolved unchanged read is shown in its place. The end
-          // witness, when one was read, is its own row.
-          const kept = walkRowStops(current);
-          const shown = kept.join(' / ') || '(nothing)';
+          // Every try is logged whole, the screen's own stops included, as
+          // S12's spec logs it, so that the transcript keeps each walk's
+          // identity: its browser, its example, its try, and the title,
+          // description, and heading it read. A help message the judge
+          // left out by the cursor's position is taken out of the row
+          // (walkRowStops), an empty phrase is written "(empty)", and a walk
+          // with no stops "(nothing)". A walk that read its end witness
+          // logs it on a row of its own, `<slug>-walk-<n>-end`, and every
+          // walk logs its unresolved reads, `<slug>-walk-<n>-unresolved`
+          // ("none" or each). judgeTranscript in s17_vo_walks.js reads them
+          // back, and web_tests/s17_text_direction_rtl.spec.js judges the
+          // committed transcript again from these rows alone.
+          const shown = walkRowStops(current).join(' / ') || NO_STOPS;
           const left = stops.filter((_, i) => helpAfterStop(stops, current.positions, i)).length;
           const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
           console.log(`S17VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason}${note})`);
-          if (current.witness) {
-            console.log(`S17VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(current.witness)}`);
-          }
+          if (current.witness) console.log(`S17VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(current.witness)}`);
+          console.log(`S17VO ${browserName} ${slug}-walk-${walk}-unresolved | ${unresolvedText(current.unresolved)}`);
         },
       });
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
