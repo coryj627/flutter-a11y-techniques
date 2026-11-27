@@ -156,7 +156,7 @@ Steps are written 1, 2, 3 for "١ اختر", "٢ ادفع", "٣ استلم"; P i
   VoiceOver on iOS "السابق زر", the role in Arabic, inside an Arabic
   locale (o1, o3, o4, o5, o7), and "السابق Button" where there is none
   (o2, o6) (`ios-round1.txt`).
-- **Locales** (FL-371). Android (`android-tree.txt`): every node's
+- **Locales** (S16's FL-360). Android (`android-tree.txt`): every node's
   content description carries a `LocaleSpan`; inside the override, `ar`;
   in o2, which has none, `en` on the Arabic steps too. The English
   "Before o1" outside the override is `ar` as well, and on `/lang` the
@@ -168,7 +168,7 @@ Steps are written 1, 2, 3 for "١ اختر", "٢ ادفع", "٣ استلم"; P i
   Back. iOS (`ios.txt`, "LANG"): VoiceOver read the English button on
   `/lang` "Open o1 Button" at first, and "Open o1 زر" after `/o1` had
   been opened and closed.
-- **No direction reaches the page** (FL-372): no element in any fixture
+- **No direction reaches the page** (FL-371): no element in any fixture
   has `dir`, `html` included (`web.txt`, "elements with dir").
 - **Mixed-direction text.** Drawn (screenshots on every platform, and the
   plain HTML pages): the number inside the Arabic text with nothing round
@@ -191,3 +191,59 @@ Steps are written 1, 2, 3 for "١ اختر", "٢ ادفع", "٣ استلم"; P i
   read in the document's order, first item first; Chromium's tree has a
   number in `bdi`, `span dir="ltr"`, or `bdo` as a text of its own after
   the sentence, and a plain one inside it (`web.txt`, "html" lines).
+
+## Extension of FL-360, to add when S16 is on main
+
+PLACEHOLDER: S16's FL-360 (`Localizations.override` sets the whole app's
+language for assistive technology, and nothing restores it; branch
+`s16-language-page-parts`) is not on main yet. It is the same finding as
+the one below, so S17 adds no entry of its own (the principal's decision,
+2026-11-27). When S16 is on main, merging main into S17 adds this text to
+FL-360, under its own "What happens" or as a paragraph headed "Seen again
+in S17", and the S17 spec, doc, and code then link to `#fl-360` where they
+now say "S16's FL-360". Until then nothing links to it.
+
+Text to add:
+
+- Seen again in S17, Flutter 3.47.5, and measured on iOS as well
+  (`docs/evidence/probes/s17/`, `/lang` and every fixture; asserted by
+  S17's web tree spec, "opening good-locale makes the whole page
+  lang="ar", and it stays after Back", with a control, an example with no
+  override; by its Android tree test,
+  `theOverrideGivesItsLocaleToTheWholeScreen`, with the same control; and
+  by its iOS VoiceOver test, which requires the Arabic role words).
+  Framework source read: `_LocalizationsState.locale`
+  (`widgets/localizations.dart`) calls
+  `PlatformDispatcher.setApplicationLocale` for every `Localizations` that
+  loads a locale, at application level or not. Engine source read: the
+  web's `FullPageEmbeddingStrategy.setLocale` (the `html` element's
+  `lang`); Android's `FlutterJNI.setApplicationLocale`,
+  `AccessibilityBridge.setLocale` and `getEffectiveLocale` (the locale of
+  every node with none of its own); iOS's
+  `PlatformViewIOS::SetApplicationLocale`,
+  `FlutterViewController.applicationLocale`, and
+  `SemanticsObject.accessibilityLanguage` (the same).
+  - Web, Chromium (`web.txt`): `html lang="en"` on the English `/lang`
+    screen; `lang="ar"` once `/o1`, with its override, had been opened;
+    still `lang="ar"` after Back. Every probe page with an override had
+    `html lang="ar"`; the two without (o2, o6), `en`.
+  - Android 17 emulator (`android-tree.txt`): every node's content
+    description has a `LocaleSpan`. On `/lang` "Language check" was `en`;
+    on `/o1` the Arabic steps and the English "Before o1", outside the
+    override, were `ar`; after Back "Language check" was `ar`. Which voice
+    TalkBack chooses for a `LocaleSpan` was not measured; its log shows the
+    text only.
+  - iOS 27.0 simulator (`ios.txt`, "LANG"): VoiceOver read the English
+    button of `/lang` "Open o1 Button" at first, and "Open o1 زر"
+    ("button" in Arabic) after `/o1` had been opened and closed. Inside
+    the override VoiceOver says a button's role in Arabic ("السابق زر",
+    `ios-round1.txt`). On S17's example screens with the override it read
+    the screen's own English title and "Example" heading with "عنوان",
+    Arabic for heading, where the screen with no override has "Heading"
+    (`docs/evidence/S17/voiceover-ios.md`).
+  - In the catalog: opening S17's `good-locale`, `good-number`,
+    `bad-fixed-direction`, or `bad-number-mixed` does this to the screens
+    shown after it (measured for the screen under it after Back; nothing
+    in the source sets it back before the app is restarted). Each of them
+    says so on screen: "Once opened, the app reads as Arabic until
+    restarted."

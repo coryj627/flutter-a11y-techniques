@@ -793,6 +793,7 @@ class S17WholeUtterances(unittest.TestCase):
     HINT = "Press select to activate"
     STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
     PREVIOUS, NEXT = "السابق", "التالي"
+    NOTE = "Once opened, the app reads as Arabic until restarted."
 
     def transcript(self):
         """The decided walk of the committed transcript: element -> fragments."""
@@ -806,7 +807,7 @@ class S17WholeUtterances(unittest.TestCase):
 
     def test_every_row_is_a_whole_utterance_row(self):
         rows = [i for i in tb.EXPECT if i.startswith("s17-")]
-        self.assertEqual(len(rows), 7 + 2 + 7 + 7 + 1)
+        self.assertEqual(len(rows), 8 + 3 + 7 + 8 + 2)
         for ident in rows:
             must, must_not = tb.EXPECT[ident]
             self.assertEqual(len(must), 1, ident)
@@ -823,41 +824,45 @@ class S17WholeUtterances(unittest.TestCase):
 
     def test_right_rows_pass(self):
         cases = [
-            ("step 1, first in good-locale", "s17-good-locale-1", [self.STEPS[0]]),
-            ("Previous with its hint", "s17-good-locale-4", [self.PREVIOUS, "Button", self.HINT]),
-            ("a count", "s17-good-locale-6", ["Previous: 0"]),
+            ("the note, first in good-locale", "s17-good-locale-1", [self.NOTE]),
+            ("step 1, after the note in good-locale", "s17-good-locale-2", [self.STEPS[0]]),
+            ("Previous with its hint", "s17-good-locale-5", [self.PREVIOUS, "Button", self.HINT]),
+            ("a count", "s17-good-locale-7", ["Previous: 0"]),
             ("step 3, first in bad-directionality-only", "s17-bad-directionality-only-1", [self.STEPS[2]]),
             ("Next, fourth in bad-directionality-only", "s17-bad-directionality-only-4",
              [self.NEXT, "Button", self.HINT]),
-            ("the number on its own", "s17-good-number-2", ["+1 555 0100"]),
-            ("the whole sentence", "s17-bad-number-mixed-1", ["للمساعدة اتصل على +1 555 0100"]),
+            ("the number on its own", "s17-good-number-3", ["+1 555 0100"]),
+            ("the whole sentence", "s17-bad-number-mixed-2", ["للمساعدة اتصل على +1 555 0100"]),
         ]
         got = [(what, tb.problems(ident, row)) for what, ident, row in cases]
         self.assertEqual(got, [(what, []) for what, _, _ in cases])
 
     def test_mutated_rows_fail(self):
         cases = [
-            ("the wrong step number", "s17-good-locale-1", [self.STEPS[1]]),
-            ("step 3 where step 1 belongs (read from the left)", "s17-good-locale-1", [self.STEPS[2]]),
+            ("the wrong step number", "s17-good-locale-2", [self.STEPS[1]]),
+            ("step 3 where step 1 belongs (read from the left)", "s17-good-locale-2", [self.STEPS[2]]),
             ("step 1 where step 3 belongs in bad-directionality-only", "s17-bad-directionality-only-1",
              [self.STEPS[0]]),
-            ("a step said twice", "s17-good-locale-2", [self.STEPS[1], self.STEPS[1]]),
-            ("a step and the next one", "s17-good-locale-2", [self.STEPS[1], self.STEPS[2]]),
-            ("a step with a role word it does not have", "s17-good-locale-3", [self.STEPS[2], "Button"]),
-            ("a step with a heading role", "s17-good-locale-3", [self.STEPS[2], "Heading"]),
-            ("Next where Previous belongs", "s17-good-locale-4", [self.NEXT, "Button", self.HINT]),
-            ("Previous with no role", "s17-good-locale-4", [self.PREVIOUS, self.HINT]),
-            ("Previous without its hint", "s17-good-locale-4", [self.PREVIOUS, "Button"]),
-            ("Previous said twice", "s17-good-locale-4",
+            ("a step said twice", "s17-good-locale-3", [self.STEPS[1], self.STEPS[1]]),
+            ("a step and the next one", "s17-good-locale-3", [self.STEPS[1], self.STEPS[2]]),
+            ("a step with a role word it does not have", "s17-good-locale-4", [self.STEPS[2], "Button"]),
+            ("a step with a heading role", "s17-good-locale-4", [self.STEPS[2], "Heading"]),
+            ("Next where Previous belongs", "s17-good-locale-5", [self.NEXT, "Button", self.HINT]),
+            ("Previous with no role", "s17-good-locale-5", [self.PREVIOUS, self.HINT]),
+            ("Previous without its hint", "s17-good-locale-5", [self.PREVIOUS, "Button"]),
+            ("Previous said twice", "s17-good-locale-5",
              [self.PREVIOUS, "Button", self.HINT, self.PREVIOUS, "Button", self.HINT]),
-            ("the hint said twice", "s17-good-locale-5", [self.NEXT, "Button", self.HINT, self.HINT]),
-            ("the hint before the role", "s17-good-locale-5", [self.NEXT, self.HINT, "Button"]),
-            ("a count with the wrong number", "s17-good-locale-7", ["Next: 1"]),
-            ("the counts swapped", "s17-good-locale-6", ["Next: 0"]),
-            ("the number with its groups in another order", "s17-good-number-2", ["0100 555 1+"]),
-            ("the number joined to the sentence", "s17-good-number-1", ["للمساعدة اتصل على +1 555 0100"]),
-            ("the sentence without the number", "s17-bad-number-mixed-1", ["للمساعدة اتصل على"]),
-            ("nothing said", "s17-good-locale-1", []),
+            ("the hint said twice", "s17-good-locale-6", [self.NEXT, "Button", self.HINT, self.HINT]),
+            ("the hint before the role", "s17-good-locale-6", [self.NEXT, self.HINT, "Button"]),
+            ("a count with the wrong number", "s17-good-locale-8", ["Next: 1"]),
+            ("the counts swapped", "s17-good-locale-7", ["Next: 0"]),
+            ("the number with its groups in another order", "s17-good-number-3", ["0100 555 1+"]),
+            ("the number joined to the sentence", "s17-good-number-2", ["للمساعدة اتصل على +1 555 0100"]),
+            ("the sentence without the number", "s17-bad-number-mixed-2", ["للمساعدة اتصل على"]),
+            ("nothing said", "s17-good-locale-2", []),
+            ("a step where the note belongs", "s17-good-locale-1", [self.STEPS[0]]),
+            ("the note where step 3 belongs in bad-directionality-only", "s17-bad-directionality-only-1",
+             [self.NOTE]),
         ]
         got = [(what, bool(tb.problems(ident, row))) for what, ident, row in cases]
         self.assertEqual(got, [(what, True) for what, _, _ in cases])
@@ -867,7 +872,7 @@ class S17WholeUtterances(unittest.TestCase):
         read: wrong on the first walk, and never walked again."""
         ok = mock.Mock(returncode=0, stdout="")
         tag = "V talkback: SpeechControllerImpl: "
-        order = [[self.STEPS[2]], [self.STEPS[1]], [self.STEPS[0]], [self.NEXT, "Button", self.HINT],
+        order = [[self.NOTE], [self.STEPS[2]], [self.STEPS[1]], [self.STEPS[0]], [self.NEXT, "Button", self.HINT],
                  [self.PREVIOUS, "Button", self.HINT], ["Previous: 0"], ["Next: 0"]]
         lines = []
         for n, row in enumerate(order, 1):

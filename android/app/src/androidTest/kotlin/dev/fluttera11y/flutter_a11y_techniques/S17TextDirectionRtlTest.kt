@@ -79,18 +79,25 @@ private const val HELP_TEXT = "للمساعدة اتصل على"
 private const val PHONE = "+1 555 0100"
 private val COUNTS = listOf("Previous: 0", "Next: 0")
 
+/** The note above every example with the Arabic override (FL-360, S16). */
+private const val NOTE = "Once opened, the app reads as Arabic until restarted."
+
 /** The order meant: the steps 1, 2, 3, "Previous", "Next", then the counts. */
 private val MEANT = STEPS + listOf("$PREVIOUS | button", "$NEXT | button") + COUNTS
 
 private val PAGERS = listOf("good-locale", "bad-directionality-only", "bad-fixed-direction")
 
-/** The orders measured on the local emulator and at CI's size, the same at both. */
+/**
+ * The orders measured on the local emulator and at CI's size, the same at
+ * both. Every example with the Arabic override starts with its note;
+ * bad-directionality-only has none.
+ */
 private val ORDERS = mapOf(
-    "good-locale" to MEANT,
+    "good-locale" to listOf(NOTE) + MEANT,
     "bad-directionality-only" to STEPS.reversed() + listOf("$NEXT | button", "$PREVIOUS | button") + COUNTS,
-    "bad-fixed-direction" to STEPS.reversed() + listOf("$PREVIOUS | button", "$NEXT | button") + COUNTS,
-    "good-number" to listOf(HELP_TEXT, PHONE),
-    "bad-number-mixed" to listOf("$HELP_TEXT $PHONE"),
+    "bad-fixed-direction" to listOf(NOTE) + STEPS.reversed() + listOf("$PREVIOUS | button", "$NEXT | button") + COUNTS,
+    "good-number" to listOf(NOTE, HELP_TEXT, PHONE),
+    "bad-number-mixed" to listOf(NOTE, "$HELP_TEXT $PHONE"),
 )
 
 @RunWith(AndroidJUnit4::class)
@@ -207,7 +214,7 @@ class S17TextDirectionRtlTest : TechniqueTest("S17") {
     @Test
     fun goodLocaleIsMirroredAndReadRightToLeft() {
         open("good-locale")
-        assertEquals(MEANT, pagerOrder("good-locale"))
+        assertEquals(ORDERS.getValue("good-locale"), pagerOrder("good-locale"))
         assertTrue("step 1 right of step 2", left(STEPS[0]) > left(STEPS[1]))
         assertTrue("step 2 right of step 3", left(STEPS[1]) > left(STEPS[2]))
         assertTrue("Previous right of Next", left(PREVIOUS) > left(NEXT))
@@ -248,7 +255,7 @@ class S17TextDirectionRtlTest : TechniqueTest("S17") {
     }
 
     /**
-     * The Arabic part of good-locale is given its locale, and (FL-371) so is
+     * The Arabic part of good-locale is given its locale, and (S16's FL-360) so is
      * the English text of the screen round it: the "Example" heading. The
      * control, a fresh launch of bad-directionality-only, which has no
      * override, gives the heading no Arabic.
@@ -351,11 +358,11 @@ class S17TextDirectionRtlTest : TechniqueTest("S17") {
  * what each must be.
  */
 private val TALKBACK_STOPS = mapOf(
-    "good-locale" to 7,
-    "good-number" to 2,
+    "good-locale" to 8,
+    "good-number" to 3,
     "bad-directionality-only" to 7,
-    "bad-fixed-direction" to 7,
-    "bad-number-mixed" to 1,
+    "bad-fixed-direction" to 8,
+    "bad-number-mixed" to 2,
 )
 
 /** Each example's title, as the app shows it in the app bar. */

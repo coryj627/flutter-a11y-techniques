@@ -44,6 +44,8 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   static let helpText = "للمساعدة اتصل على"
   static let phone = "+1 555 0100"
   static let counts = ["Previous: 0", "Next: 0"]
+  /// The note above every example with the Arabic override (FL-360, S16).
+  static let note = "Once opened, the app reads as Arabic until restarted."
 
   private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     open(slug, waitingFor: element(labelled: Self.screens[slug]![0]), settle: 500_000, file: file, line: line)
@@ -75,6 +77,7 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   func testEveryPartIsAnElementOfItsOwnAndWhereItIsDrawn() {
     for slug in Self.pagers {
       open(slug)
+      XCTAssertEqual(elements(labelled: Self.note).count, slug == "bad-directionality-only" ? 0 : 1, "\(slug): the note")
       for label in Self.steps + Self.counts {
         XCTAssertEqual(elements(labelled: label).count, 1, "\(slug): \(label)")
       }
@@ -150,21 +153,21 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   // `Directionality` alone, in English, "Button" (o2).
   static let arabicButton = "زر"
   static let speech: [(slug: String, content: [String])] = [
-    ("good-locale", steps + ["\(previous) \(arabicButton)", "\(next) \(arabicButton)"] + counts),
-    ("good-number", [helpText, phone]),
+    ("good-locale", [note] + steps + ["\(previous) \(arabicButton)", "\(next) \(arabicButton)"] + counts),
+    ("good-number", [note, helpText, phone]),
     // Bad examples: the defect must be audible where it is. From the left.
     ("bad-directionality-only", steps.reversed() + ["\(next) Button", "\(previous) Button"] + counts),
     // Step 1, drawn on the left, last.
-    ("bad-fixed-direction", steps.reversed() + ["\(previous) \(arabicButton)", "\(next) \(arabicButton)"] + counts),
+    ("bad-fixed-direction", [note] + steps.reversed() + ["\(previous) \(arabicButton)", "\(next) \(arabicButton)"] + counts),
     // One element, the text in its logical order: the defect is in how it
     // is drawn, which VoiceOver does not show.
-    ("bad-number-mixed", ["\(helpText) \(phone)"]),
+    ("bad-number-mixed", [note, "\(helpText) \(phone)"]),
   ]
 
   /// The role word VoiceOver says for a heading on `slug`'s screen. Every
   /// example but `bad-directionality-only` has an Arabic
   /// `Localizations.override`, which gives its locale to the whole app
-  /// (FL-371): VoiceOver then says the role of the screen's own English
+  /// (S16's FL-360): VoiceOver then says the role of the screen's own English
   /// headings in Arabic, "عنوان", as it says "زر" for a button (measured
   /// in the first run of this test, kept as
   /// docs/evidence/probes/s17/voiceover-ios-round1-fail.md.txt, where every

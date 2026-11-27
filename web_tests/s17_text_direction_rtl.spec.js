@@ -7,11 +7,12 @@
 // attributes Flutter writes; and the VoiceOver judge on made-up walks.
 // Spec: docs/specs/S17-text-direction-rtl.md. Runs against the release
 // build in build/web.
+import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
-  EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
-  helpRole, judgeExampleWalk, runWalks, screenStops, spokenRole,
+  ARABIC_NOTE, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
+  helpRole, judgeExampleWalk, judgeTranscript, runWalks, screenStops, spokenRole,
 } from './vo/s17_vo_walks.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
@@ -26,14 +27,18 @@ const MEANT = [...STEPS, `button ${PREVIOUS}`, `button ${NEXT}`, ...COUNTS];
 const REVERSED = [...STEPS].reverse();
 
 // The orders measured, the same at both window sizes: each part has its
-// own third of the row, so the order does not change with the width.
+// own third of the row, so the order does not change with the width. Every
+// example with the Arabic override starts with its note (ARABIC_NOTE);
+// bad-directionality-only has no override and no note.
 const ORDERS = {
-  'good-locale': MEANT,
-  'good-number': [HELP_TEXT, PHONE],
+  'good-locale': [ARABIC_NOTE, ...MEANT],
+  'good-number': [ARABIC_NOTE, HELP_TEXT, PHONE],
   'bad-directionality-only': [...REVERSED, `button ${NEXT}`, `button ${PREVIOUS}`, ...COUNTS],
-  'bad-fixed-direction': [...REVERSED, `button ${PREVIOUS}`, `button ${NEXT}`, ...COUNTS],
-  'bad-number-mixed': [`${HELP_TEXT} ${PHONE}`],
+  'bad-fixed-direction': [ARABIC_NOTE, ...REVERSED, `button ${PREVIOUS}`, `button ${NEXT}`, ...COUNTS],
+  'bad-number-mixed': [ARABIC_NOTE, `${HELP_TEXT} ${PHONE}`],
 };
+/** An order without the note, if it starts with one. */
+const withoutNote = (order) => (order[0] === ARABIC_NOTE ? order.slice(1) : order);
 
 const SIZES = { wide: { width: 1280, height: 720 }, phone: { width: 320, height: 640 } };
 
@@ -152,9 +157,9 @@ test.describe('the reading order', () => {
   }
 
   test('good-locale is read in the order meant; the bad pagers are not, every part read, step 1 after step 2', () => {
-    expect(ORDERS['good-locale']).toEqual(MEANT);
+    expect(withoutNote(ORDERS['good-locale'])).toEqual(MEANT);
     for (const slug of ['bad-directionality-only', 'bad-fixed-direction']) {
-      const order = ORDERS[slug];
+      const order = withoutNote(ORDERS[slug]);
       expect(order, slug).not.toEqual(MEANT);
       expect([...order].sort(), `${slug}: every part is read`).toEqual([...MEANT].sort());
       expect(order.indexOf(STEPS[0]), slug).toBeGreaterThan(order.indexOf(STEPS[1]));
@@ -263,7 +268,7 @@ test.describe('the number', () => {
 });
 
 test.describe('direction and language in the page', () => {
-  // FL-372: Flutter writes no dir attribute, on any element, in any
+  // FL-371: Flutter writes no dir attribute, on any element, in any
   // example; the text direction it holds for each node reaches nothing.
   for (const slug of all) {
     test(`${slug}: no element of the page has a dir attribute`, async ({ page }) => {
@@ -279,14 +284,14 @@ test.describe('direction and language in the page', () => {
     expect(await langOf(page.getByText(STEPS[0], { exact: true }))).toBe('ar');
     expect(await langOf(byId(page, 's17-good-locale-previous'))).toBe('ar');
     // The screen's own Example heading is outside the override; its lang is
-    // the page's, which FL-371 has made "ar" too (the next test).
+    // the page's, which S16's FL-360 has made "ar" too (the next test).
     expect(await langOf(exampleHeading(page))).not.toBe(null);
   });
 
-  // FL-371: a Localizations.override sets the language of the whole page,
+  // S16's FL-360: a Localizations.override sets the language of the whole page,
   // and it stays after the screen has closed. The witness that the screen
   // opened and closed is its own heading and the technique page's.
-  test('opening good-locale makes the whole page lang="ar", and it stays after Back (FL-371)', async ({ page }) => {
+  test('opening good-locale makes the whole page lang="ar", and it stays after Back (S16\'s FL-360)', async ({ page }) => {
     await page.goto('about:blank');
     await page.goto('/#/t/S17');
     await expect(page.getByRole('heading', { name: 'Text direction and RTL layout', exact: true, level: 1 })).toBeVisible();
@@ -391,15 +396,15 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       ['a heading\'s help after the title, at its position: left out', afterTitle, at(afterTitle, [1]), 'complete'],
       ['"heading" help with no level after the title, at its position: left out',
         afterTitle.map((s) => (s === HELP ? HEADING_HELP : s)), at(afterTitle, [1]), 'complete'],
-      ['a button\'s help after "السابق button", at its position: left out', mid(4, BUTTON_HELP), at(mid(4, BUTTON_HELP), [atStop(4)]), 'complete'],
-      ['a button\'s help after "التالي button", at its position: left out', mid(5, BUTTON_HELP), at(mid(5, BUTTON_HELP), [atStop(5)]), 'complete'],
+      ['a button\'s help after "السابق button", at its position: left out', mid(5, BUTTON_HELP), at(mid(5, BUTTON_HELP), [atStop(5)]), 'complete'],
+      ['a button\'s help after "التالي button", at its position: left out', mid(6, BUTTON_HELP), at(mid(6, BUTTON_HELP), [atStop(6)]), 'complete'],
       ['a button\'s help after the last stop, a count, at its position: fails', [...whole, BUTTON_HELP], at([...whole, BUTTON_HELP], [n]), 'wrong'],
       ['help at a new position after the whole screen: fails', [...whole, HELP], at([...whole, HELP]), 'wrong'],
       ['a text field\'s help at a new position: fails', [...whole, TEXT_FIELD_HELP], at([...whole, TEXT_FIELD_HELP]), 'wrong'],
       ['a button\'s help at a new position in the middle: fails', mid(4, BUTTON_HELP), at(mid(4, BUTTON_HELP)), 'wrong'],
-      ['a list\'s help after a button, at its position: fails', mid(4, LIST_HELP), at(mid(4, LIST_HELP), [atStop(4)]), 'wrong'],
-      ['a button\'s help after a step, a text, at its position: fails', mid(1, BUTTON_HELP), at(mid(1, BUTTON_HELP), [atStop(1)]), 'wrong'],
-      ['a heading\'s help after a button, at its position: fails', mid(5, HELP), at(mid(5, HELP), [atStop(5)]), 'wrong'],
+      ['a list\'s help after a button, at its position: fails', mid(5, LIST_HELP), at(mid(5, LIST_HELP), [atStop(5)]), 'wrong'],
+      ['a button\'s help after a step, a text, at its position: fails', mid(2, BUTTON_HELP), at(mid(2, BUTTON_HELP), [atStop(2)]), 'wrong'],
+      ['a heading\'s help after a button, at its position: fails', mid(6, HELP), at(mid(6, HELP), [atStop(6)]), 'wrong'],
       ['help in place of an expected stop: fails', screen(...expected.slice(0, 3), BUTTON_HELP, ...expected.slice(4)),
         at(screen(...expected.slice(0, 3), BUTTON_HELP, ...expected.slice(4))), 'wrong'],
       ['help after an empty stop, at its position: fails', screen(...expected.slice(0, 3), '', BUTTON_HELP, ...expected.slice(4)),
@@ -464,5 +469,67 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     const logged = [];
     await runWalks(async () => list[i++], judge, { log: (n, stops, judged) => logged.push([n, judged.verdict]) });
     expect(logged).toEqual([[1, 'incomplete'], [2, 'incomplete'], [3, 'complete']]);
+  });
+});
+
+// The committed web VoiceOver transcript, judged again from its recorded
+// stops (judgeTranscript in s17_vo_walks.js), and that judge on made-up
+// transcripts. The recording is the principal's; until it is committed
+// there is nothing to judge, and the first test says so by skipping.
+const TRANSCRIPT = new URL('../docs/evidence/S17/voiceover-web.md', import.meta.url);
+
+test('the committed web VoiceOver transcript (docs/evidence/S17/voiceover-web.md) judges complete for every browser and example', () => {
+  test.skip(!existsSync(TRANSCRIPT), 'no web VoiceOver recording is committed yet');
+  const { ok, reasons } = judgeTranscript(readFileSync(TRANSCRIPT, 'utf8'));
+  expect(reasons).toEqual([]);
+  expect(ok).toBe(true);
+});
+
+test.describe('judgeTranscript on made-up transcripts', () => {
+  // A row as the VoiceOver spec logs it: the whole walk.
+  const row = (slug, n, stops, verdict = 'complete', reason = 'the whole screen, every stop in its place') =>
+    `| \`${slug}-walk-${n}\` | ${stops.join(' / ') || '(nothing)'} (${verdict}: ${reason}) |`;
+  const whole = (slug) => [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
+  const section = (browser, rows) => [`## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows, ''];
+  const rightRows = () => Object.keys(EXPECTED_STOPS).map((slug) => row(slug, 1, whole(slug)));
+  const doc = (chromium, webkit) => ['# S17: VoiceOver transcript (web)', '', ...section('chromium', chromium),
+    ...section('webkit', webkit)].join('\n');
+  const right = doc(rightRows(), rightRows());
+  const first = Object.keys(EXPECTED_STOPS)[0];
+  const short = (slug) => whole(slug).slice(0, 4);
+
+  test('each made-up transcript gets its verdict', () => {
+    const cases = [
+      ['every browser and example once, each complete', right, true],
+      ['an example walked again after a walk cut short', doc(
+        [row(first, 1, short(first), 'incomplete', 'cut short'), row(first, 2, whole(first)), ...rightRows().slice(1)],
+        rightRows()), true],
+      ['fourteen copies of one row', doc(Array(14).fill(row(first, 1, whole(first))), rightRows()), false],
+      ['a row twice', doc([...rightRows(), rightRows()[0]], rightRows()), false],
+      ['an example missing in one browser', doc(rightRows().slice(1), rightRows()), false],
+      ['a browser missing', ['## chromium', '', ...rightRows()].join('\n'), false],
+      ['an unknown example', doc([...rightRows(), row('bad-made-up', 1, whole(first))], rightRows()), false],
+      ['an unknown browser', [right, ...section('firefox', rightRows())].join('\n'), false],
+      ['a malformed row', doc([...rightRows(), '| `good-locale-walk-2` | no verdict |'], rightRows()), false],
+      ['a row with no walk number', doc([...rightRows(), `| \`${first}\` | x (complete: y) |`], rightRows()), false],
+      ['a walk recorded complete that judges wrong', doc(
+        [row(first, 1, [...screenStops(first), EXAMPLE_HEADING, ...[...EXPECTED_STOPS[first]].reverse()]), ...rightRows().slice(1)],
+        rightRows()), false],
+      ['a walk recorded wrong', doc([row(first, 1, whole(first), 'wrong', 'x'), ...rightRows().slice(1)], rightRows()), false],
+      ['a last walk recorded incomplete', doc([row(first, 1, short(first), 'incomplete', 'x'), ...rightRows().slice(1)],
+        rightRows()), false],
+      ['a gap in the walks', doc([row(first, 1, short(first), 'incomplete', 'x'), row(first, 3, whole(first)),
+        ...rightRows().slice(1)], rightRows()), false],
+      ['four walks', doc([1, 2, 3].map((n) => row(first, n, short(first), 'incomplete', 'x'))
+        .concat(row(first, 4, whole(first)), rightRows().slice(1)), rightRows()), false],
+      ['a complete walk followed by another', doc([row(first, 1, whole(first), 'incomplete', 'x'), row(first, 2, whole(first)),
+        ...rightRows().slice(1)], rightRows()), false],
+      ['the screen\'s own stops left out of a row', doc([row(first, 1, EXPECTED_STOPS[first]), ...rightRows().slice(1)],
+        rightRows()), false],
+      ['a row of nothing', doc([row(first, 1, []), ...rightRows().slice(1)], rightRows()), false],
+      ['an empty transcript', '', false],
+    ];
+    const got = cases.map(([what, markdown]) => [what, judgeTranscript(markdown).ok]);
+    expect(got).toEqual(cases.map(([what, , ok]) => [what, ok]));
   });
 });

@@ -484,7 +484,7 @@ widgets keep their own roles and behaviour, and nothing is built.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-locale` | Nothing: `Localizations.override` to Arabic with `GlobalMaterialLocalizations.delegates` round a `Row` of steps and a `Row` of `TextButton`s, each with a focus outline through its own `style` | `Localizations`, `GlobalMaterialLocalizations`, `Row`, `TextButton` | A faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1, R2, R3: Understanding 1.3.2, Flutter internationalization guide, HTML `dir` | not custom |
+| `good-locale` | Nothing: `Localizations.override` to Arabic with `GlobalMaterialLocalizations.delegates` round a `Row` of steps and a `Row` of `TextButton`s, each with a focus outline through its own `style`, under a text that says opening it marks the app Arabic (S16's FL-360) | `Localizations`, `GlobalMaterialLocalizations`, `Row`, `TextButton` | A faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1, R2, R3: Understanding 1.3.2, Flutter internationalization guide, HTML `dir` | not custom |
 | `good-number` | Nothing: the number as its own `Text(textDirection: TextDirection.ltr)` beside the Arabic text, in the same locale | `Text.textDirection` | none | R4: H34, H56, HTML `bdi` | not custom |
 
 ## S22 Semantics identifiers for testing
