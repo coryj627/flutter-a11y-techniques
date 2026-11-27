@@ -93,6 +93,11 @@ labels are written `<U+xxxx>` in every file):
   fixture (`ios-<id>.png`, scaled down); `testLang`, VoiceOver's walk of
   `/lang`, then of `/o1` opened from it, then of `/lang` after Back.
 
+After the examples were built, S17's Android suite was run once at CI's
+screen size, 320 by 640 at 160 dpi, by `android_320x640.sh.txt`: every
+test passed and `talkBackWalk` was skipped (TalkBack off), and the size
+and density were set back (`android_320x640.txt`).
+
 ## What was found
 
 Steps are written 1, 2, 3 for "١ اختر", "٢ ادفع", "٣ استلم"; P is

@@ -88,11 +88,13 @@ TALKBACK_METHOD = (
 # transcript column).
 VOICEOVER_IOS_METHOD = (
     "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
-    "end, where moving on gives the last utterance again, twice (C03's walk). "
-    "Every stop before the \"Example\" heading must be this example's own "
-    "screen (Back, its title as a heading, its lines), or the walk fails; what "
-    "is shown is everything after the heading, in the order VoiceOver moved, "
-    "and a walk that does not reach the end fails",
+    "end, where moving on gives the last utterance again, twice (C03's walk), "
+    "starting on Back. Every stop before the \"Example\" heading must be this "
+    "example's own screen (its title read as a heading, and its lines), and the "
+    "heading itself must be read with that screen's role word (\"Heading\", or "
+    "\"عنوان\" where the Arabic override's locale is the app's, FL-371), or the "
+    "walk fails; what is shown is everything after the heading, in the order "
+    "VoiceOver moved, and a walk that does not reach the end fails",
     "Spoken, in swipe order",
 )
 
