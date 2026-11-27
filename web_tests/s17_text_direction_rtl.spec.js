@@ -13,7 +13,7 @@ import { byId, technique } from './support/techniques.js';
 import {
   ARABIC_NOTE, BROWSERS, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
   collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeTranscript, positionsRow, runWalks,
-  screenStops, spokenRole, transcriptRow, unresolvedRow, walkRowStops,
+  screenStops, spokenRole, startRow, transcriptRow, unresolvedRow, walkRowStops,
 } from './vo/s17_vo_walks.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
@@ -136,8 +136,26 @@ async function counts(page, slug) {
   return { previous: await read('previous-count'), next: await read('next-count') };
 }
 
+// Polled, never read once: after a click or a key, Flutter updates the count
+// on a later frame, which on a busy machine can be seconds later. The bound
+// is 10 s (it was 3 s when one run, right after a VoiceOver recording, failed
+// once; the cause was not reproduced).
 const expectCounts = (page, slug, expected) =>
-  expect.poll(() => counts(page, slug), { timeout: 3000 }).toEqual(expected);
+  expect.poll(() => counts(page, slug), { timeout: 10000, intervals: [100, 250, 500] }).toEqual(expected);
+
+/**
+ * Waits until the button `name` of `slug` can take a click as Flutter
+ * handles one: shown, with its name, and marked `flt-tappable`, which the
+ * engine needs on the element a pointer lands on to turn the click into a
+ * tap. The click itself is then sent once, never again.
+ */
+async function readyToClick(page, slug, name) {
+  const button = byId(page, `s17-${slug}-${name}`);
+  await expect(button).toBeVisible({ timeout: 10000 });
+  await expect(button).toHaveAccessibleName(name === 'previous' ? PREVIOUS : NEXT);
+  await expect(button).toHaveAttribute('flt-tappable', /.*/, { timeout: 10000 });
+  return button;
+}
 
 const htmlLang = (page) => page.evaluate(() => document.documentElement.getAttribute('lang'));
 
@@ -224,13 +242,16 @@ test.describe('the keyboard', () => {
       test(`${slug}: a click on ${name} adds one to its own count, and to no other`, async ({ page }) => {
         await open(page, slug);
         await expectCounts(page, slug, { previous: 0, next: 0 });
-        await byId(page, `s17-${slug}-${name}`).click();
+        const button = await readyToClick(page, slug, name);
+        await button.click();
         await expectCounts(page, slug, one);
       });
 
       test(`${slug}: a click from assistive technology on ${name} adds one to its own count`, async ({ page }) => {
         await open(page, slug);
-        await byId(page, `s17-${slug}-${name}`).dispatchEvent('click');
+        await expectCounts(page, slug, { previous: 0, next: 0 });
+        const button = await readyToClick(page, slug, name);
+        await button.dispatchEvent('click');
         await expectCounts(page, slug, one);
       });
 
@@ -483,6 +504,9 @@ const pos = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
 const POS_BACK = pos(90);
 const POS_LAST = pos(91);
 const POS_OTHER = pos(92);
+// Where the walk starts: the Back button, at pos(-1).
+const BACK = 'Back button';
+const POS_START = pos(-1);
 
 test.describe('the walk ends only with a witness that the cursor is at the last stop', () => {
   const slug = 'good-number';
@@ -494,7 +518,8 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
     // 0 during the walk; 1 after the witness's move back; 2 after its move
     // forward again. The overrides apply to those two reads only.
     let witness = 0;
-    const live = () => ({ phrase: elements[at] ?? '', position: pos(at) });
+    const phraseAt = (i) => (i === -1 ? BACK : elements[i] ?? '');
+    const live = () => ({ phrase: phraseAt(at), position: pos(at) });
     return {
       next: async () => { moves++; if (witness === 1) witness = 2; if (at < elements.length - 1) at++; },
       previous: async () => { moves++; witness = 1; if (at > 0) at--; },
@@ -504,13 +529,15 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
           return frozen;
         }
         if (lose && witness === 0 && moves === lose.move) {
-          return { phrase: lose.as === 'empty' ? '' : elements[at - 1], position: pos(at - 1) };
+          // stale: the phrase and bounds before the move; empty: no phrase
+          // at the old bounds; bounds: the new phrase at the old bounds.
+          if (lose.as === 'bounds') return { phrase: phraseAt(at), position: pos(at - 1) };
+          return { phrase: lose.as === 'empty' ? '' : phraseAt(at - 1), position: pos(at - 1) };
         }
         if (witness === 1 && back) return back;
         if (witness === 2 && forward) return forward;
         return live();
       },
-      start: pos(-1),
     };
   };
   const run = (screen, max) => collectWalk({ ...screen, max });
@@ -682,6 +709,43 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
     }
   });
 
+  // S16's fourth review: with no phrase captured before the first move, a
+  // first reading at the start's bounds went to the unresolved reads
+  // whatever its words, so a wrong title read at Back's stale bounds, then
+  // the right stops and a valid witness, judged incomplete, and a clean
+  // retry passed. The start is captured now, and a new phrase is a stop at
+  // any bounds.
+  test('the start is captured, and a first reading with new words at the start\'s bounds is a stop', async () => {
+    const clean = await run(fake(exWhole));
+    expect(clean.start).toEqual({ phrase: BACK, position: POS_START });
+    const wrongFirst = await walkOf({ elements: wrongTitle, lose: { move: 1, as: 'bounds' } });
+    expect(wrongFirst.unresolved).toEqual([]);
+    expect(wrongFirst.stops).toEqual(wrongTitle);
+    expect(wrongFirst.positions[0]).toBe(POS_START);
+    expect([wrongFirst.reachedEnd, wrongFirst.problem]).toEqual([true, null]);
+    expect(judgedAs(ex, wrongFirst)).toBe('wrong');
+    // The same read, as the old collector recorded it (an unresolved read
+    // after stop 0 with the wrong title's words), is judged as a stop too.
+    const asRecorded = { ...wrongFirst, stops: wrongTitle.slice(1), positions: wrongFirst.positions.slice(1),
+      unresolved: [{ after: 0, phrase: wrongTitle[0], position: POS_START }] };
+    expect(judgedAs(ex, asRecorded)).toBe('wrong');
+    let walked = 0;
+    let latest;
+    const result = await runWalks(async () => {
+      walked++;
+      latest = walked === 1 ? wrongFirst : await run(fake(exWhole));
+      return latest;
+    }, () => judgeCollectedWalk(latest, EXPECTED_STOPS[ex], screenStops(ex)));
+    expect([result.verdict, walked]).toEqual(['wrong', 1]);
+    // The right title at the start's bounds is a stop, and the walk complete.
+    const rightFirst = await walkOf({ elements: exWhole, lose: { move: 1, as: 'bounds' } });
+    expect([rightFirst.unresolved, judgedAs(ex, rightFirst)]).toEqual([[], 'complete']);
+    // Back's own phrase again at its bounds is a lost read, a gap.
+    const stale = await walkOf({ elements: exWhole, lose: { move: 1, as: 'stale' } });
+    expect(stale.unresolved).toEqual([{ after: 0, phrase: BACK, position: POS_START }]);
+    expect(judgedAs(ex, stale)).toBe('incomplete');
+  });
+
   test('a walk exhausted at the move limit is wrong for good, and a clean walk after it does not rescue it', async () => {
     const exhausted = await run(fake(exWhole), 5);
     expect([exhausted.reachedEnd, exhausted.problem, exhausted.stops.length]).toEqual([false, null, 5]);
@@ -736,7 +800,9 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
 // named.
 test.describe('the committed web VoiceOver transcript is judged from its rows alone', () => {
   const walk = (slug) => [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
-  const LOST = [{ after: 3, phrase: EXAMPLE_HEADING, position: POS_OTHER }];
+  // An unchanged read after stop 3, the heading: its phrase and position.
+  const LOST = [{ after: 3, phrase: EXAMPLE_HEADING, position: pos(2) }];
+  const START = { phrase: BACK, position: POS_START };
   // One position per stop, the last one POS_LAST, as collectWalk records
   // them; the end witness reads the stop before the last at POS_BACK and the
   // last at POS_LAST.
@@ -744,8 +810,11 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
   const witnessOf = (stops) => ({
     back: { phrase: stops.at(-2), position: POS_BACK }, forward: { phrase: stops.at(-1), position: POS_LAST },
   });
-  const rows = (slug, n, stops, verdict, { end = witnessOf(stops), unresolved = [], positions = positionsOf(stops) } = {}) => [
+  const rows = (slug, n, stops, verdict, {
+    end = witnessOf(stops), unresolved = [], positions = positionsOf(stops), start = START,
+  } = {}) => [
     transcriptRow(slug, n, stops, verdict, 'x'),
+    ...(start ? [startRow(slug, n, start)] : []),
     ...(positions ? [positionsRow(slug, n, positions)] : []),
     ...(end ? [endRow(slug, n, end)] : []),
     ...(unresolved ? [unresolvedRow(slug, n, unresolved)] : []),
@@ -927,6 +996,42 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
         const w = walk(slugs[0]);
         t.chromium[0] = rows(slugs[0], 1, w, 'complete', { positions: w.map((_, i) => pos(i)) });
       }), false, /the end is not witnessed|judges wrong/],
+      // The start row (S16's fourth review), and unresolved rows that are
+      // not unchanged reads.
+      ['a walk with no start row', withRows((t) => {
+        t.chromium[0] = rows(slugs[0], 1, walk(slugs[0]), 'complete', { start: null });
+      }), false, /walk 1 has no start row/],
+      ['a start row twice', withRows((t) => {
+        t.webkit[4] = `${t.webkit[4]}\n${t.webkit[4].split('\n').find((l) => /-walk-\d+-start` \|/.test(l))}`;
+      }), false],
+      ['a wrong title read at the start\'s bounds, recorded as an unresolved read, then a complete walk', withRows((t) => {
+        t.chromium.splice(0, 1,
+          rows(gl, 1, glWhole.slice(1), 'incomplete', {
+            positions: positionsOf(glWhole).slice(1),
+            unresolved: [{ after: 0, phrase: screenStops('bad-fixed-direction')[0], position: POS_START }],
+          }),
+          row(gl, 2, glWhole, 'complete'));
+      }), false, /walk 1, before the last, was recorded incomplete and judges wrong/],
+      ['Back\'s phrase again at the start\'s bounds, an unresolved read, then a complete walk', withRows((t) => {
+        t.chromium.splice(0, 1,
+          rows(gl, 1, glWhole.slice(1), 'incomplete', {
+            positions: positionsOf(glWhole).slice(1), unresolved: [{ after: 0, ...START }],
+          }),
+          row(gl, 2, glWhole, 'complete'));
+      }), true],
+      ['an unresolved read with words other than the stop before it, mid-walk, then a complete walk', withRows((t) => {
+        t.chromium.splice(0, 1, row(gl, 1, glWhole, 'incomplete', true, gap(glStep, 'Extra')), row(gl, 2, glWhole, 'complete'));
+      }), false, /walk 1, before the last, was recorded incomplete and judges wrong/],
+      ['an unresolved read away from the position before it', withRows((t) => {
+        t.chromium.splice(0, 1,
+          row(gl, 1, lostStep(glWhole), 'incomplete', true, [{ after: glStep, phrase: '', position: POS_OTHER }]),
+          row(gl, 2, glWhole, 'complete'));
+      }), false, /not an unchanged one/],
+      ['an unresolved read after a stop the walk does not have', withRows((t) => {
+        t.chromium.splice(0, 1,
+          row(gl, 1, glWhole, 'incomplete', true, [{ after: glWhole.length + 1, phrase: '', position: POS_LAST }]),
+          row(gl, 2, glWhole, 'complete'));
+      }), false, /not an unchanged one/],
       // Help messages stay in the row, as captured; the positions row ties
       // them to their stop, as the walk judge did (helpAfterStop).
       ['a help message kept in the row, at the position of the button before it', withRows((t) => {
@@ -975,6 +1080,8 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
     expect(unresolved).toHaveLength(walks.length);
     const positions = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-positions` \|/.test(l));
     expect(positions).toHaveLength(walks.length);
+    const starts = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-start` \|/.test(l));
+    expect(starts).toHaveLength(walks.length);
     const ends = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-end` \|/.test(l));
     expect(ends.length).toBeGreaterThanOrEqual(BROWSERS.length * Object.keys(EXPECTED_STOPS).length);
     for (const line of ends) expect(line, line).toMatch(/ at \d+, \d+, \d+, \d+ \/ forward ".*" at \d+, \d+, \d+, \d+ \|$/);
