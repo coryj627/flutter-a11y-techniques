@@ -78,7 +78,8 @@ TALKBACK_METHOD = (
     "own \"next\", Search (Meta) and Right on a keyboard registered with the shell's `uinput` tool, "
     "once per row: `<example>-<n>` is everything TalkBack said after the n-th press, so each row "
     "shows where TalkBack moved as well as what it said, and must be exactly that part's "
-    "utterances, in order, its usage hint aside, and nothing more. Speech read from TalkBack's "
+    "utterances, in order, and nothing more: a button's name, \"Button\", and the usage hint "
+    "TalkBack gives with a keyboard attached, \"Press select to activate\". Speech read from TalkBack's "
     "verbose log. Each walk is judged whole: a wrong reading fails for good, and only a walk shown "
     "to be incomplete is walked again"
 )

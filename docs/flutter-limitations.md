@@ -5392,13 +5392,19 @@ yet), **Fixed in x.y** (verified on that version).
     "Open o1 Button" at first, and "Open o1 زر" ("button" in Arabic)
     after `/o1` had been opened and closed. Inside the override VoiceOver
     says a button's role in Arabic too ("السابق زر", `ios-round1.txt`).
+    On S17's example screens with the override, VoiceOver read the
+    screen's own English title and "Example" heading with "عنوان", Arabic
+    for heading, where the screen with no override has "Heading"
+    (`docs/evidence/S17/voiceover-ios.md`; asserted by the S17 iOS
+    VoiceOver test).
 - Effect: in an app in one language with a part in another, from the
   moment that part is first shown every screen of the app is marked as
   being in the other language: on iOS VoiceOver says roles in it, on the
   web the page's language is wrong, and on Android every node carries it.
   In this app, opening S17's `good-locale`, `good-number`,
-  `bad-fixed-direction`, or `bad-number-mixed` does that to the rest of
-  the app until it is started again.
+  `bad-fixed-direction`, or `bad-number-mixed` does that to the screens
+  shown after it: measured for the screen under it after Back, and
+  nothing in the source sets it back before the app is started again.
 - Workaround: none found in the SDK for a part of an app. An app in one
   right-to-left language sets its locale once, in `MaterialApp`, and has
   no override; then the application's locale is the app's own.
