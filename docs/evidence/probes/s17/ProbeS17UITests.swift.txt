@@ -1,0 +1,156 @@
+// S17 probe (throwaway, not committed; kept as
+// docs/evidence/probes/s17/ProbeS17UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL: the XCUITest elements from "Before <id>" to
+// "After <id>" in the order XCUITest gives them, with their frames and their
+// labels with control characters written <U+xxxx>; for the order fixtures,
+// one to three Tabs then Space, from a fresh launch each, and which button
+// the "After" line says was pressed; and with VoiceOver on, a walk with
+// moveForward from the top of the screen to the "After" line.
+import XCTest
+
+final class ProbeS17UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = ["o1", "o2", "o3", "o4", "o5", "o6", "o7", "b1", "b2", "b3", "b4", "b5", "b6", "b7"]
+
+  func esc(_ s: String) -> String {
+    var out = ""
+    for u in s.unicodeScalars {
+      let v = u.value
+      if v == 10 {
+        out += "\\n"
+      } else if (0x200E...0x200F).contains(v) || (0x202A...0x202E).contains(v)
+        || (0x2066...0x2069).contains(v) || v == 0x061C
+      {
+        out += String(format: "<U+%04X>", v)
+      } else {
+        out.unicodeScalars.append(u)
+      }
+    }
+    return out
+  }
+
+  func log(_ s: String) { print("S17PROBE \(esc(s))") }
+
+  func after(_ id: String) -> XCUIElement { app.descendants(matching: .any)["\(id)-after"] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if after(id).waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      // Every element with a label, in the order XCUITest gives them: it
+      // lists an element's children after the elements beside it (S11's
+      // probe), so the fixture's parts can come after its "After" line.
+      var order: [String] = []
+      for e in app.descendants(matching: .any).allElementsBoundByIndex {
+        let t = e.elementType
+        if t == .window || t == .application { continue }
+        let l = e.label
+        if l.isEmpty || l == id || l == "Back" { continue }
+        log("\(id) EL type=\(t.rawValue) label=\(l.debugDescription) frame=\(e.frame)")
+        order.append(l)
+      }
+      log("\(id) element order: \(order.joined(separator: " / "))")
+      if id.hasPrefix("o") {
+        for tabs in 1...3 {
+          open(id)
+          for _ in 0..<tabs {
+            app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: [])
+            usleep(900_000)
+          }
+          app.typeKey(" ", modifierFlags: [])
+          sleep(2)
+          let shown = after(id).exists ? after(id).label : "(the fixture is no longer shown)"
+          log("\(id) \(tabs) Tab(s) then Space: \(shown)")
+        }
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+      guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+      let vo = XCUIDevice.shared.voiceOverService
+      func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+      func say() -> String {
+        do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+      }
+      for id in ids {
+        open(id)
+        try vo.enable()
+        var walk: [String] = []
+        for _ in 0..<16 {
+          let s = say()
+          walk.append(s)
+          if s.hasPrefix("After \(id)") { break }
+        }
+        log("VO \(id) walk: \(walk.joined(separator: " / "))")
+        try vo.disable()
+      }
+    #else
+      throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+
+  /// A screenshot of each fixture, written where the probe's script can
+  /// collect it (the simulator's test runner can write to the Mac's files).
+  func testShots() throws {
+    let dir = "/private/tmp/claude-501/-Users-cory-dev-flutter-a11y-techniques--claude-worktrees-wave0-prep-51ac0e/18a0fc9d-6a75-4c6c-bf6e-8c96fa8f6ae7/scratchpad/s17eng/shots"
+    for id in ["o1", "o2", "o3", "b1", "b2", "b4", "b6", "b7"] {
+      open(id)
+      let png = XCUIScreen.main.screenshot().pngRepresentation
+      let path = "\(dir)/ios-\(id).png"
+      do {
+        try png.write(to: URL(fileURLWithPath: path))
+        log("shot \(path)")
+      } catch {
+        log("shot \(id) not written: \(error)")
+      }
+    }
+  }
+
+  /// The English `/lang` screen read by VoiceOver before and after `/o1`,
+  /// with its Arabic `Localizations.override`, has been shown and closed in
+  /// the same launch (FL-371: the application's locale, which iOS gives
+  /// every element with no locale of its own as its language).
+  func testLang() throws {
+    #if compiler(>=6.4)
+      guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+      let vo = XCUIDevice.shared.voiceOverService
+      func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+      func walk(_ what: String) throws {
+        try vo.enable()
+        var said: [String] = []
+        for _ in 0..<6 {
+          do { said.append(norm(try vo.moveForward().utterance)) } catch { said.append("(error \((error as NSError).code))") }
+        }
+        log("LANG \(what): \(said.joined(separator: " / "))")
+        try vo.disable()
+      }
+      for _ in 1...3 {
+        app.terminate()
+        app.open(URL(string: "fluttera11y:///lang")!)
+        if app.descendants(matching: .any)["lang-text"].waitForExistence(timeout: 30) { break }
+      }
+      sleep(1)
+      try walk("on /lang at first")
+      app.buttons["Open o1"].tap()
+      XCTAssertTrue(after("o1").waitForExistence(timeout: 20))
+      sleep(1)
+      try walk("on /o1")
+      app.buttons["Back"].firstMatch.tap()
+      XCTAssertTrue(app.descendants(matching: .any)["lang-text"].waitForExistence(timeout: 20))
+      sleep(2)
+      try walk("on /lang after Back")
+    #else
+      throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}
