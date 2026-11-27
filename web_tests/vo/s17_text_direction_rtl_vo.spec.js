@@ -15,9 +15,9 @@
 // with any expected stop not read, fails the test for good, and every try
 // is logged, so every attempt is in the transcript.
 //
-// The expected lists (EXPECTED_STOPS in s17_vo_walks.js) are predictions,
-// written from the document's order, measured by the web tree spec, before
-// any recording; the first recording is to correct them. Every walk is
+// The expected lists (EXPECTED_STOPS in s17_vo_walks.js) were written as
+// predictions from the document's order, measured by the web tree spec,
+// before any recording; the recording of 2026-11-27 read them exactly. Every walk is
 // logged whole, so that the web tree spec can judge the committed
 // transcript again (judgeTranscript).
 import { voiceOverTest as test } from '@guidepup/playwright';

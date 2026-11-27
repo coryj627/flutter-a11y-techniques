@@ -245,7 +245,7 @@ tests, the web, Android, TalkBack, and VoiceOver on iOS);
 | L3 iOS | Every step and button an element of its own, once, the buttons buttons with their names and no other button but Back; where each is drawn (mirrored, or steps left to right in `bad-fixed-direction`). `good-number`: the sentence and the number two elements, the number left of the sentence; `bad-number-mixed`: one element, none with the number alone. XCUITest's own list of elements is not checked for order: it gives an element's children after the elements beside it (S11's probe, and S17's, `ios.txt`, where the fixture's parts came after its "After" line), so the order is checked in the VoiceOver walk. For each button a tap adds one to its own count and to no other; two Tabs then Space add one to Previous's count, three to Next's, each key sent once from a fresh launch, in every pager. Shift+Tab is not sent on iOS (wave 4: keys with a modifier were unreliable on CI's iOS 26.5) |
 | L4 TalkBack | TalkBack's own order: its focus put on the "Example" heading by action, then TalkBack's "next" pressed once per row, Search and Right on the `uinput` keyboard, with a marker logged before each press and five seconds after it; each row is what TalkBack said after that press and is judged by whole utterances (`== A / B / C`, `talkback.said`): exactly the part's utterances, in order, and nothing more: a step its text; a button its text, "Button", and the keyboard's usage hint "Press select to activate", written into the row because the form lets through only "Double-tap to activate"; a count its text. So a walk in another order, a duplicated utterance, a role word a part does not have, a missing or doubled hint, or another step's number is a wrong reading (the mutation cases in `S17WholeUtterances`, `tool/test_talkback.py`). The good examples' rows are the order meant, the bad ones' the order measured. Each walk is judged whole (`walk_strictly`; S17 is in `STRICT`): a wrong reading fails for good, and only a walk shown to be incomplete is walked again, up to three walks, each in the transcript |
 | L4 VoiceOver iOS | VoiceOver's own order: every stop from the top of the screen to its end, moving with `moveForward()` (C03's walk). The walk starts on Back, so its first move reads the title. The stops before the "Example" heading must be exactly this example's own screen (the title read as a heading, the line saying which kind of example it is, and a bad example's defect line), and the heading itself must be read with this screen's role word: "Heading" in `bad-directionality-only`, and "عنوان", Arabic, in every example with the Arabic override, whose locale VoiceOver gives the whole screen (S16's FL-360; measured in the first run, `docs/evidence/probes/s17/voiceover-ios-round1-fail.md.txt`, which refused every walk because the check expected "Back Button" first and "Heading" everywhere, every example's content being right), so that a walk of another screen, or one with a missing, empty, or cut-off stop there, is not taken (the made-up walks of `testAWalkIsTakenOnlyFromItsOwnScreen`); the stops after it are compared as a whole list: `good-locale` 1, 2, 3, "السابق زر", "التالي زر", the counts; `good-number` the sentence, then the number; `bad-directionality-only` 3, 2, 1, "التالي Button", "السابق Button", the counts; `bad-fixed-direction` 3, 2, 1, "السابق زر", "التالي زر", the counts; `bad-number-mixed` the whole text. Every expected utterance is under the service's 64 characters, and the test refuses a longer one |
-| L4 VoiceOver web | VoiceOver's own order with `voiceOver.next()`, in Chromium and WebKit: every walk must read the whole screen, each stop in its place (S08's judge, copied as `web_tests/vo/s17_vo_walks.js`): the screen's title and description, the "Example" heading, then exactly the expected list, to the end of the screen. A wrong stop, a walk that reached the end with any stop not read, or any stop past the last expected one, empty or not, fails for good; a walk cut short with every stop right so far, or one with a stop read as an empty phrase and nothing wrong, is walked again, up to three walks, every try logged; the cursor's position is kept at every stop, and VoiceOver's own help message ("You are currently on ...") is left out only when it is at the position of the stop before it, that stop is a real reading, and the role it names is the role that reading was spoken with, read from where VoiceOver puts it ("heading level 1" first, "button" last; a text or a count has none), never a word of its label. That rule is tested only on made-up walks. No runner retries. Every walk is logged whole, the title, its lines, and the heading included, with the browser, the example, and the attempt, any help message the judge left out by position taken out of the log too; `judgeTranscript` (in the same file) judges the committed transcript again from those rows: every browser and example exactly once (walks 1 to at most 3, no gap, no row twice), every walk but the last recorded and judging short of complete, the last recorded and judging complete; a malformed row, an unknown example or browser, a duplicate, and a missing pair each fail. It is tested on made-up transcripts in the web tree spec (fourteen copies of one row fail, among nineteen cases), and the committed transcript is judged with it once there is one (the test skips until then). The expected lists are predictions, written from the document's order before any recording, to be corrected from the first recording, which is the principal's (section 8) |
+| L4 VoiceOver web | VoiceOver's own order with `voiceOver.next()`, in Chromium and WebKit: every walk must read the whole screen, each stop in its place (S08's judge, copied as `web_tests/vo/s17_vo_walks.js`): the screen's title and description, the "Example" heading, then exactly the expected list, to the end of the screen. A wrong stop, a walk that reached the end with any stop not read, or any stop past the last expected one, empty or not, fails for good; a walk cut short with every stop right so far, or one with a stop read as an empty phrase and nothing wrong, is walked again, up to three walks, every try logged; the cursor's position is kept at every stop, and VoiceOver's own help message ("You are currently on ...") is left out only when it is at the position of the stop before it, that stop is a real reading, and the role it names is the role that reading was spoken with, read from where VoiceOver puts it ("heading level 1" first, "button" last; a text or a count has none), never a word of its label. That rule is tested only on made-up walks. No runner retries. Every walk is logged whole, the title, its lines, and the heading included, with the browser, the example, and the attempt, any help message the judge left out by position taken out of the log too; `judgeTranscript` (in the same file) judges the committed transcript again from those rows: every browser and example exactly once (walks 1 to at most 3, no gap, no row twice), every walk but the last recorded and judging short of complete, the last recorded and judging complete; a malformed row, an unknown example or browser, a duplicate, and a missing pair each fail. It is tested on made-up transcripts in the web tree spec (fourteen copies of one row fail, among nineteen cases), and judges the committed transcript complete. The expected lists were written as predictions from the document's order before any recording; the principal's recording of 2026-11-27 read them exactly (section 7) |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -343,6 +343,21 @@ examples' tests and transcripts agree with them, section 6):
   sentence and the number, b5) joins their labels with a line break and
   U+202A ... U+202C round the number (read in the source,
   `_concatAttributedString`; the SDK-alone widget test).
+- **VoiceOver on the web read every example in the document's order**
+  (`docs/evidence/S17/voiceover-web.md`, recorded by the principal on
+  2026-11-27, in Chromium and Playwright's WebKit): `good-locale` 1, 2, 3,
+  "السابق button", "التالي button", the counts; `bad-directionality-only`
+  3, 2, 1, "التالي button", "السابق button"; `bad-fixed-direction` 3, 2, 1,
+  then Previous and Next; `good-number` the sentence, then the number;
+  `bad-number-mixed` the whole text, "+1 555 0100" in it. Each walk was
+  complete on its first try, in both browsers, with no help message and no
+  stop read as an empty phrase, so the rule for help is still tested only
+  on made-up walks. The role words were English ("button", "heading level
+  1", "heading level 2") on every screen, although the page is
+  `lang="ar"` after the override (S16's FL-360), where VoiceOver on iOS
+  said them in Arabic. That is what VoiceOver's last phrase held; which
+  voice spoke it was not measured. The note was read before the Arabic
+  part on every screen with the override.
 - **The Android suite passed at CI's size** (320 by 640 at 160 dpi), at
   the third run: the second, after the note was added, failed the Tab test
   once, with a node with an empty identifier and no name focused beside
@@ -385,8 +400,7 @@ Skips and what they give up, in the tests:
   number's groups' boxes); the device layers see the text, not its
   drawing, and the probe's screenshots are the evidence there.
 
-**Not done yet.** A web VoiceOver recording (the principal's, section 8);
-an app whose whole locale is right to left, set in `MaterialApp`, on a
+**Not done yet.** an app whose whole locale is right to left, set in `MaterialApp`, on a
 device (widget tests only); Hebrew and the other right-to-left languages;
 text fields, where the caret and the selection move in the text's
 direction; scrolling and lists in right-to-left, and a `PageView`, whose
@@ -453,14 +467,9 @@ answers has come yet.
    it sorts a part right to left without a locale (o6), but it is
    documented as the reading direction of a label, so using it for an
    order would be a mechanism of the project's own. FL-370 records it.
-6. **The web VoiceOver recording** is ready to run
-   (`python3 tool/voiceover_web.py S17`); the principal runs it. Its
-   expected lists are predictions (`web_tests/vo/s17_vo_walks.js`):
-   written from the document's order with English role words, before any
-   recording. VoiceOver on iOS said roles in Arabic where the locale is
-   Arabic, and after the override the whole web page is `lang="ar"`, so
-   VoiceOver on the web may say them in Arabic too; the lists are to be
-   corrected from the first recording.
+6. **The web VoiceOver recording** was made by the principal on
+   2026-11-27 (`docs/evidence/S17/voiceover-web.md`), with the expected
+   lists as written before it, as predictions; it passed (section 7).
 
 ## 9. What is handed on
 
