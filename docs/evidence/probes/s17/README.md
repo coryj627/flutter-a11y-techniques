@@ -130,9 +130,10 @@ Steps are written 1, 2, 3 for "١ اختر", "٢ ادفع", "٣ استلم"; P i
   stops VoiceOver's `moveForward()` moved to on iOS (`ios-round1.txt`,
   "VO" lines) were the order in the table. XCUITest's own list
   (`ios.txt`, "element order") gave the fixture's parts after its "After"
-  line where they are inside a `Localizations.override`, whose node is a
-  container (o1, o3 to o7, and every b fixture), as S11 found for
-  containers; within that, the parts were in the table's order.
+  line where they are inside a container node: the override's (o1, o3,
+  o4, o5, o7, and every b fixture) or o6's `Semantics(container: true)`,
+  as S11 found for containers; o2, with neither, was listed in order.
+  Within that, the parts were in the table's order.
 - **The direction the order is sorted in is the locale's, not
   `Directionality`'s** (FL-370). In the widget tests (`flutter_test.txt`,
   "parent sorts", and the "chain" lines) every step is a right-to-left
@@ -160,7 +161,7 @@ Steps are written 1, 2, 3 for "١ اختر", "٢ ادفع", "٣ استلم"; P i
 - **What each screen reader says of a button in the Arabic locale**:
   TalkBack "السابق" then "Button", in English, in every fixture, then
   its usage hint while a keyboard is attached, "Press select to activate"
-  (`android-talkback.md`; one row of thirteen, `s17-o1-3`, had no hint).
+  (`android-talkback.md`; one button row of fourteen, `s17-o1-3`, had no hint).
   VoiceOver on iOS "السابق زر", the role in Arabic, inside an Arabic
   locale (o1, o3, o4, o5, o7), and "السابق Button" where there is none
   (o2, o6) (`ios-round1.txt`).

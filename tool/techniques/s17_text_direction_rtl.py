@@ -18,7 +18,7 @@ WEB_VO_SPEC = "s17_text_direction_rtl_vo.spec.js"
 # form lets through only "Double-tap to activate" after a row's own
 # utterances, so the keyboard's hint is written into the button rows, and a
 # row without it, or with it twice, is wrong. In the probe one button row
-# of thirteen, the first of o1, had no hint, with 2.5 seconds between
+# of fourteen, the first of o1, had no hint, with 2.5 seconds between
 # presses; the walk waits 5 seconds after each press.
 _STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
 _PARTS = {
@@ -92,9 +92,10 @@ TALKBACK_METHOD = (
 # tool/voiceover_ios.py: (how the speech was captured, heading of the
 # transcript column).
 VOICEOVER_IOS_METHOD = (
-    "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
-    "end, where moving on gives the last utterance again, twice (C03's walk), "
-    "starting on Back. Every stop before the \"Example\" heading must be this "
+    "`XCUIVoiceOverService.moveForward()` from the top of the screen, starting "
+    "on Back, every reading kept, one the same as the reading before it included "
+    "(S17Walk). The end is three equal readings in a row, and only with a witness: "
+    "one move back must read the stop before the last; without it the walk fails. Every stop before the \"Example\" heading must be this "
     "example's own screen (its title read as a heading, and its lines), and the "
     "heading itself must be read with that screen's role word (\"Heading\", or "
     "\"عنوان\" where the Arabic override's locale is the app's, S16's FL-360), or the "
