@@ -400,11 +400,13 @@ export function judgeTranscript(markdown) {
 // An unchanged read in the middle of the walk (one move that changed
 // neither the position nor the phrase, then a move that did) is kept as
 // unresolved: the move may have reached an element whose capture came back
-// stale or empty, which would otherwise vanish from the walk. A walk with
-// an unresolved read is never complete (judgeCollectedWalk), and the read
-// is shown in its place in the transcript's row (walkRowStops). An
-// unchanged read followed by a second one is the apparent end, and is
-// settled by the witness.
+// stale or empty, which would otherwise vanish from the walk. As in S12's
+// final version, it is a failed capture and not a wrong reading: a walk
+// with an unresolved read is "incomplete" whatever its stops say, and is
+// walked again, at most three walks, so it never passes
+// (judgeCollectedWalk). The read is shown in its place in the
+// transcript's row (walkRowStops). An unchanged read followed by a second
+// one is the apparent end, and is settled by the witness.
 //
 // What the witness cannot show: that the last stop is the screen's last
 // element. If the capture froze exactly at the screen's real last element,
@@ -490,7 +492,7 @@ export function judgeCollectedWalk(walk, expected, screen) {
   if (walk.unresolved && walk.unresolved.length > 0) {
     const [first] = walk.unresolved;
     return {
-      verdict: 'wrong',
+      verdict: 'incomplete',
       reason: `an unchanged read after stop ${first.after} ("${first.phrase}" at ${first.position}) was followed by more moves: an element may have gone unread`,
     };
   }
