@@ -141,12 +141,14 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   }
 
   // L4. Everything VoiceOver says from the top of the screen to its end
-  // (C03Walk), judged whole: the stops before the "Example" heading must be
-  // this example's own screen (Back, its title as a heading, its lines),
+  // (S17Walk, below), judged whole: the stops before the "Example" heading
+  // must be this example's own screen (its title as a heading, its lines),
   // so that a capture of another screen, or of none, cannot pass; the
   // stops after it are compared as a whole list, so a stop after the
-  // expected ones fails too. Utterances are cut at 64 characters; every
-  // expected one is shorter, and the test refuses one that is not.
+  // expected ones fails too. Every reading is kept, a reading the same as
+  // the one before it included, so a stop read twice in the middle of the
+  // walk is a stop too many and fails. Utterances are cut at 64 characters;
+  // every expected one is shorter, and the test refuses one that is not.
   //
   // Inside an Arabic locale VoiceOver says a button's role in Arabic, "زر"
   // (the probe, docs/evidence/probes/s17/ios-round1.txt: o1, o3, o4); with
@@ -190,7 +192,7 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   /// walk did not reach the end, has no heading, or what came before the
   /// heading is not exactly this screen's own stops (another example's
   /// title or lines, a missing, empty, or cut-off stop).
-  static func content(of walk: C03Walk.Result, for slug: String) -> [String]? {
+  static func content(of walk: S17Walk.Result, for slug: String) -> [String]? {
     let example = "Example \(headingWord(slug))"
     guard let own = screenStops(slug), walk.reachedEnd,
           let heading = walk.stops.firstIndex(of: example),
@@ -225,10 +227,73 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
       ("the end not reached", own + [heading] + body, false, false),
     ]
     for (what, stops, reachedEnd, taken) in cases {
-      let content = Self.content(of: C03Walk.Result(stops: stops, reachedEnd: reachedEnd), for: "bad-fixed-direction")
+      let content = Self.content(
+        of: S17Walk.Result(stops: stops, reachedEnd: reachedEnd, end: "made up"), for: "bad-fixed-direction")
       XCTAssertEqual(content != nil, taken, what)
       if taken { XCTAssertEqual(content, body, what) }
     }
+  }
+
+  /// The collector on made-up readings: what each move forward read, in
+  /// order, and what the one move back at a candidate end reads.
+  func testTheCollectorKeepsEveryReadingAndNeedsAWitnessForTheEnd() {
+    let own = Self.screenStops("bad-fixed-direction")!
+    let heading = "Example عنوان"
+    let body = Self.speech[3].content
+    let walk = own + [heading] + body
+    func run(_ reads: [String], back: String?) -> (S17Walk.Result, Int) {
+      var i = 0
+      var backs = 0
+      let result = S17Walk.collect(max: 40, next: {
+        defer { i += 1 }
+        return i < reads.count ? reads[i] : reads.last!
+      }, back: {
+        backs += 1
+        return back ?? "(no speech)"
+      })
+      return (result, backs)
+    }
+    let last = walk.last!
+    let beforeLast = walk[walk.count - 2]
+    // The end: the last stop, then two moves that read it again, and one
+    // move back reads the stop before it.
+    let (right, backs) = run(walk + [last, last], back: beforeLast)
+    XCTAssertTrue(right.reachedEnd, "the end, with its witness")
+    XCTAssertEqual(right.stops, walk)
+    XCTAssertEqual(backs, 1)
+    XCTAssertEqual(Self.content(of: right, for: "bad-fixed-direction"), body)
+    // The title read twice: the second reading is a stop of its own, so the
+    // screen check fails, though the end is reached.
+    let (twiceTitle, _) = run([own[0]] + walk + [last, last], back: beforeLast)
+    XCTAssertTrue(twiceTitle.reachedEnd)
+    XCTAssertEqual(twiceTitle.stops, [own[0]] + walk)
+    XCTAssertNil(Self.content(of: twiceTitle, for: "bad-fixed-direction"), "a duplicate title")
+    // A step read twice in the middle: one stop too many in the content.
+    let mid = own.count + 2
+    let twiceStep = Array(walk[..<mid]) + [walk[mid - 1]] + Array(walk[mid...])
+    let (twice, _) = run(twiceStep + [last, last], back: beforeLast)
+    XCTAssertNotEqual(Self.content(of: twice, for: "bad-fixed-direction"), body, "a duplicate step")
+    // Stale speech at the end: the cursor went on past the last stop read,
+    // VoiceOver giving the old utterance; one move back reads the last stop
+    // again, not the stop before it, so this is no end.
+    let short = Array(walk.dropLast(2))
+    let (stale, _) = run(short + [short.last!, short.last!], back: short.last!)
+    XCTAssertFalse(stale.reachedEnd, "stale speech is not the end")
+    XCTAssertNil(Self.content(of: stale, for: "bad-fixed-direction"))
+    // Stale speech whose move back reads nothing: no end either.
+    let (silent, _) = run(walk + [last, last], back: nil)
+    XCTAssertFalse(silent.reachedEnd)
+    // The last stop read twice as two elements, then the end: the move back
+    // reads the duplicate, not the stop before it, so the walk never ends.
+    let (lastTwice, _) = run(walk + [last, last, last], back: last)
+    XCTAssertFalse(lastTwice.reachedEnd)
+    // Too few stops to witness: no end.
+    let (tooFew, _) = run(["x", "x", "x"], back: "x")
+    XCTAssertFalse(tooFew.reachedEnd)
+    // No repeat within the moves allowed: no end.
+    var n = 0
+    let endless = S17Walk.collect(max: 10, next: { n += 1; return "stop \(n)" }, back: { "x" })
+    XCTAssertFalse(endless.reachedEnd)
   }
 
   func testVoiceOverSpeech() throws {
@@ -243,9 +308,10 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
     let voiceOver = XCUIDevice.shared.voiceOverService
     for example in Self.speech {
       open(example.slug)
-      let walk = try C03Walk.walk(voiceOver)
+      let walk = try S17Walk.walk(voiceOver)
       let content = Self.content(of: walk, for: example.slug)
       print("S17VO \(example.slug) | \((content ?? walk.stops).joined(separator: " / "))")
+      print("S17VO \(example.slug) end: \(walk.end)")
       XCTAssertNotNil(content, "\(example.slug): the walk was not of this screen, from its top to its end: \(walk)")
       XCTAssertEqual(content, example.content, example.slug)
     }
@@ -253,4 +319,86 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")
     #endif
   }
+}
+
+/// S17's VoiceOver walk on iOS. Unlike C03's walk it keeps every reading,
+/// one the same as the reading before it included: a stop read twice in
+/// the middle of the walk stays two stops, and fails the comparison. The
+/// end is where the last reading came three times in a row (the last stop,
+/// then two moves forward that read it again), and only with a witness
+/// that the cursor is on the last stop: one move backward must read the
+/// stop before it. XCUIVoiceOverService gives speech and no cursor position,
+/// so that move is the only witness of movement there is. It shows the
+/// cursor was one element past the stop before the last, which a cursor
+/// gone further with stale speech would not be; it cannot tell the end
+/// from two elements read alike at the end of the screen (then the walk
+/// does not end, and fails), nor show anything about elements after the
+/// last that VoiceOver does not reach.
+enum S17Walk {
+  struct Result: Equatable {
+    var stops: [String]
+    var reachedEnd: Bool
+    /// What the end rests on, or why there is none.
+    var end: String
+  }
+
+  /// Reads utterances with `next`, one per move forward, at most `max`.
+  /// At three equal readings in a row, `back` is called once, for one move
+  /// backward: the walk ends there, its stops every reading but the last
+  /// two, only if that move reads the stop before the last; otherwise it
+  /// fails, with every reading kept.
+  static func collect(max: Int = 30, next: () throws -> String, back: () throws -> String) rethrows -> Result {
+    var raw: [String] = []
+    for _ in 0..<max {
+      raw.append(try next())
+      let n = raw.count
+      guard n >= 3, raw[n - 1] == raw[n - 2], raw[n - 2] == raw[n - 3] else { continue }
+      let stops = Array(raw[..<(n - 2)])
+      guard stops.count >= 2 else {
+        return Result(stops: raw, reachedEnd: false, end: "too few stops to witness the end")
+      }
+      let backward = try back()
+      let before = stops[stops.count - 2]
+      if backward == before {
+        return Result(stops: stops, reachedEnd: true, end: "one move back read \"\(backward)\", the stop before the last")
+      }
+      return Result(stops: raw, reachedEnd: false,
+                    end: "one move back read \"\(backward)\", not \"\(before)\": no witness of the end")
+    }
+    return Result(stops: raw, reachedEnd: false, end: "no end within \(max) moves")
+  }
+
+  #if compiler(>=6.4)
+  /// Switches VoiceOver on, walks to the end of the screen, and switches it
+  /// off. A move with no speech is resolved as C03's walk does it
+  /// (VoiceOverWalk.afterNoSpeech); a move back with no speech is no
+  /// witness.
+  @available(iOS 27.0, *)
+  static func walk(_ voiceOver: XCUIVoiceOverService) throws -> Result {
+    try voiceOver.enable()
+    defer { try? voiceOver.disable() }
+    var last: String?
+    return try collect(next: {
+      let utterance: String
+      do {
+        utterance = VoiceOverWalk.normalized(try voiceOver.moveForward().utterance)
+      } catch let error as NSError where VoiceOverWalk.isNoSpeech(error) {
+        let back = VoiceOverWalk.normalized(try voiceOver.moveBackward().utterance)
+        var again: String? = nil
+        do {
+          again = VoiceOverWalk.normalized(try voiceOver.moveForward().utterance)
+        } catch let error as NSError where VoiceOverWalk.isNoSpeech(error) {}
+        utterance = VoiceOverWalk.afterNoSpeech(previous: last, back: back, again: again)
+      }
+      last = utterance
+      return utterance
+    }, back: {
+      do {
+        return VoiceOverWalk.normalized(try voiceOver.moveBackward().utterance)
+      } catch let error as NSError where VoiceOverWalk.isNoSpeech(error) {
+        return "(no speech on the move back)"
+      }
+    })
+  }
+  #endif
 }
