@@ -48,7 +48,7 @@ export const NEXT = 'التالي';
 export const HELP_TEXT = 'للمساعدة اتصل على';
 export const PHONE = '+1 555 0100';
 /** The note above every example with the Arabic override (FL-360, S16). */
-export const ARABIC_NOTE = 'Once opened, the app reads as Arabic until restarted.';
+export const ARABIC_NOTE = 'Once opened, the app is marked as Arabic until restarted.';
 const COUNTS = ['Previous: 0', 'Next: 0'];
 
 // slug -> everything VoiceOver speaks (web_tests/vo/s17_text_direction_rtl_vo.spec.js,
@@ -397,6 +397,15 @@ export function judgeTranscript(markdown) {
 // capture, so it is not trusted. Both witness readings are logged with the
 // walk, as its end row (endRow).
 //
+// An unchanged read in the middle of the walk (one move that changed
+// neither the position nor the phrase, then a move that did) is kept as
+// unresolved: the move may have reached an element whose capture came back
+// stale or empty, which would otherwise vanish from the walk. A walk with
+// an unresolved read is never complete (judgeCollectedWalk), and the read
+// is shown in its place in the transcript's row (walkRowStops). An
+// unchanged read followed by a second one is the apparent end, and is
+// settled by the witness.
+//
 // What the witness cannot show: that the last stop is the screen's last
 // element. If the capture froze exactly at the screen's real last element,
 // or if VoiceOver itself stops moving early (two moves that change
@@ -412,13 +421,17 @@ export function judgeTranscript(markdown) {
  * before the first move); at most `max` moves. At the apparent end, moves
  * back with `previous()` and forward again with `next()`, capturing after
  * each (the witness, above). Resolves to `{ stops, positions, reachedEnd,
- * witness, problem }`: `witness` is `{ back, forward }`, each a capture,
- * when it was read; `problem` says why the walk failed for good, or is
- * null.
+ * witness, problem, unresolved }`: `witness` is `{ back, forward }`, each a
+ * capture, when it was read; `problem` says why the walk failed for good,
+ * or is null; `unresolved` lists each unchanged read the walk moved on
+ * from, as `{ after, phrase, position }`, `after` the number of stops read
+ * before it.
  */
 export async function collectWalk({ next, previous, capture, start, max = 40 }) {
   const stops = [];
   const positions = [];
+  const unresolved = [];
+  let pending = null;
   let position = start;
   let unmoved = 0;
   for (let i = 0; i < max; i++) {
@@ -427,9 +440,12 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
     const spokeAnew = phrase !== '' && stops.length > 0 && phrase !== stops[stops.length - 1];
     if (now === position && !spokeAnew) {
       unmoved++;
-      if (unmoved < 2) continue;
+      if (unmoved < 2) {
+        pending = { after: stops.length, phrase, position: now };
+        continue;
+      }
       if (stops.length < 2) {
-        return { stops, positions, reachedEnd: false, witness: null, problem: 'the end is not witnessed: fewer than two stops' };
+        return { stops, positions, reachedEnd: false, witness: null, problem: 'the end is not witnessed: fewer than two stops', unresolved };
       }
       await previous();
       const back = await capture();
@@ -441,24 +457,28 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
       const lastAt = positions[positions.length - 1];
       if (back.phrase === '' || back.phrase !== before || back.position === lastAt) {
         return {
-          stops, positions, reachedEnd: false, witness,
+          stops, positions, reachedEnd: false, witness, unresolved,
           problem: `the end is not witnessed: a move back read "${back.phrase}" at ${back.position}, where "${before}" was expected away from ${lastAt}`,
         };
       }
       if (forward.phrase !== last || forward.position !== lastAt) {
         return {
-          stops, positions, reachedEnd: false, witness,
+          stops, positions, reachedEnd: false, witness, unresolved,
           problem: `the end is not witnessed: a move forward again read "${forward.phrase}" at ${forward.position}, where "${last}" was expected at ${lastAt}`,
         };
       }
-      return { stops, positions, reachedEnd: true, witness, problem: null };
+      return { stops, positions, reachedEnd: true, witness, problem: null, unresolved };
+    }
+    if (pending) {
+      unresolved.push(pending);
+      pending = null;
     }
     unmoved = 0;
     position = now;
     stops.push(phrase);
     positions.push(now);
   }
-  return { stops, positions, reachedEnd: false, witness: null, problem: null };
+  return { stops, positions, reachedEnd: false, witness: null, problem: null, unresolved };
 }
 
 /**
@@ -467,6 +487,13 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
  */
 export function judgeCollectedWalk(walk, expected, screen) {
   if (walk.problem) return { verdict: 'wrong', reason: walk.problem };
+  if (walk.unresolved && walk.unresolved.length > 0) {
+    const [first] = walk.unresolved;
+    return {
+      verdict: 'wrong',
+      reason: `an unchanged read after stop ${first.after} ("${first.phrase}" at ${first.position}) was followed by more moves: an element may have gone unread`,
+    };
+  }
   return judgeExampleWalk(walk.stops, walk.reachedEnd, expected, screen, walk.positions);
 }
 
@@ -480,4 +507,24 @@ export function witnessText(witness) {
 /** A walk's end witness row, as the VoiceOver spec logs it and the tool writes it. */
 export function endRow(slug, n, witness) {
   return `| \`${slug}-walk-${n}-end\` | ${witnessText(witness)} |`;
+}
+
+/** How an unresolved unchanged read is shown in a transcript row. */
+export const unresolvedText = (u) => `(unchanged read: "${u.phrase}" at ${u.position})`;
+
+/**
+ * The stops of a collected walk as its transcript row shows them: every
+ * stop, any help message the judge leaves out by position taken out, and
+ * each unresolved unchanged read in its place (unresolvedText), so that
+ * the row judges again as the walk did.
+ */
+export function walkRowStops(walk) {
+  const out = [];
+  const marks = (k) => (walk.unresolved ?? []).filter((u) => u.after === k).map(unresolvedText);
+  walk.stops.forEach((stop, i) => {
+    out.push(...marks(i));
+    if (!helpAfterStop(walk.stops, walk.positions, i)) out.push(stop);
+  });
+  out.push(...marks(walk.stops.length));
+  return out;
 }

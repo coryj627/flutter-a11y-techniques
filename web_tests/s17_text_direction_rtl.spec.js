@@ -13,7 +13,7 @@ import { byId, technique } from './support/techniques.js';
 import {
   ARABIC_NOTE, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
   collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeTranscript, runWalks, screenStops, spokenRole,
-  witnessText,
+  unresolvedText, walkRowStops, witnessText,
 } from './vo/s17_vo_walks.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
@@ -556,6 +556,10 @@ test.describe('judgeTranscript on made-up transcripts', () => {
         rightRows()), false],
       ['an end witness twice', doc([...rightRows(), end(first, 1)], rightRows()), false],
       ['an end witness for an example with no walk', doc([...rightRows(), end(first, 2)], rightRows()), false],
+      ['every end row removed', doc(rightRows().filter((r) => !/-end`/.test(r)), rightRows().filter((r) => !/-end`/.test(r))), false],
+      ['a row with an unresolved unchanged read in it', doc(
+        [row(first, 1, [...whole(first).slice(0, 5), unresolvedText({ phrase: '', position: '1, 2, 3, 4' }),
+          ...whole(first).slice(5)]), end(first, 1), ...others], rightRows()), false],
     ];
     const got = cases.map(([what, markdown]) => [what, judgeTranscript(markdown).ok]);
     expect(got).toEqual(cases.map(([what, , ok]) => [what, ok]));
@@ -568,11 +572,21 @@ test.describe('collectWalk: the end only with its witness, on made-up screens', 
   // under the cursor, unless the capture is frozen from move `frozenAfter`
   // on (it then keeps the reading it had) or `blank` is set (an empty phrase
   // at the position it had).
+  // An element with `stale: true` captures as the reading before it (the
+  // previous bounds and phrase), one with `empty: true` as an empty phrase
+  // at the previous bounds: an element the move reached whose capture did
+  // not come back.
   const screen = (elements, { frozenAfter = Infinity, blank = false } = {}) => {
     let at = -1;
     let moves = 0;
     let held = null;
-    const read = () => (at < 0 ? { phrase: '', position: 'start' } : { ...elements[at] });
+    const read = () => {
+      if (at < 0) return { phrase: '', position: 'start' };
+      const e = elements[at];
+      if (e.stale && held) return held;
+      if (e.empty && held) return { phrase: '', position: held.position };
+      return { phrase: e.phrase, position: e.position };
+    };
     return {
       next: async () => { moves++; at = Math.min(at + 1, elements.length - 1); },
       previous: async () => { moves++; at = Math.max(at - 1, 0); },
@@ -604,6 +618,10 @@ test.describe('collectWalk: the end only with its witness, on made-up screens', 
       ['a screen whose last element is read twice: a stop too many, the end witnessed', els([...all, all.at(-1)]), {},
         true, 'wrong'],
       ['a wrong witness: the move back lands two elements back', els(all), { backBy: 2 }, false, 'wrong'],
+      ['a stale read at an unexpected element in the middle', [...els(all).slice(0, 6), { phrase: 'Unexpected', position: 'px', stale: true },
+        ...els(all).slice(6)], {}, true, 'wrong'],
+      ['an empty read at an unexpected element in the middle', [...els(all).slice(0, 6), { phrase: 'Unexpected', position: 'px', empty: true },
+        ...els(all).slice(6)], {}, true, 'wrong'],
     ];
     const got = [];
     for (const [what, elements, opts] of cases) {
@@ -629,6 +647,22 @@ test.describe('collectWalk: the end only with its witness, on made-up screens', 
     expect(witnessText(walk.witness)).toBe(
       `back "${all.at(-2)}" at p${all.length - 2} / forward "${all.at(-1)}" at p${all.length - 1}`);
     expect(endRow('good-locale', 1, walk.witness)).toBe(`| \`good-locale-walk-1-end\` | ${witnessText(walk.witness)} |`);
+  });
+
+  test('an unresolved read is kept and shown in its place; an unchanged read followed by the true end is still the end', async () => {
+    const withStale = [...els(all).slice(0, 6), { phrase: 'Unexpected', position: 'px', stale: true }, ...els(all).slice(6)];
+    const walk = await collectWalk({ ...screen(withStale), max: 60 });
+    expect(walk.unresolved).toEqual([{ after: 6, phrase: all[5], position: 'p5' }]);
+    expect(walk.stops).toEqual(all);
+    expect(walkRowStops(walk)).toEqual([...all.slice(0, 6), unresolvedText(walk.unresolved[0]), ...all.slice(6)]);
+    expect(judgeCollectedWalk(walk, expected, own).verdict).toBe('wrong');
+    // The true end: the last stop, then two unchanged reads, settled by the
+    // witness; no unresolved read.
+    const right = await collectWalk({ ...screen(els(all)), max: 60 });
+    expect(right.unresolved).toEqual([]);
+    expect(right.reachedEnd).toBe(true);
+    expect(judgeCollectedWalk(right, expected, own).verdict).toBe('complete');
+    expect(walkRowStops(right)).toEqual(all);
   });
 
   test('a walk with fewer than two stops is not witnessed', async () => {

@@ -793,7 +793,7 @@ class S17WholeUtterances(unittest.TestCase):
     HINT = "Press select to activate"
     STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
     PREVIOUS, NEXT = "السابق", "التالي"
-    NOTE = "Once opened, the app reads as Arabic until restarted."
+    NOTE = "Once opened, the app is marked as Arabic until restarted."
 
     def transcript(self):
         """The decided walk of the committed transcript: element -> fragments."""

@@ -33,7 +33,7 @@ const phoneNumber = '+1 555 0100';
 /// The warning each example with the Arabic override shows above it: the
 /// override's locale becomes the whole app's for assistive technology, and
 /// stays.
-const arabicNote = 'Once opened, the app reads as Arabic until restarted.';
+const arabicNote = 'Once opened, the app is marked as Arabic until restarted.';
 
 /// An Arabic locale for [child], from the SDK's own localizations
 /// (flutter_localizations), under [arabicNote]. Its `WidgetsLocalizations`
