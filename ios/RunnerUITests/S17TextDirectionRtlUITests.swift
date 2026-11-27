@@ -161,21 +161,36 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
     ("bad-number-mixed", ["\(helpText) \(phone)"]),
   ]
 
-  /// The stops VoiceOver must read before the "Example" heading of `slug`'s
-  /// screen: Back, the title as a heading, and the lines under it.
-  static func screenStops(_ slug: String) -> [String]? {
-    guard let lines = screens[slug] else { return nil }
-    return ["Back Button", "\(lines[0]) Heading"] + lines.dropFirst()
+  /// The role word VoiceOver says for a heading on `slug`'s screen. Every
+  /// example but `bad-directionality-only` has an Arabic
+  /// `Localizations.override`, which gives its locale to the whole app
+  /// (FL-371): VoiceOver then says the role of the screen's own English
+  /// headings in Arabic, "عنوان", as it says "زر" for a button (measured
+  /// in the first run of this test, kept as
+  /// docs/evidence/probes/s17/voiceover-ios-round1-fail.md.txt, where every
+  /// example's content was right and the screen check, written expecting
+  /// "Back Button" first and "Heading", refused every walk).
+  static func headingWord(_ slug: String) -> String {
+    slug == "bad-directionality-only" ? "Heading" : "عنوان"
   }
 
-  /// The content of a walk of `slug`'s screen: what follows "Example
-  /// Heading", once the walk is shown to be of that screen. Nil when the
+  /// The stops VoiceOver must read before the "Example" heading of `slug`'s
+  /// screen, from the top: the title as a heading, and the lines under it.
+  /// The walk starts on Back, so the first move reads the title.
+  static func screenStops(_ slug: String) -> [String]? {
+    guard let lines = screens[slug] else { return nil }
+    return ["\(lines[0]) \(headingWord(slug))"] + lines.dropFirst()
+  }
+
+  /// The content of a walk of `slug`'s screen: what follows its "Example"
+  /// heading, once the walk is shown to be of that screen. Nil when the
   /// walk did not reach the end, has no heading, or what came before the
   /// heading is not exactly this screen's own stops (another example's
-  /// title or lines, a missing or empty stop).
+  /// title or lines, a missing, empty, or cut-off stop).
   static func content(of walk: C03Walk.Result, for slug: String) -> [String]? {
+    let example = "Example \(headingWord(slug))"
     guard let own = screenStops(slug), walk.reachedEnd,
-          let heading = walk.stops.firstIndex(of: "Example Heading"),
+          let heading = walk.stops.firstIndex(of: example),
           Array(walk.stops[..<heading]) == own else { return nil }
     return Array(walk.stops[(heading + 1)...])
   }
@@ -192,15 +207,19 @@ final class S17TextDirectionRtlUITests: XCTestCase, TechniqueUITest {
   func testAWalkIsTakenOnlyFromItsOwnScreen() {
     let own = Self.screenStops("bad-fixed-direction")!
     let other = Self.screenStops("bad-directionality-only")!
+    let heading = "Example عنوان"
     let body = Self.speech[3].content
     let cases: [(String, [String], Bool, Bool)] = [
-      ("its own screen", own + ["Example Heading"] + body, true, true),
-      ("another example's screen", other + ["Example Heading"] + body, true, false),
-      ("no title", [own[0]] + own.dropFirst(2) + ["Example Heading"] + body, true, false),
-      ("an empty title", [own[0], ""] + own.dropFirst(2) + ["Example Heading"] + body, true, false),
-      ("a cut-off defect line", own.dropLast() + [String(own.last!.prefix(20))] + ["Example Heading"] + body, true, false),
+      ("its own screen", own + [heading] + body, true, true),
+      ("another example's screen", other + [heading] + body, true, false),
+      ("another example's screen and heading", other + ["Example Heading"] + body, true, false),
+      ("its own screen with the English heading", own + ["Example Heading"] + body, true, false),
+      ("no title", Array(own.dropFirst()) + [heading] + body, true, false),
+      ("an empty title", [""] + own.dropFirst() + [heading] + body, true, false),
+      ("Back before the title", ["Back Button"] + own + [heading] + body, true, false),
+      ("a cut-off defect line", own.dropLast() + [String(own.last!.prefix(20))] + [heading] + body, true, false),
       ("no heading", own + body, true, false),
-      ("the end not reached", own + ["Example Heading"] + body, false, false),
+      ("the end not reached", own + [heading] + body, false, false),
     ]
     for (what, stops, reachedEnd, taken) in cases {
       let content = Self.content(of: C03Walk.Result(stops: stops, reachedEnd: reachedEnd), for: "bad-fixed-direction")
