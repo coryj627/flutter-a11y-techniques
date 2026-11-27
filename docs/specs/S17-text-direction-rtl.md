@@ -343,6 +343,12 @@ examples' tests and transcripts agree with them, section 6):
   sentence and the number, b5) joins their labels with a line break and
   U+202A ... U+202C round the number (read in the source,
   `_concatAttributedString`; the SDK-alone widget test).
+- **The Android suite passed at CI's size** (320 by 640 at 160 dpi), at
+  the third run: the second, after the note was added, failed the Tab test
+  once, with a node with an empty identifier and no name focused beside
+  Next; the test now leaves such a node out, as S06's does
+  (`docs/evidence/probes/s17/android_320x640_round2_fail.txt`,
+  `android_320x640.txt`). What that node was was not found.
 - **The widget tests' text boxes are not reliable for Arabic with the
   test font**: its Arabic letters' boxes overlapped the digits' in the
   probe, so the probe cites the screenshots for how the text is drawn.
@@ -360,6 +366,11 @@ Skips and what they give up, in the tests:
   until the example's last node is in the tree, each node kept once: two
   nodes with the same name, class, and identifier would count as one; no
   example has two.
+- On Android a Tab stop is the one focused node with a name or an
+  identifier; a focused node with neither (an empty identifier counting as
+  none) is left out. So a second control with no name and no identifier
+  taking focus with the first would not be seen; none of the examples has
+  such a control.
 - The TalkBack walk makes one press per part and stops at the example's
   last part (the tree test reads to the end): a stop added or missing
   before the end shifts every later row and fails, but one more stop
