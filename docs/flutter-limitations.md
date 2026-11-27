@@ -173,6 +173,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-314](#fl-314) | A list item whose parent node is not a list fails the framework's own check, and in a debug build no semantics are sent for the screen | Android, iOS, test framework (debug); Web (release: list items) | Confirmed |
 | [FL-315](#fl-315) | On the web a list item whose text is merged into it has the text only as its `aria-label`, and VoiceOver read it as "empty group" | Web (VoiceOver in Chromium and WebKit) | Observed |
 | [FL-320](#fl-320) | Off the web Flutter has no named group: a group's name is read as text of its own before its controls, and a control inside is read without it | Android, iOS | Confirmed |
+| [FL-370](#fl-370) | A `Directionality` that is not the locale's mirrors the layout and turns Tab right to left, but a screen reader is still given the parts left to right: the order is sorted in the locale's direction | All | Confirmed |
+| [FL-371](#fl-371) | A `Localizations.override` gives its locale to the whole app for assistive technology, not only to its part, and the whole app keeps it after the part is gone | All | Confirmed |
+| [FL-372](#fl-372) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read) | Confirmed on the web; Observed (source read) on Android and iOS |
 | **FL-400 to FL-499** | Wave 4, focus and keyboard | | |
 | [FL-400](#fl-400) | A `CupertinoListTile` with `onTap` takes no keyboard focus, and is not a button on Android and iOS | All (no focus); Android, iOS (no role) | Confirmed |
 | [FL-401](#fl-401) | An `InkWell` with `onTap` is not a button on Android and iOS | Android, iOS | Confirmed |
@@ -5279,6 +5282,159 @@ yet), **Fixed in x.y** (verified on that version).
   type, which TalkBack and VoiceOver were measured to speak (above).
 - Upstream issue: not searched yet (D25).
 
+## FL-370
+
+**A `Directionality` that is not the locale's mirrors the layout and turns Tab right to left, but a screen reader is still given the parts left to right: the order is sorted in the locale's direction.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms: widget tests, the
+  web (Chromium), the Android 17 emulator with TalkBack 17.0, and the iOS
+  27.0 simulator with VoiceOver. Found in the S17 probe
+  (`docs/evidence/probes/s17/`, fixtures o1, o2, and o6), and seen first
+  in S11's probe (r14, r17, and its round 2), where a `Directionality`
+  round two columns swapped them on the screen and they were still read
+  left first. Asserted by S17's `bad-directionality-only` on every layer
+  (the widget tests, also the sort direction of the steps' parent; the
+  web tree spec; the Android tree test; the TalkBack walk; the iOS
+  VoiceOver walk; the web VoiceOver spec, not yet recorded) and by the
+  SDK-alone widget tests, each written to fail when the order starts to
+  run right to left. Framework source read:
+  `SemanticsNode._childrenInTraversalOrder` and `_childrenInDefaultOrder`
+  (`semantics/semantics.dart`), `Semantics._getTextDirection`
+  (`widgets/basic.dart`), `_LocalizationsState.build`
+  (`widgets/localizations.dart`), `ReadingOrderTraversalPolicy`
+  (`widgets/focus_traversal.dart`).
+- WCAG: 1.3.2 Meaningful Sequence.
+- What happens: the framework sorts a node's children by where they are
+  on the screen, rows top to bottom and within a row in a text direction:
+  the node's own `textDirection`, or that of the nearest node above it
+  that has one; with none, in paint order (read in the source). A node
+  gets a text direction where it has text of its own (a label, a value, a
+  hint, a tooltip) or is given one with `Semantics(textDirection:)`.
+  `Localizations` puts a `Semantics(textDirection:)` with the locale's
+  direction round all it covers (the whole app, or the part a
+  `Localizations.override` covers), so a node with no text of its own,
+  such as a screen's or a row's, sorts its children in the locale's
+  direction. `Directionality` sets the ambient direction for layout, text,
+  and the keyboard's order, and nothing in the semantics tree: below it
+  each text is right to left and its row is drawn mirrored, but the
+  nodes that hold them sort them left to right.
+  - Widget tests (`flutter_test.txt`): in o2 each step is a right-to-left
+    node whose parent sorts left to right (the nearest node above with a
+    direction is the app's `Localizations`, English); the order is 3, 2,
+    1, Next, Previous, and Tab reaches Previous, then Next. With an Arabic
+    locale (o1, and an app whose own locale is Arabic) the order is 1, 2,
+    3, Previous, Next.
+  - Web (`web.txt`): the document's order and Chromium's tree are the
+    widget tests', at 412 and 320 pixels wide; Tab is Previous, Next.
+  - Android (`android-tree.txt`, `android-talkback.md`): the tree's order
+    and the stops of TalkBack's own "next" are the same, 3, 2, 1, Next,
+    Previous; Tab is Previous, Next.
+  - iOS (`ios-round1.txt`, `ios.txt`): VoiceOver's `moveForward()` went
+    3, 2, 1, "التالي Button", "السابق Button"; two Tabs then Space pressed
+    Previous, three pressed Next.
+- Effect: an app made right to left with `Directionality`, for example in
+  `MaterialApp.builder`, looks right to a sighted reader of Arabic and is
+  read backwards by a screen reader: the last of a row of steps first,
+  "Next" before "Previous". The keyboard and the screen reader go
+  opposite ways. On the web Tab can then go round two controls for ever
+  ([FL-421](#fl-421)).
+- Workaround, in the SDK: give the app, or the part, a right-to-left
+  locale, which needs flutter_localizations (`MaterialApp(locale:,
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  supportedLocales:)`, or `Localizations.override`), as S17's
+  `good-locale` does. `Semantics(textDirection: TextDirection.rtl)` round
+  the content also sorts it right to left (o6), but that parameter is
+  documented as the reading direction of a node's label, value, and hint,
+  not as an order, so S17 does not use it.
+- How to read this entry: Flutter has not yet made the order a screen
+  reader is given follow `Directionality`, only the locale.
+- Upstream issue: not searched yet (D25).
+
+## FL-371
+
+**A `Localizations.override` gives its locale to the whole app for assistive technology, not only to its part, and the whole app keeps it after the part is gone.**
+
+- Status: Confirmed, Flutter 3.47.5: the web (Chromium), the Android 17
+  emulator, and VoiceOver on the iOS 27.0 simulator. Found in the S17
+  probe (`/lang`, and every fixture). Asserted by S17's web tree spec
+  ("opening good-locale makes the whole page lang="ar", and it stays
+  after Back", with a control, an example with no override) and its
+  Android tree test (`theOverrideGivesItsLocaleToTheWholeScreen`, with the
+  same control). Framework source read: `_LocalizationsState.locale`
+  (`widgets/localizations.dart`), which calls
+  `PlatformDispatcher.setApplicationLocale` for every `Localizations` that
+  loads a locale, at application level or not. Engine source read: the
+  web's `FullPageEmbeddingStrategy.setLocale` (the `html` element's
+  `lang`); Android's `FlutterJNI.setApplicationLocale`,
+  `AccessibilityBridge.setLocale` and `getEffectiveLocale` (the locale of
+  every node with none of its own); iOS's `PlatformViewIOS::SetApplicationLocale`,
+  `FlutterViewController.applicationLocale`, and
+  `SemanticsObject.accessibilityLanguage` (the same).
+- WCAG: 3.1.1 Language of Page and 3.1.2 Language of Parts: S16's
+  subject, which S17 does not judge.
+- What happens: `Localizations.override` marks its own part with its
+  locale (`localeForSubtree`: on the web `lang="ar"` on its element, on
+  Android a `LocaleSpan`), as documented, and also sets the application's
+  locale, which each platform gives everything that has no locale of its
+  own. Nothing sets it back when the override is gone: the app's own
+  `Localizations` sets it only when its own locale changes.
+  - Web (`web.txt`): `html lang="en"` on the English `/lang` screen;
+    `lang="ar"` once `/o1`, with its override, has been opened; still
+    `lang="ar"` after Back. Every page with an override had
+    `html lang="ar"`; the two without (o2, o6), `en`.
+  - Android (`android-tree.txt`): every node's content description has a
+    `LocaleSpan`. On `/lang` "Language check" was `en`; on `/o1` the
+    Arabic steps and the English "Before o1", outside the override, were
+    `ar`; after Back "Language check" was `ar`. What TalkBack does with a
+    `LocaleSpan` (which voice it chooses) was not measured; its log shows
+    the text only.
+  - iOS (`ios.txt`, "LANG"): VoiceOver read the English button of `/lang`
+    "Open o1 Button" at first, and "Open o1 زر" ("button" in Arabic)
+    after `/o1` had been opened and closed. Inside the override VoiceOver
+    says a button's role in Arabic too ("السابق زر", `ios-round1.txt`).
+- Effect: in an app in one language with a part in another, from the
+  moment that part is first shown every screen of the app is marked as
+  being in the other language: on iOS VoiceOver says roles in it, on the
+  web the page's language is wrong, and on Android every node carries it.
+  In this app, opening S17's `good-locale`, `good-number`,
+  `bad-fixed-direction`, or `bad-number-mixed` does that to the rest of
+  the app until it is started again.
+- Workaround: none found in the SDK for a part of an app. An app in one
+  right-to-left language sets its locale once, in `MaterialApp`, and has
+  no override; then the application's locale is the app's own.
+- How to read this entry: Flutter has not yet kept a subtree's locale to
+  its subtree.
+- Upstream issue: not searched yet (D25).
+
+## FL-372
+
+**Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS.**
+
+- Status: Confirmed on the web, Flutter 3.47.5, Chromium; Android and iOS
+  read in the engine's source only. Found in the S17 probe (`web.txt`,
+  "elements with dir", every fixture, at both sizes); asserted by S17's
+  web tree spec (no element with `dir` in any example, `html` included),
+  written to fail when one appears. Engine source read: the web's
+  `SemanticsObject` keeps `textDirection` and nothing reads it
+  (`lib/web_ui/lib/src/engine/semantics/`); Android's `AccessibilityBridge`
+  reads it into its node and uses it nowhere (two "TODO(ianh): bidi
+  support using textDirection", for scrolling); iOS's `SemanticsObject.mm`
+  has two "TODO(abarth): Support RTL using _node.textDirection", for
+  scrolling.
+- WCAG: none failed as measured: each screen reader was given and read
+  each label in its logical order (S17's spec, section 7).
+- What happens: every Flutter text has a direction in the semantics tree,
+  and in a right-to-left locale every node of that part does. On the web
+  no element gets `dir`, `html` neither, in an Arabic locale or any
+  other. HTML's `dir`, which H56 uses, is how a page tells the browser and
+  assistive technology the direction of a text.
+- Effect: not measured beyond the tree. What a screen reader, or a braille
+  display, would do differently with the direction was not measured.
+- Workaround: none in the SDK.
+- How to read this entry: Flutter has not yet passed text direction to the
+  platforms.
+- Upstream issue: not searched yet (D25).
+
 <!-- FL-400 to FL-499: Wave 4, focus and keyboard. Entries in this range go below, in id order. -->
 
 ## FL-400
@@ -5732,6 +5888,12 @@ yet), **Fixed in x.y** (verified on that version).
   in the semantics order, which is the document's: give every control
   its place in both orders (FL-420), as I02 `good-ordered` does; there,
   Tab past Save plan leaves the page.
+- Seen again in S17 (`docs/evidence/probes/s17/web.txt`, o2; asserted by
+  `web_tests/s17_text_direction_rtl.spec.js` for `bad-directionality-only`):
+  with `Directionality` alone ([FL-370](#fl-370)) the document has "Next"
+  before "Previous", and Tab, which goes Previous then Next, went Previous,
+  Next, Previous, Next, and so on, and never left the page; Shift+Tab
+  left it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-422

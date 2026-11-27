@@ -96,10 +96,11 @@ example is added without a decision.
 | [S13 Roles and traits](#s13-roles-and-traits) | 5 | 4 | 0 | 1 |
 | [S14 Values and state descriptions](#s14-values-and-state-descriptions) | 4 | 2 | 1 | 1 |
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
+| [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 135 | 51 | 13 | 71 |
+| All | 137 | 51 | 13 | 73 |
 
 ## C01 Button
 
@@ -472,6 +473,19 @@ Flagged: `good-cupertino`, `good-custom`.
 | `good-cupertino` | An `Actions` for Enter on the web round the `CupertinoButton`; the hint itself is `Semantics(hint:)` | `CupertinoButton` | Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R3: iOS Accessibility Hint, Apple: accessibilityHint | custom |
 | `good-custom` | A button drawn by hand: `Semantics(button: true, label:, hint:, onTap:)`, with Enter and Space from `FocusableActionDetector` and a focus ring of its own | None for a drawn control | none | R1, R2, R3: iOS Accessibility Hint, Apple: accessibilityHint | custom |
 | `good-field` | Nothing: `Semantics(hint:)` round a `TextField`, and the rule as text | `TextField` | none | R6: iOS Accessibility Hint, MDN: aria-description | not custom |
+
+## S17 Text direction and RTL layout
+
+Nothing flagged. The direction comes from the locale, given with
+`Localizations.override` and the SDK's own `GlobalMaterialLocalizations`
+delegates (flutter_localizations), the way the internationalization guide
+describes; the number is a `Text` with its documented `textDirection`. The
+widgets keep their own roles and behaviour, and nothing is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-locale` | Nothing: `Localizations.override` to Arabic with `GlobalMaterialLocalizations.delegates` round a `Row` of steps and a `Row` of `TextButton`s, each with a focus outline through its own `style` | `Localizations`, `GlobalMaterialLocalizations`, `Row`, `TextButton` | A faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1, R2, R3: Understanding 1.3.2, Flutter internationalization guide, HTML `dir` | not custom |
+| `good-number` | Nothing: the number as its own `Text(textDirection: TextDirection.ltr)` beside the Arabic text, in the same locale | `Text.textDirection` | none | R4: H34, H56, HTML `bdi` | not custom |
 
 ## S22 Semantics identifiers for testing
 
