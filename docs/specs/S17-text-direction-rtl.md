@@ -1,0 +1,403 @@
+# Spec: S17 Text direction and RTL layout
+
+Status: Draft 1 (2026-11-27), written with the build. Wave 3, structure
+and order. Flutter pin: 3.47.5 (`.fvmrc`).
+
+A screen in a language written right to left, such as Arabic or Hebrew:
+its layout mirrored, the order a screen reader moves through it, the order
+of keyboard focus, and a left-to-right fragment, a phone number or a
+product code, inside right-to-left text. The source material is Flutter's
+own: the locale and the text direction it gives
+(`Localizations`, `Localizations.override`, and the SDK's
+flutter_localizations, whose `GlobalWidgetsLocalizations` is right to left
+for Arabic, Hebrew, Persian, Urdu, and the other right-to-left languages),
+`Directionality`, the directional layout classes
+(`EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`)
+against their fixed-side versions, `Row(textDirection:)`,
+`Text(textDirection:)`, `Semantics(textDirection:)`, and Unicode's own
+bidirectional controls in a string. By the owner's rule of 2026-11-21
+every good example is the framework's widget through its documented
+parameters.
+
+Not this technique: the order of side-by-side parts and sort keys in a
+left-to-right screen (S11, pull request 216, in review, whose
+findings are cited here and not repeated: FL-340, FL-341, FL-420, FL-421);
+the language of a page and of its parts, which a screen reader uses to
+choose its voice (S16; FL-371 below is handed to it); the keyboard's order
+on its own ([I02](I02-focus-order.md)).
+
+## 1. Rule
+
+In a right-to-left locale the layout is mirrored, and a screen reader and
+the keyboard both move through it from right to left, so that what comes
+first in the language comes first; a left-to-right fragment inside
+right-to-left text is shown in its own order.
+
+## 2. Platforms
+
+| Android | iOS | Web |
+| --- | --- | --- |
+| Applies | Applies | Applies |
+
+Every good example is Flutter's own widgets through their documented
+parameters; none is a custom solution
+([custom-solutions.md](../custom-solutions.md#s17-text-direction-and-rtl-layout)).
+
+An Arabic locale needs flutter_localizations, an SDK package
+(`sdk: flutter`), which this change adds to `pubspec.yaml` (section 8):
+the framework's own `DefaultWidgetsLocalizations` is left to right for
+every locale, and `DefaultMaterialLocalizations` is English only (read in
+the source, `widgets/localizations.dart` and
+`material/material_localizations.dart`).
+
+Every platform meets S17's requirements with the good examples, as
+measured (section 7). The Arabic override has a cost outside S17's
+requirements on every platform: it gives its locale to the whole app for
+assistive technology ([FL-371](../flutter-limitations.md#fl-371),
+section 8); that is S16's subject.
+
+## 3. WCAG 2.2 success criteria
+
+| Criterion | Why it applies |
+| --- | --- |
+| [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence) | The steps are a sequence whose order is their meaning; in Arabic it runs right to left, and the order a screen reader is given must run the same way |
+
+1.3.2, as written: "When the sequence in which content is presented
+affects its meaning, a correct reading sequence can be programmatically
+determined." Its sufficient techniques include C27 (the DOM order matching
+the visual order) and, for text in two directions, H34 (Unicode
+right-to-left and left-to-right marks "to override the HTML bidirectional
+algorithm when it produces undesirable results") and H56 (the `dir`
+attribute "to resolve problems with nested directional runs")
+([Understanding 1.3.2](https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html),
+[H34](https://www.w3.org/WAI/WCAG22/Techniques/html/H34),
+[H56](https://www.w3.org/WAI/WCAG22/Techniques/html/H56), read
+2026-11-27). Its intent says nothing about right-to-left text, and H34's
+problem is the order the text is drawn in: its example shows the
+"visually-ordered" text, and it says nothing of what a screen reader
+reads.
+
+- `bad-directionality-only` is mirrored, step 1 on the right, and is read
+  from the left: 3, 2, 1, and "Next" before "Previous". The reading
+  sequence that can be determined is the steps backwards. It fails 1.3.2
+  as written, on every platform where it was measured (section 7).
+- `bad-fixed-direction` draws the steps left to right in a right-to-left
+  locale, and the screen reader, which goes right to left, reads 3, 2, 1.
+  The order shown and the order read agree with each other, and both are
+  the steps backwards for someone reading Arabic: the correct reading
+  sequence, 1, 2, 3, cannot be determined. It fails 1.3.2 as written, on
+  every platform where it was measured.
+- `bad-number-mixed` draws the phone number "0100 555 1+" (its groups
+  right to left), and gives assistive technology the text in its logical
+  order, "+1 555 0100", which is what a screen reader reads (section 7).
+  The reading sequence that can be programmatically determined is
+  correct, so it does **not** fail 1.3.2 as written. What is wrong is the
+  order it is drawn in, which a sighted reader sees: H34 and H56,
+  sufficient techniques for 1.3.2, are written for exactly that. It is a
+  bad example for what a sighted reader of Arabic sees, with no criterion
+  failed as written; section 8 asks the principal to keep it or drop it.
+
+No example fails 2.4.3 Focus Order as written: Tab reaches "Previous" and
+then "Next" in every pager, which is the order that keeps their meaning
+(section 6). In `bad-directionality-only` that is the other way round from
+the screen reader's order; the keyboard's order is not the failure there.
+On the web, Tab in `bad-directionality-only` goes round the two buttons
+for ever ([FL-421](../flutter-limitations.md#fl-421), extended); Shift+Tab
+leaves, so it is not a keyboard trap under 2.1.2 as written, which needs
+only that focus "can be moved away" with the keyboard.
+
+## 4. Source requirements
+
+There are no reference-repository techniques for this entry (the coverage
+inventory, S17), and no APG pattern. The sources are WCAG's, the HTML
+standard's, Unicode's, and Flutter's own.
+
+| # | Requirement | Source |
+| --- | --- | --- |
+| R1 | In a right-to-left language the layout is mirrored: what comes first is on the right | [HTML: the `dir` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute), [Flutter: Internationalizing Flutter apps](https://docs.flutter.dev/ui/internationalization) |
+| R2 | The order a screen reader is given runs the same way as the layout: the first step first | [Understanding 1.3.2](https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html), C27 |
+| R3 | Keyboard focus moves in the same order | [Understanding 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html); S11 R5 (pull request 216) |
+| R4 | A left-to-right fragment inside right-to-left text is kept in its own order, isolated from the text round it | [H34](https://www.w3.org/WAI/WCAG22/Techniques/html/H34), [H56](https://www.w3.org/WAI/WCAG22/Techniques/html/H56), [HTML: `bdi`](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-bdi-element) ("a span of text that is to be isolated from its surroundings for the purposes of bidirectional text formatting"), [UAX #9](https://www.unicode.org/reports/tr9/) |
+
+Flutter references for the mechanisms used:
+
+- [`Localizations.override`](https://api.flutter.dev/flutter/widgets/Localizations/Localizations.override.html), [`GlobalMaterialLocalizations.delegates`](https://api.flutter.dev/flutter/flutter_localizations/GlobalMaterialLocalizations/delegates-constant.html), [`WidgetsLocalizations.textDirection`](https://api.flutter.dev/flutter/widgets/WidgetsLocalizations/textDirection.html)
+- [`Directionality`](https://api.flutter.dev/flutter/widgets/Directionality-class.html), [`Flex.textDirection`](https://api.flutter.dev/flutter/widgets/Flex/textDirection.html)
+- [`Text.textDirection`](https://api.flutter.dev/flutter/widgets/Text/textDirection.html)
+
+The set of direction parameters found in the framework (read in the
+source, `widgets/localizations.dart`, `widgets/basic.dart`,
+`semantics/semantics.dart`, `painting/edge_insets.dart`,
+`painting/alignment.dart`):
+
+| Parameter | What it sets | Used here |
+| --- | --- | --- |
+| The locale, through `Localizations` (`MaterialApp.locale`, `Localizations.override`), with flutter_localizations' `GlobalWidgetsLocalizations` | The ambient `Directionality` below it, and the `textDirection` of its own semantics node, which the order a screen reader is given is sorted by (`Localizations` build; `SemanticsNode._childrenInTraversalOrder`) | `good-locale`, `good-number`, `bad-fixed-direction`, `bad-number-mixed` |
+| `Directionality(textDirection:)` alone | The layout, the text, and the keyboard's order below it; not the order a screen reader is given (FL-370) | the defect of `bad-directionality-only` |
+| `Row`, `Flex`, `Wrap`, `Stack` `textDirection:` | That widget's own layout only | the defect of `bad-fixed-direction` |
+| `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional` against `EdgeInsets.only(left:)`, `Alignment.centerLeft`, `Positioned(left:)` | Where a part goes; a fixed side does not mirror | probe only (o4, o5, o7) and the SDK-alone widget test |
+| `Text(textDirection:)` | One text's own direction, its paragraph laid out apart from the text round it | `good-number` |
+| Unicode controls in the string: U+2066 to U+2069 isolates, U+202A to U+202E embeddings and overrides, U+200E and U+200F marks | The bidirectional algorithm, inside one text | probe only: the left-to-right isolate (b2, b7) and embedding (b3); the marks and the overrides were not probed |
+| `Semantics(textDirection:)` | Documented as the reading direction of a node's label, value, and hint; read in the source, it is also the direction its children are sorted in | probe only (o6) |
+| `IconData.matchTextDirection`, `Image(matchTextDirection:)` | Whether an icon or an image is drawn mirrored | not used: drawing only |
+| `MergeSemantics` of texts in two directions | Joins their labels with U+202A or U+202B and U+202C round the part in the other direction (`_concatAttributedString`, read in the source) | probe only (b5) and the SDK-alone widget test |
+
+Comparison bar: HTML, where the page's direction is the root's `dir`, and
+a fragment of the other direction is isolated with `bdi`, `dir` on an
+inline element, or `bdo` (the HTML standard, read 2026-11-27). In the
+probe's plain HTML pages (`web.txt`, the "html" lines, and `html-*.png`),
+a phone number in Arabic text with no markup is drawn "0100 555 1+", as
+Flutter draws it; in `bdi`, in a `span dir="ltr"`, or in `bdo dir="ltr"`,
+"+1 555 0100", and Chromium's tree has it as a text of its own after the
+sentence.
+
+## 5. Examples
+
+The pager examples are three steps of an order, side by side in a row,
+each in a third of the width: "١ اختر", "٢ ادفع", "٣ استلم" (1 choose, 2
+pay, 3 collect); under them two `TextButton`s, "السابق" (Previous) at the
+start of the row and "التالي" (Next) at its end; then two counts in
+English, "Previous: 0" and "Next: 0", which say which button ran. Each
+button has a 2 pixel outline in the text colour while it has keyboard
+focus, from its own `style` ([FL-430](../flutter-limitations.md#fl-430)),
+as in C18 and S11. The number examples are one line of Arabic, "للمساعدة
+اتصل على" (for help call), and the phone number "+1 555 0100".
+
+The rest of the app is in English, so each example gives only its own part
+an Arabic locale, with `Localizations.override`; an app in Arabic sets
+its locale once, in `MaterialApp`, which the SDK-alone widget test shows
+reads the same.
+
+### Good
+
+| Slug | Variant | What it shows | Mechanism | Reqs |
+| --- | --- | --- | --- | --- |
+| `good-locale` | Material | The steps and the buttons mirrored, read and reached right to left | `Localizations.override(locale: Locale('ar'), delegates: GlobalMaterialLocalizations.delegates)` round a `Row` of `Expanded` texts and a `Row` of `TextButton`s | R1, R2, R3 |
+| `good-number` | Widgets layer | A phone number in Arabic text, drawn in its own order | The text and the number as two `Text`s in a `Wrap`, in the Arabic locale; the number `Text(textDirection: TextDirection.ltr)` | R4 |
+
+No good example is a custom solution. The register's rows are in
+[custom-solutions.md](../custom-solutions.md#s17-text-direction-and-rtl-layout).
+
+Cupertino: there is no Cupertino example. The direction is set by the
+widgets layer, the locale and `Directionality`, the same for Material and
+Cupertino content (`GlobalMaterialLocalizations.delegates` holds
+`GlobalCupertinoLocalizations.delegate` too), and Cupertino's button would
+need an `Actions` of the project's own for Enter on the web
+([FL-002](../flutter-limitations.md#fl-002)), which would make the example
+a custom solution for a reason that is not this technique's.
+
+### Bad
+
+| Slug | Defect | Violates | Fails |
+| --- | --- | --- | --- |
+| `bad-directionality-only` | `good-locale` made right to left with `Directionality(textDirection: TextDirection.rtl)` alone, the locale left English. The layout is mirrored and Tab goes right to left, but a screen reader reads from the left: the steps 3, 2, 1, and "Next" before "Previous" ([FL-370](../flutter-limitations.md#fl-370)) | R2 | 1.3.2 |
+| `bad-fixed-direction` | `good-locale` with the row of steps given `textDirection: TextDirection.ltr`. Step 1 is drawn on the left, and a screen reader, going right to left, reads it last: 3, 2, 1 | R1, R2 | 1.3.2 |
+| `bad-number-mixed` | `good-number` with the number inside the Arabic text, one `Text`. The bidirectional algorithm lays its groups out right to left: "0100 555 1+" | R4 | none as written (section 3) |
+
+Not built:
+
+- A fixed side, `Positioned(left:)`, for the steps (probe o4): the same
+  defect as `bad-fixed-direction` by another route, asserted in the
+  SDK-alone widget test with `PositionedDirectional(start:)` as its
+  control.
+- A fixed side that moves nothing in the order, `EdgeInsets.only(left:)`
+  or `Alignment.centerLeft` on parts one under the other (probe o7): the
+  layout is not mirrored, which a sighted reader sees, but the reading
+  order is right; no criterion is failed as written.
+- An icon that is not mirrored (`IconData.matchTextDirection`): drawing
+  only; nothing reaches assistive technology.
+- `Directionality` with `Semantics(textDirection:)` round it (probe o6),
+  which reads right to left: it would use a property documented as the
+  reading direction of a label for the order of its children, a
+  mechanism of the project's own (section 8).
+
+## 6. Assertions by layer
+
+Every order is read stop by stop and compared as a whole list, from the
+first stop after the "Example" heading to the end of the screen, the two
+counts included, so a stop missing, added, or out of its place fails.
+
+| Layer | What is asserted |
+| --- | --- |
+| L1 widget tests | Good, in light and dark: the four guidelines; for `good-locale` the text contrast guideline again with keyboard focus on each button, and each button's style draws a 2 pixel outline in the text colour, 3:1 or more on the page, only while it has focus. Every example: at 200% text on a 320 by 640 screen, no layout overflow, no text that hits its line limit, none taller than its box, none past either edge of the screen. The labelled nodes in traversal order, the order the framework gives every platform, at 412 by 915, 320 by 640, and 800 by 600, each at 100% and 200% text: `good-locale` exactly 1, 2, 3, Previous, Next, the counts, mirrored (step 1 right of step 2, step 2 right of step 3, Previous right of Next); `bad-directionality-only` exactly 3, 2, 1, Next, Previous, the counts, mirrored; `bad-fixed-direction` exactly 3, 2, 1, Previous, Next, the counts. `good-locale`'s steps are right to left and their parent sorts right to left; `bad-directionality-only`'s are right to left and their parent sorts left to right (FL-370). Tab from the screen as it opens: Back, Previous, Next, Back in `good-locale` and in `bad-directionality-only` (whose reading order has Next first); Shift+Tab the same backwards in `good-locale`. For each button of each pager: a tap and the tap action, and Tab then Enter, and Tab then Space, each add one to its own count and to no other. `good-number`: two nodes, the sentence (right to left) and the number (left to right), the number drawn with "+1" left of "555" left of "0100" (from the text layout's boxes), and left of the sentence; `bad-number-mixed`: one node holding the text in its logical order, "0100" drawn left of "555". The SDK alone: an app whose own locale is Arabic, and `Localizations.override`, read a row right to left; `Directionality` alone reads it left to right; with `Semantics(textDirection: rtl)` round it, right to left; in an Arabic app `Positioned(left:)` reads 3, 2, 1 and `PositionedDirectional(start:)` 1, 2, 3; a `Row` fixed left to right reads 3, 2, 1; two texts of different directions merged into one node join with U+202A and U+202C round the number |
+| L3 web | Every example: its elements in the document's order after the "Example" heading, at 1280 by 720 and at 320 by 640, compared whole with the order measured; Chromium's own accessibility tree in the same order; no `aria-owns` or `aria-flowto`. `good-locale` is the order meant, the two bad pagers are not, with every part there and step 1 after step 2. Where the parts are on the screen: mirrored in `good-locale` and `bad-directionality-only`, steps left to right in `bad-fixed-direction`, Previous right of Next in all three. Three buttons (Back, Previous, Next) with their names. Tab: Back, Previous, Next, then out of Flutter's elements in `good-locale` and `bad-fixed-direction`, and in `bad-directionality-only` Previous, Next, Previous, Next, round the two for ever (FL-421); Shift+Tab back, and out. For each button a click, a DOM click with no pointer events, and Tab then Enter, and then Space, each from a fresh load, add one to its own count and to no other. `good-number`: the sentence and the number two elements, the number left of the sentence; `bad-number-mixed`: one element with the whole text, none with the number alone. No element has `dir`, `html` included, in any example (FL-372). `good-locale`'s steps and buttons are under `lang="ar"`; opening `good-locale` from the technique's page makes `html lang="ar"`, and it stays after Back (FL-371), with a control: `bad-directionality-only`, which has no override, leaves `html lang` English. The VoiceOver judge (`web_tests/vo/s17_vo_walks.js`, S08's) is tested on made-up walks, folded into five tests that name every case; each screen is checked to show the title and lines the judge expects above its heading, and each expected list is checked to be the page's order |
+| L3 Android | Every pager: the named nodes after the "Example" heading in the tree's order, to the last count (scrolling a step at a time where the end is below the view, each node kept once), with "button" where they are: `good-locale` exactly 1, 2, 3, Previous, Next, the counts; `bad-directionality-only` exactly 3, 2, 1, Next, Previous, the counts; `bad-fixed-direction` 3, 2, 1, Previous, Next, the counts; and where each is drawn (mirrored, or steps left to right in `bad-fixed-direction`). `good-number` the sentence and then the number, the number left of the sentence; `bad-number-mixed` one node with the whole text, none with the number alone. FL-371: in a fresh launch of `bad-directionality-only`, which has no override, the "Example" heading's name has no Arabic `LocaleSpan`; in `good-locale` a step's and the English "Example" heading's are both `ar`. Tab, from a keyboard registered with the shell's `uinput` tool, stop by stop: Back, Previous, Next, Back, and Shift+Tab back the same way, in every pager, each key sent once with a bounded wait for focus to settle. For each button, from a fresh launch each: `ACTION_CLICK` (what TalkBack's double tap performs), a tap at its centre, and Tab then Enter, and then Space, each add one to its own count and to no other. Run once at CI's 320 by 640 at 160 dpi as well |
+| L3 iOS | Every step and button an element of its own, once, the buttons buttons with their names and no other button but Back; where each is drawn (mirrored, or steps left to right in `bad-fixed-direction`). `good-number`: the sentence and the number two elements, the number left of the sentence; `bad-number-mixed`: one element, none with the number alone. XCUITest's own list of elements is not checked for order: it gives an element's children after the elements beside it (S11's probe, and S17's, `ios.txt`, where the fixture's parts came after its "After" line), so the order is checked in the VoiceOver walk. For each button a tap adds one to its own count and to no other; two Tabs then Space add one to Previous's count, three to Next's, each key sent once from a fresh launch, in every pager. Shift+Tab is not sent on iOS (wave 4: keys with a modifier were unreliable on CI's iOS 26.5) |
+| L4 TalkBack | TalkBack's own order: its focus put on the "Example" heading by action, then TalkBack's "next" pressed once per row, Search and Right on the `uinput` keyboard, with a marker logged before each press and five seconds after it; each row is what TalkBack said after that press and is judged by whole utterances (`== A / B / C`, `talkback.said`): exactly the part's utterances, in order, and nothing more: a step its text; a button its text, "Button", and the keyboard's usage hint "Press select to activate", written into the row because the form lets through only "Double-tap to activate"; a count its text. So a walk in another order, a duplicated utterance, a role word a part does not have, a missing or doubled hint, or another step's number is a wrong reading (the mutation cases in `S17WholeUtterances`, `tool/test_talkback.py`). The good examples' rows are the order meant, the bad ones' the order measured. Each walk is judged whole (`walk_strictly`; S17 is in `STRICT`): a wrong reading fails for good, and only a walk shown to be incomplete is walked again, up to three walks, each in the transcript |
+| L4 VoiceOver iOS | VoiceOver's own order: every stop from the top of the screen to its end, moving with `moveForward()` (C03's walk). The stops before the "Example" heading must be exactly this example's own screen ("Back Button", the title read as a heading, the line saying which kind of example it is, and a bad example's defect line), so that a walk of another screen, or one with a missing, empty, or cut-off stop there, is not taken (the made-up walks of `testAWalkIsTakenOnlyFromItsOwnScreen`); the stops after it are compared as a whole list: `good-locale` 1, 2, 3, "السابق زر", "التالي زر", the counts; `good-number` the sentence, then the number; `bad-directionality-only` 3, 2, 1, "التالي Button", "السابق Button", the counts; `bad-fixed-direction` 3, 2, 1, "السابق زر", "التالي زر", the counts; `bad-number-mixed` the whole text. Every expected utterance is under the service's 64 characters, and the test refuses a longer one |
+| L4 VoiceOver web | VoiceOver's own order with `voiceOver.next()`, in Chromium and WebKit: every walk must read the whole screen, each stop in its place (S08's judge, copied as `web_tests/vo/s17_vo_walks.js`): the screen's title and description, the "Example" heading, then exactly the expected list, to the end of the screen. A wrong stop, a walk that reached the end with any stop not read, or any stop past the last expected one, empty or not, fails for good; a walk cut short with every stop right so far, or one with a stop read as an empty phrase and nothing wrong, is walked again, up to three walks, every try logged; the cursor's position is kept at every stop, and VoiceOver's own help message ("You are currently on ...") is left out only when it is at the position of the stop before it, that stop is a real reading, and the role it names is the role that reading was spoken with, read from where VoiceOver puts it ("heading level 1" first, "button" last; a text or a count has none), never a word of its label. That rule is tested only on made-up walks. No runner retries. The expected lists were written from the document's order before any recording; the recording is the principal's (section 8) |
+
+## 7. What the build found (Flutter 3.47.5)
+
+The probe that came first is in
+[evidence/probes/s17](../evidence/probes/s17/README.md): fourteen fixtures
+and an English screen opened before and after an Arabic override, on the
+web, Android, and iOS, with TalkBack and VoiceOver, and plain HTML pages
+with `dir`, `bdi`, and `bdo`.
+
+What was measured, by fixture and platform (the probe's raw files; the
+examples' tests and transcripts agree with them, section 6):
+
+| Fixture, and the example built from it | Widget tests | Web: document, Chromium's tree | Android: tree, TalkBack | iOS: VoiceOver |
+| --- | --- | --- | --- | --- |
+| o1, Arabic locale: `good-locale` | 1, 2, 3, P, N | 1, 2, 3, P, N | 1, 2, 3, P, N; buttons "Button" | 1, 2, 3, "P زر", "N زر" |
+| o2, `Directionality` alone: `bad-directionality-only` | 3, 2, 1, N, P | 3, 2, 1, N, P | 3, 2, 1, N, P; "Button" | 3, 2, 1, "N Button", "P Button" |
+| o3, rows fixed left to right (`bad-fixed-direction` fixes the steps only) | 3, 2, 1, N, P | 3, 2, 1, N, P | 3, 2, 1, N, P | 3, 2, 1, "N زر", "P زر" |
+| o4, `Positioned(left:)` | 3, 2, 1, P, N | the same | the same | the same, "زر" |
+| o5, `PositionedDirectional(start:)` | 1, 2, 3, P, N | the same | the same | the same, "زر" |
+| o6, `Directionality` and `Semantics(textDirection:)` | 1, 2, 3, P, N | the same | the same | the same, "Button" |
+| b1, the number in the text: `bad-number-mixed` | one node, logical order | one element | one node; TalkBack read the text | one element; read the text |
+| b4, the number a `Text` of its own: `good-number` | two nodes | two elements | two nodes; two stops | two stops |
+
+(1, 2, 3 are the steps; P "السابق", Previous; N "التالي", Next.)
+
+- **The order a screen reader is given is the framework's, the same on
+  every platform**, and in a row it runs in the locale's direction, not
+  `Directionality`'s ([FL-370](../flutter-limitations.md#fl-370), new).
+  With an Arabic locale it is right to left: in the widget tests, the web
+  document and Chromium's tree, the Android tree, TalkBack's own "next"
+  (Search and Right on a `uinput` keyboard, S11's method), and VoiceOver's
+  `moveForward()` on iOS. With `Directionality` alone the layout is
+  mirrored and the order left to right on every one of them. The
+  framework sorts a node's children in its own text direction or the
+  nearest ancestor's, and the locale's `Localizations` gives its node one
+  where `Directionality` gives none (read in the source; the widget
+  tests' "parent sorts" lines).
+- **Tab follows `Directionality`**: Previous, then Next, in o1, o2, and
+  every example, on every platform (S17's tests; the probe's o2 on the
+  web, Android, and iOS). So in `bad-directionality-only` the keyboard
+  and the screen reader go opposite ways. On the web, Tab there goes round
+  the two buttons for ever, because the document's last control is
+  Previous and Flutter's is Next
+  ([FL-421](../flutter-limitations.md#fl-421), extended); Shift+Tab
+  leaves.
+- **A row or a position fixed to one side** keeps its parts where they are
+  and the screen reader, going right to left, reads them by where they
+  are: a `Row` fixed left to right (o3, `bad-fixed-direction`) and
+  `Positioned(left:)` (o4) read 3, 2, 1; `PositionedDirectional(start:)`
+  (o5) reads 1, 2, 3. Fixed padding and alignment on parts one under the
+  other (o7) move nothing in the order.
+- **What a button is called**: TalkBack said "Button" in English, the
+  device's language, inside the Arabic locale and out, then, with the
+  keyboard attached, "Press select to activate". VoiceOver on iOS said
+  the role in Arabic, "زر", for every button whose element has the Arabic
+  locale, and "Button" where it has English (o2, o6). The iOS VoiceOver
+  test and the TalkBack walk assert each.
+- **The override's locale is the whole app's**
+  ([FL-371](../flutter-limitations.md#fl-371), new): once a
+  `Localizations.override` has loaded, the web page's `lang` is `ar`, every
+  Android node without its own locale is `ar`, and VoiceOver on iOS said
+  an English button's role in Arabic, also after the override's screen
+  had closed. In this app, opening an S17 example with the Arabic locale
+  does that to every screen after it until the app is started again; the
+  web and Android tests assert it. It is S16's subject, and S17's examples
+  are judged without it (section 8).
+- **No direction reaches any platform** ([FL-372](../flutter-limitations.md#fl-372),
+  new): no `dir` on the web, in any fixture or example; Android's and
+  iOS's bridges read the direction and use it for nothing (engine source).
+- **Mixed-direction text is laid out by the Unicode algorithm, as a
+  browser lays it out**: the number inside the Arabic text is drawn "0100
+  555 1+" on Android, iOS, and the web, as plain HTML draws it with no
+  markup; isolated (U+2066 ... U+2069), embedded (U+202A ... U+202C), or a
+  `Text` of its own with `textDirection: TextDirection.ltr`, "+1 555
+  0100", as HTML draws it in `bdi`, `span dir="ltr"`, or `bdo`
+  (screenshots in the probe folder). Every platform is given the text in
+  its logical order, and every screen reader read it so: TalkBack and
+  VoiceOver on iOS read "للمساعدة اتصل على +1 555 0100", the number in
+  its own order. The isolates and the embedding marks are in what each
+  platform is given and in what each screen reader's speech capture
+  holds; whether a voice makes a sound for them was not measured, which is
+  why `good-number` uses a `Text` of its own and not the isolates.
+  `TextSpan` has no direction of its own, so a number cannot be isolated
+  inside one `Text` without those characters; a `Text` of its own is two
+  stops for a screen reader, the sentence and the number.
+- **Merging texts of two directions** (`MergeSemantics` round the
+  sentence and the number, b5) joins their labels with a line break and
+  U+202A ... U+202C round the number (read in the source,
+  `_concatAttributedString`; the SDK-alone widget test).
+- **The widget tests' text boxes are not reliable for Arabic with the
+  test font**: its Arabic letters' boxes overlapped the digits' in the
+  probe, so the probe cites the screenshots for how the text is drawn.
+  The examples' widget tests compare only the number's own groups, whose
+  boxes are in the order the screenshots show.
+
+Skips and what they give up, in the tests:
+
+- The widget tests and the Android tree test compare only nodes with a
+  name; the override's node and the rows have none and are left out.
+- The web order is every element after the "Example" heading with a role,
+  a name, or text of its own; Chromium's tree is compared for headings,
+  buttons, and text not inside a heading or a button.
+- On Android the screen is read from the top and scrolled a step at a time
+  until the example's last node is in the tree, each node kept once: two
+  nodes with the same name, class, and identifier would count as one; no
+  example has two.
+- The TalkBack walk makes one press per part and stops at the example's
+  last part (the tree test reads to the end): a stop added or missing
+  before the end shifts every later row and fails, but one more stop
+  after the last would not be seen.
+- XCUITest's own list of elements is not checked for order (S11; and the
+  override's node is a container); the order is checked in the
+  VoiceOver walk. Shift+Tab is not sent on iOS.
+- The iOS VoiceOver walk is C03's: it ends where moving on gives the last
+  utterance again, twice, and so gives up two neighbouring elements that
+  VoiceOver reads alike; no example has two.
+- How the number is drawn is checked in the widget tests only (the
+  number's groups' boxes); the device layers see the text, not its
+  drawing, and the probe's screenshots are the evidence there.
+
+**Not done yet.** A web VoiceOver recording (the principal's, section 8);
+an app whose whole locale is right to left, set in `MaterialApp`, on a
+device (widget tests only); Hebrew and the other right-to-left languages;
+text fields, where the caret and the selection move in the text's
+direction; scrolling and lists in right-to-left, and a `PageView`, whose
+scroll actions the engines do not turn by direction (the TODOs in
+FL-372); what a voice makes of the isolate and embedding characters;
+Switch Access, Switch Control, and Full Keyboard Access; dark mode on a
+device (widget tests only); and text scaling on the web.
+
+## 8. Decisions
+
+For the principal, from this build:
+
+1. **flutter_localizations in `pubspec.yaml`.** An Arabic locale needs it
+   (section 2). It is an SDK package, not a plugin, and D30 rules out
+   plugins; it brings `intl` from pub.dev with it. It is a shared file:
+   the change is its own commit, for the principal to accept or refuse.
+   Without it there is no framework way to give a part a right-to-left
+   locale, and S17 would be left with `Directionality`, which is
+   `bad-directionality-only`'s defect, or a delegate of the project's own.
+2. **FL-371 in this app.** `good-locale` uses `Localizations.override`,
+   the documented way to give a part of an app another locale. Measured,
+   it gives the Arabic locale to the whole app for assistive technology
+   and keeps it: after an S17 example has been opened, the web page is
+   `lang="ar"`, Android's nodes are `ar`, and VoiceOver on iOS says
+   English buttons' roles in Arabic, until the app is started again. That
+   is a 3.1.1 and 3.1.2 matter, S16's subject, and does not touch
+   S17's requirements, so S17's platforms stay "applies". Whether the
+   catalogue app may keep examples that do this to its other screens is
+   the principal's call.
+3. **`bad-number-mixed`** fails no criterion as written (section 3): the
+   number is read right, and drawn wrong. Keep it, as the case WCAG's
+   H34 and H56 are written for, or drop it.
+4. **The web VoiceOver recording** is ready to run
+   (`python3 tool/voiceover_web.py S17`). The expected lists were written
+   from the document's order, with English role words. VoiceOver on iOS
+   said the role in Arabic inside the Arabic locale, and with FL-371 the
+   whole page is `lang="ar"`: VoiceOver on the web may do the same, in
+   which case the first recording fails on the role words and the lists
+   are corrected from it.
+5. **`Semantics(textDirection:)`** sorts a part right to left without a
+   locale (o6). It is documented as the reading direction of a label, so
+   using it for an order would be a mechanism of the project's own; no
+   example uses it, and FL-370 records it.
+
+## 9. What is handed on
+
+- To S16 Language of page and parts: FL-371, the override's locale given
+  to the whole app, measured on every platform; and that VoiceOver on iOS
+  says roles in the element's language.
+- To I14 and the scrolling techniques: scroll actions are not turned by
+  direction in the Android and iOS engines (FL-372's TODOs), not measured.
+- To whoever builds text fields in a right-to-left locale: the caret,
+  selection, and the order of a field's label and value.

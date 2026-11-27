@@ -1,0 +1,114 @@
+"""Evidence tool registration for S17 Text direction and RTL layout.
+
+Read by tool/evidence_common.py, which says what each name means."""
+
+ID = "S17"
+TITLE = "S17 Text direction and RTL layout"
+ANDROID_TEST = "S17TextDirectionRtlTest"
+IOS_TEST = "S17TextDirectionRtlUITests"
+WEB_VO_SPEC = "s17_text_direction_rtl_vo.spec.js"
+
+# Each part of the screen after the "Example" heading, as TalkBack reads it,
+# one utterance each: a text is its text; a button its text, then "Button"
+# (in English, the device's language, inside the Arabic locale too), then
+# the usage hint TalkBack gives while a keyboard is attached, "Press select
+# to activate". Written from what TalkBack said in the probe
+# (docs/evidence/probes/s17/android-talkback.md). The walk moves with a
+# keyboard (TalkBack's own "next" is a key), so that is the hint: the "=="
+# form lets through only "Double-tap to activate" after a row's own
+# utterances, so the keyboard's hint is written into the button rows, and a
+# row without it, or with it twice, is wrong. In the probe one button row
+# of thirteen, the first of o1, had no hint, with 2.5 seconds between
+# presses; the walk waits 5 seconds after each press.
+_STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
+_PARTS = {
+    "step-1": [_STEPS[0]],
+    "step-2": [_STEPS[1]],
+    "step-3": [_STEPS[2]],
+    "previous": ["السابق", "Button", "Press select to activate"],
+    "next": ["التالي", "Button", "Press select to activate"],
+    "previous-count": ["Previous: 0"],
+    "next-count": ["Next: 0"],
+    "help": ["للمساعدة اتصل على"],
+    "phone": ["+1 555 0100"],
+    "help-and-phone": ["للمساعدة اتصل على +1 555 0100"],
+}
+_MEANT = ["step-1", "step-2", "step-3", "previous", "next", "previous-count", "next-count"]
+
+# The order each example is read in, one part per press of TalkBack's
+# "next" after the "Example" heading: the order the Android tree test
+# measures (S17TextDirectionRtlTest).
+_ORDERS = {
+    "good-locale": _MEANT,
+    "good-number": ["help", "phone"],
+    # From the left: 3, 2, 1, and "Next" before "Previous" (FL-370).
+    "bad-directionality-only": ["step-3", "step-2", "step-1", "next", "previous",
+                                "previous-count", "next-count"],
+    # Step 1, drawn on the left, last.
+    "bad-fixed-direction": ["step-3", "step-2", "step-1", "previous", "next",
+                            "previous-count", "next-count"],
+    # One node, the text in its logical order: the defect is in how it is
+    # drawn, which TalkBack does not show.
+    "bad-number-mixed": ["help-and-phone"],
+}
+
+
+def _row(part):
+    """A row judged by whole utterances: what TalkBack said after the press
+    is exactly the part's utterances, in order, and nothing else, so a
+    different part, a duplicated utterance, a missing or doubled hint, or a
+    role word the part does not have fails."""
+    return ([f"== {' / '.join(_PARTS[part])}"], [])
+
+
+# tool/talkback.py: identifier -> (phrases that must be spoken, phrases that
+# must not be). "s17-<example>-<n>" is what TalkBack said after its n-th
+# press of "next" (Search and Right on a keyboard), counted from the
+# "Example" heading: so each row checks both which part TalkBack moved to
+# and what it said there.
+TALKBACK_EXPECT = {
+    f"s17-{slug}-{n}": _row(part)
+    for slug, order in _ORDERS.items()
+    for n, part in enumerate(order, 1)
+}
+
+# tool/talkback.py: how the speech was captured.
+TALKBACK_METHOD = (
+    "TalkBack focus put on the example's \"Example\" heading by action, then moved with TalkBack's "
+    "own \"next\", Search (Meta) and Right on a keyboard registered with the shell's `uinput` tool, "
+    "once per row: `<example>-<n>` is everything TalkBack said after the n-th press, so each row "
+    "shows where TalkBack moved as well as what it said, and must be exactly that part's "
+    "utterances, in order, its usage hint aside, and nothing more. Speech read from TalkBack's "
+    "verbose log. Each walk is judged whole: a wrong reading fails for good, and only a walk shown "
+    "to be incomplete is walked again"
+)
+
+# tool/voiceover_ios.py: (how the speech was captured, heading of the
+# transcript column).
+VOICEOVER_IOS_METHOD = (
+    "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
+    "end, where moving on gives the last utterance again, twice (C03's walk). "
+    "Every stop before the \"Example\" heading must be this example's own "
+    "screen (Back, its title as a heading, its lines), or the walk fails; what "
+    "is shown is everything after the heading, in the order VoiceOver moved, "
+    "and a walk that does not reach the end fails",
+    "Spoken, in swipe order",
+)
+
+# tool/voiceover_web.py: how the speech was captured.
+VOICEOVER_WEB_METHOD = (
+    "focus the Back button, then `voiceOver.next()` to the end of the screen. "
+    "VoiceOver's last phrase and the position of its cursor are read over "
+    "AppleScript after every move: a move that changes the position, or that "
+    "speaks a different phrase, is a stop; two moves in a row that do neither are "
+    "the end. Every walk must read the whole screen, each stop in its place "
+    "(web_tests/vo/s17_vo_walks.js, S08's judge): the title and the description, "
+    "the \"Example\" heading, and the expected list after it. A wrong stop, or a "
+    "walk that reached the end with any expected stop not read, fails the test for "
+    "good; a walk cut short with every stop right so far, or one with a stop read "
+    "as an empty phrase and nothing wrong, is walked again, up to three walks, each "
+    "shown as its own row (`-walk-<n>`). VoiceOver's own help message is left out "
+    "only when the cursor is still at the stop before it and the role it names is "
+    "the role that stop was read with; any other fails, as does any stop past the "
+    "last expected one, empty or not. No runner retries"
+)

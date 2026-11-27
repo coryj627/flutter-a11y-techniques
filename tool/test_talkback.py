@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S17"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -781,6 +781,102 @@ class S06WholeUtterances(unittest.TestCase):
         self.assertFalse(tb.said(["open orders"], "== Orders"))
         self.assertFalse(tb.said(["open orders", "orders"], "^= Orders"))
         self.assertTrue(tb.said(["orders", "open orders"], "^= Orders"))
+
+
+class S17WholeUtterances(unittest.TestCase):
+    """S17's rows are whole utterances ("== A / B" in said()): each row is
+    exactly the part TalkBack moved to, so a walk in another order, a
+    duplicated utterance, a role word the part does not have, or the wrong
+    step number fails. The mutation cases are folded into a few tests, each
+    naming every case it checks."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "S17", "talkback-android.md")
+    HINT = "Press select to activate"
+    STEPS = ["١ اختر", "٢ ادفع", "٣ استلم"]
+    PREVIOUS, NEXT = "السابق", "التالي"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(s17-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = m.group(2).split(" / ")
+        return rows
+
+    def test_every_row_is_a_whole_utterance_row(self):
+        rows = [i for i in tb.EXPECT if i.startswith("s17-")]
+        self.assertEqual(len(rows), 7 + 2 + 7 + 7 + 1)
+        for ident in rows:
+            must, must_not = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+
+    def test_the_committed_transcript_is_still_right(self):
+        if not os.path.exists(self.TRANSCRIPT):
+            self.skipTest("no S17 TalkBack transcript yet")
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("s17-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_right_rows_pass(self):
+        cases = [
+            ("step 1, first in good-locale", "s17-good-locale-1", [self.STEPS[0]]),
+            ("Previous with its hint", "s17-good-locale-4", [self.PREVIOUS, "Button", self.HINT]),
+            ("a count", "s17-good-locale-6", ["Previous: 0"]),
+            ("step 3, first in bad-directionality-only", "s17-bad-directionality-only-1", [self.STEPS[2]]),
+            ("Next, fourth in bad-directionality-only", "s17-bad-directionality-only-4",
+             [self.NEXT, "Button", self.HINT]),
+            ("the number on its own", "s17-good-number-2", ["+1 555 0100"]),
+            ("the whole sentence", "s17-bad-number-mixed-1", ["للمساعدة اتصل على +1 555 0100"]),
+        ]
+        got = [(what, tb.problems(ident, row)) for what, ident, row in cases]
+        self.assertEqual(got, [(what, []) for what, _, _ in cases])
+
+    def test_mutated_rows_fail(self):
+        cases = [
+            ("the wrong step number", "s17-good-locale-1", [self.STEPS[1]]),
+            ("step 3 where step 1 belongs (read from the left)", "s17-good-locale-1", [self.STEPS[2]]),
+            ("step 1 where step 3 belongs in bad-directionality-only", "s17-bad-directionality-only-1",
+             [self.STEPS[0]]),
+            ("a step said twice", "s17-good-locale-2", [self.STEPS[1], self.STEPS[1]]),
+            ("a step and the next one", "s17-good-locale-2", [self.STEPS[1], self.STEPS[2]]),
+            ("a step with a role word it does not have", "s17-good-locale-3", [self.STEPS[2], "Button"]),
+            ("a step with a heading role", "s17-good-locale-3", [self.STEPS[2], "Heading"]),
+            ("Next where Previous belongs", "s17-good-locale-4", [self.NEXT, "Button", self.HINT]),
+            ("Previous with no role", "s17-good-locale-4", [self.PREVIOUS, self.HINT]),
+            ("Previous without its hint", "s17-good-locale-4", [self.PREVIOUS, "Button"]),
+            ("Previous said twice", "s17-good-locale-4",
+             [self.PREVIOUS, "Button", self.HINT, self.PREVIOUS, "Button", self.HINT]),
+            ("the hint said twice", "s17-good-locale-5", [self.NEXT, "Button", self.HINT, self.HINT]),
+            ("the hint before the role", "s17-good-locale-5", [self.NEXT, self.HINT, "Button"]),
+            ("a count with the wrong number", "s17-good-locale-7", ["Next: 1"]),
+            ("the counts swapped", "s17-good-locale-6", ["Next: 0"]),
+            ("the number with its groups in another order", "s17-good-number-2", ["0100 555 1+"]),
+            ("the number joined to the sentence", "s17-good-number-1", ["للمساعدة اتصل على +1 555 0100"]),
+            ("the sentence without the number", "s17-bad-number-mixed-1", ["للمساعدة اتصل على"]),
+            ("nothing said", "s17-good-locale-1", []),
+        ]
+        got = [(what, bool(tb.problems(ident, row))) for what, ident, row in cases]
+        self.assertEqual(got, [(what, True) for what, _, _ in cases])
+
+    def test_a_walk_in_another_order_fails_for_good(self):
+        """good-locale walked from the left, as bad-directionality-only is
+        read: wrong on the first walk, and never walked again."""
+        ok = mock.Mock(returncode=0, stdout="")
+        tag = "V talkback: SpeechControllerImpl: "
+        order = [[self.STEPS[2]], [self.STEPS[1]], [self.STEPS[0]], [self.NEXT, "Button", self.HINT],
+                 [self.PREVIOUS, "Button", self.HINT], ["Previous: 0"], ["Next: 0"]]
+        lines = []
+        for n, row in enumerate(order, 1):
+            lines.append(f"11-27 10:00:00.000  1  1 I S17TB   : FOCUS s17-good-locale-{n}")
+            lines += [f'{tag}Speaking fragment text="{f}", utteranceId=x' for f in row]
+        lines.append("11-27 10:00:01.000  1  1 I S17TB   : END good-locale")
+        log = "\n".join(lines)
+        tries = tb.walk_strictly("s17-good-locale-", lambda: (ok, log))
+        self.assertEqual([t.verdict for t in tries], ["wrong"])
 
 
 class Cut(str):
