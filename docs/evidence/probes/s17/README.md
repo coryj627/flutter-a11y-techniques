@@ -248,7 +248,11 @@ Text to add:
     `ios-round1.txt`). On S17's example screens with the override it read
     the screen's own English title and "Example" heading with "عنوان",
     Arabic for heading, where the screen with no override has "Heading"
-    (`docs/evidence/S17/voiceover-ios.md`).
+    (`docs/evidence/S17/voiceover-ios.md`). VoiceOver on the web
+    (macOS, Chromium and WebKit, recorded 2026-11-27,
+    `docs/evidence/S17/voiceover-web.md`) said the role words in English
+    on the same screens, although the page is `lang="ar"`; which voice it
+    used was not measured.
   - In the catalog: opening S17's `good-locale`, `good-number`,
     `bad-fixed-direction`, or `bad-number-mixed` does this to the screens
     shown after it (measured for the screen under it after Back; nothing

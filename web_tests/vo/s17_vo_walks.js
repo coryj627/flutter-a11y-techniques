@@ -57,14 +57,14 @@ const COUNTS = ['Previous: 0', 'Next: 0'];
 // heading, to the end of the screen, in order, one entry for each element
 // its cursor stops on.
 //
-// PREDICTIONS, not yet heard: written from the document's order (the web
-// tree spec's ORDERS) before any recording, with the role words VoiceOver
-// used in S11's and C18's recordings ("button" after the name, "heading
-// level n" before it). On a screen with the Arabic override the whole page
-// is lang="ar" (FL-360, S16), and VoiceOver on iOS said roles in Arabic
-// there ("زر", "عنوان"), so the role words, and the title's, may differ on
-// the web too. The first recording is to be read against these lists, and
-// they are to be corrected from it, never the other way round.
+// Written as predictions from the document's order (the web tree spec's
+// ORDERS) before any recording, with the role words VoiceOver used in
+// S11's and C18's recordings ("button" after the name, "heading level n"
+// before it). The recording of 2026-11-27 (docs/evidence/S17/voiceover-web.md)
+// read exactly these lists, every example on its first walk, in Chromium
+// and WebKit, with the role words in English although the page is
+// lang="ar" after the override (S16's FL-360), where VoiceOver on iOS said
+// them in Arabic ("زر", "عنوان").
 export const EXPECTED_STOPS = {
   // The note; right to left: step 1 first, then "Previous", then "Next".
   'good-locale': [ARABIC_NOTE, ...STEPS, `${PREVIOUS} button`, `${NEXT} button`, ...COUNTS],

@@ -5294,7 +5294,8 @@ yet), **Fixed in x.y** (verified on that version).
   left first. Asserted by S17's `bad-directionality-only` on every layer
   (the widget tests, also the sort direction of the steps' parent; the
   web tree spec; the Android tree test; the TalkBack walk; the iOS
-  VoiceOver walk; the web VoiceOver spec, not yet recorded) and by the
+  VoiceOver walk; VoiceOver on the web, recorded 2026-11-27, read it 3,
+  2, 1, Next, Previous in Chromium and WebKit) and by the
   SDK-alone widget tests, each written to fail when the order starts to
   run right to left. Framework source read:
   `SemanticsNode._childrenInTraversalOrder` and `_childrenInDefaultOrder`

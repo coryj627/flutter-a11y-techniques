@@ -474,12 +474,12 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
 
 // The committed web VoiceOver transcript, judged again from its recorded
 // stops (judgeTranscript in s17_vo_walks.js), and that judge on made-up
-// transcripts. The recording is the principal's; until it is committed
-// there is nothing to judge, and the first test says so by skipping.
+// transcripts. The recording of 2026-11-27 (the principal's) read every
+// example on its first walk, in Chromium and WebKit.
 const TRANSCRIPT = new URL('../docs/evidence/S17/voiceover-web.md', import.meta.url);
 
 test('the committed web VoiceOver transcript (docs/evidence/S17/voiceover-web.md) judges complete for every browser and example', () => {
-  test.skip(!existsSync(TRANSCRIPT), 'no web VoiceOver recording is committed yet');
+  expect(existsSync(TRANSCRIPT), 'the transcript is committed').toBe(true);
   const { ok, reasons } = judgeTranscript(readFileSync(TRANSCRIPT, 'utf8'));
   expect(reasons).toEqual([]);
   expect(ok).toBe(true);
