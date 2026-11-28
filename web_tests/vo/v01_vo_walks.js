@@ -511,8 +511,31 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * witnessBackHolds and witnessForwardHolds with the row's whole screen, as
  * collectWalk judged it; with no usable positions row, by S16's rule only.
  */
+/**
+ * The transcript's overall result as tool/voiceover_web.py writes it for a
+ * run that passed: "Result: PASS (<n> passed (<time>))", where <n> is every
+ * browser and example pair, one test each. The tool writes "Result: FAIL"
+ * when the run failed, which includes a walk that read right and a
+ * VoiceOver cleanup that failed after it.
+ */
+export const RESULT_LINE = /^Result: PASS \((\d+) passed \(\d+(?:\.\d+)?(?:ms|s|m|h)\)\)$/;
+
+/** The number of browser and example pairs a whole recording runs. */
+export const PAIRS = () => BROWSERS.length * Object.keys(TRANSCRIPT_ROWS).length;
+
+/** Problems with the transcript's overall result line (see RESULT_LINE). */
+export function resultProblems(text) {
+  const lines = text.split('\n').filter((l) => l.startsWith('Result:'));
+  if (lines.length === 0) return ['the transcript has no overall result line'];
+  if (lines.length > 1) return [`the transcript has ${lines.length} overall result lines: ${lines.join(' | ')}`];
+  const m = RESULT_LINE.exec(lines[0]);
+  if (!m) return [`the overall result is not a pass with every pair passed: ${lines[0]}`];
+  if (Number(m[1]) !== PAIRS()) return [`the overall result counts ${m[1]} passed, not the ${PAIRS()} browser and example pairs: ${lines[0]}`];
+  return [];
+}
+
 export function judgeTranscript(text) {
-  const problems = [];
+  const problems = [...resultProblems(text)];
   const walks = new Map(); // "browser row" -> Map(n -> { stops, was })
   const ends = new Map(); // "browser row n" -> the end witness
   const unresolvedRows = new Map(); // "browser row n" -> "none" or the reads

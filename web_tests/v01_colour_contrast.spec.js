@@ -98,6 +98,11 @@ import {
   spokenRole, spokenText, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkLogLines, walkReadings,
   wholeScreen, witnessBackHolds, witnessForwardHolds,
 } from './vo/v01_vo_walks.js';
+import { PAIRS, resultProblems } from './vo/v01_vo_walks.js';
+
+// The overall result line tool/voiceover_web.py writes for a whole run that
+// passed, every pair once (RESULT_LINE in vo/v01_vo_walks.js).
+const passLine = () => `Result: PASS (${PAIRS()} passed (7.9m))`;
 
 // The example screen's own "Example" heading; the technique's page has
 // "Good examples" and "Bad examples", so the name must match exactly.
@@ -1727,7 +1732,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
   const rowsOf = (row, n = 1) => walkRows(row, n, whole(row), 'complete');
   const section = (browser, lines) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines];
   const transcript = (rowsFor) => ['# V01 Colour contrast: VoiceOver transcript (web, macOS)', '',
-    'Result: PASS', ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
+    passLine(), ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
   const right = () => rows.flatMap((row) => rowsOf(row));
   // R's walks replaced by `first`, then a complete second walk.
   const thenRight = (first) => transcript(() => [...first, ...rowsOf(R, 2), ...rows.slice(1).flatMap((x) => rowsOf(x))]);
@@ -1769,7 +1774,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       ...ROW_KINDS.slice(1).map((kind) => [`a ${kind} row for a walk that is not there`,
         transcript(() => [...right(), rowsOf(R, 2).find((r) => r.startsWith(`| \`${R}-walk-2${kind}\` |`))]), false]),
       ['a row missing in one browser', transcript((b) => (b === 'webkit' ? right().slice(5) : right())), false],
-      ['a browser section missing', ['Result: PASS', ...section('chromium', right())].join('\n'), false],
+      ['a browser section missing', [passLine(), ...section('chromium', right())].join('\n'), false],
       ['an unknown browser section', [transcript(right), ...section('firefox', [])].join('\n'), false],
       ['an unknown example', transcript(() => [...right(), ...walkRows('good-other', 1, w, 'complete')]), false],
       ['a malformed row', transcript(() => [...right(), `| \`${R}-walk-x\` | something |`]), false],
@@ -1934,7 +1939,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       return BROWSERS.flatMap((b) => section(b, [...out].filter(([k]) => k.startsWith(`${b} `))
         .map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)));
     };
-    const transcriptOf = (log) => ['# V01 Colour contrast: VoiceOver transcript (web, macOS)', '', 'Result: PASS', ...toolRows(log)].join('\n');
+    const transcriptOf = (log) => ['# V01 Colour contrast: VoiceOver transcript (web, macOS)', '', passLine(), ...toolRows(log)].join('\n');
     const raw = (s) => s.replace('Email Required', 'Email\nRequired');
     expect(raw(readingOf(EXPECTED_STOPS['good-cupertino'][0])), 'the field\'s name as the page has it').toBe('Email\nRequired edit text');
     expect(spokenText('Email\nRequired  edit text\n')).toBe('Email Required edit text');
@@ -1979,6 +1984,39 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       + '(python3 tool/voiceover_web.py V01, run by the principal only)').toBe(true);
     expect(judgeTranscript(fs.readFileSync(file, 'utf8'))).toEqual([]);
   });
+});
+
+// The transcript's overall result line (judgeTranscript, resultProblems in
+// vo/v01_vo_walks.js): tool/voiceover_web.py writes "Result: FAIL" for a run
+// that failed, which includes walks that all read right and a VoiceOver
+// cleanup that failed after them (the state fixture, vo/v01_vo_state.js).
+// The committed recording's rows with each kind of result line.
+test.describe('the web VoiceOver transcript\'s overall result line is one pass of every pair', () => {
+  const committed = () => fs.readFileSync(new URL('../docs/evidence/V01/voiceover-web.md', import.meta.url), 'utf8');
+  const withResult = (lines) => committed().split('\n').flatMap((l) => (l.startsWith('Result:') ? lines : [l])).join('\n');
+
+  test('the committed recording has exactly one, a pass of every pair', () => {
+    expect(resultProblems(committed())).toEqual([]);
+    expect(committed().split('\n').filter((l) => l.startsWith('Result:'))).toHaveLength(1);
+  });
+
+  for (const [name, lines] of [
+    ['a failed result, the rows all complete (a cleanup that failed)', [`Result: FAIL (${PAIRS()} passed (7.9m); 1 failed)`]],
+    ['a failed result with no counts', ['Result: FAIL ()']],
+    ['no result line', []],
+    ['two result lines, both passes', [`Result: PASS (${PAIRS()} passed (7.9m))`, `Result: PASS (${PAIRS()} passed (7.9m))`]],
+    ['two conflicting result lines', [`Result: PASS (${PAIRS()} passed (7.9m))`, `Result: FAIL (${PAIRS()} passed (7.9m))`]],
+    ['a pass that counts fewer than every pair', [`Result: PASS (${PAIRS() - 1} passed (7.9m))`]],
+    ['a pass that counts more than every pair', [`Result: PASS (${PAIRS() + 1} passed (7.9m))`]],
+    ['a pass with a flaky test beside it', [`Result: PASS (${PAIRS()} passed (7.9m); 1 flaky)`]],
+    ['a pass with no counts', ['Result: PASS']],
+  ]) {
+    test(`fails: ${name}`, () => {
+      const text = withResult(lines);
+      expect(resultProblems(text), name).not.toEqual([]);
+      expect(judgeTranscript(text), name).not.toEqual([]);
+    });
+  }
 });
 
 // --- The web VoiceOver text fields ------------------------------------------
@@ -2049,7 +2087,7 @@ test.describe('the text fields: one stop by FIELD_PATTERN, a same-position re-re
   const transcriptOf = (lines) => {
     const out = new Map();
     for (const [, b, row, spoken] of lines.join('\n').matchAll(/^V01VO (\S+) (\S+) \| (.*)$/gm)) out.set(`${b} ${row}`, spoken);
-    return ['# V01 Colour contrast: VoiceOver transcript (web, macOS)', '', 'Result: PASS',
+    return ['# V01 Colour contrast: VoiceOver transcript (web, macOS)', '', passLine(),
       ...BROWSERS.flatMap((b) => ['', `## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |',
         ...[...out].filter(([k]) => k.startsWith(`${b} `)).map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)]),
     ].join('\n');
