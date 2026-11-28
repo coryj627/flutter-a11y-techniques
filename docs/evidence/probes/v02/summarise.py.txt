@@ -1,0 +1,44 @@
+"""V02 probe summary (throwaway; kept as
+docs/evidence/probes/v02/summarise.py.txt).
+
+Usage: summarise.py ANALYSIS_FILE [MIN_SHARE]
+
+Reads the output of analyse.py and prints, for each platform, theme set and
+fixture, one line per mode (l, d, lh, dh): the page colour and every solid
+colour with at least MIN_SHARE percent of the box (default 0.5) but the page,
+with its contrast against the page; and whether the high-contrast capture's
+colours are the same as the capture without it ("same" or "changed").
+"""
+import collections
+import re
+import sys
+
+share = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
+caps = collections.OrderedDict()
+cur = None
+for line in open(sys.argv[1]):
+    m = re.match(r"== (\w+)-(\w+)_(\w+)-(\w+)-rest box=\S+ page=(#\w+)", line)
+    if m:
+        plat, st, mode, fid, page = m.groups()
+        cur = (plat, st, fid, mode)
+        caps[cur] = (page, [])
+        continue
+    m = re.match(r"\s+(#\w{6})\s+([\d.]+)%\s+([\d.]+):1", line)
+    if m and cur:
+        c, s, r = m.groups()
+        if float(s) >= share and c != caps[cur][0]:
+            caps[cur][1].append("%s %s" % (c, r))
+groups = collections.OrderedDict()
+for (plat, st, fid, mode), v in caps.items():
+    groups.setdefault((plat, st, fid), {})[mode] = v
+for (plat, st, fid), modes in groups.items():
+    print("== %s set %s %s" % (plat, st, fid))
+    for mode in ("l", "lh", "d", "dh", "lhlive", "lc"):
+        if mode not in modes:
+            continue
+        page, cols = modes[mode]
+        note = ""
+        base = {"lh": "l", "dh": "d"}.get(mode)
+        if base in modes:
+            note = "  [%s]" % ("same as %s" % base if modes[base] == modes[mode] else "changed from %s" % base)
+        print("   %-3s page %s: %s%s" % (mode, page, ", ".join(cols), note))

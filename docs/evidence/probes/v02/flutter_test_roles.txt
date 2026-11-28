@@ -1,0 +1,127 @@
+V02ROLE a dark surface #121318
+V02ROLE a dark onSurface #E4E1E9
+V02ROLE a dark onSurfaceVariant #C7C5D0
+V02ROLE a dark primary #BAC3FF
+V02ROLE a dark onPrimary #222C61
+V02ROLE a dark primaryContainer #394379
+V02ROLE a dark onPrimaryContainer #DEE0FF
+V02ROLE a dark secondaryContainer #434659
+V02ROLE a dark onSecondaryContainer #E0E1F9
+V02ROLE a dark outline #90909A
+V02ROLE a dark outlineVariant #46464F
+V02ROLE a dark error #FFB4AB
+V02ROLE a dark onError #690005
+V02ROLE a dark surfaceContainerHighest #34343A
+V02ROLE a light surface #FBF8FF
+V02ROLE a light onSurface #1B1B21
+V02ROLE a light onSurfaceVariant #46464F
+V02ROLE a light primary #515B92
+V02ROLE a light onPrimary #FFFFFF
+V02ROLE a light primaryContainer #DEE0FF
+V02ROLE a light onPrimaryContainer #394379
+V02ROLE a light secondaryContainer #E0E1F9
+V02ROLE a light onSecondaryContainer #434659
+V02ROLE a light outline #767680
+V02ROLE a light outlineVariant #C7C5D0
+V02ROLE a light error #BA1A1A
+V02ROLE a light onError #FFFFFF
+V02ROLE a light surfaceContainerHighest #E4E1E9
+V02ROLE s dark surface #121318
+V02ROLE s dark onSurface #FFFFFF
+V02ROLE s dark onSurfaceVariant #FFFFFF
+V02ROLE s dark primary #EFEEFF
+V02ROLE s dark onPrimary #000000
+V02ROLE s dark primaryContainer #B6BFFD
+V02ROLE s dark onPrimaryContainer #000532
+V02ROLE s dark secondaryContainer #BFC1D9
+V02ROLE s dark onSecondaryContainer #070A1B
+V02ROLE s dark outline #F0EFFA
+V02ROLE s dark outlineVariant #C3C1CC
+V02ROLE s dark error #FFECE9
+V02ROLE s dark onError #000000
+V02ROLE s dark surfaceContainerHighest #46464C
+V02ROLE s light surface #FBF8FF
+V02ROLE s light onSurface #000000
+V02ROLE s light onSurfaceVariant #000000
+V02ROLE s light primary #1E275C
+V02ROLE s light onPrimary #FFFFFF
+V02ROLE s light primaryContainer #3C457B
+V02ROLE s light onPrimaryContainer #FFFFFF
+V02ROLE s light secondaryContainer #45485C
+V02ROLE s light onSecondaryContainer #FFFFFF
+V02ROLE s light outline #2B2C34
+V02ROLE s light outlineVariant #484851
+V02ROLE s light error #600004
+V02ROLE s light onError #FFFFFF
+V02ROLE s light surfaceContainerHighest #C7C5CD
+V02ROLE n dark surface #121318
+V02ROLE n dark onSurface #FFFFFF
+V02ROLE n dark onSurfaceVariant #DDDBE6
+V02ROLE n dark primary #D6DAFF
+V02ROLE n dark onPrimary #172055
+V02ROLE n dark primaryContainer #848DC8
+V02ROLE n dark onPrimaryContainer #000000
+V02ROLE n dark secondaryContainer #8D8FA6
+V02ROLE n dark onSecondaryContainer #000000
+V02ROLE n dark outline #B2B1BB
+V02ROLE n dark outlineVariant #908F99
+V02ROLE n dark error #FFD2CC
+V02ROLE n dark onError #540003
+V02ROLE n dark surfaceContainerHighest #3D3D43
+V02ROLE n light surface #FBF8FF
+V02ROLE n light onSurface #101116
+V02ROLE n light onSurfaceVariant #35363E
+V02ROLE n light primary #283267
+V02ROLE n light onPrimary #FFFFFF
+V02ROLE n light primaryContainer #6069A2
+V02ROLE n light onPrimaryContainer #FFFFFF
+V02ROLE n light secondaryContainer #696C81
+V02ROLE n light onSecondaryContainer #FFFFFF
+V02ROLE n light outline #51525B
+V02ROLE n light outlineVariant #6C6C76
+V02ROLE n light error #740006
+V02ROLE n light onError #FFFFFF
+V02ROLE n light surfaceContainerHighest #D2D0D8
+V02ROLE m dark surface #121212
+V02ROLE m dark onSurface #FFFFFF
+V02ROLE m dark onSurfaceVariant #FFFFFF
+V02ROLE m dark primary #EFB7FF
+V02ROLE m dark onPrimary #000000
+V02ROLE m dark primaryContainer #EFB7FF
+V02ROLE m dark onPrimaryContainer #000000
+V02ROLE m dark secondaryContainer #66FFF9
+V02ROLE m dark onSecondaryContainer #000000
+V02ROLE m dark outline #FFFFFF
+V02ROLE m dark outlineVariant #FFFFFF
+V02ROLE m dark error #9B374D
+V02ROLE m dark onError #000000
+V02ROLE m dark surfaceContainerHighest #121212
+V02ROLE m light surface #FFFFFF
+V02ROLE m light onSurface #000000
+V02ROLE m light onSurfaceVariant #000000
+V02ROLE m light primary #0000BA
+V02ROLE m light onPrimary #FFFFFF
+V02ROLE m light primaryContainer #0000BA
+V02ROLE m light onPrimaryContainer #FFFFFF
+V02ROLE m light secondaryContainer #66FFF9
+V02ROLE m light onSecondaryContainer #000000
+V02ROLE m light outline #000000
+V02ROLE m light outlineVariant #000000
+V02ROLE m light error #790000
+V02ROLE m light onError #FFFFFF
+V02ROLE m light surfaceContainerHighest #FFFFFF
+V02ROLE cupertino label light #000000 dark #FFFFFF lightHC #000000 darkHC #FFFFFF
+V02ROLE cupertino secondaryLabel light #3C3C43 a=0.600 dark #EBEBF5 a=0.600 lightHC #3C3C43 a=0.678 darkHC #EBEBF5 a=0.678
+V02ROLE cupertino tertiaryLabel light #3C3C43 a=0.298 dark #EBEBF5 a=0.298 lightHC #3C3C43 a=0.376 darkHC #EBEBF5 a=0.376
+V02ROLE cupertino placeholderText light #3C3C43 a=0.298 dark #EBEBF5 a=0.298 lightHC #3C3C43 a=0.376 darkHC #EBEBF5 a=0.376
+V02ROLE cupertino systemBlue light #007AFF dark #0A84FF lightHC #0040DD darkHC #409CFF
+V02ROLE cupertino systemGrey light #8E8E93 dark #8E8E93 lightHC #6C6C70 darkHC #AEAEB2
+V02ROLE cupertino systemIndigo light #5856D6 dark #5E5CE6 lightHC #3634A3 darkHC #7D7AFF
+V02ROLE cupertino systemRed light #FF3B30 dark #FF453A lightHC #D70015 darkHC #FF6961
+V02ROLE cupertino secondarySystemFill light #787880 a=0.157 dark #787880 a=0.318 lightHC #787880 a=0.239 darkHC #787880 a=0.400
+V02ROLE cupertino systemGreen light #34C759 dark #30D158 lightHC #248A3D darkHC #30DB5B
+V02APP V02 r m2 sys hc=false dark=false
+V02APP V02 r m2 sys hc=false dark=true
+V02APP V02 r m2 sys hc=true dark=false
+V02APP V02 r m2 sys hc=true dark=true
+00:19 +118: All tests passed!
