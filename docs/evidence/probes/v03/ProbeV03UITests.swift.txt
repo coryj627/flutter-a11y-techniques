@@ -1,0 +1,95 @@
+// V03 probe on iOS (throwaway, not committed; kept as
+// docs/evidence/probes/v03/ProbeV03UITests.swift.txt). The appearance is the
+// simulator's own, set with XCUIDevice.appearance; it is read first and put
+// back at the end, and checked.
+//
+// For each fixture of lib/probe.dart (V03_IDS): in light, opened by the
+// fluttera11y scheme (a cold start), a screenshot; the same in dark. For the
+// V03_LIVE fixtures: opened in light, a screenshot; the appearance set dark
+// while the app runs, 3 s, a screenshot; light again, 3 s, a screenshot.
+// Each step's fixture line (the brightness the app was told) is read from
+// the element tree. For V03_TREE fixtures, every element with a label, in
+// each mode.
+import XCTest
+
+final class ProbeV03UITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func open(_ id: String) -> Bool {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///f/\(id)")!)
+      if fixtureLine(id).waitForExistence(timeout: 30) { sleep(3); return true }
+    }
+    return false
+  }
+
+  func fixtureLine(_ id: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "V03 \(id) ")).firstMatch
+  }
+
+  func line(_ id: String) -> String {
+    let e = fixtureLine(id)
+    return e.exists ? e.label : "no line"
+  }
+
+  func shot(_ path: String) {
+    try! XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: path))
+  }
+
+  func set(_ a: XCUIDevice.Appearance) {
+    XCUIDevice.shared.appearance = a
+    let deadline = Date().addingTimeInterval(10)
+    while XCUIDevice.shared.appearance != a && Date() < deadline { usleep(200_000) }
+    print("V03PROBE   appearance set \(a.rawValue): reads \(XCUIDevice.shared.appearance.rawValue)")
+  }
+
+  func tree(_ tag: String) {
+    print("V03PROBE == tree \(tag)")
+    for e in app.descendants(matching: .any).allElementsBoundByIndex {
+      guard let s = try? e.snapshot() else { continue }
+      if s.label.isEmpty || s.label.hasPrefix("V03 ") { continue }
+      print("V03PROBE   \(s.elementType.rawValue) label=\(s.label.debugDescription) value=\(String(describing: s.value)) frame=\(s.frame)")
+    }
+  }
+
+  func testFixtures() throws {
+    let env = ProcessInfo.processInfo.environment
+    let out = env["V03_OUT"]!
+    try FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+    let ids = env["V03_IDS"]!.split(separator: " ").map(String.init)
+    let live = Set(env["V03_LIVE"]!.split(separator: " ").map(String.init))
+    let trees = Set(env["V03_TREE"]!.split(separator: " ").map(String.init))
+    let before = XCUIDevice.shared.appearance
+    print("V03PROBE appearance before: \(before.rawValue)")
+    defer {
+      set(before)
+      print("V03PROBE appearance after: \(XCUIDevice.shared.appearance.rawValue) (before: \(before.rawValue))")
+    }
+    for id in ids {
+      for (mode, a) in [("light", XCUIDevice.Appearance.light), ("dark", .dark)] {
+        set(a)
+        sleep(2)
+        guard open(id) else { print("V03PROBE ios \(mode) \(id): did not open"); continue }
+        shot("\(out)/ios-\(mode)-\(id)-rest.png")
+        print("V03PROBE ios \(mode) \(id): \(line(id))")
+        if trees.contains(id) { tree("\(mode) \(id)") }
+      }
+      if live.contains(id) {
+        set(.light)
+        sleep(2)
+        guard open(id) else { print("V03PROBE ios live \(id): did not open"); continue }
+        shot("\(out)/ios-live-\(id)-before.png")
+        print("V03PROBE ios live \(id) before: \(line(id))")
+        set(.dark)
+        sleep(3)
+        shot("\(out)/ios-live-\(id)-dark.png")
+        print("V03PROBE ios live \(id) after dark: \(line(id))")
+        set(.light)
+        sleep(3)
+        shot("\(out)/ios-live-\(id)-back.png")
+        print("V03PROBE ios live \(id) back to light: \(line(id))")
+      }
+    }
+  }
+}

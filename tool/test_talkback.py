@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "V03"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1830,6 +1830,71 @@ class S12WholeUtterances(unittest.TestCase):
         self.assertTrue(tb.problems(ident, ["off. ", "Show tracking", "Switch"]))
         self.assertTrue(tb.problems(ident, ["on. ", "Show tracking", "Switch", "Double-tap to toggle"]))
         self.assertTrue(tb.problems(ident, ["checked. off. ", "Show tracking", "Switch", "Double-tap to toggle"]))
+
+
+class V03WholeUtterances(unittest.TestCase):
+    """V03's rows are whole-utterance forms ("== A / B"), written from what
+    TalkBack said in the first walk
+    (docs/evidence/probes/v03/talkback-android-round1.md.txt). For each row,
+    the right reading passes, with and without the usage hint once at the
+    end, and each mutation fails: the speech said twice, an added role, a
+    wrong word or number, the usage hint twice, and each sibling part's
+    label in place of the row's own, or before it."""
+
+    # The utterances each row was written from, in order.
+    HEARD = {
+        "status": ["Your files are backed up."],
+        "time": ["Last backup: today"],
+        "tile": ["Wi-Fi"],
+        "line": ["Connected to Home."],
+        "picture": ["Uploaded", "Image"],
+        "file": ["report.pdf"],
+        "text": ["Teal section"],
+    }
+
+    def rows(self):
+        return [i for i in tb.EXPECT if i.startswith("v03-")]
+
+    def test_every_v03_row_is_a_whole_utterance_form(self):
+        rows = self.rows()
+        # Eight examples of two parts and one of one.
+        self.assertEqual(len(rows), 17)
+        for ident in rows:
+            must, must_not = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+            self.assertEqual(must_not, [], ident)
+            self.assertEqual(must[0], "== " + " / ".join(self.HEARD[ident.rsplit("-", 1)[1]]), ident)
+
+    def test_each_row_passes_its_reading_and_fails_each_mutation(self):
+        for ident in self.rows():
+            slug, part = ident[len("v03-"):].rsplit("-", 1)
+            right = self.HEARD[part]
+            self.assertEqual(tb.problems(ident, right), [], f"{ident}: right")
+            self.assertEqual(tb.problems(ident, right + ["Double-tap to activate"]), [],
+                             f"{ident}: right, with the usage hint")
+            cases = {
+                "the speech said twice": right + right,
+                "an added role": right + (["Heading"] if part == "picture" else ["Image"]),
+                "a button's role": right + ["Button"],
+                "a wrong word": [right[0].replace("backed up", "backed").replace("today", "yesterday")
+                                 .replace("Wi-Fi", "Wi-Fi off").replace("Home", "Work")
+                                 .replace("Uploaded", "Upload").replace("report.pdf", "report2.pdf")
+                                 .replace("Teal", "Blue")] + right[1:],
+                "the usage hint twice": right + ["Double-tap to activate", "Double-tap to activate"],
+            }
+            if part == "picture":
+                cases["the picture with no role"] = right[:1]
+            siblings = {p: h for p, h in self.HEARD.items() if f"v03-{slug}-{p}" in tb.EXPECT and p != part}
+            for other, heard in siblings.items():
+                cases[f"the sibling label of {other}"] = heard
+                cases[f"the sibling label of {other} before its own"] = heard + right
+            for what, fragments in cases.items():
+                self.assertNotEqual(fragments, right, f"{ident}: {what} is a mutation")
+                self.assertTrue(tb.problems(ident, fragments), f"{ident}: {what}: {fragments}")
+
+    def test_v03_is_judged_whole(self):
+        self.assertIn("V03", tb.STRICT)
 
 
 if __name__ == "__main__":

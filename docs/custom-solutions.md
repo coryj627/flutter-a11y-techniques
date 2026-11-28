@@ -101,9 +101,10 @@ example is added without a decision.
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
+| [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 146 | 51 | 13 | 82 |
+| All | 150 | 51 | 13 | 86 |
 
 ## C01 Button
 
@@ -529,6 +530,20 @@ Flagged: `good-cupertino`, `good-custom`.
 | `good-cupertino` | An `Actions` for Enter on the web round the `CupertinoButton` | `CupertinoButton` | Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-custom` | A button drawn by hand: `Semantics(button: true, label:, onTap:)`, with focus, keys, and a focus ring of its own | None for a drawn control | none | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-field` | `TestId` round a `TextField` | `Semantics.identifier` | As `good-merged` | R1, R2, R3, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | borderline: As `good-merged`: the project's `TestId` round a framework widget. |
+
+## V03 Dark and light themes
+
+Nothing flagged. Each example's colours come from the theme through the
+framework's documented parameters, or are resolved with the documented
+method; nothing is built, and the widgets keep their own role and
+behaviour.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: two `Text`s, one at the text theme's default and one in `ColorScheme.onSurfaceVariant`, under the app's `MaterialApp(theme:, darkTheme:)` | `Text`, `MaterialApp.darkTheme` | none | R1, R2, R3: Android View Dark Theme, Android Compose Dark and Light Themes, iOS Dark Mode | not custom |
+| `good-cupertino` | Nothing: a `CupertinoListTile`, and a `Text` in `CupertinoColors.label.resolveFrom(context)` | `CupertinoListTile`, `CupertinoDynamicColor.resolveFrom` | none | R1, R2, R4: iOS Dark Mode | not custom |
+| `good-tinted-image` | Nothing: `Image.memory(color:, colorBlendMode: BlendMode.srcIn)` with the scheme's `onSurface` | `Image.color` | none | R2, R5: iOS Dark Mode, Understanding 1.4.11 | not custom |
+| `good-section-theme` | Nothing: a `Theme` whose `ThemeData` takes its `brightness` from `Theme.brightnessOf(context)` | `Theme`, `ThemeData.brightness` | A section's theme of another brightness does not reach its Cupertino widgets ([FL-530](flutter-limitations.md#fl-530)), avoided by keeping the app's brightness | R1, R2, R6: Android View Dark Theme, Flutter's `Theme` documentation | not custom |
 
 ## V13 Minimum touch target size
 
