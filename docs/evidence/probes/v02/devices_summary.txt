@@ -1,0 +1,165 @@
+== android set a c12
+   l   page #FBF8FF: #88878E 3.38, #000000 19.97
+   lh  page #FBF8FF: #79787F 4.16, #000000 19.97  [changed from l]
+   d   page #121318: #94959D 6.22, #FFFFFF 18.55
+   dh  page #121318: #A5A6AE 7.65, #FFFFFF 18.55  [changed from d]
+== android set a c4s
+   l   page #FBF8FF: #007AFF 3.82, #FFFFFF 1.05
+   lh  page #FBF8FF: #0040DD 7.19, #FFFFFF 1.05  [changed from l]
+   d   page #121318: #0A84FF 5.09, #FFFFFF 18.55
+   dh  page #121318: #409CFF 6.55, #FFFFFF 18.55  [changed from d]
+== android set a c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #CCCCCC 1.53, #C9C6CC 1.61
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #CCCCCC 1.53, #C9C6CC 1.61  [changed from l]
+   d   page #121318: #000000 1.13, #464649 1.97, #414246 1.85, #333333 1.47
+   dh  page #121318: #000000 1.13, #58585C 2.62, #414246 1.85, #333333 1.47  [changed from d]
+== android set a e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== android set a e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== android set a k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #79787F 4.16  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A6AE 7.65  [changed from d]
+== android set a m2
+   l   page #FBF8FF: #767680 4.27, #515B92 6.12
+   lh  page #FBF8FF: #767680 4.27, #515B92 6.12  [same as l]
+   d   page #121318: #90909A 5.87, #BAC3FF 10.90
+   dh  page #121318: #90909A 5.87, #BAC3FF 10.90  [same as d]
+== android set a m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #767680 4.27, #46464F 8.88  [same as l]
+   d   page #121318: #90909A 5.87, #C7C5D0 10.89
+   dh  page #121318: #90909A 5.87, #C7C5D0 10.89  [same as d]
+== android set a t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #1B1B21 16.30  [same as l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318: #E4E1E9 14.35  [same as d]
+== android set a t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== android set r m2
+   lhlive page #FBF8FF: #2B2C34 13.20, #1E275C 13.32
+== android set s c12
+   l   page #FBF8FF: #88878E 3.38, #000000 19.97
+   lh  page #FBF8FF: #79787F 4.16, #000000 19.97  [changed from l]
+   d   page #121318: #94959D 6.22, #FFFFFF 18.55
+   dh  page #121318: #A5A6AE 7.65, #FFFFFF 18.55  [changed from d]
+== android set s c4s
+   l   page #FBF8FF: #007AFF 3.82, #FFFFFF 1.05
+   lh  page #FBF8FF: #0040DD 7.19, #FFFFFF 1.05  [changed from l]
+   d   page #121318: #0A84FF 5.09, #FFFFFF 18.55
+   dh  page #121318: #409CFF 6.55, #FFFFFF 18.55  [changed from d]
+== android set s c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #CCCCCC 1.53, #C9C6CC 1.61
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #CCCCCC 1.53, #C9C6CC 1.61  [changed from l]
+   d   page #121318: #000000 1.13, #464649 1.97, #414246 1.85, #333333 1.47
+   dh  page #121318: #000000 1.13, #58585C 2.62, #414246 1.85, #333333 1.47  [changed from d]
+== android set s e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== android set s e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== android set s k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #79787F 4.16  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A6AE 7.65  [changed from d]
+== android set s m2
+   l   page #FBF8FF: #767680 4.27, #515B92 6.12
+   lh  page #FBF8FF: #2B2C34 13.20, #1E275C 13.32  [changed from l]
+   d   page #121318: #90909A 5.87, #BAC3FF 10.90
+   dh  page #121318: #F0EFFA 16.28, #EFEEFF 16.20  [changed from d]
+== android set s m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #2B2C34 13.20, #000000 19.97  [changed from l]
+   d   page #121318: #90909A 5.87, #C7C5D0 10.89
+   dh  page #121318: #F0EFFA 16.28, #FFFFFF 18.55  [changed from d]
+== android set s t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #000000 19.97  [changed from l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318: #FFFFFF 18.55  [changed from d]
+== android set s t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== ios set a c12
+   l   page #FBF8FF: #88878E 3.38, #000000 19.97
+   lh  page #FBF8FF: #797980 4.11, #000000 19.97  [changed from l]
+== ios set a c4s
+   l   page #FBF8FF: #007AFF 3.82, #FFFFFF 1.05
+   lh  page #FBF8FF: #0040DD 7.19, #FFFFFF 1.05  [changed from l]
+== ios set a c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #E6E6E6 1.19, #E2DFE6 1.25
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #E6E6E6 1.19, #E2DFE6 1.25  [changed from l]
+== ios set a e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+== ios set a e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+== ios set a k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #797980 4.11  [changed from l]
+== ios set a m2
+   l   page #FBF8FF: #767680 4.27, #515B92 6.12
+   lh  page #FBF8FF: #767680 4.27, #515B92 6.12  [same as l]
+== ios set a m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #767680 4.27, #46464F 8.88  [same as l]
+== ios set a t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #1B1B21 16.30  [same as l]
+== ios set a t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+== ios set r m2
+   l   page #FBF8FF: #767680 4.27, #515B92 6.12
+   lh  page #FBF8FF: #2B2C34 13.20, #1E275C 13.32  [changed from l]
+== ios set s c12
+   l   page #FBF8FF: #88878E 3.38, #000000 19.97
+   lh  page #FBF8FF: #797980 4.11, #000000 19.97  [changed from l]
+== ios set s c4s
+   l   page #FBF8FF: #007AFF 3.82, #FFFFFF 1.05
+   lh  page #FBF8FF: #0040DD 7.19, #FFFFFF 1.05  [changed from l]
+== ios set s c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #E6E6E6 1.19, #E2DFE6 1.25
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #E6E6E6 1.19, #E2DFE6 1.25  [changed from l]
+== ios set s e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+== ios set s e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+== ios set s k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #797980 4.11  [changed from l]
+== ios set s m2
+   l   page #FBF8FF: #767680 4.27, #515B92 6.12
+   lh  page #FBF8FF: #2B2C34 13.20, #1E275C 13.32  [changed from l]
+== ios set s m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #2B2C34 13.20, #000000 19.97  [changed from l]
+== ios set s t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #000000 19.97  [changed from l]
+== ios set s t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]

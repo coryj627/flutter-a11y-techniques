@@ -1,0 +1,64 @@
+import re, sys
+
+src = open(sys.argv[1]).read()
+
+
+def lin(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def L(rgb):
+    r, g, b = rgb
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def cr(a, b):
+    la, lb = L(a), L(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def blend(argb, bg):
+    a, r, g, b = argb
+    a /= 255
+    return tuple(round(c * a + bc * (1 - a)) for c, bc in zip((r, g, b), bg))
+
+
+def parse(s):
+    s = s.strip()
+    m = re.match(r'Color\(0x([0-9A-Fa-f]{8})\)', s)
+    if m:
+        v = int(m.group(1), 16)
+        return ((v >> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255)
+    m = re.match(r'Color\.fromARGB\((\d+),\s*(\d+),\s*(\d+),\s*(\d+)\)', s)
+    if m:
+        return tuple(int(x) for x in m.groups())
+    m = re.match(r'Color\.fromRGBO\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)', s)
+    if m:
+        r, g, b, o = m.groups()
+        return (round(float(o) * 255), int(r), int(g), int(b))
+    return None
+
+
+blocks = re.findall(
+    r'static const CupertinoDynamicColor (\w+) =\s*CupertinoDynamicColor(\.\w+)?\((.*?)\);',
+    src, re.S)
+W = (255, 255, 255); B = (0, 0, 0); PL = (0xFB, 0xF8, 0xFF); PD = (0x12, 0x13, 0x18)
+print('name, light on white normal HC / on page normal HC | dark on black normal HC / on page normal HC')
+for name, kind, body in blocks:
+    vals = dict(re.findall(r'(\w+):\s*(Color[^\n]*?\)),?\s*\n', body))
+
+    def g(k):
+        return parse(vals[k]) if k in vals else None
+
+    c = g('color'); d = g('darkColor'); hc = g('highContrastColor'); dhc = g('darkHighContrastColor')
+    if not (c and d):
+        continue
+    hc = hc or c
+    dhc = dhc or d
+
+    def f(col, bg):
+        return f"{cr(blend(col, bg), bg):5.2f}"
+
+    print(f"{name:28} | {f(c, W)} {f(hc, W)} / {f(c, PL)} {f(hc, PL)} | {f(d, B)} {f(dhc, B)} / {f(d, PD)} {f(dhc, PD)}  alpha {c[0]},{hc[0]}")

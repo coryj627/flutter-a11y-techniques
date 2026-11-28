@@ -1,0 +1,105 @@
+# V02 probe: what Flutter draws when the platform asks for more contrast
+
+Run on 2026-11-28, Flutter 3.47.5, before the V02 examples were written
+(the widget-test and web rounds) and while they were (the device round).
+The fixture is `probe.dart.txt`, a second entry point and not part of the
+app, built from V01's probe (V01's fixtures, its framed box, its
+analyser).
+
+Route `/f/<set>/<id>/<mode>` shows one fixture in theme set `<set>`:
+
+| Set | The theme an app with that set draws in, with the request |
+| --- | --- |
+| `a` | the catalog app's: no high-contrast theme, so the app's theme |
+| `s` | `ColorScheme.fromSeed(seedColor: indigo, contrastLevel: 1.0)` |
+| `n` | the same with `contrastLevel: 0.5` |
+| `m` | `ColorScheme.highContrastLight()` and `highContrastDark()` |
+| `y` | `ThemeData(colorSchemeSeed: indigo, useSystemColors: true)` |
+
+`<mode>` is `sys` (what the platform tells the app) or `l`, `d`, `lh`,
+`dh` (light, dark, each without and with the request, set in a
+`MediaQuery` round the screen, for the widget tests). The screen puts the
+set's `Theme`, and the `CupertinoTheme` Material derives from it, round the
+fixture, as `MaterialApp` does for its own theme; ids ending in `s` put a
+default `CupertinoThemeData` round it instead. `/r/<id>` shows a fixture
+under the probe app's own `MaterialApp`, whose `highContrastTheme` and
+`highContrastDarkTheme` are set `s`, chosen by the platform's flags alone.
+The line above the box says what the screen was told: "V02 <set> <id>
+<mode> hc=<bool> dark=<bool>", the witness that the request reached the
+app.
+
+| # | Fixture | # | Fixture |
+| --- | --- | --- | --- |
+| t1 to t5, t8 | `Text` in the default style, `onSurfaceVariant`, `primary`, `outline`, `error`, `outlineVariant` | k1 to k4, k6 to k9 | `Text` in `CupertinoColors.label`, `secondaryLabel`, `tertiaryLabel`, `placeholderText`, `systemBlue`, `systemGrey`, `systemIndigo`, `systemRed`, resolved against the context |
+| m1, m2, m3, m5 | `FilledButton`, `OutlinedButton`, `TextButton`, `FilledButton.tonal` | c1, c2 | `CupertinoButton`, `.filled`, in the theme Material derives |
+| m6, m10, m11 | outlined `TextField`: label and hint floating, with an error, disabled | c3s, c4s | the same under a default `CupertinoThemeData` (`systemBlue`) |
+| m13, m14, m16 | `Checkbox` off, on; `Radio`s | c5 | `CupertinoTextField` with its default placeholder |
+| m18, m19 | `Switch` off, on | c7, c8, c9 | `CupertinoSwitch` off, on; `CupertinoCheckbox`es |
+| m21, m24 | `ListTile` selected and not; `SegmentedButton` | c11, c12, c13, c17 | `CupertinoSegmentedControl`, `CupertinoListTile`, `CupertinoListSection.insetGrouped`, `CupertinoSearchTextField` |
+| m28, m29 | `Divider`, `Card.outlined` | e1, e2 | `CupertinoTextField` with placeholder and edge in an author grey with a high-contrast variant, and without one (the candidates for `good-cupertino` and `bad-no-contrast-variant`) |
+| sc | the system colours the web engine read (`SystemColor`) | | |
+
+## How it was looked at
+
+- **Widget tests**: `probe_test.dart.txt`, at a device pixel ratio of 3,
+  every Material fixture in sets `a`, `s`, `n`, `m` and every Cupertino
+  fixture in set `a`, in the four modes; and `/r/m2` with the request and
+  the brightness set on the test's platform dispatcher. The scheme roles
+  are printed (`flutter_test_roles.txt`); `probe_roles_test.dart.txt`
+  prints the error roles of `ColorScheme.fromSeed` at each contrast level
+  (`roles_by_level.txt`).
+- **Web**: `probe_web.spec.js.txt` with `probe_web.config.js.txt`, in
+  Playwright's Chromium (scale factor 1) and WebKit (2): the system
+  colours the engine read with forced colours off, turned on after the page
+  read them, and on from the start, beside the page's own CSS system
+  colours; 19 fixtures in sets `a`, `s`, `y`, mode `sys`, with
+  `prefers-color-scheme` light and dark and `forced-colors` none and active;
+  `prefers-contrast: more`; `/r/m2` with forced colours before and while
+  the page was open (`web.txt`).
+- **Android**: `android_probe.sh.txt` under the device lock, the Android
+  17 emulator, 1080 by 2424 at 420 dpi: 10 fixtures in sets `a` and `s`,
+  mode `sys`, at the contrast levels 0.0 and 1.0 (`settings put secure
+  contrast_level`, read back; a first run with `cmd uimode contrast`, not a
+  command on this image, set nothing and was stopped) and night mode no and
+  yes, each opened by its route with the app stopped while the setting
+  changed; `/r/m2` with the level changed while it was open; the medium
+  level, 0.5 (`android_probe.txt`). Every setting read before and put
+  back.
+- **iOS**: `ios_probe.sh.txt` running `ProbeV02UITests.swift.txt` under the
+  device lock, the iPhone 17 simulator, iOS 27.0: the same fixtures with
+  Increase Contrast disabled and enabled (`xcrun simctl ui booted
+  increase_contrast`, read back) and the appearance light and dark
+  (`XCUIDevice.appearance`); `/r/m2` with Increase Contrast turned on and
+  off while it was open (`ios_probe.txt`). Increase Contrast and the
+  appearance read before and put back.
+- **The examples' elements on the web**: `fields_web.spec.js.txt` with
+  `fields_web.config.js.txt`: each example's elements at rest and with DOM
+  focus on the field, with forced colours off and on, in Chromium and
+  WebKit, and Chromium's accessibility tree (`fields_web.txt`), from which
+  the web VoiceOver walk's field patterns are written.
+
+`analyse.py.txt` is V01's analyser with its roles keyed by theme set and
+mode; for each capture it prints the page colour and the solid colours in
+the box with their contrast against the page (`flutter_analysis.txt`,
+`web_analysis.txt`, `devices_analysis.txt`). `summarise.py.txt` puts each
+fixture's modes side by side and says whether the request changed its
+colours (`flutter_summary.txt`, `web_summary.txt`, `devices_summary.txt`).
+`cupcolors.py.txt` computes, from the source's own values, every
+`CupertinoColors` colour's ratio with and without its high-contrast variant
+(`cupertino_colors_computed.txt`; computed, not drawn).
+
+## What the probe showed
+
+The figures are in the spec, section 7, and in FL-520 to FL-523.
+
+## The V02 tests' own measurements
+
+- `widget_tests_round1.txt`: the widget tests' first build, whose form
+  showed an error in every Material example and had a
+  `bad-material-2-scheme`; it found FL-522 (the hovered label "no text
+  found" in light mode, 1.06:1 in dark) and the Material 2 dark scheme's
+  error at 2.69:1. The form lost its error and the example was dropped
+  (the spec, section 5).
+- `widget_tests.txt`, `web_tests.txt`, `android_tests.txt`,
+  `ios_tests.txt`: the measures each layer's tests logged in the evidence
+  run.

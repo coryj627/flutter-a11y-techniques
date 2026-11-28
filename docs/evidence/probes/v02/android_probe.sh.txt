@@ -1,0 +1,90 @@
+#!/bin/sh
+# V02 probe on Android, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v02/android_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build apk --debug -t lib/probe.dart`. $1: output folder.
+#
+# Reads the secure setting `contrast_level` (Android's contrast level),
+# "High contrast text", and night mode first. For each contrast level (0.0
+# and 1.0, set with `settings put secure contrast_level` and read back;
+# `cmd uimode contrast`, tried in the first run, is not a command on this
+# image) and each night mode (no, yes, set with `cmd uimode night` and read
+# back), with the app stopped while the setting changes: opens each
+# fixture of $IDS in each theme set of $SETS in mode `sys` by its route,
+# waits 3 s, logs the title line (what the app was told) from the UI
+# Automator tree, and takes a screenshot. Then the probe app's own
+# MaterialApp (`/r/m2`) with the contrast level changed while it is open.
+# Puts every setting back as it was and reads it again.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+OUT=$1
+mkdir -p "$OUT"
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+echo "== device: Android $($ADB shell getprop ro.build.version.release | tr -d '\r'), $($ADB shell wm size | tail -1 | tr -d '\r'), density $($ADB shell wm density | tail -1 | tr -d '\r')"
+state() {
+  echo "contrast_level=$($ADB shell settings get secure contrast_level | tr -d '\r') high_text_contrast=$($ADB shell settings get secure high_text_contrast_enabled | tr -d '\r') night=$($ADB shell cmd uimode night | tr -d '\r')"
+}
+BEFORE=$(state)
+echo "== before: $BEFORE"
+ORIG_NIGHT=$($ADB shell cmd uimode night | tr -d '\r' | sed 's/Night mode: //')
+ORIG_LEVEL=$($ADB shell settings get secure contrast_level | tr -d '\r')
+title() {
+  $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | python3 -c '
+import re, sys
+m = re.search(r"(?:text|content-desc)=\"(V02 [^\"]*)\"", sys.stdin.read())
+print(m.group(1) if m else "no title line")
+'
+}
+open() {
+  $ADB shell am force-stop $PKG
+  $ADB shell am start -W -n $PKG/.MainActivity --es route "$1" >/dev/null
+  sleep 3
+}
+for contrast in 0.0 1.0; do
+  for night in no yes; do
+    $ADB shell am force-stop $PKG
+    $ADB shell settings put secure contrast_level $contrast
+    $ADB shell cmd uimode night $night >/dev/null
+    sleep 1
+    echo "== contrast $contrast night $night: $(state)"
+    mode=l; [ $night = yes ] && mode=d
+    [ $contrast = 1.0 ] && mode=${mode}h
+    for set in $SETS; do
+      for id in $IDS; do
+        open "/f/$set/$id/sys"
+        tag="android-${set}_$mode-$id"
+        echo "$tag $(title)"
+        $ADB exec-out screencap -p > "$OUT/$tag-rest.png"
+      done
+    done
+  done
+done
+echo "== the app's own MaterialApp, the contrast level changed while it is open"
+$ADB shell cmd uimode night no >/dev/null
+$ADB shell settings put secure contrast_level 0.0
+open "/r/m2"
+echo "open at 0.0: $(title) pid=$($ADB shell pidof $PKG | tr -d '\r')"
+$ADB shell settings put secure contrast_level 1.0
+echo "set 1.0 at $(date +%T): $(state)"
+sleep 4
+echo "4 s later: $(title) pid=$($ADB shell pidof $PKG | tr -d '\r')"
+$ADB exec-out screencap -p > "$OUT/android-r_lhlive-m2-rest.png"
+$ADB shell settings put secure contrast_level 0.0
+sleep 4
+echo "back to 0.0, 4 s later: $(title) pid=$($ADB shell pidof $PKG | tr -d '\r')"
+echo "== the medium level, 0.5, before the app starts"
+$ADB shell am force-stop $PKG
+$ADB shell settings put secure contrast_level 0.5
+sleep 1
+echo "set 0.5: $(state)"
+open "/r/m2"
+echo "at 0.5: $(title)"
+$ADB exec-out screencap -p > "$OUT/android-r_lm-m2-rest.png"
+open "/f/s/m2/sys"
+echo "at 0.5, set s: $(title)"
+$ADB shell am force-stop $PKG
+$ADB shell cmd uimode night "$ORIG_NIGHT" >/dev/null
+if [ "$ORIG_LEVEL" = "null" ]; then $ADB shell settings delete secure contrast_level >/dev/null; else $ADB shell settings put secure contrast_level "$ORIG_LEVEL"; fi
+AFTER=$(state)
+echo "== after: $AFTER"
+[ "$BEFORE" = "$AFTER" ] && echo "== same as before: True" || echo "== same as before: False"
+exit 0
