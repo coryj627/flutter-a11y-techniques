@@ -20,8 +20,9 @@ every good example is the framework's widget through its documented
 parameters.
 
 Not this technique: the order of side-by-side parts and sort keys in a
-left-to-right screen (S11, pull request 216, in review, whose
-findings are cited here and not repeated: FL-340, FL-341, FL-420, FL-421);
+left-to-right screen ([S11](S11-reading-traversal-order.md), merged in
+pull request 216, whose findings are cited here and not repeated: FL-340,
+FL-341, FL-420, FL-421);
 the language of a page and of its parts, which a screen reader uses to
 choose its voice (S16, whose FL-360 is the override finding below); the keyboard's order
 on its own ([I02](I02-focus-order.md)).
@@ -119,7 +120,7 @@ standard's, Unicode's, and Flutter's own.
 | --- | --- | --- |
 | R1 | In a right-to-left language the layout is mirrored: what comes first is on the right | [HTML: the `dir` attribute](https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute), [Flutter: Internationalizing Flutter apps](https://docs.flutter.dev/ui/internationalization) |
 | R2 | The order a screen reader is given runs the same way as the layout: the first step first | [Understanding 1.3.2](https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html), C27 |
-| R3 | Keyboard focus moves in the same order | [Understanding 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html); S11 R5 (pull request 216) |
+| R3 | Keyboard focus moves in the same order | [Understanding 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html); [S11](S11-reading-traversal-order.md) R5 |
 | R4 | A left-to-right fragment inside right-to-left text is kept in its own order, isolated from the text round it | [H34](https://www.w3.org/WAI/WCAG22/Techniques/html/H34), [H56](https://www.w3.org/WAI/WCAG22/Techniques/html/H56), [HTML: `bdi`](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-bdi-element) ("a span of text that is to be isolated from its surroundings", for bidirectional formatting), [UAX #9](https://www.unicode.org/reports/tr9/) |
 
 Flutter references for the mechanisms used:
