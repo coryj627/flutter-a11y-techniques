@@ -635,9 +635,10 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   // What VoiceOver says for each example, from the top of the screen to its
   // end: its title as a heading, the screen's lines and the "Example"
   // heading, then the example's parts. A colour is not spoken: each bad
-  // example is expected to read as its good counterpart. Written from what
-  // VoiceOver said in the first walk
-  // (docs/evidence/probes/v03/voiceover-ios-round1.txt), not predicted.
+  // example is expected to read as its good counterpart. Predicted from the
+  // tree (each text its words, the image its label and "Image", as S02's
+  // walks read an image), and read exactly so by the first walk, 2026-11-28
+  // (docs/evidence/V03/voiceover-ios.md).
   struct Speech {
     let slug: String
     /// What VoiceOver says above the "Example" heading.
