@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "V02"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1830,6 +1830,139 @@ class S12WholeUtterances(unittest.TestCase):
         self.assertTrue(tb.problems(ident, ["off. ", "Show tracking", "Switch"]))
         self.assertTrue(tb.problems(ident, ["on. ", "Show tracking", "Switch", "Double-tap to toggle"]))
         self.assertTrue(tb.problems(ident, ["checked. off. ", "Show tracking", "Switch", "Double-tap to toggle"]))
+
+
+class V02WholeUtterances(unittest.TestCase):
+    """V02's strict rows are whole-utterance rows ("== A / B" in said()),
+    written from what TalkBack said (docs/evidence/V02/talkback-android.md).
+    V01's class, on V02's rows: each mutation a word match would pass must be
+    wrong for every row: speech said twice, an added role, a wrong word, and
+    each sibling's label, alone in place of the row's own or before it. The
+    walk is judged whole (V02 is in STRICT), and the committed transcript
+    must still be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "V02", "talkback-android.md")
+
+    def rows(self):
+        return [i for i in tb.EXPECT if i.startswith("v02-")]
+
+    def heard(self, ident):
+        """The utterances a right reading of `ident` has: its "==" row."""
+        (phrase,), _ = tb.EXPECT[ident]
+        self.assertTrue(phrase.startswith("== "), ident)
+        return [p.strip() for p in phrase[3:].split(" / ")]
+
+    def label(self, ident):
+        """The row's name: its first utterance."""
+        return self.heard(ident)[0]
+
+    def judge(self, speech):
+        cut, closed = {}, set()
+        spoken = tb.parse_speech(log_for(speech), cut, closed)
+        return tb.judge_walk(spoken, self.rows(), cut, closed)
+
+    def test_every_row_is_a_whole_utterance_row(self):
+        rows = self.rows()
+        # Three Material forms of three rows each, and two Cupertino fields.
+        self.assertEqual(len(rows), 11)
+        self.assertEqual([i for i in rows if tb.is_silent(i)], [])
+        for ident in rows:
+            must, must_not = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+            self.assertEqual(must_not, [], ident)
+
+    def test_the_right_walk_is_right(self):
+        self.assertEqual(self.judge({i: self.heard(i) for i in self.rows()}), ("right", []))
+
+    def test_the_committed_transcript_is_still_right(self):
+        found = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(v02-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in found:
+                    found[m.group(1)] = m.group(2).split(" / ")
+        self.assertEqual(sorted(found), sorted(self.rows()))
+        for ident, fragments in found.items():
+            self.assertEqual(tb.problems(ident, fragments), [], ident)
+        self.assertEqual(tb.judge_walk(found, self.rows()), ("right", []))
+
+    def walker(self, logs):
+        logs = iter(logs)
+        self.walks = 0
+
+        def walk_once():
+            self.walks += 1
+            return mock.Mock(returncode=0, stdout=""), next(logs)
+
+        return walk_once
+
+    def test_a_wrong_walk_fails_for_good_and_an_incomplete_one_is_walked_again(self):
+        right = {i: self.heard(i) for i in self.rows()}
+        # The field in error read without its error: wrong, and no walk after it.
+        wrong = dict(right)
+        wrong["v02-bad-hovered-error-email"] = right["v02-good-material-email"]
+        tries = tb.walk_strictly("v02-", self.walker([log_for(wrong), log_for(right)]))
+        self.assertEqual([t.verdict for t in tries], ["wrong"])
+        self.assertEqual(self.walks, 1, "no walk after a wrong one")
+        failures, out = tb.strict_report(tries)
+        self.assertTrue(any(f.startswith("v02-bad-hovered-error-email:") for f in failures), failures)
+        self.assertIn("Result: FAIL", out)
+        # A text never focused: incomplete, walked again, and the right walk
+        # that follows decides on its own.
+        short = dict(right)
+        del short["v02-good-material-body"]
+        tries = tb.walk_strictly("v02-", self.walker([log_for(short), log_for(right)]))
+        self.assertEqual([t.verdict for t in tries], ["incomplete", "right"])
+        self.assertEqual(self.walks, 2)
+        failures, out = tb.strict_report(tries)
+        self.assertEqual(failures, [])
+        self.assertIn("Result: PASS", out)
+
+    def test_each_mutation_of_each_row_is_wrong(self):
+        labels = {ident: self.label(ident) for ident in self.rows()}
+        for ident in self.rows():
+            right = self.heard(ident)
+            own = labels[ident]
+            at = right.index(own)
+            self.assertEqual(tb.problems(ident, right), [], f"{ident}: right")
+            self.assertEqual(tb.problems(ident, right + [tb.USAGE_HINT]), [],
+                             f"{ident}: right, with the usage hint")
+            first = own.split(" ")[0]
+            wrong_word = own.replace(first, first + "s", 1)
+            cases = {
+                "speech said twice": right + right,
+                "the name said twice": right[:at + 1] + [own] + right[at + 1:],
+                "an added role": right + (["Heading"] if "Button" in right else ["Button"]),
+                "an added role inside": right[:at + 1] + ["Heading"] + right[at + 1:],
+                "a wrong word": right[:at] + [wrong_word] + right[at + 1:],
+                "the usage hint twice": right + [tb.USAGE_HINT, tb.USAGE_HINT],
+            }
+            for other, label in labels.items():
+                if label != own:
+                    cases[f"the sibling label of {other}"] = right[:at] + [label] + right[at + 1:]
+                    cases[f"the sibling label of {other} before its own"] = [label] + right
+                    cases[f"the sibling label of {other} after its own"] = right + [label]
+            for what, fragments in cases.items():
+                self.assertNotEqual(fragments, right, f"{ident}: {what} is a mutation")
+                self.assertTrue(tb.problems(ident, fragments), f"{ident}: {what}: {fragments}")
+                speech = {i: self.heard(i) for i in self.rows()}
+                speech[ident] = fragments
+                verdict, reasons = self.judge(speech)
+                self.assertEqual(verdict, "wrong", f"{ident}: {what}")
+                self.assertTrue(any(r.startswith(f"{ident}:") for r in reasons), reasons)
+
+    def test_each_field_is_its_own_name_and_hint(self):
+        # Each field with another field's name is wrong, and a field with a
+        # button's or a toggle's hint is wrong.
+        fields = [i for i in self.rows() if i.endswith("-email")]
+        names = {self.heard(i)[0] for i in fields}
+        self.assertGreater(len(names), 1)
+        for ident in fields:
+            right = self.heard(ident)
+            for name in names - {right[0]}:
+                self.assertTrue(tb.problems(ident, [name] + right[1:]), f"{ident} as {name}")
+            for hint in ("Double-tap to activate", "Double-tap to toggle"):
+                self.assertTrue(tb.problems(ident, right[:2] + [hint]), f"{ident} with {hint}")
 
 
 if __name__ == "__main__":

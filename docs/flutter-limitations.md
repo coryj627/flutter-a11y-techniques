@@ -211,6 +211,10 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-483](#fl-483) | A `ModalBarrier` in an `OverlayPortal`'s overlay takes the whole screen out of the semantics tree, the overlay with it | All (widget test only) | Confirmed (widget test only) |
 | [FL-484](#fl-484) | While a tooltip counts as open, `WidgetsApp` takes Escape for it before the app's default Escape shortcut reaches the focused layers; a tooltip still hiding when a screen is pushed over it took every Escape | Web (Chromium) | Observed |
 | **FL-500 to FL-599** | Wave 5, visual preferences | | |
+| [FL-520](#fl-520) | On Android the contrast level reaches the app only as on or off: the medium level is told as high contrast | Android | Observed |
+| [FL-521](#fl-521) | On the web, forced colours change nothing Flutter draws, and `ThemeData(useSystemColors: true)`, the one way to the user's colours, reads them once | Web (Chromium, WebKit) | Observed |
+| [FL-522](#fl-522) | A hovered `TextField` in error draws its label and its edge in `onErrorContainer` on the page; in a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` that is about 1:1 | All with a pointer (measured in widget tests and Chromium) | Confirmed |
+| [FL-523](#fl-523) | A `CupertinoCheckbox`'s default fill does not take `systemBlue`'s high-contrast colour when the platform asks for more contrast | All (widget test only) | Observed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7318,6 +7322,155 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-500 to FL-599: Wave 5, visual preferences. Entries in this range go below, in id order. -->
+
+## FL-520
+
+**On Android the contrast level reaches the app only as on or off: the medium level is told as high contrast.**
+
+- Status: Observed, Flutter 3.47.5, Android 17 emulator: V02's probe
+  (`docs/evidence/probes/v02/android_probe.txt`), and the pinned Android
+  engine's source read (`io/flutter/view/AccessibilityBridge.java`,
+  `setHighContrastFlag`: "Any enhancement above standard is considered
+  high contrast", `uiContrast > 0.0f`; its own comment says Android
+  supports a range from -1.0 to 1.0, "not just a boolean state"). No test
+  in the repository sets the medium level. Found in V02.
+- WCAG: none of its own; it serves 1.4.3 and 1.4.6 where an app answers
+  the request (V02).
+- What happens: Android 14 and later offer standard, medium, and high
+  contrast (the secure setting `contrast_level`, 0.0, 0.5, and 1.0).
+  `MediaQueryData.highContrast` is a bool. In the probe
+  (`android_probe.txt`), the level set to 0.5 before the app started:
+  the app was told `highContrast` true, and the probe app's own
+  `MaterialApp` drew its `highContrastTheme` (the scheme of
+  `contrastLevel: 1.0`), the same colours as at 1.0 (#2B2C34, 13.20:1, and
+  #1E275C, 13.32:1, against #FBF8FF; `devices_analysis.txt`).
+- Effect: an app cannot give a user who asked for medium contrast
+  anything but its one high-contrast presentation; `MaterialApp` has no
+  theme for a medium level, and `ColorScheme.fromSeed(contrastLevel: 0.5)`
+  has no flag to be chosen by.
+- Reproduce: `docs/evidence/probes/v02/android_probe.sh.txt`, its medium
+  level step.
+- Workaround: none within the SDK. Flutter has not added the contrast
+  level to `AccessibilityFeatures` or `MediaQueryData`.
+- Upstream issue: not searched yet (D25).
+
+## FL-521
+
+**On the web, forced colours change nothing Flutter draws, and `ThemeData(useSystemColors: true)`, the one way to the user's colours, reads them once.**
+
+- Status: Observed, Flutter 3.47.5, Playwright's Chromium and WebKit with
+  forced colours emulated (`emulateMedia({ forcedColors: 'active' })`):
+  V02's probe (`docs/evidence/probes/v02/web.txt`, from
+  `probe_web.spec.js.txt`); the web engine's source read
+  (`MediaQueryManager` sets `highContrast` from `(forced-colors: active)`;
+  `SystemColorPaletteDetector` reads each CSS system colour from a
+  probe element's computed style when a palette is first asked for;
+  `SystemColor.light` and `dark` are static finals). No test in the
+  repository asserts the system colours. Found in V02.
+- WCAG: none of its own; it serves 1.4.3 and 1.4.6 where an app answers
+  the request (V02). Forced colours are a user agent's presentation, which
+  WCAG's documents do not ask an author to honour.
+- What happens:
+  - Forced colours set `highContrast`, in both browsers, while the page
+    is open (V12's FL-501), and the app's own colours are drawn: the
+    browser does not recolour Flutter's canvas. In the probe's theme set
+    `a`, which has no high-contrast theme, every Material fixture analysed
+    (m1, m2, m6, m14, m19, m21, and c2, a `CupertinoButton.filled` whose
+    colour is the Material theme's) drew the same colours with forced
+    colours as without them, in Chromium and WebKit
+    (`web_summary.txt`); the Cupertino fixtures whose colours are
+    `CupertinoDynamicColor`s took their high-contrast variants.
+  - `ThemeData(useSystemColors: true)` overrides the colour scheme's
+    `secondary`, `onSecondary`, `surface` and `onSurface`, the text theme's
+    colours, and the buttons' with the system colours (source read,
+    `material/theme_data.dart`, `_overrideWithSystemColors`). The values
+    are read once, when a palette is first asked for. In Chromium, a page
+    that had read them before forced colours were turned on kept the
+    values from before (Canvas #FFFFFF, AccentColor #0075FF), while the
+    page's own CSS then computed the forced palette (Canvas, ButtonFace and
+    AccentColor #FFFFFF in light; #000000 in dark); a page that first read
+    them with forced colours on had the forced palette.
+  - In Chromium's emulated forced palette, AccentColor and AccentColorText
+    were the same colour (#FFFFFF and #FFFFFF in light, #000000 and
+    #000000 in dark), so `secondary` and `onSecondary` from them are 1:1
+    (computed from the read values; no widget drawing them was measured).
+  - In WebKit the CSS system colours did not change under emulated forced
+    colours at all (the page's own computed styles, `web.txt`); whether
+    real Safari with a system contrast setting behaves otherwise was not
+    measured.
+- Effect: a user with a forced-colours contrast theme gets the app's
+  colours, not their own; an app that takes them with `useSystemColors`
+  gets the palette that was in force when it first asked, which may be the
+  one from before the user turned contrast on.
+- Reproduce: `docs/evidence/probes/v02/probe_web.spec.js.txt`, the
+  "system colours" test.
+- Workaround: none within the SDK for a palette that changes while the app
+  runs. Not measured: a real Windows contrast theme.
+- Upstream issue: not searched yet (D25).
+
+## FL-522
+
+**A hovered `TextField` in error draws its label and its edge in `onErrorContainer` on the page; in a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` that is about 1:1.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by V02 `bad-hovered-error`
+  in the widget tests and in Chromium (Playwright's build), light and
+  dark, written to fail when the hovered label or edge reaches 1.5:1. Not
+  measured on Android or iOS, where the tests have no pointer. Read in the
+  source: `material/input_decorator.dart`, `_InputDecoratorDefaultsM3`
+  (`labelStyle`, `floatingLabelStyle`, `outlineBorder`,
+  `activeIndicatorBorder`, `suffixIconColor`: `onErrorContainer` when in
+  error and hovered, not focused).
+- What happens: an outlined `TextField` with `errorText`, hovered by a
+  mouse, in the theme of `ColorScheme.fromSeed(seedColor: Colors.indigo,
+  contrastLevel: 1.0)`: its floating label and its edge are #FFFFFF on the
+  page #FBF8FF, 1.05:1, in light mode, and #220001 on #121318, 1.06:1, in
+  dark. At rest they are `error`, 13.32:1 and 16.28:1. The same scheme at
+  `contrastLevel: 0.5` gives `onErrorContainer` #FFFFFF (light) and
+  #000000 (dark), 1.05:1 and 1.13:1 against its surface (the colours
+  computed by `ColorScheme.fromSeed`, read in a widget test, not drawn;
+  `docs/evidence/probes/v02/roles_by_level.txt`). At the standard level the
+  hovered label is #93000A, 8.90:1, and #FFDAD6, 14.36:1 (V02's widget
+  tests and Chromium).
+- WCAG: 1.4.3 Contrast (Minimum), for the label, and 1.4.11 Non-text
+  Contrast, for the edge that shows where the field is, while hovered,
+  with the scheme of more contrast.
+- Effect: an app that answers the request for more contrast with the
+  documented `contrastLevel` loses a field's label and edge while a
+  pointer is over a field in error.
+- Workaround, in the SDK: not tried. `InputDecoration.labelStyle`,
+  `floatingLabelStyle` and the borders take a `WidgetStateProperty`, so a
+  hovered style can be given by hand; or the scheme's `onErrorContainer`
+  replaced. Both are the author's own choice of colour for a framework
+  default. V02's `good-material` shows no error.
+- How to read this entry: Flutter's defaults draw a role meant for text on
+  `errorContainer` straight on the page; Flutter has not given the hovered
+  error state a colour for the page yet.
+- Upstream issue: not searched yet (D25).
+
+## FL-523
+
+**A `CupertinoCheckbox`'s default fill does not take `systemBlue`'s high-contrast colour when the platform asks for more contrast.**
+
+- Status: Observed, Flutter 3.47.5: V02's probe in the widget tests
+  (fixture c9, `docs/evidence/probes/v02/flutter_summary.txt`), with the
+  request set as a `MediaQuery` override; not measured on a device. Read
+  in the source: `cupertino/checkbox.dart`, `_kDefaultFillColor`, a
+  `CupertinoDynamicColor.withBrightness` whose light colour is
+  `CupertinoColors.activeBlue`: the high-contrast colour of a
+  `withBrightness` colour is its normal one, so `activeBlue`'s own
+  high-contrast variant is never chosen.
+- What happens: the analyser found the checked box's fill #007AFF on the
+  light page with and without the request, 3.82:1, and #3264D7 on the dark
+  page, 3.48:1, both times; `systemBlue`'s high-contrast colour, #0040DD,
+  was not drawn. A `CupertinoSwitch`, a `CupertinoListTile` and the
+  placeholder of a `CupertinoTextField`, measured in the same probe, do
+  change.
+- WCAG: none: the fill is 3:1 or more against the page either way
+  (1.4.11). The entry records a widget that does not answer the request.
+- Workaround, in the SDK: `CupertinoCheckbox.activeColor` (or
+  `fillColor`) with `CupertinoColors.activeBlue`; not tried.
+- Upstream issue: not searched yet (D25).
+
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
 
