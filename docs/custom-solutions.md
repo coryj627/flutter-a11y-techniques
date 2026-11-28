@@ -101,9 +101,10 @@ example is added without a decision.
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
+| [V02 High contrast preference](#v02-high-contrast-preference) | 2 | 0 | 1 | 1 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 146 | 51 | 13 | 82 |
+| All | 148 | 51 | 14 | 83 |
 
 ## C01 Button
 
@@ -529,6 +530,16 @@ Flagged: `good-cupertino`, `good-custom`.
 | `good-cupertino` | An `Actions` for Enter on the web round the `CupertinoButton` | `CupertinoButton` | Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-custom` | A button drawn by hand: `Semantics(button: true, label:, onTap:)`, with focus, keys, and a focus ring of its own | None for a drawn control | none | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-field` | `TestId` round a `TextField` | `Semantics.identifier` | As `good-merged` | R1, R2, R3, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | borderline: As `good-merged`: the project's `TestId` round a framework widget. |
+
+## V02 High contrast preference
+
+Nothing flagged. `good-material` is borderline, for the principal to decide
+(the spec, section 5).
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | A `Theme` round the form whose data is chosen by `MediaQuery.highContrastOf`: a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` when the platform asks for more contrast, the app's theme otherwise | `MaterialApp(highContrastTheme:, highContrastDarkTheme:)`, which chooses the theme for a whole app; the catalog's `MaterialApp` is shared and sets neither | none | R1, R2, R3, R4, R5: iOS Increase Contrast, `MediaQueryData.highContrast`, Understanding 1.4.3, Understanding 1.4.6 | borderline: Only documented parameters are used (`MediaQuery.highContrastOf`, whose flag "expects the application to adjust its color palette", `Theme`, `ColorScheme.fromSeed(contrastLevel:)`), and nothing behaves differently; but the choice of theme is what `MaterialApp.highContrastTheme` does for a whole app, made by hand round one example because the shared app has no high-contrast theme. |
+| `good-cupertino` | Nothing: one `CupertinoDynamicColor.withBrightnessAndContrast` for the field's placeholder and edge, through `placeholderStyle` and `decoration`, which Cupertino resolves against the context | `CupertinoDynamicColor`, `CupertinoTextField` | none | R1, R2, R3, R5: iOS Increase Contrast, `CupertinoDynamicColor.highContrastColor`, Understanding 1.4.3, Understanding 1.4.6 | not custom |
 
 ## V13 Minimum touch target size
 

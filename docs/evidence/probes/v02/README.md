@@ -57,7 +57,8 @@ app.
   `prefers-contrast: more`; `/r/m2` with forced colours before and while
   the page was open (`web.txt`).
 - **Android**: `android_probe.sh.txt` under the device lock, the Android
-  17 emulator, 1080 by 2424 at 420 dpi: 10 fixtures in sets `a` and `s`,
+  17 emulator, 1080 by 2424 at 420 dpi: 10 fixtures (t1, t3, m2, m6, c4s,
+  c5, c12, k2, e1, e2) in sets `a` and `s`,
   mode `sys`, at the contrast levels 0.0 and 1.0 (`settings put secure
   contrast_level`, read back; a first run with `cmd uimode contrast`, not a
   command on this image, set nothing and was stopped) and night mode no and
@@ -71,7 +72,10 @@ app.
   increase_contrast`, read back) and the appearance light and dark
   (`XCUIDevice.appearance`); `/r/m2` with Increase Contrast turned on and
   off while it was open (`ios_probe.txt`). Increase Contrast and the
-  appearance read before and put back.
+  appearance read before and put back. The appearance set to dark read
+  back dark, and the app was told light on every line (`dark=false`), as
+  V12's probe found on this simulator: the iOS dark screenshots are light
+  ones, and only the light ones are analysed (`devices_analysis.txt`).
 - **The examples' elements on the web**: `fields_web.spec.js.txt` with
   `fields_web.config.js.txt`: each example's elements at rest and with DOM
   focus on the field, with forced colours off and on, in Chromium and

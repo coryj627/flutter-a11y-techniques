@@ -1,0 +1,429 @@
+# Spec: V02 High contrast preference
+
+Status: Draft 1 (2026-11-28), written with the build. Wave 5, visual
+preferences. Flutter pin: 3.47.5.
+
+When the user asks the system for more contrast, the app answers with
+colours of more contrast, and keeps 1.4.3 in every presentation. How the
+request reaches an app on each platform is V12's (cited, not repeated:
+V12's spec, section 7, on branch `v12-detecting-accessibility-settings`);
+the default colours of Flutter's widgets, and the measures used here, are
+V01's (V01's spec, sections 6 and 7, on branch `v01-colour-contrast`).
+Neither is on main yet, so their limitation ids (FL-500 to FL-517) are
+named here without links.
+
+## 1. Rule
+
+An app's default presentation meets 1.4.3. When the platform asks for more
+contrast, the app draws its colours with more contrast, through the
+framework's documented parameters for it, and still meets 1.4.3 in light
+and dark and in every state.
+
+## 2. Platforms
+
+| Android | iOS | Web |
+| --- | --- | --- |
+| Applies | Applies | Limitation |
+
+Proposed by the engineer; the principal decides (section 5, "Decisions
+for the principal").
+
+- **Android, applies.** The contrast level of Android 14 and later (the
+  secure setting `contrast_level`) reaches the app as
+  `MediaQueryData.highContrast` (V12's FL-504). Both good examples answer
+  it (section 7). Two gaps, recorded and not fixed by any documented
+  parameter: a change of the level starts a running app again (FL-504),
+  and the level reaches the app only as on or off, so the medium level is
+  told as high ([FL-520](../flutter-limitations.md#fl-520)). "High contrast
+  text" sets nothing (FL-504).
+- **iOS, applies.** Increase Contrast reaches the app (V12's probe and tree
+  test), and both good examples answer it (section 7).
+- **Web, limitation.** The engine sets `highContrast` from `forced-colors:
+  active` alone. `prefers-contrast: more`, which a system's contrast
+  setting sets (macOS's Increase contrast among them), sets nothing
+  (V12's FL-501, measured again here: section 7), and no documented
+  parameter reads it, so a web user who asks for more contrast that way is
+  not answered. Under forced colours, which the engine does hear, the
+  browser does not recolour Flutter's canvas, so the user's chosen colours
+  are not used either, and the one documented way to take them,
+  `ThemeData(useSystemColors: true)`, reads them once
+  ([FL-521](../flutter-limitations.md#fl-521)). Both good examples answer
+  forced colours, measured in Chromium (section 7). By the owner's rule of
+  2026-11-23, R1 not met with no documented parameter that meets it makes
+  the platform a limitation; the principal decides.
+
+Neither good example is flagged a custom solution; `good-material` is
+borderline (section 5).
+
+## 3. WCAG 2.2 success criteria
+
+| Criterion | Why it applies |
+| --- | --- |
+| [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum) | Every presentation the user gets, the one for the request included, must have text at 4.5:1 |
+| [1.4.6 Contrast (Enhanced)](https://www.w3.org/TR/WCAG22/#contrast-enhanced) | The level the request for more contrast is measured against: 7:1 for text |
+
+How each applies, as written, with its exceptions:
+
+- **1.4.3** applies to every presentation, the default and the one for the
+  request, in every state (Understanding 1.4.3 includes text shown on hover
+  or focus). Its exceptions: inactive components (none here; the probe's
+  disabled fields are measured but no verdict rests on them), incidental
+  text, logotypes. No text here is large: the largest is the body text, 14
+  logical pixels. A system setting is not one of 1.4.3's sufficient
+  techniques: G174 is "a link or control on the page" that switches to a
+  presentation with sufficient contrast, and Understanding 1.4.3 does not
+  mention a system or user agent setting as meeting it. So an app whose
+  default fails 1.4.3 does not meet it by answering the request; every
+  example here meets it without the request.
+- **1.4.6** asks 7:1 for text (4.5:1 for large text), with the same
+  exceptions. No example is claimed to meet 1.4.6: an app conforms at
+  AA here, and a system setting is not the page's own control (G174), so
+  whether a presentation the user gets only by a system setting counts
+  toward 1.4.6 is not settled by WCAG's documents. The good examples'
+  texts with the request are measured at 7:1 or more, which is what the
+  tests hold them to, and say so.
+- **A bad example that ignores the request fails no criterion**:
+  `bad-ignores-preference` and `bad-no-contrast-variant` meet 1.4.3 in every
+  presentation measured, with and without the request. Their defect is
+  the requirement R1, from the iOS reference and the framework's own
+  documentation, not a WCAG failure. `bad-hovered-error` fails 1.4.3
+  (its label, text) and 1.4.11 (its field's edge, which shows where the
+  field is) while a pointer is over the field, with the request, where a
+  pointer was measured (the widget tests and Chromium).
+
+## 4. Source requirements
+
+| # | Requirement | Source |
+| --- | --- | --- |
+| R1 | When the user asks for more contrast, the app increases the contrast of its UI | [iOS SwiftUI: Increase Contrast](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/IncreaseContrast.md) ("enhance the contrast of the UI if the user enables Increase Contrast"; `colorSchemeContrast`), [`MediaQueryData.highContrast`](https://api.flutter.dev/flutter/widgets/MediaQueryData/highContrast.html) ("expects the application to adjust its color palette to meet higher accessibility standards") |
+| R2 | The default presentation has sufficient contrast without the request | iOS SwiftUI: Increase Contrast ("Make sure that text and non-text content has sufficient contrast in the default presentation"), [Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) |
+| R3 | With the request, text reaches the enhanced level, 7:1, and no colour has less contrast than without it | [Understanding 1.4.6](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html), iOS SwiftUI: Increase Contrast |
+| R4 | The presentation for the request keeps 1.4.3 and 1.4.11 in every state: focused, hovered, pressed | Understanding 1.4.3 (text on hover or focus), [Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) |
+| R5 | Light and dark each have their own high-contrast presentation | [`MaterialApp.highContrastDarkTheme`](https://api.flutter.dev/flutter/material/MaterialApp/highContrastDarkTheme.html), [`CupertinoDynamicColor`](https://api.flutter.dev/flutter/cupertino/CupertinoDynamicColor-class.html) (`darkHighContrastColor`) |
+
+The iOS reference's own example chooses its colours and a border by hand
+from `colorSchemeContrast`; its Flutter counterpart is reading
+`MediaQuery.highContrastOf`. The reference repositories have no Android
+document for this entry. On the web, the request is
+[forced colours](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)
+or [`prefers-contrast`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast)
+(MDN): with forced colours a browser replaces a page's colours with the
+user's, which it cannot do for a canvas.
+
+Flutter references for the mechanisms used, and the full set the pinned
+framework has (source read: every file under `packages/flutter/lib/src`
+that names high contrast, and the web engine's):
+
+- [`MaterialApp.highContrastTheme`](https://api.flutter.dev/flutter/material/MaterialApp/highContrastTheme.html)
+  and `highContrastDarkTheme`: `MaterialApp`'s theme builder
+  (`material/app.dart`, `_themeBuilder`) takes them when
+  `MediaQuery.highContrastOf` is true.
+- [`MediaQuery.highContrastOf`](https://api.flutter.dev/flutter/widgets/MediaQuery/highContrastOf.html),
+  which rebuilds its caller when the flag changes.
+- [`ColorScheme.fromSeed`](https://api.flutter.dev/flutter/material/ColorScheme/ColorScheme.fromSeed.html)
+  with `contrastLevel` ("medium and high contrast correspond to 0.5 and
+  1.0"); [`ColorScheme.highContrastLight`](https://api.flutter.dev/flutter/material/ColorScheme/ColorScheme.highContrastLight.html)
+  and `highContrastDark`, Material 2 schemes whose documentation says they
+  "shouldn't be used to update the Material 3 color scheme".
+- [`CupertinoDynamicColor`](https://api.flutter.dev/flutter/cupertino/CupertinoDynamicColor-class.html)
+  (`withBrightnessAndContrast`, `highContrastColor`,
+  `darkHighContrastColor`), resolved against a context by
+  `CupertinoDynamicColor.resolve`, which reads `MediaQuery`'s high-contrast
+  flag; `CupertinoColors`, most of which have high-contrast variants;
+  `CupertinoTheme`, whose colours resolve the same way. Cupertino widgets
+  that resolve their own defaults: the text field's placeholder, the
+  switch, the list tile, the list section, the segmented controls, the
+  checkbox (section 7).
+- [`ThemeData.useSystemColors`](https://api.flutter.dev/flutter/material/ThemeData/useSystemColors.html)
+  and `dart:ui`'s `SystemColor`: on the web only
+  (`SystemColor.platformProvidesSystemColors`), the browser's CSS system
+  colours, read by the web engine's `SystemColorPaletteDetector`.
+- The web engine's `forced-color-adjust: none` on its hidden text inputs,
+  so that forced colours do not show them: nothing else in the engine
+  answers forced colours but the flag.
+- What a widget that hard-codes colours does: a `Color` is drawn as it is;
+  a `CupertinoDynamicColor` made with `withBrightness` has no
+  high-contrast variant (its high-contrast colours are its normal ones).
+
+### Material, Cupertino, and the widgets layer
+
+Both Material and Cupertino are built. The widgets layer has no colours of
+its own: its `Text` takes the colour of the `DefaultTextStyle` a Material or
+Cupertino ancestor gives it, and reading the flag is the widgets layer's
+`MediaQuery`, which both good examples use.
+
+## 5. Examples
+
+The Material examples show the same short form: the line "We reply within
+two days.", an outlined field "Email" with its label floating and its hint
+"Required" shown at rest, and an outlined button "Send" (V01's form, without
+its checkbox). The Cupertino examples show a field "Email" with a label above
+it and the placeholder "Required", its edge in the same grey as the
+placeholder (V01's Cupertino field).
+
+### Good
+
+| Slug | Variant | What it shows | Mechanism | Reqs |
+| --- | --- | --- | --- | --- |
+| `good-material` | Material | The form in a scheme of more contrast when the platform asks for it | `Theme(data:)` chosen by `MediaQuery.highContrastOf`: `ColorScheme.fromSeed(seedColor: Colors.indigo, contrastLevel: 1.0)` for the request, the app's theme otherwise, each with no ink splash (V01's FL-515) | R1 to R5 |
+| `good-cupertino` | Cupertino | The field's placeholder and edge in a grey with a high-contrast variant | One `CupertinoDynamicColor.withBrightnessAndContrast`: #6C6C70 and #AEAEB2 (`systemGrey`'s high-contrast colours, V01's), and for the request #3C3C43 and #EBEBF5 (the base colours of `CupertinoColors.label`'s light and dark greys, opaque); the example's own choice, with no source for the values | R1, R2, R3, R5 |
+
+`good-material` chooses its theme round itself because the catalog's
+`MaterialApp` (`lib/app/app.dart`) is shared and sets no
+`highContrastTheme`; in an app, `MaterialApp(highContrastTheme:,
+highContrastDarkTheme:)` with the same schemes does it for every screen,
+and the probe measured that it does (section 7). Two consequences of the
+choice made round the example, both measured: the page under the example
+and the line of text keep the app's colours (the page's `Scaffold` and its
+`DefaultTextStyle` are the app's), which are 16.30:1 and 14.35:1 already;
+and Cupertino widgets inside it would keep the app's Cupertino theme (V01's
+finding that a nested `Theme` passes the `CupertinoTheme` above it on).
+
+### Bad
+
+| Slug | Defect | Violates | Fails |
+| --- | --- | --- | --- |
+| `bad-ignores-preference` | `good-material`'s form, always in the app's theme: the request changes nothing drawn | R1 | none: 1.4.3 is met with and without the request (section 7) |
+| `bad-hovered-error` | `good-material` with its field showing an error, "Enter an email address": with the request and a pointer over the field, the label and the edge are drawn in `onErrorContainer`, about 1:1 against the page ([FL-522](../flutter-limitations.md#fl-522)) | R4 | 1.4.3 (the label) and 1.4.11 (the edge), with the request, hovered, light and dark, where a pointer was measured: the widget tests and Chromium |
+| `bad-no-contrast-variant` | `good-cupertino`'s grey made with `CupertinoDynamicColor.withBrightness`: no high-contrast variant, so the request changes nothing drawn | R1 | none: 5.23:1 and 9.50:1 on the field with and without the request |
+
+`bad-hovered-error`'s defect is a framework default under the parameter
+`good-material` uses: the scheme from `contrastLevel: 1.0` (and from 0.5)
+gives `onErrorContainer` a colour for text on `errorContainer`, which
+`InputDecorator`'s Material 3 defaults draw on the page for a hovered
+field in error (source read: `material/input_decorator.dart`,
+`_InputDecoratorDefaultsM3`). It is why `good-material`'s field shows no
+error. Its positive control is the same hover without the request (8.90:1
+light, 14.36:1 dark) and the same field at rest with it (13.32:1 and
+16.28:1).
+
+### Decisions for the principal
+
+1. **The web's status.** Proposed: limitation (section 2), citing FL-501
+   and FL-521. Both good examples answer forced colours in Chromium; the
+   gap is the request made with `prefers-contrast` alone, which reaches no
+   app, and forced colours' own palette, which no documented parameter
+   takes reliably. This is the brief's case of a limitation with no
+   workaround on a platform.
+2. **`good-material` is borderline in the register.** It uses only
+   documented parameters, but the theme choice is `MaterialApp`'s, made by
+   hand round one example because the shared `MaterialApp` has none. The
+   alternative is a change to `lib/app/app.dart` (shared, not made here):
+   `highContrastTheme` and `highContrastDarkTheme` from
+   `ColorScheme.fromSeed(seedColor: Colors.indigo, contrastLevel: 1.0)`.
+   Every screen of the catalog would then answer the request, and
+   `good-material` would be the form under the app's own themes; the bad
+   example would need a `Theme` of its own to ignore it. Not done: it
+   changes every technique's screens under the request.
+3. **Android's medium contrast level** is told as high
+   ([FL-520](../flutter-limitations.md#fl-520)): the app cannot give the
+   medium level its own scheme. Recorded as a limitation; Android is still
+   proposed as applies, since the request is answered.
+4. **The web VoiceOver judge is V01's**, S16's walk with the S08 to S12
+   update and V01's text-field rules, not S16's alone, because every V02
+   screen has a field whose element changes with VoiceOver's focus
+   (section 6).
+
+### Not built
+
+- **The Material 2 high-contrast schemes as a bad example.** With
+  `ColorScheme.highContrastDark()` as the high-contrast dark theme, a
+  field's error text is #9B374D on the dark page, 2.69:1: the request makes
+  it fail 1.4.3 where the default (10.93:1) does not (the widget tests'
+  first build of this technique, `docs/evidence/probes/v02/widget_tests_round1.txt`;
+  the probe's set m). Not built: the schemes are documented as not for
+  Material 3, and the form with an error is `bad-hovered-error`'s.
+- **`ThemeData(useSystemColors: true)` as the web's answer to forced
+  colours.** It reads the system colours once (FL-521); measured in the
+  probe only.
+- **Cupertino's own defaults with the request** (V01's FL-510, FL-517): the
+  default placeholder and `secondaryLabel` stay under 4.5:1 with the
+  request (section 7). Not built: V01 has them as bad examples, and FL-510
+  and FL-517 are V01's to extend once V01 is merged.
+- **A widgets-layer example**: the widgets layer has no colours of its own.
+
+## 6. Assertions by layer
+
+### The measures
+
+V01's three measures (V01's spec, section 6), copied into each layer's own
+test file: the text measure, the edge measure, and the ink box of a text
+that has no element of its own; and V01's steady screenshot. Contrast is
+WCAG's relative-luminance ratio, checked on known pairs. What the measures
+leave out, and what each gives up, is V01's list, unchanged: the faintest
+anti-aliasing (within 12 of the colours round a text), the columns with no
+pixel of exactly the text's colour, the background taken 6 pixels above and
+below the text's box, an edge measured along one line, and, on the web,
+Android and iOS, a text's box found from the pixels at rest and kept for
+the other states. Added here:
+
+- The page's colour under an example is the app's in every presentation
+  (#FBF8FF light, #121318 dark): `good-material`'s theme does not reach the
+  page (section 5). Every edge walk starts on it, checked.
+- A Material field's geometry: its box is 48 logical pixels tall (seen in
+  Chromium's screenshots), the hint inside it, an error below it; each
+  edge walk is at 24 logical pixels below the field's top on the web,
+  Android and iOS, and at 28 below the decorator's top in the widget
+  tests, clear of the label and the hint.
+- "Unchanged" is every measured colour within 2 in each channel on
+  Android and iOS, and exact in the widget tests and on the web.
+- `bad-hovered-error`'s hovered label is measured by its strongest pixel
+  against the page, in the box the label's ink had at rest: with the
+  request the label can be too close to the page for the text measure to
+  find it at all.
+
+### By layer
+
+| Layer | What is asserted |
+| --- | --- |
+| L1 widget tests | The request is a test value of the test's platform dispatcher (`FakeAccessibilityFeatures(highContrast: true)`), whose setter tells the framework as the engine does; each example's own context is checked to be told it (`MediaQuery.highContrastOf`). Good, light and dark, with and without the request: the four guidelines. Every example, with and without the request: at 200% text on 320 by 640, no overflow and no text cut short. Names and roles with and without the request: the Material field "Email" (`bad-hovered-error`'s "Email" and its error), the button "Send", the Cupertino field "Email\nRequired" and no node of its own for the label above it. Pixels at a device pixel ratio of 3, light and dark: the good examples without the request every text 4.5:1 or more and every edge 3:1 or more; with it every text 7:1 or more and no weaker, every edge 3:1 or more and changed, and the field's own texts changed; `good-cupertino`'s placeholder 4.5:1 and 7:1 on the field's own fill, and its edge 3:1 against it; each of `bad-ignores-preference` and `bad-no-contrast-variant`, with the request, every colour exactly as without it and every text 4.5:1 or more, and the good example of its kind, with the same request, changed; `bad-hovered-error` at rest with the request, its label, error and edge 7:1 or more, and hovered (the decorator's `isHovering` the witness) its label's strongest pixel and its edge under 1.5:1 against the page (written to fail when either reaches it), and without the request the same hover 4.5:1 and 3:1 or more. The request turned on and off while the example is open: the good examples follow and come back; the two that ignore it draw the same colours, though told. States, light and dark, with and without the request: `good-material`'s field and button focused (Tab), hovered, pressed 300 ms by a finger, and held 2 s by a mouse, each text 7:1 or more with the request and 4.5:1 without, the focused field's edge 3:1 or more; `good-cupertino`'s placeholder with the field focused |
+| L3 web | Chromium at a device scale factor of 3, the request by forced colours (`emulateMedia({ forcedColors })`), light and dark by `prefers-color-scheme`, every media setting read first, checked on the page's own media queries and the page's colour, and put back after, checked. Roles and names in Chromium's accessibility tree with and without forced colours: each field a textbox with its name ("Email", "Email Enter an email address", "Email Required"), the button "Send", one textbox. The same pixel assertions as the widget tests, with and without forced colours; `bad-hovered-error`'s hover witnessed by Flutter's "text" mouse cursor on the page; the states (Tab focus, hover with its cursor, a mouse button held 2 s with the press's focus as its witness, the mouse moved off before it is let go). Forced colours turned on and off while the example is open: the good examples follow and come back, the two bad ones draw the same colours. `prefers-contrast: more` leaves `good-material` exactly as without it, with the page's media query matching it, and forced colours, the control, changes it (V12's FL-501, written to fail when the engine reads it). Each screen shows the title and lines the VoiceOver judge expects; the VoiceOver judge's and the transcript's regression cases and the fixture's (below) |
+| L3 Android | The request by the contrast level (`settings put secure contrast_level`, 0.0 and 1.0), read back before every example is opened, and set only while the example is not open (a change starts a running app again, FL-504); every test reads the contrast level and "High contrast text" first, sets the baseline (0.0, off), checks it, and puts both back as found (deleted where not set) and checks them; night mode by `cmd uimode night`, read back, put back, checked (V01's `inNight`). Each example's nodes at both levels: the field an `EditText` whose name starts "Email", one such node, the button "Send". Pixels from `UiAutomation.takeScreenshot` at the emulator's own density: the good examples at both levels, light and dark, as the widget tests; the two bad examples that ignore the request every colour within 2 of the standard level's, every text 4.5:1 or more, and the good example of its kind, opened at the same level in the same test, changed; `bad-hovered-error` at rest, every text 4.5:1 or more at both levels and its label, error and edge 7:1 or more at the high level. With a keyboard registered through the shell's `uinput` tool (V01's), at the high level: each good example's controls focused by Tab (the node's focused flag the witness), each text 7:1 or more and the focused field's edge 3:1 or more. TalkBack walked at the standard level in light mode, both set and checked. Run at CI's 320 by 640 at 160 dpi as well |
+| L3 iOS | The request by Increase Contrast, the simulator's own Settings switch driven by XCUITest (V12's): read first, a teardown block registered at once that puts it back and checks it, the off baseline set and checked; each turn checked on the switch, tapped until it reads as wanted, at most four times. Light and dark by `XCUIDevice.appearance`, checked on the page's colour and put back (V01's). Each example's elements: the field a text field whose label starts "Email", one such element, the button "Send". Pixels from `XCUIScreen` screenshots in sRGB: every example measured with the switch off and then on, light and dark, opened afresh after each turn, with the widget tests' assertions; the two that ignore it within 2 in each channel, with the good example of its kind, measured in the same run, changed. With the switch on: each good example's field focused by Tab with no modifier (`hasKeyboardFocus` the witness), its texts 7:1 or more in two screenshots 600 ms apart, and the focused edge 3:1 or more |
+| L4 TalkBack | Each text and control of each example in turn, at the standard contrast level and in light mode, every row a whole utterance (`== A / B / C`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V02WholeUtterances`: speech said twice, an added role, a wrong word, each sibling's label, each field with another's name or a button's or a toggle's hint) |
+| L4 VoiceOver iOS | With Increase Contrast read, set off, and put back, and VoiceOver's state read first and put back after, checked (V12's `V12VoiceOverState`, copied as `V02VoiceOverState.swift` with every name prefixed): every utterance from the top of the screen to its end (V02Walk, V01's copy of S16's walk, with V12's state handling and a judge that refuses an expected utterance of 64 characters or more): the screen's own stops, then exactly the example's. Made-up walks test the judge and the collector |
+| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Enter an email address( Required)? edit text$` for the field in error. The expected lists are predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. The committed transcript is judged again from its rows by a test that is never skipped |
+
+What the tests skip or cannot see, and what each gives up:
+
+- No hover and no press on Android and iOS (no pointer the tests can
+  drive; XCUITest's press returns after the lift): `bad-hovered-error`'s
+  defect is measured in the widget tests and Chromium only, and whether
+  it shows with a mouse on Android or a pointer on iPadOS is not measured.
+- The contrast level, Increase Contrast and forced colours are set before
+  an example is opened on Android and iOS; a change while it is open is
+  measured in the widget tests and on the web only (on Android it starts
+  the app again, FL-504; on iOS V12's tree test measured that it reaches a
+  running app).
+- On the web, Chromium only: WebKit's own CSS system colours did not
+  change under emulated forced colours (the probe), and the examples were
+  not measured in WebKit.
+- The medium contrast level (0.5) is measured in the probe only.
+
+## 7. What the build found (Flutter 3.47.5)
+
+The probe that came first is in
+[evidence/probes/v02](../evidence/probes/v02/README.md), with its
+fixtures, its raw output, and the analyser (V01's, with its roles keyed by
+theme set and mode). Every figure here is read from pixels; "read in the
+source" marks what was not.
+
+- **Material's widgets answer the request only through a theme.** With
+  no high-contrast theme (the probe's set `a`, the catalog's situation),
+  every Material fixture drew the same colours with the request as
+  without it, on every layer that measured them (the widget tests;
+  Chromium and WebKit under forced colours; the Android emulator at the contrast level 1.0, light and dark; the iOS simulator with Increase Contrast on, light only (below)). The colours come
+  from the theme, and nothing in Material's widgets reads the flag (source
+  read).
+- **`ColorScheme.fromSeed(contrastLevel: 1.0)` raises every role the form
+  uses**, as text on the page (#FBF8FF light, #121318 dark; probe set `s`,
+  widget tests): `onSurfaceVariant` 8.88:1 to 19.97:1 (light) and 10.89:1
+  to 18.55:1 (dark), `primary` 6.12:1 to 13.32:1 and 10.90:1 to 16.20:1,
+  `outline` 4.27:1 to 13.20:1 and 5.87:1 to 16.28:1, `error` 6.14:1 to
+  13.32:1 and 10.93:1 to 16.28:1. The page itself (`surface`) does not
+  change. At `contrastLevel: 0.5` (set `n`) `outline` is 7.38:1 and
+  8.74:1. `MaterialApp(highContrastTheme:, highContrastDarkTheme:)` drew
+  the same colours as the set-`s` screen, chosen by the flag alone, in the
+  widget tests, in Chromium and WebKit under forced colours (`/r/m2`),
+  on the Android emulator at the contrast level 1.0 and on the iOS simulator with Increase Contrast on (light).
+- **One default fails under that scheme: a hovered field in error**
+  ([FL-522](../flutter-limitations.md#fl-522)): its label and edge are
+  `onErrorContainer`, #FFFFFF on #FBF8FF (1.05:1) and #220001 on #121318
+  (1.06:1), where without the request they are 8.90:1 and 14.36:1. At
+  `contrastLevel: 0.5` `onErrorContainer` is 1.05:1 and 1.13:1 against the
+  surface too (computed by `ColorScheme.fromSeed`, `roles_by_level.txt`).
+- **The Material 2 schemes** (`ColorScheme.highContrastLight()` and
+  `highContrastDark()`, set `m`): every text 9:1 or more but the dark
+  scheme's `error`, #9B374D, 2.69:1 to 2.72:1 on the dark page (the widget
+  tests' first build, `widget_tests_round1.txt`, and the probe); its
+  `secondary`, #66FFF9, fills a `FilledButton.tonal` and a chosen segment at
+  1.22:1 against the white page.
+- **Cupertino's colours answer by themselves.** A `CupertinoDynamicColor`
+  resolved against the context took its high-contrast variant with the
+  request, on every layer that measured it (widget tests; Chromium and
+  WebKit; the Android emulator, and the iOS simulator in light mode). As text on the light page (widget tests):
+  `systemBlue` 3.82:1 to 7.19:1, `systemGrey` 3.10:1 to 4.97:1,
+  `secondaryLabel` 3.38:1 to 4.16:1, `tertiaryLabel` and
+  `placeholderText` 1.71:1 to 2.02:1; the default `CupertinoTextField`
+  placeholder 1.64:1 to 1.93:1 against the page (V01's FL-510 holds with
+  the request), a `CupertinoListTile`'s subtitle 3.38:1 to 4.16:1 (V01's
+  FL-517 holds), a `CupertinoSwitch`'s on track 2.11:1 to 4.18:1; a
+  `CupertinoButton` under a default `CupertinoThemeData` 3.82:1 to 7.19:1
+  (its default fails 1.4.3 in light mode, V01's FL-242, and meets it only
+  with the request). `cupertino_colors_computed.txt` has every
+  `CupertinoColors` value's ratio, computed from the source's colours.
+- **Cupertino widgets in a Material app keep the Material theme's
+  primary.** A `CupertinoButton` and `CupertinoButton.filled` under the
+  theme Material derives draw the Material scheme's `primary`, the same
+  with and without the request (set `a`), and the high-contrast scheme's
+  under set `s`. A `CupertinoCheckbox`'s fill did not change with the
+  request (#007AFF, [FL-523](../flutter-limitations.md#fl-523), widget
+  tests only).
+- **A colour without a high-contrast variant stays.** The probe's e2
+  (`CupertinoDynamicColor.withBrightness`) drew #6C6C70 and #AEAEB2 with
+  and without the request; e1 (`withBrightnessAndContrast`) #3C3C43 and
+  #EBEBF5 with it, on every layer that measured them (the Android emulator, light and dark; the iOS simulator, light).
+- **The web: forced colours only, and Flutter's own colours.** Forced
+  colours set the flag, in Chromium and WebKit, turned on before the page
+  opened and while it was open; `prefers-contrast: more` did not, while the
+  page's own media query matched it (V12's FL-501, measured again in the
+  probe and asserted by the web tree spec). The browser does not recolour
+  Flutter's canvas ([FL-521](../flutter-limitations.md#fl-521)).
+  `ThemeData(useSystemColors: true)` (set `y`): in Chromium, a page that
+  first read the system colours with forced colours on drew its buttons in
+  them (ButtonFace and ButtonText, white and black in the light forced
+  palette); one that had read them before kept the old values. In WebKit
+  the system colours did not change under emulated forced colours.
+- **Android: the contrast level.** Set before the app started, 1.0 told the app
+  `highContrast` true and 0.0 false, in every fixture's line, light and
+  dark; every colour the analyser found on the emulator's screenshots was
+  the widget tests' colour, to the digit (`devices_summary.txt`). Changed
+  from 0.0 to 1.0 with `/r/m2` open, the app's line said `hc=true` 4 s
+  later, with the same process id, and the high-contrast theme drawn; back
+  to 0.0, `hc=false` (`android_probe.txt`; that the app starts again is
+  V12's FL-504, from its timestamps, not measured again here). The medium
+  level, 0.5, told the app `highContrast` true, and the probe app's
+  `MaterialApp` drew the same high-contrast colours as at 1.0
+  ([FL-520](../flutter-limitations.md#fl-520)). Every setting read the same
+  after the probe as before it (night mode was "yes" when the probe began,
+  and was put back).
+- **iOS: Increase Contrast.** Increase Contrast set with `xcrun simctl ui` before
+  each run told the app `highContrast` true, and disabled false, in every
+  fixture's line; with `/r/m2` open, the line said `hc=true` within a
+  second of the switch's enabling and `hc=false` within a second of its
+  disabling (`ios_probe.txt`). The colours on the simulator's light
+  screenshots were the widget tests', but for `secondaryLabel`'s
+  high-contrast colour, #797980 (4.11:1) where the widget tests drew
+  #79787F (4.16:1). Dark mode: `XCUIDevice.appearance` set to dark read
+  back dark, and the app was told light (`dark=false` on every line), as
+  V12's probe found on this simulator; the probe's dark screenshots are
+  light ones and are not analysed.
+
+What the examples measured, by layer (logs: `widget_tests.txt`,
+`web_tests.txt`, `android_tests.txt`, `ios_tests.txt` in the probe folder):
+
+EXAMPLES_TABLE
+
+What reaches the screen reader (the transcripts): READINGS
+
+**Not done yet.** Hover and a press on Android and iOS; the medium
+contrast level on Android beyond the flag (the app cannot tell it from
+high, FL-520); forced colours on a real Windows contrast theme, and in
+WebKit and Firefox; `prefers-contrast: less`; Cupertino's own widgets with
+Increase Contrast on a device (measured in the widget tests and Chromium).
+
+## 8. What is handed on
+
+- **V01**, once merged: FL-510 and FL-517 hold with the request (the
+  default placeholder 1.93:1 and 2.62:1 against the page, `secondaryLabel`
+  4.16:1 on the light page, measured here in the widget tests and
+  Chromium); their entries can say so.
+- **V03 Dark and light themes**: an app's `highContrastDarkTheme` is
+  chosen only when the platform is dark and asks for more contrast; a
+  `themeMode` of dark without a dark platform uses it too (source read,
+  `_themeBuilder`).
+- **The shared app** (`lib/app/app.dart`): no high-contrast theme, so
+  no catalog screen answers the request (section 5, decision 2).
+- **Material components with error states**: FL-522 is in
+  `InputDecorator`'s defaults; any technique that shows a field in error
+  under a raised contrast level meets it.

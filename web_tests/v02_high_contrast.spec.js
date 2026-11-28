@@ -1,0 +1,1834 @@
+// L3 for V02 High contrast preference on web: each example's role and name
+// in Chromium's accessibility tree, and the contrast of what Flutter draws,
+// measured from Chromium's screenshots, light and dark, with and without
+// the request for more contrast. Spec: docs/specs/V02-high-contrast.md.
+// Runs against the release build in build/web.
+//
+// The request for more contrast on the web is forced colours: the engine
+// sets MediaQueryData.highContrast from `(forced-colors: active)` and from
+// nothing else (V12's FL-501; the engine's MediaQueryManager, read).
+// Playwright emulates it (page.emulateMedia({ forcedColors })). Flutter
+// draws into its own canvas, which the browser's forced colours do not
+// recolour: what the page shows under forced colours is what the app chose
+// to draw. `prefers-contrast: more` sets nothing (FL-501); it is tested here
+// as the control that changes nothing.
+//
+// Every contrast is read from pixels, never from the theme, with V01's
+// measures, copied from V01's web tree spec (web_tests/v01_colour_contrast.spec.js
+// on V01's branch): the text measure (textContrast), inkBox for a text that
+// has no element of its own, the edge measure (edge), and the steady
+// screenshot. The page is 400 by 800 at a device scale factor of 3, the
+// widget tests' pixel ratio. Each test reads the colour scheme and the
+// forced colours the page had first, sets both, checks that the media
+// queries match and that the page is drawn in the mode's colour before it
+// measures, and afterwards, pass or fail, sets back what it read and checks
+// it again (openIn, restore).
+//
+// Witnesses that are not the measured pixels: the page's own media queries;
+// the page's colour for the mode; for a good example, its colours changing;
+// for a bad one, whose colours must not change, the good example of its
+// kind measured in the same test with forced colours on, whose colours do;
+// a hover by the mouse cursor Flutter sets on the page's body; keyboard
+// focus by document.activeElement.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import { test, expect } from '@playwright/test';
+import { voiceOverRunning, withVoiceOverState } from './vo/v02_vo_state.js';
+import { byId, technique } from './support/techniques.js';
+import {
+  BROWSERS, ERROR_FIELD_PATTERN, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
+  VO_HELP, collectWalk, endRow, fieldForm, helpRole, isFieldWithHint, isMarkedField, judgeCollectedWalk, judgeExampleWalk,
+  judgeTranscript, judgeWalk, matchesStop, positionsOf, positionsRow, readingOf, rereadAt, runWalks, screenStops,
+  splitReadings, spokenRole, spokenText, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkLogLines,
+  walkReadings, wholeScreen, witnessBackHolds, witnessForwardHolds,
+} from './vo/v02_vo_walks.js';
+
+// The example screen's own "Example" heading; the technique's page has
+// "Good examples" and "Bad examples", so the name must match exactly.
+const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
+const { open } = technique('V02', { ready: exampleHeading, settle: 800 });
+
+const DPR = 3;
+test.use({ viewport: { width: 400, height: 800 }, deviceScaleFactor: DPR });
+
+const MODES = ['light', 'dark'];
+/** The page's colour in each mode: the scheme's surface, which the request does not change. */
+const PAGE = { light: 0xfbf8ff, dark: 0x121318 };
+/** The part of the page every screenshot takes, in logical pixels. */
+const CLIP = { x: 0, y: 0, width: 400, height: 520 };
+
+const MATERIAL = ['good-material', 'bad-ignores-preference', 'bad-hovered-error'];
+const BODY = 'We reply within two days.';
+const control = (page, slug, name) => byId(page, `v02-${slug}-${name}`);
+
+// --- Pixels: V01's, copied ---------------------------------------------------
+
+/** Decodes a PNG of 8-bit RGB or RGBA, not interlaced, as Chromium writes (V14's). */
+function decodePng(buffer) {
+  let pos = 8;
+  let width, height, channels;
+  const idat = [];
+  while (pos < buffer.length) {
+    const length = buffer.readUInt32BE(pos);
+    const type = buffer.toString('ascii', pos + 4, pos + 8);
+    const body = buffer.subarray(pos + 8, pos + 8 + length);
+    pos += 12 + length;
+    if (type === 'IHDR') {
+      width = body.readUInt32BE(0);
+      height = body.readUInt32BE(4);
+      if (body[8] !== 8 || body[12] !== 0) throw new Error('unsupported PNG');
+      channels = { 2: 3, 6: 4 }[body[9]];
+    } else if (type === 'IDAT') idat.push(body);
+    else if (type === 'IEND') break;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const out = new Uint32Array(width * height);
+  let prev = new Uint8Array(stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const line = Uint8Array.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? line[x - channels] : 0;
+      const b = prev[x];
+      const c = x >= channels ? prev[x - channels] : 0;
+      let p = 0;
+      if (filter === 1) p = a;
+      else if (filter === 2) p = b;
+      else if (filter === 3) p = (a + b) >> 1;
+      else if (filter === 4) {
+        const q = a + b - c;
+        const pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c);
+        p = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      }
+      line[x] = (line[x] + p) & 255;
+    }
+    for (let x = 0; x < width; x++) {
+      const o = x * channels;
+      out[y * width + x] = (line[o] << 16) | (line[o + 1] << 8) | line[o + 2];
+    }
+    prev = line;
+  }
+  return { width, height, at: (x, y) => out[y * width + x] };
+}
+
+/** A screenshot of CLIP, decoded; one logical pixel is DPR of its pixels. */
+const shot = async (page) => decodePng(await page.screenshot({ clip: CLIP }));
+
+const diff = (a, b) => Math.max(
+  Math.abs(((a >> 16) & 255) - ((b >> 16) & 255)),
+  Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)),
+  Math.abs((a & 255) - (b & 255)),
+);
+const lin = (v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+const luminance = (c) => 0.2126 * lin((c >> 16) & 255) + 0.7152 * lin((c >> 8) & 255) + 0.0722 * lin(c & 255);
+/** WCAG's contrast ratio between two colours. */
+const ratio = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const hex = (c) => `#${c.toString(16).padStart(6, '0').toUpperCase()}`;
+
+/** The page's colour: the bottom right of the screenshot, where nothing is drawn. */
+const pageColour = (s) => s.at(s.width - 3, s.height - 3);
+
+/** A logical rectangle ({ left, top, right, bottom }) in the screenshot's pixels. */
+const px = (r) => ({ left: r.left * DPR, top: r.top * DPR, right: r.right * DPR, bottom: r.bottom * DPR });
+
+/** The logical rectangle of `locator`'s element. */
+async function rectOf(locator) {
+  const b = await locator.boundingBox();
+  expect(b, 'the element is on the page').not.toBeNull();
+  return { left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height, width: b.width, height: b.height, cx: b.x + b.width / 2, cy: b.y + b.height / 2 };
+}
+
+/**
+ * The text measure (the spec, section 6, item 1; _textContrast in the
+ * widget tests): `box` is the text's rectangle in the screenshot's pixels.
+ * For each column the colours round the text are the pixels 6 above the box
+ * and 6 below it; a pixel of the box that differs from both by more than 12
+ * in some channel is a text pixel; the text's colour is the commonest text
+ * pixel; and the contrast is the lowest, over every column with a pixel of
+ * exactly that colour, of the text's colour against either colour round it
+ * there. More than 20 text pixels are required.
+ */
+function textContrast(s, box) {
+  const l = Math.floor(box.left), r = Math.ceil(box.right) - 1;
+  const t = Math.floor(box.top), b = Math.ceil(box.bottom) - 1;
+  const above = t - 6, below = b + 6;
+  expect(above >= 0 && below < s.height, `box off the screen: ${JSON.stringify(box)}`).toBe(true);
+  const counts = new Map();
+  let textPixels = 0;
+  for (let x = l; x <= r; x++) {
+    const up = s.at(x, above), down = s.at(x, below);
+    for (let y = t; y <= b; y++) {
+      const c = s.at(x, y);
+      if (diff(c, up) > 12 && diff(c, down) > 12) {
+        textPixels++;
+        counts.set(c, (counts.get(c) ?? 0) + 1);
+      }
+    }
+  }
+  expect(textPixels, `no text found in ${JSON.stringify(box)}`).toBeGreaterThan(20);
+  // The commonest; of two as common, the first met (the Map keeps the order
+  // the pixels were met in), as the widget tests' reduce keeps the first.
+  let colour = 0, most = -1;
+  for (const [c, n] of counts) if (n > most) { colour = c; most = n; }
+  let lowest = Infinity, under = 0;
+  for (let x = l; x <= r; x++) {
+    let has = false;
+    for (let y = t; y <= b && !has; y++) has = s.at(x, y) === colour;
+    if (!has) continue;
+    for (const c of [s.at(x, above), s.at(x, below)]) {
+      const q = ratio(colour, c);
+      if (q < lowest) { lowest = q; under = c; }
+    }
+  }
+  return {
+    colour, lowest, under, textPixels, core: most,
+    text: `text ${hex(colour)}, lowest ${lowest.toFixed(2)}:1 over ${hex(under)} (${most} of ${textPixels} pixels the text colour)`,
+  };
+}
+
+/** The commonest colour of `region` (pixels, right and bottom excluded). */
+function commonest(s, l, t, r, b) {
+  const counts = new Map();
+  for (let y = t; y < b; y++) for (let x = l; x < r; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
+  let colour = 0, most = -1;
+  for (const [c, n] of counts) if (n > most || (n === most && c < colour)) { colour = c; most = n; }
+  return colour;
+}
+
+/**
+ * The rectangle of what is drawn in `region` (pixels): the pixels that
+ * differ from the region's commonest colour by more than 12 in some
+ * channel, joined into shapes (8-connected); shapes that touch the
+ * region's edge, and lines (2 logical pixels or less across and 10 or more
+ * long, or 3 or less wide and 14 or more tall) are left out. Null if
+ * nothing is left.
+ */
+function inkBox(s, region) {
+  const l = Math.max(0, Math.round(region.left)), t = Math.max(0, Math.round(region.top));
+  const r = Math.min(s.width, Math.round(region.right)), b = Math.min(s.height, Math.round(region.bottom));
+  const w = r - l, h = b - t;
+  const background = commonest(s, l, t, r, b);
+  const ink = new Uint8Array(w * h);
+  for (let y = t; y < b; y++) for (let x = l; x < r; x++) ink[(y - t) * w + (x - l)] = diff(s.at(x, y), background) > 12 ? 1 : 0;
+  const seen = new Uint8Array(w * h);
+  let box = null, dropped = 0;
+  for (let i0 = 0; i0 < w * h; i0++) {
+    if (!ink[i0] || seen[i0]) continue;
+    seen[i0] = 1;
+    const stack = [i0];
+    let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    while (stack.length) {
+      const i = stack.pop();
+      const x = i % w, y = (i - x) / w;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (ink[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+        }
+      }
+    }
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    const touches = x0 === 0 || y0 === 0 || x1 === w - 1 || y1 === h - 1;
+    const line = (ch <= 2 * DPR && cw >= 10 * DPR) || (cw <= 3 * DPR && ch >= 14 * DPR);
+    if (touches || line) { dropped++; continue; }
+    box = box
+      ? { left: Math.min(box.left, l + x0), top: Math.min(box.top, t + y0), right: Math.max(box.right, l + x1 + 1), bottom: Math.max(box.bottom, t + y1 + 1) }
+      : { left: l + x0, top: t + y0, right: l + x1 + 1, bottom: t + y1 + 1 };
+  }
+  return box && { ...box, background, dropped };
+}
+
+/** The text measure on the text found in `region` (logical) by inkBox. */
+function textIn(s, region) {
+  const box = inkBox(s, px(region));
+  expect(box, `nothing drawn in ${JSON.stringify(region)}`).not.toBeNull();
+  return textContrast(s, box);
+}
+
+/**
+ * Whether no text cursor is drawn in `region` (logical): no column has a
+ * run of pixels, differing from the region's commonest colour by more than
+ * 12, 14 logical pixels or more tall. No letter of these texts is that tall.
+ */
+function caretFree(s, region) {
+  const { left, top, right, bottom } = px(region);
+  const l = Math.round(left), t = Math.round(top), r = Math.round(right), b = Math.round(bottom);
+  const background = commonest(s, l, t, r, b);
+  for (let x = l; x < r; x++) {
+    let run = 0;
+    for (let y = t; y < b; y++) {
+      run = diff(s.at(x, y), background) > 12 ? run + 1 : 0;
+      if (run >= 14 * DPR) return false;
+    }
+  }
+  return true;
+}
+
+/** A screenshot with no cursor drawn in any of `regions`, waiting at most 3 s. */
+async function shotWithoutCaret(page, regions) {
+  for (let i = 0; i < 30; i++) {
+    const s = await shot(page);
+    if (regions.every((r) => caretFree(s, r))) return s;
+    await page.waitForTimeout(100);
+  }
+  throw new Error('a text cursor stayed drawn for 3 s');
+}
+
+/** The pixels of `regions` (logical) where `s` differs from `base` by more than `by` in some channel. */
+function changedIn(s, base, regions, by = 12) {
+  let n = 0;
+  const seen = new Set();
+  for (const region of regions) {
+    const a = px(region);
+    for (let y = Math.max(0, Math.floor(a.top)); y < Math.min(s.height, Math.ceil(a.bottom)); y++) {
+      for (let x = Math.max(0, Math.floor(a.left)); x < Math.min(s.width, Math.ceil(a.right)); x++) {
+        const i = y * s.width + x;
+        if (seen.has(i)) continue;
+        seen.add(i);
+        if (diff(s.at(x, y), base.at(x, y)) > by) n++;
+      }
+    }
+  }
+  return n;
+}
+
+/**
+ * A screenshot to measure: the later of two in a row, 250 ms apart, each
+ * with no text cursor drawn in `caret` (logical regions), that agree in
+ * every pixel of `regions` (logical), so that what is measured is no longer
+ * moving. Fails if no two agree within 5 s.
+ */
+async function steadyShot(page, regions, caret = []) {
+  const take = () => (caret.length ? shotWithoutCaret(page, caret) : shot(page));
+  let last = await take();
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(250);
+    const now = await take();
+    if (changedIn(now, last, regions, 0) === 0) return now;
+    last = now;
+  }
+  throw new Error(`what is measured did not stay still for 250 ms within 5 s: ${JSON.stringify(regions)}`);
+}
+
+/**
+ * The edge measure (section 6, item 2; _edge in the widget tests): from the
+ * pixel (x0, y0), outside the control, `steps` pixels in the direction
+ * (dx, dy); the edge is the pixel on the way that contrasts most with the
+ * first, and it is taken against the first (outside) and the last
+ * (inside).
+ */
+function edge(s, x0, y0, dx, dy, steps) {
+  x0 = Math.round(x0); y0 = Math.round(y0);
+  const start = s.at(x0, y0);
+  let e = start;
+  for (let i = 1; i <= steps; i++) {
+    const c = s.at(x0 + dx * i, y0 + dy * i);
+    if (ratio(c, start) > ratio(e, start)) e = c;
+  }
+  const end = s.at(x0 + dx * steps, y0 + dy * steps);
+  const outside = ratio(e, start), inside = ratio(e, end);
+  return { start, edge: e, end, outside, inside, text: `edge ${hex(e)}: ${outside.toFixed(2)}:1 against ${hex(start)}, ${inside.toFixed(2)}:1 against ${hex(end)}` };
+}
+
+/** Expects the walk `e` to have begun on the page's colour. */
+function expectOnPage(e, mode, what) {
+  expect(hex(e.start), `${what}: the walk did not begin on the page (${e.text})`).toBe(hex(PAGE[mode]));
+}
+
+/** The pixels of `area` (logical) that are 3:1 or more against `against` (section 6, item 3). */
+function marks(s, area, against) {
+  const a = px(area);
+  let n = 0;
+  for (let y = Math.floor(a.top); y < Math.ceil(a.bottom); y++) {
+    for (let x = Math.floor(a.left); x < Math.ceil(a.right); x++) if (ratio(s.at(x, y), against) >= 3) n++;
+  }
+  return n;
+}
+
+
+
+// --- The browser's colour scheme and forced colours, the mouse, the keyboard -----
+
+/** Moves the mouse to the bottom right of the page, over nothing. */
+const park = (page) => page.mouse.move(398, 798);
+
+/** What the page's own media queries match now. */
+const mediaOf = (page) => page.evaluate(() => ({
+  scheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  forced: matchMedia('(forced-colors: active)').matches ? 'active' : 'none',
+  more: matchMedia('(prefers-contrast: more)').matches,
+}));
+
+/** page -> the media it had before openIn set them, and whether the example opened. */
+const before = new WeakMap();
+
+/**
+ * Reads the browser's colour scheme and forced colours, sets them to `mode`
+ * and `forced`, opens `slug`, and checks that the media queries match and
+ * that the page is drawn in the mode's colour. Every earlier setting of
+ * the same page is kept as the one to put back.
+ */
+async function openIn(page, slug, mode, forced = 'none', { contrast = 'no-preference' } = {}) {
+  if (!before.has(page)) before.set(page, { ...(await mediaOf(page)), opened: false });
+  await page.emulateMedia({ colorScheme: mode, forcedColors: forced, contrast });
+  await open(page, slug);
+  before.get(page).opened = true;
+  await park(page);
+  const m = await mediaOf(page);
+  expect(m.scheme, `the colour scheme media query matches ${mode}`).toBe(mode);
+  expect(m.forced, `the forced-colors media query matches ${forced}`).toBe(forced);
+  expect(m.more, `prefers-contrast: more matches ${contrast === 'more'}`).toBe(contrast === 'more');
+  await expect.poll(async () => hex(pageColour(await shot(page))), { message: `the page is drawn ${mode}` }).toBe(hex(PAGE[mode]));
+}
+
+/**
+ * Sets the colour scheme, forced colours and contrast back to the ones
+ * openIn first read, and checks the media queries and, once an example had
+ * opened, the page's colour. Run after every test, pass or fail.
+ */
+async function restore(page) {
+  const was = before.get(page);
+  if (!was) return;
+  before.delete(page);
+  await page.emulateMedia({ colorScheme: was.scheme, forcedColors: was.forced, contrast: was.more ? 'more' : 'no-preference' });
+  const m = await mediaOf(page);
+  expect(m, 'the media queries are back').toEqual({ scheme: was.scheme, forced: was.forced, more: was.more });
+  if (was.opened) {
+    await expect.poll(async () => hex(pageColour(await shot(page))), { message: `the page is drawn ${was.scheme} again` }).toBe(hex(PAGE[was.scheme]));
+  }
+}
+
+/** Whether keyboard focus is on `locator`'s element or inside it. */
+const hasFocus = (locator) => locator.evaluate((e) => e.contains(document.activeElement));
+
+/** The mouse cursor Flutter has set for what is under the mouse ("text", "pointer", or ""). */
+const cursorOf = (page) => page.evaluate(() => document.body.style.cursor);
+
+/** Presses Tab until focus is on `locator`, at most 12 times, the mouse off every control. */
+async function focusByTab(page, locator) {
+  await park(page);
+  for (let i = 0; i < 12; i++) {
+    const was = await page.evaluateHandle(() => document.activeElement);
+    await page.keyboard.press('Tab');
+    await page.waitForFunction((e) => document.activeElement !== e, was, { timeout: 1000 }).catch(() => {});
+    await page.waitForTimeout(100);
+    if (await hasFocus(locator)) return true;
+  }
+  return false;
+}
+
+/** What Chromium's accessibility tree has for `locator`'s element: role, name, properties. */
+async function axOf(page, locator) {
+  const cdp = await page.context().newCDPSession(page);
+  await locator.evaluate((e) => e.setAttribute('data-v02-ax', ''));
+  try {
+    const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.querySelector("[data-v02-ax]")' });
+    const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+    const n = nodes[0];
+    return { role: n.role?.value, name: n.name?.value, props: Object.fromEntries((n.properties ?? []).map((p) => [p.name, p.value.value])) };
+  } finally {
+    await locator.evaluate((e) => e.removeAttribute('data-v02-ax'));
+    await cdp.detach();
+  }
+}
+
+// The regions, in logical pixels, that hold one text of a control, from the
+// control's element's rectangle `r`, as V01's: an outlined field's floating
+// label sits on its top edge; its hint is inside the 48-pixel box (seen in
+// Chromium's screenshots); an error is below that box; a Cupertino field's label is above it and its
+// placeholder inside it; a button's text inside its outline.
+const outlinedLabel = (r) => ({ left: r.left - 2, top: r.top - 10, right: r.left + r.width / 2, bottom: r.top + 9 });
+const outlinedHint = (r) => ({ left: r.left + 4, top: r.top + 6, right: r.right - 4, bottom: r.top + 42 });
+const outlinedError = (r) => ({ left: r.left + 2, top: r.top + 50, right: r.right - 2, bottom: r.top + 70 });
+const labelAbove = (r) => ({ left: r.left - 2, top: r.top - 25, right: r.left + r.width / 2, bottom: r.top - 2 });
+const cupertinoInside = (r) => ({ left: r.left + 3, top: r.top + 3, right: r.right - 3, bottom: r.bottom - 3 });
+const buttonInside = (r, x, y) => ({ left: r.left + x, top: r.top + y, right: r.right - x, bottom: r.bottom - y });
+
+// --- What is measured ------------------------------------------------------
+
+/** The texts' regions of `slug`'s example now, by name. */
+async function regionsOf(page, slug) {
+  const field = await rectOf(control(page, slug, 'email'));
+  if (!MATERIAL.includes(slug)) return { field, regions: { label: labelAbove(field), placeholder: cupertinoInside(field) } };
+  const send = await rectOf(control(page, slug, 'send'));
+  const body = await rectOf(page.getByText(BODY, { exact: true }));
+  const regions = { body, label: outlinedLabel(field), hint: outlinedHint(field), send: buttonInside(send, 12, 8) };
+  if (slug === 'bad-hovered-error') regions.error = outlinedError(field);
+  return { field, send, regions };
+}
+
+/** Every text and edge of `slug`'s example on a steady screenshot, logged. */
+async function measure(page, slug, mode, tag) {
+  const { field, send, regions } = await regionsOf(page, slug);
+  const s = await steadyShot(page, Object.values(regions));
+  const texts = {};
+  for (const [k, r] of Object.entries(regions)) {
+    texts[k] = k === 'body' ? textContrast(s, px(r)) : textIn(s, r);
+  }
+  const edges = {};
+  if (MATERIAL.includes(slug)) {
+    edges['field edge'] = edge(s, (field.left - 4) * DPR, (field.top + 24) * DPR, 1, 0, 10 * DPR);
+    edges['button outline'] = edge(s, (send.left - 2) * DPR, send.cy * DPR, 1, 0, 10 * DPR);
+  } else {
+    edges['field edge'] = edge(s, (field.left - 2) * DPR, field.cy * DPR, 1, 0, 6 * DPR);
+  }
+  for (const [k, e] of Object.entries(edges)) expect(hex(e.start), `${tag} ${k}: the walk begins on the page (${e.text})`).toBe(hex(PAGE[mode]));
+  const m = { texts, edges, colours: [...Object.values(texts).map((t) => t.colour), ...Object.values(edges).map((e) => e.edge)] };
+  console.log(`V02 web ${tag}: ${Object.entries(texts).map(([k, t]) => `"${k}" ${t.text}`).join('; ')}; ${Object.entries(edges).map(([k, e]) => `${k} ${e.text}`).join('; ')}`);
+  return m;
+}
+
+/** Opens `slug` in `mode` with forced colours `forced` and measures it. */
+async function measured(page, slug, mode, forced) {
+  await openIn(page, slug, mode, forced);
+  return measure(page, slug, mode, `${slug} ${mode} forced=${forced}`);
+}
+
+/** The largest difference, in any channel, between two lists of colours of one example. */
+const changedBy = (a, b) => {
+  expect(a.length, 'as many colours measured').toBe(b.length);
+  return Math.max(0, ...a.map((c, i) => diff(c, b[i])));
+};
+
+// --- Tests --------------------------------------------------------------
+
+test.describe('the measure', () => {
+  test('the contrast ratio is WCAG\'s, on known pairs', () => {
+    expect(ratio(0x000000, 0xffffff)).toBeCloseTo(21, 2);
+    expect(ratio(0x767676, 0xffffff)).toBeCloseTo(4.54, 2);
+    expect(ratio(0x949494, 0xffffff)).toBeCloseTo(3.03, 2);
+    expect(ratio(0xffffff, 0xffffff)).toBe(1);
+  });
+
+  test('on a made-up picture inkBox leaves out a line and a cursor, and the text measure gives the text\'s ratio', () => {
+    const w = 60 * DPR, h = 30 * DPR;
+    const px0 = new Uint32Array(w * h).fill(0xffffff);
+    for (let y = 10 * DPR; y < 16 * DPR; y++) for (let x = 20 * DPR; x < 40 * DPR; x++) px0[y * w + x] = 0x767676;
+    for (let x = 0; x < w; x++) px0[2 * w + x] = 0x000000;
+    const s = { width: w, height: h, at: (x, y) => px0[y * w + x] };
+    const box = inkBox(s, { left: 0, top: 0, right: w, bottom: h });
+    expect(box).toMatchObject({ left: 20 * DPR, top: 10 * DPR, right: 40 * DPR, bottom: 16 * DPR });
+    expect(textContrast(s, box).lowest).toBeCloseTo(4.54, 2);
+  });
+});
+
+test.describe('roles and names in Chromium\'s accessibility tree, with and without forced colours', () => {
+  test.afterEach(async ({ page }) => restore(page));
+  const NAMES = {
+    'good-material': 'Email', 'bad-ignores-preference': 'Email', 'bad-hovered-error': 'Email Enter an email address',
+    'good-cupertino': 'Email Required', 'bad-no-contrast-variant': 'Email Required',
+  };
+  for (const forced of ['none', 'active']) {
+    test(`each example's field and button (forced colours ${forced})`, async ({ page }) => {
+      for (const [slug, name] of Object.entries(NAMES)) {
+        await openIn(page, slug, 'light', forced);
+        const field = await axOf(page, control(page, slug, 'email').locator('input'));
+        expect(field.role, `${slug}: the field's role`).toBe('textbox');
+        expect(field.name, `${slug}: the field's name`).toBe(name);
+        if (MATERIAL.includes(slug)) {
+          const send = await axOf(page, control(page, slug, 'send'));
+          expect([send.role, send.name], `${slug}: the button`).toEqual(['button', 'Send']);
+          await expect(page.getByText(BODY, { exact: true })).toHaveCount(1);
+        }
+        await expect(page.getByRole('textbox')).toHaveCount(1);
+      }
+    });
+  }
+});
+
+test.describe('the stops the VoiceOver spec expects above each example', () => {
+  for (const [slug, [title, ...lines]] of Object.entries(EXAMPLE_SCREENS)) {
+    test(`${slug} shows its title and its lines`, async ({ page }) => {
+      await open(page, slug);
+      await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toHaveCount(1);
+      for (const line of lines) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
+    });
+  }
+});
+
+for (const mode of MODES) {
+  test.describe(`without and with forced colours, ${mode}`, () => {
+    test.afterEach(async ({ page }) => restore(page));
+
+    for (const slug of ['good-material', 'good-cupertino']) {
+      test(`${slug}: without them every text 4.5:1 or more and every edge 3:1 or more; with them every text 7:1 or more, none weaker, every edge 3:1 or more and changed`, async ({ page }) => {
+        const off = await measured(page, slug, mode, 'none');
+        const on = await measured(page, slug, mode, 'active');
+        for (const [k, t] of Object.entries(off.texts)) expect(t.lowest, `1.4.3: ${slug} ${k}: ${t.text}`).toBeGreaterThanOrEqual(4.5);
+        for (const [k, e] of Object.entries(off.edges)) expect(e.outside, `1.4.11: ${slug} ${k}: ${e.text}`).toBeGreaterThanOrEqual(3);
+        for (const [k, t] of Object.entries(on.texts)) {
+          expect(t.lowest, `7:1: ${slug} ${k}: ${t.text}`).toBeGreaterThanOrEqual(7);
+          expect(t.lowest, `${slug} ${k}: no weaker`).toBeGreaterThanOrEqual(off.texts[k].lowest - 0.05);
+        }
+        for (const [k, e] of Object.entries(on.edges)) {
+          expect(e.outside, `1.4.11: ${slug} ${k}: ${e.text}`).toBeGreaterThanOrEqual(3);
+          expect(diff(e.edge, off.edges[k].edge), `${slug} ${k} changed`).toBeGreaterThan(2);
+        }
+        for (const k of slug === 'good-material' ? ['label', 'hint', 'send'] : ['placeholder']) {
+          expect(diff(on.texts[k].colour, off.texts[k].colour), `${slug} ${k} changed`).toBeGreaterThan(2);
+        }
+      });
+    }
+
+    for (const [bad, good] of [['bad-ignores-preference', 'good-material'], ['bad-no-contrast-variant', 'good-cupertino']]) {
+      test(`${bad}: with forced colours every colour is as without them; ${good}, the witness, changes`, async ({ page }) => {
+        const off = await measured(page, bad, mode, 'none');
+        const on = await measured(page, bad, mode, 'active');
+        // Defect: the request changes nothing drawn.
+        expect(changedBy(off.colours, on.colours), `${bad}: a colour changed`).toBe(0);
+        for (const [k, t] of Object.entries(on.texts)) expect(t.lowest, `1.4.3: ${bad} ${k}: ${t.text}`).toBeGreaterThanOrEqual(4.5);
+        const goodOff = await measured(page, good, mode, 'none');
+        const goodOn = await measured(page, good, mode, 'active');
+        expect(changedBy(goodOff.colours, goodOn.colours), `${good} changed with the same media`).toBeGreaterThan(2);
+      });
+    }
+
+    test('bad-hovered-error: at rest every text 4.5:1 or more, and with forced colours the label, the error and the edge 7:1 or more', async ({ page }) => {
+      const off = await measured(page, 'bad-hovered-error', mode, 'none');
+      const on = await measured(page, 'bad-hovered-error', mode, 'active');
+      for (const [k, t] of [...Object.entries(off.texts), ...Object.entries(on.texts)]) {
+        expect(t.lowest, `1.4.3: ${k}: ${t.text}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const k of ['label', 'error']) expect(on.texts[k].lowest, `${k}: ${on.texts[k].text}`).toBeGreaterThanOrEqual(7);
+      expect(on.edges['field edge'].outside).toBeGreaterThanOrEqual(7);
+    });
+
+    // bad-hovered-error's defect: with forced colours, the mouse over the
+    // field (witnessed by Flutter's "text" cursor on the page), the label
+    // and the edge are drawn in onErrorContainer, about 1:1 against the
+    // page (FL-522). Written to fail when either reaches 1.5:1. Without
+    // forced colours, the same hover is the positive control.
+    test('bad-hovered-error: hovered, with forced colours the label and the edge about 1:1, and without them 4.5:1 and 3:1 or more', async ({ page }) => {
+      for (const forced of ['active', 'none']) {
+        await openIn(page, 'bad-hovered-error', mode, forced);
+        const field = await rectOf(control(page, 'bad-hovered-error', 'email'));
+        const label = outlinedLabel(field);
+        const restShot = await steadyShot(page, [label]);
+        const box = inkBox(restShot, px(label));
+        expect(box, 'the label is drawn at rest').not.toBeNull();
+        await page.mouse.move(field.cx, field.top + 24);
+        await expect.poll(() => cursorOf(page), { message: 'the mouse is over the field' }).toBe('text');
+        const s = await steadyShot(page, [label, field]);
+        let strongest = 1;
+        for (let y = Math.floor(box.top); y < Math.ceil(box.bottom); y++) {
+          for (let x = Math.floor(box.left); x < Math.ceil(box.right); x++) strongest = Math.max(strongest, ratio(s.at(x, y), PAGE[mode]));
+        }
+        const e = edge(s, (field.left - 4) * DPR, (field.top + 24) * DPR, 1, 0, 10 * DPR);
+        console.log(`V02 web bad-hovered-error hovered ${mode} forced=${forced}: label strongest pixel ${strongest.toFixed(2)}:1; ${e.text}`);
+        if (forced === 'active') {
+          expect(strongest, 'the hovered label, FL-522').toBeLessThan(1.5);
+          expect(e.outside, `the hovered edge, FL-522: ${e.text}`).toBeLessThan(1.5);
+        } else {
+          const m = textContrast(s, box);
+          expect(m.lowest, `1.4.3: the hovered label: ${m.text}`).toBeGreaterThanOrEqual(4.5);
+          expect(e.outside, `1.4.11: the hovered edge: ${e.text}`).toBeGreaterThanOrEqual(3);
+        }
+        await park(page);
+        await expect.poll(() => cursorOf(page), { message: 'the mouse is off the field' }).not.toBe('text');
+      }
+    });
+
+    // States: each control of good-material focused (Tab), hovered (the
+    // cursor), and with a mouse button held 2 s (the press's focus and
+    // the cursor its witness; the mouse moved off before it is let go, so
+    // no click), with and without forced colours; each text 7:1 or more
+    // with them and 4.5:1 or more without; the focused field's edge 3:1 or
+    // more. good-cupertino's placeholder with the field focused.
+    for (const forced of ['none', 'active']) {
+      const min = forced === 'active' ? 7 : 4.5;
+      test(`good-material: each control's text focused, hovered, and held (forced colours ${forced})`, async ({ page }) => {
+        await openIn(page, 'good-material', mode, forced);
+        const { regions } = await regionsOf(page, 'good-material');
+        for (const [id, texts] of [['email', ['label', 'hint']], ['send', ['send']]]) {
+          const c = control(page, 'good-material', id);
+          const r = await rectOf(c);
+          // Focused.
+          expect(await focusByTab(page, c), `Tab reaches ${id}`).toBe(true);
+          let s = await steadyShot(page, texts.map((k) => regions[k]), id === 'email' ? [regions.hint] : []);
+          for (const k of texts) {
+            const m = textIn(s, regions[k]);
+            console.log(`V02 web good-material ${id} focused ${mode} forced=${forced} ${k}: ${m.text}`);
+            expect(m.lowest, `${id} focused ${k}: ${m.text}`).toBeGreaterThanOrEqual(min);
+          }
+          if (id === 'email') {
+            const e = edge(s, (r.left - 4) * DPR, (r.top + 24) * DPR, 1, 0, 10 * DPR);
+            expect(e.outside, `1.4.11: the focused field's edge: ${e.text}`).toBeGreaterThanOrEqual(3);
+          }
+          await page.goto('about:blank');
+          await openIn(page, 'good-material', mode, forced);
+          // Hovered.
+          await page.mouse.move(r.cx, r.cy);
+          await expect.poll(() => cursorOf(page)).toBe(id === 'email' ? 'text' : 'pointer');
+          s = await steadyShot(page, texts.map((k) => regions[k]));
+          for (const k of texts) {
+            const m = textIn(s, regions[k]);
+            console.log(`V02 web good-material ${id} hovered ${mode} forced=${forced} ${k}: ${m.text}`);
+            expect(m.lowest, `${id} hovered ${k}: ${m.text}`).toBeGreaterThanOrEqual(min);
+          }
+          if (id === 'send') {
+            // Held 2 s.
+            await page.mouse.down();
+            await page.waitForTimeout(2000);
+            await expect.poll(() => hasFocus(c), { message: 'the press focused the button' }).toBe(true);
+            s = await steadyShot(page, [regions.send]);
+            const m = textIn(s, regions.send);
+            console.log(`V02 web good-material send held ${mode} forced=${forced}: ${m.text}`);
+            expect(m.lowest, `send held: ${m.text}`).toBeGreaterThanOrEqual(min);
+            await park(page);
+            await page.mouse.up();
+          }
+          await park(page);
+          await page.goto('about:blank');
+          await openIn(page, 'good-material', mode, forced);
+        }
+      });
+
+      test(`good-cupertino: the placeholder with the field focused (forced colours ${forced})`, async ({ page }) => {
+        await openIn(page, 'good-cupertino', mode, forced);
+        const { regions } = await regionsOf(page, 'good-cupertino');
+        const c = control(page, 'good-cupertino', 'email');
+        expect(await focusByTab(page, c)).toBe(true);
+        const s = await steadyShot(page, [regions.placeholder], [regions.placeholder]);
+        const m = textIn(s, regions.placeholder);
+        console.log(`V02 web good-cupertino focused ${mode} forced=${forced}: ${m.text}`);
+        expect(m.lowest, m.text).toBeGreaterThanOrEqual(min);
+      });
+    }
+  });
+}
+
+test.describe('forced colours turned on and off while the example is open', () => {
+  test.afterEach(async ({ page }) => restore(page));
+  for (const [slug, follows] of [['good-material', true], ['good-cupertino', true], ['bad-ignores-preference', false], ['bad-no-contrast-variant', false]]) {
+    test(`${slug} ${follows ? 'follows' : 'draws the same colours'}`, async ({ page }) => {
+      await openIn(page, slug, 'light', 'none');
+      const before0 = await measure(page, slug, 'light', `${slug} live before`);
+      await page.emulateMedia({ forcedColors: 'active' });
+      expect((await mediaOf(page)).forced).toBe('active');
+      if (follows) {
+        await expect.poll(async () => changedBy(before0.colours, (await measure(page, slug, 'light', `${slug} live on`)).colours), { timeout: 5000 })
+          .toBeGreaterThan(2);
+      } else {
+        await page.waitForTimeout(1500);
+        expect(changedBy(before0.colours, (await measure(page, slug, 'light', `${slug} live on`)).colours)).toBe(0);
+      }
+      await page.emulateMedia({ forcedColors: 'none' });
+      expect((await mediaOf(page)).forced).toBe('none');
+      await expect.poll(async () => changedBy(before0.colours, (await measure(page, slug, 'light', `${slug} live off`)).colours), { timeout: 5000 })
+        .toBe(0);
+    });
+  }
+});
+
+// FL-501 (V12's): `prefers-contrast: more` sets nothing, so good-material
+// draws its colours without the request; the page's own media query matches
+// it. Forced colours, in the same test, is the control that does change
+// the example. Written to fail when the engine reads prefers-contrast.
+test('prefers-contrast: more leaves good-material as without it, and forced colours, the control, changes it', async ({ page }) => {
+  try {
+    const off = await measured(page, 'good-material', 'light', 'none');
+    await page.goto('about:blank');
+    await openIn(page, 'good-material', 'light', 'none', { contrast: 'more' });
+    const more = await measure(page, 'good-material', 'light', 'good-material light prefers-contrast more');
+    expect(changedBy(off.colours, more.colours), 'prefers-contrast: more changed a colour').toBe(0);
+    await page.goto('about:blank');
+    const forced = await measured(page, 'good-material', 'light', 'active');
+    expect(changedBy(off.colours, forced.colours)).toBeGreaterThan(2);
+  } finally {
+    await restore(page);
+  }
+});
+
+// S16's tests of its walk and judge (web_tests/s16_language_page_parts.spec.js
+// on main), with the S08 to S12 judge update's (s12_hiding_content.spec.js on
+// branch origin/web-vo-judges-s08-s12): the positions row, a stop's " / "
+// escaped, both wordings of VoiceOver's help message, and the end witness's
+// move back reading that help, as V01's spec has them (web_tests/v01_colour_contrast.spec.js
+// on V01's branch). VO_SLUG is the example whose screen the made-up walks
+// are drawn on, with MADE_UP as its content (V01's tiles: four stops, three
+// of them buttons, which the help-message rule needs, as V12's spec does on
+// its own screens); WRONG_TITLE is another V02 example's title, read where VO_SLUG's is expected; TIED is a help message
+// that the positions tie to the stop before it (helpAfterStop), at `after`
+// in the whole screen of `slug`.
+const VO_SLUG = 'bad-ignores-preference';
+const MADE_UP = ['Calendar view', 'Day button', 'Week current item button', 'Month button'];
+const WRONG_TITLE = `heading level 1 ${EXAMPLE_SCREENS['bad-hovered-error'][0]}`;
+const BUTTON_HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
+const TIED = {
+  slug: VO_SLUG,
+  // Its field, the stop before its last: the screen's own stops, the
+  // heading, the text, the field.
+  after: screenStops(VO_SLUG).length + 2,
+  help: 'You are currently on a text field, inside of web content.',
+};
+// The end witness's move back may read VoiceOver's help about the stop
+// before the last (witnessBackHolds; the principal's decision of
+// 2026-11-28): `pair` is a reading with a spoken role and a stop after it,
+// `help` names that role, `wrongHelp` another; `row` is the transcript row
+// whose stop before the last is `pair`'s first.
+const WITNESS = {
+  row: 'good-material',
+  help: 'You are currently on a text field, inside of web content.',
+  wrongHelp: BUTTON_HELP,
+  pair: [readingOf(EXPECTED_STOPS['good-material'][1]), 'Send button'],
+};
+
+// How the web VoiceOver spec judges one walk's stops (judgeWalk, S16's, on
+// S08's judgeExampleWalk). The walks here are made up; VoiceOver is not
+// used. Each test names every case it holds, and fails on the first case
+// whose verdict is not the one given, with the case's name.
+test.describe('the VoiceOver example walks are judged on every walk', () => {
+  const own = screenStops(VO_SLUG);
+  const expected = MADE_UP;
+  const [calendar, day, week, month] = expected;
+  const TEXT_FIELD_HELP = 'You are currently on a text field, inside of web content.';
+  const HEADING_HELP = 'You are currently on a heading level 1, inside of web content.';
+  // VoiceOver's other wording, as S08's ninth web recording read it.
+  const IN_BUTTON_HELP = 'You are currently in a button, inside of web content.';
+  const IN_GROUP_HELP = 'You are currently in a empty group.';
+  const screen = (...content) => [...own, EXAMPLE_HEADING, ...content];
+  const whole = screen(...expected);
+  const n = whole.length;
+  // One position per stop, each new but where `same` lists the stops (by
+  // index) that are at the position of the stop before them.
+  const at = (stops, same = []) => {
+    const out = [];
+    stops.forEach((_, i) => out.push(same.includes(i) ? out[i - 1] : `p${i}`));
+    return out;
+  };
+  const check = (cases, judge) => {
+    for (const [what, verdict, ...args] of cases) {
+      expect(judge(...args).verdict, what).toBe(verdict);
+    }
+  };
+
+  test('the judge: whole screens, wrong readings, short walks, and empty captures', () => {
+    check([
+      ['the whole screen, every stop in its place', 'complete', whole, true],
+      ['a tile read without its role', 'wrong', screen(calendar, 'Day', week, month), true],
+      ['the chosen tile read without its state', 'wrong', screen(calendar, day, 'Week button', month), true],
+      ['a stop read in other words', 'wrong', screen('Calendar views', day, week, month), true],
+      ['a tile missing', 'wrong', screen(calendar, day, month), true],
+      ['the last stop missing', 'wrong', screen(calendar, day, week), true],
+      ['the tiles in another order', 'wrong', screen(calendar, week, day, month), true],
+      ['a stop after the last expected one', 'wrong', [...whole, 'Extra'], true],
+      ['another example\'s screen', 'wrong', [...screenStops('bad-hovered-error'), EXAMPLE_HEADING, ...expected], true],
+      ['an empty stop put in, so that every later stop comes late', 'wrong', screen('', ...expected), true],
+      ['the title read as an empty phrase, every later stop right', 'incomplete', ['', ...own.slice(1), EXAMPLE_HEADING, ...expected], true],
+      ['a tile read as an empty phrase, every other stop right', 'incomplete', screen(calendar, '', week, month), true],
+      ['an empty first stop and a wrong reading later', 'wrong', ['', ...own.slice(1), EXAMPLE_HEADING, calendar, 'Day', week, month], true],
+      ['an empty first stop and a walk that reached the end short', 'wrong', ['', ...own.slice(1), EXAMPLE_HEADING, calendar], true],
+      ['an empty phrase after the last expected stop', 'wrong', [...whole, ''], true],
+      ['every stop an empty phrase', 'incomplete', Array(n).fill(''), true],
+      ['a help message with no positions recorded', 'wrong', [...whole, BUTTON_HELP], true],
+      ['no title', 'wrong', [...own.slice(1), EXAMPLE_HEADING, ...expected], true],
+      ['no defect', 'wrong', [own[0], own[1], EXAMPLE_HEADING, ...expected], true],
+      ['no heading', 'wrong', [...own, ...expected], true],
+      // A walk that ran out of moves is wrong (judgeWalk, rule 4): with 40
+      // moves it can only have gone on past the screen.
+      ['an empty walk that ran out of moves', 'wrong', [], false],
+      ['a walk that ran out of moves after the heading', 'wrong', screen(), false],
+      ['every stop read, but the end not reached', 'wrong', whole, false],
+    ], (stops, reachedEnd) => judgeWalk(stops, reachedEnd, expected, own));
+  });
+
+  test('a help message, in either wording, is left out only when tied to the stop before it, by position and spoken role', () => {
+    const h = own.length + 1; // the index of the first stop after the heading
+    check([
+      ['help after the last tile\'s stop, at its position', 'complete',
+        screen(calendar, day, week, month, BUTTON_HELP), at(screen(calendar, day, week, month, BUTTON_HELP), [h + 4])],
+      ['help after the chosen tile\'s stop, at its position', 'complete',
+        screen(calendar, day, week, BUTTON_HELP, month), at(screen(calendar, day, week, BUTTON_HELP, month), [h + 3])],
+      ['help in the other wording after Day\'s stop, at its position', 'complete',
+        screen(calendar, day, IN_BUTTON_HELP, week, month), at(screen(calendar, day, IN_BUTTON_HELP, week, month), [h + 2])],
+      ['"in a empty group" after Day\'s stop, at its position (the roles differ)', 'wrong',
+        screen(calendar, day, IN_GROUP_HELP, week, month), at(screen(calendar, day, IN_GROUP_HELP, week, month), [h + 2])],
+      ['help in the other wording at a new position after the whole screen', 'wrong', [...whole, IN_BUTTON_HELP], at([...whole, IN_BUTTON_HELP])],
+      ['help at a new position after the whole screen (an extra element)', 'wrong', [...whole, BUTTON_HELP], at([...whole, BUTTON_HELP])],
+      ['a text field\'s help at a new position after the whole screen', 'wrong', [...whole, TEXT_FIELD_HELP], at([...whole, TEXT_FIELD_HELP])],
+      ['button help after a text with no role, at its position', 'wrong', screen(calendar, BUTTON_HELP, day, week, month),
+        at(screen(calendar, BUTTON_HELP, day, week, month), [h + 1])],
+      ['help naming another role than the stop before it, at its position', 'wrong',
+        screen(calendar, day, TEXT_FIELD_HELP, week, month), at(screen(calendar, day, TEXT_FIELD_HELP, week, month), [h + 2])],
+      ['help in place of an expected stop', 'wrong', screen(calendar, day, BUTTON_HELP, month), at(screen(calendar, day, BUTTON_HELP, month))],
+      ['help after an empty stop, at its position', 'wrong', screen(calendar, '', BUTTON_HELP, week, month),
+        at(screen(calendar, '', BUTTON_HELP, week, month), [h + 2])],
+      ['help with positions of the wrong length', 'wrong', screen(calendar, day, BUTTON_HELP, week, month), at(whole)],
+      ['help and a wrong reading', 'wrong', screen(calendar, 'Day', BUTTON_HELP, week, month),
+        at(screen(calendar, 'Day', BUTTON_HELP, week, month), [h + 2])],
+      // helpRole gives "heading level 1", which is not spokenRole's
+      // "heading": a made-up heading help is not left out (the rule errs
+      // toward failing).
+      ['a heading help with its level after the title, at its position', 'wrong', [own[0], HEADING_HELP, ...whole.slice(1)],
+        at([own[0], HEADING_HELP, ...whole.slice(1)], [1])],
+      ['button help after the title heading, at its position', 'wrong', [own[0], BUTTON_HELP, ...whole.slice(1)],
+        at([own[0], BUTTON_HELP, ...whole.slice(1)], [1])],
+      ['no help message', 'complete', whole, at(whole)],
+    ], (stops, positions) => judgeWalk(stops, true, expected, own, positions));
+  });
+
+  test('a reading\'s spoken role comes from its role part only, and a help message, in either wording, names its role', () => {
+    const roles = [
+      ['heading level 1 Theme that ignores the request', 'heading'],
+      ['heading level 2 Example', 'heading'],
+      ['Week current item button', 'button'],
+      ['Send button', 'button'],
+      ['Send me updates unchecked checkbox', 'checkbox'],
+      ['Day Not selected radio button, 1 of 3', 'radio button'],
+      ['Calendar view radio group', 'radio group'],
+      ['end of Calendar view radio group', null],
+      ['Email edit text', 'text field'],
+      ['Email Required edit text', 'text field'],
+      ['Calendar view', null],
+      ['Harbour', null],
+      ['We reply within two days.', null],
+      ['Good example for High contrast preference. Material.', null],
+      ['Defect: Asking for more contrast changes nothing.', null],
+      ['Email Enter an email address edit text', 'text field'],
+    ];
+    for (const [reading, role] of roles) expect(spokenRole(reading), reading).toBe(role);
+    expect(helpRole(BUTTON_HELP)).toBe('button');
+    expect(helpRole(TEXT_FIELD_HELP)).toBe('text field');
+    expect(helpRole(IN_BUTTON_HELP)).toBe('button');
+    expect(helpRole(IN_GROUP_HELP)).toBe('group');
+    expect(helpRole('Calendar view')).toBe(null);
+    for (const help of [BUTTON_HELP, TEXT_FIELD_HELP, IN_BUTTON_HELP, IN_GROUP_HELP]) expect(VO_HELP.test(help), help).toBe(true);
+    expect(VO_HELP.test('You are currently at the top.')).toBe(false);
+  });
+});
+
+// How the walks are made again (runWalks), judged by judgeWalk as the
+// VoiceOver spec's walks are, and the screens and lists every judge reads.
+test.describe('the VoiceOver walks are made again only while incomplete', () => {
+  const own = screenStops(VO_SLUG);
+  const expected = MADE_UP;
+  const whole = [...own, EXAMPLE_HEADING, ...expected];
+
+  test('every screen: a bad example\'s own stops end with its defect, no screen has a custom solution note, and no expected stop is empty, help, or anything a recorded phrase cannot be', () => {
+    for (const slug of Object.keys(EXAMPLE_SCREENS)) {
+      if (slug.startsWith('bad-')) expect(screenStops(slug).at(-1), slug).toMatch(/^Defect: /);
+      expect(screenStops(slug).some((s) => s.startsWith('Custom solution')), slug).toBe(false);
+    }
+    for (const [row, { expected: stops, screen }] of Object.entries(TRANSCRIPT_ROWS)) {
+      // A recorded phrase is spokenText's: no line break, no white space
+      // doubled or at either end. A marked text field's sample reading is
+      // one, and is the stop (matchesStop).
+      for (const entry of [...screen, ...stops]) {
+        const s = readingOf(entry);
+        expect(s !== '' && !VO_HELP.test(s) && spokenText(s) === s && matchesStop(s, entry), `${row}: "${s}"`).toBe(true);
+      }
+    }
+    expect(Object.keys(EXPECTED_STOPS)).toEqual(Object.keys(EXAMPLE_SCREENS));
+    expect(Object.keys(TRANSCRIPT_ROWS)).toEqual(Object.keys(EXAMPLE_SCREENS));
+  });
+
+  test('walks are made again only while incomplete, at most three, every try is logged, and a wrong walk ends the example', async () => {
+    const judge = (stops, reachedEnd) => judgeWalk(stops, reachedEnd, expected, own);
+    const right = { stops: whole, reachedEnd: true };
+    const short = { stops: whole.slice(0, 3), reachedEnd: false };
+    const wrong = { stops: [WRONG_TITLE, ...whole.slice(1)], reachedEnd: true };
+    const emptyTitle = { stops: ['', ...whole.slice(1)], reachedEnd: true };
+    const pastEnd = { stops: [...whole, ''], reachedEnd: true };
+    const cases = [
+      ['a wrong reading, then a right walk', [wrong, right], 'wrong', 1],
+      ['a complete walk plus an empty stop past the end, then a right walk', [pastEnd, right], 'wrong', 1],
+      ['an empty first stop, then a right walk', [emptyTitle, right], 'complete', 2],
+      ['an empty first stop, then a wrong reading, then a right walk', [emptyTitle, wrong, right], 'wrong', 2],
+      ['three empty captures, then a right walk', [emptyTitle, emptyTitle, emptyTitle, right], 'incomplete', 3],
+      // A walk that ran out of moves is wrong for good (judgeWalk, rule 4).
+      ['a walk that ran out of moves, then a right one', [short, right], 'wrong', 1],
+      ['an empty first stop, then a walk that ran out of moves, then a right one', [emptyTitle, short, right], 'wrong', 2],
+    ];
+    for (const [what, walks, verdict, made] of cases) {
+      let i = 0;
+      const logged = [];
+      const result = await runWalks(async () => walks[i++], judge, { log: (w, stops, judged) => logged.push([w, judged.verdict]) });
+      expect(result.verdict, what).toBe(verdict);
+      expect(i, `${what}: walks made`).toBe(made);
+      expect(logged.map(([w]) => w), `${what}: every try logged`).toEqual(Array.from({ length: made }, (_, k) => k + 1));
+    }
+  });
+});
+
+// The walk (collectWalk in web_tests/vo/v02_vo_walks.js), driven by made-up
+// screens and captures: a screen is a list of elements, each a phrase at a
+// position; `next` and `previous` move a cursor over it, and `capture`
+// reads what a capture function makes of the element the cursor is on.
+test.describe('the VoiceOver walk keeps every unchanged read and needs a witness for its end', () => {
+  const slug = VO_SLUG;
+  const own = screenStops(slug);
+  const expected = MADE_UP;
+  const words = [...own, EXAMPLE_HEADING, ...expected];
+  const at = (i) => `${10 + i}, ${100 + 20 * i}, 300, ${118 + 20 * i}`;
+  // The capture before the first move: the walk begins on Back.
+  const START = { phrase: 'Back button', position: '10, 60, 300, 78' };
+  /** A screen of `elements` ({ phrase, position }) and a capture rule. */
+  const drive = (elements, reads = (cursor, el, count) => el, max = 40) => {
+    let cursor = -1;
+    let count = 0;
+    return collectWalk({
+      next: async () => { cursor = Math.min(cursor + 1, elements.length - 1); },
+      previous: async () => { cursor = Math.max(cursor - 1, 0); },
+      capture: async () => { count++; return reads(cursor, elements[cursor], count); },
+      start: START,
+      max,
+    });
+  };
+  const screen = words.map((phrase, i) => ({ phrase, position: at(i) }));
+  const judge = (walk) => judgeCollectedWalk(walk, expected, own);
+  const heading = own.length; // the index of the Example heading
+  const extra = { phrase: 'Extra', position: at(90) };
+  const injected = [...screen.slice(0, heading + 1), extra, ...screen.slice(heading + 1)];
+  // A capture that loses the move onto the element at `index` of
+  // `elements`, once: it reads the previous element again (stale), or an
+  // empty phrase at the previous bounds. A later capture there, the end
+  // witness's included, reads the element.
+  const losing = (elements, index, as = 'stale') => {
+    let lost = false;
+    return (c, el) => {
+      if (c !== index || lost) return el;
+      lost = true;
+      return as === 'stale' ? elements[index - 1] : { phrase: '', position: elements[index - 1].position };
+    };
+  };
+  const wrongTitle = [{ phrase: WRONG_TITLE, position: at(0) }, ...screen.slice(1)];
+  const atStart = (c, el, n) => (n === 1 ? { phrase: WRONG_TITLE, position: START.position } : el);
+  const run = async (walks) => {
+    let i = 0;
+    let latest;
+    const result = await runWalks(async () => { latest = walks[i++]; return latest; }, () => judge(latest));
+    return { ...result, made: i };
+  };
+
+  test('made-up walks: a whole screen passes, and each fault fails or is not complete', async () => {
+    const right = await drive(screen);
+    expect(judge(right).verdict, 'the whole screen').toBe('complete');
+    expect(right.witness.back).toEqual(screen.at(-2));
+    expect(right.witness.forward).toEqual(screen.at(-1));
+    expect(right.unresolved).toEqual([]);
+    expect(right.positions).toEqual(screen.map((e) => e.position));
+
+    let frozenAt = -1;
+    const cases = [
+      // The capture froze at the heading: every later element reads as the
+      // heading at its position, so the walk looks ended there, and the
+      // move back reads the heading again at its own position.
+      ['a frozen capture with elements after it', await drive(screen, (c, el) => {
+        if (el.phrase === EXAMPLE_HEADING && frozenAt < 0) frozenAt = c;
+        return frozenAt >= 0 ? screen[frozenAt] : el;
+      }), 'wrong'],
+      // From the heading on every read is an empty phrase at the heading's
+      // position.
+      ['empty phrases with frozen bounds', await drive(screen, (c, el) => (c >= heading
+        ? { phrase: '', position: at(heading) } : el)), 'wrong'],
+      // The move back at the end reads the last element again where it is.
+      ['a wrong witness: the move back reads the last stop', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? screen.at(-1) : el)), 'wrong'],
+      ['a wrong witness: the move back reads an empty phrase', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: '', position: at(words.length - 2) } : el)), 'wrong'],
+      ['a wrong witness: the move back reads the right words at the last stop\'s position', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: words.at(-2), position: at(words.length - 1) } : el)), 'wrong'],
+      ['a wrong witness: the move forward reads another place', await drive(screen, (c, el, n) => (n === words.length + 4
+        ? { phrase: words.at(-1), position: '1, 1, 1, 1' } : el)), 'wrong'],
+      ['a wrong witness: the move forward reads another stop', await drive(screen, (c, el, n) => (n === words.length + 4
+        ? { phrase: 'Extra', position: at(words.length - 1) } : el)), 'wrong'],
+      // One stale read at an element mid-walk (the previous phrase and
+      // bounds), then the walk moves on: that element is never a stop.
+      ['one stale read at an unexpected element mid-walk', await drive(injected,
+        (c, el) => (el === extra ? screen[heading] : el)), 'incomplete'],
+      // One empty read at an element mid-walk, at the previous bounds.
+      ['one empty read at an unexpected element mid-walk', await drive(injected,
+        (c, el) => (el === extra ? { phrase: '', position: screen[heading].position } : el)), 'incomplete'],
+      // A repeated heading mid-walk at the heading's bounds.
+      ['the Example heading read again mid-walk at its bounds', await drive(
+        [...screen.slice(0, heading + 1), screen[heading], ...screen.slice(heading + 1)]), 'incomplete'],
+      // A walk that runs out of moves is wrong for good (judgeWalk, rule 4).
+      ['a walk exhausted at the move limit', await drive(screen, undefined, 3), 'wrong'],
+      ['a screen of one stop', await drive(screen.slice(0, 1)), 'wrong'],
+      // A help message read after the last element, at its position, is a
+      // stop (new words), the walk's last; the witness's move back then
+      // reads the element before it, not the stop before the last, so the
+      // walk fails for good: the help rule cannot leave it out.
+      ['a help message at the last element\'s position, after its reading', await drive(screen, (c, el, n) => (
+        n > words.length && c === words.length - 1 ? { phrase: TIED.help, position: at(words.length - 1) } : el)), 'wrong'],
+    ];
+    for (const [what, walk, verdict] of cases) {
+      expect(judge(walk).verdict, `${what}: ${JSON.stringify(walk)}`).toBe(verdict);
+    }
+  });
+
+  test('the reviewer\'s frozen capture, with elements after the last expected stop, would pass without the witness, and fails with it', async () => {
+    const elements = [...screen, { phrase: 'Week current item button', position: at(80) }, extra];
+    const walk = await drive(elements, (c, el) => (c >= screen.length ? screen.at(-1) : el));
+    expect(walk.stops).toEqual(words);
+    expect(judgeExampleWalk(walk.stops, true, expected, own).verdict).toBe('complete');
+    expect(walk.witness.back).toEqual(screen.at(-1));
+    expect(walk.problem).toMatch(/^the end is not witnessed/);
+    expect(judge(walk).verdict).toBe('wrong');
+  });
+
+  test('a lost capture (stale, or empty at the old bounds) is a gap: incomplete when nothing is wrong, wrong for good otherwise', async () => {
+    // At an unexpected element mid-walk: the stops are exactly the screen,
+    // and only the unresolved read shows an element went unrecorded.
+    for (const as of ['stale', 'empty']) {
+      const walk = await drive(injected, losing(injected, heading + 1, as));
+      expect(walk.stops, as).toEqual(words);
+      expect(walk.reachedEnd, as).toBe(true);
+      expect(walk.problem, as).toBeNull();
+      // Without the unresolved read the stops would judge complete.
+      expect(judgeExampleWalk(walk.stops, true, expected, own).verdict, as).toBe('complete');
+      const phrase = as === 'empty' ? '' : EXAMPLE_HEADING;
+      expect(walk.unresolved, as).toEqual([{ after: heading + 1, phrase, position: at(heading) }]);
+      expect(judge(walk).verdict, as).toBe('incomplete');
+      expect(unresolvedRow(slug, 1, walk.unresolved), as).toBe(
+        `| \`${slug}-walk-1-unresolved\` | after stop ${heading + 1}: "${phrase}" at ${at(heading)} |`);
+    }
+    // At an expected stop: the stops lack it, which alone judges wrong; the
+    // gap makes the walk incomplete, walked again. Three from the end, so
+    // that neither of the last two, which the witness reads, is the one lost.
+    const lostAt = words.length - 3;
+    const lost = await drive(screen, losing(screen, lostAt));
+    expect(lost.stops).toEqual(words.filter((_, i) => i !== lostAt));
+    expect(lost.unresolved).toEqual([{ after: lostAt, phrase: words[lostAt - 1], position: at(lostAt - 1) }]);
+    expect(judgeExampleWalk(lost.stops, true, expected, own).verdict).toBe('wrong');
+    expect(judge(lost).verdict).toBe('incomplete');
+    // At the stop before the last: the move back reads it, which the stops
+    // do not have before the last, so the witness fails, for good.
+    const beforeLast = await drive(screen, losing(screen, screen.length - 2));
+    expect(beforeLast.unresolved).toHaveLength(1);
+    expect(beforeLast.problem).toMatch(/^the end is not witnessed: a move back read/);
+    expect(judge(beforeLast).verdict).toBe('wrong');
+  });
+
+  // judgeWalk: an unresolved read is a gap in the walk, never a pass for
+  // what was captured around it.
+  test('a wrong verdict wins over a gap, and a gap passes over at most the next expected stop', async () => {
+    const extraFirst = [...screen.slice(0, heading + 1), extra, { phrase: 'Extra 2', position: at(91) }, ...screen.slice(heading + 1)];
+    const wrongAfter = [...screen.slice(0, heading + 1), extra, { phrase: 'Wrong', position: at(92) }, ...screen.slice(heading + 2)];
+    const cases = [
+      ['a wrong title, then one stale read', await drive(wrongTitle, losing(wrongTitle, 2)), 'wrong'],
+      ['a wrong title, then one empty read', await drive(wrongTitle, losing(wrongTitle, 2, 'empty')), 'wrong'],
+      // An extra stop captured before the read that was lost.
+      ['an extra stop before the lost read', await drive(extraFirst, losing(extraFirst, heading + 2)), 'wrong'],
+      // A wrong stop captured after the gap.
+      ['a wrong stop after the gap', await drive(wrongAfter, losing(wrongAfter, heading + 1)), 'wrong'],
+      // A right prefix, one lost read, then the next expected stop (the
+      // lost read was an extra element) or the one after it (the lost read
+      // was the next expected stop): both stay incomplete.
+      ['a right prefix, one lost extra element, then the next expected stop', await drive(injected, losing(injected, heading + 1)), 'incomplete'],
+      ['a right prefix, one lost expected stop, then the one after it', await drive(screen, losing(screen, words.length - 3)), 'incomplete'],
+    ];
+    for (const [what, walk, verdict] of cases) {
+      expect(judge(walk).verdict, `${what}: ${JSON.stringify(walk.stops)} ${JSON.stringify(walk.unresolved)}`).toBe(verdict);
+    }
+    // The same rule on stops alone, with gaps given as "after stop K".
+    const byGaps = (stops, gaps, reachedEnd = true) => judgeWalk(stops, reachedEnd, expected, own, undefined, gaps).verdict;
+    const gapCases = [
+      ['a gap after the heading, then the next expected stop', words, [heading + 1], 'incomplete'],
+      ['a gap after the heading, then the stop after the next', words.filter((_, i) => i !== heading + 1), [heading + 1], 'incomplete'],
+      ['a gap, then a stop two places on', [...words.slice(0, heading), words.at(-1)], [heading], 'wrong'],
+      ['a wrong title before a gap', [WRONG_TITLE, ...words.slice(1)], [heading + 1], 'wrong'],
+      ['a stop past the end after a gap', [...words, 'Extra'], [heading + 1], 'wrong'],
+      ['the end reached with an expected stop neither read nor lost', words.slice(0, -1), [1], 'wrong'],
+      ['a walk that ran out of moves, with a gap', words, [heading + 1], 'wrong', false],
+      ['no gap, every stop right', words, [], 'complete'],
+    ];
+    for (const [what, stops, gaps, verdict, reachedEnd] of gapCases) {
+      expect(byGaps(stops, gaps, reachedEnd), what).toBe(verdict);
+    }
+  });
+
+  // The fourth review of S16's walk: the first capture reads a wrong title
+  // at the start's bounds (Back's, which had not changed yet). Compared
+  // with the start capture, its words are new, so it is a stop, judged
+  // wrong.
+  test('a wrong first title at the start bounds is a stop, judged wrong, not a gap', async () => {
+    const elements = [{ phrase: 'x', position: START.position }, ...screen.slice(1)];
+    const walk = await drive(elements, atStart);
+    expect(walk.unresolved).toEqual([]);
+    expect(walk.stops[0]).toBe(WRONG_TITLE);
+    expect(walk.start).toEqual(START);
+    expect(judge(walk).verdict).toBe('wrong');
+    // A first capture that repeats the start at its bounds is a gap, and
+    // the next stop the title: incomplete, walked again.
+    const repeat = await drive([{ phrase: 'x', position: START.position }, ...screen],
+      (c, el, n) => (n === 1 ? START : el));
+    expect(repeat.unresolved).toEqual([{ after: 0, phrase: START.phrase, position: START.position }]);
+    expect(judge(repeat).verdict).toBe('incomplete');
+    // No unresolved read carries words other than the previous stop's.
+    for (const w of [walk, repeat]) {
+      for (const u of w.unresolved) expect([w.stops[u.after - 1] ?? START.phrase, '']).toContain(u.phrase);
+    }
+  });
+
+  test('in the retry loop a wrong walk ends the example, and a clean walk after it is never made', async () => {
+    const cases = [
+      ['a wrong first title at the start bounds', [await drive([{ phrase: 'x', position: START.position }, ...screen.slice(1)], atStart)]],
+      ['a wrong title, then one stale read', [await drive(wrongTitle, losing(wrongTitle, 2))]],
+      ['a wrong title, then one empty read', [await drive(wrongTitle, losing(wrongTitle, 2, 'empty'))]],
+      ['a walk exhausted at the move limit', [await drive(screen, undefined, 3)]],
+      ['a wrong title, then a stale read, after a walk with a gap and nothing wrong', [await drive(injected, losing(injected, heading + 1)),
+        await drive(wrongTitle, losing(wrongTitle, 2))]],
+    ];
+    for (const [what, walks] of cases) {
+      const result = await run([...walks, await drive(screen)]);
+      expect(result.verdict, what).toBe('wrong');
+      expect(result.made, what).toBe(walks.length);
+    }
+    // A walk with a gap and nothing wrong, then a clean one: complete on the second.
+    const healed = await run([await drive(injected, losing(injected, heading + 1)), await drive(screen)]);
+    expect(healed).toMatchObject({ verdict: 'complete', walks: 2, made: 2 });
+  });
+
+  test('an unchanged read at the true end is the end, through the witness, and every row is logged', async () => {
+    const walk = await drive(screen);
+    expect(walk.reachedEnd).toBe(true);
+    expect(unresolvedRow(slug, 1, walk.unresolved)).toBe(`| \`${slug}-walk-1-unresolved\` | none |`);
+    expect(endRow(slug, 1, walk.witness)).toBe(
+      `| \`${slug}-walk-1-end\` | back "${words.at(-2)}" at ${at(words.length - 2)} / forward "${words.at(-1)}" at ${at(words.length - 1)} |`);
+    expect(startRow(slug, 1, walk.start)).toBe(`| \`${slug}-walk-1-start\` | "Back button" at 10, 60, 300, 78 |`);
+    expect(positionsRow(slug, 1, walk.positions)).toBe(
+      `| \`${slug}-walk-1-positions\` | ${words.map((_, i) => at(i)).join(' / ')} |`);
+    const lost = await drive(injected, losing(injected, heading + 1));
+    expect(lost.reachedEnd).toBe(true);
+    expect(lost.witness).toEqual({ back: screen.at(-2), forward: screen.at(-1) });
+    expect(judge(lost).verdict).toBe('incomplete');
+  });
+});
+
+// The committed web VoiceOver transcript, judged again from its rows alone
+// (judgeTranscript in web_tests/vo/v02_vo_walks.js), never skipped: every
+// browser and row once, walks in order, the last complete, each walk with
+// its start, positions and unresolved-reads rows and the last with its end
+// witness row. Made-up transcripts test the judge first.
+test.describe('the web VoiceOver transcript is judged again from what it recorded', () => {
+  const rows = Object.keys(TRANSCRIPT_ROWS);
+  const R = rows[0];
+  // A row's whole screen as a made-up walk reads it (a marked text field
+  // read as its sample, readingOf).
+  const whole = (row) => wholeScreen(TRANSCRIPT_ROWS[row].expected, TRANSCRIPT_ROWS[row].screen).map(readingOf);
+  const pos = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
+  const placesOf = (stops) => stops.map((_, i) => pos(i));
+  const witnessOf = (stops) => ({ back: { phrase: stops.at(-2), position: pos(stops.length - 2) }, forward: { phrase: stops.at(-1), position: pos(stops.length - 1) } });
+  const BACK = { phrase: '', position: '30, 147, 70, 187' };
+  // A walk's rows as the VoiceOver spec logs them; `end` false leaves out
+  // the end row, as for a walk that ran out of moves.
+  const walkRows = (row, n, stops, verdict, { end = true, unresolved = [], positions = placesOf(stops), start = BACK } = {}) => [
+    transcriptRow(row, n, stops, verdict, 'x'), startRow(row, n, start), positionsRow(row, n, positions),
+    ...(end ? [endRow(row, n, witnessOf(stops))] : []), unresolvedRow(row, n, unresolved)];
+  const rowsOf = (row, n = 1) => walkRows(row, n, whole(row), 'complete');
+  const section = (browser, lines) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines];
+  const transcript = (rowsFor) => ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '',
+    'Result: PASS', ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
+  const right = () => rows.flatMap((row) => rowsOf(row));
+  // R's walks replaced by `first`, then a complete second walk.
+  const thenRight = (first) => transcript(() => [...first, ...rowsOf(R, 2), ...rows.slice(1).flatMap((x) => rowsOf(x))]);
+  const replaced = (prefix, line) => transcript(() => right().map((r) => (r.startsWith(`| \`${R}-walk-1${prefix}\``) ? line : r)));
+  const w = whole(R);
+  const h = w.indexOf(EXAMPLE_HEADING);
+  // The tied help message, in TIED.slug's walk, at the position of the stop
+  // before it, or at a new one.
+  const helped = [...whole(TIED.slug).slice(0, TIED.after + 1), TIED.help, ...whole(TIED.slug).slice(TIED.after + 1)];
+  const tiedAt = placesOf(helped).map((p, i) => (i === TIED.after + 1 ? pos(TIED.after) : p));
+  const withHelp = (positions) => transcript(() => rows.flatMap((row) => (row === TIED.slug
+    ? walkRows(row, 1, helped, 'complete', { positions }) : rowsOf(row))));
+  const ROW_KINDS = ['', '-start', '-positions', '-end', '-unresolved'];
+
+  test('made-up transcripts: a right one passes, and each wrong one names its problem', () => {
+    const one = transcriptRow(R, 1, w, 'complete', 'x');
+    // A stop with " / " or a backslash in it is written escaped and read
+    // back whole (S10's bad-merged reads "3.4 / 5").
+    const odd = ['Rating: 3.4 / 5 Reviews', '', 'a\\b', '(x)'];
+    expect(stopsOf(stopsText(odd))).toEqual(odd);
+    expect(stopsText(odd).split(' / ')).toHaveLength(odd.length);
+    expect(helped[TIED.after], 'TIED.after is the stop the help is about').toBe(readingOf(EXPECTED_STOPS[VO_SLUG][1]));
+    const exhausted = Array.from({ length: 20 }, (_, i) => w[i % w.length]);
+    const cases = [
+      ['a whole walk of every row in both browsers', transcript(right), true],
+      ['an empty transcript', '', false],
+      ['sixteen copies of one walk row', transcript(() => Array(8).fill(one)), false],
+      ['sixteen copies of one walk\'s rows', transcript(() => Array(8).fill(rowsOf(R)).flat()), false],
+      // Each kind of row removed, from every walk.
+      ...ROW_KINDS.map((kind) => [`every ${kind || 'walk'} row removed`,
+        transcript(() => right().filter((r) => !new RegExp(`^\\| \`[a-z-]+-walk-\\d+${kind}\` \\|`).test(r))), false]),
+      // Each kind of row removed from one walk only.
+      ...ROW_KINDS.map((kind) => [`${R}'s ${kind || 'walk'} row removed in WebKit`,
+        transcript((b) => right().filter((r) => b !== 'webkit' || !r.startsWith(`| \`${R}-walk-1${kind}\` |`))), false]),
+      // Each kind of row given twice.
+      ...ROW_KINDS.map((kind) => [`${R}'s ${kind || 'walk'} row twice`,
+        transcript(() => { const all = right(); return [...all, all.find((r) => r.startsWith(`| \`${R}-walk-1${kind}\` |`))]; }), false]),
+      // Each kind of row for a walk that is not there.
+      ...ROW_KINDS.slice(1).map((kind) => [`a ${kind} row for a walk that is not there`,
+        transcript(() => [...right(), rowsOf(R, 2).find((r) => r.startsWith(`| \`${R}-walk-2${kind}\` |`))]), false]),
+      ['a row missing in one browser', transcript((b) => (b === 'webkit' ? right().slice(5) : right())), false],
+      ['a browser section missing', ['Result: PASS', ...section('chromium', right())].join('\n'), false],
+      ['an unknown browser section', [transcript(right), ...section('firefox', [])].join('\n'), false],
+      ['an unknown example', transcript(() => [...right(), ...walkRows('good-other', 1, w, 'complete')]), false],
+      ['a malformed row', transcript(() => [...right(), `| \`${R}-walk-x\` | something |`]), false],
+      ['a row outside any section', [one, transcript(right)].join('\n'), false],
+      ['walk 2 with no walk 1', transcript(() => right().map((r) => r.replace(`${R}-walk-1`, `${R}-walk-2`))), false],
+      ['the last walk recorded wrong', replaced('', transcriptRow(R, 1, w, 'wrong', 'x')), false],
+      ['the last walk recorded incomplete', replaced('', transcriptRow(R, 1, w, 'incomplete', 'x')), false],
+      ['the old form, only what follows the heading', transcript(() => rows.flatMap((row) =>
+        walkRows(row, 1, TRANSCRIPT_ROWS[row].expected.map(readingOf), 'complete'))), false],
+      ['another row\'s screen stops', replaced('', transcriptRow(R, 1, [...TRANSCRIPT_ROWS[rows.at(-1)].screen, ...w.slice(h)], 'complete', 'x')), false],
+      ['a walk whose title is an empty phrase', replaced('', transcriptRow(R, 1, ['', ...w.slice(1)], 'complete', 'x')), false],
+      ['a stop past the end, empty', transcript(() => rows.flatMap((row) => (row === R ? walkRows(R, 1, [...w, ''], 'complete') : rowsOf(row)))), false],
+      // A button read without its role.
+      ['the Send button read without its role', transcript(() => rows.flatMap((row) => (row === 'bad-hovered-error'
+        ? walkRows(row, 1, whole(row).map((s) => (s === 'Send button' ? 'Send' : s)), 'complete') : rowsOf(row)))), false],
+      // The end witness row.
+      ['an end row whose positions are one word', replaced('-end', `| \`${R}-walk-1-end\` | back "x" at here / forward "y" at here |`), false],
+      ['an end witness that read back the last stop', replaced('-end', endRow(R, 1, { back: witnessOf(w).forward, forward: witnessOf(w).forward })), false],
+      ['an end witness that read back an empty phrase', replaced('-end', endRow(R, 1, { back: { phrase: '', position: '1, 2, 3, 4' }, forward: witnessOf(w).forward })), false],
+      ['an end witness whose move back read the right words at the last position', replaced('-end',
+        endRow(R, 1, { back: { phrase: witnessOf(w).back.phrase, position: witnessOf(w).forward.position }, forward: witnessOf(w).forward })), false],
+      ['an end witness whose move forward read another stop', replaced('-end',
+        endRow(R, 1, { back: witnessOf(w).back, forward: { phrase: 'Extra', position: witnessOf(w).forward.position } })), false],
+      // The start row.
+      ['a start row whose position is one word', replaced('-start', `| \`${R}-walk-1-start\` | "Back button" at here |`), false],
+      // The positions row.
+      ['a positions row with one position too few', replaced('-positions', positionsRow(R, 1, placesOf(w).slice(1))), false],
+      ['a positions row with a position that is one word', replaced('-positions', positionsRow(R, 1, [...placesOf(w).slice(1), 'here'])), false],
+      // The unresolved-reads row.
+      ['the last walk with an unresolved read', replaced('-unresolved', unresolvedRow(R, 1, [{ after: 3, phrase: '', position: pos(2) }])), false],
+      ['an unresolved-reads row whose position is one word', replaced('-unresolved', `| \`${R}-walk-1-unresolved\` | after stop 3: "" at here |`), false],
+      ['malformed unresolved reads', replaced('-unresolved', `| \`${R}-walk-1-unresolved\` | lost one |`), false],
+      // Earlier walks: each judged again, and a wrong one fails the
+      // transcript however clean the walk after it.
+      ['an empty first title, walked again, then complete', thenRight(walkRows(R, 1, ['', ...w.slice(1)], 'incomplete')), true],
+      ['a first walk with an unresolved read, witnessed at its end, recorded incomplete though its stops judge complete, then complete',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), true],
+      ['an unresolved read after the start that repeats the start, then complete',
+        thenRight(walkRows(R, 1, w, 'incomplete', {
+          start: { phrase: 'Back button', position: BACK.position },
+          unresolved: [{ after: 0, phrase: 'Back button', position: BACK.position }],
+        })), true],
+      ['a right prefix, one lost read, then the stop after the next; then complete',
+        thenRight(walkRows(R, 1, w.filter((_, i) => i !== h + 1), 'incomplete', { unresolved: [{ after: h + 1, phrase: EXAMPLE_HEADING, position: pos(h) }] })), true],
+      ['a first walk exhausted at the move limit (no end row), then complete',
+        thenRight(walkRows(R, 1, exhausted, 'incomplete', { end: false, unresolved: exhausted.map((_, i) => ({ after: i, phrase: '', position: i === 0 ? BACK.position : pos(i - 1) })) })), false],
+      ['the same exhausted walk given an end row, then complete',
+        thenRight(walkRows(R, 1, exhausted, 'incomplete', { unresolved: exhausted.map((_, i) => ({ after: i, phrase: '', position: i === 0 ? BACK.position : pos(i - 1) })) })), false],
+      ['a first walk cut short with no end row, then complete', thenRight(walkRows(R, 1, w.slice(0, 3), 'incomplete', { end: false })), false],
+      ['a wrong first walk recorded wrong, then complete', thenRight(walkRows(R, 1, [WRONG_TITLE, ...w.slice(1)], 'wrong')), false],
+      ['a wrong title, then a stale read, witnessed, then complete',
+        thenRight(walkRows(R, 1, [WRONG_TITLE, ...w.slice(1)], 'incomplete', { unresolved: [{ after: 1, phrase: WRONG_TITLE, position: pos(0) }] })), false],
+      ['a wrong title, then an empty read, witnessed, then complete',
+        thenRight(walkRows(R, 1, [WRONG_TITLE, ...w.slice(1)], 'incomplete', { unresolved: [{ after: 1, phrase: '', position: pos(0) }] })), false],
+      ['a wrong stop after the gap, witnessed, then complete',
+        thenRight(walkRows(R, 1, [...w.slice(0, h + 1), 'Wrong', ...w.slice(h + 2)], 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), false],
+      ['a first walk with an unresolved read recorded complete, then complete',
+        thenRight(walkRows(R, 1, w, 'complete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), false],
+      // An unresolved read is an unchanged read.
+      ['an unresolved read at a position other than the one before it',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h + 5) }] })), false],
+      ['an unresolved read after a stop the walk does not have',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: w.length + 1, phrase: '', position: pos(w.length) }] })), false],
+      ['an end witness whose move forward read the last stop away from its recorded position', replaced('-end',
+        endRow(R, 1, { back: witnessOf(w).back, forward: { phrase: w.at(-1), position: '9, 9, 9, 9' } })), false],
+      ['an end witness whose move back read at the last stop\'s recorded position', transcript(() => rows.flatMap((row) => (row === R
+        ? walkRows(R, 1, w, 'complete', { positions: [...placesOf(w).slice(0, -1), pos(w.length - 2)] }) : rowsOf(row)))), false],
+      // An unresolved read hides no words.
+      ['an unresolved read after the start that read a wrong title, then a clean walk',
+        thenRight(walkRows(R, 1, w.slice(1), 'incomplete', { unresolved: [{ after: 0, phrase: WRONG_TITLE, position: BACK.position }] })), false],
+      ['an unresolved read mid-walk whose words differ from the stop before it',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: 3, phrase: 'Extra', position: pos(2) }] })), false],
+      // A help message, judged by the walk's rule from the positions row.
+      ['a help message tied by its position to the stop before it, whose role it names', withHelp(tiedAt), true],
+      ['the same help message at a new position', withHelp(placesOf(helped)), false],
+      ['the same help message with the positions row one short', withHelp(tiedAt.slice(1)), false],
+      ['the same help message with no positions row', transcript(() => rows.flatMap((row) => (row === TIED.slug
+        ? walkRows(row, 1, helped, 'complete', { positions: tiedAt }).filter((r) => !r.includes('-positions`')) : rowsOf(row)))), false],
+    ];
+    for (const [what, text, ok] of cases) {
+      const problems = judgeTranscript(text);
+      expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(ok);
+    }
+  });
+
+  test('the end witness\'s move back: the stop before the last, or VoiceOver\'s help about it, in either wording, at exactly its recorded position', async () => {
+    const [a, b] = WITNESS.pair;
+    const at = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
+    const stops = ['heading level 2 Example', a, b];
+    const positions = [at(0), at(1), at(2)];
+    const inHelp = WITNESS.help.replace(/^You are currently on /, 'You are currently in ');
+    const cases = [
+      ['the stop before the last, read again', { phrase: a, position: at(1) }, positions, true],
+      ['help naming its role, at its recorded position', { phrase: WITNESS.help, position: at(1) }, positions, true],
+      ['help in the other wording naming its role, at its recorded position', { phrase: inHelp, position: at(1) }, positions, true],
+      ['help naming another role, at its recorded position', { phrase: WITNESS.wrongHelp, position: at(1) }, positions, false],
+      ['help naming its role, at another position', { phrase: WITNESS.help, position: at(7) }, positions, false],
+      ['help naming its role, at the last stop\'s position', { phrase: WITNESS.help, position: at(2) }, positions, false],
+      ['help naming its role, with no positions', { phrase: WITNESS.help, position: at(1) }, undefined, false],
+      ['help naming its role, with positions one short', { phrase: WITNESS.help, position: at(1) }, positions.slice(1), false],
+      ['an empty reading at its recorded position', { phrase: '', position: at(1) }, positions, false],
+      ['the last stop again at its position (a frozen capture)', { phrase: b, position: at(2) }, positions, false],
+    ];
+    for (const [what, back, p, holds] of cases) expect(witnessBackHolds(back, stops, p), what).toBe(holds);
+    // The collector, on a made-up screen of those stops, whose move back
+    // reads the help at the stop's position, or elsewhere.
+    const walk = async (back) => {
+      let cursor = -1;
+      let witnessing = false;
+      return collectWalk({
+        next: async () => { cursor = Math.min(cursor + 1, stops.length - 1); },
+        previous: async () => { witnessing = true; cursor = Math.max(cursor - 1, 0); },
+        capture: async () => (witnessing && cursor === 1 ? back : { phrase: stops[cursor], position: at(cursor) }),
+        start: { phrase: '', position: '1, 1, 1, 1' },
+      });
+    };
+    const held = await walk({ phrase: WITNESS.help, position: at(1) });
+    expect(held.reachedEnd, 'help at the recorded position').toBe(true);
+    expect(held.problem, 'help at the recorded position').toBeNull();
+    expect(held.witness.back.phrase, 'the end row keeps the help as captured').toBe(WITNESS.help);
+    for (const back of [{ phrase: WITNESS.help, position: at(7) }, { phrase: WITNESS.wrongHelp, position: at(1) }]) {
+      const failed = await walk(back);
+      expect(failed.problem, JSON.stringify(back)).toMatch(/^the end is not witnessed: a move back read/);
+    }
+    // judgeTranscript, from the positions row.
+    const wr = WITNESS.row;
+    const ws = whole(wr);
+    const wp = placesOf(ws);
+    expect(ws.at(-2), 'the row\'s stop before the last is the pair\'s reading').toBe(a);
+    const helpEnd = (phrase, position, { noPositions = false } = {}) => transcript(() => rows.flatMap((row) => (row !== wr ? rowsOf(row) : [
+      transcriptRow(wr, 1, ws, 'complete', 'x'), startRow(wr, 1, BACK),
+      ...(noPositions ? [] : [positionsRow(wr, 1, wp)]),
+      endRow(wr, 1, { back: { phrase, position }, forward: { phrase: ws.at(-1), position: wp.at(-1) } }),
+      unresolvedRow(wr, 1, [])])));
+    const transcripts = [
+      ['help naming its role at the stop\'s recorded position', helpEnd(WITNESS.help, wp.at(-2)), true],
+      ['the same in the other wording', helpEnd(inHelp, wp.at(-2)), true],
+      ['help naming another role there', helpEnd(WITNESS.wrongHelp, wp.at(-2)), false],
+      ['help at another position', helpEnd(WITNESS.help, '9, 9, 9, 9'), false],
+      ['help at the last stop\'s position', helpEnd(WITNESS.help, wp.at(-1)), false],
+      ['help at the recorded position, with no positions row', helpEnd(WITNESS.help, wp.at(-2), { noPositions: true }), false],
+    ];
+    for (const [what, text, ok] of transcripts) {
+      const problems = judgeTranscript(text);
+      expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(ok);
+    }
+  });
+
+  // The Cupertino fields' names hold a line break: the page's aria-label is
+  // "Email\nRequired". tool/voiceover_web.py reads each console line
+  // "V02VO <browser> <row> | <text>" to the end of the line only (its
+  // regular expression, `^V02VO (\S+) (\S+) \| (.*)$` with re.M, copied in
+  // toolRows), so a phrase holding a line break would cut its row in two.
+  // The walk records every phrase through spokenText; this test drives the
+  // collector with captures that hold line breaks, prints the lines as the
+  // VoiceOver spec does (walkLogLines), turns them into the transcript as
+  // the tool does, and judges it.
+  test('a phrase with a line break (the Cupertino field\'s "Email\\nRequired") survives the walk\'s console row and the transcript row', async () => {
+    const toolRows = (log) => {
+      const out = new Map();
+      for (const [, browser, slug, spoken] of log.matchAll(/^V02VO (\S+) (\S+) \| (.*)$/gm)) out.set(`${browser} ${slug}`, spoken);
+      return BROWSERS.flatMap((b) => section(b, [...out].filter(([k]) => k.startsWith(`${b} `))
+        .map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)));
+    };
+    const transcriptOf = (log) => ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', 'Result: PASS', ...toolRows(log)].join('\n');
+    const raw = (s) => s.replace('Email Required', 'Email\nRequired');
+    expect(raw(readingOf(EXPECTED_STOPS['good-cupertino'][0])), 'the field\'s name as the page has it').toBe('Email\nRequired edit text');
+    expect(spokenText('Email\nRequired  edit text\n')).toBe('Email Required edit text');
+    // One walk of every example in both browsers, each capture made as the
+    // VoiceOver spec makes it, from raw phrases with the page's line break,
+    // through `record`.
+    const walkLog = async (record) => {
+      const lines = [];
+      for (const b of BROWSERS) {
+        for (const row of rows) {
+          const words = whole(row);
+          let cursor = -1;
+          const latest = await collectWalk({
+            next: async () => { cursor = Math.min(cursor + 1, words.length - 1); },
+            previous: async () => { cursor = Math.max(cursor - 1, 0); },
+            capture: async () => ({ phrase: record(raw(words[cursor])), position: pos(cursor) }),
+            start: { phrase: '', position: '30, 147, 70, 187' },
+            whole: wholeScreen(TRANSCRIPT_ROWS[row].expected, TRANSCRIPT_ROWS[row].screen),
+          });
+          const judged = judgeCollectedWalk(latest, TRANSCRIPT_ROWS[row].expected, TRANSCRIPT_ROWS[row].screen);
+          lines.push(...walkLogLines(b, row, 1, judged, latest));
+        }
+      }
+      return lines.join('\n');
+    };
+    const log = await walkLog(spokenText);
+    expect(log.split('\n').every((l) => l.startsWith('V02VO ')), 'every printed line is a row').toBe(true);
+    expect(log).toContain('| heading level 1 Cupertino grey with a contrast variant / Good example for High contrast preference. Cupertino. / heading level 2 Example / Email Required edit text (complete:');
+    expect(judgeTranscript(transcriptOf(log))).toEqual([]);
+    // The control: phrases recorded with their line break. The cut rows
+    // lose the rest of their walk, and the transcript fails.
+    const cut = await walkLog((s) => s);
+    expect(cut.split('\n').some((l) => !l.startsWith('V02VO ')), 'a line break cuts a row').toBe(true);
+    expect(judgeTranscript(transcriptOf(cut)).length).toBeGreaterThan(0);
+  });
+
+  test('the committed recording (docs/evidence/V02/voiceover-web.md) is right, every browser and row once', () => {
+    // Never skipped: a missing file fails here, with what to do.
+    const file = new URL('../docs/evidence/V02/voiceover-web.md', import.meta.url);
+    expect(fs.existsSync(file),
+      'docs/evidence/V02/voiceover-web.md is missing: the web VoiceOver recording has not been made yet '
+      + '(python3 tool/voiceover_web.py V02, run by the principal only)').toBe(true);
+    expect(judgeTranscript(fs.readFileSync(file, 'utf8'))).toEqual([]);
+  });
+});
+
+// --- The web VoiceOver text fields ------------------------------------------
+//
+// V01's rules (the header of web_tests/vo/v02_vo_walks.js): every V02 field is
+// one stop, judged by its field pattern; such a field read again in a form of
+// a field pattern at exactly its position is a re-read, not a stop, marked on
+// the positions row; the end witness on a field may read "" or another form of
+// it forward, at exactly its position, and, back, the stop before the last in
+// its other form only when that stop is a field, at exactly its position.
+// Nothing else is relaxed. V01's own cases, on V02's screens; V01's test of
+// its first recording's rows has no V02 counterpart (V02 has no recording
+// yet), and V01's field with no hint has none either (every V02 field has a
+// hint, a placeholder, or an error).
+//
+// Each case is a made-up walk through collectWalk and judgeCollectedWalk,
+// then the same walk's rows (walkLogLines, as the tool writes them),
+// recorded "complete" whatever it judged, in a transcript of right walks,
+// through judgeTranscript, which must come to the same verdict from the rows
+// alone. Never skipped.
+test.describe('the text fields: one stop by a field pattern, a same-position re-read, and the end witness on a field', () => {
+  const P = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
+  const START = { phrase: '', position: '30, 147, 70, 187' };
+  const ER = 'Email Required edit text';
+  const ERR = 'Email Required Required edit text';
+  const EE = 'Email Enter an email address edit text';
+  const ERE = 'Email Required Enter an email address Required edit text';
+  const WRONG_FORMS = ['Email Required Required Required edit text', 'Email edit', 'Email Required edit text button'];
+  const HINTED = ['good-material', 'good-cupertino', 'bad-ignores-preference', 'bad-no-contrast-variant'];
+  const allOf = (slug) => wholeScreen(EXPECTED_STOPS[slug], screenStops(slug));
+  const fieldAt = (slug) => allOf(slug).findIndex(isMarkedField);
+  const headingAt = (slug) => screenStops(slug).length;
+  const elementsOf = (slug) => allOf(slug).map((e, i) => ({ phrase: readingOf(e), position: P(i) }));
+  const withAfter = (slug, after, extra) => {
+    const els = elementsOf(slug);
+    return [...els.slice(0, after + 1), extra, ...els.slice(after + 1)];
+  };
+  const walkOn = (slug, reads = () => undefined, elements = elementsOf(slug)) => {
+    let cursor = -1;
+    let phase = 'walk';
+    const visits = new Map();
+    return collectWalk({
+      next: async () => {
+        if (phase === 'back') phase = 'forward';
+        cursor = Math.min(cursor + 1, elements.length - 1);
+      },
+      previous: async () => { phase = 'back'; cursor = Math.max(cursor - 1, 0); },
+      capture: async () => {
+        const visit = (visits.get(cursor) ?? 0) + 1;
+        visits.set(cursor, visit);
+        return reads({ cursor, visit, phase }) ?? elements[cursor];
+      },
+      start: START,
+      whole: allOf(slug),
+    });
+  };
+  const readAs = (index, phrase) => ({ cursor }) => (cursor === index ? { phrase, position: P(index) } : undefined);
+  const witnessReads = (side, capture) => ({ phase }) => (phase === side ? capture : undefined);
+  const transcriptOf = (lines) => {
+    const out = new Map();
+    for (const [, b, row, spoken] of lines.join('\n').matchAll(/^V02VO (\S+) (\S+) \| (.*)$/gm)) out.set(`${b} ${row}`, spoken);
+    return ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', 'Result: PASS',
+      ...BROWSERS.flatMap((b) => ['', `## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |',
+        ...[...out].filter(([k]) => k.startsWith(`${b} `)).map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)]),
+    ].join('\n');
+  };
+  const transcriptProblems = async (slug, walk) => {
+    const lines = [];
+    for (const b of BROWSERS) {
+      for (const s of Object.keys(EXPECTED_STOPS)) {
+        const w = b === 'chromium' && s === slug ? walk : await walkOn(s);
+        lines.push(...walkLogLines(b, s, 1, { verdict: 'complete', reason: 'x' }, w));
+      }
+    }
+    return judgeTranscript(transcriptOf(lines));
+  };
+  const check = async (cases) => {
+    for (const [what, slug, walking, verdict] of cases) {
+      const walk = await walking;
+      const judged = judgeCollectedWalk(walk, EXPECTED_STOPS[slug], screenStops(slug));
+      expect(judged.verdict, `${what}: ${judged.reason}: ${JSON.stringify(walkReadings(walk).readings)}`).toBe(verdict);
+      const problems = await transcriptProblems(slug, walk);
+      expect(problems.length === 0, `${what}, from the transcript's rows: ${problems.join('; ') || 'no problems'}`)
+        .toBe(verdict === 'complete');
+    }
+  };
+
+  test('every field is a field-pattern stop, by its own pattern', async () => {
+    const marked = Object.entries(EXPECTED_STOPS).flatMap(([slug, list]) => list
+      .map((entry, i) => [slug, i, entry]).filter(([, , entry]) => typeof entry !== 'string'));
+    expect(marked.map(([slug, i, entry]) => [slug, i, entry.kind, String(entry.pattern)])).toEqual([
+      ['good-material', 1, 'text field with a hint', String(FIELD_PATTERN)],
+      ['good-cupertino', 0, 'text field with a hint', String(FIELD_PATTERN)],
+      ['bad-ignores-preference', 1, 'text field with a hint', String(FIELD_PATTERN)],
+      ['bad-hovered-error', 1, 'text field with a hint', String(ERROR_FIELD_PATTERN)],
+      ['bad-no-contrast-variant', 0, 'text field with a hint', String(FIELD_PATTERN)],
+    ]);
+    expect(String(FIELD_PATTERN)).toBe('/^Email( Required){0,2} edit text$/');
+    expect(String(ERROR_FIELD_PATTERN)).toBe('/^Email( Required)? Enter an email address( Required)? edit text$/');
+    const hint = EXPECTED_STOPS['good-cupertino'][0];
+    for (const form of ['Email edit text', ER, ERR, 'Email\nRequired edit text', ' Email  Required edit text ']) {
+      expect(matchesStop(form, hint), form).toBe(true);
+    }
+    for (const form of ['', ...WRONG_FORMS, 'email edit text', 'Required edit text', 'Email Required', EE]) {
+      expect(matchesStop(form, hint), form).toBe(false);
+    }
+    const error = EXPECTED_STOPS['bad-hovered-error'][1];
+    for (const form of [EE, ERE, 'Email Required Enter an email address edit text', 'Email\nEnter an email address edit text']) {
+      expect(matchesStop(form, error), form).toBe(true);
+    }
+    for (const form of ['', 'Email edit text', ER, ERR, 'Email Enter an email address', 'Email Enter an email edit text']) {
+      expect(matchesStop(form, error), form).toBe(false);
+    }
+    expect(fieldForm(EE) && fieldForm(ER) && !fieldForm('Send button')).toBe(true);
+    await check(Object.keys(EXPECTED_STOPS).map((slug) => [`${slug}, its right walk`, slug, walkOn(slug), 'complete']));
+  });
+
+  test('a field is one stop in any of its forms; any other form, and a heading read with a word repeated, is wrong', async () => {
+    const cases = [];
+    for (const slug of HINTED) {
+      const f = fieldAt(slug);
+      for (const form of ['Email edit text', ER, ERR]) cases.push([`${slug}: the field read "${form}"`, slug, walkOn(slug, readAs(f, form)), 'complete']);
+      for (const form of [...WRONG_FORMS, EE]) cases.push([`${slug}: the field read "${form}"`, slug, walkOn(slug, readAs(f, form)), 'wrong']);
+    }
+    const e = fieldAt('bad-hovered-error');
+    for (const form of [EE, ERE]) cases.push([`bad-hovered-error: the field read "${form}"`, 'bad-hovered-error', walkOn('bad-hovered-error', readAs(e, form)), 'complete']);
+    for (const form of ['Email edit text', ERR]) cases.push([`bad-hovered-error: the field read "${form}", without its error`, 'bad-hovered-error', walkOn('bad-hovered-error', readAs(e, form)), 'wrong']);
+    for (const slug of ['good-material', 'good-cupertino']) {
+      cases.push([`${slug}: the heading read "heading level 2 Example Example"`, slug,
+        walkOn(slug, readAs(headingAt(slug), 'heading level 2 Example Example')), 'wrong']);
+    }
+    await check(cases);
+  });
+
+  test('a field read again at exactly its position is that stop read again; anything else is a stop', async () => {
+    const cup = 'bad-no-contrast-variant';
+    const f = fieldAt(cup);
+    // As V01's first recording read a Cupertino field in Chromium: one form,
+    // then the other at the same position, and that form again for the
+    // witness's move forward.
+    const reread = await walkOn(cup, ({ cursor, visit }) => (cursor === f && visit > 1 ? { phrase: ERR, position: P(f) } : undefined));
+    expect(reread.rereads).toEqual([{ after: f + 1, phrase: ERR, position: P(f) }]);
+    expect(reread.stops).toEqual(allOf(cup).map(readingOf));
+    expect(reread.witness.forward).toEqual({ phrase: ERR, position: P(f) });
+    const { readings, places } = walkReadings(reread);
+    expect(readings).toEqual([...allOf(cup).map(readingOf), ERR]);
+    expect(places.at(-1)).toBe(rereadAt(P(f)));
+    expect(positionsRow(cup, 1, places)).toBe(`| \`${cup}-walk-1-positions\` | ${[...reread.positions, `${REREAD}${P(f)}`].join(' / ')} |`);
+    expect(splitReadings(readings, positionsOf(places.join(' / ')))).toEqual(
+      { stops: reread.stops, positions: reread.positions, rereads: reread.rereads });
+    const gm = 'good-material';
+    const g = fieldAt(gm);
+    const he = 'bad-hovered-error';
+    const h = fieldAt(he);
+    await check([
+      ['a Cupertino field\'s same-position re-read', cup, reread, 'complete'],
+      ['the field read in one form, the other, and the first again, all at its position', cup,
+        walkOn(cup, ({ cursor, visit }) => (cursor === f && visit === 2 ? { phrase: ERR, position: P(f) } : undefined)), 'complete'],
+      ['good-material\'s field read again in another form at its position, mid-walk', gm,
+        walkOn(gm, undefined, withAfter(gm, g, { phrase: 'Email edit text', position: P(g) })), 'complete'],
+      ['bad-hovered-error\'s field read again in its focused form at its position, mid-walk', he,
+        walkOn(he, undefined, withAfter(he, h, { phrase: ERE, position: P(h) })), 'complete'],
+      ['a second field reading at another position, after the last stop', cup,
+        walkOn(cup, undefined, withAfter(cup, f, { phrase: ERR, position: P(99) })), 'wrong'],
+      ['a second field reading at another position, mid-walk', gm,
+        walkOn(gm, undefined, withAfter(gm, g, { phrase: ERR, position: P(98) })), 'wrong'],
+      ['"Email Required Required Required edit text" at the field\'s position after it', gm,
+        walkOn(gm, undefined, withAfter(gm, g, { phrase: WRONG_FORMS[0], position: P(g) })), 'wrong'],
+      ['a field form at the position of a stop that is no field', gm,
+        walkOn(gm, undefined, withAfter(gm, g - 1, { phrase: 'Email edit text', position: P(g - 1) })), 'wrong'],
+      ['a field form at the heading\'s position after it', cup,
+        walkOn(cup, undefined, withAfter(cup, headingAt(cup), { phrase: ER, position: P(headingAt(cup)) })), 'wrong'],
+    ]);
+  });
+
+  test('the end witness on a field: forward "" or a form of it at exactly its position; back, the other form only for a field at its position', async () => {
+    const cup = 'good-cupertino';
+    const cf = fieldAt(cup);
+    const bad = 'bad-no-contrast-variant';
+    const bf = fieldAt(bad);
+    const gm = 'good-material';
+    const lastAt = (slug) => P(allOf(slug).length - 1);
+    await check([
+      ['bad-no-contrast-variant: forward "" at the field\'s position', bad, walkOn(bad, witnessReads('forward', { phrase: '', position: P(bf) })), 'complete'],
+      ['bad-no-contrast-variant: forward "" at another position', bad, walkOn(bad, witnessReads('forward', { phrase: '', position: P(50) })), 'wrong'],
+      ['bad-no-contrast-variant: forward the other form at its position', bad, walkOn(bad, witnessReads('forward', { phrase: ERR, position: P(bf) })), 'complete'],
+      ['bad-no-contrast-variant: forward the other form at another position', bad, walkOn(bad, witnessReads('forward', { phrase: ERR, position: P(50) })), 'wrong'],
+      ['bad-no-contrast-variant: forward "Email Required Required Required edit text" at its position', bad,
+        walkOn(bad, witnessReads('forward', { phrase: WRONG_FORMS[0], position: P(bf) })), 'wrong'],
+      // No leniency for any other last stop.
+      ['good-material: forward "" on its last stop, a button, at its position', gm,
+        walkOn(gm, witnessReads('forward', { phrase: '', position: lastAt(gm) })), 'wrong'],
+      ['bad-hovered-error: forward "" on its last stop, a button, at its position', 'bad-hovered-error',
+        walkOn('bad-hovered-error', witnessReads('forward', { phrase: '', position: lastAt('bad-hovered-error') })), 'wrong'],
+      // The move back: good-material's stop before the last is its field.
+      ['good-material: back the field\'s other form at its recorded position', gm,
+        walkOn(gm, witnessReads('back', { phrase: 'Email edit text', position: P(fieldAt(gm)) })), 'complete'],
+      ['good-material: back the field\'s other form at another position', gm,
+        walkOn(gm, witnessReads('back', { phrase: 'Email edit text', position: P(50) })), 'wrong'],
+      ['good-material: back "Email Required Required Required edit text" at its position', gm,
+        walkOn(gm, witnessReads('back', { phrase: WRONG_FORMS[0], position: P(fieldAt(gm)) })), 'wrong'],
+      ['good-material: back "" at the field\'s position', gm, walkOn(gm, witnessReads('back', { phrase: '', position: P(fieldAt(gm)) })), 'wrong'],
+      ['good-cupertino: back a field form at the heading\'s position (its stop before the last, no field)', cup,
+        walkOn(cup, witnessReads('back', { phrase: ER, position: P(headingAt(cup)) })), 'wrong'],
+    ]);
+    const stops = [EXAMPLE_HEADING, ER];
+    const positions = [P(0), P(1)];
+    expect(witnessForwardHolds({ phrase: '', position: P(1) }, stops, positions)).toBe(false);
+    expect(witnessForwardHolds({ phrase: ER, position: P(1) }, stops, positions)).toBe(true);
+    expect(witnessForwardHolds({ phrase: '', position: P(1) }, stops, positions, allOf(bad))).toBe(true);
+    expect(witnessForwardHolds({ phrase: '', position: P(1) }, stops, undefined, allOf(bad))).toBe(false);
+    expect(witnessBackHolds({ phrase: ERR, position: P(0) }, [ER, 'Send button'], positions)).toBe(false);
+    expect(witnessBackHolds({ phrase: ERR, position: P(0) }, [ER, 'Send button'], positions, allOf(gm))).toBe(true);
+    expect(cf).toBe(headingAt(cup) + 1);
+  });
+
+  test('judgeWalk takes a re-read only of a field, at exactly its recorded position', () => {
+    const judge = (slug, rereads, { positions = allOf(slug).map((_, i) => P(i)), gaps = [] } = {}) => judgeWalk(
+      allOf(slug).map(readingOf), true, EXPECTED_STOPS[slug], screenStops(slug), positions, gaps, rereads).verdict;
+    const gm = 'good-material';
+    const g = fieldAt(gm) + 1; // the field, as "after stop K"
+    const cases = [
+      ['a re-read of good-material\'s field at its position', judge(gm, [{ after: g, phrase: ER, position: P(g - 1) }]), 'complete'],
+      ['the same, with a gap before it', judge(gm, [{ after: g, phrase: ER, position: P(g - 1) }], { gaps: [1] }), 'incomplete'],
+      ['a re-read at another position', judge(gm, [{ after: g, phrase: ER, position: P(70) }]), 'wrong'],
+      ['a re-read with no positions recorded', judge(gm, [{ after: g, phrase: ER, position: P(g - 1) }], { positions: null }), 'wrong'],
+      ['a re-read in a form no field has', judge(gm, [{ after: g, phrase: WRONG_FORMS[2], position: P(g - 1) }]), 'wrong'],
+      ['a re-read of a stop that is no field (the paragraph)', judge(gm, [{ after: g - 1, phrase: ER, position: P(g - 2) }]), 'wrong'],
+      ['a re-read before any stop', judge(gm, [{ after: 0, phrase: ER, position: START.position }]), 'wrong'],
+      ['a re-read after a stop the walk does not have', judge(gm, [{ after: 99, phrase: ER, position: P(98) }]), 'wrong'],
+    ];
+    for (const [what, verdict, want] of cases) expect(verdict, what).toBe(want);
+  });
+});
+
+// The web VoiceOver fixture's keeping of the Mac's VoiceOver state, V12's
+// regressions copied
+// (withVoiceOverState in web_tests/vo/v02_vo_state.js), on doubles: a
+// made-up VoiceOver whose process state is a variable, and whose start,
+// stop, restart and quit do what each case says. No VoiceOver is started.
+test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it found it, and fails if it cannot', () => {
+  /** A made-up Mac: `on` is whether a VoiceOver process is running. */
+  function mac({ on, startFails = false, walkFails = false, stopFails = false, stopLeavesOn = false,
+    stopRestoresUser = true, restartFails = false, quitFails = false, readFails = false } = {}) {
+    const m = { on, calls: [], lines: [] };
+    let userQuit = false;
+    m.isRunning = () => {
+      if (readFails) throw new Error("VoiceOver's state could not be read (pgrep -x VoiceOver: 2)");
+      return m.on;
+    };
+    m.start = async () => {
+      m.calls.push('start');
+      if (startFails) throw new Error('start failed');
+      if (m.on) userQuit = true; // as Guidepup quits the user's own VoiceOver
+      m.on = true;
+    };
+    m.use = async () => {
+      m.calls.push('walk');
+      if (walkFails) throw new Error('the walk read a wrong stop');
+    };
+    m.stop = async () => {
+      m.calls.push('stop');
+      if (stopFails) throw new Error('stop failed');
+      if (!stopLeavesOn) m.on = userQuit && stopRestoresUser;
+    };
+    m.restart = async () => { m.calls.push('restart'); if (restartFails) throw new Error('restart failed'); m.on = true; };
+    m.quit = async () => { m.calls.push('quit'); if (!quitFails) m.on = false; };
+    m.run = () => withVoiceOverState({
+      isRunning: m.isRunning, start: m.start, use: m.use, stop: m.stop, restart: m.restart, quit: m.quit,
+      wait: async () => m.isRunning(), log: (l) => m.lines.push(l),
+    });
+    return m;
+  }
+
+  test('found off, a walk that passed: off again, no error', async () => {
+    const m = mac({ on: false });
+    expect(await m.run()).toBe(false);
+    expect(m.on).toBe(false);
+    expect(m.calls).toEqual(['start', 'walk', 'stop']);
+    expect(m.lines).toEqual(['found off', 'left off']);
+  });
+
+  test('found on, Guidepup restoring it: on again, nothing more done', async () => {
+    const m = mac({ on: true });
+    expect(await m.run()).toBe(true);
+    expect(m.on).toBe(true);
+    expect(m.calls).toEqual(['start', 'walk', 'stop']);
+  });
+
+  test('found on, Guidepup not restoring it: restarted here, and on again', async () => {
+    const m = mac({ on: true, stopRestoresUser: false });
+    expect(await m.run()).toBe(true);
+    expect(m.on).toBe(true);
+    expect(m.calls).toEqual(['start', 'walk', 'stop', 'restart']);
+  });
+
+  test('a failed walk: VoiceOver still put back, and the walk\'s error reported', async () => {
+    const m = mac({ on: false, walkFails: true });
+    await expect(m.run()).rejects.toThrow(/the walk: the walk read a wrong stop/);
+    expect(m.on).toBe(false);
+  });
+
+  test('a failed stop fails the test, even with VoiceOver then put back', async () => {
+    const m = mac({ on: false, stopFails: true });
+    await expect(m.run()).rejects.toThrow(/VoiceOver's stop failed: stop failed/);
+    expect(m.calls).toEqual(['start', 'walk', 'stop', 'quit']);
+    expect(m.on).toBe(false);
+  });
+
+  test('a stop that leaves VoiceOver on is put right by a quit, and passes', async () => {
+    const m = mac({ on: false, stopLeavesOn: true });
+    expect(await m.run()).toBe(false);
+    expect(m.calls).toEqual(['start', 'walk', 'stop', 'quit']);
+  });
+
+  test('a failed restore fails the test: found on and not restarted, or found off and not quit', async () => {
+    const on = mac({ on: true, stopRestoresUser: false, restartFails: true });
+    await expect(on.run()).rejects.toThrow(/VoiceOver not put back on: restart failed/);
+    const off = mac({ on: false, stopLeavesOn: true, quitFails: true });
+    await expect(off.run()).rejects.toThrow(/VoiceOver not put back: found off, left on/);
+  });
+
+  test('a failed walk and a failed stop and restore are all reported', async () => {
+    const m = mac({ on: false, walkFails: true, stopFails: true, quitFails: true });
+    await expect(m.run()).rejects.toThrow(
+      /the walk: the walk read a wrong stop; VoiceOver's stop failed: stop failed; VoiceOver not put back: found off, left on/);
+  });
+
+  test('a failed start is reported, and VoiceOver is still read and left as found', async () => {
+    const m = mac({ on: false, startFails: true });
+    await expect(m.run()).rejects.toThrow(/the walk: start failed/);
+    expect(m.calls).toEqual(['start', 'stop']);
+    expect(m.on).toBe(false);
+  });
+
+  test('a state that cannot be read fails before VoiceOver is started', async () => {
+    const m = mac({ on: false, readFails: true });
+    await expect(m.run()).rejects.toThrow(/could not be read/);
+    expect(m.calls).toEqual([]);
+  });
+
+  test('the independent read is pgrep -x VoiceOver: running, not running, and no answer', () => {
+    const calls = [];
+    const exec = (status) => (file, args) => {
+      calls.push([file, ...args].join(' '));
+      if (status === 0) return '';
+      const e = new Error('exit'); e.status = status; throw e;
+    };
+    expect(voiceOverRunning(exec(0))).toBe(true);
+    expect(voiceOverRunning(exec(1))).toBe(false);
+    expect(() => voiceOverRunning(exec(2))).toThrow(/could not be read/);
+    expect(calls[0]).toBe('/usr/bin/pgrep -x VoiceOver');
+  });
+});
