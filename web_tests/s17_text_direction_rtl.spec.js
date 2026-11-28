@@ -457,6 +457,16 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     }
   });
 
+  test('no screen reads one stop twice, so judgeWalk\'s first match across a gap is the only one', () => {
+    // judgeWalk takes the first expected stop a reading matches across a
+    // gap; S16's judge keeps every place the walk could be at. The two agree
+    // when no stop of the whole screen repeats, as on every S17 screen.
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      const whole = [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
+      expect(new Set(whole).size, slug).toBe(whole.length);
+    }
+  });
+
   test('repeated walks: each sequence ends with its verdict after the walks named', async () => {
     const judge = (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, own);
     const right = { stops: screen(...expected), reachedEnd: true };
@@ -1012,7 +1022,7 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
             unresolved: [{ after: 0, phrase: screenStops('bad-fixed-direction')[0], position: POS_START }],
           }),
           row(gl, 2, glWhole, 'complete'));
-      }), false, /walk 1, before the last, was recorded incomplete and judges wrong/],
+      }), false, /those words hide a stop.*walk 1, before the last, was recorded incomplete and judges wrong/],
       ['Back\'s phrase again at the start\'s bounds, an unresolved read, then a complete walk', withRows((t) => {
         t.chromium.splice(0, 1,
           rows(gl, 1, glWhole.slice(1), 'incomplete', {
@@ -1022,7 +1032,13 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
       }), true],
       ['an unresolved read with words other than the stop before it, mid-walk, then a complete walk', withRows((t) => {
         t.chromium.splice(0, 1, row(gl, 1, glWhole, 'incomplete', true, gap(glStep, 'Extra')), row(gl, 2, glWhole, 'complete'));
-      }), false, /walk 1, before the last, was recorded incomplete and judges wrong/],
+      }), false, /those words hide a stop.*walk 1, before the last, was recorded incomplete and judges wrong/],
+      ['an unresolved read with the next stop\'s words on a last walk, recorded complete', withRows((t) => {
+        t.chromium[0] = row(gl, 1, lostStep(glWhole), 'complete', true, gap(glStep, glWhole[glStep]));
+      }), false, /those words hide a stop/],
+      ['a position that is not cursor bounds', withRows((t) => {
+        t.chromium[0] = rows(gl, 1, glWhole, 'complete', { start: { phrase: '', position: 'Back' } });
+      }), false, /not cursor bounds/],
       ['an unresolved read away from the position before it', withRows((t) => {
         t.chromium.splice(0, 1,
           row(gl, 1, lostStep(glWhole), 'incomplete', true, [{ after: glStep, phrase: '', position: POS_OTHER }]),

@@ -233,6 +233,13 @@ const END_ROW = /^\| `([a-z-]+)-walk-(\d+)-end` \| back "(.*)" at (.*) \/ forwar
 const UNRESOLVED_ROW = /^\| `([a-z-]+)-walk-(\d+)-unresolved` \| (.*) \|$/;
 const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
 const START_ROW = /^\| `([a-z-]+)-walk-(\d+)-start` \| "(.*)" at (.+) \|$/;
+
+/**
+ * A cursor position as VoiceOver's AppleScript gives it, "left, top, right,
+ * bottom" (cursorBounds in vo_helpers.js): four whole numbers. A position
+ * in a transcript row that is not one is malformed (as in S16's judge).
+ */
+export const BOUNDS = /^-?\d+, -?\d+, -?\d+, -?\d+$/;
 const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
 
 /**
@@ -256,7 +263,8 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
  *   position per stop, and its `-unresolved` row; every unresolved read
  *   must be at the position before it (the start's, or the stop's before
  *   it), as an unchanged read is, and one with words other than the phrase
- *   before it is judged as a stop (judgeWalk); a walk with no `-end` row did not reach its end
+ *   before it fails, and is judged as a stop (judgeWalk); every position
+ *   must be cursor bounds (BOUNDS); a walk with no `-end` row did not reach its end
  *   (it ran out of moves), and one whose end row is not a witness of the
  *   end (the move back on the stop before the last at another position
  *   than the move forward's, which read the last stop at its own) failed
@@ -377,6 +385,24 @@ export function judgeTranscript(text) {
         if (positions === undefined || positions.length !== stops.length) {
           problems.push(`${key}: walk ${n} has no positions row, or one that does not have a position for each of its ${stops.length} stops`);
           continue;
+        }
+        const recorded = [start.position, ...positions, ...unresolved.map((u) => u.position),
+          ...(end ? [end.back.position, end.forward.position] : [])];
+        const notBounds = recorded.find((p) => !BOUNDS.test(p));
+        if (notBounds !== undefined) {
+          problems.push(`${key}: walk ${n} has a position that is not cursor bounds: "${notBounds}"`);
+          continue;
+        }
+        // An unresolved read hides no words: collectWalk records one only
+        // when its phrase is empty or the phrase before it (the start's, or
+        // the stop's before it). One with other words is a stop the
+        // transcript does not show as one, and fails, as in S16's judge;
+        // judgeWalk then judges those words as a stop too.
+        for (const u of unresolved) {
+          const before = u.after === 0 ? start.phrase : stops[u.after - 1];
+          if (u.after <= stops.length && u.phrase !== '' && u.phrase !== before) {
+            problems.push(`${key}: walk ${n}'s unresolved read after stop ${u.after} read "${u.phrase}", where only "" or "${before}" is a gap: those words hide a stop`);
+          }
         }
         // An unresolved read is an unchanged read: at the position the
         // cursor had before it (the start's, or the stop's before it), after
