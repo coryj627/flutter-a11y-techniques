@@ -1833,9 +1833,9 @@ class S12WholeUtterances(unittest.TestCase):
 
 
 class V03WholeUtterances(unittest.TestCase):
-    """V03's rows are whole-utterance forms ("== A / B"), written from what
-    TalkBack said in the first walk
-    (docs/evidence/probes/v03/talkback-android-round1.md.txt). For each row,
+    """V03's rows are whole-utterance forms ("== A / B"), predicted from the
+    tree and read exactly so by TalkBack in the first walk
+    (docs/evidence/V03/talkback-android.md). For each row,
     the right reading passes, with and without the usage hint once at the
     end, and each mutation fails: the speech said twice, an added role, a
     wrong word or number, the usage hint twice, and each sibling part's

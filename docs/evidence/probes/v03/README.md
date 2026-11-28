@@ -97,8 +97,37 @@ with the two Settings screenshots as whole-screen colours).
 
 ## What the probe showed
 
-FINDINGS
+On every platform measured the app followed the system's appearance,
+opened in it and changed while it ran, both ways: the fixture line's
+three brightnesses were the system's, and the page #FBF8FF in light and
+#121318 in dark. The same fixture gave the same solid colours on every
+platform where the analyser found them. What follows, what does not
+(a colour fixed in the code, a Cupertino colour left unresolved, a picture
+drawn black, a colour chosen once), and what half applies (a section
+`Theme` of another brightness, whose Cupertino tile keeps the app's
+brightness, FL-530; a Cupertino theme fixed to light) is in the spec,
+section 7, with every figure. What reaches assistive technology was the
+same in light and dark wherever it was read. The web page before the app
+is white in dark mode (FL-531). The iOS simulator drew no dark mode for
+any app until it was shut down and booted again (rounds 2 and 3, above).
 
 ## The V03 tests' own measurements
 
-TESTLOGS
+- `widget_tests.txt`: the V03 widget tests' logged measures.
+- `web_tests.txt`: the web tree spec's measures and results, from the
+  evidence run of 2026-11-28 (its one failure then, the re-judge of the
+  committed web VoiceOver transcript, is because no recording exists yet).
+- `android_tests_native.txt` and `android_tests_320x640_animations_off.txt`:
+  the Android tests, run with `android_runs.sh.txt` under the device lock,
+  at the emulator's own size, then at CI's 320 by 640 at 160 dpi with the
+  three animation scales at 0, as CI's runner sets them; the size, the
+  density, night mode and the scales read first, put back, and compared
+  (`android_runs_round1_state.txt`, `android_runs_round2_state.txt`). Each
+  file is the test's own "V03" log lines, per test, from the logcat files
+  Gradle keeps. `android_tests_native_round1.txt` and
+  `android_tests_320x640_animations_off_round1.txt` are the first runs,
+  which failed one test each on a lookup of the "Example" heading that
+  missed while the theme changed (a NoSuchElementException); the lookup
+  now waits.
+- `ios_tests.txt`: the iOS tests' measures and results, from the evidence
+  run.

@@ -322,9 +322,24 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
         return if (b.config == Bitmap.Config.HARDWARE) b.copy(Bitmap.Config.ARGB_8888, false) else b
     }
 
+    /**
+     * The "Example" heading's bounds, waiting for it as [waitFor] does: while
+     * the theme changes the tree is rebuilt, and a lookup can miss for a
+     * moment (the first run: a NoSuchElementException there).
+     */
+    private fun headingBounds(): Rect {
+        var found: Rect? = null
+        waitFor("the Example heading") {
+            val n = all().firstOrNull { it.name() == "Example" } ?: throw AssertionError("no Example heading in the tree")
+            found = Rect().also { n.getBoundsInScreen(it) }
+            true
+        }
+        return found!!
+    }
+
     /** The screen from the "Example" heading down, less the bottom 4%, the system's bar. */
     private fun exampleRegion(): Rect {
-        val heading = Rect().also { all().first { it.name() == "Example" }.getBoundsInScreen(it) }
+        val heading = headingBounds()
         val h = device.displayHeight
         return Rect(0, heading.top, device.displayWidth, h - h / 25)
     }
@@ -354,7 +369,7 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
      * left edge level with the "Example" heading, where nothing is drawn.
      */
     private fun pageColour(s: V03Shot): Int {
-        val heading = Rect().also { all().first { it.name() == "Example" }.getBoundsInScreen(it) }
+        val heading = headingBounds()
         return commonest(s, Rect(0, heading.top, dp(8), heading.bottom))
     }
 

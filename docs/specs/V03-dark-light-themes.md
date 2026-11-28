@@ -33,16 +33,18 @@ with the device's own appearance setting.
 - **Android, applies.** Night mode set with `cmd uimode night`, before the
   example opened and while it was open: the app followed both ways (probe
   and tree tests).
-- **iOS, applies.** The simulator's appearance, set with `XCUIDevice.appearance`
-  (and `xcrun simctl ui appearance`), before the example opened and while
-  it was open: the app followed both ways, once the simulator drew dark
-  mode at all. When this build began it did not: the setting read back
-  dark and every app, the Settings app included, stayed light, as V01 saw
-  from about 05:07 on the same day and V12's probe recorded as "neither
-  tool changed the appearance". A shutdown and boot of the simulator,
-  under the device lock, brought dark mode back (section 7). So the iOS
-  tests check the page's colour before they measure, and fail, measuring
-  nothing, if the page does not show the mode.
+- **iOS, applies.** The simulator's appearance, set with
+  `XCUIDevice.appearance`, before the example opened and while it was
+  open: the app followed both ways, once the simulator drew dark mode at
+  all. When this build began it did not: the setting read back dark and
+  the app stayed light, and so did the Settings app with `xcrun simctl ui
+  appearance dark`; V01's notes record the same symptom from about 05:07
+  that morning, and V12's probe the same ("neither tool changed the
+  appearance"); whether V12's was this state was not measured. A shutdown
+  and boot of the simulator, under the device lock, brought dark mode back
+  (section 7). So the iOS tests check the page's colour before they
+  measure, and fail, measuring nothing, if the page does not show the
+  mode.
 - **Web, applies.** The browser's `prefers-color-scheme`, set with
   Playwright's `emulateMedia`, before the page loaded and while it was
   open: the app followed both ways, in Chromium (tree tests) and WebKit
@@ -393,10 +395,59 @@ its raw output, and the analyser.
   same in the four ways each is measured (opened light, opened dark,
   turned dark, turned back), so the table gives light and dark:
 
-  EXAMPLETABLE
+  | Example | What | Light | Dark |
+  | --- | --- | --- | --- |
+  | `good-material` | the two lines | 16.30, 8.88 | 14.35, 10.89 |
+  | `bad-hard-coded` | the first line; the second | 15.30; 8.88 | **1.11**; 10.89 |
+  | `good-cupertino` | the tile's title; the line | 19.97; 19.97 | 18.55; 18.55 |
+  | `bad-unresolved` | the tile's title; the line | 19.97; 19.97 | 18.55; **1.13** |
+  | `good-tinted-image` | the picture; the file name | 16.30; 16.30 | 14.35; 14.35 |
+  | `bad-image` | the picture; the file name | 19.97; 16.30 | **1.13**; 14.35 |
+  | `good-section-theme` | the section; its text; the tile's title | #F4FBF8; 16.31; 20.00 | #0E1513; 14.32; 18.50 |
+  | `bad-forced-light` | the section; its text | #F4FBF8; 16.31 | **#F4FBF8**; 16.31 |
+  | `bad-half-theme` | the section; its text; the tile's title | #F4FBF8; 16.31; 20.00 | #F4FBF8; 16.31; **1.05** |
 
-**Not done yet.** NOTDONE
+  Ratios to the second decimal place, the same on every layer, at the
+  emulator's own size and at 320 by 640, and the same turned dark as
+  opened dark, and turned back as opened light. The widget tests log some
+  of these (`widget_tests.txt`), each the same; they assert the others. The Android logs are of
+  the engineer's runs of the suite with `android_runs.sh.txt` (the evidence
+  run's log does not keep the test's measures); the first of them failed
+  one test at each size on a lookup of the "Example" heading that missed
+  while the theme changed (`android_tests_native_round1.txt`,
+  `android_tests_320x640_animations_off_round1.txt`): the lookup now waits
+  for it, and the runs after the change are `android_tests_native.txt` and
+  `android_tests_320x640_animations_off.txt`.
+
+**Not done yet.** An example with a control whose boundary identifies it
+(section 5, "Not built"); an app with a forced `themeMode`; a
+`CupertinoApp`; the launch screens of the Android and iOS template, white
+in both modes by their files (read in the source, not measured); the
+status bar's style, which `MaterialApp` sets by the theme's brightness
+(not measured); the web in real Safari, Chrome, and Firefox, and in a
+browser that follows the Mac's own appearance (Playwright's colour scheme
+is set by the test); a real iPhone and a real Android phone; the
+high-contrast themes (V02); the web VoiceOver recording (the principal's).
 
 ## 8. What is handed on
 
-HANDED
+- **V02 High contrast preference**: `MaterialApp.highContrastTheme` and
+  `highContrastDarkTheme`, which `_themeBuilder` chooses with the dark
+  theme by `MediaQuery.highContrastOf` (read in the source); the
+  high-contrast values of `CupertinoDynamicColor`, which `resolveFrom`
+  takes by `MediaQuery.maybeHighContrastOf`. A section theme of its own
+  (`good-section-theme`) is not a high-contrast theme, and would hide the
+  app's: whether a section should take the app's high-contrast theme is
+  V02's question.
+- **V12 Detecting accessibility settings**: on this iOS simulator the
+  appearance can stop reaching every app, the Settings app included, until
+  the simulator is shut down and booted again (section 7); V12's "dark mode
+  on iOS not measured" may be this state. After a boot, `XCUIDevice.appearance`
+  reached the running app (`platformBrightness` dark and back, the probe's
+  live fixtures, `ios_log.txt`).
+- **The principal, for the shared files**: `web/index.html` has no
+  `color-scheme` and no background (FL-531); the Android and iOS launch
+  screens of the template are white in dark mode (read in the source). A
+  change to any of them is a change to every technique's app.
+- **Wave 8, navigation**: `SystemUiOverlayStyle`, which `MaterialApp` sets
+  for the status bar by the theme's brightness: not measured.

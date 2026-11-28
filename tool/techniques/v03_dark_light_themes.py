@@ -18,8 +18,10 @@ WEB_VO_SPEC = "v03_dark_light_themes_vo.spec.js"
 # Every row is a whole-utterance row ("== A / B" in tool/talkback.py's
 # said()): the row's utterances must be exactly these, in this order, and
 # nothing else; TalkBack's usage hint "Double-tap to activate" is allowed
-# once at the end, and no part here has one. Written from what TalkBack said
-# in the first walk (docs/evidence/probes/v03/talkback-android-round1.md.txt).
+# once at the end, and no part here has one. Predicted from the tree (each
+# text its words; an image named by its label, then "Image", as S02's rows
+# are), and read exactly so by the first walk, 2026-11-28, on its first try
+# (docs/evidence/V03/talkback-android.md).
 
 
 def _whole(*utterances):
