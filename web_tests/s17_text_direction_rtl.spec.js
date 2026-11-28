@@ -496,7 +496,8 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
 });
 
 // The web VoiceOver walk's collector (collectWalk) and the transcript judge
-// (judgeTranscript), both copies of S12's at 5cf361a in
+// (judgeTranscript), both built from S12's (web_tests/vo/s12_vo_walks.js,
+// merged in #219) in
 // web_tests/vo/s17_vo_walks.js, with S12's regression cases carried over to
 // S17's screens. Positions are the cursor's bounds, as cursorBounds gives
 // them, with spaces and commas.

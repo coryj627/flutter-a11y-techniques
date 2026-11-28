@@ -268,7 +268,8 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
  *   incomplete, never wrong: a wrong earlier walk fails the transcript,
  *   whatever came after it.
  *
- * (Built from S12's judgeTranscript at 5cf361a; the positions row, end rows
+ * (Built from S12's judgeTranscript, web_tests/vo/s12_vo_walks.js as merged
+ * in #219; the start and positions rows, end rows
  * on every walk that reached its end, and judgeWalk are S17's, after S12's
  * fourth review and S16's third.)
  */
@@ -451,7 +452,10 @@ export function positionsRow(slug, n, positions) {
 
 // --- The walk and its end witness -----------------------------------------
 //
-// A copy of S12's collectWalk (web_tests/vo/s12_vo_walks.js at 5cf361a).
+// Built from S12's collectWalk (web_tests/vo/s12_vo_walks.js, merged in
+// #219, docs/specs/S12-hiding-content.md), with the start captured before
+// the first move (S16's fourth review), which S12's merged copy does not
+// have yet.
 // collectWalk moves VoiceOver's cursor forward through a screen and keeps
 // every stop with the cursor's position. Its capture and move functions are
 // passed in, so that the web tree spec can drive it with made-up screens and
