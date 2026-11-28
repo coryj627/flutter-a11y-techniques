@@ -1,0 +1,402 @@
+# Spec: V03 Dark and light themes
+
+Status: Draft 1 (2026-11-28), written with the build. Wave 5, visual
+preferences. Flutter pin: 3.47.5.
+
+The app follows the system's light or dark appearance, also when it
+changes while the app runs, and its text and pictures keep their contrast
+in both. The contrast of Flutter's own widgets at the theme's defaults, in
+light and dark and in every state, is V01's, which measured it and is
+cited, not repeated; how the appearance reaches the app is V12's; a request
+for more contrast is V02 (section 8 says what is handed on).
+
+## 1. Rule
+
+The app shows the system's appearance, light or dark, and changes with it
+while it runs. Every text keeps 4.5:1 and every picture needed to
+understand the content 3:1 against what is behind it, in both appearances,
+before and after a change. No part of the screen stays in one appearance,
+or is drawn half in each.
+
+## 2. Platforms
+
+| Android | iOS | Web |
+| --- | --- | --- |
+| Applies | Applies | Applies |
+
+Every good example is Flutter's own widgets through their documented
+parameters; none is a custom solution (section 5). Every colour cited was
+measured from rendered pixels: the widget tests' layer tree, Chromium's
+screenshots, the Android emulator's, and the iOS simulator's (section 6),
+with the device's own appearance setting.
+
+- **Android, applies.** Night mode set with `cmd uimode night`, before the
+  example opened and while it was open: the app followed both ways (probe
+  and tree tests).
+- **iOS, applies.** The simulator's appearance, set with `XCUIDevice.appearance`
+  (and `xcrun simctl ui appearance`), before the example opened and while
+  it was open: the app followed both ways, once the simulator drew dark
+  mode at all. When this build began it did not: the setting read back
+  dark and every app, the Settings app included, stayed light, as V01 saw
+  from about 05:07 on the same day and V12's probe recorded as "neither
+  tool changed the appearance". A shutdown and boot of the simulator,
+  under the device lock, brought dark mode back (section 7). So the iOS
+  tests check the page's colour before they measure, and fail, measuring
+  nothing, if the page does not show the mode.
+- **Web, applies.** The browser's `prefers-color-scheme`, set with
+  Playwright's `emulateMedia`, before the page loaded and while it was
+  open: the app followed both ways, in Chromium (tree tests) and WebKit
+  (probe). Before the app's first frame the page is the browser's white in
+  dark mode for about 0.2 to 0.6 s (FL-531, section 7); no text or
+  picture is shown then, so no criterion of this technique applies to it.
+
+## 3. WCAG 2.2 success criteria
+
+| Criterion | Why it applies |
+| --- | --- |
+| [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum) | Every example has text, drawn on the page or on a section of its own |
+| [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast) | Two examples have a picture that is the only thing to show a file was uploaded |
+
+How each applies, as written, with its exceptions:
+
+- **1.4.3.** 4.5:1, or 3:1 for large scale text (18 point, or 14 point
+  bold; [Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+  gives about 24 and 18.5 CSS pixels). No text here is large: the largest
+  is the Cupertino tile's title, 17 logical pixels. No text is in an
+  inactive component, incidental, or a logotype. The criterion has no
+  exception for a mode: a text that fails in dark mode fails, whether or
+  not it passes in light. A failure is claimed for the mode it is measured
+  in.
+- **1.4.11.** 3:1 for "parts of graphics required to understand the
+  content" against adjacent colours
+  ([Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+  The upload picture is the only thing on the screen that says the file
+  next to it was uploaded: the text "report.pdf" does not. Its text
+  alternative ("Uploaded") does not change that the picture is what a
+  sighted user reads. No example has a control whose boundary is needed to
+  identify it: the boundaries of Material's controls at the theme's
+  defaults, light and dark, were measured in the probe (section 7) and in
+  every state by V01.
+- **Neither criterion requires a dark mode**, nor that an app follow the
+  system's appearance. So `bad-forced-light`, whose section stays light in
+  dark mode with all its text over 4.5:1, fails no criterion: its defect is
+  against R1 of the sources (section 4), and the spec says so ("Fails:
+  none").
+
+## 4. Source requirements
+
+| # | Requirement | Source |
+| --- | --- | --- |
+| R1 | The app follows the system's appearance setting, light or dark, with a theme for each, and shows a change of the setting | [Android View: Dark Theme](https://github.com/cvs-health/android-view-accessibility-techniques/blob/main/doc/basics/DarkTheme.md) ("Support both dark and light themes", following "the 'Dark theme' setting"), [Android Compose: Dark and Light Themes](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/app/src/main/java/com/cvshealth/accessibility/apps/composeaccessibilitytechniques/ui/dark_and_light_themes/DarkAndLightThemes.kt) (the theme "conditional on the system dark theme setting"; its instructions: toggle the setting, "Return to this app and note the color changes"), [`MaterialApp.themeMode`](https://api.flutter.dev/flutter/material/MaterialApp/themeMode.html) |
+| R2 | Text has 4.5:1 in both appearances | [iOS: Dark Mode](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/DarkMode.md) ("sufficient contrast in both light and dark mode"), Android View: Dark Theme ("Be sure both Light theme and Dark theme colors provide sufficient contrast"), Understanding 1.4.3 |
+| R3 | Colours come from the theme of each appearance, not fixed in the code | Android View: Dark Theme (theme colours for the Light theme and, in `values-night`, for the Dark theme), Android Compose (a colour scheme for each), iOS: Dark Mode ("adjust the colors to meet contrast requirements for both modes") |
+| R4 | A system colour that has a light and a dark value is resolved for the appearance it is drawn in | iOS: Dark Mode (colours chosen by the colour scheme), [`CupertinoDynamicColor`](https://api.flutter.dev/flutter/cupertino/CupertinoDynamicColor-class.html) ("When used to configure a non-Cupertino widget … a CupertinoDynamicColor may need to be manually resolved"), [`resolveFrom`](https://api.flutter.dev/flutter/cupertino/CupertinoDynamicColor/resolveFrom.html) |
+| R5 | A picture needed to understand the content has 3:1 in both appearances | iOS: Dark Mode ("text and non-text content"), Understanding 1.4.11 |
+| R6 | A part of the screen with a theme of its own keeps the appearance, and every widget in it, Material or Cupertino, is drawn for it | R1 and R2 for the part; [`Theme`](https://api.flutter.dev/flutter/material/Theme-class.html) (a `Theme` gives its Cupertino descendants the `CupertinoTheme` above it, which "can be overridden by wrapping the desired subtree with a `CupertinoTheme`") |
+
+The iOS reference's example switches colours on `colorScheme`
+(`@Environment(\.colorScheme)`); its Flutter counterpart is the theme's
+brightness, which every widget below reads (`Theme.of`,
+`MediaQuery.platformBrightnessOf`). Its advice on the accent colour ("an
+`AccentColor` with sufficient contrast for light and dark") is R2 and R3
+for the theme's primary colour, which V01 measured (6.12:1 and 10.90:1 on
+the page). The Android Compose reference has no document for this entry;
+its screen's text is cited.
+
+Flutter references for the mechanisms used:
+
+- [`MaterialApp.theme`](https://api.flutter.dev/flutter/material/MaterialApp/theme.html), [`darkTheme`](https://api.flutter.dev/flutter/material/MaterialApp/darkTheme.html) and [`themeMode`](https://api.flutter.dev/flutter/material/MaterialApp/themeMode.html), the app's (lib/app/app.dart): `ThemeData(colorSchemeSeed: Colors.indigo)`, light and dark, `themeMode` at its default, `ThemeMode.system`. Read in the source (`material/app.dart`, `_themeBuilder`): the dark theme is used when `themeMode` is dark, or system and `MediaQuery.platformBrightnessOf` is dark; the change is animated by an `AnimatedTheme` over `themeAnimationDuration`, 200 ms by default.
+- [`ColorScheme.onSurface`](https://api.flutter.dev/flutter/material/ColorScheme/onSurface.html) and [`onSurfaceVariant`](https://api.flutter.dev/flutter/material/ColorScheme/onSurfaceVariant.html); `TextTheme.bodyMedium`
+- [`CupertinoListTile`](https://api.flutter.dev/flutter/cupertino/CupertinoListTile-class.html); [`CupertinoColors.label`](https://api.flutter.dev/flutter/cupertino/CupertinoColors/label-constant.html) with [`CupertinoDynamicColor.resolveFrom`](https://api.flutter.dev/flutter/cupertino/CupertinoDynamicColor/resolveFrom.html), which resolves by `CupertinoTheme.maybeBrightnessOf` (read in the source, `cupertino/colors.dart`)
+- [`Image.color`](https://api.flutter.dev/flutter/widgets/Image/color.html) and [`colorBlendMode`](https://api.flutter.dev/flutter/widgets/Image/colorBlendMode.html), `BlendMode.srcIn`
+- [`Theme`](https://api.flutter.dev/flutter/material/Theme-class.html), [`Theme.brightnessOf`](https://api.flutter.dev/flutter/material/Theme/brightnessOf.html), [`ThemeData.brightness`](https://api.flutter.dev/flutter/material/ThemeData/brightness.html), [`ThemeData.cupertinoOverrideTheme`](https://api.flutter.dev/flutter/material/ThemeData/cupertinoOverrideTheme.html), [`MaterialBasedCupertinoThemeData`](https://api.flutter.dev/flutter/material/MaterialBasedCupertinoThemeData-class.html)
+
+The full set in the pinned framework for this subject (source read):
+`MaterialApp`'s and `CupertinoApp`'s `theme`, `darkTheme`,
+`highContrastTheme` and `highContrastDarkTheme` (Material), `themeMode`,
+`themeAnimationDuration`, `themeAnimationCurve`, `themeAnimationStyle`;
+`MediaQueryData.platformBrightness` with `MediaQuery.platformBrightnessOf`;
+`PlatformDispatcher.platformBrightness` with `onPlatformBrightnessChanged`
+and `WidgetsBindingObserver.didChangePlatformBrightness`; `ThemeData`'s
+`brightness`, `colorScheme` (`ColorScheme.fromSeed(brightness:)`,
+`ColorScheme.brightness`), `cupertinoOverrideTheme`, `copyWith`;
+`Theme.of`, `Theme.brightnessOf`, `Theme.maybeBrightnessOf`;
+`CupertinoThemeData.brightness` (null follows `MediaQuery`),
+`CupertinoTheme.brightnessOf`, `MaterialBasedCupertinoThemeData`;
+`CupertinoDynamicColor` (`resolve`, `resolveFrom`, `maybeResolve`, its
+light, dark, high-contrast and elevated values) and
+`CupertinoUserInterfaceLevel`; `IconTheme` (a `Theme` gives its
+`ThemeData.iconTheme`; `ImageIcon` and `Icon` take their colour from it);
+`Image.color` and `colorBlendMode`; `SystemUiOverlayStyle`, which
+`MaterialApp` sets for the status bar by the theme's brightness. The
+high-contrast themes and the high-contrast colours are V02's.
+
+Radix comparison bar: none; the bar is the platform's own appearance
+setting, which every layer sets by the platform's own means.
+
+### Material, Cupertino, and the widgets layer
+
+Material: `good-material`, `good-section-theme`, and their bad
+counterparts. Cupertino: `good-cupertino` and `bad-unresolved`, in the
+app's `MaterialApp`, whose `Theme` gives Cupertino widgets a Cupertino
+theme from the Material one. The widgets layer: `good-tinted-image` and
+`bad-image` (`Image`). A `CupertinoApp` is not built: the catalog app is
+one `MaterialApp`; read in the source, `CupertinoApp` resolves its theme's
+brightness from `MediaQuery` in the same way.
+
+## 5. Examples
+
+### Good
+
+| Slug | Variant | What it shows | Mechanism | Reqs |
+| --- | --- | --- | --- | --- |
+| `good-material` | Material | Two lines, "Your files are backed up." and "Last backup: today" | `Text` at the text theme's default (`onSurface`) and in `ColorScheme.onSurfaceVariant`, under the app's `MaterialApp(theme:, darkTheme:)` | R1, R2, R3 |
+| `good-cupertino` | Cupertino | A `CupertinoListTile` "Wi-Fi" and a line "Connected to Home." | `CupertinoListTile`, which resolves its own colours; `CupertinoColors.label.resolveFrom(context)` for the line | R1, R2, R4 |
+| `good-tinted-image` | Widgets layer | The upload picture, named "Uploaded", beside "report.pdf" | `Image.memory(color: colorScheme.onSurface, colorBlendMode: BlendMode.srcIn)` | R1, R3, R5 |
+| `good-section-theme` | Material | A section with a teal colour scheme of its own: "Teal section" and a `CupertinoListTile` "Wi-Fi" | `Theme(data: ThemeData(colorSchemeSeed: Colors.teal, brightness: Theme.brightnessOf(context)))` round a `Material` | R1, R2, R6 |
+
+No good example is a custom solution: each uses a framework widget at its
+defaults or with its own documented parameters, and nothing is built. The
+register's rows are in
+[custom-solutions.md](../custom-solutions.md#v03-dark-and-light-themes).
+
+### Bad
+
+| Slug | Defect | Violates | Fails |
+| --- | --- | --- | --- |
+| `bad-hard-coded` | `good-material`'s lines, the first in `Colors.black87`: in dark mode it is black on the dark page, 1.11:1 | R2, R3 | 1.4.3, all platforms, dark mode |
+| `bad-unresolved` | `good-cupertino` with the line's `CupertinoColors.label` given to a `TextStyle` unresolved: a `Text` draws it in its light value, black, in both modes: 1.13:1 in dark mode | R2, R4 | 1.4.3, all platforms, dark mode |
+| `bad-image` | The upload picture as drawn, black on transparency: 1.13:1 on the dark page | R5 | 1.4.11, all platforms, dark mode |
+| `bad-forced-light` | `good-section-theme`'s section with its theme built with no brightness, which is light: in dark mode it stays light, its text 16.31:1 on it | R1, R6 | none |
+| `bad-half-theme` | `bad-forced-light`'s section with `good-section-theme`'s Cupertino tile: in dark mode the tile is drawn for dark mode, its title white on the light section, 1.05:1 ([FL-530](../flutter-limitations.md#fl-530)) | R2, R6 | 1.4.3, all platforms, dark mode |
+
+`bad-half-theme` has `bad-forced-light`'s section, which stays light; its
+own defect is the tile, whose text the section's brightness does not reach
+(FL-530): were the section's brightness given to the tile, it would be
+black on the light section, readable. Its fix is `good-section-theme`,
+which keeps the app's brightness for the section, and with it the tile's.
+
+### Decisions
+
+None yet; the engineer's questions are in the report to the principal.
+
+### Not built
+
+- **A control whose boundary identifies it** (a checkbox, a field, a
+  switch). The boundaries of Material's controls at the theme's defaults
+  were measured in light and dark, opened in each and on a change while
+  the app ran, in the probe on every platform (section 7, fixtures m1 to
+  m6), and in every state, focused, hovered and pressed, in light and dark,
+  by V01. An example with one would repeat V01's measures of the same
+  widgets in the same theme. A hard-coded boundary colour fails as
+  `bad-hard-coded` does, by the same mechanism.
+- **An app forced to one appearance** (`themeMode: ThemeMode.light`):
+  the catalog's `MaterialApp` is shared by every technique, so an example
+  cannot change it; `bad-forced-light` forces a section, by the mechanism
+  an app would use for its whole theme (a `ThemeData` with no brightness).
+- **A colour read once from the platform's brightness** (probe a5): it
+  keeps the colour it chose, and after a live change to dark it was
+  1.11:1 on every platform measured. V12's `bad-read-once` is the
+  read-once mechanism; here it is a probe finding only.
+- **A forced Cupertino theme** (`CupertinoTheme(data:
+  CupertinoThemeData(brightness: Brightness.light))`, probe c6): in dark
+  mode the Cupertino tile's title stays black on the dark Material page,
+  1.13:1. Measured in the probe only, as a second form of a section's
+  theme that half applies; `bad-half-theme` is the one built.
+- **A `CupertinoApp`**: see section 4.
+- **The page before the app's first frame**, on the web (FL-531): it is
+  the shared `web/index.html`, not an example.
+
+## 6. Assertions by layer
+
+### The measures
+
+Every layer implements the same measures, in its own test file (Dart,
+JavaScript, Kotlin, Swift), on its own screenshots: the widget tests' layer
+tree at a device pixel ratio of 3, Chromium at a device scale factor of 3,
+the Android emulator at its own density (2.625, and 1.0 at CI's size), and
+the iOS simulator at 3, drawn into sRGB. Contrast is WCAG's
+relative-luminance ratio, checked on known pairs (21, 4.54, 3.03, 1).
+
+1. **Text** (V01's text measure, copied). The text's box, in screenshot
+   pixels. For each column, the pixels 6 above and 6 below the box are the
+   colours round the text there. A pixel in the box that differs from both
+   by more than 12 in some channel is a text pixel. The text's colour is
+   the commonest text pixel, exactly. The contrast is the lowest, over
+   every column that has a pixel of exactly that colour, of the text colour
+   against either colour round it there. More than 20 text pixels are
+   required.
+2. **Picture.** The picture's rectangle. The colour round it is the pixel
+   6 to the left of it at its vertical middle. A pixel of the rectangle
+   that differs from that by more than 12 in some channel is a picture
+   pixel; the picture's colour is the commonest, exactly; its contrast is
+   against the colour round it. More than 20 picture pixels are required.
+3. **The page and a section.** The page's colour is read beside the
+   "Example" heading at the screen's left edge (the widget tests: 2 logical
+   pixels in; the web: the screenshot's bottom right corner; Android: the
+   commonest colour of the 8 dp at the left edge level with the heading;
+   iOS: 2 points in). A section's colour is read inside its padding: 2
+   logical pixels inside its top left corner (widget tests), or 4 above its
+   text and 2 right of the text's left edge (the devices and the web).
+
+What these measures leave out, and what each gives up:
+
+- The text measure ignores text pixels within 12 of a colour round the
+  text: the faintest anti-aliasing. It cannot see a text whose colour is
+  within 12 of its background. `bad-half-theme`'s white title on its
+  light section (#FFFFFF on #F4FBF8, 11 apart in the red channel) is one,
+  so for that title, and only there, the threshold is 2 (`over`), on every
+  layer, in both modes; the widget tests' FL-530 cases that fail use 2 as
+  well. At 2, pixels of the faintest anti-aliasing count as text, which
+  can only lower the commonest-colour count, not change the colour, on
+  these renderings (the logs give, for each text, how many of its pixels
+  were exactly the text colour).
+- It takes the commonest text pixel as the text's colour, and skips
+  columns with no pixel of exactly that colour (the anti-aliased edges of
+  letters); a background that changes under those columns only is not
+  seen. It takes the background 6 pixels above and below the box; the logs
+  give the colour each text was measured against, and the section tests
+  check it is the section's.
+- The picture measure takes the colour round the picture from one pixel,
+  6 to its left; the picture sits on the page or on nothing else, so that
+  pixel is the page (the tests' logs give it). It counts the picture's
+  pixels; it does not find its shape.
+- A Cupertino tile's title has no box of its own on the web, Android and
+  iOS (it is merged into the tile's node): its box is what is drawn in the
+  tile, less 2 logical pixels at each side (the web: inkBox, V01's, joined
+  shapes; Android: V01's pieces, which must be one; iOS: V01's inkBox, the
+  smallest rectangle of what differs from the area's commonest colour,
+  grown by 2 pixels), with the threshold of the measure it feeds.
+- A state is measured once it has stopped changing: the widget tests
+  settle the frame (`pumpAndSettle`); the web takes two screenshots 250 ms
+  apart that must agree in every pixel; Android two 300 ms apart that must
+  agree within 12 in every channel over the example's part of the screen;
+  iOS two 400 ms apart that differ by more than 2 in no pixel of the
+  example's region. The theme's change is animated for 200 ms.
+- Each mode is set and shown set by a witness other than the pixels
+  measured: the platform's own setting read back (the media query, `cmd
+  uimode night`, `XCUIDevice.appearance`) and the page's colour, and
+  undone and shown undone.
+- Colours the widget tests compare exactly are compared within 2 in each
+  channel on Android and iOS.
+
+### By layer
+
+Every pixel test runs each example in four ways: opened in light mode,
+opened in dark mode, opened in light and turned dark while it is open, and
+turned back to light. A mode turned while the example is open is waited
+for on the page's colour, then on the screen settling.
+
+| Layer | What is asserted |
+| --- | --- |
+| L1 widget tests | Good, light and dark: the four guidelines. Every example at 200% text on 320 by 640: no overflow, no text at its line limit, none taller than its box, none past the screen. Each example's nodes after the "Example" heading, in order, in light and in dark: one node each with its identifier and its text, the picture an image and nothing else, no node a button or with a tap. Pixels, in the four ways: `good-material` both lines 4.5:1 or more; `bad-hard-coded` the first line under 4.5:1 and over 1:1 in dark, 4.5:1 or more in light, its colour `Colors.black87` laid over the page in both, the second line 4.5:1 or more in both; `good-cupertino` the tile's title and the line 4.5:1 or more; `bad-unresolved` the line black, under 4.5:1 in dark, 4.5:1 or more in light, the tile 4.5:1 or more in both; `good-tinted-image` the picture 3:1 or more, the file name 4.5:1 or more; `bad-image` the picture black, under 3:1 in dark, 3:1 or more in light; `good-section-theme` the section dark only in dark mode, its text and tile 4.5:1 or more on it; `bad-forced-light` the section light in both, its text 4.5:1 or more on it; `bad-half-theme` the section light in both, the tile's title white and under 4.5:1 on it in dark, 4.5:1 or more in light, its text 4.5:1 or more. FL-530 on its own in the app's themes: a dark `Theme` in light mode, with and without `cupertinoOverrideTheme`, and a light `Theme` in dark mode: the Material theme is the section's and the tile's Cupertino brightness the outer one, its title under 4.5:1; with a `CupertinoTheme(data: MaterialBasedCupertinoThemeData(materialTheme:))` round the tile, the tile's brightness is the section's and its title 4.5:1 or more |
+| L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases), and the committed transcript re-judged from its rows (section 7) |
+| L3 Android | Each example's nodes in light and dark: their identifiers in order, each name, the class (`android.view.View`, the picture `android.widget.ImageView`), none clickable. The same pixel assertions as L1, in the four ways, on `UiAutomation.takeScreenshot`, by `cmd uimode night` from the test's shell (read first, each change asserted to have taken, put back and asserted, whatever happens). TalkBack walked in light mode, set and put back. Run at the emulator's own size, and at 320 by 640 at 160 dpi with the three animation scales at 0 as CI's runner sets them |
+| L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown) |
+| L4 TalkBack | Each part of each example in turn, light mode, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`) |
+| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V03VoiceOverState, V12's copied); light mode, set and put back; every utterance from the top of the screen to its end (V03Walk, S16's walk copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
+| L4 VoiceOver web | S16's walk and judge (`web_tests/vo/v03_vo_walks.js`), with VoiceOver's help message in both wordings, inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged; the transcript re-judged by the tree spec from its rows |
+
+A colour is drawn, not spoken: the screen-reader layers record that each
+bad example reads as its good counterpart. They are walked in light mode;
+the trees (L3) are checked to be the same in both modes.
+
+## 7. What the build found (Flutter 3.47.5)
+
+The probe that came first is in
+[evidence/probes/v03](../evidence/probes/v03/README.md), with its fixtures,
+its raw output, and the analyser.
+
+- **The app follows the system's appearance, opened in it and when it
+  changes while the app runs.** The probe's line, read at every step,
+  gave the platform's, the Material theme's and the Cupertino theme's
+  brightness as the system's in light and in dark, opened afresh in each,
+  and on a change while the app ran, both ways: in the widget tests
+  (`platformBrightnessTestValue`), in Chromium and WebKit
+  (`prefers-color-scheme`), on Android (`cmd uimode night`), and on iOS (`XCUIDevice.appearance`, after the simulator was booted
+  again; `ios_log.txt`). The page was #FBF8FF in light and #121318 in dark on every
+  platform.
+- **What follows and what does not** (probe, every fixture in light and
+  dark and the live ones turned both ways; `flutter_analysis.txt`,
+  `web_analysis.txt`, `android_analysis.txt`, `ios_analysis.txt`; every
+  solid colour named here was the same on every platform where the
+  analyser found it, as V01 found for the same theme):
+  - Follow: a `Text` at the theme's default (#1B1B21, 16.30:1, and
+    #E4E1E9, 14.35:1), one in `colorScheme.onSurface` (a6), one chosen by
+    `MediaQuery.platformBrightnessOf` (a4); an `Icon` or `ImageIcon` in an
+    `IconButton` (#46464F, 8.88:1, and #C7C5D0, 10.89:1) or alone
+    (#212122, 15.30:1, and #FFFFFF, 18.55:1); the glyph tinted with
+    `Image.color` (b5); a `CupertinoListTile`'s title, a text in
+    `CupertinoColors.label.resolveFrom`, or in
+    `CupertinoTheme.of(context).textTheme.textStyle`, and a
+    `CupertinoButton` (#515B92 and #BAC3FF, the Material primary); a
+    `CupertinoTheme` whose data has no brightness (c7); a section whose
+    `ThemeData` has the app's brightness (n2) or is the app's
+    `copyWith` (n6). Material's control boundaries: a `Checkbox`'s border
+    #46464F and #C7C5D0 (8.88:1 and 10.89:1), checked #515B92 and #BAC3FF
+    (6.12:1, 10.90:1); an `OutlinedButton`'s and a `TextField`'s outline
+    #767680 and #90909A (4.27:1 and 5.87:1); a `Switch` off, its outline the
+    same, its track #E4E1E9 (1.23:1) and #34343A (1.50:1) inside it; on,
+    its track #515B92 and #BAC3FF (m1 to m6).
+  - Do not follow, and fail in the other mode: `Colors.black87` (a2) and
+    `Colors.white` (a3) as text, 1.11:1 in dark and 1.05:1 in light; an
+    `Icon` in `Colors.black` (b2) and the black glyph as an `Image` (b3),
+    1.13:1 in dark; `CupertinoColors.label` given to a `TextStyle` as it
+    is (c1), black in both, 1.13:1 in dark; a `ColoredBox` in
+    `CupertinoColors.systemBackground` as it is (c9), white in both; a
+    colour chosen once from the platform's brightness as the screen was
+    first built (a5), which kept its light-mode colour after a change to
+    dark, 1.11:1, on every platform where the change was made while it ran.
+  - Half apply: a `CupertinoTheme` fixed to light (c6) under the app's dark
+    Material page, its tile's title black, 1.13:1; a section theme of
+    another brightness than the app's (n1, n3, n4, n7), whose Cupertino tile
+    is drawn for the app's brightness: white on the light section in dark
+    mode, 1.05:1 (n1, n7), black on the dark section in light mode, 1.13:1
+    (n3, n4, in the widget tests and Chromium; on Android and iOS the line
+    reads the tile's Cupertino brightness light), with
+    `cupertinoOverrideTheme` (n4) as without (FL-530). A `CupertinoTheme`
+    from the section's theme round the tile (n5) draws it for the
+    section's brightness: white on the dark section.
+- **What reaches assistive technology does not change with the
+  appearance.** In the probe, every fixture's semantics in the widget
+  tests, Chromium's tree for eight fixtures, and the UI Automator tree for
+  eight on Android, and XCUITest's elements for eight on iOS, were the same in light and dark: an
+  `IconButton` with an icon a button named by its tooltip; with the black
+  glyph as an `Image`, on Android an `android.widget.ImageView` with the
+  tooltip's name, as FL-031 records for an image left in a button (on iOS
+  an element of type 9, as for the others). The
+  examples' trees were checked the same in both modes on every layer
+  (section 6).
+- **The web page before the app** (FL-531): with
+  `prefers-color-scheme: dark` the document's and the body's computed
+  `color-scheme` were `normal` and their backgrounds transparent, before
+  the app and with it running, in Chromium and WebKit; with the app's
+  script withheld the whole screenshot was #FFFFFF; on a normal load from
+  the local server the page's middle was #FFFFFF for 174 to 593 ms after
+  the navigation's commit in Chromium and 202 to 513 ms in WebKit, then
+  #121318.
+- **The iOS simulator drew no dark mode** when the build began, for any
+  app: round 2 of the probe, at about 11:50, read the app's page #FBF8FF
+  in every dark and turned-dark capture (`ios-round2-stopped.txt`, 35
+  captures, stopped), and round 3 began with a screenshot of the Settings
+  app with the appearance set dark, drawn light (`settings-dark-before`,
+  `ios_log.txt`). The simulator was shut down and booted under the device
+  lock at 12:12; the same screenshot then drew Settings dark
+  (`settings-dark-after`), and the probe and every test since drew the
+  app's dark page. The cause was not found. V12's probe, which found the
+  appearance changed no app on this simulator, Flutter or native, may
+  have met the same state; V01's notes record it from about 05:07 to
+  06:38 that morning, ended the same way.
+- **What the examples measured** (each layer's own log, in the probe
+  folder: `widget_tests.txt`, `web_tests.txt`, `android_tests_native.txt`
+  and `android_tests_320x640_animations_off.txt`, `ios_tests.txt`): the
+  same in the four ways each is measured (opened light, opened dark,
+  turned dark, turned back), so the table gives light and dark:
+
+  EXAMPLETABLE
+
+**Not done yet.** NOTDONE
+
+## 8. What is handed on
+
+HANDED

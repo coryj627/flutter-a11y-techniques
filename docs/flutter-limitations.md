@@ -211,6 +211,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-483](#fl-483) | A `ModalBarrier` in an `OverlayPortal`'s overlay takes the whole screen out of the semantics tree, the overlay with it | All (widget test only) | Confirmed (widget test only) |
 | [FL-484](#fl-484) | While a tooltip counts as open, `WidgetsApp` takes Escape for it before the app's default Escape shortcut reaches the focused layers; a tooltip still hiding when a screen is pushed over it took every Escape | Web (Chromium) | Observed |
 | **FL-500 to FL-599** | Wave 5, visual preferences | | |
+| [FL-530](#fl-530) | A nested `Theme` gives its Cupertino widgets the Cupertino theme above it: in a section of another brightness, Cupertino text is drawn for the app's, and `cupertinoOverrideTheme` does not change that | All | Confirmed |
+| [FL-531](#fl-531) | On the web, the template's page has no `color-scheme` and no background: in dark mode it is white until the app's first frame | Web | Observed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7318,6 +7320,99 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-500 to FL-599: Wave 5, visual preferences. Entries in this range go below, in id order. -->
+
+## FL-530
+
+**A nested `Theme` gives its Cupertino widgets the Cupertino theme above it: in a section of another brightness, Cupertino text is drawn for the app's, and `cupertinoOverrideTheme` does not change that.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by V03 `bad-half-theme` in
+  the widget tests, on the web, on Android, and on iOS (a light section
+  theme in dark mode), and by the V03 widget tests "FL-530" (a dark
+  section theme in light mode, with and without `cupertinoOverrideTheme`,
+  and a light one in dark mode), each written to fail when the tile is
+  drawn for the section's brightness. Read in the source:
+  `material/theme.dart`, `Theme.build` and `_inheritedCupertinoThemeData`:
+  a `Theme` puts a `CupertinoTheme` under itself whose data is the nearest
+  `CupertinoTheme`'s above it when there is one, and is derived from its
+  own `ThemeData` (`MaterialBasedCupertinoThemeData`, which takes the
+  brightness and `cupertinoOverrideTheme` from it) only when there is
+  none. `MaterialApp`'s own `Theme` always puts one there, so under any
+  nested `Theme` the Cupertino theme is the app's. `CupertinoDynamicColor`
+  resolves by `CupertinoTheme.maybeBrightnessOf` (`cupertino/colors.dart`).
+  Flutter's `Theme` documentation describes this ("a CupertinoThemeData
+  inherited from the nearest ancestor CupertinoTheme or if none exists,
+  derived from the Material data").
+- What happens: the probe's fixtures n1, n3, n4 and n7 (V03's
+  `docs/evidence/probes/v03/`) read, at a `CupertinoListTile` in the
+  section, the Material theme's brightness as the section's and the
+  Cupertino theme's as the app's, on every platform measured
+  (`flutter_log.txt`, `web_log.txt`, `android_log.txt`, `ios_log.txt`).
+  - A light section theme, `ThemeData(colorSchemeSeed: Colors.teal)`,
+    in dark mode (`bad-half-theme`, fixture n1): the section #F4FBF8 and
+    its Material text #161D1C, 16.31:1; the Cupertino tile's title white,
+    1.05:1 on the section (every layer's log of `bad-half-theme`).
+  - A dark section theme in light mode (fixture n3), with
+    `cupertinoOverrideTheme: CupertinoThemeData(brightness: dark)` too
+    (n4): the section #121318, its Material text #E4E1E9, 14.35:1; the
+    tile's title black, 1.13:1 on it (widget tests and Chromium:
+    `flutter_analysis.txt`, `web_analysis.txt`; the V03 widget test
+    "FL-530"; on Android and iOS the probe's line reads the tile's
+    Cupertino brightness light, and the analyser's ten commonest colours
+    do not reach the title's).
+- WCAG: 1.4.3 Contrast (Minimum), wherever a section's theme has another
+  brightness than the app's and holds a Cupertino widget that draws text
+  in a dynamic colour.
+- Workaround, in the SDK, as the `Theme` documentation says: wrap the
+  section's Cupertino widgets in a `CupertinoTheme` of their own,
+  `CupertinoTheme(data: MaterialBasedCupertinoThemeData(materialTheme:
+  sectionThemeData))`. Measured in the probe (fixture n5: the tile's
+  title #FFFFFF on the dark section in light mode, in the widget tests and
+  Chromium; the tile's Cupertino brightness dark on every platform
+  measured) and asserted by the V03 widget tests "FL-530 … (the
+  workaround)". A section that keeps the app's brightness never meets
+  this: V03 `good-section-theme` gives its `ThemeData` the brightness of
+  `Theme.brightnessOf(context)`.
+- How to read this entry: this is documented behaviour, and a trap: the
+  documented parameter for a theme's Cupertino part,
+  `ThemeData.cupertinoOverrideTheme`, is not used by a nested `Theme`.
+  Flutter has not made a nested `Theme` give its own brightness to its
+  Cupertino widgets yet. Re-check when the pinned version changes.
+- Upstream issue: not searched yet (D25).
+
+## FL-531
+
+**On the web, the template's page has no `color-scheme` and no background: in dark mode it is white until the app's first frame.**
+
+- Status: Observed, Flutter 3.47.5, on the web, in Playwright's Chromium
+  and WebKit; measured in V03's probe only
+  (`docs/evidence/probes/v03/web_log.txt`, "the page itself";
+  `web_round3_log.txt`); no test in the repository asserts it. Read in
+  this repository's `web/index.html`, which is Flutter's template's: no
+  `color-scheme` meta tag or style, no background.
+- What happens: with `prefers-color-scheme: dark` and the app's script
+  withheld, the document's and the body's computed `color-scheme` is
+  `normal` and their background transparent, and the whole screenshot is
+  #FFFFFF, in both browsers (`webchromium-dark-nobootstrap`,
+  `webwebkit-dark-nobootstrap` in `web_analysis.txt`). On a normal load
+  from the local server, the page's middle stayed #FFFFFF until 174 to
+  593 ms after the navigation's commit in Chromium and 202 to 513 ms in
+  WebKit (three loads each), then turned #121318, the app's dark page.
+  With the app running, the document's `color-scheme` is still `normal`.
+- WCAG: none. No text or picture is shown while the page is white, so
+  neither 1.4.3 nor 1.4.11 applies; the white page is what a person who
+  set dark mode against bright light sees first, which the sources'
+  reasons for supporting dark mode are about (iOS: Dark Mode; Android
+  Compose: "Some users are light-sensitive and require Dark Theme at all
+  times").
+- Workaround: the page's own `<meta name="color-scheme" content="light
+  dark">`, or a background for `prefers-color-scheme: dark` in its style,
+  in `web/index.html`; not tried: the file is the app's, shared by every
+  technique. The Android and iOS launch screens of this app's template are
+  white as well (`launch_background.xml`, `LaunchScreen.storyboard`, read
+  in the source); not measured.
+- How to read this entry: this is the app template's page, not the engine;
+  Flutter's template has not given its page a colour scheme yet.
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
 

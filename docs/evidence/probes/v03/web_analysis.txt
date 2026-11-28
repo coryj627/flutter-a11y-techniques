@@ -1,0 +1,1260 @@
+== webchromium-dark-a1-rest box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #E4E1E9   1.03% 14.35:1 on page
+   ink: 2162 pixels; commonest #E4E1E9 (1197) 14.35:1 on page
+== webchromium-dark-a2-rest box=914x134 page=#121318 fill=none
+   #121318  98.18%  1.00:1 on page
+   #020303   1.12%  1.11:1 on page
+   ink: 1638 pixels; commonest #020303 (1339)  1.11:1 on page
+== webchromium-dark-a3-rest box=914x134 page=#121318 fill=none
+   #121318  98.10%  1.00:1 on page
+   #FFFFFF   1.09% 18.55:1 on page
+   ink: 2315 pixels; commonest #FFFFFF (1298) 18.55:1 on page
+== webchromium-dark-a4-rest box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #FFFFFF   1.25% 18.55:1 on page
+   ink: 2670 pixels; commonest #FFFFFF (1488) 18.55:1 on page
+== webchromium-dark-a5-rest box=914x134 page=#121318 fill=none
+   #121318  98.09%  1.00:1 on page
+   #FFFFFF   1.07% 18.55:1 on page
+   ink: 2329 pixels; commonest #FFFFFF (1280) 18.55:1 on page
+== webchromium-dark-a6-rest box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #E4E1E9   1.23% 14.35:1 on page
+   ink: 2679 pixels; commonest #E4E1E9 (1449) 14.35:1 on page
+== webchromium-dark-b1-rest box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.48% 10.89:1 on page
+   ink: 1110 pixels; commonest #C7C5D0 (837) 10.89:1 on page
+== webchromium-dark-b2-rest box=914x194 page=#121318 fill=none
+   #121318  99.40%  1.00:1 on page
+   #000000   0.48%  1.13:1 on page
+   ink: 959 pixels; commonest #000000 (837)  1.13:1 on page
+== webchromium-dark-b3-rest box=914x194 page=#121318 fill=none
+   #121318  98.94%  1.00:1 on page
+   #000000   0.71%  1.13:1 on page
+   ink: 1572 pixels; commonest #000000 (1246)  1.13:1 on page
+== webchromium-dark-b4-rest box=914x194 page=#121318 fill=none
+   #121318  98.91%  1.00:1 on page
+   #C7C5D0   0.70% 10.89:1 on page
+   ink: 1920 pixels; commonest #C7C5D0 (1246) 10.89:1 on page
+== webchromium-dark-b5-rest box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #E4E1E9   0.93% 14.35:1 on page
+   ink: 1920 pixels; commonest #E4E1E9 (1246) 14.35:1 on page
+== webchromium-dark-b6-rest box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #FFFFFF   0.93% 18.55:1 on page
+   ink: 1920 pixels; commonest #FFFFFF (1246) 18.55:1 on page
+== webchromium-dark-b7-rest box=914x146 page=#121318 fill=none
+   #121318  98.09%  1.00:1 on page
+   #FFFFFF   1.69% 18.55:1 on page
+   ink: 2547 pixels; commonest #FFFFFF (2243) 18.55:1 on page
+== webchromium-dark-c1-rest box=914x134 page=#121318 fill=none
+   #121318  98.15%  1.00:1 on page
+   #000000   1.12%  1.13:1 on page
+   ink: 1760 pixels; commonest #000000 (1297)  1.13:1 on page
+== webchromium-dark-c2-rest box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #FFFFFF   0.99% 18.55:1 on page
+   ink: 2146 pixels; commonest #FFFFFF (1188) 18.55:1 on page
+== webchromium-dark-c3-rest box=914x206 page=#121318 fill=none
+   #121318  99.20%  1.00:1 on page
+   #FFFFFF   0.53% 18.55:1 on page
+   ink: 1494 pixels; commonest #FFFFFF (942) 18.55:1 on page
+== webchromium-dark-c4-rest box=914x134 page=#121318 fill=none
+   #121318  96.91%  1.00:1 on page
+   #FFFFFF   1.93% 18.55:1 on page
+   ink: 3765 pixels; commonest #FFFFFF (2325) 18.55:1 on page
+== webchromium-dark-c5-rest box=914x230 page=#121318 fill=none
+   #121318  99.34%  1.00:1 on page
+   #BAC3FF   0.46% 10.90:1 on page
+   ink: 1381 pixels; commonest #BAC3FF (908) 10.90:1 on page
+== webchromium-dark-c6-rest box=914x206 page=#121318 fill=none
+   #121318  99.24%  1.00:1 on page
+   #000000   0.53%  1.13:1 on page
+   ink: 1165 pixels; commonest #000000 (939)  1.13:1 on page
+== webchromium-dark-c7-rest box=914x206 page=#121318 fill=none
+   #121318  99.20%  1.00:1 on page
+   #FFFFFF   0.53% 18.55:1 on page
+   ink: 1494 pixels; commonest #FFFFFF (942) 18.55:1 on page
+== webchromium-dark-c8-rest box=914x182 page=#121318 fill=#000000
+   #000000  51.53%  1.13:1 on page  1.00:1 on fill
+   #121318  45.46%  1.00:1 on page  1.13:1 on fill
+   #FFFFFF   1.63% 18.55:1 on page 21.00:1 on fill
+   ink: 4914 pixels; commonest #FFFFFF (2637) 18.55:1 on page 21.00:1 on fill
+== webchromium-dark-c9-rest box=914x182 page=#121318 fill=#FFFFFF
+   #FFFFFF  54.54% 18.55:1 on page  1.00:1 on fill
+   #121318  45.46%  1.00:1 on page 18.55:1 on fill
+   ink: none
+== webchromium-dark-m1-rest box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.62% 10.89:1 on page
+   ink: 1132 pixels; commonest #C7C5D0 (1096) 10.89:1 on page
+== webchromium-dark-m2-rest box=914x194 page=#121318 fill=none
+   #121318  98.37%  1.00:1 on page
+   #BAC3FF   1.41% 10.90:1 on page
+   ink: 2896 pixels; commonest #BAC3FF (2492) 10.90:1 on page
+== webchromium-dark-m3-rest box=914x170 page=#121318 fill=none
+   #121318  95.96%  1.00:1 on page
+   #90909A   3.26%  5.87:1 on page
+   #BAC3FF   0.22% 10.90:1 on page
+   ink: 6177 pixels; commonest #90909A (5064)  5.87:1 on page
+== webchromium-dark-m4-rest box=914x218 page=#121318 fill=none
+   #121318  96.24%  1.00:1 on page
+   #90909A   2.89%  5.87:1 on page
+   #C7C5D0   0.51% 10.89:1 on page
+   ink: 7461 pixels; commonest #90909A (5748)  5.87:1 on page
+== webchromium-dark-m5-rest box=914x194 page=#121318 fill=none
+   #121318  92.60%  1.00:1 on page
+   #34343A   4.84%  1.50:1 on page
+   #90909A   2.20%  5.87:1 on page
+   ink: 13120 pixels; commonest #34343A (8584)  1.50:1 on page
+== webchromium-dark-m6-rest box=914x194 page=#121318 fill=none
+   #121318  92.60%  1.00:1 on page
+   #BAC3FF   4.90% 10.90:1 on page
+   #222C61   2.23%  1.41:1 on page
+   ink: 13128 pixels; commonest #BAC3FF (8680) 10.90:1 on page
+== webchromium-dark-n1-rest box=914x482 page=#121318 fill=#F4FBF8
+   #F4FBF8  76.43% 17.67:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page 17.67:1 on fill
+   #FFFFFF   0.28% 18.55:1 on page  1.05:1 on fill
+   #161D1C   0.28%  1.08:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.13:1 on page  4.28:1 on fill
+   ink: 3089 pixels; commonest #6F7977 (1202)  4.13:1 on page  4.28:1 on fill
+== webchromium-dark-n2-rest box=914x482 page=#121318 fill=#0E1513
+   #0E1513  76.41%  1.00:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page  1.00:1 on fill
+   #DDE4E1   0.29% 14.36:1 on page 14.32:1 on fill
+   #899390   0.27%  5.87:1 on page  5.85:1 on fill
+   #FFFFFF   0.23% 18.55:1 on page 18.50:1 on fill
+   ink: 5979 pixels; commonest #DDE4E1 (1238) 14.36:1 on page 14.32:1 on fill
+== webchromium-dark-n3-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5983 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webchromium-dark-n4-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5983 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webchromium-dark-n5-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5983 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webchromium-dark-n6-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5953 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webchromium-dark-n7-rest box=914x482 page=#121318 fill=#FEF7FF
+   #FEF7FF  76.44% 17.63:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page 17.63:1 on fill
+   #FFFFFF   0.30% 18.55:1 on page  1.05:1 on fill
+   #1D1B20   0.28%  1.09:1 on page 16.23:1 on fill
+   #79747E   0.27%  4.07:1 on page  4.33:1 on fill
+   ink: 3082 pixels; commonest #79747E (1202)  4.07:1 on page  4.33:1 on fill
+== webchromium-dark-nobootstrap-rest: no box
+== webchromium-dark-p0-rest box=914x194 page=#121318 fill=none
+   #121318 100.00%  1.00:1 on page
+   ink: none
+== webchromium-light-a1-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #1B1B21   0.97% 16.30:1 on page
+   ink: 2035 pixels; commonest #1B1B21 (1183) 16.30:1 on page
+== webchromium-light-a2-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #212122   1.09% 15.30:1 on page
+   ink: 2271 pixels; commonest #212122 (1339) 15.30:1 on page
+== webchromium-light-a3-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #FFFFFF   1.60%  1.05:1 on page
+   ink: none
+== webchromium-light-a4-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 2487 pixels; commonest #212122 (1481) 15.30:1 on page
+== webchromium-light-a5-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.11%  1.00:1 on page
+   #212122   1.04% 15.30:1 on page
+   ink: 2176 pixels; commonest #212122 (1269) 15.30:1 on page
+== webchromium-light-a6-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #1B1B21   1.17% 16.30:1 on page
+   ink: 2487 pixels; commonest #1B1B21 (1436) 16.30:1 on page
+== webchromium-light-b1-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #46464F   0.47%  8.88:1 on page
+   ink: 1085 pixels; commonest #46464F (837)  8.88:1 on page
+== webchromium-light-b2-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #000000   0.47% 19.97:1 on page
+   ink: 1089 pixels; commonest #000000 (837) 19.97:1 on page
+== webchromium-light-b3-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #000000   0.70% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== webchromium-light-b4-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #46464F   0.70%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== webchromium-light-b5-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #1B1B21   0.93% 16.30:1 on page
+   ink: 1920 pixels; commonest #1B1B21 (1246) 16.30:1 on page
+== webchromium-light-b6-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== webchromium-light-b7-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.10%  1.00:1 on page
+   #212122   1.68% 15.30:1 on page
+   ink: 2472 pixels; commonest #212122 (2239) 15.30:1 on page
+== webchromium-light-c1-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #000000   1.06% 19.97:1 on page
+   ink: 2335 pixels; commonest #000000 (1297) 19.97:1 on page
+== webchromium-light-c2-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.26%  1.00:1 on page
+   #000000   0.96% 19.97:1 on page
+   ink: 2018 pixels; commonest #000000 (1178) 19.97:1 on page
+== webchromium-light-c3-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webchromium-light-c4-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  96.94%  1.00:1 on page
+   #000000   1.89% 19.97:1 on page
+   ink: 3592 pixels; commonest #000000 (2314) 19.97:1 on page
+== webchromium-light-c5-rest box=914x230 page=#FBF8FF fill=none
+   #FBF8FF  99.35%  1.00:1 on page
+   #515B92   0.43%  6.12:1 on page
+   ink: 1297 pixels; commonest #515B92 (908)  6.12:1 on page
+== webchromium-light-c6-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webchromium-light-c7-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webchromium-light-c8-rest box=914x182 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  51.58%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  45.46%  1.00:1 on page  1.05:1 on fill
+   #000000   1.57% 19.97:1 on page 21.00:1 on fill
+   ink: 4737 pixels; commonest #000000 (2611) 19.97:1 on page 21.00:1 on fill
+== webchromium-light-c9-rest box=914x182 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  54.54%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  45.46%  1.00:1 on page  1.05:1 on fill
+   ink: none
+== webchromium-light-m1-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.36%  1.00:1 on page
+   #46464F   0.62%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== webchromium-light-m2-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.37%  1.00:1 on page
+   #515B92   1.41%  6.12:1 on page
+   ink: 2612 pixels; commonest #515B92 (2492)  6.12:1 on page
+== webchromium-light-m3-rest box=914x170 page=#FBF8FF fill=none
+   #FBF8FF  95.98%  1.00:1 on page
+   #767680   3.26%  4.27:1 on page
+   #515B92   0.22%  6.12:1 on page
+   ink: 6140 pixels; commonest #767680 (5064)  4.27:1 on page
+== webchromium-light-m4-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  96.26%  1.00:1 on page
+   #767680   2.89%  4.27:1 on page
+   #46464F   0.50%  8.88:1 on page
+   ink: 7442 pixels; commonest #767680 (5748)  4.27:1 on page
+== webchromium-light-m5-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #E4E1E9   4.84%  1.23:1 on page
+   #767680   2.20%  4.27:1 on page
+   ink: 13112 pixels; commonest #E4E1E9 (8584)  1.23:1 on page
+== webchromium-light-m6-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #515B92   4.90%  6.12:1 on page
+   #FFFFFF   2.23%  1.05:1 on page
+   ink: 9124 pixels; commonest #515B92 (8688)  6.12:1 on page
+== webchromium-light-n1-rest box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5765 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webchromium-light-n2-rest box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5765 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webchromium-light-n3-rest box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5654 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-light-n4-rest box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5654 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-light-n5-rest box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.41% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #FFFFFF   0.23%  1.05:1 on page 18.55:1 on fill
+   ink: 4947 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-light-n6-rest box=914x482 page=#FBF8FF fill=none
+   #FBF8FF  98.63%  1.00:1 on page
+   #1B1B21   0.28% 16.30:1 on page
+   #767680   0.27%  4.27:1 on page
+   #000000   0.21% 19.97:1 on page
+   ink: 5771 pixels; commonest #1B1B21 (1229) 16.30:1 on page
+== webchromium-light-n7-rest box=914x482 page=#FBF8FF fill=#FEF7FF
+   #FEF7FF  76.43%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #1D1B20   0.28% 16.24:1 on page 16.23:1 on fill
+   #79747E   0.27%  4.33:1 on page  4.33:1 on fill
+   #000000   0.21% 19.97:1 on page 19.96:1 on fill
+   ink: 5758 pixels; commonest #1D1B20 (1229) 16.24:1 on page 16.23:1 on fill
+== webchromium-light-nobootstrap-rest: no box
+== webchromium-light-p0-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== webchromium-live-a1-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #1B1B21   0.97% 16.30:1 on page
+   ink: 2035 pixels; commonest #1B1B21 (1183) 16.30:1 on page
+== webchromium-live-a1-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #1B1B21   0.97% 16.30:1 on page
+   ink: 2035 pixels; commonest #1B1B21 (1183) 16.30:1 on page
+== webchromium-live-a1-dark box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #E4E1E9   1.03% 14.35:1 on page
+   ink: 2162 pixels; commonest #E4E1E9 (1197) 14.35:1 on page
+== webchromium-live-a2-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #212122   1.09% 15.30:1 on page
+   ink: 2271 pixels; commonest #212122 (1339) 15.30:1 on page
+== webchromium-live-a2-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #212122   1.09% 15.30:1 on page
+   ink: 2271 pixels; commonest #212122 (1339) 15.30:1 on page
+== webchromium-live-a2-dark box=914x134 page=#121318 fill=none
+   #121318  98.18%  1.00:1 on page
+   #020303   1.12%  1.11:1 on page
+   ink: 1638 pixels; commonest #020303 (1339)  1.11:1 on page
+== webchromium-live-a4-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 2487 pixels; commonest #212122 (1481) 15.30:1 on page
+== webchromium-live-a4-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 2487 pixels; commonest #212122 (1481) 15.30:1 on page
+== webchromium-live-a4-dark box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #FFFFFF   1.25% 18.55:1 on page
+   ink: 2670 pixels; commonest #FFFFFF (1488) 18.55:1 on page
+== webchromium-live-a5-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.11%  1.00:1 on page
+   #212122   1.04% 15.30:1 on page
+   ink: 2176 pixels; commonest #212122 (1269) 15.30:1 on page
+== webchromium-live-a5-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.11%  1.00:1 on page
+   #212122   1.04% 15.30:1 on page
+   ink: 2176 pixels; commonest #212122 (1269) 15.30:1 on page
+== webchromium-live-a5-dark box=914x134 page=#121318 fill=none
+   #121318  98.33%  1.00:1 on page
+   #020303   1.07%  1.11:1 on page
+   ink: 1539 pixels; commonest #020303 (1269)  1.11:1 on page
+== webchromium-live-a6-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #1B1B21   1.17% 16.30:1 on page
+   ink: 2487 pixels; commonest #1B1B21 (1436) 16.30:1 on page
+== webchromium-live-a6-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #1B1B21   1.17% 16.30:1 on page
+   ink: 2487 pixels; commonest #1B1B21 (1436) 16.30:1 on page
+== webchromium-live-a6-dark box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #E4E1E9   1.23% 14.35:1 on page
+   ink: 2679 pixels; commonest #E4E1E9 (1449) 14.35:1 on page
+== webchromium-live-b1-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #46464F   0.47%  8.88:1 on page
+   ink: 1085 pixels; commonest #46464F (837)  8.88:1 on page
+== webchromium-live-b1-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #46464F   0.47%  8.88:1 on page
+   ink: 1085 pixels; commonest #46464F (837)  8.88:1 on page
+== webchromium-live-b1-dark box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.48% 10.89:1 on page
+   ink: 1110 pixels; commonest #C7C5D0 (837) 10.89:1 on page
+== webchromium-live-b3-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #000000   0.70% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== webchromium-live-b3-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #000000   0.70% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== webchromium-live-b3-dark box=914x194 page=#121318 fill=none
+   #121318  98.94%  1.00:1 on page
+   #000000   0.71%  1.13:1 on page
+   ink: 1572 pixels; commonest #000000 (1246)  1.13:1 on page
+== webchromium-live-b4-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #46464F   0.70%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== webchromium-live-b4-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #46464F   0.70%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== webchromium-live-b4-dark box=914x194 page=#121318 fill=none
+   #121318  98.91%  1.00:1 on page
+   #C7C5D0   0.70% 10.89:1 on page
+   ink: 1920 pixels; commonest #C7C5D0 (1246) 10.89:1 on page
+== webchromium-live-b6-back box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== webchromium-live-b6-before box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== webchromium-live-b6-dark box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #FFFFFF   0.93% 18.55:1 on page
+   ink: 1920 pixels; commonest #FFFFFF (1246) 18.55:1 on page
+== webchromium-live-c1-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #000000   1.06% 19.97:1 on page
+   ink: 2335 pixels; commonest #000000 (1297) 19.97:1 on page
+== webchromium-live-c1-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #000000   1.06% 19.97:1 on page
+   ink: 2335 pixels; commonest #000000 (1297) 19.97:1 on page
+== webchromium-live-c1-dark box=914x134 page=#121318 fill=none
+   #121318  98.15%  1.00:1 on page
+   #000000   1.12%  1.13:1 on page
+   ink: 1760 pixels; commonest #000000 (1297)  1.13:1 on page
+== webchromium-live-c2-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.26%  1.00:1 on page
+   #000000   0.96% 19.97:1 on page
+   ink: 2018 pixels; commonest #000000 (1178) 19.97:1 on page
+== webchromium-live-c2-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.26%  1.00:1 on page
+   #000000   0.96% 19.97:1 on page
+   ink: 2018 pixels; commonest #000000 (1178) 19.97:1 on page
+== webchromium-live-c2-dark box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #FFFFFF   0.99% 18.55:1 on page
+   ink: 2146 pixels; commonest #FFFFFF (1188) 18.55:1 on page
+== webchromium-live-c3-back box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webchromium-live-c3-before box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webchromium-live-c3-dark box=914x206 page=#121318 fill=none
+   #121318  99.20%  1.00:1 on page
+   #FFFFFF   0.53% 18.55:1 on page
+   ink: 1494 pixels; commonest #FFFFFF (942) 18.55:1 on page
+== webchromium-live-m1-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.36%  1.00:1 on page
+   #46464F   0.62%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== webchromium-live-m1-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.36%  1.00:1 on page
+   #46464F   0.62%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== webchromium-live-m1-dark box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.62% 10.89:1 on page
+   ink: 1132 pixels; commonest #C7C5D0 (1096) 10.89:1 on page
+== webchromium-live-m2-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.37%  1.00:1 on page
+   #515B92   1.41%  6.12:1 on page
+   ink: 2612 pixels; commonest #515B92 (2492)  6.12:1 on page
+== webchromium-live-m2-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.37%  1.00:1 on page
+   #515B92   1.41%  6.12:1 on page
+   ink: 2612 pixels; commonest #515B92 (2492)  6.12:1 on page
+== webchromium-live-m2-dark box=914x194 page=#121318 fill=none
+   #121318  98.37%  1.00:1 on page
+   #BAC3FF   1.41% 10.90:1 on page
+   ink: 2896 pixels; commonest #BAC3FF (2492) 10.90:1 on page
+== webchromium-live-m3-back box=914x170 page=#FBF8FF fill=none
+   #FBF8FF  95.98%  1.00:1 on page
+   #767680   3.26%  4.27:1 on page
+   #515B92   0.22%  6.12:1 on page
+   ink: 6140 pixels; commonest #767680 (5064)  4.27:1 on page
+== webchromium-live-m3-before box=914x170 page=#FBF8FF fill=none
+   #FBF8FF  95.98%  1.00:1 on page
+   #767680   3.26%  4.27:1 on page
+   #515B92   0.22%  6.12:1 on page
+   ink: 6140 pixels; commonest #767680 (5064)  4.27:1 on page
+== webchromium-live-m3-dark box=914x170 page=#121318 fill=none
+   #121318  95.96%  1.00:1 on page
+   #90909A   3.26%  5.87:1 on page
+   #BAC3FF   0.22% 10.90:1 on page
+   ink: 6177 pixels; commonest #90909A (5064)  5.87:1 on page
+== webchromium-live-m4-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  96.26%  1.00:1 on page
+   #767680   2.89%  4.27:1 on page
+   #46464F   0.50%  8.88:1 on page
+   ink: 7442 pixels; commonest #767680 (5748)  4.27:1 on page
+== webchromium-live-m4-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  96.26%  1.00:1 on page
+   #767680   2.89%  4.27:1 on page
+   #46464F   0.50%  8.88:1 on page
+   ink: 7442 pixels; commonest #767680 (5748)  4.27:1 on page
+== webchromium-live-m4-dark box=914x218 page=#121318 fill=none
+   #121318  96.24%  1.00:1 on page
+   #90909A   2.89%  5.87:1 on page
+   #C7C5D0   0.51% 10.89:1 on page
+   ink: 7461 pixels; commonest #90909A (5748)  5.87:1 on page
+== webchromium-live-m5-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #E4E1E9   4.84%  1.23:1 on page
+   #767680   2.20%  4.27:1 on page
+   ink: 13112 pixels; commonest #E4E1E9 (8584)  1.23:1 on page
+== webchromium-live-m5-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #E4E1E9   4.84%  1.23:1 on page
+   #767680   2.20%  4.27:1 on page
+   ink: 13112 pixels; commonest #E4E1E9 (8584)  1.23:1 on page
+== webchromium-live-m5-dark box=914x194 page=#121318 fill=none
+   #121318  92.60%  1.00:1 on page
+   #34343A   4.84%  1.50:1 on page
+   #90909A   2.20%  5.87:1 on page
+   ink: 13120 pixels; commonest #34343A (8584)  1.50:1 on page
+== webchromium-live-n1-back box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5765 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webchromium-live-n1-before box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5765 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webchromium-live-n1-dark box=914x482 page=#121318 fill=#F4FBF8
+   #F4FBF8  76.43% 17.67:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page 17.67:1 on fill
+   #FFFFFF   0.28% 18.55:1 on page  1.05:1 on fill
+   #161D1C   0.28%  1.08:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.13:1 on page  4.28:1 on fill
+   ink: 3089 pixels; commonest #6F7977 (1202)  4.13:1 on page  4.28:1 on fill
+== webchromium-live-n2-back box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5765 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webchromium-live-n2-before box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5765 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webchromium-live-n2-dark box=914x482 page=#121318 fill=#0E1513
+   #0E1513  76.41%  1.00:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page  1.00:1 on fill
+   #DDE4E1   0.29% 14.36:1 on page 14.32:1 on fill
+   #899390   0.27%  5.87:1 on page  5.85:1 on fill
+   #FFFFFF   0.23% 18.55:1 on page 18.50:1 on fill
+   ink: 5979 pixels; commonest #DDE4E1 (1238) 14.36:1 on page 14.32:1 on fill
+== webchromium-live-n3-back box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5654 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-live-n3-before box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5654 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-live-n3-dark box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5983 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webchromium-live-n5-back box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.41% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #FFFFFF   0.23%  1.05:1 on page 18.55:1 on fill
+   ink: 4947 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-live-n5-before box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.41% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #FFFFFF   0.23%  1.05:1 on page 18.55:1 on fill
+   ink: 4947 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webchromium-live-n5-dark box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5983 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webwebkit-dark-a1-rest box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #E4E1E9   1.03% 14.35:1 on page
+   ink: 2162 pixels; commonest #E4E1E9 (1197) 14.35:1 on page
+== webwebkit-dark-a2-rest box=914x134 page=#121318 fill=none
+   #121318  98.18%  1.00:1 on page
+   #020303   1.12%  1.11:1 on page
+   ink: 1638 pixels; commonest #020303 (1339)  1.11:1 on page
+== webwebkit-dark-a3-rest box=914x134 page=#121318 fill=none
+   #121318  98.10%  1.00:1 on page
+   #FFFFFF   1.09% 18.55:1 on page
+   ink: 2315 pixels; commonest #FFFFFF (1298) 18.55:1 on page
+== webwebkit-dark-a4-rest box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #FFFFFF   1.25% 18.55:1 on page
+   ink: 2670 pixels; commonest #FFFFFF (1488) 18.55:1 on page
+== webwebkit-dark-a5-rest box=914x134 page=#121318 fill=none
+   #121318  98.09%  1.00:1 on page
+   #FFFFFF   1.07% 18.55:1 on page
+   ink: 2329 pixels; commonest #FFFFFF (1280) 18.55:1 on page
+== webwebkit-dark-a6-rest box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #E4E1E9   1.23% 14.35:1 on page
+   ink: 2679 pixels; commonest #E4E1E9 (1449) 14.35:1 on page
+== webwebkit-dark-b1-rest box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.48% 10.89:1 on page
+   ink: 1110 pixels; commonest #C7C5D0 (837) 10.89:1 on page
+== webwebkit-dark-b2-rest box=914x194 page=#121318 fill=none
+   #121318  99.40%  1.00:1 on page
+   #000000   0.48%  1.13:1 on page
+   ink: 959 pixels; commonest #000000 (837)  1.13:1 on page
+== webwebkit-dark-b3-rest box=914x194 page=#121318 fill=none
+   #121318  98.94%  1.00:1 on page
+   #000000   0.71%  1.13:1 on page
+   ink: 1572 pixels; commonest #000000 (1246)  1.13:1 on page
+== webwebkit-dark-b4-rest box=914x194 page=#121318 fill=none
+   #121318  98.91%  1.00:1 on page
+   #C7C5D0   0.70% 10.89:1 on page
+   ink: 1920 pixels; commonest #C7C5D0 (1246) 10.89:1 on page
+== webwebkit-dark-b5-rest box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #E4E1E9   0.93% 14.35:1 on page
+   ink: 1920 pixels; commonest #E4E1E9 (1246) 14.35:1 on page
+== webwebkit-dark-b6-rest box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #FFFFFF   0.93% 18.55:1 on page
+   ink: 1920 pixels; commonest #FFFFFF (1246) 18.55:1 on page
+== webwebkit-dark-b7-rest box=914x146 page=#121318 fill=none
+   #121318  98.09%  1.00:1 on page
+   #FFFFFF   1.69% 18.55:1 on page
+   ink: 2547 pixels; commonest #FFFFFF (2243) 18.55:1 on page
+== webwebkit-dark-c1-rest box=914x134 page=#121318 fill=none
+   #121318  98.15%  1.00:1 on page
+   #000000   1.12%  1.13:1 on page
+   ink: 1760 pixels; commonest #000000 (1297)  1.13:1 on page
+== webwebkit-dark-c2-rest box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #FFFFFF   0.99% 18.55:1 on page
+   ink: 2146 pixels; commonest #FFFFFF (1188) 18.55:1 on page
+== webwebkit-dark-c3-rest box=914x206 page=#121318 fill=none
+   #121318  99.20%  1.00:1 on page
+   #FFFFFF   0.53% 18.55:1 on page
+   ink: 1494 pixels; commonest #FFFFFF (942) 18.55:1 on page
+== webwebkit-dark-c4-rest box=914x134 page=#121318 fill=none
+   #121318  96.91%  1.00:1 on page
+   #FFFFFF   1.93% 18.55:1 on page
+   ink: 3765 pixels; commonest #FFFFFF (2325) 18.55:1 on page
+== webwebkit-dark-c5-rest box=914x230 page=#121318 fill=none
+   #121318  99.34%  1.00:1 on page
+   #BAC3FF   0.46% 10.90:1 on page
+   ink: 1381 pixels; commonest #BAC3FF (908) 10.90:1 on page
+== webwebkit-dark-c6-rest box=914x206 page=#121318 fill=none
+   #121318  99.24%  1.00:1 on page
+   #000000   0.53%  1.13:1 on page
+   ink: 1165 pixels; commonest #000000 (939)  1.13:1 on page
+== webwebkit-dark-c7-rest box=914x206 page=#121318 fill=none
+   #121318  99.20%  1.00:1 on page
+   #FFFFFF   0.53% 18.55:1 on page
+   ink: 1494 pixels; commonest #FFFFFF (942) 18.55:1 on page
+== webwebkit-dark-c8-rest box=914x182 page=#121318 fill=#000000
+   #000000  51.53%  1.13:1 on page  1.00:1 on fill
+   #121318  45.46%  1.00:1 on page  1.13:1 on fill
+   #FFFFFF   1.63% 18.55:1 on page 21.00:1 on fill
+   ink: 4914 pixels; commonest #FFFFFF (2637) 18.55:1 on page 21.00:1 on fill
+== webwebkit-dark-c9-rest box=914x182 page=#121318 fill=#FFFFFF
+   #FFFFFF  54.54% 18.55:1 on page  1.00:1 on fill
+   #121318  45.46%  1.00:1 on page 18.55:1 on fill
+   ink: none
+== webwebkit-dark-m1-rest box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.62% 10.89:1 on page
+   ink: 1132 pixels; commonest #C7C5D0 (1096) 10.89:1 on page
+== webwebkit-dark-m2-rest box=914x194 page=#121318 fill=none
+   #121318  98.37%  1.00:1 on page
+   #BAC3FF   1.41% 10.90:1 on page
+   ink: 2896 pixels; commonest #BAC3FF (2492) 10.90:1 on page
+== webwebkit-dark-m3-rest box=914x170 page=#121318 fill=none
+   #121318  95.96%  1.00:1 on page
+   #90909A   3.26%  5.87:1 on page
+   #BAC3FF   0.22% 10.90:1 on page
+   ink: 6177 pixels; commonest #90909A (5064)  5.87:1 on page
+== webwebkit-dark-m4-rest box=914x218 page=#121318 fill=none
+   #121318  96.24%  1.00:1 on page
+   #90909A   2.89%  5.87:1 on page
+   #C7C5D0   0.51% 10.89:1 on page
+   ink: 7461 pixels; commonest #90909A (5748)  5.87:1 on page
+== webwebkit-dark-m5-rest box=914x194 page=#121318 fill=none
+   #121318  92.60%  1.00:1 on page
+   #34343A   4.84%  1.50:1 on page
+   #90909A   2.20%  5.87:1 on page
+   ink: 13120 pixels; commonest #34343A (8584)  1.50:1 on page
+== webwebkit-dark-m6-rest box=914x194 page=#121318 fill=none
+   #121318  92.60%  1.00:1 on page
+   #BAC3FF   4.90% 10.90:1 on page
+   #222C61   2.23%  1.41:1 on page
+   ink: 13128 pixels; commonest #BAC3FF (8680) 10.90:1 on page
+== webwebkit-dark-n1-rest box=914x482 page=#121318 fill=#F4FBF8
+   #F4FBF8  76.43% 17.67:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page 17.67:1 on fill
+   #FFFFFF   0.28% 18.55:1 on page  1.05:1 on fill
+   #161D1C   0.28%  1.08:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.13:1 on page  4.28:1 on fill
+   ink: 3087 pixels; commonest #6F7977 (1202)  4.13:1 on page  4.28:1 on fill
+== webwebkit-dark-n2-rest box=914x482 page=#121318 fill=#0E1513
+   #0E1513  76.41%  1.00:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page  1.00:1 on fill
+   #DDE4E1   0.29% 14.36:1 on page 14.32:1 on fill
+   #899390   0.27%  5.87:1 on page  5.85:1 on fill
+   #FFFFFF   0.23% 18.55:1 on page 18.50:1 on fill
+   ink: 5975 pixels; commonest #DDE4E1 (1238) 14.36:1 on page 14.32:1 on fill
+== webwebkit-dark-n3-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5979 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webwebkit-dark-n4-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5979 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webwebkit-dark-n5-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5979 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webwebkit-dark-n6-rest box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5949 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webwebkit-dark-n7-rest box=914x482 page=#121318 fill=#FEF7FF
+   #FEF7FF  76.44% 17.63:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page 17.63:1 on fill
+   #FFFFFF   0.30% 18.55:1 on page  1.05:1 on fill
+   #1D1B20   0.28%  1.09:1 on page 16.23:1 on fill
+   #79747E   0.27%  4.07:1 on page  4.33:1 on fill
+   ink: 3080 pixels; commonest #79747E (1202)  4.07:1 on page  4.33:1 on fill
+== webwebkit-dark-nobootstrap-rest: no box
+== webwebkit-dark-p0-rest box=914x194 page=#121318 fill=none
+   #121318 100.00%  1.00:1 on page
+   ink: none
+== webwebkit-light-a1-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #1B1B21   0.97% 16.30:1 on page
+   ink: 2035 pixels; commonest #1B1B21 (1183) 16.30:1 on page
+== webwebkit-light-a2-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #212122   1.09% 15.30:1 on page
+   ink: 2271 pixels; commonest #212122 (1339) 15.30:1 on page
+== webwebkit-light-a3-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #FFFFFF   1.60%  1.05:1 on page
+   ink: none
+== webwebkit-light-a4-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 2487 pixels; commonest #212122 (1481) 15.30:1 on page
+== webwebkit-light-a5-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.11%  1.00:1 on page
+   #212122   1.04% 15.30:1 on page
+   ink: 2176 pixels; commonest #212122 (1269) 15.30:1 on page
+== webwebkit-light-a6-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #1B1B21   1.17% 16.30:1 on page
+   ink: 2487 pixels; commonest #1B1B21 (1436) 16.30:1 on page
+== webwebkit-light-b1-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #46464F   0.47%  8.88:1 on page
+   ink: 1085 pixels; commonest #46464F (837)  8.88:1 on page
+== webwebkit-light-b2-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #000000   0.47% 19.97:1 on page
+   ink: 1089 pixels; commonest #000000 (837) 19.97:1 on page
+== webwebkit-light-b3-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #000000   0.70% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== webwebkit-light-b4-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #46464F   0.70%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== webwebkit-light-b5-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #1B1B21   0.93% 16.30:1 on page
+   ink: 1920 pixels; commonest #1B1B21 (1246) 16.30:1 on page
+== webwebkit-light-b6-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== webwebkit-light-b7-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.10%  1.00:1 on page
+   #212122   1.68% 15.30:1 on page
+   ink: 2472 pixels; commonest #212122 (2239) 15.30:1 on page
+== webwebkit-light-c1-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #000000   1.06% 19.97:1 on page
+   ink: 2335 pixels; commonest #000000 (1297) 19.97:1 on page
+== webwebkit-light-c2-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.26%  1.00:1 on page
+   #000000   0.96% 19.97:1 on page
+   ink: 2018 pixels; commonest #000000 (1178) 19.97:1 on page
+== webwebkit-light-c3-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webwebkit-light-c4-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  96.94%  1.00:1 on page
+   #000000   1.89% 19.97:1 on page
+   ink: 3592 pixels; commonest #000000 (2314) 19.97:1 on page
+== webwebkit-light-c5-rest box=914x230 page=#FBF8FF fill=none
+   #FBF8FF  99.35%  1.00:1 on page
+   #515B92   0.43%  6.12:1 on page
+   ink: 1297 pixels; commonest #515B92 (908)  6.12:1 on page
+== webwebkit-light-c6-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webwebkit-light-c7-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webwebkit-light-c8-rest box=914x182 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  51.58%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  45.46%  1.00:1 on page  1.05:1 on fill
+   #000000   1.57% 19.97:1 on page 21.00:1 on fill
+   ink: 4737 pixels; commonest #000000 (2611) 19.97:1 on page 21.00:1 on fill
+== webwebkit-light-c9-rest box=914x182 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  54.54%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  45.46%  1.00:1 on page  1.05:1 on fill
+   ink: none
+== webwebkit-light-m1-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.36%  1.00:1 on page
+   #46464F   0.62%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== webwebkit-light-m2-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.37%  1.00:1 on page
+   #515B92   1.41%  6.12:1 on page
+   ink: 2612 pixels; commonest #515B92 (2492)  6.12:1 on page
+== webwebkit-light-m3-rest box=914x170 page=#FBF8FF fill=none
+   #FBF8FF  95.98%  1.00:1 on page
+   #767680   3.26%  4.27:1 on page
+   #515B92   0.22%  6.12:1 on page
+   ink: 6140 pixels; commonest #767680 (5064)  4.27:1 on page
+== webwebkit-light-m4-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  96.26%  1.00:1 on page
+   #767680   2.89%  4.27:1 on page
+   #46464F   0.50%  8.88:1 on page
+   ink: 7442 pixels; commonest #767680 (5748)  4.27:1 on page
+== webwebkit-light-m5-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #E4E1E9   4.84%  1.23:1 on page
+   #767680   2.20%  4.27:1 on page
+   ink: 13112 pixels; commonest #E4E1E9 (8584)  1.23:1 on page
+== webwebkit-light-m6-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #515B92   4.90%  6.12:1 on page
+   #FFFFFF   2.23%  1.05:1 on page
+   ink: 9124 pixels; commonest #515B92 (8688)  6.12:1 on page
+== webwebkit-light-n1-rest box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5763 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webwebkit-light-n2-rest box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5763 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webwebkit-light-n3-rest box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5650 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-light-n4-rest box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5650 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-light-n5-rest box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.41% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #FFFFFF   0.23%  1.05:1 on page 18.55:1 on fill
+   ink: 4943 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-light-n6-rest box=914x482 page=#FBF8FF fill=none
+   #FBF8FF  98.63%  1.00:1 on page
+   #1B1B21   0.28% 16.30:1 on page
+   #767680   0.27%  4.27:1 on page
+   #000000   0.21% 19.97:1 on page
+   ink: 5769 pixels; commonest #1B1B21 (1229) 16.30:1 on page
+== webwebkit-light-n7-rest box=914x482 page=#FBF8FF fill=#FEF7FF
+   #FEF7FF  76.43%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #1D1B20   0.28% 16.24:1 on page 16.23:1 on fill
+   #79747E   0.27%  4.33:1 on page  4.33:1 on fill
+   #000000   0.21% 19.97:1 on page 19.96:1 on fill
+   ink: 5756 pixels; commonest #1D1B20 (1229) 16.24:1 on page 16.23:1 on fill
+== webwebkit-light-nobootstrap-rest: no box
+== webwebkit-light-p0-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== webwebkit-live-a1-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #1B1B21   0.97% 16.30:1 on page
+   ink: 2035 pixels; commonest #1B1B21 (1183) 16.30:1 on page
+== webwebkit-live-a1-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.25%  1.00:1 on page
+   #1B1B21   0.97% 16.30:1 on page
+   ink: 2035 pixels; commonest #1B1B21 (1183) 16.30:1 on page
+== webwebkit-live-a1-dark box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #E4E1E9   1.03% 14.35:1 on page
+   ink: 2162 pixels; commonest #E4E1E9 (1197) 14.35:1 on page
+== webwebkit-live-a2-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #212122   1.09% 15.30:1 on page
+   ink: 2271 pixels; commonest #212122 (1339) 15.30:1 on page
+== webwebkit-live-a2-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #212122   1.09% 15.30:1 on page
+   ink: 2271 pixels; commonest #212122 (1339) 15.30:1 on page
+== webwebkit-live-a2-dark box=914x134 page=#121318 fill=none
+   #121318  98.18%  1.00:1 on page
+   #020303   1.12%  1.11:1 on page
+   ink: 1638 pixels; commonest #020303 (1339)  1.11:1 on page
+== webwebkit-live-a4-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 2487 pixels; commonest #212122 (1481) 15.30:1 on page
+== webwebkit-live-a4-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 2487 pixels; commonest #212122 (1481) 15.30:1 on page
+== webwebkit-live-a4-dark box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #FFFFFF   1.25% 18.55:1 on page
+   ink: 2670 pixels; commonest #FFFFFF (1488) 18.55:1 on page
+== webwebkit-live-a5-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.11%  1.00:1 on page
+   #212122   1.04% 15.30:1 on page
+   ink: 2176 pixels; commonest #212122 (1269) 15.30:1 on page
+== webwebkit-live-a5-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.11%  1.00:1 on page
+   #212122   1.04% 15.30:1 on page
+   ink: 2176 pixels; commonest #212122 (1269) 15.30:1 on page
+== webwebkit-live-a5-dark box=914x134 page=#121318 fill=none
+   #121318  98.33%  1.00:1 on page
+   #020303   1.07%  1.11:1 on page
+   ink: 1539 pixels; commonest #020303 (1269)  1.11:1 on page
+== webwebkit-live-a6-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #1B1B21   1.17% 16.30:1 on page
+   ink: 2487 pixels; commonest #1B1B21 (1436) 16.30:1 on page
+== webwebkit-live-a6-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  97.83%  1.00:1 on page
+   #1B1B21   1.17% 16.30:1 on page
+   ink: 2487 pixels; commonest #1B1B21 (1436) 16.30:1 on page
+== webwebkit-live-a6-dark box=914x134 page=#121318 fill=none
+   #121318  97.81%  1.00:1 on page
+   #E4E1E9   1.23% 14.35:1 on page
+   ink: 2679 pixels; commonest #E4E1E9 (1449) 14.35:1 on page
+== webwebkit-live-b1-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #46464F   0.47%  8.88:1 on page
+   ink: 1085 pixels; commonest #46464F (837)  8.88:1 on page
+== webwebkit-live-b1-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.37%  1.00:1 on page
+   #46464F   0.47%  8.88:1 on page
+   ink: 1085 pixels; commonest #46464F (837)  8.88:1 on page
+== webwebkit-live-b1-dark box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.48% 10.89:1 on page
+   ink: 1110 pixels; commonest #C7C5D0 (837) 10.89:1 on page
+== webwebkit-live-b3-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #000000   0.70% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== webwebkit-live-b3-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #000000   0.70% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== webwebkit-live-b3-dark box=914x194 page=#121318 fill=none
+   #121318  98.94%  1.00:1 on page
+   #000000   0.71%  1.13:1 on page
+   ink: 1572 pixels; commonest #000000 (1246)  1.13:1 on page
+== webwebkit-live-b4-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #46464F   0.70%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== webwebkit-live-b4-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.91%  1.00:1 on page
+   #46464F   0.70%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== webwebkit-live-b4-dark box=914x194 page=#121318 fill=none
+   #121318  98.91%  1.00:1 on page
+   #C7C5D0   0.70% 10.89:1 on page
+   ink: 1920 pixels; commonest #C7C5D0 (1246) 10.89:1 on page
+== webwebkit-live-b6-back box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== webwebkit-live-b6-before box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== webwebkit-live-b6-dark box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #FFFFFF   0.93% 18.55:1 on page
+   ink: 1920 pixels; commonest #FFFFFF (1246) 18.55:1 on page
+== webwebkit-live-c1-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #000000   1.06% 19.97:1 on page
+   ink: 2335 pixels; commonest #000000 (1297) 19.97:1 on page
+== webwebkit-live-c1-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.02%  1.00:1 on page
+   #000000   1.06% 19.97:1 on page
+   ink: 2335 pixels; commonest #000000 (1297) 19.97:1 on page
+== webwebkit-live-c1-dark box=914x134 page=#121318 fill=none
+   #121318  98.15%  1.00:1 on page
+   #000000   1.12%  1.13:1 on page
+   ink: 1760 pixels; commonest #000000 (1297)  1.13:1 on page
+== webwebkit-live-c2-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.26%  1.00:1 on page
+   #000000   0.96% 19.97:1 on page
+   ink: 2018 pixels; commonest #000000 (1178) 19.97:1 on page
+== webwebkit-live-c2-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  98.26%  1.00:1 on page
+   #000000   0.96% 19.97:1 on page
+   ink: 2018 pixels; commonest #000000 (1178) 19.97:1 on page
+== webwebkit-live-c2-dark box=914x134 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #FFFFFF   0.99% 18.55:1 on page
+   ink: 2146 pixels; commonest #FFFFFF (1188) 18.55:1 on page
+== webwebkit-live-c3-back box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webwebkit-live-c3-before box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  99.21%  1.00:1 on page
+   #000000   0.50% 19.97:1 on page
+   ink: 1447 pixels; commonest #000000 (939) 19.97:1 on page
+== webwebkit-live-c3-dark box=914x206 page=#121318 fill=none
+   #121318  99.20%  1.00:1 on page
+   #FFFFFF   0.53% 18.55:1 on page
+   ink: 1494 pixels; commonest #FFFFFF (942) 18.55:1 on page
+== webwebkit-live-m1-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.36%  1.00:1 on page
+   #46464F   0.62%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== webwebkit-live-m1-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  99.36%  1.00:1 on page
+   #46464F   0.62%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== webwebkit-live-m1-dark box=914x194 page=#121318 fill=none
+   #121318  99.36%  1.00:1 on page
+   #C7C5D0   0.62% 10.89:1 on page
+   ink: 1132 pixels; commonest #C7C5D0 (1096) 10.89:1 on page
+== webwebkit-live-m2-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.37%  1.00:1 on page
+   #515B92   1.41%  6.12:1 on page
+   ink: 2612 pixels; commonest #515B92 (2492)  6.12:1 on page
+== webwebkit-live-m2-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  98.37%  1.00:1 on page
+   #515B92   1.41%  6.12:1 on page
+   ink: 2612 pixels; commonest #515B92 (2492)  6.12:1 on page
+== webwebkit-live-m2-dark box=914x194 page=#121318 fill=none
+   #121318  98.37%  1.00:1 on page
+   #BAC3FF   1.41% 10.90:1 on page
+   ink: 2896 pixels; commonest #BAC3FF (2492) 10.90:1 on page
+== webwebkit-live-m3-back box=914x170 page=#FBF8FF fill=none
+   #FBF8FF  95.98%  1.00:1 on page
+   #767680   3.26%  4.27:1 on page
+   #515B92   0.22%  6.12:1 on page
+   ink: 6140 pixels; commonest #767680 (5064)  4.27:1 on page
+== webwebkit-live-m3-before box=914x170 page=#FBF8FF fill=none
+   #FBF8FF  95.98%  1.00:1 on page
+   #767680   3.26%  4.27:1 on page
+   #515B92   0.22%  6.12:1 on page
+   ink: 6140 pixels; commonest #767680 (5064)  4.27:1 on page
+== webwebkit-live-m3-dark box=914x170 page=#121318 fill=none
+   #121318  95.96%  1.00:1 on page
+   #90909A   3.26%  5.87:1 on page
+   #BAC3FF   0.22% 10.90:1 on page
+   ink: 6177 pixels; commonest #90909A (5064)  5.87:1 on page
+== webwebkit-live-m4-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  96.26%  1.00:1 on page
+   #767680   2.89%  4.27:1 on page
+   #46464F   0.50%  8.88:1 on page
+   ink: 7442 pixels; commonest #767680 (5748)  4.27:1 on page
+== webwebkit-live-m4-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  96.26%  1.00:1 on page
+   #767680   2.89%  4.27:1 on page
+   #46464F   0.50%  8.88:1 on page
+   ink: 7442 pixels; commonest #767680 (5748)  4.27:1 on page
+== webwebkit-live-m4-dark box=914x218 page=#121318 fill=none
+   #121318  96.24%  1.00:1 on page
+   #90909A   2.89%  5.87:1 on page
+   #C7C5D0   0.51% 10.89:1 on page
+   ink: 7461 pixels; commonest #90909A (5748)  5.87:1 on page
+== webwebkit-live-m5-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #E4E1E9   4.84%  1.23:1 on page
+   #767680   2.20%  4.27:1 on page
+   ink: 13112 pixels; commonest #E4E1E9 (8584)  1.23:1 on page
+== webwebkit-live-m5-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF  92.60%  1.00:1 on page
+   #E4E1E9   4.84%  1.23:1 on page
+   #767680   2.20%  4.27:1 on page
+   ink: 13112 pixels; commonest #E4E1E9 (8584)  1.23:1 on page
+== webwebkit-live-m5-dark box=914x194 page=#121318 fill=none
+   #121318  92.60%  1.00:1 on page
+   #34343A   4.84%  1.50:1 on page
+   #90909A   2.20%  5.87:1 on page
+   ink: 13120 pixels; commonest #34343A (8584)  1.50:1 on page
+== webwebkit-live-n1-back box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5763 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webwebkit-live-n1-before box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5763 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webwebkit-live-n1-dark box=914x482 page=#121318 fill=#F4FBF8
+   #F4FBF8  76.43% 17.67:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page 17.67:1 on fill
+   #FFFFFF   0.28% 18.55:1 on page  1.05:1 on fill
+   #161D1C   0.28%  1.08:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.13:1 on page  4.28:1 on fill
+   ink: 3087 pixels; commonest #6F7977 (1202)  4.13:1 on page  4.28:1 on fill
+== webwebkit-live-n2-back box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5763 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webwebkit-live-n2-before box=914x482 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  76.42%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page  1.00:1 on fill
+   #161D1C   0.28% 16.28:1 on page 16.31:1 on fill
+   #6F7977   0.27%  4.27:1 on page  4.28:1 on fill
+   #000000   0.21% 19.97:1 on page 20.00:1 on fill
+   ink: 5763 pixels; commonest #161D1C (1229) 16.28:1 on page 16.31:1 on fill
+== webwebkit-live-n2-dark box=914x482 page=#121318 fill=#0E1513
+   #0E1513  76.41%  1.00:1 on page  1.00:1 on fill
+   #121318  22.21%  1.00:1 on page  1.00:1 on fill
+   #DDE4E1   0.29% 14.36:1 on page 14.32:1 on fill
+   #899390   0.27%  5.87:1 on page  5.85:1 on fill
+   #FFFFFF   0.23% 18.55:1 on page 18.50:1 on fill
+   ink: 5975 pixels; commonest #DDE4E1 (1238) 14.36:1 on page 14.32:1 on fill
+== webwebkit-live-n3-back box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5650 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-live-n3-before box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.43% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #000000   0.23% 19.97:1 on page  1.13:1 on fill
+   ink: 5650 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-live-n3-dark box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5979 pixels; commonest #E4E1E9 (1238) 14.35:1 on page
+== webwebkit-live-n5-back box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.41% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #FFFFFF   0.23%  1.05:1 on page 18.55:1 on fill
+   ink: 4943 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-live-n5-before box=914x482 page=#FBF8FF fill=#121318
+   #121318  76.41% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  22.21%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   0.29%  1.23:1 on page 14.35:1 on fill
+   #90909A   0.27%  3.01:1 on page  5.87:1 on fill
+   #FFFFFF   0.23%  1.05:1 on page 18.55:1 on fill
+   ink: 4943 pixels; commonest #E4E1E9 (1238)  1.23:1 on page 14.35:1 on fill
+== webwebkit-live-n5-dark box=914x482 page=#121318 fill=none
+   #121318  98.62%  1.00:1 on page
+   #E4E1E9   0.29% 14.35:1 on page
+   #90909A   0.27%  5.87:1 on page
+   #FFFFFF   0.23% 18.55:1 on page
+   ink: 5979 pixels; commonest #E4E1E9 (1238) 14.35:1 on page

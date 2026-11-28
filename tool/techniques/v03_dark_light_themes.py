@@ -1,0 +1,128 @@
+"""Evidence tool registration for V03 Dark and light themes.
+
+Read by tool/evidence_common.py, which says what each name means."""
+
+ID = "V03"
+TITLE = "V03 Dark and light themes"
+ANDROID_TEST = "V03DarkLightThemesTest"
+IOS_TEST = "V03DarkLightThemesUITests"
+WEB_VO_SPEC = "v03_dark_light_themes_vo.spec.js"
+
+# A colour is drawn, not spoken: no defect of V03 is heard. The rows record
+# what each example's texts and picture say, so that the transcripts show
+# each bad example read as its good counterpart: bad-hard-coded as
+# good-material, bad-unresolved as good-cupertino, bad-image as
+# good-tinted-image, bad-forced-light and bad-half-theme as
+# good-section-theme.
+#
+# Every row is a whole-utterance row ("== A / B" in tool/talkback.py's
+# said()): the row's utterances must be exactly these, in this order, and
+# nothing else; TalkBack's usage hint "Double-tap to activate" is allowed
+# once at the end, and no part here has one. Written from what TalkBack said
+# in the first walk (docs/evidence/probes/v03/talkback-android-round1.md.txt).
+
+
+def _whole(*utterances):
+    return ([f"== {' / '.join(utterances)}"], [])
+
+
+def _backup(slug):
+    return {
+        f"v03-{slug}-status": _whole("Your files are backed up."),
+        f"v03-{slug}-time": _whole("Last backup: today"),
+    }
+
+
+def _wifi(slug):
+    return {
+        f"v03-{slug}-tile": _whole("Wi-Fi"),
+        f"v03-{slug}-line": _whole("Connected to Home."),
+    }
+
+
+def _file(slug):
+    return {
+        f"v03-{slug}-picture": _whole("Uploaded", "Image"),
+        f"v03-{slug}-file": _whole("report.pdf"),
+    }
+
+
+# tool/talkback.py: identifier -> (phrases that must be spoken, phrases that
+# must not be). The walk (V03DarkLightThemesTest.talkBackWalk) moves
+# TalkBack focus to each part of each example in turn, in light mode. Each
+# walk is judged whole (V03 is in tool/talkback.py's STRICT set).
+TALKBACK_EXPECT = {
+    **_backup("good-material"),
+    **_wifi("good-cupertino"),
+    **_file("good-tinted-image"),
+    "v03-good-section-theme-text": _whole("Teal section"),
+    "v03-good-section-theme-tile": _whole("Wi-Fi"),
+    # Read as good-material's: the fixed colour is not heard.
+    **_backup("bad-hard-coded"),
+    # Read as good-cupertino's: the unresolved colour is not heard.
+    **_wifi("bad-unresolved"),
+    # Read as good-tinted-image's: the black picture is not heard.
+    **_file("bad-image"),
+    # Read as good-section-theme's text: the light section is not heard.
+    "v03-bad-forced-light-text": _whole("Teal section"),
+    # Read as good-section-theme's: the white title is not heard.
+    "v03-bad-half-theme-text": _whole("Teal section"),
+    "v03-bad-half-theme-tile": _whole("Wi-Fi"),
+}
+
+# tool/talkback.py: how the speech was captured.
+TALKBACK_METHOD = (
+    "TalkBack focus moved by ACTION_ACCESSIBILITY_FOCUS to each text and picture of each example "
+    "in turn, five seconds each, with the device in light mode, set and put back; speech read "
+    "from TalkBack's verbose log. Each walk is judged whole: a wrong reading fails for good, and "
+    "only a walk shown to be incomplete is walked again, up to three walks. Every row is judged "
+    "as whole utterances, exactly those heard and in their order (\"== A / B\"), the usage hint "
+    "allowed once at the end. A colour is not spoken: the rows record what each part is to "
+    "TalkBack, and the contrast in light and dark is measured from the Android tree test's "
+    "screenshots"
+)
+
+# tool/voiceover_ios.py: (how the speech was captured, heading of the
+# transcript column).
+VOICEOVER_IOS_METHOD = (
+    "VoiceOver's state read first (`isEnabled`) and put back after, checked, "
+    "from a checked off baseline (V03VoiceOverState, a copy of V12's); the "
+    "simulator in light mode, set and put back, checked; then "
+    "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
+    "end (V03Walk, a copy of S16's S16Walk): a stop read twice in a row in "
+    "the middle of the walk fails, and the last utterance read again twice is "
+    "the end only when one move back then reads the stop before it and one "
+    "move forward the last again; the walk must first read this example's "
+    "own title, description and, for a bad example, its defect, then the "
+    "\"Example\" heading, and after it exactly the expected stops. A walk "
+    "that does not reach the end fails, and every expected utterance is "
+    "under 64 characters (a test refuses a longer one). A colour is not "
+    "spoken: these rows record what each example's texts and picture say, "
+    "not its defect",
+    "Spoken, in swipe order",
+)
+
+# tool/voiceover_web.py: how the speech was captured.
+VOICEOVER_WEB_METHOD = (
+    "VoiceOver started and stopped inside V03's own fixture (V12's, copied: the Mac's VoiceOver "
+    "state read with `pgrep -x VoiceOver` before and after, put back if it differs, and checked); "
+    "focus the Back button and capture VoiceOver's last phrase and its cursor's position there "
+    "(the walk's start row), then `voiceOver.next()` to the end of the screen, capturing both "
+    "over AppleScript after every move (collectWalk, web_tests/vo/v03_vo_walks.js, a copy of "
+    "S16's). A move that changes the position, or that speaks a non-empty phrase other than the "
+    "stop before it (or than the start, before the first stop), is a stop. A move that does "
+    "neither is kept: one followed by a move on is an unresolved read, a gap after the stop "
+    "before it, and is listed on the walk's unresolved row; two in a row are the end only when a "
+    "move back then reads the stop before the last, not empty, at another position, and a move "
+    "forward the last again at its position, both on the walk's end row; a failed witness is "
+    "wrong for good. Every walk is judged whole (judgeWalk): the title, the description, a bad "
+    "example's defect, the \"Example\" heading, and the expected list after it, each in its "
+    "place; a wrong stop always wins, across a gap the next stop must be the next expected one "
+    "or the one after it, and a walk that ran out of moves is wrong. Only a walk with no wrong "
+    "stop and a gap, or a stop read as an empty phrase, is walked again, up to three walks, each "
+    "its own row (`-walk-<n>`), and it never passes. VoiceOver's own help message (\"You are "
+    "currently on ...\" or \"in ...\") is left out only at the position of the stop before it, "
+    "whose reading speaks the role the help names. No runner retries. The browser's colour "
+    "scheme is Playwright's default, light. VoiceOver's last phrase is text: a colour is not in "
+    "it, so what is judged is the words and the stops, not the contrast"
+)
