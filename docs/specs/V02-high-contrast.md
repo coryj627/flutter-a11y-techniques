@@ -26,8 +26,9 @@ and dark and in every state.
 | --- | --- | --- |
 | Applies | Applies | Limitation |
 
-Proposed by the engineer; the principal decides (section 5, "Decisions
-for the principal").
+The principal's decision of 2026-12-03 (the owner may overrule): web a
+limitation citing FL-501 and FL-521, Android and iOS apply (section 5,
+"Decisions").
 
 - **Android, applies.** The contrast level of Android 14 and later (the
   secure setting `contrast_level`) reaches the app as
@@ -51,7 +52,7 @@ for the principal").
   ([FL-521](../flutter-limitations.md#fl-521)). Both good examples answer
   forced colours, measured in Chromium (section 7). By the owner's rule of
   2026-11-23, R1 not met with no documented parameter that meets it makes
-  the platform a limitation; the principal decides.
+  the platform a limitation, as the principal decided.
 
 Neither good example is flagged a custom solution; `good-material` is
 borderline (section 5).
@@ -198,32 +199,38 @@ error. Its positive control is the same hover without the request (8.90:1
 light, 14.36:1 dark) and the same field at rest with it (13.32:1 and
 16.28:1).
 
-### Decisions for the principal
+### Decisions
 
-1. **The web's status.** Proposed: limitation (section 2), citing [FL-501](../flutter-limitations.md#fl-501)
-   and FL-521. Both good examples answer forced colours in Chromium; the
-   gap is the request made with `prefers-contrast` alone, which reaches no
-   app, and forced colours' own palette, which no documented parameter
-   takes reliably. This is the brief's case of a limitation with no
-   workaround on a platform.
-2. **`good-material` is borderline in the register.** It uses only
-   documented parameters, but the theme choice is `MaterialApp`'s, made by
-   hand round one example because the shared `MaterialApp` has none. The
-   alternative is a change to `lib/app/app.dart` (shared, not made here):
-   `highContrastTheme` and `highContrastDarkTheme` from
-   `ColorScheme.fromSeed(seedColor: Colors.indigo, contrastLevel: 1.0)`.
-   Every screen of the catalog would then answer the request, and
-   `good-material` would be the form under the app's own themes; the bad
-   example would need a `Theme` of its own to ignore it. Not done: it
-   changes every technique's screens under the request.
-3. **Android's medium contrast level** is told as high
-   ([FL-520](../flutter-limitations.md#fl-520)): the app cannot give the
-   medium level its own scheme. Recorded as a limitation; Android is still
-   proposed as applies, since the request is answered.
+The principal's decisions of 2026-12-03, on the engineer's proposals
+(recorded as the principal's; the owner may overrule):
+
+1. **The web's status: limitation**, citing [FL-501](../flutter-limitations.md#fl-501)
+   and [FL-521](../flutter-limitations.md#fl-521); Android and iOS apply.
+   Both good examples answer forced colours in Chromium; the gap is the
+   request made with `prefers-contrast` alone, which reaches no app, and
+   forced colours' own palette, which no documented parameter takes
+   reliably.
+2. **`good-material` stays as built**, with documented parameters only
+   (`MediaQuery.highContrastOf`, `Theme`, `ColorScheme.fromSeed(contrastLevel:)`),
+   and is registered as the register's rule judges it: borderline, because
+   the theme choice is what `MaterialApp.highContrastTheme` does for a
+   whole app, made by hand round one example. A real app sets
+   `MaterialApp.highContrastTheme` and `highContrastDarkTheme` once, and
+   every screen answers the request; this catalog's shared `MaterialApp`
+   (`lib/app/app.dart`) has neither. Whether it gets them is a question
+   for the owner (section 8); it is not changed here. Had it them,
+   `good-material` would be the form under the app's own themes, and the
+   bad example would need a `Theme` of its own to ignore them.
+3. **Android stays "applies"** with its medium contrast level told as
+   high ([FL-520](../flutter-limitations.md#fl-520)): the app cannot give
+   the medium level its own scheme, but the request is answered.
 4. **The web VoiceOver judge is V01's**, S16's walk with the S08 to S12
    update and V01's text-field rules, not S16's alone, because every V02
    screen has a field whose element changes with VoiceOver's focus
-   (section 6).
+   (section 6), on the conditions V01 got: only the stops marked as
+   fields in `EXPECTED_STOPS` get the field rules; regressions show that
+   every other stop gets none of the leniency; and section 6 says what
+   those rows no longer prove.
 
 Taken from decisions already made (recorded as the principal's): a
 trailing "end of group", which VoiceOver sometimes announces after an
@@ -302,7 +309,7 @@ the other states. Added here:
 | L3 iOS | The request by Increase Contrast, the simulator's own Settings switch driven by XCUITest (V12's): read first, a teardown block registered at once that puts it back and checks it, the off baseline set and checked; each turn checked on the switch, tapped until it reads as wanted, at most four times. Light and dark by `XCUIDevice.appearance`, checked on the page's colour and put back (V01's). Each example's elements: the field a text field whose label starts "Email", one such element, the button "Send". Pixels from `XCUIScreen` screenshots in sRGB: every example measured with the switch off and then on, light and dark, opened afresh after each turn, with the widget tests' assertions; the two that ignore it within 2 in each channel, with the good example of its kind, measured in the same run, changed. With the switch on: each good example's field focused by Tab with no modifier (`hasKeyboardFocus` the witness), its texts 7:1 or more in two screenshots 600 ms apart, and the focused edge 3:1 or more |
 | L4 TalkBack | Each text and control of each example in turn, at the standard contrast level and in light mode, every row a whole utterance (`== A / B / C`), each walk judged whole (`walk_strictly`); the committed transcript read walk by walk (S17's rule, 2026-12-03): exactly one "Result: PASS", the last walk right on its own and every earlier one incomplete on its own, no row taken from another walk, with regressions (three incomplete walks each missing another row, a failed result with every row right, a wrong walk then a right one, no result line, among others); mutation tests in `tool/test_talkback.py` (`V02WholeUtterances`: speech said twice, an added role, a wrong word, each sibling's label, each field with another's name or a button's or a toggle's hint) |
 | L4 VoiceOver iOS | Increase Contrast not touched (the examples' nodes and words are the same with and without it, the widget tests' semantics group; reading the switch first failed once in the simulator's Settings app, which skipped the walk; the evidence run reads it with `simctl` before and after), and VoiceOver's state read first and put back after, checked (V12's `V12VoiceOverState`, copied as `V02VoiceOverState.swift` with every name prefixed): every utterance from the top of the screen to its end (V02Walk, V01's copy of S16's walk, with V12's state handling and a judge that refuses an expected utterance of 64 characters or more): the screen's own stops, then exactly the example's. Made-up walks test the judge and the collector |
-| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Not valid( Required)? edit text$` for the field in error. The expected lists are predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). `judgeTranscript` also requires exactly one result line, a pass as `tool/voiceover_web.py` writes it, counting one passed test for every browser and example, and nothing failed or flaky: a recording whose walks completed but whose VoiceOver cleanup failed is written "Result: FAIL" and fails the committed-recording test (the coordinator's rule of 2026-11-28; regressions: no result line, FAIL with every walk complete, the line twice, a pass and a fail, a count one short, a flaky test, a pass with no summary). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. A trailing "end of group" (the principal's decision of 2026-12-03, S17's rule): on the examples whose last element is inside a `role="group"` element on the web, which the tree spec measures to be all five (`GROUP_END_EXAMPLES`), the walk may read one final stop "end of group" after the last expected one, with the end witness reading the last expected stop back at exactly its recorded position and "end of group" forward; it is recorded and not judged. Still wrong for good: any other phrase after the last expected stop, "end of group" twice, mid-walk, with the last expected stop missing, on an unmarked example, help text in its place, or a witness at another position or with another phrase; `judgeTranscript` applies the same from the rows, with regressions for the judge, the collector, the retry loop and the transcript judge. What such a row no longer proves: whether VoiceOver announces leaving the group. The committed transcript is judged again from its rows by a test that is never skipped |
+| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Not valid( Required)? edit text$` for the field in error. What a field row no longer proves: how many times VoiceOver reads "Required" at the field, and which of the field's forms (with focus or without) it read there; every other stop is judged exactly, which a regression checks for every unmarked stop of every example. The expected lists are predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). `judgeTranscript` also requires exactly one result line, a pass as `tool/voiceover_web.py` writes it, counting one passed test for every browser and example, and nothing failed or flaky: a recording whose walks completed but whose VoiceOver cleanup failed is written "Result: FAIL" and fails the committed-recording test (the coordinator's rule of 2026-11-28; regressions: no result line, FAIL with every walk complete, the line twice, a pass and a fail, a count one short, a flaky test, a pass with no summary). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. A trailing "end of group" (the principal's decision of 2026-12-03, S17's rule): on the examples whose last element is inside a `role="group"` element on the web, which the tree spec measures to be all five (`GROUP_END_EXAMPLES`), the walk may read one final stop "end of group" after the last expected one, with the end witness reading the last expected stop back at exactly its recorded position and "end of group" forward; it is recorded and not judged. Still wrong for good: any other phrase after the last expected stop, "end of group" twice, mid-walk, with the last expected stop missing, on an unmarked example, help text in its place, or a witness at another position or with another phrase; `judgeTranscript` applies the same from the rows, with regressions for the judge, the collector, the retry loop and the transcript judge. What such a row no longer proves: whether VoiceOver announces leaving the group. The committed transcript is judged again from its rows by a test that is never skipped |
 
 What the tests skip or cannot see, and what each gives up:
 
@@ -493,8 +500,10 @@ Increase Contrast on a device (measured in the widget tests and Chromium).
   chosen only when the platform is dark and asks for more contrast; a
   `themeMode` of dark without a dark platform uses it too (source read,
   `_themeBuilder`).
-- **The shared app** (`lib/app/app.dart`): no high-contrast theme, so
-  no catalog screen answers the request (section 5, decision 2).
+- **The owner** (a question, not a change): whether the shared app
+  (`lib/app/app.dart`) gets `highContrastTheme` and
+  `highContrastDarkTheme`, so that every catalog screen answers the
+  request, as a real app would (section 5, decision 2).
 - **Material components with error states**: FL-522 is in
   `InputDecorator`'s defaults; any technique that shows a field in error
   under a raised contrast level meets it.

@@ -1895,6 +1895,23 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
     expect(cf).toBe(headingAt(cup) + 1);
   });
 
+  // V01's condition, kept here (the principal's decision for V02,
+  // 2026-12-03): only stops marked as fields in EXPECTED_STOPS get the
+  // field rules; every other stop of every example is judged exactly.
+  test('only the marked field stops get the field rules; every other stop is judged exactly', () => {
+    for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
+      const fields = expected.filter(isMarkedField);
+      expect(fields.length, `${slug}: one marked field`).toBe(1);
+      for (const entry of [...screenStops(slug), EXAMPLE_HEADING, ...expected].filter((e) => !isMarkedField(e))) {
+        const words = readingOf(entry);
+        expect(matchesStop(words, entry), `${slug}: "${words}" exactly`).toBe(true);
+        for (const near of [`${words} Required`, `${words} ${words}`, words.toLowerCase() === words ? `${words}.` : words.toLowerCase(), 'Email edit text', '']) {
+          expect(matchesStop(near, entry), `${slug}: "${near}" for "${words}"`).toBe(false);
+        }
+      }
+    }
+  });
+
   test('judgeWalk takes a re-read only of a field, at exactly its recorded position', () => {
     const judge = (slug, rereads, { positions = allOf(slug).map((_, i) => P(i)), gaps = [] } = {}) => judgeWalk(
       allOf(slug).map(readingOf), true, EXPECTED_STOPS[slug], screenStops(slug), positions, gaps, rereads).verdict;
