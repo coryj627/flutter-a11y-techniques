@@ -131,3 +131,7 @@ any app until it was shut down and booted again (rounds 2 and 3, above).
   now waits.
 - `ios_tests.txt`: the iOS tests' measures and results, from the evidence
   run.
+- `web_tests_solid.txt`: the web tree spec again, on 2026-12-03, after its
+  measures took a text's and the picture's colour from solid parts only
+  (for CI's Linux renderer; spec, section 6): every figure as before, and
+  its one failure the same, the transcript not yet recorded.

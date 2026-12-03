@@ -29,8 +29,9 @@ import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { byId, technique } from './support/techniques.js';
 import {
-  BROWSERS, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, startRow,
-  judgeTranscript, runWalks, screenStops, spokenRole, transcriptRow, unresolvedRow, VO_HELP,
+  BROWSERS, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, RECORDED_TESTS, TRANSCRIPT_ROWS, collectWalk, endRow, helpRole,
+  judgeCollectedWalk, judgeExampleWalk, judgeTranscript, judgeWalk, positionsRow, resultProblems, runWalks, screenStops,
+  spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, witnessBackHolds,
 } from './vo/v03_vo_walks.js';
 import { voiceOverRunning, withVoiceOverState } from './vo/v03_vo_state.js';
 
@@ -139,10 +140,12 @@ async function rectOf(locator) {
  * text's rectangle in the screenshot's pixels. For each column the colours
  * round the text are the pixels 6 above the box and 6 below it; a pixel of
  * the box that differs from both by more than `over` (12) in some channel
- * is a text pixel; the text's colour is the commonest text pixel; and the
- * contrast is the lowest, over every column with a pixel of exactly that
- * colour, of the text's colour against either colour round it there. More
- * than 20 text pixels are required. A text within 12 of what is round it is
+ * is a text pixel; the text's colour is the commonest colour of the solid
+ * parts of the text (solidColour, below: the web's departure from V01's
+ * commonest text pixel, for CI's Linux renderer); and the contrast is the
+ * lowest, over every column with a pixel of exactly that colour, of the
+ * text's colour against either colour round it there. More than 20 text
+ * pixels, and more than 10 solid ones, are required. A text within 12 of what is round it is
  * not seen at 12: bad-half-theme's white title on its light section is
  * measured with `over` at 2 (the spec, section 6).
  */
@@ -151,23 +154,24 @@ function textContrast(s, box, { over = 12 } = {}) {
   const t = Math.floor(box.top), b = Math.ceil(box.bottom) - 1;
   const above = t - 6, below = b + 6;
   expect(above >= 0 && below < s.height, `box off the screen: ${JSON.stringify(box)}`).toBe(true);
-  const counts = new Map();
   let textPixels = 0;
   for (let x = l; x <= r; x++) {
     const up = s.at(x, above), down = s.at(x, below);
     for (let y = t; y <= b; y++) {
       const c = s.at(x, y);
-      if (diff(c, up) > over && diff(c, down) > over) {
-        textPixels++;
-        counts.set(c, (counts.get(c) ?? 0) + 1);
-      }
+      if (diff(c, up) > over && diff(c, down) > over) textPixels++;
     }
   }
   expect(textPixels, `no text found in ${JSON.stringify(box)}`).toBeGreaterThan(20);
-  // The commonest; of two as common, the first met (the Map keeps the order
-  // the pixels were met in), as the widget tests' reduce keeps the first.
-  let colour = 0, most = -1;
-  for (const [c, n] of counts) if (n > most) { colour = c; most = n; }
+  // On the web the text's colour is taken from solid parts of the letters
+  // only (solidColour): CI's web job runs on Linux, whose font rendering
+  // differs from the Mac's, and only a solid area's colour is the text's
+  // own on both.
+  const { colour, most, solid } = solidColour(s, l, t, r, b, (x, y) => {
+    const c = s.at(x, y);
+    return diff(c, s.at(x, above)) > over && diff(c, s.at(x, below)) > over;
+  });
+  expect(solid, `no solid part of the text in ${JSON.stringify(box)}`).toBeGreaterThan(10);
   let lowest = Infinity, under = 0;
   for (let x = l; x <= r; x++) {
     let has = false;
@@ -180,32 +184,59 @@ function textContrast(s, box, { over = 12 } = {}) {
   }
   return {
     colour, lowest, under, textPixels, core: most,
-    text: `text ${hex(colour)}, lowest ${lowest.toFixed(2)}:1 over ${hex(under)} (${most} of ${textPixels} pixels the text colour)`,
+    text: `text ${hex(colour)}, lowest ${lowest.toFixed(2)}:1 over ${hex(under)} (${most} solid of ${textPixels} pixels the text colour)`,
   };
 }
 
 /**
- * The picture measure (_picture in the widget tests): the picture's colour
- * is the commonest colour in its rectangle `box` (pixels) that differs by
- * more than 12 in some channel from the colour round it, the pixel 6 to its
- * left at its vertical middle; its contrast is against that colour. More
- * than 20 such pixels are required.
+ * The colour of the solid parts of what `isInk(x, y)` marks in the
+ * rectangle from (l, t) to (r, b), inclusive: the commonest colour among
+ * the pixels that are the top left of a 2 by 2 block of one colour, all
+ * four marked. Anti-aliased edges, whose shades depend on the font
+ * renderer, are not solid; a letter's stroke at a scale factor of 3 is.
+ * Of two as common, the first met. Returns the colour, how many solid
+ * pixels have it, and how many solid pixels there are.
+ */
+function solidColour(s, l, t, r, b, isInk) {
+  const counts = new Map();
+  let solid = 0;
+  for (let x = l; x < r; x++) {
+    for (let y = t; y < b; y++) {
+      const c = s.at(x, y);
+      if (!isInk(x, y) || !isInk(x + 1, y) || !isInk(x, y + 1) || !isInk(x + 1, y + 1)) continue;
+      if (s.at(x + 1, y) !== c || s.at(x, y + 1) !== c || s.at(x + 1, y + 1) !== c) continue;
+      solid++;
+      counts.set(c, (counts.get(c) ?? 0) + 1);
+    }
+  }
+  let colour = 0, most = -1;
+  for (const [c, n] of counts) if (n > most) { colour = c; most = n; }
+  return { colour, most, solid };
+}
+
+/**
+ * The picture measure (_picture in the widget tests): the picture's pixels
+ * are those of its rectangle `box` (pixels) that differ by more than 12 in
+ * some channel from the colour round it, the pixel 6 to its left at its
+ * vertical middle; its colour is the commonest of their solid parts
+ * (solidColour); its contrast is against the colour round it. More than 20
+ * picture pixels, and more than 10 solid ones, are required.
  */
 function pictureContrast(s, box) {
   const round = s.at(Math.floor(box.left) - 6, Math.round((box.top + box.bottom) / 2));
-  const counts = new Map();
   let n = 0;
   for (let y = Math.floor(box.top); y < Math.ceil(box.bottom); y++) {
     for (let x = Math.floor(box.left); x < Math.ceil(box.right); x++) {
-      const c = s.at(x, y);
-      if (diff(c, round) > 12) { n++; counts.set(c, (counts.get(c) ?? 0) + 1); }
+      if (diff(s.at(x, y), round) > 12) n++;
     }
   }
   expect(n, `no picture found in ${JSON.stringify(box)}`).toBeGreaterThan(20);
-  let colour = 0, most = -1;
-  for (const [c, k] of counts) if (k > most) { colour = c; most = k; }
+  // Its colour from its solid parts only (solidColour), as for a text.
+  const l = Math.floor(box.left), t = Math.floor(box.top), r = Math.ceil(box.right) - 1, b = Math.ceil(box.bottom) - 1;
+  const { colour, most, solid } = solidColour(s, l, t, r, b, (x, y) => diff(s.at(x, y), round) > 12);
+  expect(solid, `no solid part of the picture in ${JSON.stringify(box)}`).toBeGreaterThan(10);
   const q = ratio(colour, round);
-  return { colour, lowest: q, under: round, text: `picture ${hex(colour)}, ${q.toFixed(2)}:1 over ${hex(round)} (${most} of ${n} pixels the picture colour)` };
+  return { colour, lowest: q, under: round, text: `picture ${hex(colour)}, ${q.toFixed(2)}:1 over ${hex(round)} (${most} solid of ${n} pixels the picture colour)` };
 }
 
 /** The commonest colour of `region` (pixels, right and bottom excluded). */
@@ -473,6 +504,27 @@ test.describe('the measure', () => {
     expect(m.lowest).toBeCloseTo(ratio(0xffffff, 0xf4fbf8), 4);
   });
 
+  test('the text\'s colour is its solid parts\', not its commonest edge shade', () => {
+    // A black stroke 40 by 2 with a grey edge one pixel deep above and below
+    // it: as many grey pixels (80) as black (80), the grey met first, and only the black
+    // has 2 by 2 blocks of one colour.
+    const w = 60, h = 30;
+    const pixels = new Uint32Array(w * h).fill(0xffffff);
+    for (let x = 10; x < 50; x++) {
+      pixels[13 * w + x] = 0x777777;
+      pixels[14 * w + x] = 0x000000;
+      pixels[15 * w + x] = 0x000000;
+      pixels[16 * w + x] = 0x777777;
+    }
+    const s = { width: w, height: h, pixels, at: (x, y) => pixels[y * w + x] };
+    const m = textContrast(s, { left: 8, top: 10, right: 52, bottom: 20 });
+    expect(m.colour).toBe(0x000000);
+    expect(m.lowest).toBeCloseTo(21, 2);
+    // With no solid part (every row a different shade), nothing is measured.
+    for (let x = 10; x < 50; x++) pixels[15 * w + x] = 0x111111;
+    expect(() => textContrast(s, { left: 8, top: 10, right: 52, bottom: 20 })).toThrow();
+  });
+
   test('the picture measure takes the commonest colour unlike the ground to its left', () => {
     const w = 40, h = 20;
     const pixels = new Uint32Array(w * h).fill(0x121318);
@@ -619,6 +671,9 @@ for (const [when, put] of Object.entries(WHENS)) {
   });
 }
 
+// What the VoiceOver spec expects above each example's "Example" heading
+// (EXAMPLE_SCREENS in vo/v03_vo_walks.js): each screen must show those
+// texts, so that a change to a title or a defect is caught here.
 test.describe('the stops the VoiceOver spec expects above each example', () => {
   for (const [slug, [title, ...lines]] of Object.entries(EXAMPLE_SCREENS)) {
     test(`${slug} shows its title and its lines`, async ({ page }) => {
@@ -629,122 +684,164 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
   }
 });
 
-const VO_HELP_PREFIX = /^You are currently (?:on|in) /;
+// The judge, the collector, the retry loop and the transcript judge are
+// S12's (web_tests/vo/s12_vo_walks.js on main), and so are the tests below,
+// carried over from web_tests/s12_hiding_content.spec.js to V03's screens.
+// V03's examples have one or two stops after the heading, and none is a
+// switch; where S12's cases need a longer list with roles (a stop inserted
+// after the second, one lost three from the end, a help message tied to a
+// role), they are drawn on good-tinted-image's screen with a made-up
+// content of four stops, MADE_UP, an image and a button among them; the
+// transcript judge's cases use V03's own rows.
+const MADE_UP = ['Uploaded image', 'report.pdf', 'Refresh button', 'Teal section'];
+const IMAGE_HELP = 'You are currently on an image, inside of web content.';
+const BUTTON_HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
 
-// The VoiceOver judge (web_tests/vo/v03_vo_walks.js, S16's copy of S08's), on made-up
-// walks. Each test names every case it holds, and fails on the first case
-// whose verdict is not the one given, with the case's name.
+// How the web VoiceOver spec judges one walk's stops (judgeWalk, S16's, on
+// S08's judgeExampleWalk). The walks here are made up; VoiceOver is not
+// used. Each test names every case it holds.
 test.describe('the VoiceOver example walks are judged on every walk', () => {
-  // good-material's screen, with a made-up content of four stops, one of
-  // them a button (as V12's made-up content has): the help-message
-  // rule needs a stop with a role to tie a help message to.
-  const own = screenStops('good-material');
-  const expected = ['Your files are backed up.', 'Last backup: today', 'Refresh button', 'report.pdf'];
-  const [fr, es, de, chosenLine] = expected;
-  const HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
-  const TEXT_FIELD_HELP = 'You are currently on a text field, inside of web content.';
-  const HEADING_HELP = 'You are currently on a heading level 1, inside of web content.';
+  const own = screenStops('good-tinted-image');
+  const expected = MADE_UP;
+  const [image, file, refresh, section] = expected;
+  const HELP = IMAGE_HELP;
   const screen = (...content) => [...own, EXAMPLE_HEADING, ...content];
-  const whole = screen(...expected);
-  const n = whole.length;
-  // One position per stop, each new but where `same` lists the stops (by
-  // index) that are at the position of the stop before them.
+  const cases = [
+    ['the whole screen, every stop in its place', screen(...expected), true, 'complete'],
+    ['the picture not read', screen(file, refresh, section), true, 'wrong'],
+    ['a stop read in other words', screen(image, file, 'Refresh', section), true, 'wrong'],
+    ['the stops swapped', screen(file, image, refresh, section), true, 'wrong'],
+    ['the last stop missing', screen(image, file, refresh), true, 'wrong'],
+    ['a stop after the last expected one', screen(...expected, 'Extra'), true, 'wrong'],
+    ['an empty stop put in, so that every later stop comes late', screen('', ...expected), true, 'wrong'],
+    ['the title read as an empty phrase, every later stop right', ['', ...own.slice(1), EXAMPLE_HEADING, ...expected], true, 'incomplete'],
+    ['a stop read as an empty phrase, every other stop right', screen(image, '', refresh, section), true, 'incomplete'],
+    ['an empty first stop and a wrong reading later', ['', ...own.slice(1), EXAMPLE_HEADING, image, 'Report', refresh, section], true, 'wrong'],
+    ['an empty first stop and a walk that reached the end short', ['', ...own.slice(1), EXAMPLE_HEADING, image], true, 'wrong'],
+    ['an empty phrase after the last expected stop', screen(...expected, ''), true, 'wrong'],
+    ['every stop an empty phrase', Array(7).fill(''), true, 'incomplete'],
+    ['a help message, with no positions', screen(image, HELP, file, refresh, section), true, 'wrong'],
+    ['no title', [own[1], EXAMPLE_HEADING, ...expected], true, 'wrong'],
+    ['no description', [own[0], EXAMPLE_HEADING, ...expected], true, 'wrong'],
+    ['no heading', [...own, ...expected], true, 'wrong'],
+    // A walk that ran out of moves is wrong: with 40 moves it can only have
+    // gone on past the screen.
+    ['an empty walk that ran out of moves', [], false, 'wrong'],
+    ['a walk that ran out of moves after the heading', screen(), false, 'wrong'],
+    ['every stop read, but the end not reached', screen(...expected), false, 'wrong'],
+  ];
+  test(`the judge: whole screens, wrong readings, short walks, and empty captures (${cases.length} cases)`, () => {
+    for (const [what, stops, reachedEnd, verdict] of cases) {
+      expect(judgeWalk(stops, reachedEnd, expected, own).verdict, what).toBe(verdict);
+    }
+  });
+
+  // A help message is left out only when the walk's positions tie it to the
+  // stop before it: same position, a reading before it, and its role in
+  // that reading (helpAfterStop). This rule is tested only on these made-up
+  // walks: no V03 recording has been made.
   const at = (stops, same = []) => {
     const out = [];
     stops.forEach((_, i) => out.push(same.includes(i) ? out[i - 1] : `p${i}`));
     return out;
   };
-  const check = (cases, judge) => {
-    for (const [what, verdict, ...args] of cases) {
-      expect(judge(...args).verdict, what).toBe(verdict);
+  const whole = screen(...expected);
+  const n = whole.length;
+  const afterImage = own.length + 2;
+  const helpCases = [
+    ['image help after the picture, at its position: left out',
+      screen(image, HELP, file, refresh, section), at(screen(image, HELP, file, refresh, section), [afterImage]), 'complete'],
+    ['button help after Refresh, at its position: left out',
+      screen(image, file, refresh, BUTTON_HELP, section), at(screen(image, file, refresh, BUTTON_HELP, section), [afterImage + 2]), 'complete'],
+    ['image help at a new position after the whole screen (an extra element): fails', [...whole, HELP], at([...whole, HELP]), 'wrong'],
+    ['button help after the last text, which has no role, at its position: fails', [...whole, BUTTON_HELP], at([...whole, BUTTON_HELP], [n]), 'wrong'],
+    ['image help after Refresh, at its position: fails (the roles differ)',
+      screen(image, file, refresh, HELP, section), at(screen(image, file, refresh, HELP, section), [afterImage + 2]), 'wrong'],
+    ['help in place of an expected stop: fails', screen(image, HELP, refresh, section), at(screen(image, HELP, refresh, section)), 'wrong'],
+    ['help after an empty stop, at its position: fails', screen(image, '', HELP, refresh, section),
+      at(screen(image, '', HELP, refresh, section), [afterImage + 1]), 'wrong'],
+    ['help with positions of the wrong length: fails', [...whole, HELP], at(whole), 'wrong'],
+    ['image help after the title heading, at its position: fails', [own[0], HELP, ...whole.slice(1)],
+      at([own[0], HELP, ...whole.slice(1)], [1]), 'wrong'],
+  ];
+  test(`a help message is left out only when tied to the stop before it, by position and spoken role (${helpCases.length} cases)`, () => {
+    for (const [what, stops, positions, verdict] of helpCases) {
+      expect(judgeWalk(stops, true, expected, own, positions).verdict, what).toBe(verdict);
     }
-  };
-
-  test('the judge: whole screens, wrong readings, short walks, and empty captures', () => {
-    check([
-      ['the whole screen, every stop in its place', 'complete', whole, true],
-      ['a line read with another value', 'wrong', screen('Your files are not backed up.', es, de, chosenLine), true],
-      ['a stop read in other words', 'wrong', screen(fr, es, de, 'report.doc'), true],
-      ['a line missing', 'wrong', screen(fr, de, chosenLine), true],
-      ['the last stop missing', 'wrong', screen(fr, es, de), true],
-      ['the lines in another order', 'wrong', screen(es, fr, de, chosenLine), true],
-      ['a stop after the last expected one', 'wrong', [...whole, 'Extra'], true],
-      ['another example\'s screen', 'wrong', [...screenStops('bad-hard-coded'), EXAMPLE_HEADING, ...expected], true],
-      ['an empty stop put in, so that every later stop comes late', 'wrong', screen('', ...expected), true],
-      ['the title read as an empty phrase, every later stop right', 'incomplete', ['', ...own.slice(1), EXAMPLE_HEADING, ...expected], true],
-      ['a line read as an empty phrase, every other stop right', 'incomplete', screen(fr, '', de, chosenLine), true],
-      ['an empty first stop and a wrong reading later', 'wrong', ['', ...own.slice(1), EXAMPLE_HEADING, 'Your files are not backed up.', es, de, chosenLine], true],
-      ['an empty first stop and a walk that reached the end short', 'wrong', ['', ...own.slice(1), EXAMPLE_HEADING, fr], true],
-      ['an empty phrase after the last expected stop', 'wrong', [...whole, ''], true],
-      ['every stop an empty phrase', 'incomplete', Array(n).fill(''), true],
-      ['a help message with no positions recorded', 'wrong', [...whole, HELP], true],
-      ['no title', 'wrong', [own[1], EXAMPLE_HEADING, ...expected], true],
-      ['no heading', 'wrong', [...own, ...expected], true],
-      ['an empty walk cut short', 'incomplete', [], false],
-      ['a walk cut short after the heading', 'incomplete', screen(), false],
-      ['every stop read, but the end not reached', 'incomplete', whole, false],
-    ], (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, own));
-  });
-
-  test('a help message is left out only when tied to the stop before it, by position and spoken role', () => {
-    check([
-      ['help after the button\'s stop, at its position', 'complete',
-        screen(fr, es, de, HELP, chosenLine), at(screen(fr, es, de, HELP, chosenLine), [own.length + 4])],
-      ['help at a new position after the whole screen (an extra element)', 'wrong', [...whole, HELP], at([...whole, HELP])],
-      ['a text field\'s help at a new position after the whole screen', 'wrong', [...whole, TEXT_FIELD_HELP], at([...whole, TEXT_FIELD_HELP])],
-      ['button help after a text with no role, at its position', 'wrong', [...whole, HELP], at([...whole, HELP], [n])],
-      ['help naming another role than the stop before it, at its position', 'wrong',
-        screen(fr, TEXT_FIELD_HELP, es, de, chosenLine), at(screen(fr, TEXT_FIELD_HELP, es, de, chosenLine), [own.length + 2])],
-      ['help in place of an expected stop', 'wrong', screen(fr, HELP, de, chosenLine), at(screen(fr, HELP, de, chosenLine))],
-      ['help after an empty stop, at its position', 'wrong', screen(fr, '', HELP, de, chosenLine),
-        at(screen(fr, '', HELP, de, chosenLine), [own.length + 3])],
-      ['help with positions of the wrong length', 'wrong', screen(fr, HELP, es, de, chosenLine), at(whole)],
-      ['help and a wrong reading', 'wrong', screen('Your files are not backed up.', HELP, es, de, chosenLine),
-        at(screen('Your files are not backed up.', HELP, es, de, chosenLine), [own.length + 2])],
-      // helpRole gives "heading level 1", which is not spokenRole's
-      // "heading": a made-up heading help is not left out (S08's rule errs
-      // toward failing).
-      ['a heading help with its level after the title, at its position', 'wrong', [own[0], HEADING_HELP, ...whole.slice(1)],
-        at([own[0], HEADING_HELP, ...whole.slice(1)], [1])],
-      ['button help after the title heading, at its position', 'wrong', [own[0], HELP, ...whole.slice(1)],
-        at([own[0], HELP, ...whole.slice(1)], [1])],
-      ['no help message', 'complete', whole, at(whole)],
-    ], (stops, positions) => judgeExampleWalk(stops, true, expected, own, positions));
   });
 
   test('a reading\'s spoken role comes from its role part only, and a help message names its role', () => {
     const roles = [
-      ['heading level 1 Text in a fixed colour', 'heading'],
+      ['heading level 1 Picture drawn for a light page', 'heading'],
       ['heading level 2 Example', 'heading'],
-      ['Refresh button', 'button'],
-      ['Your files are backed up.', null],
-      ['report.pdf', null],
-      ['Good example for Dark and light themes. Material.', null],
-      ['Defect: In dark mode the section stays light.', null],
       ['Uploaded image', 'image'],
+      ['Refresh button', 'button'],
+      ['report.pdf', null],
+      ['Your files are backed up.', null],
+      ['Defect: In dark mode the black picture is lost on the page.', null],
     ];
     for (const [reading, role] of roles) expect(spokenRole(reading), reading).toBe(role);
-    expect(helpRole(HELP)).toBe('button');
-    expect(helpRole(TEXT_FIELD_HELP)).toBe('text field');
-    expect(helpRole('Your files are backed up.')).toBe(null);
+    expect(helpRole(IMAGE_HELP)).toBe('image');
+    expect(helpRole(BUTTON_HELP)).toBe('button');
+    // VoiceOver's other wording (S08's ninth web recording).
+    expect(helpRole('You are currently in a empty group.')).toBe('group');
+    expect(helpRole('You are currently in a list, inside of web content.')).toBe('list');
+    expect(helpRole('report.pdf')).toBe(null);
   });
+});
+
+// S16's regression cases, carried over to S12's screens and here to V03's.
+// VO_SLUG is the example the made-up walks are drawn on, with MADE_UP as
+// its content (WALK_EXPECTED); WRONG_TITLE is another V03 example's title,
+// read where VO_SLUG's is expected; TIED is a help message that the
+// positions tie to the stop before it (helpAfterStop), at `after` in the
+// whole screen of `slug`, a row of the transcript.
+const VO_SLUG = 'good-tinted-image';
+const WALK_EXPECTED = MADE_UP;
+const WRONG_TITLE = `heading level 1 ${EXAMPLE_SCREENS['bad-image'][0]}`;
+const TIED = {
+  slug: 'good-tinted-image',
+  after: screenStops('good-tinted-image').length + 1,
+  help: IMAGE_HELP,
+};
+const VO_HELP_PREFIX = /^You are currently (?:on|in) /;
+// The end witness's move back may read VoiceOver's help about the stop
+// before the last (witnessBackHolds; S12's rule, the principal's decision
+// of 2026-11-28): `pair` is a reading with a spoken role and a stop after
+// it, `help` names that role, `wrongHelp` another; `row` is a transcript
+// row whose stop before the last has that role.
+const WITNESS = {
+  row: 'good-tinted-image',
+  help: IMAGE_HELP,
+  wrongHelp: BUTTON_HELP,
+  pair: ['Uploaded image', 'report.pdf'],
+};
+
+// How the walks are made again (runWalks), judged by judgeWalk as the
+// VoiceOver spec's walks are, and the screens and lists every judge reads.
+// Each test names every case it holds, and fails on the first case whose
+// verdict is not the one given, with the case's name.
+test.describe('the VoiceOver walks are made again only while incomplete', () => {
+  const own = screenStops(VO_SLUG);
+  const expected = WALK_EXPECTED;
+  const whole = [...own, EXAMPLE_HEADING, ...expected];
 
   test('every screen: a bad example\'s own stops end with its defect, no screen has a custom solution note, and no expected stop is empty or help', () => {
     for (const slug of Object.keys(EXAMPLE_SCREENS)) {
       if (slug.startsWith('bad-')) expect(screenStops(slug).at(-1), slug).toMatch(/^Defect: /);
       expect(screenStops(slug).some((s) => s.startsWith('Custom solution')), slug).toBe(false);
     }
-    for (const [slug, stops] of Object.entries(EXPECTED_STOPS)) {
-      for (const s of stops) expect(s !== '' && !VO_HELP_PREFIX.test(s), `${slug}: "${s}"`).toBe(true);
+    for (const [row, { expected: stops, screen }] of Object.entries(TRANSCRIPT_ROWS)) {
+      for (const s of [...screen, ...stops]) expect(s !== '' && !VO_HELP_PREFIX.test(s), `${row}: "${s}"`).toBe(true);
     }
   });
 
-  test('walks are made again only while incomplete, at most three, and every try is logged', async () => {
-    const judge = (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, own);
+  test('walks are made again only while incomplete, at most three, every try is logged, and a wrong walk ends the example', async () => {
+    const judge = (stops, reachedEnd) => judgeWalk(stops, reachedEnd, expected, own);
     const right = { stops: whole, reachedEnd: true };
-    const short = { stops: screen(fr), reachedEnd: false };
-    const wrong = { stops: screen('Your files are not backed up.', es, de, chosenLine), reachedEnd: true };
-    const emptyTitle = { stops: ['', ...own.slice(1), EXAMPLE_HEADING, ...expected], reachedEnd: true };
+    const short = { stops: whole.slice(0, 3), reachedEnd: false };
+    const wrong = { stops: [WRONG_TITLE, ...whole.slice(1)], reachedEnd: true };
+    const emptyTitle = { stops: ['', ...whole.slice(1)], reachedEnd: true };
     const pastEnd = { stops: [...whole, ''], reachedEnd: true };
     const cases = [
       ['a wrong reading, then a right walk', [wrong, right], 'wrong', 1],
@@ -752,9 +849,9 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       ['an empty first stop, then a right walk', [emptyTitle, right], 'complete', 2],
       ['an empty first stop, then a wrong reading, then a right walk', [emptyTitle, wrong, right], 'wrong', 2],
       ['three empty captures, then a right walk', [emptyTitle, emptyTitle, emptyTitle, right], 'incomplete', 3],
-      ['a short walk, then a wrong one, then a right one', [short, wrong, right], 'wrong', 2],
-      ['a short walk, then a right one', [short, right], 'complete', 2],
-      ['three short walks, then a right one', [short, short, short, right], 'incomplete', 3],
+      // A walk that ran out of moves is wrong for good (judgeWalk, rule 4).
+      ['a walk that ran out of moves, then a right one', [short, right], 'wrong', 1],
+      ['an empty first stop, then a walk that ran out of moves, then a right one', [emptyTitle, short, right], 'wrong', 2],
     ];
     for (const [what, walks, verdict, made] of cases) {
       let i = 0;
@@ -772,13 +869,9 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
 // position; `next` and `previous` move a cursor over it, and `capture`
 // reads what a capture function makes of the element the cursor is on.
 test.describe('the VoiceOver walk keeps every unchanged read and needs a witness for its end', () => {
-  const slug = 'good-material';
+  const slug = VO_SLUG;
   const own = screenStops(slug);
-  // good-material's screen with a made-up content of four stops: V03's
-  // examples have two stops or one, and the regression cases below put an
-  // element in after the second stop past the heading and lose the one
-  // before the last, which need a longer screen (V12's had eight).
-  const expected = ['Your files are backed up.', 'Last backup: today', 'report.pdf', 'Teal section'];
+  const expected = WALK_EXPECTED;
   const words = [...own, EXAMPLE_HEADING, ...expected];
   const at = (i) => `${10 + i}, ${100 + 20 * i}, 300, ${118 + 20 * i}`;
   // The capture before the first move: the walk begins on Back.
@@ -797,55 +890,6 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
   };
   const screen = words.map((phrase, i) => ({ phrase, position: at(i) }));
   const judge = (walk) => judgeCollectedWalk(walk, expected, own);
-
-  test('made-up walks: a whole screen passes, and each fault fails or is not complete', async () => {
-    const right = await drive(screen);
-    expect(judge(right).verdict, 'the whole screen').toBe('complete');
-    expect(right.witness.back).toEqual(screen.at(-2));
-    expect(right.witness.forward).toEqual(screen.at(-1));
-    expect(right.unresolved).toEqual([]);
-
-    let frozenAt = -1;
-    const cases = [
-      // The capture froze at the heading: every later element reads as the
-      // heading at its position, so the walk looks ended there, and the
-      // move back reads the heading again at its own position.
-      ['a frozen capture with elements after it', await drive(screen, (c, el) => {
-        if (el.phrase === EXAMPLE_HEADING && frozenAt < 0) frozenAt = c;
-        return frozenAt >= 0 ? screen[frozenAt] : el;
-      }), 'wrong'],
-      // From the heading on every read is an empty phrase at the heading's
-      // position.
-      ['empty phrases with frozen bounds', await drive(screen, (c, el) => (c >= own.length
-        ? { phrase: '', position: at(own.length) } : el)), 'wrong'],
-      // The move back at the end reads the last element again where it is.
-      ['a wrong witness: the move back reads the last stop', await drive(screen, (c, el, n) => (n === words.length + 3
-        ? screen.at(-1) : el)), 'wrong'],
-      ['a wrong witness: the move back reads an empty phrase', await drive(screen, (c, el, n) => (n === words.length + 3
-        ? { phrase: '', position: at(words.length - 2) } : el)), 'wrong'],
-      ['a wrong witness: the move forward reads another place', await drive(screen, (c, el, n) => (n === words.length + 4
-        ? { phrase: expected.at(-1), position: '1, 1, 1, 1' } : el)), 'wrong'],
-      // One stale read at an element mid-walk (the previous phrase and
-      // bounds), then the walk moves on: that element is never a stop.
-      ['one stale read at an unexpected element mid-walk', await drive(
-        [...screen.slice(0, own.length + 2), { phrase: 'Extra', position: at(90) }, ...screen.slice(own.length + 2)],
-        (c, el) => (el.phrase === 'Extra' ? screen[own.length + 1] : el)), 'incomplete'],
-      // One empty read at an element mid-walk, at the previous bounds.
-      ['one empty read at an unexpected element mid-walk', await drive(
-        [...screen.slice(0, own.length + 2), { phrase: 'Extra', position: at(90) }, ...screen.slice(own.length + 2)],
-        (c, el) => (el.phrase === 'Extra' ? { phrase: '', position: screen[own.length + 1].position } : el)), 'incomplete'],
-      // A repeated heading mid-walk at the heading's bounds.
-      ['the Example heading read again mid-walk at its bounds', await drive(
-        [...screen.slice(0, own.length + 1), { phrase: EXAMPLE_HEADING, position: at(own.length) }, ...screen.slice(own.length + 1)]), 'incomplete'],
-      // A walk that runs out of moves is wrong for good (judgeWalk, rule 4).
-      ['a walk that runs out of moves', await drive(screen, undefined, 3), 'wrong'],
-    ];
-    for (const [what, walk, verdict] of cases) {
-      expect(judge(walk).verdict, `${what}: ${JSON.stringify(walk)}`).toBe(verdict);
-    }
-  });
-
-  // S12's regression cases, carried over to S16's screens, and here to V03's.
   const heading = own.length; // the index of the Example heading
   const extra = { phrase: 'Extra', position: at(90) };
   const injected = [...screen.slice(0, heading + 1), extra, ...screen.slice(heading + 1)];
@@ -861,9 +905,75 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
       return as === 'stale' ? elements[index - 1] : { phrase: '', position: elements[index - 1].position };
     };
   };
+  const wrongTitle = [{ phrase: WRONG_TITLE, position: at(0) }, ...screen.slice(1)];
+  const atStart = (c, el, n) => (n === 1 ? { phrase: WRONG_TITLE, position: START.position } : el);
+  const run = async (walks) => {
+    let i = 0;
+    let latest;
+    const result = await runWalks(async () => { latest = walks[i++]; return latest; }, () => judge(latest));
+    return { ...result, made: i };
+  };
+
+  test('made-up walks: a whole screen passes, and each fault fails or is not complete', async () => {
+    const right = await drive(screen);
+    expect(judge(right).verdict, 'the whole screen').toBe('complete');
+    expect(right.witness.back).toEqual(screen.at(-2));
+    expect(right.witness.forward).toEqual(screen.at(-1));
+    expect(right.unresolved).toEqual([]);
+    expect(right.positions).toEqual(screen.map((e) => e.position));
+
+    let frozenAt = -1;
+    const cases = [
+      // The capture froze at the heading: every later element reads as the
+      // heading at its position, so the walk looks ended there, and the
+      // move back reads the heading again at its own position.
+      ['a frozen capture with elements after it', await drive(screen, (c, el) => {
+        if (el.phrase === EXAMPLE_HEADING && frozenAt < 0) frozenAt = c;
+        return frozenAt >= 0 ? screen[frozenAt] : el;
+      }), 'wrong'],
+      // From the heading on every read is an empty phrase at the heading's
+      // position.
+      ['empty phrases with frozen bounds', await drive(screen, (c, el) => (c >= heading
+        ? { phrase: '', position: at(heading) } : el)), 'wrong'],
+      // The move back at the end reads the last element again where it is.
+      ['a wrong witness: the move back reads the last stop', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? screen.at(-1) : el)), 'wrong'],
+      ['a wrong witness: the move back reads an empty phrase', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: '', position: at(words.length - 2) } : el)), 'wrong'],
+      ['a wrong witness: the move back reads the right words at the last stop\'s position', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: words.at(-2), position: at(words.length - 1) } : el)), 'wrong'],
+      ['a wrong witness: the move forward reads another place', await drive(screen, (c, el, n) => (n === words.length + 4
+        ? { phrase: words.at(-1), position: '1, 1, 1, 1' } : el)), 'wrong'],
+      ['a wrong witness: the move forward reads another stop', await drive(screen, (c, el, n) => (n === words.length + 4
+        ? { phrase: 'Extra', position: at(words.length - 1) } : el)), 'wrong'],
+      // One stale read at an element mid-walk (the previous phrase and
+      // bounds), then the walk moves on: that element is never a stop.
+      ['one stale read at an unexpected element mid-walk', await drive(injected,
+        (c, el) => (el === extra ? screen[heading] : el)), 'incomplete'],
+      // One empty read at an element mid-walk, at the previous bounds.
+      ['one empty read at an unexpected element mid-walk', await drive(injected,
+        (c, el) => (el === extra ? { phrase: '', position: screen[heading].position } : el)), 'incomplete'],
+      // A repeated heading mid-walk at the heading's bounds.
+      ['the Example heading read again mid-walk at its bounds', await drive(
+        [...screen.slice(0, heading + 1), screen[heading], ...screen.slice(heading + 1)]), 'incomplete'],
+      // A walk that runs out of moves is wrong for good (judgeWalk, rule 4).
+      ['a walk exhausted at the move limit', await drive(screen, undefined, 3), 'wrong'],
+      ['a screen of one stop', await drive(screen.slice(0, 1)), 'wrong'],
+      // A help message read after the last element, at its position, is a
+      // stop (new words), the walk's last; the witness's move back then
+      // reads the element before it, not the stop before the last, so the
+      // walk fails for good: the help rule cannot leave it out. (S08's
+      // fourth recording read a list's help after "end of list".)
+      ['a help message at the last element\'s position, after its reading', await drive(screen, (c, el, n) => (
+        n > words.length && c === words.length - 1 ? { phrase: TIED.help, position: at(words.length - 1) } : el)), 'wrong'],
+    ];
+    for (const [what, walk, verdict] of cases) {
+      expect(judge(walk).verdict, `${what}: ${JSON.stringify(walk)}`).toBe(verdict);
+    }
+  });
 
   test('the reviewer\'s frozen capture, with elements after the last expected stop, would pass without the witness, and fails with it', async () => {
-    const elements = [...screen, { phrase: 'Extra line', position: at(80) }, extra];
+    const elements = [...screen, { phrase: 'Extra 0', position: at(80) }, extra];
     const walk = await drive(elements, (c, el) => (c >= screen.length ? screen.at(-1) : el));
     expect(walk.stops).toEqual(words);
     expect(judgeExampleWalk(walk.stops, true, expected, own).verdict).toBe('complete');
@@ -872,7 +982,9 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(judge(walk).verdict).toBe('wrong');
   });
 
-  test('a lost capture mid-walk (stale, or empty at the old bounds) is unresolved, and the walk is incomplete', async () => {
+  test('a lost capture (stale, or empty at the old bounds) is a gap: incomplete when nothing is wrong, wrong for good otherwise', async () => {
+    // At an unexpected element mid-walk: the stops are exactly the screen,
+    // and only the unresolved read shows an element went unrecorded.
     for (const as of ['stale', 'empty']) {
       const walk = await drive(injected, losing(injected, heading + 1, as));
       expect(walk.stops, as).toEqual(words);
@@ -886,58 +998,72 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
       expect(unresolvedRow(slug, 1, walk.unresolved), as).toBe(
         `| \`${slug}-walk-1-unresolved\` | after stop ${heading + 1}: "${phrase}" at ${at(heading)} |`);
     }
+    // At an expected stop: the stops lack it, which alone judges wrong; the
+    // gap makes the walk incomplete, walked again.
+    // Three from the end, so that neither of the last two, which the
+    // witness reads, is the one lost.
+    const lostAt = words.length - 3;
+    const lost = await drive(screen, losing(screen, lostAt));
+    expect(lost.stops).toEqual(words.filter((_, i) => i !== lostAt));
+    expect(lost.unresolved).toEqual([{ after: lostAt, phrase: words[lostAt - 1], position: at(lostAt - 1) }]);
+    expect(judgeExampleWalk(lost.stops, true, expected, own).verdict).toBe('wrong');
+    expect(judge(lost).verdict).toBe('incomplete');
+    // At the stop before the last: the move back reads it, which the stops
+    // do not have before the last, so the witness fails, for good.
+    const beforeLast = await drive(screen, losing(screen, screen.length - 2));
+    expect(beforeLast.unresolved).toHaveLength(1);
+    expect(beforeLast.problem).toMatch(/^the end is not witnessed: a move back read/);
+    expect(judge(beforeLast).verdict).toBe('wrong');
   });
 
-  test('a lost capture of an expected stop is unresolved too, so the walk is walked again', async () => {
-    const lostAt = heading + 2; // Last backup: today
-    const walk = await drive(screen, losing(screen, lostAt));
-    expect(walk.stops).toEqual(words.filter((_, i) => i !== lostAt));
-    expect(walk.unresolved).toEqual([{ after: lostAt, phrase: words[lostAt - 1], position: at(lostAt - 1) }]);
-    expect(judgeExampleWalk(walk.stops, true, expected, own).verdict).toBe('wrong');
-    expect(judge(walk).verdict).toBe('incomplete');
-  });
-
-  test('a lost capture of the stop before the last fails the witness, and is wrong for good', async () => {
-    const walk = await drive(screen, losing(screen, screen.length - 2));
-    expect(walk.unresolved).toHaveLength(1);
-    expect(walk.problem).toMatch(/^the end is not witnessed: a move back read/);
-    expect(judge(walk).verdict).toBe('wrong');
-  });
-
-  // judgeWalk (web_tests/vo/v03_vo_walks.js): an unresolved read is a gap
-  // in the walk, never a pass for what was captured around it.
+  // judgeWalk: an unresolved read is a gap in the walk, never a pass for
+  // what was captured around it.
   test('a wrong verdict wins over a gap, and a gap passes over at most the next expected stop', async () => {
-    const wrongTitle = [{ phrase: 'heading level 1 Text in a fixed colour', position: at(0) }, ...screen.slice(1)];
     const extraFirst = [...screen.slice(0, heading + 1), extra, { phrase: 'Extra 2', position: at(91) }, ...screen.slice(heading + 1)];
+    const wrongAfter = [...screen.slice(0, heading + 1), extra, { phrase: 'Wrong', position: at(92) }, ...screen.slice(heading + 2)];
     const cases = [
       ['a wrong title, then one stale read', await drive(wrongTitle, losing(wrongTitle, 2)), 'wrong'],
       ['a wrong title, then one empty read', await drive(wrongTitle, losing(wrongTitle, 2, 'empty')), 'wrong'],
       // An extra stop captured before the read that was lost.
       ['an extra stop before the lost read', await drive(extraFirst, losing(extraFirst, heading + 2)), 'wrong'],
       // A wrong stop captured after the gap.
-      ['a wrong stop after the gap', await drive(
-        [...screen.slice(0, heading + 1), extra, { phrase: 'Wrong', position: at(92) }, ...screen.slice(heading + 2)],
-        losing([...screen.slice(0, heading + 1), extra], heading + 1)), 'wrong'],
+      ['a wrong stop after the gap', await drive(wrongAfter, losing(wrongAfter, heading + 1)), 'wrong'],
       // A right prefix, one lost read, then the next expected stop (the
       // lost read was an extra element) or the one after it (the lost read
       // was the next expected stop): both stay incomplete.
       ['a right prefix, one lost extra element, then the next expected stop', await drive(injected, losing(injected, heading + 1)), 'incomplete'],
-      ['a right prefix, one lost expected stop, then the one after it', await drive(screen, losing(screen, heading + 1)), 'incomplete'],
+      ['a right prefix, one lost expected stop, then the one after it', await drive(screen, losing(screen, words.length - 3)), 'incomplete'],
     ];
     for (const [what, walk, verdict] of cases) {
       expect(judge(walk).verdict, `${what}: ${JSON.stringify(walk.stops)} ${JSON.stringify(walk.unresolved)}`).toBe(verdict);
     }
+    // The same rule on stops alone, with gaps given as "after stop K".
+    const byGaps = (stops, gaps, reachedEnd = true) => judgeWalk(stops, reachedEnd, expected, own, undefined, gaps).verdict;
+    const gapCases = [
+      ['a gap after the heading, then the next expected stop', words, [heading + 1], 'incomplete'],
+      ['a gap after the heading, then the stop after the next', words.filter((_, i) => i !== heading + 1), [heading + 1], 'incomplete'],
+      ['a gap, then a stop two places on', [...words.slice(0, heading), words.at(-1)], [heading], 'wrong'],
+      ['a wrong title before a gap', [WRONG_TITLE, ...words.slice(1)], [heading + 1], 'wrong'],
+      ['a stop past the end after a gap', [...words, 'Extra'], [heading + 1], 'wrong'],
+      ['the end reached with an expected stop neither read nor lost', words.slice(0, -1), [1], 'wrong'],
+      ['a walk that ran out of moves, with a gap', words, [heading + 1], 'wrong', false],
+      ['no gap, every stop right', words, [], 'complete'],
+    ];
+    for (const [what, stops, gaps, verdict, reachedEnd] of gapCases) {
+      expect(byGaps(stops, gaps, reachedEnd), what).toBe(verdict);
+    }
   });
 
-  // The fourth review's reproduction: the first capture reads a wrong title
-  // at the start's bounds (Back's, which had not changed yet). Compared with
-  // the start capture, its words are new, so it is a stop, judged wrong.
+  // The fourth review of S16's walk: the first capture reads a wrong title
+  // at the start's bounds (Back's, which had not changed yet). Compared
+  // with the start capture, its words are new, so it is a stop, judged
+  // wrong.
   test('a wrong first title at the start bounds is a stop, judged wrong, not a gap', async () => {
-    const atStart = (c, el, n) => (n === 1 ? { phrase: 'heading level 1 Text in a fixed colour', position: START.position } : el);
     const elements = [{ phrase: 'x', position: START.position }, ...screen.slice(1)];
     const walk = await drive(elements, atStart);
     expect(walk.unresolved).toEqual([]);
-    expect(walk.stops[0]).toBe('heading level 1 Text in a fixed colour');
+    expect(walk.stops[0]).toBe(WRONG_TITLE);
+    expect(walk.start).toEqual(START);
     expect(judge(walk).verdict).toBe('wrong');
     // A first capture that repeats the start at its bounds is a gap, and
     // the next stop the title: incomplete, walked again.
@@ -951,46 +1077,34 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     }
   });
 
-  test('in the retry loop a wrong first title at the start bounds ends the example, and a clean retry is never made', async () => {
-    const atStart = (c, el, n) => (n === 1 ? { phrase: 'heading level 1 Text in a fixed colour', position: START.position } : el);
-    const walks = [await drive([{ phrase: 'x', position: START.position }, ...screen.slice(1)], atStart), await drive(screen)];
-    let i = 0;
-    let latest;
-    const result = await runWalks(async () => { latest = walks[i++]; return latest; }, () => judge(latest));
-    expect(result.verdict).toBe('wrong');
-    expect(i).toBe(1);
-  });
-
-  test('in the retry loop a wrong walk with a gap ends the example, and a clean walk after it is never made', async () => {
-    const wrongTitle = [{ phrase: 'heading level 1 Text in a fixed colour', position: at(0) }, ...screen.slice(1)];
-    for (const as of ['stale', 'empty']) {
-      const walks = [await drive(wrongTitle, losing(wrongTitle, 2, as)), await drive(screen)];
-      let i = 0;
-      let latest;
-      const result = await runWalks(async () => { latest = walks[i++]; return latest; }, () => judge(latest));
-      expect(result.verdict, as).toBe('wrong');
-      expect(i, as).toBe(1);
+  test('in the retry loop a wrong walk ends the example, and a clean walk after it is never made', async () => {
+    const cases = [
+      ['a wrong first title at the start bounds', [await drive([{ phrase: 'x', position: START.position }, ...screen.slice(1)], atStart)]],
+      ['a wrong title, then one stale read', [await drive(wrongTitle, losing(wrongTitle, 2))]],
+      ['a wrong title, then one empty read', [await drive(wrongTitle, losing(wrongTitle, 2, 'empty'))]],
+      ['a walk exhausted at the move limit', [await drive(screen, undefined, 3)]],
+      ['a wrong title, then a stale read, after a walk with a gap and nothing wrong', [await drive(injected, losing(injected, heading + 1)),
+        await drive(wrongTitle, losing(wrongTitle, 2))]],
+    ];
+    for (const [what, walks] of cases) {
+      const result = await run([...walks, await drive(screen)]);
+      expect(result.verdict, what).toBe('wrong');
+      expect(result.made, what).toBe(walks.length);
     }
-    // A walk that ran out of moves, then a clean one: wrong, one walk made.
-    const walks = [await drive(screen, undefined, 3), await drive(screen)];
-    let i = 0;
-    let latest;
-    const result = await runWalks(async () => { latest = walks[i++]; return latest; }, () => judge(latest));
-    expect(result.verdict).toBe('wrong');
-    expect(i).toBe(1);
     // A walk with a gap and nothing wrong, then a clean one: complete on the second.
-    const healed = [await drive(injected, losing(injected, heading + 1)), await drive(screen)];
-    i = 0;
-    const again = await runWalks(async () => { latest = healed[i++]; return latest; }, () => judge(latest));
-    expect(again).toMatchObject({ verdict: 'complete', walks: 2 });
+    const healed = await run([await drive(injected, losing(injected, heading + 1)), await drive(screen)]);
+    expect(healed).toMatchObject({ verdict: 'complete', walks: 2, made: 2 });
   });
 
-  test('an unchanged read at the true end is the end, through the witness, and logged', async () => {
+  test('an unchanged read at the true end is the end, through the witness, and every row is logged', async () => {
     const walk = await drive(screen);
     expect(walk.reachedEnd).toBe(true);
     expect(unresolvedRow(slug, 1, walk.unresolved)).toBe(`| \`${slug}-walk-1-unresolved\` | none |`);
     expect(endRow(slug, 1, walk.witness)).toBe(
       `| \`${slug}-walk-1-end\` | back "${words.at(-2)}" at ${at(words.length - 2)} / forward "${words.at(-1)}" at ${at(words.length - 1)} |`);
+    expect(startRow(slug, 1, walk.start)).toBe(`| \`${slug}-walk-1-start\` | "Back button" at 10, 60, 300, 78 |`);
+    expect(positionsRow(slug, 1, walk.positions)).toBe(
+      `| \`${slug}-walk-1-positions\` | ${words.map((_, i) => at(i)).join(' / ')} |`);
     const lost = await drive(injected, losing(injected, heading + 1));
     expect(lost.reachedEnd).toBe(true);
     expect(lost.witness).toEqual({ back: screen.at(-2), forward: screen.at(-1) });
@@ -1000,129 +1114,236 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
 
 // The committed web VoiceOver transcript, judged again from its rows alone
 // (judgeTranscript in web_tests/vo/v03_vo_walks.js), never skipped: every
-// browser and example once, walks in order, the last complete, with its end
-// witness row and its unresolved-reads row. Made-up transcripts test the
-// judge first.
+// browser and row once, walks in order, the last complete, each walk with
+// its start, positions and unresolved-reads rows and the last with its end
+// witness row. Made-up transcripts test the judge first.
 test.describe('the web VoiceOver transcript is judged again from what it recorded', () => {
-  const whole = (slug) => [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
-  const witness = (slug) => {
-    const w = whole(slug);
-    return { back: { phrase: w.at(-2), position: '10, 300, 300, 318' }, forward: { phrase: w.at(-1), position: '10, 320, 300, 338' } };
-  };
-  const BACK = { phrase: 'Back button', position: '10, 60, 300, 78' };
-  const rowsOf = (slug, n = 1) => [transcriptRow(slug, n, whole(slug), 'complete', 'the whole screen, every stop in its place'),
-    startRow(slug, n, BACK),
-    endRow(slug, n, witness(slug)), unresolvedRow(slug, n, [])];
-  const section = (browser, rows) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows];
-  const transcript = (rowsFor) => ['# V03 Dark and light themes: VoiceOver transcript (web, macOS)', '',
-    'Result: PASS', ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
-  const right = () => Object.keys(EXAMPLE_SCREENS).flatMap((slug) => rowsOf(slug));
-  const short = (slug) => [transcriptRow(slug, 1, whole(slug).slice(0, 3), 'incomplete', 'cut short'), startRow(slug, 1, BACK), unresolvedRow(slug, 1, [])];
+  const rows = Object.keys(TRANSCRIPT_ROWS);
+  const R = rows[0];
+  const whole = (row) => [...TRANSCRIPT_ROWS[row].screen, EXAMPLE_HEADING, ...TRANSCRIPT_ROWS[row].expected];
+  const pos = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
+  const placesOf = (stops) => stops.map((_, i) => pos(i));
+  const witnessOf = (stops) => ({ back: { phrase: stops.at(-2), position: pos(stops.length - 2) }, forward: { phrase: stops.at(-1), position: pos(stops.length - 1) } });
+  const BACK = { phrase: '', position: '30, 147, 70, 187' };
+  // A walk's rows as the VoiceOver spec logs them; `end` false leaves out
+  // the end row, as for a walk that ran out of moves.
+  const walkRows = (row, n, stops, verdict, { end = true, unresolved = [], positions = placesOf(stops), start = BACK } = {}) => [
+    transcriptRow(row, n, stops, verdict, 'x'), startRow(row, n, start), positionsRow(row, n, positions),
+    ...(end ? [endRow(row, n, witnessOf(stops))] : []), unresolvedRow(row, n, unresolved)];
+  const rowsOf = (row, n = 1) => walkRows(row, n, whole(row), 'complete');
+  const section = (browser, lines) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines];
+  // The result line as tool/voiceover_web.py writes it for a recording
+  // that passed: one test per browser and example (RECORDED_TESTS).
+  const PASSED = `Result: PASS (${RECORDED_TESTS} passed (3.8m))`;
+  const transcript = (rowsFor, result = PASSED) => ['# V03 Dark and light themes: VoiceOver transcript (web, macOS)', '',
+    ...(result === null ? [] : [result]), ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
+  const right = () => rows.flatMap((row) => rowsOf(row));
+  // R's walks replaced by `first`, then a complete second walk.
+  const thenRight = (first) => transcript(() => [...first, ...rowsOf(R, 2), ...rows.slice(1).flatMap((x) => rowsOf(x))]);
+  const replaced = (prefix, line) => transcript(() => right().map((r) => (r.startsWith(`| \`${R}-walk-1${prefix}\``) ? line : r)));
+  const w = whole(R);
+  const h = w.indexOf(EXAMPLE_HEADING);
+  // The tied help message, in TIED.slug's walk, at the position of the stop
+  // before it, or at a new one.
+  const helped = [...whole(TIED.slug).slice(0, TIED.after + 1), TIED.help, ...whole(TIED.slug).slice(TIED.after + 1)];
+  const tiedAt = placesOf(helped).map((p, i) => (i === TIED.after + 1 ? pos(TIED.after) : p));
+  const withHelp = (positions) => transcript(() => rows.flatMap((row) => (row === TIED.slug
+    ? walkRows(row, 1, helped, 'complete', { positions }) : rowsOf(row))));
+  const ROW_KINDS = ['', '-start', '-positions', '-end', '-unresolved'];
 
   test('made-up transcripts: a right one passes, and each wrong one names its problem', () => {
-    const firstRow = transcriptRow('good-material', 1, whole('good-material'), 'complete', 'x');
+    const one = transcriptRow(R, 1, w, 'complete', 'x');
+    // A stop with " / " or a backslash in it is written escaped and read
+    // back whole (S10's bad-merged reads "3.4 / 5").
+    const odd = ['Rating: 3.4 / 5 Reviews', '', 'a\\b', '(x)'];
+    expect(stopsOf(stopsText(odd))).toEqual(odd);
+    expect(stopsText(odd).split(' / ')).toHaveLength(odd.length);
+    const exhausted = Array.from({ length: 20 }, (_, i) => w[i % w.length]);
     const cases = [
-      ['a whole walk of every example in both browsers', transcript(right), true],
-      // A first walk that ran out of moves (no end row) is wrong for good,
-      // and a complete second walk cannot rescue it.
-      ['a first walk exhausted at the move limit, then a complete second', transcript(() => [...short('good-material'),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((s) => rowsOf(s))]), false],
+      ['a whole walk of every row in both browsers', transcript(right), true],
       ['an empty transcript', '', false],
-      ['every end row removed', transcript(() => right().filter((r) => !r.includes('-end`'))), false],
-      ['every unresolved-reads row removed', transcript(() => right().filter((r) => !r.includes('-unresolved`'))), false],
-      ['an end row whose positions are one word', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-end`')
-        ? '| `good-material-walk-1-end` | back "x" at here / forward "y" at here |' : r))), false],
-      ['an end witness that read back the last stop', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-end`')
-        ? endRow('good-material', 1, { back: witness('good-material').forward, forward: witness('good-material').forward }) : r))), false],
-      ['an end witness that read back an empty phrase', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-end`')
-        ? endRow('good-material', 1, { back: { phrase: '', position: '1, 2, 3, 4' }, forward: witness('good-material').forward }) : r))), false],
-      ['the last walk with an unresolved read', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-unresolved`')
-        ? unresolvedRow('good-material', 1, [{ after: 3, phrase: '', position: '1, 2, 3, 4' }]) : r))), false],
-      ['eight copies of one row', transcript(() => Array(4).fill(firstRow)), false],
-      ['one walk row twice', transcript(() => [...right(), firstRow]), false],
-      ['an example missing in one browser', transcript((b) => (b === 'webkit' ? right().slice(3) : right())), false],
-      ['a browser section missing', ['Result: PASS', ...section('chromium', right())].join('\n'), false],
+      ['a copy of one walk row for every row', transcript(() => Array(rows.length).fill(one)), false],
+      ['a copy of one walk\'s rows for every row', transcript(() => Array(rows.length).fill(rowsOf(R)).flat()), false],
+      // Each kind of row removed, from every walk.
+      ...ROW_KINDS.map((kind) => [`every ${kind || 'walk'} row removed`,
+        transcript(() => right().filter((r) => !new RegExp(`^\\| \`[a-z-]+-walk-\\d+${kind}\` \\|`).test(r))), false]),
+      // Each kind of row removed from one walk only.
+      ...ROW_KINDS.map((kind) => [`${R}'s ${kind || 'walk'} row removed in WebKit`,
+        transcript((b) => right().filter((r) => b !== 'webkit' || !r.startsWith(`| \`${R}-walk-1${kind}\` |`))), false]),
+      // Each kind of row given twice.
+      ...ROW_KINDS.map((kind) => [`${R}'s ${kind || 'walk'} row twice`,
+        transcript(() => { const all = right(); return [...all, all.find((r) => r.startsWith(`| \`${R}-walk-1${kind}\` |`))]; }), false]),
+      // Each kind of row for a walk that is not there.
+      ...ROW_KINDS.slice(1).map((kind) => [`a ${kind} row for a walk that is not there`,
+        transcript(() => [...right(), rowsOf(R, 2).find((r) => r.startsWith(`| \`${R}-walk-2${kind}\` |`))]), false]),
+      ['a row missing in one browser', transcript((b) => (b === 'webkit' ? right().slice(5) : right())), false],
+      ['a browser section missing', [PASSED, ...section('chromium', right())].join('\n'), false],
       ['an unknown browser section', [transcript(right), ...section('firefox', [])].join('\n'), false],
-      ['an unknown example', transcript(() => [...right(), transcriptRow('good-other', 1, whole('good-material'), 'complete', 'x')]), false],
-      ['a malformed row', transcript(() => [...right(), '| `good-material-walk-x` | something |']), false],
-      ['a row outside any section', [firstRow, transcript(right)].join('\n'), false],
-      ['walk 2 with no walk 1', transcript(() => right().map((r) => r.replace('good-material-walk-1', 'good-material-walk-2'))), false],
-      ['the last walk recorded wrong', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1`') ? r.replace('(complete:', '(wrong:') : r))), false],
-      ['the first recording\'s form, only what follows the heading', transcript(() => Object.keys(EXAMPLE_SCREENS).flatMap((slug) => [
-        transcriptRow(slug, 1, EXPECTED_STOPS[slug], 'complete', 'x'), endRow(slug, 1, witness(slug)), unresolvedRow(slug, 1, [])])), false],
-      ['another example\'s screen stops', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1`')
-        ? transcriptRow('good-material', 1, [...screenStops('bad-hard-coded'), EXAMPLE_HEADING, ...EXPECTED_STOPS['good-material']], 'complete', 'x') : r))), false],
-      // S12's cases, carried over.
-      ['a walk whose title is an empty phrase', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1`')
-        ? transcriptRow('good-material', 1, ['', ...whole('good-material').slice(1)], 'complete', 'x') : r))), false],
-      ['an end witness whose move back read the right words at the last position', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-end`')
-        ? endRow('good-material', 1, { back: { phrase: witness('good-material').back.phrase, position: witness('good-material').forward.position }, forward: witness('good-material').forward }) : r))), false],
-      ['an end witness whose move forward read another stop', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-end`')
-        ? endRow('good-material', 1, { back: witness('good-material').back, forward: { phrase: 'Extra', position: witness('good-material').forward.position } }) : r))), false],
-      ['an end witness row twice', transcript(() => [...right(), endRow('good-material', 1, witness('good-material'))]), false],
-      ['an end witness row for a walk that is not there', transcript(() => [...right(), endRow('good-material', 2, witness('good-material'))]), false],
-      ['an unresolved-reads row twice', transcript(() => [...right(), unresolvedRow('good-material', 1, [])]), false],
-      ['an unresolved-reads row for a walk that is not there', transcript(() => [...right(), unresolvedRow('good-material', 2, [])]), false],
-      ['a first walk with no unresolved-reads row, walked again', transcript(() => [
-        transcriptRow('good-material', 1, whole('good-material').slice(0, 3), 'incomplete', 'cut short'),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), false],
-      ['a first walk with an unresolved read, witnessed at its end, recorded incomplete though its stops judge complete, then complete', transcript(() => [
-        transcriptRow('good-material', 1, whole('good-material'), 'incomplete', 'unresolved'),
-        startRow('good-material', 1, BACK),
-        endRow('good-material', 1, witness('good-material')),
-        unresolvedRow('good-material', 1, [{ after: 3, phrase: '', position: '1, 2, 3, 4' }]),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), true],
-      // The fourth review's cases: an unresolved read hides no words.
-      ['a first walk whose unresolved read after the start read a wrong title, then a clean walk', transcript(() => [
-        transcriptRow('good-material', 1, whole('good-material').slice(1), 'incomplete', 'unresolved'),
-        startRow('good-material', 1, BACK),
-        endRow('good-material', 1, witness('good-material')),
-        unresolvedRow('good-material', 1, [{ after: 0, phrase: 'heading level 1 Text in a fixed colour', position: BACK.position }]),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), false],
-      ['an unresolved read mid-walk whose words differ from the stop before it', transcript(() => [
-        transcriptRow('good-material', 1, whole('good-material'), 'incomplete', 'unresolved'),
-        startRow('good-material', 1, BACK),
-        endRow('good-material', 1, witness('good-material')),
-        unresolvedRow('good-material', 1, [{ after: 3, phrase: 'Extra', position: '1, 2, 3, 4' }]),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), false],
-      ['an unresolved read after the start that repeats the start, then complete', transcript(() => [
-        transcriptRow('good-material', 1, whole('good-material'), 'incomplete', 'unresolved'),
-        startRow('good-material', 1, BACK),
-        endRow('good-material', 1, witness('good-material')),
-        unresolvedRow('good-material', 1, [{ after: 0, phrase: BACK.phrase, position: BACK.position }]),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), true],
-      ['every start row removed', transcript(() => right().filter((r) => !r.includes('-start`'))), false],
-      ['a start row twice', transcript(() => [...right(), startRow('good-material', 1, BACK)]), false],
-      ['a start row whose position is one word', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-start`')
-        ? '| `good-material-walk-1-start` | "Back button" at here |' : r))), false],
-      ['a first walk with an unresolved read recorded complete, then complete', transcript(() => [
-        transcriptRow('good-material', 1, whole('good-material'), 'complete', 'x'),
-        unresolvedRow('good-material', 1, [{ after: 3, phrase: '', position: '1, 2, 3, 4' }]),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), false],
-      // judgeWalk's regressions in a transcript: each first walk fails the
-      // transcript despite the complete second.
-      ...[
-        ['a wrong title, then one stale read', ['heading level 1 Text in a fixed colour', ...whole('good-material').slice(1)], 2],
-        ['a wrong stop after the gap', [...whole('good-material').slice(0, 3), 'Extra', ...whole('good-material').slice(4)], 3],
-      ].map(([what, stops, after]) => [`${what}, witnessed, then a complete walk`, transcript(() => [
-        transcriptRow('good-material', 1, stops, 'incomplete', 'unresolved'),
-        endRow('good-material', 1, witness('good-material')),
-        unresolvedRow('good-material', 1, [{ after, phrase: 'x', position: '1, 2, 3, 4' }]),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), false]),
-      ['an unresolved-reads row whose position is one word', transcript(() => right().map((r) => (r.startsWith('| `good-material-walk-1-unresolved`')
-        ? '| `good-material-walk-1-unresolved` | after stop 3: "x" at here |' : r))), false],
-      ['a wrong first walk followed by a complete one', transcript(() => [
-        transcriptRow('good-material', 1, ['x'], 'wrong', 'x'), unresolvedRow('good-material', 1, []),
-        ...rowsOf('good-material', 2), ...Object.keys(EXAMPLE_SCREENS).slice(1).flatMap((x) => rowsOf(x))]), false],
+      ['an unknown example', transcript(() => [...right(), ...walkRows('good-other', 1, w, 'complete')]), false],
+      ['a malformed row', transcript(() => [...right(), `| \`${R}-walk-x\` | something |`]), false],
+      ['a row outside any section', [one, transcript(right)].join('\n'), false],
+      ['walk 2 with no walk 1', transcript(() => right().map((r) => r.replace(`${R}-walk-1`, `${R}-walk-2`))), false],
+      ['the last walk recorded wrong', replaced('', transcriptRow(R, 1, w, 'wrong', 'x')), false],
+      ['the last walk recorded incomplete', replaced('', transcriptRow(R, 1, w, 'incomplete', 'x')), false],
+      ['the old form, only what follows the heading', transcript(() => rows.flatMap((row) =>
+        walkRows(row, 1, TRANSCRIPT_ROWS[row].expected, 'complete'))), false],
+      ['another row\'s screen stops', replaced('', transcriptRow(R, 1, [...TRANSCRIPT_ROWS[rows.at(-1)].screen, ...w.slice(h)], 'complete', 'x')), false],
+      ['a walk whose title is an empty phrase', replaced('', transcriptRow(R, 1, ['', ...w.slice(1)], 'complete', 'x')), false],
+      ['a stop past the end, empty', transcript(() => rows.flatMap((row) => (row === R ? walkRows(R, 1, [...w, ''], 'complete') : rowsOf(row)))), false],
+      // The end witness row.
+      ['an end row whose positions are one word', replaced('-end', `| \`${R}-walk-1-end\` | back "x" at here / forward "y" at here |`), false],
+      ['an end witness that read back the last stop', replaced('-end', endRow(R, 1, { back: witnessOf(w).forward, forward: witnessOf(w).forward })), false],
+      ['an end witness that read back an empty phrase', replaced('-end', endRow(R, 1, { back: { phrase: '', position: '1, 2, 3, 4' }, forward: witnessOf(w).forward })), false],
+      ['an end witness whose move back read the right words at the last position', replaced('-end',
+        endRow(R, 1, { back: { phrase: witnessOf(w).back.phrase, position: witnessOf(w).forward.position }, forward: witnessOf(w).forward })), false],
+      ['an end witness whose move forward read another stop', replaced('-end',
+        endRow(R, 1, { back: witnessOf(w).back, forward: { phrase: 'Extra', position: witnessOf(w).forward.position } })), false],
+      // The start row.
+      ['a start row whose position is one word', replaced('-start', `| \`${R}-walk-1-start\` | "Back button" at here |`), false],
+      // The positions row.
+      ['a positions row with one position too few', replaced('-positions', positionsRow(R, 1, placesOf(w).slice(1))), false],
+      ['a positions row with a position that is one word', replaced('-positions', positionsRow(R, 1, [...placesOf(w).slice(1), 'here'])), false],
+      // The unresolved-reads row.
+      ['the last walk with an unresolved read', replaced('-unresolved', unresolvedRow(R, 1, [{ after: 3, phrase: '', position: pos(2) }])), false],
+      ['an unresolved-reads row whose position is one word', replaced('-unresolved', `| \`${R}-walk-1-unresolved\` | after stop 3: "" at here |`), false],
+      ['malformed unresolved reads', replaced('-unresolved', `| \`${R}-walk-1-unresolved\` | lost one |`), false],
+      // Earlier walks: each judged again, and a wrong one fails the
+      // transcript however clean the walk after it.
+      ['an empty first title, walked again, then complete', thenRight(walkRows(R, 1, ['', ...w.slice(1)], 'incomplete')), true],
+      ['a first walk with an unresolved read, witnessed at its end, recorded incomplete though its stops judge complete, then complete',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), true],
+      ['an unresolved read after the start that repeats the start, then complete',
+        thenRight(walkRows(R, 1, w, 'incomplete', {
+          start: { phrase: 'Back button', position: BACK.position },
+          unresolved: [{ after: 0, phrase: 'Back button', position: BACK.position }],
+        })), true],
+      ['a right prefix, one lost read, then the stop after the next; then complete',
+        thenRight(walkRows(R, 1, w.filter((_, i) => i !== h + 1), 'incomplete', { unresolved: [{ after: h + 1, phrase: EXAMPLE_HEADING, position: pos(h) }] })), true],
+      ['a first walk exhausted at the move limit (no end row), then complete',
+        thenRight(walkRows(R, 1, exhausted, 'incomplete', { end: false, unresolved: exhausted.map((_, i) => ({ after: i, phrase: '', position: i === 0 ? BACK.position : pos(i - 1) })) })), false],
+      ['the same exhausted walk given an end row, then complete',
+        thenRight(walkRows(R, 1, exhausted, 'incomplete', { unresolved: exhausted.map((_, i) => ({ after: i, phrase: '', position: i === 0 ? BACK.position : pos(i - 1) })) })), false],
+      ['a first walk cut short with no end row, then complete', thenRight(walkRows(R, 1, w.slice(0, 3), 'incomplete', { end: false })), false],
+      ['a wrong first walk recorded wrong, then complete', thenRight(walkRows(R, 1, [WRONG_TITLE, ...w.slice(1)], 'wrong')), false],
+      ['a wrong title, then a stale read, witnessed, then complete',
+        thenRight(walkRows(R, 1, [WRONG_TITLE, ...w.slice(1)], 'incomplete', { unresolved: [{ after: 1, phrase: WRONG_TITLE, position: pos(0) }] })), false],
+      ['a wrong title, then an empty read, witnessed, then complete',
+        thenRight(walkRows(R, 1, [WRONG_TITLE, ...w.slice(1)], 'incomplete', { unresolved: [{ after: 1, phrase: '', position: pos(0) }] })), false],
+      ['a wrong stop after the gap, witnessed, then complete',
+        thenRight(walkRows(R, 1, [...w.slice(0, h + 1), 'Wrong', ...w.slice(h + 2)], 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), false],
+      ['a first walk with an unresolved read recorded complete, then complete',
+        thenRight(walkRows(R, 1, w, 'complete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), false],
+      // An unresolved read is an unchanged read (S17's checks).
+      ['an unresolved read at a position other than the one before it',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h + 5) }] })), false],
+      ['an unresolved read after a stop the walk does not have',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: w.length + 1, phrase: '', position: pos(w.length) }] })), false],
+      ['an end witness whose move forward read the last stop away from its recorded position', replaced('-end',
+        endRow(R, 1, { back: witnessOf(w).back, forward: { phrase: w.at(-1), position: '9, 9, 9, 9' } })), false],
+      ['an end witness whose move back read at the last stop\'s recorded position', transcript(() => rows.flatMap((row) => (row === R
+        ? walkRows(R, 1, w, 'complete', { positions: [...placesOf(w).slice(0, -1), pos(w.length - 2)] }) : rowsOf(row)))), false],
+      // An unresolved read hides no words.
+      ['an unresolved read after the start that read a wrong title, then a clean walk',
+        thenRight(walkRows(R, 1, w.slice(1), 'incomplete', { unresolved: [{ after: 0, phrase: WRONG_TITLE, position: BACK.position }] })), false],
+      ['an unresolved read mid-walk whose words differ from the stop before it',
+        thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: 3, phrase: 'Extra', position: pos(2) }] })), false],
+      // A help message, judged by the walk's rule from the positions row.
+      ['a help message tied by its position to the stop before it, whose role it names', withHelp(tiedAt), true],
+      ['the same help message at a new position', withHelp(placesOf(helped)), false],
+      ['the same help message with the positions row one short', withHelp(tiedAt.slice(1)), false],
+      ['the same help message with no positions row', transcript(() => rows.flatMap((row) => (row === TIED.slug
+        ? walkRows(row, 1, helped, 'complete', { positions: tiedAt }).filter((r) => !r.includes('-positions`')) : rowsOf(row)))), false],
+      // The overall result line (resultProblems): exactly one, the tool's
+      // form, a pass with one passed test per browser and example. A
+      // recording whose walks completed and whose VoiceOver cleanup failed
+      // is written "Result: FAIL" by the tool, with every row right.
+      ['no result line', transcript(right, null), false],
+      ['the result FAIL, every row right (a failed cleanup)', transcript(right, `Result: FAIL (1 failed; ${RECORDED_TESTS - 1} passed (3.8m))`), false],
+      ['the result FAIL with every test counted passed', transcript(right, `Result: FAIL (${RECORDED_TESTS} passed (3.8m))`), false],
+      ['the result PASS with one test failed', transcript(right, `Result: PASS (1 failed; ${RECORDED_TESTS - 1} passed (3.8m))`), false],
+      ['the result PASS with one test fewer', transcript(right, `Result: PASS (${RECORDED_TESTS - 1} passed (3.8m))`), false],
+      ['the result PASS with one test more', transcript(right, `Result: PASS (${RECORDED_TESTS + 1} passed (3.8m))`), false],
+      ['the result PASS with a flaky test', transcript(right, `Result: PASS (1 flaky; ${RECORDED_TESTS - 1} passed (3.8m))`), false],
+      ['the result PASS with a skipped test', transcript(right, `Result: PASS (${RECORDED_TESTS} passed; 1 skipped (3.8m))`), false],
+      ['the result PASS with no counts', transcript(right, 'Result: PASS'), false],
+      ['the result PASS with empty counts', transcript(right, 'Result: PASS ()'), false],
+      ['two result lines, both PASS', transcript(right, `${PASSED}\n${PASSED}`), false],
+      ['two result lines, PASS and FAIL', transcript(right, `${PASSED}\nResult: FAIL (1 failed; ${RECORDED_TESTS - 1} passed (3.8m))`), false],
+      ['a result line in another form', transcript(right, `Result - PASS (${RECORDED_TESTS} passed)`), false],
+      ['the result in lower case', transcript(right, `Result: pass (${RECORDED_TESTS} passed (3.8m))`), false],
     ];
     for (const [what, text, ok] of cases) {
       const problems = judgeTranscript(text);
-      expect(problems.length === 0, `${what}: ${problems.join('; ')}`).toBe(ok);
+      expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(ok);
+    }
+    // One test per browser and example: 2 by 9.
+    expect(RECORDED_TESTS).toBe(BROWSERS.length * rows.length);
+    expect(resultProblems(PASSED)).toEqual([]);
+  });
+
+  test('the end witness\'s move back: the stop before the last, or VoiceOver\'s help about it at exactly its recorded position', async () => {
+    const [a, b] = WITNESS.pair;
+    const at = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
+    const stops = ['heading level 2 Example', a, b];
+    const positions = [at(0), at(1), at(2)];
+    const cases = [
+      ['the stop before the last, read again', { phrase: a, position: at(1) }, positions, true],
+      ['help naming its role, at its recorded position', { phrase: WITNESS.help, position: at(1) }, positions, true],
+      ['help naming another role, at its recorded position', { phrase: WITNESS.wrongHelp, position: at(1) }, positions, false],
+      ['help naming its role, at another position', { phrase: WITNESS.help, position: at(7) }, positions, false],
+      ['help naming its role, at the last stop\'s position', { phrase: WITNESS.help, position: at(2) }, positions, false],
+      ['help naming its role, with no positions', { phrase: WITNESS.help, position: at(1) }, undefined, false],
+      ['help naming its role, with positions one short', { phrase: WITNESS.help, position: at(1) }, positions.slice(1), false],
+      ['an empty reading at its recorded position', { phrase: '', position: at(1) }, positions, false],
+      ['the last stop again at its position (a frozen capture)', { phrase: b, position: at(2) }, positions, false],
+    ];
+    for (const [what, back, p, holds] of cases) expect(witnessBackHolds(back, stops, p), what).toBe(holds);
+    // The collector, on a made-up screen of those stops, whose move back
+    // reads the help at the stop's position, or elsewhere.
+    const walk = async (back) => {
+      let cursor = -1;
+      let witnessing = false;
+      return collectWalk({
+        next: async () => { cursor = Math.min(cursor + 1, stops.length - 1); },
+        previous: async () => { witnessing = true; cursor = Math.max(cursor - 1, 0); },
+        capture: async () => (witnessing && cursor === 1 ? back : { phrase: stops[cursor], position: at(cursor) }),
+        start: { phrase: '', position: '1, 1, 1, 1' },
+      });
+    };
+    const held = await walk({ phrase: WITNESS.help, position: at(1) });
+    expect(held.reachedEnd, 'help at the recorded position').toBe(true);
+    expect(held.problem, 'help at the recorded position').toBeNull();
+    expect(held.witness.back.phrase, 'the end row keeps the help as captured').toBe(WITNESS.help);
+    for (const back of [{ phrase: WITNESS.help, position: at(7) }, { phrase: WITNESS.wrongHelp, position: at(1) }]) {
+      const failed = await walk(back);
+      expect(failed.problem, JSON.stringify(back)).toMatch(/^the end is not witnessed: a move back read/);
+    }
+    if (!WITNESS.row) return;
+    // judgeTranscript, from the positions row.
+    const wr = WITNESS.row;
+    const ws = whole(wr);
+    const wp = placesOf(ws);
+    expect(ws.at(-2), 'the row\'s stop before the last is the pair\'s reading').toBe(a);
+    const helpEnd = (phrase, position, { noPositions = false } = {}) => transcript(() => rows.flatMap((row) => (row !== wr ? rowsOf(row) : [
+      transcriptRow(wr, 1, ws, 'complete', 'x'), startRow(wr, 1, BACK),
+      ...(noPositions ? [] : [positionsRow(wr, 1, wp)]),
+      endRow(wr, 1, { back: { phrase, position }, forward: { phrase: ws.at(-1), position: wp.at(-1) } }),
+      unresolvedRow(wr, 1, [])])));
+    const transcripts = [
+      ['help naming its role at the stop\'s recorded position', helpEnd(WITNESS.help, wp.at(-2)), true],
+      ['help naming another role there', helpEnd(WITNESS.wrongHelp, wp.at(-2)), false],
+      ['help at another position', helpEnd(WITNESS.help, '9, 9, 9, 9'), false],
+      ['help at the last stop\'s position', helpEnd(WITNESS.help, wp.at(-1)), false],
+      ['help at the recorded position, with no positions row', helpEnd(WITNESS.help, wp.at(-2), { noPositions: true }), false],
+    ];
+    for (const [what, text, ok] of transcripts) {
+      const problems = judgeTranscript(text);
+      expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(ok);
     }
   });
 
-  test('the committed recording (docs/evidence/V03/voiceover-web.md) is right, every browser and example once', () => {
-    // Never skipped: a missing file fails here. Recorded 2026-11-28.
+  test('the committed recording (docs/evidence/V03/voiceover-web.md) is right, every browser and row once', () => {
+    // Never skipped: a missing file fails here.
     const text = readFileSync(new URL('../docs/evidence/V03/voiceover-web.md', import.meta.url), 'utf8');
     expect(judgeTranscript(text)).toEqual([]);
   });
