@@ -1909,9 +1909,10 @@ class S12WholeUtterances(unittest.TestCase):
 
 class V02WholeUtterances(unittest.TestCase):
     """V02's strict rows are whole-utterance rows ("== A / B" in said()),
-    predicted from the semantics tree and V01's rows: TalkBack has not been
-    heard on V02 yet (no emulator was running), so they are to be checked
-    against docs/evidence/V02/talkback-android.md when it is recorded.
+    predicted from the semantics tree and V01's rows, and the field in
+    error's written from what TalkBack said in the first walk, which failed
+    on it alone (docs/evidence/probes/v02/talkback-round1-fail.md.txt); the
+    second walk heard every row (docs/evidence/V02/talkback-android.md).
     V01's class, on V02's rows: each mutation a word match would pass must be
     wrong for every row: speech said twice, an added role, a wrong word, and
     each sibling's label, alone in place of the row's own or before it. The
@@ -2041,8 +2042,7 @@ class V02WholeUtterances(unittest.TestCase):
 
     def test_the_committed_transcript_is_still_right(self):
         if not os.path.exists(self.TRANSCRIPT):
-            self.skipTest("V02's TalkBack transcript is not recorded yet (no emulator was running when V02 "
-                          "was built): python3 tool/talkback.py V02")
+            self.fail("V02's TalkBack transcript is missing: python3 tool/talkback.py V02")
         with open(self.TRANSCRIPT) as f:
             self.assertEqual(self.transcript_problems(f.read()), [])
 

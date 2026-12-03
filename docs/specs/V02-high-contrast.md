@@ -327,7 +327,9 @@ What the tests skip or cannot see, and what each gives up:
   not take either (V01's review, 2026-12-03): the witness is the Settings
   app's background, not the app's page; where Settings draws the mode and
   the app does not, the test fails. On CI's iOS 26.5 simulator the dark
-  appearance did not take for V01's tests. A test whose Increase Contrast
+  appearance did not take for V01's tests. At CI's 160 dpi on Android, a
+  text with no solid stroke (none had one there) is logged and not
+  judged; at the emulator's own density every text must have one. A test whose Increase Contrast
   switch cannot be found or set in the simulator's Settings app is
   skipped, with the reason, and measures nothing (it happened once, on
   2026-12-03: every Increase Contrast test of one run was skipped so, and
@@ -438,25 +440,33 @@ source" marks what was not.
   light ones and are not analysed.
 
 What the examples measured, by layer (logs: `widget_tests.txt`,
-`web_tests.txt`, `android_tests.txt`, `ios_tests.txt` in the probe folder):
+`web_tests.txt`, `android_tests_native.txt`, `ios_tests.txt` in the probe
+folder; Android's at CI's size in `android_tests_320x640_animations_off.txt`):
 
-| Example, without / with the request (light; dark) | Widget tests | Web (Chromium) | Android | iOS (27.2 simulator, 2026-12-03) |
+| Example, without / with the request (light; dark) | Widget tests | Web (Chromium) | Android (Android 17 emulator, 1080 by 2424 at 420 dpi, 2026-12-03) | iOS (27.2 simulator, 2026-12-03) |
 | --- | --- | --- | --- | --- |
-| `good-material`, field label | 8.88 / 19.97; 10.89 / 18.55 | same | not measured | same |
-| `good-material`, "Send" | 6.12 / 13.32; 10.90 / 16.20 | same | not measured | same |
-| `good-material`, field edge and outline | 4.27 / 13.20; 5.87 / 16.28 | same | not measured | same |
-| `good-material`, the line of text | 16.30 / 16.30; 14.35 / 14.35 (the page's text colour, section 5) | same | not measured | same |
-| `good-cupertino`, placeholder on the field | 5.23 / 10.94; 9.50 / 17.73 | same | not measured | same |
-| `good-cupertino`, edge against the page | 4.97 / 10.41; 8.39 / 15.67 | same | not measured | same |
-| `bad-ignores-preference`, every colour | the same with and without | same | not measured | same |
-| `bad-no-contrast-variant`, placeholder | 5.23 / 5.23; 9.50 / 9.50 | same | not measured | same |
-| `bad-hovered-error`, label and error at rest | 6.14 / 13.32; 10.93 / 16.28 | same | not measured | same |
+| `good-material`, field label | 8.88 / 19.97; 10.89 / 18.55 | same | same | same |
+| `good-material`, "Send" | 6.12 / 13.32; 10.90 / 16.20 | same | same | same |
+| `good-material`, field edge and outline | 4.27 / 13.20; 5.87 / 16.28 | same | same | same |
+| `good-material`, the line of text | 16.30 / 16.30; 14.35 / 14.35 (the page's text colour, section 5) | same | same | same |
+| `good-cupertino`, placeholder on the field | 5.23 / 10.94; 9.50 / 17.73 | same | same | same |
+| `good-cupertino`, edge against the page | 4.97 / 10.41; 8.39 / 15.67 | same | same | same |
+| `bad-ignores-preference`, every colour | the same with and without | same | same | same |
+| `bad-no-contrast-variant`, placeholder | 5.23 / 5.23; 9.50 / 9.50 | same | same | same |
+| `bad-hovered-error`, label and error at rest | 6.14 / 13.32; 10.93 / 16.28 | same | same | same |
 | `bad-hovered-error`, label and edge hovered | 8.90 / 1.05; 14.36 / 1.06 | 8.90 / 1.05; 14.36 / 1.06 | not measured (no pointer) | not measured (no pointer) |
 
 "same" is the widget tests' figure to the hundredth; every text measured
-in Chromium had a solid stroke and was judged. States with the request
-(the widget tests and Chromium: focused, hovered, pressed, held 2 s; iOS:
-focused): every text 7:1 or more, the lowest "Send" held 2 s by a mouse in
+in Chromium and on the emulator at its own size had a solid stroke and was
+judged. At CI's 320 by 640 at 160 dpi, with the three animation scales at
+0, no text had one (a 12 to 14 sp stroke is one pixel wide there), so the
+texts were logged and not judged, and the edges, every colour comparison
+and the witnesses were: every edge the same as at the emulator's own size,
+and every text colour read the same but the error's, whose commonest
+pixel there is an anti-aliased one. States with the request (the widget
+tests and Chromium: focused, hovered, pressed, held 2 s; Android and iOS:
+focused; Android's lowest, the Cupertino placeholder focused in light
+mode, 10.94:1): every text 7:1 or more, the lowest "Send" held 2 s by a mouse in
 light mode, 9.57:1 (widget tests); without the request the lowest is the
 same held "Send", 4.80:1 (widget tests).
 
@@ -471,18 +481,38 @@ characters, over the 64 an expected utterance may have. The error became
 "Not valid" (55 characters), and the walk passed on the iOS 27.2
 simulator (`docs/evidence/V02/voiceover-ios.md`): "Email Not valid Text
 field Not valid Double tap to edit." for the field in error, the rest as
-above. TalkBack: not walked (no Android emulator was running while V02 was
-built; the Android layers and the 320 by 640 run are still to be made).
-Web VoiceOver: not recorded (the principal records it).
+above. TalkBack on the Android 17 emulator
+(`docs/evidence/V02/talkback-android.md`), passed on its first walk of the
+second run: each form "We reply within two days.", "Email / Edit box /
+Double-tap to edit text. Actions available, use Tap with 3 fingers to
+view", "Send / Button"; each Cupertino field "Email Required" with the
+same role and hint; the field in error "Email Not valid," then an
+utterance of white space, "Not valid", the role and the hint: the error
+read twice, as on iOS. The first walk failed on that row alone, which had
+been predicted as "Email, Not valid" with the role and hint
+(`docs/evidence/probes/v02/talkback-round1-fail.md.txt`); the row was
+written from what was heard. Web VoiceOver: not recorded (the principal
+records it).
 
 The evidence runs (2026-12-03, under the device lock): iOS tree, 19 tests
 passed, none skipped, light and dark both drawn, on the iPhone 17
 simulator, iOS 27.2 (an earlier run that day skipped all four Increase
 Contrast tests when Settings' switch was not found; the same test passed
 in the next run); iOS VoiceOver passed; Chromium, every test passed but
-the committed web recording's, which is not made yet; Android and TalkBack
-not run (no emulator answered). Increase Contrast read disabled and the
-appearance light with `simctl` before and after each run.
+the committed web recording's, which is not made yet. Increase Contrast
+read disabled and the appearance light with `simctl` before and after each
+run. Android, on the Android 17 emulator (Pixel_10a, 1080 by 2424 at 420
+dpi), 2026-12-03: the tree tests passed (the evidence tool, and again at
+the emulator's own size), TalkBack passed on its second run, and the tests
+passed at 320 by 640 at 160 dpi with the three animation scales at 0 after
+two fixes: the error's band is now found below the box's own bottom edge
+(a fixed band from the top edge took in the bottom edge at that size), and
+a text with no solid stroke is logged and not judged below 2 pixels a dp,
+and fails at the emulator's own density. The contrast level, "High
+contrast text", bold text, the font scale, the animation scales, the
+accessibility services, night mode, the size and the density read the same
+after every Android run as before it (null, null, null, 1.0, 1.0, 1.0 and
+null, none, no, 1080 by 2424 at 420).
 
 **Not done yet.** Hover and a press on Android and iOS; the medium
 contrast level on Android beyond the flag (the app cannot tell it from

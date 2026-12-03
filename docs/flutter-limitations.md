@@ -7559,8 +7559,12 @@ yet), **Fixed in x.y** (verified on that version).
   engine's source read (`io/flutter/view/AccessibilityBridge.java`,
   `setHighContrastFlag`: "Any enhancement above standard is considered
   high contrast", `uiContrast > 0.0f`; its own comment says Android
-  supports a range from -1.0 to 1.0, "not just a boolean state"). No test
-  in the repository sets the medium level. Found in V02.
+  supports a range from -1.0 to 1.0, "not just a boolean state"). V02's
+  tests (`V02HighContrastTest`, on the same emulator, 2026-12-03,
+  `docs/evidence/probes/v02/android_tests_native.txt`) set the standard
+  and high levels only: at 1.0 the good examples drew the same colours as
+  the probe's medium level did (#2B2C34 and #1E275C, above). No test in
+  the repository sets the medium level. Found in V02.
 - WCAG: none of its own; it serves 1.4.3 and 1.4.6 where an app answers
   the request (V02).
 - What happens: Android 14 and later offer standard, medium, and high

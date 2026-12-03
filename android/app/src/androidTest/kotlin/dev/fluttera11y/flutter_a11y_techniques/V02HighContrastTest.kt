@@ -107,9 +107,9 @@ private class V02Shot(val width: Int, val height: Int, private val px: IntArray)
 }
 
 /** What the text measure found. */
-private class V02Text(val colour: Int, val lowest: Double, val under: Int, val textPixels: Int, val core: Int) {
+private class V02Text(val colour: Int, val lowest: Double, val under: Int, val textPixels: Int, val core: Int, val solid: Int) {
     override fun toString() =
-        "text ${hex(colour)}, lowest ${f2(lowest)}:1 over ${hex(under)} ($core of $textPixels pixels the text colour)"
+        "text ${hex(colour)}, lowest ${f2(lowest)}:1 over ${hex(under)} ($core of $textPixels pixels the text colour, $solid solid)"
 }
 
 /**
@@ -153,7 +153,17 @@ private fun textContrast(s: V02Shot, box: Rect): V02Text {
             if (q < lowest) { lowest = q; under = c }
         }
     }
-    return V02Text(colour, lowest, under, textPixels, most)
+    // Pixels of the text's colour whose four neighbours are that colour too:
+    // the inside of a stroke (the web tree spec's rule, 2026-11-28). At CI's
+    // 160 dpi a 12 sp text can be drawn with no such pixel, and the
+    // commonest colour is then an anti-aliased one (2026-12-03): such a
+    // text is logged and not judged there (judgedAtLeast).
+    var solid = 0
+    for (x in l + 1 until r) for (y in t + 1 until b) {
+        if (s.at(x, y) == colour && s.at(x - 1, y) == colour && s.at(x + 1, y) == colour &&
+            s.at(x, y - 1) == colour && s.at(x, y + 1) == colour) solid++
+    }
+    return V02Text(colour, lowest, under, textPixels, most, solid)
 }
 
 /** What the edge measure found. */
@@ -293,6 +303,20 @@ class V02HighContrastTest : TechniqueTest("V02") {
 
     /** [n] logical pixels in screenshot pixels. */
     private fun dp(n: Number) = (n.toDouble() * density).roundToInt()
+
+    /**
+     * Whether [t] is [min]:1 or more, where it is judged: a text with a
+     * solid stroke (6 pixels or more inside its strokes). Below 2 pixels a
+     * dp (CI's 160 dpi) a text with no solid stroke is logged and passes;
+     * at the emulator's own density every text must have one, or the test
+     * fails.
+     */
+    private fun judgedAtLeast(t: V02Text, min: Double, what: String): Boolean {
+        if (t.solid >= 6) return t.lowest >= min
+        assertTrue("$what: no solid stroke at ${density * 160} dpi: $t", density < 2)
+        Log.i(TAG, "android not judged (no solid stroke): $what: $t")
+        return true
+    }
 
     private var keyboard: V02Keyboard? = null
 
@@ -582,7 +606,20 @@ class V02HighContrastTest : TechniqueTest("V02") {
             val inside = Rect(l, band.bottom + dp(1), r, top + dp(42))
             hint = boxOf(id, pieceOf(s, inside, "$what hint").grown(2))
             this.error = if (!error) null else {
-                val below = Rect(f.left + dp(2), top + dp(50), f.right - dp(2), top + dp(70))
+                // The box's bottom edge, found as its top edge is (the row
+                // with the most pixels off the page, 40 to 64 dp below the
+                // top edge), and the error in the 20 dp below it: at CI's
+                // 320 by 640 at 160 dpi a fixed band from the top edge took
+                // in the bottom edge as well (2026-12-03).
+                var bottom = -1; var across = -1
+                for (y in top + dp(40) until minOf(s.height, top + dp(64))) {
+                    var n = 0
+                    for (x in l until r) if (diff(s.at(x, y), page) > 12) n++
+                    if (n > across) { across = n; bottom = y }
+                }
+                assertTrue("$what: the box's bottom edge is a line across it: $across of ${r - l} pixels", across > (r - l) / 2)
+                val below = Rect(f.left + dp(2), bottom + dp(3), f.right - dp(2), bottom + dp(23))
+                Log.i(TAG, "android $what field bottom edge at $bottom")
                 boxOf(id, pieceOf(s, below, "$what error").grown(2))
             }
         }
@@ -744,11 +781,13 @@ class V02HighContrastTest : TechniqueTest("V02") {
             setContrast("1.0")
             val on = measuredAt(slug, "1.0", dark)
             val what = "$slug ${mode(dark)}"
-            for ((k, t) in off.texts) assertTrue("1.4.3, 4.5:1 or more at the standard level: $what $k: $t", t.lowest >= 4.5)
+            for ((k, t) in off.texts) assertTrue("1.4.3, 4.5:1 or more at the standard level: $what $k: $t", judgedAtLeast(t, 4.5, "$what $k"))
             for ((k, e) in off.edges) assertTrue("1.4.11, 3:1 or more at the standard level: $what $k: $e", e.outside >= 3)
             for ((k, t) in on.texts) {
-                assertTrue("7:1 or more at the high level: $what $k: $t", t.lowest >= 7)
-                assertTrue("$what $k: no weaker at the high level: $t, was ${off.texts[k]}", t.lowest >= off.texts.getValue(k).lowest - 0.05)
+                assertTrue("7:1 or more at the high level: $what $k: $t", judgedAtLeast(t, 7.0, "$what $k"))
+                val was = off.texts.getValue(k)
+                assertTrue("$what $k: no weaker at the high level: $t, was $was",
+                    t.solid < 6 || was.solid < 6 || t.lowest >= was.lowest - 0.05)
             }
             for ((k, e) in on.edges) {
                 assertTrue("1.4.11, 3:1 or more at the high level: $what $k: $e", e.outside >= 3)
@@ -796,7 +835,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
             for ((a, b) in off.colours.zip(on.colours)) {
                 assertTrue("$what: a colour changed at the high level: ${hex(a)} to ${hex(b)}; $on", diff(a, b) <= 2)
             }
-            for ((k, t) in on.texts) assertTrue("1.4.3, 4.5:1 or more: $what $k: $t", t.lowest >= 4.5)
+            for ((k, t) in on.texts) assertTrue("1.4.3, 4.5:1 or more: $what $k: $t", judgedAtLeast(t, 4.5, "$what $k"))
             assertTrue("$good, the witness, changes at the same level: $goodOff / $goodOn",
                 goodOff.colours.zip(goodOn.colours).any { (a, b) -> diff(a, b) > 2 })
         }
@@ -829,9 +868,9 @@ class V02HighContrastTest : TechniqueTest("V02") {
                 setContrast(level)
                 val m = measuredAt("bad-hovered-error", level, dark)
                 val what = "bad-hovered-error ${mode(dark)} contrast $level"
-                for ((k, t) in m.texts) assertTrue("1.4.3, 4.5:1 or more: $what $k: $t", t.lowest >= 4.5)
+                for ((k, t) in m.texts) assertTrue("1.4.3, 4.5:1 or more: $what $k: $t", judgedAtLeast(t, 4.5, "$what $k"))
                 if (level == "1.0") {
-                    for (k in listOf("label", "error")) assertTrue("7:1 or more: $what $k: ${m.texts[k]}", m.texts.getValue(k).lowest >= 7)
+                    for (k in listOf("label", "error")) assertTrue("7:1 or more: $what $k: ${m.texts[k]}", judgedAtLeast(m.texts.getValue(k), 7.0, "$what $k"))
                     assertTrue("7:1 or more: $what field edge: ${m.edges["field edge"]}", m.edges.getValue("field edge").outside >= 7)
                 }
             }
@@ -866,7 +905,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
                 val shot = settled(bounds("v02-$slug-$c").grown(dp(8)))
                 for (k in texts) {
                     val m = measured(shot, "$what $c $k", layout.boxes.getValue(k).now())
-                    assertTrue("7:1 or more with focus: $what $c $k: $m", m.lowest >= 7)
+                    assertTrue("7:1 or more with focus: $what $c $k: $m", judgedAtLeast(m, 7.0, "$what $c $k"))
                 }
                 if (c == "email") {
                     val fb = bounds("v02-$slug-email")
