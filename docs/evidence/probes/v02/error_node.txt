@@ -1,0 +1,7 @@
+V02ERRORNODE without TestId:
+        node 4: textField=true label=Email hint=Not valid
+          node 5: textField=false label=Not valid hint=
+V02ERRORNODE with TestId:
+        node 4: textField=true label=Email\nNot valid hint=Not valid
+          node 5: textField=true label=Email hint=Not valid
+            node 6: textField=false label=Not valid hint=

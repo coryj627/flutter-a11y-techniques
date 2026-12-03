@@ -1,0 +1,59 @@
+// V02 probe (throwaway; kept as
+// docs/evidence/probes/v02/error_node_test.dart.txt, its output as
+// error_node.txt): the semantics nodes of a TextField in error, as
+// V02's bad-hovered-error builds it, with and without the catalog's
+// TestId wrapper (whose MergeSemantics merges the field's subtree into
+// one node), to see which copy of the error comes from the wrapper.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_a11y_techniques/catalog/test_id.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _field() => const TextField(
+  decoration: InputDecoration(
+    labelText: 'Email',
+    hintText: 'Required',
+    floatingLabelBehavior: FloatingLabelBehavior.always,
+    errorText: 'Not valid',
+    border: OutlineInputBorder(),
+  ),
+);
+
+String _dump(WidgetTester tester) {
+  final lines = <String>[];
+  void walk(SemanticsNode n, int depth) {
+    final d = n.getSemanticsData();
+    if (d.label.isNotEmpty || d.hint.isNotEmpty || d.flagsCollection.isTextField) {
+      lines.add('${'  ' * depth}node ${n.id}: textField=${d.flagsCollection.isTextField} '
+          'label=${d.label.replaceAll('\n', r'\n')} hint=${d.hint.replaceAll('\n', r'\n')}');
+    }
+    n.visitChildren((c) {
+      walk(c, depth + 1);
+      return true;
+    });
+  }
+
+  walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!, 0);
+  return lines.join('\n');
+}
+
+void main() {
+  for (final (what, wrapped) in [('without TestId', false), ('with TestId', true)]) {
+    testWidgets('a TextField in error, $what', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: wrapped ? TestId('probe-email', child: _field()) : _field(),
+            ),
+          ),
+        ),
+      );
+      // ignore: avoid_print
+      print('V02ERRORNODE $what:\n${_dump(tester)}');
+      handle.dispose();
+    });
+  }
+}
