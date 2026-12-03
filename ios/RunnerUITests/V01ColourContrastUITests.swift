@@ -616,9 +616,11 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       ("a dark page, the system drawing light", true, dark, settingsLight, "measure"),
       ("a page within 2 of dark", true, 0x131418, nil, "measure"),
       ("the system dark and the app light", true, light, settingsDark, "fail"),
-      ("the system's dark grey and the app light", true, light, 0x1C1C1E, "fail"),
+      ("the system within 2 of dark and the app light", true, light, 0x010102, "fail"),
       ("the system light though the appearance reads back dark", true, light, settingsLight, "skip"),
-      ("a page within 2 of light, the system white", true, 0xFAF8FF, 0xFFFFFF, "skip"),
+      ("a page within 2 of light, the system within 2 of light", true, 0xFAF8FF, 0xF1F2F6, "skip"),
+      ("the system white, not Settings' page in either mode", true, light, 0xFFFFFF, "fail"),
+      ("the system Settings' dark grey rows, not its page", true, light, 0x1C1C1E, "fail"),
       ("the system light, the appearance not read back dark", false, light, settingsLight, "fail"),
       ("Settings not read", true, light, nil, "fail"),
       ("Settings a middle grey", true, light, 0x808080, "fail"),
@@ -641,16 +643,16 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     } else {
       XCTFail("an unexpected page: not a failure")
     }
-    // The system's drawing, by the background's colour.
+    // The system's drawing, by Settings' page colour in each mode (V03's).
     let systems: [(UInt32?, V01DarkHalf.System)] = [
-      (0x000000, .dark), (0x1C1C1E, .dark), (0xF2F2F7, .light), (0xFFFFFF, .light), (0x808080, .unknown), (nil, .unknown),
+      (0x000000, .dark), (0x020202, .dark), (0xF2F2F7, .light), (0xF0F4F5, .light),
+      (0x1C1C1E, .unknown), (0xFFFFFF, .unknown), (0x808080, .unknown), (nil, .unknown),
     ]
     for (c, want) in systems {
       XCTAssertEqual(V01DarkHalf.system(c), want, c.map(Self.hex) ?? "nil")
     }
-    // The background: the strip 2 to 8 points from the left edge, over the
-    // middle half of the height, one colour for 90% of it or more.
-    func made(_ fill: UInt32, _ paint: [(Int, Int, UInt32)] = []) -> Shot {
+    // The witness's pixel: 2 points from the left edge, half way down.
+    func made(_ fill: UInt32, _ paint: [(Int, Int, UInt32)] = [], scale: CGFloat = 1) -> Shot {
       let w = 30, h = 40
       var data = [UInt8](repeating: 0, count: w * h * 4)
       func put(_ x: Int, _ y: Int, _ c: UInt32) {
@@ -659,20 +661,13 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       }
       for y in 0..<h { for x in 0..<w { put(x, y, fill) } }
       for (x, y, c) in paint { put(x, y, c) }
-      return Shot(width: w, height: h, data: data, scale: 1)
+      return Shot(width: w, height: h, data: data, scale: scale)
     }
     XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7)), 0xF2F2F7)
     XCTAssertEqual(V01DarkHalf.background(made(0x000000)), 0x000000)
-    // A few pixels of something else (under 10% of the 6 by 20 strip).
-    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, (2..<8).map { ($0, 15, UInt32(0x000000)) })), 0xF2F2F7)
-    // Rows across the strip (a quarter of it): not a background.
-    var rows: [(Int, Int, UInt32)] = []
-    for y in 10..<15 { for x in 2..<8 { rows.append((x, y, 0xFFFFFF)) } }
-    XCTAssertNil(V01DarkHalf.background(made(0xF2F2F7, rows)))
-    // Outside the strip nothing counts.
-    var outside: [(Int, Int, UInt32)] = []
-    for y in 0..<40 { for x in [0, 1, 20] { outside.append((x, y, 0x000000)) } }
-    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, outside)), 0xF2F2F7)
+    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, [(2, 20, 0x000000)])), 0x000000, "the pixel at (2, 20)")
+    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, [(6, 20, 0x000000)], scale: 3)), 0x000000, "at scale 3, (6, 20)")
+    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, [(3, 20, 0x000000)])), 0xF2F2F7, "a pixel beside it")
   }
 
   /// Opens `slug` in the current mode, checks the page shows the mode, and
@@ -1578,30 +1573,30 @@ enum V01DarkHalf {
   static func isDarkPage(_ c: UInt32) -> Bool { Tests.channelDiff(c, darkPage) <= 2 }
   static func isLightPage(_ c: UInt32) -> Bool { Tests.channelDiff(c, lightPage) <= 2 }
 
-  /// Dark when the colour is 2:1 or less against black (a relative
-  /// luminance of 0.05 or less; Settings' dark background is black), light
-  /// when it is 11:1 or more (0.5 or more; its light one is a pale grey),
-  /// unknown between them or when no colour was read.
+  /// The Settings app's page colour in each mode, the independent witness
+  /// of the system's own appearance, as V03 uses it (V03DarkLightThemesUITests,
+  /// `systemPage`, branch v03-dark-light-themes): measured there on the iOS
+  /// 27.2 simulator on 2026-12-03, #F2F2F7 drawn light (also with the
+  /// appearance set dark while the simulator drew no dark mode) and #000000
+  /// drawn dark.
+  static let settingsLight: UInt32 = 0xF2F2F7
+  static let settingsDark: UInt32 = 0x000000
+
+  /// Light or dark when the colour is within 2 in every channel of Settings'
+  /// page in that mode; unknown otherwise, or when no colour was read.
   static func system(_ c: UInt32?) -> System {
     guard let c else { return .unknown }
-    let q = Tests.ratio(c, 0x000000)
-    if q <= 2 { return .dark }
-    if q >= 11 { return .light }
+    if Tests.channelDiff(c, settingsDark) <= 2 { return .dark }
+    if Tests.channelDiff(c, settingsLight) <= 2 { return .light }
     return .unknown
   }
 
-  /// The background of a screenshot of Settings: the commonest colour of the
-  /// strip from 2 to 8 points from the screen's left edge, over the middle
-  /// half of its height, beside the inset rows. Nil when that colour is
-  /// less than 90% of the strip: something other than a background is there.
+  /// The Settings app's page in a screenshot of it, as V03 reads it: the
+  /// pixel 2 points from the screen's left edge, half way down, where its
+  /// grouped list leaves the page bare.
   static func background(_ s: Tests.Shot) -> UInt32? {
-    let l = Int(2 * s.scale), r = min(s.width, Int(8 * s.scale))
-    let t = s.height / 4, b = s.height * 3 / 4
-    guard l < r, t < b else { return nil }
-    var counts: [UInt32: Int] = [:]
-    for y in t..<b { for x in l..<r { counts[s.at(x, y), default: 0] += 1 } }
-    guard let (colour, n) = counts.max(by: { $0.value < $1.value }) else { return nil }
-    return n * 10 >= (r - l) * (b - t) * 9 ? colour : nil
+    guard s.width > Int(2 * s.scale), s.height > 0 else { return nil }
+    return s.at(Int(2 * s.scale), s.height / 2)
   }
 
   /// The ruling, with the colours read in its reason. A dark page is
