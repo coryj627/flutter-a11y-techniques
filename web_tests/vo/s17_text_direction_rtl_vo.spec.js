@@ -20,13 +20,48 @@
 // before any recording; the recording of 2026-11-27 read them exactly. Every walk is
 // logged whole, so that the web tree spec can judge the committed
 // transcript again (judgeTranscript).
-import { voiceOverTest as test } from '@guidepup/playwright';
-import { expect } from '@playwright/test';
+//
+// S17 does not use Guidepup's `voiceOverTest` fixture as it is: it swallows
+// a failed `stop()`. This fixture does what that one does (the same start
+// options, the same `navigateToWebContent`, from @guidepup/playwright's
+// lib/voiceOverTest.js, read) inside withVoiceOverState (s17_vo_state.js,
+// V12's), which reads the Mac's VoiceOver state with `pgrep -x VoiceOver`
+// before it starts, puts that state back after the walk and Guidepup's stop
+// (Guidepup's own restart of the user's VoiceOver if it was on, `killall
+// VoiceOver` if it was off), reads it again the same way, and fails the
+// test on a failed start, stop, or restore, Playwright keeping the walk's
+// own failure beside it. Each state is logged on an `S17VOSTATE` line, which
+// the transcript does not take.
+import { test as base, expect } from '@playwright/test';
+import { voiceOver as guidepupVoiceOver } from '@guidepup/guidepup';
+import applicationIds from '@guidepup/playwright/lib/applicationIdMap.js';
+import navigation from '@guidepup/playwright/lib/navigateVoiceOverToWebContent.js';
+import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoiceOver.js';
+import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './s17_vo_state.js';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
   EXPECTED_STOPS, NO_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, unresolvedText,
   walkRowStops, witnessText,
 } from './s17_vo_walks.js';
+
+const test = base.extend({
+  voiceOver: async ({ browserName, page }, use, testInfo) => {
+    const applicationId = applicationIds.applicationIdMap[browserName];
+    if (!applicationId) throw new Error(`Browser ${browserName} is not recognised.`);
+    guidepupVoiceOver.navigateToWebContent = ({ capture } = {}) => navigation.navigateVoiceOverToWebContent({
+      voiceOver: guidepupVoiceOver, page, applicationId, capture,
+    });
+    await withVoiceOverState({
+      isRunning: () => voiceOverRunning(),
+      start: () => guidepupVoiceOver.start({ capture: 'initial' }),
+      use: () => use(guidepupVoiceOver),
+      stop: () => guidepupVoiceOver.stop(),
+      restart: () => userVoiceOver.startUserVoiceOver(),
+      quit: () => quitVoiceOver(),
+      log: (line) => console.log(`S17VOSTATE ${browserName} ${testInfo.title} | ${line}`),
+    });
+  },
+});
 
 test.describe.configure({ retries: 0 });
 
@@ -92,7 +127,7 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
           // s17_vo_walks.js reads them back and judges every walk again with
           // judgeWalk, and web_tests/s17_text_direction_rtl.spec.js judges
           // the committed transcript from these rows alone.
-          const shown = walkRowStops(current).join(' / ') || NO_STOPS;
+          const shown = walkRowStops(current);
           const left = stops.filter((_, i) => helpAfterStop(stops, current.positions, i)).length;
           const note = left ? ` [${left} help message${left > 1 ? 's' : ''} left out by position]` : '';
           const row = `S17VO ${browserName} ${slug}-walk-${walk}`;

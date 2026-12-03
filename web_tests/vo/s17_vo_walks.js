@@ -87,9 +87,14 @@ export const screenStops = (slug) => {
   return [`heading level 1 ${title}`, ...lines];
 };
 
-/** The role a help message names: "list" for "You are currently on a list, …". */
+/**
+ * The role a help message names: "list" for "You are currently on a list,
+ * …". Both of VoiceOver's wordings, "You are currently on a …" and "You are
+ * currently in a …", as the shared VO_HELP matches them (vo_logic.js, after
+ * S08's ninth recording; s12_vo_walks.js on main reads both too).
+ */
 export function helpRole(phrase) {
-  const m = /^You are currently on (?:an? )?(.+?)(?:,| inside of |\.)/.exec(phrase);
+  const m = /^You are currently (?:on|in) (?:an? )?(.+?)(?:,| inside of |\.)/.exec(phrase);
   return m ? m[1].trim() : null;
 }
 
@@ -240,6 +245,8 @@ const START_ROW = /^\| `([a-z-]+)-walk-(\d+)-start` \| "(.*)" at (.+) \|$/;
  * in a transcript row that is not one is malformed (as in S16's judge).
  */
 export const BOUNDS = /^-?\d+, -?\d+, -?\d+, -?\d+$/;
+/** The result line tool/voiceover_web.py writes for a run that passed, every test once. */
+const RESULT = /^Result: PASS \((\d+) passed \((\d+(?:\.\d+)?(?:ms|s|m|h))\)\)$/;
 const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
 
 /**
@@ -266,9 +273,17 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
  *   before it fails, and is judged as a stop (judgeWalk); every position
  *   must be cursor bounds (BOUNDS); a walk with no `-end` row did not reach its end
  *   (it ran out of moves), and one whose end row is not a witness of the
- *   end (the move back on the stop before the last at another position
- *   than the move forward's, which read the last stop at its own) failed
- *   it;
+ *   end (the move back on the stop before the last, or VoiceOver's help
+ *   about it at exactly its recorded position (witnessBackHolds), at
+ *   another position than the last stop's; the move forward on the last
+ *   stop at its own) failed it;
+ * - the transcript must have exactly one result line, a pass in the form
+ *   tool/voiceover_web.py writes, `Result: PASS (<n> passed (<time>))`,
+ *   with `n` the number of browser and example pairs; a failed run, a
+ *   flaky, skipped, or failed test, no result line, two, or another count
+ *   fails;
+ * - a stop's "/" is escaped in its row (stopsText), and read back whole
+ *   (stopsOf);
  * - every walk is judged again by judgeWalk from those rows, help messages
  *   left out by the same rule as in the walk (helpAfterStop, from the
  *   recorded positions): the last must be recorded complete and judge
@@ -283,6 +298,28 @@ const UNRESOLVED_READ = /^after stop (\d+): "(.*)" at (.+)$/;
  */
 export function judgeTranscript(text) {
   const problems = [];
+  // Exactly one overall result line, a pass in the form tool/voiceover_web.py
+  // writes from Playwright's summary, counting every browser and example
+  // pair once (V12's check, v12_vo_walks.js on its branch, read): a failed
+  // run (the walks complete, say, but the fixture's VoiceOver cleanup
+  // failed), a flaky, skipped, or failed test, no result line, two, or a
+  // count that does not match fails.
+  const results = text.split('\n').filter((line) => line.startsWith('Result:'));
+  const pairs = BROWSERS.length * Object.keys(EXPECTED_STOPS).length;
+  if (results.length === 0) {
+    problems.push('no result line');
+  } else if (results.length > 1) {
+    problems.push(`${results.length} result lines: ${results.join(' / ')}`);
+  } else {
+    const pass = RESULT.exec(results[0]);
+    if (!pass) {
+      problems.push(results[0].startsWith('Result: FAIL')
+        ? `the run failed: ${results[0]}`
+        : `a result line not in the form the tool writes for a pass: ${results[0]}`);
+    } else if (Number(pass[1]) !== pairs) {
+      problems.push(`the result counts ${pass[1]} passed, where there are ${pairs} browser and example pairs: ${results[0]}`);
+    }
+  }
   const walks = new Map(); // "browser slug" -> Map(n -> { stops, was })
   const extras = { end: new Map(), unresolved: new Map(), positions: new Map(), start: new Map() }; // "browser slug n" -> row
   let browser = null;
@@ -341,7 +378,7 @@ export function judgeTranscript(text) {
       problems.push(`${key}: walk ${n} appears twice`);
       continue;
     }
-    const stops = shown === NO_STOPS ? [] : shown.split(' / ').map((x) => (x === EMPTY_STOP ? '' : x));
+    const stops = stopsOf(shown);
     walks.get(key).set(Number(n), { stops, was });
   }
   for (const b of BROWSERS) {
@@ -448,22 +485,63 @@ export function parseUnresolved(text) {
 
 /**
  * Whether an end witness holds for a walk's stops and positions, as
- * collectWalk checks it: the move back read the stop before the last, not
- * empty, at a position other than the last stop's; the move forward read
- * the last stop at its position.
+ * collectWalk checks it: the move back holds (witnessBackHolds), and the
+ * move forward read the last stop at its position.
  */
 export function witnessHolds(witness, stops, positions) {
   if (stops.length < 2) return false;
   const { back, forward } = witness;
   const lastAt = positions[positions.length - 1];
-  return back.phrase !== '' && back.phrase === stops[stops.length - 2] && back.position !== lastAt
+  return witnessBackHolds(back, stops, positions)
     && forward.phrase === stops[stops.length - 1] && forward.position === lastAt;
+}
+
+/**
+ * Whether the end witness's move back holds, for a walk's `stops` and
+ * `positions` (main's s12_vo_walks.js, the principal's decision of
+ * 2026-11-28, read, not imported). It must read something other than an
+ * empty phrase, at a position other than the last stop's, and either:
+ *
+ * - the stop before the last, by its phrase; or
+ * - VoiceOver's help message about that stop (VO_HELP, either wording),
+ *   whose role (helpRole) is the role spoken in that stop's reading, at
+ *   exactly the position recorded for that stop during the walk
+ *   (helpAfterStop on the stop and the move back). Such a witness shows
+ *   liveness and position, not the element's words.
+ *
+ * Help of another role, help at any other position, an empty or a frozen
+ * reading fail. Without positions, only the first form can hold.
+ */
+export function witnessBackHolds(back, stops, positions) {
+  if (stops.length < 2 || back.phrase === '') return false;
+  const before = stops[stops.length - 2];
+  const lastAt = Array.isArray(positions) ? positions[positions.length - 1] : undefined;
+  if (back.position === lastAt) return false;
+  if (back.phrase === before) return true;
+  if (!Array.isArray(positions) || positions.length !== stops.length) return false;
+  return helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
+}
+
+/**
+ * A walk's stops as its row writes them: " / " between two stops, an empty
+ * phrase "(empty)", no stops "(nothing)", and in a stop every backslash and
+ * "/" written with a backslash before it, so that " / " only ever separates
+ * two stops (main's s12_vo_walks.js, after S10's "Rating: 3.4 / 5"). No
+ * stop S17 expects has a "/"; a reading that had one would be kept whole.
+ */
+export function stopsText(stops) {
+  return stops.map((x) => (x === '' ? EMPTY_STOP : x.replace(/[\\/]/g, '\\$&'))).join(' / ') || NO_STOPS;
+}
+
+/** The stops of a walk row's text (stopsText), each as it was read. */
+export function stopsOf(shown) {
+  if (shown === NO_STOPS) return [];
+  return shown.split(' / ').map((x) => (x === EMPTY_STOP ? '' : x.replace(/\\(.)/g, '$1')));
 }
 
 /** One transcript row, as the VoiceOver spec logs a walk and the tool writes it. */
 export function transcriptRow(slug, n, stops, verdict, reason) {
-  const shown = stops.map((x) => (x === '' ? EMPTY_STOP : x)).join(' / ') || NO_STOPS;
-  return `| \`${slug}-walk-${n}\` | ${shown} (${verdict}: ${reason}) |`;
+  return `| \`${slug}-walk-${n}\` | ${stopsText(stops)} (${verdict}: ${reason}) |`;
 }
 
 /** A walk's start row: what was captured before the first move. */
@@ -583,9 +661,9 @@ export async function collectWalk({ next, previous, capture, max = 40 }) {
       const before = stops[stops.length - 2];
       const last = stops[stops.length - 1];
       const lastAt = positions[positions.length - 1];
-      if (back.phrase === '' || back.phrase !== before || back.position === lastAt) {
+      if (!witnessBackHolds(back, stops, positions)) {
         return done(false, witness,
-          `the end is not witnessed: a move back read "${back.phrase}" at ${back.position}, where "${before}" was expected away from ${lastAt}`);
+          `the end is not witnessed: a move back read "${back.phrase}" at ${back.position}, where "${before}" (or VoiceOver's help about it, at ${positions[positions.length - 2]}) was expected away from ${lastAt}`);
       }
       if (forward.phrase !== last || forward.position !== lastAt) {
         return done(false, witness,
@@ -749,12 +827,12 @@ export function unresolvedRow(slug, n, unresolved) {
 }
 
 /**
- * The stops of a collected walk as its transcript row shows them: every
- * stop as it was captured, help messages included, an empty phrase written
- * EMPTY_STOP (transcriptRow does the same). Its positions go on the
+ * The stops of a collected walk as its transcript row shows them
+ * (stopsText): every stop as it was captured, help messages included, an
+ * empty phrase written EMPTY_STOP, a "/" escaped. Its positions go on the
  * `-positions` row, so that judgeTranscript applies the help rule as the
  * walk judge did.
  */
 export function walkRowStops(walk) {
-  return walk.stops.map((x) => (x === '' ? EMPTY_STOP : x));
+  return stopsText(walk.stops);
 }

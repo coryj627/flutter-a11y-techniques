@@ -369,14 +369,19 @@ enum S17Walk {
   }
 
   #if compiler(>=6.4)
-  /// Switches VoiceOver on, walks to the end of the screen, and switches it
-  /// off. A move with no speech is resolved as C03's walk does it
-  /// (VoiceOverWalk.afterNoSpeech); a move back with no speech is no
-  /// witness.
+  /// Reads VoiceOver's state, turns it on (checked), walks to the end of
+  /// the screen, and puts back the state it found, checked, whether the
+  /// walk passed or threw (S17VoiceOverState.withOn, V12's pattern): a
+  /// failed restore fails the test, and is never swallowed. A move with no
+  /// speech is resolved as C03's walk does it (VoiceOverWalk.afterNoSpeech);
+  /// a move back with no speech is no witness.
   @available(iOS 27.0, *)
   static func walk(_ voiceOver: XCUIVoiceOverService) throws -> Result {
-    try voiceOver.enable()
-    defer { try? voiceOver.disable() }
+    try S17VoiceOverState.withOn(voiceOver) { try walkWithVoiceOverOn(voiceOver) }
+  }
+
+  @available(iOS 27.0, *)
+  private static func walkWithVoiceOverOn(_ voiceOver: XCUIVoiceOverService) throws -> Result {
     var last: String?
     return try collect(next: {
       let utterance: String
@@ -401,4 +406,221 @@ enum S17Walk {
     })
   }
   #endif
+}
+
+// --- VoiceOver's on/off state -------------------------------------------
+//
+// S17's own copy of V12's V12VoiceOverState.swift (branch
+// v12-detecting-accessibility-settings, read), with S17's names so that the
+// two never meet in one target: a test reads VoiceOver's state before it
+// changes anything and puts that state back afterwards, checked; a failed
+// change or a failed restore is reported, never swallowed. Behind a
+// protocol, so that made-up doubles drive every path, a failed walk and a
+// failed cleanup included, which the real service cannot be made to give
+// on purpose.
+
+/// What S17's walk uses of VoiceOver's on/off switch.
+protocol S17VoiceOverSwitch: AnyObject {
+  var isEnabled: Bool { get }
+  func enable() throws
+  func disable() throws
+}
+
+#if compiler(>=6.4)
+@available(iOS 27.0, *)
+extension XCUIVoiceOverService: S17VoiceOverSwitch {}
+#endif
+
+/// A change of VoiceOver's state that did not take, or a restore that
+/// failed.
+struct S17VoiceOverStateError: Error, CustomStringConvertible, Equatable {
+  let description: String
+}
+
+enum S17VoiceOverState {
+  /// How long a change is waited for, in seconds.
+  static var timeout: Double = 10
+
+  /// Turns VoiceOver on or off and waits until `isEnabled` says so; throws
+  /// if the call fails or the state does not follow.
+  static func set(_ voiceOver: S17VoiceOverSwitch, on: Bool) throws {
+    if voiceOver.isEnabled == on { return }
+    do {
+      if on { try voiceOver.enable() } else { try voiceOver.disable() }
+    } catch {
+      throw S17VoiceOverStateError(description: "VoiceOver could not be turned \(on ? "on" : "off"): \(error)")
+    }
+    let deadline = Date().addingTimeInterval(timeout)
+    while voiceOver.isEnabled != on && Date() < deadline { usleep(100_000) }
+    if voiceOver.isEnabled != on {
+      throw S17VoiceOverStateError(
+        description: "VoiceOver was told to turn \(on ? "on" : "off") and is still \(on ? "off" : "on")")
+    }
+  }
+
+  /// Puts VoiceOver back to `original` and checks it; the problem, or nil.
+  static func restore(_ voiceOver: S17VoiceOverSwitch, to original: Bool) -> String? {
+    do {
+      try set(voiceOver, on: original)
+      return nil
+    } catch {
+      return "VoiceOver not put back \(original ? "on" : "off"): \(error)"
+    }
+  }
+
+  /// Runs `body` with VoiceOver on, and puts back the state it found,
+  /// checked, whether `body` returned or threw. A failed restore is thrown
+  /// (with `body`'s own error, when it threw one too).
+  static func withOn<T>(_ voiceOver: S17VoiceOverSwitch, _ body: () throws -> T) throws -> T {
+    let original = voiceOver.isEnabled
+    print("S17 VoiceOver was \(original ? "on" : "off") before the walk")
+    let result: Swift.Result<T, Error>
+    do {
+      try set(voiceOver, on: true)
+      result = .success(try body())
+    } catch {
+      result = .failure(error)
+    }
+    if let problem = restore(voiceOver, to: original) {
+      if case .failure(let error) = result {
+        throw S17VoiceOverStateError(description: "\(problem); and before it: \(error)")
+      }
+      throw S17VoiceOverStateError(description: problem)
+    }
+    print("S17 VoiceOver put back \(original ? "on" : "off")")
+    return try result.get()
+  }
+}
+
+/// A made-up VoiceOver for the tests of S17VoiceOverState: never the real
+/// service. Each failure is set by the test.
+final class S17FakeVoiceOver: S17VoiceOverSwitch {
+  var isEnabled: Bool
+  /// enable() throws.
+  var enableThrows = false
+  /// disable() throws.
+  var disableThrows = false
+  /// disable() returns but VoiceOver stays on.
+  var disableIgnored = false
+  /// Every call, in order: "enable", "disable".
+  var calls: [String] = []
+
+  init(on: Bool) { isEnabled = on }
+
+  struct Failure: Error {}
+
+  func enable() throws {
+    calls.append("enable")
+    if enableThrows { throw Failure() }
+    isEnabled = true
+  }
+
+  func disable() throws {
+    calls.append("disable")
+    if disableThrows { throw Failure() }
+    if !disableIgnored { isEnabled = false }
+  }
+}
+
+struct S17WalkFailed: Error {}
+
+/// The tests of S17VoiceOverState, on doubles, with no simulator state
+/// touched. In the technique's own test class, so that the iOS layer, which
+/// runs that class, runs them.
+extension S17TextDirectionRtlUITests {
+  /// Runs `body` with a short wait for a change: a double changes at once,
+  /// or never.
+  func withShortWait(_ body: () throws -> Void) rethrows {
+    S17VoiceOverState.timeout = 0.3
+    defer { S17VoiceOverState.timeout = 10 }
+    try body()
+  }
+
+  func testVoiceOverStateAWalkFromOffTurnsItOnAndPutsItBackOff() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: false)
+      let seen = try S17VoiceOverState.withOn(vo) { vo.isEnabled }
+      XCTAssertTrue(seen, "on during the walk")
+      XCTAssertFalse(vo.isEnabled, "put back off")
+      XCTAssertEqual(vo.calls, ["enable", "disable"])
+    }
+  }
+
+  func testVoiceOverStateAWalkFromOnLeavesItOn() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: true)
+      let seen = try S17VoiceOverState.withOn(vo) { vo.isEnabled }
+      XCTAssertTrue(seen)
+      XCTAssertTrue(vo.isEnabled, "found on, left on")
+      XCTAssertEqual(vo.calls, [], "nothing to change either way")
+    }
+  }
+
+  func testVoiceOverStateAFailedWalkStillPutsItBackAndRethrows() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: false)
+      XCTAssertThrowsError(try S17VoiceOverState.withOn(vo) { () throws -> Int in throw S17WalkFailed() }) { error in
+        XCTAssertTrue(error is S17WalkFailed, "the walk's own error: \(error)")
+      }
+      XCTAssertFalse(vo.isEnabled, "put back off after the failed walk")
+    }
+  }
+
+  func testVoiceOverStateAFailedCleanupFailsAWalkThatPassed() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: false)
+      vo.disableThrows = true
+      XCTAssertThrowsError(try S17VoiceOverState.withOn(vo) { 1 }) { error in
+        XCTAssertTrue("\(error)".contains("not put back off"), "\(error)")
+      }
+      XCTAssertTrue(vo.isEnabled, "left on, and reported")
+    }
+  }
+
+  func testVoiceOverStateACleanupThatDoesNotTakeIsReported() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: false)
+      vo.disableIgnored = true
+      XCTAssertThrowsError(try S17VoiceOverState.withOn(vo) { 1 }) { error in
+        XCTAssertTrue("\(error)".contains("is still on"), "\(error)")
+      }
+    }
+  }
+
+  func testVoiceOverStateAFailedWalkAndAFailedCleanupAreBothReported() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: false)
+      vo.disableThrows = true
+      XCTAssertThrowsError(try S17VoiceOverState.withOn(vo) { () throws -> Int in throw S17WalkFailed() }) { error in
+        let text = "\(error)"
+        XCTAssertTrue(text.contains("not put back off") && text.contains("S17WalkFailed"), text)
+      }
+    }
+  }
+
+  func testVoiceOverStateOneThatWillNotTurnOnFailsTheWalkAndChangesNothing() throws {
+    try withShortWait {
+      let vo = S17FakeVoiceOver(on: false)
+      vo.enableThrows = true
+      var ran = false
+      XCTAssertThrowsError(try S17VoiceOverState.withOn(vo) { ran = true })
+      XCTAssertFalse(ran, "the walk is not made")
+      XCTAssertFalse(vo.isEnabled)
+    }
+  }
+
+  func testVoiceOverStateTheRestoreReportsWhatItCouldNotDo() {
+    withShortWait {
+      XCTAssertNil(S17VoiceOverState.restore(S17FakeVoiceOver(on: true), to: true))
+      let off = S17FakeVoiceOver(on: true)
+      XCTAssertNil(S17VoiceOverState.restore(off, to: false))
+      XCTAssertFalse(off.isEnabled)
+      let stuck = S17FakeVoiceOver(on: true)
+      stuck.disableThrows = true
+      XCTAssertNotNil(S17VoiceOverState.restore(stuck, to: false))
+      let wontStart = S17FakeVoiceOver(on: false)
+      wontStart.enableThrows = true
+      XCTAssertNotNil(S17VoiceOverState.restore(wontStart, to: true))
+    }
+  }
 }
