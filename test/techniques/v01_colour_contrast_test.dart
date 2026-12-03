@@ -248,42 +248,184 @@ Future<void> _focus(WidgetTester tester, String id) async {
   await tester.pumpAndSettle();
 }
 
-/// A mouse, at the screen's top left corner, over nothing.
+/// Where the app last received a mouse's event, as the pointer router
+/// gave it: where the mouse is, as the app knows it, not where a test
+/// meant to put it.
+Offset? _mouseAt;
+
+/// A mouse, at the screen's top left corner, over nothing. [_mouseAt]
+/// follows it.
 Future<TestGesture> _mouse(WidgetTester tester) async {
+  _mouseAt = null;
+  void follow(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.mouse) _mouseAt = e.position;
+  }
+
+  tester.binding.pointerRouter.addGlobalRoute(follow);
+  addTearDown(() => tester.binding.pointerRouter.removeGlobalRoute(follow));
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
   await mouse.addPointer(location: Offset.zero);
   addTearDown(mouse.removePointer);
   return mouse;
 }
 
-/// Moves [mouse] over [finder] and leaves it there.
-Future<void> _hover(
-  WidgetTester tester,
-  TestGesture mouse,
-  Finder finder,
-) async {
-  await mouse.moveTo(tester.getCenter(finder));
+/// Moves [mouse] to [at] and leaves it there.
+Future<void> _hover(WidgetTester tester, TestGesture mouse, Offset at) async {
+  await mouse.moveTo(at);
   await tester.pumpAndSettle();
 }
 
-/// Holds a finger down on [finder] for 300 ms, past the 100 ms after which
-/// a control shows it is pressed and short of the 500 ms of a long press;
-/// the caller lifts it.
-Future<TestGesture> _press(
-  WidgetTester tester,
-  Finder finder, {
-  PointerDeviceKind kind = PointerDeviceKind.touch,
-  int steps = 2,
-}) async {
-  final finger = await tester.startGesture(
-    tester.getCenter(finder),
-    kind: kind,
-  );
-  for (var i = 0; i < steps; i++) {
-    await tester.pump(const Duration(milliseconds: 150));
+/// Pumps frames 50 ms apart for [time].
+Future<void> _pumpFor(WidgetTester tester, Duration time) async {
+  const frame = Duration(milliseconds: 50);
+  var left = time;
+  while (left > Duration.zero) {
+    final step = left < frame ? left : frame;
+    await tester.pump(step);
+    left -= step;
   }
-  return finger;
 }
+
+/// A press being held, and the two captures taken while it was.
+class _Held {
+  _Held(this.pointer, this.first, this.second);
+
+  final TestGesture pointer;
+  final _Shot first, second;
+}
+
+/// A finger held for 300 ms, captured then and again 100 ms later, short
+/// of the 500 ms of a long press. `good-material`'s tile and button show a
+/// finger's press from 100 ms and fade their highlight in over 200 ms
+/// (none at 100 ms, part at 200 ms, all at 300 ms in 100 ms frames); if
+/// the first capture came before the end, the two would not agree.
+const _fingerFirst = Duration(milliseconds: 300);
+const _fingerGap = Duration(milliseconds: 100);
+
+/// A mouse button held 2.1 s, captured then and again 150 ms later.
+const _mouseFirst = Duration(milliseconds: 2100);
+const _mouseGap = Duration(milliseconds: 150);
+
+/// Presses at [at] and holds: with [mouse]'s button if given, else with a
+/// new finger. The screen is captured [first] after the press began and
+/// again [gap] later; the caller lets go.
+Future<_Held> _hold(
+  WidgetTester tester,
+  Offset at, {
+  TestGesture? mouse,
+  Duration first = _fingerFirst,
+  Duration gap = _fingerGap,
+}) async {
+  final TestGesture pointer;
+  if (mouse != null) {
+    await mouse.down(at);
+    pointer = mouse;
+  } else {
+    pointer = await tester.startGesture(at);
+  }
+  await _pumpFor(tester, first);
+  final a = await _shot(tester);
+  await _pumpFor(tester, gap);
+  final b = await _shot(tester);
+  return _Held(pointer, a, b);
+}
+
+/// Lets go of a held press without a click, as the web layer does: the
+/// pointer moves 160 logical pixels to the right, past a Material tap's
+/// slop (18), which cancels it, and out of a CupertinoButton's bounds
+/// grown by its slop (70), which lets go of it and stops the lift from
+/// tapping it; and is then lifted. The screen is settled after.
+Future<void> _letGo(WidgetTester tester, TestGesture pointer) async {
+  await pointer.moveBy(const Offset(160, 0));
+  await tester.pump();
+  await pointer.up();
+  await tester.pumpAndSettle();
+}
+
+// --- State witnesses --------------------------------------------------------
+//
+// A hover or a press is set by injected input, and input can miss. So each
+// state is shown set by a witness other than the measured text (section 6):
+// pixels of the control, outside the measured text, that differ from the
+// capture taken just before the input; while a press is held, two captures
+// that agree in every pixel of the control, so that it has stopped moving;
+// and, once the input is undone, the control back as it was in every
+// pixel. Where a control draws nothing for the state (a text field pressed,
+// a focused field hovered, a Cupertino button hovered) the witness is named
+// where it is used.
+
+/// How many pixels of [area] differ between [a] and [b], outside [except].
+int _changed(_Shot a, _Shot b, Rect area, {Rect? except}) {
+  var n = 0;
+  for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
+    for (var x = area.left.floor(); x < area.right.ceil(); x++) {
+      if (except != null &&
+          except.contains(Offset(x.toDouble(), y.toDouble()))) {
+        continue;
+      }
+      if (a.at(x, y) != b.at(x, y)) n++;
+    }
+  }
+  return n;
+}
+
+/// At least this many pixels of a control outside its text change for a
+/// state to count as drawn. The smallest change measured is a hovered
+/// field's outline turning from `outline` to `onSurface`, 6,993 pixels at
+/// a device pixel ratio of 3; a highlight over the tile or a button
+/// changes 20,000 or more.
+const _leastChanged = 200;
+
+/// Whether the state is drawn in [shot]: null if pixels of [control]
+/// outside the [text] box, grown by 3 pixels, differ from [before] in at
+/// least [_leastChanged] places; otherwise why not.
+String? _drawn(_Shot before, _Shot shot, Rect control, Rect text) {
+  final n = _changed(before, shot, control, except: text.inflate(3));
+  return n >= _leastChanged
+      ? null
+      : 'only $n pixels of the control outside its text differ from the '
+            'capture before the input';
+}
+
+/// Whether two captures agree in every pixel of [area]: null if they do;
+/// otherwise how many differ.
+String? _steady(_Shot a, _Shot b, Rect area) {
+  final n = _changed(a, b, area);
+  return n == 0 ? null : '$n pixels changed between the two captures';
+}
+
+/// Whether [area] is back as it was in [before]: null if every pixel is;
+/// otherwise how many are not.
+String? _undone(_Shot before, _Shot shot, Rect area) {
+  final n = _changed(before, shot, area);
+  return n == 0 ? null : '$n pixels differ from the capture before the input';
+}
+
+/// Whether the mouse is over [control]'s hover region: a hit test where
+/// the app last received the mouse ([_mouseAt]) reaches a [MouseRegion]
+/// inside [control], which is what the mouse tracker sends its enter and
+/// hover to.
+bool _over(WidgetTester tester, Finder control) {
+  final at = _mouseAt;
+  expect(at, isNotNull, reason: 'no mouse event received');
+  final regions = tester
+      .renderObjectList<RenderMouseRegion>(
+        find.descendant(of: control, matching: find.byType(MouseRegion)),
+      )
+      .toSet();
+  return tester
+      .hitTestOnBinding(at!)
+      .path
+      .any((e) => regions.contains(e.target));
+}
+
+/// The area a control's states are compared in: the control's rectangle,
+/// and its [text]'s box with the rows 6 above and below it that the text
+/// measure reads.
+Rect _area(Rect control, Rect text) => control.expandToInclude(text.inflate(8));
+
+bool _focused(String id) =>
+    dataById(id).flagsCollection.isFocused == Tristate.isTrue;
 
 Finder _text(String text) => find.text(text).last;
 
@@ -569,36 +711,91 @@ void main() {
         'held 2 s by a mouse',
       ]) {
         testWidgets('good-material: each control\'s text 4.5:1 or more when '
-            '$state ($mode)', (tester) async {
+            '$state, the state witnessed and undone ($mode)', (tester) async {
+          // A focused field's caret, drawn without blinking, so that two
+          // captures of the field agree.
+          EditableText.debugDeterministicCursor = true;
+          addTearDown(() => EditableText.debugDeterministicCursor = false);
           await _openForPixels(tester, 'good-material', brightness);
           final mouse = await _mouse(tester);
+          final focus = state.contains('focused');
+          final byMouse = state.startsWith('held');
+          final hover = state.contains('hovered') || byMouse;
+          final press = state == 'pressed' || byMouse;
           for (final (id, label) in [
             ('v01-good-material-email', 'Email'),
             ('v01-good-material-updates', 'Send me updates'),
             ('v01-good-material-send', 'Send'),
           ]) {
-            TestGesture? held;
-            if (state.contains('focused')) await _focus(tester, id);
-            if (state.contains('hovered')) {
-              await _hover(tester, mouse, byId(id));
+            final field = id.endsWith('email');
+            final at = tester.getCenter(byId(id));
+            final control = _rect(tester, byId(id));
+            var textBox = _rect(tester, _text(label));
+            var before = await _shot(tester);
+            if (focus) {
+              await _focus(tester, id);
+              before = await _shot(tester);
+              // A focused field's label is laid out again; it is measured
+              // where it is now, and its old and new boxes are both left
+              // out of the witnesses.
+              textBox = textBox.expandToInclude(_rect(tester, _text(label)));
             }
-            if (state == 'pressed') held = await _press(tester, byId(id));
-            if (state.startsWith('held')) {
-              await mouse.moveTo(tester.getCenter(byId(id)));
-              await tester.pump();
-              held = await _press(
+            final area = _area(control, textBox);
+            var s = before;
+            if (hover) {
+              await _hover(tester, mouse, at);
+              s = await _shot(tester);
+              expect(_over(tester, byId(id)), isTrue, reason: id);
+              // A focused field draws its hover as its focus: its outline
+              // stays `primary`. The mouse over its hover region is the
+              // witness there.
+              if (!(field && focus)) {
+                expect(
+                  _drawn(before, s, control, textBox),
+                  isNull,
+                  reason: '$id hovered',
+                );
+              }
+            }
+            final beforePress = s;
+            if (press) {
+              final held = await _hold(
                 tester,
-                byId(id),
-                kind: PointerDeviceKind.mouse,
-                steps: 14,
+                at,
+                mouse: byMouse ? mouse : null,
+                first: byMouse ? _mouseFirst : _fingerFirst,
+                gap: byMouse ? _mouseGap : _fingerGap,
               );
+              expect(
+                _steady(held.first, held.second, area),
+                isNull,
+                reason: '$id held',
+              );
+              s = held.second;
+              if (field) {
+                // A text field draws nothing while pressed. The witness is
+                // that the press reached it: lifted, it has focus.
+                expect(_focused(id), isFalse, reason: '$id before the lift');
+                await held.pointer.up();
+                await tester.pumpAndSettle();
+                expect(_focused(id), isTrue, reason: 'the press missed $id');
+                FocusManager.instance.primaryFocus!.unfocus();
+                await tester.pumpAndSettle();
+                expect(_focused(id), isFalse, reason: '$id kept its focus');
+              } else {
+                expect(
+                  _drawn(beforePress, s, control, textBox),
+                  isNull,
+                  reason: '$id pressed',
+                );
+                await _letGo(tester, held.pointer);
+              }
             }
-            final s = await _shot(tester);
             final m = _textContrast(s, _rect(tester, _text(label)));
             // ignore: avoid_print
             print('V01 good-material $id $state $mode: $m');
             expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$id: $m');
-            if (id.endsWith('email') && state.contains('focused')) {
+            if (field && focus) {
               final hint = _textContrast(s, _rect(tester, _text('Required')));
               expect(
                 hint.lowest,
@@ -606,9 +803,24 @@ void main() {
                 reason: 'hint: $hint',
               );
             }
-            await held?.up();
-            await mouse.moveTo(Offset.zero);
-            await tester.pumpAndSettle();
+            if (hover) {
+              await mouse.moveTo(Offset.zero);
+              await tester.pumpAndSettle();
+              expect(_over(tester, byId(id)), isFalse);
+            }
+            // Undone: the control as it was before the hover or the press,
+            // and, for the checkbox, not checked: no click.
+            expect(
+              _undone(before, await _shot(tester), area),
+              isNull,
+              reason: '$id after $state',
+            );
+            if (id.endsWith('updates')) {
+              expect(
+                dataById(id).flagsCollection.isChecked,
+                CheckedState.isFalse,
+              );
+            }
           }
         });
       }
@@ -635,23 +847,47 @@ void main() {
       });
 
       for (final state in ['focused', 'hovered', 'pressed']) {
-        testWidgets('good-cupertino: the button\'s text when $state '
-            '($mode)', (tester) async {
+        testWidgets('good-cupertino: the button\'s text when $state, the '
+            'state witnessed and undone ($mode)', (tester) async {
           await _openForPixels(tester, 'good-cupertino', brightness);
           const id = 'v01-good-cupertino-send';
-          TestGesture? held;
-          if (state == 'focused') await _focus(tester, id);
-          if (state == 'hovered') {
-            await _hover(tester, await _mouse(tester), byId(id));
+          final at = tester.getCenter(byId(id));
+          final control = _rect(tester, byId(id));
+          final textBox = _rect(tester, _text('Send'));
+          final area = _area(control, textBox);
+          final rest = await _shot(tester);
+          var s = rest;
+          if (state == 'focused') {
+            await _focus(tester, id);
+            s = await _shot(tester);
           }
-          if (state == 'pressed') held = await _press(tester, byId(id));
-          final s = await _shot(tester);
-          final m = _textContrast(s, _rect(tester, _text('Send')));
+          if (state == 'hovered') {
+            final mouse = await _mouse(tester);
+            await _hover(tester, mouse, at);
+            s = await _shot(tester);
+            // CupertinoButton has no hover state and draws none: the mouse
+            // over its hover region is the witness, and the button is
+            // drawn as at rest.
+            expect(_over(tester, byId(id)), isTrue);
+            expect(_undone(rest, s, area), isNull, reason: 'a hover drawn');
+            await mouse.moveTo(Offset.zero);
+            await tester.pumpAndSettle();
+            expect(_over(tester, byId(id)), isFalse);
+          }
+          if (state == 'pressed') {
+            final held = await _hold(tester, at);
+            expect(_steady(held.first, held.second, area), isNull);
+            s = held.second;
+            expect(_drawn(rest, s, control, textBox), isNull);
+            await _letGo(tester, held.pointer);
+          }
+          final m = _textContrast(s, textBox);
           // ignore: avoid_print
           print('V01 good-cupertino $state $mode: $m');
           expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$m');
-          await held?.up();
-          await tester.pumpAndSettle();
+          if (state != 'focused') {
+            expect(_undone(rest, await _shot(tester), area), isNull);
+          }
         });
       }
 
@@ -873,6 +1109,122 @@ void main() {
     }
   });
 
+  // The state witnesses fail as they should: on the same controls, with the
+  // same helpers, input that misses, a capture before the state has
+  // stopped moving, and a click in place of a held press are each not taken
+  // for the state.
+  group('state witnesses', () {
+    const buttons = [
+      ('good-material', 'v01-good-material-send'),
+      ('good-cupertino', 'v01-good-cupertino-send'),
+    ];
+
+    for (final brightness in Brightness.values) {
+      final mode = brightness.name;
+
+      for (final (slug, id) in buttons) {
+        testWidgets('$slug: a hover and a press beside the button are not '
+            'taken for one ($mode)', (tester) async {
+          await _openForPixels(tester, slug, brightness);
+          final control = _rect(tester, byId(id));
+          final textBox = _rect(tester, _text('Send'));
+          final rest = await _shot(tester);
+          // The page to the right of the button, which is at the left.
+          final beside = Offset(
+            tester.getRect(byId(id)).right + 40,
+            tester.getCenter(byId(id)).dy,
+          );
+          final mouse = await _mouse(tester);
+          await _hover(tester, mouse, beside);
+          expect(_over(tester, byId(id)), isFalse);
+          expect(
+            _drawn(rest, await _shot(tester), control, textBox),
+            isNotNull,
+            reason: 'a missed hover taken for a hover',
+          );
+          await mouse.moveTo(Offset.zero);
+          await tester.pumpAndSettle();
+          final held = await _hold(tester, beside);
+          expect(_steady(held.first, held.second, control), isNull);
+          expect(
+            _drawn(rest, held.second, control, textBox),
+            isNotNull,
+            reason: 'a missed press taken for a press',
+          );
+          await _letGo(tester, held.pointer);
+        });
+
+        testWidgets('$slug: a capture while the press is still fading in, '
+            'and one while it is fading out, are not taken for steady or '
+            'undone ($mode)', (tester) async {
+          await _openForPixels(tester, slug, brightness);
+          final control = _rect(tester, byId(id));
+          final area = _area(control, _rect(tester, _text('Send')));
+          final rest = await _shot(tester);
+          final early = await _hold(
+            tester,
+            tester.getCenter(byId(id)),
+            first: const Duration(milliseconds: 50),
+            gap: const Duration(milliseconds: 50),
+          );
+          expect(
+            _steady(early.first, early.second, area),
+            isNotNull,
+            reason: 'captures mid-animation taken for steady',
+          );
+          await early.pointer.moveBy(const Offset(160, 0));
+          await tester.pump();
+          await early.pointer.up();
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(
+            _undone(rest, await _shot(tester), area),
+            isNotNull,
+            reason: 'a release mid-animation taken for undone',
+          );
+          await tester.pumpAndSettle();
+          expect(_undone(rest, await _shot(tester), area), isNull);
+        });
+
+        testWidgets('$slug: a completed click in place of the held press is '
+            'not taken for one ($mode)', (tester) async {
+          await _openForPixels(tester, slug, brightness);
+          final control = _rect(tester, byId(id));
+          final textBox = _rect(tester, _text('Send'));
+          final rest = await _shot(tester);
+          await tester.tap(byId(id));
+          await tester.pumpAndSettle();
+          expect(
+            _drawn(rest, await _shot(tester), control, textBox),
+            isNotNull,
+            reason: 'a click taken for a press',
+          );
+        });
+      }
+
+      testWidgets('good-material: a press beside the field leaves it '
+          'without focus, so the field\'s press witness fails ($mode)', (
+        tester,
+      ) async {
+        await _openForPixels(tester, 'good-material', brightness);
+        const field = 'v01-good-material-email';
+        const send = 'v01-good-material-send';
+        final beside = Offset(
+          tester.getRect(byId(send)).right + 40,
+          tester.getCenter(byId(send)).dy,
+        );
+        final held = await _hold(tester, beside);
+        await held.pointer.up();
+        await tester.pumpAndSettle();
+        expect(_focused(field), isFalse);
+        // The positive control: the same press on the field gives it focus.
+        final onField = await _hold(tester, tester.getCenter(byId(field)));
+        await onField.pointer.up();
+        await tester.pumpAndSettle();
+        expect(_focused(field), isTrue);
+      });
+    }
+  });
+
   // The defaults good-cupertino changes, each on its own in the app's
   // theme, light and dark: written to fail when Flutter changes them.
   group('limitations', () {
@@ -939,21 +1291,23 @@ void main() {
           brightness,
           CupertinoButton.filled(onPressed: () {}, child: const Text('Send')),
         );
-        final rest = _textContrast(
-          await _shot(tester),
-          _rect(tester, find.text('Send')),
-        );
+        final button = find.byType(CupertinoButton);
+        final control = _rect(tester, button);
+        final textBox = _rect(tester, find.text('Send'));
+        final atRest = await _shot(tester);
+        final rest = _textContrast(atRest, textBox);
         expect(rest.lowest, greaterThanOrEqualTo(4.5), reason: '$rest');
-        final finger = await _press(tester, find.byType(CupertinoButton));
-        final pressed = _textContrast(
-          await _shot(tester),
-          _rect(tester, find.text('Send')),
+        final held = await _hold(tester, tester.getCenter(button));
+        expect(
+          _steady(held.first, held.second, _area(control, textBox)),
+          isNull,
         );
+        expect(_drawn(atRest, held.second, control, textBox), isNull);
+        final pressed = _textContrast(held.second, textBox);
         // ignore: avoid_print
         print('V01 FL-514 $mode: at rest $rest; pressed $pressed');
         expect(pressed.lowest, lessThan(4.5), reason: '$pressed');
-        await finger.up();
-        await tester.pumpAndSettle();
+        await _letGo(tester, held.pointer);
       });
     }
   });
