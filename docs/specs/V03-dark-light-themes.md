@@ -224,15 +224,17 @@ relative-luminance ratio, checked on known pairs (21, 4.54, 3.03, 1).
    pixels. For each column, the pixels 6 above and 6 below the box are the
    colours round the text there. A pixel in the box that differs from both
    by more than 12 in some channel is a text pixel. The text's colour is
-   the commonest text pixel, exactly. The contrast is the lowest, over
+   the commonest text pixel, exactly; on the web, the commonest colour of
+   the text's solid parts only (below). The contrast is the lowest, over
    every column that has a pixel of exactly that colour, of the text colour
    against either colour round it there. More than 20 text pixels are
    required.
 2. **Picture.** The picture's rectangle. The colour round it is the pixel
    6 to the left of it at its vertical middle. A pixel of the rectangle
    that differs from that by more than 12 in some channel is a picture
-   pixel; the picture's colour is the commonest, exactly; its contrast is
-   against the colour round it. More than 20 picture pixels are required.
+   pixel; the picture's colour is the commonest, exactly (on the web, of
+   its solid parts only); its contrast is against the colour round it.
+   More than 20 picture pixels are required.
 3. **The page and a section.** The page's colour is read beside the
    "Example" heading at the screen's left edge (the widget tests: 2 logical
    pixels in; the web: the screenshot's bottom right corner; Android: the
@@ -253,6 +255,20 @@ What these measures leave out, and what each gives up:
   can only lower the commonest-colour count, not change the colour, on
   these renderings (the logs give, for each text, how many of its pixels
   were exactly the text colour).
+- **On the web, a colour only from solid parts.** CI's web job runs on
+  Linux, whose font rendering differs from the Mac's, and the shades of a
+  letter's anti-aliased edges with it. So the web measures take a text's,
+  and the picture's, colour from its solid parts only: the commonest
+  colour among the pixels that begin a 2 by 2 block of one colour, every
+  pixel of it text (`solidColour`, with a made-up regression where an edge
+  shade is as common as the stroke's colour and met first); more than 10
+  such pixels are required, and a text with none is not measured, which
+  fails. What it gives up: a text or picture with no solid part, drawn
+  thinner than two pixels, is not measured; none here is (every web log
+  gives, for each, how many of its solid pixels were its colour). The
+  threshold and the colours asserted are then on a solid area's colour on
+  both renderers; the run on Linux was not made here (section 7). The
+  widget tests, Android and iOS keep V01's commonest text pixel.
 - It takes the commonest text pixel as the text's colour, and skips
   columns with no pixel of exactly that colour (the anti-aliased edges of
   letters); a background that changes under those columns only is not
@@ -292,12 +308,12 @@ for on the page's colour, then on the screen settling.
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Good, light and dark: the four guidelines. Every example at 200% text on 320 by 640: no overflow, no text at its line limit, none taller than its box, none past the screen. Each example's nodes after the "Example" heading, in order, in light and in dark: one node each with its identifier and its text, the picture an image and nothing else, no node a button or with a tap. Pixels, in the four ways: `good-material` both lines 4.5:1 or more; `bad-hard-coded` the first line under 4.5:1 and over 1:1 in dark, 4.5:1 or more in light, its colour `Colors.black87` laid over the page in both, the second line 4.5:1 or more in both; `good-cupertino` the tile's title and the line 4.5:1 or more; `bad-unresolved` the line black, under 4.5:1 in dark, 4.5:1 or more in light, the tile 4.5:1 or more in both; `good-tinted-image` the picture 3:1 or more, the file name 4.5:1 or more; `bad-image` the picture black, under 3:1 in dark, 3:1 or more in light; `good-section-theme` the section dark only in dark mode, its text and tile 4.5:1 or more on it; `bad-forced-light` the section light in both, its text 4.5:1 or more on it; `bad-half-theme` the section light in both, the tile's title white and under 4.5:1 on it in dark, 4.5:1 or more in light, its text 4.5:1 or more. FL-530 on its own in the app's themes: a dark `Theme` in light mode, with and without `cupertinoOverrideTheme`, and a light `Theme` in dark mode: the Material theme is the section's and the tile's Cupertino brightness the outer one, its title under 4.5:1; with a `CupertinoTheme(data: MaterialBasedCupertinoThemeData(materialTheme:))` round the tile, the tile's brightness is the section's and its title 4.5:1 or more |
-| L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases), and the committed transcript re-judged from its rows (section 7) |
+| L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the solid colour, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases), and the committed transcript re-judged from its rows (section 7) |
 | L3 Android | Each example's nodes in light and dark: their identifiers in order, each name, the class (`android.view.View`, the picture `android.widget.ImageView`), none clickable. The same pixel assertions as L1, in the four ways, on `UiAutomation.takeScreenshot`, by `cmd uimode night` from the test's shell (read first, each change asserted to have taken, put back and asserted, whatever happens). TalkBack walked in light mode, set and put back. Run at the emulator's own size, and at 320 by 640 at 160 dpi with the three animation scales at 0 as CI's runner sets them |
-| L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown) |
+| L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown). Dark is measured only once the page shows it: if it does not, the test fails on iOS 27 and later and is skipped below 27, with that reason, after what it measured in light (`expectDark`): on CI's iOS 26.5 simulator the dark appearance did not take for V01's tests. So on CI's iOS the dark and turned-dark readings may not be made, and the spec says so (section 7) |
 | L4 TalkBack | Each part of each example in turn, light mode, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`) |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V03VoiceOverState, V12's copied); light mode, set and put back; every utterance from the top of the screen to its end (V03Walk, S16's walk copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
-| L4 VoiceOver web | S16's walk and judge (`web_tests/vo/v03_vo_walks.js`), with VoiceOver's help message in both wordings, inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged; the transcript re-judged by the tree spec from its rows |
+| L4 VoiceOver web | S12's walk and judge as the S08 to S12 judge update has them on main (pull request 222: S16's walk with the positions row, the "/" escape, the help message in both wordings and as the end witness's move back; `web_tests/vo/v03_vo_walks.js`), inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged; the transcript re-judged by the tree spec from its rows, and its one result line required to be a pass of all 18 browser and example pairs (`resultProblems`: a recording whose walks completed and whose VoiceOver cleanup failed is written "Result: FAIL" by the tool and fails) |
 
 A colour is drawn, not spoken: the screen-reader layers record that each
 bad example reads as its good counterpart. They are walked in light mode;
@@ -418,6 +434,30 @@ its raw output, and the analyser.
   `android_tests_320x640_animations_off_round1.txt`): the lookup now waits
   for it, and the runs after the change are `android_tests_native.txt` and
   `android_tests_320x640_animations_off.txt`.
+
+- **The evidence run** (2026-11-28, `python3 tool/evidence.py V03 --only
+  android,talkback,ios,voiceover-ios,web`): Android, TalkBack, iOS and iOS
+  VoiceOver passed, each on its first run; the TalkBack walk and the iOS
+  VoiceOver walk read every example as predicted, on their first walk
+  (`docs/evidence/V03/talkback-android.md`, `voiceover-ios.md`). The web
+  tree spec passed but for its re-judge of the web VoiceOver transcript,
+  which has not been recorded. The Android suite passed at the emulator's
+  own size and at 320 by 640 at 160 dpi with the animation scales at 0,
+  every setting read back as before (`android_runs_round2_state.txt`;
+  night mode was on when the runs began, left so by another run, and was
+  put back on).
+- **After the evidence run** (2026-12-03), from the reviews of other
+  techniques: the web measures take a colour from solid parts only, for
+  CI's Linux renderer, and the web tree spec passed with them, every
+  figure as before (`web_tests_solid.txt`); it has not been run on Linux
+  here (it needs Playwright's Linux image, which is not on this Mac). The
+  iOS tests skip their dark readings below iOS 27 if the page does not
+  turn dark (section 6); they were compiled and not run again: on
+  2026-12-03 this Mac's Xcode was 27.2 with an iOS 27.2 runtime and no
+  simulator device, the iPhone 17 the tools use being unavailable (its
+  iOS 27.0 runtime gone). The web VoiceOver walk and judge were moved to
+  S12's, as on main since pull request 222, and the transcript judge
+  requires the result line; their regressions passed.
 
 **Not done yet.** An example with a control whose boundary identifies it
 (section 5, "Not built"); an app with a forced `themeMode`; a

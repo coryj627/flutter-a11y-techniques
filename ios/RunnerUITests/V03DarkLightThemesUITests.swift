@@ -6,7 +6,11 @@
 // `themeMode` at its default. Each test reads the appearance first, checks
 // that the app's page shows the mode before it reads anything (the page's
 // colour, not what is measured), and puts the appearance back and checks
-// it, at its end and again in tearDown. A change while the example is open
+// it, at its end and again in tearDown. If the page does not turn dark with
+// the appearance set dark, the test fails on iOS 27 and later; below 27
+// (CI's iOS 26.5, where the dark appearance did not take for V01's tests)
+// it is skipped with that reason, after what it measured in light
+// (expectDark). A change while the example is open
 // is the appearance set with the app running and the example on the
 // screen, waited for on the page's colour, then on the screen settling.
 //
@@ -145,11 +149,11 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     "bad-half-theme": texts("bad-half-theme", [("text", "Teal section"), ("tile", "Wi-Fi")]),
   ]
 
-  func testEachExampleHasItsElementsInBothModes() {
+  func testEachExampleHasItsElementsInBothModes() throws {
     XCTAssertEqual(Self.tree.keys.sorted(), Self.screens.keys.sorted())
-    inEachMode { mode in
+    try inEachMode { mode in
       for slug in Self.screens.keys.sorted() {
-        guard openIn(slug) != nil else { continue }
+        guard try openIn(slug) != nil else { continue }
         let got = exampleElements()
         print("V03 ios tree \(mode) \(slug): \(got)")
         XCTAssertEqual(got, Self.tree[slug]!, "\(slug) (\(mode))")
@@ -377,9 +381,12 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   }
 
   /// Waits, at most 10 s, for the app's page to be the colour of
-  /// `appearance`; fails, and returns false, if it is not.
+  /// `appearance`; fails (unless `failing` is false), and returns false, if
+  /// it is not.
   @discardableResult
-  private func expectPage(_ appearance: XCUIDevice.Appearance, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+  private func expectPage(
+    _ appearance: XCUIDevice.Appearance, failing: Bool = true, file: StaticString = #filePath, line: UInt = #line
+  ) -> Bool {
     guard let want = Self.page[appearance] else { return true }
     var s = shot()
     let deadline = Date().addingTimeInterval(10)
@@ -389,10 +396,37 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
     let got = pageColour(s)
     print("V03 ios page in \(Self.name(appearance)): \(Self.hex(got))")
-    XCTAssertLessThanOrEqual(
-      Self.channelDiff(got, want), 2,
-      "the app's page is \(Self.hex(got)), not \(Self.name(appearance))'s \(Self.hex(want))", file: file, line: line)
+    if failing {
+      XCTAssertLessThanOrEqual(
+        Self.channelDiff(got, want), 2,
+        "the app's page is \(Self.hex(got)), not \(Self.name(appearance))'s \(Self.hex(want))", file: file, line: line)
+    }
     return Self.channelDiff(got, want) <= 2
+  }
+
+  /// The iOS version below which a simulator that does not draw the dark
+  /// appearance is a skip, not a failure: CI's simulator is iOS 26.5, where
+  /// the dark appearance set by XCUIDevice.appearance did not take for
+  /// V01's tests (its CI run: "the app's page is #FBF8FF, not dark's
+  /// #121318"), while on the local iOS 27 simulators it took, once the
+  /// simulator drew dark mode at all (the spec, section 7).
+  static let darkMustTakeFrom = 27
+
+  /// Waits for the app's page to show dark mode, the witness that the
+  /// appearance took. If it does not: below iOS 27 the test is skipped,
+  /// with the reason, measuring nothing in dark (what it measured in light
+  /// before stands); from iOS 27 it fails. Returns whether the page is dark.
+  private func expectDark(file: StaticString = #filePath, line: UInt = #line) throws -> Bool {
+    if expectPage(.dark, failing: false, file: file, line: line) { return true }
+    let os = ProcessInfo.processInfo.operatingSystemVersion
+    if os.majorVersion < Self.darkMustTakeFrom {
+      throw XCTSkip(
+        "V03 ios: on iOS \(os.majorVersion).\(os.minorVersion) the simulator's appearance was set dark and read back "
+          + "\(Self.name(XCUIDevice.shared.appearance)), and the app's page stayed light: the dark appearance did not "
+          + "take on this simulator (as for V01 on CI's iOS 26.5), so nothing is measured in dark here")
+    }
+    XCTFail("the app's page is not dark's \(Self.hex(Self.page[.dark]!)) with the appearance set dark", file: file, line: line)
+    return false
   }
 
   /// Puts the simulator's appearance back as it was when the test began,
@@ -411,12 +445,12 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// Runs `body` in light mode and then in dark, by the simulator's own
   /// appearance, then puts the appearance back.
-  private func inEachMode(_ body: (String) -> Void) {
+  private func inEachMode(_ body: (String) throws -> Void) throws {
+    defer { restoreAppearance() }
     for a in [XCUIDevice.Appearance.light, .dark] {
       setAppearance(a)
-      body(Self.name(a))
+      try body(Self.name(a))
     }
-    restoreAppearance()
   }
 
   /// The part of the screen the examples are drawn in.
@@ -445,9 +479,13 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// shows it, and returns a settled screenshot; nil, after a failure, if
   /// the page does not show the mode, so that nothing is measured in the
   /// wrong one.
-  private func openIn(_ slug: String, file: StaticString = #filePath, line: UInt = #line) -> Shot? {
+  private func openIn(_ slug: String, file: StaticString = #filePath, line: UInt = #line) throws -> Shot? {
     open(slug, file: file, line: line)
-    guard expectPage(XCUIDevice.shared.appearance, file: file, line: line) else { return nil }
+    if XCUIDevice.shared.appearance == .dark {
+      guard try expectDark(file: file, line: line) else { return nil }
+    } else {
+      guard expectPage(XCUIDevice.shared.appearance, file: file, line: line) else { return nil }
+    }
     return settled(file: file, line: line)
   }
 
@@ -461,13 +499,14 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// Runs `body` with `slug` in each `When`, given a settled screenshot of
   /// the mode measured, then puts the appearance back.
-  private func inEachWhen(_ slug: String, _ body: (When, Shot) -> Void) {
+  private func inEachWhen(_ slug: String, _ body: (When, Shot) -> Void) throws {
+    defer { restoreAppearance() }
     for w in When.allCases {
       setAppearance(w == .dark ? .dark : .light)
-      guard var s = openIn(slug) else { continue }
+      guard var s = try openIn(slug) else { continue }
       if w == .turnedDark || w == .turnedBack {
         setAppearance(.dark)
-        guard expectPage(.dark) else { continue }
+        guard try expectDark() else { continue }
         s = settled()
       }
       if w == .turnedBack {
@@ -477,7 +516,6 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
       }
       body(w, s)
     }
-    restoreAppearance()
   }
 
   // MARK: Measuring
@@ -520,16 +558,16 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     return s.at(Int((text.minX + 2) * s.scale), Int((text.minY - 4) * s.scale))
   }
 
-  func testGoodMaterialBothLinesInEveryMode() {
+  func testGoodMaterialBothLinesInEveryMode() throws {
     let slug = "good-material"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       for part in ["status", "time"] { expectText(part, textOf(s, slug, w, part)) }
     }
   }
 
-  func testBadHardCodedTheFirstLineIsUnder4_5To1InDarkMode() {
+  func testBadHardCodedTheFirstLineIsUnder4_5To1InDarkMode() throws {
     let slug = "bad-hard-coded"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let status = textOf(s, slug, w, "status")
       if w.dark { expectTextFails("status", status) } else { expectText("status", status) }
       if let status {
@@ -539,17 +577,17 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodCupertinoTheTileAndTheLineInEveryMode() {
+  func testGoodCupertinoTheTileAndTheLineInEveryMode() throws {
     let slug = "good-cupertino"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       expectText("tile", tileTitle(s, slug, w, "tile"))
       expectText("line", textOf(s, slug, w, "line"))
     }
   }
 
-  func testBadUnresolvedTheLineIsUnder4_5To1InDarkMode() {
+  func testBadUnresolvedTheLineIsUnder4_5To1InDarkMode() throws {
     let slug = "bad-unresolved"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let line = textOf(s, slug, w, "line")
       if let line { XCTAssertLessThanOrEqual(Self.channelDiff(line.colour, 0x000000), 2, "label's light colour, black: \(line)") }
       if w.dark { expectTextFails("line", line) } else { expectText("line", line) }
@@ -557,9 +595,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodTintedImageThePictureInEveryMode() {
+  func testGoodTintedImageThePictureInEveryMode() throws {
     let slug = "good-tinted-image"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let p = Self.pictureContrast(s, s.px(id(slug, "picture").frame))
       print("V03 ios \(slug) \(w.rawValue) picture: \(p.map { "\($0)" } ?? "none found")")
       XCTAssertNotNil(p, "no picture found")
@@ -568,9 +606,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testBadImageThePictureIsUnder3To1InDarkMode() {
+  func testBadImageThePictureIsUnder3To1InDarkMode() throws {
     let slug = "bad-image"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let p = Self.pictureContrast(s, s.px(id(slug, "picture").frame))
       print("V03 ios \(slug) \(w.rawValue) picture: \(p.map { "\($0)" } ?? "none found")")
       XCTAssertNotNil(p, "no picture found")
@@ -586,9 +624,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodSectionThemeTheSectionFollowsTheMode() {
+  func testGoodSectionThemeTheSectionFollowsTheMode() throws {
     let slug = "good-section-theme"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let section = sectionColour(s, slug)
       print("V03 ios \(slug) \(w.rawValue) section \(Self.hex(section))")
       XCTAssertEqual(Self.luminance(section) < 0.05, w.dark, "the section is \(Self.hex(section))")
@@ -601,9 +639,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testBadForcedLightTheSectionStaysLight() {
+  func testBadForcedLightTheSectionStaysLight() throws {
     let slug = "bad-forced-light"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let section = sectionColour(s, slug)
       print("V03 ios \(slug) \(w.rawValue) section \(Self.hex(section))")
       XCTAssertGreaterThan(Self.luminance(section), 0.8, "the section is light: \(Self.hex(section))")
@@ -613,9 +651,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testBadHalfThemeTheTileIsWhiteOnTheLightSectionInDarkMode() {
+  func testBadHalfThemeTheTileIsWhiteOnTheLightSectionInDarkMode() throws {
     let slug = "bad-half-theme"
-    inEachWhen(slug) { w, s in
+    try inEachWhen(slug) { w, s in
       let section = sectionColour(s, slug)
       XCTAssertGreaterThan(Self.luminance(section), 0.8, "the section is light: \(Self.hex(section))")
       let tile = tileTitle(s, slug, w, "tile", over: 2)

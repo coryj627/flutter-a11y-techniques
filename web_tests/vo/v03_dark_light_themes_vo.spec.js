@@ -3,10 +3,10 @@
 // permissions on the machine. Run through `python3 tool/voiceover_web.py
 // V03`, which also writes the transcript.
 //
-// A copy of S16's s16_language_page_parts_vo.spec.js on main, whole, with
-// V03's screens (v03_vo_walks.js, itself a copy of s16_vo_walks.js), with
-// VoiceOver's help message taken in both its wordings (VO_HELP from
-// v03_vo_walks.js), and inside V12's VoiceOver state fixture (V12's
+// A copy of S12's s12_hiding_content_vo.spec.js on main (the S08 to S12
+// judge update, pull request 222: S16's walk with the positions row and
+// the "/" escape), with V03's screens (v03_vo_walks.js, itself a copy of
+// s12_vo_walks.js), inside V12's VoiceOver state fixture (V12's
 // v12_accessibility_settings_vo.spec.js and v12_vo_state.js on branch
 // origin/v12-detecting-accessibility-settings, copied as v03_vo_state.js).
 //
@@ -32,7 +32,7 @@
 // recording. The browsers' colour scheme is Playwright's documented
 // default, light, which this config does not change, whatever the Mac's
 // appearance is (V12's recording showed the browsers ignore it): the walks
-// are made in light mode, where every example reads as in dark.
+// are made in light mode.
 // Each test opens its example in a page of its own, from a fresh load.
 // V03 does not use Guidepup's `voiceOverTest` fixture as it is: it swallows a
 // failed `stop()`. This fixture does what that one does (the same start
@@ -51,10 +51,10 @@ import applicationIds from '@guidepup/playwright/lib/applicationIdMap.js';
 import navigation from '@guidepup/playwright/lib/navigateVoiceOverToWebContent.js';
 import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoiceOver.js';
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './v03_vo_state.js';
-import { cursorBounds, lastPhrase, walkToEnd } from './vo_helpers.js';
+import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
-  EMPTY_STOP, EXPECTED_STOPS, NO_STOPS, VO_HELP, collectWalk, judgeCollectedWalk, runWalks, screenStops, startText,
-  unresolvedText, witnessText,
+  EXPECTED_STOPS, collectWalk, judgeCollectedWalk, positionsText, runWalks, screenStops,
+  startText, stopsText, unresolvedText, witnessText,
 } from './v03_vo_walks.js';
 
 const test = base.extend({
@@ -78,26 +78,24 @@ const test = base.extend({
 
 test.describe.configure({ retries: 0 });
 
-const EXAMPLES = EXPECTED_STOPS;
-
 /**
  * One walk of the screen: walkToEnd with no moves starts it exactly as the
  * shared walk does (from Back, once VoiceOver is quiet), and collectWalk
- * (v03_vo_walks.js) makes the moves, keeps each stop's cursor position and
- * every unchanged read, and accepts the end only with its witness, a move
- * back and a move forward again. A help message VoiceOver gives for a move,
- * in either wording (VO_HELP, v03_vo_walks.js), is replaced by the phrase
- * Guidepup logged for it, the rule of phraseForMove in vo_logic.js (which
- * on main knows only the first wording), as the form techniques' walks do;
- * one that comes anyway is left out by the judge only when it is about the
- * stop before it, at the same position.
+ * (v03_vo_walks.js) captures the phrase and position on Back first, makes
+ * the moves, keeps each stop's cursor position and every unchanged read,
+ * and accepts the end only with its witness, a move back and a move forward
+ * again. A help message VoiceOver gives for a move, in either wording
+ * (VO_HELP), is replaced by the phrase Guidepup logged for it
+ * (phraseForMove), as the form techniques' walks do; one that comes anyway
+ * is left out by the judge only when it is about the stop before it, at
+ * the same position.
  */
 async function walkOnce(page, voiceOver, browserName, max = 40) {
   await walkToEnd(page, voiceOver, browserName, 0);
   const capture = async () => {
     let phrase = await lastPhrase();
     if (VO_HELP.test(phrase)) {
-      phrase = (await voiceOver.lastSpokenPhrase()).replace(/\s+/g, ' ').trim();
+      phrase = phraseForMove(phrase, (await voiceOver.lastSpokenPhrase()).replace(/\s+/g, ' ').trim());
     }
     return { phrase, position: await cursorBounds() };
   };
@@ -112,7 +110,7 @@ async function walkOnce(page, voiceOver, browserName, max = 40) {
   });
 }
 
-for (const [slug, expected] of Object.entries(EXAMPLES)) {
+for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     await page.goto(`/#/t/V03/${slug}`, { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
@@ -128,19 +126,21 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
       () => judgeCollectedWalk(latest, expected, screenStops(slug)),
       {
         log: (walk, stops, judged) => {
-          // Every try is logged whole, the screen's own stops included, so
-          // that the committed transcript keeps each walk's browser,
-          // example, try, and every stop it read. An empty phrase is written
-          // "(empty)" and a walk with no stops "(nothing)". A walk that read
-          // its end witness logs it on a row of its own,
-          // `<slug>-walk-<n>-end`, and every walk logs its start capture,
-          // `<slug>-walk-<n>-start`, and its unresolved reads, `<slug>-walk-<n>-unresolved` ("none" or each).
-          // judgeTranscript in v03_vo_walks.js reads them back, and
-          // web_tests/v03_dark_light_themes.spec.js judges the committed
-          // transcript again from these rows alone.
-          const shown = stops.map((s) => (s === '' ? EMPTY_STOP : s)).join(' / ') || NO_STOPS;
+          // Every try is logged whole, the screen's own stops and any help
+          // message included, so that the committed transcript keeps each
+          // walk's browser, example, try, and every stop it read, as
+          // stopsText writes them: an empty phrase "(empty)", a walk with
+          // no stops "(nothing)", and "/" in a stop "\/". Every walk logs
+          // its start capture (`<slug>-walk-<n>-start`), the cursor's
+          // position at each stop (`-positions`), and its unresolved reads
+          // (`-unresolved`, "none" or each); a walk that read its end
+          // witness logs it (`-end`). judgeTranscript in v03_vo_walks.js
+          // reads them back, and web_tests/v03_dark_light_themes.spec.js
+          // judges the committed transcript again from these rows alone.
+          const shown = stopsText(stops);
           console.log(`V03VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
           console.log(`V03VO ${browserName} ${slug}-walk-${walk}-start | ${startText(latest.start)}`);
+          console.log(`V03VO ${browserName} ${slug}-walk-${walk}-positions | ${positionsText(latest.positions)}`);
           if (latest.witness) console.log(`V03VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(latest.witness)}`);
           console.log(`V03VO ${browserName} ${slug}-walk-${walk}-unresolved | ${unresolvedText(latest.unresolved)}`);
         },
