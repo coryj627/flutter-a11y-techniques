@@ -534,8 +534,8 @@ Flagged: `good-cupertino`, `good-custom`.
 
 ## V02 High contrast preference
 
-Nothing flagged. `good-material` is borderline, for the principal to decide
-(the spec, section 5).
+Nothing flagged. `good-material` is borderline, and stays as built (the
+principal's decision of 2026-12-03; the spec, section 5).
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
