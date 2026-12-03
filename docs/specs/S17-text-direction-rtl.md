@@ -563,7 +563,10 @@ reviews after it, and two decisions of the owner, labelled as such.
    by `witnessBackHolds`; a "/" escaped in a stop's row; exactly one
    passing result line counting every pair; and the VoiceOver-state
    fixture (section 6, L4 VoiceOver web). On iOS every walk reads and puts
-   back VoiceOver's state, checked (L4 VoiceOver iOS). The transcript's
+   back VoiceOver's state, checked (L4 VoiceOver iOS); the iOS tree and
+   VoiceOver layers passed with it on 2026-12-03 (iOS 27.2 simulator,
+   Xcode 27.2), every walk reading what it read before
+   (`docs/evidence/S17/voiceover-ios.md`). The transcript's
    rows are unchanged for S17's stops, and the fifth recording still judges
    complete, but the method text the transcript carries has changed, so
    the principal records the web VoiceOver transcript again.
