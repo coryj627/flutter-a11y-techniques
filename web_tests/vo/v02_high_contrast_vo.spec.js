@@ -54,7 +54,7 @@
 // V02 does not use Guidepup's `voiceOverTest` fixture as it is: it swallows a
 // failed `stop()`. This fixture, V01's copy of V12's
 // (web_tests/vo/v01_colour_contrast_vo.spec.js and
-// v12_accessibility_settings_vo.spec.js on their branches), does what that one does (the same
+// v12_accessibility_settings_vo.spec.js, V01's on its branch, V12's on main), does what that one does (the same
 // start options, the same `navigateToWebContent`, from @guidepup/playwright's
 // lib/voiceOverTest.js, read) inside withVoiceOverState (v02_vo_state.js),
 // which reads the Mac's VoiceOver state with `pgrep -x VoiceOver` before it

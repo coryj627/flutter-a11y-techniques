@@ -1,5 +1,5 @@
 // V12's handling of VoiceOver's on/off state in its iOS tests
-// (V12VoiceOverState.swift on V12's branch), copied for V02's
+// (V12VoiceOverState.swift, on main), copied for V02's
 // (V02HighContrastUITests.swift), every name prefixed V02 so that both
 // files can share the RunnerUITests target. A test reads the state before
 // it changes anything and puts that state back afterwards, checked; a

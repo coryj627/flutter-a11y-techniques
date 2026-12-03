@@ -1,7 +1,6 @@
 // How web_tests/vo/v02_high_contrast_vo.spec.js keeps the Mac's
 // VoiceOver as it found it. V02's own file, a copy of V01's v01_vo_state.js,
-// itself V12's (web_tests/vo/v12_vo_state.js on branch
-// v12-detecting-accessibility-settings); no other technique imports it.
+// itself V12's (web_tests/vo/v12_vo_state.js, on main); no other technique imports it.
 //
 // Guidepup's `voiceOverTest` fixture swallows a failed `stop()`, and
 // Guidepup's restart of a VoiceOver that was already running catches its own
