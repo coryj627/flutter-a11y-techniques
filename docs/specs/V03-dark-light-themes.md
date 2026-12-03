@@ -192,9 +192,19 @@ The principal's, in review on 2026-12-03 (the owner may overrule):
 3. **FL-531 and the launch screens** touch shared files (`web/index.html`,
    the platform launch screens): no change now; listed in section 8 as a
    question for the owner.
-4. **The iOS dark skip below iOS 27** is accepted for now, with its stated
-   reason. If V01 finds a way to set dark mode that works on CI's iOS
-   26.5, V03 adopts it and drops the skip.
+4. **The iOS dark skip** is accepted for now, with its stated reason. If
+   V01 finds a way to set dark mode that works on CI's iOS 26.5, V03
+   adopts it and drops the skip. Refined the same day, after V01's Codex
+   review: a skip keyed on the iOS version or on the app's page alone
+   would hide an app that forces light, and the simulator's fault is not
+   tied to a version (it happened here on 27.0 and on 27.2, each time until
+   the simulator was shut down and booted). So the dark half is skipped
+   only when an independent witness of the system's own appearance, the
+   Settings app's page in a screenshot, shows the system drawn light
+   though its appearance reads back dark; the system drawn dark with the
+   app's page light, a page that is neither page colour, and a system
+   screen that is neither of its colours, all fail; the skip's message
+   names the colours read (`darkDecision`, tested on made-up readings).
 5. **A trailing "end of group" in a web VoiceOver walk** is recorded, not
    judged. S17's sixth web recording read it in Chromium after the last
    expected stop of two walks of five, at the page's own bounds, not on an
@@ -344,8 +354,8 @@ for on the page's colour, then on the screen settling.
 | L1 widget tests | Good, light and dark: the four guidelines. Every example at 200% text on 320 by 640: no overflow, no text at its line limit, none taller than its box, none past the screen. Each example's nodes after the "Example" heading, in order, in light and in dark: one node each with its identifier and its text, the picture an image and nothing else, no node a button or with a tap. Pixels, in the four ways: `good-material` both lines 4.5:1 or more; `bad-hard-coded` the first line under 4.5:1 and over 1:1 in dark, 4.5:1 or more in light, its colour `Colors.black87` laid over the page in both, the second line 4.5:1 or more in both; `good-cupertino` the tile's title and the line 4.5:1 or more; `bad-unresolved` the line black, under 4.5:1 in dark, 4.5:1 or more in light, the tile 4.5:1 or more in both; `good-tinted-image` the picture 3:1 or more, the file name 4.5:1 or more; `bad-image` the picture black, under 3:1 in dark, 3:1 or more in light; `good-section-theme` the section dark only in dark mode, its text and tile 4.5:1 or more on it; `bad-forced-light` the section light in both, its text 4.5:1 or more on it; `bad-half-theme` the section light in both, the tile's title white and under 4.5:1 on it in dark, 4.5:1 or more in light, its text 4.5:1 or more. FL-530 on its own in the app's themes: a dark `Theme` in light mode, with and without `cupertinoOverrideTheme`, and a light `Theme` in dark mode: the Material theme is the section's and the tile's Cupertino brightness the outer one, its title under 4.5:1; with a `CupertinoTheme(data: MaterialBasedCupertinoThemeData(materialTheme:))` round the tile, the tile's brightness is the section's and its title 4.5:1 or more |
 | L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the solid colour, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases, and the "end of group" cases of decision 5); each example's last element inside a `role="group"` element, light and dark, the measured set equal to `GROUP_END_EXAMPLES`; and the committed transcript re-judged from its rows (section 7) |
 | L3 Android | Each example's nodes in light and dark: their identifiers in order, each name, the class (`android.view.View`, the picture `android.widget.ImageView`), none clickable. The same pixel assertions as L1, in the four ways, on `UiAutomation.takeScreenshot` (each bitmap recycled once its pixels are copied), by `cmd uimode night` from the test's shell (read first, each change asserted to have taken, put back and asserted, whatever happens). TalkBack walked in light mode, set and put back. Run at the emulator's own size, and at 320 by 640 at 160 dpi with the three animation scales at 0 as CI's runner sets them |
-| L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown). Dark is measured only once the page shows it: if it does not, the test fails on iOS 27 and later and is skipped below 27, with that reason, after what it measured in light (`expectDark`): on CI's iOS 26.5 simulator the dark appearance did not take for V01's tests. So on CI's iOS the dark and turned-dark readings may not be made, and the spec says so (section 7) |
-| L4 TalkBack | Each part of each example in turn, light mode, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`) |
+| L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown). Dark is measured only once the page shows it: if it does not, the Settings app is opened and its page read, the witness of the system's own appearance (#F2F2F7 light, #000000 dark); drawn light, the test skips its dark half, after what it measured in light, its reason naming the colours read; drawn dark with the app's page light, or either colour neither of its two, it fails (`expectDark`, `darkDecision`, decision 4, with its own test on made-up readings). On CI's iOS 26.5 simulator the dark appearance did not take for V01's tests, so there the dark and turned-dark readings may not be made, and the spec says so (section 7) |
+| L4 TalkBack | Each part of each example in turn, light mode, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`), which also judges the committed transcript walk by walk (S17's reading after its first Codex review): exactly one "Result: PASS", the last walk right on its own with every row, every earlier walk incomplete on its own, no row taken from another walk, with regressions (three incomplete walks each missing another row, a failed result with right rows, a wrong walk then a right one, no result line) |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V03VoiceOverState, V12's copied); light mode, set and put back; every utterance from the top of the screen to its end (V03Walk, S16's walk copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
 | L4 VoiceOver web | S12's walk and judge as the S08 to S12 judge update has them on main (pull request 222: S16's walk with the positions row, the "/" escape, the help message in both wordings and as the end witness's move back; `web_tests/vo/v03_vo_walks.js`), inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged, but for one trailing "end of group" with its witness on the examples whose last element the tree spec shows inside a group (decision 5: recorded, not judged); the transcript re-judged by the tree spec from its rows, and its one result line required to be a pass of all 18 browser and example pairs (`resultProblems`: a recording whose walks completed and whose VoiceOver cleanup failed is written "Result: FAIL" by the tool and fails) |
 
@@ -470,7 +480,7 @@ its raw output, and the analyser.
   `android_tests_320x640_animations_off.txt`.
 
 - **The evidence run** (2026-11-28, `python3 tool/evidence.py V03 --only
-  android,talkback,ios,voiceover-ios,web`): Android, TalkBack, iOS and iOS
+  android,talkback,ios,voiceover-ios,web`; iOS 27.0): Android, TalkBack, iOS and iOS
   VoiceOver passed, each on its first run; the TalkBack walk and the iOS
   VoiceOver walk read every example as predicted, on their first walk
   (`docs/evidence/V03/talkback-android.md`, `voiceover-ios.md`). The web
@@ -485,13 +495,23 @@ its raw output, and the analyser.
   CI's Linux renderer, and the web tree spec passed with them, every
   figure as before (`web_tests_solid.txt`); it has not been run on Linux
   here (it needs Playwright's Linux image, which is not on this Mac). The
-  iOS tests skip their dark readings below iOS 27 if the page does not
-  turn dark (section 6); they were compiled and not run again: on
-  2026-12-03 this Mac's Xcode was 27.2 with an iOS 27.2 runtime and no
-  simulator device, the iPhone 17 the tools use being unavailable (its
-  iOS 27.0 runtime gone). The web VoiceOver walk and judge were moved to
-  S12's, as on main since pull request 222, and the transcript judge
-  requires the result line; their regressions passed.
+  web VoiceOver walk and judge were moved to S12's, as on main since pull
+  request 222, and the transcript judge requires the result line; their
+  regressions passed.
+- **iOS 27.2** (2026-12-03, an iPhone 17 simulator on iOS 27.2, Xcode
+  27.2; the figures above were first measured on iOS 27.0, Xcode 27.1, on
+  2026-11-28). `python3 tool/evidence.py V03 --only ios,voiceover-ios`:
+  iOS VoiceOver passed, every example read as on 27.0
+  (`docs/evidence/V03/voiceover-ios.md`). The iOS layer failed every test
+  that sets dark: the page stayed #FBF8FF. Under the device lock the
+  Settings app, with the appearance set dark and read back dark, was
+  drawn light (#F2F2F7); the simulator was shut down and booted, and
+  Settings was then drawn dark (#000000), the appearance put back to
+  light and read back (`ios_simulator_2026-12-03.txt`): the state of
+  2026-11-28, on another runtime, ended the same way. The iOS layer, run
+  again with the Settings witness of decision 4, passed, all 25 tests,
+  no skip; its 52 logged figures are the same as on 27.0, to the second
+  decimal place (`ios_tests_27.2.txt`, `ios_tests.txt`).
 
 **Not done yet.** An example with a control whose boundary identifies it
 (section 5, "Not built"); an app with a forced `themeMode`; a

@@ -130,7 +130,12 @@ any app until it was shut down and booted again (rounds 2 and 3, above).
   missed while the theme changed (a NoSuchElementException); the lookup
   now waits.
 - `ios_tests.txt`: the iOS tests' measures and results, from the evidence
-  run.
+  run (iOS 27.0, 2026-11-28).
+- `ios_simulator_2026-12-03.txt`: the iOS 27.2 simulator drawing no dark
+  mode on 2026-12-03 (Settings drawn light with the appearance set dark),
+  and drawing it again after a shutdown and boot under the device lock.
+- `ios_tests_27.2.txt`: the iOS tests' measures and results on iOS 27.2,
+  2026-12-03, after that boot.
 - `web_tests_solid.txt`: the web tree spec again, on 2026-12-03, after its
   measures took a text's and the picture's colour from solid parts only
   (for CI's Linux renderer; spec, section 6): every figure as before, and
