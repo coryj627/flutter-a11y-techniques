@@ -1,105 +1,105 @@
-# V03 Android tests, 320x640_animations_off, 2026-11-28 13:22: gradle exit 0
-BUILD SUCCESSFUL in 4m 17s
+# V03 Android tests, 320x640_animations_off, 2026-12-03 18:10: gradle exit 0
+BUILD SUCCESSFUL in 2m 19s
 ## badForcedLightTheSectionStaysLight
 android page in light mode: #FBF8FF
 android bad-forced-light light section #F4FBF8
 android bad-forced-light light v03-bad-forced-light-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android bad-forced-light dark section #F4FBF8
 android bad-forced-light dark v03-bad-forced-light-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android bad-forced-light turned dark section #F4FBF8
 android bad-forced-light turned dark v03-bad-forced-light-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android bad-forced-light turned back section #F4FBF8
 android bad-forced-light turned back v03-bad-forced-light-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## badHalfThemeTheTileIsWhiteOnTheLightSectionInDarkMode
 android page in light mode: #FBF8FF
 android bad-half-theme light v03-bad-half-theme-tile title: text #000000, lowest 20.00:1 over #F4FBF8 (64 of 246 pixels that colour)
 android bad-half-theme light v03-bad-half-theme-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android bad-half-theme dark v03-bad-half-theme-tile title: text #FFFFFF, lowest 1.05:1 over #F4FBF8 (65 of 163 pixels that colour)
 android bad-half-theme dark v03-bad-half-theme-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android bad-half-theme turned dark v03-bad-half-theme-tile title: text #FFFFFF, lowest 1.05:1 over #F4FBF8 (65 of 163 pixels that colour)
 android bad-half-theme turned dark v03-bad-half-theme-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android bad-half-theme turned back v03-bad-half-theme-tile title: text #000000, lowest 20.00:1 over #F4FBF8 (64 of 246 pixels that colour)
 android bad-half-theme turned back v03-bad-half-theme-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## badHardCodedTheFirstLineIsUnder45To1InDarkMode
 android page in light mode: #FBF8FF
 android bad-hard-coded light v03-bad-hard-coded-status: text #212122, lowest 15.30:1 over #FBF8FF (81 of 740 pixels that colour)
 android bad-hard-coded light v03-bad-hard-coded-time: text #46464F, lowest 8.88:1 over #FBF8FF (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android bad-hard-coded dark v03-bad-hard-coded-status: text #020303, lowest 1.11:1 over #121318 (81 of 329 pixels that colour)
 android bad-hard-coded dark v03-bad-hard-coded-time: text #C7C5D0, lowest 10.89:1 over #121318 (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android bad-hard-coded turned dark v03-bad-hard-coded-status: text #020303, lowest 1.11:1 over #121318 (81 of 329 pixels that colour)
 android bad-hard-coded turned dark v03-bad-hard-coded-time: text #C7C5D0, lowest 10.89:1 over #121318 (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android bad-hard-coded turned back v03-bad-hard-coded-status: text #212122, lowest 15.30:1 over #FBF8FF (81 of 740 pixels that colour)
 android bad-hard-coded turned back v03-bad-hard-coded-time: text #46464F, lowest 8.88:1 over #FBF8FF (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## badImageThePictureIsUnder3To1InDarkMode
 android page in light mode: #FBF8FF
 android bad-image light picture: #000000, lowest 19.97:1 over #FBF8FF (164 of 180 pixels that colour)
 android bad-image light v03-bad-image-file: text #1B1B21, lowest 16.30:1 over #FBF8FF (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android bad-image dark picture: #000000, lowest 1.13:1 over #121318 (164 of 180 pixels that colour)
 android bad-image dark v03-bad-image-file: text #E4E1E9, lowest 14.35:1 over #121318 (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android bad-image turned dark picture: #000000, lowest 1.13:1 over #121318 (164 of 180 pixels that colour)
 android bad-image turned dark v03-bad-image-file: text #E4E1E9, lowest 14.35:1 over #121318 (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android bad-image turned back picture: #000000, lowest 19.97:1 over #FBF8FF (164 of 180 pixels that colour)
 android bad-image turned back v03-bad-image-file: text #1B1B21, lowest 16.30:1 over #FBF8FF (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## badUnresolvedTheLineIsUnder45To1InDarkMode
 android page in light mode: #FBF8FF
 android bad-unresolved light v03-bad-unresolved-line: text #000000, lowest 19.97:1 over #FBF8FF (41 of 609 pixels that colour)
 android bad-unresolved light v03-bad-unresolved-tile title: text #000000, lowest 19.97:1 over #FBF8FF (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android bad-unresolved dark v03-bad-unresolved-line: text #000000, lowest 1.13:1 over #121318 (45 of 300 pixels that colour)
 android bad-unresolved dark v03-bad-unresolved-tile title: text #FFFFFF, lowest 18.55:1 over #121318 (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android bad-unresolved turned dark v03-bad-unresolved-line: text #000000, lowest 1.13:1 over #121318 (45 of 300 pixels that colour)
 android bad-unresolved turned dark v03-bad-unresolved-tile title: text #FFFFFF, lowest 18.55:1 over #121318 (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android bad-unresolved turned back v03-bad-unresolved-line: text #000000, lowest 19.97:1 over #FBF8FF (41 of 609 pixels that colour)
 android bad-unresolved turned back v03-bad-unresolved-tile title: text #000000, lowest 19.97:1 over #FBF8FF (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## everyExampleHasItsNodesInBothModes
 android page in light mode: #FBF8FF
 android light good-material status: android.view.View "Your files are backed up." clickable=false
@@ -127,7 +127,7 @@ android light bad-forced-light text: android.view.View "Teal section" clickable=
 android page in light mode: #FBF8FF
 android light bad-half-theme text: android.view.View "Teal section" clickable=false
 android light bad-half-theme tile: android.view.View "Wi-Fi" clickable=false
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android dark good-material status: android.view.View "Your files are backed up." clickable=false
 android dark good-material time: android.view.View "Last backup: today" clickable=false
@@ -154,90 +154,90 @@ android dark bad-forced-light text: android.view.View "Teal section" clickable=f
 android page in dark mode: #121318
 android dark bad-half-theme text: android.view.View "Teal section" clickable=false
 android dark bad-half-theme tile: android.view.View "Wi-Fi" clickable=false
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## goodCupertinoTheTileAndTheLineAt45To1InEveryMode
 android page in light mode: #FBF8FF
 android good-cupertino light v03-good-cupertino-tile title: text #000000, lowest 19.97:1 over #FBF8FF (64 of 232 pixels that colour)
 android good-cupertino light v03-good-cupertino-line: text #000000, lowest 19.97:1 over #FBF8FF (41 of 609 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android good-cupertino dark v03-good-cupertino-tile title: text #FFFFFF, lowest 18.55:1 over #121318 (64 of 232 pixels that colour)
 android good-cupertino dark v03-good-cupertino-line: text #FFFFFF, lowest 18.55:1 over #121318 (41 of 607 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android good-cupertino turned dark v03-good-cupertino-tile title: text #FFFFFF, lowest 18.55:1 over #121318 (64 of 232 pixels that colour)
 android good-cupertino turned dark v03-good-cupertino-line: text #FFFFFF, lowest 18.55:1 over #121318 (41 of 607 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android good-cupertino turned back v03-good-cupertino-tile title: text #000000, lowest 19.97:1 over #FBF8FF (64 of 232 pixels that colour)
 android good-cupertino turned back v03-good-cupertino-line: text #000000, lowest 19.97:1 over #FBF8FF (41 of 609 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## goodMaterialBothLinesAt45To1InEveryMode
 android page in light mode: #FBF8FF
 android good-material light v03-good-material-status: text #1B1B21, lowest 16.30:1 over #FBF8FF (81 of 740 pixels that colour)
 android good-material light v03-good-material-time: text #46464F, lowest 8.88:1 over #FBF8FF (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android good-material dark v03-good-material-status: text #E4E1E9, lowest 14.35:1 over #121318 (81 of 737 pixels that colour)
 android good-material dark v03-good-material-time: text #C7C5D0, lowest 10.89:1 over #121318 (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android good-material turned dark v03-good-material-status: text #E4E1E9, lowest 14.35:1 over #121318 (81 of 737 pixels that colour)
 android good-material turned dark v03-good-material-time: text #C7C5D0, lowest 10.89:1 over #121318 (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android good-material turned back v03-good-material-status: text #1B1B21, lowest 16.30:1 over #FBF8FF (81 of 740 pixels that colour)
 android good-material turned back v03-good-material-time: text #46464F, lowest 8.88:1 over #FBF8FF (51 of 568 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## goodSectionThemeTheSectionFollowsTheMode
 android page in light mode: #FBF8FF
 android good-section-theme light section #F4FBF8
 android good-section-theme light v03-good-section-theme-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
 android good-section-theme light v03-good-section-theme-tile title: text #000000, lowest 20.00:1 over #F4FBF8 (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android good-section-theme dark section #0E1513
 android good-section-theme dark v03-good-section-theme-text: text #DDE4E1, lowest 14.32:1 over #0E1513 (34 of 375 pixels that colour)
 android good-section-theme dark v03-good-section-theme-tile title: text #FFFFFF, lowest 18.50:1 over #0E1513 (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android good-section-theme turned dark section #0E1513
 android good-section-theme turned dark v03-good-section-theme-text: text #DDE4E1, lowest 14.32:1 over #0E1513 (34 of 375 pixels that colour)
 android good-section-theme turned dark v03-good-section-theme-tile title: text #FFFFFF, lowest 18.50:1 over #0E1513 (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android good-section-theme turned back section #F4FBF8
 android good-section-theme turned back v03-good-section-theme-text: text #161D1C, lowest 16.31:1 over #F4FBF8 (34 of 384 pixels that colour)
 android good-section-theme turned back v03-good-section-theme-tile title: text #000000, lowest 20.00:1 over #F4FBF8 (64 of 232 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## goodTintedImageThePictureAt3To1InEveryMode
 android page in light mode: #FBF8FF
 android good-tinted-image light picture: #1B1B21, lowest 16.30:1 over #FBF8FF (164 of 180 pixels that colour)
 android good-tinted-image light v03-good-tinted-image-file: text #1B1B21, lowest 16.30:1 over #FBF8FF (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in dark mode: #121318
 android good-tinted-image dark picture: #E4E1E9, lowest 14.35:1 over #121318 (164 of 180 pixels that colour)
 android good-tinted-image dark v03-good-tinted-image-file: text #E4E1E9, lowest 14.35:1 over #121318 (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android good-tinted-image turned dark picture: #E4E1E9, lowest 14.35:1 over #121318 (164 of 180 pixels that colour)
 android good-tinted-image turned dark v03-good-tinted-image-file: text #E4E1E9, lowest 14.35:1 over #121318 (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 android page in light mode: #FBF8FF
 android page in dark mode: #121318
 android page in light mode: #FBF8FF
 android good-tinted-image turned back picture: #1B1B21, lowest 16.30:1 over #FBF8FF (164 of 180 pixels that colour)
 android good-tinted-image turned back v03-good-tinted-image-file: text #1B1B21, lowest 16.30:1 over #FBF8FF (60 of 332 pixels that colour)
-android night mode put back to yes (was yes)
+android night mode put back to no (was no)
 ## talkBackWalk
 ## theMeasureGivesWcagsRatiosForKnownPairs

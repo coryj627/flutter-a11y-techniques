@@ -136,7 +136,11 @@ any app until it was shut down and booted again (rounds 2 and 3, above).
   `android_tests_320x640_animations_off_round1.txt` are the first runs,
   which failed one test each on a lookup of the "Example" heading that
   missed while the theme changed (a NoSuchElementException); the lookup
-  now waits.
+  now waits. Both files were written again on 2026-12-03, after the tests'
+  screenshots in polling loops came to be recycled, both runs passing,
+  every figure the same as on 2026-11-28; only night mode at the start
+  differs (no, where another run had left it yes then)
+  (`android_runs_2026-12-03_state.txt`).
 - `ios_tests.txt`: the iOS tests' measures and results, from the evidence
   run (iOS 27.0, 2026-11-28).
 - `ios_simulator_2026-12-03.txt`: the iOS 27.2 simulator drawing no dark
