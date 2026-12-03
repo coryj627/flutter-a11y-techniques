@@ -679,6 +679,14 @@ test.describe('roles, names, and states in Chromium\'s accessibility tree', () =
     await expect(page.getByRole('radiogroup')).toHaveCount(1);
     await expect(page.getByRole('radiogroup')).toHaveAccessibleName('Calendar view');
     await expect(page.getByRole('radio')).toHaveCount(3);
+    // Flutter gives a radio button not chosen the hint "Not selected", which
+    // the web writes as its description, only where its target platform is
+    // iOS or macOS (widgets/raw_radio.dart, read); on the web that platform
+    // is the browser's operating system. Measured: present in Chromium on
+    // macOS, absent in CI's Chromium on Linux (pull request 223's first
+    // run).
+    const platform = await page.evaluate(() => navigator.platform);
+    const apple = /^(Mac|iPhone|iPad|iPod)/.test(platform);
     const check = async (chosen) => {
       for (const v of ['Day', 'Week', 'Month']) {
         const r = control(page, 'good-selection', v.toLowerCase());
@@ -688,9 +696,9 @@ test.describe('roles, names, and states in Chromium\'s accessibility tree', () =
         else await expect(r).not.toBeChecked();
         const ax = await axOf(page, r);
         expect(statesOf(ax), v).toEqual({ checked: v === chosen ? 'true' : 'false' });
-        // Flutter gives a radio button not chosen the description "Not
-        // selected" (aria-description), and the chosen one none.
-        expect(ax.description, v).toBe(v === chosen ? null : 'Not selected');
+        // The chosen one has no description; one not chosen "Not selected"
+        // on an Apple platform, and none elsewhere.
+        expect(ax.description, `${v} (${platform})`).toBe(v === chosen || !apple ? null : 'Not selected');
       }
     };
     await check('Week');
@@ -1258,8 +1266,8 @@ for (const mode of MODES) {
 // --- The web VoiceOver judge ----------------------------------------------
 //
 // S16's tests of its walk and judge (web_tests/s16_language_page_parts.spec.js
-// on main), with the S08 to S12 judge update's (s12_hiding_content.spec.js on
-// branch origin/web-vo-judges-s08-s12): the positions row, a stop's " / "
+// on main), with the S08 to S12 judge update's (s12_hiding_content.spec.js,
+// on main since pull request 222): the positions row, a stop's " / "
 // escaped, both wordings of VoiceOver's help message, and the end witness's
 // move back reading that help. Drawn on V01's screens. VO_SLUG is the
 // example the made-up walks are drawn on; WRONG_TITLE is another V01

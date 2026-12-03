@@ -510,15 +510,46 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// Runs `body` in light mode and then in dark, by the simulator's own
   /// appearance, then puts the appearance back. `body` is given the mode's
   /// name; it opens its example with `openIn`.
-  private func inEachMode(_ body: (String) -> Void) {
+  ///
+  /// Dark mode on CI's simulator, iOS 26.5: in pull request 223's first CI
+  /// run `XCUIDevice.appearance` read back dark and every app page stayed
+  /// light (#FBF8FF), in every test; on the local iOS 27 simulator it is
+  /// drawn. So before the dark half the app is opened and its page read
+  /// without asserting: below iOS 27, a page that is not dark skips the
+  /// test with that reason, after the light half has been measured and
+  /// asserted (a failure already recorded still fails it). On iOS 27 and
+  /// later the dark half runs, and its witness fails a page that is not
+  /// dark, as before.
+  private func inEachMode(_ body: (String) -> Void) throws {
     for a in [XCUIDevice.Appearance.light, .dark] {
       // Set before the appearance changes, so that tearDown puts it back
       // even if the test stops while it is being set.
       mode = a
       setAppearance(a)
+      if a == .dark, #unavailable(iOS 27.0), !pageShows(.dark) {
+        restoreAppearance()
+        throw XCTSkip(
+          "dark mode not measured: below iOS 27 the simulator read back dark and drew the app light "
+            + "(#FBF8FF); light was measured and asserted; dark is measured on iOS 27")
+      }
       body(Self.name(a))
     }
     restoreAppearance()
+  }
+
+  /// Whether the app's page, opened on `good-material`, shows `appearance`
+  /// within 10 s; asserts nothing.
+  private func pageShows(_ appearance: XCUIDevice.Appearance) -> Bool {
+    guard let want = Self.page[appearance] else { return true }
+    open("good-material")
+    let deadline = Date().addingTimeInterval(10)
+    var got = pageColour(shot())
+    while Self.channelDiff(got, want) > 2 && Date() < deadline {
+      usleep(300_000)
+      got = pageColour(shot())
+    }
+    print("V01 ios page before the \(Self.name(appearance)) half: \(Self.hex(got))")
+    return Self.channelDiff(got, want) <= 2
   }
 
   /// Opens `slug` in the current mode, checks the page shows the mode, and
@@ -724,9 +755,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(e.value as? String, value, what, file: file, line: line)
   }
 
-  func testGoodMaterialAtRest() {
+  func testGoodMaterialAtRest() throws {
     let slug = "good-material"
-    inEachMode { m in
+    try inEachMode { m in
       guard let s = openIn(slug) else { return }
       let tag = "\(slug) rest \(m)"
       let page = pageColour(s)
@@ -753,9 +784,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodMaterialCheckboxChecked() {
+  func testGoodMaterialCheckboxChecked() throws {
     let slug = "good-material"
-    inEachMode { m in
+    try inEachMode { m in
       guard let rest = openIn(slug) else { return }
       let tag = "\(slug) checked \(m)"
       let updates = id(slug, "updates")
@@ -782,9 +813,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodMaterialTextsWithFocus() {
+  func testGoodMaterialTextsWithFocus() throws {
     let slug = "good-material"
-    inEachMode { m in
+    try inEachMode { m in
       guard let rest = openIn(slug) else { return }
       let tag = "\(slug) focused \(m)"
       let email = id(slug, "email"), updates = id(slug, "updates"), send = id(slug, "send")
@@ -818,9 +849,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodCupertinoAtRest() {
+  func testGoodCupertinoAtRest() throws {
     let slug = "good-cupertino"
-    inEachMode { m in
+    try inEachMode { m in
       guard let s = openIn(slug) else { return }
       let tag = "\(slug) rest \(m)"
       let field = id(slug, "email").frame, send = id(slug, "send").frame
@@ -835,9 +866,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodCupertinoTextsWithFocus() {
+  func testGoodCupertinoTextsWithFocus() throws {
     let slug = "good-cupertino"
-    inEachMode { m in
+    try inEachMode { m in
       guard let rest = openIn(slug) else { return }
       let tag = "\(slug) focused \(m)"
       let email = id(slug, "email"), send = id(slug, "send")
@@ -865,18 +896,18 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodCaption() {
+  func testGoodCaption() throws {
     let slug = "good-caption"
-    inEachMode { m in
+    try inEachMode { m in
       guard let s = openIn(slug) else { return }
       text("\(slug) \(m)", "Harbour", s, frameBox(s, element(labelled: "Harbour")), meets143: true)
     }
   }
 
-  func testGoodSelection() {
+  func testGoodSelection() throws {
     let slug = "good-selection"
     let views = [("day", "Day"), ("week", "Week"), ("month", "Month")]
-    inEachMode { m in
+    try inEachMode { m in
       guard let rest = openIn(slug) else { return }
       // Each tile's frame and its title's box, found at rest.
       var frames: [String: CGRect] = [:], boxes: [String: CGRect] = [:]
@@ -922,9 +953,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testGoodSelectionTextWithFocus() {
+  func testGoodSelectionTextWithFocus() throws {
     let slug = "good-selection"
-    inEachMode { m in
+    try inEachMode { m in
       guard let rest = openIn(slug) else { return }
       let tag = "\(slug) focused \(m)"
       let day = id(slug, "day"), week = id(slug, "week"), month = id(slug, "month")
@@ -948,9 +979,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   // Bad examples: each defect, measured, written to fail if Flutter draws
   // it otherwise, with a lower bound that shows it was drawn and found.
 
-  func testBadCupertinoPlaceholderIsUnder4_5To1() {
+  func testBadCupertinoPlaceholderIsUnder4_5To1() throws {
     let slug = "bad-cupertino-placeholder"
-    inEachMode { m in
+    try inEachMode { m in
       guard let s = openIn(slug) else { return }
       let tag = "\(slug) \(m)"
       let field = id(slug, "email").frame
@@ -964,9 +995,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testBadCaptionIsUnder4_5To1OverThePalePart() {
+  func testBadCaptionIsUnder4_5To1OverThePalePart() throws {
     let slug = "bad-caption"
-    inEachMode { m in
+    try inEachMode { m in
       guard let s = openIn(slug) else { return }
       let tag = "\(slug) \(m)"
       let caption = element(labelled: "Harbour").frame
@@ -984,10 +1015,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testBadColourOnlyShowsTheChoiceByColourAlone() {
+  func testBadColourOnlyShowsTheChoiceByColourAlone() throws {
     let slug = "bad-colour-only"
     let views = [("day", "Day"), ("week", "Week"), ("month", "Month")]
-    inEachMode { m in
+    try inEachMode { m in
       guard let rest = openIn(slug) else { return }
       // Each tile's frame and its title's box, found at rest.
       var frames: [String: CGRect] = [:], boxes: [String: CGRect] = [:]
@@ -1047,9 +1078,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  func testBadFaintEdgeIsUnder3To1AndPrimaryWithFocus() {
+  func testBadFaintEdgeIsUnder3To1AndPrimaryWithFocus() throws {
     let slug = "bad-faint-edge"
-    inEachMode { m in
+    try inEachMode { m in
       guard var s = openIn(slug) else { return }
       let tag = "\(slug) \(m)"
       let email = id(slug, "email")

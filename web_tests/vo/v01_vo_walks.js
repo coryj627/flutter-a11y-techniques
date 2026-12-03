@@ -4,9 +4,9 @@
 // and no browser, so that the web tree spec can test it on made-up walks in
 // CI. The screens, the expected stops, and the roles spokenRole knows are
 // V01's own; everything else is a copy of S16's s16_vo_walks.js (on main)
-// with the update the S08 to S12 judges have on branch
-// origin/web-vo-judges-s08-s12 (s12_vo_walks.js there, read, not imported:
-// both files are other techniques'): every walk logs the cursor's position
+// with the update the S08 to S12 judges have on main since pull request 222
+// (s12_vo_walks.js, read, not imported: both files are other
+// techniques'): every walk logs the cursor's position
 // at each stop on a row of its own (`-positions`); a stop's "/" and "\" are
 // escaped in its row (stopsText), so that " / " only ever separates two
 // stops; judgeTranscript judges a help message by the rule the walk was
@@ -51,17 +51,17 @@
 // bad example's controls are expected to read as a good example's do. The
 // contrast is judged by web_tests/v01_colour_contrast.spec.js, from
 // Chromium's screenshots.
+import { VO_HELP } from './vo_logic.js';
 
 /**
  * How VoiceOver's own help message for the element under its cursor starts,
  * in both its wordings: "You are currently on a button, …", and "You are
  * currently in a empty group.", first captured in S08's ninth web recording
  * (2026-11-28), which the principal decided is the same kind of message.
- * Defined here, not taken from vo_logic.js, whose VO_HELP on main has only
- * the first wording (the second is on branch origin/web-vo-judges-s08-s12);
- * the VoiceOver spec tests with this one.
+ * The shared matcher in vo_logic.js, which has both wordings on main since
+ * pull request 222; re-exported for the VoiceOver spec and the tree spec.
  */
-export const VO_HELP = /^You are currently (?:on|in) /;
+export { VO_HELP };
 
 /**
  * A phrase as the walk records it: every run of white space, a line break
@@ -457,8 +457,8 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * (`-end`); tool/voiceover_web.py writes them under a heading per browser.
  * `<row>` is a key of TRANSCRIPT_ROWS. Returns the problems found, empty
  * when the transcript is right. S16's judgeTranscript (s16_vo_walks.js),
- * as the S08 to S12 judge update has it (s12_vo_walks.js on branch
- * origin/web-vo-judges-s08-s12, which took S17's positions row and the
+ * as the S08 to S12 judge update has it (s12_vo_walks.js, on main since
+ * pull request 222, which took S17's positions row and the
  * checks S17's judgeTranscript makes with it; each read, not imported): an
  * unresolved read must be at the position before it, and
  * the end witness's move forward at the last stop's recorded position and

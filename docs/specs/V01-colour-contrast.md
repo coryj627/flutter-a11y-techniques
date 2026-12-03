@@ -36,9 +36,14 @@ dark mode (section 6).
   set with `cmd uimode night`. Hover was not measured: the emulator has no
   mouse the tests can drive.
 - **iOS, applies.** Every example measured at rest and with keyboard focus
-  by Tab, in light and dark mode set with `XCUIDevice.appearance`. A held
-  press and a hover could not be measured: XCUITest's press returns only
-  after the finger is lifted, and has no pointer.
+  by Tab, in light and dark mode set with `XCUIDevice.appearance`. Dark
+  mode is measured on the local simulator, iOS 27 (27.0 and 27.2), only:
+  on CI's simulator, iOS 26.5, the appearance read back dark and every
+  app page stayed light (#FBF8FF) in pull request 223's first CI run, so
+  below iOS 27 a test whose app is not drawn dark skips its dark half,
+  after its light half has been measured and asserted, with that reason.
+  A held press and a hover could not be measured: XCUITest's press
+  returns only after the finger is lifted, and has no pointer.
 - **Web, applies.** Every example measured at rest, focused, hovered,
   focused and hovered, and with a mouse button held 2 s and 4 s, in light
   and dark mode by `prefers-color-scheme`, in Chromium. With the theme's
@@ -302,7 +307,7 @@ What these measures leave out, and what each gives up:
 | L1 widget tests | Good, light and dark: the four guidelines; at 200% text on 320 by 640, no overflow and no text cut short, for every example. Names and roles: the fields (the Cupertino field's name is "Email" and its placeholder, `Email\nRequired`), the checkbox, the button, the caption as one node, `good-selection`'s three radio buttons in a group with Week checked and a tap on Day checking Day, `bad-colour-only`'s three buttons with Week selected and a tap selecting Day. Pixels, light and dark: every text of `good-material` 4.5:1 or more at rest, focused, hovered, focused and hovered, pressed 300 ms by a finger, and held 2 s by a mouse; its field's edge, checkbox, and outline 3:1 or more; checked, the fill 3:1 against the page and the mark 3:1 on the fill. `good-cupertino`: label, placeholder, and "Send" 4.5:1 or more, the edge 3:1 against the page and the field; "Send" focused, hovered, and pressed 4.5:1 or more. `good-caption` 4.5:1 or more over the whole picture. `good-selection`: titles 4.5:1, rings 3:1, a dot in Week's radio only, moving to Day with a tap. Each bad example's defect, under its threshold and over 1:1, with its positive control (`bad-faint-edge` with focus 3:1 or more; `bad-caption`'s colour 4.5:1 or more against the picture's dark end; `bad-colour-only`'s colour moving with a tap; nothing else drawn on its tiles). FL-511 and FL-514, each widget on its own, light and dark |
 | L3 web | Role, name, and state of every control by Chromium's accessibility tree; the Cupertino field named "Email Required"; `good-selection` a radio group with Week checked, a click checking Day; `bad-colour-only` three buttons with no selected, pressed, or checked state (Flutter writes `aria-current` on the chosen one). The same pixel assertions on Chromium screenshots at a scale factor of 3, light and dark by `prefers-color-scheme` (the page colour and the media query checked first, light put back after), states by Tab, mouse hover (witnessed by Flutter's mouse cursor on the page), both, and a mouse button held 2 s and 4 s, the two readings required to agree, every text 4.5:1 or more; each state undone (focus back to Back, the mouse moved off before it is let go, so no click) and shown undone. The VoiceOver judge regressions and the transcript re-judge (section 7) |
 | L3 Android | Class, name, and checked or selected state of every control; a tap moving each choice. The same pixel assertions on `UiAutomation.takeScreenshot`, light and dark by `cmd uimode night` (asserted, put back, asserted), focus from a `uinput` keyboard (FL-433), a finger held by injected events until two screenshots agree, the first at 750 ms or later, each press witnessed by pixels changed outside the measured text or by the control's state after the lift, and the button's press shown undone. TalkBack walked in light mode, set and checked. Run at the emulator's own size and at 320 by 640 at 160 dpi |
-| L3 iOS | Type and label of every element; a tap moving each choice (`isSelected`). The same pixel assertions on `XCUIScreen` screenshots in sRGB, light and dark by `XCUIDevice.appearance` (the page colour checked, put back, checked), focus by Tab with no modifier, witnessed by `hasKeyboardFocus` for a field and by pixels changed in the control outside its texts for the others, and shown gone after the next Tab; a checkbox and a choice put back by a tap and checked. No held press (XCUITest cannot hold one and take a screenshot), no hover |
+| L3 iOS | Type and label of every element; a tap moving each choice (`isSelected`). The same pixel assertions on `XCUIScreen` screenshots in sRGB, light and dark by `XCUIDevice.appearance` (the page colour checked, put back, checked), dark mode below iOS 27 skipped, with its reason, when the app is not drawn dark (section 2); focus by Tab with no modifier, witnessed by `hasKeyboardFocus` for a field and by pixels changed in the control outside its texts for the others, and shown gone after the next Tab; a checkbox and a choice put back by a tap and checked. No held press (XCUITest cannot hold one and take a screenshot), no hover |
 | L4 TalkBack | Each text and control of each example in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`) |
 | L4 VoiceOver iOS | Every utterance from the top of the screen to its end (V01Walk, S16's walk): the screen's own title, description, and defect, then exactly the example's stops |
 | L4 VoiceOver web | S16's walk and judge with the S08 to S12 update (`web_tests/vo/v01_vo_walks.js`), every stop judged; the transcript re-judged by the tree spec from its rows. Three stops are relaxed, by the principal's decision (section 5): the fields with a hint or placeholder (below) |
@@ -447,6 +452,16 @@ its raw output, and the analyser. Every figure here is read from pixels;
   the DevTools protocol does not show. The Material field's hint is not
   spoken by TalkBack or VoiceOver on iOS. The Cupertino field's
   placeholder is part of its name, "Email Required", on every platform.
+- **A radio button not chosen is described "Not selected" only on Apple
+  platforms.** Flutter gives it that hint only where its target platform
+  is iOS or macOS (`widgets/raw_radio.dart`, read), and on the web that
+  platform is the browser's operating system. Measured: VoiceOver on iOS
+  reads "Day Button Not selected"; Chromium on macOS gives the element the
+  description "Not selected", and VoiceOver on the web reads "Day Not
+  selected radio button, 1 of 3"; CI's Chromium on Linux gives no
+  description (pull request 223's first CI run); TalkBack says no such
+  words. The web tree spec expects the description by the page's
+  `navigator.platform`.
 - **On the web a field's hint joins its name, and is read twice, once the
   field has focus.** From the dumps in `fields_web.txt` (from
   `fields_web.spec.js.txt`; Playwright's Chromium and WebKit, the same in
