@@ -117,20 +117,35 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
     settings.terminate()
     settings.launch()
     for item in path {
-      let cell = settings.descendants(matching: .any).matching(
+      // A cell or button labelled `item`, or, where Settings draws the
+      // row otherwise, any element so labelled.
+      let typed = settings.descendants(matching: .any).matching(
         NSPredicate(format: "label == %@ AND (elementType == %d OR elementType == %d)",
                     item, XCUIElement.ElementType.cell.rawValue, XCUIElement.ElementType.button.rawValue)
       ).firstMatch
+      let any = settings.descendants(matching: .any).matching(NSPredicate(format: "label == %@", item)).firstMatch
       var tries = 0
-      while !(cell.exists && cell.isHittable) && tries < 10 {
+      while !(typed.exists && typed.isHittable) && !(any.exists && any.isHittable) && tries < 10 {
         settings.swipeUp()
         tries += 1
       }
-      guard cell.exists else { return false }
+      let cell = typed.exists ? typed : any
+      guard cell.exists else {
+        print("V02 Settings: \"\(item)\" not found; Settings showed:\n\(settingsLabels())")
+        return false
+      }
       cell.tap()
-      usleep(800_000)
+      usleep(1_500_000)
     }
     return true
+  }
+
+  /// The labels Settings shows, one line each, for a failure's log.
+  private func settingsLabels() -> String {
+    settings.descendants(matching: .any).allElementsBoundByIndex.prefix(80)
+      .map { "\($0.elementType.rawValue) \($0.label.debugDescription)" }
+      .filter { !$0.hasSuffix("\"\"") }
+      .joined(separator: "\n")
   }
 
   private func settingSwitch(_ name: String) -> XCUIElement {
@@ -166,6 +181,7 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   private func readSwitch(_ path: [String], _ name: String) -> String? {
     guard openSettings(path) else { return nil }
     let sw = settingSwitch(name)
+    if !sw.exists { print("V02 Settings: switch \"\(name)\" not found; Settings showed:\n\(settingsLabels())") }
     return sw.exists ? sw.value as? String : nil
   }
 
@@ -480,10 +496,13 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   /// The witness that the mode took is the app's page colour, read with
   /// an example open. On CI's iOS 26.5 simulator the dark appearance did
   /// not take for V01's tests (the page stayed #FBF8FF), and on the local
-  /// simulator it took only after the simulator was booted again: where
-  /// the page does not show the mode within 10 s, the appearance is put
-  /// back and the test is skipped, with that reason, and nothing is
-  /// measured in the wrong mode.
+  /// simulator it took only after the simulator was booted again. Where
+  /// the page does not show the mode within 10 s, the system's own drawing
+  /// is the witness, independent of the app: the Settings app's
+  /// background. Only when Settings does not draw the mode either (the
+  /// known simulator fault) is the test skipped, with that reason, after
+  /// the appearance is put back; where Settings draws it and the app does
+  /// not, the test fails. Nothing is measured in the wrong mode.
   private func inEachMode(_ modes: [XCUIDevice.Appearance] = [.light, .dark], _ body: (String) -> Void) throws {
     for a in modes {
       // Set before the appearance changes, so that tearDown puts it back
@@ -491,12 +510,45 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
       mode = a
       setAppearance(a)
       guard pageShows(a) else {
+        let system = systemDraws(a)
         restoreAppearance()
-        throw XCTSkip("the simulator did not draw \(Self.name(a)) mode: XCUIDevice.appearance read back, and the app's page stayed another colour, so nothing is measured in it")
+        if system == false {
+          throw XCTSkip("the simulator did not draw \(Self.name(a)) mode: XCUIDevice.appearance read back, and the system's own Settings app and the app's page both stayed another colour, so nothing is measured in it")
+        }
+        XCTFail("\(Self.name(a)) mode: the app's page did not show it, and the system's Settings app \(system == true ? "drew it" : "showed neither mode"), so this is not the known simulator fault")
+        return
       }
       body(Self.name(a))
     }
     restoreAppearance()
+  }
+
+  /// The system's own witness of `appearance`, independent of the app: the
+  /// Settings app's grouped background, at its left margin halfway down
+  /// the screen, within 10 s (light #F2F2F7, dark #000000: every channel
+  /// above 0xE0, or every channel below 0x20). true when it shows the mode,
+  /// false when it shows the other, nil when it shows neither. Logged.
+  private func systemDraws(_ appearance: XCUIDevice.Appearance) -> Bool? {
+    settings.terminate()
+    settings.launch()
+    let dark = appearance == .dark
+    func reads(_ c: UInt32) -> Bool? {
+      let ch = [c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF]
+      if ch.allSatisfy({ $0 < 0x20 }) { return dark }
+      if ch.allSatisfy({ $0 > 0xE0 }) { return !dark }
+      return nil
+    }
+    let deadline = Date().addingTimeInterval(10)
+    var c: UInt32 = 0
+    repeat {
+      usleep(500_000)
+      let s = shot()
+      c = s.at(Int(4 * s.scale), s.height / 2)
+    } while reads(c) != true && Date() < deadline
+    print("V02 ios Settings background with \(Self.name(appearance)) set: \(Self.hex(c))")
+    settings.terminate()
+    app.activate()
+    return reads(c)
   }
 
   /// Whether the app's page, with good-material open, is the colour of
@@ -1003,15 +1055,13 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
         return
       }
     }
-    // Increase Contrast off for the walk: read first; set off, and put
-    // back by a teardown block, only when it was on. (The first walk set
-    // and put back a switch that was already off, and the put-back's
-    // Settings app did not find the switch after the walk.)
-    switch readSwitch(Self.display, Self.increaseContrast) {
-    case "0": settings.terminate()
-    case "1": guard try savedThenOff(Self.display, Self.increaseContrast) else { return }
-    default: throw XCTSkip("Increase Contrast: its switch could not be read in the simulator's Settings app")
-    }
+    // Increase Contrast is not touched: the examples' nodes and words are
+    // the same with and without the request (the widget tests' semantics
+    // group, both ways), so the walk does not depend on it.
+    // (The first walk set and put back a switch that was already off, and
+    // the put-back's Settings app did not find the switch after the walk;
+    // the second, which only read it, could not read it.) The evidence
+    // run reads it with simctl before and after.
     let voiceOver = XCUIDevice.shared.voiceOverService
     // VoiceOver's state read first and put back after, checked; each walk
     // starts from the off baseline, turns it on, and puts it back off.

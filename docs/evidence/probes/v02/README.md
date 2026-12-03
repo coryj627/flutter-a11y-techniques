@@ -104,6 +104,14 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   found" in light mode, 1.06:1 in dark) and the Material 2 dark scheme's
   error at 2.69:1. The form lost its error and the example was dropped
   (the spec, section 5).
-- `widget_tests.txt`, `web_tests.txt`, `android_tests.txt`,
-  `ios_tests.txt`: the measures each layer's tests logged in the evidence
-  run.
+- `widget_tests.txt`, `web_tests.txt`, `ios_tests.txt`: the measures each
+  layer's tests logged (the widget tests and Chromium on this Mac; iOS in
+  the evidence run, on the iPhone 17 simulator, iOS 27.2, 2026-12-03).
+  Android's were not measured: no emulator was running while V02 was
+  built.
+- `android_runs.sh.txt`: the script that runs the Android tests one by
+  one and at CI's 320 by 640 at 160 dpi, under the device lock, kept for
+  the run that is still to be made.
+- `voiceover-ios-round1.txt`: iOS VoiceOver's first walk, which read the
+  first error text ("Enter an email address") twice, 81 characters; the
+  error became "Not valid".

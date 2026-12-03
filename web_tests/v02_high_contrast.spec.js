@@ -677,10 +677,15 @@ for (const mode of MODES) {
       }
     });
 
-    // States: each control of good-material focused (Tab), hovered (the
-    // cursor), and with a mouse button held 2 s (the press's focus and
-    // the cursor its witness; the mouse moved off before it is let go, so
-    // no click), with and without forced colours; each text 7:1 or more
+    // States: each control of good-material focused (Tab), hovered, and
+    // the button with a mouse button held 2 s (the mouse moved off before
+    // it is let go, so no click), with and without forced colours. Each
+    // state has its own witness, never the measured text: focus, the
+    // element's DOM focus; hovered, Flutter's cursor on the page and, for
+    // the button, its fill (a point inside its outline, clear of the text,
+    // a solid area) changed from rest; held, the button's focus arriving
+    // with the press and its fill changed from the same button only
+    // hovered. Each text 7:1 or more
     // with them and 4.5:1 or more without; the focused field's edge 3:1 or
     // more. good-cupertino's placeholder with the field focused.
     for (const forced of ['none', 'active']) {
@@ -705,10 +710,17 @@ for (const mode of MODES) {
           }
           await page.goto('about:blank');
           await openIn(page, 'good-material', mode, forced);
+          // The button's fill at rest: a point inside its outline, left of
+          // the text, in the middle of its height.
+          const fillAt = [Math.round((r.left + 6) * DPR), Math.round(r.cy * DPR)];
+          const fillBox = { left: r.left + 4, top: r.cy - 2, right: r.left + 8, bottom: r.cy + 2 };
+          const rest = (await steadyShot(page, [fillBox])).at(...fillAt);
           // Hovered.
           await page.mouse.move(r.cx, r.cy);
           await expect.poll(() => cursorOf(page)).toBe(id === 'email' ? 'text' : 'pointer');
-          s = await steadyShot(page, texts.map((k) => regions[k]));
+          s = await steadyShot(page, [...texts.map((k) => regions[k]), fillBox]);
+          if (id === 'send') expect(s.at(...fillAt), 'the hovered button\'s fill changed from rest').not.toBe(rest);
+          const hovered = s.at(...fillAt);
           for (const k of texts) {
             const m = textIn(s, regions[k]);
             console.log(`V02 web good-material ${id} hovered ${mode} forced=${forced} ${k}: ${m.text}`);
@@ -716,10 +728,12 @@ for (const mode of MODES) {
           }
           if (id === 'send') {
             // Held 2 s.
+            expect(await hasFocus(c), 'the button has no focus before the press').toBe(false);
             await page.mouse.down();
             await page.waitForTimeout(2000);
             await expect.poll(() => hasFocus(c), { message: 'the press focused the button' }).toBe(true);
-            s = await steadyShot(page, [regions.send]);
+            s = await steadyShot(page, [regions.send, fillBox]);
+            expect(s.at(...fillAt), 'the press: the button\'s fill changed from hovered').not.toBe(hovered);
             const m = textIn(s, regions.send);
             console.log(`V02 web good-material send held ${mode} forced=${forced}: ${m.text}`);
             expectTextMin(m, min, 'send held');
