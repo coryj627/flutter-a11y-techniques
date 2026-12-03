@@ -733,8 +733,11 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     startRow(slug, n, BACK),
     endRow(slug, n, witness(slug)), unresolvedRow(slug, n, [])];
   const section = (browser, rows) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows];
-  const transcript = (rowsFor) => ['# V12 Detecting accessibility settings: VoiceOver transcript (web, macOS)', '',
-    'Result: PASS', ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
+  // The result line as tool/voiceover_web.py writes it for a run that
+  // passed: Playwright's summary, eight tests, one per browser and example.
+  const PASSED = 'Result: PASS (8 passed (2.4m))';
+  const transcript = (rowsFor, result = PASSED) => ['# V12 Detecting accessibility settings: VoiceOver transcript (web, macOS)', '',
+    ...(result === null ? [] : [result]), ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
   const right = () => Object.keys(EXAMPLE_SCREENS).flatMap((slug) => rowsOf(slug));
   const short = (slug) => [transcriptRow(slug, 1, whole(slug).slice(0, 3), 'incomplete', 'cut short'), startRow(slug, 1, BACK), unresolvedRow(slug, 1, [])];
 
@@ -742,6 +745,17 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     const firstRow = transcriptRow('good-media-query', 1, whole('good-media-query'), 'complete', 'x');
     const cases = [
       ['a whole walk of every example in both browsers', transcript(right), true],
+      // The overall result line (judgeTranscript): every walk complete is
+      // not enough when the run failed, as it does when the fixture's
+      // VoiceOver cleanup fails after a walk that passed.
+      ['every walk complete, but the run failed in cleanup', transcript(right, 'Result: FAIL (1 failed; 7 passed (2.4m))'), false],
+      ['every walk complete, but no result line', transcript(right, null), false],
+      ['two result lines, the same', ['Result: PASS (8 passed (2.4m))', transcript(right)].join('\n'), false],
+      ['two result lines that disagree', ['Result: FAIL (1 failed; 7 passed (2.4m))', transcript(right)].join('\n'), false],
+      ['a pass whose count does not match the pairs', transcript(right, 'Result: PASS (7 passed (2.4m))'), false],
+      ['a pass with a flaky test', transcript(right, 'Result: PASS (1 flaky; 7 passed (2.4m))'), false],
+      ['a pass with no counts', transcript(right, 'Result: PASS'), false],
+      ['a pass in seconds, every pair', transcript(right, 'Result: PASS (8 passed (58.2s))'), true],
       // A first walk that ran out of moves (no end row) is wrong for good,
       // and a complete second walk cannot rescue it.
       ['a first walk exhausted at the move limit, then a complete second', transcript(() => [...short('good-media-query'),
@@ -760,7 +774,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       ['eight copies of one row', transcript(() => Array(4).fill(firstRow)), false],
       ['one walk row twice', transcript(() => [...right(), firstRow]), false],
       ['an example missing in one browser', transcript((b) => (b === 'webkit' ? right().slice(3) : right())), false],
-      ['a browser section missing', ['Result: PASS', ...section('chromium', right())].join('\n'), false],
+      ['a browser section missing', [PASSED, ...section('chromium', right())].join('\n'), false],
       ['an unknown browser section', [transcript(right), ...section('firefox', [])].join('\n'), false],
       ['an unknown example', transcript(() => [...right(), transcriptRow('good-other', 1, whole('good-media-query'), 'complete', 'x')]), false],
       ['a malformed row', transcript(() => [...right(), '| `good-media-query-walk-x` | something |']), false],
