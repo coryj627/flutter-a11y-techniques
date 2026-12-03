@@ -54,10 +54,18 @@ dark mode (section 6).
   (#FBF8FF); `simctl ui appearance dark` from the host, then a fresh
   launch, drew the app light as well (`ios_dark_probe.txt`). On iOS 27.0
   it had once done the same until a reboot (section 7), as V03's engineer
-  also found on iOS 27.2. So a test whose app is not drawn dark skips its
-  dark half, after its light half has been measured and asserted, with
-  that reason; where dark is drawn it is measured and asserted. On CI
-  (iOS 26.5) dark is therefore expected to be skipped. A held
+  also found on iOS 27.2. So before a test's dark half the app's page is
+  read, and a page that is not dark is judged by a witness outside the
+  app, the Settings app's background in a screenshot. The dark half is
+  skipped, after its light half has been measured and asserted, only when
+  the appearance reads back dark and Settings is drawn light too: the
+  simulator's own fault. The skip's reason gives the colours read. It
+  fails if Settings is drawn dark and the app light, if Settings' drawing
+  cannot be read, or if the page is neither the light nor the dark page
+  colour. Where dark is drawn it is measured and asserted. On CI (iOS
+  26.5) dark is expected to be skipped only if Settings is drawn light
+  there as well (the decision is tested on made-up readings; the
+  Settings witness has not yet run on a simulator with the fault). A held
   press and a hover could not be measured: XCUITest's press returns only
   after the finger is lifted, and has no pointer.
 - **Web, applies.** Every example measured at rest, focused, hovered,
@@ -305,16 +313,27 @@ What these measures leave out, and what each gives up:
   and the probe's geometry (the layers' file headers name them). The box
   is kept for the other states, after checking the control did not move.
 - A state is measured once it has stopped moving: the widget tests settle
-  the frame (`pumpAndSettle`, or 300 ms held for a press); the web takes
-  two screenshots 250 ms apart that agree in every pixel of what is
-  measured; Android holds a press until two screenshots agree, the first
+  the frame (`pumpAndSettle`), and capture a held press twice, a finger
+  at 300 ms and 400 ms and a mouse at 2.1 s and 2.25 s, the two required
+  to agree in every pixel of the control and its text's measured rows;
+  the web takes two screenshots 250 ms apart that agree in every pixel of
+  what is measured, a held press at 2 s and at 4 s; Android holds a press until two screenshots agree, the first
   at 750 ms or later (earlier ones are logged, not judged), and settles
   other states to within a caret's area; iOS settles to within 0.5% of the
   region, and measures a focused field's texts in two screenshots 600 ms
   apart that must agree, as its caret blinks. Each state is set and shown
   set by a witness other than the pixels measured (a focus flag, the tree,
-  Flutter's mouse cursor on the web, the page's colour for the mode,
-  pixels changed elsewhere than the text), and undone and shown undone.
+  Flutter's mouse cursor on the web, the browser's `:active` for a mouse
+  button held on the web, the page's colour for the mode, the system's
+  own configuration for the mode on Android and the Settings app's
+  drawing on iOS, pixels changed elsewhere than the text and removed by
+  the release; in the widget tests a hover by a hit test where the app
+  received the mouse, reaching the control's `MouseRegion`, and a text
+  field's press, which draws nothing, by its focus after the lift), and
+  undone and shown undone. A press must be told from a completed click:
+  the widget tests, the web, and Android each have regressions in which a
+  click, a press beside the control, a capture mid-fade, or a release not
+  yet finished is not taken for the state.
 - Colours: the widget tests, the web, and iOS compare colours exactly;
   Android within 2 in each channel.
 - The edge measure walks one line, at the control's vertical middle. A
@@ -328,10 +347,10 @@ What these measures leave out, and what each gives up:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Good, light and dark: the four guidelines; at 200% text on 320 by 640, no overflow and no text cut short, for every example. Names and roles: the fields (the Cupertino field's name is "Email" and its placeholder, `Email\nRequired`), the checkbox, the button, the caption as one node, `good-selection`'s three radio buttons in a group with Week checked and a tap on Day checking Day, `bad-colour-only`'s three buttons with Week selected and a tap selecting Day. Pixels, light and dark: every text of `good-material` 4.5:1 or more at rest, focused, hovered, focused and hovered, pressed 300 ms by a finger, and held 2 s by a mouse; its field's edge, checkbox, and outline 3:1 or more; checked, the fill 3:1 against the page and the mark 3:1 on the fill. `good-cupertino`: label, placeholder, and "Send" 4.5:1 or more, the edge 3:1 against the page and the field; "Send" focused, hovered, and pressed 4.5:1 or more. `good-caption` 4.5:1 or more over the whole picture. `good-selection`: titles 4.5:1, rings 3:1, a dot in Week's radio only, moving to Day with a tap. Each bad example's defect, under its threshold and over 1:1, with its positive control (`bad-faint-edge` with focus 3:1 or more; `bad-caption`'s colour 4.5:1 or more against the picture's dark end; `bad-colour-only`'s colour moving with a tap; nothing else drawn on its tiles). FL-511 and FL-514, each widget on its own, light and dark |
-| L3 web | Role, name, and state of every control by Chromium's accessibility tree; the Cupertino field named "Email Required"; `good-selection` a radio group with Week checked, a click checking Day; `bad-colour-only` three buttons with no selected, pressed, or checked state (Flutter writes `aria-current` on the chosen one). The same pixel assertions on Chromium screenshots at a scale factor of 3, light and dark by `prefers-color-scheme` (the page colour and the media query checked first, light put back after), states by Tab, mouse hover (witnessed by Flutter's mouse cursor on the page), both, and a mouse button held 2 s and 4 s, the two readings required to agree, every text 4.5:1 or more; each state undone (focus back to Back, the mouse moved off before it is let go, so no click) and shown undone. The VoiceOver judge regressions and the transcript re-judge (section 7) |
-| L3 Android | Class, name, and checked or selected state of every control; a tap moving each choice. The same pixel assertions on `UiAutomation.takeScreenshot`, light and dark by `cmd uimode night` (asserted, put back, asserted), focus from a `uinput` keyboard (FL-433), a finger held by injected events until two screenshots agree, the first at 750 ms or later, each press witnessed by pixels changed outside the measured text or by the control's state after the lift, and the button's press shown undone. TalkBack walked in light mode, set and checked. Run at the emulator's own size and at 320 by 640 at 160 dpi |
-| L3 iOS | Type and label of every element; a tap moving each choice (`isSelected`). The same pixel assertions on `XCUIScreen` screenshots in sRGB, light and dark by `XCUIDevice.appearance` (the page colour checked, put back, checked), dark mode skipped, with its reason, when the simulator does not draw the app dark (section 2); focus by Tab with no modifier, witnessed by `hasKeyboardFocus` for a field and by pixels changed in the control outside its texts for the others, and shown gone after the next Tab; a checkbox and a choice put back by a tap and checked. No held press (XCUITest cannot hold one and take a screenshot), no hover |
+| L1 widget tests | Good, light and dark: the four guidelines; at 200% text on 320 by 640, no overflow and no text cut short, for every example. Names and roles: the fields (the Cupertino field's name is "Email" and its placeholder, `Email\nRequired`), the checkbox, the button, the caption as one node, `good-selection`'s three radio buttons in a group with Week checked and a tap on Day checking Day, `bad-colour-only`'s three buttons with Week selected and a tap selecting Day. Pixels, light and dark: every text of `good-material` 4.5:1 or more at rest, focused, hovered, focused and hovered, pressed by a finger (captured at 300 ms and 400 ms, the two agreeing) and held 2.1 s by a mouse (captured again at 2.25 s); each hover and press witnessed by pixels of the control outside its text that differ from the capture before the input (a field's press by its focus after the lift; a focused field's hover by the mouse over its hover region), and shown undone: the pointer moved off before it is lifted, the control back in every pixel, the checkbox not checked; its field's edge, checkbox, and outline 3:1 or more; checked, the fill 3:1 against the page and the mark 3:1 on the fill. `good-cupertino`: label, placeholder, and "Send" 4.5:1 or more, the edge 3:1 against the page and the field; "Send" focused, hovered, and pressed 4.5:1 or more. `good-caption` 4.5:1 or more over the whole picture. `good-selection`: titles 4.5:1, rings 3:1, a dot in Week's radio only, moving to Day with a tap. Each bad example's defect, under its threshold and over 1:1, with its positive control (`bad-faint-edge` with focus 3:1 or more; `bad-caption`'s colour 4.5:1 or more against the picture's dark end; `bad-colour-only`'s colour moving with a tap; nothing else drawn on its tiles). FL-511 and FL-514, each widget on its own, light and dark |
+| L3 web | Role, name, and state of every control by Chromium's accessibility tree; the Cupertino field named "Email Required"; `good-selection` a radio group with Week checked, a click checking Day; `bad-colour-only` three buttons with no selected, pressed, or checked state (Flutter writes `aria-current` on the chosen one). The same pixel assertions on Chromium screenshots at a scale factor of 3, light and dark by `prefers-color-scheme` (the page colour and the media query checked first, light put back after), states by Tab, mouse hover (witnessed by Flutter's mouse cursor on the page), both, and a mouse button held 2 s and 4 s, each capture witnessed by focus, Flutter's cursor, the browser's `:active` on the control, and, on a button or tile, a tenth or more of its pixels outside its texts changed from the same control focused and hovered once the button is let go and the mouse moved back on (a text field draws nothing for a press, so there `:active` alone tells a held press from a click); the two readings required to agree, every text 4.5:1 or more; a completed click, and a press the mouse left and came back to, in place of the held press fail (regressions); each state undone (focus back to Back, the mouse moved off before it is let go, so no click) and shown undone. The VoiceOver judge regressions and the transcript re-judge (section 7) |
+| L3 Android | Class, name, and checked or selected state of every control; a tap moving each choice. The same pixel assertions on `UiAutomation.takeScreenshot`, light and dark by `cmd uimode night` (asserted, put back, asserted), witnessed outside the app by the system's own configuration (`cmd activity get-config`, night or notnight) and in the app by the page colour, #FBF8FF or #121318 within 2 (any other fails; nothing is skipped), focus from a `uinput` keyboard (FL-433), a finger held by injected events until two screenshots agree, the first at 750 ms or later, each press witnessed at both captures by pixels outside the measured text that differ both from the control at rest and from it after the lift (so a completed tap or a missed press fails), the field by two captures the same as at rest and its focused edge after the lift, and the button's press shown undone. The mode and press witnesses' decisions are tested on made-up readings. TalkBack walked in light mode, set and checked. Run at the emulator's own size and at 320 by 640 at 160 dpi |
+| L3 iOS | Type and label of every element; a tap moving each choice (`isSelected`). The same pixel assertions on `XCUIScreen` screenshots in sRGB, light and dark by `XCUIDevice.appearance` (the page colour checked, put back, checked), dark mode skipped, with the colours read, only when the simulator reads back dark and the Settings app is drawn light as well (section 2); a light app with Settings drawn dark, an unread witness, or an unexpected page colour fails, and the decision is tested on made-up readings; focus by Tab with no modifier, witnessed by `hasKeyboardFocus` for a field and by pixels changed in the control outside its texts for the others, and shown gone after the next Tab; a checkbox and a choice put back by a tap and checked. No held press (XCUITest cannot hold one and take a screenshot), no hover |
 | L4 TalkBack | Each text and control of each example in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`) |
 | L4 VoiceOver iOS | Every utterance from the top of the screen to its end (V01Walk, S16's walk): the screen's own title, description, and defect, then exactly the example's stops |
 | L4 VoiceOver web | S16's walk and judge with the S08 to S12 update (`web_tests/vo/v01_vo_walks.js`), every stop judged; the transcript re-judged by the tree spec from its rows. Three stops are relaxed, by the principal's decision (section 5): the fields with a hint or placeholder (below) |

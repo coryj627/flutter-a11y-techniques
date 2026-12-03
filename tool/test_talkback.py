@@ -1839,7 +1839,8 @@ class V01WholeUtterances(unittest.TestCase):
     speech said twice, an added role, a wrong word, and each sibling's
     label, alone in place of the row's own or before it. The walk is judged
     whole (V01 is in STRICT), and the committed transcript must still be
-    right."""
+    right, read walk by walk (transcript_problems): a pass, decided by its
+    last walk alone, every earlier walk incomplete."""
     TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "V01", "talkback-android.md")
     STATES = ("checked.", "selected.")
 
@@ -1876,19 +1877,218 @@ class V01WholeUtterances(unittest.TestCase):
     def test_the_right_walk_is_right(self):
         self.assertEqual(self.judge({i: self.heard(i) for i in self.rows()}), ("right", []))
 
-    def test_the_committed_transcript_is_still_right(self):
-        found = {}
+    # The transcript's lines before the walks: the title, the generator
+    # line, and the metadata, as main() writes them.
+    META = re.compile(r"^- (Date|Device|Android|TalkBack|Flutter|Method): ")
+    WALK = re.compile(r"^## Walk (\d+) \((\w+)\)$")
+    ROW = re.compile(r"^\| `([^`]+)` \| (.*) \|$")
+    CUT = re.compile(r"^(.*) \(captured of the cut-off speech: (.*)\)$")
+
+    def walks_of(self, lines):
+        """Each walk's table of `lines`, by walk number: (spoken, cut, the
+        verdict its heading gives), and the problems found reading them. A
+        row is read back as strict_report wrote it: " / " between
+        utterances, "(nothing)" for none, and the captured lines of a
+        cut-off fragment in quotes after it. No row is taken from another
+        walk's table."""
+        walks, problems, current = {}, [], None
+        for line in lines:
+            heading = self.WALK.match(line)
+            if heading:
+                n = int(heading.group(1))
+                if n in walks:
+                    problems.append(f"walk {n} has two tables")
+                current = walks[n] = ({}, {}, heading.group(2))
+                continue
+            if line.startswith("## "):
+                current = None
+                continue
+            row = self.ROW.match(line)
+            if not row or current is None:
+                continue
+            spoken, cut, _ = current
+            ident, text = row.groups()
+            if ident in spoken:
+                problems.append(f"walk {n}: {ident} has two rows")
+            captured = self.CUT.match(text)
+            if captured:
+                text = captured.group(1)
+                cut[ident] = [c[1:-1] for c in captured.group(2).split(" / ")]
+            spoken[ident] = [] if text == "(nothing)" else text.split(" / ")
+        return walks, problems
+
+    def transcript_problems(self, text):
+        """What is wrong with a committed V01 transcript, [] when nothing is.
+
+        Read walk by walk (walks_of), each walk is judged again on its own
+        table alone (judge_walk), and the lines after the metadata must be
+        exactly what strict_report writes for those walks: one overall
+        "Result: PASS", the walk count, each walk's verdict, the deciding
+        walk's table first. The deciding (last) walk must hold every
+        expected row and nothing else, and judge right on its own; every
+        earlier walk must judge incomplete (not right, and not wrong: a
+        wrong walk ends the run); no more than MAX_WALKS walks. A gap in one
+        walk is never filled from another."""
+        if not text.endswith("\n"):
+            return ["the transcript does not end with a line break"]
+        lines = text[:-1].split("\n")
+        at = 4
+        while at < len(lines) and self.META.match(lines[at]):
+            at += 1
+        problems = []
+        if at == 4:
+            problems.append("no metadata")
+        body = lines[at:]
+        walks, read = self.walks_of(body)
+        problems += read
+        count = len(walks)
+        if sorted(walks) != list(range(1, count + 1)):
+            return problems + [f"the walks are numbered {sorted(walks)}, not 1 to {count}"]
+        if count > tb.MAX_WALKS:
+            problems.append(f"{count} walks, more than {tb.MAX_WALKS}")
+        expected = self.rows()
+        tries = []
+        for n in range(1, count + 1):
+            spoken, cut, said = walks[n]
+            verdict, reasons = tb.judge_walk(spoken, expected, cut)
+            if said != verdict:
+                problems.append(f"walk {n}: its heading says {said}, its table judges {verdict}")
+            tries.append(tb.Try(spoken, verdict, reasons, cut))
+            if n < count and verdict != "incomplete":
+                problems.append(f"walk {n}: an earlier walk judges {verdict}, not incomplete")
+        last = tries[-1]
+        if sorted(last.spoken) != sorted(expected):
+            problems.append("the deciding walk's rows are not exactly the expected rows: "
+                            f"missing {sorted(set(expected) - set(last.spoken))}, "
+                            f"extra {sorted(set(last.spoken) - set(expected))}")
+        if last.verdict != "right":
+            problems.append(f"the deciding walk judges {last.verdict}: {last.reasons}")
+        failures, written = tb.strict_report(tries)
+        if failures:
+            problems.append(f"failures: {failures}")
+        if body != written:
+            wrong = next(i for i in range(max(len(body), len(written)))
+                         if i >= len(body) or i >= len(written) or body[i] != written[i])
+            problems.append("not as strict_report writes these walks, from line "
+                            f"{at + wrong + 1}: {body[wrong] if wrong < len(body) else '(end)'!r}, "
+                            f"written {written[wrong] if wrong < len(written) else '(end)'!r}")
+        if [line for line in body if line.startswith("Result")] != ["Result: PASS"]:
+            problems.append("the overall result is not one line, \"Result: PASS\"")
+        return problems
+
+    def committed(self):
         with open(self.TRANSCRIPT) as f:
-            for line in f:
-                m = re.match(r"^\| `(v01-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
-                if m and m.group(1) not in found:
-                    found[m.group(1)] = m.group(2).split(" / ")
-        self.assertEqual(sorted(found), sorted(self.rows()))
-        for ident, fragments in found.items():
+            return f.read()
+
+    def transcript(self, tries):
+        """A transcript of `tries` as main() writes one, with the committed
+        transcript's metadata."""
+        head = self.committed().split("\n")
+        at = 4
+        while self.META.match(head[at]):
+            at += 1
+        return "\n".join(head[:at] + tb.strict_report(tries)[1]) + "\n"
+
+    def attempt(self, speech):
+        cut, closed = {}, set()
+        spoken = tb.parse_speech(log_for(speech), cut, closed)
+        return tb.Try(spoken, *tb.judge_walk(spoken, self.rows(), cut, closed), cut)
+
+    def test_the_committed_transcript_is_still_right(self):
+        text = self.committed()
+        self.assertEqual(self.transcript_problems(text), [])
+        walks, _ = self.walks_of(text.split("\n"))
+        spoken, _, _ = walks[max(walks)]
+        self.assertEqual(sorted(spoken), sorted(self.rows()))
+        for ident, fragments in spoken.items():
             self.assertEqual(tb.problems(ident, fragments), [], ident)
-        # The walk that decided, the transcript's first table, judged whole
-        # as walk_strictly judges a walk.
-        self.assertEqual(tb.judge_walk(found, self.rows()), ("right", []))
+
+    def test_a_transcript_the_tool_writes_passes_only_on_a_right_last_walk(self):
+        right = {i: self.heard(i) for i in self.rows()}
+        short = dict(right)
+        del short["v01-good-caption-caption"]
+        # An incomplete walk, then a right one: as walk_strictly makes them.
+        text = self.transcript([self.attempt(short), self.attempt(right)])
+        self.assertEqual(self.transcript_problems(text), [])
+        self.assertEqual(self.transcript_problems(self.transcript([self.attempt(right)])), [])
+        # An earlier walk cut off in the log, its captured lines written
+        # after the row, reads back as the same incomplete walk.
+        cut_off = dict(right)
+        cut_off["v01-good-material-send"] = ["Send", tb.INCOMPLETE]
+        cut = {"v01-good-material-send": ["Button"]}
+        first = tb.Try(cut_off, *tb.judge_walk(cut_off, self.rows(), cut), cut)
+        self.assertEqual(first.verdict, "incomplete")
+        text = self.transcript([first, self.attempt(right)])
+        self.assertIn('(captured of the cut-off speech: "Button")', text)
+        self.assertEqual(self.transcript_problems(text), [])
+
+    def test_three_incomplete_walks_each_missing_a_different_row_fail(self):
+        right = {i: self.heard(i) for i in self.rows()}
+        tries = []
+        for gone in ("v01-good-material-body", "v01-good-caption-caption", "v01-bad-faint-edge-email"):
+            short = dict(right)
+            del short[gone]
+            tries.append(self.attempt(short))
+        self.assertEqual([t.verdict for t in tries], ["incomplete"] * 3)
+        text = self.transcript(tries)
+        self.assertIn("Result: FAIL", text)
+        problems = self.transcript_problems(text)
+        self.assertTrue(any("deciding walk" in p for p in problems), problems)
+        # The same walks with the result made a pass and the failures taken
+        # out: the rows each walk lacks are not filled from the others.
+        passed = text.replace("Result: FAIL", "Result: PASS").split("\n\n## Failures")[0] + "\n"
+        problems = self.transcript_problems(passed)
+        self.assertTrue(any("missing ['v01-bad-faint-edge-email']" in p for p in problems), problems)
+
+    def test_a_failed_result_with_complete_rows_fails(self):
+        text = self.committed()
+        self.assertEqual(text.count("Result: PASS"), 1)
+        problems = self.transcript_problems(text.replace("Result: PASS", "Result: FAIL"))
+        self.assertTrue(problems)
+        self.assertTrue(any("Result" in p for p in problems), problems)
+
+    def test_a_wrong_earlier_walk_followed_by_a_right_one_fails(self):
+        right = {i: self.heard(i) for i in self.rows()}
+        wrong = dict(right)
+        wrong["v01-bad-colour-only-week"] = right["v01-bad-colour-only-week"][1:]
+        tries = [self.attempt(wrong), self.attempt(right)]
+        self.assertEqual([t.verdict for t in tries], ["wrong", "right"])
+        # strict_report judges by the last walk alone, so it writes a pass.
+        text = self.transcript(tries)
+        self.assertIn("Result: PASS", text)
+        problems = self.transcript_problems(text)
+        self.assertIn("walk 1: an earlier walk judges wrong, not incomplete", problems)
+        # A right earlier walk is no more an attempt walk_strictly would
+        # have walked again.
+        problems = self.transcript_problems(self.transcript([self.attempt(right), self.attempt(right)]))
+        self.assertIn("walk 1: an earlier walk judges right, not incomplete", problems)
+
+    def test_a_missing_result_fails(self):
+        text = self.committed()
+        lines = text.split("\n")
+        gone = "\n".join(line for line in lines if line != "Result: PASS")
+        problems = self.transcript_problems(gone)
+        self.assertIn("the overall result is not one line, \"Result: PASS\"", problems)
+        # Two results, one of them a pass, fail as well.
+        twice = text.replace("Result: PASS", "Result: PASS\n\nResult: FAIL")
+        self.assertIn("the overall result is not one line, \"Result: PASS\"", self.transcript_problems(twice))
+
+    def test_a_table_edited_by_hand_fails(self):
+        text = self.committed()
+        # A row's speech changed: its walk judges wrong.
+        edited = text.replace("| `v01-good-caption-caption` | Harbour |", "| `v01-good-caption-caption` | Harbor |")
+        self.assertNotEqual(edited, text)
+        self.assertTrue(self.transcript_problems(edited))
+        # A row taken out of the deciding walk: incomplete, not right.
+        gone = text.replace("| `v01-good-caption-caption` | Harbour |\n", "")
+        problems = self.transcript_problems(gone)
+        self.assertTrue(any("missing ['v01-good-caption-caption']" in p for p in problems), problems)
+        # A row given twice in one walk.
+        twice = text.replace("| `v01-good-caption-caption` | Harbour |\n",
+                             "| `v01-good-caption-caption` | Harbour |\n| `v01-good-caption-caption` | Harbour |\n")
+        self.assertIn("walk 1: v01-good-caption-caption has two rows", self.transcript_problems(twice))
+        # The heading's verdict changed.
+        self.assertTrue(self.transcript_problems(text.replace("## Walk 1 (right)", "## Walk 1 (incomplete)")))
 
     def walker(self, logs):
         """A walk_once for walk_strictly that gives `logs` in turn, counting

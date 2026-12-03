@@ -75,14 +75,24 @@
 // hover by the mouse cursor Flutter sets on the page's body for the control
 // under the mouse ("text" over a field, "pointer" over a button or a tile;
 // none over nothing), since a Cupertino field draws nothing on a hover; a
-// press by the focus a mouse button pressed on a control gives it, which it
-// did not have before, and the cursor. A choice or a check is shown by the
-// element's state in the tree, and a mode by the page's colour. Each state
-// is then undone: the mouse is moved off the control before the button is
-// let go (so the press is no click: nothing is checked or chosen), focus is
-// moved to Back with Shift+Tab, a choice or a check is put back as it was;
-// and the undoing is checked: no cursor, focus on Back, the state in the
-// tree as at first, and every pixel of the control and its texts as in the
+// press, at each of its two captures, by the focus a mouse button pressed on
+// a control gives it, which it did not have before, the cursor, the
+// browser's :active on the control's element (a button held on it, which a
+// completed click does not leave), and the press's own pixels (holdPress):
+// against a baseline taken once the button is let go and the mouse moved
+// back on, the same control focused and hovered with no button held, a
+// button or a tile, which draws a press (its pressed highlight, or
+// CupertinoButton's pressedOpacity), differs in a tenth or more of its
+// pixels outside its texts, so the release is shown to take the press away;
+// a text field draws nothing for a press (no pixel of it or its texts
+// differs from the baseline), so there :active alone tells a held press from
+// a click. A choice or a check is shown by the element's state in the tree,
+// and a mode by the page's colour. Each state is then undone: the mouse is
+// moved off the control before the button is let go (so the press is no
+// click: nothing is checked or chosen), focus is moved to Back with
+// Shift+Tab, a choice or a check is put back as it was; and the undoing is
+// checked: no cursor, no button held, focus on Back, the state in the tree
+// as at first, and every pixel of the control and its texts as in the
 // screenshot at rest. Every measure is taken from two screenshots, 250 ms
 // apart, that agree in every pixel of what is measured (steadyShot), so
 // that no state still moving is measured.
@@ -1174,6 +1184,118 @@ async function unfocusRadio(page, name) {
   await focusBack(page);
 }
 
+/**
+ * Whether a mouse button is held on `locator`'s element: the innermost
+ * element the browser marks :active (the one the button went down on, so
+ * marked until it is let go) is that element or inside it. Seen in Chromium
+ * with this build: the control's own element (a field's, its input) while
+ * held, and nothing :active once let go, as after a completed click.
+ */
+const heldOn = (locator) => locator.evaluate((e) => {
+  const active = [...document.querySelectorAll(':active')];
+  return active.length > 0 && e.contains(active.at(-1));
+});
+/** Whether no element of the page is :active: no mouse button held on it. */
+const noneHeld = (page) => page.evaluate(() => document.querySelectorAll(':active').length === 0);
+
+/** The share of a control's pixels outside its texts that its press must change. */
+const PRESS_DRAWN = 0.1;
+
+/**
+ * The press's own pixels: in the control's rectangle `r` (logical), leaving
+ * out each text's ink box (`boxes`, screenshot pixels) grown by 2 logical
+ * pixels, the pixels where `held` differs at all from `baseline`, the same
+ * control focused and hovered with no button held. `drawn` when a tenth or
+ * more of them differ. With this build a held press changes about half of
+ * them or more (by up to 16 to 44 in a channel), and focus and hover alone,
+ * before and after a press, none.
+ */
+function pressPixels(held, baseline, r, boxes) {
+  const a = px(r), grow = 2 * DPR;
+  let changed = 0, total = 0, most = 0;
+  for (let y = Math.max(0, Math.floor(a.top)); y < Math.min(held.height, Math.ceil(a.bottom)); y++) {
+    for (let x = Math.max(0, Math.floor(a.left)); x < Math.min(held.width, Math.ceil(a.right)); x++) {
+      if (boxes.some((b) => x >= b.left - grow && x < b.right + grow && y >= b.top - grow && y < b.bottom + grow)) continue;
+      total++;
+      const d = diff(held.at(x, y), baseline.at(x, y));
+      if (d > 0) changed++;
+      most = Math.max(most, d);
+    }
+  }
+  return {
+    changed, total, most,
+    drawn: total > 0 && changed >= PRESS_DRAWN * total,
+    text: `${changed} of ${total} pixels outside the texts differ from focused and hovered with no button held (largest ${most})`,
+  };
+}
+
+/**
+ * A mouse button held on a control, captured twice, each part shown by its
+ * witnesses. `c` is the control as controlsAtRest finds it: its name,
+ * `locator`, rectangle `r`, `around` (it and its texts' regions), `caret`,
+ * its texts' ink `boxes` by name, Flutter's `cursor` for it, and
+ * `drawsPress`. `input` puts the button down (the
+ * tests': page.mouse.down(); the regressions put other input in its place).
+ * `off` names witnesses turned off ('active', 'look'): only the regressions
+ * turn one off, to show that the other fails alone.
+ *
+ * The mouse is moved onto the control and the button put down. After 2 s,
+ * and 2 s after that capture, a steady screenshot (steadyShot), with, just
+ * before it and just after: the page's focus on the control, Flutter's
+ * cursor for it, and the button held on its element (heldOn). Then the mouse
+ * is moved off and the button let go (the press is cancelled when the mouse
+ * leaves: no click), and nothing is held and no cursor set. Then the mouse is
+ * moved back on: the baseline, a steady screenshot of the control focused
+ * (by the press) and hovered with no button held. At both captures the
+ * press is then shown by its own pixels: a control that draws a press
+ * (`drawsPress`) differs from the baseline in a tenth or more of its pixels
+ * outside its texts (pressPixels), which also shows the release took the
+ * press away; a text field draws nothing for a press, and no pixel of it or
+ * its texts differs from the baseline. Returns the two captures,
+ * [{ when, s }]; the mouse is left on the control, with focus on it.
+ */
+async function holdPress(page, c, input = () => page.mouse.down(), off = []) {
+  const { locator, r, around, caret, boxes } = c;
+  const onIt = () => expect.poll(() => cursorOf(page), { message: `${c.name}: Flutter's cursor for it`, timeout: 2000 }).toBe(c.cursor);
+  const held = async (when) => {
+    expect(await hasFocus(locator), `${c.name} ${when}: the page's focus is on it`).toBe(true);
+    expect(await cursorOf(page), `${c.name} ${when}: Flutter's cursor for it`).toBe(c.cursor);
+    if (!off.includes('active')) expect(await heldOn(locator), `${c.name} ${when}: a mouse button held on it (:active)`).toBe(true);
+  };
+  await page.mouse.move(r.cx, r.cy);
+  await onIt();
+  await input();
+  const shots = [];
+  for (const when of ['pressed 2 s', 'pressed 4 s']) {
+    await page.waitForTimeout(2000);
+    await held(when);
+    shots.push({ when, s: await steadyShot(page, around, caret) });
+    await held(when);
+  }
+  // Off the control before the button is let go: no click.
+  await park(page);
+  await page.mouse.up();
+  await expect.poll(async () => ({ none: await noneHeld(page), cursor: await cursorOf(page) }), {
+    message: `${c.name} let go: no button held, no cursor`, timeout: 2000,
+  }).toEqual({ none: true, cursor: '' });
+  await page.mouse.move(r.cx, r.cy);
+  await onIt();
+  const baseline = await steadyShot(page, around, caret);
+  expect(await hasFocus(locator), `${c.name} baseline: focus still on it`).toBe(true);
+  expect(await noneHeld(page), `${c.name} baseline: no button held`).toBe(true);
+  for (const { when, s } of shots) {
+    if (off.includes('look')) continue;
+    if (c.drawsPress) {
+      const p = pressPixels(s, baseline, r, Object.values(boxes));
+      console.log(`V01 web press ${c.name} ${when}: ${p.text}`);
+      expect(p.drawn, `${c.name} ${when}: its pressed look, gone once let go: ${p.text}`).toBe(true);
+    } else {
+      expect(changedIn(s, baseline, around, 0), `${c.name} ${when}: a text field draws nothing for a press`).toBe(0);
+    }
+  }
+  return shots;
+}
+
 // The good examples' texts in each state. For each control in turn: the
 // control is checked to be as at rest (no focus on it, no mouse cursor, and
 // every pixel of it and its texts as in the screenshot at rest); the state
@@ -1184,20 +1306,23 @@ async function unfocusRadio(page, name) {
 // the same. Every other state is measured from two screenshots that agree.
 // Every text is measured and logged in every state
 // (soft expectations), and the test fails if any is under 4.5:1 (1.4.3).
-// `cursor` is the mouse cursor Flutter sets over the control.
+// `cursor` is the mouse cursor Flutter sets over the control; `drawsPress`,
+// whether it draws a held press (holdPress): the buttons and tiles do, the
+// text fields do not.
 const STATE_CONTROLS = {
   'good-material': [
-    { name: 'email', cursor: 'text', texts: (r) => ({ Email: outlinedLabel(r), Required: outlinedInside(r) }), caret: outlinedInside },
-    { name: 'updates', cursor: 'pointer', texts: (r) => ({ 'Send me updates': tileTitle(r) }), checkbox: true },
-    { name: 'send', cursor: 'pointer', texts: (r) => ({ Send: buttonInside(r, 12, 4) }) },
+    { name: 'email', cursor: 'text', drawsPress: false, texts: (r) => ({ Email: outlinedLabel(r), Required: outlinedInside(r) }), caret: outlinedInside },
+    { name: 'updates', cursor: 'pointer', drawsPress: true, texts: (r) => ({ 'Send me updates': tileTitle(r) }), checkbox: true },
+    { name: 'send', cursor: 'pointer', drawsPress: true, texts: (r) => ({ Send: buttonInside(r, 12, 4) }) },
   ],
   'good-cupertino': [
-    { name: 'email', cursor: 'text', texts: (r) => ({ Email: labelAbove(r), Required: cupertinoInside(r) }), caret: cupertinoInside },
-    { name: 'send', cursor: 'pointer', texts: (r) => ({ Send: buttonInside(r, 10, 8) }) },
+    { name: 'email', cursor: 'text', drawsPress: false, texts: (r) => ({ Email: labelAbove(r), Required: cupertinoInside(r) }), caret: cupertinoInside },
+    { name: 'send', cursor: 'pointer', drawsPress: true, texts: (r) => ({ Send: buttonInside(r, 10, 8) }) },
   ],
   'good-selection': ['Day', 'Week', 'Month'].map((v) => ({
     name: v.toLowerCase(),
     cursor: 'pointer',
+    drawsPress: true,
     texts: (r) => ({ [v]: radioTitle(r) }),
     focus: (page) => focusRadio(page, v.toLowerCase()),
     unfocus: (page) => unfocusRadio(page, v.toLowerCase()),
@@ -1205,13 +1330,36 @@ const STATE_CONTROLS = {
 };
 const STATE_NAMES = ['focused', 'hovered', 'focused and hovered', 'pressed'];
 
+/**
+ * Each of `controls` as found in `rest`, a screenshot of the example with
+ * nothing focused, hovered, or pressed: what holdPress takes, with `boxes`
+ * the ink box of each text, by its name.
+ */
+async function controlsAtRest(page, slug, controls, rest) {
+  const found = {};
+  for (const c of controls) {
+    const locator = control(page, slug, c.name);
+    const r = await rectOf(locator);
+    const regions = c.texts(r);
+    const boxes = {};
+    for (const [t, region] of Object.entries(regions)) {
+      const box = inkBox(rest, px(region));
+      expect(box, `${c.name} "${t}": nothing drawn at rest`).not.toBeNull();
+      boxes[t] = box;
+    }
+    found[c.name] = { ...c, locator, r, boxes, around: [r, ...Object.values(regions)], caret: c.caret ? [c.caret(r)] : [] };
+  }
+  return found;
+}
+
 // A press is a mouse button held on the control. good-material and
 // good-selection are under the theme with no ink splash (WithoutSplash, for
 // FL-515): with the default splash, a press held on their button and tiles
 // took a text under 4.5:1 (docs/evidence/probes/v01/probe3_web.txt). The
 // press is measured once it has settled: a steady screenshot (two agreeing
 // 250 ms apart) after 2 s held, and another after 4 s, which must agree
-// with it; both are asserted.
+// with it; both are asserted, and each is shown to be of a held press by
+// holdPress's witnesses.
 for (const mode of MODES) {
   test.describe(`the good examples' texts in each state, ${mode}`, () => {
     test.afterEach(async ({ page }) => restore(page));
@@ -1227,29 +1375,17 @@ for (const mode of MODES) {
           // part way across, can join the letters to shapes that touch the
           // region's edge. The texts do not move in any of these states.
           const rest = await steadyShot(page, [WHOLE]);
-          const found = {};
+          const found = await controlsAtRest(page, slug, controls, rest);
           for (const c of controls) {
-            const r = await rectOf(control(page, slug, c.name));
-            const regions = c.texts(r);
-            found[c.name] = { r, boxes: {}, around: [r, ...Object.values(regions)] };
-            for (const [t, region] of Object.entries(regions)) {
-              const box = inkBox(rest, px(region));
-              expect(box, `${c.name} "${t}": nothing drawn at rest`).not.toBeNull();
-              found[c.name].boxes[t] = box;
-            }
-          }
-          for (const c of controls) {
-            const locator = control(page, slug, c.name);
-            const { r, boxes, around } = found[c.name];
+            const { locator, r, boxes, around, caret } = found[c.name];
             expect(await rectOf(locator), `${c.name} did not move`).toEqual(r);
-            const caret = c.caret ? [c.caret(r)] : [];
             // As at rest: what the last control's undoing is checked by too.
             const asAtRest = async (when) => {
               await expect.poll(async () => {
                 const s = caret.length ? await shotWithoutCaret(page, caret) : await shot(page);
-                return { focus: await hasFocus(locator), cursor: await cursorOf(page), changed: changedIn(s, rest, around) };
-              }, { message: `${c.name} ${when}: no focus, no cursor, and drawn as at rest`, timeout: 3000 })
-                .toEqual({ focus: false, cursor: '', changed: 0 });
+                return { focus: await hasFocus(locator), cursor: await cursorOf(page), held: !(await noneHeld(page)), changed: changedIn(s, rest, around) };
+              }, { message: `${c.name} ${when}: no focus, no cursor, no button held, and drawn as at rest`, timeout: 3000 })
+                .toEqual({ focus: false, cursor: '', held: false, changed: 0 });
               if (c.checkbox) await expect(locator, `${c.name} ${when}: not checked`).not.toBeChecked();
               if (slug === 'good-selection') await expect(control(page, slug, 'week'), `${when}: Week chosen`).toBeChecked();
             };
@@ -1264,10 +1400,10 @@ for (const mode of MODES) {
             const readings = {};
             // Shows each part of the state set, by its witness.
             const witness = async (when) => {
-              if (state.includes('focused') || state === 'pressed') {
+              if (state.includes('focused')) {
                 expect(await hasFocus(locator), `${c.name} ${when}: the page's focus is on it`).toBe(true);
               }
-              if (state.includes('hovered') || state === 'pressed') {
+              if (state.includes('hovered')) {
                 expect(await cursorOf(page), `${c.name} ${when}: Flutter's cursor for it`).toBe(c.cursor);
               }
             };
@@ -1275,27 +1411,20 @@ for (const mode of MODES) {
             if (state.includes('focused')) {
               expect(await (c.focus ?? ((p) => focusByTab(p, locator)))(page), `focus reaches ${c.name}`).toBe(true);
             }
-            if (state.includes('hovered') || state === 'pressed') {
+            if (state.includes('hovered')) {
               await page.mouse.move(r.cx, r.cy);
               await expect.poll(() => cursorOf(page), { message: `${c.name}: Flutter's cursor for it`, timeout: 2000 }).toBe(c.cursor);
             }
             if (state === 'pressed') {
-              await page.mouse.down();
-              await page.waitForTimeout(2000);
+              // The press, its witnesses at both captures, and its release
+              // (holdPress); the captures are measured once all are shown.
               // A mouse button pressed on a control gives it focus, which it
               // did not have before (asAtRest).
-              await witness('pressed 2 s');
-              measure(await steadyShot(page, around, caret), 'pressed 2 s');
-              await page.waitForTimeout(2000);
-              await witness('pressed 4 s');
-              measure(await steadyShot(page, around, caret), 'pressed 4 s');
+              for (const { when, s } of await holdPress(page, found[c.name])) measure(s, when);
               for (const t of Object.keys(boxes)) {
                 expect.soft(readings[`${t} pressed 4 s`], `${c.name} "${t}": the press had settled by 2 s`)
                   .toBe(readings[`${t} pressed 2 s`]);
               }
-              // Off the control before the button is let go: no click.
-              await park(page);
-              await page.mouse.up();
             } else {
               await witness(state);
               const s = await steadyShot(page, around, caret);
@@ -1313,6 +1442,59 @@ for (const mode of MODES) {
   });
 }
 
+
+// The press witnesses against what can take a held press's place (the
+// first review's finding 3): a completed click, down and up at once, which
+// leaves the control focused and hovered with no button held; and a press
+// the mouse left and came back to while held, which leaves the button held
+// on the control (:active), focused and hovered, but the press cancelled
+// (Flutter cancels a press when the mouse leaves the control, and does not
+// draw it again on its return). Each fails holdPress. On the no-op Send
+// buttons, whose click does nothing, and on good-material's field, whose
+// click only focuses it; in light mode, as no witness depends on the mode.
+// Each test first shows a held press passing, in the same page. A field
+// draws nothing for a press, so there a click is told from a held press by
+// :active alone: shown here by a click passing with :active turned off.
+const IMPOSTORS = [['good-material', 'send'], ['good-cupertino', 'send'], ['good-material', 'email']];
+test.describe('the press witnesses fail a click, and a press the mouse left, in place of a held press', () => {
+  test.afterEach(async ({ page }) => restore(page));
+
+  for (const [slug, name] of IMPOSTORS) {
+    test(`${slug} ${name}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await openIn(page, slug, 'light');
+      const rest = await steadyShot(page, [WHOLE]);
+      const c = (await controlsAtRest(page, slug, STATE_CONTROLS[slug].filter((x) => x.name === name), rest))[name];
+      // Undoes a press or a click: the mouse off, no button held, focus on Back.
+      const reset = async () => {
+        await park(page);
+        expect(await noneHeld(page), 'no button held').toBe(true);
+        await focusBack(page);
+      };
+      const click = async () => { await page.mouse.down(); await page.mouse.up(); };
+      const leftAndBack = async () => {
+        await page.mouse.down();
+        await park(page);
+        await page.mouse.move(c.r.cx, c.r.cy);
+      };
+
+      expect((await holdPress(page, c)).map((x) => x.when), 'a held press passes').toEqual(['pressed 2 s', 'pressed 4 s']);
+      await reset();
+
+      await expect(holdPress(page, c, click), 'a click fails').rejects.toThrow(/a mouse button held on it \(:active\)/);
+      await reset();
+      if (c.drawsPress) {
+        await expect(holdPress(page, c, click, ['active']), 'a click fails by its pixels alone').rejects.toThrow(/its pressed look/);
+        await reset();
+        await expect(holdPress(page, c, leftAndBack), 'a press the mouse left and came back to fails').rejects.toThrow(/its pressed look/);
+        await reset();
+      } else {
+        await holdPress(page, c, click, ['active']);
+        await reset();
+      }
+    });
+  }
+});
 
 // --- The web VoiceOver judge ----------------------------------------------
 //

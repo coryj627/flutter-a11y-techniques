@@ -49,13 +49,24 @@
 // - Every state is proven before a pixel is read, by a witness that is not
 //   the text measured: at rest, no control has keyboard focus and each
 //   toggle is as the example opens (the tree); dark or light, the device's
-//   setting read back and the page's colour; keyboard focus, the node's
-//   focused flag; checked or chosen, the tree; a press, what it draws
-//   outside the text and the rows the text measure reads.
+//   setting read back, the system's own configuration, and the page's
+//   colour (modeVerdict); keyboard focus, the node's focused flag; checked
+//   or chosen, the tree; a press, what it draws outside the text and the
+//   rows the text measure reads that is gone once the finger is lifted
+//   (pressVerdict).
 // - Light and dark are the device's own setting, `cmd uimode night yes/no`
 //   from the test's shell (inNight): the setting is read first, asserted to
 //   have taken, put back to the value read in a finally, and asserted to be
-//   back, also when the test failed (the failure then carries it).
+//   back, also when the test failed (the failure then carries it). The
+//   witness outside the app is the system's own configuration, `cmd
+//   activity get-config`, whose qualifiers say night or notnight: the
+//   configuration the system gives every app, not the setting stored. Both
+//   must say the mode before a pixel is read. The page must then be the
+//   theme's page colour for the mode, #FBF8FF light or #121318 dark (the
+//   spec, section 7), within 2 in each channel: the other mode's colour, or
+//   any other, fails. Nothing is skipped: the emulator draws dark when its
+//   configuration is night, so a page that does not follow is the app's
+//   fault.
 // - Keyboard focus comes from a keyboard the test registers with the
 //   shell's `uinput` tool, as V14 does (V01Keyboard, below): keys from the
 //   virtual keyboard do not turn Flutter's focus highlights on (FL-433). It
@@ -67,18 +78,30 @@
 //   pressed highlight fades in over 200 ms; a CupertinoButton fades over
 //   120 ms. From 180 ms on, screenshots are taken until two in a row, the
 //   first at 750 ms or later (the ripple over), are the same in the control:
-//   the second is the reading. Those taken before are measured and logged,
-//   not judged. The widget tests take
+//   those two are the captures, the second the reading. Those taken before
+//   are measured and logged, not judged. The widget tests take
 //   theirs at 300 ms, where their clock stops; on a device that moment is
 //   inside the ripple, and one screenshot of it cannot be repeated. The
 //   controls held so have no onLongPress, so no long-press recognizer is in
 //   the gesture arena: holding past Flutter's 500 ms long-press time changes
-//   nothing, and the lift is a tap. A Material field draws nothing for a
-//   press, and a long press on it selects: it is held for one screenshot at
-//   180 ms, which must be the same as the one at rest just before (two
-//   samples that agree), all under 500 ms; the tap's witness is that the
-//   field then has focus. A button whose tap does nothing must be back to
-//   its pixels at rest after the lift.
+//   nothing, and the lift is a tap. Once the finger is lifted the screen is
+//   settled again (the control after the lift). The press's witness, at
+//   each of the two captures, is the pixels of the control outside the text
+//   and the rows its measure reads that differ both from the control at
+//   rest and from it after the lift (pressDrawn): the pressed highlight, or
+//   the faded button, which the lift removes. What a tap leaves (a box
+//   checked, a dot moved) is there after the lift as well, so it is no
+//   witness: a completed tap in place of the held press, a press that was
+//   missed, and a highlight the lift does not remove all fail. A Material
+//   field draws nothing for a press, and a long press on it selects: it is
+//   given one try, two screenshots from 180 ms, both the same as the one at
+//   rest just before but for a caret, the finger lifted under 500 ms; the
+//   field after the lift must differ from both outside the text (its
+//   focused edge), so a tap completed before the captures would have shown
+//   in them, and the tree must then say it has focus. A button whose tap
+//   does nothing must also be back to its pixels at rest after the lift.
+//   The decisions are tested on made-up readings
+//   (thePressWitnessDecidesOnMadeUpReadings, theModeWitnessDecidesOnMadeUpReadings).
 // - The TalkBack walk is made in light mode, set and put back as above.
 // - Not measured: hover (the emulator has no mouse pointer the tests can
 //   drive), and a press on the Cupertino field (the widget tests do not
@@ -319,6 +342,157 @@ private fun pieces(s: V01Shot, region: Rect, bg: Int, gap: Int, threshold: Int =
 private fun Rect.grown(n: Int) = Rect(left - n, top - n, right + n, bottom + n)
 private fun Rect.shrunk(dx: Int, dy: Int) = Rect(left + dx, top + dy, right - dx, bottom - dy)
 
+// --- The witnesses' decisions (tested on made-up readings) ---------------
+
+/** The page's colour in light mode and in dark mode: the theme's surface (the spec, section 7). */
+private const val LIGHT_PAGE = 0xFBF8FF
+private const val DARK_PAGE = 0x121318
+
+/**
+ * Whether the system's configuration, as `cmd activity get-config` prints
+ * it, is night: its "config:" line's qualifiers hold "night" (true) or
+ * "notnight" (false); null when neither is there.
+ */
+private fun nightIn(config: String): Boolean? {
+    val line = config.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("config:") } ?: return null
+    val parts = line.removePrefix("config:").trim().split("-")
+    return when {
+        "night" in parts -> true
+        "notnight" in parts -> false
+        else -> null
+    }
+}
+
+private fun nightName(system: Boolean?) = when (system) {
+    true -> "night"
+    false -> "notnight"
+    null -> "neither night nor notnight"
+}
+
+/**
+ * The verdict on a mode's witnesses: null when they agree that the device
+ * is in [dark] mode and the app follows it, otherwise why not, with every
+ * reading. [setting] is the night mode setting read back ("yes" or "no");
+ * [system] the system's own configuration (nightIn), the witness outside
+ * the app; [page] the page's colour read from the app's pixels. The
+ * setting must have taken and the system must be in that mode; the page
+ * must then be that mode's page colour within 2 in each channel. The other
+ * mode's page colour fails (the system draws the mode and the app does
+ * not), and so does any other colour. Nothing here is a skip.
+ */
+private fun modeVerdict(dark: Boolean, setting: String, system: Boolean?, page: Int): String? {
+    val mode = if (dark) "dark" else "light"
+    val other = if (dark) "light" else "dark"
+    val readings = "night mode reads back \"$setting\", the system's configuration is ${nightName(system)}, " +
+        "the page is ${hex(page)}"
+    if (setting != (if (dark) "yes" else "no")) return "$mode mode: the setting did not take: $readings"
+    if (system != dark) return "$mode mode: the system is not in $mode mode though the setting reads back " +
+        "\"$setting\": $readings"
+    if (diff(page, if (dark) DARK_PAGE else LIGHT_PAGE) <= 2) return null
+    if (diff(page, if (dark) LIGHT_PAGE else DARK_PAGE) <= 2) {
+        return "$mode mode: the system is in $mode mode and the app's page is the $other page colour: $readings"
+    }
+    return "$mode mode: the page is neither the light page colour ${hex(LIGHT_PAGE)} nor the dark " +
+        "${hex(DARK_PAGE)}: $readings"
+}
+
+/** How many pixels of [r] differ by more than 2 between [a] and [b]. */
+private fun changed(a: V01Shot, b: V01Shot, r: Rect): Int {
+    var n = 0
+    for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(a.at(x, y), b.at(x, y)) > 2) n++
+    return n
+}
+
+/** Whether ([x], [y]) is a pixel of [s]. */
+private fun inside(s: V01Shot, x: Int, y: Int) = x >= 0 && y >= 0 && x < s.width && y < s.height
+
+/**
+ * How many pixels of [r] outside [except] differ by more than 2 between [a]
+ * and [b], each pixel of [b] read [dx], [dy] away (where the control has
+ * moved to in [b]). A pixel whose counterpart is off [b] is not counted.
+ */
+private fun changedOutside(a: V01Shot, b: V01Shot, r: Rect, except: Rect, dx: Int = 0, dy: Int = 0): Int {
+    var n = 0
+    for (y in r.top until r.bottom) for (x in r.left until r.right) {
+        if (except.contains(x, y) || !inside(b, x + dx, y + dy)) continue
+        if (diff(a.at(x, y), b.at(x + dx, y + dy)) > 2) n++
+    }
+    return n
+}
+
+/**
+ * The press-specific witness in [held], a capture made while the finger
+ * was down: the pixels of [control] outside [read] (the text's box and the
+ * rows its measure reads) that differ by more than 2 both from [rest], the
+ * control settled just before the finger went down, and from [after], the
+ * control settled once the finger was lifted, read [dx], [dy] away. A
+ * highlight drawn for the press (or a button faded by it) is in both
+ * differences. What the tap leaves (a box checked, a dot moved) is in
+ * [after] as well, so it drops out: a completed tap in place of a held
+ * press has no witness, nor has a press that was missed, nor a highlight
+ * the lift did not remove.
+ */
+private fun pressDrawn(rest: V01Shot, held: V01Shot, after: V01Shot, control: Rect, read: Rect, dx: Int = 0, dy: Int = 0): Int {
+    var n = 0
+    for (y in control.top until control.bottom) for (x in control.left until control.right) {
+        if (read.contains(x, y) || !inside(after, x + dx, y + dy)) continue
+        val c = held.at(x, y)
+        if (diff(c, rest.at(x, y)) > 2 && diff(c, after.at(x + dx, y + dy)) > 2) n++
+    }
+    return n
+}
+
+/**
+ * The verdict on a press from its captures: null when they are a reading,
+ * otherwise why not. [held] is the two captures made while the finger was
+ * down, [rest] the control just before, [after] the control once the finger
+ * was lifted and the screen settled, its pixels read [dx], [dy] away.
+ *
+ * With [drawn] (a control that draws a press): the two captures agree in
+ * every pixel of [area] (the press had stopped changing), and each has more
+ * than [drawn] pixels of the press-specific witness (pressDrawn).
+ *
+ * With no [drawn] (a field, which draws nothing for a press): each capture
+ * is the same as [rest] in [area] but for [caret] pixels, and [after]
+ * differs from each, in [control] outside [read], in more than [tapDraws]
+ * pixels: what the tap draws (the focused field) shows only after the
+ * lift, so a tap completed before the captures would have been in them.
+ */
+private fun pressVerdict(
+    rest: V01Shot, held: List<V01Shot>, after: V01Shot, area: Rect, control: Rect, read: Rect,
+    drawn: Int?, tapDraws: Int, caret: Int, dx: Int = 0, dy: Int = 0,
+): String? {
+    if (held.size != 2) return "${held.size} captures while held, not 2"
+    if (drawn != null) {
+        val moved = changed(held[0], held[1], area)
+        if (moved > 0) return "the two captures while held differ in $moved pixels: the press was still changing"
+        for ((k, s) in held.withIndex()) {
+            val w = pressDrawn(rest, s, after, control, read, dx, dy)
+            if (w <= drawn) {
+                return "capture ${k + 1} while held: $w pixels of the control outside the text differ both from " +
+                    "the control at rest and from it after the lift, not more than $drawn: no press drawn, " +
+                    "a tap already completed, or a press the lift did not remove"
+            }
+        }
+        return null
+    }
+    for ((k, s) in held.withIndex()) {
+        val moved = changed(rest, s, area)
+        if (moved > caret) {
+            return "capture ${k + 1} while held: $moved pixels differ from the field at rest, more than a " +
+                "caret's $caret: the field changed while held, or the tap had already completed"
+        }
+    }
+    for ((k, s) in held.withIndex()) {
+        val tap = changedOutside(s, after, control, read, dx, dy)
+        if (tap <= tapDraws) {
+            return "capture ${k + 1} while held: the field after the lift differs from it in $tap pixels outside " +
+                "the text, not more than $tapDraws: the tap drew nothing, or had drawn it before the capture"
+        }
+    }
+    return null
+}
+
 /**
  * A USB keyboard registered with the shell's `uinput` tool for as long as
  * the session is open (V14's, with the arrow keys). Its keys reach the app
@@ -451,9 +625,26 @@ class V01ColourContrastTest : TechniqueTest("V01") {
 
     private fun nightMode(): String = shell("cmd uimode night").removePrefix("Night mode:").trim()
 
+    /** The system's own configuration, the witness outside the app: night, notnight, or null for neither. */
+    private fun systemNight(): Boolean? = nightIn(shell("cmd activity get-config"))
+
+    /**
+     * Sets night mode to [value] ("yes" or "no") and waits for the setting
+     * to read back and the system's own configuration to follow it.
+     */
     private fun setNight(value: String) {
         shell("cmd uimode night $value")
-        waitFor("night mode $value") { nightMode() == value }
+        var seen = ""
+        try {
+            waitFor("night mode $value, the system's configuration ${nightName(value == "yes")}") {
+                val setting = nightMode()
+                val system = systemNight()
+                seen = "night mode reads back \"$setting\", the system's configuration is ${nightName(system)}"
+                setting == value && system == (value == "yes")
+            }
+        } catch (e: AssertionError) {
+            throw AssertionError("${e.message}: $seen", e)
+        }
     }
 
     /**
@@ -557,14 +748,17 @@ class V01ColourContrastTest : TechniqueTest("V01") {
 
     /**
      * The page's colour beside [near]: the commonest colour of the 8 dp at the
-     * screen's left edge level with it, where the example's padding is. In
-     * light mode it must be light and in dark mode dark: the witness that the
-     * app follows the device's setting.
+     * screen's left edge level with it, where the example's padding is. With
+     * the setting read back and the system's configuration read again, it
+     * must be the mode's page colour (modeVerdict): the witness that the app
+     * follows the system.
      */
     private fun page(s: V01Shot, near: Rect, dark: Boolean): Int {
         val p = commonest(s, Rect(0, near.top, dp(8), near.bottom))
-        val l = luminance(p)
-        assertTrue("the page is ${hex(p)} in ${mode(dark)} mode", if (dark) l < 0.05 else l > 0.8)
+        val setting = nightMode()
+        val system = systemNight()
+        Log.i(TAG, "android ${mode(dark)} mode: night mode \"$setting\", system ${nightName(system)}, page ${hex(p)}")
+        modeVerdict(dark, setting, system, p)?.let { throw AssertionError(it) }
         return p
     }
 
@@ -767,30 +961,38 @@ class V01ColourContrastTest : TechniqueTest("V01") {
      * Before each try the control and 4 dp round it (with the text's box and
      * the rows the text measure reads), its area, are screenshotted at rest
      * once they have stopped changing ([settled]): the ink of an earlier
-     * press is gone. The finger goes down, and screenshots are taken from
-     * [HOLD_MILLIS] on.
+     * press is gone. The finger goes down, two captures are made while it is
+     * held (below), and it is lifted; the screen is then settled again, and
+     * the control after the lift is read where its node is then. The
+     * captures are judged by [pressVerdict] against the control at rest and
+     * after the lift.
      *
-     * With [drawn] (a control with ink), screenshots are taken until two in
-     * a row, the first at [INK_DONE_MILLIS] or later, are the same in the
-     * area (no pixel differs by more than 2), or [HOLD_MAX_MILLIS] has
-     * passed: the second of the two is the reading.
-     * Each one before it is of a press still changing (a ripple, a fade):
-     * its text is measured and logged, not judged. The reading must differ
-     * from the one at rest in more than [drawn] pixels of the control
-     * outside the text and the rows the text measure reads: the witness,
-     * other than the text, that the press is drawn. These controls have no
+     * With [drawn] (a control that draws a press), screenshots are taken
+     * from [HOLD_MILLIS] on until two in a row, the first at
+     * [INK_DONE_MILLIS] or later, are the same in the area (no pixel differs
+     * by more than 2), or [HOLD_MAX_MILLIS] has passed: those two are the
+     * captures, and the second is the reading. Each one before them is of a
+     * press still changing (a ripple, a fade): its text is measured and
+     * logged, not judged. Each capture must have more than [drawn] pixels of
+     * the control, outside the text and the rows the text measure reads,
+     * that differ both from the control at rest and from it after the lift:
+     * the witness, other than the text, that the press is drawn while held
+     * and removed by the lift (pressDrawn). These controls have no
      * onLongPress, so holding past the long-press time changes nothing and
      * the lift is a tap.
      *
      * With no [drawn] (a field, which draws nothing for a press and selects
-     * on a long press), one screenshot is taken, which must be the same as
-     * the one at rest in the area but for a caret (the two samples agree:
-     * nothing is changing), and the finger is lifted before Flutter's
-     * long-press time. The caller's witness is what the tap does.
+     * on a long press), the field must not have focus before the press; two
+     * screenshots are taken from [HOLD_MILLIS], one after the other, each
+     * the same as the one at rest in the area but for a caret, and the
+     * finger is lifted before Flutter's long-press time. The field after the
+     * lift (focused by the tap) must differ from both outside the text. A
+     * field keeps the focus its tap gives it, so a second try would press a
+     * focused field: it has one try.
      *
-     * A try that found no reading missed what is measured: the finger is
-     * lifted (a tap) and the press made again, at most [PRESS_TRIES] times
-     * in all, every try logged; [presses] counts them.
+     * A try that found no reading missed what is measured: the press is made
+     * again, at most [PRESS_TRIES] times in all, every try logged; [presses]
+     * counts them.
      */
     private fun pressed(id: String, name: String, what: String, text: Rect, drawn: Int?): V01Press {
         val r = bounds(id)
@@ -801,44 +1003,42 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             union(read)
             intersect(0, 0, device.displayWidth, device.displayHeight)
         }
+        val tries = if (drawn == null) 1 else PRESS_TRIES
         presses = 0
+        var result: V01Press? = null
         var reading: Bitmap? = null
-        var rest: V01Shot? = null
-        var held = 0L
-        var ok = false
-        for (attempt in 1..PRESS_TRIES) {
+        var why = ""
+        for (attempt in 1..tries) {
             if (attempt > 1) Thread.sleep(1_000)
-            val before = settled(area)
-            rest = before
-            reading = null
-            var shots = 0
+            if (drawn == null) waitFor("$id: the field not focused before the press") { !nodeNow(id).isFocused }
+            val rest = settled(area)
+            val captures = mutableListOf<Bitmap>()
             var note = ""
+            var shots = 0
             val down = SystemClock.uptimeMillis()
             touch(MotionEvent.ACTION_DOWN, down, r.centerX(), r.centerY())
             presses++
             try {
                 Thread.sleep(HOLD_MILLIS)
                 if (drawn == null) {
-                    val b = bitmap(); shots++
-                    val moved = changed(before, V01Shot(b), area)
-                    note = "$moved pixels differ from the screenshot at rest"
-                    if (moved <= caret()) reading = b
+                    // Nothing between them: both well before the long-press time.
+                    captures += bitmap()
+                    captures += bitmap()
+                    shots = 2
                 } else {
-                    var last: V01Shot? = null
+                    var last: Bitmap? = null
                     var lastAt = 0L
                     while (true) {
                         val at = SystemClock.uptimeMillis() - down
                         val b = bitmap(); shots++
-                        val s = V01Shot(b)
-                        if (last != null && lastAt >= INK_DONE_MILLIS && changed(last, s, area) == 0) {
-                            val outside = changedOutside(before, s, r, read)
-                            note = "steady from $lastAt ms; $outside pixels of the control outside the text " +
-                                "differ from the screenshot at rest"
-                            if (outside > drawn) reading = b
+                        if (last != null && lastAt >= INK_DONE_MILLIS && changed(V01Shot(last), V01Shot(b), area) == 0) {
+                            captures += last
+                            captures += b
+                            note = "steady from $lastAt ms"
                             break
                         }
-                        if (last != null) logOnly(last, "$what at $lastAt ms, before the reading", text)
-                        last = s; lastAt = at
+                        if (last != null) logOnly(V01Shot(last), "$what at $lastAt ms, before the reading", text)
+                        last = b; lastAt = at
                         if (SystemClock.uptimeMillis() - down >= HOLD_MAX_MILLIS) { note = "never steady"; break }
                         Thread.sleep(100)
                     }
@@ -846,17 +1046,30 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             } finally {
                 touch(MotionEvent.ACTION_UP, down, r.centerX(), r.centerY())
             }
-            held = SystemClock.uptimeMillis() - down
-            ok = reading != null && (drawn != null || held < LONG_PRESS_MILLIS)
+            val held = SystemClock.uptimeMillis() - down
+            // The control after the lift, read where its node is now (a
+            // field's soft keyboard may move it).
+            val after = settled(screenRegion(), "$name-after-lift-$attempt")
+            val now = bounds(id)
+            onScreen("$id after the lift", now)
+            val shotsHeld = captures.map { V01Shot(it) }
+            why = when {
+                captures.size < 2 -> "no two captures agreed while held ($note)"
+                drawn == null && held >= LONG_PRESS_MILLIS -> "held $held ms, past the long-press time"
+                else -> pressVerdict(rest, shotsHeld, after, area, r, read, drawn, dp(10) * dp(2), caret(),
+                    now.left - r.left, now.top - r.top) ?: ""
+            }
+            if (why.isEmpty()) {
+                result = V01Press(shotsHeld[1], rest, area)
+                reading = captures[1]
+            }
             Log.i(TAG, "android $name: try $attempt held $held ms, $shots screenshots, $note; " +
-                if (ok) "the reading" else "no reading")
-            if (ok) break
+                (if (why.isEmpty()) "the reading" else "no reading: $why"))
+            if (result != null) break
         }
-        assertTrue("$id: no press gave a reading in $PRESS_TRIES tries (the log has each)", ok)
-        if (drawn == null) assertTrue("$id: the press was held $held ms, past the long-press time", held < LONG_PRESS_MILLIS)
-        val b = reading!!
-        keep(b, name)
-        return V01Press(V01Shot(b), rest!!, area)
+        assertTrue("$id: no press gave a reading in $tries tries: $why (the log has each)", result != null)
+        keep(reading!!, name)
+        return result!!
     }
 
     /**
@@ -872,22 +1085,6 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         Log.i(TAG, "android $what after the lift: $left pixels differ from the screenshot at rest")
     }
 
-    /** How many pixels of [r] differ by more than 2 between [a] and [b]. */
-    private fun changed(a: V01Shot, b: V01Shot, r: Rect): Int {
-        var n = 0
-        for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(a.at(x, y), b.at(x, y)) > 2) n++
-        return n
-    }
-
-    /** [changed] over the pixels of [r] outside [except]. */
-    private fun changedOutside(a: V01Shot, b: V01Shot, r: Rect, except: Rect): Int {
-        var n = 0
-        for (y in r.top until r.bottom) for (x in r.left until r.right) {
-            if (!except.contains(x, y) && diff(a.at(x, y), b.at(x, y)) > 2) n++
-        }
-        return n
-    }
-
     // --- Tests ------------------------------------------------------------
 
     @Test
@@ -896,6 +1093,106 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         assertEquals(4.54, ratio(0x767676, 0xFFFFFF), 0.01)
         assertEquals(3.03, ratio(0x949494, 0xFFFFFF), 0.01)
         assertEquals(1.0, ratio(0xFFFFFF, 0xFFFFFF), 0.0)
+    }
+
+    /**
+     * The mode's witnesses (modeVerdict, nightIn) on made-up readings: the
+     * system in dark mode with the app's page light fails; the system not in
+     * dark mode though the setting reads back dark fails (on Android there is
+     * no skip); a page of neither page colour fails.
+     */
+    @Test
+    fun theModeWitnessDecidesOnMadeUpReadings() {
+        assertEquals(null, modeVerdict(true, "yes", true, DARK_PAGE))
+        assertEquals(null, modeVerdict(false, "no", false, LIGHT_PAGE))
+        assertEquals(null, modeVerdict(true, "yes", true, DARK_PAGE + 0x010201))
+        val cases = mapOf(
+            "the system dark, the app's page light" to modeVerdict(true, "yes", true, LIGHT_PAGE),
+            "the system light, the app's page dark" to modeVerdict(false, "no", false, DARK_PAGE),
+            "the system not dark though the setting reads back dark" to modeVerdict(true, "yes", false, LIGHT_PAGE),
+            "the system not dark, the page dark all the same" to modeVerdict(true, "yes", false, DARK_PAGE),
+            "the system's mode unread" to modeVerdict(true, "yes", null, DARK_PAGE),
+            "the setting not taken" to modeVerdict(true, "no", true, DARK_PAGE),
+            "a dark page of another colour" to modeVerdict(true, "yes", true, 0x000000),
+            "a light page of another colour" to modeVerdict(false, "no", false, 0xFFFFFF),
+            "a colour 3 off the dark page" to modeVerdict(true, "yes", true, DARK_PAGE + 3),
+        )
+        for ((what, verdict) in cases) assertTrue("$what must fail", verdict != null)
+        // Each failure gives the colours and settings actually read.
+        val light = cases.getValue("the system dark, the app's page light")!!
+        assertTrue(light, light.contains("light page colour") && light.contains(hex(LIGHT_PAGE)) && light.contains("night"))
+        val other = cases.getValue("a dark page of another colour")!!
+        assertTrue(other, other.contains("neither") && other.contains("#000000"))
+
+        assertEquals(true, nightIn("config: en-rUS-ldltr-sw411dp-w411dp-h890dp-normal-long-notround-port-night-420dpi-finger-v36\nabi: arm64-v8a"))
+        assertEquals(false, nightIn("config: en-rUS-ldltr-sw411dp-w411dp-h890dp-normal-long-notround-port-notnight-420dpi-finger-v36"))
+        assertEquals(null, nightIn("config: en-rUS-ldltr-sw411dp-port-420dpi"))
+        assertEquals(null, nightIn("Night mode: yes"))
+    }
+
+    /**
+     * The press's witness (pressVerdict) on made-up readings, a control 32
+     * by 16 pixels with a text in it. A press held and drawn passes, with or
+     * without a tap that leaves something (a box checked); a completed tap in
+     * place of the held press, a missed press, a press still changing, a
+     * highlight the lift does not remove, and a highlight in the text's rows
+     * only all fail. For a field: two captures the same as at rest and a
+     * focused field after the lift pass; a tap completed before the captures,
+     * a field that changed while held, and a tap that drew nothing fail.
+     */
+    @Test
+    fun thePressWitnessDecidesOnMadeUpReadings() {
+        val w = 40; val h = 24
+        fun shot(vararg fills: Pair<Rect, Int>): V01Shot {
+            val px = IntArray(w * h) { LIGHT_PAGE }
+            for ((r, c) in fills) for (y in r.top until r.bottom) for (x in r.left until r.right) px[y * w + x] = c
+            return V01Shot(w, h, px)
+        }
+        val control = Rect(4, 4, 36, 20)
+        val text = Rect(8, 10, 16, 14)
+        val read = Rect(text.left, text.top - 6, text.right, text.bottom + 6)
+        val area = Rect(2, 2, 38, 22)
+        val ink = 0x1D1B20
+        val highlight = 0xEAE6EE
+        val rest = shot(text to ink)
+        val held = shot(control to highlight, text to ink)
+        val box = Rect(26, 9, 32, 15)
+        val checked = shot(text to ink, box to 0x65558F)
+        val fading = shot(control to 0xF3EFF7, text to ink)
+        val inTextRows = shot(read to highlight, text to ink)
+        fun verdict(captures: List<V01Shot>, after: V01Shot) =
+            pressVerdict(rest, captures, after, area, control, read, 10, 10, 3)
+
+        assertEquals("a button held: drawn while held, gone after the lift", null, verdict(listOf(held, held), rest))
+        assertEquals("a checkbox held: the box checked after the lift", null, verdict(listOf(held, held), checked))
+        val failing = mapOf(
+            "a completed tap in place of the held press (the box checked)" to verdict(listOf(checked, checked), checked),
+            "a completed tap in place of the held press (a button)" to verdict(listOf(rest, rest), rest),
+            "a missed press" to verdict(listOf(rest, rest), rest),
+            "a press still changing" to verdict(listOf(fading, held), rest),
+            "the second capture only drawn" to verdict(listOf(rest, held), rest),
+            "a highlight the lift does not remove" to verdict(listOf(held, held), held),
+            "a highlight in the text's rows only" to verdict(listOf(inTextRows, inTextRows), rest),
+            "one capture" to verdict(listOf(held), rest),
+        )
+        for ((what, v) in failing) assertTrue("$what must fail", v != null)
+
+        // A field: what the tap draws is its focused edge, outside the text.
+        val edge = 0x65558F
+        val focused = shot(Rect(4, 4, 36, 6) to edge, Rect(4, 18, 36, 20) to edge, text to ink)
+        val caretOnly = shot(text to ink, Rect(20, 10, 21, 13) to ink)
+        fun field(captures: List<V01Shot>, after: V01Shot, dx: Int = 0, dy: Int = 0) =
+            pressVerdict(rest, captures, after, area, control, read, null, 10, 3, dx, dy)
+        assertEquals("a field held, focused after the lift", null, field(listOf(rest, rest), focused))
+        assertEquals("a field held, a caret's pixels changed", null, field(listOf(rest, caretOnly), focused))
+        val moved = shot(Rect(4, 6, 36, 8) to edge, Rect(4, 20, 36, 22) to edge, Rect(8, 12, 16, 16) to ink)
+        assertEquals("a field moved by the soft keyboard after the lift", null, field(listOf(rest, rest), moved, 0, 2))
+        val fieldFailing = mapOf(
+            "a tap completed before the captures" to field(listOf(focused, focused), focused),
+            "the second capture after the tap" to field(listOf(rest, focused), focused),
+            "a tap that drew nothing" to field(listOf(rest, rest), rest),
+        )
+        for ((what, v) in fieldFailing) assertTrue("field: $what must fail", v != null)
     }
 
     /** The example's named nodes after the "Example" heading, one line each, for the log. */
@@ -1062,8 +1359,9 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val form = MaterialForm(s, page)
 
         // Send: the witness that the press is held is what it draws outside
-        // the text. Its tap does nothing, so once the finger is lifted the
-        // button must be back to its pixels at rest.
+        // the text at both captures, gone after the lift (pressed). Its tap
+        // does nothing, so once the finger is lifted the button must also be
+        // back to its pixels at rest.
         val sendBox = form.send.now()
         val send = pressed("v01-good-material-send", "good-material-$m-pressed-send",
             "good-material $m pressed send", sendBox, dp(10) * dp(10))
@@ -1071,7 +1369,9 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         undone(send, "good-material $m send")
 
         // The checkbox tile: the witness is what it draws outside the title
-        // while held, and the box checked once the finger is lifted.
+        // at both captures while held and not after the lift (the box
+        // checked by the tap is not counted), and the box checked once the
+        // finger is lifted.
         val updatesBox = form.updates.now()
         val updates = pressed("v01-good-material-updates", "good-material-$m-pressed-updates",
             "good-material $m pressed updates", updatesBox, dp(10) * dp(10))
@@ -1102,8 +1402,10 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         assertTrue("1.4.11, a check mark 3:1 or more against the fill: $mark pixels", mark > area3(30))
         assertText(c, "good-material $m checked updates", form.updates.now())
 
-        // The field, last: it draws nothing for a press, and lifting the
-        // finger is a tap, which focuses it: the witness.
+        // The field, last: it draws nothing for a press, so both captures
+        // while held are the same as at rest; lifting the finger is a tap,
+        // which focuses it: its focused edge after the lift, not in the
+        // captures (pressed), and the tree's focused flag.
         val labelBox = form.label.now()
         val email = pressed("v01-good-material-email", "good-material-$m-pressed-email",
             "good-material $m pressed label", labelBox, null)
@@ -1169,8 +1471,9 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val send = boxOf("v01-good-cupertino-send",
             pieceOf(s, "v01-good-cupertino-send", b.shrunk(dp(8), dp(4)), "good-cupertino send").grown(2))
         // The witness: pressedOpacity fades the whole button while it is
-        // held, its fill outside the text as well. Its tap does nothing, so
-        // once the finger is lifted it must be back to its pixels at rest.
+        // held, its fill outside the text as well, at both captures, and the
+        // lift undoes it (pressed). Its tap does nothing, so once the finger
+        // is lifted it must be back to its pixels at rest.
         val box = send.now()
         val held = pressed("v01-good-cupertino-send", "good-cupertino-$m-pressed-send",
             "good-cupertino $m pressed send", box, dp(10) * dp(10))
@@ -1263,8 +1566,10 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         page(s, bounds("v01-good-selection-day"), dark)
         val rings = radios(s)
         // Day and Month first, then Week. The witness while held is what the
-        // tile draws outside the title; each press chooses its radio button
-        // once the finger is lifted, the witness that the tap took.
+        // tile draws outside the title at both captures and not after the
+        // lift (the dot the tap moves is not counted); each press chooses
+        // its radio button once the finger is lifted, the witness that the
+        // tap took.
         for (v in listOf("Day", "Month", "Week")) {
             val c = v.lowercase()
             val box = rings.getValue(v).second.now()

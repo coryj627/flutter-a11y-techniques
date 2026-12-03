@@ -14,7 +14,9 @@
 // iPhone 17). Light and dark are the simulator's own appearance
 // (XCUIDevice.appearance): each test checks the app's page colour shows the
 // mode took before it reads, and puts the appearance back, and checks that,
-// at its end and again in tearDown.
+// at its end and again in tearDown. A dark half is skipped only on the
+// witness, outside the app, that the system itself drew light (the Settings
+// app's background) while the appearance read back dark (inEachMode).
 //
 // What differs from the widget tests, and why:
 //
@@ -444,7 +446,7 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
 
   /// The app's page colour (the scaffold's, `surface`) in each mode, as
   /// the widget tests and the probe measured it.
-  private static let page: [XCUIDevice.Appearance: UInt32] = [.light: 0xFBF8FF, .dark: 0x121318]
+  private static let page: [XCUIDevice.Appearance: UInt32] = [.light: V01DarkHalf.lightPage, .dark: V01DarkHalf.darkPage]
 
   private static func name(_ a: XCUIDevice.Appearance) -> String {
     switch a {
@@ -516,41 +518,161 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// stayed light (#FBF8FF), in every test; on the local simulator dark was
   /// drawn on iOS 27.0 on 2026-11-28, and after the runtime became iOS 27.2
   /// it was not, the appearance again reading back dark (the evidence run of
-  /// 2026-12-03). So before the dark half the app is opened and its page
-  /// read without asserting: a page that is not dark skips the test with
-  /// that reason, after the light half has been measured and asserted (a
-  /// failure already recorded still fails it). Where dark is drawn, the dark
-  /// half runs, and its witness fails a page that later is not dark.
+  /// 2026-12-03); in both the Settings app was drawn light too. So before
+  /// the dark half the app is opened and its page read without asserting,
+  /// and V01DarkHalf.decide rules on it. A dark page is measured. A light
+  /// page is skipped only when the system itself is witnessed not drawing
+  /// dark though the appearance reads back dark: the Settings app,
+  /// launched, has a light background (systemBackground). Any other light
+  /// page fails: the system draws dark and the app does not follow, or the
+  /// system's drawing is not witnessed. A page of any other colour fails.
+  /// The skip comes after the light half has been measured and asserted (a
+  /// failure already recorded still fails it), and its message gives the
+  /// colours read. Where dark is drawn, the dark half runs, and its witness
+  /// fails a page that later is not dark.
   private func inEachMode(_ body: (String) -> Void) throws {
     for a in [XCUIDevice.Appearance.light, .dark] {
       // Set before the appearance changes, so that tearDown puts it back
       // even if the test stops while it is being set.
       mode = a
       setAppearance(a)
-      if a == .dark, !pageShows(.dark) {
-        restoreAppearance()
-        throw XCTSkip(
-          "dark mode not measured: the simulator read back dark and drew the app light (#FBF8FF); "
-            + "light was measured and asserted")
+      if a == .dark {
+        let page = pageBefore(.dark)
+        let readBack = XCUIDevice.shared.appearance
+        // Settings is read only when the page is not dark: it takes the
+        // app out of the foreground, and a dark page needs no witness.
+        let settings = V01DarkHalf.isDarkPage(page) ? nil : systemBackground()
+        switch V01DarkHalf.decide(readBackDark: readBack == .dark, page: page, settings: settings) {
+        case .measure:
+          break
+        case .skip(let why):
+          restoreAppearance()
+          throw XCTSkip(why)
+        case .fail(let why):
+          XCTFail(why)
+          restoreAppearance()
+          return
+        }
       }
       body(Self.name(a))
     }
     restoreAppearance()
   }
 
-  /// Whether the app's page, opened on `good-material`, shows `appearance`
-  /// within 10 s; asserts nothing.
-  private func pageShows(_ appearance: XCUIDevice.Appearance) -> Bool {
-    guard let want = Self.page[appearance] else { return true }
+  /// The app's page, opened on `good-material`, once it shows `appearance`
+  /// or after 10 s; asserts nothing.
+  private func pageBefore(_ appearance: XCUIDevice.Appearance) -> UInt32 {
     open("good-material")
-    let deadline = Date().addingTimeInterval(10)
     var got = pageColour(shot())
+    guard let want = Self.page[appearance] else { return got }
+    let deadline = Date().addingTimeInterval(10)
     while Self.channelDiff(got, want) > 2 && Date() < deadline {
       usleep(300_000)
       got = pageColour(shot())
     }
     print("V01 ios page before the \(Self.name(appearance)) half: \(Self.hex(got))")
-    return Self.channelDiff(got, want) <= 2
+    return got
+  }
+
+  /// The system's own drawing of the appearance, outside the app: the
+  /// Settings app is launched, and its background read (V01DarkHalf
+  /// .background) once it is dark or after 5 s, then Settings is closed.
+  /// Nil if Settings did not come to the foreground or its background was
+  /// not one colour.
+  private func systemBackground() -> UInt32? {
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    settings.launch()
+    defer { settings.terminate() }
+    guard settings.wait(for: .runningForeground, timeout: 10) else {
+      print("V01 ios Settings did not come to the foreground")
+      return nil
+    }
+    usleep(1_500_000)
+    var got = V01DarkHalf.background(shot())
+    let deadline = Date().addingTimeInterval(5)
+    while V01DarkHalf.system(got) != .dark && Date() < deadline {
+      usleep(300_000)
+      got = V01DarkHalf.background(shot())
+    }
+    print("V01 ios Settings' background: \(got.map(Self.hex) ?? "not one colour")")
+    return got
+  }
+
+  func testTheDarkHalfDecision() {
+    // Made-up readings: whether the appearance read back dark, the app's
+    // page, and the Settings app's background (nil: not read). Only the
+    // system drawing light while the appearance reads back dark skips.
+    let light = V01DarkHalf.lightPage, dark = V01DarkHalf.darkPage
+    let settingsLight: UInt32 = 0xF2F2F7, settingsDark: UInt32 = 0x000000
+    func kind(_ d: V01DarkHalf.Decision) -> String {
+      switch d {
+      case .measure: return "measure"
+      case .skip: return "skip"
+      case .fail: return "fail"
+      }
+    }
+    let cases: [(String, Bool, UInt32, UInt32?, String)] = [
+      ("a dark page, Settings not read", true, dark, nil, "measure"),
+      ("a dark page, the system drawing light", true, dark, settingsLight, "measure"),
+      ("a page within 2 of dark", true, 0x131418, nil, "measure"),
+      ("the system dark and the app light", true, light, settingsDark, "fail"),
+      ("the system's dark grey and the app light", true, light, 0x1C1C1E, "fail"),
+      ("the system light though the appearance reads back dark", true, light, settingsLight, "skip"),
+      ("a page within 2 of light, the system white", true, 0xFAF8FF, 0xFFFFFF, "skip"),
+      ("the system light, the appearance not read back dark", false, light, settingsLight, "fail"),
+      ("Settings not read", true, light, nil, "fail"),
+      ("Settings a middle grey", true, light, 0x808080, "fail"),
+      ("an unexpected page, the system light", true, 0x808080, settingsLight, "fail"),
+      ("an unexpected page, white, the system dark", true, 0xFFFFFF, settingsDark, "fail"),
+      ("an unexpected page, black, Settings not read", true, 0x000000, nil, "fail"),
+    ]
+    for (what, readBackDark, page, settings, want) in cases {
+      let got = V01DarkHalf.decide(readBackDark: readBackDark, page: page, settings: settings)
+      XCTAssertEqual(kind(got), want, "\(what): \(got)")
+    }
+    // The skip's reason gives the colours read.
+    if case .skip(let why) = V01DarkHalf.decide(readBackDark: true, page: 0xFAF8FF, settings: settingsLight) {
+      XCTAssertTrue(why.contains("#FAF8FF") && why.contains("#F2F2F7"), why)
+    } else {
+      XCTFail("the system light, the appearance read back dark, the app light: not a skip")
+    }
+    if case .fail(let why) = V01DarkHalf.decide(readBackDark: true, page: 0x808080, settings: settingsLight) {
+      XCTAssertTrue(why.contains("#808080") && why.contains("#F2F2F7"), why)
+    } else {
+      XCTFail("an unexpected page: not a failure")
+    }
+    // The system's drawing, by the background's colour.
+    let systems: [(UInt32?, V01DarkHalf.System)] = [
+      (0x000000, .dark), (0x1C1C1E, .dark), (0xF2F2F7, .light), (0xFFFFFF, .light), (0x808080, .unknown), (nil, .unknown),
+    ]
+    for (c, want) in systems {
+      XCTAssertEqual(V01DarkHalf.system(c), want, c.map(Self.hex) ?? "nil")
+    }
+    // The background: the strip 2 to 8 points from the left edge, over the
+    // middle half of the height, one colour for 90% of it or more.
+    func made(_ fill: UInt32, _ paint: [(Int, Int, UInt32)] = []) -> Shot {
+      let w = 30, h = 40
+      var data = [UInt8](repeating: 0, count: w * h * 4)
+      func put(_ x: Int, _ y: Int, _ c: UInt32) {
+        let o = (y * w + x) * 4
+        data[o] = UInt8((c >> 16) & 255); data[o + 1] = UInt8((c >> 8) & 255); data[o + 2] = UInt8(c & 255)
+      }
+      for y in 0..<h { for x in 0..<w { put(x, y, fill) } }
+      for (x, y, c) in paint { put(x, y, c) }
+      return Shot(width: w, height: h, data: data, scale: 1)
+    }
+    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7)), 0xF2F2F7)
+    XCTAssertEqual(V01DarkHalf.background(made(0x000000)), 0x000000)
+    // A few pixels of something else (under 10% of the 6 by 20 strip).
+    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, (2..<8).map { ($0, 15, UInt32(0x000000)) })), 0xF2F2F7)
+    // Rows across the strip (a quarter of it): not a background.
+    var rows: [(Int, Int, UInt32)] = []
+    for y in 10..<15 { for x in 2..<8 { rows.append((x, y, 0xFFFFFF)) } }
+    XCTAssertNil(V01DarkHalf.background(made(0xF2F2F7, rows)))
+    // Outside the strip nothing counts.
+    var outside: [(Int, Int, UInt32)] = []
+    for y in 0..<40 { for x in [0, 1, 20] { outside.append((x, y, 0x000000)) } }
+    XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, outside)), 0xF2F2F7)
   }
 
   /// Opens `slug` in the current mode, checks the page shows the mode, and
@@ -1428,4 +1550,92 @@ enum V01Walk {
       forward: { try voiceOver.moveForward().utterance })
   }
   #endif
+}
+
+/// Whether a test's dark half is measured, skipped, or failed, from what was
+/// read before it: whether the simulator's appearance read back dark, the
+/// app's page, and the system's own drawing of the appearance, the Settings
+/// app's background. The skip is for one known fault of the simulator: the
+/// appearance reads back dark and nothing, the system included, is drawn
+/// dark (section 2 of the spec). Only a witness outside the app can show
+/// that fault: an app that forces the light appearance draws the same page.
+enum V01DarkHalf {
+  typealias Tests = V01ColourContrastUITests
+
+  /// The app's page colour (the scaffold's, `surface`) in each mode.
+  static let lightPage: UInt32 = 0xFBF8FF
+  static let darkPage: UInt32 = 0x121318
+
+  enum Decision: Equatable {
+    case measure
+    case skip(String)
+    case fail(String)
+  }
+
+  /// What the system draws, by the Settings app's background.
+  enum System: Equatable { case light, dark, unknown }
+
+  static func isDarkPage(_ c: UInt32) -> Bool { Tests.channelDiff(c, darkPage) <= 2 }
+  static func isLightPage(_ c: UInt32) -> Bool { Tests.channelDiff(c, lightPage) <= 2 }
+
+  /// Dark when the colour is 2:1 or less against black (a relative
+  /// luminance of 0.05 or less; Settings' dark background is black), light
+  /// when it is 11:1 or more (0.5 or more; its light one is a pale grey),
+  /// unknown between them or when no colour was read.
+  static func system(_ c: UInt32?) -> System {
+    guard let c else { return .unknown }
+    let q = Tests.ratio(c, 0x000000)
+    if q <= 2 { return .dark }
+    if q >= 11 { return .light }
+    return .unknown
+  }
+
+  /// The background of a screenshot of Settings: the commonest colour of the
+  /// strip from 2 to 8 points from the screen's left edge, over the middle
+  /// half of its height, beside the inset rows. Nil when that colour is
+  /// less than 90% of the strip: something other than a background is there.
+  static func background(_ s: Tests.Shot) -> UInt32? {
+    let l = Int(2 * s.scale), r = min(s.width, Int(8 * s.scale))
+    let t = s.height / 4, b = s.height * 3 / 4
+    guard l < r, t < b else { return nil }
+    var counts: [UInt32: Int] = [:]
+    for y in t..<b { for x in l..<r { counts[s.at(x, y), default: 0] += 1 } }
+    guard let (colour, n) = counts.max(by: { $0.value < $1.value }) else { return nil }
+    return n * 10 >= (r - l) * (b - t) * 9 ? colour : nil
+  }
+
+  /// The ruling, with the colours read in its reason. A dark page is
+  /// measured. A page neither light nor dark fails. A light page is skipped
+  /// only when the appearance read back dark and the system is witnessed
+  /// drawing light; it fails when the system draws dark (the app did not
+  /// follow), when the system's drawing is not witnessed, and when the
+  /// appearance did not read back dark.
+  static func decide(readBackDark: Bool, page: UInt32, settings: UInt32?) -> Decision {
+    if isDarkPage(page) { return .measure }
+    let read = settings.map { "the Settings app's background \(Tests.hex($0))" }
+      ?? "the Settings app's background not read as one colour"
+    guard isLightPage(page) else {
+      return .fail(
+        "the app's page is \(Tests.hex(page)) with the appearance set dark: neither light's \(Tests.hex(lightPage)) "
+          + "nor dark's \(Tests.hex(darkPage)) (\(read))")
+    }
+    guard readBackDark else {
+      return .fail(
+        "the app's page is light (\(Tests.hex(page))) and the simulator's appearance did not read back dark (\(read))")
+    }
+    switch system(settings) {
+    case .dark:
+      return .fail(
+        "the system draws dark (\(read)) and the app's page is light (\(Tests.hex(page))): "
+          + "the app did not follow the appearance")
+    case .unknown:
+      return .fail(
+        "the app's page is light (\(Tests.hex(page))) with the appearance set dark, and the system's own drawing "
+          + "is not witnessed (\(read)): dark mode is neither measured nor shown not drawn")
+    case .light:
+      return .skip(
+        "dark mode not measured: the simulator's appearance read back dark, the system itself drew light (\(read)), "
+          + "and the app's page was \(Tests.hex(page)); light was measured and asserted")
+    }
+  }
 }
