@@ -56,7 +56,9 @@ dark mode (section 6).
   it had once done the same until a reboot (section 7), as V03's engineer
   also found on iOS 27.2. So before a test's dark half the app's page is
   read, and a page that is not dark is judged by a witness outside the
-  app, the Settings app's background in a screenshot. The dark half is
+  app, the Settings app's page in a screenshot (the pixel 2 points from
+  the left half way down: #F2F2F7 drawn light, #000000 drawn dark, the
+  witness and colours V03 uses). The dark half is
   skipped, after its light half has been measured and asserted, only when
   the appearance reads back dark and Settings is drawn light too: the
   simulator's own fault. The skip's reason gives the colours read. It
