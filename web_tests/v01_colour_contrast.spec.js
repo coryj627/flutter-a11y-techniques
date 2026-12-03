@@ -97,6 +97,7 @@ import {
   judgeWalk, matchesStop, positionsOf, positionsRow, readingOf, rereadAt, runWalks, screenStops, splitReadings,
   spokenRole, spokenText, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkLogLines, walkReadings,
   wholeScreen, witnessBackHolds, witnessForwardHolds,
+  END_OF_GROUP, GROUP_END_EXAMPLES, groupEndWitnessHolds, judgeOptions,
 } from './vo/v01_vo_walks.js';
 import { PAIRS, resultProblems } from './vo/v01_vo_walks.js';
 
@@ -794,6 +795,56 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
       for (const line of lines) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
     });
   }
+
+  // The principal's decision of 2026-12-03 on "end of group" (END_OF_GROUP
+  // in vo/v01_vo_walks.js) applies only where the example's last element is
+  // inside a group on the web. Measured here for every example, as S17's
+  // tree spec does: in the semantics tree's document order, the last element
+  // after the "Example" heading with a name of its own (its aria-label or
+  // its own text), which must be the element the expected list ends on
+  // (LAST), and whether it has a role="group" ancestor. The examples marked
+  // (GROUP_END_EXAMPLES) must be exactly those that do. Every screen's
+  // content is one group, the screen's column (PageScaffold,
+  // lib/app/widgets.dart, used by lib/app/screens.dart).
+  test('the last element after the "Example" heading of each example marked for "end of group" is inside a group', async ({ page }) => {
+    // The name of the element each expected list ends on: good-selection's
+    // list ends on VoiceOver's "end of Calendar view radio group", after
+    // its last radio button, Month; the Cupertino fields are named
+    // "Email\nRequired" in the page.
+    const LAST = {
+      'good-material': 'Send', 'good-cupertino': 'Send', 'good-caption': 'Harbour', 'good-selection': 'Month',
+      'bad-cupertino-placeholder': 'Email\nRequired', 'bad-caption': 'Harbour', 'bad-colour-only': 'Month',
+      'bad-faint-edge': 'Email',
+    };
+    expect(Object.keys(LAST)).toEqual(Object.keys(EXPECTED_STOPS));
+    const inGroup = [];
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      await open(page, slug);
+      const found = await page.evaluate(() => {
+        const host = document.querySelector('flt-semantics-host');
+        const own = (e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join('');
+        const all = [...host.querySelectorAll('*')];
+        const headings = all.filter((e) => e.tagName === 'H2' && own(e) === 'Example');
+        if (headings.length !== 1) return { problem: `${headings.length} "Example" headings` };
+        const [heading] = headings;
+        const after = all.filter((e) => !heading.contains(e)
+          && (heading.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && (e.getAttribute('aria-label') || own(e)));
+        if (after.length === 0) return { problem: 'no named element after the heading' };
+        const last = after.at(-1);
+        let group = false;
+        for (let e = last.parentElement; e && e !== host; e = e.parentElement) {
+          if (e.getAttribute('role') === 'group') group = true;
+        }
+        return { name: last.getAttribute('aria-label') || own(last), group };
+      });
+      expect(found.problem, slug).toBeUndefined();
+      expect(found.name, `${slug}: the last element after the heading`).toBe(LAST[slug]);
+      console.log(`V01 web ${slug}: last element after the heading "${found.name.replace('\n', '\\n')}", inside a group: ${found.group}`);
+      if (found.group) inGroup.push(slug);
+    }
+    expect(inGroup.sort()).toEqual([...GROUP_END_EXAMPLES].sort());
+  });
 });
 
 /** Logs one measure, as the widget tests print theirs. */
@@ -1389,6 +1440,64 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     ], (stops, positions) => judgeWalk(stops, true, expected, own, positions));
   });
 
+  // The principal's decision of 2026-12-03: one final "end of group", after
+  // the whole expected list, on a marked example, is recorded and not
+  // judged, with its end witness (back the last expected stop at exactly its
+  // recorded position, forward "end of group"). Every other case stays
+  // wrong for good. S17's cases, on bad-colour-only, whose last stop is a
+  // button.
+  test('"end of group" once, after the whole list, on a marked example, with its witness: recorded, not judged', () => {
+    expect(judgeOptions(VO_SLUG)).toEqual({ endOfGroup: true });
+    const PAGE_BOUNDS = '22, 139, 1302, 859';
+    const withEnd = [...whole, END_OF_GROUP];
+    const placed = (stops) => stops.map((s, i) => (s === END_OF_GROUP ? PAGE_BOUNDS : `p${i}`));
+    const witness = (stops, positions, back = {}, forward = {}) => ({
+      back: { phrase: stops.at(-2), position: positions.at(-2), ...back },
+      forward: { phrase: stops.at(-1), position: positions.at(-1), ...forward },
+    });
+    // [what, verdict, stops, { marked, positions, w (the witness; null for none), gaps }]
+    const judge = (stops, { marked = true, positions = placed(stops), w = witness(stops, positions), gaps = [] } = {}) => judgeWalk(
+      stops, true, expected, own, positions, gaps, [], { endOfGroup: marked, witness: w });
+    check([
+      ['the list, then "end of group", its witness right', 'complete', withEnd],
+      ['the list alone', 'complete', whole],
+      ['the same on an example not marked', 'wrong', withEnd, { marked: false }],
+      ['another phrase after the list ("end of list")', 'wrong', [...whole, 'end of list']],
+      ['"end of group" twice', 'wrong', [...withEnd, END_OF_GROUP], { positions: [...placed(withEnd), '1, 2, 3, 4'] }],
+      ['"end of group" mid-walk', 'wrong', [...whole.slice(0, 5), END_OF_GROUP, ...whole.slice(5)]],
+      ['"end of group" with the last expected stop missing', 'wrong', [...whole.slice(0, -1), END_OF_GROUP]],
+      ['VoiceOver\'s help in its place, at the page\'s bounds', 'wrong', [...whole, IN_GROUP_HELP],
+        { positions: [...placed(whole), PAGE_BOUNDS] }],
+      ['VoiceOver\'s help in its place, at the last stop\'s position', 'wrong', [...whole, IN_GROUP_HELP],
+        { positions: [...placed(whole), `p${n - 1}`] }],
+      ['help between the list and "end of group"', 'wrong', [...whole, BUTTON_HELP, END_OF_GROUP],
+        { positions: [...placed(whole), `p${n - 1}`, PAGE_BOUNDS] }],
+      ['the witness back at another position than the last stop\'s recorded one', 'wrong', withEnd,
+        { w: witness(withEnd, placed(withEnd), { position: 'p99' }) }],
+      ['the witness back at the page\'s bounds', 'wrong', withEnd, { w: witness(withEnd, placed(withEnd), { position: PAGE_BOUNDS }) }],
+      ['the witness back reading VoiceOver\'s help about the last stop, at its position', 'wrong', withEnd,
+        { w: witness(withEnd, placed(withEnd), { phrase: BUTTON_HELP }) }],
+      ['the witness back reading an empty phrase at its position', 'wrong', withEnd, { w: witness(withEnd, placed(withEnd), { phrase: '' }) }],
+      ['the witness back reading the stop before the last expected one', 'wrong', withEnd,
+        { w: witness(withEnd, placed(withEnd), { phrase: whole.at(-2), position: `p${n - 2}` }) }],
+      ['the witness forward on another phrase', 'wrong', withEnd, { w: witness(withEnd, placed(withEnd), {}, { phrase: 'end of list' }) }],
+      ['the witness forward on the last expected stop', 'wrong', withEnd,
+        { w: witness(withEnd, placed(withEnd), {}, { phrase: whole.at(-1) }) }],
+      ['the witness forward at another position', 'wrong', withEnd, { w: witness(withEnd, placed(withEnd), {}, { position: 'p99' }) }],
+      ['no witness', 'wrong', withEnd, { w: null }],
+      ['no positions', 'wrong', withEnd, { positions: null, w: witness(withEnd, placed(withEnd)) }],
+      ['positions one short', 'wrong', withEnd, { positions: placed(withEnd).slice(1), w: witness(withEnd, placed(withEnd)) }],
+      ['a lost read after "end of group"', 'wrong', withEnd, { gaps: [n + 1] }],
+      ['a lost read mid-walk, then the list and "end of group"', 'incomplete', withEnd, { gaps: [4] }],
+      ['a lost read between the list and "end of group"', 'incomplete', withEnd, { gaps: [n] }],
+      ['the list with an empty stop, then "end of group"', 'incomplete', [...whole.slice(0, 4), '', ...whole.slice(5), END_OF_GROUP]],
+      ['a wrong stop, then the rest and "end of group"', 'wrong', [...whole.slice(0, -2), 'Week button', whole.at(-1), END_OF_GROUP]],
+    ], judge);
+    expect(judge(withEnd).reason).toMatch(/; then "end of group", recorded, not judged$/);
+    // With no options, judgeWalk marks no example.
+    expect(judgeWalk(withEnd, true, expected, own, placed(withEnd)).verdict).toBe('wrong');
+  });
+
   test('a reading\'s spoken role comes from its role part only, and a help message, in either wording, names its role', () => {
     const roles = [
       ['heading level 1 Choice shown by colour alone', 'heading'],
@@ -1701,6 +1810,85 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(healed).toMatchObject({ verdict: 'complete', walks: 2, made: 2 });
   });
 
+  // "end of group" (the principal's decision of 2026-12-03), in the
+  // collector and the retry loop: a screen that says it once after its last
+  // element, at the page's own bounds.
+  test('"end of group" once after the last element: its own witness in the collector, and a wrong walk with it still ends the example', async () => {
+    const PAGE_BOUNDS = '22, 139, 1302, 859';
+    const eog = { phrase: END_OF_GROUP, position: PAGE_BOUNDS };
+    const withEnd = [...screen, eog];
+    const walk = await drive(withEnd);
+    expect(walk.stops).toEqual([...words, END_OF_GROUP]);
+    expect(walk.positions).toEqual([...screen.map((e) => e.position), PAGE_BOUNDS]);
+    expect(walk.witness).toEqual({ back: screen.at(-1), forward: eog });
+    expect(walk.problem).toBeNull();
+    expect(judge(walk)).toMatchObject({ verdict: 'complete', reason: expect.stringMatching(/then "end of group", recorded, not judged$/) });
+    // On an example not marked (options given, or a copy of the list,
+    // which slugOf does not know), the same walk is wrong.
+    expect(judgeCollectedWalk(walk, expected, own, { endOfGroup: false }).verdict).toBe('wrong');
+    expect(judgeCollectedWalk(walk, [...expected], own).verdict).toBe('wrong');
+    // The witness: the move back must read the last element at exactly its
+    // position, and the move forward "end of group" at its own.
+    const witnessed = (back, forward = eog) => {
+      let cursor = -1;
+      let phase = 'walk';
+      return collectWalk({
+        next: async () => { if (phase === 'back') phase = 'forward'; cursor = Math.min(cursor + 1, withEnd.length - 1); },
+        previous: async () => { phase = 'back'; cursor = Math.max(cursor - 1, 0); },
+        capture: async () => (phase === 'back' ? back : phase === 'forward' ? forward : withEnd[cursor]),
+        start: START,
+      });
+    };
+    const last = screen.at(-1);
+    const cases = [
+      ['the last element at its position, then "end of group"', last, eog, null],
+      ['the last element at another position', { ...last, position: at(70) }, eog, /after "end of group" a move back read/],
+      ['the last element at the page\'s bounds', { ...last, position: PAGE_BOUNDS }, eog, /after "end of group" a move back read/],
+      ['VoiceOver\'s help about it at its position', { phrase: BUTTON_HELP, position: last.position }, eog, /after "end of group"/],
+      ['an empty phrase at its position', { phrase: '', position: last.position }, eog, /after "end of group"/],
+      ['"end of group" again (a frozen capture)', eog, eog, /after "end of group"/],
+      ['forward another phrase at its position', last, { phrase: 'end of list', position: PAGE_BOUNDS }, /after "end of group"/],
+      ['forward "end of group" at another position', last, { phrase: END_OF_GROUP, position: at(70) }, /after "end of group"/],
+      ['forward an empty phrase at its position', last, { phrase: '', position: PAGE_BOUNDS }, /after "end of group"/],
+    ];
+    for (const [what, back, forward, problem] of cases) {
+      const w = await witnessed(back, forward);
+      if (problem === null) {
+        expect(w.problem, what).toBeNull();
+        expect(judge(w).verdict, what).toBe('complete');
+      } else {
+        expect(w.problem, what).toMatch(problem);
+        expect(judge(w).verdict, what).toBe('wrong');
+      }
+    }
+    // Each still wrong for good, in the collector and the retry loop, with a
+    // clean walk after it that is never made.
+    const second = { phrase: END_OF_GROUP, position: '1, 2, 3, 4' };
+    const wrongs = [
+      ['"end of group" twice', [...withEnd, second]],
+      ['another phrase after the last element', [...screen, { phrase: 'end of list', position: PAGE_BOUNDS }]],
+      ['"end of group" mid-walk', [...screen.slice(0, heading + 2), eog, ...screen.slice(heading + 2)]],
+      ['"end of group" with the last element missing', [...screen.slice(0, -1), eog]],
+      ['VoiceOver\'s help in its place', [...screen, { phrase: 'You are currently in a empty group.', position: PAGE_BOUNDS }]],
+    ];
+    for (const [what, elements] of wrongs) {
+      const first = await drive(elements);
+      expect(judge(first).verdict, what).toBe('wrong');
+      const result = await run([first, await drive(screen)]);
+      expect([result.verdict, result.made], what).toEqual(['wrong', 1]);
+    }
+    // A wrong witness after "end of group", then a clean walk: wrong, once.
+    const badWitness = await witnessed({ ...last, position: at(70) });
+    expect(await run([badWitness, await drive(screen)])).toMatchObject({ verdict: 'wrong', made: 1 });
+    // A gap mid-walk, then the list and "end of group": incomplete, walked
+    // again; a clean walk after it completes.
+    const injectedEnd = [...injected, eog];
+    const gapped = await drive(injectedEnd, losing(injectedEnd, heading + 1));
+    expect(gapped.unresolved).toHaveLength(1);
+    expect(judge(gapped).verdict).toBe('incomplete');
+    expect(await run([gapped, await drive(withEnd)])).toMatchObject({ verdict: 'complete', walks: 2, made: 2 });
+  });
+
   test('an unchanged read at the true end is the end, through the witness, and every row is logged', async () => {
     const walk = await drive(screen);
     expect(walk.reachedEnd).toBe(true);
@@ -1861,6 +2049,55 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       ['the same help message with the positions row one short', withHelp(tiedAt.slice(1)), false],
       ['the same help message with no positions row', transcript(() => rows.flatMap((row) => (row === TIED.slug
         ? walkRows(row, 1, helped, 'complete', { positions: tiedAt }).filter((r) => !r.includes('-positions`')) : rowsOf(row)))), false],
+    ];
+    for (const [what, text, ok] of cases) {
+      const problems = judgeTranscript(text);
+      expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(ok);
+    }
+  });
+
+  // "end of group" (the principal's decision of 2026-12-03), from the rows
+  // alone: judgeTranscript must come to judgeWalk's verdict.
+  test('"end of group" once after the whole list, with its witness, passes the transcript; each other case fails it', () => {
+    const PAGE_BOUNDS = '22, 139, 1302, 859';
+    /** A walk's rows with `stops`, "end of group" at the page's bounds, and the end row `end` (by default its witness). */
+    const eogRows = (row, n, stops, verdict, { end, unresolved = [], noPositions = false } = {}) => {
+      const positions = stops.map((s, i) => (s === END_OF_GROUP ? PAGE_BOUNDS : pos(i)));
+      const witness = end ?? { back: { phrase: stops.at(-2), position: positions.at(-2) }, forward: { phrase: stops.at(-1), position: positions.at(-1) } };
+      return [transcriptRow(row, n, stops, verdict, 'x'), startRow(row, n, BACK),
+        ...(noPositions ? [] : [positionsRow(row, n, positions)]),
+        ...(end === null ? [] : [endRow(row, n, witness)]), unresolvedRow(row, n, unresolved)];
+    };
+    const only = (first) => transcript(() => [...first, ...rows.slice(1).flatMap((x) => rowsOf(x))]);
+    const withEnd = [...w, END_OF_GROUP];
+    const n = w.length; // "end of group" is stop n + 1
+    const cases = [
+      ['"end of group" once after the whole list, its witness right', only(eogRows(R, 1, withEnd, 'complete')), true],
+      ['the same in every example and both browsers', transcript(() => rows.flatMap((row) => eogRows(row, 1, [...whole(row), END_OF_GROUP], 'complete'))), true],
+      ['a first walk with a lost read mid-walk, then the list and "end of group", recorded incomplete; then complete',
+        thenRight(eogRows(R, 1, withEnd, 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), true],
+      ['the same with "end of group" recorded as the last walk\'s, wrongly incomplete', only(eogRows(R, 1, withEnd, 'incomplete')), false],
+      ['another phrase after the whole list', only(eogRows(R, 1, [...w, 'end of list'], 'complete')), false],
+      ['"end of group" twice', only(eogRows(R, 1, [...withEnd, END_OF_GROUP], 'complete', {
+        end: { back: { phrase: END_OF_GROUP, position: PAGE_BOUNDS }, forward: { phrase: END_OF_GROUP, position: PAGE_BOUNDS } } })), false],
+      ['"end of group" mid-walk', only(eogRows(R, 1, [...w.slice(0, h + 2), END_OF_GROUP, ...w.slice(h + 2)], 'complete')), false],
+      ['"end of group" with the last expected stop missing', only(eogRows(R, 1, [...w.slice(0, -1), END_OF_GROUP], 'complete')), false],
+      ['VoiceOver\'s help in its place', only(eogRows(R, 1, [...w, 'You are currently in a empty group.'], 'complete')), false],
+      ['its witness back at another position', only(eogRows(R, 1, withEnd, 'complete', {
+        end: { back: { phrase: w.at(-1), position: pos(70) }, forward: { phrase: END_OF_GROUP, position: PAGE_BOUNDS } } })), false],
+      ['its witness back reading VoiceOver\'s help about the last stop at its position', only(eogRows(R, 1, withEnd, 'complete', {
+        end: { back: { phrase: BUTTON_HELP, position: pos(n - 1) }, forward: { phrase: END_OF_GROUP, position: PAGE_BOUNDS } } })), false],
+      ['its witness forward on another phrase', only(eogRows(R, 1, withEnd, 'complete', {
+        end: { back: { phrase: w.at(-1), position: pos(n - 1) }, forward: { phrase: 'end of list', position: PAGE_BOUNDS } } })), false],
+      ['its witness forward at another position', only(eogRows(R, 1, withEnd, 'complete', {
+        end: { back: { phrase: w.at(-1), position: pos(n - 1) }, forward: { phrase: END_OF_GROUP, position: pos(70) } } })), false],
+      ['no end row', only(eogRows(R, 1, withEnd, 'complete', { end: null })), false],
+      ['no positions row', only(eogRows(R, 1, withEnd, 'complete', { noPositions: true })), false],
+      ['a first walk with a lost read after "end of group", recorded incomplete; then complete',
+        thenRight(eogRows(R, 1, withEnd, 'incomplete', { unresolved: [{ after: n + 1, phrase: '', position: PAGE_BOUNDS }] })), false],
+      ['a first walk with "end of group" twice, recorded incomplete; then complete',
+        thenRight(eogRows(R, 1, [...withEnd, END_OF_GROUP], 'incomplete', {
+          end: { back: { phrase: END_OF_GROUP, position: PAGE_BOUNDS }, forward: { phrase: END_OF_GROUP, position: PAGE_BOUNDS } } })), false],
     ];
     for (const [what, text, ok] of cases) {
       const problems = judgeTranscript(text);
@@ -2278,6 +2515,73 @@ test.describe('the text fields: one stop by FIELD_PATTERN, a same-position re-re
     expect(witnessBackHolds({ phrase: ERR, position: P(0) }, [ER, 'Send button'], positions, allOf(cup))).toBe(true);
   });
 
+  // "end of group" (the principal's decision of 2026-12-03) after a last
+  // stop that is a marked field: the move back must read the field at
+  // exactly its recorded position, a field with a hint in any of its forms,
+  // bad-faint-edge's by its words; the move forward exactly "end of group".
+  // Each case through the collector, judgeCollectedWalk, and judgeTranscript.
+  test('"end of group" after a field that is the last stop: back, any form of a field with a hint at exactly its position; forward, "end of group"', async () => {
+    const PAGE_BOUNDS = '22, 139, 1302, 859';
+    const eog = { phrase: END_OF_GROUP, position: PAGE_BOUNDS };
+    const ending = (slug) => [...elementsOf(slug), eog];
+    const bad = 'bad-cupertino-placeholder';
+    const bf = fieldAt(bad);
+    const faint = 'bad-faint-edge';
+    const ff = fieldAt(faint);
+    for (const slug of [bad, faint]) {
+      expect(isMarkedField(EXPECTED_STOPS[slug].at(-1)), `${slug} ends on a marked field`).toBe(true);
+      expect(GROUP_END_EXAMPLES.has(slug), `${slug} is marked for "end of group"`).toBe(true);
+    }
+    const right = await walkOn(bad, undefined, ending(bad));
+    expect(right.witness).toEqual({ back: { phrase: ER, position: P(bf) }, forward: eog });
+    expect(groupEndWitnessHolds(right.witness, right.stops, right.positions, allOf(bad))).toBe(true);
+    // The other form back at the field's position holds only with the
+    // screen's list, which says the field has a hint.
+    const other = { back: { phrase: ERR, position: P(bf) }, forward: eog };
+    expect(groupEndWitnessHolds(other, right.stops, right.positions, allOf(bad))).toBe(true);
+    expect(groupEndWitnessHolds(other, right.stops, right.positions)).toBe(false);
+    await check([
+      ['bad-cupertino-placeholder: the field, then "end of group", back the field as read', bad, right, 'complete'],
+      ...['Email edit text', ERR].map((form) => [`bad-cupertino-placeholder: back "${form}" at the field's position`, bad,
+        walkOn(bad, witnessReads('back', { phrase: form, position: P(bf) }), ending(bad)), 'complete']),
+      ['bad-cupertino-placeholder: the field read again at its position, then "end of group"', bad,
+        walkOn(bad, undefined, [...elementsOf(bad), { phrase: ERR, position: P(bf) }, eog]), 'complete'],
+      ['bad-cupertino-placeholder: back the other form at another position', bad,
+        walkOn(bad, witnessReads('back', { phrase: ERR, position: P(50) }), ending(bad)), 'wrong'],
+      ['bad-cupertino-placeholder: back the other form at the page\'s bounds', bad,
+        walkOn(bad, witnessReads('back', { phrase: ERR, position: PAGE_BOUNDS }), ending(bad)), 'wrong'],
+      ...WRONG_FORMS.map((form) => [`bad-cupertino-placeholder: back "${form}" at the field's position`, bad,
+        walkOn(bad, witnessReads('back', { phrase: form, position: P(bf) }), ending(bad)), 'wrong']),
+      ['bad-cupertino-placeholder: back "" at the field\'s position', bad,
+        walkOn(bad, witnessReads('back', { phrase: '', position: P(bf) }), ending(bad)), 'wrong'],
+      ['bad-cupertino-placeholder: back VoiceOver\'s help about the field at its position', bad,
+        walkOn(bad, witnessReads('back', { phrase: 'You are currently on a text field, inside of web content.', position: P(bf) }), ending(bad)), 'wrong'],
+      // The move forward: exactly "end of group", none of the field's
+      // leniency.
+      ['bad-cupertino-placeholder: forward "" at the page\'s bounds', bad,
+        walkOn(bad, witnessReads('forward', { phrase: '', position: PAGE_BOUNDS }), ending(bad)), 'wrong'],
+      ['bad-cupertino-placeholder: forward the field\'s other form at its position', bad,
+        walkOn(bad, witnessReads('forward', { phrase: ERR, position: P(bf) }), ending(bad)), 'wrong'],
+      ['bad-cupertino-placeholder: forward "end of group" at the field\'s position', bad,
+        walkOn(bad, witnessReads('forward', { phrase: END_OF_GROUP, position: P(bf) }), ending(bad)), 'wrong'],
+      // bad-faint-edge's field has no hint: back by its words exactly.
+      ['bad-faint-edge: the field, then "end of group", back the field as read', faint, walkOn(faint, undefined, ending(faint)), 'complete'],
+      ['bad-faint-edge: back "Email Required edit text" at the field\'s position', faint,
+        walkOn(faint, witnessReads('back', { phrase: ER, position: P(ff) }), ending(faint)), 'wrong'],
+      ['bad-faint-edge: back "Email edit text" at another position', faint,
+        walkOn(faint, witnessReads('back', { phrase: 'Email edit text', position: P(50) }), ending(faint)), 'wrong'],
+      ['bad-faint-edge: back "" at the field\'s position', faint,
+        walkOn(faint, witnessReads('back', { phrase: '', position: P(ff) }), ending(faint)), 'wrong'],
+      // A field form after the field at another position, then "end of
+      // group": a second stop, wrong as before.
+      ['bad-cupertino-placeholder: a second field reading elsewhere, then "end of group"', bad,
+        walkOn(bad, undefined, [...elementsOf(bad), { phrase: ERR, position: P(99) }, eog]), 'wrong'],
+      // A field with a hint that is not the last stop: no leniency back.
+      ['good-cupertino: back the field\'s other form at its position, its last stop "Send button" then "end of group"', 'good-cupertino',
+        walkOn('good-cupertino', witnessReads('back', { phrase: ERR, position: P(fieldAt('good-cupertino')) }), ending('good-cupertino')), 'wrong'],
+    ]);
+  });
+
   test('judgeWalk takes a re-read only of a field with a hint, at exactly its recorded position', () => {
     const judge = (slug, rereads, { positions = allOf(slug).map((_, i) => P(i)), gaps = [] } = {}) => judgeWalk(
       allOf(slug).map(readingOf), true, EXPECTED_STOPS[slug], screenStops(slug), positions, gaps, rereads).verdict;
@@ -2306,9 +2610,12 @@ test.describe('the text fields: one stop by FIELD_PATTERN, a same-position re-re
     // Never skipped: the first recording is committed; a missing file throws.
     const round1 = fs.readFileSync(new URL('../docs/evidence/probes/v01/voiceover-web-round1-fail.md.txt', import.meta.url), 'utf8');
     // Its walk rows as recorded "complete" (it recorded the walks wrong by
-    // the rules of the time).
+    // the rules of the time), and its overall result a pass of every pair
+    // (it recorded "Result: FAIL"); the result line is judged on its own in
+    // the overall-result tests.
     const asComplete = (text) => text.split('\n').map((l) => (/^\| `[a-z-]+-walk-\d+` \|/.test(l)
-      ? l.replace(/ \((?:complete|wrong|incomplete): .*\) \|$/, ' (complete: x) |') : l)).join('\n');
+      ? l.replace(/ \((?:complete|wrong|incomplete): .*\) \|$/, ' (complete: x) |')
+      : l.startsWith('Result:') ? passLine() : l)).join('\n');
     // `f` applied to the row named `row` in `browser`'s section only.
     const edit = (text, browser, row, f) => {
       let b = null;

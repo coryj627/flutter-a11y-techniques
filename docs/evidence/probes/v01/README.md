@@ -134,7 +134,12 @@ FL-441.
   first, put back, and compared (all the same as before). Each file is the
   test's own "V01" log lines, per test, from the logcat files Gradle
   keeps.
-- `ios_tests.txt`: the iOS tests, from the evidence run.
+- `ios_tests.txt`: the iOS tests, from the evidence run, iOS 27.0
+  (2026-11-28); `ios_tests_27_2.txt`: the reviewed iOS tests, from the
+  evidence run on iOS 27.2 (2026-12-03), after the simulator was shut
+  down and booted again; `ios_dark_probe.txt` (from
+  `ios_dark_probe.sh.txt`): before that reboot, dark set from the host
+  with simctl, and the app drawn light.
 - `voiceover-web-round1-fail.md.txt` and `.log.txt`: the principal's
   first web VoiceOver recording, which failed on the text fields' words;
   `fields_web.txt` (from `fields_web.spec.js.txt` with

@@ -36,14 +36,30 @@ dark mode (section 6).
   set with `cmd uimode night`. Hover was not measured: the emulator has no
   mouse the tests can drive.
 - **iOS, applies.** Every example measured at rest and with keyboard focus
-  by Tab, in light and dark mode set with `XCUIDevice.appearance`. Dark
-  mode is measured on the local simulator, iOS 27 (27.0 and 27.2), only:
-  on CI's simulator, iOS 26.5, the appearance read back dark and every
-  app page stayed light (#FBF8FF) in pull request 223's first CI run, so
-  below iOS 27 a test whose app is not drawn dark skips its dark half,
-  after its light half has been measured and asserted, with that reason.
-  A held press and a hover could not be measured: XCUITest's press
-  returns only after the finger is lifted, and has no pointer.
+  by Tab, in light and dark mode set with `XCUIDevice.appearance`. The
+  figures and which runtime each was measured on:
+  - light and dark, every example: the iPhone 17 simulator on iOS 27.0
+    (Xcode 27.1), 2026-11-28 (`ios_tests.txt`, the iOS layer's evidence
+    run before review);
+  - the VoiceOver transcript: iOS 27.0 on 2026-11-28, and again on iOS
+    27.2 (Xcode 27.2) on 2026-12-03, the same readings
+    (`docs/evidence/V01/voiceover-ios.md` gives the runtime);
+  - light and dark, every example, the reviewed suite: iOS 27.2 (Xcode
+    27.2), 2026-12-03, after the simulator was shut down and booted again
+    (`ios_tests_27_2.txt`; every dark page #121318, no test skipped).
+  Dark mode did not always take. On CI's simulator, iOS 26.5, in pull
+  request 223's first CI run, and on the local simulator on iOS 27.2 on
+  2026-12-03 before it was shut down and booted again,
+  `XCUIDevice.appearance` read back dark and every app page stayed light
+  (#FBF8FF); `simctl ui appearance dark` from the host, then a fresh
+  launch, drew the app light as well (`ios_dark_probe.txt`). On iOS 27.0
+  it had once done the same until a reboot (section 7), as V03's engineer
+  also found on iOS 27.2. So a test whose app is not drawn dark skips its
+  dark half, after its light half has been measured and asserted, with
+  that reason; where dark is drawn it is measured and asserted. On CI
+  (iOS 26.5) dark is therefore expected to be skipped. A held
+  press and a hover could not be measured: XCUITest's press returns only
+  after the finger is lifted, and has no pointer.
 - **Web, applies.** Every example measured at rest, focused, hovered,
   focused and hovered, and with a mouse button held 2 s and 4 s, in light
   and dark mode by `prefers-color-scheme`, in Chromium. With the theme's
@@ -210,6 +226,14 @@ The principal's, made in review on 2026-11-28 (the owner may overrule):
    says what this no longer proves and what it still does). The sentence
    that the Material hint is not spoken holds for TalkBack and VoiceOver
    on iOS and not for the web (section 7, FL-142).
+7. **"end of group" after the last expected stop** (the principal,
+   2026-12-03, after S17's sixth web recording, for every technique's
+   example screens): VoiceOver's announcement as its cursor leaves the
+   screen's content group is its own, and varied between recordings, so
+   one final "end of group" after the whole expected list is recorded and
+   not judged, on the examples whose last element is inside a group on the
+   web, all eight by the tree spec's measure; with its own end witness, and
+   no leniency elsewhere (section 6 says what the row no longer proves).
 
 ### Not built
 
@@ -307,7 +331,7 @@ What these measures leave out, and what each gives up:
 | L1 widget tests | Good, light and dark: the four guidelines; at 200% text on 320 by 640, no overflow and no text cut short, for every example. Names and roles: the fields (the Cupertino field's name is "Email" and its placeholder, `Email\nRequired`), the checkbox, the button, the caption as one node, `good-selection`'s three radio buttons in a group with Week checked and a tap on Day checking Day, `bad-colour-only`'s three buttons with Week selected and a tap selecting Day. Pixels, light and dark: every text of `good-material` 4.5:1 or more at rest, focused, hovered, focused and hovered, pressed 300 ms by a finger, and held 2 s by a mouse; its field's edge, checkbox, and outline 3:1 or more; checked, the fill 3:1 against the page and the mark 3:1 on the fill. `good-cupertino`: label, placeholder, and "Send" 4.5:1 or more, the edge 3:1 against the page and the field; "Send" focused, hovered, and pressed 4.5:1 or more. `good-caption` 4.5:1 or more over the whole picture. `good-selection`: titles 4.5:1, rings 3:1, a dot in Week's radio only, moving to Day with a tap. Each bad example's defect, under its threshold and over 1:1, with its positive control (`bad-faint-edge` with focus 3:1 or more; `bad-caption`'s colour 4.5:1 or more against the picture's dark end; `bad-colour-only`'s colour moving with a tap; nothing else drawn on its tiles). FL-511 and FL-514, each widget on its own, light and dark |
 | L3 web | Role, name, and state of every control by Chromium's accessibility tree; the Cupertino field named "Email Required"; `good-selection` a radio group with Week checked, a click checking Day; `bad-colour-only` three buttons with no selected, pressed, or checked state (Flutter writes `aria-current` on the chosen one). The same pixel assertions on Chromium screenshots at a scale factor of 3, light and dark by `prefers-color-scheme` (the page colour and the media query checked first, light put back after), states by Tab, mouse hover (witnessed by Flutter's mouse cursor on the page), both, and a mouse button held 2 s and 4 s, the two readings required to agree, every text 4.5:1 or more; each state undone (focus back to Back, the mouse moved off before it is let go, so no click) and shown undone. The VoiceOver judge regressions and the transcript re-judge (section 7) |
 | L3 Android | Class, name, and checked or selected state of every control; a tap moving each choice. The same pixel assertions on `UiAutomation.takeScreenshot`, light and dark by `cmd uimode night` (asserted, put back, asserted), focus from a `uinput` keyboard (FL-433), a finger held by injected events until two screenshots agree, the first at 750 ms or later, each press witnessed by pixels changed outside the measured text or by the control's state after the lift, and the button's press shown undone. TalkBack walked in light mode, set and checked. Run at the emulator's own size and at 320 by 640 at 160 dpi |
-| L3 iOS | Type and label of every element; a tap moving each choice (`isSelected`). The same pixel assertions on `XCUIScreen` screenshots in sRGB, light and dark by `XCUIDevice.appearance` (the page colour checked, put back, checked), dark mode below iOS 27 skipped, with its reason, when the app is not drawn dark (section 2); focus by Tab with no modifier, witnessed by `hasKeyboardFocus` for a field and by pixels changed in the control outside its texts for the others, and shown gone after the next Tab; a checkbox and a choice put back by a tap and checked. No held press (XCUITest cannot hold one and take a screenshot), no hover |
+| L3 iOS | Type and label of every element; a tap moving each choice (`isSelected`). The same pixel assertions on `XCUIScreen` screenshots in sRGB, light and dark by `XCUIDevice.appearance` (the page colour checked, put back, checked), dark mode skipped, with its reason, when the simulator does not draw the app dark (section 2); focus by Tab with no modifier, witnessed by `hasKeyboardFocus` for a field and by pixels changed in the control outside its texts for the others, and shown gone after the next Tab; a checkbox and a choice put back by a tap and checked. No held press (XCUITest cannot hold one and take a screenshot), no hover |
 | L4 TalkBack | Each text and control of each example in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`) |
 | L4 VoiceOver iOS | Every utterance from the top of the screen to its end (V01Walk, S16's walk): the screen's own title, description, and defect, then exactly the example's stops |
 | L4 VoiceOver web | S16's walk and judge with the S08 to S12 update (`web_tests/vo/v01_vo_walks.js`), every stop judged; the transcript re-judged by the tree spec from its rows. Three stops are relaxed, by the principal's decision (section 5): the fields with a hint or placeholder (below) |
@@ -343,6 +367,44 @@ as a text field for the end witness only (its words are judged exactly):
   third "Required", "Email edit", a role after the field's, a second field
   reading elsewhere, a witness in the other form elsewhere), and
   `judgeTranscript` applies the same rules from the transcript's rows.
+
+**"end of group" after the last expected stop** (the principal's decision
+of 2026-12-03, section 5, decision 7). In S17's sixth web recording,
+Chromium read every expected stop of 2 walks of 5 and then one more, "end
+of group", at the page's own bounds (22, 139, 1302, 859), not on an
+element; none of S17's five earlier recordings had it, and neither has
+V01's committed transcript, which still judges complete unchanged. Every
+example screen's content is one `role="group"` element, the screen's
+column (`PageScaffold`, `lib/app/widgets.dart`, used by
+`lib/app/screens.dart`). The tree spec ("the last element after the
+"Example" heading of each example marked for "end of group" is inside a
+group") opens each example in Chromium, takes the last element after the
+"Example" heading in the semantics tree's order that has a name of its own,
+checks it is the element the expected list ends on ("Send", "Harbour",
+"Month", the "Email" field), and finds it inside a group in all eight; it
+asserts that the examples marked (`GROUP_END_EXAMPLES` in
+`web_tests/vo/v01_vo_walks.js`) are exactly those. On those, `judgeWalk`
+accepts the expected list, or the expected list followed by exactly one
+final stop whose phrase is exactly "end of group", taken off and recorded,
+not judged, with its own end witness (`groupEndWitnessHolds`, applied by
+the collector, `judgeWalk` and `judgeTranscript` alike): the move back must
+read the last expected stop at exactly its recorded position, and where
+that stop is a field with a hint (`bad-cupertino-placeholder`'s) any form
+of the pattern counts there, `bad-faint-edge`'s field by its words; the
+move forward must read exactly "end of group" at its own position. Still
+wrong for good: any other phrase after the last expected stop, "end of
+group" twice, mid-walk, or with the last expected stop missing, a lost read
+after it, VoiceOver's help in its place, on an example not marked, and a
+witness at another position or with another phrase (VoiceOver's help, an
+empty phrase, or the field's leniency on the move forward included).
+Regressions in the tree spec show each in the judge, the collector, the
+retry loop (a wrong walk with "end of group" ends the example, a clean
+walk after it never made), and the transcript judge, the field cases among
+them. **What the row no longer proves**: whether VoiceOver announces
+leaving the group. A walk with the announcement and one without both pass,
+so the transcript does not show that VoiceOver says the end of the
+screen's group, only, where it does, that it says it once, last, after
+the whole list.
 
 A colour is drawn, not spoken: the screen-reader layers record that the
 bad examples read as their good counterparts, and that
@@ -433,7 +495,7 @@ its raw output, and the analyser. Every figure here is read from pixels;
   `android_tests.txt` and `android_tests_320x640.txt` are the first
   version of the suite, before review):
 
-  | Example | Widget | Web | Android | iOS |
+  | Example | Widget | Web | Android | iOS (27.0 and 27.2, the same) |
   | --- | --- | --- | --- | --- |
   | `good-material`, texts at rest (light / dark) | 6.12 to 16.30 / 10.89 to 14.35 | same | same | same |
   | `good-material`, edges | 4.27, 8.88, 4.27 / 5.87, 10.89, 5.87 | same | same | same |
