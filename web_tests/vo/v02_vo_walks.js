@@ -114,13 +114,24 @@ export const EXAMPLE_SCREENS = {
 export const FIELD_PATTERN = /^Email( Required){0,2} edit text$/;
 
 /**
- * How bad-hovered-error's field may be read: its name with its error in it
- * in every form (aria-label "Email\nNot valid" at rest,
- * "Email\nRequired\nNot valid" with placeholder "Required" when
- * focused), "Required" none, once or twice, then "edit text". Not recorded
- * yet: written from the field's element, not from a reading.
+ * How bad-hovered-error's field may be read, from its element in Chromium
+ * and WebKit (docs/evidence/probes/v02/error_field_web.txt, 2026-12-03):
+ * its aria-label, "Email\nNot valid" at rest and "Email\nRequired\nNot
+ * valid" with DOM focus (the error Text merged into the field's label by
+ * TestId's MergeSemantics); its aria-description, "Not valid" in both (the
+ * decorator's own `Semantics(hint: errorText)`, which the web engine writes
+ * as aria-description); and, with focus, placeholder "Required". So:
+ * "Email", "Required" or not, "Not valid" (the label), then at most one
+ * more "Not valid" (the description) and at most one more "Required" (the
+ * placeholder), in either order, then "edit text". The first web recording
+ * (2026-12-03, docs/evidence/probes/v02/voiceover-web-round1-fail.md.txt)
+ * read "Email Required Not valid Not valid edit text" in both browsers.
+ * Recorded and not judged: how many times "Required" and "Not valid" are
+ * read, within these forms. Still judged: one stop, in its place, its name
+ * beginning "Email", the role "edit text", "Not valid" at least once and
+ * at most twice, "Required" at most twice.
  */
-export const ERROR_FIELD_PATTERN = /^Email( Required)? Not valid( Required)? edit text$/;
+export const ERROR_FIELD_PATTERN = /^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$/;
 
 /** Every field pattern. */
 export const FIELD_PATTERNS = [FIELD_PATTERN, ERROR_FIELD_PATTERN];
@@ -439,8 +450,12 @@ export const judgeOptions = (slug) => ({ endOfGroup: GROUP_END_EXAMPLES.has(slug
  * marked for it (`endOfGroup`), the walk's last stop exactly "end of group"
  * straight after a stop that is the screen's last expected one (`whole`,
  * wholeScreen), with no unresolved read or re-read after it, and the end
- * witness reading, back, the last expected stop, its phrase exactly, at
- * exactly its recorded position, and, forward, "end of group" at its own.
+ * witness reading, back, the last expected stop, its phrase exactly or,
+ * where that stop is a marked field, another of its forms (the first web
+ * recording read a Cupertino field "Email Required edit text" in the walk
+ * and "Email Required Required edit text" on the move back, at the same
+ * position), at exactly its recorded position, and, forward, "end of
+ * group" at its own.
  * Returns null where the walk does not end so (it is then judged as it
  * is, so "end of group" anywhere else, or on an unmarked example, is a
  * stop, and wrong); `{ wrong }` where it ends so and the rest does not
@@ -453,8 +468,14 @@ export function takeGroupEnd({ endOfGroup = false } = {}, stops, positions, gaps
   if (gaps.some((after) => after >= n) || rereads.some((r) => r.after >= n)) {
     return { wrong: `a lost read or a re-read after "${END_OF_GROUP}"` };
   }
+  // The move back reads the last expected stop again, its phrase exactly,
+  // or, where that stop is a marked field, another of its forms (V01's
+  // field witness), and either only at exactly its recorded position.
+  const last = whole[whole.length - 1];
+  const backReads = witness && (witness.back.phrase === stops[n - 2]
+    || (isMarkedField(last) && matchesStop(witness.back.phrase, last)));
   if (!Array.isArray(positions) || positions.length !== n || !witness
-    || witness.back.phrase !== stops[n - 2] || witness.back.position !== positions[n - 2]
+    || !backReads || witness.back.position !== positions[n - 2]
     || witness.forward.phrase !== END_OF_GROUP || witness.forward.position !== positions[n - 1]) {
     return {
       wrong: `the end witness after "${END_OF_GROUP}" did not read "${stops[n - 2]}" back at ${positions?.[n - 2]} and "${END_OF_GROUP}" forward at ${positions?.[n - 1]}`,
@@ -1006,7 +1027,11 @@ export function witnessBackHolds(back, stops, positions, whole = undefined) {
   if (back.position === lastAt) return false;
   if (back.phrase === before) return true;
   if (!Array.isArray(positions) || positions.length !== stops.length) return false;
-  const entry = Array.isArray(whole) && whole.length >= 2 ? whole[whole.length - 2] : undefined;
+  // The expected entry of the stop before the last: the screen's one before
+  // its last, or, where the walk ends in "end of group" (takeGroupEnd), the
+  // screen's last.
+  const entry = !Array.isArray(whole) || whole.length < 2 ? undefined
+    : stops[stops.length - 1] === END_OF_GROUP ? whole[whole.length - 1] : whole[whole.length - 2];
   if (isFieldWithHint(entry) && matchesStop(before, entry) && fieldForm(back.phrase)) {
     return back.position === positions[positions.length - 2];
   }

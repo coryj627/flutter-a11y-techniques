@@ -83,7 +83,19 @@ app.
   the web VoiceOver walk's field patterns are written. It ran with the
   first error text, "Enter an email address"; the error is now "Not
   valid", and the web tree spec checks the field's name, "Email Not
-  valid", in Chromium's tree.
+  valid", in Chromium's tree. That probe listed some attributes only, and
+  missed the error field's aria-description.
+- **The fields' every attribute on the web, after the first web
+  recording**: `error_field_web.spec.js.txt` with
+  `error_field_web.config.js.txt` (2026-12-03): every attribute of each
+  Material, Cupertino and error field's input and of the semantics nodes
+  round it, at rest and with DOM focus, in Chromium and WebKit, and
+  Chromium's accessibility node with its name's sources and its
+  description (`error_field_web.txt`). The field in error has aria-label
+  "Email\nNot valid" (with focus "Email\nRequired\nNot valid", placeholder
+  "Required") and aria-description "Not valid" in both browsers; no other
+  field has an aria-description. The error field's pattern is written
+  from it.
 
 `analyse.py.txt` is V01's analyser with its roles keyed by theme set and
 mode; for each capture it prints the page colour and the solid colours in
@@ -121,6 +133,13 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   the field in error alone: predicted as "Email, Not valid" with the role
   and hint, heard as "Email Not valid,", an utterance of white space, "Not
   valid", the role and the hint. The row was written from it.
+- `voiceover-web-round1-fail.md.txt` and `voiceover-web-round1.log.txt`:
+  the principal's first web VoiceOver recording (2026-12-03), "Result:
+  FAIL (3 failed; 7 passed)", and its log: the field in error read "Email
+  Required Not valid Not valid edit text" in both browsers, and one
+  `good-cupertino` walk's end witness read the field's other form at its
+  recorded position after "end of group". Judged again by the widened
+  rules, those three walks are complete.
 - `voiceover-ios-round1.txt`: iOS VoiceOver's first walk, which read the
   first error text ("Enter an email address") twice, 81 characters; the
   error became "Not valid".

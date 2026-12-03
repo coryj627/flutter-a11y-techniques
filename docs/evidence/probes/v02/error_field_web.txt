@@ -1,0 +1,112 @@
+Running 2 tests using 1 worker
+V02ERROR chromium good-material at rest:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="v02-good-material-email"
+      inside input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Email" type="text" value=""
+V02AX good-material at rest:
+    textbox name="Email" (attribute:aria-label="Email") description=null value=null properties: invalid="false", focusable=true, editable="plaintext", settable=true, multiline=false, readonly=false, required=false
+V02ERROR chromium good-material focused:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="v02-good-material-email"
+      inside input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired" type="text" placeholder="Required" value=""
+V02AX good-material focused:
+    textbox name="Email Required" (attribute:aria-label="Email\nRequired"; placeholder:placeholder="Required" superseded) description=null value=null properties: invalid="false", focusable=true, focused=true, editable="plaintext", settable=true, multiline=false, readonly=false, required=false
+V02ERROR chromium good-cupertino at rest:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="v02-good-cupertino-email"
+      inside input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired" type="text" value=""
+V02AX good-cupertino at rest:
+    textbox name="Email Required" (attribute:aria-label="Email\nRequired") description=null value=null properties: invalid="false", focusable=true, editable="plaintext", settable=true, multiline=false, readonly=false, required=false
+V02ERROR chromium good-cupertino focused:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="v02-good-cupertino-email"
+      inside input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired" type="text" placeholder="Required" value=""
+V02AX good-cupertino focused:
+    textbox name="Email Required" (attribute:aria-label="Email\nRequired"; placeholder:placeholder="Required" superseded) description=null value=null properties: invalid="false", focusable=true, focused=true, editable="plaintext", settable=true, multiline=false, readonly=false, required=false
+V02ERROR chromium bad-hovered-error at rest:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="v02-bad-hovered-error-email"
+      inside input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nNot valid" aria-description="Not valid" type="text" value=""
+V02AX bad-hovered-error at rest:
+    textbox name="Email Not valid" (attribute:aria-label="Email\nNot valid") description="Not valid" value=null properties: invalid="false", focusable=true, editable="plaintext", settable=true, multiline=false, readonly=false, required=false
+V02ERROR chromium bad-hovered-error focused:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="v02-bad-hovered-error-email"
+      inside input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired\nNot valid" aria-description="Not valid" type="text" placeholder="Required" value=""
+V02AX bad-hovered-error focused:
+    textbox name="Email Required Not valid" (attribute:aria-label="Email\nRequired\nNot valid"; placeholder:placeholder="Required" superseded) description="Not valid" value=null properties: invalid="false", focusable=true, focused=true, editable="plaintext", settable=true, multiline=false, readonly=false, required=false
+  ✓  1 [chromium] › probe_v02_error.spec.js:59:1 › every attribute of each field, at rest and focused (5.9s)
+V02ERROR webkit good-material at rest:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="v02-good-material-email"
+      inside input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Email" type="text" value=""
+V02ERROR webkit good-material focused:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="v02-good-material-email"
+      inside input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired" type="text" placeholder="Required" value=""
+V02ERROR webkit good-cupertino at rest:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="v02-good-cupertino-email"
+      inside input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired" type="text" value=""
+V02ERROR webkit good-cupertino focused:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="v02-good-cupertino-email"
+      inside input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired" type="text" placeholder="Required" value=""
+V02ERROR webkit bad-hovered-error at rest:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="v02-bad-hovered-error-email"
+      inside input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nNot valid" aria-description="Not valid" type="text" value=""
+V02ERROR webkit bad-hovered-error focused:
+    ancestor flt-semantics id="flt-semantic-node-0"
+    ancestor flt-semantics id="flt-semantic-node-1"
+    ancestor flt-semantics id="flt-semantic-node-2"
+    ancestor flt-semantics id="flt-semantic-node-3"
+    ancestor flt-semantics id="flt-semantic-node-4" role="group"
+    node flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="v02-bad-hovered-error-email"
+      inside input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="Email\nRequired\nNot valid" aria-description="Not valid" type="text" placeholder="Required" value=""
+  ✓  2 [webkit] › probe_v02_error.spec.js:59:1 › every attribute of each field, at rest and focused (6.1s)
+  2 passed (12.7s)

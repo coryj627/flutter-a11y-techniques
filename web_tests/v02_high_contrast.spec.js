@@ -1582,7 +1582,7 @@ test.describe('a trailing "end of group" is recorded and not judged, only by its
   const screenOf = (list) => list.map((phrase, i) => ({ phrase, position: P(i) }));
   const withEnd = (elements, phrase = END_OF_GROUP) => [...elements, { phrase, position: PAGE_BOUNDS }];
   /** A walk of `elements`; `reads({ cursor, phase })` may give another capture. */
-  const drive = (elements, reads = () => undefined) => {
+  const drive = (elements, reads = () => undefined, w = whole) => {
     let cursor = -1;
     let phase = 'walk';
     return collectWalk({
@@ -1590,7 +1590,7 @@ test.describe('a trailing "end of group" is recorded and not judged, only by its
       previous: async () => { phase = 'back'; cursor = Math.max(cursor - 1, 0); },
       capture: async () => reads({ cursor, phase }) ?? elements[cursor],
       start: START,
-      whole,
+      whole: w,
     });
   };
   const marked = judgeOptions(slug);
@@ -1644,11 +1644,11 @@ test.describe('a trailing "end of group" is recorded and not judged, only by its
       const list = wholeScreen(EXPECTED_STOPS[s], screenStops(s)).map(readingOf);
       return { list, plain: screenOf(list) };
     };
-    const transcriptOf = async (special) => {
+    const transcriptOf = async (special, at = slug) => {
       const lines = [];
       for (const b of BROWSERS) {
         for (const s of Object.keys(EXPECTED_STOPS)) {
-          const walk = b === 'chromium' && s === slug ? await special() : await drive(walkOf(s).plain);
+          const walk = b === 'chromium' && s === at ? await special() : await drive(walkOf(s).plain);
           lines.push(...await rowsOf(b, s, walk));
         }
       }
@@ -1678,6 +1678,33 @@ test.describe('a trailing "end of group" is recorded and not judged, only by its
       `back "${words.at(-1)}" at ${P(words.length - 1)} / forward "${END_OF_GROUP}"`,
       `back "${words.at(-1)}" at ${P(70)} / forward "${END_OF_GROUP}"`);
     expect(judgeTranscript(moved).some((p) => p.includes(END_OF_GROUP))).toBe(true);
+
+    // The first web recording's good-cupertino walk (2026-12-03): the
+    // field read "Email Required edit text", then "end of group"; the move
+    // back read the field's other form, "Email Required Required edit
+    // text", at the field's recorded position. A marked field's other form
+    // is its witness at exactly that position, and nowhere else.
+    const cup = 'good-cupertino';
+    const cupWhole = wholeScreen(EXPECTED_STOPS[cup], screenStops(cup));
+    const cupWords = cupWhole.map(readingOf);
+    const field = cupWords.length - 1;
+    const OTHER = 'Email Required Required edit text';
+    const backAs = (position) => ({ phase }) => (phase === 'back' ? { phrase: OTHER, position } : undefined);
+    const cupAt = await drive(withEnd(screenOf(cupWords)), backAs(P(field)), cupWhole);
+    const cupAway = await drive(withEnd(screenOf(cupWords)), backAs(P(70)), cupWhole);
+    const cupJudge = (walk) => judgeCollectedWalk(walk, EXPECTED_STOPS[cup], screenStops(cup), judgeOptions(cup)).verdict;
+    expect(cupAt.witness.back).toEqual({ phrase: OTHER, position: P(field) });
+    expect(cupJudge(cupAt), 'the other form at the field\'s recorded position').toBe('complete');
+    expect(cupJudge(cupAway), 'the other form at another position').toBe('wrong');
+    const cupRows = (await transcriptOf(forced(cupAt), cup)).replace(
+      /\| `good-cupertino-walk-1` \| (.*) \((?:complete|wrong|incomplete): .*\) \|/, '| `good-cupertino-walk-1` | $1 (complete: x) |');
+    expect(judgeTranscript(cupRows), 'the transcript, the other form at the field\'s position').toEqual([]);
+    const cupMoved = cupRows.replace(`back "${OTHER}" at ${P(field)}`, `back "${OTHER}" at ${P(70)}`);
+    expect(judgeTranscript(cupMoved).length, 'the transcript, the other form at another position').toBeGreaterThan(0);
+    // good-material's last stop is a button: no other form is its witness.
+    const gmOther = await drive(withEnd(screenOf(words)),
+      ({ phase }) => (phase === 'back' ? { phrase: 'Send', position: P(words.length - 1) } : undefined));
+    expect(judge(gmOther).verdict, 'a button\'s other words at its position').toBe('wrong');
   });
 });
 
@@ -1777,7 +1804,7 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
       ['bad-no-contrast-variant', 0, 'text field with a hint', String(FIELD_PATTERN)],
     ]);
     expect(String(FIELD_PATTERN)).toBe('/^Email( Required){0,2} edit text$/');
-    expect(String(ERROR_FIELD_PATTERN)).toBe('/^Email( Required)? Not valid( Required)? edit text$/');
+    expect(String(ERROR_FIELD_PATTERN)).toBe('/^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$/');
     const hint = EXPECTED_STOPS['good-cupertino'][0];
     for (const form of ['Email edit text', ER, ERR, 'Email\nRequired edit text', ' Email  Required edit text ']) {
       expect(matchesStop(form, hint), form).toBe(true);
@@ -1786,12 +1813,21 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
       expect(matchesStop(form, hint), form).toBe(false);
     }
     const error = EXPECTED_STOPS['bad-hovered-error'][1];
-    for (const form of [EE, ERE, 'Email Required Not valid edit text', 'Email\nNot valid edit text']) {
+    // The first web recording read "Email Required Not valid Not valid edit
+    // text" in both browsers: the label with focus, then the description.
+    for (const form of [EE, ERE, 'Email Required Not valid edit text', 'Email\nNot valid edit text',
+      'Email Required Not valid Not valid edit text', 'Email Not valid Not valid edit text',
+      'Email Required Not valid Not valid Required edit text', 'Email Required Not valid Required Not valid edit text']) {
       expect(matchesStop(form, error), form).toBe(true);
     }
-    for (const form of ['', 'Email edit text', ER, ERR, 'Email Not valid', 'Email Enter an email edit text']) {
+    for (const form of ['', 'Email edit text', ER, ERR, 'Email Not valid', 'Email Enter an email edit text',
+      'Email Not valid Not valid Not valid edit text', 'Email Required Not valid Not valid Not valid edit text',
+      'Email Required Required Not valid edit text', 'Email Required Not valid Required Required edit text',
+      'Not valid Email edit text', 'Email Not valid Not valid', 'Email Not valid edit text button']) {
       expect(matchesStop(form, error), form).toBe(false);
     }
+    // No other field takes the error's forms.
+    for (const form of ['Email Required Not valid Not valid edit text', EE]) expect(matchesStop(form, hint), form).toBe(false);
     expect(fieldForm(EE) && fieldForm(ER) && !fieldForm('Send button')).toBe(true);
     await check(Object.keys(EXPECTED_STOPS).map((slug) => [`${slug}, its right walk`, slug, walkOn(slug), 'complete']));
   });
