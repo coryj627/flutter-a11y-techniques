@@ -80,7 +80,10 @@ app.
   `fields_web.config.js.txt`: each example's elements at rest and with DOM
   focus on the field, with forced colours off and on, in Chromium and
   WebKit, and Chromium's accessibility tree (`fields_web.txt`), from which
-  the web VoiceOver walk's field patterns are written.
+  the web VoiceOver walk's field patterns are written. It ran with the
+  first error text, "Enter an email address"; the error is now "Not
+  valid", and the web tree spec checks the field's name, "Email Not
+  valid", in Chromium's tree.
 
 `analyse.py.txt` is V01's analyser with its roles keyed by theme set and
 mode; for each capture it prints the page colour and the solid colours in

@@ -460,9 +460,21 @@ in error, then with the error "Enter an email address", "Email\nEnter an
 email address Text field Enter an email address Double tap to edit.": the
 error read twice, as part of the name and again after the role, 81
 characters, over the 64 an expected utterance may have. The error became
-"Not valid" (55 characters). TalkBack: not walked (the emulator was not
-running, section 7, the evidence runs). Web VoiceOver: not recorded (the
-principal records it).
+"Not valid" (55 characters), and the walk passed on the iOS 27.2
+simulator (`docs/evidence/V02/voiceover-ios.md`): "Email Not valid Text
+field Not valid Double tap to edit." for the field in error, the rest as
+above. TalkBack: not walked (no Android emulator was running while V02 was
+built; the Android layers and the 320 by 640 run are still to be made).
+Web VoiceOver: not recorded (the principal records it).
+
+The evidence runs (2026-12-03, under the device lock): iOS tree, 19 tests
+passed, none skipped, light and dark both drawn, on the iPhone 17
+simulator, iOS 27.2 (an earlier run that day skipped all four Increase
+Contrast tests when Settings' switch was not found; the same test passed
+in the next run); iOS VoiceOver passed; Chromium, every test passed but
+the committed web recording's, which is not made yet; Android and TalkBack
+not run (no emulator answered). Increase Contrast read disabled and the
+appearance light with `simctl` before and after each run.
 
 **Not done yet.** Hover and a press on Android and iOS; the medium
 contrast level on Android beyond the flag (the app cannot tell it from
