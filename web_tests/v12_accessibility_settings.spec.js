@@ -69,8 +69,10 @@ function decodePng(buffer) {
     if (type === 'IHDR') {
       width = body.readUInt32BE(0);
       height = body.readUInt32BE(4);
-      if (body[8] !== 8 || body[12] !== 0) throw new Error('unsupported PNG');
       channels = { 2: 3, 6: 4 }[body[9]];
+      // Only 8-bit RGB or RGBA, not interlaced: anything else would give a
+      // stride of NaN further down.
+      if (body[8] !== 8 || body[12] !== 0 || !channels) throw new Error('unsupported PNG');
     } else if (type === 'IDAT') idat.push(body);
     else if (type === 'IEND') break;
   }
