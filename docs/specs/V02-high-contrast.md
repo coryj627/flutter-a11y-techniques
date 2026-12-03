@@ -309,7 +309,7 @@ the other states. Added here:
 | L3 iOS | The request by Increase Contrast, the simulator's own Settings switch driven by XCUITest (V12's): read first, a teardown block registered at once that puts it back and checks it, the off baseline set and checked; each turn checked on the switch, tapped until it reads as wanted, at most four times. Light and dark by `XCUIDevice.appearance`, checked on the page's colour and put back (V01's). Each example's elements: the field a text field whose label starts "Email", one such element, the button "Send". Pixels from `XCUIScreen` screenshots in sRGB: every example measured with the switch off and then on, light and dark, opened afresh after each turn, with the widget tests' assertions; the two that ignore it within 2 in each channel, with the good example of its kind, measured in the same run, changed. With the switch on: each good example's field focused by Tab with no modifier (`hasKeyboardFocus` the witness), its texts 7:1 or more in two screenshots 600 ms apart, and the focused edge 3:1 or more |
 | L4 TalkBack | Each text and control of each example in turn, at the standard contrast level and in light mode, every row a whole utterance (`== A / B / C`), each walk judged whole (`walk_strictly`); the committed transcript read walk by walk (S17's rule, 2026-12-03): exactly one "Result: PASS", the last walk right on its own and every earlier one incomplete on its own, no row taken from another walk, with regressions (three incomplete walks each missing another row, a failed result with every row right, a wrong walk then a right one, no result line, among others); mutation tests in `tool/test_talkback.py` (`V02WholeUtterances`: speech said twice, an added role, a wrong word, each sibling's label, each field with another's name or a button's or a toggle's hint) |
 | L4 VoiceOver iOS | Increase Contrast not touched (the examples' nodes and words are the same with and without it, the widget tests' semantics group; reading the switch first failed once in the simulator's Settings app, which skipped the walk; the evidence run reads it with `simctl` before and after), and VoiceOver's state read first and put back after, checked (V12's `V12VoiceOverState`, copied as `V02VoiceOverState.swift` with every name prefixed): every utterance from the top of the screen to its end (V02Walk, V01's copy of S16's walk, with V12's state handling and a judge that refuses an expected utterance of 64 characters or more): the screen's own stops, then exactly the example's. Made-up walks test the judge and the collector |
-| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$` for the field in error. The error field's pattern is written from its element in Chromium and WebKit (`docs/evidence/probes/v02/error_field_web.txt`, after the first recording): its aria-label "Email\nNot valid" at rest and "Email\nRequired\nNot valid" with focus (the error merged into the field's label by `TestId`'s `MergeSemantics`), its aria-description "Not valid" (the decorator's own `Semantics(hint: errorText)`, which the web engine writes as aria-description), and with focus placeholder "Required"; so "Not valid" once or twice and "Required" at most twice, and no other forms. What a field row no longer proves: how many times VoiceOver reads "Required" at a field and "Not valid" at the field in error, and which of the field's forms (with focus or without) it read there. What it still proves: one stop, in its place, a name beginning "Email", the role "edit text", and for the field in error its error words at least once; every other stop is judged exactly, which a regression checks for every unmarked stop of every example. The expected lists are predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). `judgeTranscript` also requires exactly one result line, a pass as `tool/voiceover_web.py` writes it, counting one passed test for every browser and example, and nothing failed or flaky: a recording whose walks completed but whose VoiceOver cleanup failed is written "Result: FAIL" and fails the committed-recording test (the coordinator's rule of 2026-11-28; regressions: no result line, FAIL with every walk complete, the line twice, a pass and a fail, a count one short, a flaky test, a pass with no summary). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. A trailing "end of group" (the principal's decision of 2026-12-03, S17's rule): on the examples whose last element is inside a `role="group"` element on the web, which the tree spec measures to be all five (`GROUP_END_EXAMPLES`), the walk may read one final stop "end of group" after the last expected one, with the end witness reading the last expected stop back at exactly its recorded position (its phrase exactly or, where that stop is a marked field, another of the field's forms, as V01's field witness allows; the first recording's `good-cupertino` walk read the field's other form there) and "end of group" forward; it is recorded and not judged. Still wrong for good: any other phrase after the last expected stop, "end of group" twice, mid-walk, with the last expected stop missing, on an unmarked example, help text in its place, or a witness at another position or with another phrase; `judgeTranscript` applies the same from the rows, with regressions for the judge, the collector, the retry loop and the transcript judge. What such a row no longer proves: whether VoiceOver announces leaving the group. The committed transcript is judged again from its rows by a test that is never skipped |
+| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$` for the field in error. The error field's pattern is written from its element in Chromium and WebKit (`docs/evidence/probes/v02/error_field_web.txt`, after the first recording): its aria-label "Email\nNot valid" at rest and "Email\nRequired\nNot valid" with focus (the error merged into the field's label by `TestId`'s `MergeSemantics`), its aria-description "Not valid" (the decorator's own `Semantics(hint: errorText)`, which the web engine writes as aria-description), and with focus placeholder "Required"; so "Not valid" once or twice and "Required" at most twice, and no other forms. What a field row no longer proves: how many times VoiceOver reads "Required" at a field and "Not valid" at the field in error, and which of the field's forms (with focus or without) it read there. What it still proves: one stop, in its place, a name beginning "Email", the role "edit text", and for the field in error its error words at least once; every other stop is judged exactly, which a regression checks for every unmarked stop of every example. The expected lists were predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element; the second recording (recorded 2026-12-03, section 7) read every one of them, the first having failed on three field readings. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). `judgeTranscript` also requires exactly one result line, a pass as `tool/voiceover_web.py` writes it, counting one passed test for every browser and example, and nothing failed or flaky: a recording whose walks completed but whose VoiceOver cleanup failed is written "Result: FAIL" and fails the committed-recording test (the coordinator's rule of 2026-11-28; regressions: no result line, FAIL with every walk complete, the line twice, a pass and a fail, a count one short, a flaky test, a pass with no summary). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. A trailing "end of group" (the principal's decision of 2026-12-03, S17's rule): on the examples whose last element is inside a `role="group"` element on the web, which the tree spec measures to be all five (`GROUP_END_EXAMPLES`), the walk may read one final stop "end of group" after the last expected one, with the end witness reading the last expected stop back at exactly its recorded position (its phrase exactly or, where that stop is a marked field, another of the field's forms, as V01's field witness allows; the first recording's `good-cupertino` walk read the field's other form there) and "end of group" forward; it is recorded and not judged. Still wrong for good: any other phrase after the last expected stop, "end of group" twice, mid-walk, with the last expected stop missing, on an unmarked example, help text in its place, or a witness at another position or with another phrase; `judgeTranscript` applies the same from the rows, with regressions for the judge, the collector, the retry loop and the transcript judge. What such a row no longer proves: whether VoiceOver announces leaving the group. The committed transcript is judged again from its rows by a test that is never skipped |
 
 What the tests skip or cannot see, and what each gives up:
 
@@ -476,8 +476,8 @@ two days.", "Email Text field Double tap to edit.", "Send Button"; the
 Cupertino field "Email Required Text field Double tap to edit."; the field
 in error, then with the error "Enter an email address", "Email\nEnter an
 email address Text field Enter an email address Double tap to edit.": the
-error read twice, as part of the name and again after the role, 81
-characters, over the 64 an expected utterance may have. The error became
+error in the name (merged there by the catalog's `TestId`, below) and again
+as the hint after the role, 81 characters, over the 64 an expected utterance may have. The error became
 "Not valid" (55 characters), and the walk passed on the iOS 27.2
 simulator (`docs/evidence/V02/voiceover-ios.md`): "Email Not valid Text
 field Not valid Double tap to edit." for the field in error, the rest as
@@ -488,15 +488,28 @@ Double-tap to edit text. Actions available, use Tap with 3 fingers to
 view", "Send / Button"; each Cupertino field "Email Required" with the
 same role and hint; the field in error "Email Not valid," then an
 utterance of white space, "Not valid", the role and the hint: the error
-read twice, as on iOS. The first walk failed on that row alone, which had
+in the name and again as the hint, as on iOS (below). The first walk failed on that row alone, which had
 been predicted as "Email, Not valid" with the role and hint
 (`docs/evidence/probes/v02/talkback-round1-fail.md.txt`); the row was
-written from what was heard. The error is read twice on every
-platform for one reason: the error Text is merged into the field's label
-by `TestId`'s `MergeSemantics`, and `InputDecorator` also gives the field
-the error as its semantics hint (`Semantics(hint: errorText)`, read in
-`input_decorator.dart`), which TalkBack and iOS VoiceOver read after the
-role and the web engine writes as aria-description.
+written from what was heard.
+
+The field in error carries its error twice, and half of that is this
+catalog's test wrapper, not Flutter alone. `InputDecorator` gives the
+field the error as its semantics hint (`Semantics(hint: errorText)`, read
+in `input_decorator.dart`), which TalkBack and iOS VoiceOver read after
+the role and the web engine writes as aria-description. The copy inside
+the field's name comes from `TestId`'s `MergeSemantics`, which merges the
+visible error Text, otherwise a node of its own, into the field's label
+([FL-183](../flutter-limitations.md#fl-183); F06 marks its fields with
+`Semantics(identifier:)` instead, for that reason). In an app without that
+wrapper the error Text stays its own node, under the field: the words are
+still met twice, once as the field's hint and once as that node, but not
+inside one field reading. A widget test shows the nodes both ways
+(`docs/evidence/probes/v02/error_node.txt`: without `TestId` the field's
+label "Email", its hint "Not valid", and a node "Not valid" below it; with
+it, the label "Email\nNot valid" and the same hint); what a screen reader
+says without the wrapper was not measured. V02 keeps the wrapper the
+brief asks for, so its transcripts show the merged reading.
 
 Web VoiceOver: the principal's first recording (2026-12-03,
 `docs/evidence/probes/v02/voiceover-web-round1-fail.md.txt` and its log)
@@ -509,15 +522,37 @@ Required Required edit text", at its recorded position. The error field's
 pattern was widened to the forms its element can produce, and the
 end-of-group witness takes a marked field's other form at exactly its
 recorded position; judged again by the new rules, those three walks are
-complete and the other seven unchanged. The second recording is the
-principal's.
+complete and the other seven unchanged.
+
+The principal's second recording (recorded 2026-12-03, macOS 27.2.1,
+Playwright's Chromium and WebKit, `docs/evidence/V02/voiceover-web.md`)
+passed: "Result: PASS (10 passed (4.9m))", each of the ten browser and
+example pairs complete on its first walk, no unresolved read, no re-read,
+no help message, every end witnessed. The fields:
+- The Material fields (`good-material`, `bad-ignores-preference`) read
+  "Email Required Required edit text" in both browsers, in the walk and
+  on the end witness's move back.
+- The field in error read "Email Required Not valid Not valid edit text"
+  in both browsers, in the walk and on the move back: its label with
+  focus, then its description (the hint).
+- The Cupertino fields (`good-cupertino`, `bad-no-contrast-variant`): in
+  Chromium the walk read "Email Required edit text", then "end of group"
+  at the page's bounds, recorded and not judged, and the move back read
+  the field's other form, "Email Required Required edit text", at the
+  field's recorded position; in WebKit the walk read "Email Required
+  Required edit text" with no "end of group", the move back the heading
+  and the move forward the field again.
+- No Material walk ended with "end of group". WebKit's first walk's start
+  row read the window's title and "Back button has keyboard focus" at the
+  Back button; every other start read an empty phrase there.
 
 The evidence runs (2026-12-03, under the device lock): iOS tree, 19 tests
 passed, none skipped, light and dark both drawn, on the iPhone 17
 simulator, iOS 27.2 (an earlier run that day skipped all four Increase
 Contrast tests when Settings' switch was not found; the same test passed
-in the next run); iOS VoiceOver passed; Chromium, every test passed but
-the committed web recording's, which is not made yet. Increase Contrast
+in the next run); iOS VoiceOver passed; Chromium, every test passed,
+the committed web recording's included once it was recorded (second
+recording, 2026-12-03). Increase Contrast
 read disabled and the appearance light with `simctl` before and after each
 run. Android, on the Android 17 emulator (Pixel_10a, 1080 by 2424 at 420
 dpi), 2026-12-03: the tree tests passed (the evidence tool, and again at
@@ -552,6 +587,12 @@ Increase Contrast on a device (measured in the widget tests and Chromium).
   (`lib/app/app.dart`) gets `highContrastTheme` and
   `highContrastDarkTheme`, so that every catalog screen answers the
   request, as a real app would (section 5, decision 2).
+- **The test wrapper round a field in error** (a question for review, not
+  changed here): V02 wraps every field in `TestId`, as the brief asks, and
+  its `MergeSemantics` puts the error into the field's name
+  ([FL-183](../flutter-limitations.md#fl-183)); F06 marks its fields with
+  `Semantics(identifier:)` instead. Doing so here would change every
+  layer's field readings and need every transcript recorded again.
 - **Material components with error states**: FL-522 is in
   `InputDecorator`'s defaults; any technique that shows a field in error
   under a raised contrast level meets it.

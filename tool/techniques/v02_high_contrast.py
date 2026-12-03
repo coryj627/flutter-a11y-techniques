@@ -22,7 +22,11 @@ WEB_VO_SPEC = "v02_high_contrast_vo.spec.js"
 # (2026-12-03, docs/evidence/probes/v02/talkback-round1-fail.md.txt) heard
 # every row as predicted but the field in error, which TalkBack reads as
 # its name with the error, a comma, an utterance of white space, the error
-# again, the role and the hint: that row is written from it.
+# again, the role and the hint: that row is written from it. The error in
+# the name is the catalog's TestId (its MergeSemantics merges the error
+# Text into the field's label, FL-183); the second is InputDecorator's
+# Semantics(hint: errorText). Without the wrapper the error Text is its own
+# node (docs/evidence/probes/v02/error_node.txt), not read in this row.
 _FIELD_HINT = "Double-tap to edit text. Actions available, use Tap with 3 fingers to view"
 
 
@@ -118,8 +122,9 @@ VOICEOVER_WEB_METHOD = (
     "(docs/evidence/probes/v02/fields_web.txt), so each field is one stop judged by a pattern: "
     "`^Email( Required){0,2} edit text$` for the four fields with a hint or a placeholder, and "
     "`^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$` "
-    "for bad-hovered-error's field in error, whose aria-label holds the error and whose "
-    "aria-description is the error again (docs/evidence/probes/v02/error_field_web.txt); how "
+    "for bad-hovered-error's field in error, whose aria-label holds the error (merged there by "
+    "the catalog's TestId, FL-183) and whose aria-description is the error again, "
+    "InputDecorator's hint (docs/evidence/probes/v02/error_field_web.txt); how "
     "many times \"Required\" and \"Not valid\" are read is recorded, not judged; such a field "
     "read again in a form of a field pattern at exactly its position is that stop read again, not "
     "a second stop: it stays in the walk's row and its position is written \"re-read <bounds>\" "

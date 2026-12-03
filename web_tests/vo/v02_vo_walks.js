@@ -118,7 +118,9 @@ export const FIELD_PATTERN = /^Email( Required){0,2} edit text$/;
  * and WebKit (docs/evidence/probes/v02/error_field_web.txt, 2026-12-03):
  * its aria-label, "Email\nNot valid" at rest and "Email\nRequired\nNot
  * valid" with DOM focus (the error Text merged into the field's label by
- * TestId's MergeSemantics); its aria-description, "Not valid" in both (the
+ * the catalog's TestId, whose MergeSemantics takes it in, FL-183; without
+ * that wrapper the error Text is its own node, error_node.txt); its
+ * aria-description, "Not valid" in both (the
  * decorator's own `Semantics(hint: errorText)`, which the web engine writes
  * as aria-description); and, with focus, placeholder "Required". So:
  * "Email", "Required" or not, "Not valid" (the label), then at most one

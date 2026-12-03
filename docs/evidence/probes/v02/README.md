@@ -133,6 +133,14 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   the field in error alone: predicted as "Email, Not valid" with the role
   and hint, heard as "Email Not valid,", an utterance of white space, "Not
   valid", the role and the hint. The row was written from it.
+- `error_node_test.dart.txt` and its output `error_node.txt`: a widget
+  test of the semantics nodes of `bad-hovered-error`'s field, with and
+  without the catalog's `TestId`. Without it the field's node has label
+  "Email" and hint "Not valid", and the error Text is a node of its own
+  below it, "Not valid". With it the node a screen reader takes has label
+  "Email\nNot valid" and the same hint: the copy in the name is the
+  wrapper's ([FL-183](../../../flutter-limitations.md#fl-183)). The nodes
+  below it are still listed in the dump but are merged into it.
 - `voiceover-web-round1-fail.md.txt` and `voiceover-web-round1.log.txt`:
   the principal's first web VoiceOver recording (2026-12-03), "Result:
   FAIL (3 failed; 7 passed)", and its log: the field in error read "Email
