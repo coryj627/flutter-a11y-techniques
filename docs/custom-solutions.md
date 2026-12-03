@@ -102,9 +102,10 @@ example is added without a decision.
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V02 High contrast preference](#v02-high-contrast-preference) | 2 | 0 | 1 | 1 |
+| [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 148 | 51 | 14 | 83 |
+| All | 150 | 51 | 14 | 85 |
 
 ## C01 Button
 
@@ -540,6 +541,21 @@ Nothing flagged. `good-material` is borderline, for the principal to decide
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | A `Theme` round the form whose data is chosen by `MediaQuery.highContrastOf`: a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` when the platform asks for more contrast, the app's theme otherwise | `MaterialApp(highContrastTheme:, highContrastDarkTheme:)`, which chooses the theme for a whole app; the catalog's `MaterialApp` is shared and sets neither | none | R1, R2, R3, R4, R5: iOS Increase Contrast, `MediaQueryData.highContrast`, Understanding 1.4.3, Understanding 1.4.6 | borderline: Only documented parameters are used (`MediaQuery.highContrastOf`, whose flag "expects the application to adjust its color palette", `Theme`, `ColorScheme.fromSeed(contrastLevel:)`), and nothing behaves differently; but the choice of theme is what `MaterialApp.highContrastTheme` does for a whole app, made by hand round one example because the shared app has no high-contrast theme. |
 | `good-cupertino` | Nothing: one `CupertinoDynamicColor.withBrightnessAndContrast` for the field's placeholder and edge, through `placeholderStyle` and `decoration`, which Cupertino resolves against the context | `CupertinoDynamicColor`, `CupertinoTextField` | none | R1, R2, R3, R5: iOS Increase Contrast, `CupertinoDynamicColor.highContrastColor`, Understanding 1.4.3, Understanding 1.4.6 | not custom |
+
+## V12 Detecting accessibility settings
+
+Nothing flagged. Each good example reads a setting through the framework's
+documented API, as its documentation says to: `MediaQuery`'s `...Of`
+methods, and for the one flag `MediaQueryData` does not carry,
+`AccessibilityFeatures.reduceMotion`, read again from
+`WidgetsBindingObserver.didChangeAccessibilityFeatures`. Nothing with a role,
+a state, focus, keys, or an announcement is built; the lines are plain
+text.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-media-query` | Nothing: each setting read with `MediaQuery.boldTextOf` and the other `...Of` methods, shown as text | `MediaQuery` | none | R1, R2, R3: iOS Accessibility Detection, Flutter API: MediaQuery | not custom |
+| `good-motion` | Nothing built: `MediaQuery.disableAnimationsOf` or `AccessibilityFeatures.reduceMotion`, read again when `WidgetsBindingObserver.didChangeAccessibilityFeatures` is called, as the framework's own `CupertinoMenuAnchor` reads both | `MediaQuery`, `WidgetsBindingObserver` | `MediaQueryData` has no `reduceMotion`, and iOS's Reduce Motion never sets `disableAnimations` ([FL-502](flutter-limitations.md#fl-502)) | R2, R3, R4: iOS Accessibility Detection, Flutter API: AccessibilityFeatures, WidgetsBindingObserver | not custom |
 
 ## V13 Minimum touch target size
 
