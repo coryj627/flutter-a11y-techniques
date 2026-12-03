@@ -100,7 +100,9 @@ VOICEOVER_IOS_METHOD = (
     "heading itself must be read with that screen's role word (\"Heading\", or "
     "\"عنوان\" where the Arabic override's locale is the app's, S16's FL-360), or the "
     "walk fails; what is shown is everything after the heading, in the order "
-    "VoiceOver moved, and a walk that does not reach the end fails",
+    "VoiceOver moved, and a walk that does not reach the end fails. VoiceOver's "
+    "state is read before each walk and put back after it, checked; a failed "
+    "restore fails the test (S17VoiceOverState, V12's pattern)",
     "Spoken, in swipe order",
 )
 
@@ -111,7 +113,8 @@ VOICEOVER_WEB_METHOD = (
     "AppleScript after every move: a move that changes the position, or that "
     "speaks a different phrase, is a stop; two moves in a row that do neither look "
     "like the end, which is accepted only with a witness (collectWalk, S12's): one "
-    "move back must read the stop before the last at another position, and one move "
+    "move back must read the stop before the last at another position (or "
+    "VoiceOver's help about it, of its role, at exactly its recorded position), and one move "
     "forward again the last stop at its position; a failed witness fails the walk "
     "for good, and both readings are shown as the walk's end row "
     "(`-walk-<n>-end`). One unchanged read followed by a move on is unresolved, a "
@@ -133,5 +136,8 @@ VOICEOVER_WEB_METHOD = (
     "(`-walk-<n>`), with the cursor's position at each stop (`-walk-<n>-positions`). "
     "VoiceOver's own help message is left out by the judge only when the cursor is "
     "still at the stop before it and the role it names is the role that stop was read "
-    "with; any other fails. No runner retries"
+    "with; any other fails. A \"/\" in a stop is escaped in its row. The Mac's "
+    "VoiceOver state is read with `pgrep -x VoiceOver` before each test and put back "
+    "after it, checked; a failed start, stop, or restore fails the test "
+    "(web_tests/vo/s17_vo_state.js, V12's). No runner retries"
 )

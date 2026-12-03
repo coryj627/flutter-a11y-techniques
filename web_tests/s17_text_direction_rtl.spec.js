@@ -13,8 +13,10 @@ import { byId, technique } from './support/techniques.js';
 import {
   ARABIC_NOTE, BROWSERS, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
   collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeTranscript, positionsRow, runWalks,
-  screenStops, spokenRole, startRow, transcriptRow, unresolvedRow, walkRowStops,
+  screenStops, spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkRowStops,
+  witnessBackHolds,
 } from './vo/s17_vo_walks.js';
+import { voiceOverRunning, withVoiceOverState } from './vo/s17_vo_state.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
 const { open } = technique('S17', { ready: exampleHeading, settle: 600 });
@@ -777,11 +779,45 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
     const stops = [...exWhole.slice(0, button + 1), BUTTON_HELP, ...exWhole.slice(button + 1)];
     const positions = stops.map((_, i) => pos(i <= button ? i : i - 1));
     const walk = { stops, positions, reachedEnd: true, unresolved: [], problem: null, witness: null };
-    expect(walkRowStops(walk)).toEqual(stops);
+    expect(walkRowStops(walk)).toBe(stopsText(stops));
+    expect(stopsOf(walkRowStops(walk))).toEqual(stops);
     expect(judgedAs(ex, walk)).toBe('complete');
     expect(positionsRow(ex, 1, positions)).toBe(`| \`${ex}-walk-1-positions\` | ${positions.join(' / ')} |`);
     // At a new position it is a stop of its own, and wrong.
     expect(judgedAs(ex, { ...walk, positions: stops.map((_, i) => pos(i)) })).toBe('wrong');
+  });
+
+  test('the move back of the witness: the stop before the last, or VoiceOver\'s help about it at exactly its position', () => {
+    // A made-up walk whose stop before the last is a button, so that its
+    // help can tie to it; no S17 screen ends that way (main's
+    // s12_vo_walks.js witnessBackHolds, the principal's decision of
+    // 2026-11-28).
+    const BUTTON_HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
+    const IN_HELP = 'You are currently in a button.';
+    const LIST_HELP = 'You are currently on a list, inside of web content.';
+    const stops = [EXAMPLE_HEADING, `${NEXT} button`, 'Next: 0'];
+    const positions = [pos(0), pos(1), pos(2)];
+    const cases = [
+      ['the stop before the last, at its position', { phrase: `${NEXT} button`, position: pos(1) }, true],
+      ['the stop before the last, elsewhere but not at the last stop', { phrase: `${NEXT} button`, position: POS_OTHER }, true],
+      ['its help, at exactly its recorded position', { phrase: BUTTON_HELP, position: pos(1) }, true],
+      ['its help in VoiceOver\'s other wording, at its position', { phrase: IN_HELP, position: pos(1) }, true],
+      ['its help at another position', { phrase: BUTTON_HELP, position: POS_OTHER }, false],
+      ['help naming another role, at its position', { phrase: LIST_HELP, position: pos(1) }, false],
+      ['the last stop again (a frozen capture)', { phrase: 'Next: 0', position: pos(2) }, false],
+      ['an empty phrase', { phrase: '', position: pos(1) }, false],
+      ['the right words at the last stop\'s position', { phrase: `${NEXT} button`, position: pos(2) }, false],
+    ];
+    expect(cases.map(([what, back]) => [what, witnessBackHolds(back, stops, positions)]))
+      .toEqual(cases.map(([what, , holds]) => [what, holds]));
+    // Without positions only the stop's own words can hold.
+    expect(witnessBackHolds({ phrase: BUTTON_HELP, position: pos(1) }, stops, undefined)).toBe(false);
+    // A count before the last, with no role, ties no help (S17's screens).
+    const pager = [EXAMPLE_HEADING, 'Previous: 0', 'Next: 0'];
+    expect(witnessBackHolds({ phrase: BUTTON_HELP, position: pos(1) }, pager, positions)).toBe(false);
+    // A stop's "/" and "\" are escaped in its row and read back whole.
+    expect(stopsOf(stopsText(['Rating: 3.4 / 5', 'a\\b', '']))).toEqual(['Rating: 3.4 / 5', 'a\\b', '']);
+    expect(stopsText(['Rating: 3.4 / 5'])).toBe('Rating: 3.4 \\/ 5');
   });
 
   test('a frozen capture would pass without the witness, and the witness is recorded', async () => {
@@ -797,7 +833,7 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
     });
     expect(endRow(slug, 1, right.witness)).toBe(
       `| \`${slug}-walk-1-end\` | back "${whole.at(-2)}" at ${pos(whole.length - 2)} / forward "${whole.at(-1)}" at ${pos(whole.length - 1)} |`);
-    expect(walkRowStops(right)).toEqual(whole);
+    expect(stopsOf(walkRowStops(right))).toEqual(whole);
   });
 });
 
@@ -837,9 +873,12 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
     end: end ? witnessOf(stops) : null, unresolved: null,
   });
   const right = (slug) => row(slug, 1, walk(slug), 'complete');
-  const transcript = (sections) => Object.entries(sections)
-    .map(([b, rows]) => [`## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows, ''].join('\n'))
-    .join('\n');
+  // The result line tool/voiceover_web.py writes for a run that passed, every
+  // browser and example pair once.
+  const PAIRS = BROWSERS.length * Object.keys(EXPECTED_STOPS).length;
+  const PASS = `Result: PASS (${PAIRS} passed (3.1m))`;
+  const transcript = (sections, result = PASS) => [...(result === null ? [] : [result, '']), ...Object.entries(sections)
+    .map(([b, rows]) => [`## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...rows, ''].join('\n'))].join('\n');
   const all = () => Object.fromEntries(BROWSERS.map((b) => [b, Object.keys(EXPECTED_STOPS).map(right)]));
 
   // The regressions of the collector's tests above, as a first walk's rows
@@ -981,6 +1020,25 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
         t.webkit[4] = `${t.webkit[4]}\n${unresolvedRow(slugs[4], 2, [])}`;
       }), false],
       ['an empty transcript', '', false],
+      // The overall result line (V12's check): exactly one, a pass, every pair.
+      ['no result line', transcript(all(), null), false, /no result line/],
+      ['a failed run, every walk complete (a fixture cleanup failed, say)',
+        transcript(all(), `Result: FAIL (${PAIRS - 1} passed (3.1m); 1 failed)`), false, /the run failed/],
+      ['a run with a flaky test', transcript(all(), `Result: PASS (${PAIRS - 1} passed (3.1m); 1 flaky)`), false,
+        /not in the form the tool writes for a pass/],
+      ['a pass that counts one test too few', transcript(all(), `Result: PASS (${PAIRS - 1} passed (3.1m))`), false,
+        /where there are 10 browser and example pairs/],
+      ['a pass that counts one test too many', transcript(all(), `Result: PASS (${PAIRS + 1} passed (3.1m))`), false,
+        /where there are 10 browser and example pairs/],
+      ['two result lines, both passes', `${PASS}\n${transcript(all())}`, false, /2 result lines/],
+      ['a pass and a failure', `Result: FAIL (1 failed)\n${transcript(all())}`, false, /2 result lines/],
+      ['a result line with no counts', transcript(all(), 'Result: PASS'), false, /not in the form/],
+      // A "/" inside a stop is escaped in its row (stopsText), so a reading
+      // with " / " stays one stop, and is judged as one.
+      ['a stop with " / " in it, escaped, where the last count belongs', withRows((t) => {
+        const w = [...walk(slugs[0]).slice(0, -1), 'Next: 0 / 1'];
+        t.chromium[0] = row(slugs[0], 1, w, 'complete');
+      }), false, /the last walk, 1, was recorded complete and judges wrong/],
       ['every end witness row removed', transcript(all()).split('\n').filter((l) => !/-walk-\d+-end` \|/.test(l)).join('\n'), false],
       ['every unresolved-reads row removed',
         transcript(all()).split('\n').filter((l) => !/-walk-\d+-unresolved` \|/.test(l)).join('\n'), false],
@@ -1102,5 +1160,99 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
     const ends = committed.split('\n').filter((l) => /^\| `[a-z-]+-walk-\d+-end` \|/.test(l));
     expect(ends.length).toBeGreaterThanOrEqual(BROWSERS.length * Object.keys(EXPECTED_STOPS).length);
     for (const line of ends) expect(line, line).toMatch(/ at \d+, \d+, \d+, \d+ \/ forward ".*" at \d+, \d+, \d+, \d+ \|$/);
+  });
+});
+
+// The web VoiceOver fixture's keeping of the Mac's VoiceOver state
+// (withVoiceOverState in web_tests/vo/s17_vo_state.js, V12's), on doubles:
+// a made-up VoiceOver whose process state is a variable, and whose start,
+// stop, restart and quit do what each case says. No VoiceOver is started.
+test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it found it, and fails if it cannot', () => {
+  /** A made-up Mac: `on` is whether a VoiceOver process is running. */
+  function mac({ on, startFails = false, walkFails = false, stopFails = false, stopLeavesOn = false,
+    stopRestoresUser = true, restartFails = false, quitFails = false, readFails = false } = {}) {
+    const m = { on, calls: [], lines: [] };
+    let userQuit = false;
+    m.isRunning = () => {
+      if (readFails) throw new Error("VoiceOver's state could not be read (pgrep -x VoiceOver: 2)");
+      return m.on;
+    };
+    m.start = async () => {
+      m.calls.push('start');
+      if (startFails) throw new Error('start failed');
+      if (m.on) userQuit = true; // as Guidepup quits the user's own VoiceOver
+      m.on = true;
+    };
+    m.use = async () => {
+      m.calls.push('walk');
+      if (walkFails) throw new Error('the walk read a wrong stop');
+    };
+    m.stop = async () => {
+      m.calls.push('stop');
+      if (stopFails) throw new Error('stop failed');
+      if (!stopLeavesOn) m.on = userQuit && stopRestoresUser;
+    };
+    m.restart = async () => { m.calls.push('restart'); if (restartFails) throw new Error('restart failed'); m.on = true; };
+    m.quit = async () => { m.calls.push('quit'); if (!quitFails) m.on = false; };
+    m.run = () => withVoiceOverState({
+      isRunning: m.isRunning, start: m.start, use: m.use, stop: m.stop, restart: m.restart, quit: m.quit,
+      wait: async () => m.isRunning(), log: (l) => m.lines.push(l),
+    });
+    return m;
+  }
+
+  test('found off, a walk that passed: off again, no error', async () => {
+    const m = mac({ on: false });
+    expect(await m.run()).toBe(false);
+    expect(m.on).toBe(false);
+    expect(m.calls).toEqual(['start', 'walk', 'stop']);
+    expect(m.lines).toEqual(['found off', 'left off']);
+  });
+
+  test('found on: on again, by Guidepup\'s restore or, failing that, a restart here', async () => {
+    const restored = mac({ on: true });
+    expect(await restored.run()).toBe(true);
+    expect([restored.on, restored.calls]).toEqual([true, ['start', 'walk', 'stop']]);
+    const restarted = mac({ on: true, stopRestoresUser: false });
+    expect(await restarted.run()).toBe(true);
+    expect([restarted.on, restarted.calls]).toEqual([true, ['start', 'walk', 'stop', 'restart']]);
+  });
+
+  test('every failure fails the test, with VoiceOver put back where it can be', async () => {
+    const walkFails = mac({ on: false, walkFails: true });
+    await expect(walkFails.run()).rejects.toThrow(/the walk: the walk read a wrong stop/);
+    expect(walkFails.on).toBe(false);
+    const stopFails = mac({ on: false, stopFails: true });
+    await expect(stopFails.run()).rejects.toThrow(/VoiceOver's stop failed: stop failed/);
+    expect([stopFails.calls, stopFails.on]).toEqual([['start', 'walk', 'stop', 'quit'], false]);
+    const leavesOn = mac({ on: false, stopLeavesOn: true });
+    expect(await leavesOn.run()).toBe(false);
+    expect(leavesOn.calls).toEqual(['start', 'walk', 'stop', 'quit']);
+    const notRestarted = mac({ on: true, stopRestoresUser: false, restartFails: true });
+    await expect(notRestarted.run()).rejects.toThrow(/VoiceOver not put back on: restart failed/);
+    const notQuit = mac({ on: false, stopLeavesOn: true, quitFails: true });
+    await expect(notQuit.run()).rejects.toThrow(/VoiceOver not put back: found off, left on/);
+    const all = mac({ on: false, walkFails: true, stopFails: true, quitFails: true });
+    await expect(all.run()).rejects.toThrow(
+      /the walk: the walk read a wrong stop; VoiceOver's stop failed: stop failed; VoiceOver not put back: found off, left on/);
+    const startFails = mac({ on: false, startFails: true });
+    await expect(startFails.run()).rejects.toThrow(/the walk: start failed/);
+    expect([startFails.calls, startFails.on]).toEqual([['start', 'stop'], false]);
+    const unread = mac({ on: false, readFails: true });
+    await expect(unread.run()).rejects.toThrow(/could not be read/);
+    expect(unread.calls).toEqual([]);
+  });
+
+  test('the independent read is pgrep -x VoiceOver: running, not running, and no answer', () => {
+    const calls = [];
+    const exec = (status) => (file, args) => {
+      calls.push([file, ...args].join(' '));
+      if (status === 0) return '';
+      const e = new Error('exit'); e.status = status; throw e;
+    };
+    expect(voiceOverRunning(exec(0))).toBe(true);
+    expect(voiceOverRunning(exec(1))).toBe(false);
+    expect(() => voiceOverRunning(exec(2))).toThrow(/could not be read/);
+    expect(calls[0]).toBe('/usr/bin/pgrep -x VoiceOver');
   });
 });
