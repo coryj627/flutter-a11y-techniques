@@ -1,5 +1,5 @@
 // How web_tests/vo/v01_colour_contrast_vo.spec.js keeps the Mac's
-// VoiceOver as it found it. V01's own file, copied from V12's (web_tests/vo/v12_vo_state.js on branch v12-detecting-accessibility-settings); no other technique imports it.
+// VoiceOver as it found it. V01's own file, copied from V12's (web_tests/vo/v12_vo_state.js, on main since pull request 221); no other technique imports it.
 //
 // Guidepup's `voiceOverTest` fixture swallows a failed `stop()`, and
 // Guidepup's restart of a VoiceOver that was already running catches its own
