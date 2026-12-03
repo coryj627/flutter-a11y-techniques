@@ -685,6 +685,13 @@ void main() {
     // States, with and without the request: each control's text 4.5:1 or
     // more focused, hovered, pressed by a finger, and held by a mouse, and
     // with the request 7:1 or more; the focused field's edge 3:1 or more.
+    // Each state has its own witness, never the measured text: focus, the
+    // primary focus inside the control; the field hovered, its
+    // InputDecorator's isHovering; the button hovered, its fill (a point
+    // inside its outline, clear of the text) changed from rest; pressed by
+    // a finger, the fill changed from rest (a finger cannot hover); held by
+    // a mouse, the fill changed from the same button only hovered. A press
+    // is measured on the button only: the field has no pressed state.
     for (final (b, hc) in _modes) {
       for (final state in [
         'focused',
@@ -704,22 +711,64 @@ void main() {
             ('v02-good-material-email', 'Email'),
             ('v02-good-material-send', 'Send'),
           ]) {
+            final isButton = id.endsWith('send');
+            if (!isButton && (state == 'pressed' || state.startsWith('held'))) {
+              continue;
+            }
+            // The button's fill: a point inside its outline, left of the
+            // text, in the middle of its height.
+            int fill(_Shot s) {
+              final r = _rect(tester, byId(id));
+              return s.at((r.left + 6 * _dpr).round(), r.center.dy.round());
+            }
+
+            final rest = fill(await _shot(tester));
             TestGesture? held;
             if (state == 'focused') {
               await tabTo(tester, id);
               await tester.pumpAndSettle();
+              final focused = FocusManager.instance.primaryFocus?.context;
+              expect(
+                focused != null &&
+                    find
+                        .descendant(
+                          of: byId(id),
+                          matching: find.byWidget(focused.widget),
+                        )
+                        .evaluate()
+                        .isNotEmpty,
+                isTrue,
+                reason: '$id has the primary focus',
+              );
             }
             if (state == 'hovered') {
               await mouse.moveTo(tester.getCenter(byId(id)));
               await tester.pumpAndSettle();
+              if (isButton) {
+                expect(
+                  fill(await _shot(tester)),
+                  isNot(rest),
+                  reason: 'the hovered button\'s fill changed from rest',
+                );
+              } else {
+                expect(
+                  tester
+                      .widget<InputDecorator>(find.byType(InputDecorator).last)
+                      .isHovering,
+                  isTrue,
+                  reason: 'the field is hovered',
+                );
+              }
             }
             if (state == 'pressed' || state.startsWith('held')) {
               final kind = state == 'pressed'
                   ? PointerDeviceKind.touch
                   : PointerDeviceKind.mouse;
+              var before = rest;
               if (kind == PointerDeviceKind.mouse) {
                 await mouse.moveTo(tester.getCenter(byId(id)));
-                await tester.pump();
+                await tester.pumpAndSettle();
+                before = fill(await _shot(tester));
               }
               held = await tester.startGesture(
                 tester.getCenter(byId(id)),
@@ -728,6 +777,12 @@ void main() {
               for (var i = 0; i < (state == 'pressed' ? 2 : 14); i++) {
                 await tester.pump(const Duration(milliseconds: 150));
               }
+              final from = kind == PointerDeviceKind.mouse ? 'hovered' : 'rest';
+              expect(
+                fill(await _shot(tester)),
+                isNot(before),
+                reason: 'the press: the button\'s fill changed from $from',
+              );
             }
             final s = await _shot(tester);
             final m = _textContrast(s, _rect(tester, _text(label)));

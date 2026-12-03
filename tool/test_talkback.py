@@ -1834,7 +1834,9 @@ class S12WholeUtterances(unittest.TestCase):
 
 class V02WholeUtterances(unittest.TestCase):
     """V02's strict rows are whole-utterance rows ("== A / B" in said()),
-    written from what TalkBack said (docs/evidence/V02/talkback-android.md).
+    predicted from the semantics tree and V01's rows: TalkBack has not been
+    heard on V02 yet (no emulator was running), so they are to be checked
+    against docs/evidence/V02/talkback-android.md when it is recorded.
     V01's class, on V02's rows: each mutation a word match would pass must be
     wrong for every row: speech said twice, an added role, a wrong word, and
     each sibling's label, alone in place of the row's own or before it. The
@@ -1874,17 +1876,144 @@ class V02WholeUtterances(unittest.TestCase):
     def test_the_right_walk_is_right(self):
         self.assertEqual(self.judge({i: self.heard(i) for i in self.rows()}), ("right", []))
 
+    CUT = " (captured of the cut-off speech: "
+
+    @classmethod
+    def read_walks(cls, text):
+        """V02's own reading of a TalkBack transcript in the form
+        strict_report writes it, walk by walk, never mixing two walks (S17's
+        reading, after the first review of its pull request): (result lines,
+        "Walks: N" counts, the listed walks as (n, verdict), the walk
+        sections as n -> {verdict, spoken, cut, problems}, whether a Failures
+        section is there)."""
+        lines = text.splitlines()
+        results = [l for l in lines if l.startswith("Result:")]
+        counts = [int(m.group(1)) for l in lines for m in [re.match(r"^Walks: (\d+)\.", l)] if m]
+        listed = [(int(m.group(1)), m.group(2)) for l in lines
+                  for m in [re.match(r"^- Walk (\d+): (right|wrong|incomplete)\b", l)] if m]
+        sections, current, failures = {}, None, False
+        for line in lines:
+            head = re.match(r"^## Walk (\d+) \((right|wrong|incomplete)\)$", line)
+            if head:
+                n = int(head.group(1))
+                current = (n, {"verdict": head.group(2), "spoken": {}, "cut": {}, "problems": []})
+                if n in sections:
+                    sections[n]["problems"].append(f"walk {n}'s section appears twice")
+                else:
+                    sections[n] = current[1]
+                continue
+            if line.startswith("## "):
+                failures = failures or line == "## Failures"
+                current = None
+                continue
+            row = re.match(r"^\| `([^`]+)` \| (.*) \|$", line)
+            if not row or current is None:
+                continue
+            n, walk = current
+            ident, spoken = row.group(1), row.group(2)
+            if ident in walk["spoken"]:
+                walk["problems"].append(f"walk {n}: {ident} appears twice")
+                continue
+            captured = []
+            if cls.CUT in spoken:
+                spoken, rest = spoken.split(cls.CUT, 1)
+                captured = re.findall(r'"(.*?)"(?: / |\)$)', rest)
+            walk["spoken"][ident] = [] if spoken == "(nothing)" else spoken.split(" / ")
+            if captured:
+                walk["cut"][ident] = captured
+        return results, counts, listed, sections, failures
+
+    def transcript_problems(self, text):
+        """What is wrong with a TalkBack transcript of V02, read walk by
+        walk: exactly one result line, "Result: PASS"; one "Walks: N" line,
+        its N the number of walks listed, numbered 1 to N, at most
+        MAX_WALKS, each with its own section, once, under the verdict it is
+        listed with; no Failures section; the last walk, judged again on its
+        own (judge_walk), right, with every expected row and nothing else;
+        every earlier walk, judged again on its own, incomplete (not right,
+        not wrong). No row is ever taken from another walk."""
+        results, counts, listed, sections, failures = self.read_walks(text)
+        expected = self.rows()
+        problems = []
+        if results != ["Result: PASS"]:
+            problems.append(f"the result lines are {results}, where exactly one \"Result: PASS\" is required")
+        numbers = [n for n, _ in listed]
+        if not listed or numbers != list(range(1, len(listed) + 1)) or len(listed) > tb.MAX_WALKS:
+            problems.append(f"walks listed {numbers}")
+            return problems
+        if counts != [len(listed)]:
+            problems.append(f"\"Walks:\" lines say {counts}, where {len(listed)} walks are listed")
+        if failures:
+            problems.append("a Failures section")
+        if sorted(sections) != numbers:
+            problems.append(f"walk sections {sorted(sections)}, where walks {numbers} are listed")
+        for n, verdict in listed:
+            walk = sections.get(n)
+            if walk is None:
+                continue
+            problems += walk["problems"]
+            if walk["verdict"] != verdict:
+                problems.append(f"walk {n} is listed {verdict} and its section says {walk['verdict']}")
+            extra = [i for i in walk["spoken"] if i not in expected]
+            if extra:
+                problems.append(f"walk {n} has rows that are not V02's: {extra}")
+            judged, reasons = tb.judge_walk(walk["spoken"], expected, walk["cut"], set())
+            want = "right" if n == len(listed) else "incomplete"
+            if verdict != want or judged != want:
+                problems.append(f"walk {n} is listed {verdict} and judges {judged} on its own, where {want} is "
+                                f"required ({'; '.join(reasons) or 'no reasons'})")
+        return problems
+
     def test_the_committed_transcript_is_still_right(self):
-        found = {}
+        if not os.path.exists(self.TRANSCRIPT):
+            self.skipTest("V02's TalkBack transcript is not recorded yet (no emulator was running when V02 "
+                          "was built): python3 tool/talkback.py V02")
         with open(self.TRANSCRIPT) as f:
-            for line in f:
-                m = re.match(r"^\| `(v02-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
-                if m and m.group(1) not in found:
-                    found[m.group(1)] = m.group(2).split(" / ")
-        self.assertEqual(sorted(found), sorted(self.rows()))
-        for ident, fragments in found.items():
-            self.assertEqual(tb.problems(ident, fragments), [], ident)
-        self.assertEqual(tb.judge_walk(found, self.rows()), ("right", []))
+            self.assertEqual(self.transcript_problems(f.read()), [])
+
+    def test_a_transcript_is_judged_walk_by_walk(self):
+        """S17's first review (2026-12-03): a reading that kept the first row
+        of each element across every walk let three incomplete walks, each
+        missing another row, pass together. Each case is a transcript
+        strict_report writes from the expected rows (or one edited from it),
+        named."""
+        expected = self.rows()
+        right = {i: self.heard(i) for i in expected}
+
+        def without(ident):
+            return {k: v for k, v in right.items() if k != ident}
+
+        def tries(*walks):
+            out = []
+            for spoken in walks:
+                verdict, reasons = tb.judge_walk(spoken, expected, {}, set())
+                out.append(tb.Try(spoken, verdict, reasons, {}))
+            return out
+
+        def text(walks):
+            return "\n".join(tb.strict_report(walks)[1])
+
+        wrong = dict(right)
+        wrong[expected[1]] = [self.label(expected[2])]
+        one = text(tries(right))
+        three_incomplete = text(tries(without(expected[0]), without(expected[1]), without(expected[2])))
+        cases = [
+            ("one right walk", one, True),
+            ("an incomplete walk, then a right one", text(tries(without(expected[3]), right)), True),
+            ("three incomplete walks, each missing another row (S17's review's reproduction)", three_incomplete, False),
+            ("the same with its result made a pass", three_incomplete.replace("Result: FAIL", "Result: PASS"), False),
+            ("a failed result with every row right", one.replace("Result: PASS", "Result: FAIL"), False),
+            ("a wrong walk, then a right one", text(tries(wrong, right)), False),
+            ("a right walk, then another", text(tries(right, right)), False),
+            ("no result line", one.replace("Result: PASS", ""), False),
+            ("two result lines", one.replace("Result: PASS", "Result: PASS\nResult: PASS"), False),
+            ("a last walk with a row renamed", one.replace(f"| `{expected[4]}` |", "| `x-removed` |"), False),
+            ("a walk section missing",
+             text(tries(without(expected[3]), right)).split("## Walk 1 (incomplete)")[0], False),
+        ]
+        got = [(what, self.transcript_problems(t) == []) for what, t, _ in cases]
+        self.assertEqual(got, [(what, passes) for what, _, passes in cases])
+        self.assertTrue(any("Result: PASS" in p for p in self.transcript_problems(three_incomplete)))
 
     def walker(self, logs):
         logs = iter(logs)
