@@ -53,7 +53,7 @@ import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoice
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './v03_vo_state.js';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
-  EXPECTED_STOPS, collectWalk, judgeCollectedWalk, positionsText, runWalks, screenStops,
+  EXPECTED_STOPS, collectWalk, judgeCollectedWalk, judgeOptions, positionsText, runWalks, screenStops,
   startText, stopsText, unresolvedText, witnessText,
 } from './v03_vo_walks.js';
 
@@ -123,7 +123,7 @@ for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
       },
       // A failed end witness is wrong for good, and an unresolved read
       // makes the walk incomplete (judgeCollectedWalk).
-      () => judgeCollectedWalk(latest, expected, screenStops(slug)),
+      () => judgeCollectedWalk(latest, expected, screenStops(slug), judgeOptions(slug)),
       {
         log: (walk, stops, judged) => {
           // Every try is logged whole, the screen's own stops and any help

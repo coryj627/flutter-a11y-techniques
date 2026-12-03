@@ -81,9 +81,9 @@ How each applies, as written, with its exceptions:
   every state by V01.
 - **Neither criterion requires a dark mode**, nor that an app follow the
   system's appearance. So `bad-forced-light`, whose section stays light in
-  dark mode with all its text over 4.5:1, fails no criterion: its defect is
-  against R1 of the sources (section 4), and the spec says so ("Fails:
-  none").
+  dark mode with all its text over 4.5:1, fails no criterion: it is
+  not a shown failure of a success criterion; shown because the section ignores the user's appearance (R1 of the sources, section 4; the principal's
+  decision, section 5).
 
 ## 4. Source requirements
 
@@ -169,7 +169,7 @@ register's rows are in
 | `bad-hard-coded` | `good-material`'s lines, the first in `Colors.black87`: in dark mode it is black on the dark page, 1.11:1 | R2, R3 | 1.4.3, all platforms, dark mode |
 | `bad-unresolved` | `good-cupertino` with the line's `CupertinoColors.label` given to a `TextStyle` unresolved: a `Text` draws it in its light value, black, in both modes: 1.13:1 in dark mode | R2, R4 | 1.4.3, all platforms, dark mode |
 | `bad-image` | The upload picture as drawn, black on transparency: 1.13:1 on the dark page | R5 | 1.4.11, all platforms, dark mode |
-| `bad-forced-light` | `good-section-theme`'s section with its theme built with no brightness, which is light: in dark mode it stays light, its text 16.31:1 on it | R1, R6 | none |
+| `bad-forced-light` | `good-section-theme`'s section with its theme built with no brightness, which is light: in dark mode it stays light, its text 16.31:1 on it | R1, R6 | none: not a shown failure of a success criterion; shown because the section ignores the user's appearance |
 | `bad-half-theme` | `bad-forced-light`'s section with `good-section-theme`'s Cupertino tile: in dark mode the tile is drawn for dark mode, its title white on the light section, 1.05:1 ([FL-530](../flutter-limitations.md#fl-530)) | R2, R6 | 1.4.3, all platforms, dark mode |
 
 `bad-half-theme` has `bad-forced-light`'s section, which stays light; its
@@ -180,7 +180,41 @@ which keeps the app's brightness for the section, and with it the tile's.
 
 ### Decisions
 
-None yet; the engineer's questions are in the report to the principal.
+The principal's, in review on 2026-12-03 (the owner may overrule):
+
+1. **No interactive control in an example.** Accepted. The boundaries of
+   Material's controls at the theme's defaults, light and dark, opened in
+   each and changed while the app ran, are in the probe (fixtures m1 to
+   m6, section 7); their every state, in light and dark, is V01's.
+2. **`bad-forced-light` stays**: not a shown failure of a success criterion; shown because the section ignores the user's appearance. **`bad-half-theme` stays**
+   with its one defect, the tile, whose text the section's brightness does
+   not reach (FL-530).
+3. **FL-531 and the launch screens** touch shared files (`web/index.html`,
+   the platform launch screens): no change now; listed in section 8 as a
+   question for the owner.
+4. **The iOS dark skip below iOS 27** is accepted for now, with its stated
+   reason. If V01 finds a way to set dark mode that works on CI's iOS
+   26.5, V03 adopts it and drops the skip.
+5. **A trailing "end of group" in a web VoiceOver walk** is recorded, not
+   judged. S17's sixth web recording read it in Chromium after the last
+   expected stop of two walks of five, at the page's own bounds, not on an
+   element; every example screen's content column (`PageScaffold`,
+   `lib/app/screens.dart`) is one element with `role="group"`, so
+   VoiceOver may announce leaving it at the end of any example. The walk
+   judge (`groupEnd`, then `judgeWalk`, in `web_tests/vo/v03_vo_walks.js`)
+   and the transcript judge accept the expected list followed by exactly
+   one final stop whose phrase is exactly "end of group", only on the
+   examples marked for it (`GROUP_END_EXAMPLES`: all nine, because the web
+   tree spec measures, light and dark, that each example's last element
+   has a `role="group"` ancestor and asserts the marked set is the
+   measured set). With that stop the end witness must read, back, the last
+   expected stop at exactly its recorded position and, forward, "end of
+   group". Still wrong: any other phrase there, "end of group" twice, mid
+   walk, or with the last expected stop missing, on an unmarked example,
+   help text in its place, a lost read after it, and a witness at another
+   position or with another phrase. **What the row no longer proves:**
+   whether VoiceOver announces leaving the group at the end of a screen;
+   a walk with it and one without both pass.
 
 ### Not built
 
@@ -308,12 +342,12 @@ for on the page's colour, then on the screen settling.
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Good, light and dark: the four guidelines. Every example at 200% text on 320 by 640: no overflow, no text at its line limit, none taller than its box, none past the screen. Each example's nodes after the "Example" heading, in order, in light and in dark: one node each with its identifier and its text, the picture an image and nothing else, no node a button or with a tap. Pixels, in the four ways: `good-material` both lines 4.5:1 or more; `bad-hard-coded` the first line under 4.5:1 and over 1:1 in dark, 4.5:1 or more in light, its colour `Colors.black87` laid over the page in both, the second line 4.5:1 or more in both; `good-cupertino` the tile's title and the line 4.5:1 or more; `bad-unresolved` the line black, under 4.5:1 in dark, 4.5:1 or more in light, the tile 4.5:1 or more in both; `good-tinted-image` the picture 3:1 or more, the file name 4.5:1 or more; `bad-image` the picture black, under 3:1 in dark, 3:1 or more in light; `good-section-theme` the section dark only in dark mode, its text and tile 4.5:1 or more on it; `bad-forced-light` the section light in both, its text 4.5:1 or more on it; `bad-half-theme` the section light in both, the tile's title white and under 4.5:1 on it in dark, 4.5:1 or more in light, its text 4.5:1 or more. FL-530 on its own in the app's themes: a dark `Theme` in light mode, with and without `cupertinoOverrideTheme`, and a light `Theme` in dark mode: the Material theme is the section's and the tile's Cupertino brightness the outer one, its title under 4.5:1; with a `CupertinoTheme(data: MaterialBasedCupertinoThemeData(materialTheme:))` round the tile, the tile's brightness is the section's and its title 4.5:1 or more |
-| L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the solid colour, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases), and the committed transcript re-judged from its rows (section 7) |
-| L3 Android | Each example's nodes in light and dark: their identifiers in order, each name, the class (`android.view.View`, the picture `android.widget.ImageView`), none clickable. The same pixel assertions as L1, in the four ways, on `UiAutomation.takeScreenshot`, by `cmd uimode night` from the test's shell (read first, each change asserted to have taken, put back and asserted, whatever happens). TalkBack walked in light mode, set and put back. Run at the emulator's own size, and at 320 by 640 at 160 dpi with the three animation scales at 0 as CI's runner sets them |
+| L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the solid colour, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases, and the "end of group" cases of decision 5); each example's last element inside a `role="group"` element, light and dark, the measured set equal to `GROUP_END_EXAMPLES`; and the committed transcript re-judged from its rows (section 7) |
+| L3 Android | Each example's nodes in light and dark: their identifiers in order, each name, the class (`android.view.View`, the picture `android.widget.ImageView`), none clickable. The same pixel assertions as L1, in the four ways, on `UiAutomation.takeScreenshot` (each bitmap recycled once its pixels are copied), by `cmd uimode night` from the test's shell (read first, each change asserted to have taken, put back and asserted, whatever happens). TalkBack walked in light mode, set and put back. Run at the emulator's own size, and at 320 by 640 at 160 dpi with the three animation scales at 0 as CI's runner sets them |
 | L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown). Dark is measured only once the page shows it: if it does not, the test fails on iOS 27 and later and is skipped below 27, with that reason, after what it measured in light (`expectDark`): on CI's iOS 26.5 simulator the dark appearance did not take for V01's tests. So on CI's iOS the dark and turned-dark readings may not be made, and the spec says so (section 7) |
 | L4 TalkBack | Each part of each example in turn, light mode, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`) |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V03VoiceOverState, V12's copied); light mode, set and put back; every utterance from the top of the screen to its end (V03Walk, S16's walk copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
-| L4 VoiceOver web | S12's walk and judge as the S08 to S12 judge update has them on main (pull request 222: S16's walk with the positions row, the "/" escape, the help message in both wordings and as the end witness's move back; `web_tests/vo/v03_vo_walks.js`), inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged; the transcript re-judged by the tree spec from its rows, and its one result line required to be a pass of all 18 browser and example pairs (`resultProblems`: a recording whose walks completed and whose VoiceOver cleanup failed is written "Result: FAIL" by the tool and fails) |
+| L4 VoiceOver web | S12's walk and judge as the S08 to S12 judge update has them on main (pull request 222: S16's walk with the positions row, the "/" escape, the help message in both wordings and as the end witness's move back; `web_tests/vo/v03_vo_walks.js`), inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged, but for one trailing "end of group" with its witness on the examples whose last element the tree spec shows inside a group (decision 5: recorded, not judged); the transcript re-judged by the tree spec from its rows, and its one result line required to be a pass of all 18 browser and example pairs (`resultProblems`: a recording whose walks completed and whose VoiceOver cleanup failed is written "Result: FAIL" by the tool and fails) |
 
 A colour is drawn, not spoken: the screen-reader layers record that each
 bad example reads as its good counterpart. They are walked in light mode;
@@ -485,9 +519,10 @@ high-contrast themes (V02); the web VoiceOver recording (the principal's).
   on iOS not measured" may be this state. After a boot, `XCUIDevice.appearance`
   reached the running app (`platformBrightness` dark and back, the probe's
   live fixtures, `ios_log.txt`).
-- **The principal, for the shared files**: `web/index.html` has no
-  `color-scheme` and no background (FL-531); the Android and iOS launch
-  screens of the template are white in dark mode (read in the source). A
-  change to any of them is a change to every technique's app.
+- **A question for the owner, on shared files** (the principal's decision
+  3): `web/index.html` has no `color-scheme` and no background (FL-531);
+  the Android and iOS launch screens of the template are white in dark
+  mode (read in the source). A change to any of them is a change to every
+  technique's app, and none is made here.
 - **Wave 8, navigation**: `SystemUiOverlayStyle`, which `MaterialApp` sets
   for the status bar by the theme's brightness: not measured.

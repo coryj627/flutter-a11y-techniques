@@ -268,7 +268,9 @@ class BadImage extends StatelessWidget {
 
 // #region bad-forced-light
 /// `good-section-theme`'s section with its theme built with no brightness,
-/// which is light.
+/// which is light. This is not a shown failure of a success criterion
+/// (its text keeps its contrast); it is shown because the section ignores
+/// the user's appearance.
 class BadForcedLight extends StatelessWidget {
   const BadForcedLight({super.key});
 
