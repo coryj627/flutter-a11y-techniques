@@ -7,8 +7,8 @@
 // judge update, pull request 222: S16's walk with the positions row and
 // the "/" escape), with V03's screens (v03_vo_walks.js, itself a copy of
 // s12_vo_walks.js), inside V12's VoiceOver state fixture (V12's
-// v12_accessibility_settings_vo.spec.js and v12_vo_state.js on branch
-// origin/v12-detecting-accessibility-settings, copied as v03_vo_state.js).
+// v12_accessibility_settings_vo.spec.js and v12_vo_state.js, on main since
+// pull request 221, copied as v03_vo_state.js).
 //
 // No test in this file is retried by the runner. The shared config retries
 // a failed test twice, and a retry that passes makes the run pass, so a wrong
