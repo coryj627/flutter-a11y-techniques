@@ -54,8 +54,8 @@
 //
 // V01 does not use Guidepup's `voiceOverTest` fixture as it is: it swallows a
 // failed `stop()`. This fixture, copied from V12's
-// (web_tests/vo/v12_accessibility_settings_vo.spec.js on branch
-// v12-detecting-accessibility-settings), does what that one does (the same
+// (web_tests/vo/v12_accessibility_settings_vo.spec.js, on main since pull
+// request 221), does what that one does (the same
 // start options, the same `navigateToWebContent`, from @guidepup/playwright's
 // lib/voiceOverTest.js, read) inside withVoiceOverState (v01_vo_state.js),
 // which reads the Mac's VoiceOver state with `pgrep -x VoiceOver` before it

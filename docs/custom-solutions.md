@@ -102,9 +102,10 @@ example is added without a decision.
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
+| [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 150 | 51 | 13 | 86 |
+| All | 152 | 51 | 13 | 88 |
 
 ## C01 Button
 
@@ -542,6 +543,20 @@ defaults, or with its own documented colour parameters; nothing is built.
 | `good-cupertino` | Nothing: `placeholderStyle`, `decoration`, and `pressedOpacity` with colours from `CupertinoColors.systemGrey`'s high-contrast variants | `CupertinoTextField`, `CupertinoButton` | A faint placeholder ([FL-510](flutter-limitations.md#fl-510)), a faint edge ([FL-511](flutter-limitations.md#fl-511)), text faded while pressed ([FL-514](flutter-limitations.md#fl-514)), each filled with the widget's own parameter | R1 to R4, R7: iOS SwiftUI: Contrast, Understanding 1.4.3, Understanding 1.4.11 | not custom |
 | `good-caption` | Nothing: `GridTileBar(backgroundColor:)` | `GridTile`, `GridTileBar` | A caption with no background ([FL-512](flutter-limitations.md#fl-512)) | R1, R5: iOS SwiftUI: Contrast, F83, Understanding 1.4.11 | not custom |
 | `good-selection` | Nothing: `RadioListTile` in a `RadioGroup`, under a `Theme` with `splashFactory: NoSplash.splashFactory` | `RadioListTile` | Text under 4.5:1 while a mouse button is held on the web ([FL-515](flutter-limitations.md#fl-515)), filled with the theme's own parameter | R6, R7: Understanding 1.4.1, Understanding 1.4.3 | not custom |
+## V12 Detecting accessibility settings
+
+Nothing flagged. Each good example reads a setting through the framework's
+documented API, as its documentation says to: `MediaQuery`'s `...Of`
+methods, and for the one flag `MediaQueryData` does not carry,
+`AccessibilityFeatures.reduceMotion`, read again from
+`WidgetsBindingObserver.didChangeAccessibilityFeatures`. Nothing with a role,
+a state, focus, keys, or an announcement is built; the lines are plain
+text.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-media-query` | Nothing: each setting read with `MediaQuery.boldTextOf` and the other `...Of` methods, shown as text | `MediaQuery` | none | R1, R2, R3: iOS Accessibility Detection, Flutter API: MediaQuery | not custom |
+| `good-motion` | Nothing built: `MediaQuery.disableAnimationsOf` or `AccessibilityFeatures.reduceMotion`, read again when `WidgetsBindingObserver.didChangeAccessibilityFeatures` is called, as the framework's own `CupertinoMenuAnchor` reads both | `MediaQuery`, `WidgetsBindingObserver` | `MediaQueryData` has no `reduceMotion`, and iOS's Reduce Motion never sets `disableAnimations` ([FL-502](flutter-limitations.md#fl-502)) | R2, R3, R4: iOS Accessibility Detection, Flutter API: AccessibilityFeatures, WidgetsBindingObserver | not custom |
 
 ## V13 Minimum touch target size
 
