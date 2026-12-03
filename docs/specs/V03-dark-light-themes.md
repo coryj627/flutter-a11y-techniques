@@ -512,6 +512,17 @@ its raw output, and the analyser.
   again with the Settings witness of decision 4, passed, all 25 tests,
   no skip; its 52 logged figures are the same as on 27.0, to the second
   decimal place (`ios_tests_27.2.txt`, `ios_tests.txt`).
+- **Android again** (2026-12-03, the same Android 17 emulator,
+  1080 by 2424 at 420 dpi, night mode no, no settings overrides), after
+  the screenshots taken in polling loops came to be recycled (section 6):
+  `python3 tool/evidence.py V03 --only android,talkback` passed, the
+  TalkBack walk reading every row as before on its first walk; the suite
+  then passed at the emulator's own size and at 320 by 640 at 160 dpi with
+  the three animation scales at 0, every logged figure the same as on
+  2026-11-28, and the size, density, scales and night mode read back as
+  before (`android_tests_native.txt`,
+  `android_tests_320x640_animations_off.txt`,
+  `android_runs_2026-12-03_state.txt`).
 - **The web VoiceOver recording** (recorded 2026-12-03 by the principal,
   `python3 tool/voiceover_web.py V03`, macOS 27.2.1, Playwright 1.65.0,
   Guidepup 0.40.0; `docs/evidence/V03/voiceover-web.md`): "Result: PASS
