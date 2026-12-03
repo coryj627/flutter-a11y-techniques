@@ -18,8 +18,11 @@ WEB_VO_SPEC = "v02_high_contrast_vo.spec.js"
 # said()): the row's utterances must be exactly these, in this order, and
 # nothing else; TalkBack's usage hint "Double-tap to activate" is allowed
 # once at the end. A field's own hint is not that one, so it is written into
-# the row as heard. Written from what TalkBack said in the first walk
-# (docs/evidence/probes/v02/talkback-android-round1.md.txt).
+# the row as heard. Predicted first from the semantics tree; the first walk
+# (2026-12-03, docs/evidence/probes/v02/talkback-round1-fail.md.txt) heard
+# every row as predicted but the field in error, which TalkBack reads as
+# its name with the error, a comma, an utterance of white space, the error
+# again, the role and the hint: that row is written from it.
 _FIELD_HINT = "Double-tap to edit text. Actions available, use Tap with 3 fingers to view"
 
 
@@ -47,7 +50,7 @@ TALKBACK_EXPECT = {
     **_form("good-material", _field("Email")),
     "v02-good-cupertino-email": _field("Email Required"),
     **_form("bad-ignores-preference", _field("Email")),
-    **_form("bad-hovered-error", _field("Email, Not valid")),
+    **_form("bad-hovered-error", _whole("Email Not valid,", "", "Not valid", "Edit box", _FIELD_HINT)),
     "v02-bad-no-contrast-variant-email": _field("Email Required"),
 }
 
