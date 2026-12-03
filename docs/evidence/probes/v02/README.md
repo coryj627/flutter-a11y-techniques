@@ -67,7 +67,7 @@ app.
   level, 0.5 (`android_probe.txt`). Every setting read before and put
   back.
 - **iOS**: `ios_probe.sh.txt` running `ProbeV02UITests.swift.txt` under the
-  device lock, the iPhone 17 simulator, iOS 27.0: the same fixtures with
+  device lock, the iPhone 17 simulator, iOS 27.0 (2026-11-28): the same fixtures with
   Increase Contrast disabled and enabled (`xcrun simctl ui booted
   increase_contrast`, read back) and the appearance light and dark
   (`XCUIDevice.appearance`); `/r/m2` with Increase Contrast turned on and

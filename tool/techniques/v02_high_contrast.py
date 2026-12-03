@@ -47,7 +47,7 @@ TALKBACK_EXPECT = {
     **_form("good-material", _field("Email")),
     "v02-good-cupertino-email": _field("Email Required"),
     **_form("bad-ignores-preference", _field("Email")),
-    **_form("bad-hovered-error", _field("Email, Enter an email address")),
+    **_form("bad-hovered-error", _field("Email, Not valid")),
     "v02-bad-no-contrast-variant-email": _field("Email Required"),
 }
 
@@ -113,7 +113,7 @@ VOICEOVER_WEB_METHOD = (
     "its aria-label and a placeholder attribute when VoiceOver's cursor gives it focus "
     "(docs/evidence/probes/v02/fields_web.txt), so each field is one stop judged by a pattern: "
     "`^Email( Required){0,2} edit text$` for the four fields with a hint or a placeholder, and "
-    "`^Email( Required)? Enter an email address( Required)? edit text$` for bad-hovered-error's "
+    "`^Email( Required)? Not valid( Required)? edit text$` for bad-hovered-error's "
     "field in error; how many times \"Required\" is read is recorded, not judged; such a field "
     "read again in a form of a field pattern at exactly its position is that stop read again, not "
     "a second stop: it stays in the walk's row and its position is written \"re-read <bounds>\" "
@@ -122,7 +122,13 @@ VOICEOVER_WEB_METHOD = (
     "another form of that stop, at exactly its recorded position; the move back must still "
     "freshly read the stop before the last, not empty, at another position, and may read it in "
     "its other field form only when that stop is a field, at exactly its recorded position. "
-    "Every other stop is judged exactly, with no such leniency. No runner retries. The browser's "
+    "Every other stop is judged exactly, with no such leniency. By the principal's decision of "
+    "2026-12-03 (S17's rule), one final \"end of group\" after the last expected stop, on an example "
+    "whose last element the tree spec measures to be inside a group (all five), is recorded and not "
+    "judged, with its own end witness: the move back reads the last expected stop at exactly its "
+    "recorded position and the move forward \"end of group\"; it anywhere else, twice, or with the "
+    "last expected stop missing is wrong. The transcript must have exactly one "
+    "result line, a pass counting one passed test for every browser and example. No runner retries. The browser's "
     "colour scheme and its forced colours are Playwright's defaults, light and none, so the "
     "request for more contrast is off. VoiceOver's last phrase is text: a colour is not in it, "
     "so what is judged is the words and the stops, not the contrast"

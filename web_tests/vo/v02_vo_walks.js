@@ -16,9 +16,10 @@
 // element changes when VoiceOver's cursor gives it DOM focus
 // (docs/evidence/probes/v02/fields_web.txt): good-material's and
 // bad-ignores-preference's input has aria-label "Email" at rest and "Email\nRequired"
-// with placeholder "Required" when focused; bad-hovered-error's "Email\nEnter an
-// email address" at rest and "Email\nRequired\nEnter an email address" with
-// placeholder "Required" when focused; each Cupertino field "Email\nRequired" at
+// with placeholder "Required" when focused; bad-hovered-error's "Email\n<its
+// error>" at rest and "Email\nRequired\n<its error>" with placeholder
+// "Required" when focused (measured with the error "Enter an email address",
+// which became "Not valid" after iOS VoiceOver read the longer one twice); each Cupertino field "Email\nRequired" at
 // rest and the same with placeholder "Required" when focused. V01's first
 // recording read such a field in more than one form by focus, once both forms
 // at the same position. So, for the fields only:
@@ -27,7 +28,7 @@
 //   (fieldWithHint) and judged by its own pattern, one stop:
 //   FIELD_PATTERN, `^Email( Required){0,2} edit text$`, V01's, for the four
 //   fields with a hint or a placeholder, and ERROR_FIELD_PATTERN,
-//   `^Email( Required)? Enter an email address( Required)? edit text$`, for
+//   `^Email( Required)? Not valid( Required)? edit text$`, for
 //   bad-hovered-error's field, whose error is in its name in every form;
 // - a reading in a form of a field pattern at exactly the position of the
 //   stop before it, when that stop was read in such a form, is that stop
@@ -114,12 +115,12 @@ export const FIELD_PATTERN = /^Email( Required){0,2} edit text$/;
 
 /**
  * How bad-hovered-error's field may be read: its name with its error in it
- * in every form (aria-label "Email\nEnter an email address" at rest,
- * "Email\nRequired\nEnter an email address" with placeholder "Required" when
+ * in every form (aria-label "Email\nNot valid" at rest,
+ * "Email\nRequired\nNot valid" with placeholder "Required" when
  * focused), "Required" none, once or twice, then "edit text". Not recorded
  * yet: written from the field's element, not from a reading.
  */
-export const ERROR_FIELD_PATTERN = /^Email( Required)? Enter an email address( Required)? edit text$/;
+export const ERROR_FIELD_PATTERN = /^Email( Required)? Not valid( Required)? edit text$/;
 
 /** Every field pattern. */
 export const FIELD_PATTERNS = [FIELD_PATTERN, ERROR_FIELD_PATTERN];
@@ -182,7 +183,7 @@ export const stopLabel = (entry) => (isFieldWithHint(entry)
 // sample is the form V01's recording read for the same kind of field.
 const MATERIAL_FIELD = fieldWithHint('Email Required Required edit text');
 const CUPERTINO_FIELD = fieldWithHint('Email Required edit text');
-const ERROR_FIELD = fieldWithHint('Email Enter an email address edit text', ERROR_FIELD_PATTERN);
+const ERROR_FIELD = fieldWithHint('Email Not valid edit text', ERROR_FIELD_PATTERN);
 const form = (field) => ['We reply within two days.', field, 'Send button'];
 
 export const EXPECTED_STOPS = {
@@ -405,6 +406,63 @@ export async function runWalks(walkOnce, judge, { tries = 3, log = () => {} } = 
   return { ...judged, walks: tries };
 }
 
+/**
+ * VoiceOver's announcement as its cursor leaves a group, "end of group".
+ * S17's sixth web recording (2026-12-03) read it in Chromium after the
+ * last expected stop of two examples, at the page's own bounds, not on an
+ * element; none of its earlier recordings had it. The principal's decision
+ * of 2026-12-03, for every technique's example screens: it is VoiceOver's
+ * own announcement and varies between recordings, so it is recorded and
+ * not judged, on the examples whose last element is inside a group on the
+ * web (GROUP_END_EXAMPLES). S17's rule (s17_vo_walks.js on its branch,
+ * read, not imported).
+ */
+export const END_OF_GROUP = 'end of group';
+
+/**
+ * The examples whose last element is inside a `role="group"` element on the
+ * web: all five. Every example screen's content is one group (the screen's
+ * column, PageScaffold in lib/app/screens.dart), and each example's last
+ * element (the button "Send", or a Cupertino field) is inside it, as the
+ * web tree spec measures ("the last element of each example marked for
+ * "end of group" is inside a group").
+ */
+export const GROUP_END_EXAMPLES = new Set([
+  'good-material', 'good-cupertino', 'bad-ignores-preference', 'bad-hovered-error', 'bad-no-contrast-variant',
+]);
+
+/** The options judgeCollectedWalk takes for example `slug`. */
+export const judgeOptions = (slug) => ({ endOfGroup: GROUP_END_EXAMPLES.has(slug) });
+
+/**
+ * A trailing "end of group" taken off a walk, by S17's rule: on an example
+ * marked for it (`endOfGroup`), the walk's last stop exactly "end of group"
+ * straight after a stop that is the screen's last expected one (`whole`,
+ * wholeScreen), with no unresolved read or re-read after it, and the end
+ * witness reading, back, the last expected stop, its phrase exactly, at
+ * exactly its recorded position, and, forward, "end of group" at its own.
+ * Returns null where the walk does not end so (it is then judged as it
+ * is, so "end of group" anywhere else, or on an unmarked example, is a
+ * stop, and wrong); `{ wrong }` where it ends so and the rest does not
+ * hold; otherwise the stops and positions without it.
+ */
+export function takeGroupEnd({ endOfGroup = false } = {}, stops, positions, gaps, rereads, witness, whole) {
+  const n = stops.length;
+  if (!endOfGroup || n < 2 || stops[n - 1] !== END_OF_GROUP || stops[n - 2] === END_OF_GROUP) return null;
+  if (!matchesStop(stops[n - 2], whole[whole.length - 1])) return null;
+  if (gaps.some((after) => after >= n) || rereads.some((r) => r.after >= n)) {
+    return { wrong: `a lost read or a re-read after "${END_OF_GROUP}"` };
+  }
+  if (!Array.isArray(positions) || positions.length !== n || !witness
+    || witness.back.phrase !== stops[n - 2] || witness.back.position !== positions[n - 2]
+    || witness.forward.phrase !== END_OF_GROUP || witness.forward.position !== positions[n - 1]) {
+    return {
+      wrong: `the end witness after "${END_OF_GROUP}" did not read "${stops[n - 2]}" back at ${positions?.[n - 2]} and "${END_OF_GROUP}" forward at ${positions?.[n - 1]}`,
+    };
+  }
+  return { stops: stops.slice(0, -1), positions: positions.slice(0, -1) };
+}
+
 /** How the VoiceOver spec logs an empty phrase, and a walk with no stops. */
 export const EMPTY_STOP = '(empty)';
 export const NO_STOPS = '(nothing)';
@@ -450,6 +508,8 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * the end witness's move forward at the last stop's recorded position and
  * its move back elsewhere:
  *
+ * - exactly one result line, a pass for every browser and example
+ *   (resultProblems);
  * - every table row must be one of the five kinds, in a known browser's
  *   section; a malformed one, or one outside a browser's section, is a
  *   problem; a section for an unknown browser is a problem;
@@ -497,8 +557,34 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * witnessBackHolds and witnessForwardHolds with the row's whole screen, as
  * collectWalk judged it; with no usable positions row, by S16's rule only.
  */
+/**
+ * The one result line a passing transcript has, as tool/voiceover_web.py
+ * writes it: "Result: PASS (<n> passed (<time>))", Playwright's summary,
+ * with <n> one test for every browser and example (BROWSERS by
+ * TRANSCRIPT_ROWS) and nothing failed, flaky, or skipped. The
+ * coordinator's rule of 2026-11-28: a recording whose walks completed but
+ * whose VoiceOver cleanup failed is written "Result: FAIL" and must not
+ * pass.
+ */
+export const RESULT_LINE = /^Result: (PASS|FAIL)\b.*$/;
+export const expectedPasses = () => BROWSERS.length * Object.keys(TRANSCRIPT_ROWS).length;
+export const passResult = (time = '2.0m') => `Result: PASS (${expectedPasses()} passed (${time}))`;
+const PASS_RESULT = /^Result: PASS \((\d+) passed \(\d+(?:\.\d+)?(?:ms|s|m|h)\)\)$/;
+
+/** The problems with a transcript's result line: there must be exactly one, a pass for every pair. */
+export function resultProblems(text) {
+  const lines = text.split('\n').filter((l) => /^Result:/.test(l));
+  if (lines.length !== 1) return [`${lines.length} result lines, where exactly one is needed`];
+  const pass = PASS_RESULT.exec(lines[0]);
+  if (!pass) return [`the result line is not a pass of the form tool/voiceover_web.py writes: "${lines[0]}"`];
+  if (Number(pass[1]) !== expectedPasses()) {
+    return [`the result line counts ${pass[1]} passed, where ${expectedPasses()} browser and example pairs are recorded`];
+  }
+  return [];
+}
+
 export function judgeTranscript(text) {
-  const problems = [];
+  const problems = [...resultProblems(text)];
   const walks = new Map(); // "browser row" -> Map(n -> { stops, was })
   const ends = new Map(); // "browser row n" -> the end witness
   const unresolvedRows = new Map(); // "browser row n" -> "none" or the reads
@@ -659,6 +745,22 @@ export function judgeTranscript(text) {
         // readings at different positions).
         const end = ends.get(`${key} ${n}`);
         ends.delete(`${key} ${n}`);
+        // A trailing "end of group" on a marked example: taken off, with its
+        // own witness rule (takeGroupEnd), before the walk is judged.
+        const groupEnd = takeGroupEnd(judgeOptions(slug), stops, positions, gaps, rereads,
+          end && { back: { phrase: end.back, position: end.backAt }, forward: { phrase: end.forward, position: end.forwardAt } }, all);
+        if (groupEnd?.wrong) problems.push(`${key}: walk ${n}: ${groupEnd.wrong}`);
+        if (groupEnd && !groupEnd.wrong) {
+          const judgedEnd = judgeWalk(groupEnd.stops, true, expected, screen, groupEnd.positions, gaps, rereads).verdict;
+          if (last && (was !== 'complete' || judgedEnd !== 'complete')) {
+            problems.push(`${key}: the last walk, ${n}, was recorded ${was} and judges ${judgedEnd}`);
+          }
+          if (!last && (was !== 'incomplete' || judgedEnd !== 'incomplete')) {
+            problems.push(`${key}: walk ${n}, before the last, was recorded ${was} and judges ${judgedEnd}`);
+          }
+          continue;
+        }
+        if (groupEnd?.wrong) continue;
         const before = stops[stops.length - 2];
         const lastStop = stops[stops.length - 1];
         // The move back and the move forward are judged by
@@ -916,10 +1018,15 @@ export function witnessBackHolds(back, stops, positions, whole = undefined) {
  * judgeWalk on its stops, positions, whether it reached its end, its
  * unresolved reads as gaps, and its re-reads.
  */
-export function judgeCollectedWalk(walk, expected, screen) {
+export function judgeCollectedWalk(walk, expected, screen, options = {}) {
   if (walk.problem) return { verdict: 'wrong', reason: walk.problem };
-  return judgeWalk(walk.stops, walk.reachedEnd, expected, screen, walk.positions, walk.unresolved.map((u) => u.after),
-    walk.rereads ?? []);
+  const gaps = walk.unresolved.map((u) => u.after);
+  const rereads = walk.rereads ?? [];
+  const end = takeGroupEnd(options, walk.stops, walk.positions, gaps, rereads, walk.witness, wholeScreen(expected, screen));
+  if (end?.wrong) return { verdict: 'wrong', reason: end.wrong };
+  const judged = judgeWalk(end ? end.stops : walk.stops, walk.reachedEnd, expected, screen, end ? end.positions : walk.positions,
+    gaps, rereads);
+  return end ? { ...judged, reason: `${judged.reason}; then "${END_OF_GROUP}", recorded, not judged` } : judged;
 }
 
 /**

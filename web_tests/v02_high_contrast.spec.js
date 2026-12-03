@@ -36,9 +36,9 @@ import { test, expect } from '@playwright/test';
 import { voiceOverRunning, withVoiceOverState } from './vo/v02_vo_state.js';
 import { byId, technique } from './support/techniques.js';
 import {
-  BROWSERS, ERROR_FIELD_PATTERN, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
-  VO_HELP, collectWalk, endRow, fieldForm, helpRole, isFieldWithHint, isMarkedField, judgeCollectedWalk, judgeExampleWalk,
-  judgeTranscript, judgeWalk, matchesStop, positionsOf, positionsRow, readingOf, rereadAt, runWalks, screenStops,
+  BROWSERS, END_OF_GROUP, ERROR_FIELD_PATTERN, GROUP_END_EXAMPLES, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
+  VO_HELP, collectWalk, expectedPasses, passResult, endRow, fieldForm, helpRole, isFieldWithHint, isMarkedField, judgeCollectedWalk, judgeExampleWalk,
+  judgeOptions, judgeTranscript, judgeWalk, matchesStop, takeGroupEnd, positionsOf, positionsRow, readingOf, rereadAt, runWalks, screenStops,
   splitReadings, spokenRole, spokenText, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkLogLines,
   walkReadings, wholeScreen, witnessBackHolds, witnessForwardHolds,
 } from './vo/v02_vo_walks.js';
@@ -184,10 +184,40 @@ function textContrast(s, box) {
       if (q < lowest) { lowest = q; under = c; }
     }
   }
+  // Pixels of the text's colour whose four neighbours are that colour too:
+  // the inside of a stroke, a solid area. On CI's Linux the glyphs are
+  // anti-aliased otherwise than on the Mac (the coordinator, 2026-11-28),
+  // so a text is judged by a threshold only where its strokes have such a
+  // solid inside (judgedText).
+  let solid = 0;
+  for (let x = l + 1; x < r; x++) {
+    for (let y = t + 1; y < b; y++) {
+      if (s.at(x, y) === colour && s.at(x - 1, y) === colour && s.at(x + 1, y) === colour
+        && s.at(x, y - 1) === colour && s.at(x, y + 1) === colour) solid++;
+    }
+  }
   return {
-    colour, lowest, under, textPixels, core: most,
-    text: `text ${hex(colour)}, lowest ${lowest.toFixed(2)}:1 over ${hex(under)} (${most} of ${textPixels} pixels the text colour)`,
+    colour, lowest, under, textPixels, core: most, solid,
+    text: `text ${hex(colour)}, lowest ${lowest.toFixed(2)}:1 over ${hex(under)} (${most} of ${textPixels} pixels the text colour, ${solid} solid)`,
   };
+}
+
+/**
+ * Whether a text's measure rests on a solid area: at least SOLID_PIXELS
+ * pixels of its colour inside its strokes. A ratio or a colour read only
+ * from anti-aliased glyph pixels differs between the Mac and CI's Linux,
+ * so it is logged and not judged (the coordinator's rule of 2026-11-28).
+ */
+const SOLID_PIXELS = 6;
+const judgedText = (m) => m.solid >= SOLID_PIXELS;
+
+/** Expects a text's ratio to be `min` or more, where it is judged; logs it otherwise. */
+function expectTextMin(m, min, what) {
+  if (!judgedText(m)) {
+    console.log(`V02 web not judged (no solid stroke): ${what}: ${m.text}`);
+    return;
+  }
+  expect(m.lowest, `${what}: ${m.text}`).toBeGreaterThanOrEqual(min);
 }
 
 /** The commonest colour of `region` (pixels, right and bottom excluded). */
@@ -480,7 +510,7 @@ async function measure(page, slug, mode, tag) {
     edges['field edge'] = edge(s, (field.left - 2) * DPR, field.cy * DPR, 1, 0, 6 * DPR);
   }
   for (const [k, e] of Object.entries(edges)) expect(hex(e.start), `${tag} ${k}: the walk begins on the page (${e.text})`).toBe(hex(PAGE[mode]));
-  const m = { texts, edges, colours: [...Object.values(texts).map((t) => t.colour), ...Object.values(edges).map((e) => e.edge)] };
+  const m = { texts, edges };
   console.log(`V02 web ${tag}: ${Object.entries(texts).map(([k, t]) => `"${k}" ${t.text}`).join('; ')}; ${Object.entries(edges).map(([k, e]) => `${k} ${e.text}`).join('; ')}`);
   return m;
 }
@@ -491,10 +521,18 @@ async function measured(page, slug, mode, forced) {
   return measure(page, slug, mode, `${slug} ${mode} forced=${forced}`);
 }
 
-/** The largest difference, in any channel, between two lists of colours of one example. */
+/**
+ * The largest difference, in any channel, between two measures of one
+ * example: every edge, and every text judged in both (a solid stroke in
+ * each, judgedText); an edge is a solid line three pixels wide or more.
+ */
 const changedBy = (a, b) => {
-  expect(a.length, 'as many colours measured').toBe(b.length);
-  return Math.max(0, ...a.map((c, i) => diff(c, b[i])));
+  const pairs = [
+    ...Object.keys(a.texts).filter((k) => judgedText(a.texts[k]) && judgedText(b.texts[k])).map((k) => [a.texts[k].colour, b.texts[k].colour]),
+    ...Object.keys(a.edges).map((k) => [a.edges[k].edge, b.edges[k].edge]),
+  ];
+  expect(pairs.length, 'something solid to compare').toBeGreaterThan(0);
+  return Math.max(0, ...pairs.map(([x, y]) => diff(x, y)));
 };
 
 // --- Tests --------------------------------------------------------------
@@ -522,7 +560,7 @@ test.describe('the measure', () => {
 test.describe('roles and names in Chromium\'s accessibility tree, with and without forced colours', () => {
   test.afterEach(async ({ page }) => restore(page));
   const NAMES = {
-    'good-material': 'Email', 'bad-ignores-preference': 'Email', 'bad-hovered-error': 'Email Enter an email address',
+    'good-material': 'Email', 'bad-ignores-preference': 'Email', 'bad-hovered-error': 'Email Not valid',
     'good-cupertino': 'Email Required', 'bad-no-contrast-variant': 'Email Required',
   };
   for (const forced of ['none', 'active']) {
@@ -561,18 +599,22 @@ for (const mode of MODES) {
       test(`${slug}: without them every text 4.5:1 or more and every edge 3:1 or more; with them every text 7:1 or more, none weaker, every edge 3:1 or more and changed`, async ({ page }) => {
         const off = await measured(page, slug, mode, 'none');
         const on = await measured(page, slug, mode, 'active');
-        for (const [k, t] of Object.entries(off.texts)) expect(t.lowest, `1.4.3: ${slug} ${k}: ${t.text}`).toBeGreaterThanOrEqual(4.5);
+        for (const [k, t] of Object.entries(off.texts)) expectTextMin(t, 4.5, `1.4.3: ${slug} ${k}`);
         for (const [k, e] of Object.entries(off.edges)) expect(e.outside, `1.4.11: ${slug} ${k}: ${e.text}`).toBeGreaterThanOrEqual(3);
         for (const [k, t] of Object.entries(on.texts)) {
-          expect(t.lowest, `7:1: ${slug} ${k}: ${t.text}`).toBeGreaterThanOrEqual(7);
-          expect(t.lowest, `${slug} ${k}: no weaker`).toBeGreaterThanOrEqual(off.texts[k].lowest - 0.05);
+          expectTextMin(t, 7, `7:1: ${slug} ${k}`);
+          if (judgedText(t) && judgedText(off.texts[k])) {
+            expect(t.lowest, `${slug} ${k}: no weaker`).toBeGreaterThanOrEqual(off.texts[k].lowest - 0.05);
+          }
         }
         for (const [k, e] of Object.entries(on.edges)) {
           expect(e.outside, `1.4.11: ${slug} ${k}: ${e.text}`).toBeGreaterThanOrEqual(3);
           expect(diff(e.edge, off.edges[k].edge), `${slug} ${k} changed`).toBeGreaterThan(2);
         }
         for (const k of slug === 'good-material' ? ['label', 'hint', 'send'] : ['placeholder']) {
-          expect(diff(on.texts[k].colour, off.texts[k].colour), `${slug} ${k} changed`).toBeGreaterThan(2);
+          if (judgedText(on.texts[k]) && judgedText(off.texts[k])) {
+            expect(diff(on.texts[k].colour, off.texts[k].colour), `${slug} ${k} changed`).toBeGreaterThan(2);
+          }
         }
       });
     }
@@ -582,11 +624,11 @@ for (const mode of MODES) {
         const off = await measured(page, bad, mode, 'none');
         const on = await measured(page, bad, mode, 'active');
         // Defect: the request changes nothing drawn.
-        expect(changedBy(off.colours, on.colours), `${bad}: a colour changed`).toBe(0);
-        for (const [k, t] of Object.entries(on.texts)) expect(t.lowest, `1.4.3: ${bad} ${k}: ${t.text}`).toBeGreaterThanOrEqual(4.5);
+        expect(changedBy(off, on), `${bad}: a colour changed`).toBe(0);
+        for (const [k, t] of Object.entries(on.texts)) expectTextMin(t, 4.5, `1.4.3: ${bad} ${k}`);
         const goodOff = await measured(page, good, mode, 'none');
         const goodOn = await measured(page, good, mode, 'active');
-        expect(changedBy(goodOff.colours, goodOn.colours), `${good} changed with the same media`).toBeGreaterThan(2);
+        expect(changedBy(goodOff, goodOn), `${good} changed with the same media`).toBeGreaterThan(2);
       });
     }
 
@@ -594,9 +636,9 @@ for (const mode of MODES) {
       const off = await measured(page, 'bad-hovered-error', mode, 'none');
       const on = await measured(page, 'bad-hovered-error', mode, 'active');
       for (const [k, t] of [...Object.entries(off.texts), ...Object.entries(on.texts)]) {
-        expect(t.lowest, `1.4.3: ${k}: ${t.text}`).toBeGreaterThanOrEqual(4.5);
+        expectTextMin(t, 4.5, `1.4.3: ${k}`);
       }
-      for (const k of ['label', 'error']) expect(on.texts[k].lowest, `${k}: ${on.texts[k].text}`).toBeGreaterThanOrEqual(7);
+      for (const k of ['label', 'error']) expectTextMin(on.texts[k], 7, k);
       expect(on.edges['field edge'].outside).toBeGreaterThanOrEqual(7);
     });
 
@@ -627,7 +669,7 @@ for (const mode of MODES) {
           expect(e.outside, `the hovered edge, FL-522: ${e.text}`).toBeLessThan(1.5);
         } else {
           const m = textContrast(s, box);
-          expect(m.lowest, `1.4.3: the hovered label: ${m.text}`).toBeGreaterThanOrEqual(4.5);
+          expectTextMin(m, 4.5, '1.4.3: the hovered label');
           expect(e.outside, `1.4.11: the hovered edge: ${e.text}`).toBeGreaterThanOrEqual(3);
         }
         await park(page);
@@ -655,7 +697,7 @@ for (const mode of MODES) {
           for (const k of texts) {
             const m = textIn(s, regions[k]);
             console.log(`V02 web good-material ${id} focused ${mode} forced=${forced} ${k}: ${m.text}`);
-            expect(m.lowest, `${id} focused ${k}: ${m.text}`).toBeGreaterThanOrEqual(min);
+            expectTextMin(m, min, `${id} focused ${k}`);
           }
           if (id === 'email') {
             const e = edge(s, (r.left - 4) * DPR, (r.top + 24) * DPR, 1, 0, 10 * DPR);
@@ -670,7 +712,7 @@ for (const mode of MODES) {
           for (const k of texts) {
             const m = textIn(s, regions[k]);
             console.log(`V02 web good-material ${id} hovered ${mode} forced=${forced} ${k}: ${m.text}`);
-            expect(m.lowest, `${id} hovered ${k}: ${m.text}`).toBeGreaterThanOrEqual(min);
+            expectTextMin(m, min, `${id} hovered ${k}`);
           }
           if (id === 'send') {
             // Held 2 s.
@@ -680,7 +722,7 @@ for (const mode of MODES) {
             s = await steadyShot(page, [regions.send]);
             const m = textIn(s, regions.send);
             console.log(`V02 web good-material send held ${mode} forced=${forced}: ${m.text}`);
-            expect(m.lowest, `send held: ${m.text}`).toBeGreaterThanOrEqual(min);
+            expectTextMin(m, min, 'send held');
             await park(page);
             await page.mouse.up();
           }
@@ -698,7 +740,7 @@ for (const mode of MODES) {
         const s = await steadyShot(page, [regions.placeholder], [regions.placeholder]);
         const m = textIn(s, regions.placeholder);
         console.log(`V02 web good-cupertino focused ${mode} forced=${forced}: ${m.text}`);
-        expect(m.lowest, m.text).toBeGreaterThanOrEqual(min);
+        expectTextMin(m, min, 'good-cupertino focused placeholder');
       });
     }
   });
@@ -713,15 +755,15 @@ test.describe('forced colours turned on and off while the example is open', () =
       await page.emulateMedia({ forcedColors: 'active' });
       expect((await mediaOf(page)).forced).toBe('active');
       if (follows) {
-        await expect.poll(async () => changedBy(before0.colours, (await measure(page, slug, 'light', `${slug} live on`)).colours), { timeout: 5000 })
+        await expect.poll(async () => changedBy(before0, await measure(page, slug, 'light', `${slug} live on`)), { timeout: 5000 })
           .toBeGreaterThan(2);
       } else {
         await page.waitForTimeout(1500);
-        expect(changedBy(before0.colours, (await measure(page, slug, 'light', `${slug} live on`)).colours)).toBe(0);
+        expect(changedBy(before0, await measure(page, slug, 'light', `${slug} live on`))).toBe(0);
       }
       await page.emulateMedia({ forcedColors: 'none' });
       expect((await mediaOf(page)).forced).toBe('none');
-      await expect.poll(async () => changedBy(before0.colours, (await measure(page, slug, 'light', `${slug} live off`)).colours), { timeout: 5000 })
+      await expect.poll(async () => changedBy(before0, await measure(page, slug, 'light', `${slug} live off`)), { timeout: 5000 })
         .toBe(0);
     });
   }
@@ -737,10 +779,10 @@ test('prefers-contrast: more leaves good-material as without it, and forced colo
     await page.goto('about:blank');
     await openIn(page, 'good-material', 'light', 'none', { contrast: 'more' });
     const more = await measure(page, 'good-material', 'light', 'good-material light prefers-contrast more');
-    expect(changedBy(off.colours, more.colours), 'prefers-contrast: more changed a colour').toBe(0);
+    expect(changedBy(off, more), 'prefers-contrast: more changed a colour').toBe(0);
     await page.goto('about:blank');
     const forced = await measured(page, 'good-material', 'light', 'active');
-    expect(changedBy(off.colours, forced.colours)).toBeGreaterThan(2);
+    expect(changedBy(off, forced)).toBeGreaterThan(2);
   } finally {
     await restore(page);
   }
@@ -891,7 +933,7 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       ['We reply within two days.', null],
       ['Good example for High contrast preference. Material.', null],
       ['Defect: Asking for more contrast changes nothing.', null],
-      ['Email Enter an email address edit text', 'text field'],
+      ['Email Not valid edit text', 'text field'],
     ];
     for (const [reading, role] of roles) expect(spokenRole(reading), reading).toBe(role);
     expect(helpRole(BUTTON_HELP)).toBe('button');
@@ -1226,7 +1268,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
   const rowsOf = (row, n = 1) => walkRows(row, n, whole(row), 'complete');
   const section = (browser, lines) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines];
   const transcript = (rowsFor) => ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '',
-    'Result: PASS', ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
+    passResult(), ...BROWSERS.flatMap((b) => section(b, rowsFor(b)))].join('\n');
   const right = () => rows.flatMap((row) => rowsOf(row));
   // R's walks replaced by `first`, then a complete second walk.
   const thenRight = (first) => transcript(() => [...first, ...rowsOf(R, 2), ...rows.slice(1).flatMap((x) => rowsOf(x))]);
@@ -1252,6 +1294,18 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     const exhausted = Array.from({ length: 20 }, (_, i) => w[i % w.length]);
     const cases = [
       ['a whole walk of every row in both browsers', transcript(right), true],
+      // The result line (the coordinator's rule of 2026-11-28): exactly
+      // one, a pass, counting every browser and example.
+      ['no result line', transcript(right).replace(`${passResult()}\n`, ''), false],
+      ['the result recorded FAIL, every walk complete', transcript(right).replace(passResult(),
+        `Result: FAIL (${expectedPasses()} passed (2.0m))`), false],
+      ['the result line twice', transcript(right).replace(passResult(), `${passResult()}\n${passResult()}`), false],
+      ['a pass and a fail', transcript(right).replace(passResult(), `${passResult()}\nResult: FAIL (1 failed (2.0m))`), false],
+      ['a pass counting one too few', transcript(right).replace(passResult(),
+        `Result: PASS (${expectedPasses() - 1} passed (2.0m))`), false],
+      ['a pass with a flaky test', transcript(right).replace(passResult(),
+        `Result: PASS (${expectedPasses() - 1} passed (2.0m); 1 flaky)`), false],
+      ['a pass with no summary', transcript(right).replace(passResult(), 'Result: PASS'), false],
       ['an empty transcript', '', false],
       ['sixteen copies of one walk row', transcript(() => Array(8).fill(one)), false],
       ['sixteen copies of one walk\'s rows', transcript(() => Array(8).fill(rowsOf(R)).flat()), false],
@@ -1268,7 +1322,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       ...ROW_KINDS.slice(1).map((kind) => [`a ${kind} row for a walk that is not there`,
         transcript(() => [...right(), rowsOf(R, 2).find((r) => r.startsWith(`| \`${R}-walk-2${kind}\` |`))]), false]),
       ['a row missing in one browser', transcript((b) => (b === 'webkit' ? right().slice(5) : right())), false],
-      ['a browser section missing', ['Result: PASS', ...section('chromium', right())].join('\n'), false],
+      ['a browser section missing', [passResult(), ...section('chromium', right())].join('\n'), false],
       ['an unknown browser section', [transcript(right), ...section('firefox', [])].join('\n'), false],
       ['an unknown example', transcript(() => [...right(), ...walkRows('good-other', 1, w, 'complete')]), false],
       ['a malformed row', transcript(() => [...right(), `| \`${R}-walk-x\` | something |`]), false],
@@ -1433,7 +1487,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       return BROWSERS.flatMap((b) => section(b, [...out].filter(([k]) => k.startsWith(`${b} `))
         .map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)));
     };
-    const transcriptOf = (log) => ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', 'Result: PASS', ...toolRows(log)].join('\n');
+    const transcriptOf = (log) => ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', passResult(), ...toolRows(log)].join('\n');
     const raw = (s) => s.replace('Email Required', 'Email\nRequired');
     expect(raw(readingOf(EXPECTED_STOPS['good-cupertino'][0])), 'the field\'s name as the page has it').toBe('Email\nRequired edit text');
     expect(spokenText('Email\nRequired  edit text\n')).toBe('Email Required edit text');
@@ -1480,6 +1534,139 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
   });
 });
 
+// --- "end of group" after the last expected stop ----------------------------
+//
+// S17's rule (the principal's decision of 2026-12-03; s17_vo_walks.js and
+// its tree spec on S17's branch, read, not imported): VoiceOver sometimes
+// announces "end of group" as its cursor leaves the screen's content group,
+// after the last expected stop, at the page's own bounds. On the examples
+// whose last element is inside a group (GROUP_END_EXAMPLES, measured here
+// in the page's elements), one such final stop is recorded and not judged,
+// with its own end witness; anything else is judged as before. What such a
+// row no longer proves: whether VoiceOver announces leaving the group.
+test.describe('a trailing "end of group" is recorded and not judged, only by its rule', () => {
+  test('the last element of each example marked for "end of group" is inside a group, and the marked set is every example whose last element is', async ({ page }) => {
+    const inGroup = [];
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      await open(page, slug);
+      const last = MATERIAL.includes(slug) ? control(page, slug, 'send') : control(page, slug, 'email').locator('input');
+      if (await last.evaluate((e) => e.closest('[role="group"]') !== null)) inGroup.push(slug);
+    }
+    expect(new Set(inGroup)).toEqual(GROUP_END_EXAMPLES);
+    expect([...GROUP_END_EXAMPLES].every((slug) => Object.hasOwn(EXPECTED_STOPS, slug))).toBe(true);
+  });
+
+  const slug = 'good-material';
+  const own = screenStops(slug);
+  const expected = EXPECTED_STOPS[slug];
+  const whole = wholeScreen(expected, own);
+  const words = whole.map(readingOf);
+  const P = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
+  const PAGE_BOUNDS = '22, 139, 1302, 859';
+  const START = { phrase: '', position: '30, 147, 70, 187' };
+  const HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
+  const screenOf = (list) => list.map((phrase, i) => ({ phrase, position: P(i) }));
+  const withEnd = (elements, phrase = END_OF_GROUP) => [...elements, { phrase, position: PAGE_BOUNDS }];
+  /** A walk of `elements`; `reads({ cursor, phase })` may give another capture. */
+  const drive = (elements, reads = () => undefined) => {
+    let cursor = -1;
+    let phase = 'walk';
+    return collectWalk({
+      next: async () => { if (phase === 'back') phase = 'forward'; cursor = Math.min(cursor + 1, elements.length - 1); },
+      previous: async () => { phase = 'back'; cursor = Math.max(cursor - 1, 0); },
+      capture: async () => reads({ cursor, phase }) ?? elements[cursor],
+      start: START,
+      whole,
+    });
+  };
+  const marked = judgeOptions(slug);
+  const judge = (walk, options = marked) => judgeCollectedWalk(walk, expected, own, options);
+
+  test('the judge and the collector: one final "end of group" passes on a marked example; anything else is wrong', async () => {
+    expect(marked).toEqual({ endOfGroup: true });
+    const right = await drive(withEnd(screenOf(words)));
+    expect(right.stops).toEqual([...words, END_OF_GROUP]);
+    expect(right.witness).toEqual({ back: { phrase: words.at(-1), position: P(words.length - 1) }, forward: { phrase: END_OF_GROUP, position: PAGE_BOUNDS } });
+    const cases = [
+      ['the whole screen, then "end of group"', right, marked, 'complete'],
+      ['the whole screen with no "end of group" (as before)', await drive(screenOf(words)), marked, 'complete'],
+      ['"end of group" on an example not marked', right, { endOfGroup: false }, 'wrong'],
+      ['another phrase after the last expected stop', await drive(withEnd(screenOf(words), 'end of list')), marked, 'wrong'],
+      ['"end of group" twice', await drive(withEnd(withEnd(screenOf(words)))), marked, 'wrong'],
+      ['"end of group" mid-walk', await drive(screenOf([...words.slice(0, -1), END_OF_GROUP, words.at(-1)])), marked, 'wrong'],
+      ['"end of group" with the last expected stop missing', await drive(withEnd(screenOf(words.slice(0, -1)))), marked, 'wrong'],
+      ['help text in its place', await drive(withEnd(screenOf(words), HELP)), marked, 'wrong'],
+      ['the witness back at another position', await drive(withEnd(screenOf(words)),
+        ({ phase }) => (phase === 'back' ? { phrase: words.at(-1), position: P(70) } : undefined)), marked, 'wrong'],
+      ['the witness forward with another phrase', await drive(withEnd(screenOf(words)),
+        ({ phase }) => (phase === 'forward' ? { phrase: 'end of list', position: PAGE_BOUNDS } : undefined)), marked, 'wrong'],
+    ];
+    for (const [what, walk, options, verdict] of cases) {
+      expect(judge(walk, options).verdict, `${what}: ${JSON.stringify(walk.stops)} ${walk.problem ?? ''}`).toBe(verdict);
+    }
+    expect(judge(right).reason).toMatch(/then "end of group", recorded, not judged$/);
+    // A lost read after "end of group", or a witness the walk does not have.
+    expect(takeGroupEnd(marked, [...words, END_OF_GROUP], [...words.map((_, i) => P(i)), PAGE_BOUNDS], [words.length + 1], [], right.witness, whole))
+      .toHaveProperty('wrong');
+    expect(takeGroupEnd(marked, [...words, END_OF_GROUP], [...words.map((_, i) => P(i)), PAGE_BOUNDS], [], [], null, whole))
+      .toHaveProperty('wrong');
+  });
+
+  test('the retry loop: a walk ending in "end of group" is complete on its first walk; one with "end of group" twice ends the example', async () => {
+    const right = await drive(withEnd(screenOf(words)));
+    const twice = await drive(withEnd(withEnd(screenOf(words))));
+    for (const [what, walks, verdict, made] of [['once', [right], 'complete', 1], ['twice, then a right walk', [twice, right], 'wrong', 1]]) {
+      let i = 0;
+      let latest;
+      const result = await runWalks(async () => { latest = walks[i++]; return latest; }, () => judge(latest));
+      expect(result.verdict, what).toBe(verdict);
+      expect(i, what).toBe(made);
+    }
+  });
+
+  test('the transcript judge applies the same rule from the rows', async () => {
+    const rowsOf = async (b, s, walk) => walkLogLines(b, s, 1, judgeCollectedWalk(walk, EXPECTED_STOPS[s], screenStops(s), judgeOptions(s)), walk);
+    const walkOf = (s) => {
+      const list = wholeScreen(EXPECTED_STOPS[s], screenStops(s)).map(readingOf);
+      return { list, plain: screenOf(list) };
+    };
+    const transcriptOf = async (special) => {
+      const lines = [];
+      for (const b of BROWSERS) {
+        for (const s of Object.keys(EXPECTED_STOPS)) {
+          const walk = b === 'chromium' && s === slug ? await special() : await drive(walkOf(s).plain);
+          lines.push(...await rowsOf(b, s, walk));
+        }
+      }
+      const out = new Map();
+      for (const [, b, row, spoken] of lines.join('\n').matchAll(/^V02VO (\S+) (\S+) \| (.*)$/gm)) out.set(`${b} ${row}`, spoken);
+      return ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', passResult(),
+        ...BROWSERS.flatMap((b) => ['', `## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |',
+          ...[...out].filter(([k]) => k.startsWith(`${b} `)).map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)]),
+      ].join('\n');
+    };
+    // Recorded "complete" whatever it judged, so that the transcript judge decides alone.
+    const forced = (walk) => async () => walk;
+    const asComplete = (text) => text.split('\n').map((l) => (/^\| `[a-z-]+-walk-\d+` \|/.test(l)
+      ? l.replace(/ \((?:complete|wrong|incomplete): .*\) \|$/, ' (complete: x) |') : l)).join('\n');
+    const right = await drive(withEnd(screenOf(words)));
+    expect(judgeTranscript(await transcriptOf(forced(right)))).toEqual([]);
+    const wrongs = [
+      ['"end of group" twice', await drive(withEnd(withEnd(screenOf(words))))],
+      ['another phrase after the last stop', await drive(withEnd(screenOf(words), 'end of list'))],
+      ['"end of group" with the last expected stop missing', await drive(withEnd(screenOf(words.slice(0, -1))))],
+    ];
+    for (const [what, walk] of wrongs) {
+      expect(judgeTranscript(asComplete(await transcriptOf(forced(walk)))).length, what).toBeGreaterThan(0);
+    }
+    // The end row's move back at another position than the last expected stop's.
+    const moved = (await transcriptOf(forced(right))).replace(
+      `back "${words.at(-1)}" at ${P(words.length - 1)} / forward "${END_OF_GROUP}"`,
+      `back "${words.at(-1)}" at ${P(70)} / forward "${END_OF_GROUP}"`);
+    expect(judgeTranscript(moved).some((p) => p.includes(END_OF_GROUP))).toBe(true);
+  });
+});
+
 // --- The web VoiceOver text fields ------------------------------------------
 //
 // V01's rules (the header of web_tests/vo/v02_vo_walks.js): every V02 field is
@@ -1503,8 +1690,8 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
   const START = { phrase: '', position: '30, 147, 70, 187' };
   const ER = 'Email Required edit text';
   const ERR = 'Email Required Required edit text';
-  const EE = 'Email Enter an email address edit text';
-  const ERE = 'Email Required Enter an email address Required edit text';
+  const EE = 'Email Not valid edit text';
+  const ERE = 'Email Required Not valid Required edit text';
   const WRONG_FORMS = ['Email Required Required Required edit text', 'Email edit', 'Email Required edit text button'];
   const HINTED = ['good-material', 'good-cupertino', 'bad-ignores-preference', 'bad-no-contrast-variant'];
   const allOf = (slug) => wholeScreen(EXPECTED_STOPS[slug], screenStops(slug));
@@ -1539,7 +1726,7 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
   const transcriptOf = (lines) => {
     const out = new Map();
     for (const [, b, row, spoken] of lines.join('\n').matchAll(/^V02VO (\S+) (\S+) \| (.*)$/gm)) out.set(`${b} ${row}`, spoken);
-    return ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', 'Result: PASS',
+    return ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '', passResult(),
       ...BROWSERS.flatMap((b) => ['', `## ${b}`, '', '| Example | Spoken, in order |', '| --- | --- |',
         ...[...out].filter(([k]) => k.startsWith(`${b} `)).map(([k, spoken]) => `| \`${k.slice(b.length + 1)}\` | ${spoken} |`)]),
     ].join('\n');
@@ -1576,7 +1763,7 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
       ['bad-no-contrast-variant', 0, 'text field with a hint', String(FIELD_PATTERN)],
     ]);
     expect(String(FIELD_PATTERN)).toBe('/^Email( Required){0,2} edit text$/');
-    expect(String(ERROR_FIELD_PATTERN)).toBe('/^Email( Required)? Enter an email address( Required)? edit text$/');
+    expect(String(ERROR_FIELD_PATTERN)).toBe('/^Email( Required)? Not valid( Required)? edit text$/');
     const hint = EXPECTED_STOPS['good-cupertino'][0];
     for (const form of ['Email edit text', ER, ERR, 'Email\nRequired edit text', ' Email  Required edit text ']) {
       expect(matchesStop(form, hint), form).toBe(true);
@@ -1585,10 +1772,10 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
       expect(matchesStop(form, hint), form).toBe(false);
     }
     const error = EXPECTED_STOPS['bad-hovered-error'][1];
-    for (const form of [EE, ERE, 'Email Required Enter an email address edit text', 'Email\nEnter an email address edit text']) {
+    for (const form of [EE, ERE, 'Email Required Not valid edit text', 'Email\nNot valid edit text']) {
       expect(matchesStop(form, error), form).toBe(true);
     }
-    for (const form of ['', 'Email edit text', ER, ERR, 'Email Enter an email address', 'Email Enter an email edit text']) {
+    for (const form of ['', 'Email edit text', ER, ERR, 'Email Not valid', 'Email Enter an email edit text']) {
       expect(matchesStop(form, error), form).toBe(false);
     }
     expect(fieldForm(EE) && fieldForm(ER) && !fieldForm('Send button')).toBe(true);

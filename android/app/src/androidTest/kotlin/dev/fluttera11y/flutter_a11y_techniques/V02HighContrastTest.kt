@@ -56,6 +56,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import kotlin.math.roundToInt
 import org.junit.After
+import org.junit.Assume.assumeTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -406,7 +407,17 @@ class V02HighContrastTest : TechniqueTest("V02") {
      */
     private fun setContrast(level: String) {
         shell("settings put secure contrast_level $level")
-        waitFor("contrast level $level") { contrast().toDouble() == level.toDouble() }
+        // A device on which the level cannot be set (before Android 14 it
+        // does not exist) skips the test, with the reason: nothing is
+        // measured at a level that did not take.
+        val took = try {
+            waitFor("contrast level $level") { contrast().toDouble() == level.toDouble() }
+            true
+        } catch (e: AssertionError) {
+            Log.i(TAG, "android contrast level $level did not take: ${e.message}")
+            false
+        }
+        assumeTrue("the contrast level $level could not be set on this device (it reads ${contrast()})", took)
         Thread.sleep(2_000)
     }
 

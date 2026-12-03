@@ -184,7 +184,7 @@ finding that a nested `Theme` passes the `CupertinoTheme` above it on).
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
 | `bad-ignores-preference` | `good-material`'s form, always in the app's theme: the request changes nothing drawn | R1 | none: 1.4.3 is met with and without the request (section 7) |
-| `bad-hovered-error` | `good-material` with its field showing an error, "Enter an email address": with the request and a pointer over the field, the label and the edge are drawn in `onErrorContainer`, about 1:1 against the page ([FL-522](../flutter-limitations.md#fl-522)) | R4 | 1.4.3 (the label) and 1.4.11 (the edge), with the request, hovered, light and dark, where a pointer was measured: the widget tests and Chromium |
+| `bad-hovered-error` | `good-material` with its field showing an error, "Not valid": with the request and a pointer over the field, the label and the edge are drawn in `onErrorContainer`, about 1:1 against the page ([FL-522](../flutter-limitations.md#fl-522)) | R4 | 1.4.3 (the label) and 1.4.11 (the edge), with the request, hovered, light and dark, where a pointer was measured: the widget tests and Chromium |
 | `bad-no-contrast-variant` | `good-cupertino`'s grey made with `CupertinoDynamicColor.withBrightness`: no high-contrast variant, so the request changes nothing drawn | R1 | none: 5.23:1 and 9.50:1 on the field with and without the request |
 
 `bad-hovered-error`'s defect is a framework default under the parameter
@@ -223,6 +223,12 @@ light, 14.36:1 dark) and the same field at rest with it (13.32:1 and
    update and V01's text-field rules, not S16's alone, because every V02
    screen has a field whose element changes with VoiceOver's focus
    (section 6).
+
+Taken from decisions already made (recorded as the principal's): a
+trailing "end of group", which VoiceOver sometimes announces after an
+example screen's last stop as its cursor leaves the screen's content
+group (S17's sixth web recording, 2026-12-03), is recorded and not judged
+on the examples whose last element is inside a group (section 6).
 
 ### Not built
 
@@ -271,18 +277,31 @@ the other states. Added here:
   against the page, in the box the label's ink had at rest: with the
   request the label can be too close to the page for the text measure to
   find it at all.
+- On the web, a text is held to a threshold, and its colour compared
+  between two presentations, only where its strokes have a solid inside:
+  at least 6 pixels of the text's colour whose four neighbours are that
+  colour too (`judgedText`). CI's web job runs on Linux, whose glyphs are
+  anti-aliased otherwise than the Mac's, and a ratio read from
+  anti-aliased pixels differs there (the coordinator's rule of
+  2026-11-28). A text with no solid inside is logged, "not judged", and
+  given up on: on the Mac every text measured had one (16 solid pixels or
+  more, `web_tests.txt`), so on the Mac nothing is given up; on Linux
+  what is given up is not known until CI runs. The edges, a line 3 pixels
+  wide or more at the scale factor of 3, and the page are solid areas and
+  are always judged. "Unchanged" on the web compares every edge and every
+  text judged in both presentations.
 
 ### By layer
 
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | The request is a test value of the test's platform dispatcher (`FakeAccessibilityFeatures(highContrast: true)`), whose setter tells the framework as the engine does; each example's own context is checked to be told it (`MediaQuery.highContrastOf`). Good, light and dark, with and without the request: the four guidelines. Every example, with and without the request: at 200% text on 320 by 640, no overflow and no text cut short. Names and roles with and without the request: the Material field "Email" (`bad-hovered-error`'s "Email" and its error), the button "Send", the Cupertino field "Email\nRequired" and no node of its own for the label above it. Pixels at a device pixel ratio of 3, light and dark: the good examples without the request every text 4.5:1 or more and every edge 3:1 or more; with it every text 7:1 or more and no weaker, every edge 3:1 or more and changed, and the field's own texts changed; `good-cupertino`'s placeholder 4.5:1 and 7:1 on the field's own fill, and its edge 3:1 against it; each of `bad-ignores-preference` and `bad-no-contrast-variant`, with the request, every colour exactly as without it and every text 4.5:1 or more, and the good example of its kind, with the same request, changed; `bad-hovered-error` at rest with the request, its label, error and edge 7:1 or more, and hovered (the decorator's `isHovering` the witness) its label's strongest pixel and its edge under 1.5:1 against the page (written to fail when either reaches it), and without the request the same hover 4.5:1 and 3:1 or more. The request turned on and off while the example is open: the good examples follow and come back; the two that ignore it draw the same colours, though told. States, light and dark, with and without the request: `good-material`'s field and button focused (Tab), hovered, pressed 300 ms by a finger, and held 2 s by a mouse, each text 7:1 or more with the request and 4.5:1 without, the focused field's edge 3:1 or more; `good-cupertino`'s placeholder with the field focused |
-| L3 web | Chromium at a device scale factor of 3, the request by forced colours (`emulateMedia({ forcedColors })`), light and dark by `prefers-color-scheme`, every media setting read first, checked on the page's own media queries and the page's colour, and put back after, checked. Roles and names in Chromium's accessibility tree with and without forced colours: each field a textbox with its name ("Email", "Email Enter an email address", "Email Required"), the button "Send", one textbox. The same pixel assertions as the widget tests, with and without forced colours; `bad-hovered-error`'s hover witnessed by Flutter's "text" mouse cursor on the page; the states (Tab focus, hover with its cursor, a mouse button held 2 s with the press's focus as its witness, the mouse moved off before it is let go). Forced colours turned on and off while the example is open: the good examples follow and come back, the two bad ones draw the same colours. `prefers-contrast: more` leaves `good-material` exactly as without it, with the page's media query matching it, and forced colours, the control, changes it (V12's FL-501, written to fail when the engine reads it). Each screen shows the title and lines the VoiceOver judge expects; the VoiceOver judge's and the transcript's regression cases and the fixture's (below) |
+| L3 web | Chromium at a device scale factor of 3, the request by forced colours (`emulateMedia({ forcedColors })`), light and dark by `prefers-color-scheme`, every media setting read first, checked on the page's own media queries and the page's colour, and put back after, checked. Roles and names in Chromium's accessibility tree with and without forced colours: each field a textbox with its name ("Email", "Email Not valid", "Email Required"), the button "Send", one textbox. The same pixel assertions as the widget tests, with and without forced colours; `bad-hovered-error`'s hover witnessed by Flutter's "text" mouse cursor on the page; the states (Tab focus, hover with its cursor, a mouse button held 2 s with the press's focus as its witness, the mouse moved off before it is let go). Forced colours turned on and off while the example is open: the good examples follow and come back, the two bad ones draw the same colours. `prefers-contrast: more` leaves `good-material` exactly as without it, with the page's media query matching it, and forced colours, the control, changes it (V12's FL-501, written to fail when the engine reads it). Each screen shows the title and lines the VoiceOver judge expects; the VoiceOver judge's and the transcript's regression cases and the fixture's (below) |
 | L3 Android | The request by the contrast level (`settings put secure contrast_level`, 0.0 and 1.0), read back before every example is opened, and set only while the example is not open (a change starts a running app again, FL-504); every test reads the contrast level and "High contrast text" first, sets the baseline (0.0, off), checks it, and puts both back as found (deleted where not set) and checks them; night mode by `cmd uimode night`, read back, put back, checked (V01's `inNight`). Each example's nodes at both levels: the field an `EditText` whose name starts "Email", one such node, the button "Send". Pixels from `UiAutomation.takeScreenshot` at the emulator's own density: the good examples at both levels, light and dark, as the widget tests; the two bad examples that ignore the request every colour within 2 of the standard level's, every text 4.5:1 or more, and the good example of its kind, opened at the same level in the same test, changed; `bad-hovered-error` at rest, every text 4.5:1 or more at both levels and its label, error and edge 7:1 or more at the high level. With a keyboard registered through the shell's `uinput` tool (V01's), at the high level: each good example's controls focused by Tab (the node's focused flag the witness), each text 7:1 or more and the focused field's edge 3:1 or more. TalkBack walked at the standard level in light mode, both set and checked. Run at CI's 320 by 640 at 160 dpi as well |
 | L3 iOS | The request by Increase Contrast, the simulator's own Settings switch driven by XCUITest (V12's): read first, a teardown block registered at once that puts it back and checks it, the off baseline set and checked; each turn checked on the switch, tapped until it reads as wanted, at most four times. Light and dark by `XCUIDevice.appearance`, checked on the page's colour and put back (V01's). Each example's elements: the field a text field whose label starts "Email", one such element, the button "Send". Pixels from `XCUIScreen` screenshots in sRGB: every example measured with the switch off and then on, light and dark, opened afresh after each turn, with the widget tests' assertions; the two that ignore it within 2 in each channel, with the good example of its kind, measured in the same run, changed. With the switch on: each good example's field focused by Tab with no modifier (`hasKeyboardFocus` the witness), its texts 7:1 or more in two screenshots 600 ms apart, and the focused edge 3:1 or more |
 | L4 TalkBack | Each text and control of each example in turn, at the standard contrast level and in light mode, every row a whole utterance (`== A / B / C`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V02WholeUtterances`: speech said twice, an added role, a wrong word, each sibling's label, each field with another's name or a button's or a toggle's hint) |
 | L4 VoiceOver iOS | With Increase Contrast read, set off, and put back, and VoiceOver's state read first and put back after, checked (V12's `V12VoiceOverState`, copied as `V02VoiceOverState.swift` with every name prefixed): every utterance from the top of the screen to its end (V02Walk, V01's copy of S16's walk, with V12's state handling and a judge that refuses an expected utterance of 64 characters or more): the screen's own stops, then exactly the example's. Made-up walks test the judge and the collector |
-| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Enter an email address( Required)? edit text$` for the field in error. The expected lists are predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. The committed transcript is judged again from its rows by a test that is never skipped |
+| L4 VoiceOver web | V01's walk and judge, copied (`web_tests/vo/v02_vo_walks.js`), with V01's state fixture (`v02_vo_state.js`, V12's): each field one stop by its pattern, `^Email( Required){0,2} edit text$` for the fields with a hint or a placeholder and `^Email( Required)? Not valid( Required)? edit text$` for the field in error. The expected lists are predictions from the fields' elements (`docs/evidence/probes/v02/fields_web.txt`) and V01's recording of the same kinds of element. The browsers' colour scheme and forced colours are Playwright's defaults (light, none). `judgeTranscript` also requires exactly one result line, a pass as `tool/voiceover_web.py` writes it, counting one passed test for every browser and example, and nothing failed or flaky: a recording whose walks completed but whose VoiceOver cleanup failed is written "Result: FAIL" and fails the committed-recording test (the coordinator's rule of 2026-11-28; regressions: no result line, FAIL with every walk complete, the line twice, a pass and a fail, a count one short, a flaky test, a pass with no summary). The judge's regressions are V01's (S16's with the S08 to S12 update) on V02's screens with V01's tile content made up as the content, as V12's spec does; the transcript's are V01's; V01's field-rule regressions on V02's fields; V01's test of its first recording's rows has no V02 counterpart. A trailing "end of group" (the principal's decision of 2026-12-03, S17's rule): on the examples whose last element is inside a `role="group"` element on the web, which the tree spec measures to be all five (`GROUP_END_EXAMPLES`), the walk may read one final stop "end of group" after the last expected one, with the end witness reading the last expected stop back at exactly its recorded position and "end of group" forward; it is recorded and not judged. Still wrong for good: any other phrase after the last expected stop, "end of group" twice, mid-walk, with the last expected stop missing, on an unmarked example, help text in its place, or a witness at another position or with another phrase; `judgeTranscript` applies the same from the rows, with regressions for the judge, the collector, the retry loop and the transcript judge. What such a row no longer proves: whether VoiceOver announces leaving the group. The committed transcript is judged again from its rows by a test that is never skipped |
 
 What the tests skip or cannot see, and what each gives up:
 
@@ -295,6 +314,12 @@ What the tests skip or cannot see, and what each gives up:
   measured in the widget tests and on the web only (on Android it starts
   the app again, FL-504; on iOS V12's tree test measured that it reaches a
   running app).
+- On iOS, a test whose appearance does not reach the app (the page's
+  colour is the witness) or whose Increase Contrast switch cannot be
+  found or set in the simulator's Settings app is skipped, with the
+  reason, and measures nothing: on CI's iOS 26.5 simulator the dark
+  appearance did not take for V01's tests. On Android, a contrast level
+  that does not read back skips the test the same way.
 - On the web, Chromium only: WebKit's own CSS system colours did not
   change under emulated forced colours (the probe), and the examples were
   not measured in WebKit.
@@ -387,7 +412,7 @@ source" marks what was not.
   ([FL-520](../flutter-limitations.md#fl-520)). Every setting read the same
   after the probe as before it (night mode was "yes" when the probe began,
   and was put back).
-- **iOS: Increase Contrast.** Increase Contrast set with `xcrun simctl ui` before
+- **iOS: Increase Contrast** (the probe, on the iOS 27.0 simulator, 2026-11-28). Increase Contrast set with `xcrun simctl ui` before
   each run told the app `highContrast` true, and disabled false, in every
   fixture's line; with `/r/m2` open, the line said `hc=true` within a
   second of the switch's enabling and `hc=false` within a second of its
@@ -402,9 +427,37 @@ source" marks what was not.
 What the examples measured, by layer (logs: `widget_tests.txt`,
 `web_tests.txt`, `android_tests.txt`, `ios_tests.txt` in the probe folder):
 
-EXAMPLES_TABLE
+| Example, without / with the request (light; dark) | Widget tests | Web (Chromium) | Android | iOS (27.2 simulator, 2026-12-03) |
+| --- | --- | --- | --- | --- |
+| `good-material`, field label | 8.88 / 19.97; 10.89 / 18.55 | same | ANDROID | same |
+| `good-material`, "Send" | 6.12 / 13.32; 10.90 / 16.20 | same | ANDROID | same |
+| `good-material`, field edge and outline | 4.27 / 13.20; 5.87 / 16.28 | same | ANDROID | same |
+| `good-material`, the line of text | 16.30 / 16.30; 14.35 / 14.35 (the page's text colour, section 5) | same | ANDROID | same |
+| `good-cupertino`, placeholder on the field | 5.23 / 10.94; 9.50 / 17.73 | same | ANDROID | same |
+| `good-cupertino`, edge against the page | 4.97 / 10.41; 8.39 / 15.67 | same | ANDROID | same |
+| `bad-ignores-preference`, every colour | the same with and without | same | ANDROID | same |
+| `bad-no-contrast-variant`, placeholder | 5.23 / 5.23; 9.50 / 9.50 | same | ANDROID | same |
+| `bad-hovered-error`, label and error at rest | 6.14 / 13.32; 10.93 / 16.28 | same | ANDROID | same |
+| `bad-hovered-error`, label and edge hovered | 8.90 / 1.05; 14.36 / 1.06 | 8.90 / 1.05; 14.36 / 1.06 | not measured (no pointer) | not measured (no pointer) |
 
-What reaches the screen reader (the transcripts): READINGS
+"same" is the widget tests' figure to the hundredth; every text measured
+in Chromium had a solid stroke and was judged. States with the request
+(the widget tests and Chromium: focused, hovered, pressed, held 2 s; iOS:
+focused): every text 7:1 or more, the lowest "Send" held 2 s by a mouse in
+light mode, 9.57:1 (widget tests); without the request the lowest is the
+same held "Send", 4.80:1 (widget tests).
+
+What reaches the screen reader (the transcripts): iOS VoiceOver (the first walk, 2026-12-03, kept as
+`docs/evidence/probes/v02/voiceover-ios-round1.txt`): the form "We reply within
+two days.", "Email Text field Double tap to edit.", "Send Button"; the
+Cupertino field "Email Required Text field Double tap to edit."; the field
+in error, then with the error "Enter an email address", "Email\nEnter an
+email address Text field Enter an email address Double tap to edit.": the
+error read twice, as part of the name and again after the role, 81
+characters, over the 64 an expected utterance may have. The error became
+"Not valid" (55 characters). TalkBack: not walked (the emulator was not
+running, section 7, the evidence runs). Web VoiceOver: not recorded (the
+principal records it).
 
 **Not done yet.** Hover and a press on Android and iOS; the medium
 contrast level on Android beyond the flag (the app cannot tell it from

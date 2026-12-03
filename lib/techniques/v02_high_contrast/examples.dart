@@ -204,7 +204,7 @@ class BadHoveredError extends StatelessWidget {
       // (FL-522).
       child: const ContactForm(
         prefix: 'v02-bad-hovered-error',
-        error: 'Enter an email address',
+        error: 'Not valid',
       ),
     );
   }
