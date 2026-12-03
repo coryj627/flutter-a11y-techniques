@@ -485,7 +485,7 @@ its raw output, and the analyser.
   VoiceOver walk read every example as predicted, on their first walk
   (`docs/evidence/V03/talkback-android.md`, `voiceover-ios.md`). The web
   tree spec passed but for its re-judge of the web VoiceOver transcript,
-  which has not been recorded. The Android suite passed at the emulator's
+  which had not been recorded then (it was on 2026-12-03, below). The Android suite passed at the emulator's
   own size and at 320 by 640 at 160 dpi with the animation scales at 0,
   every setting read back as before (`android_runs_round2_state.txt`;
   night mode was on when the runs began, left so by another run, and was
@@ -512,6 +512,34 @@ its raw output, and the analyser.
   again with the Settings witness of decision 4, passed, all 25 tests,
   no skip; its 52 logged figures are the same as on 27.0, to the second
   decimal place (`ios_tests_27.2.txt`, `ios_tests.txt`).
+- **The web VoiceOver recording** (recorded 2026-12-03 by the principal,
+  `python3 tool/voiceover_web.py V03`, macOS 27.2.1, Playwright 1.65.0,
+  Guidepup 0.40.0; `docs/evidence/V03/voiceover-web.md`): "Result: PASS
+  (18 passed (4.2m))", VoiceOver off afterwards. Every browser and example
+  pair once, each complete on its first walk, with its start, positions,
+  end and unresolved rows; no unresolved read and no help message in any
+  walk. Every example read as predicted: its title, description and, for
+  a bad example, its defect, the "Example" heading, then its texts, the
+  picture as "Uploaded image"; each bad example as its good counterpart,
+  a colour not being spoken. In Chromium three walks, `good-material`,
+  `good-cupertino` and `bad-image`, ended with "end of group" at the
+  page's bounds (22, 139, 1302, 859), each with its witness (back the
+  last expected stop at its recorded position, forward "end of group"):
+  recorded, not judged (decision 5). None in WebKit. WebKit's first start
+  row (`good-material`) read the window's title and "Back button has
+  keyboard focus", the others "" at Back's bounds; the start row is not
+  judged. The tree spec's re-judge of the transcript passed, the spec 98
+  of 98.
+  - **The first recording failed for a reason outside V03** (kept as
+    `docs/evidence/probes/v03/voiceover-web-round1-fail.md.txt`): "Result:
+    FAIL (1 failed; 17 passed (4.2m))". Its failed walk, WebKit's
+    `good-material`, read "application" and then "LogiPluginService has
+    no windows", both at 0, 0, 0, 0, and the end witness failed on them:
+    another application had VoiceOver's cursor, not the page; nothing of
+    V03's was read. Its other 17 walks were complete. In it, Chromium's
+    "end of group" ended `bad-hard-coded` and `bad-half-theme`, not the
+    three of the second recording: which walks end so varies between
+    recordings, as S17 found.
 
 **Not done yet.** An example with a control whose boundary identifies it
 (section 5, "Not built"); an app with a forced `themeMode`; a
@@ -521,7 +549,7 @@ status bar's style, which `MaterialApp` sets by the theme's brightness
 (not measured); the web in real Safari, Chrome, and Firefox, and in a
 browser that follows the Mac's own appearance (Playwright's colour scheme
 is set by the test); a real iPhone and a real Android phone; the
-high-contrast themes (V02); the web VoiceOver recording (the principal's).
+high-contrast themes (V02).
 
 ## 8. What is handed on
 
