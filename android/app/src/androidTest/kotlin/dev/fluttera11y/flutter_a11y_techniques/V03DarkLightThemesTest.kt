@@ -317,9 +317,20 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
 
     // --- Screenshots -------------------------------------------------------
 
-    private fun bitmap(): Bitmap {
+    /**
+     * A screenshot's pixels. Each bitmap is recycled once its pixels are
+     * copied (the polling loops below take many: a reviewer of V12 flagged
+     * screenshots left to the collector for the emulator's memory).
+     */
+    private fun shotNow(): V03Shot {
         val b = automation.takeScreenshot()!!
-        return if (b.config == Bitmap.Config.HARDWARE) b.copy(Bitmap.Config.ARGB_8888, false) else b
+        val readable = if (b.config == Bitmap.Config.HARDWARE) b.copy(Bitmap.Config.ARGB_8888, false) else b
+        try {
+            return V03Shot(readable)
+        } finally {
+            if (readable !== b) readable.recycle()
+            b.recycle()
+        }
     }
 
     /**
@@ -350,11 +361,11 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
      */
     private fun settled(): V03Shot {
         val region = exampleRegion()
-        var last = V03Shot(bitmap())
+        var last = shotNow()
         var changed = -1
         repeat(20) {
             Thread.sleep(300)
-            val next = V03Shot(bitmap())
+            val next = shotNow()
             changed = 0
             val r = Rect(region).apply { intersect(0, 0, next.width, next.height) }
             for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(last.at(x, y), next.at(x, y)) > 12) changed++
@@ -380,7 +391,7 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
      */
     private fun showing(dark: Boolean): V03Shot {
         waitFor("the page drawn ${mode(dark)}", 10_000) {
-            val l = luminance(pageColour(V03Shot(bitmap())))
+            val l = luminance(pageColour(shotNow()))
             if (dark) l < 0.05 else l > 0.8
         }
         val s = settled()
