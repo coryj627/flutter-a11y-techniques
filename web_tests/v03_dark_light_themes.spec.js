@@ -224,7 +224,16 @@ function solidColour(s, l, t, r, b, isInk) {
  * picture pixels, and more than 10 solid ones, are required.
  */
 function pictureContrast(s, box) {
-  const round = s.at(Math.floor(box.left) - 6, Math.round((box.top + box.bottom) / 2));
+  // The pixel taken as the colour round the picture must be inside the
+  // screenshot: one outside reads as undefined, which the arithmetic below
+  // would take for black. It is not moved to the nearest edge, which could
+  // be the picture itself.
+  const rx = Math.floor(box.left) - 6, ry = Math.round((box.top + box.bottom) / 2);
+  expect(
+    rx >= 0 && rx < s.width && ry >= 0 && ry < s.height,
+    `the pixel round the picture (${rx}, ${ry}) is outside the ${s.width} by ${s.height} screenshot`,
+  ).toBe(true);
+  const round = s.at(rx, ry);
   let n = 0;
   for (let y = Math.floor(box.top); y < Math.ceil(box.bottom); y++) {
     for (let x = Math.floor(box.left); x < Math.ceil(box.right); x++) {
