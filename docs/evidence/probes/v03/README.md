@@ -116,7 +116,15 @@ any app until it was shut down and booted again (rounds 2 and 3, above).
 - `widget_tests.txt`: the V03 widget tests' logged measures.
 - `web_tests.txt`: the web tree spec's measures and results, from the
   evidence run of 2026-11-28 (its one failure then, the re-judge of the
-  committed web VoiceOver transcript, is because no recording exists yet).
+  committed web VoiceOver transcript, was because no recording existed
+  yet; it was recorded on 2026-12-03).
+- `voiceover-web-round1-fail.md.txt`: the first web VoiceOver recording,
+  2026-12-03, kept as it was written: "Result: FAIL (1 failed; 17
+  passed)". Its one failed walk, WebKit's `good-material`, read
+  "application" and "LogiPluginService has no windows" at 0, 0, 0, 0:
+  another application had VoiceOver's cursor, not the page; it is not a
+  reading of V03. The second recording passed
+  (`docs/evidence/V03/voiceover-web.md`).
 - `android_tests_native.txt` and `android_tests_320x640_animations_off.txt`:
   the Android tests, run with `android_runs.sh.txt` under the device lock,
   at the emulator's own size, then at CI's 320 by 640 at 160 dpi with the
