@@ -1,0 +1,200 @@
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios tree bad-hovered-error: field "Email\nNot valid" value Optional()
+V02 ios tree bad-ignores-preference: field "Email" value Optional()
+V02 ios tree bad-no-contrast-variant: field "Email\nRequired" value Optional()
+V02 ios tree good-cupertino: field "Email\nRequired" value Optional()
+V02 ios tree good-material: field "Email" value Optional()
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios page with dark set: #121318
+V02 ios page in dark: #121318
+V02 ios good-material dark on focused (1 of 2) "label": text #EFEEFF, lowest 16.20:1 over #121318 (442 of 917 pixels the text colour)
+V02 ios good-material dark on focused (2 of 2) "label": text #EFEEFF, lowest 16.20:1 over #121318 (442 of 917 pixels the text colour)
+V02 ios good-material dark on focused (1 of 2) "hint": text #FFFFFF, lowest 18.55:1 over #121318 (1483 of 2582 pixels the text colour)
+V02 ios good-material dark on focused (2 of 2) "hint": text #FFFFFF, lowest 18.55:1 over #121318 (1483 of 2548 pixels the text colour)
+V02 ios good-material dark on focused field edge: edge #EFEEFF: 16.20:1 against #121318, 16.20:1 against #121318
+V02 ios page in dark: #121318
+V02 ios good-cupertino dark on focused (1 of 2) "label": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V02 ios good-cupertino dark on focused (2 of 2) "label": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V02 ios good-cupertino dark on focused (1 of 2) "placeholder": text #EBEBF5, lowest 17.73:1 over #000000 (1644 of 2764 pixels the text colour)
+V02 ios good-cupertino dark on focused (2 of 2) "placeholder": text #EBEBF5, lowest 17.73:1 over #000000 (1679 of 2836 pixels the text colour)
+V02 ios good-cupertino dark on focused field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+V02 ios page in light: #FBF8FF
+V02 ios appearance put back to light
+V02 ios appearance at the start: light
+V02 ios page with light set: #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios good-material light on focused (1 of 2) "label": text #1E275C, lowest 13.32:1 over #FBF8FF (442 of 917 pixels the text colour)
+V02 ios good-material light on focused (2 of 2) "label": text #1E275C, lowest 13.32:1 over #FBF8FF (442 of 917 pixels the text colour)
+V02 ios good-material light on focused (1 of 2) "hint": text #000000, lowest 19.97:1 over #FBF8FF (1483 of 2555 pixels the text colour)
+V02 ios good-material light on focused (2 of 2) "hint": text #000000, lowest 19.97:1 over #FBF8FF (1483 of 2589 pixels the text colour)
+V02 ios good-material light on focused field edge: edge #1E275C: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios good-cupertino light on focused (1 of 2) "label": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V02 ios good-cupertino light on focused (2 of 2) "label": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V02 ios good-cupertino light on focused (1 of 2) "placeholder": text #3C3C43, lowest 10.94:1 over #FFFFFF (1644 of 2752 pixels the text colour)
+V02 ios good-cupertino light on focused (2 of 2) "placeholder": text #3C3C43, lowest 10.94:1 over #FFFFFF (1679 of 2824 pixels the text colour)
+V02 ios good-cupertino light on focused field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+V02 ios page in light: #FBF8FF
+V02 ios appearance put back to light
+V02 ios appearance at the start: light
+V02 ios page with dark set: #121318
+V02 ios page in dark: #121318
+V02 ios bad-hovered-error dark off "body": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V02 ios bad-hovered-error dark off "label": text #FFB4AB, lowest 10.93:1 over #121318 (442 of 917 pixels the text colour)
+V02 ios bad-hovered-error dark off "hint": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour)
+V02 ios bad-hovered-error dark off "error": text #FFB4AB, lowest 10.93:1 over #121318 (3801 of 4392 pixels the text colour)
+V02 ios bad-hovered-error dark off "send": text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour)
+V02 ios bad-hovered-error dark off field edge: edge #FFB4AB: 10.93:1 against #121318, 10.93:1 against #121318
+V02 ios bad-hovered-error dark off button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios bad-hovered-error dark off: "body" text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour); "label" text #FFB4AB, lowest 10.93:1 over #121318 (442 of 917 pixels the text colour); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour); "error" text #FFB4AB, lowest 10.93:1 over #121318 (3801 of 4392 pixels the text colour); "send" text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour); field edge edge #FFB4AB: 10.93:1 against #121318, 10.93:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios page in dark: #121318
+V02 ios bad-ignores-preference dark off "body": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V02 ios bad-ignores-preference dark off "label": text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour)
+V02 ios bad-ignores-preference dark off "hint": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour)
+V02 ios bad-ignores-preference dark off "send": text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour)
+V02 ios bad-ignores-preference dark off field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios bad-ignores-preference dark off button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios bad-ignores-preference dark off: "body" text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour); "label" text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour); "send" text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios page in dark: #121318
+V02 ios bad-no-contrast-variant dark off "label": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V02 ios bad-no-contrast-variant dark off "placeholder": text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour)
+V02 ios bad-no-contrast-variant dark off field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V02 ios bad-no-contrast-variant dark off: "label" text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V02 ios page in dark: #121318
+V02 ios good-cupertino dark off "label": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V02 ios good-cupertino dark off "placeholder": text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour)
+V02 ios good-cupertino dark off field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V02 ios good-cupertino dark off: "label" text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V02 ios page in dark: #121318
+V02 ios good-material dark off "body": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V02 ios good-material dark off "label": text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour)
+V02 ios good-material dark off "hint": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour)
+V02 ios good-material dark off "send": text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour)
+V02 ios good-material dark off field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios good-material dark off button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios good-material dark off: "body" text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour); "label" text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour); "send" text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios page in dark: #121318
+V02 ios bad-hovered-error dark on "body": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V02 ios bad-hovered-error dark on "label": text #FFECE9, lowest 16.28:1 over #121318 (442 of 917 pixels the text colour)
+V02 ios bad-hovered-error dark on "hint": text #FFFFFF, lowest 18.55:1 over #121318 (1483 of 2582 pixels the text colour)
+V02 ios bad-hovered-error dark on "error": text #FFECE9, lowest 16.28:1 over #121318 (3801 of 4392 pixels the text colour)
+V02 ios bad-hovered-error dark on "send": text #EFEEFF, lowest 16.20:1 over #121318 (806 of 1331 pixels the text colour)
+V02 ios bad-hovered-error dark on field edge: edge #FFECE9: 16.28:1 against #121318, 16.28:1 against #121318
+V02 ios bad-hovered-error dark on button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+V02 ios bad-hovered-error dark on: "body" text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour); "label" text #FFECE9, lowest 16.28:1 over #121318 (442 of 917 pixels the text colour); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (1483 of 2582 pixels the text colour); "error" text #FFECE9, lowest 16.28:1 over #121318 (3801 of 4392 pixels the text colour); "send" text #EFEEFF, lowest 16.20:1 over #121318 (806 of 1331 pixels the text colour); field edge edge #FFECE9: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+V02 ios page in dark: #121318
+V02 ios bad-ignores-preference dark on "body": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V02 ios bad-ignores-preference dark on "label": text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour)
+V02 ios bad-ignores-preference dark on "hint": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour)
+V02 ios bad-ignores-preference dark on "send": text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour)
+V02 ios bad-ignores-preference dark on field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios bad-ignores-preference dark on button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios bad-ignores-preference dark on: "body" text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour); "label" text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour); "send" text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V02 ios page in dark: #121318
+V02 ios bad-no-contrast-variant dark on "label": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V02 ios bad-no-contrast-variant dark on "placeholder": text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour)
+V02 ios bad-no-contrast-variant dark on field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V02 ios bad-no-contrast-variant dark on: "label" text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V02 ios page in dark: #121318
+V02 ios good-cupertino dark on "label": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V02 ios good-cupertino dark on "placeholder": text #EBEBF5, lowest 17.73:1 over #000000 (1679 of 2836 pixels the text colour)
+V02 ios good-cupertino dark on field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+V02 ios good-cupertino dark on: "label" text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour); "placeholder" text #EBEBF5, lowest 17.73:1 over #000000 (1679 of 2836 pixels the text colour); field edge edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+V02 ios page in dark: #121318
+V02 ios good-material dark on "body": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V02 ios good-material dark on "label": text #FFFFFF, lowest 18.55:1 over #121318 (442 of 917 pixels the text colour)
+V02 ios good-material dark on "hint": text #FFFFFF, lowest 18.55:1 over #121318 (1483 of 2582 pixels the text colour)
+V02 ios good-material dark on "send": text #EFEEFF, lowest 16.20:1 over #121318 (806 of 1331 pixels the text colour)
+V02 ios good-material dark on field edge: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+V02 ios good-material dark on button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+V02 ios good-material dark on: "body" text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour); "label" text #FFFFFF, lowest 18.55:1 over #121318 (442 of 917 pixels the text colour); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (1483 of 2582 pixels the text colour); "send" text #EFEEFF, lowest 16.20:1 over #121318 (806 of 1331 pixels the text colour); field edge edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+V02 ios page in light: #FBF8FF
+V02 ios appearance put back to light
+V02 ios appearance at the start: light
+V02 ios page with light set: #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios bad-hovered-error light off "body": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V02 ios bad-hovered-error light off "label": text #BA1A1A, lowest 6.14:1 over #FBF8FF (442 of 917 pixels the text colour)
+V02 ios bad-hovered-error light off "hint": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour)
+V02 ios bad-hovered-error light off "error": text #BA1A1A, lowest 6.14:1 over #FBF8FF (3801 of 4392 pixels the text colour)
+V02 ios bad-hovered-error light off "send": text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour)
+V02 ios bad-hovered-error light off field edge: edge #BA1A1A: 6.14:1 against #FBF8FF, 6.14:1 against #FBF8FF
+V02 ios bad-hovered-error light off button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios bad-hovered-error light off: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour); "label" text #BA1A1A, lowest 6.14:1 over #FBF8FF (442 of 917 pixels the text colour); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour); "error" text #BA1A1A, lowest 6.14:1 over #FBF8FF (3801 of 4392 pixels the text colour); "send" text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour); field edge edge #BA1A1A: 6.14:1 against #FBF8FF, 6.14:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios bad-ignores-preference light off "body": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V02 ios bad-ignores-preference light off "label": text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour)
+V02 ios bad-ignores-preference light off "hint": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour)
+V02 ios bad-ignores-preference light off "send": text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour)
+V02 ios bad-ignores-preference light off field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios bad-ignores-preference light off button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios bad-ignores-preference light off: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour); "label" text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour); "send" text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios bad-no-contrast-variant light off "label": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V02 ios bad-no-contrast-variant light off "placeholder": text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour)
+V02 ios bad-no-contrast-variant light off field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V02 ios bad-no-contrast-variant light off: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V02 ios page in light: #FBF8FF
+V02 ios good-cupertino light off "label": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V02 ios good-cupertino light off "placeholder": text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour)
+V02 ios good-cupertino light off field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V02 ios good-cupertino light off: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V02 ios page in light: #FBF8FF
+V02 ios good-material light off "body": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V02 ios good-material light off "label": text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour)
+V02 ios good-material light off "hint": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour)
+V02 ios good-material light off "send": text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour)
+V02 ios good-material light off field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios good-material light off button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios good-material light off: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour); "label" text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour); "send" text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios bad-hovered-error light on "body": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V02 ios bad-hovered-error light on "label": text #600004, lowest 13.32:1 over #FBF8FF (442 of 920 pixels the text colour)
+V02 ios bad-hovered-error light on "hint": text #000000, lowest 19.97:1 over #FBF8FF (1483 of 2589 pixels the text colour)
+V02 ios bad-hovered-error light on "error": text #600004, lowest 13.32:1 over #FBF8FF (3801 of 4399 pixels the text colour)
+V02 ios bad-hovered-error light on "send": text #1E275C, lowest 13.32:1 over #FBF8FF (806 of 1325 pixels the text colour)
+V02 ios bad-hovered-error light on field edge: edge #600004: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF
+V02 ios bad-hovered-error light on button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+V02 ios bad-hovered-error light on: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour); "label" text #600004, lowest 13.32:1 over #FBF8FF (442 of 920 pixels the text colour); "hint" text #000000, lowest 19.97:1 over #FBF8FF (1483 of 2589 pixels the text colour); "error" text #600004, lowest 13.32:1 over #FBF8FF (3801 of 4399 pixels the text colour); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (806 of 1325 pixels the text colour); field edge edge #600004: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios bad-ignores-preference light on "body": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V02 ios bad-ignores-preference light on "label": text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour)
+V02 ios bad-ignores-preference light on "hint": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour)
+V02 ios bad-ignores-preference light on "send": text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour)
+V02 ios bad-ignores-preference light on field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios bad-ignores-preference light on button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios bad-ignores-preference light on: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour); "label" text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour); "send" text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios bad-no-contrast-variant light on "label": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V02 ios bad-no-contrast-variant light on "placeholder": text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour)
+V02 ios bad-no-contrast-variant light on field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V02 ios bad-no-contrast-variant light on: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V02 ios page in light: #FBF8FF
+V02 ios good-cupertino light on "label": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V02 ios good-cupertino light on "placeholder": text #3C3C43, lowest 10.94:1 over #FFFFFF (1679 of 2824 pixels the text colour)
+V02 ios good-cupertino light on field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+V02 ios good-cupertino light on: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour); "placeholder" text #3C3C43, lowest 10.94:1 over #FFFFFF (1679 of 2824 pixels the text colour); field edge edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+V02 ios page in light: #FBF8FF
+V02 ios good-material light on "body": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V02 ios good-material light on "label": text #000000, lowest 19.97:1 over #FBF8FF (442 of 920 pixels the text colour)
+V02 ios good-material light on "hint": text #000000, lowest 19.97:1 over #FBF8FF (1483 of 2589 pixels the text colour)
+V02 ios good-material light on "send": text #1E275C, lowest 13.32:1 over #FBF8FF (806 of 1325 pixels the text colour)
+V02 ios good-material light on field edge: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+V02 ios good-material light on button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+V02 ios good-material light on: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour); "label" text #000000, lowest 19.97:1 over #FBF8FF (442 of 920 pixels the text colour); "hint" text #000000, lowest 19.97:1 over #FBF8FF (1483 of 2589 pixels the text colour); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (806 of 1325 pixels the text colour); field edge edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+V02 ios page in light: #FBF8FF
+V02 ios appearance put back to light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light
+V02 ios appearance at the start: light

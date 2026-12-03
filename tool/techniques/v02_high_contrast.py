@@ -67,7 +67,8 @@ TALKBACK_METHOD = (
 # transcript column).
 VOICEOVER_IOS_METHOD = (
     "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
-    "end (V02Walk, a copy of S16's S16Walk), with Increase Contrast off and "
+    "end (V02Walk, a copy of S16's S16Walk), with Increase Contrast left as it was ("
+    "the test does not change it: the examples' words are the same with it) and "
     "VoiceOver's state read first and put back after: a stop read twice in a "
     "row in the middle of the walk fails, and the last utterance read again "
     "twice is the end only when one move back then reads the stop before it "
