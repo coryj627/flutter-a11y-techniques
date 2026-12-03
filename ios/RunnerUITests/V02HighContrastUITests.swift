@@ -173,10 +173,10 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   /// changed registers a teardown block that puts that value back and
   /// checks it, however the test ends; then sets the switch off, the
   /// baseline, and checks it.
-  private func savedThenOff(_ path: [String], _ name: String) -> Bool {
+  private func savedThenOff(_ path: [String], _ name: String) throws -> Bool {
     guard let original = readSwitch(path, name) else {
-      XCTFail("\(name): its switch could not be read")
-      return false
+      settings.terminate()
+      throw XCTSkip("\(name): its switch could not be found in the simulator's Settings app, so the setting cannot be made here")
     }
     print("V02 switch \(name) was \(original) before the test")
     addTeardownBlock { [self] in
@@ -186,8 +186,7 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
       self.settings.terminate()
     }
     guard setSwitch(path, name, false) else {
-      XCTFail("\(name) could not be set off for the baseline")
-      return false
+      throw XCTSkip("\(name) could not be set off for the baseline in the simulator's Settings app, so the setting cannot be made here")
     }
     settings.terminate()
     return true
@@ -477,15 +476,42 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   /// Runs `body` in light mode and then in dark, by the simulator's own
   /// appearance, then puts the appearance back. `body` is given the mode's
   /// name; it opens its example with `openIn`.
-  private func inEachMode(_ modes: [XCUIDevice.Appearance] = [.light, .dark], _ body: (String) -> Void) {
+  ///
+  /// The witness that the mode took is the app's page colour, read with
+  /// an example open. On CI's iOS 26.5 simulator the dark appearance did
+  /// not take for V01's tests (the page stayed #FBF8FF), and on the local
+  /// simulator it took only after the simulator was booted again: where
+  /// the page does not show the mode within 10 s, the appearance is put
+  /// back and the test is skipped, with that reason, and nothing is
+  /// measured in the wrong mode.
+  private func inEachMode(_ modes: [XCUIDevice.Appearance] = [.light, .dark], _ body: (String) -> Void) throws {
     for a in modes {
       // Set before the appearance changes, so that tearDown puts it back
       // even if the test stops while it is being set.
       mode = a
       setAppearance(a)
+      guard pageShows(a) else {
+        restoreAppearance()
+        throw XCTSkip("the simulator did not draw \(Self.name(a)) mode: XCUIDevice.appearance read back, and the app's page stayed another colour, so nothing is measured in it")
+      }
       body(Self.name(a))
     }
     restoreAppearance()
+  }
+
+  /// Whether the app's page, with good-material open, is the colour of
+  /// `appearance` within 10 s; logged, and no failure if not.
+  private func pageShows(_ appearance: XCUIDevice.Appearance) -> Bool {
+    guard let want = Self.page[appearance] else { return true }
+    open("good-material")
+    let deadline = Date().addingTimeInterval(10)
+    var got = pageColour(shot())
+    while Self.channelDiff(got, want) > 2 && Date() < deadline {
+      usleep(300_000)
+      got = pageColour(shot())
+    }
+    print("V02 ios page with \(Self.name(appearance)) set: \(Self.hex(got))")
+    return Self.channelDiff(got, want) <= 2
   }
 
   /// Opens `slug` in the current mode, checks the page shows the mode, and
@@ -744,14 +770,14 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   /// measured in the same run, changed. bad-hovered-error at rest: every
   /// text 4.5:1 or more, and on, its label, error, and edge 7:1 or more
   /// (its defect needs a pointer: not measured here).
-  func testIncreaseContrastInLightMode() { increaseContrastIn(.light) }
+  func testIncreaseContrastInLightMode() throws { try increaseContrastIn(.light) }
 
-  func testIncreaseContrastInDarkMode() { increaseContrastIn(.dark) }
+  func testIncreaseContrastInDarkMode() throws { try increaseContrastIn(.dark) }
 
-  private func increaseContrastIn(_ appearance: XCUIDevice.Appearance) {
-    guard savedThenOff(Self.display, Self.increaseContrast) else { return }
+  private func increaseContrastIn(_ appearance: XCUIDevice.Appearance) throws {
+    guard try savedThenOff(Self.display, Self.increaseContrast) else { return }
     let slugs = Self.screens.keys.sorted()
-    inEachMode([appearance]) { m in
+    try inEachMode([appearance]) { m in
       var off: [String: Measures] = [:], on: [String: Measures] = [:]
       for slug in slugs { off[slug] = measured(slug, "\(slug) \(m) off") }
       guard increaseContrast(true) else { return }
@@ -802,14 +828,14 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   /// field's texts 7:1 or more with keyboard focus (Tab, no modifier;
   /// `hasKeyboardFocus` the witness), each measured twice 600 ms apart as
   /// the cursor blinks; good-material's field edge with focus 3:1 or more.
-  func testGoodExamplesWithFocusAndIncreaseContrastInLightMode() { focusedWithIncreaseContrast(.light) }
+  func testGoodExamplesWithFocusAndIncreaseContrastInLightMode() throws { try focusedWithIncreaseContrast(.light) }
 
-  func testGoodExamplesWithFocusAndIncreaseContrastInDarkMode() { focusedWithIncreaseContrast(.dark) }
+  func testGoodExamplesWithFocusAndIncreaseContrastInDarkMode() throws { try focusedWithIncreaseContrast(.dark) }
 
-  private func focusedWithIncreaseContrast(_ appearance: XCUIDevice.Appearance) {
-    guard savedThenOff(Self.display, Self.increaseContrast) else { return }
+  private func focusedWithIncreaseContrast(_ appearance: XCUIDevice.Appearance) throws {
+    guard try savedThenOff(Self.display, Self.increaseContrast) else { return }
     guard increaseContrast(true) else { return }
-    inEachMode([appearance]) { m in
+    try inEachMode([appearance]) { m in
       for slug in ["good-material", "good-cupertino"] {
         guard let rest = openIn(slug) else { continue }
         let field = id(slug, "email")
@@ -868,7 +894,11 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   // name and placeholder. Written as predictions and checked against the
   // first walk (docs/evidence/probes/v02/voiceover-ios-round1.txt).
   static let materialField = "Email Text field Double tap to edit."
-  static let errorField = "Email Enter an email address Text field Double tap to edit."
+  /// The field in error: its label and its error, then the error again
+  /// after the role (the first walk, 2026-12-03, read "Email\nEnter an
+  /// email address Text field Enter an email address Double tap to edit.",
+  /// over 64 characters, so the error became "Not valid").
+  static let errorField = "Email Not valid Text field Not valid Double tap to edit."
   static let cupertinoField = "Email Required Text field Double tap to edit."
 
   static let speech: [Speech] = [
@@ -973,8 +1003,15 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
         return
       }
     }
-    // Increase Contrast read and put back, and off for the walk.
-    guard savedThenOff(Self.display, Self.increaseContrast) else { return }
+    // Increase Contrast off for the walk: read first; set off, and put
+    // back by a teardown block, only when it was on. (The first walk set
+    // and put back a switch that was already off, and the put-back's
+    // Settings app did not find the switch after the walk.)
+    switch readSwitch(Self.display, Self.increaseContrast) {
+    case "0": settings.terminate()
+    case "1": guard try savedThenOff(Self.display, Self.increaseContrast) else { return }
+    default: throw XCTSkip("Increase Contrast: its switch could not be read in the simulator's Settings app")
+    }
     let voiceOver = XCUIDevice.shared.voiceOverService
     // VoiceOver's state read first and put back after, checked; each walk
     // starts from the off baseline, turns it on, and puts it back off.

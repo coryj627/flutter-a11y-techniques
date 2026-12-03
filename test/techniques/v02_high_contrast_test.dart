@@ -40,7 +40,7 @@ const _cupertino = ['good-cupertino', 'bad-no-contrast-variant'];
 const _formTexts = ['We reply within two days.', 'Email', 'Required', 'Send'];
 
 /// `bad-hovered-error`'s error.
-const _error = 'Enter an email address';
+const _error = 'Not valid';
 
 /// The texts of [slug]'s example.
 List<String> _textsOf(String slug) => _material.contains(slug)
