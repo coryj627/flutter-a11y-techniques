@@ -511,26 +511,27 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// appearance, then puts the appearance back. `body` is given the mode's
   /// name; it opens its example with `openIn`.
   ///
-  /// Dark mode on CI's simulator, iOS 26.5: in pull request 223's first CI
-  /// run `XCUIDevice.appearance` read back dark and every app page stayed
-  /// light (#FBF8FF), in every test; on the local iOS 27 simulator it is
-  /// drawn. So before the dark half the app is opened and its page read
-  /// without asserting: below iOS 27, a page that is not dark skips the
-  /// test with that reason, after the light half has been measured and
-  /// asserted (a failure already recorded still fails it). On iOS 27 and
-  /// later the dark half runs, and its witness fails a page that is not
-  /// dark, as before.
+  /// Dark mode does not always take. In pull request 223's first CI run, on
+  /// iOS 26.5, `XCUIDevice.appearance` read back dark and every app page
+  /// stayed light (#FBF8FF), in every test; on the local simulator dark was
+  /// drawn on iOS 27.0 on 2026-11-28, and after the runtime became iOS 27.2
+  /// it was not, the appearance again reading back dark (the evidence run of
+  /// 2026-12-03). So before the dark half the app is opened and its page
+  /// read without asserting: a page that is not dark skips the test with
+  /// that reason, after the light half has been measured and asserted (a
+  /// failure already recorded still fails it). Where dark is drawn, the dark
+  /// half runs, and its witness fails a page that later is not dark.
   private func inEachMode(_ body: (String) -> Void) throws {
     for a in [XCUIDevice.Appearance.light, .dark] {
       // Set before the appearance changes, so that tearDown puts it back
       // even if the test stops while it is being set.
       mode = a
       setAppearance(a)
-      if a == .dark, #unavailable(iOS 27.0), !pageShows(.dark) {
+      if a == .dark, !pageShows(.dark) {
         restoreAppearance()
         throw XCTSkip(
-          "dark mode not measured: below iOS 27 the simulator read back dark and drew the app light "
-            + "(#FBF8FF); light was measured and asserted; dark is measured on iOS 27")
+          "dark mode not measured: the simulator read back dark and drew the app light (#FBF8FF); "
+            + "light was measured and asserted")
       }
       body(Self.name(a))
     }
