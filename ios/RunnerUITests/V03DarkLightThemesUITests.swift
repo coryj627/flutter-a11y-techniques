@@ -7,10 +7,13 @@
 // that the app's page shows the mode before it reads anything (the page's
 // colour, not what is measured), and puts the appearance back and checks
 // it, at its end and again in tearDown. If the page does not turn dark with
-// the appearance set dark, the test fails on iOS 27 and later; below 27
-// (CI's iOS 26.5, where the dark appearance did not take for V01's tests)
-// it is skipped with that reason, after what it measured in light
-// (expectDark). A change while the example is open
+// the appearance set dark, the system's own appearance is witnessed by the
+// Settings app's page: drawn light, the simulator is not drawing dark mode
+// at all (as on CI's iOS 26.5 for V01, and here on 27.0 and 27.2 until the
+// simulator was shut down and booted), and the dark half is skipped, its
+// reason naming the colours read, after what was measured in light; the
+// system drawn dark with the app's page light, or a page or system screen
+// neither colour, fails (expectDark, darkDecision). A change while the example is open
 // is the appearance set with the app running and the example on the
 // screen, waited for on the page's colour, then on the screen settling.
 //
@@ -404,29 +407,117 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     return Self.channelDiff(got, want) <= 2
   }
 
-  /// The iOS version below which a simulator that does not draw the dark
-  /// appearance is a skip, not a failure: CI's simulator is iOS 26.5, where
-  /// the dark appearance set by XCUIDevice.appearance did not take for
-  /// V01's tests (its CI run: "the app's page is #FBF8FF, not dark's
-  /// #121318"), while on the local iOS 27 simulators it took, once the
-  /// simulator drew dark mode at all (the spec, section 7).
-  static let darkMustTakeFrom = 27
+  /// The Settings app's page colour in each mode, the independent witness
+  /// of the system's own appearance: measured on the iOS 27.2 simulator on
+  /// 2026-12-03, #F2F2F7 drawn light (also with the appearance set dark,
+  /// while the simulator drew no dark mode) and #000000 drawn dark
+  /// (docs/evidence/probes/v03/ios_simulator_2026-12-03.txt).
+  static let systemPage: [XCUIDevice.Appearance: UInt32] = [.light: 0xF2F2F7, .dark: 0x000000]
+
+  /// What a test does when the appearance has been set dark.
+  enum DarkDecision: Equatable {
+    /// The app's page is dark: measure.
+    case measure
+    /// The system itself is drawn light though its appearance reads back
+    /// dark (the simulator's fault, seen on iOS 26.5 on CI and on 27.0 and
+    /// 27.2 here until it was shut down and booted): skip the dark half.
+    case skip(String)
+    /// Anything else: fail.
+    case fail(String)
+  }
+
+  /// The decision, from the app's page colour (`page`) and, when it is not
+  /// dark, the Settings app's page colour (`system`), both read in
+  /// screenshots with the appearance set dark and read back dark. Not keyed
+  /// on the iOS version or on the app's page alone, which would hide an app
+  /// that forces light: the dark half is skipped only when the system's own
+  /// screen is drawn light; a light app page on a system drawn dark, a page
+  /// neither the light nor the dark page colour, and a system screen neither
+  /// colour, all fail. Every message names the colours read.
+  static func darkDecision(page: UInt32, system: UInt32?) -> DarkDecision {
+    let near = { (a: UInt32, b: UInt32) in channelDiff(a, b) <= 2 }
+    if near(page, Self.page[.dark]!) { return .measure }
+    let read = "the app's page \(hex(page)) (light \(hex(Self.page[.light]!)), dark \(hex(Self.page[.dark]!))), "
+      + "the Settings app's page \(system.map { hex($0) } ?? "not read") (light \(hex(systemPage[.light]!)), "
+      + "dark \(hex(systemPage[.dark]!)))"
+    guard near(page, Self.page[.light]!) else {
+      return .fail("with the appearance set dark the app's page is neither light nor dark: \(read)")
+    }
+    guard let system else { return .fail("the system's appearance was not witnessed: \(read)") }
+    if near(system, systemPage[.dark]!) {
+      return .fail("the system draws dark and the app's page is light: the app does not follow it: \(read)")
+    }
+    if near(system, systemPage[.light]!) {
+      return .skip(
+        "V03 ios: dark mode not measured: the simulator's appearance was set dark and read back dark, and the system "
+          + "itself is drawn light (the simulator's fault, not the app's): \(read)")
+    }
+    return .fail("the system's own screen is neither light nor dark: \(read)")
+  }
+
+  /// The Settings app's page colour, now: the pixel 2 points from its
+  /// screen's left edge, half way down, where its grouped list leaves the
+  /// page bare. Settings is launched, read and terminated; the app is
+  /// opened again by the next `open`.
+  private func systemPageColour() -> UInt32? {
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    settings.launch()
+    defer { settings.terminate() }
+    guard settings.wait(for: .runningForeground, timeout: 10) else { return nil }
+    usleep(2_000_000)
+    let s = shot()
+    return s.at(Int(2 * s.scale), s.height / 2)
+  }
 
   /// Waits for the app's page to show dark mode, the witness that the
-  /// appearance took. If it does not: below iOS 27 the test is skipped,
-  /// with the reason, measuring nothing in dark (what it measured in light
-  /// before stands); from iOS 27 it fails. Returns whether the page is dark.
+  /// appearance took. If it does not, the system's own appearance is
+  /// witnessed (the Settings app's page) and `darkDecision` decides: skip
+  /// the dark half (what was measured in light before stands), or fail.
+  /// Returns whether the page is dark.
   private func expectDark(file: StaticString = #filePath, line: UInt = #line) throws -> Bool {
     if expectPage(.dark, failing: false, file: file, line: line) { return true }
-    let os = ProcessInfo.processInfo.operatingSystemVersion
-    if os.majorVersion < Self.darkMustTakeFrom {
-      throw XCTSkip(
-        "V03 ios: on iOS \(os.majorVersion).\(os.minorVersion) the simulator's appearance was set dark and read back "
-          + "\(Self.name(XCUIDevice.shared.appearance)), and the app's page stayed light: the dark appearance did not "
-          + "take on this simulator (as for V01 on CI's iOS 26.5), so nothing is measured in dark here")
+    let page = pageColour(shot())
+    let system = systemPageColour()
+    print("V03 ios dark not drawn in the app: page \(Self.hex(page)), Settings \(system.map { Self.hex($0) } ?? "not read")")
+    switch Self.darkDecision(page: page, system: system) {
+    case .measure: return true
+    case .skip(let why): throw XCTSkip(why)
+    case .fail(let why):
+      XCTFail(why, file: file, line: line)
+      return false
     }
-    XCTFail("the app's page is not dark's \(Self.hex(Self.page[.dark]!)) with the appearance set dark", file: file, line: line)
-    return false
+  }
+
+  func testTheDarkDecisionOnMadeUpReadings() {
+    let light: UInt32 = 0xFBF8FF, dark: UInt32 = 0x121318
+    let systemLight: UInt32 = 0xF2F2F7, systemDark: UInt32 = 0x000000
+    let cases: [(String, UInt32, UInt32?, String)] = [
+      ("the app's page dark", dark, nil, "measure"),
+      ("the app's page dark, within 2", 0x141518, systemDark, "measure"),
+      ("the app's page light, the system drawn light", light, systemLight, "skip"),
+      ("the app's page light, the system drawn light, within 2", 0xFAF8FE, 0xF1F2F6, "skip"),
+      ("the app's page light, the system drawn dark (an app that forces light)", light, systemDark, "fail"),
+      ("the app's page light, the system not read", light, nil, "fail"),
+      ("the app's page light, the system neither colour", light, 0x808080, "fail"),
+      ("the app's page neither colour, the system light", 0xFFFFFF, systemLight, "fail"),
+      ("the app's page neither colour, the system dark", 0x000000, systemDark, "fail"),
+      ("the app's page 3 off light, the system light", 0xF8F8FF, systemLight, "fail"),
+    ]
+    for (what, page, system, want) in cases {
+      let got = Self.darkDecision(page: page, system: system)
+      let kind: String
+      let message: String
+      switch got {
+      case .measure: kind = "measure"; message = ""
+      case .skip(let m): kind = "skip"; message = m
+      case .fail(let m): kind = "fail"; message = m
+      }
+      XCTAssertEqual(kind, want, what)
+      if kind != "measure" {
+        XCTAssertTrue(message.contains(Self.hex(page)), "\(what): the message names the page read: \(message)")
+        if let system { XCTAssertTrue(message.contains(Self.hex(system)), "\(what): it names the system read: \(message)") }
+      }
+    }
   }
 
   /// Puts the simulator's appearance back as it was when the test began,
