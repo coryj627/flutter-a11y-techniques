@@ -247,6 +247,8 @@ const ROW = /^\| `([a-z-]+)-walk-(\d+)` \| (.*) \((complete|wrong|incomplete): (
 const END_ROW = /^\| `([a-z-]+)-walk-(\d+)-end` \| back "(.*)" at (.*) \/ forward "(.*)" at (.*) \|$/;
 const UNRESOLVED_ROW = /^\| `([a-z-]+)-walk-(\d+)-unresolved` \| (.*) \|$/;
 const START_ROW = /^\| `([a-z-]+)-walk-(\d+)-start` \| "(.*)" at (.*) \|$/;
+/** The result line tool/voiceover_web.py writes for a run that passed, every test once. */
+const RESULT = /^Result: PASS \((\d+) passed \((\d+(?:\.\d+)?(?:ms|s|m|h))\)\)$/;
 
 /**
  * Judges a committed web VoiceOver transcript (docs/evidence/V12/voiceover-web.md)
@@ -284,12 +286,36 @@ const START_ROW = /^\| `([a-z-]+)-walk-(\d+)-start` \| "(.*)" at (.*) \|$/;
  *   recorded incomplete and judge incomplete, so a wrong earlier walk, or
  *   one that ran out of moves, fails the transcript, whatever came after.
  *
+ * - the transcript must have exactly one overall result line, and it must
+ *   be a pass in the form tool/voiceover_web.py writes from Playwright's
+ *   summary, `Result: PASS (<n> passed (<time>))`, with `n` the number of
+ *   browser and example pairs: a failed run (the walks all complete, say,
+ *   but the fixture's VoiceOver cleanup failed), a run with a flaky,
+ *   skipped, or failed test, no result line, two of them, or a count that
+ *   does not match fails (added for V12: the S16 judge read no result).
+ *
  * The transcript holds no cursor positions for the stops, so a help
  * message the judge left out by its position counts as a stop here and
  * fails: this errs toward failing.
  */
 export function judgeTranscript(text) {
   const problems = [];
+  const results = text.split('\n').filter((line) => line.startsWith('Result:'));
+  const pairs = BROWSERS.length * Object.keys(EXPECTED_STOPS).length;
+  if (results.length === 0) {
+    problems.push('no result line');
+  } else if (results.length > 1) {
+    problems.push(`${results.length} result lines: ${results.join(' / ')}`);
+  } else {
+    const pass = RESULT.exec(results[0]);
+    if (!pass) {
+      problems.push(results[0].startsWith('Result: FAIL')
+        ? `the run failed: ${results[0]}`
+        : `a result line not in the form the tool writes for a pass: ${results[0]}`);
+    } else if (Number(pass[1]) !== pairs) {
+      problems.push(`the result counts ${pass[1]} passed, where there are ${pairs} browser and example pairs: ${results[0]}`);
+    }
+  }
   const walks = new Map(); // "browser slug" -> Map(n -> { stops, was })
   const ends = new Map(); // "browser slug n" -> the end witness
   const unresolvedRows = new Map(); // "browser slug n" -> "none" or the reads
