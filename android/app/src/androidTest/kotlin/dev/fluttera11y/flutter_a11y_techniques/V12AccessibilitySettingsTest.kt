@@ -128,15 +128,21 @@ class V12AccessibilitySettingsTest : TechniqueTest("V12") {
     /** The mean relative luminance of the screen, sampled every 8 pixels. */
     private fun meanLuminance(): Double {
         val shot: Bitmap = automation.takeScreenshot()
-        fun lin(v: Int): Double { val s = v / 255.0; return if (s <= 0.04045) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4) }
-        var sum = 0.0
-        var n = 0
-        for (y in 0 until shot.height step 8) for (x in 0 until shot.width step 8) {
-            val p = shot.getPixel(x, y)
-            sum += 0.2126 * lin((p shr 16) and 255) + 0.7152 * lin((p shr 8) and 255) + 0.0722 * lin(p and 255)
-            n++
+        // The screenshot is freed here: this is called in a polling loop, and
+        // CI's emulator has run out of memory before.
+        try {
+            fun lin(v: Int): Double { val s = v / 255.0; return if (s <= 0.04045) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4) }
+            var sum = 0.0
+            var n = 0
+            for (y in 0 until shot.height step 8) for (x in 0 until shot.width step 8) {
+                val p = shot.getPixel(x, y)
+                sum += 0.2126 * lin((p shr 16) and 255) + 0.7152 * lin((p shr 8) and 255) + 0.0722 * lin(p and 255)
+                n++
+            }
+            return sum / n
+        } finally {
+            shot.recycle()
         }
-        return sum / n
     }
 
     private fun widthOf(id: String): Int = Rect().also { node(id).getBoundsInScreen(it) }.width()
