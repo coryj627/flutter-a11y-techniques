@@ -1,5 +1,5 @@
 // V03's copy of V12's handling of VoiceOver's on/off state in its iOS tests
-// (V12VoiceOverState.swift on branch origin/v12-detecting-accessibility-settings,
+// (V12VoiceOverState.swift, on main since pull request 221,
 // its names given V03's prefix so that the two files can share the test
 // target), used by V03DarkLightThemesUITests.swift. A test reads the state before
 // it changes anything and puts that state back afterwards, checked; a

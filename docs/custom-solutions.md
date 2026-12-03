@@ -102,9 +102,10 @@ example is added without a decision.
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
+| [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 150 | 51 | 13 | 86 |
+| All | 152 | 51 | 13 | 88 |
 
 ## C01 Button
 
@@ -544,6 +545,21 @@ behaviour.
 | `good-cupertino` | Nothing: a `CupertinoListTile`, and a `Text` in `CupertinoColors.label.resolveFrom(context)` | `CupertinoListTile`, `CupertinoDynamicColor.resolveFrom` | none | R1, R2, R4: iOS Dark Mode | not custom |
 | `good-tinted-image` | Nothing: `Image.memory(color:, colorBlendMode: BlendMode.srcIn)` with the scheme's `onSurface` | `Image.color` | none | R2, R5: iOS Dark Mode, Understanding 1.4.11 | not custom |
 | `good-section-theme` | Nothing: a `Theme` whose `ThemeData` takes its `brightness` from `Theme.brightnessOf(context)` | `Theme`, `ThemeData.brightness` | A section's theme of another brightness does not reach its Cupertino widgets ([FL-530](flutter-limitations.md#fl-530)), avoided by keeping the app's brightness | R1, R2, R6: Android View Dark Theme, Flutter's `Theme` documentation | not custom |
+
+## V12 Detecting accessibility settings
+
+Nothing flagged. Each good example reads a setting through the framework's
+documented API, as its documentation says to: `MediaQuery`'s `...Of`
+methods, and for the one flag `MediaQueryData` does not carry,
+`AccessibilityFeatures.reduceMotion`, read again from
+`WidgetsBindingObserver.didChangeAccessibilityFeatures`. Nothing with a role,
+a state, focus, keys, or an announcement is built; the lines are plain
+text.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-media-query` | Nothing: each setting read with `MediaQuery.boldTextOf` and the other `...Of` methods, shown as text | `MediaQuery` | none | R1, R2, R3: iOS Accessibility Detection, Flutter API: MediaQuery | not custom |
+| `good-motion` | Nothing built: `MediaQuery.disableAnimationsOf` or `AccessibilityFeatures.reduceMotion`, read again when `WidgetsBindingObserver.didChangeAccessibilityFeatures` is called, as the framework's own `CupertinoMenuAnchor` reads both | `MediaQuery`, `WidgetsBindingObserver` | `MediaQueryData` has no `reduceMotion`, and iOS's Reduce Motion never sets `disableAnimations` ([FL-502](flutter-limitations.md#fl-502)) | R2, R3, R4: iOS Accessibility Detection, Flutter API: AccessibilityFeatures, WidgetsBindingObserver | not custom |
 
 ## V13 Minimum touch target size
 

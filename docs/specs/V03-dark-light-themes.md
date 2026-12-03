@@ -561,12 +561,20 @@ high-contrast themes (V02).
   (`good-section-theme`) is not a high-contrast theme, and would hide the
   app's: whether a section should take the app's high-contrast theme is
   V02's question.
-- **V12 Detecting accessibility settings**: on this iOS simulator the
-  appearance can stop reaching every app, the Settings app included, until
-  the simulator is shut down and booted again (section 7); V12's "dark mode
-  on iOS not measured" may be this state. After a boot, `XCUIDevice.appearance`
-  reached the running app (`platformBrightness` dark and back, the probe's
-  live fixtures, `ios_log.txt`).
+- **V12 Detecting accessibility settings** (on main since pull request
+  221): its spec says dark mode on iOS was not measured, because neither
+  `XCUIDevice.appearance` nor `simctl ui appearance` changed the
+  simulator's appearance for any app, a native UIKit app's included
+  (`docs/specs/V12-accessibility-settings.md`, section 2 and the iOS
+  table). On this simulator the appearance can stop reaching every app,
+  the Settings app included, until the simulator is shut down and booted
+  again: V03 saw it on iOS 27.0 (2026-11-28) and on 27.2 (2026-12-03), each
+  time the Settings app drawn light with the appearance set dark and dark
+  after a boot (section 7). V12's "not measured" may be this state; whether
+  it was was not measured. After a boot `XCUIDevice.appearance` reached
+  the running app (`platformBrightness` dark and back, the probe's live
+  fixtures, `ios_log.txt`), and V03's iOS tests now tell this state from an
+  app that stays light by the Settings app's page (decision 4).
 - **A question for the owner, on shared files** (the principal's decision
   3): `web/index.html` has no `color-scheme` and no background (FL-531);
   the Android and iOS launch screens of the template are white in dark
