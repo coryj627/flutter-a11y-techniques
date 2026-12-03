@@ -14,7 +14,7 @@ import {
   ARABIC_NOTE, BROWSERS, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, HELP_TEXT, NEXT, PHONE, PREVIOUS, STEPS,
   collectWalk, endRow, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeTranscript, positionsRow, runWalks,
   screenStops, spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkRowStops,
-  witnessBackHolds,
+  witnessBackHolds, END_OF_GROUP, GROUP_END_EXAMPLES, judgeOptions, judgeWalk,
 } from './vo/s17_vo_walks.js';
 import { voiceOverRunning, withVoiceOverState } from './vo/s17_vo_state.js';
 
@@ -346,6 +346,31 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
       for (const line of lines) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
     });
   }
+
+  // The principal's decision of 2026-12-03 on "end of group" (END_OF_GROUP in
+  // s17_vo_walks.js) applies only where the example's last element is inside
+  // a group on the web. Measured here for every example: the examples marked
+  // (GROUP_END_EXAMPLES) are exactly those whose last element has a
+  // role="group" ancestor.
+  test('the last element of each example marked for "end of group" is inside a group', async ({ page }) => {
+    const inGroup = [];
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      await open(page, slug);
+      const found = await page.evaluate((last) => {
+        const host = document.querySelector('flt-semantics-host');
+        const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
+        const matches = [...host.querySelectorAll('*')].filter((e) => (e.getAttribute('aria-label') || own(e)) === last);
+        if (matches.length !== 1) return `found ${matches.length}`;
+        for (let e = matches[0].parentElement; e && e !== host; e = e.parentElement) {
+          if (e.getAttribute('role') === 'group') return true;
+        }
+        return false;
+      }, EXPECTED_STOPS[slug].at(-1).replace(/ button$/, ''));
+      expect(typeof found, `${slug}: ${found}`).toBe('boolean');
+      if (found) inGroup.push(slug);
+    }
+    expect(inGroup.sort()).toEqual([...GROUP_END_EXAMPLES].sort());
+  });
 
   test('each expected list is the page order, buttons read as their name and "button"', () => {
     for (const slug of all) {
@@ -787,6 +812,70 @@ test.describe('the walk ends only with a witness that the cursor is at the last 
     expect(judgedAs(ex, { ...walk, positions: stops.map((_, i) => pos(i)) })).toBe('wrong');
   });
 
+  // The principal's decision of 2026-12-03: one final "end of group", after
+  // the expected list, on a marked example, is recorded and not judged, with
+  // its end witness (back the last expected stop at its recorded position,
+  // forward "end of group"). Every other case stays wrong for good.
+  test('"end of group" once, after the whole list, on a marked example, with its witness: recorded, not judged', async () => {
+    const n = exWhole.length;
+    const at = (stops) => stops.map((_, i) => pos(i));
+    const witness = (stops, back = {}, forward = {}) => ({
+      back: { phrase: stops.at(-2), position: pos(stops.length - 2), ...back },
+      forward: { phrase: stops.at(-1), position: pos(stops.length - 1), ...forward },
+    });
+    const walkOf = (stops, extra = {}) => ({
+      stops, positions: at(stops), reachedEnd: true, unresolved: [], problem: null, witness: witness(stops), ...extra,
+    });
+    const withEnd = [...exWhole, END_OF_GROUP];
+    const judge = (w, marked = true) => judgeWalk(w, EXPECTED_STOPS[ex], screenStops(ex), { endOfGroup: marked }).verdict;
+    const cases = [
+      ['the list, then "end of group", its witness right', walkOf(withEnd), true, 'complete'],
+      ['the list alone', walkOf(exWhole), true, 'complete'],
+      ['the same on an example not marked', walkOf(withEnd), false, 'wrong'],
+      ['another phrase after the list ("end of list")', walkOf([...exWhole, 'end of list']), true, 'wrong'],
+      ['"end of group" twice', walkOf([...withEnd, END_OF_GROUP]), true, 'wrong'],
+      ['"end of group" mid-walk', walkOf([...exWhole.slice(0, 5), END_OF_GROUP, ...exWhole.slice(5)]), true, 'wrong'],
+      ['"end of group" with the last expected stop missing', walkOf([...exWhole.slice(0, -1), END_OF_GROUP]), true, 'wrong'],
+      ['the witness back at another position than the last stop\'s recorded one',
+        walkOf(withEnd, { witness: witness(withEnd, { position: POS_OTHER }) }), true, 'wrong'],
+      ['the witness back reading VoiceOver\'s help instead', walkOf(withEnd, {
+        witness: witness(withEnd, { phrase: 'You are currently on a group, inside of web content.' }) }), true, 'wrong'],
+      ['the witness forward on another phrase',
+        walkOf(withEnd, { witness: witness(withEnd, {}, { phrase: 'Next: 0' }) }), true, 'wrong'],
+      ['the witness forward at another position', walkOf(withEnd, { witness: witness(withEnd, {}, { position: POS_OTHER }) }),
+        true, 'wrong'],
+      ['no witness', walkOf(withEnd, { witness: null }), true, 'wrong'],
+      ['no positions', walkOf(withEnd, { positions: undefined }), true, 'wrong'],
+      ['a lost read after "end of group"', walkOf(withEnd, { unresolved: [{ after: n + 1, phrase: '', position: pos(n) }] }),
+        true, 'wrong'],
+      ['a lost read mid-walk, then the list and "end of group"', walkOf(withEnd, {
+        unresolved: [{ after: 4, phrase: '', position: pos(3) }] }), true, 'incomplete'],
+    ];
+    expect(cases.map(([what, w, marked]) => [what, judge(w, marked)])).toEqual(cases.map(([what, , , v]) => [what, v]));
+    expect(judgeWalk(walkOf(withEnd), EXPECTED_STOPS[ex], screenStops(ex), { endOfGroup: true }).reason)
+      .toMatch(/"end of group", recorded, not judged/);
+
+    // The collector, on a screen that says "end of group" once after its
+    // last element: its witness is the last count back and "end of group"
+    // forward, and the walk judges complete on a marked example, wrong
+    // otherwise; a clean walk after a wrong one does not rescue it.
+    const walk = await run(fake(withEnd));
+    expect(walk.stops).toEqual(withEnd);
+    expect(walk.witness).toEqual({ back: { phrase: exWhole.at(-1), position: pos(n - 1) },
+      forward: { phrase: END_OF_GROUP, position: pos(n) } });
+    expect(judgeCollectedWalk(walk, EXPECTED_STOPS[ex], screenStops(ex), judgeOptions(ex)).verdict).toBe('complete');
+    expect(judgeCollectedWalk(walk, EXPECTED_STOPS[ex], screenStops(ex)).verdict).toBe('wrong');
+    const twice = await run(fake([...withEnd, END_OF_GROUP]));
+    let walked = 0;
+    let latest;
+    const result = await runWalks(async () => {
+      walked++;
+      latest = walked === 1 ? twice : await run(fake(exWhole));
+      return latest;
+    }, () => judgeCollectedWalk(latest, EXPECTED_STOPS[ex], screenStops(ex), judgeOptions(ex)));
+    expect([result.verdict, walked]).toEqual(['wrong', 1]);
+  });
+
   test('the move back of the witness: the stop before the last, or VoiceOver\'s help about it at exactly its position', () => {
     // A made-up walk whose stop before the last is a button, so that its
     // help can tie to it; no S17 screen ends that way (main's
@@ -873,6 +962,13 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
     end: end ? witnessOf(stops) : null, unresolved: null,
   });
   const right = (slug) => row(slug, 1, walk(slug), 'complete');
+  // A walk ending in `stops`, its witness as collectWalk records one after
+  // "end of group": back the stop before the last at its recorded position,
+  // forward the last at its own.
+  const eogRows = (slug, stops) => rows(slug, 1, stops, 'complete', {
+    end: { back: { phrase: stops.at(-2), position: positionsOf(stops).at(-2) },
+      forward: { phrase: stops.at(-1), position: positionsOf(stops).at(-1) } },
+  });
   // The result line tool/voiceover_web.py writes for a run that passed, every
   // browser and example pair once.
   const PAIRS = BROWSERS.length * Object.keys(EXPECTED_STOPS).length;
@@ -1035,6 +1131,27 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
       ['a result line with no counts', transcript(all(), 'Result: PASS'), false, /not in the form/],
       // A "/" inside a stop is escaped in its row (stopsText), so a reading
       // with " / " stays one stop, and is judged as one.
+      // "end of group" (the principal's decision of 2026-12-03).
+      ['"end of group" once after the whole list, its witness right', withRows((t) => {
+        t.chromium[0] = eogRows(slugs[0], [...walk(slugs[0]), END_OF_GROUP]);
+      }), true],
+      ['the same in every example and browser', transcript(Object.fromEntries(BROWSERS.map((b) => [b,
+        Object.keys(EXPECTED_STOPS).map((x) => eogRows(x, [...walk(x), END_OF_GROUP]))]))), true],
+      ['another phrase after the whole list', withRows((t) => {
+        t.chromium[0] = eogRows(slugs[0], [...walk(slugs[0]), 'end of list']);
+      }), false, /judges wrong/],
+      ['"end of group" twice', withRows((t) => {
+        t.chromium[0] = eogRows(slugs[0], [...walk(slugs[0]), END_OF_GROUP, END_OF_GROUP]);
+      }), false, /judges wrong/],
+      ['"end of group" mid-walk', withRows((t) => {
+        const w = walk(slugs[0]);
+        t.chromium[0] = eogRows(slugs[0], [...w.slice(0, 5), END_OF_GROUP, ...w.slice(5)]);
+      }), false, /judges wrong/],
+      ['"end of group" with its witness back at another position', withRows((t) => {
+        const w = [...walk(slugs[0]), END_OF_GROUP];
+        t.chromium[0] = rows(slugs[0], 1, w, 'complete', { end: { back: { phrase: w.at(-2), position: POS_BACK },
+          forward: { phrase: END_OF_GROUP, position: POS_LAST } } });
+      }), false, /judges wrong/],
       ['a stop with " / " in it, escaped, where the last count belongs', withRows((t) => {
         const w = [...walk(slugs[0]).slice(0, -1), 'Next: 0 / 1'];
         t.chromium[0] = row(slugs[0], 1, w, 'complete');
@@ -1143,6 +1260,20 @@ test.describe('the committed web VoiceOver transcript is judged from its rows al
       expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(passes);
       if (because) expect(problems.join('; '), what).toMatch(because);
     }
+  });
+
+  // The sixth recording (2026-12-03), kept as a probe file: two Chromium
+  // walks read "end of group" after the whole list, and were recorded wrong.
+  // With the principal's decision they judge complete; the transcript still
+  // fails, for its failed run and for the two walks recorded wrong.
+  test('the sixth recording, which failed on "end of group", judges each walk as the decision says', () => {
+    const round6 = readFileSync(new URL('../docs/evidence/probes/s17/voiceover-web-round6-fail.md.txt', import.meta.url), 'utf8');
+    expect(round6.match(/end of group/g)).toHaveLength(6);
+    expect(judgeTranscript(round6)).toEqual([
+      'the run failed: Result: FAIL (2 failed; 8 passed (2.7m))',
+      'chromium good-locale: the last walk, 1, was recorded wrong and judges complete',
+      'chromium bad-directionality-only: the last walk, 1, was recorded wrong and judges complete',
+    ]);
   });
 
   // Always judged, never skipped: a transcript recorded under older rules,

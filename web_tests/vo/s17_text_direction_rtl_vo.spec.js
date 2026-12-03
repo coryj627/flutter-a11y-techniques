@@ -40,7 +40,8 @@ import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoice
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './s17_vo_state.js';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
-  EXPECTED_STOPS, NO_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, runWalks, screenStops, unresolvedText,
+  EXPECTED_STOPS, NO_STOPS, collectWalk, helpAfterStop, judgeCollectedWalk, judgeOptions, runWalks, screenStops,
+  unresolvedText,
   walkRowStops, witnessText,
 } from './s17_vo_walks.js';
 
@@ -107,7 +108,7 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
       // A help message that comes anyway is left out by the judge only when
       // it is about the stop before it, at the same position; a failed end
       // witness is wrong for good (judgeCollectedWalk, judgeWalk).
-      () => judgeCollectedWalk(current, expected, screenStops(slug)),
+      () => judgeCollectedWalk(current, expected, screenStops(slug), judgeOptions(slug)),
       {
         log: (walk, stops, judged) => {
           // Every try is logged whole, as it was captured, the screen's own
