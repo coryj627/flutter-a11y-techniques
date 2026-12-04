@@ -153,3 +153,13 @@ FL-441.
 - `talkback-android-round1.md.txt`: the first TalkBack walk, with no rows
   yet, from which the rows were written; `voiceover-ios-round1.txt`: the
   first iOS VoiceOver walk, the same way.
+- `voiceover-web-2026-12-04-fail-a.md.txt` and
+  `voiceover-web-2026-12-04-fail-b.md.txt`: the principal's two failed web
+  VoiceOver recordings of 2026-12-04, before the one committed. In the
+  first, Chromium's `bad-cupertino-placeholder` never started: the page
+  still showed only "Enable accessibility" when the 5 second wait for the
+  "Example" heading ended, on both tries. In the second, Chromium's
+  `good-material` walk's end witness read "LogiPluginService has no
+  windows" at 0, 0, 0, 0: another app on the Mac had taken VoiceOver's
+  cursor, and the judge failed the walk. Neither is a reading of the
+  example; the third recording passed all 16 walks with no retry.
