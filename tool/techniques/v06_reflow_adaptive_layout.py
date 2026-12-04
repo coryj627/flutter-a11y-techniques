@@ -110,10 +110,12 @@ VOICEOVER_IOS_METHOD = (
     "move forward the last again; the walk must first read this example's "
     "own title, description and, for a bad example, its defect, then the "
     "\"Example\" heading, and after it exactly the expected stops. A walk "
-    "that does not reach the end fails, and every expected utterance is "
-    "under 64 characters (a test refuses a longer one). The simulator is an "
-    "iPhone 17, 402 points wide: a layout is not spoken, and these rows "
-    "record what each example's parts say, not its defect",
+    "that does not reach the end fails. Every expected utterance is under "
+    "64 characters but the paragraph (76), judged by its first 64 whether "
+    "the service returns it whole or cut there (a test refuses any other "
+    "long one). The simulator is an iPhone 17, 402 points wide: a layout is "
+    "not spoken, and these rows record what each example's parts say, not "
+    "its defect",
     "Spoken, in swipe order",
 )
 
