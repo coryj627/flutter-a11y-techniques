@@ -234,7 +234,13 @@ The principal's, in review on 2026-12-03 (the owner may overrule):
   the app ran, in the probe on every platform (section 7, fixtures m1 to
   m6), and in every state, focused, hovered and pressed, in light and dark,
   by V01. An example with one would repeat V01's measures of the same
-  widgets in the same theme. A hard-coded boundary colour fails as
+  widgets in the same theme, which found some of them under the threshold
+  in a state of their own, not in an appearance: a Material button's or
+  list tile's text held by a mouse on the web (FL-515), an
+  `OutlinedButton`'s text focused, hovered and held at once in light mode
+  (FL-518), and a `CupertinoSwitch` at its defaults in light mode (FL-516).
+  None of V03's examples has those widgets; V03's own text and picture
+  are measured at rest, in each appearance and on a change. A hard-coded boundary colour fails as
   `bad-hard-coded` does, by the same mechanism.
 - **An app forced to one appearance** (`themeMode: ThemeMode.light`):
   the catalog's `MaterialApp` is shared by every technique, so an example
@@ -574,7 +580,9 @@ its raw output, and the analyser.
   none failed: the Settings witness of decision 4 saw the system drawn
   light (#F2F2F7) with the appearance set and read back dark, on a
   simulator that had been shut down and booted that morning before other
-  runs used it (`ios_tests_27.2_2026-12-04_skipped.txt`). The simulator
+  runs used it (`ios_tests_27.2_2026-12-04_skipped.txt`); V01's evidence
+  run that day skipped its dark halves the same way, and drew dark after
+  a boot just before (V01's spec, section 2). The simulator
   was shut down and booted again under the device lock and the iOS layer
   run alone: all 27 tests passed, no skip, the negative control of the
   light witness failing on the page drawn dark as it must; every one of

@@ -1,0 +1,259 @@
+V01 ios appearance at the start: light
+V01 ios good-selection after a tap beside the tiles: selected ["week"]
+V01 ios bad-colour-only after a tap beside the tiles: selected ["week"]
+Test Case '-[RunnerUITests.V01ColourContrastUITests testATapOnDayMovesTheChoice]' passed (17.262 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios bad-caption light "Harbour": text #E6E0E9, lowest 1.33:1 over #BEC4E5 (968 of 1390 pixels the text colour)
+V01 ios bad-caption light: the caption's colour against the dark end #19227D 10.35:1
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios bad-caption dark "Harbour": text #E6E0E9, lowest 1.33:1 over #BEC4E5 (968 of 1390 pixels the text colour)
+V01 ios bad-caption dark: the caption's colour against the dark end #19227D 10.35:1
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testBadCaptionIsUnder4_5To1OverThePalePart]' passed (34.003 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios bad-colour-only rest light "Day": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1074 pixels the text colour)
+V01 ios bad-colour-only rest light "Week": text #515B92, lowest 6.12:1 over #FBF8FF (935 of 1603 pixels the text colour)
+V01 ios bad-colour-only rest light "Month": text #1B1B21, lowest 16.30:1 over #FBF8FF (1088 of 1806 pixels the text colour)
+V01 ios bad-colour-only light: Week #515B92 against Day #1B1B21 2.66:1
+V01 ios bad-colour-only light: Week #515B92 against Month #1B1B21 2.66:1
+V01 ios bad-colour-only light after a tap beside the tiles: selected ["week"]
+V01 ios bad-colour-only after a tap on Day light "Day": text #515B92, lowest 6.12:1 over #FBF8FF (650 of 1065 pixels the text colour)
+V01 ios bad-colour-only after a tap on Day light "Week": text #1B1B21, lowest 16.30:1 over #FBF8FF (935 of 1622 pixels the text colour)
+V01 ios bad-colour-only after a tap on Day light "Month": text #1B1B21, lowest 16.30:1 over #FBF8FF (1088 of 1806 pixels the text colour)
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios bad-colour-only rest dark "Day": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1069 pixels the text colour)
+V01 ios bad-colour-only rest dark "Week": text #BAC3FF, lowest 10.90:1 over #121318 (935 of 1625 pixels the text colour)
+V01 ios bad-colour-only rest dark "Month": text #E4E1E9, lowest 14.35:1 over #121318 (1088 of 1802 pixels the text colour)
+V01 ios bad-colour-only dark: Week #BAC3FF against Day #E4E1E9 1.32:1
+V01 ios bad-colour-only dark: Week #BAC3FF against Month #E4E1E9 1.32:1
+V01 ios bad-colour-only dark after a tap beside the tiles: selected ["week"]
+V01 ios bad-colour-only after a tap on Day dark "Day": text #BAC3FF, lowest 10.90:1 over #121318 (650 of 1074 pixels the text colour)
+V01 ios bad-colour-only after a tap on Day dark "Week": text #E4E1E9, lowest 14.35:1 over #121318 (935 of 1618 pixels the text colour)
+V01 ios bad-colour-only after a tap on Day dark "Month": text #E4E1E9, lowest 14.35:1 over #121318 (1088 of 1802 pixels the text colour)
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testBadColourOnlyShowsTheChoiceByColourAlone]' passed (41.487 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios bad-cupertino-placeholder light "Required": text #C5C5C7, lowest 1.72:1 over #FFFFFF (1679 of 2592 pixels the text colour)
+V01 ios bad-cupertino-placeholder light "Email": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V01 ios bad-cupertino-placeholder light field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios bad-cupertino-placeholder dark "Required": text #464649, lowest 2.23:1 over #000000 (1679 of 2638 pixels the text colour)
+V01 ios bad-cupertino-placeholder dark "Email": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V01 ios bad-cupertino-placeholder dark field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testBadCupertinoPlaceholderIsUnder4_5To1]' passed (33.821 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios bad-faint-edge light field edge at rest: edge #C7C5D0: 1.62:1 against #FBF8FF, 1.62:1 against #FBF8FF
+V01 ios bad-faint-edge light "Email": text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour)
+V01 ios bad-faint-edge light field edge with focus: edge #515B92: 6.12:1 against #FBF8FF, 6.12:1 against #FBF8FF
+V01 ios bad-faint-edge light field edge after focus left: edge #C7C5D0: 1.62:1 against #FBF8FF, 1.62:1 against #FBF8FF
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios bad-faint-edge dark field edge at rest: edge #46464F: 1.99:1 against #121318, 1.99:1 against #121318
+V01 ios bad-faint-edge dark "Email": text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour)
+V01 ios bad-faint-edge dark field edge with focus: edge #BAC3FF: 10.90:1 against #121318, 10.90:1 against #121318
+V01 ios bad-faint-edge dark field edge after focus left: edge #46464F: 1.99:1 against #121318, 1.99:1 against #121318
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testBadFaintEdgeIsUnder3To1AndPrimaryWithFocus]' passed (43.978 seconds).
+V01 ios appearance at the start: light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testContrastRatioIsWCAGs]' passed (0.055 seconds).
+V01 ios appearance at the start: light
+V01 ios tree bad-caption: [48 "Harbour" ]
+V01 ios tree bad-colour-only: [48 "Calendar view" , 9 "Day" v01-bad-colour-only-day, 9 "Week" v01-bad-colour-only-week, 9 "Month" v01-bad-colour-only-month]
+V01 ios tree bad-cupertino-placeholder: [49 "Email\nRequired" v01-bad-cupertino-placeholder-email]
+V01 ios tree bad-faint-edge: [49 "Email" v01-bad-faint-edge-email]
+V01 ios tree good-caption: [48 "Harbour" ]
+V01 ios tree good-cupertino: [49 "Email\nRequired" v01-good-cupertino-email, 9 "Send" v01-good-cupertino-send]
+V01 ios tree good-material: [48 "We reply within two days." , 49 "Email" v01-good-material-email, 40 "Send me updates" v01-good-material-updates, 9 "Send" v01-good-material-send]
+V01 ios tree good-selection: [1 "Calendar view" , 9 "Day" v01-good-selection-day, 9 "Week" v01-good-selection-week, 9 "Month" v01-good-selection-month]
+Test Case '-[RunnerUITests.V01ColourContrastUITests testEachExampleHasItsElements]' passed (58.659 seconds).
+V01 ios appearance at the start: light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testExpectedUtterancesAreShortEnough]' passed (0.041 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-caption light "Harbour": text #E6E0E9, lowest 5.28:1 over #575A69 (968 of 1713 pixels the text colour)
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-caption dark "Harbour": text #E6E0E9, lowest 5.28:1 over #575A69 (968 of 1713 pixels the text colour)
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodCaption]' passed (33.680 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-cupertino rest light "Email": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V01 ios good-cupertino rest light "Required": text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour)
+V01 ios good-cupertino rest light "Send": text #FFFFFF, lowest 6.44:1 over #515B92 (998 of 1606 pixels the text colour)
+V01 ios good-cupertino rest light field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-cupertino rest dark "Email": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V01 ios good-cupertino rest dark "Required": text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour)
+V01 ios good-cupertino rest dark "Send": text #222C61, lowest 7.71:1 over #BAC3FF (998 of 1600 pixels the text colour)
+V01 ios good-cupertino rest dark field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodCupertinoAtRest]' passed (33.776 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-cupertino focused light the witness of focus on "Send", focus elsewhere: 0 pixels changed outside its texts; elsewhere [0]
+V01 ios good-cupertino focused light (1 of 2) "Email": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V01 ios good-cupertino focused light (2 of 2) "Email": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1201 pixels the text colour)
+V01 ios good-cupertino focused light (1 of 2) "Required": text #6C6C70, lowest 5.23:1 over #FFFFFF (1679 of 2781 pixels the text colour)
+V01 ios good-cupertino focused light (2 of 2) "Required": text #6C6C70, lowest 5.23:1 over #FFFFFF (1644 of 2781 pixels the text colour)
+V01 ios good-cupertino focused light focus on "Send": 1396 pixels changed outside its texts; elsewhere [0]
+V01 ios good-cupertino focused light "Send": text #FFFFFF, lowest 6.44:1 over #515B92 (998 of 1606 pixels the text colour)
+V01 ios good-cupertino focused light focus gone from "Send": 0 pixels differ from rest
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-cupertino focused dark the witness of focus on "Send", focus elsewhere: 0 pixels changed outside its texts; elsewhere [0]
+V01 ios good-cupertino focused dark (1 of 2) "Email": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V01 ios good-cupertino focused dark (2 of 2) "Email": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1201 pixels the text colour)
+V01 ios good-cupertino focused dark (1 of 2) "Required": text #AEAEB2, lowest 9.50:1 over #000000 (1679 of 2820 pixels the text colour)
+V01 ios good-cupertino focused dark (2 of 2) "Required": text #AEAEB2, lowest 9.50:1 over #000000 (1644 of 2748 pixels the text colour)
+V01 ios good-cupertino focused dark focus on "Send": 1396 pixels changed outside its texts; elsewhere [0]
+V01 ios good-cupertino focused dark "Send": text #222C61, lowest 7.71:1 over #BAC3FF (998 of 1600 pixels the text colour)
+V01 ios good-cupertino focused dark focus gone from "Send": 0 pixels differ from rest
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodCupertinoTextsWithFocus]' passed (50.730 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-material rest light "We reply within two days.": text #1B1B21, lowest 16.30:1 over #FBF8FF (2510 of 4843 pixels the text colour)
+V01 ios good-material rest light "Email": text #46464F, lowest 8.88:1 over #FBF8FF (442 of 916 pixels the text colour)
+V01 ios good-material rest light "Required": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour)
+V01 ios good-material rest light "Send me updates": text #1B1B21, lowest 16.30:1 over #FBF8FF (2639 of 4584 pixels the text colour)
+V01 ios good-material rest light "Send": text #515B92, lowest 6.12:1 over #FBF8FF (806 of 1293 pixels the text colour)
+V01 ios good-material rest light field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V01 ios good-material rest light checkbox border: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
+V01 ios good-material rest light button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-material rest dark "We reply within two days.": text #E4E1E9, lowest 14.35:1 over #121318 (2510 of 4820 pixels the text colour)
+V01 ios good-material rest dark "Email": text #C7C5D0, lowest 10.89:1 over #121318 (442 of 916 pixels the text colour)
+V01 ios good-material rest dark "Required": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour)
+V01 ios good-material rest dark "Send me updates": text #E4E1E9, lowest 14.35:1 over #121318 (2639 of 4578 pixels the text colour)
+V01 ios good-material rest dark "Send": text #BAC3FF, lowest 10.90:1 over #121318 (806 of 1331 pixels the text colour)
+V01 ios good-material rest dark field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V01 ios good-material rest dark checkbox border: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
+V01 ios good-material rest dark button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodMaterialAtRest]' passed (33.765 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-material checked light after a tap beside the box: value Optional(0), fill none; the measures alone: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF, mark 900 pixels
+V01 ios good-material checked light checkbox fill: edge #515B92: 6.12:1 against #FBF8FF, 1.00:1 against #515B92
+V01 ios good-material checked light the box's interior: #515B92
+V01 ios good-material checked light mark: 241 pixels 3:1 or more against the fill
+V01 ios good-material checked light "Send me updates": text #1B1B21, lowest 16.30:1 over #FBF8FF (2639 of 4584 pixels the text colour)
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-material checked dark after a tap beside the box: value Optional(0), fill none; the measures alone: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318, mark 900 pixels
+V01 ios good-material checked dark checkbox fill: edge #BAC3FF: 10.90:1 against #121318, 1.00:1 against #BAC3FF
+V01 ios good-material checked dark the box's interior: #BAC3FF
+V01 ios good-material checked dark mark: 241 pixels 3:1 or more against the fill
+V01 ios good-material checked dark "Send me updates": text #E4E1E9, lowest 14.35:1 over #121318 (2639 of 4578 pixels the text colour)
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodMaterialCheckboxChecked]' passed (38.151 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-material focused light (1 of 2) "Email": text #515B92, lowest 6.12:1 over #FBF8FF (442 of 916 pixels the text colour)
+V01 ios good-material focused light (2 of 2) "Email": text #515B92, lowest 6.12:1 over #FBF8FF (442 of 916 pixels the text colour)
+V01 ios good-material focused light (1 of 2) "Required": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2563 pixels the text colour)
+V01 ios good-material focused light (2 of 2) "Required": text #46464F, lowest 8.88:1 over #FBF8FF (1483 of 2529 pixels the text colour)
+V01 ios good-material focused light focus on "Send me updates": 165041 pixels changed outside its texts; elsewhere [0, 0]
+V01 ios good-material focused light the witness of focus on "Send", focus elsewhere: 0 pixels changed outside its texts; elsewhere [0, 182201]
+V01 ios good-material focused light "Send me updates": text #1B1B21, lowest 12.36:1 over #DCDAE0 (2639 of 4573 pixels the text colour)
+V01 ios good-material focused light focus on "Send": 23035 pixels changed outside its texts; elsewhere [0, 0]
+V01 ios good-material focused light "Send": text #515B92, lowest 5.32:1 over #EAE8F4 (806 of 1284 pixels the text colour)
+V01 ios good-material focused light focus gone from "Send": 0 pixels differ from rest
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-material focused dark (1 of 2) "Email": text #BAC3FF, lowest 10.90:1 over #121318 (442 of 917 pixels the text colour)
+V01 ios good-material focused dark (2 of 2) "Email": text #BAC3FF, lowest 10.90:1 over #121318 (442 of 917 pixels the text colour)
+V01 ios good-material focused dark (1 of 2) "Required": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2563 pixels the text colour)
+V01 ios good-material focused dark (2 of 2) "Required": text #C7C5D0, lowest 10.89:1 over #121318 (1483 of 2529 pixels the text colour)
+V01 ios good-material focused dark focus on "Send me updates": 165041 pixels changed outside its texts; elsewhere [0, 0]
+V01 ios good-material focused dark the witness of focus on "Send", focus elsewhere: 0 pixels changed outside its texts; elsewhere [0, 182164]
+V01 ios good-material focused dark "Send me updates": text #E4E1E9, lowest 10.20:1 over #2F3034 (2639 of 4563 pixels the text colour)
+V01 ios good-material focused dark focus on "Send": 23097 pixels changed outside its texts; elsewhere [0, 0]
+V01 ios good-material focused dark "Send": text #BAC3FF, lowest 8.95:1 over #232530 (806 of 1306 pixels the text colour)
+V01 ios good-material focused dark focus gone from "Send": 0 pixels differ from rest
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodMaterialTextsWithFocus]' passed (53.528 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-selection rest light day ring: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
+V01 ios good-selection rest light "Day": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1074 pixels the text colour)
+V01 ios good-selection rest light week ring: edge #515B92: 6.12:1 against #FBF8FF, 1.00:1 against #515B92
+V01 ios good-selection rest light "Week": text #1B1B21, lowest 16.30:1 over #FBF8FF (935 of 1622 pixels the text colour)
+V01 ios good-selection rest light month ring: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
+V01 ios good-selection rest light "Month": text #1B1B21, lowest 16.30:1 over #FBF8FF (1088 of 1806 pixels the text colour)
+V01 ios good-selection rest light dots: [(key: "day", value: 0), (key: "month", value: 0), (key: "week", value: 516)]
+V01 ios good-selection light after a tap beside the tiles: selected ["week"]
+V01 ios good-selection after a tap on Day light day ring: edge #515B92: 6.12:1 against #FBF8FF, 1.00:1 against #515B92
+V01 ios good-selection after a tap on Day light "Day": text #1B1B21, lowest 16.30:1 over #FBF8FF (650 of 1074 pixels the text colour)
+V01 ios good-selection after a tap on Day light week ring: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
+V01 ios good-selection after a tap on Day light "Week": text #1B1B21, lowest 16.30:1 over #FBF8FF (935 of 1622 pixels the text colour)
+V01 ios good-selection after a tap on Day light month ring: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
+V01 ios good-selection after a tap on Day light "Month": text #1B1B21, lowest 16.30:1 over #FBF8FF (1088 of 1806 pixels the text colour)
+V01 ios good-selection after a tap on Day light dots: [(key: "day", value: 516), (key: "month", value: 0), (key: "week", value: 0)]
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-selection rest dark day ring: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
+V01 ios good-selection rest dark "Day": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1069 pixels the text colour)
+V01 ios good-selection rest dark week ring: edge #BAC3FF: 10.90:1 against #121318, 1.00:1 against #BAC3FF
+V01 ios good-selection rest dark "Week": text #E4E1E9, lowest 14.35:1 over #121318 (935 of 1618 pixels the text colour)
+V01 ios good-selection rest dark month ring: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
+V01 ios good-selection rest dark "Month": text #E4E1E9, lowest 14.35:1 over #121318 (1088 of 1802 pixels the text colour)
+V01 ios good-selection rest dark dots: [(key: "day", value: 0), (key: "month", value: 0), (key: "week", value: 528)]
+V01 ios good-selection dark after a tap beside the tiles: selected ["week"]
+V01 ios good-selection after a tap on Day dark day ring: edge #BAC3FF: 10.90:1 against #121318, 1.00:1 against #BAC3FF
+V01 ios good-selection after a tap on Day dark "Day": text #E4E1E9, lowest 14.35:1 over #121318 (650 of 1069 pixels the text colour)
+V01 ios good-selection after a tap on Day dark week ring: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
+V01 ios good-selection after a tap on Day dark "Week": text #E4E1E9, lowest 14.35:1 over #121318 (935 of 1618 pixels the text colour)
+V01 ios good-selection after a tap on Day dark month ring: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
+V01 ios good-selection after a tap on Day dark "Month": text #E4E1E9, lowest 14.35:1 over #121318 (1088 of 1802 pixels the text colour)
+V01 ios good-selection after a tap on Day dark dots: [(key: "day", value: 528), (key: "month", value: 0), (key: "week", value: 0)]
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodSelection]' passed (40.299 seconds).
+V01 ios appearance at the start: light
+V01 ios page in light: #FBF8FF
+V01 ios good-selection focused light focus on "Week": 179706 pixels changed outside its texts; elsewhere [0, 0]
+V01 ios good-selection focused light the witness of focus on "Day", focus elsewhere: 0 pixels changed outside its texts; elsewhere [183928, 0]
+V01 ios good-selection focused light the witness of focus on "Month", focus elsewhere: 0 pixels changed outside its texts; elsewhere [0, 183928]
+V01 ios good-selection focused light "Week": text #1B1B21, lowest 12.36:1 over #DCDAE0 (935 of 1617 pixels the text colour)
+V01 ios good-selection focused light focus on "Back": 10716 pixels changed outside its texts; elsewhere [0, 0, 0]
+V01 ios page before the dark half: #121318
+V01 ios page in dark: #121318
+V01 ios good-selection focused dark focus on "Week": 179706 pixels changed outside its texts; elsewhere [0, 0]
+V01 ios good-selection focused dark the witness of focus on "Day", focus elsewhere: 0 pixels changed outside its texts; elsewhere [183912, 0]
+V01 ios good-selection focused dark the witness of focus on "Month", focus elsewhere: 0 pixels changed outside its texts; elsewhere [0, 183912]
+V01 ios good-selection focused dark "Week": text #E4E1E9, lowest 10.20:1 over #2F3034 (935 of 1606 pixels the text colour)
+V01 ios good-selection focused dark focus on "Back": 10704 pixels changed outside its texts; elsewhere [0, 0, 0]
+V01 ios page in light: #FBF8FF
+V01 ios appearance put back to light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testGoodSelectionTextWithFocus]' passed (42.697 seconds).
+V01 ios appearance at the start: light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testTheCollectorFailsADuplicateStopAndAnUnwitnessedEnd]' passed (0.055 seconds).
+V01 ios appearance at the start: light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testTheDarkHalfDecision]' passed (0.048 seconds).
+V01 ios appearance at the start: light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testTheJudgeTiesAWalkToItsScreen]' passed (0.043 seconds).
+V01 ios appearance at the start: light
+Test Case '-[RunnerUITests.V01ColourContrastUITests testTheStateWitnessesCanFail]' passed (0.040 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 556.119 (556.129) seconds
