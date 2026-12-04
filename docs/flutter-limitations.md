@@ -8231,8 +8231,11 @@ yet), **Fixed in x.y** (verified on that version).
   - Chromium on CI's Linux runner (ubuntu-latest): after the same
     scroll, every tag's element was 2 pixels higher than before, at 320
     by 640 and at 320 by 256 at a pixel ratio of 4, and the heading had
-    not moved (the spec's log lines). Where the 2 pixels of room come
-    from on Linux was not measured.
+    not moved (the spec's log lines). The view's element had 2 pixels of
+    vertical room of its own before the scroll, with `scrollTop` 0, and
+    `scrollTop` 2 after, `scrollLeft` 0 throughout (logged). What in the
+    element's content is 2 pixels taller than it on Linux was not traced;
+    the spec's FL-564 test adds room only where the view has less than 2.
 - Effect: a screen reader's focus outline, and anything that reads the
   parts' bounds, sits up to the room above the drawn part. 2 pixels on
   CI's Linux Chromium.
