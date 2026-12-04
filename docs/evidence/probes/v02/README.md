@@ -119,6 +119,10 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   found" in light mode, 1.06:1 in dark) and the Material 2 dark scheme's
   error at 2.69:1. The form lost its error and the example was dropped
   (the spec, section 5).
+- `contrast_witness_webkit.txt`: the web VoiceOver gate's contrast
+  witness read in Playwright's WebKit, light and dark, with forced colours
+  none and active (the third review's tree spec test, run on this Mac;
+  CI has no WebKit).
 - `widget_tests.txt`, `web_tests.txt`, `ios_tests.txt`,
   `android_tests_native.txt`, `android_tests_320x640_animations_off.txt`:
   the measures each layer's tests logged (the widget tests and Chromium on

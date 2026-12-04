@@ -1,9 +1,10 @@
 // V02's rendered witness that the request for more contrast is off (the
 // third review of pull request 226: the page's colour, #FBF8FF, is the same
 // with forced colours on and off, so it cannot tell the two apart). Shared by
-// V02's web VoiceOver spec, which establishes it before every walk, and its
-// tree spec, which shows in Chromium and WebKit that it tells the two states
-// apart. No other technique imports it.
+// V02's web VoiceOver spec, which establishes it before every walk, first
+// reading it "on" with forced colours active as its own control in that
+// browser, and its tree spec, which shows in Chromium (CI's one browser)
+// that it tells the two states apart. No other technique imports it.
 //
 // What it reads: `good-material`, opened from a fresh load, draws its field's
 // label and hint in the scheme's `onSurfaceVariant`: in light mode #46464F
@@ -109,12 +110,13 @@ export async function drawnPage(page) {
  * set, not left to Playwright's defaults, and witnessed on the rendered
  * page before the walk (the reviews of V01 and V03, 2026-12-03, and the
  * third review of pull request 226):
- * - the request off: WITNESS_SLUG (good-material) opened from a fresh load
- *   in this page with these settings, and its field drawn in the standard
- *   scheme's colours, the darkest pixel in and round it #46464F, which with
- *   the request on is #000000 (readWitness, above; the tree spec shows it reads "on" in both browsers with forced colours
- *   active, so this assertion rejects that state). The page's colour alone
- *   cannot tell: it is #FBF8FF either way.
+ * - the witness's control: WITNESS_SLUG (good-material) opened from a
+ *   fresh load with forced colours active reads the request drawn on, its
+ *   darkest pixel #000000, in this browser, before every walk;
+ * - the request off: WITNESS_SLUG opened again from a fresh load with the
+ *   claimed settings, and its field drawn in the standard scheme's
+ *   colours, the darkest pixel in and round it #46464F (readWitness,
+ *   above). The page's colour alone cannot tell: it is #FBF8FF either way.
  * - then `open` loads the walked example, from a fresh load (about:blank
  *   first), and the media queries match and the page is drawn in the light
  *   page colour, which tells light from dark.
@@ -123,17 +125,29 @@ export async function drawnPage(page) {
  */
 export async function withClaimedAppearance(page, log, open, walk) {
   const was = await mediaOf(page);
-  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
-  try {
-    expect(await mediaOf(page), 'the media queries the walk claims').toEqual({ scheme: 'light', forced: 'none', more: false });
+  const field = page.locator(`[flt-semantics-identifier="${WITNESS_FIELD}"]`);
+  // Opens WITNESS_SLUG from a fresh load and reads the witness until it
+  // says `want`. A cold load of the app can take longer than expect's 5 s
+  // when other pages are loading at once.
+  const witness = async (want) => {
+    await page.goto('about:blank');
     await page.goto(`/#/t/V02/${WITNESS_SLUG}`, { waitUntil: 'load' });
-    // A cold load of the app can take longer than expect's 5 s when other
-    // pages are loading at once.
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible({ timeout: 20000 });
-    const field = page.locator(`[flt-semantics-identifier="${WITNESS_FIELD}"]`);
-    await expect.poll(async () => (await readWitness(page, field)).state, { message: 'the request for more contrast is drawn off' }).toBe('off');
+    await expect.poll(async () => (await readWitness(page, field)).state, { message: `the request for more contrast is drawn ${want}` }).toBe(want);
     const w = await readWitness(page, field);
-    log(`witness: ${WITNESS_SLUG}'s field drawn with darkest ${hex(w.darkest)} (${w.area}), the request off`);
+    log(`witness: ${WITNESS_SLUG}'s field drawn with darkest ${hex(w.darkest)} (${w.area}), the request ${want}`);
+  };
+  try {
+    // The witness's own control, in this browser and this run: with
+    // forced colours active it must read the request drawn on, so that
+    // "off" below is a reading that could have been "on" (the fourth
+    // review of pull request 226: the tree spec's check in WebKit cannot
+    // run on CI, which has Chromium only).
+    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active', contrast: 'no-preference' });
+    await witness('on');
+    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
+    expect(await mediaOf(page), 'the media queries the walk claims').toEqual({ scheme: 'light', forced: 'none', more: false });
+    await witness('off');
     await page.goto('about:blank');
     await open();
     expect(await mediaOf(page), 'the media queries the walk claims, on the example').toEqual({ scheme: 'light', forced: 'none', more: false });

@@ -222,6 +222,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-521](#fl-521) | On the web, forced colours change nothing Flutter draws, and `ThemeData(useSystemColors: true)`, the one way to the user's colours, reads them once | Web (Chromium, WebKit) | Observed |
 | [FL-522](#fl-522) | A hovered `TextField` in error draws its label and its edge in `onErrorContainer` on the page; in a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` that is about 1:1 | All with a pointer (measured in widget tests and Chromium) | Confirmed |
 | [FL-523](#fl-523) | A `CupertinoCheckbox`'s default fill does not take `systemBlue`'s high-contrast colour when the platform asks for more contrast | All (widget test only) | Observed |
+| [FL-524](#fl-524) | A Material 3 `OutlinedButton` focused from the keyboard, hovered and pressed draws its focus, hover and press highlights together: its default text is about 4.2:1 on the result, with no splash | All with a keyboard and a pointer (measured in widget tests and Chromium) | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7850,6 +7851,51 @@ yet), **Fixed in x.y** (verified on that version).
   (1.4.11). The entry records a widget that does not answer the request.
 - Workaround, in the SDK: `CupertinoCheckbox.activeColor` (or
   `fillColor`) with `CupertinoColors.activeBlue`; not tried.
+- Upstream issue: not searched yet (D25).
+
+## FL-524
+
+**A Material 3 `OutlinedButton` focused from the keyboard, hovered and pressed draws its focus, hover and press highlights together: its default text is about 4.2:1 on the result, with no splash.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by V02 `good-material` in
+  the widget tests and in Chromium (Playwright's build), written to fail
+  when the held text reaches 4.5:1 or drops to 4.0:1. Found in V02's
+  fourth review, when the held button's witness was made to start from
+  the button focused and hovered. Not measured on Android or iOS, where
+  the tests have no pointer. Read in the source:
+  `material/ink_well.dart`, `_InkResponseState`, which keeps one
+  highlight for each of pressed, hover and focus and paints every one
+  that is active, each in `overlayColor` resolved for its own state;
+  `_OutlinedButtonDefaultsM3.overlayColor`, primary at 0.1 pressed, 0.08
+  hovered and 0.1 focused.
+- What happens: `good-material`'s "Send", an `OutlinedButton` in the
+  theme of `ColorScheme.fromSeed(seedColor: Colors.indigo)` at the
+  standard level with the ink splash off (`NoSplash.splashFactory`, as
+  V01's FL-515 advises), light mode, text `primary` #515B92 on the page
+  #FBF8FF:
+  - focused by Tab, then hovered by a mouse: on #DDDDEC (Chromium) or
+    #DEDDEC (widget tests), 4.79:1 and 4.80:1;
+  - then a mouse button held 2 s: on #CECFE3 or #D0D0E3, 4.19:1 and
+    4.24:1;
+  - held with no Tab first (the press itself moving DOM focus to it), as
+    V02 measured before this review: on #DDDDEC, 4.79:1, the same colour
+    as focus and hover together, two highlights (whether a focus
+    highlight was drawn then was not measured).
+  In dark mode held, 6.00:1. With the request
+  (`contrastLevel: 1.0`), 7.96:1 in light and 7.57:1 and 7.52:1 in dark.
+- WCAG: 1.4.3 Contrast (Minimum), for the button's text while it is held
+  after keyboard focus, without the request, in light mode.
+- Effect: a keyboard user who focuses the button and then presses it
+  with a mouse sees its text under 4.5:1 while the button is held. The
+  state lasts as long as the press.
+- Workaround, in the SDK: not tried. `ButtonStyle.overlayColor` takes a
+  `WidgetStateProperty`, so the pressed, hovered and focused overlays
+  can be given by hand, lighter, so that together they keep 4.5:1; that
+  is the author's own choice of colour for a framework default.
+- How to read this entry: each highlight alone keeps the text over
+  4.5:1, and two of them (focus and hover) still do; Flutter paints all
+  three together. V01's FL-515 is the splash drawn over the pressed
+  highlight; this one is there with no splash at all.
 - Upstream issue: not searched yet (D25).
 
 
