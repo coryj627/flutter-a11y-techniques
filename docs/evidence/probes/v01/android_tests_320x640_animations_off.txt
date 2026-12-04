@@ -1,12 +1,15 @@
-# V01 Android tests, 320x640_animations_off, 2026-11-28 09:48: gradle exit 0
-BUILD SUCCESSFUL in 3m 48s
+# V01 Android tests, 320x640_animations_off, 2026-12-04 08:16: gradle exit 0
+BUILD SUCCESSFUL in 2m 47s
 ## badCaptionIsUnder45To1OverThePalePartOfThePicture
+android light mode: night mode "no", system notnight, page #FBF8FF
 android bad-caption light caption: text #E6E0E9, lowest 1.39:1 over #BABFE2 (30 of 223 pixels the text colour)
 android bad-caption light: the caption's colour #E6E0E9 against the picture's dark end #1B247F: 10.09:1
+android dark mode: night mode "yes", system night, page #121318
 android bad-caption dark caption: text #E6E0E9, lowest 1.39:1 over #BABFE2 (30 of 223 pixels the text colour)
 android bad-caption dark: the caption's colour #E6E0E9 against the picture's dark end #1B247F: 10.09:1
 android night mode put back to no (was no)
 ## badColourOnlyTheChosenTitleDiffersByColourAloneUnder3To1
+android light mode: night mode "no", system notnight, page #FBF8FF
 android bad-colour-only Day pieces in Rect(17, 325 - 303, 379): [Rect(33, 345 - 60, 360)]
 android bad-colour-only Week pieces in Rect(17, 381 - 303, 435): [Rect(32, 401 - 73, 413)]
 android bad-colour-only Month pieces in Rect(17, 437 - 303, 491): [Rect(33, 457 - 80, 469)]
@@ -15,10 +18,12 @@ android bad-colour-only light before Week: text #515B92, lowest 6.12:1 over #FBF
 android bad-colour-only light before Month: text #1B1B21, lowest 16.30:1 over #FBF8FF (52 of 276 pixels the text colour)
 android bad-colour-only light: Week #515B92 against Day #1B1B21 2.66:1
 android bad-colour-only light: Week #515B92 against Month #1B1B21 2.66:1
+android bad-colour-only light the tap on Day: the tree went from {v01-bad-colour-only-day=false, v01-bad-colour-only-week=true, v01-bad-colour-only-month=false} to {v01-bad-colour-only-day=true, v01-bad-colour-only-week=false, v01-bad-colour-only-month=false}
 android bad-colour-only light after the tap Day: text #515B92, lowest 6.12:1 over #FBF8FF (24 of 158 pixels the text colour)
 android bad-colour-only light after the tap Week: text #1B1B21, lowest 16.30:1 over #FBF8FF (49 of 259 pixels the text colour)
 android bad-colour-only light after the tap Month: text #1B1B21, lowest 16.30:1 over #FBF8FF (52 of 276 pixels the text colour)
 android bad-colour-only light after the tap on Day: Day #515B92, Week #1B1B21
+android dark mode: night mode "yes", system night, page #121318
 android bad-colour-only Day pieces in Rect(17, 325 - 303, 379): [Rect(33, 345 - 60, 360)]
 android bad-colour-only Week pieces in Rect(17, 381 - 303, 435): [Rect(32, 401 - 73, 413)]
 android bad-colour-only Month pieces in Rect(17, 437 - 303, 491): [Rect(33, 457 - 80, 469)]
@@ -27,17 +32,20 @@ android bad-colour-only dark before Week: text #BAC3FF, lowest 10.90:1 over #121
 android bad-colour-only dark before Month: text #E4E1E9, lowest 14.35:1 over #121318 (52 of 271 pixels the text colour)
 android bad-colour-only dark: Week #BAC3FF against Day #E4E1E9 1.32:1
 android bad-colour-only dark: Week #BAC3FF against Month #E4E1E9 1.32:1
+android bad-colour-only dark the tap on Day: the tree went from {v01-bad-colour-only-day=false, v01-bad-colour-only-week=true, v01-bad-colour-only-month=false} to {v01-bad-colour-only-day=true, v01-bad-colour-only-week=false, v01-bad-colour-only-month=false}
 android bad-colour-only dark after the tap Day: text #BAC3FF, lowest 10.90:1 over #121318 (24 of 170 pixels the text colour)
 android bad-colour-only dark after the tap Week: text #E4E1E9, lowest 14.35:1 over #121318 (49 of 258 pixels the text colour)
 android bad-colour-only dark after the tap Month: text #E4E1E9, lowest 14.35:1 over #121318 (52 of 271 pixels the text colour)
 android bad-colour-only dark after the tap on Day: Day #BAC3FF, Week #E4E1E9
 android night mode put back to no (was no)
 ## badCupertinoPlaceholderIsUnder45To1
+android light mode: night mode "no", system notnight, page #FBF8FF
 android bad-cupertino-placeholder light label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
 android bad-cupertino-placeholder light placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
 android bad-cupertino-placeholder light placeholder: text #C5C5C7, lowest 1.72:1 over #FFFFFF (69 of 332 pixels the text colour)
 android bad-cupertino-placeholder light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour)
 android bad-cupertino-placeholder light field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+android dark mode: night mode "yes", system night, page #121318
 android bad-cupertino-placeholder dark label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
 android bad-cupertino-placeholder dark placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
 android bad-cupertino-placeholder dark placeholder: text #464649, lowest 2.23:1 over #000000 (69 of 345 pixels the text colour)
@@ -45,10 +53,12 @@ android bad-cupertino-placeholder dark label: text #E4E1E9, lowest 14.35:1 over 
 android bad-cupertino-placeholder dark field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
 android night mode put back to no (was no)
 ## badFaintEdgeIsUnder3To1AtRestAndThe3To1EdgeWithFocus
+android light mode: night mode "no", system notnight, page #FBF8FF
 android bad-faint-edge light rest edge: edge #C7C5D0: 1.62:1 against #FBF8FF, 1.62:1 against #FBF8FF
 android bad-faint-edge light field Rect(16, 304 - 304, 360), top edge at 304; pieces in Rect(22, 292 - 298, 316): [Rect(33, 298 - 63, 308)]
 android bad-faint-edge light label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour)
 android bad-faint-edge light focused edge: edge #515B92: 6.12:1 against #FBF8FF, 6.12:1 against #FBF8FF
+android dark mode: night mode "yes", system night, page #121318
 android bad-faint-edge dark rest edge: edge #46464F: 1.99:1 against #121318, 1.99:1 against #121318
 android bad-faint-edge dark field Rect(16, 304 - 304, 360), top edge at 304; pieces in Rect(22, 292 - 298, 316): [Rect(33, 298 - 63, 308)]
 android bad-faint-edge dark label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour)
@@ -83,11 +93,16 @@ Button id=v01-bad-colour-only-week desc="Week" hint="null" text="null" checkable
 Button id=v01-bad-colour-only-month desc="Month" hint="null" text="null" checkable=false checked=false selected=false focusable=true clickable=true
 android tree bad-faint-edge:
 EditText id=v01-bad-faint-edge-email desc="" hint="Email" text="null" checkable=false checked=false selected=false focusable=true clickable=true
+android good-selection the tap on Day: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false}
+android bad-colour-only the tap on Day: the tree went from {v01-bad-colour-only-day=false, v01-bad-colour-only-week=true, v01-bad-colour-only-month=false} to {v01-bad-colour-only-day=true, v01-bad-colour-only-week=false, v01-bad-colour-only-month=false}
 ## goodCaptionIs45To1OverTheWholePicture
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-caption light caption: text #E6E0E9, lowest 5.43:1 over #555868 (30 of 247 pixels the text colour)
+android dark mode: night mode "yes", system night, page #121318
 android good-caption dark caption: text #E6E0E9, lowest 5.43:1 over #555868 (30 of 247 pixels the text colour)
 android night mode put back to no (was no)
 ## goodCupertinoEveryTextAndTheFieldsEdgeAtRestAndWithKeyboardFocus
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-cupertino light label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
 android good-cupertino light placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
 android good-cupertino send pieces in Rect(24, 328 - 84, 372): [Rect(36, 344 - 72, 356)]
@@ -98,6 +113,7 @@ android good-cupertino light field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5
 android good-cupertino light focused label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour)
 android good-cupertino light focused placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour)
 android good-cupertino light focused send: text #FFFFFF, lowest 6.44:1 over #515B92 (46 of 231 pixels the text colour)
+android dark mode: night mode "yes", system night, page #121318
 android good-cupertino dark label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
 android good-cupertino dark placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
 android good-cupertino send pieces in Rect(24, 328 - 84, 372): [Rect(36, 344 - 72, 356)]
@@ -110,75 +126,87 @@ android good-cupertino dark focused placeholder: text #AEAEB2, lowest 9.50:1 ove
 android good-cupertino dark focused send: text #222C61, lowest 7.71:1 over #BAC3FF (46 of 230 pixels the text colour)
 android night mode put back to no (was no)
 ## goodCupertinoTheButtonsTextWhilePressed
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-cupertino send pieces in Rect(24, 328 - 84, 372): [Rect(36, 344 - 72, 356)]
-android good-cupertino light pressed send at 198 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
-android good-cupertino light pressed send at 306 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
-android good-cupertino light pressed send at 416 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
-android good-cupertino light pressed send at 525 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
-android good-cupertino light pressed send at 636 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
-android good-cupertino-light-pressed-send: try 1 held 1152 ms, 7 screenshots, steady from 826 ms; 2734 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-cupertino light pressed send at 200 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
+android good-cupertino light pressed send at 307 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
+android good-cupertino light pressed send at 420 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
+android good-cupertino light pressed send at 535 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
+android good-cupertino light pressed send at 646 ms, before the reading (logged, not judged): text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
+android good-cupertino-light-pressed-send: try 1 held 901 ms, 7 screenshots, steady from 757 ms; the reading
 android good-cupertino light pressed send: text #FFFEFF, lowest 5.13:1 over #626A9D (46 of 230 pixels the text colour)
 android good-cupertino light send after the lift: 0 pixels differ from the screenshot at rest
+android dark mode: night mode "yes", system night, page #121318
 android good-cupertino send pieces in Rect(24, 328 - 84, 372): [Rect(36, 344 - 72, 356)]
-android good-cupertino dark pressed send at 222 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
-android good-cupertino dark pressed send at 363 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
-android good-cupertino dark pressed send at 521 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
-android good-cupertino-dark-pressed-send: try 1 held 1013 ms, 5 screenshots, steady from 751 ms; 2734 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-cupertino dark pressed send at 192 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
+android good-cupertino dark pressed send at 298 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
+android good-cupertino dark pressed send at 407 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
+android good-cupertino dark pressed send at 516 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
+android good-cupertino dark pressed send at 629 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
+android good-cupertino dark pressed send at 742 ms, before the reading (logged, not judged): text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
+android good-cupertino-dark-pressed-send: try 1 held 990 ms, 8 screenshots, steady from 860 ms; the reading
 android good-cupertino dark pressed send: text #202A5A, lowest 6.65:1 over #AAB2E8 (46 of 229 pixels the text colour)
 android good-cupertino dark send after the lift: 0 pixels differ from the screenshot at rest
 android night mode put back to no (was no)
 ## goodMaterialEachTextWhilePressedAndTheCheckboxChecked
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-material email field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
 android good-material email hint pieces in Rect(22, 297 - 298, 336): [Rect(33, 305 - 98, 320)]
 android good-material updates pieces: [Rect(33, 361 - 163, 376), Rect(251, 359 - 269, 377)]
 android good-material send pieces in Rect(36, 404 - 76, 436): [Rect(40, 414 - 71, 425)]
-android good-material light pressed send at 289 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
-android good-material light pressed send at 400 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
-android good-material light pressed send at 581 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
-android good-material light pressed send at 720 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
-android good-material-light-pressed-send: try 1 held 1025 ms, 6 screenshots, steady from 854 ms; 1911 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-material light pressed send at 200 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android good-material light pressed send at 308 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android good-material light pressed send at 420 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android good-material light pressed send at 533 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android good-material light pressed send at 642 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android good-material light pressed send at 748 ms, before the reading (logged, not judged): text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android good-material-light-pressed-send: try 1 held 1009 ms, 8 screenshots, steady from 854 ms; the reading
 android good-material light pressed send: text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
 android good-material light send after the lift: 0 pixels differ from the screenshot at rest
-android good-material light pressed updates at 193 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
-android good-material light pressed updates at 298 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
-android good-material light pressed updates at 412 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
-android good-material light pressed updates at 522 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
-android good-material light pressed updates at 630 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
-android good-material light pressed updates at 738 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
-android good-material-light-pressed-updates: try 1 held 979 ms, 8 screenshots, steady from 846 ms; 11850 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-material light pressed updates at 203 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material light pressed updates at 313 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material light pressed updates at 421 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material light pressed updates at 527 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material light pressed updates at 633 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material light pressed updates at 740 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material-light-pressed-updates: try 1 held 986 ms, 8 screenshots, steady from 850 ms; the reading
 android good-material light pressed updates: text #1B1B21, lowest 13.07:1 over #E2E0E4 (138 of 699 pixels the text colour)
+android good-material light the checkbox checked: the tree went from {v01-good-material-updates=false} to {v01-good-material-updates=true}
 android good-material light checked fill: edge #515B92: 6.12:1 against #FBF8FF, 1.00:1 against #515B92
 android good-material light checked mark: 30 pixels 3:1 or more against #515B92
 android good-material light checked updates: text #1B1B21, lowest 16.30:1 over #FBF8FF (138 of 701 pixels the text colour)
-android good-material-light-pressed-email: try 1 held 208 ms, 1 screenshots, 0 pixels differ from the screenshot at rest; the reading
+android good-material-light-pressed-email: try 1 held 233 ms, 2 screenshots, ; the reading
 android good-material light pressed label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour)
+android dark mode: night mode "yes", system night, page #121318
 android good-material email field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
 android good-material email hint pieces in Rect(22, 297 - 298, 336): [Rect(33, 305 - 98, 320)]
 android good-material updates pieces: [Rect(33, 361 - 163, 376), Rect(251, 359 - 269, 377)]
 android good-material send pieces in Rect(36, 404 - 76, 436): [Rect(40, 414 - 71, 425)]
-android good-material dark pressed send at 191 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
-android good-material dark pressed send at 298 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
-android good-material dark pressed send at 406 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
-android good-material dark pressed send at 518 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
-android good-material dark pressed send at 633 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
-android good-material-dark-pressed-send: try 1 held 1099 ms, 7 screenshots, steady from 890 ms; 1911 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-material dark pressed send at 203 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
+android good-material dark pressed send at 308 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
+android good-material dark pressed send at 421 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
+android good-material dark pressed send at 531 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
+android good-material dark pressed send at 642 ms, before the reading (logged, not judged): text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
+android good-material-dark-pressed-send: try 1 held 888 ms, 7 screenshots, steady from 754 ms; the reading
 android good-material dark pressed send: text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
 android good-material dark send after the lift: 0 pixels differ from the screenshot at rest
-android good-material dark pressed updates at 200 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
-android good-material dark pressed updates at 307 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
-android good-material dark pressed updates at 412 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
-android good-material dark pressed updates at 518 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
-android good-material dark pressed updates at 624 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
-android good-material dark pressed updates at 729 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
-android good-material-dark-pressed-updates: try 1 held 971 ms, 8 screenshots, steady from 835 ms; 11850 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-material dark pressed updates at 185 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material dark pressed updates at 294 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material dark pressed updates at 406 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material dark pressed updates at 517 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material dark pressed updates at 629 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material dark pressed updates at 740 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material-dark-pressed-updates: try 1 held 971 ms, 8 screenshots, steady from 849 ms; the reading
 android good-material dark pressed updates: text #E4E1E9, lowest 7.86:1 over #414145 (138 of 693 pixels the text colour)
+android good-material dark the checkbox checked: the tree went from {v01-good-material-updates=false} to {v01-good-material-updates=true}
 android good-material dark checked fill: edge #BAC3FF: 10.90:1 against #121318, 1.00:1 against #BAC3FF
 android good-material dark checked mark: 30 pixels 3:1 or more against #BAC3FF
 android good-material dark checked updates: text #E4E1E9, lowest 14.35:1 over #121318 (138 of 700 pixels the text colour)
-android good-material-dark-pressed-email: try 1 held 216 ms, 1 screenshots, 0 pixels differ from the screenshot at rest; the reading
+android good-material-dark-pressed-email: try 1 held 230 ms, 2 screenshots, ; the reading
 android good-material dark pressed label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour)
 android night mode put back to no (was no)
 ## goodMaterialEveryTextAndEdgeAtRestAndWithKeyboardFocus
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-material light: page #FBF8FF, density 1.0
 android good-material email field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
 android good-material email hint pieces in Rect(22, 297 - 298, 336): [Rect(33, 305 - 98, 320)]
@@ -196,6 +224,7 @@ android good-material light focused email label: text #515B92, lowest 6.12:1 ove
 android good-material light focused email hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour)
 android good-material light focused updates updates: text #1B1B21, lowest 12.36:1 over #DCDAE0 (138 of 699 pixels the text colour)
 android good-material light focused send send: text #515B92, lowest 5.32:1 over #EAE8F4 (48 of 191 pixels the text colour)
+android dark mode: night mode "yes", system night, page #121318
 android good-material dark: page #121318, density 1.0
 android good-material email field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
 android good-material email hint pieces in Rect(22, 297 - 298, 336): [Rect(33, 305 - 98, 320)]
@@ -215,58 +244,68 @@ android good-material dark focused updates updates: text #E4E1E9, lowest 10.20:1
 android good-material dark focused send send: text #BAC3FF, lowest 8.95:1 over #232530 (48 of 192 pixels the text colour)
 android night mode put back to no (was no)
 ## goodSelectionEachTitleWhilePressed
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-selection Day pieces: [Rect(43, 287 - 61, 305), Rect(89, 289 - 116, 304)]
 android good-selection Week pieces: [Rect(43, 343 - 61, 361), Rect(88, 345 - 129, 357)]
 android good-selection Month pieces: [Rect(43, 399 - 61, 417), Rect(89, 401 - 136, 413)]
-android good-selection light pressed Day title at 303 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
-android good-selection light pressed Day title at 566 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
-android good-selection light pressed Day title at 677 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
-android good-selection-light-pressed-day: try 1 held 999 ms, 5 screenshots, steady from 797 ms; 15103 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-selection light pressed Day title at 207 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
+android good-selection light pressed Day title at 319 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
+android good-selection light pressed Day title at 426 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
+android good-selection light pressed Day title at 533 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
+android good-selection light pressed Day title at 647 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
+android good-selection-light-pressed-day: try 1 held 904 ms, 7 screenshots, steady from 757 ms; the reading
 android good-selection light pressed Day title: text #1B1B21, lowest 13.07:1 over #E2E0E4 (24 of 159 pixels the text colour)
-android good-selection light pressed Month title at 191 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection light pressed Month title at 302 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection light pressed Month title at 413 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection light pressed Month title at 524 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection light pressed Month title at 632 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection light pressed Month title at 738 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection-light-pressed-month: try 1 held 976 ms, 8 screenshots, steady from 844 ms; 14636 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-selection light Day chosen by its press: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false}
+android good-selection light pressed Month title at 190 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
+android good-selection light pressed Month title at 299 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
+android good-selection light pressed Month title at 404 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
+android good-selection light pressed Month title at 511 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
+android good-selection light pressed Month title at 617 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
+android good-selection light pressed Month title at 724 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
+android good-selection-light-pressed-month: try 1 held 974 ms, 8 screenshots, steady from 833 ms; the reading
 android good-selection light pressed Month title: text #1B1B21, lowest 13.07:1 over #E2E0E4 (52 of 270 pixels the text colour)
-android good-selection light pressed Week title at 198 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
-android good-selection light pressed Week title at 313 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
-android good-selection light pressed Week title at 424 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
-android good-selection light pressed Week title at 535 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
-android good-selection light pressed Week title at 645 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
-android good-selection-light-pressed-week: try 1 held 914 ms, 7 screenshots, steady from 756 ms; 14804 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-selection light Month chosen by its press: the tree went from {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false} to {v01-good-selection-day=false, v01-good-selection-week=false, v01-good-selection-month=true}
+android good-selection light pressed Week title at 187 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection light pressed Week title at 298 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection light pressed Week title at 408 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection light pressed Week title at 516 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection light pressed Week title at 621 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection light pressed Week title at 727 ms, before the reading (logged, not judged): text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection-light-pressed-week: try 1 held 973 ms, 8 screenshots, steady from 834 ms; the reading
 android good-selection light pressed Week title: text #1B1B21, lowest 13.07:1 over #E2E0E4 (49 of 258 pixels the text colour)
+android good-selection light Week chosen by its press: the tree went from {v01-good-selection-day=false, v01-good-selection-week=false, v01-good-selection-month=true} to {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false}
+android dark mode: night mode "yes", system night, page #121318
 android good-selection Day pieces: [Rect(43, 287 - 61, 305), Rect(89, 289 - 116, 304)]
 android good-selection Week pieces: [Rect(43, 343 - 61, 361), Rect(88, 345 - 129, 357)]
 android good-selection Month pieces: [Rect(43, 399 - 61, 417), Rect(89, 401 - 136, 413)]
-android good-selection dark pressed Day title at 191 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection dark pressed Day title at 299 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection dark pressed Day title at 410 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection dark pressed Day title at 518 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection dark pressed Day title at 626 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection dark pressed Day title at 735 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection-dark-pressed-day: try 1 held 977 ms, 8 screenshots, steady from 840 ms; 15115 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-selection dark pressed Day title at 206 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
+android good-selection dark pressed Day title at 317 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
+android good-selection dark pressed Day title at 430 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
+android good-selection dark pressed Day title at 541 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
+android good-selection dark pressed Day title at 653 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
+android good-selection-dark-pressed-day: try 1 held 889 ms, 7 screenshots, steady from 760 ms; the reading
 android good-selection dark pressed Day title: text #E4E1E9, lowest 7.86:1 over #414145 (24 of 157 pixels the text colour)
-android good-selection dark pressed Month title at 196 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection dark pressed Month title at 307 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection dark pressed Month title at 416 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection dark pressed Month title at 527 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection dark pressed Month title at 634 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection dark pressed Month title at 742 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection-dark-pressed-month: try 1 held 981 ms, 8 screenshots, steady from 850 ms; 14648 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-selection dark Day chosen by its press: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false}
+android good-selection dark pressed Month title at 190 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
+android good-selection dark pressed Month title at 301 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
+android good-selection dark pressed Month title at 412 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
+android good-selection dark pressed Month title at 524 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
+android good-selection dark pressed Month title at 637 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
+android good-selection-dark-pressed-month: try 1 held 872 ms, 7 screenshots, steady from 750 ms; the reading
 android good-selection dark pressed Month title: text #E4E1E9, lowest 7.86:1 over #414145 (52 of 268 pixels the text colour)
-android good-selection dark pressed Week title at 187 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
-android good-selection dark pressed Week title at 296 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
-android good-selection dark pressed Week title at 406 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
-android good-selection dark pressed Week title at 515 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
-android good-selection dark pressed Week title at 629 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
-android good-selection dark pressed Week title at 735 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
-android good-selection-dark-pressed-week: try 1 held 971 ms, 8 screenshots, steady from 841 ms; 14816 pixels of the control outside the text differ from the screenshot at rest; the reading
+android good-selection dark Month chosen by its press: the tree went from {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false} to {v01-good-selection-day=false, v01-good-selection-week=false, v01-good-selection-month=true}
+android good-selection dark pressed Week title at 193 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection dark pressed Week title at 300 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection dark pressed Week title at 405 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection dark pressed Week title at 511 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection dark pressed Week title at 618 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection dark pressed Week title at 730 ms, before the reading (logged, not judged): text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection-dark-pressed-week: try 1 held 981 ms, 8 screenshots, steady from 839 ms; the reading
 android good-selection dark pressed Week title: text #E4E1E9, lowest 7.86:1 over #414145 (49 of 254 pixels the text colour)
+android good-selection dark Week chosen by its press: the tree went from {v01-good-selection-day=false, v01-good-selection-week=false, v01-good-selection-month=true} to {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false}
 android night mode put back to no (was no)
 ## goodSelectionTitlesRingsAndTheDotAtRestAfterATapAndWithKeyboardFocus
+android light mode: night mode "no", system notnight, page #FBF8FF
 android good-selection Day pieces: [Rect(43, 287 - 61, 305), Rect(89, 289 - 116, 304)]
 android good-selection Week pieces: [Rect(43, 343 - 61, 361), Rect(88, 345 - 129, 357)]
 android good-selection Month pieces: [Rect(43, 399 - 61, 417), Rect(89, 401 - 136, 413)]
@@ -277,6 +316,7 @@ android good-selection light rest Week title: text #1B1B21, lowest 16.30:1 over 
 android good-selection light rest Month ring: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
 android good-selection light rest Month title: text #1B1B21, lowest 16.30:1 over #FBF8FF (52 of 276 pixels the text colour)
 android good-selection light dots before: {Day=0, Week=60, Month=0}
+android good-selection light the tap on Day: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false}
 android good-selection light after the tap Day ring: edge #515B92: 6.12:1 against #FBF8FF, 1.00:1 against #515B92
 android good-selection light after the tap Day title: text #1B1B21, lowest 16.30:1 over #FBF8FF (24 of 169 pixels the text colour)
 android good-selection light after the tap Week ring: edge #46464F: 8.88:1 against #FBF8FF, 8.88:1 against #FBF8FF
@@ -285,8 +325,11 @@ android good-selection light after the tap Month ring: edge #46464F: 8.88:1 agai
 android good-selection light after the tap Month title: text #1B1B21, lowest 16.30:1 over #FBF8FF (52 of 276 pixels the text colour)
 android good-selection light dots after the tap on Day: {Day=60, Week=0, Month=0}
 android good-selection light focused Day title: text #1B1B21, lowest 12.36:1 over #DCDAE0 (24 of 159 pixels the text colour)
+android good-selection light DOWN to Week: the tree went from {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false} to {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false}
 android good-selection light focused Week title: text #1B1B21, lowest 12.36:1 over #DCDAE0 (49 of 258 pixels the text colour)
+android good-selection light DOWN to Month: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=false, v01-good-selection-week=false, v01-good-selection-month=true}
 android good-selection light focused Month title: text #1B1B21, lowest 12.36:1 over #DCDAE0 (52 of 270 pixels the text colour)
+android dark mode: night mode "yes", system night, page #121318
 android good-selection Day pieces: [Rect(43, 287 - 61, 305), Rect(89, 289 - 116, 304)]
 android good-selection Week pieces: [Rect(43, 343 - 61, 361), Rect(88, 345 - 129, 357)]
 android good-selection Month pieces: [Rect(43, 399 - 61, 417), Rect(89, 401 - 136, 413)]
@@ -297,6 +340,7 @@ android good-selection dark rest Week title: text #E4E1E9, lowest 14.35:1 over #
 android good-selection dark rest Month ring: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
 android good-selection dark rest Month title: text #E4E1E9, lowest 14.35:1 over #121318 (52 of 271 pixels the text colour)
 android good-selection dark dots before: {Day=0, Week=60, Month=0}
+android good-selection dark the tap on Day: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false}
 android good-selection dark after the tap Day ring: edge #BAC3FF: 10.90:1 against #121318, 1.00:1 against #BAC3FF
 android good-selection dark after the tap Day title: text #E4E1E9, lowest 14.35:1 over #121318 (24 of 159 pixels the text colour)
 android good-selection dark after the tap Week ring: edge #C7C5D0: 10.89:1 against #121318, 10.89:1 against #121318
@@ -305,8 +349,14 @@ android good-selection dark after the tap Month ring: edge #C7C5D0: 10.89:1 agai
 android good-selection dark after the tap Month title: text #E4E1E9, lowest 14.35:1 over #121318 (52 of 271 pixels the text colour)
 android good-selection dark dots after the tap on Day: {Day=60, Week=0, Month=0}
 android good-selection dark focused Day title: text #E4E1E9, lowest 10.20:1 over #2F3034 (24 of 158 pixels the text colour)
+android good-selection dark DOWN to Week: the tree went from {v01-good-selection-day=true, v01-good-selection-week=false, v01-good-selection-month=false} to {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false}
 android good-selection dark focused Week title: text #E4E1E9, lowest 10.20:1 over #2F3034 (49 of 256 pixels the text colour)
+android good-selection dark DOWN to Month: the tree went from {v01-good-selection-day=false, v01-good-selection-week=true, v01-good-selection-month=false} to {v01-good-selection-day=false, v01-good-selection-week=false, v01-good-selection-month=true}
 android good-selection dark focused Month title: text #E4E1E9, lowest 10.20:1 over #2F3034 (52 of 269 pixels the text colour)
 android night mode put back to no (was no)
 ## talkBackWalk
+## theCheckboxWitnessDecidesOnMadeUpReadings
 ## theMeasureGivesWcagsRatiosForKnownPairs
+## theModeWitnessDecidesOnMadeUpReadings
+## thePressWitnessDecidesOnMadeUpReadings
+## theStateWitnessesDecideOnMadeUpReadings
