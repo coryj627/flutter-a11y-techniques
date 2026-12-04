@@ -29,10 +29,12 @@
 // V03 defect is heard: the expected lists say each bad example reads as its
 // good counterpart. They were predictions from the page's elements and
 // Chromium's accessibility tree (the web tree spec), made before any
-// recording. The browsers' colour scheme is Playwright's documented
-// default, light, which this config does not change, whatever the Mac's
-// appearance is (V12's recording showed the browsers ignore it): the walks
-// are made in light mode.
+// recording. The walks are made in light mode, whatever the Mac's
+// appearance is: before each example's walks the page's colour scheme is
+// set light and read back, and the page as drawn is witnessed light (its
+// colour near the viewport's corner, #FBF8FF, not dark's #121318); after
+// them the scheme it had is put back and read back (inLightMode,
+// v03_vo_appearance.js, after the first Codex review of pull request 225).
 // Each test opens its example in a page of its own, from a fresh load.
 // V03 does not use Guidepup's `voiceOverTest` fixture as it is: it swallows a
 // failed `stop()`. This fixture does what that one does (the same start
@@ -51,6 +53,7 @@ import applicationIds from '@guidepup/playwright/lib/applicationIdMap.js';
 import navigation from '@guidepup/playwright/lib/navigateVoiceOverToWebContent.js';
 import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoiceOver.js';
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './v03_vo_state.js';
+import { inLightMode, readPage, readScheme } from './v03_vo_appearance.js';
 import { VO_HELP, cursorBounds, lastPhrase, phraseForMove, walkToEnd } from './vo_helpers.js';
 import {
   EXPECTED_STOPS, collectWalk, judgeCollectedWalk, judgeOptions, positionsText, runWalks, screenStops,
@@ -115,36 +118,49 @@ for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
     await page.goto(`/#/t/V03/${slug}`, { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
     await page.waitForTimeout(600);
-    let latest;
-    const { verdict, reason, walks } = await runWalks(
-      async () => {
-        latest = await walkOnce(page, voiceOver, browserName, 40);
-        return latest;
-      },
-      // A failed end witness is wrong for good, and an unresolved read
-      // makes the walk incomplete (judgeCollectedWalk).
-      () => judgeCollectedWalk(latest, expected, screenStops(slug), judgeOptions(slug)),
-      {
-        log: (walk, stops, judged) => {
-          // Every try is logged whole, the screen's own stops and any help
-          // message included, so that the committed transcript keeps each
-          // walk's browser, example, try, and every stop it read, as
-          // stopsText writes them: an empty phrase "(empty)", a walk with
-          // no stops "(nothing)", and "/" in a stop "\/". Every walk logs
-          // its start capture (`<slug>-walk-<n>-start`), the cursor's
-          // position at each stop (`-positions`), and its unresolved reads
-          // (`-unresolved`, "none" or each); a walk that read its end
-          // witness logs it (`-end`). judgeTranscript in v03_vo_walks.js
-          // reads them back, and web_tests/v03_dark_light_themes.spec.js
-          // judges the committed transcript again from these rows alone.
-          const shown = stopsText(stops);
-          console.log(`V03VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
-          console.log(`V03VO ${browserName} ${slug}-walk-${walk}-start | ${startText(latest.start)}`);
-          console.log(`V03VO ${browserName} ${slug}-walk-${walk}-positions | ${positionsText(latest.positions)}`);
-          if (latest.witness) console.log(`V03VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(latest.witness)}`);
-          console.log(`V03VO ${browserName} ${slug}-walk-${walk}-unresolved | ${unresolvedText(latest.unresolved)}`);
-        },
-      });
+    // Light mode set and read back, and the page as drawn witnessed light,
+    // before the walks; the scheme put back and read back after them
+    // (inLightMode, v03_vo_appearance.js).
+    const { verdict, reason, walks } = await inLightMode({
+      readScheme: () => readScheme(page),
+      setScheme: (colorScheme) => page.emulateMedia({ colorScheme }),
+      readPage: () => readPage(page),
+      log: (line) => console.log(`V03VOSTATE ${browserName} ${slug} | ${line}`),
+    }, () => walkAll(page, voiceOver, browserName, slug, expected));
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
   });
+}
+
+/** The walks of one example, each logged (runWalks, judgeCollectedWalk). */
+async function walkAll(page, voiceOver, browserName, slug, expected) {
+  let latest;
+  return runWalks(
+    async () => {
+      latest = await walkOnce(page, voiceOver, browserName, 40);
+      return latest;
+    },
+    // A failed end witness is wrong for good, and an unresolved read
+    // makes the walk incomplete (judgeCollectedWalk).
+    () => judgeCollectedWalk(latest, expected, screenStops(slug), judgeOptions(slug)),
+    {
+      log: (walk, stops, judged) => {
+        // Every try is logged whole, the screen's own stops and any help
+        // message included, so that the committed transcript keeps each
+        // walk's browser, example, try, and every stop it read, as
+        // stopsText writes them: an empty phrase "(empty)", a walk with
+        // no stops "(nothing)", and "/" in a stop "\/". Every walk logs
+        // its start capture (`<slug>-walk-<n>-start`), the cursor's
+        // position at each stop (`-positions`), and its unresolved reads
+        // (`-unresolved`, "none" or each); a walk that read its end
+        // witness logs it (`-end`). judgeTranscript in v03_vo_walks.js
+        // reads them back, and web_tests/v03_dark_light_themes.spec.js
+        // judges the committed transcript again from these rows alone.
+        const shown = stopsText(stops);
+        console.log(`V03VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
+        console.log(`V03VO ${browserName} ${slug}-walk-${walk}-start | ${startText(latest.start)}`);
+        console.log(`V03VO ${browserName} ${slug}-walk-${walk}-positions | ${positionsText(latest.positions)}`);
+        if (latest.witness) console.log(`V03VO ${browserName} ${slug}-walk-${walk}-end | ${witnessText(latest.witness)}`);
+        console.log(`V03VO ${browserName} ${slug}-walk-${walk}-unresolved | ${unresolvedText(latest.unresolved)}`);
+      },
+    });
 }

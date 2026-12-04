@@ -69,7 +69,7 @@ Future<void> _change(WidgetTester tester, Brightness brightness) async {
 
 // --- Pixels (V01's) -------------------------------------------------------
 
-/// A capture of the screen, as 0xRRGGBB per pixel.
+/// A capture of the screen, as 0xRRGGBB per pixel, row by row.
 class _Shot {
   _Shot(this.width, this.height, this.pixels);
 
@@ -77,7 +77,29 @@ class _Shot {
   final int height;
   final List<int> pixels;
 
-  int at(int x, int y) => pixels[y * width + x];
+  /// The pixel at ([x], [y]); throws for one outside the capture: the
+  /// pixels are one flat list, so an x past the right edge would otherwise
+  /// read the next row's pixel.
+  int at(int x, int y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) {
+      throw RangeError(
+        'the pixel ($x, $y) is outside the $width by $height capture',
+      );
+    }
+    return pixels[y * width + x];
+  }
+
+  /// Throws unless the rectangle from ([l], [t]) to ([r], [b]), both
+  /// corners included, is not empty and wholly inside the capture: checked
+  /// before a measure reads any of it.
+  void requireInside(int l, int t, int r, int b, String what) {
+    if (l > r || t > b || l < 0 || t < 0 || r >= width || b >= height) {
+      throw RangeError(
+        '$what, ($l, $t) to ($r, $b), is not inside the $width by $height '
+        'capture',
+      );
+    }
+  }
 }
 
 Future<_Shot> _shot(WidgetTester tester) async {
@@ -177,7 +199,14 @@ _Text _textContrast(_Shot s, Rect box, {int over = 12}) {
   final l = box.left.floor(), r = box.right.ceil() - 1;
   final t = box.top.floor(), b = box.bottom.ceil() - 1;
   final above = t - 6, below = b + 6;
-  expect(above >= 0 && below < s.height, isTrue, reason: 'box off the screen');
+  // The whole box and the rows round it, every column, before any read.
+  s.requireInside(
+    l,
+    above,
+    r,
+    below,
+    'the text box $box with the rows 6 above and below it',
+  );
   final counts = <int, int>{};
   var textPixels = 0;
   for (var x = l; x <= r; x++) {
@@ -218,11 +247,17 @@ _Text _textContrast(_Shot s, Rect box, {int over = 12}) {
 /// colour round it, the pixel 6 to its left at its vertical middle; its
 /// contrast is against that colour. More than 20 such pixels are required.
 _Text _picture(_Shot s, Rect box) {
-  final round = s.at(box.left.floor() - 6, box.center.dy.round());
+  final l = box.left.floor(), t = box.top.floor();
+  final r = box.right.ceil() - 1, b = box.bottom.ceil() - 1;
+  final rx = l - 6, ry = box.center.dy.round();
+  // The pixel round the picture and the whole box, before any read.
+  s.requireInside(rx, ry, rx, ry, 'the pixel round the picture');
+  s.requireInside(l, t, r, b, 'the picture box $box');
+  final round = s.at(rx, ry);
   final counts = <int, int>{};
   var n = 0;
-  for (var y = box.top.floor(); y < box.bottom.ceil(); y++) {
-    for (var x = box.left.floor(); x < box.right.ceil(); x++) {
+  for (var y = t; y <= b; y++) {
+    for (var x = l; x <= r; x++) {
       final c = s.at(x, y);
       if (_diff(c, round) > 12) {
         n++;
@@ -332,12 +367,97 @@ void main() {
     expect(_ratio(0xFFFFFF, 0xFFFFFF), 1);
   });
 
+  // The first Codex review of pull request 225 (on the web's measures; the
+  // same shape here): the pixels are one flat list, so a box past the right
+  // edge would read the next row's pixels. Every read and every box is
+  // checked.
+  test('no measure reads outside the capture: every edge, and a box that '
+      'would wrap into the next row', () {
+    // 60 by 40: white, black at the start of every row (what a wrapped read
+    // would find), and a black bar inside (x 20 to 39, y 15 to 24).
+    const w = 60, h = 40;
+    final pixels = List<int>.filled(w * h, 0xFFFFFF);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < 12; x++) {
+        pixels[y * w + x] = 0x000000;
+      }
+    }
+    for (var y = 15; y < 25; y++) {
+      for (var x = 20; x < 40; x++) {
+        pixels[y * w + x] = 0x000000;
+      }
+    }
+    final s = _Shot(w, h, pixels);
+    for (final (x, y) in [(-1, 0), (0, -1), (w, 0), (0, h), (60, 12)]) {
+      expect(() => s.at(x, y), throwsRangeError, reason: 'at($x, $y)');
+    }
+    expect(s.at(0, 0), 0x000000);
+    expect(s.at(w - 1, h - 1), 0xFFFFFF);
+    const inside = Rect.fromLTRB(18, 13, 42, 27);
+    final cases = <String, Object Function()>{
+      'a picture box wrapping past the right edge': () =>
+          _picture(s, const Rect.fromLTRB(55, 12, 70, 18)),
+      'a text box wholly past the right edge': () =>
+          _textContrast(s, const Rect.fromLTRB(65, 15, 80, 25)),
+      'a text box one past the right edge': () =>
+          _textContrast(s, Rect.fromLTRB(18, 13, w + 1, 27)),
+      'a text box one past the left edge': () =>
+          _textContrast(s, const Rect.fromLTRB(-1, 13, 42, 27)),
+      'a text box whose row above is above the top': () =>
+          _textContrast(s, const Rect.fromLTRB(18, 5, 42, 27)),
+      'a text box whose row below is below the bottom': () =>
+          _textContrast(s, const Rect.fromLTRB(18, 13, 42, 35)),
+      'a picture box one past the right edge': () =>
+          _picture(s, Rect.fromLTRB(18, 13, w + 1, 27)),
+      'a picture box one past the bottom': () =>
+          _picture(s, Rect.fromLTRB(18, 13, 42, h + 1)),
+      'a picture box above the top': () =>
+          _picture(s, const Rect.fromLTRB(18, -1, 42, 27)),
+      'a picture whose pixel round it is left of the capture': () =>
+          _picture(s, const Rect.fromLTRB(5, 13, 42, 27)),
+      'an empty box': () =>
+          _textContrast(s, const Rect.fromLTRB(30, 15, 20, 25)),
+    };
+    for (final MapEntry(key: what, value: measure) in cases.entries) {
+      expect(measure, throwsRangeError, reason: what);
+    }
+    expect(_textContrast(s, inside).lowest, closeTo(21, 0.01));
+    expect(_picture(s, inside).lowest, closeTo(21, 0.01));
+  });
+
+  // The negative control of the page witness (_expectPage) every pixel test
+  // relies on: on a page drawn light it fails for dark, and the other way
+  // round; and a change of the platform's brightness turns it.
+  testWidgets('the page witness fails for the mode the page is not drawn in', (
+    tester,
+  ) async {
+    await _openForPixels(tester, 'good-material', Brightness.light);
+    var s = await _shot(tester);
+    _expectPage(tester, s, Brightness.light);
+    expect(
+      () => _expectPage(tester, s, Brightness.dark),
+      throwsA(isA<TestFailure>()),
+    );
+    await _change(tester, Brightness.dark);
+    s = await _shot(tester);
+    _expectPage(tester, s, Brightness.dark);
+    expect(
+      () => _expectPage(tester, s, Brightness.light),
+      throwsA(isA<TestFailure>()),
+    );
+  });
+
   group('good examples meet the guidelines', () {
     for (final slug in _good) {
       for (final brightness in Brightness.values) {
         testWidgets('$slug (${brightness.name})', (tester) async {
           final handle = tester.ensureSemantics();
           await _open(tester, slug, brightness: brightness);
+          // The witness that the mode took: the app's theme has it.
+          expect(
+            Theme.of(tester.element(find.text('Example'))).brightness,
+            brightness,
+          );
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -427,6 +547,11 @@ void main() {
             'node with its identifier (${brightness.name})', (tester) async {
           final handle = tester.ensureSemantics();
           await _open(tester, slug, brightness: brightness);
+          // The witness that the mode took: the app's theme has it.
+          expect(
+            Theme.of(tester.element(find.text('Example'))).brightness,
+            brightness,
+          );
           final all = semanticsNodes(tester);
           final heading = all.indexWhere((d) => d.label == 'Example');
           expect(heading, isNot(-1));

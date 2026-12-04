@@ -49,6 +49,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -107,10 +108,29 @@ private fun hex(c: Int) = String.format("#%06X", c and 0xFFFFFF)
 
 private fun f2(d: Double) = "%.2f".format(d)
 
-/** A screenshot's pixels as 0xRRGGBB. */
+/** A screenshot's pixels as 0xRRGGBB, row by row. */
 private class V03Shot(val width: Int, val height: Int, private val px: IntArray) {
     constructor(b: Bitmap) : this(b.width, b.height, IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) })
-    fun at(x: Int, y: Int) = px[y * width + x] and 0xFFFFFF
+
+    /**
+     * The pixel at ([x], [y]); throws for one outside the screenshot: the
+     * pixels are one flat array, so an x past the right edge would otherwise
+     * read the next row's pixel.
+     */
+    fun at(x: Int, y: Int): Int {
+        require(x in 0 until width && y in 0 until height) { "the pixel ($x, $y) is outside the $width by $height screenshot" }
+        return px[y * width + x] and 0xFFFFFF
+    }
+
+    /**
+     * Throws unless the rectangle from ([l], [t]) to ([r], [b]), both corners
+     * included, is not empty and wholly inside the screenshot: checked before
+     * a measure reads any of it.
+     */
+    fun requireInside(l: Int, t: Int, r: Int, b: Int, what: String) =
+        require(l <= r && t <= b && l >= 0 && t >= 0 && r < width && b < height) {
+            "$what, ($l, $t) to ($r, $b), is not inside the $width by $height screenshot"
+        }
 }
 
 /** What the text or picture measure found. */
@@ -134,7 +154,8 @@ private class V03Text(val colour: Int, val lowest: Double, val under: Int, val t
 private fun textContrast(s: V03Shot, box: Rect, over: Int = 12): V03Text {
     val l = box.left; val r = box.right - 1; val t = box.top; val b = box.bottom - 1
     val above = t - 6; val below = b + 6
-    assertTrue("box off the screen: $box", above >= 0 && below < s.height && l >= 0 && r < s.width)
+    // The whole box and the rows round it, every column, before any read.
+    s.requireInside(l, above, r, below, "the text box $box with the rows 6 above and below it")
     val counts = LinkedHashMap<Int, Int>()
     var textPixels = 0
     for (x in l..r) {
@@ -173,7 +194,11 @@ private fun textContrast(s: V03Shot, box: Rect, over: Int = 12): V03Text {
  * required.
  */
 private fun pictureContrast(s: V03Shot, box: Rect): V03Text {
-    val round = s.at(box.left - 6, box.centerY())
+    // The pixel round the picture and the whole box, before any read.
+    val rx = box.left - 6; val ry = box.centerY()
+    s.requireInside(rx, ry, rx, ry, "the pixel round the picture")
+    s.requireInside(box.left, box.top, box.right - 1, box.bottom - 1, "the picture box $box")
+    val round = s.at(rx, ry)
     val counts = LinkedHashMap<Int, Int>()
     var n = 0
     for (y in box.top until box.bottom) for (x in box.left until box.right) {
@@ -188,6 +213,7 @@ private fun pictureContrast(s: V03Shot, box: Rect): V03Text {
 
 /** The commonest colour of [r]. */
 private fun commonest(s: V03Shot, r: Rect): Int {
+    s.requireInside(r.left, r.top, r.right - 1, r.bottom - 1, "the region $r whose commonest colour is taken")
     val counts = HashMap<Int, Int>()
     for (y in r.top until r.bottom) for (x in r.left until r.right) counts.merge(s.at(x, y), 1, Int::plus)
     var colour = 0; var most = -1
@@ -201,6 +227,7 @@ private fun commonest(s: V03Shot, r: Rect): Int {
  * more columns in a row have none, left to right.
  */
 private fun pieces(s: V03Shot, region: Rect, bg: Int, gap: Int, threshold: Int = 12): List<Rect> {
+    s.requireInside(region.left, region.top, region.right - 1, region.bottom - 1, "the region $region searched for pieces")
     val w = region.width(); val h = region.height()
     val on = BooleanArray(w * h)
     for (y in 0 until h) for (x in 0 until w) on[y * w + x] = diff(s.at(region.left + x, region.top + y), bg) > threshold
@@ -367,7 +394,9 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
             Thread.sleep(300)
             val next = shotNow()
             changed = 0
-            val r = Rect(region).apply { intersect(0, 0, next.width, next.height) }
+            // The region whole, not cut to the screenshot: one past its edge is refused.
+            val r = region
+            next.requireInside(r.left, r.top, r.right - 1, r.bottom - 1, "the example's region")
             for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(last.at(x, y), next.at(x, y)) > 12) changed++
             last = next
             if (changed == 0) return next
@@ -475,6 +504,48 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
         assertEquals(4.54, ratio(0x767676, 0xFFFFFF), 0.01)
         assertEquals(3.03, ratio(0x949494, 0xFFFFFF), 0.01)
         assertEquals(1.0, ratio(0xFFFFFF, 0xFFFFFF), 0.0)
+    }
+
+    /**
+     * The first Codex review of pull request 225 (on the web's measures; the
+     * same shape here): the pixels are one flat array, so a box past the
+     * right edge would read the next row's pixels. Every read and every box
+     * is checked.
+     */
+    @Test
+    fun noMeasureReadsOutsideTheScreenshot() {
+        // 60 by 40: white, black at the start of every row (what a wrapped
+        // read would find), and a black bar inside (x 20 to 39, y 15 to 24).
+        val w = 60; val h = 40
+        val px = IntArray(w * h) { 0xFFFFFF }
+        for (y in 0 until h) for (x in 0 until 12) px[y * w + x] = 0x000000
+        for (y in 15 until 25) for (x in 20 until 40) px[y * w + x] = 0x000000
+        val s = V03Shot(w, h, px)
+        for ((x, y) in listOf(-1 to 0, 0 to -1, w to 0, 0 to h, 60 to 12)) {
+            assertThrows("at($x, $y)", IllegalArgumentException::class.java) { s.at(x, y) }
+        }
+        assertEquals(0x000000, s.at(0, 0))
+        assertEquals(0xFFFFFF, s.at(w - 1, h - 1))
+        val cases = linkedMapOf<String, () -> Any>(
+            "a picture box wrapping past the right edge" to { pictureContrast(s, Rect(55, 12, 70, 18)) },
+            "a text box wholly past the right edge" to { textContrast(s, Rect(65, 15, 80, 25)) },
+            "a text box one past the right edge" to { textContrast(s, Rect(18, 13, w + 1, 27)) },
+            "a text box one past the left edge" to { textContrast(s, Rect(-1, 13, 42, 27)) },
+            "a text box whose row above is above the top" to { textContrast(s, Rect(18, 5, 42, 27)) },
+            "a text box whose row below is below the bottom" to { textContrast(s, Rect(18, 13, 42, 35)) },
+            "a picture box one past the right edge" to { pictureContrast(s, Rect(18, 13, w + 1, 27)) },
+            "a picture box one past the bottom" to { pictureContrast(s, Rect(18, 13, 42, h + 1)) },
+            "a picture box above the top" to { pictureContrast(s, Rect(18, -1, 42, 27)) },
+            "a picture whose pixel round it is left of the screenshot" to { pictureContrast(s, Rect(5, 13, 42, 27)) },
+            "the commonest colour past the right edge" to { commonest(s, Rect(50, 10, w + 1, 20)) },
+            "pieces past the bottom" to { pieces(s, Rect(10, 30, 50, h + 1), 0xFFFFFF, 8) },
+            "an empty box" to { textContrast(s, Rect(30, 15, 20, 25)) },
+        )
+        for ((what, measure) in cases) {
+            assertThrows(what, IllegalArgumentException::class.java) { measure() }
+        }
+        assertEquals(21.0, textContrast(s, Rect(18, 13, 42, 27)).lowest, 0.01)
+        assertEquals(21.0, pictureContrast(s, Rect(18, 13, 42, 27)).lowest, 0.01)
     }
 
     /**
@@ -627,8 +698,33 @@ class V03DarkLightThemesTest : TechniqueTest("V03") {
         val walk: List<Pair<String, List<Stop>>> = PARTS.map { (slug, parts) ->
             slug to parts.map { (part, _) -> Stop("v03-$slug-$part") { node("v03-$slug-$part") } }
         }
+        // Night mode set no and read back (inNight), and each example shown
+        // light by the rendered page (showing(false), a witness other than the
+        // setting) before TalkBack is moved over it, so that the transcript's
+        // "light mode" is what the app drew.
         inNight("no") {
-            talkBackWalk(walk, open = { slug -> open(slug) }, dwellMillis = { 5_000 })
+            talkBackWalk(walk, open = { slug -> open(slug); showing(false) }, dwellMillis = { 5_000 })
+        }
+    }
+
+    /**
+     * The negative control of the light witness the TalkBack walk uses: with
+     * night mode on, the page is drawn dark, and showing(false) fails; with
+     * it off, it holds. So a walk of an app drawn dark could not be
+     * transcribed as light.
+     */
+    @Test
+    fun theLightWitnessFailsOnAPageDrawnDark() {
+        inNight("yes") {
+            open("good-material")
+            showing(true)
+            val wrong = try { showing(false); null } catch (e: AssertionError) { e }
+            assertTrue("showing(false) fails on a page drawn dark", wrong != null)
+            Log.i(TAG, "android light witness on a dark page: ${wrong?.message}")
+        }
+        inNight("no") {
+            open("good-material")
+            showing(false)
         }
     }
 }

@@ -166,6 +166,11 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   // MARK: Pixels
 
+  /// A read outside a screenshot.
+  struct Outside: Error, CustomStringConvertible, Equatable {
+    let description: String
+  }
+
   struct Shot {
     let width: Int
     let height: Int
@@ -173,9 +178,24 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     /// Pixels per point.
     let scale: CGFloat
 
-    func at(_ x: Int, _ y: Int) -> UInt32 {
+    /// The pixel at (`x`, `y`); throws for one outside the screenshot: the
+    /// pixels are one flat array, so an x past the right edge would
+    /// otherwise read the next row's pixel.
+    func at(_ x: Int, _ y: Int) throws -> UInt32 {
+      guard x >= 0, y >= 0, x < width, y < height else {
+        throw Outside(description: "the pixel (\(x), \(y)) is outside the \(width) by \(height) screenshot")
+      }
       let o = (y * width + x) * 4
       return UInt32(data[o]) << 16 | UInt32(data[o + 1]) << 8 | UInt32(data[o + 2])
+    }
+
+    /// Throws unless the rectangle from (`l`, `t`) to (`r`, `b`), both
+    /// corners included, is not empty and wholly inside the screenshot:
+    /// checked before a measure reads any of it.
+    func requireInside(_ l: Int, _ t: Int, _ r: Int, _ b: Int, _ what: String) throws {
+      guard l <= r, t <= b, l >= 0, t >= 0, r < width, b < height else {
+        throw Outside(description: "\(what), (\(l), \(t)) to (\(r), \(b)), is not inside the \(width) by \(height) screenshot")
+      }
     }
 
     /// A rectangle in points, in pixels.
@@ -224,12 +244,15 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// The pixels of `region` (in pixels) that differ by more than `over` in
   /// some channel between two screenshots.
-  private static func changed(_ a: Shot, _ b: Shot, _ region: CGRect, over: Int) -> Int {
-    let l = max(0, Int(region.minX)), t = max(0, Int(region.minY))
-    let r = min(a.width, Int(region.maxX.rounded(.up))), bt = min(a.height, Int(region.maxY.rounded(.up)))
-    guard l < r, t < bt else { return 0 }
+  /// The region is taken whole, not cut to the screenshots: one past an
+  /// edge is refused (requireInside).
+  private static func changed(_ a: Shot, _ b: Shot, _ region: CGRect, over: Int) throws -> Int {
+    let l = Int(region.minX), t = Int(region.minY)
+    let r = Int(region.maxX.rounded(.up)), bt = Int(region.maxY.rounded(.up))
+    try a.requireInside(l, t, r - 1, bt - 1, "the example's region")
+    try b.requireInside(l, t, r - 1, bt - 1, "the example's region")
     var n = 0
-    for y in t..<bt { for x in l..<r where channelDiff(a.at(x, y), b.at(x, y)) > over { n += 1 } }
+    for y in t..<bt { for x in l..<r where channelDiff(try a.at(x, y), try b.at(x, y)) > over { n += 1 } }
     return n
   }
 
@@ -253,22 +276,23 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// a text pixel; the text's colour is the commonest text pixel; and the
   /// contrast is the lowest, over every column with a pixel of exactly that
   /// colour, of the text's colour against either colour round it there. Nil
-  /// if the box is off the screen or holds 20 text pixels or fewer.
+  /// if the box holds 20 text pixels or fewer; throws, before reading, if the
+  /// box or the rows round it are not wholly on the screenshot.
   /// bad-half-theme's white title, 11 from its light section in a channel,
   /// is measured with `over` at 2 (the spec, section 6).
-  static func textContrast(_ s: Shot, _ box: CGRect, over: Int = 12) -> Measure? {
+  static func textContrast(_ s: Shot, _ box: CGRect, over: Int = 12) throws -> Measure? {
     let l = Int(box.minX.rounded(.down)), r = Int(box.maxX.rounded(.up)) - 1
     let t = Int(box.minY.rounded(.down)), b = Int(box.maxY.rounded(.up)) - 1
     let above = t - 6, below = b + 6
-    guard l >= 0, r < s.width, l <= r, t <= b, above >= 0, below < s.height else { return nil }
+    try s.requireInside(l, above, r, below, "the text box \(box) with the rows 6 above and below it")
     var counts: [UInt32: Int] = [:]
     // The colours in the order they were first met, for the tie rule.
     var order: [UInt32] = []
     var textPixels = 0
     for x in l...r {
-      let up = s.at(x, above), down = s.at(x, below)
+      let up = try s.at(x, above), down = try s.at(x, below)
       for y in t...b {
-        let c = s.at(x, y)
+        let c = try s.at(x, y)
         if channelDiff(c, up) > over && channelDiff(c, down) > over {
           textPixels += 1
           if counts[c] == nil { order.append(c) }
@@ -284,8 +308,8 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     var lowest = Double.infinity
     var under: UInt32 = 0
     for x in l...r {
-      guard (t...b).contains(where: { s.at(x, $0) == colour }) else { continue }
-      for c in [s.at(x, above), s.at(x, below)] {
+      guard try (t...b).contains(where: { try s.at(x, $0) == colour }) else { continue }
+      for c in [try s.at(x, above), try s.at(x, below)] {
         let q = ratio(colour, c)
         if q < lowest { lowest = q; under = c }
       }
@@ -297,18 +321,21 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// the commonest colour in `box` (pixels) that differs by more than 12 in
   /// some channel from the colour round it, the pixel 6 to its left at its
   /// vertical middle; its contrast is against that colour. Nil with 20 such
-  /// pixels or fewer.
-  static func pictureContrast(_ s: Shot, _ box: CGRect) -> Measure? {
+  /// pixels or fewer; throws, before reading, if that pixel or the box is not
+  /// wholly on the screenshot.
+  static func pictureContrast(_ s: Shot, _ box: CGRect) throws -> Measure? {
     let l = Int(box.minX.rounded(.down)), r = Int(box.maxX.rounded(.up))
     let t = Int(box.minY.rounded(.down)), b = Int(box.maxY.rounded(.up))
-    guard l - 6 >= 0, r <= s.width, t >= 0, b <= s.height, l < r, t < b else { return nil }
-    let round = s.at(l - 6, Int(box.midY))
+    let rx = l - 6, ry = Int(box.midY)
+    try s.requireInside(rx, ry, rx, ry, "the pixel round the picture")
+    try s.requireInside(l, t, r - 1, b - 1, "the picture box \(box)")
+    let round = try s.at(rx, ry)
     var counts: [UInt32: Int] = [:]
     var order: [UInt32] = []
     var n = 0
     for y in t..<b {
-      for x in l..<r where channelDiff(s.at(x, y), round) > 12 {
-        let c = s.at(x, y)
+      for x in l..<r where channelDiff(try s.at(x, y), round) > 12 {
+        let c = try s.at(x, y)
         n += 1
         if counts[c] == nil { order.append(c) }
         counts[c, default: 0] += 1
@@ -323,24 +350,69 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// V01's inkBox: a text's box when it has no element of its own: the
   /// smallest rectangle (in pixels) holding every pixel of `area` (in
   /// points) that differs by more than `over` (12) in some channel from the
-  /// area's commonest colour, grown by 2 pixels. Nil if there is none.
-  static func inkBox(_ s: Shot, _ area: CGRect, over: Int = 12) -> CGRect? {
+  /// area's commonest colour, grown by 2 pixels. Nil if there is none;
+  /// throws, before reading, if the area is not wholly on the screenshot (it
+  /// is not cut to it).
+  static func inkBox(_ s: Shot, _ area: CGRect, over: Int = 12) throws -> CGRect? {
     let a = s.px(area)
-    let l = max(0, Int(a.minX)), t = max(0, Int(a.minY))
-    let r = min(s.width, Int(a.maxX.rounded(.up))), b = min(s.height, Int(a.maxY.rounded(.up)))
-    guard l < r, t < b else { return nil }
+    let l = Int(a.minX), t = Int(a.minY)
+    let r = Int(a.maxX.rounded(.up)), b = Int(a.maxY.rounded(.up))
+    try s.requireInside(l, t, r - 1, b - 1, "the area \(area) searched for ink")
     var counts: [UInt32: Int] = [:]
-    for y in t..<b { for x in l..<r { counts[s.at(x, y), default: 0] += 1 } }
+    for y in t..<b { for x in l..<r { counts[try s.at(x, y), default: 0] += 1 } }
     var ground: UInt32 = 0, most = -1
     for (c, n) in counts where n > most || (n == most && c < ground) { ground = c; most = n }
     var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
     for y in t..<b {
-      for x in l..<r where channelDiff(s.at(x, y), ground) > over {
+      for x in l..<r where channelDiff(try s.at(x, y), ground) > over {
         minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
       }
     }
     guard maxX >= 0 else { return nil }
     return CGRect(x: minX - 2, y: minY - 2, width: maxX - minX + 5, height: maxY - minY + 5)
+  }
+
+  /// The first Codex review of pull request 225 (on the web's measures; the
+  /// same shape here): the pixels are one flat array, so a box past the
+  /// right edge would read the next row's pixels. Every read and every box
+  /// is checked.
+  func testNoMeasureReadsOutsideTheScreenshot() throws {
+    // 60 by 40 at a scale of 1: white, black at the start of every row
+    // (what a wrapped read would find), and a black bar inside (x 20 to 39,
+    // y 15 to 24).
+    let w = 60, h = 40
+    var data = [UInt8](repeating: 255, count: w * h * 4)
+    func black(_ x: Int, _ y: Int) { for k in 0..<3 { data[(y * w + x) * 4 + k] = 0 } }
+    for y in 0..<h { for x in 0..<12 { black(x, y) } }
+    for y in 15..<25 { for x in 20..<40 { black(x, y) } }
+    let s = Shot(width: w, height: h, data: data, scale: 1)
+    for (x, y) in [(-1, 0), (0, -1), (w, 0), (0, h), (60, 12)] {
+      XCTAssertThrowsError(try s.at(x, y), "at(\(x), \(y))")
+    }
+    XCTAssertEqual(try s.at(0, 0), 0x000000)
+    XCTAssertEqual(try s.at(w - 1, h - 1), 0xFFFFFF)
+    let r = { (l: CGFloat, t: CGFloat, rr: CGFloat, b: CGFloat) in CGRect(x: l, y: t, width: rr - l, height: b - t) }
+    let cases: [(String, () throws -> Any?)] = [
+      ("a picture box wrapping past the right edge", { try Self.pictureContrast(s, r(55, 12, 70, 18)) }),
+      ("a text box wholly past the right edge", { try Self.textContrast(s, r(65, 15, 80, 25)) }),
+      ("a text box one past the right edge", { try Self.textContrast(s, r(18, 13, CGFloat(w + 1), 27)) }),
+      ("a text box one past the left edge", { try Self.textContrast(s, r(-1, 13, 42, 27)) }),
+      ("a text box whose row above is above the top", { try Self.textContrast(s, r(18, 5, 42, 27)) }),
+      ("a text box whose row below is below the bottom", { try Self.textContrast(s, r(18, 13, 42, 35)) }),
+      ("a picture box one past the right edge", { try Self.pictureContrast(s, r(18, 13, CGFloat(w + 1), 27)) }),
+      ("a picture box one past the bottom", { try Self.pictureContrast(s, r(18, 13, 42, CGFloat(h + 1))) }),
+      ("a picture box above the top", { try Self.pictureContrast(s, r(18, -1, 42, 27)) }),
+      ("a picture whose pixel round it is left of the screenshot", { try Self.pictureContrast(s, r(5, 13, 42, 27)) }),
+      ("an ink area one past the right edge", { try Self.inkBox(s, r(15, 10, CGFloat(w + 1), 30)) }),
+      ("an ink area above the top", { try Self.inkBox(s, r(15, -1, 45, 30)) }),
+      ("an empty box", { try Self.textContrast(s, CGRect(x: 30, y: 15, width: 0, height: 10)) }),
+    ]
+    for (what, measure) in cases {
+      XCTAssertThrowsError(try measure(), what) { XCTAssertTrue($0 is Outside, "\(what): \($0)") }
+    }
+    XCTAssertEqual(try Self.textContrast(s, r(18, 13, 42, 27))?.lowest ?? 0, 21, accuracy: 0.01)
+    XCTAssertEqual(try Self.pictureContrast(s, r(18, 13, 42, 27))?.lowest ?? 0, 21, accuracy: 0.01)
+    XCTAssertEqual(try Self.inkBox(s, r(15, 10, 45, 30)), CGRect(x: 18, y: 13, width: 24, height: 14))
   }
 
   func testContrastRatioIsWCAGs() {
@@ -366,9 +438,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// The page's colour in `s`: the pixel 2 points from the screen's left
   /// edge, level with the "Example" heading, where nothing is drawn.
-  private func pageColour(_ s: Shot) -> UInt32 {
+  private func pageColour(_ s: Shot) throws -> UInt32 {
     let heading = element(labelled: "Example").frame
-    return s.at(Int(2 * s.scale), Int(heading.midY * s.scale))
+    return try s.at(Int(2 * s.scale), Int(heading.midY * s.scale))
   }
 
   /// Sets the simulator's appearance and waits, at most 10 s, for it to
@@ -393,11 +465,17 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     guard let want = Self.page[appearance] else { return true }
     var s = shot()
     let deadline = Date().addingTimeInterval(10)
-    while Self.channelDiff(pageColour(s), want) > 2 && Date() < deadline {
-      usleep(300_000)
-      s = shot()
+    let got: UInt32
+    do {
+      while Self.channelDiff(try pageColour(s), want) > 2 && Date() < deadline {
+        usleep(300_000)
+        s = shot()
+      }
+      got = try pageColour(s)
+    } catch {
+      XCTFail("the app's page colour: \(error)", file: file, line: line)
+      return false
     }
-    let got = pageColour(s)
     print("V03 ios page in \(Self.name(appearance)): \(Self.hex(got))")
     if failing {
       XCTAssertLessThanOrEqual(
@@ -459,14 +537,14 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// screen's left edge, half way down, where its grouped list leaves the
   /// page bare. Settings is launched, read and terminated; the app is
   /// opened again by the next `open`.
-  private func systemPageColour() -> UInt32? {
+  private func systemPageColour() throws -> UInt32? {
     let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
     settings.launch()
     defer { settings.terminate() }
     guard settings.wait(for: .runningForeground, timeout: 10) else { return nil }
     usleep(2_000_000)
     let s = shot()
-    return s.at(Int(2 * s.scale), s.height / 2)
+    return try s.at(Int(2 * s.scale), s.height / 2)
   }
 
   /// Waits for the app's page to show dark mode, the witness that the
@@ -476,8 +554,8 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// Returns whether the page is dark.
   private func expectDark(file: StaticString = #filePath, line: UInt = #line) throws -> Bool {
     if expectPage(.dark, failing: false, file: file, line: line) { return true }
-    let page = pageColour(shot())
-    let system = systemPageColour()
+    let page = try pageColour(shot())
+    let system = try systemPageColour()
     print("V03 ios dark not drawn in the app: page \(Self.hex(page)), Settings \(system.map { Self.hex($0) } ?? "not read")")
     switch Self.darkDecision(page: page, system: system) {
     case .measure: return true
@@ -486,6 +564,21 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
       XCTFail(why, file: file, line: line)
       return false
     }
+  }
+
+  /// The negative control of the light witness the VoiceOver walk uses
+  /// (expectPage(.light)): with the appearance dark and the page drawn
+  /// dark, it does not hold; with it light, it does. So a walk of an app
+  /// drawn dark could not be transcribed as light.
+  func testTheLightWitnessFailsOnAPageDrawnDark() throws {
+    defer { restoreAppearance() }
+    setAppearance(.dark)
+    open("good-material")
+    guard try expectDark() else { return }
+    XCTAssertFalse(expectPage(.light, failing: false), "the light witness holds on a page drawn dark")
+    setAppearance(.light)
+    open("good-material")
+    XCTAssertTrue(expectPage(.light), "the light witness holds on a page drawn light")
   }
 
   func testTheDarkDecisionOnMadeUpReadings() {
@@ -553,12 +646,12 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// Waits, at most 4 s, for two screenshots 400 ms apart that differ, by
   /// more than 2 in some channel, in no pixel of the example's region.
   /// Returns the last.
-  private func settled(file: StaticString = #filePath, line: UInt = #line) -> Shot {
+  private func settled(file: StaticString = #filePath, line: UInt = #line) throws -> Shot {
     var last = shot()
     for _ in 0..<10 {
       usleep(400_000)
       let next = shot()
-      let n = Self.changed(last, next, exampleRegion(next), over: 2)
+      let n = try Self.changed(last, next, exampleRegion(next), over: 2)
       last = next
       if n == 0 { return last }
     }
@@ -577,7 +670,7 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     } else {
       guard expectPage(XCUIDevice.shared.appearance, file: file, line: line) else { return nil }
     }
-    return settled(file: file, line: line)
+    return try settled(file: file, line: line)
   }
 
   /// The ways each pixel test puts its example in its mode: opened light,
@@ -590,7 +683,7 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// Runs `body` with `slug` in each `When`, given a settled screenshot of
   /// the mode measured, then puts the appearance back.
-  private func inEachWhen(_ slug: String, _ body: (When, Shot) -> Void) throws {
+  private func inEachWhen(_ slug: String, _ body: (When, Shot) throws -> Void) throws {
     defer { restoreAppearance() }
     for w in When.allCases {
       setAppearance(w == .dark ? .dark : .light)
@@ -598,14 +691,14 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
       if w == .turnedDark || w == .turnedBack {
         setAppearance(.dark)
         guard try expectDark() else { continue }
-        s = settled()
+        s = try settled()
       }
       if w == .turnedBack {
         setAppearance(.light)
         guard expectPage(.light) else { continue }
-        s = settled()
+        s = try settled()
       }
-      body(w, s)
+      try body(w, s)
     }
   }
 
@@ -614,8 +707,8 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   /// Measures the text element `part` of `slug` on its frame, logged;
   /// fails if no text was found.
   private func textOf(_ s: Shot, _ slug: String, _ w: When, _ part: String,
-                      file: StaticString = #filePath, line: UInt = #line) -> Measure? {
-    let m = Self.textContrast(s, s.px(id(slug, part).frame))
+                      file: StaticString = #filePath, line: UInt = #line) throws -> Measure? {
+    let m = try Self.textContrast(s, s.px(id(slug, part).frame))
     print("V03 ios \(slug) \(w.rawValue) \(part): text \(m.map { "\($0)" } ?? "none found")")
     XCTAssertNotNil(m, "\(slug) \(part): no text found", file: file, line: line)
     return m
@@ -623,9 +716,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// Measures the title drawn in the tile `part` of `slug`, by its ink.
   private func tileTitle(_ s: Shot, _ slug: String, _ w: When, _ part: String, over: Int = 12,
-                         file: StaticString = #filePath, line: UInt = #line) -> Measure? {
+                         file: StaticString = #filePath, line: UInt = #line) throws -> Measure? {
     let tile = id(slug, part).frame.insetBy(dx: 2, dy: 2)
-    let m = Self.inkBox(s, tile, over: over).flatMap { Self.textContrast(s, $0, over: over) }
+    let m = try Self.inkBox(s, tile, over: over).flatMap { try Self.textContrast(s, $0, over: over) }
     print("V03 ios \(slug) \(w.rawValue) \(part) title: text \(m.map { "\($0)" } ?? "none found")")
     XCTAssertNotNil(m, "\(slug) \(part): no title found", file: file, line: line)
     return m
@@ -644,63 +737,63 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
 
   /// A section's colour: 4 points above its text and 2 points right of the
   /// text's left edge.
-  private func sectionColour(_ s: Shot, _ slug: String) -> UInt32 {
+  private func sectionColour(_ s: Shot, _ slug: String) throws -> UInt32 {
     let text = id(slug, "text").frame
-    return s.at(Int((text.minX + 2) * s.scale), Int((text.minY - 4) * s.scale))
+    return try s.at(Int((text.minX + 2) * s.scale), Int((text.minY - 4) * s.scale))
   }
 
   func testGoodMaterialBothLinesInEveryMode() throws {
     let slug = "good-material"
     try inEachWhen(slug) { w, s in
-      for part in ["status", "time"] { expectText(part, textOf(s, slug, w, part)) }
+      for part in ["status", "time"] { expectText(part, try textOf(s, slug, w, part)) }
     }
   }
 
   func testBadHardCodedTheFirstLineIsUnder4_5To1InDarkMode() throws {
     let slug = "bad-hard-coded"
     try inEachWhen(slug) { w, s in
-      let status = textOf(s, slug, w, "status")
+      let status = try textOf(s, slug, w, "status")
       if w.dark { expectTextFails("status", status) } else { expectText("status", status) }
       if let status {
         XCTAssertLessThan(Self.luminance(status.colour), 0.02, "the line is dark in both modes: \(status)")
       }
-      expectText("time", textOf(s, slug, w, "time"))
+      expectText("time", try textOf(s, slug, w, "time"))
     }
   }
 
   func testGoodCupertinoTheTileAndTheLineInEveryMode() throws {
     let slug = "good-cupertino"
     try inEachWhen(slug) { w, s in
-      expectText("tile", tileTitle(s, slug, w, "tile"))
-      expectText("line", textOf(s, slug, w, "line"))
+      expectText("tile", try tileTitle(s, slug, w, "tile"))
+      expectText("line", try textOf(s, slug, w, "line"))
     }
   }
 
   func testBadUnresolvedTheLineIsUnder4_5To1InDarkMode() throws {
     let slug = "bad-unresolved"
     try inEachWhen(slug) { w, s in
-      let line = textOf(s, slug, w, "line")
+      let line = try textOf(s, slug, w, "line")
       if let line { XCTAssertLessThanOrEqual(Self.channelDiff(line.colour, 0x000000), 2, "label's light colour, black: \(line)") }
       if w.dark { expectTextFails("line", line) } else { expectText("line", line) }
-      expectText("tile", tileTitle(s, slug, w, "tile"))
+      expectText("tile", try tileTitle(s, slug, w, "tile"))
     }
   }
 
   func testGoodTintedImageThePictureInEveryMode() throws {
     let slug = "good-tinted-image"
     try inEachWhen(slug) { w, s in
-      let p = Self.pictureContrast(s, s.px(id(slug, "picture").frame))
+      let p = try Self.pictureContrast(s, s.px(id(slug, "picture").frame))
       print("V03 ios \(slug) \(w.rawValue) picture: \(p.map { "\($0)" } ?? "none found")")
       XCTAssertNotNil(p, "no picture found")
       if let p { XCTAssertGreaterThanOrEqual(p.lowest, 3, "1.4.11, 3:1 or more: the picture: \(p)") }
-      expectText("file", textOf(s, slug, w, "file"))
+      expectText("file", try textOf(s, slug, w, "file"))
     }
   }
 
   func testBadImageThePictureIsUnder3To1InDarkMode() throws {
     let slug = "bad-image"
     try inEachWhen(slug) { w, s in
-      let p = Self.pictureContrast(s, s.px(id(slug, "picture").frame))
+      let p = try Self.pictureContrast(s, s.px(id(slug, "picture").frame))
       print("V03 ios \(slug) \(w.rawValue) picture: \(p.map { "\($0)" } ?? "none found")")
       XCTAssertNotNil(p, "no picture found")
       if let p {
@@ -711,20 +804,20 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
           XCTAssertGreaterThanOrEqual(p.lowest, 3, "1.4.11, 3:1 or more: the picture: \(p)")
         }
       }
-      expectText("file", textOf(s, slug, w, "file"))
+      expectText("file", try textOf(s, slug, w, "file"))
     }
   }
 
   func testGoodSectionThemeTheSectionFollowsTheMode() throws {
     let slug = "good-section-theme"
     try inEachWhen(slug) { w, s in
-      let section = sectionColour(s, slug)
+      let section = try sectionColour(s, slug)
       print("V03 ios \(slug) \(w.rawValue) section \(Self.hex(section))")
       XCTAssertEqual(Self.luminance(section) < 0.05, w.dark, "the section is \(Self.hex(section))")
-      let text = textOf(s, slug, w, "text")
+      let text = try textOf(s, slug, w, "text")
       if let text { XCTAssertLessThanOrEqual(Self.channelDiff(text.under, section), 2, "measured on the section: \(text)") }
       expectText("text", text)
-      let tile = tileTitle(s, slug, w, "tile")
+      let tile = try tileTitle(s, slug, w, "tile")
       if let tile { XCTAssertLessThanOrEqual(Self.channelDiff(tile.under, section), 2, "measured on the section: \(tile)") }
       expectText("tile", tile)
     }
@@ -733,10 +826,10 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   func testBadForcedLightTheSectionStaysLight() throws {
     let slug = "bad-forced-light"
     try inEachWhen(slug) { w, s in
-      let section = sectionColour(s, slug)
+      let section = try sectionColour(s, slug)
       print("V03 ios \(slug) \(w.rawValue) section \(Self.hex(section))")
       XCTAssertGreaterThan(Self.luminance(section), 0.8, "the section is light: \(Self.hex(section))")
-      let text = textOf(s, slug, w, "text")
+      let text = try textOf(s, slug, w, "text")
       if let text { XCTAssertLessThanOrEqual(Self.channelDiff(text.under, section), 2, "measured on the section: \(text)") }
       expectText("text", text)
     }
@@ -745,9 +838,9 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
   func testBadHalfThemeTheTileIsWhiteOnTheLightSectionInDarkMode() throws {
     let slug = "bad-half-theme"
     try inEachWhen(slug) { w, s in
-      let section = sectionColour(s, slug)
+      let section = try sectionColour(s, slug)
       XCTAssertGreaterThan(Self.luminance(section), 0.8, "the section is light: \(Self.hex(section))")
-      let tile = tileTitle(s, slug, w, "tile", over: 2)
+      let tile = try tileTitle(s, slug, w, "tile", over: 2)
       if let tile {
         XCTAssertLessThanOrEqual(Self.channelDiff(tile.under, section), 2, "measured on the section: \(tile)")
         if w.dark {
@@ -755,7 +848,7 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
         }
       }
       if w.dark { expectTextFails("tile", tile) } else { expectText("tile", tile) }
-      expectText("text", textOf(s, slug, w, "text"))
+      expectText("text", try textOf(s, slug, w, "text"))
     }
   }
 
@@ -900,8 +993,11 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
     // VoiceOver's state read first and put back after, checked; each walk
     // starts from the off baseline, turns it on, and puts it back off.
     try v03VoiceOverOffBaseline(voiceOver)
-    // The walks are made in light mode, set and put back, checked.
+    // The walks are made in light mode, set and read back, each example's
+    // page witnessed light (#FBF8FF, expectPage) before it is walked, and the
+    // appearance put back and checked however the walks end.
     setAppearance(.light)
+    defer { restoreAppearance() }
     for example in Self.speech {
       open(example.slug)
       guard expectPage(.light) else { continue }
@@ -914,7 +1010,6 @@ final class V03DarkLightThemesUITests: XCTestCase, TechniqueUITest {
       print("V03VO \(example.slug) | \(shown.joined(separator: " / "))")
       for p in problems { XCTFail("\(example.slug): \(p)") }
     }
-    restoreAppearance()
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")
     #endif

@@ -75,7 +75,9 @@ TALKBACK_EXPECT = {
 # tool/talkback.py: how the speech was captured.
 TALKBACK_METHOD = (
     "TalkBack focus moved by ACTION_ACCESSIBILITY_FOCUS to each text and picture of each example "
-    "in turn, five seconds each, with the device in light mode, set and put back; speech read "
+    "in turn, five seconds each, with the device in light mode (night mode set no and read back, "
+    "and each example's page witnessed drawn light in a screenshot before it is walked), put back "
+    "and read back after; speech read "
     "from TalkBack's verbose log. Each walk is judged whole: a wrong reading fails for good, and "
     "only a walk shown to be incomplete is walked again, up to three walks. Every row is judged "
     "as whole utterances, exactly those heard and in their order (\"== A / B\"), the usage hint "
@@ -89,7 +91,9 @@ TALKBACK_METHOD = (
 VOICEOVER_IOS_METHOD = (
     "VoiceOver's state read first (`isEnabled`) and put back after, checked, "
     "from a checked off baseline (V03VoiceOverState, a copy of V12's); the "
-    "simulator in light mode, set and put back, checked; then "
+    "simulator in light mode, set and read back, each example's page witnessed "
+    "drawn light (#FBF8FF) in a screenshot before it is walked, and put back and "
+    "checked after; then "
     "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
     "end (V03Walk, a copy of S16's S16Walk): a stop read twice in a row in "
     "the middle of the walk fails, and the last utterance read again twice is "
@@ -134,7 +138,10 @@ VOICEOVER_WEB_METHOD = (
     "nine; the principal's decision of 2026-12-03); anything else there stays wrong. The web tree "
     "spec judges the transcript again from its rows by the same rules, from the positions row, "
     "and requires its one result line to be a pass of every browser and example. No runner "
-    "retries. The browser's colour scheme is Playwright's default, light. VoiceOver's last phrase "
+    "retries. Before each example's walks the page's colour scheme is set light and read back, "
+    "and the page as drawn is witnessed light (its colour near the viewport's corner #FBF8FF, "
+    "not dark's #121318); after them the scheme it had is put back and read back "
+    "(web_tests/vo/v03_vo_appearance.js). VoiceOver's last phrase "
     "is text: a colour is not in it, so what is judged is the words and the stops, not the "
     "contrast"
 )
