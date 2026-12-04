@@ -1,0 +1,242 @@
+// S17 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/s17/probe_test.dart.txt). For each fixture of
+// lib/probe.dart, at 412 by 915 and 320 by 640: the fixture's labelled nodes
+// in traversal order (the order the framework gives the platforms), with
+// each node's text direction and the direction its parent sorts its
+// children by; for the order fixtures the keyboard's stops with Tab and
+// Shift+Tab; for the bidi fixtures the label as it is in the tree (control
+// characters written as <U+xxxx>) and the characters in the order they are
+// drawn, left to right, from the text layout's boxes.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String esc(String s) => s.runes.map((r) {
+  if (r == 10) return r'\n';
+  if ((r >= 0x200E && r <= 0x200F) ||
+      (r >= 0x202A && r <= 0x202E) ||
+      (r >= 0x2066 && r <= 0x2069) ||
+      r == 0x061C) {
+    return '<U+${r.toRadixString(16).toUpperCase()}>';
+  }
+  return String.fromCharCode(r);
+}).join();
+
+TextDirection? sortDirection(SemanticsNode n) {
+  SemanticsNode? a = n;
+  while (a != null) {
+    if (a.textDirection != null) return a.textDirection;
+    a = a.parent;
+  }
+  return null;
+}
+
+/// The labelled nodes from "Before id" to "After id", in traversal order.
+List<String> order(WidgetTester tester, String id, {bool dirs = false}) {
+  final out = <String>[];
+  var inside = false;
+  void visit(SemanticsNode node) {
+    final l = node.label;
+    if (l == 'Before $id') inside = true;
+    if (inside && l.isNotEmpty) {
+      final d = node.getSemanticsData();
+      var s = esc(l);
+      if (dirs) {
+        s +=
+            ' {dir=${node.textDirection?.name}, parent sorts ${node.parent == null ? '-' : sortDirection(node.parent!)?.name}'
+            '${d.flagsCollection.isButton ? ', button' : ''}}';
+      }
+      out.add(s);
+    }
+    if (l.startsWith('After $id')) inside = false;
+    for (final k in node.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      visit(k);
+    }
+  }
+
+  visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+  return out;
+}
+
+String focused() {
+  final f = FocusManager.instance.primaryFocus;
+  if (f?.context == null) return '(none)';
+  String? text;
+  void find(Element e) {
+    if (text != null) return;
+    final w = e.widget;
+    if (w is Text) text = w.data;
+    e.visitChildElements(find);
+  }
+
+  (f!.context! as Element).visitChildElements(find);
+  return text ?? '(${f.context!.widget.runtimeType})';
+}
+
+/// Where the parts of [p] are drawn: the characters that are not Arabic
+/// letters (the number or the code, with spaces), in the order they are
+/// drawn left to right, and the x range of the Arabic letters and of those
+/// characters. Control characters, which have no box, are left out.
+String visual(RenderParagraph p) {
+  final text = p.text.toPlainText();
+  final latin = <(double, String)>[];
+  double? aMin, aMax, lMin, lMax;
+  for (var i = 0; i < text.length; i++) {
+    final b = p.getBoxesForSelection(
+      TextSelection(baseOffset: i, extentOffset: i + 1),
+    );
+    if (b.isEmpty || b.first.right - b.first.left <= 0) continue;
+    final c = text.codeUnitAt(i);
+    final arabicLetter = c >= 0x0600 && c <= 0x06FF;
+    final x = b.first.left;
+    if (arabicLetter) {
+      aMin = aMin == null || x < aMin ? x : aMin;
+      aMax = aMax == null || b.first.right > aMax ? b.first.right : aMax;
+    } else if (text[i] != ' ' || latin.isNotEmpty) {
+      latin.add((x, text[i]));
+      if (text[i] != ' ') {
+        lMin = lMin == null || x < lMin ? x : lMin;
+        lMax = lMax == null || b.first.right > lMax ? b.first.right : lMax;
+      }
+    }
+  }
+  latin.sort((a, b) => a.$1.compareTo(b.$1));
+  return 'non-Arabic drawn left to right "${latin.map((b) => b.$2).join().trim()}" '
+      'at x=${lMin?.toInt()}..${lMax?.toInt()}; Arabic letters at x=${aMin?.toInt()}..${aMax?.toInt()}';
+}
+
+void main() {
+  for (final size in [const Size(412, 915), const Size(320, 640)]) {
+    for (final id in fixtures.keys) {
+      testWidgets('$id at ${size.width.toInt()}', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(const ProbeApp());
+        tester
+            .state<NavigatorState>(find.byType(Navigator))
+            .pushReplacementNamed('/$id');
+        await tester.pumpAndSettle();
+        final w = size.width.toInt();
+        debugPrint(
+          'S17PROBE $id $w order: ${order(tester, id, dirs: w == 412).join(' / ')}',
+        );
+        if (id.startsWith('o')) {
+          for (final step in steps) {
+            final r = tester.getRect(find.text(step));
+            debugPrint(
+              'S17PROBE $id $w place "$step" x=${r.left.toInt()}..${r.right.toInt()}',
+            );
+          }
+          for (final b in [previous, next]) {
+            final r = tester.getRect(find.text(b));
+            debugPrint(
+              'S17PROBE $id $w place "$b" x=${r.left.toInt()}..${r.right.toInt()}',
+            );
+          }
+          for (final key in ['Tab', 'Shift+Tab']) {
+            FocusManager.instance.primaryFocus?.unfocus();
+            await tester.pumpAndSettle();
+            final stops = <String>[];
+            for (var i = 0; i < 5; i++) {
+              if (key == 'Shift+Tab') {
+                await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+              }
+              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+              if (key == 'Shift+Tab') {
+                await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+              }
+              await tester.pumpAndSettle();
+              stops.add(focused());
+            }
+            debugPrint('S17PROBE $id $w $key: ${stops.join(' -> ')}');
+          }
+        } else {
+          for (final p in tester.renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(RichText),
+            ),
+          )) {
+            final t = p.text.toPlainText();
+            if (t.startsWith('Before') || t.startsWith('After')) continue;
+            debugPrint(
+              'S17PROBE $id $w paragraph "${esc(t)}" dir=${p.textDirection.name} '
+              'x=${p.localToGlobal(Offset.zero).dx.toInt()} ${visual(p)}',
+            );
+          }
+        }
+        handle.dispose();
+      });
+    }
+  }
+
+  testWidgets('o1 content in an app whose own locale is Arabic', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: Scaffold(
+          body: Column(
+            children: [
+              const Text('Before app'),
+              orderContent((_) {}),
+              const Text('After app'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    debugPrint(
+      'S17PROBE app-ar order: ${order(tester, 'app', dirs: true).join(' / ')}',
+    );
+    final stops = <String>[];
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      stops.add(focused());
+    }
+    debugPrint('S17PROBE app-ar Tab: ${stops.join(' -> ')}');
+    handle.dispose();
+  });
+
+  testWidgets('the chain of text directions above a step, o1 and o2', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    for (final id in ['o1', 'o2']) {
+      await tester.pumpWidget(const ProbeApp());
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushReplacementNamed('/$id');
+      await tester.pumpAndSettle();
+      SemanticsNode? n = tester.getSemantics(find.text(steps.first));
+      final chain = <String>[];
+      while (n != null) {
+        final d = n.getSemanticsData();
+        chain.add(
+          'id=${n.id} dir=${n.textDirection?.name} label="${esc(n.label)}" '
+          'locale=${d.locale} rect=${n.rect.size}',
+        );
+        n = n.parent;
+      }
+      debugPrint('S17PROBE $id chain: ${chain.join(' <- ')}');
+    }
+    handle.dispose();
+  });
+}
