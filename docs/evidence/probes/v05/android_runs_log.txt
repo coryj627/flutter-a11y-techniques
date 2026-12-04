@@ -1,16 +1,4 @@
-######## device state before
-== 2026-12-04T06:27:24
-android font_scale=1.0
-android Physical size: 1080x2424 
-android Physical density: 420 
-android transition_animation_scale=1.0
-android window_animation_scale=1.0
-android animator_duration_scale=null
-android Night mode: no
-android enabled_accessibility_services=null
-ios iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
-ios content_size=large appearance=light
-######## android runs
+== android runs (native and 320x640) at 10:03:48
 == before
 size: Physical size: 1080x2424 
 density: Physical density: 420 
@@ -41,15 +29,4 @@ window_animation_scale: 1.0
 transition_animation_scale: 1.0
 animator_duration_scale: null
 restored: same as before
-######## device state after
-== 2026-12-04T06:32:59
-android font_scale=1.0
-android Physical size: 1080x2424 
-android Physical density: 420 
-android transition_animation_scale=1.0
-android window_animation_scale=1.0
-android animator_duration_scale=null
-android Night mode: no
-android enabled_accessibility_services=null
-ios iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
-ios content_size=large appearance=light
+android_runs exit 0

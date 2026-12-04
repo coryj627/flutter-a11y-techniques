@@ -250,7 +250,8 @@ tooltips (`NavigationDestination`'s the label by default, a
 ## The V05 Android suite
 
 `android_runs.sh.txt`, one locked command (`android_runs_log.txt`), on
-2026-12-04 at 06:27 to 06:33: the device state read, V05's Android test
+2026-12-04 at 06:27 to 06:33, and again, ending at 10:21, after the
+witnesses were narrowed (the logs committed are the second run's): the device state read, V05's Android test
 class run at the emulator's own size (1080 by 2424 at 420 dpi), then at
 CI's 320 by 640 at 160 dpi with the three animation scales at 0, and
 everything put back and read again ("restored: same as before"; the device
@@ -261,7 +262,9 @@ which runs under `tool/talkback.py` only). Each test's measures, from its
 logcat lines: `android_tests_native.txt`,
 `android_tests_320x640_animations_off.txt`. The witness, the description
 line's ink, was 42 pixels at 1.0 and 73 at 2.0 at the native size, 16 and
-27 at 320 by 640.
+27 at 320 by 640; in its negative control, 48 and 18 at 1.15, 60 and 23 at
+1.5. Each test's "android screen" line: 1080 by 2424 at density 2.625,
+then 320 by 640 at 1.0.
 
 ## Device state
 
@@ -288,7 +291,7 @@ matched it.
 | `table.py.txt` | The tables above, from the logs |
 | `device_state.sh.txt` | The device state reader; `device_state_after_pause.txt` |
 | `android_runs.sh.txt` | V05's Android suite at two sizes; `android_runs_log.txt`, `android_tests_native.txt`, `android_tests_320x640_animations_off.txt` |
-| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, 24 tests, 0 failures) |
+| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the run after the witnesses were narrowed: 24 tests, 0 failures; it prints the body font's scale and `UIFontMetrics`' at each size) |
 | `fl550_probe.sh.txt` | Round 4, for FL-550, on the emulator and the simulator; its output is `fl550_device_log.txt` |
 | `fl550_web_log.txt` | Round 4 in Chromium and WebKit (the web probe with `-g "opened at a root font size"`, fixtures o1 to o4) |
 | `fl550_probe_test.dart.txt` | Round 4 in the widget tests: each bar with a plain `Text`, the page's scaler, and a `MediaQuery`, and the bars' own parameters, at 2.0 and 3.12, and the navigation bars' tooltips; its output is `fl550_widget_log.txt` |

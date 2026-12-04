@@ -27,9 +27,9 @@
 // element frame; the page, the commonest colour in it; the ink, every pixel
 // more than 40 from the page in some channel; its rows joined into runs
 // across gaps of at most 4 rows. The tallest run at a size over the same at
-// Large is what the text grew by, compared with what UIKit itself scales
-// body text by between the two (UIFontMetrics, in the test's own process,
-// not Flutter's). The sampler throws on a pixel or a rectangle outside the
+// Large is what the text grew by, compared with what UIKit itself sizes
+// body text at between the two (the preferred body font's point size, read
+// in the test's own process, not the app's). The sampler throws on a pixel or a rectangle outside the
 // screenshot.
 import XCTest
 
@@ -106,12 +106,26 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
       }
     }
 
-    /// What UIKit scales body text by at this size, against Large.
+    /// What UIKit sizes body text at for this size, against Large: the
+    /// preferred body font's point size (17 at Large, 33 at Accessibility
+    /// Large, 53 at the largest). Not `UIFontMetrics.scaledValue`, which
+    /// scales by a curve of its own (the witness found it: 1.82 at
+    /// Accessibility Large, 2.82 at the largest; printed in
+    /// testTheWitnessFailsForASizeThatWasNotSet).
     var bodyScale: Double {
+      Double(bodyPoints(category) / bodyPoints(.large))
+    }
+
+    /// `UIFontMetrics`'s scale of 17 at this size, against Large; logged only.
+    var metricsScale: Double {
       let m = UIFontMetrics(forTextStyle: .body)
       let at = m.scaledValue(for: 17, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
       let large = m.scaledValue(for: 17, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large))
       return Double(at / large)
+    }
+
+    private func bodyPoints(_ c: UIContentSizeCategory) -> CGFloat {
+      UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: c)).pointSize
     }
   }
 
@@ -161,11 +175,18 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     /// a box stored with a negative size (CGRect would quietly turn it the
     /// right way round), a box clipped by any edge, and a box with a
     /// coordinate that is not a finite number (`Int` would trap on it,
-    /// `CGRect.null` and `.infinite` among them) are refused.
+    /// `CGRect.null` among them) are refused; so is `CGRect.infinite`,
+    /// whose huge finite edges are refused before `Int` sees them.
     func px(_ r: CGRect) throws -> (Int, Int, Int, Int) {
       guard r.size.width > 0, r.size.height > 0,
             [r.minX, r.minY, r.maxX, r.maxY, scale].allSatisfy({ $0.isFinite }) else {
         throw OutsideTheShot(description: "\(r) is empty or not finite")
+      }
+      // Checked before any conversion to Int, which traps on a value too
+      // large for it (CGRect.infinite's edges are finite, and huge).
+      guard r.minX * scale >= 0, r.minY * scale >= 0,
+            r.maxX * scale <= CGFloat(width), r.maxY * scale <= CGFloat(height) else {
+        throw OutsideTheShot(description: "\(r) is not inside the \(width) by \(height) screenshot")
       }
       let l = Int((r.minX * scale).rounded(.down)), t = Int((r.minY * scale).rounded(.down))
       let rt = Int((r.maxX * scale).rounded(.up)), b = Int((r.maxY * scale).rounded(.up))
@@ -339,6 +360,9 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
   }
 
   func testTheWitnessFailsForASizeThatWasNotSet() {
+    for size in [Size.extraLarge, .accessibilityLarge, .accessibilityExtraLarge, .accessibilityExtraExtraLarge, .largest] {
+      print("V05 ios body scale at \(size): \(size.bodyScale) (the body font), \(size.metricsScale) (UIFontMetrics)")
+    }
     let base = baseAtLarge("good-material")
     XCTAssertFalse(witnessSays(base, base: base, .accessibilityLarge), "at Large it does not say Accessibility Large")
     open("good-material", at: .accessibilityLarge)
