@@ -122,7 +122,25 @@ class _Shot {
   final int height;
   final List<int> pixels;
 
-  int at(int x, int y) => pixels[y * width + x];
+  /// The pixel at ([x], [y]); throws for one outside the capture, which
+  /// flat indexing would otherwise read from another row.
+  int at(int x, int y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) {
+      throw RangeError(
+        'pixel ($x, $y) is outside the $width by $height capture',
+      );
+    }
+    return pixels[y * width + x];
+  }
+
+  /// Throws unless [r] (in pixels) lies wholly inside the capture.
+  void contains(Rect r, String what) {
+    if (r.left < 0 || r.top < 0 || r.right > width || r.bottom > height) {
+      throw RangeError(
+        '$what, $r, is not inside the $width by $height capture',
+      );
+    }
+  }
 }
 
 Future<_Shot> _shot(WidgetTester tester) async {
@@ -213,7 +231,10 @@ _Text _textContrast(_Shot s, Rect box) {
   final l = box.left.floor(), r = box.right.ceil() - 1;
   final t = box.top.floor(), b = box.bottom.ceil() - 1;
   final above = t - 6, below = b + 6;
-  expect(above >= 0 && below < s.height, isTrue, reason: 'box off the screen');
+  s.contains(
+    Rect.fromLTRB(l.toDouble(), above.toDouble(), r + 1.0, below + 1.0),
+    'the text box with the rows 6 above and below it',
+  );
   final counts = <int, int>{};
   var textPixels = 0;
   for (var x = l; x <= r; x++) {
@@ -270,6 +291,7 @@ class _Edge {
 /// against the first and against the last.
 _Edge _edge(_Shot s, Offset from, int dx, int dy, int steps) {
   final x0 = from.dx.round(), y0 = from.dy.round();
+  s.at(x0 + dx * steps, y0 + dy * steps); // the walk's far end, inside
   final start = s.at(x0, y0);
   var edge = start;
   for (var i = 1; i <= steps; i++) {
@@ -344,6 +366,39 @@ Future<_Measures> _measure(WidgetTester tester, String slug) async {
   );
 }
 
+/// The page's colour in each brightness: the app's scheme's surface, which
+/// the request for more contrast does not change.
+const _pageColours = {Brightness.light: 0xFBF8FF, Brightness.dark: 0x121318};
+
+/// The witness that what was asked for is what was drawn, before anything
+/// is measured: the example's own context is told [b] and [hc], and the
+/// screen's page, a corner where nothing else is drawn, is [b]'s page
+/// colour. Fails otherwise (the reviews of V01 and V03, 2026-12-03: a test
+/// that asks for a brightness must show it was drawn).
+Future<void> _expectRendered(
+  WidgetTester tester,
+  String slug,
+  Brightness b,
+  bool hc,
+) async {
+  final type = _material.contains(slug) ? ContactForm : CupertinoEmailField;
+  final context = tester.element(find.byType(type));
+  expect(MediaQuery.platformBrightnessOf(context), b, reason: 'told $b');
+  expect(_told(tester, slug), hc, reason: 'the example is told $hc');
+  await _expectPage(tester, b);
+}
+
+/// The page drawn is [b]'s page colour, read from the screen.
+Future<void> _expectPage(WidgetTester tester, Brightness b) async {
+  final s = await _shot(tester);
+  final page = s.at(2, s.height - 4);
+  expect(
+    _hex(page),
+    _hex(_pageColours[b]!),
+    reason: 'the page drawn in ${b.name}',
+  );
+}
+
 Future<_Measures> _measured(
   WidgetTester tester,
   String slug,
@@ -351,7 +406,7 @@ Future<_Measures> _measured(
   bool hc,
 ) async {
   await _openForPixels(tester, slug, b, hc);
-  expect(_told(tester, slug), hc, reason: 'the example is told $hc');
+  await _expectRendered(tester, slug, b, hc);
   final m = await _measure(tester, slug);
   // ignore: avoid_print
   print('V02 $slug ${_name(b, hc)}: $m');
@@ -486,6 +541,86 @@ void main() {
         });
       }
     }
+  });
+
+  group('the witnesses themselves', () {
+    // Forced wrong: the rendered-page witness must fail when the page drawn
+    // is not the one claimed, and the pixel accessor must refuse a pixel
+    // outside the capture (flat indexing would read another row).
+    testWidgets('the rendered-page witness fails for a brightness or a '
+        'request that was not drawn', (tester) async {
+      await _openForPixels(tester, 'good-material', Brightness.light, false);
+      await _expectRendered(tester, 'good-material', Brightness.light, false);
+      for (final (b, hc) in [
+        (Brightness.dark, false),
+        (Brightness.light, true),
+      ]) {
+        var failed = false;
+        try {
+          await _expectRendered(tester, 'good-material', b, hc);
+        } on TestFailure {
+          failed = true;
+        }
+        expect(failed, isTrue, reason: 'claimed ${_name(b, hc)}');
+      }
+      // The drawn page alone: a light page is not dark's.
+      var pageFailed = false;
+      try {
+        await _expectPage(tester, Brightness.dark);
+      } on TestFailure {
+        pageFailed = true;
+      }
+      expect(pageFailed, isTrue, reason: 'a light page read as dark');
+    });
+
+    test('the pixel accessor refuses a pixel or a rectangle outside the '
+        'capture', () {
+      final s = _Shot(3, 2, List<int>.generate(6, (i) => i));
+      expect(s.at(2, 1), 5);
+      for (final (x, y) in [(-1, 0), (3, 0), (0, 2), (0, -1)]) {
+        expect(() => s.at(x, y), throwsRangeError, reason: '($x, $y)');
+      }
+      s.contains(const Rect.fromLTRB(0, 0, 3, 2), 'the whole capture');
+      expect(
+        () => s.contains(const Rect.fromLTRB(1, 0, 4, 2), 'one column out'),
+        throwsRangeError,
+      );
+    });
+
+    testWidgets('a hover on the button is not the field hovered, a hover '
+        'on the field leaves the button as at rest, and no press leaves '
+        'it as hovered', (tester) async {
+      await _openForPixels(tester, 'good-material', Brightness.light, false);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      // The button's fill: a point inside its outline, left of its text.
+      int fill(_Shot s) {
+        final r = _rect(tester, byId('v02-good-material-send'));
+        return s.at((r.left + 6 * _dpr).round(), r.center.dy.round());
+      }
+
+      final rest = fill(await _shot(tester));
+      // The mouse on the field: the button's fill is as at rest.
+      await mouse.moveTo(tester.getCenter(byId('v02-good-material-email')));
+      await tester.pumpAndSettle();
+      expect(fill(await _shot(tester)), rest, reason: 'the field hovered');
+      // The mouse on the button: the field is not hovered.
+      await mouse.moveTo(tester.getCenter(byId('v02-good-material-send')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<InputDecorator>(find.byType(InputDecorator).last)
+            .isHovering,
+        isFalse,
+      );
+      final hovered = fill(await _shot(tester));
+      expect(hovered, isNot(rest), reason: 'the button hovered');
+      // No press: a pause with the mouse still on the button leaves the
+      // fill as hovered, so the press witness needs the press.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(fill(await _shot(tester)), hovered, reason: 'no press');
+    });
   });
 
   group('pixels', () {
@@ -666,6 +801,7 @@ void main() {
           '${follows ? 'is followed' : 'changes nothing drawn, though the '
                     'example is told'}', (tester) async {
         await _openForPixels(tester, slug, Brightness.light, false);
+        await _expectRendered(tester, slug, Brightness.light, false);
         final before = await _measure(tester, slug);
         await _setHighContrast(tester, true);
         expect(_told(tester, slug), isTrue);
@@ -702,6 +838,7 @@ void main() {
         testWidgets('good-material: each control\'s text when $state '
             '(${_name(b, hc)})', (tester) async {
           await _openForPixels(tester, 'good-material', b, hc);
+          await _expectRendered(tester, 'good-material', b, hc);
           final mouse = await tester.createGesture(
             kind: PointerDeviceKind.mouse,
           );
@@ -815,6 +952,7 @@ void main() {
       testWidgets('good-cupertino: the placeholder ${hc ? '7' : '4.5'}:1 or '
           'more with the field focused (${_name(b, hc)})', (tester) async {
         await _openForPixels(tester, 'good-cupertino', b, hc);
+        await _expectRendered(tester, 'good-cupertino', b, hc);
         await tabTo(tester, 'v02-good-cupertino-email');
         await tester.pumpAndSettle();
         final s = await _shot(tester);

@@ -62,7 +62,10 @@ TALKBACK_EXPECT = {
 TALKBACK_METHOD = (
     "TalkBack focus moved by ACTION_ACCESSIBILITY_FOCUS to each text and control of each "
     "example in turn, five seconds each, at the standard contrast level and in light mode, "
-    "both set and checked; speech read from TalkBack's verbose log. Each walk is judged whole: "
+    "both set and checked, and witnessed on the rendered page before TalkBack starts "
+    "(good-material drawn on the #FBF8FF page with its label in the standard #46464F; the same "
+    "witness refuses the high level's drawing); speech read from TalkBack's verbose log. Each "
+    "walk is judged whole: "
     "a wrong reading fails for good, and only a walk shown to be incomplete is walked again, up "
     "to three walks. Every row is judged as whole utterances, exactly those heard and in their "
     "order (\"== A / B\"), the usage hint allowed once at the end. A colour is not spoken: the "
@@ -74,8 +77,11 @@ TALKBACK_METHOD = (
 # transcript column).
 VOICEOVER_IOS_METHOD = (
     "`XCUIVoiceOverService.moveForward()` from the top of the screen to its "
-    "end (V02Walk, a copy of S16's S16Walk), with Increase Contrast left as it was ("
-    "the test does not change it: the examples' words are the same with it) and "
+    "end (V02Walk, a copy of S16's S16Walk), in light mode with Increase Contrast off, "
+    "witnessed on the rendered page before the walk (the appearance set light and read back, "
+    "the page drawn #FBF8FF, good-material's label drawn #46464F, which Increase Contrast draws "
+    "#000000; the test does not set Increase Contrast: the examples' words are the same with "
+    "it), the appearance put back after, checked, and "
     "VoiceOver's state read first and put back after: a stop read twice in a "
     "row in the middle of the walk fails, and the last utterance read again "
     "twice is the end only when one move back then reads the stop before it "
@@ -141,7 +147,10 @@ VOICEOVER_WEB_METHOD = (
     "group\"; it anywhere else, twice, or with the "
     "last expected stop missing is wrong. The transcript must have exactly one "
     "result line, a pass counting one passed test for every browser and example. No runner retries. The browser's "
-    "colour scheme and its forced colours are Playwright's defaults, light and none, so the "
-    "request for more contrast is off. VoiceOver's last phrase is text: a colour is not in it, "
+    "colour scheme, its forced colours and its contrast preference are set to light, none and "
+    "no preference before each walk, so the request for more contrast is off, and witnessed: the "
+    "media queries match and the page is drawn #FBF8FF; they are put back after, checked. A "
+    "re-read and either end witness on a field are matched against the one field expected "
+    "there, never by any field pattern. VoiceOver's last phrase is text: a colour is not in it, "
     "so what is judged is the words and the stops, not the contrast"
 )

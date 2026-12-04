@@ -103,7 +103,16 @@ private fun f2(d: Double) = "%.2f".format(d)
 /** A screenshot's pixels as 0xRRGGBB. */
 private class V02Shot(val width: Int, val height: Int, private val px: IntArray) {
     constructor(b: Bitmap) : this(b.width, b.height, IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) })
-    fun at(x: Int, y: Int) = px[y * width + x] and 0xFFFFFF
+    /** The pixel at ([x], [y]); throws for one outside the capture, which flat indexing would read from another row. */
+    fun at(x: Int, y: Int): Int {
+        require(x in 0 until width && y in 0 until height) { "pixel ($x, $y) is outside the $width by $height capture" }
+        return px[y * width + x] and 0xFFFFFF
+    }
+
+    /** Throws unless [r] lies wholly inside the capture. */
+    fun contains(r: Rect, what: String) {
+        require(r.left >= 0 && r.top >= 0 && r.right <= width && r.bottom <= height) { "$what, $r, is not inside the $width by $height capture" }
+    }
 }
 
 /** What the text measure found. */
@@ -125,7 +134,7 @@ private class V02Text(val colour: Int, val lowest: Double, val under: Int, val t
 private fun textContrast(s: V02Shot, box: Rect): V02Text {
     val l = box.left; val r = box.right - 1; val t = box.top; val b = box.bottom - 1
     val above = t - 6; val below = b + 6
-    assertTrue("box off the screen: $box", above >= 0 && below < s.height && l >= 0 && r < s.width)
+    s.contains(Rect(l, above, r + 1, below + 1), "the text box with the rows 6 above and below it")
     val counts = LinkedHashMap<Int, Int>()
     var textPixels = 0
     for (x in l..r) {
@@ -181,6 +190,7 @@ private class V02Edge(val start: Int, val edge: Int, val end: Int) {
  * the first and against the last.
  */
 private fun edge(s: V02Shot, x0: Int, y0: Int, dx: Int, dy: Int, steps: Int): V02Edge {
+    s.at(x0 + dx * steps, y0 + dy * steps) // the walk's far end, inside
     val start = s.at(x0, y0)
     var e = start
     for (i in 1..steps) {
@@ -457,6 +467,14 @@ class V02HighContrastTest : TechniqueTest("V02") {
         Log.i(TAG, "android settings before the test: $saved")
         var failure: Throwable? = null
         try {
+            // The text size and bold text, asserted at their defaults, not
+            // assumed (the coordinator, 2026-12-03, after another
+            // technique left the simulator's text size enlarged): a wrong
+            // starting size fails instead of being measured.
+            val scale = shell("settings get system font_scale")
+            assertTrue("the font scale is the default 1.0: $scale", scale == "null" || scale.toDouble() == 1.0)
+            val bold = secure("font_weight_adjustment")
+            assertTrue("bold text is off: $bold", bold == "null" || bold == "0")
             setContrast("0.0")
             shell("settings put secure high_text_contrast_enabled 0")
             assertEquals("the baseline contrast level", 0.0, contrast().toDouble(), 0.0)
@@ -955,8 +973,49 @@ class V02HighContrastTest : TechniqueTest("V02") {
         )
         withBaseline {
             inNight(listOf("no")) {
+                // The appearance and the level the walk claims, witnessed on
+                // the rendered page before TalkBack starts (the reviews of
+                // V01 and V03, 2026-12-03): good-material drawn on the light
+                // page with its standard field label; and, the negative
+                // control, the same witness fails at the high level.
+                setContrast("1.0")
+                val high = measuredAt("good-material", "1.0", false)
+                val refused = try { standardLight(high); false } catch (e: AssertionError) { true }
+                assertTrue("the witness refuses the high level's page: $high", refused)
+                setContrast("0.0")
+                standardLight(measuredAt("good-material", "0.0", false))
                 talkBackWalk(walk, open = { slug -> open(slug) }, dwellMillis = { 5_000 })
             }
         }
+    }
+
+    /**
+     * The pixel accessor's bounds (the reviews of V01 and V03, 2026-12-03):
+     * a pixel or a rectangle outside the capture is refused, where flat
+     * indexing would read it from another row.
+     */
+    @Test
+    fun thePixelAccessorRefusesAPixelOutsideTheCapture() {
+        val s = V02Shot(3, 2, IntArray(6) { it })
+        assertEquals(5, s.at(2, 1))
+        for ((x, y) in listOf(-1 to 0, 3 to 0, 0 to 2, 0 to -1)) {
+            val refused = try { s.at(x, y); false } catch (e: IllegalArgumentException) { true }
+            assertTrue("($x, $y) refused", refused)
+        }
+        s.contains(Rect(0, 0, 3, 2), "the whole capture")
+        val out = try { s.contains(Rect(1, 0, 4, 2), "one column out"); false } catch (e: IllegalArgumentException) { true }
+        assertTrue("a rectangle one column out refused", out)
+    }
+
+    /**
+     * The witness of light mode at the standard contrast level, from what
+     * was drawn: the page #FBF8FF and good-material's field label in the
+     * standard scheme's #46464F (at the high level it is #000000).
+     */
+    private fun standardLight(m: Measures) {
+        val label = m.texts.getValue("label")
+        assertEquals("the page drawn light: $m", "#FBF8FF", hex(label.under))
+        assertEquals("good-material's label drawn at the standard level: $m", "#46464F", hex(label.colour))
+        Log.i(TAG, "android TalkBack walk's witness: page ${hex(label.under)}, label ${hex(label.colour)}")
     }
 }

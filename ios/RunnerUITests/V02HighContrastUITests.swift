@@ -83,6 +83,23 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
 
   private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     open(slug, waitingFor: element(labelled: Self.screens[slug]![0]), settle: 1_000_000, file: file, line: line)
+    if Self.material.contains(slug) { expectDefaultTextSize(file: file, line: line) }
+  }
+
+  /// The baseline text size, asserted, not assumed (the coordinator,
+  /// 2026-12-03, after a run began with the simulator's text size left at
+  /// accessibility-medium by another technique's probe): XCUITest cannot
+  /// read the content size category, so its witness is what was drawn.
+  /// The line "We reply within two days." (bodyMedium, 14 points on a 20
+  /// point line) is 20 points high at the default size, "large"; any
+  /// larger text size draws it taller, and the test fails instead of
+  /// measuring at it.
+  private func expectDefaultTextSize(file: StaticString = #filePath, line: UInt = #line) {
+    let h = element(labelled: Self.body).frame.height
+    print("V02 ios text size witness: the body line is \(h) points high")
+    XCTAssertTrue(h >= 18 && h <= 22,
+                  "the text size is not the default (large): the body line is \(h) points high, where it is 20 at large",
+                  file: file, line: line)
   }
 
   private func id(_ slug: String, _ part: String) -> XCUIElement { element("v02-\(slug)-\(part)") }
@@ -226,7 +243,13 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
     /// Pixels per point.
     let scale: CGFloat
 
+    /// Whether (x, y) is a pixel of the capture.
+    func inside(_ x: Int, _ y: Int) -> Bool { x >= 0 && y >= 0 && x < width && y < height }
+
+    /// The pixel at (x, y); stops the test for one outside the capture,
+    /// which flat indexing would otherwise read from another row.
     func at(_ x: Int, _ y: Int) -> UInt32 {
+      precondition(inside(x, y), "pixel (\(x), \(y)) is outside the \(width) by \(height) capture")
       let o = (y * width + x) * 4
       return UInt32(data[o]) << 16 | UInt32(data[o + 1]) << 8 | UInt32(data[o + 2])
     }
@@ -325,7 +348,11 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
     let l = Int(box.minX.rounded(.down)), r = Int(box.maxX.rounded(.up)) - 1
     let t = Int(box.minY.rounded(.down)), b = Int(box.maxY.rounded(.up)) - 1
     let above = t - 6, below = b + 6
-    guard l >= 0, r < s.width, l <= r, t <= b, above >= 0, below < s.height else { return nil }
+    // The whole box with the rows 6 above and below it inside the capture,
+    // or the test stops: never a read from another row.
+    precondition(l >= 0 && r < s.width && above >= 0 && below < s.height,
+                 "the text box \(box) with the rows 6 above and below it is not inside the \(s.width) by \(s.height) capture")
+    guard l <= r, t <= b else { return nil }
     var counts: [UInt32: Int] = [:]
     // The colours in the order they were first met, for the tie rule.
     var order: [UInt32] = []
@@ -401,6 +428,7 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
   /// most with the first, and it is taken against the first and against
   /// the last.
   static func edge(_ s: Shot, _ x0: Int, _ y0: Int, _ dx: Int, _ dy: Int, _ steps: Int) -> Edge {
+    _ = s.at(x0 + dx * steps, y0 + dy * steps) // the walk's far end, inside
     let start = s.at(x0, y0)
     var edge = start
     for i in 1...steps {
@@ -1046,6 +1074,16 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(dup.stops, [walk[0], walk[1]])
   }
 
+  /// The pixel accessor's bounds (the reviews of V01 and V03, 2026-12-03):
+  /// a pixel outside the capture is refused, where flat indexing would read
+  /// it from another row. `at` stops the test on one; `inside` is its test.
+  func testThePixelAccessorRefusesAPixelOutsideTheCapture() {
+    let s = Shot(width: 3, height: 2, data: [UInt8](repeating: 0, count: 24), scale: 1)
+    XCTAssertTrue(s.inside(2, 1))
+    for (x, y) in [(-1, 0), (3, 0), (0, 2), (0, -1)] { XCTAssertFalse(s.inside(x, y), "(\(x), \(y))") }
+    XCTAssertEqual(s.at(2, 1), 0)
+  }
+
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
@@ -1055,13 +1093,27 @@ final class V02HighContrastUITests: XCTestCase, TechniqueUITest {
         return
       }
     }
-    // Increase Contrast is not touched: the examples' nodes and words are
-    // the same with and without the request (the widget tests' semantics
-    // group, both ways), so the walk does not depend on it.
-    // (The first walk set and put back a switch that was already off, and
-    // the put-back's Settings app did not find the switch after the walk;
-    // the second, which only read it, could not read it.) The evidence
-    // run reads it with simctl before and after.
+    // Increase Contrast is not set: the examples' nodes and words are the
+    // same with and without the request (the widget tests' semantics
+    // group, both ways). (The first walk set and put back a switch that was
+    // already off, and the put-back's Settings app did not find the switch
+    // after the walk; the second, which only read it, could not read it.)
+    // What the walk claims, light mode with Increase Contrast off, is
+    // witnessed on the rendered page before it (the reviews of V01 and
+    // V03, 2026-12-03): the appearance set light, read back, and the page
+    // drawn #FBF8FF (openIn); good-material's field label drawn in the
+    // standard scheme's #46464F, where Increase Contrast draws it #000000
+    // (the negative control is the tree tests' own measure with it on:
+    // testIncreaseContrastInLightMode reads #000000 there). The appearance
+    // is put back by tearDown, checked.
+    mode = .light
+    setAppearance(.light)
+    guard let seen = measured("good-material", "VoiceOver's witness, light, Increase Contrast off"),
+          let label = seen.text("label") else {
+      XCTFail("the witness of light mode with Increase Contrast off could not be measured")
+      return
+    }
+    XCTAssertEqual(Self.hex(label.colour), "#46464F", "good-material's label drawn with Increase Contrast off: \(seen)")
     let voiceOver = XCUIDevice.shared.voiceOverService
     // VoiceOver's state read first and put back after, checked; each walk
     // starts from the off baseline, turns it on, and puts it back off.
