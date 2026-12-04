@@ -7706,7 +7706,9 @@ yet), **Fixed in x.y** (verified on that version).
   widget tests ("FL-550", written to fail when a cap changes), and measured
   in the V05 probe (`docs/evidence/probes/v05/`, fixtures m7, m8, m9, m12,
   c4, and every screen's own `AppBar` title) at the largest font size on the
-  Android 17 emulator (font scale 2.0), at a root font size of 32 px in
+  Android 17 emulator (font scale 2.0), on the iOS 27.2 simulator (iPhone
+  17) at every Larger Text size from extra-extra-extra-large (135%) to the
+  largest accessibility size (312%), at a root font size of 32 px in
   Playwright's Chromium and WebKit, and in the widget tests at a linear 2.0
   and 3.12. Source read: `material/app_bar.dart`
   (`_kMaxTitleTextScaleFactor = 1.34`, "TODO(perc): Add link to Material
@@ -7728,7 +7730,10 @@ yet), **Fixed in x.y** (verified on that version).
   `AppBar` title of 22 drawn at 29.48 (134%) on Android, in Chromium and
   WebKit and in the widget tests; `NavigationBar` labels of 12 at 15.6;
   `BottomNavigationBar` labels of 14 at 14; a `MaterialBanner`'s text of 14
-  at 21; a `CupertinoNavigationBar` title of 17 at 21. On Android the cap
+  at 21; a `CupertinoNavigationBar` title of 17 at 21. On iOS the same caps
+  at every size measured: at the largest accessibility size, where a `Text`
+  of 14 is drawn at 43.65 (312%), the `AppBar` title of 22 is drawn at 29.48
+  and a `CupertinoNavigationBar` title of 17 at 21. On Android the cap
   applies to the platform's own curve, which gives 22 point text 35 at 2.0:
   the title is drawn at 29.48 where an Android toolbar title of 22 sp would
   be 35 (Android's converter, read in the V05 Android tree test; no native
@@ -7742,7 +7747,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect in this app: every screen's title is an `AppBar` title
   (`PageScaffold`, `lib/app/widgets.dart`), drawn at 134% when the platform
   asks for 200% (the V05 widget test on an example screen, and the probe's
-  own screens on Android and the web).
+  own screens on Android, iOS and the web). V05 is a limitation on Android
+  and iOS for this reason.
 - Workaround: none within the widgets' parameters. Flutter has not added a
   way to lift these caps yet. iOS offers its large content viewer for bars
   that do not grow; Flutter has no API for it ([FL-025](#fl-025)).
@@ -7761,8 +7767,12 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens: at a large text size the subtitle "Left with the
   neighbour at number 12." is cut to one line ending in an ellipsis: in
   the widget tests at 200%, on the Android 17 emulator at font scale 2.0
-  (the probe, c1; the Android tree test, `bad-tile`), and in Chromium and
-  WebKit at a root font of 32 px (the probe; the web tree test). The
+  (the probe, c1; the Android tree test, `bad-tile`), on the iOS 27.2
+  simulator from the Larger Text size accessibility-medium (165%) up, and
+  the title too at the largest accessibility size (the probe, c1; the iOS
+  tree test, `bad-tile`), and in Chromium and WebKit at a root font of 32 px
+  (the probe; the web tree test). With `Text(maxLines: 4)` (the probe, c2)
+  both lines were whole at every size on Android and iOS. The
   semantics keep the whole text, so a screen reader reads all of it.
 - What the user gets: someone who uses large text, and not a screen reader,
   sees the start of the line and an ellipsis.
@@ -7773,10 +7783,10 @@ yet), **Fixed in x.y** (verified on that version).
   `maxLines`, enough lines for the largest text size, as `good-cupertino`
   does (6 and 10); a finite number may still cut at a size not measured.
   The same default, a text cut to one line, is `Chip`'s label (`maxLines:
-  1`, faded) and `Tab`'s text (`softWrap: false`, faded): measured cut in the
-  widget tests' wide font only, not on the devices or the web at the widths
-  measured (the probe, m5 and m10); and Material's helper text
-  ([FL-141](#fl-141)).
+  1`, faded) and `Tab`'s text (`softWrap: false`, faded): measured cut on
+  iOS at the largest accessibility size and in the widget tests' wide font,
+  not on Android at 2.0 or on the web at 32 px (the probe, m5 and m10); and
+  Material's helper text ([FL-141](#fl-141)).
 - How to read this entry: a default, documented in no parameter of the
   tile; it is here because it loses text at large sizes without warning.
 - Upstream issue: not searched yet (D25).

@@ -2168,7 +2168,8 @@ class V05WholeUtterances(unittest.TestCase):
         "detail": ["Left with the neighbour at number 12."],
         "button": ["Track parcel", "Button"],
         "count": ["Tracked: 0"],
-        "tile": ["Parcel delivered", "Left with the neighbour at number 12."],
+        # One utterance: the label's line break is a space in the log.
+        "tile": ["Parcel delivered Left with the neighbour at number 12."],
         "arrival": ["Arrives Tuesday"],
     }
 
@@ -2205,7 +2206,8 @@ class V05WholeUtterances(unittest.TestCase):
             if part == "button":
                 cases["the button with no role"] = right[:1]
             if part == "tile":
-                cases["the tile's subtitle missing"] = right[:1]
+                cases["the tile's subtitle missing"] = ["Parcel delivered"]
+                cases["the tile read as two utterances"] = ["Parcel delivered", "Left with the neighbour at number 12."]
             siblings = {p: h for p, h in self.HEARD.items() if f"v05-{slug}-{p}" in tb.EXPECT and p != part}
             for other, heard in siblings.items():
                 cases[f"the sibling label of {other}"] = heard

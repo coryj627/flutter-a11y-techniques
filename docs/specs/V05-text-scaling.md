@@ -21,13 +21,13 @@ every control still works.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies | Applies | Applies |
+| Limitation ([FL-550](../flutter-limitations.md#fl-550)) | Limitation ([FL-550](../flutter-limitations.md#fl-550)) | Applies |
 
 Every good example is Flutter's own widgets at their defaults or through
 their own documented parameters; none is a custom solution (section 5).
 What was measured, and how, is in sections 6 and 7.
 
-- **Android, applies.** The system font size (`settings put system
+- **Android, limitation.** The system font size (`settings put system
   font_scale`), before the example opened and while it was open; the
   scale is the platform's own, not linear: at the largest font size, 2.0,
   12 point text is drawn at 24, 14 at 26 (186%), 17 at 29, 22 at 35, 24 at
@@ -35,19 +35,27 @@ What was measured, and how, is in sections 6 and 7.
   source read). No 14 point text reaches 200% by the font size alone on
   this Android; that is the platform's curve, which a native view gets as
   well (the Android reference's `sp`), not the app's.
-- **iOS, applies.** Larger Text, up to the largest accessibility size
+- **iOS, limitation.** Larger Text, up to the largest accessibility size
   (`simctl ui content_size` in the probe; UIKit's per-app launch argument in
-  the tests, section 6).
+  the tests, section 6). The scale is linear, the body size's: 17 to 23 at
+  extra-extra-extra-large (135%), 28 at accessibility-medium (165%), 33 at
+  accessibility-large (194%) and 53 at the largest accessibility size
+  (312%), where 14 point text is drawn at 43.65 (the probe).
 - **Web, applies.** The page's root font size, which the engine takes as the
   text scale (32 px gives 200%), and 200% browser zoom as the page sees it
   (a viewport of half the width at twice the device pixel ratio). Under
   zoom the text scale stays 100% and the whole page is drawn twice as
   large, so no example loses text there (section 7).
 
-[FL-550](../flutter-limitations.md#fl-550), Material's and Cupertino's bars
-capping their own text, does not change these statuses: no example here is a
-bar. It does reach every screen of this app, whose title is an `AppBar`'s
-(section 8, and the decisions the principal is asked for in section 5).
+Android and iOS are limitations because of
+[FL-550](../flutter-limitations.md#fl-550): Material's and Cupertino's bars
+cap their own text below 200% (an `AppBar` title at 134%), and no parameter
+of theirs lifts the cap. A `Text` meets the rule on both; a screen with a
+bar cannot, and every screen of this app has its title in an `AppBar`.
+This follows the owner's rule that an unmet requirement with no documented
+parameter is a limitation, not "applies, with a note"; the principal may
+overrule it (section 5, Decisions). On the web 200% browser zoom enlarges
+the bars with the page, and 1.4.4 asks for one means.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -182,7 +190,8 @@ said, as V12 says of its iOS-only defect.
 
 ### Decisions
 
-None made yet. Asked of the principal:
+None made by the principal yet. Asked of the principal (the third is
+applied provisionally, under the owner's rule):
 
 1. **The web's verdict.** Each defect shows on the web at a root font size
    of 32 px and none at 200% zoom. The spec claims no 1.4.4 failure on the
@@ -194,10 +203,14 @@ None made yet. Asked of the principal:
    finite number may still cut at a size not measured. Accept it as the
    tile's documented parameter, or record the Cupertino tile as a limitation
    with no good example?
-3. **FL-550 and the app's own screen titles.** Every example screen's title
-   is an `AppBar` title, drawn at 134% when the platform asks for 200%
-   (measured: widget tests, Android, the web). `PageScaffold` is a shared
-   file (`lib/app/widgets.dart`), and nothing is changed here.
+3. **FL-550 and the platform statuses.** Every example screen's title is
+   an `AppBar` title, drawn at 134% when the platform asks for 200%
+   (measured: widget tests, Android, iOS, the web), and no parameter lifts
+   the cap. Under the owner's rule (an unmet requirement with no documented
+   parameter is a limitation) the engineer set Android and iOS to
+   limitation, citing FL-550. Keep that, or make them "applies" on the
+   ground that no example is a bar? `PageScaffold` is a shared file
+   (`lib/app/widgets.dart`), and nothing is changed there.
 
 ### Not built
 
@@ -213,9 +226,9 @@ None made yet. Asked of the principal:
   deprecated `Text(textScaleFactor: 1.0)`**: each stops a text growing as
   `bad-clamped` does, at 100% (probe w6, w7, w13); one clamp is built.
 - **A `Chip`, a `Tab`**: they cut their text to one line by default as the
-  tile does (FL-551); measured cut in the widget tests only, with that font's
-  wide letters, and not cut on the devices or the web at the widths measured
-  (probe m5, m10).
+  tile does (FL-551); measured cut on iOS at the largest accessibility size
+  and in the widget tests (that font's wide letters), not on Android at 2.0
+  or on the web at 32 px (probe m5, m10).
 - **A text field**: its label and helper are F01's and F02's (FL-141).
 
 ## 6. Assertions by layer
@@ -290,7 +303,50 @@ size; the trees (L3) are checked at both sizes.
 
 ## 7. What the build found (Flutter 3.47.5)
 
-To be written from the probe and the runs.
+The probe ([evidence/probes/v05](../evidence/probes/v05/README.md)) came
+first, on every layer, with 36 fixtures; the examples were chosen from it.
+
+- **Every `Text` follows the platform's size by default**, on every
+  platform, at the size the screen opened at and when it changed while
+  open (Android, iOS, the web and the widget tests; the change was followed
+  in the next frame). Android's scale is the platform's curve (section 2);
+  iOS's and the web's are linear.
+- **What loses text is something put between the text and the screen**: a
+  clamp (130% from 135% up), a line limit, a box of a fixed height, a
+  `FittedBox`, `TextScaler.noScaling`, `MediaQuery.withNoTextScaling`, the
+  deprecated `textScaleFactor`. Each was measured; four are built as bad
+  examples, one of each kind.
+- **Framework defaults that lose text** (FL-550, FL-551): the bars' caps,
+  the same on Android, iOS and the web, and the Cupertino tile's one line.
+  A `Chip` and a `Tab` cut their text at iOS's largest size.
+- **200% browser zoom** reaches the app as the device pixel ratio, and the
+  text scale stays 100%: every text is drawn twice as large and no example
+  loses text (Chromium and WebKit, a new page and a change while open in
+  Chromium). Only the root font size shows the web's defects.
+- **The iOS probe needed three rounds.** `simctl openurl` showed the
+  system's "Open in ...?" dialog and the app's `print` was not found in the
+  console or the unified log; round 3 had the app cycle through its
+  fixtures and write its lines to a file. Round 2, stopped by hand, left
+  the simulator's text size at accessibility-medium; another technique's
+  run took the device lock in that state and hung (the probe README).
+
+The runs on this branch (2026-12-04):
+
+- **Android** (`android_runs.sh.txt`): V05's 13 tests at the emulator's
+  size and at 320 by 640 at 160 dpi with the animation scales 0: 12 passed
+  and `talkBackWalk` skipped (it runs under `tool/talkback.py`), both runs.
+  At font scale 2.0 the good examples' texts' tallest ink runs grew by 1.6
+  to 1.9 times their height at 1.0 at the native size, 1.5 to 1.8 at 320
+  by 640 (Android's curve, and fewer pixels), `bad-clamped`'s by 1.25 to
+  1.34, `bad-fitted`'s by 1.00 to 1.02.
+- **iOS** (`tool/evidence.py V05 --only ios`): 24 tests, 0 failures. At
+  Accessibility Large (UIKit's body scale 1.94) the good examples grew by
+  1.9 to 1.95, `bad-clamped` by 1.30 to 1.31, `bad-fitted` by 1.02;
+  `bad-fixed-height`'s detail was 34 pixels of ink where a line is 76.
+- **The widget tests**: 53, all pass. **The web tree**: 66 pass; the one
+  failure is the committed web VoiceOver transcript, not recorded yet.
+- **The device state** before and after every locked command matched the
+  state read when the build resumed (the probe README, "Device state").
 
 ## 8. What is handed on
 
@@ -305,8 +361,8 @@ To be written from the probe and the runs.
   `BottomNavigationBar`, `TabBar`, `CupertinoNavigationBar`,
   `CupertinoTabBar`), each its technique's. In the probe a
   `CupertinoTabBar`'s icons grew smaller as its labels grew (c5: 30 high at
-  100%, 23 on Android at 2.0, 0 in the widget tests at 312%); not looked
-  into.
+  100%, 23 on Android at 2.0, 9 on iOS and 0 in the widget tests at 312%);
+  not looked into.
 - **Wave 7, dialogs and overlays**: the date and time pickers' and Cupertino
   menus' own caps (FL-550, source read only), and `CupertinoAlertDialog`,
   which never shrinks text below 100% and lays itself out differently at

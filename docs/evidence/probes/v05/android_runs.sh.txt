@@ -5,7 +5,8 @@
 # the three animation scales at 0, as CI's runner sets them. Each run's
 # measures, the test's "V05" log lines, are copied from the logcat files
 # Gradle keeps into docs/evidence/probes/v05/. The size, the density, and
-# the scales are read first, put back to what was read, and checked.
+# the scales are read first, put back to what was read and checked on every
+# exit, the end or a stop (an EXIT trap), inside the one locked command.
 ADB=$HOME/Library/Android/sdk/platform-tools/adb
 OUT=docs/evidence/probes/v05
 RES=build/app/outputs/androidTest-results/connected/debug
@@ -41,6 +42,20 @@ echo "== before"; state > build/v05-before.txt; cat build/v05-before.txt
 W=$($ADB shell settings get global window_animation_scale | tr -d '\r')
 T=$($ADB shell settings get global transition_animation_scale | tr -d '\r')
 A=$($ADB shell settings get global animator_duration_scale | tr -d '\r')
+put() { # key value-read
+  if [ "$2" = null ]; then $ADB shell settings delete global $1 >/dev/null; else $ADB shell settings put global $1 "$2"; fi
+}
+restore() {
+  $ADB shell wm size reset
+  $ADB shell wm density reset
+  put window_animation_scale "$W"
+  put transition_animation_scale "$T"
+  put animator_duration_scale "$A"
+  echo "== after"; state > build/v05-after.txt; cat build/v05-after.txt
+  if cmp -s build/v05-before.txt build/v05-after.txt; then echo "restored: same as before"; else echo "NOT RESTORED"; fi
+}
+trap restore EXIT
+trap 'exit 1' INT TERM HUP
 run native; r1=$?
 $ADB shell wm size 320x640
 $ADB shell wm density 160
@@ -49,14 +64,4 @@ for k in window_animation_scale transition_animation_scale animator_duration_sca
 done
 echo "== set"; state
 run 320x640_animations_off; r2=$?
-$ADB shell wm size reset
-$ADB shell wm density reset
-put() { # key value-read
-  if [ "$2" = null ]; then $ADB shell settings delete global $1 >/dev/null; else $ADB shell settings put global $1 "$2"; fi
-}
-put window_animation_scale "$W"
-put transition_animation_scale "$T"
-put animator_duration_scale "$A"
-echo "== after"; state > build/v05-after.txt; cat build/v05-after.txt
-if cmp -s build/v05-before.txt build/v05-after.txt; then echo "restored: same as before"; else echo "NOT RESTORED"; fi
 exit $((r1 + r2))

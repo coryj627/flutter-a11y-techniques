@@ -11,7 +11,11 @@
 # `simctl launch --console-pty` (round 1) nor the unified log (round 2). Round
 # 2 was stopped by hand while the text size was accessibility-medium, and
 # its script, which had no trap, did not put it back: it stayed so from
-# about 21:45:56 until a restore under the lock (ios_restore_log.txt).
+# about 21:45:56 on 2026-12-03. A restore queued as a separate locked
+# command never ran: another technique's iOS run took the lock in that
+# state and hung, and the principal stopped every run, restarted the
+# simulator and set the text size back to large (read back: large, light).
+# Since then the restore is inside the same locked command as the change.
 #
 # Round 3: the probe app, built to start on /cycle, shows each fixture in
 # turn for 3 s and then /f/all, and appends its V05P lines to v05p.txt in
@@ -22,8 +26,8 @@
 # its own label at the top of each screenshot), the file copied out. Then
 # live: large, the app started afresh, 125 s, the size set to the largest
 # accessibility size while /f/all is open, 5 s, back to large, 5 s, the
-# file copied out. The size read first is put back at the end, or on any
-# stop (a trap), and read again.
+# file copied out. The size read first is put back and read again on every
+# exit, the end or a stop (an EXIT trap), inside the one locked command.
 BUNDLE=dev.fluttera11y.flutterA11yTechniques
 OUT=$1
 mkdir -p "$OUT"
@@ -39,7 +43,8 @@ restore() {
   echo "== after: content_size $SIZE1; appearance $LOOK1"
   [ "$SIZE0;$LOOK0" = "$SIZE1;$LOOK1" ] && echo "== same as before: True" || echo "== same as before: False"
 }
-trap 'restore; exit 1' INT TERM HUP
+trap restore EXIT
+trap 'exit 1' INT TERM HUP
 xcrun simctl install booted build/ios/iphonesimulator/Runner.app || exit 1
 size() {
   xcrun simctl ui booted content_size "$1"
@@ -76,6 +81,4 @@ size large
 sleep 5
 cp "$(data)/tmp/v05p.txt" "$OUT/ios-live.txt"
 echo "== ios live: $(grep -c V05P "$OUT/ios-live.txt") lines"
-trap - INT TERM HUP
-restore
 exit 0
