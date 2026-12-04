@@ -37,17 +37,28 @@
 import { test, expect } from '@playwright/test';
 import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
-import { byId, technique } from './support/techniques.js';
+import { byId } from './support/techniques.js';
 import {
   BROWSERS, END_OF_GROUP, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, GROUP_END_EXAMPLES, RECORDED_TESTS, TRANSCRIPT_ROWS,
   collectWalk, endRow, groupEnd, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeOptions, judgeTranscript, judgeWalk,
   positionsRow, resultProblems, runWalks, screenStops,
   spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, witnessBackHolds,
 } from './vo/v06_vo_walks.js';
-import { voiceOverRunning, withVoiceOverState } from './vo/v06_vo_state.js';
+import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './vo/v06_vo_state.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
-const { open } = technique('V06', { ready: exampleHeading, settle: 800 });
+
+/**
+ * Opens the example `slug` from about:blank, as the shared openExample does,
+ * waiting up to 20 seconds for its "Example" heading (CI's runner is about
+ * four times slower than the machine these were timed on), then 800 ms.
+ */
+async function open(page, slug) {
+  await page.goto('about:blank');
+  await page.goto(`/#/t/V06/${slug}`);
+  await exampleHeading(page).waitFor({ timeout: 20_000 });
+  await page.waitForTimeout(800);
+}
 
 const NARROW = { width: 320, height: 640 };
 const WIDE = { width: 1280, height: 800 };
@@ -93,11 +104,28 @@ async function openAt(page, slug, size = NARROW) {
   await page.setViewportSize(size);
   await open(page, slug);
   const seen = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
-  expect(seen, 'the viewport, read in the page').toEqual(size);
+  expect(viewportIs(seen, size), `the viewport, read in the page: ${JSON.stringify(seen)}`).toBe(true);
 }
 
-/** Whether the document scrolls sideways: its scroll width past its client width. */
-const documentSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+/** The width witness: the viewport read in the page is exactly `size`. */
+const viewportIs = (seen, size) => seen.width === size.width && seen.height === size.height;
+
+/**
+ * Whether the document scrolls sideways: its scroll width past its client
+ * width, or scrolled sideways already. Flutter's page cannot: its body is
+ * fixed to the window with its overflow hidden (asserted, `bodyFixed`), so
+ * this holds by construction, and what 1.4.10 rests on here is the
+ * sideways scroll views and the pixels; its control adds a wide element
+ * to the document's root, beside the body.
+ */
+const documentSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  || window.scrollX !== 0);
+
+/** Whether the body is fixed to the window with its overflow hidden, as Flutter sets it. */
+const bodyFixed = (page) => page.evaluate(() => {
+  const s = getComputedStyle(document.body);
+  return s.position === 'fixed' && s.overflowX === 'hidden';
+});
 
 /** The rectangles of the example's identified parts, in CSS pixels. */
 const rects = (page, slug) => page.locator(`[flt-semantics-identifier^="v06-${slug}-"]`).evaluateAll(
@@ -113,8 +141,17 @@ const sidewaysViews = (page) => page.evaluate(() => [...document.querySelectorAl
 
 // --- Pixels ---------------------------------------------------------------------
 
-/** Decodes a PNG of 8-bit RGB or RGBA, not interlaced, as Chromium writes (V03's, V14's). */
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/**
+ * Decodes a PNG of 8-bit RGB or RGBA, not interlaced, as Chromium writes
+ * (V03's, V14's). Anything else throws, never falls back: another colour
+ * type (grey, palette, grey with alpha), another bit depth, interlacing, no
+ * header, a size of 0, image data of the wrong length, or a filter type
+ * outside 0 to 4.
+ */
 function decodePng(buffer) {
+  if (!buffer.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error('unsupported PNG: no PNG signature');
   let pos = 8;
   let width, height, channels;
   const idat = [];
@@ -126,17 +163,25 @@ function decodePng(buffer) {
     if (type === 'IHDR') {
       width = body.readUInt32BE(0);
       height = body.readUInt32BE(4);
-      if (body[8] !== 8 || body[12] !== 0) throw new Error('unsupported PNG');
+      if (body[8] !== 8) throw new Error(`unsupported PNG: bit depth ${body[8]}`);
+      if (body[12] !== 0) throw new Error('unsupported PNG: interlaced');
       channels = { 2: 3, 6: 4 }[body[9]];
+      if (channels === undefined) throw new Error(`unsupported PNG: colour type ${body[9]}`);
     } else if (type === 'IDAT') idat.push(body);
     else if (type === 'IEND') break;
   }
+  if (channels === undefined) throw new Error('unsupported PNG: no header');
+  if (!(width > 0 && height > 0)) throw new Error(`unsupported PNG: size ${width}x${height}`);
   const raw = zlib.inflateSync(Buffer.concat(idat));
   const stride = width * channels;
+  if (raw.length !== height * (stride + 1)) {
+    throw new Error(`unsupported PNG: ${raw.length} bytes of image data for ${width}x${height} at ${channels} channels`);
+  }
   const out = new Uint32Array(width * height);
   let prev = new Uint8Array(stride);
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)];
+    if (filter > 4) throw new Error(`unsupported PNG: filter type ${filter} in row ${y}`);
     const line = Uint8Array.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
     for (let x = 0; x < stride; x++) {
       const a = x >= channels ? line[x - channels] : 0;
@@ -164,6 +209,9 @@ function decodePng(buffer) {
 
 /** A screenshot's pixels; `at` throws on a read outside it, never wraps into another row. */
 function made(width, height, pixels) {
+  if (!(Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0 && pixels.length === width * height)) {
+    throw new Error(`a screenshot of ${width}x${height} with ${pixels.length} pixels`);
+  }
   return {
     width, height, pixels,
     at: (x, y) => {
@@ -187,22 +235,56 @@ const diff = (a, b) => Math.max(
  * lie inside the screenshot.
  */
 function edgeInk(s, top, bottom) {
-  if (!(Number.isInteger(top) && Number.isInteger(bottom) && top >= 0 && bottom <= s.height && top < bottom)) {
-    throw new Error(`band ${top}..${bottom} is outside the ${s.width}x${s.height} screenshot`);
-  }
-  const counts = new Map();
-  for (let y = top; y < bottom; y++) for (let x = 0; x < 8; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
-  const page = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+  const page = pageColour(s, top, bottom);
   let n = 0;
   for (let y = top; y < bottom; y++) for (let x = s.width - 2; x < s.width; x++) if (diff(s.at(x, y), page) > 12) n++;
   return n;
 }
 
-/** edgeInk over the rows of a rectangle in CSS pixels, on a screenshot of the viewport. */
+/**
+ * The page's colour over rows `top` to `bottom` (exclusive): the commonest
+ * colour of the 8 pixels at the screenshot's left edge. The band must be
+ * whole rows inside the screenshot, and not empty: one that is not is
+ * refused, never clipped to it.
+ */
+function pageColour(s, top, bottom) {
+  if (!(Number.isInteger(top) && Number.isInteger(bottom) && top >= 0 && bottom <= s.height && top < bottom)) {
+    throw new Error(`band ${top}..${bottom} is outside the ${s.width}x${s.height} screenshot, or empty`);
+  }
+  const counts = new Map();
+  for (let y = top; y < bottom; y++) for (let x = 0; x < 8; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+}
+
+/** The app's page colour in light appearance (Material 3's surface for the app's seed). */
+const LIGHT_PAGE = 0xfbf8ff;
+const hex = (c) => `#${c.toString(16).padStart(6, '0').toUpperCase()}`;
+
+/**
+ * edgeInk over the rows of a rectangle in CSS pixels, on a screenshot of the
+ * viewport. Its witnesses first: the page is light (`prefers-color-scheme`
+ * read in the page), the screenshot is the viewport at its pixel ratio,
+ * pixel for pixel, and a frame has been drawn: screenshots are taken until
+ * the page's colour level with the band is the light page's, and the
+ * measure fails with the colour last read if it never is (a page not yet
+ * drawn is another colour).
+ */
 async function edgeInkOver(page, r) {
-  const dpr = await page.evaluate(() => window.devicePixelRatio);
-  const s = decodePng(await page.screenshot());
-  const n = edgeInk(s, Math.floor(r.top * dpr), Math.ceil(r.bottom * dpr));
+  const view = await page.evaluate(() => ({
+    width: window.innerWidth, height: window.innerHeight, dpr: window.devicePixelRatio,
+    dark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+  }));
+  expect(view.dark, 'the page is in light appearance').toBe(false);
+  const top = Math.floor(r.top * view.dpr);
+  const bottom = Math.ceil(r.bottom * view.dpr);
+  let s;
+  await expect.poll(async () => {
+    s = decodePng(await page.screenshot());
+    return hex(pageColour(s, top, bottom));
+  }, { message: 'a drawn frame: the page colour level with the band', timeout: 5000 }).toBe(hex(LIGHT_PAGE));
+  expect([s.width, s.height], 'the screenshot is the viewport at its pixel ratio')
+    .toEqual([view.width * view.dpr, view.height * view.dpr]);
+  const n = edgeInk(s, top, bottom);
   console.log(`V06 web ink at the right edge over ${Math.round(r.top)}..${Math.round(r.bottom)}: ${n}`);
   return n;
 }
@@ -257,6 +339,94 @@ async function addSheetLive(page, css, id) {
 
 const heightOf = async (page, id) => (await page.locator(`[flt-semantics-identifier="${id}"]`).boundingBox()).height;
 
+/**
+ * The space the browser draws after a markup paragraph: two `<p>` of the
+ * page's own (not the app's), added out of view, the gap between the first's
+ * end and the second's start, in pixels. Removed again after.
+ */
+const markupParagraphGap = (page) => page.evaluate(() => {
+  const box = document.createElement('div');
+  box.style.cssText = 'position: absolute; left: -1000px; top: 0; width: 200px;';
+  box.innerHTML = '<p style="margin: 0">a</p><p style="margin-top: 0">b</p>';
+  document.body.append(box);
+  const [a, b] = box.querySelectorAll('p');
+  const gap = Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+  box.remove();
+  return gap;
+});
+
+/** SPACING's line height with half its letter and word spacing: a neighbouring state the witness must refuse. */
+const HALF_SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.06em !important; word-spacing: 0.08em !important; }';
+
+/**
+ * The ink of a region of a screenshot: the leftmost and rightmost columns,
+ * and the top and bottom rows, with a pixel unlike `page` by more than 12
+ * in a channel. The region, whole pixels from `left`, `top` to `right`,
+ * `bottom` (exclusive), must lie inside the screenshot and not be empty:
+ * one that does not is refused, never clipped. Null when it has no ink.
+ */
+function inkIn(s, { left, top, right, bottom }, page) {
+  if (!([left, top, right, bottom].every(Number.isInteger) && left >= 0 && top >= 0 && right <= s.width && bottom <= s.height
+    && left < right && top < bottom)) {
+    throw new Error(`region ${left},${top} to ${right},${bottom} is outside the ${s.width}x${s.height} screenshot, or empty`);
+  }
+  let ink = null;
+  for (let y = top; y < bottom; y++) {
+    for (let x = left; x < right; x++) {
+      if (diff(s.at(x, y), page) <= 12) continue;
+      ink = ink ?? { left: x, right: x, top: y, bottom: y };
+      ink.left = Math.min(ink.left, x); ink.right = Math.max(ink.right, x);
+      ink.top = Math.min(ink.top, y); ink.bottom = Math.max(ink.bottom, y);
+    }
+  }
+  return ink;
+}
+
+/**
+ * The "Example" heading as drawn: its element's height, and the width of
+ * its ink, the text "Example" (the element is as wide as the page; its
+ * text is not), on a settled screenshot at a pixel ratio of 1, the page's
+ * colour level with it the light page's.
+ */
+async function headingDrawn(page) {
+  const box = await exampleHeading(page).boundingBox();
+  const r = { left: Math.floor(box.x), top: Math.floor(box.y), right: Math.ceil(box.x + box.width), bottom: Math.ceil(box.y + box.height) };
+  expect(await page.evaluate(() => window.devicePixelRatio), 'a pixel ratio of 1').toBe(1);
+  let s;
+  let last = '';
+  await expect.poll(async () => {
+    s = decodePng(await page.screenshot());
+    const now = `${hex(pageColour(s, r.top, r.bottom))} ${JSON.stringify(inkIn(s, r, LIGHT_PAGE))}`;
+    const settled = now === last && now.startsWith(hex(LIGHT_PAGE));
+    last = now;
+    return settled;
+  }, { message: 'a drawn, settled frame with the light page', timeout: 5000 }).toBe(true);
+  const ink = inkIn(s, r, LIGHT_PAGE);
+  expect(ink, 'the heading has ink').not.toBeNull();
+  return { height: box.height, ink: ink.right - ink.left + 1 };
+}
+
+/**
+ * The heading as drawn with no sheet: on the open page (`slug` undefined),
+ * or on `slug` opened at 320 in this page first.
+ */
+async function plainHeading(page, slug) {
+  if (slug) await openAt(page, slug);
+  expect(await measured(page), 'no sheet').toEqual(ENGINE_DEFAULTS);
+  return headingDrawn(page);
+}
+
+/**
+ * The rendered witness that 1.4.12's spacing is drawn, other than what is
+ * measured (the paragraphs): the "Example" heading's text, seven letters
+ * and no space, is wider in ink than drawn plain by six letter spacings of
+ * 1.92 pixels (between its seven letters: what the engine applies, FL-562),
+ * within 1.5, and its element taller (line height 1.5). No sheet (the same
+ * ink) and half the letter spacing with the same line height (wider by
+ * about 5.8) are refused: the controls.
+ */
+const spacingDrawn = (plain, spaced) => Math.abs(spaced.ink - plain.ink - 6 * 1.92) <= 1.5 && spaced.height > plain.height + 2;
+
 // --- Tests ----------------------------------------------------------------------
 
 test.describe('the measures', () => {
@@ -269,10 +439,94 @@ test.describe('the measures', () => {
     expect(edgeInk(s, 2, h)).toBe(0);
     px[1 * w + 5] = 0x000000;
     expect(edgeInk(s, 0, h), 'ink away from the edge is not counted').toBe(1);
-    expect(() => edgeInk(s, 0, h + 1), 'a band past the bottom').toThrow(/outside/);
-    expect(() => edgeInk(s, -1, 2), 'a band above the top').toThrow(/outside/);
-    expect(() => s.at(w, 0), 'a read past the right edge, which flat indexing would wrap into the next row').toThrow(/outside/);
-    expect(() => s.at(0, h), 'a read past the bottom').toThrow(/outside/);
+    // Each control names the guard that must refuse it: a band is refused
+    // by the band's own check ("band ..."), before any pixel is read, so
+    // that losing that check fails here even though a pixel read would
+    // throw later; a pixel by the accessor's ("pixel (x, y) ...").
+    const BAND = /^band .* is outside the 10x4 screenshot, or empty$/;
+    for (const [what, top, bottom] of [
+      ['past the bottom', 0, h + 1], ['above the top', -1, 2], ['empty', 2, 2], ['upside down', 3, 1],
+      ['not whole rows', 0.5, 2], ['not a number', NaN, 2], ['infinite', 0, Infinity], ['huge but finite', 0, Number.MAX_SAFE_INTEGER],
+    ]) {
+      expect(() => edgeInk(s, top, bottom), `a band ${what}`).toThrow(BAND);
+      expect(() => pageColour(s, top, bottom), `a band ${what}`).toThrow(BAND);
+    }
+    const PIXEL = /^pixel \(.*\) is outside the 10x4 screenshot$/;
+    for (const [what, x, y] of [
+      ['past the right edge, which flat indexing would wrap into the next row', w, 0], ['past the left edge', -1, 1],
+      ['above the top', 0, -1], ['past the bottom', 0, h], ['not whole', 1.5, 0],
+    ]) {
+      expect(() => s.at(x, y), `a read ${what}`).toThrow(PIXEL);
+    }
+    // The ink of a region: found where it is, and a region past any edge,
+    // empty, or not whole pixels refused by its own guard.
+    expect(inkIn(s, { left: 0, top: 0, right: w, bottom: h }, 0xffffff)).toEqual({ left: 5, right: 9, top: 1, bottom: 1 });
+    expect(inkIn(s, { left: 0, top: 2, right: w, bottom: h }, 0xffffff), 'no ink there').toBeNull();
+    const REGION = /^region .* is outside the 10x4 screenshot, or empty$/;
+    for (const [what, r] of [
+      ['past the left edge', { left: -1, top: 0, right: 2, bottom: 2 }], ['past the right edge', { left: 8, top: 0, right: w + 1, bottom: 2 }],
+      ['above the top', { left: 0, top: -1, right: 2, bottom: 2 }], ['past the bottom', { left: 0, top: 2, right: 2, bottom: h + 1 }],
+      ['empty', { left: 2, top: 0, right: 2, bottom: 2 }], ['upside down', { left: 0, top: 3, right: 2, bottom: 1 }],
+      ['not whole pixels', { left: 0.5, top: 0, right: 2, bottom: 2 }],
+    ]) {
+      expect(() => inkIn(s, r, 0xffffff), `a region ${what}`).toThrow(REGION);
+    }
+    // A screenshot narrower than the measure's columns reads past an edge,
+    // and is refused there.
+    expect(() => edgeInk(made(1, 2, new Uint32Array(2)), 0, 2)).toThrow(/^pixel \(.*\) is outside the 1x2 screenshot$/);
+    expect(() => made(2, 2, new Uint32Array(3)), 'pixels that are not the size given').toThrow(/^a screenshot of 2x2 with 3 pixels$/);
+  });
+
+  // A PNG as Chromium writes one: 8-bit RGB or RGBA, filters 0 to 4. Made
+  // here with every filter type, and decoded back; every other form throws.
+  test('the PNG decoder reads 8-bit RGB and RGBA, and throws on any other form, never falling back', () => {
+    const chunk = (type, body) => {
+      const head = Buffer.alloc(8);
+      head.writeUInt32BE(body.length, 0);
+      head.write(type, 4, 'ascii');
+      return Buffer.concat([head, body, Buffer.alloc(4)]);
+    };
+    const png = ({ width = 2, height = 5, depth = 8, colour = 2, interlace = 0, rows, filters = [0, 1, 2, 3, 4], channels = 3, signature = true } = {}) => {
+      const ihdr = Buffer.alloc(13);
+      ihdr.writeUInt32BE(width, 0);
+      ihdr.writeUInt32BE(height, 4);
+      ihdr[8] = depth; ihdr[9] = colour; ihdr[12] = interlace;
+      // Rows of zeros, each under one of the five filter types in turn: on
+      // a previous row of zeros every filter gives zeros.
+      const data = rows ?? Buffer.concat(Array.from({ length: height }, (_, y) => Buffer.from([filters[y % filters.length], ...Array(width * channels).fill(0)])));
+      return Buffer.concat([signature ? PNG_SIGNATURE : Buffer.alloc(8), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(data)), chunk('IEND', Buffer.alloc(0))]);
+    };
+    // Decoded: a black image, every filter type on zero rows.
+    expect([...decodePng(png()).pixels]).toEqual(Array(10).fill(0));
+    expect([...decodePng(png({ colour: 6, channels: 4 })).pixels]).toEqual(Array(10).fill(0));
+    // Real values through the Sub and Up filters: row 0 [10,20,30, +5,+5,+5]
+    // (Sub), row 1 [+1,+1,+1, +1,+1,+1] (Up).
+    const rows = Buffer.from([1, 10, 20, 30, 5, 5, 5, 2, 1, 1, 1, 1, 1, 1]);
+    expect([...decodePng(png({ height: 2, rows })).pixels]).toEqual([0x0a141e, 0x0f1923, 0x0b151f, 0x101a24]);
+    for (const [what, options, message] of [
+      ['grey', { colour: 0, channels: 1 }, /^unsupported PNG: colour type 0$/],
+      ['a palette', { colour: 3, channels: 1 }, /^unsupported PNG: colour type 3$/],
+      ['grey with alpha', { colour: 4, channels: 2 }, /^unsupported PNG: colour type 4$/],
+      ['16 bits a channel', { depth: 16 }, /^unsupported PNG: bit depth 16$/],
+      ['interlaced', { interlace: 1 }, /^unsupported PNG: interlaced$/],
+      ['no signature', { signature: false }, /^unsupported PNG: no PNG signature$/],
+      ['no width', { width: 0 }, /^unsupported PNG: size 0x5$/],
+      ['image data one row short', { rows: Buffer.alloc(4 * 7) }, /^unsupported PNG: 28 bytes of image data for 2x5 at 3 channels$/],
+      ['a filter type of 5', { height: 1, rows: Buffer.from([5, 0, 0, 0, 0, 0, 0]) }, /^unsupported PNG: filter type 5 in row 0$/],
+    ]) {
+      expect(() => decodePng(png(options)), what).toThrow(message);
+    }
+  });
+
+  // The witnesses' own predicates, against the neighbouring states each must
+  // refuse (the controls).
+  test('the width witnesses refuse the neighbouring widths and pixel ratios', () => {
+    expect(viewportIs({ width: 320, height: 640 }, NARROW)).toBe(true);
+    for (const seen of [{ width: 375, height: 640 }, { width: 321, height: 640 }, { width: 320, height: 641 }, { width: 1280, height: 800 }]) {
+      expect(viewportIs(seen, NARROW), JSON.stringify(seen)).toBe(false);
+    }
+    expect(viewportIs({ width: 1280, height: 800 }, WIDE)).toBe(true);
+    expect(viewportIs({ width: 1279, height: 800 }, WIDE)).toBe(false);
   });
 });
 
@@ -358,6 +612,7 @@ for (const way of WAYS) {
       for (const slug of Object.keys(PARTS)) {
         await at(page, slug);
         await witnessRatio(page);
+        expect(await bodyFixed(page), `${slug}: the body fixed, its overflow hidden`).toBe(true);
         expect(await documentSideways(page), slug).toBe(false);
       }
     });
@@ -384,13 +639,25 @@ for (const way of WAYS) {
       expect(before.x + before.width, 'the last tag is past the edge').toBeGreaterThan(way.viewport.width);
       // Scrolled sideways with the wheel over the row, as a user would.
       const first = await part(page, 'bad-scroll-row', 'tag-1').boundingBox();
+      const middle = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
       await page.mouse.move(first.x + 4, first.y + first.height / 2);
       await expect(async () => {
         await page.mouse.wheel(200, 0);
         const r = await last.boundingBox();
         expect(r.x + r.width).toBeLessThanOrEqual(way.viewport.width + 0.5);
       }).toPass({ timeout: 5000 });
-      expect((await last.boundingBox()).y, 'the tags stay in one row').toBeCloseTo(first.y, 0);
+      // Scrolled, by a witness other than the last tag's rectangle: the
+      // middle tag, whole on the screen before and after, moved left as far
+      // as the last did (Flutter's sideways scroll view keeps its element's
+      // scrollLeft at 0, measured; the first tag's element is clipped to the
+      // view's edge); the page did not move.
+      const after = await last.boundingBox();
+      const middleAfter = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
+      expect(middleAfter.width, 'the middle tag whole after').toBeCloseTo(middle.width, 0);
+      expect(middleAfter.x - middle.x, 'the middle tag moved left as far as the last').toBeCloseTo(after.x - before.x, 0);
+      expect(middleAfter.x - middle.x, 'the row scrolled').toBeLessThan(-20);
+      expect(middleAfter.y, 'the page did not move').toBeCloseTo(first.y, 0);
+      expect(after.y, 'the tags stay in one row').toBeCloseTo(first.y, 0);
     });
 
     test('good-expanded: the line wraps on the screen; nothing at the edge', async ({ page }) => {
@@ -462,6 +729,8 @@ for (const way of WAYS) {
 test.describe('1.4.10 controls at 1280 by 800', () => {
   test.use({ viewport: WIDE, deviceScaleFactor: 1 });
   test('nothing scrolls sideways, nothing is cut, the rail\'s page has room, and the navigation is a rail', async ({ page }) => {
+    // 11 s locally; CI is about four times slower.
+    test.setTimeout(60_000);
     for (const slug of Object.keys(PARTS)) {
       await openAt(page, slug, WIDE);
       expect(await documentSideways(page), slug).toBe(false);
@@ -473,6 +742,37 @@ test.describe('1.4.10 controls at 1280 by 800', () => {
     expect(line.right, 'the 400-pixel line fits').toBeLessThan(WIDE.width);
     await openAt(page, 'bad-extended-rail', WIDE);
     expect((await part(page, 'bad-extended-rail', 'page').boundingBox()).height, 'its page fits its box').toBeLessThan(238);
+  });
+});
+
+// The witnesses can fail: the document made wider than the window does scroll
+// sideways by documentSideways, and the navigation's choice changes exactly
+// at 600, the width it is chosen by: the example is given the window's width
+// less the page's padding of 16 a side, so a window of 631 gives it 599 (a
+// bar), and 632 gives it 600 (a rail); the widget tests read that width.
+test.describe('the witnesses\' controls', () => {
+  test('documentSideways: false on an example, whose body Flutter fixes to the window; true once the document is made wider than the window', async ({ page }) => {
+    await openAt(page, 'good-wrap');
+    expect(await bodyFixed(page), 'the body fixed, its overflow hidden').toBe(true);
+    expect(await documentSideways(page)).toBe(false);
+    await page.evaluate(() => {
+      const wide = document.createElement('div');
+      wide.id = 'v06-wide';
+      wide.style.cssText = 'position: absolute; top: 0; left: 0; width: 400px; height: 1px;';
+      document.documentElement.append(wide);
+    });
+    expect(await documentSideways(page), 'a document wider than the window').toBe(true);
+  });
+
+  test('good-navigation-by-width: a tab bar at 599 for the example (a window of 631), a rail of buttons at 600 (632)', async ({ page }) => {
+    await openAt(page, 'good-navigation-by-width', { width: 631, height: 800 });
+    await expect(page.getByRole('tablist')).toHaveCount(1);
+    await expect(page.getByRole('tab')).toHaveCount(3);
+    await openAt(page, 'good-navigation-by-width', { width: 632, height: 800 });
+    await expect(page.getByRole('tablist')).toHaveCount(0);
+    for (const [i, d] of DESTINATIONS.entries()) {
+      await expect(page.getByRole('button', { name: `${d} Tab ${i + 1} of 3`, exact: true })).toHaveCount(1);
+    }
   });
 });
 
@@ -503,9 +803,11 @@ test.describe('keyboard: the navigation\'s destinations', () => {
 test.describe('1.4.12, the text spacing style sheet', () => {
   test.use({ viewport: NARROW, deviceScaleFactor: 1 });
 
-  test('the control: with no sheet the engine reads its own values, and both paragraphs are two lines, the same height', async ({ page }) => {
+  test('the control: with no sheet the engine reads its own values, the heading is as drawn plain, and both paragraphs are two lines, the same height', async ({ page }) => {
     await openAt(page, 'good-text-spacing');
     expect(await measured(page)).toEqual(ENGINE_DEFAULTS);
+    const plain = await plainHeading(page);
+    expect(spacingDrawn(plain, await headingDrawn(page)), 'no spacing drawn with no sheet').toBe(false);
     const good = await heightOf(page, 'v06-good-text-spacing-paragraph');
     await openAt(page, 'bad-fixed-height');
     const bad = await heightOf(page, 'v06-bad-fixed-height-paragraph');
@@ -515,18 +817,45 @@ test.describe('1.4.12, the text spacing style sheet', () => {
     expect(bad, 'the bad box').toBeCloseTo(FIXED_HEIGHT, 0);
   });
 
+  // The neighbouring state: half of 1.4.12's letter and word spacing. The
+  // engine reads it, and the rendered witness refuses it.
+  test('the control: half the letter spacing is drawn, and the rendered witness refuses it', async ({ page }) => {
+    test.setTimeout(60_000);
+    await openAt(page, 'good-text-spacing');
+    const plain = await plainHeading(page);
+    await page.close();
+    page = await page.context().newPage();
+    await openWithSheet(page, 'good-text-spacing', HALF_SPACING);
+    await expect.poll(() => measured(page), { timeout: 5000 }).toMatchObject({ lineHeight: '24px', letterSpacing: '0.96px', wordSpacing: '1.28px' });
+    await expect.poll(async () => (await headingDrawn(page)).ink, { timeout: 5000 }).toBeGreaterThan(plain.ink + 3);
+    const half = await headingDrawn(page);
+    console.log(`V06 web heading plain ${JSON.stringify(plain)}, half spacing ${JSON.stringify(half)}`);
+    expect(spacingDrawn(plain, half), 'half the spacing is not 1.4.12\'s').toBe(false);
+  });
+
   for (const when of ['added before the app runs', 'added while it runs']) {
-    test(`${when}: the good paragraph grows; the bad one stays ${FIXED_HEIGHT} and is shorter than its lines`, async ({ page }) => {
+    test(`${when}: the spacing is drawn; the good paragraph grows; the bad one stays ${FIXED_HEIGHT} and is shorter than its lines`, async ({ page }) => {
+      test.setTimeout(90_000);
       const heights = {};
       for (const slug of ['good-text-spacing', 'bad-fixed-height']) {
         const id = `v06-${slug}-paragraph`;
+        let plain;
         if (when === 'added before the app runs') {
+          plain = await plainHeading(page, slug);
+          await page.close();
+          page = await page.context().newPage();
           await openWithSheet(page, slug, SPACING);
         } else {
           await openAt(page, slug);
+          plain = await plainHeading(page);
           heights[`${slug} before`] = await addSheetLive(page, SPACING, id);
         }
         await expect.poll(() => measured(page), { timeout: 5000 }).toEqual(WITH_SPACING);
+        // The rendered witness: the spacing drawn on the Example heading.
+        let spaced;
+        await expect.poll(async () => { spaced = await headingDrawn(page); return spacingDrawn(plain, spaced); },
+          { message: `${slug}: the spacing drawn on the heading`, timeout: 10_000 }).toBe(true);
+        console.log(`V06 web heading ${slug} ${when}: plain ${JSON.stringify(plain)}, spaced ${JSON.stringify(spaced)}`);
         if (slug === 'good-text-spacing') {
           await expect.poll(() => heightOf(page, id), { timeout: 5000 }).toBeGreaterThan(FIXED_HEIGHT + 10);
         } else {
@@ -553,6 +882,14 @@ test.describe('1.4.12, the text spacing style sheet', () => {
     page = await page.context().newPage();
     await openWithSheet(page, 'good-text-spacing', PARAGRAPH_ONLY);
     await expect.poll(() => measured(page), { timeout: 5000 }).toEqual({ ...ENGINE_DEFAULTS, marginBottom: '32px' });
+    // The rendered witness that the sheet is in force: the browser draws it
+    // on markup paragraphs, two of its own added to the page (outside the
+    // app), the second 32 pixels below the first's end; with no sheet (the
+    // control, removed again) they touch.
+    expect(await markupParagraphGap(page), 'the browser draws the space after a markup paragraph').toBe(32);
+    await page.evaluate(() => document.getElementById('v06-spacing').disabled = true);
+    expect(await markupParagraphGap(page), 'the control: with the sheet off, none').toBe(0);
+    await page.evaluate(() => document.getElementById('v06-spacing').disabled = false);
     await page.waitForTimeout(1500);
     expect(await heightOf(page, 'v06-good-text-spacing-paragraph'), 'the paragraph is as tall').toBeCloseTo(paragraph, 0);
     expect((await page.locator('[role="group"]').first().boundingBox()).height, 'and so is the page').toBeCloseTo(plain.height, 0);
@@ -598,6 +935,8 @@ const LAST = {
   'good-navigation-by-width': (page) => page.getByRole('tab', { name: 'Profile', exact: true }),
 };
 test('the examples marked for "end of group" are those whose last element is inside a group', async ({ page }) => {
+  // 9 s locally; CI is about four times slower.
+  test.setTimeout(45_000);
   const inGroup = [];
   for (const [slug, parts] of Object.entries(PARTS)) {
     await openAt(page, slug);
@@ -1554,5 +1893,51 @@ test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it fo
     expect(voiceOverRunning(exec(1))).toBe(false);
     expect(() => voiceOverRunning(exec(2))).toThrow(/could not be read/);
     expect(calls[0]).toBe('/usr/bin/pgrep -x VoiceOver');
+  });
+
+  // killall exits 1 when no VoiceOver process is left, which is nothing to
+  // quit, as pgrep's 1 is "none"; any other status, or none at all (a
+  // timeout kills killall: no status, the code ETIMEDOUT), throws.
+  test('the quit is killall VoiceOver: sent, nothing to quit, and a failure or a timeout', () => {
+    const calls = [];
+    const exec = (status, code) => (file, args) => {
+      calls.push([file, ...args].join(' '));
+      if (status === 0) return '';
+      const e = new Error('exit'); e.status = status; if (code) e.code = code; throw e;
+    };
+    expect(quitVoiceOver(exec(0))).toBe(true);
+    expect(quitVoiceOver(exec(1))).toBe(false);
+    expect(() => quitVoiceOver(exec(2))).toThrow(/^VoiceOver could not be quit \(killall VoiceOver: 2\)$/);
+    expect(() => quitVoiceOver(exec(null, 'ETIMEDOUT'))).toThrow(/^VoiceOver could not be quit \(killall VoiceOver: ETIMEDOUT\)$/);
+    expect(() => quitVoiceOver(exec(null))).toThrow(/^VoiceOver could not be quit/);
+    expect(calls[0]).toBe('/usr/bin/killall VoiceOver');
+  });
+
+  // The race the quit's 1 is for, through withVoiceOverState: VoiceOver read
+  // on after the stop, gone by itself before the kill. The quit finds
+  // nothing, the state is read again, off, and the test passes. A quit that
+  // fails otherwise fails the test, and the state is still read again.
+  test('a VoiceOver that quits by itself before the kill is put back with no error; a failed quit is reported after a fresh read', async () => {
+    let on = false;
+    const lines = [];
+    const reads = [];
+    const killall = (status, effect) => () => { effect(); if (status) { const e = new Error('exit'); e.status = status; throw e; } return ''; };
+    const run = (quitStatus) => withVoiceOverState({
+      isRunning: () => { reads.push(on); return on; },
+      start: async () => { on = true; },
+      use: async () => {},
+      stop: async () => {}, // leaves it on
+      restart: async () => { on = true; },
+      quit: async () => quitVoiceOver(killall(quitStatus, () => { on = false; })),
+      wait: async () => { reads.push(on); return on; },
+      log: (l) => lines.push(l),
+    });
+    expect(await run(1)).toBe(false);
+    expect(on).toBe(false);
+    expect(lines.slice(-1)).toEqual(['left off']);
+    on = false; lines.length = 0; reads.length = 0;
+    await expect(run(2)).rejects.toThrow(/VoiceOver not put back off: VoiceOver could not be quit \(killall VoiceOver: 2\)/);
+    expect(reads.length, 'read before, after the stop, and again after the failed quit').toBe(3);
+    expect(lines.slice(-1)).toEqual(['left off']);
   });
 });

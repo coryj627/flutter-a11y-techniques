@@ -113,7 +113,7 @@ async function walkOnce(page, voiceOver, browserName, max = 40) {
 for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     await page.goto(`/#/t/V06/${slug}`, { waitUntil: 'load' });
-    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(600);
     // The width the walk claims, witnessed in the page.
     expect(await page.evaluate(() => window.innerWidth), 'the viewport is 320 CSS pixels wide').toBe(320);

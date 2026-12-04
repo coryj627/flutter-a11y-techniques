@@ -111,8 +111,7 @@ Future<List<String>> _open(
   ) {
     errors.add(e.toString().split('\n').first);
   }
-  final shown = MediaQuery.sizeOf(tester.element(find.byType(ExampleScreen)));
-  expect(shown, size, reason: 'the screen is $size');
+  expect(_screenIs(tester, size), isTrue, reason: 'the screen is $size');
   final mq = MediaQuery.of(tester.element(find.byType(ExampleScreen)));
   expect(
     [
@@ -125,6 +124,25 @@ Future<List<String>> _open(
   );
   return errors;
 }
+
+/// The width witness: the example screen's `MediaQuery` size is exactly
+/// [size].
+bool _screenIs(WidgetTester tester, Size size) =>
+    MediaQuery.sizeOf(tester.element(find.byType(ExampleScreen))) == size;
+
+/// The width good-navigation-by-width's `LayoutBuilder` is given: what it
+/// chooses the bar or the rail by.
+double _navigationWidth(WidgetTester tester) => tester
+    .renderObject<RenderBox>(
+      find
+          .descendant(
+            of: find.byType(GoodNavigationByWidth),
+            matching: find.byType(LayoutBuilder),
+          )
+          .first,
+    )
+    .constraints
+    .maxWidth;
 
 /// The example's own widget.
 Finder _example(WidgetTester tester, String slug) {
@@ -424,6 +442,49 @@ void main() {
             expect(data.flagsCollection.isButton, bar, reason: name);
           }
           handle.dispose();
+        },
+      );
+    }
+  });
+
+  // The witnesses can fail. The width witness refuses the neighbouring
+  // width (375, the narrowest iPhone, and 321); the navigation's choice,
+  // by the width its LayoutBuilder is given (the screen less the page's
+  // padding of 16 a side), changes exactly at 600: 599 a bar, 600 a rail.
+  group('the witnesses\' controls', () {
+    testWidgets('the width witness refuses 375 and 321 where 320 is claimed', (
+      tester,
+    ) async {
+      await _open(tester, 'good-wrap', size: const Size(375, 640));
+      expect(_screenIs(tester, const Size(375, 640)), isTrue);
+      expect(_screenIs(tester, _narrow), isFalse);
+      await _open(tester, 'good-wrap', size: const Size(321, 640));
+      expect(_screenIs(tester, _narrow), isFalse);
+      await _open(tester, 'good-wrap');
+      expect(_screenIs(tester, _narrow), isTrue);
+    });
+
+    for (final (screen, given, bar) in [
+      (631.0, 599.0, true),
+      (632.0, 600.0, false),
+    ]) {
+      testWidgets(
+        'good-navigation-by-width given $given: ${bar ? 'a bar' : 'a rail'}',
+        (tester) async {
+          await _open(
+            tester,
+            'good-navigation-by-width',
+            size: Size(screen, 800),
+          );
+          expect(_navigationWidth(tester), given, reason: 'the witness');
+          expect(
+            find.byType(NavigationBar),
+            bar ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.byType(NavigationRail),
+            bar ? findsNothing : findsOneWidget,
+          );
         },
       );
     }

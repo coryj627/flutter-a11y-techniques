@@ -1,7 +1,8 @@
 # Spec: V06 Reflow and adaptive layout
 
-Status: Draft 1 (2026-12-03), written with the build. Wave 5, visual
-preferences. Flutter pin: 3.47.5.
+Status: Draft 2 (2026-12-04), written with the build; the principal's
+decisions of 2026-12-04 recorded (section 5). Wave 5, visual preferences.
+Flutter pin: 3.47.5.
 
 Content reflows to a narrow width, and the text spacing a user sets loses
 nothing. Text size is V05's (Text scaling, built alongside; section 8 says
@@ -38,21 +39,47 @@ parameters; none is a custom solution (section 5).
   simulator for every other worktree. A defect that needs less than 375
   points is not shown on iOS (`bad-extended-rail`'s cut page: section
   7). No iOS setting changes text spacing (V12: null).
-- **Web, limitation**, the engineer's proposal, for the principal to
-  decide (section 5, "Decisions"). 1.4.10 is met: measured at 320 by 640
-  CSS pixels and at 320 by 256 at a device pixel ratio of 4, what a 1280
-  by 1024 window at 400% gives a page. Of the text spacing a user sets,
-  the engine reads all four values and `Text` applies three: the space
-  after paragraphs reaches `MediaQuery` and no framework widget draws it
-  ([FL-560](../flutter-limitations.md#fl-560)); letter and word spacing
-  set in em are applied as the pixels of a 16-pixel font to every text,
-  so a 22-pixel title gets 0.087 em where the user set 0.12
+- **Web, limitation**, the principal's decision of 2026-12-04 (section
+  5, "Decisions"), citing FL-560 and FL-562. 1.4.10 is met: measured at
+  320 by 640 CSS pixels and at 320 by 256 at a device pixel ratio of 4,
+  what a 1280 by 1024 window at 400% gives a page. The measured gap is a
+  user's text spacing override that is not drawn, or is drawn at the
+  wrong size: of the four values the engine reads, `Text` applies three;
+  the space after paragraphs reaches `MediaQuery` and no framework widget
+  draws it ([FL-560](../flutter-limitations.md#fl-560)); letter and word
+  spacing set in em are applied as the pixels of a 16-pixel font to every
+  text, so a 22-pixel title gets 0.087 em where the user set 0.12
   ([FL-562](../flutter-limitations.md#fl-562)). Nothing is lost by
   either, so no example fails 1.4.12 by them; but R6 (section 4), that
   the user's spacing reaches the text, is not met, and no documented
-  parameter makes the framework's widgets meet it. Under the owner's rule
-  of 2026-11-23 that is a limitation, with no good example for R6's
-  paragraph spacing.
+  parameter fills the gap. What was tried, all on the pinned framework:
+  - the framework's text widgets as they are, with the 1.4.12 style sheet
+    added before the app ran and while it ran (Chromium and WebKit in the
+    probe, Chromium in the tree spec): `Text` laid out with the line
+    height, letter and word spacing, and no space after the paragraph;
+    the page as tall as with no sheet (FL-560); the title wider by
+    exactly the pixel figures of a 16-pixel font (FL-562);
+  - a `Text` whose own style set the height, letter and word spacing (to
+    1.0 and 0; probe s4): the overrides still applied, so a style cannot
+    restore the user's em values;
+  - every documented parameter of the text widgets and their styles,
+    read in the source: `Text`, `RichText`, `SelectableText` and
+    `EditableText` apply `MediaQueryData`'s `lineHeightScaleFactorOverride`,
+    `letterSpacingOverride` and `wordSpacingOverride` and nothing else;
+    none reads `paragraphSpacingOverride` (`Text.build` has a TODO for
+    it); `TextStyle` has no paragraph spacing, and its `letterSpacing` and
+    `wordSpacing` are logical pixels, with no em unit; `StrutStyle` and
+    `TextHeightBehavior` change the line box, not the space after a
+    paragraph; the overrides are single numbers in pixels, as the engine
+    measured them on its 16-pixel paragraph, so the font size they were
+    meant for is not passed on.
+  Not tried, and not built: reading
+  `MediaQuery.maybeParagraphSpacingOverrideOf` and adding the space after
+  each paragraph, or scaling the letter and word spacing by each text's
+  size over 16; either would be a mechanism of the app's own, which the
+  framework-widget-first rule does not allow as a good example. Under the
+  owner's rule of 2026-11-23 that is a limitation, with no good example
+  for R6's paragraph spacing.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -185,7 +212,19 @@ checkbox on the web ([FL-561](../flutter-limitations.md#fl-561)).
 
 ### Decisions
 
-None yet. The engineer's questions for the principal are in section 8.
+The principal's, of 2026-12-04, on the engineer's questions:
+
+1. **The web is a limitation**, citing FL-560 and FL-562: a user's text
+   spacing override that is not drawn, or is drawn at the wrong size, is
+   the measured gap, and no documented parameter fills it (section 2
+   says what was tried).
+2. **FL-561** (`Chip` a checkbox on the web) stays recorded where it is,
+   and is handed to the C-series (`Chip`); V06 does nothing more with it.
+3. **FL-563**: `good-navigation-by-width` keeps the framework's
+   `NavigationRail` from 600 wide (framework widget first), with the gap
+   stated on the example's doc so that a reader is not misled; the
+   statuses are unchanged, and the gap is handed to the navigation
+   techniques of wave 8. The bar is not kept at every width.
 
 ### Not built
 
@@ -209,25 +248,34 @@ None yet. The engineer's questions for the principal are in section 8.
 
 ### Every state a test claims, its witness, and its control
 
+Each witness is something other than what is measured, that only the
+claimed state satisfies; its control is the neighbouring state, which
+the witness is shown to refuse.
+
 | State | Layer | Set by | Witness, other than what is measured | Control that shows the witness can fail |
 | --- | --- | --- | --- | --- |
-| A width of 320 (and 1280, 400%) | Widget tests | `tester.view.physicalSize`, a pixel ratio of 1 | The example screen's `MediaQuery.sizeOf` equals the size set | The same test at 1280 reads 1280 |
-| A width of 320 by 640 dp | Android | `wm size 320x640`, `wm density 160` from the test's shell; read first, put back and checked after (`narrow`) | `wm`'s override reads 320x640 and 160, and the device reports a display 320 by 640 pixels | The emulator's own 1080 by 2424 at 420 is what is read before and put back |
-| The simulator's width | iOS | not set (cannot be) | The app's window frame, 402 points, logged by each test | none: the width is the simulator's |
-| 320 by 640, 320 by 256 at 4, 1280 by 800 | Web | Playwright's viewport and scale factor | `window.innerWidth`, `innerHeight` and `devicePixelRatio` read in the page | Each value is asserted, so a viewport not set fails |
+| A width of 320 by 640 (and 1280 by 800) | Widget tests | `tester.view.physicalSize`, a pixel ratio of 1 | The example screen's `MediaQuery` size is exactly the size set (`_screenIs`) | Opened at 375 by 640 and at 321 by 640, the witness refuses 320 |
+| The navigation's form by the width it is given | Widget tests, web | The screen's width | The width the example's `LayoutBuilder` is given (widget tests); the tab list or the rail's buttons (web) | At 599 (a window of 631) a bar, at 600 (632) a rail: the form changes exactly there |
+| A width of 320 by 640 dp | Android | `wm size 320x640`, `wm density 160` from the test's shell; read first, put back and checked after (`narrow`) | `wm`'s overrides read 320x640 and 160, the display reads 320 by 640 pixels and 320 by 640 dp (`screenIs320x640`), and each screenshot measured is 320 by 640 pixels | The predicate refuses 375 and 321 wide, the emulator's own 1080 by 2424 at 420, 320 by 640 pixels at 320 dpi, and the overrides read before the display has changed; the emulator's own size is what is read before and put back |
+| The simulator's width, 402 points | iOS | not set (cannot be): the iPhone 17 here, the iPhone 17 Pro on CI, both 402 | The app's window frame, asserted 402 (`widthIs402`) by every test, and each screenshot measured is the window at its scale, pixel for pixel | The predicate refuses 375, 320, 401.5, 403 and 440 |
+| 320 by 640, 320 by 256 at 4, 1280 by 800 | Web | Playwright's viewport and scale factor | `window.innerWidth` and `innerHeight` exactly the size (`viewportIs`), `devicePixelRatio` exactly the factor, and each screenshot measured the viewport at that ratio, pixel for pixel | The predicate refuses 375, 321 and 641; a ratio not set fails its exact read |
+| A drawn, settled frame in light appearance, before a pixel measure | Android, iOS, web | the app's launch and theme; no appearance is set | Screenshots taken until two in a row are the same (inside the emulator's frame on Android) and the page's colour level with the band is the light page's, #FBF8FF (on iOS within 2 a channel); web also `prefers-color-scheme: dark` false | A screen not drawn yet (black) or another page colour is waited for, then fails with the colour read |
+| No sideways scroll | Web | the layout | The document's scroll width not past its client width, and `scrollX` 0 (`documentSideways`) | A 400-pixel element added to the page makes it true |
+| The row scrolled sideways | Widget tests, Android, iOS, web | A drag, `ACTION_SCROLL_FORWARD`, a swipe, the wheel | The last tag's rectangle moving onto the screen; on the web also a middle tag (`tag-3`) moving left as far as the last did and more than 20, at the same height, the page not moved (Flutter keeps the sideways view's `scrollLeft` at 0, measured, so it is no witness; the first tag is clipped at the view's edge) | Before it, the last tag's rectangle is past the edge |
 | Text spacing on | Widget tests | A `MediaQuery` above the app with the four overrides (as the engine gives them for a 16-pixel root) | The style each paragraph is laid out with: height 1.5, letter spacing 1.92, word spacing 2.56; and `MediaQuery`'s four values at the screen | With no spacing, the same reads show the theme's own style and null overrides |
-| Text spacing on | Web | 1.4.12's style sheet added before the app runs, or while it runs | The style Chromium computes for the engine's measurement paragraph (24, 1.92, 2.56, 32 pixels) | With no sheet it is the engine's own 100 pixels each |
+| Text spacing on | Web | 1.4.12's style sheet added before the app runs, or while it runs | Drawn: the "Example" heading, seven letters, wider than drawn plain by seven letter spacings of 1.92 (within 1.5) and taller (`spacingDrawn`); and what the engine reads, the style Chromium computes for its measurement paragraph (24, 1.92, 2.56, 32 pixels) | With no sheet the engine reads its own 100 pixels each and the heading is as drawn plain; with half the letter and word spacing (and the line height) the witness refuses the heading's width |
+| The space after paragraphs set (FL-560) | Web | The sheet's paragraph rule alone | Drawn by the browser on two markup paragraphs of the test's own, outside the app: 32 pixels between them; and the engine's read of 32 | With the sheet turned off, 0 between them |
 | A destination selected | Widget tests, Android, iOS, web | A tap, a click, or Tab and Enter | The destination's selected flag (`isSelected`, `aria-selected`) and the page line's text | Before the tap, Home is selected and the page is Home's |
-| The row scrolled sideways | Widget tests, Android, iOS, web | A drag, `ACTION_SCROLL_FORWARD`, a swipe, the wheel | The last tag's rectangle moving onto the screen | Before it, the last tag's rectangle is past the edge |
-| VoiceOver on and off | iOS VoiceOver | `XCUIVoiceOverService`, read first and put back (V06VoiceOverState) | The service's own state, read back | Doubles of the service (`V06FakeVoiceOver`) |
-| VoiceOver on the Mac | Web VoiceOver | Guidepup, in V06's state fixture | `pgrep -x VoiceOver` before and after | Doubles of the Mac, in the web tree spec |
+| VoiceOver on and off | iOS VoiceOver | `XCUIVoiceOverService`, read first and put back (V06VoiceOverState) | The service's own state, read back | Doubles of the service (`V06FakeVoiceOver`), each failure asserted by its message |
+| VoiceOver on the Mac | Web VoiceOver | Guidepup, in V06's state fixture | `pgrep -x VoiceOver` before and after, and again after any restart or quit, whatever it said; `killall VoiceOver`'s status 1 alone is nothing to quit, any other status or a timeout fails | Doubles of the Mac and of `killall`, in the web tree spec |
 | TalkBack on | TalkBack | `tool/talkback.py` (shared) | TalkBack in the enabled services | The walk skips unless it is |
 
-No test sets an appearance, a text size, or an animation scale: none is
-claimed, and the examples have nothing that animates but the navigation
-bar's indicator, which no test reads. The Android suite is run once at
-320 by 640 at 160 dpi with the three animation scales at 0, as CI's
-emulator starts, and they are put back and read back after (section 7).
+No test sets an appearance, a text size, or an animation scale. The
+pixel measures assume the light page only through their witness above;
+the examples have nothing that animates but the navigation bar's
+indicator, which no test reads. The Android suite is run once at 320 by
+640 at 160 dpi with the three animation scales at 0, as CI's emulator
+starts, and they are put back and read back after (section 7).
 
 ### The measures
 
@@ -248,9 +296,21 @@ emulator starts, and they are put back and read back after (section 7).
   inside the screen, such as `bad-extended-rail`'s and
   `bad-fixed-height`'s, is measured by the element's size instead), nor
   ink paler than 12 from the page. Every read is checked to lie inside
-  the screenshot, and a read outside throws; each layer has a regression
-  for a band past the bottom and a pixel past the right edge (where flat
-  indexing would wrap into the next row).
+  the screenshot, and a read outside throws; every band, rectangle and
+  frame is refused, never clipped, when it is empty or not wholly inside
+  the screenshot (on iOS a frame in points is compared as floating point
+  before any conversion to Int, so a null, infinite or huge frame such as
+  `CGRect.infinite` is refused, not a trap). Each layer has negative
+  controls past all four edges, for a band (past the top, the bottom,
+  empty, upside down), a rectangle or frame, and a pixel (past the
+  right edge, where flat indexing would wrap into the next row, the
+  left, the top and the bottom); each control asserts the message of the
+  guard that must refuse it, so that losing that guard fails the control
+  even when a later read would also throw. The screenshot's own form is
+  checked: the web's PNG decoder reads 8-bit RGB and RGBA only and throws
+  on any other colour type, bit depth, interlacing, data length or filter
+  type; Android reads an ARGB_8888 bitmap only; iOS an image of 8 bits a
+  channel, 32 a pixel, in an RGB space only.
 - **Element sizes.** An element's rectangle is clipped to the window on
   the web and on Android (probe), so a part past the edge is seen by
   pixels, not by its rectangle. A part cut inside its box is seen by its
@@ -264,11 +324,11 @@ emulator starts, and they are put back and read back after (section 7).
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Good, light and dark: the four guidelines. Every good example at 200% text on 320 by 640: no overflow, no text cut or past the edge, nothing sideways but the table. Each example's nodes after the "Example" heading, in order, with identifiers and labels; the table's table, row, header and cell roles. 1.4.10 at 320 by 640, with 1280 by 800 as the control: `good-wrap` clean, in more rows than when wide; `bad-scroll-row` one sideways scrollable, its last tag past the edge until dragged, in a page that scrolls down, clean when wide; `good-expanded` clean, more than one line; `bad-fixed-width` a `RenderFlex` overflow and the line past the edge, its box 400 wide, clean when wide; `good-scrolling-table` the table's own sideways scrollable only, clean when wide; `good-navigation-by-width` a bar and no rail at 320, a rail and no bar at 1280, clean in both, each destination selecting its page by tap and by Tab and Enter, in both; `bad-extended-rail` the page cut, under 48 wide, the rail 256, clean when wide. 1.4.12: `good-text-spacing` at 320 and 1280 laid out with the spacing (the witness), taller, not cut; `bad-fixed-height` at 1280 (the test font draws each letter as a square, so at 320 the paragraph is five lines and too tall for its box with no spacing at all) whole without the spacing and cut with it; the paragraph spacing reaching `MediaQuery` and changing no height (FL-560) |
-| L3 web | At 320 by 640: each example's identified parts in order with their texts, no checkbox; the table's roles; the bar a tab list of three tabs, Home selected, and at 1280 three buttons; the rail's buttons. 1.4.10 at 320 by 640 and at 320 by 256 at 4 (the example scrolled into view with the wheel first): the document never scrolls sideways; `good-wrap` every tag on the screen, more than one row, no sideways scroll view, no ink at the edge; `bad-scroll-row` one sideways scroll view with room, the last tag past the edge until scrolled with the wheel, one row; `good-expanded` on the screen, more than one line, no ink; `bad-fixed-width` its element clipped to the window, one line, ink at the edge, nothing to scroll; `good-scrolling-table` one sideways scroll view, with the table in it, and the document not; `good-navigation-by-width` tabs side by side under the page, the page over 200 wide, a click selecting its page; `bad-extended-rail` the rail over 200 wide, the page under 48, filling its box or the window. At 1280 by 800, the controls: nothing scrolls sideways, the 400-wide line fits, the rail's page fits its box. Keyboard: Tab reaches Profile and Enter selects it, at 320 and 1280. 1.4.12: the control (no sheet: the engine's own values, both paragraphs two lines); the sheet before the app runs and while it runs: the witness, `good-text-spacing` grows, `bad-fixed-height` stays 41 and is shorter than its lines; FL-560; FL-562. The examples marked for "end of group" are those whose last element is inside a group. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases, on V06's screens); the committed transcript re-judged from its rows (not recorded yet: this test fails until it is) |
+| L3 web | At 320 by 640: each example's identified parts in order with their texts, no checkbox; the table's roles; the bar a tab list of three tabs, Home selected, and at 1280 three buttons; the rail's buttons. 1.4.10 at 320 by 640 and at 320 by 256 at 4 (the example scrolled into view with the wheel first), each size and pixel ratio read back and 375 and 321 refused: the document never scrolls sideways (by construction: Flutter fixes the body to the window with its overflow hidden, asserted; the control widens the document's root); `good-wrap` every tag on the screen, more than one row, no sideways scroll view, no ink at the edge; `bad-scroll-row` one sideways scroll view with room, the last tag past the edge until scrolled with the wheel, a middle tag moving with it, one row; `good-expanded` on the screen, more than one line, no ink; `bad-fixed-width` its element clipped to the window, one line, ink at the edge, nothing to scroll; `good-scrolling-table` one sideways scroll view, with the table in it, and the document not; `good-navigation-by-width` tabs side by side under the page, the page over 200 wide, a click selecting its page; `bad-extended-rail` the rail over 200 wide, the page under 48, filling its box or the window. At 1280 by 800, the controls: nothing scrolls sideways, the 400-wide line fits, the rail's page fits its box. The navigation is a bar at a window of 631 (599 given) and a rail at 632 (600 given). Keyboard: Tab reaches Profile and Enter selects it, at 320 and 1280. 1.4.12: the control (no sheet: the engine's own values, both paragraphs two lines); the sheet before the app runs and while it runs: the rendered witness (the "Example" heading's ink wider by six letter spacings of 1.92 pixels, within 1.5, and its box taller; no sheet and half the spacing refused), `good-text-spacing` grows, `bad-fixed-height` stays 41 and is shorter than its lines; FL-560 (the markup's own paragraphs 32 apart with the sheet, 0 with it disabled, while Flutter's paragraph grows by nothing); FL-562. The edge measure, the PNG decoder (refusing other colour types, depths, interlacing and filters) and the region reads on made-up pixels, refusing past every edge. The examples marked for "end of group" are those whose last element is inside a group. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases, on V06's screens); the committed transcript re-judged from its rows (not recorded yet: this test fails until it is) |
 | L3 Android | At 320 by 640 dp (`narrow`): each example's identified parts, every one reached (scrolling the page, or the sideways scroll view, to it), in order, with their names, none clickable; the destinations, one each, clickable, Home selected. `good-wrap` every tag wholly on the screen, more than one row, no sideways scroll view, no ink at the edge; `bad-scroll-row` one `HorizontalScrollView`, the last tag not wholly on the screen until it is scrolled forward, one row, the page a `ScrollView`; `good-expanded` on the screen, more than one line, no ink; `bad-fixed-width` the line reaching the edge, one line, ink at the edge; `good-scrolling-table` one sideways scroll view, the table's, every cell reached; `good-navigation-by-width` destinations side by side under the page, each selecting its page; `bad-extended-rail` the rail over 200 dp, the page under 48 filling its 240-dp box; the text spacing paragraphs two lines and the same height (no setting). The edge measure on made-up pixels. TalkBack walked at 320 by 640 dp |
 | L3 iOS | At the simulator's width, read: each example's elements after the heading (type, label, identifier). `good-wrap` every tag on the screen, more than one row, no ink; `bad-scroll-row` the last tag past the edge until swiped, one row; `good-expanded` on the screen, more than one line, no ink; `bad-fixed-width` reaching the edge, ink at the edge; `good-scrolling-table` every cell, the description and first header on the screen; `good-navigation-by-width` a bar under the page, each tap selecting its page; `bad-extended-rail` the rail over 200 wide and the page under a third of the width, not cut at 402 (its cut is not shown on iOS); the text spacing paragraphs two lines and the same height. The edge measure on made-up pixels |
 | L4 TalkBack | TalkBack focus on each part and destination in turn, at 320 by 640 dp, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V06WholeUtterances`), which also judges the committed transcript walk by walk |
-| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V06VoiceOverState, V03's copied); every utterance from the top of the screen to its end (V06Walk, V03's copied): the title, description and defect, then exactly the example's stops; an expected utterance of 64 characters or more judged by its first 64, whether the service returns it whole or cut there (the paragraph, V12's rule), refused otherwise; made-up walks for the judge and the collector |
+| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V06VoiceOverState, V03's copied); every utterance from the top of the screen to its end (V06Walk, V03's copied): the title, description and defect, then exactly the example's stops, each judged whole but one: the paragraph (76 characters), at its one stop in `good-text-spacing` and `bad-fixed-height` (`Speech.long`), judged by its first 64 whether the service returns it whole or cut there (V12's rule); a test refuses any other utterance of 64 or more, and mutations show the same 64 characters with other words after them fail at any other stop, a screen stop included; made-up walks for the judge and the collector |
 | L4 VoiceOver web | V03's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v06_vo_walks.js`, `v06_vo_state.js`), with V06's screens and predicted stops, at a viewport of 320 by 640 read in the page before each walk; the transcript re-judged by the tree spec from its rows and its one result line a pass of all 18 browser and example pairs. Not recorded yet |
 
 A layout is drawn, not spoken: the screen-reader layers record that each
@@ -366,16 +426,12 @@ the viewport and scale factor). 500% zoom, which the plan ties to Flutter
   `FittedBox` are text size, V05's. The test font draws each letter as a
   square, so widths at 200% in the widget tests are wider than on a
   device; V06's tags were shortened to fit them.
-- **Questions for the principal**:
-  1. The web as a limitation (FL-560, FL-562), or applies with 1.4.12
-     met because nothing is lost (section 2).
-  2. FL-561 (`Chip` a checkbox on the web) is outside V06's subject; it is
-     recorded here because it was found here. Whether C-series work
-     should take it.
-  3. The navigation's roles change with width (section 7), and on
-     Android and iOS the rail's destinations have no role at all
-     (FL-563, recorded with no workaround: the destinations are built
-     inside the rail). `good-navigation-by-width` keeps the framework's
-     rail from 600 wide (framework widget first); whether it should
-     instead keep the bar at every width until FL-563 is fixed, or the
-     gap go to the navigation techniques of wave 8.
+- **The C-series (`Chip`)**: FL-561, a Material `Chip` is a checkbox on
+  the web, "not checked", even with no action; found here, recorded
+  here, and nothing more done with it in V06 (the principal's decision
+  2).
+- **Wave 8, navigation**: FL-563, a `NavigationRail`'s destinations have
+  no button role on Android and iOS, where a `NavigationBar`'s do (the
+  destinations are built inside the rail; no workaround).
+  `good-navigation-by-width` keeps the framework's rail from 600 wide,
+  with the gap stated on its doc (the principal's decision 3).

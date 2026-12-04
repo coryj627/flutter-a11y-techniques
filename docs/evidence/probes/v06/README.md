@@ -100,7 +100,11 @@ scrollable (its axis and its room to scroll).
   now finds that frame in a band of rows where only the page is drawn and
   measures the two columns inside it; in the last run the good examples
   had no ink there (0 pixels) and `bad-fixed-width` 16, and every test
-  passed. A second run in between, with the frame looked for as one
+  passed. The kept run is the sweep's (12 tests, 1 skipped: the TalkBack
+  walk, which the evidence tool runs): each test reads the screen back as
+  320 by 640 pixels and dp at 160 ("android screen set"), and the edge
+  measure reads a settled screenshot of 320 by 640 whose page is
+  #FBF8FF. A second run in between, with the frame looked for as one
   colour down the whole screen, found no frame (its shade varies) and is
   not kept.
 - **Chip on the web** (`chip_web.spec.js.txt`; log `chip_web_log.txt`):

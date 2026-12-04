@@ -25,8 +25,9 @@ final v06ReflowAdaptiveLayout = Technique(
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'Reflow measured at 320 CSS pixels and at 400% of 1280. Of the text '
-      'spacing a user sets, Flutter applies the line height, letter and word '
-      'spacing, and not the space after paragraphs (FL-560).',
+      'spacing a user sets, Flutter draws no space after paragraphs '
+      '(FL-560), and applies letter and word spacing set in em as the '
+      'pixels of a 16-pixel font, whatever the text\'s size (FL-562).',
     ),
   },
   wcag: const [

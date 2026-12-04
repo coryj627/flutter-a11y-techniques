@@ -211,7 +211,9 @@ extension V06ReflowAdaptiveLayoutUITests {
       let vo = V06FakeVoiceOver(on: false)
       vo.enableThrows = true
       var ran = false
-      XCTAssertThrowsError(try V06VoiceOverState.withOn(vo) { ran = true })
+      XCTAssertThrowsError(try V06VoiceOverState.withOn(vo) { ran = true }) { error in
+        XCTAssertTrue("\(error)".contains("VoiceOver could not be turned on"), "refused for the failed turn on: \(error)")
+      }
       XCTAssertFalse(ran, "the walk is not made")
       XCTAssertFalse(vo.isEnabled)
     }
@@ -226,10 +228,10 @@ extension V06ReflowAdaptiveLayoutUITests {
       XCTAssertFalse(off.isEnabled)
       let stuck = V06FakeVoiceOver(on: true)
       stuck.disableThrows = true
-      XCTAssertNotNil(V06VoiceOverState.restore(stuck, to: false))
+      XCTAssertEqual(V06VoiceOverState.restore(stuck, to: false)?.hasPrefix("VoiceOver not put back off: VoiceOver could not be turned off"), true)
       let wontStart = V06FakeVoiceOver(on: false)
       wontStart.enableThrows = true
-      XCTAssertNotNil(V06VoiceOverState.restore(wontStart, to: true))
+      XCTAssertEqual(V06VoiceOverState.restore(wontStart, to: true)?.hasPrefix("VoiceOver not put back on: VoiceOver could not be turned on"), true)
     }
   }
 
@@ -242,7 +244,9 @@ extension V06ReflowAdaptiveLayoutUITests {
       }
       let stuck = V06FakeVoiceOver(on: true)
       stuck.disableIgnored = true
-      XCTAssertThrowsError(try V06VoiceOverState.set(stuck, on: false), "a baseline that does not take fails")
+      XCTAssertThrowsError(try V06VoiceOverState.set(stuck, on: false), "a baseline that does not take fails") { error in
+        XCTAssertEqual("\(error)", "VoiceOver was told to turn off and is still on")
+      }
     }
   }
 }
