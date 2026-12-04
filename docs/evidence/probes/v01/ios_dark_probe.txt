@@ -1,0 +1,11 @@
+# V01 iOS dark probe (ios_dark_probe.sh.txt), 2026-12-03, iPhone 17 simulator, iOS 27.2, Xcode 27.2, under the device lock
+before: light
+set: dark
+Error: Could not find key 'AppleInterfaceStyle' in domain 'kCFPreferencesAnyApplication'.
+after: light
+# The screenshot taken after `simctl ui booted appearance dark` and a fresh
+# launch of the app (1206 by 2622): the catalog page drawn light, the page
+# pixel #FBF8FF at (6, 1311) and at (6, 2582), the status bar's text black.
+# So on this simulator, before it was shut down and booted again, dark was
+# drawn neither from the host (simctl) nor, in the evidence run the same
+# day, from the test (XCUIDevice.appearance).
