@@ -1339,7 +1339,14 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             try {
                 block()
             } catch (e: IndexOutOfBoundsException) {
-                return
+                // The checks' own errors only: an array read past its end
+                // throws ArrayIndexOutOfBoundsException, which would pass a
+                // check that had been lost; a read past the right edge
+                // throws nothing at all.
+                if (e !is ArrayIndexOutOfBoundsException &&
+                    Regex("is not on the|not wholly on the|: empty|of different sizes|an edge walk of").containsMatchIn(e.message ?: "")
+                ) return
+                throw AssertionError("$what: not the bounds checks' error: $e")
             }
             throw AssertionError("$what: read off the screenshot without throwing")
         }
