@@ -1,0 +1,1218 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.15 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+6 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ad344ea10e37912c9/test/probe/probe_test.dart
+00:00 +0: all fixtures at 1.0
+V05P TEST opened at 1.0
+V05P all overflow A RenderFlex overflowed by 179 pixels on the right.
+V05P all ---- 2026-12-03T19:11:10.010893
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=198.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=214.00 transform=1.00 seen=22.00 top=14.00 "Probe all"
+V05P all w1 fixture 306.00x60.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=true cut=true right=333.00 transform=1.00 seen=14.00 top=205.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=273.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=256.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=227.00 transform=0.78 seen=10.92 top=357.20 "Left at number 12."
+V05P all w5 fixture 306.00x60.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=437.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=559.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=681.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=306.00x31.00 needs=31.00 lines=1 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=789.00 "Total: £24.00"
+V05P all w9 fixture 306.00x60.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=882.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 306.00x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=114.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.00 transform=1.00 seen=14.00 top=1162.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=370.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=511.50 transform=1.00 seen=14.00 top=1162.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1244.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=306.00x48.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=1366.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x124.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=226.00x48.00 needs=48.00 lines=2 exceeded=false cut=false right=309.00 transform=1.00 seen=16.00 top=1484.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=226.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=14.00 top=1532.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1662.00 "Track parcel"
+V05P all m2 box button 217.20x48.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1766.00 "Track parcel"
+V05P all m3 box button 217.20x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=112.00x40.00 needs=40.00 lines=2 exceeded=false cut=false right=163.00 transform=1.00 seen=14.00 top=1860.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=211.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=255.50 transform=1.00 seen=14.00 top=1966.00 "Delivered today"
+V05P all m5 box chip 245.50x48.00
+V05P all m6 fixture 306.00x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=132.00x16.00 needs=16.00 lines=1 exceeded=false cut=false right=175.00 transform=1.00 seen=16.00 top=2082.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=274.00x16.00 needs=48.00 lines=3 exceeded=true cut=true right=317.00 transform=1.00 seen=12.00 top=2122.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=147.25 transform=1.00 seen=12.00 top=2250.00 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=300.25 transform=1.00 seen=12.00 top=2250.00 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=2373.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=2375.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x102.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=151.30x100.00 needs=100.00 lines=5 exceeded=false cut=false right=194.30 transform=1.00 seen=14.00 top=2450.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=313.00 transform=1.00 seen=14.00 top=2490.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=152.85 transform=1.00 seen=14.00 top=2611.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=305.85 transform=1.00 seen=14.00 top=2611.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=154.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=197.00 transform=1.00 seen=22.00 top=2804.00 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x92.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=274.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=317.00 transform=1.00 seen=14.00 top=2910.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3056.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=272.00x12.00 needs=24.00 lines=2 exceeded=true cut=true right=319.00 transform=1.00 seen=12.00 top=3076.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3160.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=272.00x24.00 needs=24.00 lines=2 exceeded=false cut=false right=319.00 transform=1.00 seen=12.00 top=3180.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x49.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=199.08x17.00 needs=17.00 lines=1 exceeded=false cut=false right=246.08 transform=1.00 seen=17.00 top=3270.00 "Track parcel"
+V05P all c3 box button 239.08x49.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=116.13x17.00 needs=17.00 lines=1 exceeded=false cut=false right=238.06 transform=1.00 seen=17.00 top=3378.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=137.66 transform=1.00 seen=10.00 top=3493.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=290.66 transform=1.00 seen=10.00 top=3493.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x31.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=292.00x17.00 needs=17.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=17.00 top=3576.00 "Postcode"
+V05P all c7 fixture 306.00x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c8 fixture 306.00x96.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=156.72x20.00 needs=20.00 lines=1 exceeded=false cut=false right=203.72 transform=1.00 seen=20.00 top=3772.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=232.00x17.00 needs=34.00 lines=2 exceeded=true cut=true right=299.00 transform=1.00 seen=17.00 top=3811.50 "Parcel delivered"
+V05P all c9 fixture 306.00x51.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=306.00x51.00 needs=51.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=17.00 top=3914.00 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:11:10.020560
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=198.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=214.00 transform=1.00 seen=22.00 top=14.00 "Probe all"
+V05P all w1 fixture 306.00x60.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=true cut=true right=333.00 transform=1.00 seen=14.00 top=205.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=273.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=256.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=227.00 transform=0.78 seen=10.92 top=357.20 "Left at number 12."
+V05P all w5 fixture 306.00x60.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=437.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=559.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=681.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=306.00x31.00 needs=31.00 lines=1 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=789.00 "Total: £24.00"
+V05P all w9 fixture 306.00x60.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=882.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 306.00x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=114.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.00 transform=1.00 seen=14.00 top=1162.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=370.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=511.50 transform=1.00 seen=14.00 top=1162.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1244.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=306.00x48.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=1366.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x124.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=226.00x48.00 needs=48.00 lines=2 exceeded=false cut=false right=309.00 transform=1.00 seen=16.00 top=1484.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=226.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=14.00 top=1532.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1662.00 "Track parcel"
+V05P all m2 box button 217.20x48.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1766.00 "Track parcel"
+V05P all m3 box button 217.20x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=112.00x40.00 needs=40.00 lines=2 exceeded=false cut=false right=163.00 transform=1.00 seen=14.00 top=1860.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=211.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=255.50 transform=1.00 seen=14.00 top=1966.00 "Delivered today"
+V05P all m5 box chip 245.50x48.00
+V05P all m6 fixture 306.00x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=132.00x16.00 needs=16.00 lines=1 exceeded=false cut=false right=175.00 transform=1.00 seen=16.00 top=2082.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=274.00x16.00 needs=48.00 lines=3 exceeded=true cut=true right=317.00 transform=1.00 seen=12.00 top=2122.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=147.25 transform=1.00 seen=12.00 top=2250.00 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=300.25 transform=1.00 seen=12.00 top=2250.00 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=2373.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=2375.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x102.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=151.30x100.00 needs=100.00 lines=5 exceeded=false cut=false right=194.30 transform=1.00 seen=14.00 top=2450.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=313.00 transform=1.00 seen=14.00 top=2490.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=152.85 transform=1.00 seen=14.00 top=2611.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=305.85 transform=1.00 seen=14.00 top=2611.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=154.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=197.00 transform=1.00 seen=22.00 top=2804.00 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x92.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=274.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=317.00 transform=1.00 seen=14.00 top=2910.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3056.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=272.00x12.00 needs=24.00 lines=2 exceeded=true cut=true right=319.00 transform=1.00 seen=12.00 top=3076.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3160.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=272.00x24.00 needs=24.00 lines=2 exceeded=false cut=false right=319.00 transform=1.00 seen=12.00 top=3180.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x49.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=199.08x17.00 needs=17.00 lines=1 exceeded=false cut=false right=246.08 transform=1.00 seen=17.00 top=3270.00 "Track parcel"
+V05P all c3 box button 239.08x49.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=116.13x17.00 needs=17.00 lines=1 exceeded=false cut=false right=238.06 transform=1.00 seen=17.00 top=3378.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=137.66 transform=1.00 seen=10.00 top=3493.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=290.66 transform=1.00 seen=10.00 top=3493.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x31.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=292.00x17.00 needs=17.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=17.00 top=3576.00 "Postcode"
+V05P all c7 fixture 306.00x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c8 fixture 306.00x96.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=156.72x20.00 needs=20.00 lines=1 exceeded=false cut=false right=203.72 transform=1.00 seen=20.00 top=3772.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=232.00x17.00 needs=34.00 lines=2 exceeded=true cut=true right=299.00 transform=1.00 seen=17.00 top=3811.50 "Parcel delivered"
+V05P all c9 fixture 306.00x51.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=306.00x51.00 needs=51.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=17.00 top=3914.00 "Left with the neighbour at num"
+00:00 +1: all fixtures at 1.5
+V05P TEST opened at 1.5
+V05P all overflow A RenderFlex overflowed by 417 pixels on the right.
+V05P all ---- 2026-12-03T19:11:10.097182
+V05P all scaler factor=1.50 s12=18.00 s14=21.00 s17=25.50 s22=33.00 s24=36.00 s100=150.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x90.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=21.00 ratio=1.50 box=306.00x90.00 needs=90.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=21.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x30.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=21.00 ratio=1.50 box=306.00x30.00 needs=90.00 lines=3 exceeded=true cut=true right=333.00 transform=1.00 seen=21.00 top=235.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=21.00 ratio=1.50 box=306.00x20.00 needs=90.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=21.00 top=313.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=21.00 ratio=1.50 box=382.50x30.00 needs=30.00 lines=1 exceeded=false cut=false right=227.00 transform=0.52 seen=10.98 top=397.16 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=477.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=617.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=739.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x77.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=21.00 ratio=1.50 box=306.00x77.00 needs=77.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=21.00 top=847.00 "Total: £24.00"
+V05P all w9 fixture 306.00x90.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=21.00 ratio=1.50 box=306.00x90.00 needs=90.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=21.00 top=986.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x36.00
+V05P all w11 icon 0 where=w11 size=36.00x36.00
+V05P all w12 fixture 306.00x30.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=21.00 ratio=1.50 box=170.00x30.00 needs=30.00 lines=1 exceeded=false cut=false right=197.00 transform=1.00 seen=21.00 top=1308.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=21.00 ratio=1.50 box=552.50x30.00 needs=30.00 lines=1 exceeded=false cut=false right=749.50 transform=1.00 seen=21.00 top=1308.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1400.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=21.00 ratio=1.50 box=306.00x48.00 needs=90.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=21.00 top=1522.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x238.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=24.00 ratio=1.50 box=226.00x72.00 needs=72.00 lines=2 exceeded=false cut=false right=309.00 transform=1.00 seen=24.00 top=1640.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=21.00 ratio=1.50 box=226.00x150.00 needs=150.00 lines=5 exceeded=false cut=false right=309.00 transform=1.00 seen=21.00 top=1712.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=21.00 ratio=1.50 box=253.20x30.00 needs=30.00 lines=1 exceeded=false cut=false right=298.20 transform=1.00 seen=21.00 top=1927.00 "Track parcel"
+V05P all m2 box button 289.20x48.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=21.00 ratio=1.50 box=253.20x30.00 needs=30.00 lines=1 exceeded=false cut=false right=298.20 transform=1.00 seen=21.00 top=2031.00 "Track parcel"
+V05P all m3 box button 289.20x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=21.00 ratio=1.50 box=124.00x40.00 needs=90.00 lines=3 exceeded=false cut=true right=169.00 transform=1.00 seen=21.00 top=2130.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=21.00 ratio=1.50 box=276.00x30.00 needs=60.00 lines=2 exceeded=false cut=true right=318.00 transform=1.00 seen=21.00 top=2231.00 "Delivered today"
+V05P all m5 box chip 306.00x48.00
+V05P all m6 fixture 306.00x96.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=24.00 ratio=1.50 box=196.00x24.00 needs=24.00 lines=1 exceeded=false cut=false right=239.00 transform=1.00 seen=24.00 top=2354.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=18.00 ratio=1.50 box=274.00x24.00 needs=72.00 lines=3 exceeded=true cut=true right=317.00 transform=1.00 seen=18.00 top=2404.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=2537.50 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=2537.50 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=2663.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=2665.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=2740.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=2845.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=21.00 ratio=1.50 box=121.00x30.00 needs=60.00 lines=2 exceeded=false cut=true right=164.00 transform=1.00 seen=21.00 top=3036.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=21.00 ratio=1.50 box=121.00x30.00 needs=60.00 lines=2 exceeded=false cut=true right=317.00 transform=1.00 seen=21.00 top=3036.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=3229.50 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x152.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=21.00 ratio=1.50 box=274.00x120.00 needs=120.00 lines=4 exceeded=false cut=false right=317.00 transform=1.00 seen=21.00 top=3340.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=25.50 ratio=1.50 box=272.00x26.00 needs=52.00 lines=2 exceeded=true cut=true right=319.00 transform=1.00 seen=25.50 top=3538.50 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=18.00 ratio=1.50 box=272.00x18.00 needs=54.00 lines=3 exceeded=true cut=true right=319.00 transform=1.00 seen=18.00 top=3567.50 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x109.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=25.50 ratio=1.50 box=272.00x52.00 needs=52.00 lines=2 exceeded=false cut=false right=319.00 transform=1.00 seen=25.50 top=3648.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=18.00 ratio=1.50 box=272.00x54.00 needs=54.00 lines=3 exceeded=false cut=false right=319.00 transform=1.00 seen=18.00 top=3703.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x84.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=25.50 ratio=1.50 box=266.00x52.00 needs=52.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=25.50 top=3821.00 "Track parcel"
+V05P all c3 box button 306.00x84.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=3962.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=103.32x15.00 needs=15.00 lines=1 exceeded=false cut=false right=155.16 transform=1.00 seen=15.00 top=4074.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=103.32x15.00 needs=15.00 lines=1 exceeded=false cut=false right=308.16 transform=1.00 seen=15.00 top=4074.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x40.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=25.50 ratio=1.50 box=292.00x26.00 needs=26.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=25.50 top=4162.00 "Postcode"
+V05P all c7 fixture 306.00x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=173.88 transform=1.00 seen=19.50 top=4259.00 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=173.88 transform=1.00 seen=19.50 top=4259.00 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=324.38 transform=1.00 seen=19.50 top=4259.00 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=324.38 transform=1.00 seen=19.50 top=4259.00 "Account"
+V05P all c8 fixture 306.00x106.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=30.00 ratio=1.50 box=236.72x30.00 needs=30.00 lines=1 exceeded=false cut=false right=283.72 transform=1.00 seen=30.00 top=4367.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=25.50 ratio=1.50 box=232.00x26.00 needs=52.00 lines=2 exceeded=true cut=true right=299.00 transform=1.00 seen=25.50 top=4412.00 "Parcel delivered"
+V05P all c9 fixture 306.00x104.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=25.50 ratio=1.50 box=306.00x104.00 needs=104.00 lines=4 exceeded=false cut=false right=333.00 transform=1.00 seen=25.50 top=4519.00 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:11:10.102092
+V05P all scaler factor=1.50 s12=18.00 s14=21.00 s17=25.50 s22=33.00 s24=36.00 s100=150.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x90.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=21.00 ratio=1.50 box=306.00x90.00 needs=90.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=21.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x30.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=21.00 ratio=1.50 box=306.00x30.00 needs=90.00 lines=3 exceeded=true cut=true right=333.00 transform=1.00 seen=21.00 top=235.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=21.00 ratio=1.50 box=306.00x20.00 needs=90.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=21.00 top=313.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=21.00 ratio=1.50 box=382.50x30.00 needs=30.00 lines=1 exceeded=false cut=false right=227.00 transform=0.52 seen=10.98 top=397.16 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=477.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=617.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=739.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x77.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=21.00 ratio=1.50 box=306.00x77.00 needs=77.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=21.00 top=847.00 "Total: £24.00"
+V05P all w9 fixture 306.00x90.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=21.00 ratio=1.50 box=306.00x90.00 needs=90.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=21.00 top=986.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x36.00
+V05P all w11 icon 0 where=w11 size=36.00x36.00
+V05P all w12 fixture 306.00x30.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=21.00 ratio=1.50 box=170.00x30.00 needs=30.00 lines=1 exceeded=false cut=false right=197.00 transform=1.00 seen=21.00 top=1308.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=21.00 ratio=1.50 box=552.50x30.00 needs=30.00 lines=1 exceeded=false cut=false right=749.50 transform=1.00 seen=21.00 top=1308.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1400.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=21.00 ratio=1.50 box=306.00x48.00 needs=90.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=21.00 top=1522.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x238.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=24.00 ratio=1.50 box=226.00x72.00 needs=72.00 lines=2 exceeded=false cut=false right=309.00 transform=1.00 seen=24.00 top=1640.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=21.00 ratio=1.50 box=226.00x150.00 needs=150.00 lines=5 exceeded=false cut=false right=309.00 transform=1.00 seen=21.00 top=1712.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=21.00 ratio=1.50 box=253.20x30.00 needs=30.00 lines=1 exceeded=false cut=false right=298.20 transform=1.00 seen=21.00 top=1927.00 "Track parcel"
+V05P all m2 box button 289.20x48.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=21.00 ratio=1.50 box=253.20x30.00 needs=30.00 lines=1 exceeded=false cut=false right=298.20 transform=1.00 seen=21.00 top=2031.00 "Track parcel"
+V05P all m3 box button 289.20x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=21.00 ratio=1.50 box=124.00x40.00 needs=90.00 lines=3 exceeded=false cut=true right=169.00 transform=1.00 seen=21.00 top=2130.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=21.00 ratio=1.50 box=276.00x30.00 needs=60.00 lines=2 exceeded=false cut=true right=318.00 transform=1.00 seen=21.00 top=2231.00 "Delivered today"
+V05P all m5 box chip 306.00x48.00
+V05P all m6 fixture 306.00x96.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=24.00 ratio=1.50 box=196.00x24.00 needs=24.00 lines=1 exceeded=false cut=false right=239.00 transform=1.00 seen=24.00 top=2354.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=18.00 ratio=1.50 box=274.00x24.00 needs=72.00 lines=3 exceeded=true cut=true right=317.00 transform=1.00 seen=18.00 top=2404.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=2537.50 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=2537.50 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=2663.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=2665.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=2740.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=2845.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=21.00 ratio=1.50 box=121.00x30.00 needs=60.00 lines=2 exceeded=false cut=true right=164.00 transform=1.00 seen=21.00 top=3036.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=21.00 ratio=1.50 box=121.00x30.00 needs=60.00 lines=2 exceeded=false cut=true right=317.00 transform=1.00 seen=21.00 top=3036.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=3229.50 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x152.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=21.00 ratio=1.50 box=274.00x120.00 needs=120.00 lines=4 exceeded=false cut=false right=317.00 transform=1.00 seen=21.00 top=3340.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=25.50 ratio=1.50 box=272.00x26.00 needs=52.00 lines=2 exceeded=true cut=true right=319.00 transform=1.00 seen=25.50 top=3538.50 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=18.00 ratio=1.50 box=272.00x18.00 needs=54.00 lines=3 exceeded=true cut=true right=319.00 transform=1.00 seen=18.00 top=3567.50 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x109.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=25.50 ratio=1.50 box=272.00x52.00 needs=52.00 lines=2 exceeded=false cut=false right=319.00 transform=1.00 seen=25.50 top=3648.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=18.00 ratio=1.50 box=272.00x54.00 needs=54.00 lines=3 exceeded=false cut=false right=319.00 transform=1.00 seen=18.00 top=3703.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x84.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=25.50 ratio=1.50 box=266.00x52.00 needs=52.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=25.50 top=3821.00 "Track parcel"
+V05P all c3 box button 306.00x84.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=3962.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=103.32x15.00 needs=15.00 lines=1 exceeded=false cut=false right=155.16 transform=1.00 seen=15.00 top=4074.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=103.32x15.00 needs=15.00 lines=1 exceeded=false cut=false right=308.16 transform=1.00 seen=15.00 top=4074.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x40.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=25.50 ratio=1.50 box=292.00x26.00 needs=26.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=25.50 top=4162.00 "Postcode"
+V05P all c7 fixture 306.00x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=173.88 transform=1.00 seen=19.50 top=4259.00 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=173.88 transform=1.00 seen=19.50 top=4259.00 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=324.38 transform=1.00 seen=19.50 top=4259.00 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=19.50 ratio=1.50 box=138.25x28.00 needs=28.00 lines=1 exceeded=false cut=false right=324.38 transform=1.00 seen=19.50 top=4259.00 "Account"
+V05P all c8 fixture 306.00x106.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=30.00 ratio=1.50 box=236.72x30.00 needs=30.00 lines=1 exceeded=false cut=false right=283.72 transform=1.00 seen=30.00 top=4367.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=25.50 ratio=1.50 box=232.00x26.00 needs=52.00 lines=2 exceeded=true cut=true right=299.00 transform=1.00 seen=25.50 top=4412.00 "Parcel delivered"
+V05P all c9 fixture 306.00x104.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=25.50 ratio=1.50 box=306.00x104.00 needs=104.00 lines=4 exceeded=false cut=false right=333.00 transform=1.00 seen=25.50 top=4519.00 "Left with the neighbour at num"
+00:00 +2: all fixtures at 2.0
+V05P TEST opened at 2.0
+V05P all overflow A RenderFlex overflowed by 655 pixels on the right.
+V05P all ---- 2026-12-03T19:11:10.164440
+V05P all scaler factor=2.00 s12=24.00 s14=28.00 s17=34.00 s22=44.00 s24=48.00 s100=200.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x200.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=28.00 ratio=2.00 box=306.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x40.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=28.00 ratio=2.00 box=306.00x40.00 needs=200.00 lines=5 exceeded=true cut=true right=333.00 transform=1.00 seen=28.00 top=345.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=28.00 ratio=2.00 box=306.00x20.00 needs=200.00 lines=5 exceeded=false cut=true right=333.00 transform=1.00 seen=28.00 top=433.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=28.00 ratio=2.00 box=508.50x40.00 needs=40.00 lines=1 exceeded=false cut=false right=227.00 transform=0.39 seen=11.01 top=517.13 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=597.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=737.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=859.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x103.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=28.00 ratio=2.00 box=306.00x103.00 needs=103.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=967.00 "Total: £24.00"
+V05P all w9 fixture 306.00x200.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=28.00 ratio=2.00 box=306.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=1132.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x48.00
+V05P all w11 icon 0 where=w11 size=48.00x48.00
+V05P all w12 fixture 306.00x40.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=28.00 ratio=2.00 box=226.00x40.00 needs=40.00 lines=1 exceeded=false cut=false right=253.00 transform=1.00 seen=28.00 top=1576.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=28.00 ratio=2.00 box=734.50x40.00 needs=40.00 lines=1 exceeded=false cut=false right=987.50 transform=1.00 seen=28.00 top=1576.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1678.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=28.00 ratio=2.00 box=306.00x48.00 needs=200.00 lines=5 exceeded=false cut=true right=333.00 transform=1.00 seen=28.00 top=1800.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x400.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=32.00 ratio=2.00 box=226.00x144.00 needs=144.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=32.00 top=1918.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=28.00 ratio=2.00 box=226.00x240.00 needs=240.00 lines=6 exceeded=false cut=false right=309.00 transform=1.00 seen=28.00 top=2062.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x80.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=28.00 ratio=2.00 box=282.00x80.00 needs=80.00 lines=2 exceeded=false cut=false right=321.00 transform=1.00 seen=28.00 top=2358.00 "Track parcel"
+V05P all m2 box button 306.00x80.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=28.00 ratio=2.00 box=282.00x36.00 needs=80.00 lines=2 exceeded=false cut=true right=321.00 transform=1.00 seen=28.00 top=2500.00 "Track parcel"
+V05P all m3 box button 306.00x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=28.00 ratio=2.00 box=136.00x40.00 needs=120.00 lines=3 exceeded=false cut=true right=175.00 transform=1.00 seen=28.00 top=2602.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x58.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=28.00 ratio=2.00 box=280.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=320.00 transform=1.00 seen=28.00 top=2703.00 "Delivered today"
+V05P all m5 box chip 306.00x58.00
+V05P all m6 fixture 306.00x116.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=32.00 ratio=2.00 box=260.00x32.00 needs=32.00 lines=1 exceeded=false cut=false right=303.00 transform=1.00 seen=32.00 top=2838.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 box=274.00x32.00 needs=160.00 lines=5 exceeded=true cut=true right=317.00 transform=1.00 seen=24.00 top=2898.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=3039.50 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=3039.50 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=3165.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=3167.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=3242.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=3347.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=28.00 ratio=2.00 box=121.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=164.00 transform=1.00 seen=28.00 top=3533.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=28.00 ratio=2.00 box=121.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=317.00 transform=1.00 seen=28.00 top=3533.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=3731.50 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x232.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=28.00 ratio=2.00 box=274.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=317.00 transform=1.00 seen=28.00 top=3842.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x61.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=34.00 ratio=2.00 box=272.00x34.00 needs=102.00 lines=3 exceeded=true cut=true right=319.00 transform=1.00 seen=34.00 top=4120.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 box=272.00x24.00 needs=120.00 lines=5 exceeded=true cut=true right=319.00 transform=1.00 seen=24.00 top=4157.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x201.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=34.00 ratio=2.00 box=272.00x102.00 needs=102.00 lines=3 exceeded=false cut=false right=319.00 transform=1.00 seen=34.00 top=4243.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 box=272.00x96.00 needs=120.00 lines=5 exceeded=true cut=true right=319.00 transform=1.00 seen=24.00 top=4348.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x100.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=34.00 ratio=2.00 box=266.00x68.00 needs=68.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=34.00 top=4508.00 "Track parcel"
+V05P all c3 box button 306.00x100.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=4665.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x26.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=138.32x20.00 needs=20.00 lines=1 exceeded=false cut=false right=172.66 transform=1.00 seen=20.00 top=4772.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x26.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=138.32x20.00 needs=20.00 lines=1 exceeded=false cut=false right=325.66 transform=1.00 seen=20.00 top=4772.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x48.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=34.00 ratio=2.00 box=292.00x34.00 needs=34.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=34.00 top=4865.00 "Postcode"
+V05P all c7 fixture 306.00x41.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=179.50 transform=1.00 seen=26.00 top=4970.00 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=179.50 transform=1.00 seen=26.00 top=4970.00 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=330.00 transform=1.00 seen=26.00 top=4970.00 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=330.00 transform=1.00 seen=26.00 top=4970.00 "Account"
+V05P all c8 fixture 306.00x156.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=40.00 ratio=2.00 box=266.00x80.00 needs=80.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=40.00 top=5087.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=34.00 ratio=2.00 box=232.00x34.00 needs=102.00 lines=3 exceeded=true cut=true right=299.00 transform=1.00 seen=34.00 top=5178.00 "Parcel delivered"
+V05P all c9 fixture 306.00x170.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=34.00 ratio=2.00 box=306.00x170.00 needs=170.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=34.00 top=5289.00 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:11:10.169155
+V05P all scaler factor=2.00 s12=24.00 s14=28.00 s17=34.00 s22=44.00 s24=48.00 s100=200.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x200.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=28.00 ratio=2.00 box=306.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x40.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=28.00 ratio=2.00 box=306.00x40.00 needs=200.00 lines=5 exceeded=true cut=true right=333.00 transform=1.00 seen=28.00 top=345.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=28.00 ratio=2.00 box=306.00x20.00 needs=200.00 lines=5 exceeded=false cut=true right=333.00 transform=1.00 seen=28.00 top=433.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=28.00 ratio=2.00 box=508.50x40.00 needs=40.00 lines=1 exceeded=false cut=false right=227.00 transform=0.39 seen=11.01 top=517.13 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=597.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=737.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=859.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x103.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=28.00 ratio=2.00 box=306.00x103.00 needs=103.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=967.00 "Total: £24.00"
+V05P all w9 fixture 306.00x200.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=28.00 ratio=2.00 box=306.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=1132.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x48.00
+V05P all w11 icon 0 where=w11 size=48.00x48.00
+V05P all w12 fixture 306.00x40.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=28.00 ratio=2.00 box=226.00x40.00 needs=40.00 lines=1 exceeded=false cut=false right=253.00 transform=1.00 seen=28.00 top=1576.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=28.00 ratio=2.00 box=734.50x40.00 needs=40.00 lines=1 exceeded=false cut=false right=987.50 transform=1.00 seen=28.00 top=1576.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1678.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=28.00 ratio=2.00 box=306.00x48.00 needs=200.00 lines=5 exceeded=false cut=true right=333.00 transform=1.00 seen=28.00 top=1800.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x400.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=32.00 ratio=2.00 box=226.00x144.00 needs=144.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=32.00 top=1918.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=28.00 ratio=2.00 box=226.00x240.00 needs=240.00 lines=6 exceeded=false cut=false right=309.00 transform=1.00 seen=28.00 top=2062.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x80.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=28.00 ratio=2.00 box=282.00x80.00 needs=80.00 lines=2 exceeded=false cut=false right=321.00 transform=1.00 seen=28.00 top=2358.00 "Track parcel"
+V05P all m2 box button 306.00x80.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=28.00 ratio=2.00 box=282.00x36.00 needs=80.00 lines=2 exceeded=false cut=true right=321.00 transform=1.00 seen=28.00 top=2500.00 "Track parcel"
+V05P all m3 box button 306.00x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=28.00 ratio=2.00 box=136.00x40.00 needs=120.00 lines=3 exceeded=false cut=true right=175.00 transform=1.00 seen=28.00 top=2602.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x58.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=28.00 ratio=2.00 box=280.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=320.00 transform=1.00 seen=28.00 top=2703.00 "Delivered today"
+V05P all m5 box chip 306.00x58.00
+V05P all m6 fixture 306.00x116.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=32.00 ratio=2.00 box=260.00x32.00 needs=32.00 lines=1 exceeded=false cut=false right=303.00 transform=1.00 seen=32.00 top=2838.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 box=274.00x32.00 needs=160.00 lines=5 exceeded=true cut=true right=317.00 transform=1.00 seen=24.00 top=2898.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=3039.50 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=3039.50 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=3165.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=3167.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=3242.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=3347.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=28.00 ratio=2.00 box=121.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=164.00 transform=1.00 seen=28.00 top=3533.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=28.00 ratio=2.00 box=121.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=317.00 transform=1.00 seen=28.00 top=3533.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=3731.50 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x232.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=28.00 ratio=2.00 box=274.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=317.00 transform=1.00 seen=28.00 top=3842.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x61.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=34.00 ratio=2.00 box=272.00x34.00 needs=102.00 lines=3 exceeded=true cut=true right=319.00 transform=1.00 seen=34.00 top=4120.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 box=272.00x24.00 needs=120.00 lines=5 exceeded=true cut=true right=319.00 transform=1.00 seen=24.00 top=4157.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x201.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=34.00 ratio=2.00 box=272.00x102.00 needs=102.00 lines=3 exceeded=false cut=false right=319.00 transform=1.00 seen=34.00 top=4243.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 box=272.00x96.00 needs=120.00 lines=5 exceeded=true cut=true right=319.00 transform=1.00 seen=24.00 top=4348.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x100.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=34.00 ratio=2.00 box=266.00x68.00 needs=68.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=34.00 top=4508.00 "Track parcel"
+V05P all c3 box button 306.00x100.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=4665.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x26.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=138.32x20.00 needs=20.00 lines=1 exceeded=false cut=false right=172.66 transform=1.00 seen=20.00 top=4772.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x26.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=138.32x20.00 needs=20.00 lines=1 exceeded=false cut=false right=325.66 transform=1.00 seen=20.00 top=4772.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x48.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=34.00 ratio=2.00 box=292.00x34.00 needs=34.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=34.00 top=4865.00 "Postcode"
+V05P all c7 fixture 306.00x41.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=179.50 transform=1.00 seen=26.00 top=4970.00 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=179.50 transform=1.00 seen=26.00 top=4970.00 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=330.00 transform=1.00 seen=26.00 top=4970.00 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=330.00 transform=1.00 seen=26.00 top=4970.00 "Account"
+V05P all c8 fixture 306.00x156.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=40.00 ratio=2.00 box=266.00x80.00 needs=80.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=40.00 top=5087.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=34.00 ratio=2.00 box=232.00x34.00 needs=102.00 lines=3 exceeded=true cut=true right=299.00 transform=1.00 seen=34.00 top=5178.00 "Parcel delivered"
+V05P all c9 fixture 306.00x170.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=34.00 ratio=2.00 box=306.00x170.00 needs=170.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=34.00 top=5289.00 "Left with the neighbour at num"
+00:00 +3: all fixtures at 3.12
+V05P TEST opened at 3.12
+V05P all overflow A RenderFlex overflowed by 1188 pixels on the right.
+V05P all overflow A RenderFlex overflowed by 16 pixels on the bottom.
+V05P all overflow A RenderFlex overflowed by 16 pixels on the bottom.
+V05P all ---- 2026-12-03T19:11:10.233546
+V05P all scaler factor=3.12 s12=37.44 s14=43.68 s17=53.04 s22=68.64 s24=74.88 s100=312.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x434.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=43.68 ratio=3.12 box=306.00x434.00 needs=434.00 lines=7 exceeded=false cut=false right=333.00 transform=1.00 seen=43.68 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x62.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=43.68 ratio=3.12 box=306.00x62.00 needs=434.00 lines=7 exceeded=true cut=true right=333.00 transform=1.00 seen=43.68 top=579.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=43.68 ratio=3.12 box=306.00x20.00 needs=434.00 lines=7 exceeded=false cut=true right=333.00 transform=1.00 seen=43.68 top=689.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=43.68 ratio=3.12 box=790.74x62.00 needs=62.00 lines=1 exceeded=false cut=false right=227.00 transform=0.25 seen=11.05 top=773.16 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=853.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=993.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1115.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x258.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=43.68 ratio=3.12 box=306.00x258.00 needs=258.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=43.68 top=1223.00 "Total: £24.00"
+V05P all w9 fixture 306.00x434.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=43.68 ratio=3.12 box=306.00x434.00 needs=434.00 lines=7 exceeded=false cut=false right=333.00 transform=1.00 seen=43.68 top=1543.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x74.88
+V05P all w11 icon 0 where=w11 size=74.88x74.88
+V05P all w12 fixture 306.00x62.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=43.68 ratio=3.12 box=351.44x62.00 needs=62.00 lines=1 exceeded=false cut=false right=378.44 transform=1.00 seen=43.68 top=2247.88 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=43.68 ratio=3.12 box=1142.18x62.00 needs=62.00 lines=1 exceeded=false cut=false right=1520.62 transform=1.00 seen=43.68 top=2247.88 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=2371.88 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=43.68 ratio=3.12 box=306.00x48.00 needs=434.00 lines=7 exceeded=false cut=true right=333.00 transform=1.00 seen=43.68 top=2493.88 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x887.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=49.92 ratio=3.12 box=226.00x375.00 needs=375.00 lines=5 exceeded=false cut=false right=309.00 transform=1.00 seen=49.92 top=2611.88 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=43.68 ratio=3.12 box=226.00x496.00 needs=496.00 lines=8 exceeded=false cut=false right=309.00 transform=1.00 seen=43.68 top=2986.88 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x124.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=43.68 ratio=3.12 box=294.00x124.00 needs=124.00 lines=2 exceeded=false cut=false right=327.00 transform=1.00 seen=43.68 top=3538.88 "Track parcel"
+V05P all m2 box button 306.00x124.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=43.68 ratio=3.12 box=294.00x36.00 needs=124.00 lines=2 exceeded=false cut=true right=327.00 transform=1.00 seen=43.68 top=3724.88 "Track parcel"
+V05P all m3 box button 306.00x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=43.68 ratio=3.12 box=148.00x40.00 needs=248.00 lines=4 exceeded=false cut=true right=181.00 transform=1.00 seen=43.68 top=3826.88 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x80.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=43.68 ratio=3.12 box=280.00x62.00 needs=186.00 lines=3 exceeded=false cut=true right=320.00 transform=1.00 seen=43.68 top=3927.88 "Delivered today"
+V05P all m5 box chip 306.00x80.00
+V05P all m6 fixture 306.00x161.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=49.92 ratio=3.12 box=274.00x50.00 needs=100.00 lines=2 exceeded=true cut=true right=317.00 transform=1.00 seen=49.92 top=4089.38 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=37.44 ratio=3.12 box=274.00x50.00 needs=350.00 lines=7 exceeded=true cut=true right=317.00 transform=1.00 seen=37.44 top=4171.88 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=4331.38 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=4331.38 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=4456.88 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=4459.74 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=4533.88 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=4638.88 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=43.68 ratio=3.12 box=121.00x46.00 needs=248.00 lines=4 exceeded=false cut=true right=164.00 transform=1.00 seen=43.68 top=4821.88 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=43.68 ratio=3.12 box=121.00x46.00 needs=248.00 lines=4 exceeded=false cut=true right=317.00 transform=1.00 seen=43.68 top=4821.88 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=5023.38 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x466.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=43.68 ratio=3.12 box=274.00x434.00 needs=434.00 lines=7 exceeded=false cut=false right=317.00 transform=1.00 seen=43.68 top=5133.88 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x93.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=53.04 ratio=3.12 box=272.00x53.00 needs=212.00 lines=4 exceeded=true cut=true right=319.00 transform=1.00 seen=53.04 top=5645.88 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=37.44 ratio=3.12 box=272.00x37.00 needs=259.00 lines=7 exceeded=true cut=true right=319.00 transform=1.00 seen=37.44 top=5701.88 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x363.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=53.04 ratio=3.12 box=272.00x212.00 needs=212.00 lines=4 exceeded=false cut=false right=319.00 transform=1.00 seen=53.04 top=5800.88 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=37.44 ratio=3.12 box=272.00x148.00 needs=259.00 lines=7 exceeded=true cut=true right=319.00 transform=1.00 seen=37.44 top=6015.88 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x191.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=53.04 ratio=3.12 box=266.00x159.00 needs=159.00 lines=3 exceeded=false cut=false right=313.00 transform=1.00 seen=53.04 top=6227.88 "Track parcel"
+V05P all c3 box button 306.00x191.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=6476.38 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x0.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=31.20 ratio=3.12 box=153.00x62.00 needs=62.00 lines=2 exceeded=false cut=false right=180.00 transform=1.00 seen=31.20 top=6556.88 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x0.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=31.20 ratio=3.12 box=153.00x62.00 needs=62.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=31.20 top=6556.88 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x67.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=53.04 ratio=3.12 box=292.00x53.00 needs=106.00 lines=2 exceeded=true cut=true right=326.00 transform=1.00 seen=53.04 top=6675.88 "Postcode"
+V05P all c7 fixture 306.00x62.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=179.50 transform=1.00 seen=40.56 top=6799.88 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=179.50 transform=1.00 seen=40.56 top=6799.88 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=330.00 transform=1.00 seen=40.56 top=6799.88 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=330.00 transform=1.00 seen=40.56 top=6799.88 "Account"
+V05P all c8 fixture 306.00x209.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=62.40 ratio=3.12 box=266.00x124.00 needs=124.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=62.40 top=6937.88 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=53.04 ratio=3.12 box=232.00x53.00 needs=265.00 lines=5 exceeded=true cut=true right=299.00 transform=1.00 seen=53.04 top=7067.88 "Parcel delivered"
+V05P all c9 fixture 306.00x424.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=53.04 ratio=3.12 box=306.00x424.00 needs=424.00 lines=8 exceeded=false cut=false right=333.00 transform=1.00 seen=53.04 top=7192.88 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:11:10.238171
+V05P all scaler factor=3.12 s12=37.44 s14=43.68 s17=53.04 s22=68.64 s24=74.88 s100=312.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x434.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=43.68 ratio=3.12 box=306.00x434.00 needs=434.00 lines=7 exceeded=false cut=false right=333.00 transform=1.00 seen=43.68 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x62.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=43.68 ratio=3.12 box=306.00x62.00 needs=434.00 lines=7 exceeded=true cut=true right=333.00 transform=1.00 seen=43.68 top=579.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=43.68 ratio=3.12 box=306.00x20.00 needs=434.00 lines=7 exceeded=false cut=true right=333.00 transform=1.00 seen=43.68 top=689.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=43.68 ratio=3.12 box=790.74x62.00 needs=62.00 lines=1 exceeded=false cut=false right=227.00 transform=0.25 seen=11.05 top=773.16 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=853.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=993.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1115.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x258.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=43.68 ratio=3.12 box=306.00x258.00 needs=258.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=43.68 top=1223.00 "Total: £24.00"
+V05P all w9 fixture 306.00x434.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=43.68 ratio=3.12 box=306.00x434.00 needs=434.00 lines=7 exceeded=false cut=false right=333.00 transform=1.00 seen=43.68 top=1543.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x74.88
+V05P all w11 icon 0 where=w11 size=74.88x74.88
+V05P all w12 fixture 306.00x62.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=43.68 ratio=3.12 box=351.44x62.00 needs=62.00 lines=1 exceeded=false cut=false right=378.44 transform=1.00 seen=43.68 top=2247.88 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=43.68 ratio=3.12 box=1142.18x62.00 needs=62.00 lines=1 exceeded=false cut=false right=1520.62 transform=1.00 seen=43.68 top=2247.88 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=2371.88 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=43.68 ratio=3.12 box=306.00x48.00 needs=434.00 lines=7 exceeded=false cut=true right=333.00 transform=1.00 seen=43.68 top=2493.88 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x887.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=49.92 ratio=3.12 box=226.00x375.00 needs=375.00 lines=5 exceeded=false cut=false right=309.00 transform=1.00 seen=49.92 top=2611.88 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=43.68 ratio=3.12 box=226.00x496.00 needs=496.00 lines=8 exceeded=false cut=false right=309.00 transform=1.00 seen=43.68 top=2986.88 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x124.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=43.68 ratio=3.12 box=294.00x124.00 needs=124.00 lines=2 exceeded=false cut=false right=327.00 transform=1.00 seen=43.68 top=3538.88 "Track parcel"
+V05P all m2 box button 306.00x124.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=43.68 ratio=3.12 box=294.00x36.00 needs=124.00 lines=2 exceeded=false cut=true right=327.00 transform=1.00 seen=43.68 top=3724.88 "Track parcel"
+V05P all m3 box button 306.00x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=43.68 ratio=3.12 box=148.00x40.00 needs=248.00 lines=4 exceeded=false cut=true right=181.00 transform=1.00 seen=43.68 top=3826.88 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x80.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=43.68 ratio=3.12 box=280.00x62.00 needs=186.00 lines=3 exceeded=false cut=true right=320.00 transform=1.00 seen=43.68 top=3927.88 "Delivered today"
+V05P all m5 box chip 306.00x80.00
+V05P all m6 fixture 306.00x161.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=49.92 ratio=3.12 box=274.00x50.00 needs=100.00 lines=2 exceeded=true cut=true right=317.00 transform=1.00 seen=49.92 top=4089.38 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=37.44 ratio=3.12 box=274.00x50.00 needs=350.00 lines=7 exceeded=true cut=true right=317.00 transform=1.00 seen=37.44 top=4171.88 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=4331.38 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=4331.38 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=4456.88 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=4459.74 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=4533.88 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=4638.88 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=43.68 ratio=3.12 box=121.00x46.00 needs=248.00 lines=4 exceeded=false cut=true right=164.00 transform=1.00 seen=43.68 top=4821.88 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=43.68 ratio=3.12 box=121.00x46.00 needs=248.00 lines=4 exceeded=false cut=true right=317.00 transform=1.00 seen=43.68 top=4821.88 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=5023.38 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x466.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=43.68 ratio=3.12 box=274.00x434.00 needs=434.00 lines=7 exceeded=false cut=false right=317.00 transform=1.00 seen=43.68 top=5133.88 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x93.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=53.04 ratio=3.12 box=272.00x53.00 needs=212.00 lines=4 exceeded=true cut=true right=319.00 transform=1.00 seen=53.04 top=5645.88 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=37.44 ratio=3.12 box=272.00x37.00 needs=259.00 lines=7 exceeded=true cut=true right=319.00 transform=1.00 seen=37.44 top=5701.88 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x363.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=53.04 ratio=3.12 box=272.00x212.00 needs=212.00 lines=4 exceeded=false cut=false right=319.00 transform=1.00 seen=53.04 top=5800.88 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=37.44 ratio=3.12 box=272.00x148.00 needs=259.00 lines=7 exceeded=true cut=true right=319.00 transform=1.00 seen=37.44 top=6015.88 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x191.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=53.04 ratio=3.12 box=266.00x159.00 needs=159.00 lines=3 exceeded=false cut=false right=313.00 transform=1.00 seen=53.04 top=6227.88 "Track parcel"
+V05P all c3 box button 306.00x191.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=6476.38 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x0.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=31.20 ratio=3.12 box=153.00x62.00 needs=62.00 lines=2 exceeded=false cut=false right=180.00 transform=1.00 seen=31.20 top=6556.88 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x0.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=31.20 ratio=3.12 box=153.00x62.00 needs=62.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=31.20 top=6556.88 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x67.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=53.04 ratio=3.12 box=292.00x53.00 needs=106.00 lines=2 exceeded=true cut=true right=326.00 transform=1.00 seen=53.04 top=6675.88 "Postcode"
+V05P all c7 fixture 306.00x62.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=179.50 transform=1.00 seen=40.56 top=6799.88 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=179.50 transform=1.00 seen=40.56 top=6799.88 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=330.00 transform=1.00 seen=40.56 top=6799.88 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=40.56 ratio=3.12 box=149.50x58.00 needs=174.00 lines=3 exceeded=false cut=true right=330.00 transform=1.00 seen=40.56 top=6799.88 "Account"
+V05P all c8 fixture 306.00x209.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=62.40 ratio=3.12 box=266.00x124.00 needs=124.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=62.40 top=6937.88 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=53.04 ratio=3.12 box=232.00x53.00 needs=265.00 lines=5 exceeded=true cut=true right=299.00 transform=1.00 seen=53.04 top=7067.88 "Parcel delivered"
+V05P all c9 fixture 306.00x424.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=53.04 ratio=3.12 box=306.00x424.00 needs=424.00 lines=8 exceeded=false cut=false right=333.00 transform=1.00 seen=53.04 top=7192.88 "Left with the neighbour at num"
+00:00 +4: all fixtures, 1 then 2 while open
+V05P TEST opened at 1.0, changed to 2.0
+V05P all overflow A RenderFlex overflowed by 179 pixels on the right.
+V05P all ---- 2026-12-03T19:11:10.293819
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=198.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=214.00 transform=1.00 seen=22.00 top=14.00 "Probe all"
+V05P all w1 fixture 306.00x60.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=true cut=true right=333.00 transform=1.00 seen=14.00 top=205.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=273.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=256.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=227.00 transform=0.78 seen=10.92 top=357.20 "Left at number 12."
+V05P all w5 fixture 306.00x60.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=437.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=559.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=681.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=306.00x31.00 needs=31.00 lines=1 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=789.00 "Total: £24.00"
+V05P all w9 fixture 306.00x60.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=882.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 306.00x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=114.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.00 transform=1.00 seen=14.00 top=1162.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=370.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=511.50 transform=1.00 seen=14.00 top=1162.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1244.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=306.00x48.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=1366.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x124.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=226.00x48.00 needs=48.00 lines=2 exceeded=false cut=false right=309.00 transform=1.00 seen=16.00 top=1484.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=226.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=14.00 top=1532.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1662.00 "Track parcel"
+V05P all m2 box button 217.20x48.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1766.00 "Track parcel"
+V05P all m3 box button 217.20x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=112.00x40.00 needs=40.00 lines=2 exceeded=false cut=false right=163.00 transform=1.00 seen=14.00 top=1860.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=211.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=255.50 transform=1.00 seen=14.00 top=1966.00 "Delivered today"
+V05P all m5 box chip 245.50x48.00
+V05P all m6 fixture 306.00x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=132.00x16.00 needs=16.00 lines=1 exceeded=false cut=false right=175.00 transform=1.00 seen=16.00 top=2082.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=274.00x16.00 needs=48.00 lines=3 exceeded=true cut=true right=317.00 transform=1.00 seen=12.00 top=2122.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=147.25 transform=1.00 seen=12.00 top=2250.00 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=300.25 transform=1.00 seen=12.00 top=2250.00 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=2373.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=2375.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x102.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=151.30x100.00 needs=100.00 lines=5 exceeded=false cut=false right=194.30 transform=1.00 seen=14.00 top=2450.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=313.00 transform=1.00 seen=14.00 top=2490.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=152.85 transform=1.00 seen=14.00 top=2611.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=305.85 transform=1.00 seen=14.00 top=2611.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=154.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=197.00 transform=1.00 seen=22.00 top=2804.00 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x92.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=274.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=317.00 transform=1.00 seen=14.00 top=2910.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3056.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=272.00x12.00 needs=24.00 lines=2 exceeded=true cut=true right=319.00 transform=1.00 seen=12.00 top=3076.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3160.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=272.00x24.00 needs=24.00 lines=2 exceeded=false cut=false right=319.00 transform=1.00 seen=12.00 top=3180.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x49.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=199.08x17.00 needs=17.00 lines=1 exceeded=false cut=false right=246.08 transform=1.00 seen=17.00 top=3270.00 "Track parcel"
+V05P all c3 box button 239.08x49.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=116.13x17.00 needs=17.00 lines=1 exceeded=false cut=false right=238.06 transform=1.00 seen=17.00 top=3378.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=137.66 transform=1.00 seen=10.00 top=3493.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=290.66 transform=1.00 seen=10.00 top=3493.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x31.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=292.00x17.00 needs=17.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=17.00 top=3576.00 "Postcode"
+V05P all c7 fixture 306.00x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c8 fixture 306.00x96.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=156.72x20.00 needs=20.00 lines=1 exceeded=false cut=false right=203.72 transform=1.00 seen=20.00 top=3772.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=232.00x17.00 needs=34.00 lines=2 exceeded=true cut=true right=299.00 transform=1.00 seen=17.00 top=3811.50 "Parcel delivered"
+V05P all c9 fixture 306.00x51.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=306.00x51.00 needs=51.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=17.00 top=3914.00 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:11:10.297857
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=198.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=214.00 transform=1.00 seen=22.00 top=14.00 "Probe all"
+V05P all w1 fixture 306.00x60.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=true cut=true right=333.00 transform=1.00 seen=14.00 top=205.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=306.00x20.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=273.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=256.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=227.00 transform=0.78 seen=10.92 top=357.20 "Left at number 12."
+V05P all w5 fixture 306.00x60.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=437.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=559.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=681.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=306.00x31.00 needs=31.00 lines=1 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=789.00 "Total: £24.00"
+V05P all w9 fixture 306.00x60.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=882.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 306.00x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=114.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.00 transform=1.00 seen=14.00 top=1162.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=370.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=511.50 transform=1.00 seen=14.00 top=1162.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1244.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=306.00x48.00 needs=60.00 lines=3 exceeded=false cut=true right=333.00 transform=1.00 seen=14.00 top=1366.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x124.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=226.00x48.00 needs=48.00 lines=2 exceeded=false cut=false right=309.00 transform=1.00 seen=16.00 top=1484.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=226.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=14.00 top=1532.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1662.00 "Track parcel"
+V05P all m2 box button 217.20x48.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=169.20x20.00 needs=20.00 lines=1 exceeded=false cut=false right=220.20 transform=1.00 seen=14.00 top=1766.00 "Track parcel"
+V05P all m3 box button 217.20x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=112.00x40.00 needs=40.00 lines=2 exceeded=false cut=false right=163.00 transform=1.00 seen=14.00 top=1860.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=211.50x20.00 needs=20.00 lines=1 exceeded=false cut=false right=255.50 transform=1.00 seen=14.00 top=1966.00 "Delivered today"
+V05P all m5 box chip 245.50x48.00
+V05P all m6 fixture 306.00x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=132.00x16.00 needs=16.00 lines=1 exceeded=false cut=false right=175.00 transform=1.00 seen=16.00 top=2082.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=274.00x16.00 needs=48.00 lines=3 exceeded=true cut=true right=317.00 transform=1.00 seen=12.00 top=2122.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=147.25 transform=1.00 seen=12.00 top=2250.00 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=87.50x16.00 needs=16.00 lines=1 exceeded=false cut=false right=300.25 transform=1.00 seen=12.00 top=2250.00 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=2373.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=2375.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x102.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=151.30x100.00 needs=100.00 lines=5 exceeded=false cut=false right=194.30 transform=1.00 seen=14.00 top=2450.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=313.00 transform=1.00 seen=14.00 top=2490.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=152.85 transform=1.00 seen=14.00 top=2611.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=98.70x20.00 needs=20.00 lines=1 exceeded=false cut=false right=305.85 transform=1.00 seen=14.00 top=2611.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=154.00x28.00 needs=28.00 lines=1 exceeded=false cut=false right=197.00 transform=1.00 seen=22.00 top=2804.00 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x92.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=274.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=317.00 transform=1.00 seen=14.00 top=2910.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3056.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=272.00x12.00 needs=24.00 lines=2 exceeded=true cut=true right=319.00 transform=1.00 seen=12.00 top=3076.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=265.44x17.00 needs=17.00 lines=1 exceeded=false cut=false right=312.44 transform=1.00 seen=17.00 top=3160.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=272.00x24.00 needs=24.00 lines=2 exceeded=false cut=false right=319.00 transform=1.00 seen=12.00 top=3180.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x49.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=199.08x17.00 needs=17.00 lines=1 exceeded=false cut=false right=246.08 transform=1.00 seen=17.00 top=3270.00 "Track parcel"
+V05P all c3 box button 239.08x49.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=116.13x17.00 needs=17.00 lines=1 exceeded=false cut=false right=238.06 transform=1.00 seen=17.00 top=3378.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=137.66 transform=1.00 seen=10.00 top=3493.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=68.32x10.00 needs=10.00 lines=1 exceeded=false cut=false right=290.66 transform=1.00 seen=10.00 top=3493.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x31.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=292.00x17.00 needs=17.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=17.00 top=3576.00 "Postcode"
+V05P all c7 fixture 306.00x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=151.13 transform=1.00 seen=13.00 top=3668.50 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=92.75x19.00 needs=19.00 lines=1 exceeded=false cut=false right=301.63 transform=1.00 seen=13.00 top=3668.50 "Account"
+V05P all c8 fixture 306.00x96.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=156.72x20.00 needs=20.00 lines=1 exceeded=false cut=false right=203.72 transform=1.00 seen=20.00 top=3772.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=232.00x17.00 needs=34.00 lines=2 exceeded=true cut=true right=299.00 transform=1.00 seen=17.00 top=3811.50 "Parcel delivered"
+V05P all c9 fixture 306.00x51.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=306.00x51.00 needs=51.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=17.00 top=3914.00 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:11:10.337194
+V05P all scaler factor=2.00 s12=24.00 s14=28.00 s17=34.00 s22=44.00 s24=48.00 s100=200.00
+V05P all screen 360.00x6000.00 dpr=1.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=265.32x37.00 needs=37.00 lines=1 exceeded=false cut=false right=281.32 transform=1.00 seen=29.48 top=9.50 "Probe all"
+V05P all w1 fixture 306.00x200.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=28.00 ratio=2.00 box=306.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=97.00 "Left with the neighbour at num"
+V05P all w2 fixture 306.00x40.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=28.00 ratio=2.00 box=306.00x40.00 needs=200.00 lines=5 exceeded=true cut=true right=333.00 transform=1.00 seen=28.00 top=345.00 "Left with the neighbour at num"
+V05P all w3 fixture 306.00x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=28.00 ratio=2.00 box=306.00x20.00 needs=200.00 lines=5 exceeded=false cut=true right=333.00 transform=1.00 seen=28.00 top=433.00 "Left with the neighbour at num"
+V05P all w4 fixture 306.00x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=28.00 ratio=2.00 box=508.50x40.00 needs=40.00 lines=1 exceeded=false cut=false right=227.00 transform=0.39 seen=11.01 top=517.13 "Left at number 12."
+V05P all w5 fixture 306.00x78.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=306.00x78.00 needs=78.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=18.20 top=597.00 "Left with the neighbour at num"
+V05P all w6 fixture 306.00x60.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=737.00 "Left with the neighbour at num"
+V05P all w7 fixture 306.00x60.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=859.00 "Left with the neighbour at num"
+V05P all w8 fixture 306.00x103.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=28.00 ratio=2.00 box=306.00x103.00 needs=103.00 lines=2 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=967.00 "Total: £24.00"
+V05P all w9 fixture 306.00x200.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=28.00 ratio=2.00 box=306.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=28.00 top=1132.00 "Left with the neighbour at num"
+V05P all w10 fixture 306.00x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 306.00x48.00
+V05P all w11 icon 0 where=w11 size=48.00x48.00
+V05P all w12 fixture 306.00x40.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=28.00 ratio=2.00 box=226.00x40.00 needs=40.00 lines=1 exceeded=false cut=false right=253.00 transform=1.00 seen=28.00 top=1576.00 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=28.00 ratio=2.00 box=734.50x40.00 needs=40.00 lines=1 exceeded=false cut=false right=987.50 transform=1.00 seen=28.00 top=1576.00 "Delivered to the neighbour"
+V05P all w13 fixture 306.00x60.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=306.00x60.00 needs=60.00 lines=3 exceeded=false cut=false right=333.00 transform=1.00 seen=14.00 top=1678.00 "Left with the neighbour at num"
+V05P all w14 fixture 306.00x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=28.00 ratio=2.00 box=306.00x48.00 needs=200.00 lines=5 exceeded=false cut=true right=333.00 transform=1.00 seen=28.00 top=1800.00 "Left with the neighbour at num"
+V05P all m1 fixture 306.00x400.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=32.00 ratio=2.00 box=226.00x144.00 needs=144.00 lines=3 exceeded=false cut=false right=309.00 transform=1.00 seen=32.00 top=1918.00 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=28.00 ratio=2.00 box=226.00x240.00 needs=240.00 lines=6 exceeded=false cut=false right=309.00 transform=1.00 seen=28.00 top=2062.00 "Left with the neighbour at num"
+V05P all m2 fixture 306.00x80.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=28.00 ratio=2.00 box=282.00x80.00 needs=80.00 lines=2 exceeded=false cut=false right=321.00 transform=1.00 seen=28.00 top=2358.00 "Track parcel"
+V05P all m2 box button 306.00x80.00
+V05P all m3 fixture 306.00x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=28.00 ratio=2.00 box=282.00x36.00 needs=80.00 lines=2 exceeded=false cut=true right=321.00 transform=1.00 seen=28.00 top=2500.00 "Track parcel"
+V05P all m3 box button 306.00x36.00
+V05P all m4 fixture 306.00x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=28.00 ratio=2.00 box=136.00x40.00 needs=120.00 lines=3 exceeded=false cut=true right=175.00 transform=1.00 seen=28.00 top=2602.00 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 306.00x58.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=28.00 ratio=2.00 box=280.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=320.00 transform=1.00 seen=28.00 top=2703.00 "Delivered today"
+V05P all m5 box chip 306.00x58.00
+V05P all m6 fixture 306.00x116.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=32.00 ratio=2.00 box=260.00x32.00 needs=32.00 lines=1 exceeded=false cut=false right=303.00 transform=1.00 seen=32.00 top=2838.00 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 box=274.00x32.00 needs=160.00 lines=5 exceeded=true cut=true right=317.00 transform=1.00 seen=24.00 top=2898.00 "Left with the neighbour at num"
+V05P all m7 fixture 306.00x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=159.85 transform=1.00 seen=15.60 top=3039.50 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=112.70x21.00 needs=21.00 lines=1 exceeded=false cut=false right=312.85 transform=1.00 seen=15.60 top=3039.50 "Account"
+V05P all m7 box bar 306.00x80.00
+V05P all m8 fixture 306.00x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=153.38 transform=1.00 seen=14.00 top=3165.00 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=99.75x20.00 needs=20.00 lines=1 exceeded=false cut=false right=299.25 transform=0.86 seen=12.00 top=3167.86 "Account"
+V05P all m8 box bar 306.00x58.00
+V05P all m9 fixture 306.00x242.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=106.30x240.00 needs=240.00 lines=8 exceeded=false cut=false right=149.30 transform=1.00 seen=21.00 top=3242.00 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=147.70x30.00 needs=30.00 lines=1 exceeded=false cut=false right=315.00 transform=1.00 seen=21.00 top=3347.00 "Dismiss"
+V05P all m10 fixture 306.00x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=28.00 ratio=2.00 box=121.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=164.00 transform=1.00 seen=28.00 top=3533.00 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=28.00 ratio=2.00 box=121.00x40.00 needs=80.00 lines=2 exceeded=false cut=true right=317.00 transform=1.00 seen=28.00 top=3533.00 "Account"
+V05P all m11 fixture 306.00x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 306.00x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=206.36x37.00 needs=37.00 lines=1 exceeded=false cut=false right=249.36 transform=1.00 seen=29.48 top=3731.50 "Parcels"
+V05P all m12 box bar 306.00x56.00
+V05P all m13 fixture 306.00x232.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=28.00 ratio=2.00 box=274.00x200.00 needs=200.00 lines=5 exceeded=false cut=false right=317.00 transform=1.00 seen=28.00 top=3842.00 "Left with the neighbour at num"
+V05P all c1 fixture 306.00x61.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=34.00 ratio=2.00 box=272.00x34.00 needs=102.00 lines=3 exceeded=true cut=true right=319.00 transform=1.00 seen=34.00 top=4120.00 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 box=272.00x24.00 needs=120.00 lines=5 exceeded=true cut=true right=319.00 transform=1.00 seen=24.00 top=4157.00 "Left with the neighbour at num"
+V05P all c2 fixture 306.00x201.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=34.00 ratio=2.00 box=272.00x102.00 needs=102.00 lines=3 exceeded=false cut=false right=319.00 transform=1.00 seen=34.00 top=4243.00 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 box=272.00x96.00 needs=120.00 lines=5 exceeded=true cut=true right=319.00 transform=1.00 seen=24.00 top=4348.00 "Left with the neighbour at num"
+V05P all c3 fixture 306.00x100.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=34.00 ratio=2.00 box=266.00x68.00 needs=68.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=34.00 top=4508.00 "Track parcel"
+V05P all c3 box button 306.00x100.00
+V05P all c4 fixture 306.00x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=144.09x21.00 needs=21.00 lines=1 exceeded=false cut=false right=252.05 transform=1.00 seen=21.00 top=4665.50 "Parcels"
+V05P all c4 box bar 306.00x44.00
+V05P all c5 fixture 306.00x50.00
+V05P all c5 icon 0 where=c5 size=30.00x26.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=138.32x20.00 needs=20.00 lines=1 exceeded=false cut=false right=172.66 transform=1.00 seen=20.00 top=4772.00 "Parcels"
+V05P all c5 icon 2 where=c5 size=30.00x26.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=138.32x20.00 needs=20.00 lines=1 exceeded=false cut=false right=325.66 transform=1.00 seen=20.00 top=4772.00 "Account"
+V05P all c5 box bar 306.00x50.00
+V05P all c6 fixture 306.00x48.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=34.00 ratio=2.00 box=292.00x34.00 needs=34.00 lines=1 exceeded=false cut=false right=326.00 transform=1.00 seen=34.00 top=4865.00 "Postcode"
+V05P all c7 fixture 306.00x41.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=179.50 transform=1.00 seen=26.00 top=4970.00 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=179.50 transform=1.00 seen=26.00 top=4970.00 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=330.00 transform=1.00 seen=26.00 top=4970.00 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=26.00 ratio=2.00 box=149.50x37.00 needs=74.00 lines=2 exceeded=false cut=true right=330.00 transform=1.00 seen=26.00 top=4970.00 "Account"
+V05P all c8 fixture 306.00x156.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=40.00 ratio=2.00 box=266.00x80.00 needs=80.00 lines=2 exceeded=false cut=false right=313.00 transform=1.00 seen=40.00 top=5087.00 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=34.00 ratio=2.00 box=232.00x34.00 needs=102.00 lines=3 exceeded=true cut=true right=299.00 transform=1.00 seen=34.00 top=5178.00 "Parcel delivered"
+V05P all c9 fixture 306.00x170.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=34.00 ratio=2.00 box=306.00x170.00 needs=170.00 lines=5 exceeded=false cut=false right=333.00 transform=1.00 seen=34.00 top=5289.00 "Left with the neighbour at num"
+00:00 +5: All tests passed!
