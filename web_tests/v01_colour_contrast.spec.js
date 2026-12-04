@@ -39,7 +39,8 @@
 //   equally common, the first met, columns left to right and each column
 //   top to bottom, as in the widget tests.
 // - A focused field draws a blinking cursor; each screenshot of a field is
-//   taken when the cursor is not drawn in it (caretFree), at most 3 s.
+//   taken when the cursor is not drawn in it (caretFree), trying for at
+//   most 20 s (CARET_BUDGET), at uneven intervals.
 // - The checkbox and the radio buttons have no element of their own (each
 //   is merged into its tile), so each is found as the shape drawn in the
 //   tile's control part (inkBox again), and the edge measure walks from 4
@@ -419,14 +420,41 @@ function caretFree(s, region) {
   return true;
 }
 
-/** A screenshot with no cursor drawn in any of `regions`, waiting at most 3 s. */
-async function shotWithoutCaret(page, regions) {
-  for (let i = 0; i < 30; i++) {
+/**
+ * The time shotWithoutCaret waits for a screenshot with no text cursor.
+ * Flutter blinks the cursor 500 ms on and 500 ms off. On this Mac the
+ * first or second screenshot is free of it; on CI's Linux runner, with
+ * software drawing, a screenshot takes about four times as long, and on
+ * 2026-12-04 (run 47370349328) 30 tries a fixed 100 ms apart all found the
+ * cursor drawn in good-cupertino's field.
+ */
+const CARET_BUDGET = 20_000;
+/**
+ * The waits between tries, uneven so that the tries do not keep one phase
+ * of the blink: with a screenshot taking a whole blink less a wait, a fixed
+ * wait would land on the cursor drawn every time.
+ */
+const CARET_WAITS = [100, 330, 170, 410, 240];
+
+/**
+ * A screenshot with no cursor drawn in any of `regions` (caretFree),
+ * trying for at most `budget` ms. A screenshot with the cursor drawn is
+ * never returned: when the time is up it fails, giving the tries made.
+ */
+async function shotWithoutCaret(page, regions, budget = CARET_BUDGET) {
+  const start = Date.now();
+  for (let i = 0; ; i++) {
     const s = await shot(page);
-    if (regions.every((r) => caretFree(s, r))) return s;
-    await page.waitForTimeout(100);
+    if (regions.every((r) => caretFree(s, r))) {
+      // Logged when the cursor was seen more than twice, so a slow runner's
+      // waits are on record.
+      if (i >= 2) console.log(`V01 web cursor: ${i + 1} screenshots, ${Date.now() - start} ms`);
+      return s;
+    }
+    const spent = Date.now() - start;
+    if (spent >= budget) throw new Error(`a text cursor stayed drawn for ${spent} ms (${i + 1} screenshots)`);
+    await page.waitForTimeout(CARET_WAITS[i % CARET_WAITS.length]);
   }
-  throw new Error('a text cursor stayed drawn for 3 s');
 }
 
 /** The pixels of `regions` (logical) where `s` differs from `base` by more than `by` in some channel. */
@@ -2045,6 +2073,41 @@ test.describe('the focused, hovered, and held press fails without a held button,
     await expect(holdPress(page, c, undefined, [], r.unhovered), 'a return to another state fails').rejects.toThrow(/drawn as focused and hovered before the press/);
     await reset();
   });
+
+  // The field draws nothing for a press, focused or not: there the
+  // browser's :active, asserted at both captures, is the press's only
+  // witness. With it turned off, focus and hover alone and an early
+  // release pass, which is why it is not turned off in the tests.
+  test('good-material email, focused, which draws nothing for a press', async ({ page }) => {
+    test.setTimeout(240_000);
+    await openIn(page, 'good-material', 'light');
+    const rest = await steadyShot(page, [WHOLE]);
+    const c = (await controlsAtRest(page, 'good-material', STATE_CONTROLS['good-material'].filter((x) => x.name === 'email'), rest)).email;
+    const ready = async () => {
+      expect(await focusByTab(page, c.locator), 'focus reaches email').toBe(true);
+      const unhovered = await steadyShot(page, c.around, c.caret);
+      return hoverCapture(page, c, 'focused and hovered', unhovered);
+    };
+    const reset = async () => {
+      await park(page);
+      expect(await noneHeld(page), 'no button held').toBe(true);
+      await focusBack(page);
+    };
+    const nothing = async () => {};
+    const click = async () => { await page.mouse.down(); await page.mouse.up(); };
+
+    expect((await holdPress(page, c, undefined, [], await ready())).map((x) => x.when), 'the state passes').toEqual(['pressed 2 s', 'pressed 4 s']);
+    await reset();
+    await expect(holdPress(page, c, nothing, [], await ready()), 'focus and hover alone fail').rejects.toThrow(/a mouse button held on it \(:active\)/);
+    await reset();
+    await expect(holdPress(page, c, click, [], await ready()), 'an early release fails').rejects.toThrow(/a mouse button held on it \(:active\)/);
+    await reset();
+    // With :active off, nothing else tells them from the press.
+    await holdPress(page, c, nothing, ['active'], await ready());
+    await reset();
+    await holdPress(page, c, click, ['active'], await ready());
+    await reset();
+  });
 });
 
 // The hover witnesses against the mouse on another control with the same
@@ -2101,6 +2164,20 @@ test.describe('the hover witnesses fail the mouse on another control with the sa
 // (the second review's sweep).
 test.describe('each state\'s witness fails where the state is absent', () => {
   test.afterEach(async ({ page }) => restore(page));
+
+  // The cursor witness never takes a screenshot with a cursor drawn: a
+  // region in which a line as tall as a cursor is always drawn (the
+  // Material field's left edge) fails once the time is up, and the field's
+  // inside, with no focus and so no cursor, passes at once.
+  test('a cursor that never goes fails the cursor witness when its time is up', async ({ page }) => {
+    await openIn(page, 'good-material', 'light');
+    const r = await rectOf(control(page, 'good-material', 'email'));
+    const edgeStrip = { left: r.left - 2, top: r.top + 2, right: r.left + 3, bottom: r.bottom - 2 };
+    expect(caretFree(await shot(page), edgeStrip), 'the edge is taken for a cursor').toBe(false);
+    await expect(shotWithoutCaret(page, [edgeStrip], 2000)).rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(\d+ screenshots\)/);
+    const inside = { left: r.left + 8, top: r.top + 8, right: r.right - 8, bottom: r.bottom - 8 };
+    expect(caretFree(await shotWithoutCaret(page, [inside], 2000), inside)).toBe(true);
+  });
 
   // An app that forces the other mode: the browser's media query matches
   // the mode asked for, and the page is drawn in the other; openIn fails by

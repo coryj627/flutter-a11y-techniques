@@ -370,10 +370,73 @@ Future<void> _pumpFor(WidgetTester tester, Duration time) async {
 
 /// A press being held, and the two captures taken while it was.
 class _Held {
-  _Held(this.pointer, this.first, this.second);
+  _Held(this.pointer, this.first, this.second, this.downFirst, this.downSecond);
 
   final TestGesture pointer;
   final _Shot first, second;
+
+  /// The pointers down at each capture ([_down]), each with what its down
+  /// event was delivered to.
+  final Map<int, Set<HitTestTarget>> downFirst, downSecond;
+}
+
+/// The pointers the app has received a down event for and no up or cancel
+/// since, as the pointer router delivered them, each with the targets of a
+/// hit test at its down position, taken as the event arrived: what the
+/// binding sends that pointer's events to. Followed from [_followPresses].
+final _down = <int, Set<HitTestTarget>>{};
+bool _following = false;
+
+/// Starts following presses for the rest of the test ([_down]).
+void _followPresses(WidgetTester tester) {
+  if (_following) return;
+  _following = true;
+  _down.clear();
+  void follow(PointerEvent e) {
+    if (e is PointerDownEvent) {
+      _down[e.pointer] = tester
+          .hitTestOnBinding(e.position)
+          .path
+          .map((p) => p.target)
+          .toSet();
+    } else if (e is PointerUpEvent || e is PointerCancelEvent) {
+      _down.remove(e.pointer);
+    }
+  }
+
+  tester.binding.pointerRouter.addGlobalRoute(follow);
+  addTearDown(() {
+    tester.binding.pointerRouter.removeGlobalRoute(follow);
+    _following = false;
+    _down.clear();
+  });
+}
+
+/// Whether a pointer was held down on [control] at both of [held]'s
+/// captures: null if, at each, a pointer the app had a down event for, and
+/// no up or cancel since, had its down delivered to [control]'s render
+/// object or one inside it; otherwise why not. The witness of a press on a
+/// control that draws nothing for it (a focused text field).
+String? _heldOn(WidgetTester tester, _Held held, Finder control) {
+  final inside = {
+    tester.renderObject(control),
+    ...tester.renderObjectList(
+      find.descendant(
+        of: control,
+        matching: find.byWidgetPredicate((_) => true),
+      ),
+    ),
+  };
+  for (final (moment, down) in [
+    ('the first capture', held.downFirst),
+    ('the second capture', held.downSecond),
+  ]) {
+    if (down.isEmpty) return 'no pointer down at $moment';
+    if (!down.values.any((targets) => targets.any(inside.contains))) {
+      return 'no pointer down on the control at $moment';
+    }
+  }
+  return null;
 }
 
 /// A finger held for 300 ms, captured then and again 100 ms later, short
@@ -404,16 +467,23 @@ const _mouseGap = Duration(milliseconds: 150);
 
 /// Presses at [at] and holds: with [mouse]'s button if given, else with a
 /// new finger. The screen is captured [first] after the press began and
-/// again [gap] later; the caller lets go.
+/// again [gap] later, with the pointers then down ([_down]); the caller
+/// lets go. [input], given only in the regressions, puts [mouse]'s button
+/// down (or not) in place of a press.
 Future<_Held> _hold(
   WidgetTester tester,
   Offset at, {
   TestGesture? mouse,
   Duration first = _fingerFirst,
   Duration gap = _fingerGap,
+  Future<void> Function()? input,
 }) async {
+  _followPresses(tester);
   final TestGesture pointer;
-  if (mouse != null) {
+  if (input != null) {
+    await input();
+    pointer = mouse!;
+  } else if (mouse != null) {
     await mouse.down(at);
     pointer = mouse;
   } else {
@@ -421,9 +491,10 @@ Future<_Held> _hold(
   }
   await _pumpFor(tester, first);
   final a = await _shot(tester);
+  final downA = {..._down};
   await _pumpFor(tester, gap);
   final b = await _shot(tester);
-  return _Held(pointer, a, b);
+  return _Held(pointer, a, b, downA, {..._down});
 }
 
 /// Lets go of a held press without a click, as the web layer does: the
@@ -1132,6 +1203,11 @@ void main() {
                 isNull,
                 reason: '$id held',
               );
+              expect(
+                _heldOn(tester, held, byId(id)),
+                isNull,
+                reason: '$id held',
+              );
               s = held.second;
               if (focus) {
                 // Focused by Tab before the press: focus is kept while the
@@ -1340,6 +1416,7 @@ void main() {
           if (state == 'pressed') {
             final held = await _hold(tester, at);
             expect(_steady(held.first, held.second, area), isNull);
+            expect(_heldOn(tester, held, byId(id)), isNull);
             s = held.second;
             expect(_drawn(rest, s, control, textBox), isNull);
             await _letGo(tester, held.pointer);
@@ -1371,6 +1448,7 @@ void main() {
               gap: _mouseGap,
             );
             expect(_steady(held.first, held.second, area), isNull);
+            expect(_heldOn(tester, held, byId(id)), isNull);
             s = held.second;
             expect(_focused(id), isTrue, reason: 'focus lost');
             expect(
@@ -1461,6 +1539,7 @@ void main() {
             gap: _mouseGap,
           );
           expect(_steady(held.first, held.second, area), isNull, reason: id);
+          expect(_heldOn(tester, held, byId(id)), isNull, reason: id);
           final s = held.second;
           expect(_focused(id), isTrue, reason: '$id lost focus');
           expect(
@@ -1712,7 +1791,21 @@ void main() {
       return _Shot(w, h, p);
     }
 
-    final off = throwsA(isA<RangeError>());
+    // The checks' own errors only: a list read past its end throws an
+    // IndexError, also a RangeError, which would pass a check that had been
+    // lost; and a read past the right edge throws nothing at all.
+    final off = throwsA(
+      predicate(
+        (e) =>
+            e is RangeError &&
+            e is! IndexError &&
+            RegExp(
+              r'is not on the|not wholly on the|: empty|of different sizes|'
+              r'an edge walk of',
+            ).hasMatch('${e.message}'),
+        'a RangeError from the bounds checks',
+      ),
+    );
     const block = Rect.fromLTRB(60, 45, 120, 72);
 
     test('a pixel past each edge', () {
@@ -1851,6 +1944,11 @@ void main() {
             );
             expect(_steady(held.first, held.second, control), isNull);
             expect(
+              _heldOn(tester, held, byId(id)),
+              isNotNull,
+              reason: 'a press beside taken for a press on it',
+            );
+            expect(
               _drawn(rest, held.second, control, textBox),
               isNotNull,
               reason: 'a missed press taken for a press',
@@ -1978,6 +2076,77 @@ void main() {
           }
         });
       }
+
+      testWidgets('good-material: on the field focused by Tab and hovered, '
+          'which draws nothing for a press, no button held and an early '
+          'release pass every other witness and fail the pointer held on '
+          'it ($mode)', (tester) async {
+        EditableText.debugDeterministicCursor = true;
+        addTearDown(() => EditableText.debugDeterministicCursor = false);
+        await _openForPixels(tester, 'good-material', brightness);
+        const id = 'v01-good-material-email';
+        final at = tester.getCenter(byId(id));
+        final control = _rect(tester, byId(id));
+        final area = _area(
+          control,
+          _rect(tester, _text('Email')),
+        ).expandToInclude(_rect(tester, _text('Required')));
+        final mouse = await _mouse(tester);
+        await _focus(tester, id);
+        await _hover(tester, mouse, at);
+        expect(_over(tester, byId(id)), isTrue);
+        final beforePress = await _shot(tester);
+        // The witnesses other than the pointer: what the field shows held.
+        void othersPass(_Held held, String what) {
+          expect(_steady(held.first, held.second, area), isNull, reason: what);
+          expect(_undone(beforePress, held.second, area), isNull, reason: what);
+          expect(_focused(id), isTrue, reason: what);
+          expect(
+            FocusManager.instance.highlightMode,
+            FocusHighlightMode.traditional,
+            reason: what,
+          );
+          expect(_over(tester, byId(id)), isTrue, reason: what);
+        }
+
+        Future<_Held> hold([Future<void> Function()? input]) => _hold(
+          tester,
+          at,
+          mouse: mouse,
+          first: _mouseFirst,
+          gap: _mouseGap,
+          input: input,
+        );
+
+        // The positive control: the button held on the field.
+        final held = await hold();
+        othersPass(held, 'held');
+        expect(_heldOn(tester, held, byId(id)), isNull);
+        await _letGo(tester, held.pointer);
+        await mouse.moveTo(at);
+        await tester.pumpAndSettle();
+        expect(_undone(beforePress, await _shot(tester), area), isNull);
+
+        // No button put down: focus and hover alone.
+        final none = await hold(() async {});
+        othersPass(none, 'no button');
+        expect(
+          _heldOn(tester, none, byId(id)),
+          'no pointer down at the first capture',
+        );
+
+        // An early release: down and up at once, before the captures.
+        final early = await hold(() async {
+          await mouse.down(at);
+          await tester.pump();
+          await mouse.up();
+        });
+        othersPass(early, 'an early release');
+        expect(
+          _heldOn(tester, early, byId(id)),
+          'no pointer down at the first capture',
+        );
+      });
 
       testWidgets('good-material: a press beside the field leaves it '
           'without focus, so the field\'s press witness fails ($mode)', (
@@ -2287,6 +2456,7 @@ void main() {
           _steady(held.first, held.second, _area(control, textBox)),
           isNull,
         );
+        expect(_heldOn(tester, held, button), isNull);
         expect(_drawn(atRest, held.second, control, textBox), isNull);
         final pressed = _textContrast(held.second, textBox);
         // ignore: avoid_print
@@ -2371,6 +2541,7 @@ void main() {
             gap: _mouseGap,
           );
           expect(_steady(held.first, held.second, area), isNull);
+          expect(_heldOn(tester, held, button), isNull);
           expect(node.hasFocus, isTrue);
           expect(
             _drawn(beforePress, held.second, control, textBox),

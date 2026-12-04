@@ -366,7 +366,22 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// A pixel read or a region off the screenshot: a failure, never a
   /// colour or a count that could pass.
   static func offShot(_ why: String) {
-    XCTFail("V01 pixels: \(why)")
+    XCTFail("\(offShotTag)\(why)")
+  }
+  static let offShotTag = "V01 pixels: "
+
+  /// Runs `body`, expecting it to record the off-shot failure (offShot),
+  /// and only that: XCTExpectFailure matches every issue by default, so an
+  /// assertion inside it would be swallowed too. Any other failure in
+  /// `body` is recorded as usual, and `body` recording no off-shot failure
+  /// fails (the expectation is strict). Returns `body`'s value, to be
+  /// asserted outside.
+  static func offShotOnly<T>(_ what: String, _ body: () -> T) -> T {
+    let options = XCTExpectedFailure.Options()
+    options.issueMatcher = { $0.compactDescription.contains(offShotTag) }
+    var out: T?
+    XCTExpectFailure(what, options: options) { out = body() }
+    return out!
   }
   private static func fixed(_ v: Double) -> String { String(format: "%.2f", v) }
 
@@ -871,9 +886,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(Self.checkboxFill(checked, centre: centre, page: light), fillColour, "checked")
     // Spots off the screen: a failure recorded, not "no fill", which would
     // pass the unchecked box's witness.
-    XCTExpectFailure("the spots off the screen are a failure") {
-      XCTAssertNil(Self.checkboxFill(checked, centre: CGPoint(x: 75, y: 60), page: light), "the spots off the screen")
+    let offFill = Self.offShotOnly("the spots off the screen are a failure") {
+      Self.checkboxFill(checked, centre: CGPoint(x: 75, y: 60), page: light)
     }
+    XCTAssertNil(offFill, "the spots off the screen")
     let wholeBox = CGRect(x: 16, y: 11, width: 18, height: 18)
     let markOnASpot = Self.madeShot(50, 40, light, [(wholeBox, fillColour), (CGRect(x: 19, y: 14, width: 2, height: 2), 0xFFFFFF)])
     XCTAssertNil(Self.checkboxFill(markOnASpot, centre: centre, page: light), "a spot not the fill's colour")
@@ -1181,13 +1197,13 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(Self.changed(s, b, CGRect(x: 0, y: 0, width: w, height: h), over: 2), 1)
     XCTAssertEqual(Self.hex(Self.edge(s, 30, 40, 0, 1, 10).edge), "#FFFFFF")
     XCTAssertNotNil(Self.inkBox(s, CGRect(x: 50, y: 35, width: 80, height: 47)))
-    // Each case must record a failure (XCTExpectFailure is strict), and
-    // give nothing that could pass.
-    func fails(_ what: String, _ body: () -> Void) {
-      XCTExpectFailure(what) { body() }
-    }
+    // Each case must record the off-shot failure, and only that
+    // (offShotOnly), and give nothing that could pass, asserted outside the
+    // expected failure: a read past the right edge without the check would
+    // give the next row's white, record nothing, and fail both.
+    func fails<T>(_ what: String, _ body: () -> T) -> T { Self.offShotOnly(what, body) }
     for (x, y) in [(-1, 10), (w, 10), (10, -1), (10, h), (w + 5, 0)] {
-      fails("pixel (\(x), \(y))") { XCTAssertEqual(s.at(x, y), 0) }
+      XCTAssertEqual(fails("pixel (\(x), \(y))") { s.at(x, y) }, 0, "pixel (\(x), \(y))")
     }
     let textBoxes: [(String, CGRect)] = [
       ("wholly past the right edge", block.offsetBy(dx: CGFloat(w), dy: 0)),
@@ -1199,7 +1215,7 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       ("empty", CGRect(x: 60, y: 45, width: 0, height: 27)),
     ]
     for (name, box) in textBoxes {
-      fails("text box \(name)") { XCTAssertNil(Self.textContrast(s, box), name) }
+      XCTAssertNil(fails("text box \(name)") { Self.textContrast(s, box) }, name)
     }
     let walks: [(String, Int, Int, Int, Int)] = [
       ("ends past the right", w - 3, 50, 1, 0), ("starts past the right", w + 2, 50, -1, 0),
@@ -1208,32 +1224,29 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       ("ends past the bottom", 30, h - 3, 0, 1), ("starts past the bottom", 30, h + 2, 0, -1),
     ]
     for (name, x, y, dx, dy) in walks {
-      fails("edge walk \(name)") { XCTAssertEqual(Self.edge(s, x, y, dx, dy, 6).outside, 1, name) }
+      XCTAssertEqual(fails("edge walk \(name)") { Self.edge(s, x, y, dx, dy, 6) }.outside, 1, name)
     }
-    fails("a walk of no steps") { XCTAssertEqual(Self.edge(s, 30, 6, 0, 1, 0).outside, 1) }
-    fails("a diagonal walk") { XCTAssertEqual(Self.edge(s, 30, 6, 1, 1, 6).outside, 1) }
+    XCTAssertEqual(fails("a walk of no steps") { Self.edge(s, 30, 6, 0, 1, 0) }.outside, 1)
+    XCTAssertEqual(fails("a diagonal walk") { Self.edge(s, 30, 6, 1, 1, 6) }.outside, 1)
     let across: [(String, CGRect)] = [
       ("right", CGRect(x: 170, y: 10, width: 11, height: 10)), ("left", CGRect(x: -1, y: 10, width: 6, height: 10)),
       ("top", CGRect(x: 10, y: -1, width: 10, height: 6)), ("bottom", CGRect(x: 10, y: 115, width: 10, height: 6)),
       ("wholly below", CGRect(x: 10, y: 130, width: 10, height: 10)), ("empty", CGRect(x: 10, y: 10, width: 10, height: 0)),
     ]
     for (name, r) in across {
-      fails("marks \(name)") { XCTAssertEqual(Self.marks(s, r, 0xFFFFFF), -1, name) }
-      fails("inkBox \(name)") { XCTAssertNil(Self.inkBox(s, r), name) }
+      XCTAssertEqual(fails("marks \(name)") { Self.marks(s, r, 0xFFFFFF) }, -1, name)
+      XCTAssertNil(fails("inkBox \(name)") { Self.inkBox(s, r) }, name)
       // -1 is neither "unchanged" (backAtRest) nor "drawn" (the focus witness).
-      fails("changed \(name)") { XCTAssertEqual(Self.changed(s, b, r), -1, name) }
-      fails("backAtRest \(name)") { XCTAssertFalse(Self.backAtRest(rest: s, now: b, r), name) }
-      fails("focus witness \(name)") {
-        XCTAssertFalse(Self.focusWitness(rest: s, now: b, target: r, others: []).holds, name)
-      }
-      fails("focus witness elsewhere \(name)") {
-        XCTAssertFalse(
-          Self.focusWitness(rest: s, now: Self.madeShot(w, h, 0), target: CGRect(x: 0, y: 0, width: 60, height: 60), others: [r]).holds,
-          name)
-      }
+      XCTAssertEqual(fails("changed \(name)") { Self.changed(s, b, r) }, -1, name)
+      XCTAssertFalse(fails("backAtRest \(name)") { Self.backAtRest(rest: s, now: b, r) }, name)
+      XCTAssertFalse(fails("focus witness \(name)") { Self.focusWitness(rest: s, now: b, target: r, others: []).holds }, name)
+      XCTAssertFalse(
+        fails("focus witness elsewhere \(name)") {
+          Self.focusWitness(rest: s, now: Self.madeShot(w, h, 0), target: CGRect(x: 0, y: 0, width: 60, height: 60), others: [r]).holds
+        }, name)
     }
     let small = Self.madeShot(w - 3, h, 0xFFFFFF)
-    fails("two sizes") { XCTAssertEqual(Self.changed(s, small, CGRect(x: 0, y: 0, width: 5, height: 5)), -1) }
+    XCTAssertEqual(fails("two sizes") { Self.changed(s, small, CGRect(x: 0, y: 0, width: 5, height: 5)) }, -1)
   }
 
   func testContrastRatioIsWCAGs() {

@@ -119,6 +119,10 @@ FL-441.
   2026-12-04, with the state focused by Tab, hovered, and held, focused by
   Tab then pressed by a finger, and FL-518's fixtures; every earlier line
   the same).
+- `ios_offshot_controls.txt`: the iOS pixel-read controls run with
+  `Shot.contains`'s horizontal checks removed, failing on the three reads
+  past the left and right edges, and then as committed, passing
+  (2026-12-04, the fifth review).
 - `web_fhh.txt`: the web tree spec's state focused by Tab, hovered, and
   pressed, on every good example's controls, light and dark, with its
   regressions (2026-12-04; FL-518).
