@@ -25,16 +25,22 @@
 // it again (openIn, restore).
 //
 // Witnesses that are not the measured pixels: the page's own media queries;
-// the page's colour for the mode; for a good example, its colours changing;
+// the page's colour for the mode (which tells light from dark, not the
+// request: it is the same with forced colours on and off); the request
+// drawn on or off, read before every example is opened on good-material's
+// field (openIn, v02_contrast_witness.js); for a good example, its colours changing;
 // for a bad one, whose colours must not change, the good example of its
 // kind measured in the same test with forced colours on, whose colours do;
 // a hover by the mouse cursor Flutter sets on the page's body; keyboard
 // focus by document.activeElement.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { voiceOverRunning, withVoiceOverState } from './vo/v02_vo_state.js';
+import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './vo/v02_vo_state.js';
 import { byId, technique } from './support/techniques.js';
 import { capture, decodePng } from './vo/v02_png.js';
+import {
+  OFF_TEXT, ON_TEXT, WITNESS_COLOURS, WITNESS_FIELD, WITNESS_SLUG, contrastStateOf, darkestIn, readWitness, withClaimedAppearance,
+} from './vo/v02_contrast_witness.js';
 import {
   BROWSERS, END_OF_GROUP, ERROR_FIELD_PATTERN, GROUP_END_EXAMPLES, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
   VO_HELP, collectWalk, expectedPasses, passResult, endRow, fieldForm, helpRole, isFieldWithHint, isMarkedField, judgeCollectedWalk, judgeExampleWalk,
@@ -353,13 +359,23 @@ const before = new WeakMap();
 
 /**
  * Reads the browser's colour scheme and forced colours, sets them to `mode`
- * and `forced`, opens `slug`, and checks that the media queries match and
+ * and `forced`, and witnesses on the rendered page that Flutter draws the
+ * request as `forced` says: good-material opened from a fresh load with
+ * these settings, its field's witness pixel (v02_contrast_witness.js) read
+ * "on" with forced colours active and "off" without (the page's colour is
+ * the same either way; the third review of pull request 226). Then opens
+ * `slug`, from a fresh load, and checks that the media queries match and
  * that the page is drawn in the mode's colour. Every earlier setting of
  * the same page is kept as the one to put back.
  */
 async function openIn(page, slug, mode, forced = 'none', { contrast = 'no-preference' } = {}) {
   if (!before.has(page)) before.set(page, { ...(await mediaOf(page)), opened: false });
   await page.emulateMedia({ colorScheme: mode, forcedColors: forced, contrast });
+  await open(page, WITNESS_SLUG);
+  before.get(page).opened = true;
+  const want = forced === 'active' ? 'on' : 'off';
+  await expect.poll(async () => (await readWitness(page, byId(page, WITNESS_FIELD), mode)).state, { message: `the request for more contrast is drawn ${want}` })
+    .toBe(want);
   await open(page, slug);
   before.get(page).opened = true;
   await park(page);
@@ -819,6 +835,106 @@ test('prefers-contrast: more leaves good-material as without it, and forced colo
   } finally {
     await restore(page);
   }
+});
+
+// The web VoiceOver walk's witness that the request for more contrast is off
+// (v02_contrast_witness.js; the third review of pull request 226): in each
+// browser the VoiceOver spec walks, at that browser's own viewport and
+// scale as the VoiceOver config gives them, the witness reads "off" with
+// forced colours none and "on" with them active, so the off assertion
+// rejects the on state. Its colours on known pixels, and a darkest pixel
+// that is neither, judged on made-up values.
+test.describe('the web VoiceOver walk\'s contrast witness tells off from on', () => {
+  test('on made-up colours: off, on, and neither', () => {
+    expect(contrastStateOf(OFF_TEXT)).toBe('off');
+    expect(contrastStateOf(0x4a4a53)).toBe('off');
+    expect(contrastStateOf(ON_TEXT)).toBe('on');
+    expect(contrastStateOf(0x050505)).toBe('on');
+    expect(contrastStateOf(0x2b2c34), 'the outline on, a darkest pixel that is neither').toBeNull();
+    expect(contrastStateOf(0x767680), 'the outline off').toBeNull();
+    expect(contrastStateOf(0x1b1b21), 'the body text').toBeNull();
+    const s = capture(4, 3, [0xfbf8ff, 0xfbf8ff, 0x767680, 0xfbf8ff, 0xfbf8ff, OFF_TEXT, 0x9a9aa0, 0xfbf8ff, 0xfbf8ff, 0xfbf8ff, 0xfbf8ff, 0xfbf8ff]);
+    expect(darkestIn(s, { left: 0, top: 0, right: 4, bottom: 3 })).toEqual({ darkest: OFF_TEXT, n: 12 });
+    expect(darkestIn(s, { left: 2, top: 0, right: 4, bottom: 1 })).toEqual({ darkest: 0x767680, n: 2 });
+    expect(() => darkestIn(s, { left: 0, top: 0, right: 5, bottom: 3 })).toThrow(RangeError);
+    const d = capture(3, 1, [0x121318, WITNESS_COLOURS.dark.off, 0x908f9a]);
+    expect(darkestIn(d, { left: 0, top: 0, right: 3, bottom: 1 }, { lightest: true }).darkest).toBe(WITNESS_COLOURS.dark.off);
+    expect(contrastStateOf(WITNESS_COLOURS.dark.off, 'dark')).toBe('off');
+    expect(contrastStateOf(WITNESS_COLOURS.dark.on, 'dark')).toBe('on');
+    expect(contrastStateOf(WITNESS_COLOURS.dark.off, 'light'), 'a dark mode colour read in light mode').toBeNull();
+    expect(contrastStateOf(0xe4e1e9, 'dark'), 'the dark body text').toBeNull();
+  });
+
+  for (const [name, device] of [['chromium', 'Desktop Chrome'], ['webkit', 'Desktop Safari']]) {
+    test(`in ${name}, at the VoiceOver config's viewport, light and dark: off without forced colours, on with them, each refusing the other`, async ({ playwright, baseURL }) => {
+      const browser = await playwright[name].launch();
+      try {
+        const context = await browser.newContext({ ...playwright.devices[device], baseURL });
+        const page = await context.newPage();
+        for (const mode of MODES) {
+          const read = {};
+          for (const forced of ['none', 'active']) {
+            await page.goto('about:blank');
+            await page.emulateMedia({ colorScheme: mode, forcedColors: forced, contrast: 'no-preference' });
+            await page.goto(`/#/t/V02/${WITNESS_SLUG}`, { waitUntil: 'load' });
+            await expect(exampleHeading(page)).toBeVisible({ timeout: 20000 });
+            const field = byId(page, WITNESS_FIELD);
+            await expect.poll(async () => (await readWitness(page, field, mode)).state, { timeout: 10000 }).not.toBeNull();
+            await page.waitForTimeout(600);
+            read[forced] = await readWitness(page, field, mode);
+            console.log(`V02 web contrast witness ${name} ${mode} forced=${forced}: ${mode === 'dark' ? 'lightest' : 'darkest'} ${hex(read[forced].darkest)} (${read[forced].area}), read ${read[forced].state}`);
+          }
+          expect(read.none.state, `${name} ${mode}: the witness with forced colours none`).toBe('off');
+          expect(read.active.state, `${name} ${mode}: the witness with forced colours active (the off assertion must reject it)`).toBe('on');
+        }
+        await context.close();
+      } finally {
+        await browser.close();
+      }
+    });
+  }
+
+  // withClaimedAppearance, the VoiceOver spec's own gate, with a made-up walk:
+  // it sets the claimed state, reads the witness, opens the example, walks,
+  // and puts the media back; and, on a page whose media queries say "off"
+  // while forced colours are in fact active (the review's case: the queries
+  // and the page's colour satisfied, Flutter drawing the request), it fails
+  // at the witness and never walks.
+  const openGoodCupertino = (page) => async () => {
+    await page.goto('/#/t/V02/good-cupertino', { waitUntil: 'load' });
+    await expect(exampleHeading(page)).toBeVisible({ timeout: 20000 });
+  };
+
+  test('the VoiceOver spec\'s gate passes with the request off, walks once, and puts the media back', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', forcedColors: 'active', contrast: 'more' });
+    const lines = [];
+    let walked = 0;
+    await withClaimedAppearance(page, (l) => lines.push(l), openGoodCupertino(page), async () => { walked++; });
+    expect(walked).toBe(1);
+    expect(lines.some((l) => l.startsWith(`witness: ${WITNESS_SLUG}'s field drawn with darkest #46464F`)), lines.join('\n')).toBe(true);
+    expect(await mediaOf(page)).toEqual({ scheme: 'dark', forced: 'active', more: true });
+    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
+  });
+
+  test('the VoiceOver spec\'s gate rejects the request drawn on behind media queries that say off, and never walks', async ({ page }) => {
+    const lying = new Proxy(page, {
+      get(target, key) {
+        if (key === 'emulateMedia') return (o) => target.emulateMedia({ ...o, forcedColors: 'active' });
+        if (key === 'evaluate') return () => Promise.resolve({ scheme: 'light', forced: 'none', more: false });
+        const v = target[key];
+        return typeof v === 'function' ? v.bind(target) : v;
+      },
+    });
+    let walked = 0;
+    try {
+      await expect(withClaimedAppearance(lying, () => {}, openGoodCupertino(page), async () => { walked++; }))
+        .rejects.toThrow(/the request for more contrast is drawn off/);
+      expect(walked).toBe(0);
+      expect((await mediaOf(page)).forced, 'forced colours were in fact active').toBe('active');
+    } finally {
+      await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
+    }
+  });
 });
 
 // S16's tests of its walk and judge (web_tests/s16_language_page_parts.spec.js
@@ -2176,5 +2292,52 @@ test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it fo
     expect(voiceOverRunning(exec(1))).toBe(false);
     expect(() => voiceOverRunning(exec(2))).toThrow(/could not be read/);
     expect(calls[0]).toBe('/usr/bin/pgrep -x VoiceOver');
+  });
+
+  // Codoki's review of pull request 226: killall exits 1 when no VoiceOver
+  // process is left, which is nothing to quit, as pgrep's 1 is "none"; any
+  // other failure (another status, or none at all, as a timeout gives) still
+  // throws.
+  test('the quit is killall VoiceOver: sent, nothing to quit, and a failure', () => {
+    const calls = [];
+    const exec = (status) => (file, args) => {
+      calls.push([file, ...args].join(' '));
+      if (status === 0) return '';
+      const e = new Error('exit'); e.status = status; throw e;
+    };
+    expect(quitVoiceOver(exec(0))).toBe(true);
+    expect(quitVoiceOver(exec(1))).toBe(false);
+    expect(() => quitVoiceOver(exec(2))).toThrow(/could not be quit \(killall VoiceOver: 2\)/);
+    expect(() => quitVoiceOver(exec(null))).toThrow(/could not be quit/);
+    expect(calls[0]).toBe('/usr/bin/killall VoiceOver');
+  });
+
+  // The race the quit's 1 is for, through withVoiceOverState: VoiceOver
+  // read on after the stop, gone by itself before the kill. The quit finds
+  // nothing, the state is read again, off, and the test passes. A quit that
+  // fails otherwise fails the test, and the state is still read again.
+  test('a VoiceOver that quits by itself before the kill is put back with no error; a quit that fails is reported after a fresh read', async () => {
+    let on = false;
+    const lines = [];
+    const reads = [];
+    const killall = (status, effect) => () => { effect(); if (status) { const e = new Error('exit'); e.status = status; throw e; } return ''; };
+    const run = (quitStatus) => withVoiceOverState({
+      isRunning: () => { reads.push(on); return on; },
+      start: async () => { on = true; },
+      use: async () => {},
+      stop: async () => {}, // leaves it on
+      restart: async () => { on = true; },
+      quit: async () => quitVoiceOver(killall(quitStatus, () => { on = false; })),
+      wait: async () => { reads.push(on); return on; },
+      log: (l) => lines.push(l),
+    });
+    on = false;
+    expect(await run(1)).toBe(false);
+    expect(on).toBe(false);
+    expect(lines.slice(-1)).toEqual(['left off']);
+    on = false; lines.length = 0; reads.length = 0;
+    await expect(run(2)).rejects.toThrow(/VoiceOver not put back off: VoiceOver could not be quit \(killall VoiceOver: 2\)/);
+    expect(reads.length, 'read before, after the stop, and again after the failed quit').toBe(3);
+    expect(lines.slice(-1)).toEqual(['left off']);
   });
 });
