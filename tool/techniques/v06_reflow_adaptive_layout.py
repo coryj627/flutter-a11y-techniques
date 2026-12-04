@@ -13,10 +13,12 @@ WEB_VO_SPEC = "v06_reflow_adaptive_layout_vo.spec.js"
 # whose box cuts its last line are each read whole by a screen reader,
 # which reads the node's text and not what is drawn. The rows record that:
 # each bad example reads as its good counterpart, bad-scroll-row as
-# good-wrap, bad-fixed-width as good-expanded, bad-extended-rail as
-# good-navigation-by-width (its destinations before its page, as the rail
-# is beside the page and the bar below it), bad-fixed-height as
-# good-text-spacing.
+# good-wrap, bad-fixed-width as good-expanded, bad-fixed-height as
+# good-text-spacing; and bad-extended-rail as good-navigation-by-width
+# (its destinations before its page, as the rail is beside the page and the
+# bar below it) but for its destinations' role: the rail's say none, the
+# bar's "Button" (FL-563), heard in the first walk
+# (docs/evidence/probes/v06/talkback-android_first_walk.md).
 #
 # Every row is a whole-utterance row ("== A / B" in tool/talkback.py's
 # said()): the row's utterances must be exactly these, in this order, and
@@ -45,14 +47,18 @@ def _tags(slug):
     return {f"v06-{slug}-tag-{i + 1}": _whole(t) for i, t in enumerate(_TAGS)}
 
 
-def _destinations(slug):
-    # Predicted from the tree: the destination's name is its label and its
-    # place, "Home\nTab 1 of 3"; the selected one says so first.
+def _destinations(slug, button):
+    # As TalkBack read them in the walk (docs/evidence/V06/
+    # talkback-android.md): the destination's name, its label and its place,
+    # "Home\nTab 1 of 3"; the selected one says "selected." first. The
+    # bar's destinations are buttons; the extended rail's say no role
+    # (FL-563: NavigationRail's destinations have no button flag).
     rows = {}
     for i, label in enumerate(_DESTINATIONS):
-        name = f"{label} Tab {i + 1} of 3"
-        rows[f"v06-{slug}-destination-{i + 1}"] = (
-            _whole("Selected", name) if i == 0 else _whole(name))
+        heard = [f"{label} Tab {i + 1} of 3"] + (["Button"] if button else [])
+        if i == 0:
+            heard = ["selected."] + heard
+        rows[f"v06-{slug}-destination-{i + 1}"] = _whole(*heard)
     return rows
 
 
@@ -65,14 +71,15 @@ TALKBACK_EXPECT = {
     "v06-good-expanded-line": _whole(_LINE),
     **{f"v06-good-scrolling-table-{k}": _whole(v) for k, v in _TABLE.items()},
     "v06-good-navigation-by-width-page": _whole(_HOME),
-    **_destinations("good-navigation-by-width"),
+    **_destinations("good-navigation-by-width", button=True),
     "v06-good-text-spacing-paragraph": _whole(_PARAGRAPH),
     # Read as good-wrap's: the sideways scroll is not heard.
     **_tags("bad-scroll-row"),
     # Read as good-expanded's: the cut is not heard.
     "v06-bad-fixed-width-line": _whole(_LINE),
-    # Read as good-navigation-by-width's: the squeezed page is not heard.
-    **_destinations("bad-extended-rail"),
+    # Read as good-navigation-by-width's but for the destinations' role
+    # (FL-563): the squeezed page is not heard.
+    **_destinations("bad-extended-rail", button=False),
     "v06-bad-extended-rail-page": _whole(_HOME),
     # Read as good-text-spacing's (no Android setting changes the spacing).
     "v06-bad-fixed-height-paragraph": _whole(_PARAGRAPH),
