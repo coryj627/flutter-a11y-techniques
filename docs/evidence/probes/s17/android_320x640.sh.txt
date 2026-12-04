@@ -1,0 +1,20 @@
+#!/bin/sh
+# S17's Android suite at CI's screen size, under tool/with_devices.py (kept
+# as docs/evidence/probes/s17/android_320x640.sh.txt). Run from the worktree
+# root. Sets the emulator to 320 by 640 at 160 dpi, runs the test class, and
+# puts the size and density back, whatever the result.
+ADB=${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}
+$ADB shell wm size 320x640
+$ADB shell wm density 160
+$ADB shell wm size
+$ADB shell wm density
+cd android || exit 1
+./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.S17TextDirectionRtlTest 2>&1 \
+  | grep -E "Tests? |tests completed|FAILED|BUILD|AssertionError|> Task :app:connected"
+rc=$?
+$ADB shell wm size reset
+$ADB shell wm density reset
+$ADB shell wm size
+$ADB shell wm density
+exit 0
