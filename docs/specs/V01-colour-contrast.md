@@ -294,6 +294,27 @@ relative-luminance ratio, checked on known pairs (21, 4.54, 3.03, 1).
 3. **Marks.** The pixels of an area that are 3:1 or more against a colour:
    a checkbox's mark on its fill, a radio button's dot on the page.
 
+Every pixel read, on every layer, is checked against the screenshot: a
+coordinate off it is a failure, never a colour. Every region read or
+compared (a text's box with its rows 6 above and below, an edge walk, a
+marks area, a search for ink, a checkbox's inside, two screenshots
+compared for a state) must be whole pixels, not empty, and wholly on the
+screenshot, and two screenshots compared must be the same size; otherwise
+the test fails. Nothing is clipped to what is on the screenshot. Before
+the third review's finding, a flat read past the right edge gave the next
+row's pixel, one past the bottom gave black on the web, and a comparison
+clipped to nothing counted nothing changed: a text box wholly off the
+web's screenshot measured 4.54:1, and a region off it would have witnessed
+"unchanged" or "undone". Each layer has negative controls on a made-up
+screenshot past each of its four edges, for the text measure, the edge
+walk, the marks measure, the search for ink, and the state comparisons:
+the widget tests' group "pixel reads off the capture", the web's test
+"beyond each of the four edges every pixel read and every region throws,
+and none is clipped", Android's `pixelReadsOffTheScreenshotThrow`, and
+iOS's `testPixelReadsOffTheScreenshotFail`. Swift records the failure
+(`XCTFail`) and returns a reading that passes no claim (an edge of 1:1, -1
+pixels changed or marked, no box, no fill); the others throw.
+
 What these measures leave out, and what each gives up:
 
 - The text measure ignores text pixels within 12 of a colour round the
@@ -357,7 +378,15 @@ What these measures leave out, and what each gives up:
 A state's witness is something other than the pixels measured; its
 negative control is a regression, on real or made-up input, in which the
 state is absent and the witness fails. Swept on 2026-12-03, after the
-second Codex review; "none" is stated where there is none, with why.
+second Codex review, and again on 2026-12-04, after the third, asking of
+each witness what else would satisfy it; "none" is stated where there is
+none, with why. The second sweep found, besides the pixels read off a
+screenshot (the measures, above): on iOS, a checkbox's inside read off the
+screenshot gave "no fill", which the unchecked box's witness takes for
+unchecked; it now fails. On Android, the hint's witness took a node
+flagged as showing its hint for an empty field even while it held text;
+Flutter's bridge puts the field's value in the node's text and never sets
+that flag, so only an empty text is taken now.
 
 | Layer | State | Witness | Negative control |
 | --- | --- | --- | --- |
@@ -396,15 +425,16 @@ second Codex review; "none" is stated where there is none, with why.
 | Android | Press undone (buttons) | The control back to its pixels at rest | Within the press witness's "not removed by the lift"; no regression of its own |
 | Android | Checked | The tree unchecked then checked before the capture; the box's inside one colour, not the page's, the edge walk's fill | Made up: a no-op tap; already checked; an unchecked box that passes the fill and mark measures fails |
 | Android | A choice moved (tap, press, arrow key) | The tree's change before the capture (`transitionVerdict`); the dot in the chosen ring only; `bad-colour-only`'s colour moved | Made up: a no-op input, a wrong choice, the dot left in Week, dots in two rings, a faint dot, both titles the chosen colour |
-| Android | Placeholder or hint shown | The field empty in the tree | Made up: a field holding text |
+| Android | Placeholder or hint shown | The field empty in the tree: the node's text empty (Flutter puts the value there and never sets "showing hint text", so that flag is not taken) | Made up: a field holding text, flagged as showing its hint or not |
 | iOS | Light | The appearance reads back light; the page #FBF8FF within 2, before every measure | Made up: a dark page and another colour fail |
 | iOS | Dark | The appearance reads back dark; the page #121318 within 2; a light page judged by the Settings app's page (`V01DarkHalf.decide`) | Made up: a forced-light page fails; the system dark and the app light fails. By design, on a simulator that reads back dark and draws everything light, a forced-light app is skipped, not failed, with the colours in the reason |
 | iOS | Field focused | `hasKeyboardFocus` | Real: false at rest before the Tabs, and after the next Tab |
 | iOS | A control focused by Tab | More than 1000 pixels of its frame changed outside its texts, and none in other controls' frames | Real: Send's witness with focus elsewhere, Day's and Month's with focus on Week; made up: five failing cases |
 | iOS | Focus gone | The frame as at rest | Made up: focus still drawn, one pixel still drawn |
-| iOS | Checked | The value "0" then "1" before the capture; the interior one colour at three spots the mark does not cross, the edge walk's fill | Real: a no-op tap on the heading leaves "0" and no fill; made up: an unchecked box passes the edge and marks measures and fails the fill |
+| iOS | Checked | The value "0" then "1" before the capture; the interior one colour at three spots the mark does not cross, the edge walk's fill | Real: a no-op tap on the heading leaves "0" and no fill; made up: an unchecked box passes the edge and marks measures and fails the fill; spots off the screenshot are a failure, not "no fill" |
 | iOS | A choice moved by a tap | `isSelected`: Week alone before, Day alone after | Real: a no-op tap on the heading leaves Week alone |
 | iOS | Placeholder or hint shown | The field's value empty at rest | Made up: "a", "Required", and none fail |
+| All | Every pixel read and every region read or compared on the screenshot | Each coordinate checked; each region whole pixels, not empty, wholly on the screenshot, and two screenshots compared the same size; nothing clipped | Made up, on each layer: a text box, an edge walk, a marks area, a search for ink, and a state comparison past each of the four edges, wholly off, and empty, each failing |
 | All | Hovered on Android and iOS; pressed on iOS; error; disabled | None: not claimed (no pointer the tests can drive on Android and iOS; XCUITest cannot hold a press; no example has an error or a disabled control) | None |
 
 On 2026-12-04 every witness and negative control above ran on the

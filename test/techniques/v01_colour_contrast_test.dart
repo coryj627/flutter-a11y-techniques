@@ -85,7 +85,43 @@ class _Shot {
   final int height;
   final List<int> pixels;
 
-  int at(int x, int y) => pixels[y * width + x];
+  /// The colour at ([x], [y]); a [RangeError] off the capture. A flat list
+  /// read at a column past the right edge gives the next row's pixel, which
+  /// would be measured as if it were the control's.
+  int at(int x, int y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) {
+      throw RangeError(
+        'pixel ($x, $y) is not on the $width by $height capture',
+      );
+    }
+    return pixels[y * width + x];
+  }
+}
+
+/// The pixel bounds of [area] (left and top in, right and bottom out),
+/// checked: an area that is empty or not wholly on [s] throws, never
+/// clipped to what is on it (an area clipped to nothing would count nothing
+/// changed, and one clipped in part would measure less than it names).
+({int l, int t, int r, int b}) _onShot(_Shot s, Rect area, String what) {
+  final l = area.left.floor(), t = area.top.floor();
+  final r = area.right.ceil(), b = area.bottom.ceil();
+  if (r <= l || b <= t) throw RangeError('$what $area: empty');
+  if (l < 0 || t < 0 || r > s.width || b > s.height) {
+    throw RangeError(
+      '$what $area: not wholly on the ${s.width} by ${s.height} capture',
+    );
+  }
+  return (l: l, t: t, r: r, b: b);
+}
+
+/// Two captures to compare pixel for pixel: the same size, or it throws.
+void _sameSize(_Shot a, _Shot b) {
+  if (a.width != b.width || a.height != b.height) {
+    throw RangeError(
+      'captures of different sizes: ${a.width} by ${a.height} and '
+      '${b.width} by ${b.height}',
+    );
+  }
 }
 
 Future<_Shot> _shot(WidgetTester tester) async {
@@ -183,7 +219,12 @@ _Text _textContrast(_Shot s, Rect box) {
   final l = box.left.floor(), r = box.right.ceil() - 1;
   final t = box.top.floor(), b = box.bottom.ceil() - 1;
   final above = t - 6, below = b + 6;
-  expect(above >= 0 && below < s.height, isTrue, reason: 'box off the screen');
+  // The box and the rows 6 above and below it, all on the capture.
+  _onShot(
+    s,
+    Rect.fromLTRB(l.toDouble(), above.toDouble(), r + 1.0, below + 1.0),
+    'the text box $box with the rows round it',
+  );
   final counts = <int, int>{};
   var textPixels = 0;
   for (var x = l; x <= r; x++) {
@@ -242,6 +283,22 @@ class _Edge {
 /// the first, and it is taken against the first and against the last.
 _Edge _edge(_Shot s, Offset from, int dx, int dy, int steps) {
   final x0 = from.dx.round(), y0 = from.dy.round();
+  if (steps < 1 || dx.abs() + dy.abs() != 1) {
+    throw RangeError('an edge walk of $steps steps by ($dx, $dy)');
+  }
+  // A straight walk: its first and last pixels on the capture, every one
+  // between is.
+  final x1 = x0 + dx * steps, y1 = y0 + dy * steps;
+  _onShot(
+    s,
+    Rect.fromLTRB(
+      math.min(x0, x1).toDouble(),
+      math.min(y0, y1).toDouble(),
+      math.max(x0, x1) + 1.0,
+      math.max(y0, y1) + 1.0,
+    ),
+    'the edge walk from ($x0, $y0)',
+  );
   final start = s.at(x0, y0);
   var edge = start;
   for (var i = 1; i <= steps; i++) {
@@ -254,9 +311,10 @@ _Edge _edge(_Shot s, Offset from, int dx, int dy, int steps) {
 /// The pixels of [area] that are 3:1 or more against [against]: the marks a
 /// control draws there (section 6, item 3).
 int _marks(_Shot s, Rect area, int against) {
+  final o = _onShot(s, area, 'the area searched for marks');
   var n = 0;
-  for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
-    for (var x = area.left.floor(); x < area.right.ceil(); x++) {
+  for (var y = o.t; y < o.b; y++) {
+    for (var x = o.l; x < o.r; x++) {
       if (_ratio(s.at(x, y), against) >= 3) n++;
     }
   }
@@ -385,9 +443,11 @@ Future<void> _letGo(WidgetTester tester, TestGesture pointer) async {
 
 /// How many pixels of [area] differ between [a] and [b], outside [except].
 int _changed(_Shot a, _Shot b, Rect area, {Rect? except}) {
+  _sameSize(a, b);
+  final o = _onShot(a, area, 'the area compared');
   var n = 0;
-  for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
-    for (var x = area.left.floor(); x < area.right.ceil(); x++) {
+  for (var y = o.t; y < o.b; y++) {
+    for (var x = o.l; x < o.r; x++) {
       if (except != null &&
           except.contains(Offset(x.toDouble(), y.toDouble()))) {
         continue;
@@ -505,10 +565,20 @@ String? _placeholderShown(WidgetTester tester, String id, String text) {
 /// The commonest colour of [area] in [s], and the share of [area]'s
 /// pixels that are that colour.
 (int, double) _commonest(_Shot s, Rect area) {
+  final o = _onShot(
+    s,
+    Rect.fromLTRB(
+      area.left.roundToDouble(),
+      area.top.roundToDouble(),
+      area.right.roundToDouble(),
+      area.bottom.roundToDouble(),
+    ),
+    'the area whose commonest colour is taken',
+  );
   final counts = <int, int>{};
   var all = 0;
-  for (var y = area.top.round(); y < area.bottom.round(); y++) {
-    for (var x = area.left.round(); x < area.right.round(); x++) {
+  for (var y = o.t; y < o.b; y++) {
+    for (var x = o.l; x < o.r; x++) {
       counts[s.at(x, y)] = (counts[s.at(x, y)] ?? 0) + 1;
       all++;
     }
@@ -624,9 +694,19 @@ Future<Map<String, _Text>> _titles(WidgetTester tester) async {
     final tile = _rect(tester, byId('v01-bad-colour-only-${v.toLowerCase()}'));
     final title = _rect(tester, _text(v)).inflate(2);
     final page = s.at(tile.left.round() + 1, tile.top.round() + 1);
+    final o = _onShot(
+      s,
+      Rect.fromLTRB(
+        tile.left.ceilToDouble(),
+        tile.top.ceilToDouble(),
+        tile.right.floorToDouble(),
+        tile.bottom.floorToDouble(),
+      ),
+      "$v's tile",
+    );
     var other = 0;
-    for (var y = tile.top.ceil(); y < tile.bottom.floor(); y++) {
-      for (var x = tile.left.ceil(); x < tile.right.floor(); x++) {
+    for (var y = o.t; y < o.b; y++) {
+      for (var x = o.l; x < o.r; x++) {
         if (!title.contains(Offset(x.toDouble(), y.toDouble())) &&
             _diff(s.at(x, y), page) > 2) {
           other++;
@@ -1327,6 +1407,111 @@ void main() {
         expect(focused.outside, greaterThanOrEqualTo(3), reason: '$focused');
       });
     }
+  });
+
+  // A made-up capture, 180 by 120, white, with a block of #767676 (4.54:1)
+  // at 60 to 120 across and 45 to 72 down. Moved past an edge, every pixel
+  // read, text measure, edge walk, mark count, and comparison throws, where
+  // a flat list read would have measured the next row; and no region is
+  // clipped to what is on the capture.
+  group('pixel reads off the capture', () {
+    const w = 180, h = 120;
+    _Shot picture({bool changed = false}) {
+      final p = List<int>.filled(w * h, 0xFFFFFF);
+      for (var y = 45; y < 72; y++) {
+        for (var x = 60; x < 120; x++) {
+          p[y * w + x] = 0x767676;
+        }
+      }
+      if (changed) p[10 * w + 10] = 0;
+      return _Shot(w, h, p);
+    }
+
+    final off = throwsA(isA<RangeError>());
+    const block = Rect.fromLTRB(60, 45, 120, 72);
+
+    test('a pixel past each edge', () {
+      final s = picture();
+      expect(s.at(w - 1, h - 1), 0xFFFFFF);
+      for (final (x, y) in [(-1, 10), (w, 10), (10, -1), (10, h), (w + 5, 0)]) {
+        expect(() => s.at(x, y), off, reason: '($x, $y)');
+      }
+    });
+
+    test('the text measure: a box past each edge, or whose rows round it '
+        'are off, throws; the block itself measures 4.54:1', () {
+      final s = picture();
+      expect(_textContrast(s, block).lowest, closeTo(4.54, 0.01));
+      for (final (name, box) in [
+        ('wholly past the right edge', block.translate(w.toDouble(), 0)),
+        ('across the right edge', Rect.fromLTRB(w - 20, 45, w + 20, 72)),
+        ('past the left edge', const Rect.fromLTRB(-40, 45, -1, 72)),
+        ('its row above off the top', const Rect.fromLTRB(60, 3, 120, 30)),
+        ('its row below off the bottom', Rect.fromLTRB(60, 90, 120, h - 3)),
+        ('wholly below', block.translate(0, h.toDouble())),
+        ('empty', const Rect.fromLTRB(60, 45, 60, 72)),
+      ]) {
+        expect(() => _textContrast(s, box), off, reason: name);
+      }
+    });
+
+    test('an edge walk starting or ending past each edge throws', () {
+      final s = picture();
+      expect(_edge(s, const Offset(30, 40), 0, 1, 10).edge, 0xFFFFFF);
+      for (final (name, from, dx, dy) in [
+        ('ends past the right', const Offset(w - 3, 50), 1, 0),
+        ('starts past the right', const Offset(w + 2, 50), -1, 0),
+        ('ends past the left', const Offset(3, 50), -1, 0),
+        ('starts past the left', const Offset(-2, 50), 1, 0),
+        ('ends past the top', const Offset(30, 3), 0, -1),
+        ('starts past the top', const Offset(30, -2), 0, 1),
+        ('ends past the bottom', const Offset(30, h - 3), 0, 1),
+        ('starts past the bottom', const Offset(30, h + 2), 0, -1),
+      ]) {
+        expect(() => _edge(s, from, dx, dy, 6), off, reason: name);
+      }
+      expect(() => _edge(s, const Offset(30, 6), 0, 1, 0), off);
+      expect(() => _edge(s, const Offset(30, 6), 1, 1, 6), off);
+    });
+
+    const across = [
+      ('right', Rect.fromLTRB(170, 10, 181, 20)),
+      ('left', Rect.fromLTRB(-1, 10, 5, 20)),
+      ('top', Rect.fromLTRB(10, -1, 20, 5)),
+      ('bottom', Rect.fromLTRB(10, 115, 20, 121)),
+      ('wholly below', Rect.fromLTRB(10, 130, 20, 140)),
+      ('empty', Rect.fromLTRB(10, 10, 20, 10)),
+    ];
+
+    test('marks: an area across each edge throws, though one below the '
+        'capture would have read past its pixels', () {
+      final s = picture();
+      expect(_marks(s, block, 0xFFFFFF), 60 * 27);
+      for (final (name, area) in across) {
+        expect(() => _marks(s, area, 0xFFFFFF), off, reason: name);
+        // The checkbox's fill witness reads the same way: a square off the
+        // capture is a failure, not "unfilled".
+        expect(() => _commonest(s, area), off, reason: name);
+        expect(() => _filled(s, s, area), off, reason: name);
+      }
+    });
+
+    test('state comparisons: an area across each edge throws, where one '
+        'clipped to nothing would have witnessed "unchanged" or "undone"; '
+        'captures of two sizes throw', () {
+      final a = picture(), b = picture(changed: true);
+      const whole = Rect.fromLTRB(0, 0, w + 0.0, h + 0.0);
+      expect(_changed(a, b, whole), 1);
+      expect(_steady(a, b, whole), isNotNull);
+      for (final (name, area) in across) {
+        expect(() => _changed(a, b, area), off, reason: name);
+        expect(() => _steady(a, b, area), off, reason: name);
+        expect(() => _undone(a, b, area), off, reason: name);
+        expect(() => _drawn(a, b, area, block), off, reason: name);
+      }
+      final small = _Shot(w - 3, h, List<int>.filled((w - 3) * h, 0xFFFFFF));
+      expect(() => _changed(a, small, const Rect.fromLTRB(0, 0, 5, 5)), off);
+    });
   });
 
   // The state witnesses fail as they should: on the same controls, with the

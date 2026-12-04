@@ -215,7 +215,48 @@ function decodePng(buffer) {
     }
     prev = line;
   }
-  return { width, height, at: (x, y) => out[y * width + x] };
+  return picturePixels(width, height, (x, y) => out[y * width + x]);
+}
+
+/**
+ * A picture `width` by `height` whose colour at (x, y) is `get(x, y)`:
+ * `at` throws for a coordinate that is not a whole number inside it. A
+ * flat array read at a column past the right edge gives the next row's
+ * pixel, and past the bottom undefined, which the luminance takes for
+ * black: either would be measured as if it were the control's.
+ */
+function picturePixels(width, height, get) {
+  return {
+    width, height,
+    at: (x, y) => {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= width || y >= height) {
+        throw new RangeError(`pixel (${x}, ${y}) is not on the ${width} by ${height} screenshot`);
+      }
+      return get(x, y);
+    },
+  };
+}
+
+/**
+ * The pixel bounds `left`, `top` (in), `right`, `bottom` (out), whole
+ * numbers, checked: a region that is empty or not wholly on the screenshot
+ * `s` throws, never clipped to what is on it (a region clipped to nothing
+ * would count nothing changed, and one clipped in part would measure less
+ * than it names).
+ */
+function onShot(s, l, t, r, b, what) {
+  const where = `${what} [${l}, ${t}, ${r}, ${b}]`;
+  if (![l, t, r, b].every(Number.isInteger)) throw new RangeError(`${where}: not whole pixels`);
+  if (r <= l || b <= t) throw new RangeError(`${where}: empty`);
+  if (l < 0 || t < 0 || r > s.width || b > s.height) throw new RangeError(`${where}: not wholly on the ${s.width} by ${s.height} screenshot`);
+  return { l, t, r, b };
+}
+
+/** Two screenshots to compare pixel for pixel: the same size, or it throws. */
+function sameSize(s, base) {
+  if (s.width !== base.width || s.height !== base.height) {
+    throw new RangeError(`screenshots of different sizes: ${s.width} by ${s.height} and ${base.width} by ${base.height}`);
+  }
 }
 
 /** A screenshot of CLIP, decoded; one logical pixel is DPR of its pixels. */
@@ -262,7 +303,8 @@ function textContrast(s, box) {
   const l = Math.floor(box.left), r = Math.ceil(box.right) - 1;
   const t = Math.floor(box.top), b = Math.ceil(box.bottom) - 1;
   const above = t - 6, below = b + 6;
-  expect(above >= 0 && below < s.height, `box off the screen: ${JSON.stringify(box)}`).toBe(true);
+  // The box and the rows 6 above and below it, all on the screenshot.
+  onShot(s, l, above, r + 1, below + 1, `the text box ${JSON.stringify(box)} with the rows round it`);
   const counts = new Map();
   let textPixels = 0;
   for (let x = l; x <= r; x++) {
@@ -298,6 +340,7 @@ function textContrast(s, box) {
 
 /** The commonest colour of `region` (pixels, right and bottom excluded). */
 function commonest(s, l, t, r, b) {
+  onShot(s, l, t, r, b, 'the region whose commonest colour is taken');
   const counts = new Map();
   for (let y = t; y < b; y++) for (let x = l; x < r; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
   let colour = 0, most = -1;
@@ -314,8 +357,7 @@ function commonest(s, l, t, r, b) {
  * nothing is left.
  */
 function inkBox(s, region) {
-  const l = Math.max(0, Math.round(region.left)), t = Math.max(0, Math.round(region.top));
-  const r = Math.min(s.width, Math.round(region.right)), b = Math.min(s.height, Math.round(region.bottom));
+  const { l, t, r, b } = onShot(s, Math.round(region.left), Math.round(region.top), Math.round(region.right), Math.round(region.bottom), 'the region searched for ink');
   const w = r - l, h = b - t;
   const background = commonest(s, l, t, r, b);
   const ink = new Uint8Array(w * h);
@@ -365,7 +407,7 @@ function textIn(s, region) {
  */
 function caretFree(s, region) {
   const { left, top, right, bottom } = px(region);
-  const l = Math.round(left), t = Math.round(top), r = Math.round(right), b = Math.round(bottom);
+  const { l, t, r, b } = onShot(s, Math.round(left), Math.round(top), Math.round(right), Math.round(bottom), 'the region searched for a cursor');
   const background = commonest(s, l, t, r, b);
   for (let x = l; x < r; x++) {
     let run = 0;
@@ -389,12 +431,15 @@ async function shotWithoutCaret(page, regions) {
 
 /** The pixels of `regions` (logical) where `s` differs from `base` by more than `by` in some channel. */
 function changedIn(s, base, regions, by = 12) {
+  sameSize(s, base);
+  if (regions.length === 0) throw new RangeError('no region to compare');
   let n = 0;
   const seen = new Set();
   for (const region of regions) {
     const a = px(region);
-    for (let y = Math.max(0, Math.floor(a.top)); y < Math.min(s.height, Math.ceil(a.bottom)); y++) {
-      for (let x = Math.max(0, Math.floor(a.left)); x < Math.min(s.width, Math.ceil(a.right)); x++) {
+    const { l, t, r, b } = onShot(s, Math.floor(a.left), Math.floor(a.top), Math.ceil(a.right), Math.ceil(a.bottom), `the region compared ${JSON.stringify(region)}`);
+    for (let y = t; y < b; y++) {
+      for (let x = l; x < r; x++) {
         const i = y * s.width + x;
         if (seen.has(i)) continue;
         seen.add(i);
@@ -432,6 +477,11 @@ async function steadyShot(page, regions, caret = []) {
  */
 function edge(s, x0, y0, dx, dy, steps) {
   x0 = Math.round(x0); y0 = Math.round(y0);
+  if (!Number.isInteger(steps) || steps < 1 || Math.abs(dx) + Math.abs(dy) !== 1) {
+    throw new RangeError(`an edge walk of ${steps} steps by (${dx}, ${dy})`);
+  }
+  // A straight walk: its first and last pixels on the screenshot, every one between is.
+  onShot(s, Math.min(x0, x0 + dx * steps), Math.min(y0, y0 + dy * steps), Math.max(x0, x0 + dx * steps) + 1, Math.max(y0, y0 + dy * steps) + 1, `the edge walk from (${x0}, ${y0})`);
   const start = s.at(x0, y0);
   let e = start;
   for (let i = 1; i <= steps; i++) {
@@ -451,9 +501,10 @@ function expectOnPage(e, mode, what) {
 /** The pixels of `area` (logical) that are 3:1 or more against `against` (section 6, item 3). */
 function marks(s, area, against) {
   const a = px(area);
+  const { l, t, r, b } = onShot(s, Math.floor(a.left), Math.floor(a.top), Math.ceil(a.right), Math.ceil(a.bottom), `the area searched for marks ${JSON.stringify(area)}`);
   let n = 0;
-  for (let y = Math.floor(a.top); y < Math.ceil(a.bottom); y++) {
-    for (let x = Math.floor(a.left); x < Math.ceil(a.right); x++) if (ratio(s.at(x, y), against) >= 3) n++;
+  for (let y = t; y < b; y++) {
+    for (let x = l; x < r; x++) if (ratio(s.at(x, y), against) >= 3) n++;
   }
   return n;
 }
@@ -706,7 +757,7 @@ test.describe('the measure', () => {
     fill(59, 44, 121, 73, 0xb0b0b0);
     fill(60, 45, 120, 72, 0x767676);
     if (withCaret) fill(48, 33, 54, 87, 0x515b92);
-    return { width: w, height: h, at: (x, y) => p[y * w + x] };
+    return picturePixels(w, h, (x, y) => p[y * w + x]);
   };
 
   test('on a made-up picture inkBox leaves out a line and a cursor, and the text measure gives the text\'s ratio', () => {
@@ -730,6 +781,94 @@ test.describe('the measure', () => {
     expect(hex(e.edge)).toBe('#767680');
     expect(hex(e.end)).toBe('#FFFFFF');
     expect(e.outside).toBeCloseTo(ratio(0x767680, 0xffffff), 5);
+  });
+
+  // The picture is 180 by 120 pixels (60 by 40 logical). Its text block is
+  // pixels 60 to 120 across and 45 to 72 down; moved past an edge, every
+  // measure, walk, mark count, and comparison throws, where a flat array
+  // read would have measured the next row, or undefined taken for black.
+  test('beyond each of the four edges every pixel read and every region throws, and none is clipped', () => {
+    const s = picture(false);
+    const W = s.width, H = s.height;
+    const off = /not on the|not wholly on|empty/;
+    for (const [x, y] of [[-1, 10], [W, 10], [10, -1], [10, H], [W + 5, 0], [0.5, 10]]) {
+      expect(() => s.at(x, y), `pixel (${x}, ${y})`).toThrow(off);
+    }
+    // The text measure: the block itself moved past each edge, and boxes
+    // whose rows 6 above or below would fall off; the reviewer's case, a
+    // box wholly past the right edge, measured 4.54:1 before.
+    const text = { left: 60, top: 45, right: 120, bottom: 72 };
+    const textBoxes = {
+      'wholly past the right edge': { ...text, left: W + 60, right: W + 120 },
+      'across the right edge': { ...text, left: W - 20, right: W + 20 },
+      'past the left edge': { ...text, left: -40, right: -1 },
+      'its row above off the top': { ...text, top: 3, bottom: 30 },
+      'its row below off the bottom': { ...text, top: 90, bottom: H - 3 },
+      'wholly below': { ...text, top: H + 10, bottom: H + 40 },
+      empty: { ...text, right: text.left },
+    };
+    expect(textContrast(s, text).lowest).toBeCloseTo(4.54, 2);
+    for (const [name, box] of Object.entries(textBoxes)) expect(() => textContrast(s, box), `text box ${name}`).toThrow(off);
+    // inkBox and caretFree, in logical regions and pixels.
+    for (const [name, region] of Object.entries({
+      right: { left: 50, top: 3, right: 61, bottom: 37 },
+      left: { left: -1, top: 3, right: 58, bottom: 37 },
+      top: { left: 2, top: -1, right: 58, bottom: 37 },
+      bottom: { left: 2, top: 3, right: 58, bottom: 41 },
+      'wholly off': { left: 70, top: 3, right: 90, bottom: 37 },
+      empty: { left: 10, top: 3, right: 10, bottom: 37 },
+    })) {
+      expect(() => inkBox(s, px(region)), `inkBox ${name}`).toThrow(off);
+      expect(() => caretFree(s, region), `caretFree ${name}`).toThrow(off);
+      expect(() => textIn(s, region), `textIn ${name}`).toThrow(off);
+    }
+    // Edge walks: one starting, and one ending, past each edge.
+    for (const [name, walk] of Object.entries({
+      'ends past the right': [W - 3, 50, 1, 0, 6],
+      'starts past the right': [W + 2, 50, -1, 0, 6],
+      'ends past the left': [3, 50, -1, 0, 6],
+      'starts past the left': [-2, 50, 1, 0, 6],
+      'ends past the top': [30, 3, 0, -1, 6],
+      'starts past the top': [30, -2, 0, 1, 6],
+      'ends past the bottom': [30, H - 3, 0, 1, 6],
+      'starts past the bottom': [30, H + 2, 0, -1, 6],
+    })) expect(() => edge(s, ...walk), `edge walk ${name}`).toThrow(off);
+    expect(() => edge(s, 30, 6, 0, 1, 0), 'a walk of no steps').toThrow(/edge walk/);
+    expect(() => edge(s, 30, 6, 1, 1, 6), 'a diagonal walk').toThrow(/edge walk/);
+    // Marks: 3:1 or more against white; on the picture, the text block's
+    // 1,620 pixels; any area across an edge throws, though an area below the
+    // picture would have counted every undefined pixel as black.
+    expect(marks(s, { left: 20, top: 15, right: 40, bottom: 24 }, 0xffffff)).toBe(60 * 27);
+    for (const [name, area] of Object.entries({
+      right: { left: 55, top: 10, right: 61, bottom: 20 },
+      left: { left: -1, top: 10, right: 5, bottom: 20 },
+      top: { left: 10, top: -1, right: 20, bottom: 5 },
+      bottom: { left: 10, top: 35, right: 20, bottom: 41 },
+      'wholly below': { left: 10, top: 45, right: 20, bottom: 50 },
+      empty: { left: 10, top: 10, right: 20, bottom: 10 },
+    })) expect(() => marks(s, area, 0xffffff), `marks ${name}`).toThrow(off);
+    // State comparisons: changedIn and drawnPixels on a region past each
+    // edge throw, where a region clipped to nothing counted 0 changed, a
+    // false "unchanged" or "restored"; and screenshots of two sizes throw.
+    const other = picture(true);
+    expect(changedIn(other, s, [{ left: 2, top: 3, right: 58, bottom: 37 }])).toBeGreaterThan(0);
+    for (const [name, region] of Object.entries({
+      right: { left: 50, top: 3, right: 61, bottom: 37 },
+      left: { left: -1, top: 3, right: 58, bottom: 37 },
+      top: { left: 2, top: -1, right: 58, bottom: 37 },
+      bottom: { left: 2, top: 3, right: 58, bottom: 41 },
+      'wholly off': { left: 65, top: 3, right: 90, bottom: 37 },
+      empty: { left: 2, top: 3, right: 58, bottom: 3 },
+    })) {
+      expect(() => changedIn(other, s, [region]), `changedIn ${name}`).toThrow(off);
+      expect(() => drawnPixels(other, s, region, [], 0.1, 'the base'), `drawnPixels ${name}`).toThrow(off);
+    }
+    expect(() => changedIn(other, s, []), 'no region').toThrow(/no region/);
+    const small = picturePixels(W - 3, H, () => 0xffffff);
+    expect(() => changedIn(small, s, [{ left: 2, top: 3, right: 4, bottom: 5 }]), 'two sizes').toThrow(/different sizes/);
+    expect(() => drawnPixels(small, s, { left: 2, top: 3, right: 4, bottom: 5 }, [], 0.1, 'the base'), 'two sizes').toThrow(/different sizes/);
+    expect(() => commonest(s, 0, 0, W + 1, H), 'commonest past the right').toThrow(off);
+    expect(() => pixelAt(s, [60, 10]), 'a logical point past the right').toThrow(off);
   });
 });
 
@@ -1111,11 +1250,12 @@ async function colourOnlyTitles(page, mode, when) {
     // outside the title's box (2 logical pixels wider each way) is within 2
     // of the tile's corner pixel.
     const t = px(tile);
+    const o = onShot(s, Math.ceil(t.left), Math.ceil(t.top), Math.floor(t.right), Math.floor(t.bottom), `${v}'s tile`);
     const corner = s.at(Math.round(t.left) + 1, Math.round(t.top) + 1);
     expect(hex(corner), `${v}: the tile is the page's colour`).toBe(hex(PAGE[mode]));
     let other = 0;
-    for (let y = Math.ceil(t.top); y < Math.floor(t.bottom); y++) {
-      for (let x = Math.ceil(t.left); x < Math.floor(t.right); x++) {
+    for (let y = o.t; y < o.b; y++) {
+      for (let x = o.l; x < o.r; x++) {
         const inTitle = x >= box.left - 2 * DPR && x < box.right + 2 * DPR && y >= box.top - 2 * DPR && y < box.bottom + 2 * DPR;
         if (!inTitle && diff(s.at(x, y), corner) > 2) other++;
       }
@@ -1455,9 +1595,11 @@ const pressPixels = (held, baseline, r, boxes) => drawnPixels(held, baseline, r,
  */
 function drawnPixels(s, base, r, boxes, share, baseName) {
   const a = px(r), grow = 2 * DPR;
+  sameSize(s, base);
+  const o = onShot(s, Math.floor(a.left), Math.floor(a.top), Math.ceil(a.right), Math.ceil(a.bottom), `the control compared ${JSON.stringify(r)}`);
   let changed = 0, total = 0, most = 0;
-  for (let y = Math.max(0, Math.floor(a.top)); y < Math.min(s.height, Math.ceil(a.bottom)); y++) {
-    for (let x = Math.max(0, Math.floor(a.left)); x < Math.min(s.width, Math.ceil(a.right)); x++) {
+  for (let y = o.t; y < o.b; y++) {
+    for (let x = o.l; x < o.r; x++) {
       if (boxes.some((b) => x >= b.left - grow && x < b.right + grow && y >= b.top - grow && y < b.bottom + grow)) continue;
       total++;
       const d = diff(s.at(x, y), base.at(x, y));

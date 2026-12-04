@@ -283,9 +283,41 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     /// Pixels per point.
     let scale: CGFloat
 
+    /// The colour at (x, y). Off the screenshot it records a failure and
+    /// gives black: an array read at a column past the right edge would give
+    /// the next row's pixel, measured as if it were the control's.
     func at(_ x: Int, _ y: Int) -> UInt32 {
+      guard contains(x, y) else {
+        V01ColourContrastUITests.offShot("pixel (\(x), \(y)) is not on the \(width) by \(height) screenshot")
+        return 0
+      }
       let o = (y * width + x) * 4
       return UInt32(data[o]) << 16 | UInt32(data[o + 1]) << 8 | UInt32(data[o + 2])
+    }
+
+    func contains(_ x: Int, _ y: Int) -> Bool { x >= 0 && y >= 0 && x < width && y < height }
+
+    /// The pixel bounds of `r` (in pixels): left and top rounded down,
+    /// right and bottom up; nil, with a failure recorded, if it is empty or
+    /// not wholly on the screenshot. Never clipped to what is on it: a
+    /// region clipped to nothing would count nothing changed, and one
+    /// clipped in part would measure less than it names.
+    func bounds(_ r: CGRect, _ what: String) -> (l: Int, t: Int, r: Int, b: Int)? {
+      guard r.minX.isFinite, r.minY.isFinite, r.maxX.isFinite, r.maxY.isFinite else {
+        V01ColourContrastUITests.offShot("\(what) \(r): not a region")
+        return nil
+      }
+      let l = Int(r.minX.rounded(.down)), t = Int(r.minY.rounded(.down))
+      let rt = Int(r.maxX.rounded(.up)), b = Int(r.maxY.rounded(.up))
+      guard rt > l, b > t else {
+        V01ColourContrastUITests.offShot("\(what) \(r): empty")
+        return nil
+      }
+      guard l >= 0, t >= 0, rt <= width, b <= height else {
+        V01ColourContrastUITests.offShot("\(what) \(r): not wholly on the \(width) by \(height) screenshot")
+        return nil
+      }
+      return (l, t, rt, b)
     }
 
     /// A rectangle in points, in pixels.
@@ -330,17 +362,28 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   }
 
   static func hex(_ c: UInt32) -> String { String(format: "#%06X", c) }
+
+  /// A pixel read or a region off the screenshot: a failure, never a
+  /// colour or a count that could pass.
+  static func offShot(_ why: String) {
+    XCTFail("V01 pixels: \(why)")
+  }
   private static func fixed(_ v: Double) -> String { String(format: "%.2f", v) }
 
   /// The pixels of `region` (in pixels), outside every rectangle of
   /// `excluding`, that differ by more than `over` in some channel between
   /// two screenshots.
-  private static func changed(
+  /// -1, with a failure recorded, if the screenshots differ in size or
+  /// the region is not wholly on them: -1 is neither "unchanged" nor
+  /// "drawn".
+  static func changed(
     _ a: Shot, _ b: Shot, _ region: CGRect, over: Int = 12, excluding: [CGRect] = []
   ) -> Int {
-    let l = max(0, Int(region.minX)), t = max(0, Int(region.minY))
-    let r = min(a.width, Int(region.maxX.rounded(.up))), bt = min(a.height, Int(region.maxY.rounded(.up)))
-    guard l < r, t < bt else { return 0 }
+    guard a.width == b.width, a.height == b.height else {
+      offShot("screenshots of different sizes: \(a.width) by \(a.height) and \(b.width) by \(b.height)")
+      return -1
+    }
+    guard let (l, t, r, bt) = a.bounds(region, "the region compared") else { return -1 }
     var n = 0
     for y in t..<bt {
       for x in l..<r where channelDiff(a.at(x, y), b.at(x, y)) > over {
@@ -376,13 +419,17 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// 12 in some channel is a text pixel; the text's colour is the commonest
   /// text pixel; and the contrast is the lowest, over every column with a
   /// pixel of exactly that colour, of the text's colour against either
-  /// colour round it there. Nil if the box is off the screen or holds 20
-  /// text pixels or fewer.
+  /// colour round it there. Nil if the box holds 20 text pixels or fewer;
+  /// nil, with a failure recorded, if it or the rows round it are not wholly
+  /// on the screenshot.
   static func textContrast(_ s: Shot, _ box: CGRect) -> TextMeasure? {
     let l = Int(box.minX.rounded(.down)), r = Int(box.maxX.rounded(.up)) - 1
     let t = Int(box.minY.rounded(.down)), b = Int(box.maxY.rounded(.up)) - 1
     let above = t - 6, below = b + 6
-    guard l >= 0, r < s.width, l <= r, t <= b, above >= 0, below < s.height else { return nil }
+    guard s.bounds(
+      CGRect(x: l, y: above, width: r + 1 - l, height: below + 1 - above), "the text box \(box) with the rows round it")
+      != nil, l <= r, t <= b
+    else { return nil }
     var counts: [UInt32: Int] = [:]
     // The colours in the order they were first met, for the tie rule.
     var order: [UInt32] = []
@@ -418,12 +465,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// A text's box when it has no element of its own: the smallest rectangle
   /// (in pixels) holding every pixel of `area` (in points) that differs by
   /// more than 12 in some channel from the area's commonest colour, grown by
-  /// 2 pixels (the spec, section 6). Nil if there is none.
+  /// 2 pixels (the spec, section 6). Nil if there is none; nil, with a
+  /// failure recorded, if the area is not wholly on the screenshot.
   static func inkBox(_ s: Shot, _ area: CGRect) -> CGRect? {
-    let a = s.px(area)
-    let l = max(0, Int(a.minX)), t = max(0, Int(a.minY))
-    let r = min(s.width, Int(a.maxX.rounded(.up))), b = min(s.height, Int(a.maxY.rounded(.up)))
-    guard l < r, t < b else { return nil }
+    guard let (l, t, r, b) = s.bounds(s.px(area), "the area searched for ink") else { return nil }
     var counts: [UInt32: Int] = [:]
     for y in t..<b { for x in l..<r { counts[s.at(x, y), default: 0] += 1 } }
     var ground: UInt32 = 0, most = -1
@@ -457,7 +502,20 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// direction (dx, dy); the edge is the pixel on the way that contrasts
   /// most with the first, and it is taken against the first and against
   /// the last.
+  /// Off the screenshot, or not a straight walk of a step or more: a
+  /// failure recorded, and an edge of black on black (1:1).
   static func edge(_ s: Shot, _ x0: Int, _ y0: Int, _ dx: Int, _ dy: Int, _ steps: Int) -> Edge {
+    let none = Edge(start: 0, edge: 0, end: 0)
+    guard steps >= 1, abs(dx) + abs(dy) == 1 else {
+      offShot("an edge walk of \(steps) steps by (\(dx), \(dy))")
+      return none
+    }
+    // A straight walk: its first and last pixels on the screenshot, every one between is.
+    let x1 = x0 + dx * steps, y1 = y0 + dy * steps
+    guard s.bounds(
+      CGRect(x: min(x0, x1), y: min(y0, y1), width: abs(x1 - x0) + 1, height: abs(y1 - y0) + 1),
+      "the edge walk from (\(x0), \(y0))") != nil
+    else { return none }
     let start = s.at(x0, y0)
     var edge = start
     for i in 1...steps {
@@ -469,10 +527,13 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
 
   /// The pixels of `area` (in pixels) that are 3:1 or more against
   /// `against`: the marks a control draws there (section 6, item 3).
+  /// -1, with a failure recorded, if the area is not wholly on the
+  /// screenshot.
   static func marks(_ s: Shot, _ area: CGRect, _ against: UInt32) -> Int {
+    guard let (l, t, r, b) = s.bounds(area, "the area searched for marks") else { return -1 }
     var n = 0
-    for y in Int(area.minY.rounded(.down))..<Int(area.maxY.rounded(.up)) {
-      for x in Int(area.minX.rounded(.down))..<Int(area.maxX.rounded(.up)) where ratio(s.at(x, y), against) >= 3 {
+    for y in t..<b {
+      for x in l..<r where ratio(s.at(x, y), against) >= 3 {
         n += 1
       }
     }
@@ -808,7 +869,11 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertNil(Self.checkboxFill(unchecked, centre: centre, page: light), "unchecked: the outline round the page")
     XCTAssertNil(Self.checkboxFill(Self.madeShot(50, 40, light), centre: centre, page: light), "nothing drawn")
     XCTAssertEqual(Self.checkboxFill(checked, centre: centre, page: light), fillColour, "checked")
-    XCTAssertNil(Self.checkboxFill(checked, centre: CGPoint(x: 75, y: 60), page: light), "the spots off the screen")
+    // Spots off the screen: a failure recorded, not "no fill", which would
+    // pass the unchecked box's witness.
+    XCTExpectFailure("the spots off the screen are a failure") {
+      XCTAssertNil(Self.checkboxFill(checked, centre: CGPoint(x: 75, y: 60), page: light), "the spots off the screen")
+    }
     let wholeBox = CGRect(x: 16, y: 11, width: 18, height: 18)
     let markOnASpot = Self.madeShot(50, 40, light, [(wholeBox, fillColour), (CGRect(x: 19, y: 14, width: 2, height: 2), 0xFFFFFF)])
     XCTAssertNil(Self.checkboxFill(markOnASpot, centre: centre, page: light), "a spot not the fill's colour")
@@ -984,9 +1049,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     var colour: UInt32?
     for o in fillSpots {
       let r = s.px(CGRect(x: centre.x + o.x - 0.5, y: centre.y + o.y - 0.5, width: 1, height: 1))
-      let l = Int(r.minX.rounded(.down)), t = Int(r.minY.rounded(.down))
-      let rt = Int(r.maxX.rounded(.up)), b = Int(r.maxY.rounded(.up))
-      guard l >= 0, t >= 0, rt <= s.width, b <= s.height, l < rt, t < b else { return nil }
+      // Off the screenshot is a failure, not "no fill": nil alone would
+      // pass the unchecked box's witness.
+      guard let (l, t, rt, b) = s.bounds(r, "a spot inside the checkbox") else { return nil }
       for y in t..<b {
         for x in l..<rt {
           let c = s.at(x, y)
@@ -1099,6 +1164,77 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   }
 
   // MARK: Tests
+
+  /// A made-up screenshot, 180 by 120, white, with a block of #767676
+  /// (4.54:1) at 60 to 120 across and 45 to 72 down. Moved past each edge,
+  /// every pixel read, text measure, ink search, edge walk, mark count, and
+  /// comparison records a failure and gives nothing that could pass: no
+  /// region is clipped to what is on the screenshot.
+  func testPixelReadsOffTheScreenshotFail() {
+    let w = 180, h = 120
+    let block = CGRect(x: 60, y: 45, width: 60, height: 27)
+    let s = Self.madeShot(w, h, 0xFFFFFF, [(block, 0x767676)])
+    let b = Self.madeShot(w, h, 0xFFFFFF, [(block, 0x767676), (CGRect(x: 10, y: 10, width: 1, height: 1), 0)])
+    // On the screenshot: the measures as before, no failure.
+    XCTAssertEqual(Self.textContrast(s, block)?.lowest ?? 0, 4.54, accuracy: 0.01)
+    XCTAssertEqual(Self.marks(s, block, 0xFFFFFF), 60 * 27)
+    XCTAssertEqual(Self.changed(s, b, CGRect(x: 0, y: 0, width: w, height: h), over: 2), 1)
+    XCTAssertEqual(Self.hex(Self.edge(s, 30, 40, 0, 1, 10).edge), "#FFFFFF")
+    XCTAssertNotNil(Self.inkBox(s, CGRect(x: 50, y: 35, width: 80, height: 47)))
+    // Each case must record a failure (XCTExpectFailure is strict), and
+    // give nothing that could pass.
+    func fails(_ what: String, _ body: () -> Void) {
+      XCTExpectFailure(what) { body() }
+    }
+    for (x, y) in [(-1, 10), (w, 10), (10, -1), (10, h), (w + 5, 0)] {
+      fails("pixel (\(x), \(y))") { XCTAssertEqual(s.at(x, y), 0) }
+    }
+    let textBoxes: [(String, CGRect)] = [
+      ("wholly past the right edge", block.offsetBy(dx: CGFloat(w), dy: 0)),
+      ("across the right edge", CGRect(x: w - 20, y: 45, width: 40, height: 27)),
+      ("past the left edge", CGRect(x: -40, y: 45, width: 39, height: 27)),
+      ("its row above off the top", CGRect(x: 60, y: 3, width: 60, height: 27)),
+      ("its row below off the bottom", CGRect(x: 60, y: 90, width: 60, height: h - 93)),
+      ("wholly below", block.offsetBy(dx: 0, dy: CGFloat(h))),
+      ("empty", CGRect(x: 60, y: 45, width: 0, height: 27)),
+    ]
+    for (name, box) in textBoxes {
+      fails("text box \(name)") { XCTAssertNil(Self.textContrast(s, box), name) }
+    }
+    let walks: [(String, Int, Int, Int, Int)] = [
+      ("ends past the right", w - 3, 50, 1, 0), ("starts past the right", w + 2, 50, -1, 0),
+      ("ends past the left", 3, 50, -1, 0), ("starts past the left", -2, 50, 1, 0),
+      ("ends past the top", 30, 3, 0, -1), ("starts past the top", 30, -2, 0, 1),
+      ("ends past the bottom", 30, h - 3, 0, 1), ("starts past the bottom", 30, h + 2, 0, -1),
+    ]
+    for (name, x, y, dx, dy) in walks {
+      fails("edge walk \(name)") { XCTAssertEqual(Self.edge(s, x, y, dx, dy, 6).outside, 1, name) }
+    }
+    fails("a walk of no steps") { XCTAssertEqual(Self.edge(s, 30, 6, 0, 1, 0).outside, 1) }
+    fails("a diagonal walk") { XCTAssertEqual(Self.edge(s, 30, 6, 1, 1, 6).outside, 1) }
+    let across: [(String, CGRect)] = [
+      ("right", CGRect(x: 170, y: 10, width: 11, height: 10)), ("left", CGRect(x: -1, y: 10, width: 6, height: 10)),
+      ("top", CGRect(x: 10, y: -1, width: 10, height: 6)), ("bottom", CGRect(x: 10, y: 115, width: 10, height: 6)),
+      ("wholly below", CGRect(x: 10, y: 130, width: 10, height: 10)), ("empty", CGRect(x: 10, y: 10, width: 10, height: 0)),
+    ]
+    for (name, r) in across {
+      fails("marks \(name)") { XCTAssertEqual(Self.marks(s, r, 0xFFFFFF), -1, name) }
+      fails("inkBox \(name)") { XCTAssertNil(Self.inkBox(s, r), name) }
+      // -1 is neither "unchanged" (backAtRest) nor "drawn" (the focus witness).
+      fails("changed \(name)") { XCTAssertEqual(Self.changed(s, b, r), -1, name) }
+      fails("backAtRest \(name)") { XCTAssertFalse(Self.backAtRest(rest: s, now: b, r), name) }
+      fails("focus witness \(name)") {
+        XCTAssertFalse(Self.focusWitness(rest: s, now: b, target: r, others: []).holds, name)
+      }
+      fails("focus witness elsewhere \(name)") {
+        XCTAssertFalse(
+          Self.focusWitness(rest: s, now: Self.madeShot(w, h, 0), target: CGRect(x: 0, y: 0, width: 60, height: 60), others: [r]).holds,
+          name)
+      }
+    }
+    let small = Self.madeShot(w - 3, h, 0xFFFFFF)
+    fails("two sizes") { XCTAssertEqual(Self.changed(s, small, CGRect(x: 0, y: 0, width: 5, height: 5)), -1) }
+  }
 
   func testContrastRatioIsWCAGs() {
     XCTAssertEqual(Self.ratio(0x000000, 0xFFFFFF), 21, accuracy: 0.01)
@@ -1451,6 +1587,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
           // (the tile's own, 1 pixel in from its corner).
           let p = s.px(tile)
           let around = box.insetBy(dx: -2 * s.scale, dy: -2 * s.scale)
+          let inner = CGRect(
+            x: p.minX.rounded(.up), y: p.minY.rounded(.up),
+            width: p.maxX.rounded(.down) - p.minX.rounded(.up), height: p.maxY.rounded(.down) - p.minY.rounded(.up))
+          guard s.bounds(inner, "\(tag) \(title)'s tile") != nil else { continue }
           let page = s.at(Int(p.minX) + 1, Int(p.minY) + 1)
           var other = 0
           for y in Int(p.minY.rounded(.up))..<Int(p.maxY.rounded(.down)) {
