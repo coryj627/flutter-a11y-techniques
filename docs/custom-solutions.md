@@ -551,7 +551,10 @@ Flagged: `good-cupertino`, `good-custom`.
 Nothing flagged. Each good example is a framework widget at its defaults,
 or with a documented parameter of its own: each `Text` reads the text
 scaler from `MediaQuery`, as its documentation says it does. Nothing with
-a role, a state, focus, keys, or an announcement is built.
+a role, a state, focus, keys, or an announcement is built. The workaround
+[FL-550](flutter-limitations.md#fl-550) records for a bar's title (a `Text`
+given the page's own scaler, read past the bar's clamp) was measured in the
+probe and is not built as an example; built, it would be custom.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |

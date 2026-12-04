@@ -33,9 +33,23 @@ export function voiceOverRunning(exec = execFileSync) {
   }
 }
 
-/** Quits VoiceOver outside Guidepup: `killall VoiceOver`. */
+/**
+ * Quits VoiceOver outside Guidepup: `killall VoiceOver`. Only killall's
+ * exit status 1, no process of that name, is taken as nothing to quit; any
+ * other status, a timeout or a signal throws, as the state is then unknown.
+ * Either way withVoiceOverState reads the state again afterwards. `exec` is
+ * for the tests.
+ */
 export function quitVoiceOver(exec = execFileSync) {
-  exec('/usr/bin/killall', ['VoiceOver'], { stdio: 'ignore', timeout: 5000 });
+  try {
+    exec('/usr/bin/killall', ['VoiceOver'], { stdio: 'ignore', timeout: 5000 });
+  } catch (error) {
+    // A timeout kills killall: execFileSync's error then has a signal (and
+    // the code ETIMEDOUT) and a null status, which is not 1.
+    if (error && error.status === 1 && !error.signal) return;
+    const why = error && (error.code === 'ETIMEDOUT' ? 'timed out' : error.status ?? error.signal ?? error.message);
+    throw new Error(`VoiceOver could not be quit (killall VoiceOver: ${why})`);
+  }
 }
 
 /** Waits up to `ms` for `isRunning()` to be `want`; returns what it last read. */
@@ -89,13 +103,19 @@ export async function withVoiceOverState({ isRunning, start, use, stop, restart,
   try {
     let now = await waitFor(before);
     if (now !== before) {
-      if (before) await restart(); else await quit();
+      // A restart or quit that throws is reported, and the state is read
+      // again all the same: what is left is what is reported.
+      try {
+        if (before) await restart(); else await quit();
+      } catch (error) {
+        errors.push(`VoiceOver not put back ${say(before)}: ${error && error.message ? error.message : error}`);
+      }
       now = await waitFor(before);
     }
     log(`left ${say(now)}`);
     if (now !== before) errors.push(`VoiceOver not put back: found ${say(before)}, left ${say(now)}`);
   } catch (error) {
-    errors.push(`VoiceOver not put back ${say(before)}: ${error && error.message ? error.message : error}`);
+    errors.push(`VoiceOver's state could not be read after the walk: ${error && error.message ? error.message : error}`);
   }
   if (errors.length) throw new Error(errors.join('; '));
   return before;

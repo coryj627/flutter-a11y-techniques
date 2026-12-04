@@ -13,10 +13,15 @@
 // The witness that a font scale reached the screen is the screen's own
 // description line, outside the example ("Good example for Text scaling.
 // Material."): the tallest run of its ink in a screenshot, against the same
-// at 1.0, must be at least 1.5 times as tall at 2.0 (its 16 point text
-// is drawn at 28, 1.75, on this platform's curve) and within 5% at 1.0
-// (witness). The negative control: the check fails for 2.0 while the font
-// scale is 1.0 (theWitnessFailsForAScaleThatWasNotSet).
+// in ems of its 16 point font: at 1.0, 0.93 to 1.07 ems and within 5% of
+// its ink when opened at 1.0; at 2.0, within 10% of what the platform's
+// own converter gives 16 sp at 2.0 (1.75, 16 to 28 on its curve), both in
+// ems and against its ink at 1.0 (witness). The negative controls: the
+// check fails for 2.0 while the font scale is 1.0, for 1.0 at 2.0, for 1.0
+// at 1.15 (the next size up), and for 2.0 at 1.5
+// (theWitnessFailsForAScaleThatWasNotSet). It cannot tell 2.0 from 1.8
+// (16 sp at 26, 7% smaller: a pixel at 160 dpi); the setting's read-back
+// says which.
 //
 // What a text is drawn at is read from screenshots (UiAutomation's, at the
 // emulator's own density, each bitmap recycled once its pixels are
@@ -107,7 +112,11 @@ internal class V05Shot(val width: Int, val height: Int, private val px: IntArray
         return px[y * width + x] and 0xFFFFFF
     }
 
-    /** [r], checked to be non-empty and wholly inside the screenshot. */
+    /**
+     * [r], checked to hold at least one pixel and to lie wholly inside the
+     * screenshot: an empty or inverted box, or one clipped by any edge, is
+     * refused.
+     */
     fun check(r: Rect): Rect {
         if (r.isEmpty || r.left < 0 || r.top < 0 || r.right > width || r.bottom > height) {
             throw IndexOutOfBoundsException("$r is not inside the $width by $height screenshot")
@@ -191,6 +200,11 @@ class V05TextScalingTest : TechniqueTest("V05") {
         val original = BASELINE.keys.associateWith { get(it) }
         val services = ACCESSIBILITY.associateWith { get(it) }
         Log.i(TAG, "android settings before: $original $services")
+        // The screen the test runs on, as the device reports it to this
+        // process: the witness of a run's size and density (1080 by 2424 at
+        // 2.625 at the emulator's own; 320 by 640 at 1.0 in CI's).
+        val m = inst.targetContext.resources.displayMetrics
+        Log.i(TAG, "android screen: ${m.widthPixels}x${m.heightPixels} px at density ${m.density}")
         var failure: Throwable? = null
         try {
             for ((key, value) in BASELINE) put(key, value)
@@ -268,13 +282,17 @@ class V05TextScalingTest : TechniqueTest("V05") {
     private fun ems(now: Int) = now / (16 * density)
 
     /**
-     * Whether the description's ink [now] says [scale]: at 1.0, between 0.8
-     * and 1.4 ems and within 5% of [base], its ink when opened at 1.0; at
-     * 2.0, at least 1.5 times [base] and 1.6 ems.
+     * Whether the description's ink [now] says [scale]: at 1.0, between 0.93
+     * and 1.07 ems (1.0 measured, at 420 and at 160 dpi; 1.15, the next size
+     * up, gives 1.15) and within 5% of [base], its ink when opened at 1.0;
+     * at 2.0, within 10% of the platform's own scale for 16 sp at 2.0, in
+     * ems and over [base] (1.5, the size below 1.8, gives 1.44).
      */
-    private fun witnessSays(now: Int, base: Int, scale: Double): Boolean =
-        if (scale == 1.0) ems(now) in 0.8..1.4 && kotlin.math.abs(now - base) <= 0.05 * base
-        else now >= 1.5 * base && ems(now) >= 1.6
+    private fun witnessSays(now: Int, base: Int, scale: Double): Boolean {
+        if (scale == 1.0) return ems(now) in 0.93..1.07 && kotlin.math.abs(now - base) <= 0.05 * base
+        val want = platformScale(16f, scale.toFloat())
+        return ems(now) in 0.9 * want..1.1 * want && now.toDouble() / base in 0.9 * want..1.1 * want
+    }
 
     /** The witness that [scale] reached the screen; see the header. */
     private fun witness(base: Int, scale: Double) {
@@ -335,7 +353,18 @@ class V05TextScalingTest : TechniqueTest("V05") {
         for ((x, y) in listOf(4 to 0, -1 to 0, 0 to 3, 0 to -1, 4 to 2)) {
             assertThrows("($x, $y)", IndexOutOfBoundsException::class.java) { s.at(x, y) }
         }
-        for (r in listOf(Rect(0, 0, 5, 3), Rect(-1, 0, 2, 2), Rect(0, 0, 4, 4), Rect(1, 1, 1, 2))) {
+        // Positive controls: the whole screenshot, a box inside it, one pixel.
+        for (r in listOf(Rect(0, 0, 4, 3), Rect(1, 1, 3, 2), Rect(3, 2, 4, 3))) {
+            assertEquals("$r", emptyList<Int>(), inkOf(s, r).runs)
+        }
+        for (r in listOf(
+            // Clipped by each edge: right, left, bottom, top.
+            Rect(0, 0, 5, 3), Rect(-1, 0, 2, 2), Rect(0, 0, 4, 4), Rect(0, -1, 2, 2),
+            // Wholly beyond each edge.
+            Rect(5, 0, 7, 2), Rect(-3, 0, -1, 2), Rect(0, 4, 2, 6), Rect(0, -3, 2, -1),
+            // Empty: no width, no height, inverted.
+            Rect(1, 1, 1, 2), Rect(1, 1, 2, 1), Rect(2, 2, 1, 1),
+        )) {
             assertThrows("$r", IndexOutOfBoundsException::class.java) { inkOf(s, r) }
         }
         // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
@@ -355,7 +384,22 @@ class V05TextScalingTest : TechniqueTest("V05") {
         assertFalse("at 2.0 the witness does not say 1.0", witnessSays(at2, base, 1.0))
         // Nor with the ink at 2.0 taken as its own base: the ems alone fail.
         assertFalse("at 2.0 the ems do not say 1.0 (${ems(at2)})", witnessSays(at2, at2, 1.0))
-        Log.i(TAG, "android witness ems: ${ems(at1)} at 1.0, ${ems(at2)} at 2.0")
+        // The sizes next to the ones claimed: 1.15 is not 1.0, 1.5 is not 2.0.
+        fontScale("1.15")
+        var at115 = 0
+        waitFor("the description to grow at 1.15") { at115 = descriptionInk(); at115 > at1 }
+        assertFalse("at 1.15 the witness does not say 1.0 (${ems(at115)})", witnessSays(at115, base, 1.0))
+        assertFalse("nor with its own ink as the base: the ems alone fail", witnessSays(at115, at115, 1.0))
+        fontScale("1.5")
+        var at15 = 0
+        waitFor("the description to grow at 1.5") { at15 = descriptionInk(); at15 > at115 }
+        assertFalse("at 1.5 the witness does not say 2.0 (${ems(at15)})", witnessSays(at15, base, 2.0))
+        Log.i(
+            TAG,
+            "android witness ems: ${ems(at1)} at 1.0, ${ems(at115)} at 1.15, ${ems(at15)} at 1.5, " +
+                "${ems(at2)} at 2.0; the platform's 16 sp: ${platformScale(16f, 1.8f)} at 1.8, " +
+                "${platformScale(16f, 2f)} at 2.0",
+        )
     }
 
     // --- The tree ---------------------------------------------------------------
@@ -426,6 +470,10 @@ class V05TextScalingTest : TechniqueTest("V05") {
         assertTrue("title ${at2.tallest} / ${at1.tallest} against $t", at2.tallest.toDouble() / at1.tallest >= 0.92 * t)
         assertEquals("one line each at 1.0", 2, at1.runs.size)
         assertTrue("the subtitle wraps at 2.0: $at2", at2.runs.size >= 3)
+        // The title's and subtitle's line limits are 10 and 20: six lines of
+        // ink in all leaves each at most five, half the title's limit or
+        // less (the spec, section 5, Decisions).
+        assertTrue("at most six lines in all at 2.0: $at2", at2.runs.size <= 6)
     }
 
     @Test

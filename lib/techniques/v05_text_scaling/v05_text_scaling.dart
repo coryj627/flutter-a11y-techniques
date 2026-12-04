@@ -16,15 +16,17 @@ final v05TextScaling = Technique(
       'A Text grows with the system font size, measured at 1.0 and 2.0, the '
       'largest; Android\'s scale is not linear: at 2.0, 14 point text is '
       'drawn at 26, 186%. Material\'s and Cupertino\'s bars cap their own '
-      'text, an AppBar title at 134%, and no parameter lifts the cap '
-      '(limitation FL-550). There is no workaround.',
+      'text (limitation FL-550). A bar\'s title given a Text with the page\'s '
+      'own scaler grows past the cap; NavigationBar and BottomNavigationBar '
+      'labels are Strings, and nothing lifts theirs in place.',
     ),
     AppPlatform.ios: PlatformStatus.limitation(
       'A Text grows with the Larger Text size, measured up to the largest '
       'accessibility size, where 14 point text is drawn at 44, 312%. '
-      'Material\'s and Cupertino\'s bars cap their own text, an AppBar title '
-      'at 134%, and no parameter lifts the cap (limitation FL-550). There is '
-      'no workaround.',
+      'Material\'s and Cupertino\'s bars cap their own text (limitation '
+      'FL-550). A bar\'s title given a Text with the page\'s own scaler grows '
+      'past the cap; NavigationBar and BottomNavigationBar labels are '
+      'Strings, and nothing lifts theirs in place.',
     ),
     AppPlatform.web: PlatformStatus.applies(
       note:

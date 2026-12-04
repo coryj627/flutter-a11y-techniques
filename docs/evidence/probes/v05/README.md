@@ -213,6 +213,40 @@ the largest size, c2 (`maxLines: 4`) whole at every size; a `Chip` (m5)
 and a `Tab` (m10) cut at the largest size; `CupertinoTabBar` (c5) keeps its
 height and its icons' height shrinks from 30 to 9 as the labels grow.
 
+## Round 4, for FL-550: what lifts a bar's cap
+
+On 2026-12-04, asked by the principal to measure before asserting that
+nothing lifts the bars' caps. Four fixtures in `probe.dart.txt`, each a
+bar whose text is given the page's own scaler, read outside the bar: o1,
+an `AppBar` title `Text(textScaler: the page's)`; o2, an `AppBar` title in
+a `MediaQuery` with the page's data; o3, a `CupertinoNavigationBar` middle
+`Text(textScaler: the page's)`; o4, a `MaterialBanner` content `Text`
+likewise. Each line now gives the box's top on the screen, to say whether
+the text lies inside its bar. `fl550_probe.sh.txt`, one locked command
+(`fl550_device_log.txt`), from 09:58 to 10:00: the emulator at 1.0 and
+2.0, the simulator at large, accessibility-large and the largest
+accessibility size, each set and read back, and both put back and read
+again on exit ("same as before: True"). The web, in Chromium and WebKit at
+16, 24 and 32 px (`fl550_web_log.txt`, 6 passed). The widget tests
+(`fl550_probe_test.dart.txt`, `fl550_widget_log.txt`) at 2.0 and 3.12
+also tried the bars' own parameters and the navigation bars' tooltips.
+
+| Fixture | Android 2.0 | iOS accessibility-large | iOS largest | Chromium 32 px | Widget tests 2.0 / 3.12 |
+| --- | --- | --- | --- | --- | --- |
+| o1 `AppBar` title, page's scaler | 22 to 35 (1.59, the platform's curve), whole, inside the 56 bar | 22 to 42.71 (1.94), whole, inside | 68.59 (3.12), one line, whole; its line 87 high reaches 15.5 above and below the bar's 56 | 22 to 44, whole, inside | 2.00 inside / 3.12 cut, past the bar |
+| o2 `AppBar` title, `MediaQuery` | as o1 | as o1 | as o1 | as o1 | as o1 |
+| o3 `CupertinoNavigationBar` middle, page's scaler | 17 to 29 (1.71), whole, inside the 44 bar | 17 to 33 (1.94), whole, inside | 53 (3.12), clipped: 44 high where it needs 63 (the screenshot shows the letters cut at the bar's foot) | 17 to 34, whole, inside | 2.00 inside / 3.12 cut |
+| o4 `MaterialBanner` content, page's scaler | 14 to 26 (1.86), whole, inside the 54 banner | 14 to 27.18 (1.94), whole, inside | 43.65 (3.12), whole, the banner 64 high | 14 to 28, whole, inside | 2.00 / 3.12, whole, the banner growing |
+
+In the widget tests at 2.0 and 3.12: `AppBar(toolbarHeight: 112)` and
+`AppBar(titleTextStyle: 22)` keep the title at 1.34; `NavigationBar
+(labelTextStyle:)` keeps its labels at 1.30, `BottomNavigationBar
+(selectedLabelStyle:)` at 1.00, and neither the page's scaler nor a
+`MediaQuery` can reach their labels, which are `String`s; their long-press
+tooltips (`NavigationDestination`'s the label by default, a
+`BottomNavigationBarItem`'s when `tooltip` is given) are drawn at 2.00 and
+3.12, whole.
+
 ## The V05 Android suite
 
 `android_runs.sh.txt`, one locked command (`android_runs_log.txt`), on
@@ -255,4 +289,7 @@ matched it.
 | `device_state.sh.txt` | The device state reader; `device_state_after_pause.txt` |
 | `android_runs.sh.txt` | V05's Android suite at two sizes; `android_runs_log.txt`, `android_tests_native.txt`, `android_tests_320x640_animations_off.txt` |
 | `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, 24 tests, 0 failures) |
+| `fl550_probe.sh.txt` | Round 4, for FL-550, on the emulator and the simulator; its output is `fl550_device_log.txt` |
+| `fl550_web_log.txt` | Round 4 in Chromium and WebKit (the web probe with `-g "opened at a root font size"`, fixtures o1 to o4) |
+| `fl550_probe_test.dart.txt` | Round 4 in the widget tests: each bar with a plain `Text`, the page's scaler, and a `MediaQuery`, and the bars' own parameters, at 2.0 and 3.12, and the navigation bars' tooltips; its output is `fl550_widget_log.txt` |
 | `talkback-round1-fail.md.txt` | The first TalkBack walk's transcript, judged wrong: the tile's rows predicted two utterances, and TalkBack read one (the rows now record what was heard) |

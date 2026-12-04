@@ -396,7 +396,66 @@ final fixtures = <Fixture>[
     'Text in CupertinoTheme textStyle',
     (c) => Text(_s, style: CupertinoTheme.of(c).textTheme.textStyle),
   ),
+  // Round 4 (2026-12-04), for FL-550: what lifts a bar's cap. `c` is the
+  // fixture's context, outside the bar, so it holds the page's own scaler.
+  Fixture(
+    'o1',
+    'AppBar title: Text(textScaler: the page\'s)',
+    (c) => _named(
+      'o1',
+      'bar',
+      AppBar(
+        title: Text('Parcels', textScaler: MediaQuery.textScalerOf(c)),
+        automaticallyImplyLeading: false,
+        primary: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'o2',
+    'AppBar title: MediaQuery(the page\'s data) round the Text',
+    (c) => _named(
+      'o2',
+      'bar',
+      AppBar(
+        title: MediaQuery(data: MediaQuery.of(c), child: const Text('Parcels')),
+        automaticallyImplyLeading: false,
+        primary: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'o3',
+    'CupertinoNavigationBar middle: Text(textScaler: the page\'s)',
+    (c) => _named(
+      'o3',
+      'bar',
+      CupertinoNavigationBar(
+        middle: Text('Parcels', textScaler: MediaQuery.textScalerOf(c)),
+        automaticallyImplyLeading: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'o4',
+    'MaterialBanner content: Text(textScaler: the page\'s)',
+    (c) => _named(
+      'o4',
+      'bar',
+      MaterialBanner(
+        content: Text('Delivered', textScaler: MediaQuery.textScalerOf(c)),
+        actions: [TextButton(onPressed: () {}, child: const Text('OK'))],
+      ),
+    ),
+  ),
 ];
+
+/// Round 4: `--dart-define=V05_ONLY=o1,o2` shows only those fixtures, on
+/// /cycle and /f/all; empty shows them all.
+const _only = String.fromEnvironment('V05_ONLY');
+List<Fixture> get _fixtures => _only.isEmpty
+    ? fixtures
+    : fixtures.where((f) => _only.split(',').contains(f.id)).toList();
 
 /// Prints [line], and off the web also appends it to v05p.txt in the app's
 /// temporary folder: on iOS a `print` reached neither the launch console
@@ -431,7 +490,7 @@ class _CycleScreenState extends State<CycleScreen> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 3), (t) {
-      if (_i >= fixtures.length) {
+      if (_i >= _fixtures.length) {
         t.cancel();
         return;
       }
@@ -447,7 +506,7 @@ class _CycleScreenState extends State<CycleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final id = _i < fixtures.length ? fixtures[_i].id : 'all';
+    final id = _i < _fixtures.length ? _fixtures[_i].id : 'all';
     return ProbeScreen(key: ValueKey(id), id: id);
   }
 }
@@ -525,7 +584,7 @@ class _ProbeScreenState extends State<ProbeScreen> {
   Timer? _first;
 
   List<Fixture> get _shown => widget.id == 'all'
-      ? fixtures
+      ? _fixtures
       : fixtures.where((f) => f.id == widget.id).toList();
 
   @override
@@ -636,9 +695,12 @@ class _ProbeScreenState extends State<ProbeScreen> {
         if (!e.key.startsWith('${f.id}/')) continue;
         final r = e.value.currentContext?.findRenderObject() as RenderBox?;
         if (r == null) continue;
+        // Round 4 adds the box's top on the screen, to say whether a text
+        // lies inside its bar.
         lines.add(
           '${f.id} box ${e.key.split('/').last} '
-          '${_f(r.size.width)}x${_f(r.size.height)}',
+          '${_f(r.size.width)}x${_f(r.size.height)} '
+          'top=${_f(r.localToGlobal(Offset.zero).dy)}',
         );
       }
     }
