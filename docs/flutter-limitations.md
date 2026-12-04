@@ -216,6 +216,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-502](#fl-502) | On iOS Reduce Motion sets only `AccessibilityFeatures.reduceMotion`, which `MediaQueryData` does not carry: `disableAnimations` is never set, so `MediaQuery.disableAnimationsOf` and framework animations ignore Reduce Motion | iOS | Confirmed |
 | [FL-503](#fl-503) | On Android `accessibleNavigation` turns on when any accessibility service reads the app's nodes, not only TalkBack, and is off at a screen's first frame even with TalkBack running | Android | Confirmed |
 | [FL-504](#fl-504) | On Android `highContrast` follows the contrast level of Android 14 and later, not "High contrast text"; a change of the contrast level reaches the running app and then the app starts again, and Bold text reaches it only when it starts again | Android | Confirmed ("High contrast text"); Observed (the restart) |
+| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size, with no parameter to lift the cap: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124% | All (a 1.4.4 failure on Android and iOS; on the web 200% zoom enlarges them) | Confirmed |
+| [FL-551](#fl-551) | A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit | All | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7544,6 +7546,89 @@ yet), **Fixed in x.y** (verified on that version).
   contrast text" in
   `V12AccessibilitySettingsTest.highContrastTextLeavesHighContrastOff`.
 - Workaround: none within the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-550
+
+**Material's and Cupertino's bars cap their own text below 200% of the user's text size, with no parameter to lift the cap: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted on the SDK alone by the V05
+  widget tests ("FL-550", written to fail when a cap changes), and measured
+  in the V05 probe (`docs/evidence/probes/v05/`, fixtures m7, m8, m9, m12,
+  c4, and every screen's own `AppBar` title) at the largest font size on the
+  Android 17 emulator (font scale 2.0), at a root font size of 32 px in
+  Playwright's Chromium and WebKit, and in the widget tests at a linear 2.0
+  and 3.12. Source read: `material/app_bar.dart`
+  (`_kMaxTitleTextScaleFactor = 1.34`, "TODO(perc): Add link to Material
+  spec when available"), `material/navigation_bar.dart`
+  (`_kMaxLabelTextScaleFactor = 1.3`), `material/bottom_navigation_bar.dart`
+  (`maxScaleFactor: 1.0`, "Do not grow text in bottom navigation bar when we
+  can show a tooltip instead"), `material/banner.dart` (1.5),
+  `cupertino/nav_bar.dart` (`_kMaxScaleFactor = 1.235`, and
+  `MediaQuery.withNoTextScaling` round the bar during a page transition and
+  round a search field's bar). Also set by the framework, source read and
+  not measured: `Slider`'s value indicator (1.3), the date pickers (several
+  caps, 1.3 to 3.0) and the time picker (parts with no scaling),
+  `CircleAvatar` (no scaling), `CupertinoPageScaffold`'s and
+  `CupertinoTabScaffold`'s bars (no scaling), `CupertinoDatePicker` and
+  `CupertinoTimerPicker` (no scaling), and Cupertino's menus. Found in V05.
+- What happens: each widget wraps its text in
+  `MediaQuery.withClampedTextScaling` (or clamps its scaler), so when the
+  user asks for 200% its text is drawn at the cap. Measured at 2.0: an
+  `AppBar` title of 22 drawn at 29.48 (134%) on Android, in Chromium and
+  WebKit and in the widget tests; `NavigationBar` labels of 12 at 15.6;
+  `BottomNavigationBar` labels of 14 at 14; a `MaterialBanner`'s text of 14
+  at 21; a `CupertinoNavigationBar` title of 17 at 21. On Android the cap
+  applies to the platform's own curve, which gives 22 point text 35 at 2.0:
+  the title is drawn at 29.48 where an Android toolbar title of 22 sp would
+  be 35 (Android's converter, read in the V05 Android tree test; no native
+  toolbar was measured). No parameter of these widgets lifts the cap; a
+  `Text` given its own `textScaler` inside one would be a hand-built way
+  round it, not built here.
+- WCAG: 1.4.4, as written, on Android and iOS, where the platform's text
+  size is the user's means to enlarge text: the title or label cannot reach
+  200%. On the web 200% browser zoom enlarges these bars with the page (V05
+  probe, zoom as the page sees it), and 1.4.4 asks for one means.
+- Effect in this app: every screen's title is an `AppBar` title
+  (`PageScaffold`, `lib/app/widgets.dart`), drawn at 134% when the platform
+  asks for 200% (the V05 widget test on an example screen, and the probe's
+  own screens on Android and the web).
+- Workaround: none within the widgets' parameters. Flutter has not added a
+  way to lift these caps yet. iOS offers its large content viewer for bars
+  that do not grow; Flutter has no API for it ([FL-025](#fl-025)).
+- Upstream issue: not searched yet (D25).
+
+## FL-551
+
+**A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit.**
+
+- Status: Confirmed, Flutter 3.47.5: the V05 widget test "FL-551", written
+  to fail when it changes, and the V05 examples' tests on every layer
+  (`bad-tile`); source read: `cupertino/list_tile.dart` wraps the title and
+  the subtitle in a `DefaultTextStyle(maxLines: 1, overflow:
+  TextOverflow.ellipsis)`, and `Text` takes `maxLines ?? the default text
+  style's maxLines`, so `null` keeps the tile's 1. Found in V05.
+- What happens: at a large text size the subtitle "Left with the
+  neighbour at number 12." is cut to one line ending in an ellipsis: in
+  the widget tests at 200%, on the Android 17 emulator at font scale 2.0
+  (the probe, c1; the Android tree test, `bad-tile`), and in Chromium and
+  WebKit at a root font of 32 px (the probe; the web tree test). The
+  semantics keep the whole text, so a screen reader reads all of it.
+- What the user gets: someone who uses large text, and not a screen reader,
+  sees the start of the line and an ellipsis.
+- WCAG: 1.4.4 on Android and iOS (loss of content at 200%, F69). On the web
+  none as written: at 200% zoom the line fits (the probe, and the web tree
+  test's zoom case).
+- Workaround: give the title and the subtitle a `Text` with its own
+  `maxLines`, enough lines for the largest text size, as `good-cupertino`
+  does (6 and 10); a finite number may still cut at a size not measured.
+  The same default, a text cut to one line, is `Chip`'s label (`maxLines:
+  1`, faded) and `Tab`'s text (`softWrap: false`, faded): measured cut in the
+  widget tests' wide font only, not on the devices or the web at the widths
+  measured (the probe, m5 and m10); and Material's helper text
+  ([FL-141](#fl-141)).
+- How to read this entry: a default, documented in no parameter of the
+  tile; it is here because it loses text at large sizes without warning.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->

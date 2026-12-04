@@ -1,0 +1,141 @@
+// V05 probe on the web (throwaway; kept as
+// docs/evidence/probes/v05/probe_web.spec.js.txt, run with
+// probe_web.config.js.txt against `flutter build web -t lib/probe.dart -o
+// build/web_probe`), in Playwright's Chromium and WebKit.
+//
+// 1. Opened at a root font size: for each of 16 px (the browsers' default),
+//    24 px and 32 px, set on the <html> element before the app's script runs
+//    (a style sheet in the page's head), every fixture of V05_IDS opened by
+//    its address in a
+//    400 by 800 viewport at a scale factor of 2: a screenshot, the computed
+//    root font size, and the probe's V05P lines from the console.
+// 2. Live: /f/all opened at 16 px, the root font size set to 32 px while it
+//    runs, 1.5 s, the lines; back to 16 px, the lines.
+// 3. Zoom, as the page sees it: the browser's own zoom command is not
+//    available to Playwright, so 200% zoom of a 1280 by 800 window is given
+//    as what it changes for the page, a viewport of 640 by 400 CSS pixels at
+//    a device pixel ratio of 2, against 1280 by 800 at 1 (a new context
+//    each). Every fixture's lines in each; and in Chromium the same change
+//    made while the page runs (`Emulation.setDeviceMetricsOverride`).
+import { test } from '@playwright/test';
+
+const out = process.env.V05_OUT;
+const ids = (process.env.V05_IDS ?? '').split(' ').filter(Boolean);
+
+test.describe.configure({ retries: 0 });
+
+function base() {
+  return test.info().project.use.baseURL;
+}
+
+function collect(page) {
+  const lines = [];
+  page.on('console', (m) => {
+    const t = m.text();
+    if (t.startsWith('V05P')) lines.push(t);
+  });
+  return lines;
+}
+
+async function waitForApp(page) {
+  await page.locator('flt-semantics').first().waitFor({ state: 'attached', timeout: 20000 });
+  await page.waitForTimeout(1500);
+}
+
+function flush(label, lines) {
+  console.log(`== ${label} at ${new Date().toISOString()}`);
+  for (const l of lines.splice(0)) console.log(l);
+}
+
+async function rootFont(page) {
+  return page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+}
+
+for (const px of [16, 24, 32]) {
+  test(`opened at a root font size of ${px}px`, async ({ browser, browserName }) => {
+    test.setTimeout(1_800_000);
+    const context = await browser.newContext({ baseURL: base(), viewport: { width: 400, height: 800 }, deviceScaleFactor: 2 });
+    // Round 1 set the size from an init script, and the computed size was
+    // 16 px at every step: the document's own element replaced the one the
+    // script styled. The page's HTML is given a style sheet in its head
+    // instead, as a user's default font size reaches the page before any
+    // script.
+    if (px !== 16) {
+      await context.route(/\/(index\.html)?(\?.*)?$/, async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace('<head>', `<head><style>html { font-size: ${px}px; }</style>`);
+        await route.fulfill({ response, body });
+      });
+    }
+    const page = await context.newPage();
+    const lines = collect(page);
+    for (const id of ids) {
+      await page.goto('about:blank');
+      lines.splice(0);
+      await page.goto(`/#/f/${id}`);
+      await waitForApp(page);
+      await page.mouse.move(399, 799);
+      await page.screenshot({ path: `${out}/web${browserName}-${px}-${id}.png` });
+      flush(`web ${browserName} root ${px}px (computed ${await rootFont(page)}) ${id}`, lines);
+    }
+    await context.close();
+  });
+}
+
+test('a root font size changed while the page runs', async ({ browser, browserName }) => {
+  const context = await browser.newContext({ baseURL: base(), viewport: { width: 400, height: 800 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  const lines = collect(page);
+  await page.goto('/#/f/all');
+  await waitForApp(page);
+  flush(`web ${browserName} live: /f/all at ${await rootFont(page)}`, lines);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
+  await page.waitForTimeout(1500);
+  flush(`web ${browserName} live: root font set to ${await rootFont(page)}`, lines);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  await page.waitForTimeout(1500);
+  flush(`web ${browserName} live: root font back to ${await rootFont(page)}`, lines);
+  await context.close();
+});
+
+for (const [label, viewport, dpr] of [
+  ['100% zoom', { width: 1280, height: 800 }, 1],
+  ['200% zoom as the page sees it', { width: 640, height: 400 }, 2],
+]) {
+  test(`opened at ${label}`, async ({ browser, browserName }) => {
+    test.setTimeout(1_800_000);
+    const context = await browser.newContext({ baseURL: base(), viewport, deviceScaleFactor: dpr });
+    const page = await context.newPage();
+    const lines = collect(page);
+    for (const id of ids) {
+      await page.goto('about:blank');
+      lines.splice(0);
+      await page.goto(`/#/f/${id}`);
+      await waitForApp(page);
+      await page.mouse.move(viewport.width - 1, viewport.height - 1);
+      await page.screenshot({ path: `${out}/web${browserName}-${dpr === 1 ? 'zoom100' : 'zoom200'}-${id}.png` });
+      const seen = await page.evaluate(() => `innerWidth=${innerWidth} devicePixelRatio=${devicePixelRatio}`);
+      flush(`web ${browserName} ${label} (${seen}) ${id}`, lines);
+    }
+    await context.close();
+  });
+}
+
+test('zoom changed while the page runs (Chromium)', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'CDP is Chromium only');
+  const context = await browser.newContext({ baseURL: base(), viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const lines = collect(page);
+  await page.goto('/#/f/all');
+  await waitForApp(page);
+  const seen = () => page.evaluate(() => `innerWidth=${innerWidth} devicePixelRatio=${devicePixelRatio}`);
+  flush(`web chromium live zoom: /f/all at 100% (${await seen()})`, lines);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 640, height: 400, deviceScaleFactor: 2, mobile: false });
+  await page.waitForTimeout(1500);
+  flush(`web chromium live zoom: 200% as the page sees it (${await seen()})`, lines);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.waitForTimeout(1500);
+  flush(`web chromium live zoom: back to 100% (${await seen()})`, lines);
+  await context.close();
+});
