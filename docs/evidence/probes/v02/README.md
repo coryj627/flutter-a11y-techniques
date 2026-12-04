@@ -129,7 +129,10 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   this Mac; iOS in the evidence run, on the iPhone 17 simulator, iOS 27.2;
   Android on the Android 17 emulator, Pixel_10a, at its own 1080 by 2424 at
   420 dpi and at CI's 320 by 640 at 160 dpi with the three animation scales
-  at 0; all 2026-12-03).
+  at 0; 2026-12-03, and Android again 2026-12-04 with the drawn-frame
+  witness, after CI's emulator read the page #000000 before a frame was
+  drawn: neither local run had to wait for a frame, and the same tests
+  without the witness passed locally at 320 by 640 as well).
 - `android_runs.sh.txt`: the script that ran the Android tests at both
   sizes under the device lock, reading the size, the density and the
   scales first and putting them back, checked.
@@ -152,6 +155,16 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   `good-cupertino` walk's end witness read the field's other form at its
   recorded position after "end of group". Judged again by the widened
   rules, those three walks are complete.
+- `voiceover-web-round5-fail.md.txt`: the principal's fifth web VoiceOver
+  recording (2026-12-04, on 8db6eb5), "Result: FAIL (1 failed; 9
+  passed)". In Chromium, `bad-ignores-preference`'s field read "Email
+  Required", its name with focus and no role, and the end witness's move
+  back read it "Email Required Required edit text" at the same position.
+  That is the form FL-142 records for such a field in Chromium (F02's web
+  transcript reads "Date of birth DD/MM/YYYY"), so it was taken as a form
+  of that one field (the spec, L4 VoiceOver web); the tree spec judges this
+  walk complete from its rows, and the same reading at any other field,
+  place or position wrong. Its log was not kept.
 - `voiceover-ios-round1.txt`: iOS VoiceOver's first walk, which read the
   first error text ("Enter an email address") twice, 81 characters; the
   error became "Not valid".
