@@ -221,6 +221,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
 | [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
 | [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
+| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them | Android, iOS | Confirmed (source read; observed) |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7794,6 +7795,47 @@ yet), **Fixed in x.y** (verified on that version).
   user asked for.
 - Reproduce: `web_tests/v06_reflow_adaptive_layout.spec.js`, "FL-562".
 - Workaround: none within the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-563
+
+**On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them.**
+
+- Status: Confirmed (source read; observed on Android and iOS). Flutter
+  3.47.5. `NavigationRail` (`material/navigation_rail.dart`, read) wraps
+  each destination in `Semantics(container: true, selected: ...)` around
+  an `InkResponse` with an `onTap`: a tap action and no button flag.
+  `NavigationBar` (`material/navigation_bar.dart`) wraps each of its
+  destinations in `Semantics(enabled: ..., button: true)`. On the web the
+  engine gives any element with a tap action the button role, so there
+  the rail's destinations are buttons. Found in V06.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: with three destinations, "Home", "Search" and "Profile":
+  - Android 17 (the V06 probe, `docs/evidence/probes/v06/android_log.txt`):
+    a rail's destinations are `android.view.View`, extended (n2) or with
+    labels (n4); a bar's (n1, n3) `android.widget.Button`. TalkBack read
+    `bad-extended-rail`'s "selected. / Home Tab 1 of 3 / Double-tap to
+    activate", and the bar's in `good-navigation-by-width` "selected. /
+    Home Tab 1 of 3 / Button / Double-tap to activate"
+    (`docs/evidence/V06/talkback-android.md`).
+  - iOS 27.2, iPhone 17 simulator: XCUITest gave the extended rail's
+    selected destination as an "other" element and the two others as
+    static text; the bar's three as buttons (V06's iOS tree test).
+    VoiceOver read "selected Home Tab 1 of 3", where the bar's is
+    "selected Home Tab 1 of 3 Button"
+    (`docs/evidence/V06/voiceover-ios.md`).
+  - Web (Chromium and WebKit): the rail's destinations are buttons named
+    "Home Tab 1 of 3" (V06's web tree spec).
+- Effect: a TalkBack or VoiceOver user hears a rail's destinations as
+  text with a tab position and no role; only TalkBack's usage hint, or
+  VoiceOver's lack of one, says each can be activated. A `NavigationBar`
+  shows the same destinations as buttons. V06's `good-navigation-by-width`
+  shows a rail from 600 wide, so on a tablet its destinations have this
+  gap.
+- Reproduce: a `NavigationRail` with destinations, on Android with
+  TalkBack or on iOS with VoiceOver; or V06's `bad-extended-rail`.
+- Workaround: none within the framework's widget; the destinations are
+  built inside the rail, out of the app's reach.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->

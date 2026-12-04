@@ -398,6 +398,35 @@ void main() {
         handle.dispose();
       },
     );
+
+    // FL-563: a NavigationRail's destinations have a tap and no button
+    // flag; a NavigationBar's have both. The bar is the control. The same
+    // example at 1280 shows a rail, so the gap is the rail's, not the
+    // example's.
+    for (final (slug, size, bar) in [
+      ('good-navigation-by-width', _narrow, true),
+      ('good-navigation-by-width', _wide, false),
+      ('bad-extended-rail', _narrow, false),
+    ]) {
+      testWidgets(
+        '$slug at ${size.width.round()} by ${size.height.round()}: its destinations have a tap, '
+        '${bar ? 'and are buttons (the bar)' : 'and are no buttons (the rail, FL-563)'}',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug, size: size);
+          final nodes = semanticsNodes(tester);
+          for (var i = 0; i < pages.length; i++) {
+            final name = '${pages[i].$1}\nTab ${i + 1} of 3';
+            final found = nodes.where((n) => n.label == name).toList();
+            expect(found, hasLength(1), reason: name);
+            final data = found.single;
+            expect(data.hasAction(SemanticsAction.tap), isTrue, reason: name);
+            expect(data.flagsCollection.isButton, bar, reason: name);
+          }
+          handle.dispose();
+        },
+      );
+    }
   });
 
   group('1.4.10 at 320 by 640, with 1280 by 800 as the control', () {

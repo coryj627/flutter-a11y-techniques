@@ -268,7 +268,7 @@ emulator starts, and they are put back and read back after (section 7).
 | L3 Android | At 320 by 640 dp (`narrow`): each example's identified parts, every one reached (scrolling the page, or the sideways scroll view, to it), in order, with their names, none clickable; the destinations, one each, clickable, Home selected. `good-wrap` every tag wholly on the screen, more than one row, no sideways scroll view, no ink at the edge; `bad-scroll-row` one `HorizontalScrollView`, the last tag not wholly on the screen until it is scrolled forward, one row, the page a `ScrollView`; `good-expanded` on the screen, more than one line, no ink; `bad-fixed-width` the line reaching the edge, one line, ink at the edge; `good-scrolling-table` one sideways scroll view, the table's, every cell reached; `good-navigation-by-width` destinations side by side under the page, each selecting its page; `bad-extended-rail` the rail over 200 dp, the page under 48 filling its 240-dp box; the text spacing paragraphs two lines and the same height (no setting). The edge measure on made-up pixels. TalkBack walked at 320 by 640 dp |
 | L3 iOS | At the simulator's width, read: each example's elements after the heading (type, label, identifier). `good-wrap` every tag on the screen, more than one row, no ink; `bad-scroll-row` the last tag past the edge until swiped, one row; `good-expanded` on the screen, more than one line, no ink; `bad-fixed-width` reaching the edge, ink at the edge; `good-scrolling-table` every cell, the description and first header on the screen; `good-navigation-by-width` a bar under the page, each tap selecting its page; `bad-extended-rail` the rail over 200 wide and the page under a third of the width, not cut at 402 (its cut is not shown on iOS); the text spacing paragraphs two lines and the same height. The edge measure on made-up pixels |
 | L4 TalkBack | TalkBack focus on each part and destination in turn, at 320 by 640 dp, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V06WholeUtterances`), which also judges the committed transcript walk by walk |
-| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V06VoiceOverState, V03's copied); every utterance from the top of the screen to its end (V06Walk, V03's copied): the title, description and defect, then exactly the example's stops; an expected utterance of 64 characters or more judged by its first 64 (the description lines and the paragraph, V12's rule), refused otherwise; made-up walks for the judge and the collector |
+| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V06VoiceOverState, V03's copied); every utterance from the top of the screen to its end (V06Walk, V03's copied): the title, description and defect, then exactly the example's stops; an expected utterance of 64 characters or more judged by its first 64, whether the service returns it whole or cut there (the paragraph, V12's rule), refused otherwise; made-up walks for the judge and the collector |
 | L4 VoiceOver web | V03's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v06_vo_walks.js`, `v06_vo_state.js`), with V06's screens and predicted stops, at a viewport of 320 by 640 read in the page before each walk; the transcript re-judged by the tree spec from its rows and its one result line a pass of all 18 browser and example pairs. Not recorded yet |
 
 A layout is drawn, not spoken: the screen-reader layers record that each
@@ -321,10 +321,33 @@ raw files.
   building the tags; the tags are text in an outlined box.
 - **The navigation's roles differ by width**: on the web the bar's
   destinations are tabs in a tab list, with `aria-selected`, and the
-  rail's are buttons named "Home Tab 1 of 3"; on Android the bar's are
-  `android.widget.Button` and the probe's extended rail's
-  `android.view.View` (the probe's dump). What a screen reader says for
-  each is in the transcripts.
+  rail's are buttons named "Home Tab 1 of 3". On Android and iOS the
+  bar's are buttons and the rail's have no role
+  ([FL-563](../flutter-limitations.md#fl-563)): Android's
+  `android.view.View` (the probe, extended or not), TalkBack reading
+  "selected. / Home Tab 1 of 3" where the bar's is "selected. / Home Tab
+  1 of 3 / Button"; on iOS an "other" element and two static texts,
+  VoiceOver reading "selected Home Tab 1 of 3" where the bar's ends
+  "Button". The rail builds its destinations with a tap action and no
+  button flag (source read). So `bad-extended-rail` does not read quite
+  as `good-navigation-by-width`, and `good-navigation-by-width` itself,
+  from 600 wide, shows a rail with this gap.
+- **The device runs** (Android 17 emulator at 320 by 640 dp; iPhone 17
+  simulator at 402 points): every Android and iOS test passes, and the
+  TalkBack and VoiceOver iOS transcripts are right
+  ([talkback-android.md](../evidence/V06/talkback-android.md),
+  [voiceover-ios.md](../evidence/V06/voiceover-ios.md)). Found on the
+  way, with the first runs kept in the probe folder: the emulator's
+  screenshots have a green frame two pixels wide round the screen, drawn
+  over the app, which the edge measure now looks inside; TalkBack's
+  notification dialog ("Allow Android Accessibility Suite to send you
+  notifications?") was the active window when the walk began, and the
+  walk now finds the app in any window and lets the dialog settle (it
+  is not answered); VoiceOver stops on `bad-scroll-row`'s sideways scroll
+  view, saying nothing, before its tags; the service returned the
+  76-character paragraph whole, which the judge accepts by its first 64
+  characters; at 402 points XCUITest gives the row's last tag cut at the
+  row's edge, and whole once scrolled.
 
 The device runs (`python3 tool/evidence.py V06 --only
 android,talkback,ios,voiceover-ios,web`) are reported in the hand-back
@@ -349,6 +372,10 @@ the viewport and scale factor). 500% zoom, which the plan ties to Flutter
   2. FL-561 (`Chip` a checkbox on the web) is outside V06's subject; it is
      recorded here because it was found here. Whether C-series work
      should take it.
-  3. The navigation's roles change with width (section 7): whether that
-     is a limitation of its own, or for the navigation techniques of wave
-     8.
+  3. The navigation's roles change with width (section 7), and on
+     Android and iOS the rail's destinations have no role at all
+     (FL-563, recorded with no workaround: the destinations are built
+     inside the rail). `good-navigation-by-width` keeps the framework's
+     rail from 600 wide (framework widget first); whether it should
+     instead keep the bar at every width until FL-563 is fixed, or the
+     gap go to the navigation techniques of wave 8.
