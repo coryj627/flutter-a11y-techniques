@@ -605,7 +605,8 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * no reading is a re-read. An unresolved read may repeat the stop's
  * re-reads as well as the stop. The end witness is judged by
  * witnessBackHolds and witnessForwardHolds with the row's whole screen, as
- * collectWalk judged it; with no usable positions row, by S16's rule only.
+ * collectWalk judged it, only at the recorded positions; with no usable
+ * positions row it does not hold.
  */
 /**
  * The one result line a passing transcript has, as tool/voiceover_web.py
@@ -789,10 +790,9 @@ export function judgeTranscript(text) {
         const gaps = (read ?? []).map((r) => r.after);
         // The walk reached its end only if its end row is there and is a
         // witness: the move back read the stop before the last, not empty,
-        // at a position other than the last stop's, and the move forward
-        // read the last stop at its recorded position (S17's check, from
-        // the positions row; with no usable positions row, S16's: the two
-        // readings at different positions).
+        // at that stop's recorded position, and the move forward read the
+        // last stop at its recorded position (S17's check, from the
+        // positions row; with no usable positions row, no witness).
         const end = ends.get(`${key} ${n}`);
         ends.delete(`${key} ${n}`);
         // A trailing "end of group" on a marked example: taken off, with its
@@ -816,16 +816,14 @@ export function judgeTranscript(text) {
         // The move back and the move forward are judged by
         // witnessBackHolds and witnessForwardHolds, from the positions row
         // and with the row's whole screen (its marked text fields), as
-        // collectWalk judged them; with no usable positions row, by S16's
-        // rule only (the stop before the last, at a position other than the
-        // move forward's, then the last stop's words), so a help message, a
-        // field's other form, or an empty phrase there then fails.
-        const backHolds = Boolean(end) && (positions === undefined
-          ? end.back !== '' && end.back === before && end.backAt !== end.forwardAt
-          : witnessBackHolds({ phrase: end.back, position: end.backAt }, stops, positions, all));
-        const forwardHolds = Boolean(end) && (positions === undefined
-          ? end.forward === lastStop
-          : witnessForwardHolds({ phrase: end.forward, position: end.forwardAt }, stops, positions, all));
+        // collectWalk judged them. With no usable positions row neither
+        // holds: an end witness holds only at the recorded positions (S17's
+        // rule; the sixth review of pull request 226), which are then not
+        // there (that row's problem is reported above).
+        const backHolds = Boolean(end) && positions !== undefined
+          && witnessBackHolds({ phrase: end.back, position: end.backAt }, stops, positions, all);
+        const forwardHolds = Boolean(end) && positions !== undefined
+          && witnessForwardHolds({ phrase: end.forward, position: end.forwardAt }, stops, positions, all);
         const witnessed = Boolean(end) && stops.length >= 2 && backHolds && forwardHolds;
         if (end && !witnessed) {
           problems.push(`${key}: walk ${n}'s end witness read back "${end.back}" at ${end.backAt} and forward "${end.forward}" at ${end.forwardAt}, where "${before}" and then "${lastStop}" at another position were expected`);
@@ -899,12 +897,13 @@ export function transcriptRow(slug, n, stops, verdict, reason) {
 // - Two unchanged reads in a row look like the end of the screen, and so
 //   does a capture that froze. So the end is accepted only with a witness:
 //   one move back, whose fresh capture must be the stop before the last,
-//   by its phrase, not empty, at a position other than the last stop's;
-//   then one move forward, whose capture must be the last stop again, by
-//   its phrase and its position. The move back may instead read
-//   VoiceOver's help message about the stop before the last, at exactly
-//   that stop's recorded position (witnessBackHolds, the principal's
-//   decision of 2026-11-28). A frozen capture reads the last stop at
+//   by its phrase, not empty, at exactly that stop's recorded position
+//   (S17's rule, the sixth review of pull request 226; S16's took any
+//   position other than the last stop's); then one move forward, whose
+//   capture must be the last stop again, by its phrase and its position.
+//   The move back may instead read VoiceOver's help message about the stop
+//   before the last, at exactly that stop's recorded position
+//   (witnessBackHolds, the principal's decision of 2026-11-28). A frozen capture reads the last stop at
 //   its position for the move back, an empty one reads "": either fails,
 //   for good ("wrong"). Both readings are logged as the walk's end row.
 // - The text fields (this file's header), given the screen's whole
@@ -913,7 +912,7 @@ export function transcriptRow(slug, n, stops, verdict, reason) {
 //   on a screen with a text field with a hint, is a re-read, kept apart from
 //   the stops (`rereads`) and compared with like a stop for the next move;
 //   and the witness is judged by witnessBackHolds and witnessForwardHolds
-//   with `whole`. Without `whole`, S16's rules exactly.
+//   with `whole`. Without `whole`, no field rule applies.
 //
 // What the witness cannot show: that the last stop is the screen's last
 // element. If the capture froze exactly at the screen's last element, or
@@ -1033,10 +1032,14 @@ export function witnessForwardHolds(forward, stops, positions, whole = undefined
 
 /**
  * Whether the end witness's move back holds, for a walk's `stops` and
- * `positions`. It must read something other than an empty phrase, at a
- * position other than the last stop's, and either:
+ * `positions`. It must read something other than an empty phrase, at
+ * exactly the position recorded for the stop before the last (and so not
+ * the last stop's), whatever it reads, and either:
  *
- * - the stop before the last, by its phrase (S16's rule); or
+ * - the stop before the last, by its phrase (S16's words; the position,
+ *   S17's rule on main, that an end witness holds only at the recorded
+ *   position: the sixth review of pull request 226 found the move back
+ *   accepted by its words at any position other than the last stop's); or
  * - VoiceOver's help message about that stop (VO_HELP, either wording),
  *   whose role (helpRole) is the role spoken in that stop's reading, at
  *   exactly the position recorded for that stop during the walk
@@ -1056,26 +1059,27 @@ export function witnessForwardHolds(forward, stops, positions, whole = undefined
  *   whose move back read "Email Required Required edit text" where the walk
  *   had read "Email Required edit text".
  *
- * Help of another role, help at any other position, an empty or a frozen
- * reading fail, and so does a field's other form at any other position or
- * for any other stop. Without positions, only the first form can hold.
+ * Help of another role, an empty or a frozen reading fail, and so does a
+ * field's other form for any other stop; any reading, the stop's own words
+ * included, at any other position fails. Without positions, one per stop,
+ * nothing holds: the recorded position cannot be shown.
  */
 export function witnessBackHolds(back, stops, positions, whole = undefined) {
   if (stops.length < 2 || back.phrase === '') return false;
-  const before = stops[stops.length - 2];
-  const lastAt = Array.isArray(positions) ? positions[positions.length - 1] : undefined;
-  if (back.position === lastAt) return false;
-  if (back.phrase === before) return true;
+  // The position first, for every form: the recorded position of the stop
+  // before the last, never the last stop's.
   if (!Array.isArray(positions) || positions.length !== stops.length) return false;
+  const beforeAt = positions[positions.length - 2];
+  if (back.position !== beforeAt || back.position === positions[positions.length - 1]) return false;
+  const before = stops[stops.length - 2];
+  if (back.phrase === before) return true;
   // The expected entry of the stop before the last: the screen's one before
   // its last, or, where the walk ends in "end of group" (takeGroupEnd), the
   // screen's last.
   const entry = !Array.isArray(whole) || whole.length < 2 ? undefined
     : stops[stops.length - 1] === END_OF_GROUP ? whole[whole.length - 1] : whole[whole.length - 2];
-  if (isFieldWithHint(entry) && matchesStop(before, entry) && matchesStop(back.phrase, entry)) {
-    return back.position === positions[positions.length - 2];
-  }
-  return helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
+  if (isFieldWithHint(entry) && matchesStop(before, entry) && matchesStop(back.phrase, entry)) return true;
+  return helpAfterStop([before, back.phrase], [beforeAt, back.position], 1);
 }
 
 /**

@@ -1544,7 +1544,11 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
   // the end row, as for a walk that ran out of moves.
   const walkRows = (row, n, stops, verdict, { end = true, unresolved = [], positions = placesOf(stops), start = BACK } = {}) => [
     transcriptRow(row, n, stops, verdict, 'x'), startRow(row, n, start), positionsRow(row, n, positions),
-    ...(end ? [endRow(row, n, witnessOf(stops))] : []), unresolvedRow(row, n, unresolved)];
+    // The end row read where the positions row recorded the last two
+    // stops: an end witness holds only there (the sixth review).
+    ...(end ? [endRow(row, n, {
+      back: { phrase: stops.at(-2), position: positions.at(-2) }, forward: { phrase: stops.at(-1), position: positions.at(-1) },
+    })] : []), unresolvedRow(row, n, unresolved)];
   const rowsOf = (row, n = 1) => walkRows(row, n, whole(row), 'complete');
   const section = (browser, lines) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines];
   const transcript = (rowsFor) => ['# V02 High contrast preference: VoiceOver transcript (web, macOS)', '',
@@ -2329,6 +2333,71 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
     expect(gmRow, 'good-material\'s Chromium row').toBeTruthy();
     expect(judgeTranscript(passed.replace(gmRow, gmRow.replace(`/ ${ERR} / Send button`, `/ ${NAME} / Send button`))).length,
       'good-material\'s field read "Email Required"').toBeGreaterThan(0);
+  });
+
+  // The sixth review of pull request 226: the move back was accepted by its
+  // words alone, the stop before the last read word for word, at any
+  // position but the last stop's. An end witness holds only at the recorded
+  // position (S17's rule), for every stop kind: a field in either of its
+  // forms, and a plain stop.
+  test('the end witness\'s move back holds only at the recorded position, whatever it reads', async () => {
+    const NAME = 'Email Required';
+    const AWAY = '900, 900, 950, 950';
+    const bi = 'bad-ignores-preference';
+    const b = fieldAt(bi);
+    const gm = 'good-material';
+    const g = fieldAt(gm);
+    const named = ({ cursor, phase }) => (cursor === b ? { phrase: NAME, position: phase === 'back' ? AWAY : P(b) } : undefined);
+    const cases = [
+      // Codex's case: the field read "Email Required", and the move back
+      // the same words away from it.
+      [`${bi}: the field and the move back "${NAME}", the move back at ${AWAY}`, bi, walkOn(bi, named), 'wrong'],
+      [`${bi}: the field and the move back "${NAME}", both at its position`, bi,
+        walkOn(bi, ({ cursor }) => (cursor === b ? { phrase: NAME, position: P(b) } : undefined)), 'complete'],
+      [`${bi}: the field "${NAME}", the move back "${ERR}" at ${AWAY}`, bi,
+        walkOn(bi, ({ cursor, phase }) => (cursor === b ? { phrase: phase === 'back' ? ERR : NAME, position: phase === 'back' ? AWAY : P(b) } : undefined)), 'wrong'],
+      // A field in its own words, away from it.
+      [`${gm}: the move back "${ERR}", the field's own words, at ${AWAY}`, gm, walkOn(gm, witnessReads('back', { phrase: ERR, position: AWAY })), 'wrong'],
+      [`${gm}: the move back "${ERR}" at the position of the stop before the field`, gm,
+        walkOn(gm, witnessReads('back', { phrase: ERR, position: P(g - 1) })), 'wrong'],
+      [`${gm}: the move back "${ERR}" at its position`, gm, walkOn(gm, witnessReads('back', { phrase: ERR, position: P(g) })), 'complete'],
+    ];
+    await check(cases);
+
+    // From the rows: the committed recording passes, and each of its end
+    // rows' moves back, moved away from the recorded position of the stop
+    // before the last with its words kept, fails: a field (Chromium's
+    // Material walks), a field read "Email Required" (Codex's case, its walk
+    // made so), and a plain stop (WebKit's Cupertino walks end on the
+    // heading before the field).
+    const recorded = fs.readFileSync(new URL('../docs/evidence/V02/voiceover-web.md', import.meta.url), 'utf8');
+    expect(judgeTranscript(recorded)).toEqual([]);
+    const moved = (text, browser, slug) => {
+      const at = text.indexOf(`## ${browser}`);
+      const line = text.slice(at).split('\n').find((l) => l.startsWith(`| \`${slug}-walk-1-end\` | back "`));
+      expect(line, `${browser} ${slug}'s end row`).toBeTruthy();
+      return text.slice(0, at) + text.slice(at).replace(line, line.replace(/^(\| `[^`]+` \| back ".*" at )[\d, ]+( \/ forward )/, `$1${AWAY}$2`));
+    };
+    const cases2 = [
+      ['chromium', 'good-material'], ['chromium', bi], ['chromium', 'bad-hovered-error'],
+      ['webkit', 'good-material'], ['webkit', 'good-cupertino'], ['webkit', 'bad-no-contrast-variant'],
+    ];
+    for (const [browser, slug] of cases2) {
+      expect(judgeTranscript(moved(recorded, browser, slug)).length, `${browser} ${slug}'s move back moved to ${AWAY}`).toBeGreaterThan(0);
+    }
+    // Codex's case from the rows: Chromium's bad-ignores-preference walk with
+    // the field and the move back both read "Email Required"; at the field's
+    // position it holds, moved away it fails.
+    const chromium = recorded.indexOf('## chromium');
+    const rowOf = (prefix) => recorded.slice(chromium).split('\n').find((l) => l.startsWith(`| \`${bi}-walk-1${prefix}\` | `));
+    const walkRow = rowOf('');
+    const endRowText = rowOf('-end');
+    expect(walkRow.includes(`/ ${ERR} / Send button`) || walkRow.includes(`/ ${NAME} / Send button`), walkRow).toBe(true);
+    const asName = recorded.slice(0, chromium) + recorded.slice(chromium)
+      .replace(walkRow, walkRow.replace(`/ ${ERR} / Send button`, `/ ${NAME} / Send button`))
+      .replace(endRowText, endRowText.replace(/back "[^"]*"/, `back "${NAME}"`));
+    expect(judgeTranscript(asName)).toEqual([]);
+    expect(judgeTranscript(moved(asName, 'chromium', bi)).length, `"${NAME}" read back at ${AWAY}`).toBeGreaterThan(0);
   });
 
   test('judgeWalk takes a re-read only of a field, at exactly its recorded position', () => {
