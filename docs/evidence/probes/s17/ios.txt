@@ -1,0 +1,125 @@
+    iPhone 17 (261C3598-4E19-49C3-8FDE-8244FD6C677E) (Booted) 
+large
+== testTree
+o1 EL type=48 label="Before o1" frame=(16.0, 134.0, 370.0, 20.0)
+o1 EL type=48 label="After o1: " frame=(16.0, 267.0, 370.0, 20.0)
+o1 EL type=48 label="١ اختر" frame=(352.1510823567708, 170.0, 33.848917643229186, 21.0)
+o1 EL type=48 label="٢ ادفع" frame=(187.13250732421875, 170.0, 32.72231038411459, 21.0)
+o1 EL type=48 label="٣ استلم" frame=(16.0, 170.0, 38.83622741699219, 21.0)
+o1 EL type=9 label="السابق" frame=(322.0, 203.0, 64.0, 48.0)
+o1 EL type=9 label="التالي" frame=(16.0, 203.0, 64.0, 48.0)
+o1 element order: Before o1 / After o1:  / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي
+o1 1 Tab(s) then Space: (the fixture is no longer shown)
+o1 2 Tab(s) then Space: After o1: prev
+o1 3 Tab(s) then Space: After o1: next
+o2 EL type=48 label="Before o2" frame=(16.0, 134.0, 370.0, 20.0)
+o2 EL type=48 label="٣ استلم" frame=(16.0, 170.0, 38.83622741699219, 21.0)
+o2 EL type=48 label="٢ ادفع" frame=(187.13250732421875, 170.0, 32.72231038411459, 21.0)
+o2 EL type=48 label="١ اختر" frame=(352.1510823567708, 170.0, 33.848917643229186, 21.0)
+o2 EL type=9 label="التالي" frame=(16.0, 203.0, 64.0, 48.0)
+o2 EL type=9 label="السابق" frame=(322.0, 203.0, 64.0, 48.0)
+o2 EL type=48 label="After o2: " frame=(16.0, 267.0, 370.0, 20.0)
+o2 element order: Before o2 / ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o2: 
+o2 1 Tab(s) then Space: (the fixture is no longer shown)
+o2 2 Tab(s) then Space: After o2: prev
+o2 3 Tab(s) then Space: After o2: next
+o3 EL type=48 label="Before o3" frame=(16.0, 134.0, 370.0, 20.0)
+o3 EL type=48 label="After o3: " frame=(16.0, 267.0, 370.0, 20.0)
+o3 EL type=48 label="٣ استلم" frame=(347.1637369791667, 170.0, 38.83622233072913, 21.0)
+o3 EL type=48 label="٢ ادفع" frame=(182.14518229166666, 170.0, 32.72231038411459, 21.0)
+o3 EL type=48 label="١ اختر" frame=(16.0, 170.0, 33.848907470703125, 21.0)
+o3 EL type=9 label="التالي" frame=(322.0, 203.0, 64.0, 48.0)
+o3 EL type=9 label="السابق" frame=(16.0, 203.0, 64.0, 48.0)
+o3 element order: Before o3 / After o3:  / ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق
+o3 1 Tab(s) then Space: (the fixture is no longer shown)
+o3 2 Tab(s) then Space: After o3: next
+o3 3 Tab(s) then Space: After o3: prev
+o4 EL type=48 label="Before o4" frame=(16.0, 134.0, 370.0, 20.0)
+o4 EL type=48 label="After o4: " frame=(16.0, 274.0, 370.0, 20.0)
+o4 EL type=48 label="٣ استلم" frame=(262.66668701171875, 170.0, 38.836222330729186, 21.0)
+o4 EL type=48 label="٢ ادفع" frame=(139.33334350585938, 170.0, 32.72230021158853, 21.0)
+o4 EL type=48 label="١ اختر" frame=(16.0, 170.0, 33.848907470703125, 21.0)
+o4 EL type=9 label="السابق" frame=(322.0, 210.0, 64.0, 48.0)
+o4 EL type=9 label="التالي" frame=(16.0, 210.0, 64.0, 48.0)
+o4 element order: Before o4 / After o4:  / ٣ استلم / ٢ ادفع / ١ اختر / السابق / التالي
+o4 1 Tab(s) then Space: (the fixture is no longer shown)
+o4 2 Tab(s) then Space: After o4: prev
+o4 3 Tab(s) then Space: After o4: next
+o5 EL type=48 label="Before o5" frame=(16.0, 134.0, 370.0, 20.0)
+o5 EL type=48 label="After o5: " frame=(16.0, 274.0, 370.0, 20.0)
+o5 EL type=48 label="١ اختر" frame=(352.1510823567708, 170.0, 33.848917643229186, 21.0)
+o5 EL type=48 label="٢ ادفع" frame=(229.94437662760416, 170.0, 32.72231038411459, 21.0)
+o5 EL type=48 label="٣ استلم" frame=(100.49711100260417, 170.0, 38.83622233072917, 21.0)
+o5 EL type=9 label="السابق" frame=(322.0, 210.0, 64.0, 48.0)
+o5 EL type=9 label="التالي" frame=(16.0, 210.0, 64.0, 48.0)
+o5 element order: Before o5 / After o5:  / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي
+o5 1 Tab(s) then Space: (the fixture is no longer shown)
+o5 2 Tab(s) then Space: After o5: prev
+o5 3 Tab(s) then Space: After o5: next
+o6 EL type=48 label="Before o6" frame=(16.0, 134.0, 370.0, 20.0)
+o6 EL type=48 label="After o6: " frame=(16.0, 267.0, 370.0, 20.0)
+o6 EL type=48 label="١ اختر" frame=(352.1510823567708, 170.0, 33.848917643229186, 21.0)
+o6 EL type=48 label="٢ ادفع" frame=(187.13250732421875, 170.0, 32.72231038411459, 21.0)
+o6 EL type=48 label="٣ استلم" frame=(16.0, 170.0, 38.83622741699219, 21.0)
+o6 EL type=9 label="السابق" frame=(322.0, 203.0, 64.0, 48.0)
+o6 EL type=9 label="التالي" frame=(16.0, 203.0, 64.0, 48.0)
+o6 element order: Before o6 / After o6:  / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي
+o6 1 Tab(s) then Space: (the fixture is no longer shown)
+o6 2 Tab(s) then Space: After o6: prev
+o6 3 Tab(s) then Space: After o6: next
+o7 EL type=48 label="Before o7" frame=(16.0, 134.0, 370.0, 20.0)
+o7 EL type=48 label="After o7: " frame=(16.0, 297.0, 370.0, 20.0)
+o7 EL type=48 label="١ اختر" frame=(40.0, 170.0, 33.848907470703125, 21.0)
+o7 EL type=48 label="٢ ادفع" frame=(40.0, 191.0, 32.72230529785156, 21.0)
+o7 EL type=48 label="٣ استلم" frame=(40.0, 212.0, 38.83622741699219, 21.0)
+o7 EL type=9 label="السابق" frame=(322.0, 233.0, 64.0, 48.0)
+o7 EL type=9 label="التالي" frame=(16.0, 233.0, 64.0, 48.0)
+o7 element order: Before o7 / After o7:  / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي
+o7 1 Tab(s) then Space: (the fixture is no longer shown)
+o7 2 Tab(s) then Space: After o7: prev
+o7 3 Tab(s) then Space: After o7: next
+b1 EL type=48 label="Before b1" frame=(16.0, 134.0, 370.0, 20.0)
+b1 EL type=48 label="After b1: " frame=(16.0, 207.0, 370.0, 20.0)
+b1 EL type=48 label="للمساعدة اتصل على +1 555 0100" frame=(16.0, 170.0, 370.0, 21.0)
+b1 element order: Before b1 / After b1:  / للمساعدة اتصل على +1 555 0100
+b2 EL type=48 label="Before b2" frame=(16.0, 134.0, 370.0, 20.0)
+b2 EL type=48 label="After b2: " frame=(16.0, 207.0, 370.0, 20.0)
+b2 EL type=48 label="للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" frame=(16.0, 170.0, 370.0, 21.0)
+b2 element order: Before b2 / After b2:  / للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>
+b3 EL type=48 label="Before b3" frame=(16.0, 134.0, 370.0, 20.0)
+b3 EL type=48 label="After b3: " frame=(16.0, 207.0, 370.0, 20.0)
+b3 EL type=48 label="للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" frame=(16.0, 170.0, 370.0, 21.0)
+b3 element order: Before b3 / After b3:  / للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>
+b4 EL type=48 label="Before b4" frame=(16.0, 134.0, 370.0, 20.0)
+b4 EL type=48 label="After b4: " frame=(16.0, 207.0, 370.0, 20.0)
+b4 EL type=48 label="للمساعدة اتصل على" frame=(286.89715576171875, 170.0, 99.10284423828125, 21.0)
+b4 EL type=48 label="+1 555 0100" frame=(198.04752604166666, 170.0, 84.84960937499997, 20.0)
+b4 element order: Before b4 / After b4:  / للمساعدة اتصل على / +1 555 0100
+b5 EL type=48 label="Before b5" frame=(16.0, 134.0, 370.0, 20.0)
+b5 EL type=48 label="After b5: " frame=(16.0, 207.0, 370.0, 20.0)
+b5 EL type=48 label="للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>" frame=(16.0, 170.0, 370.0, 21.0)
+b5 element order: Before b5 / After b5:  / للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>
+b6 EL type=48 label="Before b6" frame=(16.0, 134.0, 370.0, 20.0)
+b6 EL type=48 label="After b6: " frame=(16.0, 207.0, 370.0, 20.0)
+b6 EL type=48 label="رمز المنتج 12-AB" frame=(16.0, 170.0, 370.0, 21.0)
+b6 element order: Before b6 / After b6:  / رمز المنتج 12-AB
+b7 EL type=48 label="Before b7" frame=(16.0, 134.0, 370.0, 20.0)
+b7 EL type=48 label="After b7: " frame=(16.0, 207.0, 370.0, 20.0)
+b7 EL type=48 label="رمز المنتج <U+2066>12-AB<U+2069>" frame=(16.0, 170.0, 370.0, 21.0)
+b7 element order: Before b7 / After b7:  / رمز المنتج <U+2066>12-AB<U+2069>
+Test Case '-[RunnerUITests.ProbeS17UITests testTree]' passed (353.189 seconds).
+== testShots
+shot docs/evidence/probes/s17/ios-o1.png
+shot docs/evidence/probes/s17/ios-o2.png
+shot docs/evidence/probes/s17/ios-o3.png
+shot docs/evidence/probes/s17/ios-b1.png
+shot docs/evidence/probes/s17/ios-b2.png
+shot docs/evidence/probes/s17/ios-b4.png
+shot docs/evidence/probes/s17/ios-b6.png
+shot docs/evidence/probes/s17/ios-b7.png
+Test Case '-[RunnerUITests.ProbeS17UITests testShots]' passed (52.024 seconds).
+== testLang
+LANG on /lang at first: lang / Language check / Open o1 Button / Open o1 Button / Open o1 Button / Open o1 Button
+LANG on /o1: o1 / Before o1 / ١ اختر / ٢ ادفع / ٣ استلم / السابق زر
+LANG on /lang after Back: lang / Language check / Open o1 زر / Open o1 زر / Open o1 زر / Open o1 زر
+Test Case '-[RunnerUITests.ProbeS17UITests testLang]' passed (53.926 seconds).

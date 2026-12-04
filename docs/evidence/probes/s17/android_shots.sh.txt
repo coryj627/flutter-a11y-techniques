@@ -1,0 +1,18 @@
+#!/bin/sh
+# S17 probe screenshots on Android, under tool/with_devices.py (throwaway;
+# kept as docs/evidence/probes/s17/android_shots.sh.txt). Installs the probe
+# build (lib/probe.dart) and takes a screenshot of each fixture opened by
+# its route.
+ADB=${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}
+PKG=dev.fluttera11y.flutter_a11y_techniques
+OUT=$1
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+for f in o1 o2 o3 b1 b2 b4 b6 b7; do
+  $ADB shell am force-stop $PKG
+  $ADB shell am start -n $PKG/.MainActivity --es route /$f >/dev/null
+  sleep 6
+  $ADB exec-out screencap -p > "$OUT/android-$f.png" && echo "screenshot android-$f.png"
+done
+$ADB shell am force-stop $PKG
+$ADB shell wm size
+$ADB shell wm density
