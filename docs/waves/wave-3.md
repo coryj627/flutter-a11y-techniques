@@ -212,9 +212,14 @@ about 2,000 runs).
 
 ## For later waves
 
-- Start from the last technique's judges, not the first's: the web
-  VoiceOver walk and transcript judge of S12 on main, an iOS walk with
-  identity and an end witness, and whole-utterance TalkBack rows.
+- Start from the last technique's judges, not the first's. That is
+  S17's: its web VoiceOver walk, transcript judge and VoiceOver-state
+  fixture (`web_tests/vo/s17_vo_walks.js`, `s17_vo_state.js`), with the
+  expected stops and the examples marked for "end of group" set for the
+  new technique; its iOS walk with identity, an end witness and
+  VoiceOver's state restored; and its whole-utterance TalkBack rows with
+  a transcript check that reads walk by walk. S12's and S16's judges on
+  main still accept a transcript whose result line says FAIL.
 - Record the web VoiceOver transcript once the judge has stopped
   changing. S12 was recorded six times and S16 four.
 - Each merge still makes every other open branch conflict in the README,
