@@ -257,7 +257,20 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
      * to the example.
      */
     private fun open(slug: String) {
-        openExampleInAnyWindow(slug) { it.name() == TITLES.getValue(slug) }
+        try {
+            openExampleInAnyWindow(slug) { it.name() == TITLES.getValue(slug) }
+        } catch (e: AssertionError) {
+            // With TalkBack on, its notification dialog's task came to the
+            // front just after the app's (the first walks' logcat): the
+            // windows are logged and the example started once more.
+            val windows = automation.windows.map { w ->
+                val r = w.root
+                "\"${w.title}\" type ${w.type} layer ${w.layer} active ${w.isActive} package ${r?.packageName} children ${r?.childCount}"
+            }
+            val names = app().map { it.name() }.filter { it.isNotEmpty() }.take(12)
+            Log.i(TAG, "android $slug not open; in front: ${device.currentPackageName}; windows: $windows; the app's names: $names")
+            openExampleInAnyWindow(slug) { it.name() == TITLES.getValue(slug) }
+        }
         Thread.sleep(500)
         for (i in 0 until 8) {
             val p = page() ?: break
@@ -573,6 +586,10 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
             }
         }
         narrow {
+            // The size change came just before TalkBack's notification
+            // dialog's task moved to the front over the app just started
+            // (the first walks): it is given time to settle first.
+            Thread.sleep(5_000)
             talkBackWalk(walk, open = { slug -> open(slug) }, dwellMillis = { 5_000 })
         }
     }

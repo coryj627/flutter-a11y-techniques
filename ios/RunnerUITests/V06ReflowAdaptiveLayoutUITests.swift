@@ -124,8 +124,17 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     (0..<3).map { Seen(type: .button, label: destination($0), identifier: "") }
   }
 
+  /// The extended rail's destinations as XCUITest gave them in the first
+  /// run, not as predicted (buttons): the selected one an "other", the two
+  /// others static text, none a button. The bar's are buttons.
+  private static func extendedRailSeen() -> [Seen] {
+    [Seen(type: .other, label: destination(0), identifier: "")]
+      + (1..<3).map { Seen(type: .staticText, label: destination($0), identifier: "") }
+  }
+
   /// What XCUITest shows of each example after its heading. Predicted from
-  /// the widget tests' semantics; the destinations as buttons.
+  /// the widget tests' semantics; the bar's destinations as buttons; the
+  /// extended rail's as the first run gave them.
   static let tree: [String: [Seen]] = [
     "good-wrap": tagsOf("good-wrap"),
     "bad-scroll-row": tagsOf("bad-scroll-row"),
@@ -137,7 +146,7 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
         r.element.enumerated().map { text("good-scrolling-table", "r\(r.offset + 1)c\($0.offset + 1)", $0.element) }
       },
     "good-navigation-by-width": [text("good-navigation-by-width", "page", pages[0])] + destinationsSeen(),
-    "bad-extended-rail": destinationsSeen() + [text("bad-extended-rail", "page", pages[0])],
+    "bad-extended-rail": extendedRailSeen() + [text("bad-extended-rail", "page", pages[0])],
     "good-text-spacing": [text("good-text-spacing", "paragraph", paragraph)],
     "bad-fixed-height": [text("bad-fixed-height", "paragraph", paragraph)],
   ]
@@ -258,13 +267,21 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     let last = id("bad-scroll-row", "tag-5")
     let first = id("bad-scroll-row", "tag-1")
     let top = first.frame.minY
-    XCTAssertGreaterThan(last.frame.maxX, w, "the last tag is past the screen's edge before the row is scrolled: \(last.frame)")
+    // At 402 points the last tag runs past the row's edge, the page's
+    // padding of 16 in from the screen's: XCUITest gives its frame cut there
+    // (the first run: 348.8 to 386, 37.2 wide), and whole once the row is
+    // scrolled.
+    let cut = last.frame
+    print("V06 ios bad-scroll-row last tag before scrolling \(cut), width \(w)")
+    XCTAssertGreaterThanOrEqual(cut.maxX, w - 16.5, "the last tag reaches the row's edge before the row is scrolled: \(cut)")
     first.swipeLeft()
     let deadline = Date().addingTimeInterval(5)
-    while last.frame.maxX > w + 0.5 && Date() < deadline {
+    while last.frame.width <= cut.width + 1 && Date() < deadline {
       id("bad-scroll-row", "tag-3").swipeLeft()
       usleep(300_000)
     }
+    print("V06 ios bad-scroll-row last tag scrolled to \(last.frame)")
+    XCTAssertGreaterThan(last.frame.width, cut.width + 1, "the last tag was cut at the row's edge, and is whole once scrolled: \(cut), then \(last.frame)")
     onScreen("the last tag, scrolled to", last.frame, w)
     XCTAssertEqual(last.frame.minY, top, accuracy: 1, "the tags are in one row")
   }
@@ -371,9 +388,14 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
   }
 
   static let tagStops = tags
+  /// The bar's destinations, as the first run heard them ("selected", in
+  /// lower case, first).
   static let destinationStops = [
-    "Selected, Home Tab 1 of 3 Button", "Search Tab 2 of 3 Button", "Profile Tab 3 of 3 Button",
+    "selected Home Tab 1 of 3 Button", "Search Tab 2 of 3 Button", "Profile Tab 3 of 3 Button",
   ]
+  /// The extended rail's destinations, as the first run heard them: no
+  /// "Button" (their tree has no button: testEachExampleHasItsElements).
+  static let railStops = ["selected Home Tab 1 of 3", "Search Tab 2 of 3", "Profile Tab 3 of 3"]
   static let tableStops = headers + rows.flatMap { $0 }
 
   static let speech: [Speech] = [
@@ -383,18 +405,29 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     Speech(slug: "good-navigation-by-width", screen: screenStops("good-navigation-by-width"),
            content: [pages[0]] + destinationStops),
     Speech(slug: "good-text-spacing", screen: screenStops("good-text-spacing"), content: [paragraph]),
-    Speech(slug: "bad-scroll-row", screen: screenStops("bad-scroll-row"), content: tagStops),
+    // A stop with no speech where the sideways scroll view is, then the
+    // tags (the first run; S08's lazy list has the same stop). The table's
+    // scroll view, with no room to scroll at 402 points, has none.
+    Speech(slug: "bad-scroll-row", screen: screenStops("bad-scroll-row"), content: [VoiceOverWalk.silent] + tagStops),
     Speech(slug: "bad-fixed-width", screen: screenStops("bad-fixed-width"), content: [line]),
     Speech(slug: "bad-extended-rail", screen: screenStops("bad-extended-rail"),
-           content: destinationStops + [pages[0]]),
+           content: railStops + [pages[0]]),
     Speech(slug: "bad-fixed-height", screen: screenStops("bad-fixed-height"), content: [paragraph]),
   ]
 
   /// An expected utterance of 64 characters or more is judged by its first
-  /// 64, the most the service returns (V12's rule): the screen's
-  /// description lines and the paragraph.
-  static func expectedPrefix(_ utterance: String) -> String {
-    utterance.count >= 64 ? String(utterance.prefix(64)) : utterance
+  /// 64 (V12's rule): the paragraph. The service may return it cut there
+  /// or whole (it returned the paragraph whole in the first run): either
+  /// matches when its first 64 characters are the expected ones.
+  ///
+  /// Whether `heard` is `expected`: exactly, or for an expected utterance
+  /// of 64 characters or more, by its first 64 characters.
+  static func matches(_ heard: String, _ expected: String) -> Bool {
+    expected.count >= 64 ? heard.count >= 64 && heard.prefix(64) == expected.prefix(64) : heard == expected
+  }
+
+  static func allMatch(_ heard: [String], _ expected: [String]) -> Bool {
+    heard.count == expected.count && zip(heard, expected).allSatisfy { matches($0, $1) }
   }
 
   func testExpectedUtterancesAreShortEnoughOrJudgedByTheirFirst64() {
@@ -432,14 +465,30 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     for (what, stops, reachedEnd, ok) in cases {
       XCTAssertEqual(V06Walk.judge(stops, reachedEnd: reachedEnd, bad).isEmpty, ok, what)
     }
-    // A long description is judged by exactly its first 64 characters.
-    let long = bad.screen[1]
-    XCTAssertGreaterThanOrEqual(long.count, 64)
-    var cut = right
-    cut[1] = String(long.prefix(64))
-    XCTAssertTrue(V06Walk.judge(cut, reachedEnd: true, bad).isEmpty, "the first 64 characters")
-    cut[1] = String(long.prefix(63))
-    XCTAssertFalse(V06Walk.judge(cut, reachedEnd: true, bad).isEmpty, "63 characters")
+    // A long utterance, the paragraph (76 characters; every description is
+    // shorter than 64), is judged by exactly its first 64 characters.
+    let fixed = Self.speech.first { $0.slug == "bad-fixed-height" }!
+    let whole = fixed.screen + fixed.content
+    let at = whole.firstIndex(of: Self.paragraph)!
+    XCTAssertGreaterThanOrEqual(Self.paragraph.count, 64)
+    XCTAssertTrue(V06Walk.judge(whole, reachedEnd: true, fixed).isEmpty, "the paragraph whole")
+    var cut = whole
+    cut[at] = String(Self.paragraph.prefix(64))
+    XCTAssertTrue(V06Walk.judge(cut, reachedEnd: true, fixed).isEmpty, "the first 64 characters")
+    cut[at] = String(Self.paragraph.prefix(63))
+    XCTAssertFalse(V06Walk.judge(cut, reachedEnd: true, fixed).isEmpty, "63 characters")
+    cut[at] = String(Self.paragraph.prefix(64)) + " and more"
+    XCTAssertTrue(V06Walk.judge(cut, reachedEnd: true, fixed).isEmpty, "judged by the first 64 characters only")
+    // A short utterance is judged whole: a longer one is wrong.
+    var longer = whole
+    longer[0] += " Extra"
+    XCTAssertFalse(V06Walk.judge(longer, reachedEnd: true, fixed).isEmpty, "a title with more after it")
+    // The sideways row's silent stop is expected, and only there.
+    let row = Self.speech.first { $0.slug == "bad-scroll-row" }!
+    XCTAssertTrue(V06Walk.judge(row.screen + row.content, reachedEnd: true, row).isEmpty, "the row with its silent stop")
+    XCTAssertFalse(V06Walk.judge(row.screen + Array(row.content.dropFirst()), reachedEnd: true, row).isEmpty, "the row without it")
+    let wrap = Self.speech.first { $0.slug == "good-wrap" }!
+    XCTAssertFalse(V06Walk.judge(wrap.screen + [VoiceOverWalk.silent] + wrap.content, reachedEnd: true, wrap).isEmpty, "a silent stop where the tags wrap")
   }
 
   func testTheCollectorFailsADuplicateStopAndAnUnwitnessedEnd() {
@@ -567,19 +616,19 @@ enum V06Walk {
     var problems: [String] = []
     if !reachedEnd { problems.append("the walk did not reach the end of the screen") }
     let normal = stops.map(VoiceOverWalk.normalized)
-    let want = { (list: [String]) in list.map { V06ReflowAdaptiveLayoutUITests.expectedPrefix(VoiceOverWalk.normalized($0)) } }
+    let want = { (list: [String]) in list.map(VoiceOverWalk.normalized) }
     let screenWant = want(example.screen)
     let lastHeading = screenWant.last!
     guard let heading = normal.lastIndex(of: lastHeading) else {
       return problems + ["no \"\(lastHeading)\" stop: \(normal)"]
     }
     let screen = Array(normal[...heading])
-    if screen != screenWant {
+    if !V06ReflowAdaptiveLayoutUITests.allMatch(screen, screenWant) {
       problems.append("the screen's own stops were \(screen), not \(screenWant): not this example's screen")
     }
     let content = Array(normal[(heading + 1)...])
     let contentWant = want(example.content)
-    if content != contentWant {
+    if !V06ReflowAdaptiveLayoutUITests.allMatch(content, contentWant) {
       problems.append("after the heading: \(content), where \(contentWant) was expected")
     }
     return problems
