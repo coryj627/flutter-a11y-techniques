@@ -1,0 +1,244 @@
+// S17 probe (throwaway, not committed; kept as
+// docs/evidence/probes/s17/ProbeS17Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). probe() dumps each fixture's nodes in the
+// tree's order, with their bounds, their text with control characters
+// written <U+xxxx>, and any LocaleSpan on it; for the order fixtures the
+// stops of Tab and Shift+Tab from a keyboard registered with the shell's
+// uinput tool. lang() reads the locale given to the English text of /lang
+// before and after /o1 (an Arabic Localizations.override) has been shown.
+// talkBackOrder(), with TalkBack on: puts TalkBack's focus on "Before <id>"
+// by action, then presses TalkBack's "next" (Search+Right on that keyboard)
+// and logs the node TalkBack's focus is on after each press; a FOCUS marker
+// before each press lets tool/talkback.py's parse_speech give what was said.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.app.UiAutomation
+import android.content.Intent
+import android.graphics.Rect
+import android.os.ParcelFileDescriptor
+import android.text.Spanned
+import android.text.style.LocaleSpan
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private class ProbeKeyboard(automation: UiAutomation, dumpsys: () -> String) : AutoCloseable {
+    private val fds: Array<ParcelFileDescriptor> = automation.executeShellCommandRw("uinput -")
+    private val stdin = ParcelFileDescriptor.AutoCloseOutputStream(fds[1])
+
+    init {
+        send("""{"id":1,"command":"register","name":"$NAME","vid":4660,"pid":22138,"bus":"usb",""" +
+            """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_SYN"]},""" +
+            """{"type":"UI_SET_KEYBIT","data":["KEY_TAB","KEY_SPACE","KEY_ENTER","KEY_LEFTSHIFT",""" +
+            """"KEY_LEFTALT","KEY_LEFTMETA","KEY_RIGHT","KEY_LEFT","KEY_DOWN","KEY_UP"]}]}""")
+        val end = System.currentTimeMillis() + 10_000
+        while (!dumpsys().contains(NAME)) {
+            if (System.currentTimeMillis() > end) throw AssertionError("the uinput keyboard was not registered")
+            Thread.sleep(200)
+        }
+        Thread.sleep(1_000)
+    }
+
+    private fun send(json: String) {
+        stdin.write((json + "\n").toByteArray())
+        stdin.flush()
+    }
+
+    fun chord(vararg keys: String) {
+        val down = keys.joinToString(",") { "\"EV_KEY\",\"$it\",1,\"EV_SYN\",\"SYN_REPORT\",0" }
+        val up = keys.reversed().joinToString(",") { "\"EV_KEY\",\"$it\",0,\"EV_SYN\",\"SYN_REPORT\",0" }
+        send("""{"id":1,"command":"inject","events":[$down,$up]}""")
+    }
+
+    override fun close() {
+        stdin.close()
+        ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() }
+    }
+
+    companion object {
+        const val NAME = "S17 probe keyboard"
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class ProbeS17Test : TechniqueTest("S17") {
+    private val tag = "S17PROBE"
+    private val ids = listOf("o1", "o2", "o3", "o4", "o5", "o6", "o7", "b1", "b2", "b3", "b4", "b5", "b6", "b7")
+    private var keyboard: ProbeKeyboard? = null
+
+    private fun keys(): ProbeKeyboard =
+        keyboard ?: ProbeKeyboard(automation) { device.executeShellCommand("dumpsys input") }.also { keyboard = it }
+
+    @After
+    fun removeKeyboard() {
+        keyboard?.close()
+        keyboard = null
+    }
+
+    private fun launch(route: String, waitId: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$route")
+        inst.targetContext.startActivity(intent)
+        waitFor(waitId, route)
+    }
+
+    private fun waitFor(id: String, what: String) {
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == id }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$what did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, depth: Int, out: MutableList<Pair<Int, AccessibilityNodeInfo>>) {
+        if (root == null) return
+        out.add(depth to root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), depth + 1, out)
+    }
+
+    private fun appNodes(): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, 0, out)
+        return out
+    }
+
+    private fun esc(s: CharSequence?): String {
+        if (s == null) return ""
+        val b = StringBuilder()
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            val r = c.code
+            when {
+                c == '\n' -> b.append("\\n")
+                r in 0x200E..0x200F || r in 0x202A..0x202E || r in 0x2066..0x2069 || r == 0x061C ->
+                    b.append("<U+%04X>".format(r))
+                else -> b.append(c)
+            }
+            i++
+        }
+        return b.toString()
+    }
+
+    private fun label(n: AccessibilityNodeInfo?): String {
+        if (n == null) return "(null)"
+        return esc(n.contentDescription).ifEmpty { esc(n.text) }.ifEmpty { "(${n.className} no name)" }
+    }
+
+    private fun locales(s: CharSequence?): String {
+        if (s !is Spanned) return "-"
+        val spans = s.getSpans(0, s.length, LocaleSpan::class.java)
+        if (spans.isEmpty()) return "none"
+        return spans.joinToString(",") { "${it.locales}@${s.getSpanStart(it)}..${s.getSpanEnd(it)}" }
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        return "${n.viewIdResourceName ?: "-"} | ${n.className} | \"${label(n)}\" x=${r.left}..${r.right} " +
+            "text=\"${esc(n.text)}\" desc=\"${esc(n.contentDescription)}\" " +
+            "textLocale=${locales(n.text)} descLocale=${locales(n.contentDescription)} focusable=${n.isFocusable}"
+    }
+
+    /** The nodes with a name from "Before id" to "After id", in the tree's order. */
+    private fun own(id: String): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        var inside = false
+        for ((d, n) in appNodes()) {
+            val l = label(n)
+            if (l == "Before $id") inside = true
+            if (inside && !l.startsWith("(")) out.add(d to n)
+            if (l.startsWith("After $id")) inside = false
+        }
+        return out
+    }
+
+    private fun focusedLabel(): String {
+        val f = appNodes().map { it.second }.lastOrNull { it.isFocused } ?: return "(none)"
+        return label(f)
+    }
+
+    @Test
+    fun probe() {
+        for (id in ids) {
+            launch(id, "$id-after")
+            Log.i(tag, "==== $id tree")
+            for ((depth, n) in own(id)) Log.i(tag, "${"  ".repeat(depth)}${describe(n)}")
+            Log.i(tag, "$id tree order: ${own(id).joinToString(" / ") { label(it.second) }}")
+            if (id.startsWith("o")) {
+                for ((name, chord) in listOf("Tab" to arrayOf("KEY_TAB"), "Shift+Tab" to arrayOf("KEY_LEFTSHIFT", "KEY_TAB"))) {
+                    launch(id, "$id-after")
+                    val stops = mutableListOf<String>()
+                    for (i in 0 until 5) {
+                        keys().chord(*chord)
+                        Thread.sleep(700)
+                        stops.add(focusedLabel())
+                    }
+                    Log.i(tag, "$id $name stops: ${stops.joinToString(" -> ")}")
+                }
+            }
+        }
+    }
+
+    private fun langNode(): String {
+        val n = appNodes().map { it.second }.firstOrNull { it.viewIdResourceName == "lang-text" }
+            ?: return "(lang-text not found)"
+        return describe(n)
+    }
+
+    @Test
+    fun lang() {
+        launch("lang", "lang-text")
+        Log.i(tag, "lang at first: ${langNode()}")
+        val open = appNodes().map { it.second }.first { label(it) == "Open o1" }
+        open.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        waitFor("o1-after", "o1 from /lang")
+        val step = appNodes().map { it.second }.firstOrNull { label(it) == "١ اختر" }
+        Log.i(tag, "lang on o1, first step: ${step?.let { describe(it) }}")
+        val before = appNodes().map { it.second }.firstOrNull { label(it) == "Before o1" }
+        Log.i(tag, "lang on o1, Before o1: ${before?.let { describe(it) }}")
+        device.pressBack()
+        waitFor("lang-text", "/lang after Back")
+        Thread.sleep(1_500)
+        Log.i(tag, "lang after Back: ${langNode()}")
+    }
+
+    private fun a11yFocused(): String {
+        for (w in automation.windows) {
+            val f = w.root?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+            if (f != null) return label(f)
+        }
+        return "(none)"
+    }
+
+    @Test
+    fun talkBackOrder() {
+        assumeTalkBack()
+        keys()
+        for (id in ids) {
+            launch(id, "$id-after")
+            Thread.sleep(5_000)
+            talkBackFocus("Before $id") { own(id).first { label(it.second) == "Before $id" }.second }
+            Thread.sleep(2_500)
+            Log.i(tag, "$id start on ${a11yFocused()}")
+            val stops = mutableListOf<String>()
+            for (i in 0 until 10) {
+                val marker = "s17-$id-$i"
+                Log.i(talkBackTag, "FOCUS $marker")
+                keys().chord("KEY_LEFTMETA", "KEY_RIGHT")
+                Thread.sleep(2_500)
+                stops.add(a11yFocused())
+                Log.i(tag, "$marker on ${stops.last()}")
+                if (stops.last().startsWith("After $id")) break
+            }
+            Log.i(tag, "$id TalkBack order: ${stops.joinToString(" / ")}")
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}

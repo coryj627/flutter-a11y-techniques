@@ -1,0 +1,149 @@
+o1 412 order: Before o1 {dir=ltr, parent sorts ltr} / ١ اختر {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ٣ استلم {dir=rtl, parent sorts rtl} / السابق {dir=rtl, parent sorts rtl, button} / التالي {dir=rtl, parent sorts rtl, button} / After o1:  {dir=ltr, parent sorts ltr}
+o1 412 place "١ اختر" x=312..396
+o1 412 place "٢ ادفع" x=171..255
+o1 412 place "٣ استلم" x=16..114
+o1 412 place "السابق" x=300..384
+o1 412 place "التالي" x=28..112
+o1 412 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o1 412 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o2 412 order: Before o2 {dir=ltr, parent sorts ltr} / ٣ استلم {dir=rtl, parent sorts ltr} / ٢ ادفع {dir=rtl, parent sorts ltr} / ١ اختر {dir=rtl, parent sorts ltr} / التالي {dir=rtl, parent sorts ltr, button} / السابق {dir=rtl, parent sorts ltr, button} / After o2:  {dir=ltr, parent sorts ltr}
+o2 412 place "١ اختر" x=312..396
+o2 412 place "٢ ادفع" x=171..255
+o2 412 place "٣ استلم" x=16..114
+o2 412 place "السابق" x=300..384
+o2 412 place "التالي" x=28..112
+o2 412 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o2 412 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o3 412 order: Before o3 {dir=ltr, parent sorts ltr} / ٣ استلم {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ١ اختر {dir=rtl, parent sorts rtl} / التالي {dir=rtl, parent sorts rtl, button} / السابق {dir=rtl, parent sorts rtl, button} / After o3:  {dir=ltr, parent sorts ltr}
+o3 412 place "١ اختر" x=16..100
+o3 412 place "٢ ادفع" x=157..241
+o3 412 place "٣ استلم" x=298..396
+o3 412 place "السابق" x=28..112
+o3 412 place "التالي" x=300..384
+o3 412 Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o3 412 Shift+Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o4 412 order: Before o4 {dir=ltr, parent sorts ltr} / ٣ استلم {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ١ اختر {dir=rtl, parent sorts rtl} / السابق {dir=rtl, parent sorts rtl, button} / التالي {dir=rtl, parent sorts rtl, button} / After o4:  {dir=ltr, parent sorts ltr}
+o4 412 place "١ اختر" x=16..100
+o4 412 place "٢ ادفع" x=142..226
+o4 412 place "٣ استلم" x=269..367
+o4 412 place "السابق" x=300..384
+o4 412 place "التالي" x=28..112
+o4 412 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o4 412 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o5 412 order: Before o5 {dir=ltr, parent sorts ltr} / ١ اختر {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ٣ استلم {dir=rtl, parent sorts rtl} / السابق {dir=rtl, parent sorts rtl, button} / التالي {dir=rtl, parent sorts rtl, button} / After o5:  {dir=ltr, parent sorts ltr}
+o5 412 place "١ اختر" x=312..396
+o5 412 place "٢ ادفع" x=185..269
+o5 412 place "٣ استلم" x=44..142
+o5 412 place "السابق" x=300..384
+o5 412 place "التالي" x=28..112
+o5 412 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o5 412 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o6 412 order: Before o6 {dir=ltr, parent sorts ltr} / ١ اختر {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ٣ استلم {dir=rtl, parent sorts rtl} / السابق {dir=rtl, parent sorts rtl, button} / التالي {dir=rtl, parent sorts rtl, button} / After o6:  {dir=ltr, parent sorts ltr}
+o6 412 place "١ اختر" x=312..396
+o6 412 place "٢ ادفع" x=171..255
+o6 412 place "٣ استلم" x=16..114
+o6 412 place "السابق" x=300..384
+o6 412 place "التالي" x=28..112
+o6 412 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o6 412 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o7 412 order: Before o7 {dir=ltr, parent sorts ltr} / ١ اختر {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ٣ استلم {dir=rtl, parent sorts rtl} / السابق {dir=rtl, parent sorts rtl, button} / التالي {dir=rtl, parent sorts rtl, button} / After o7:  {dir=ltr, parent sorts ltr}
+o7 412 place "١ اختر" x=40..124
+o7 412 place "٢ ادفع" x=40..124
+o7 412 place "٣ استلم" x=40..138
+o7 412 place "السابق" x=300..384
+o7 412 place "التالي" x=28..112
+o7 412 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o7 412 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+b1 412 order: Before b1 {dir=ltr, parent sorts ltr} / للمساعدة اتصل على +1 555 0100 {dir=rtl, parent sorts rtl} / After b1:  {dir=ltr, parent sorts ltr}
+b1 412 paragraph "للمساعدة اتصل على +1 555 0100" dir=rtl x=16 non-Arabic drawn left to right "555 1+0100" at x=42..380; Arabic letters at x=142..380
+b2 412 order: Before b2 {dir=ltr, parent sorts ltr} / للمساعدة اتصل على <U+2066>+1 555 0100<U+2069> {dir=rtl, parent sorts rtl} / After b2:  {dir=ltr, parent sorts ltr}
+b2 412 paragraph "للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" dir=rtl x=16 non-Arabic drawn left to right "+1 555 ⁩0100" at x=42..380; Arabic letters at x=156..394
+b3 412 order: Before b3 {dir=ltr, parent sorts ltr} / للمساعدة اتصل على <U+202A>+1 555 0100<U+202C> {dir=rtl, parent sorts rtl} / After b3:  {dir=ltr, parent sorts ltr}
+b3 412 paragraph "للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" dir=rtl x=16 non-Arabic drawn left to right "‪+1 555 ‬0100" at x=42..380; Arabic letters at x=156..394
+b4 412 order: Before b4 {dir=ltr, parent sorts ltr} / للمساعدة اتصل على {dir=rtl, parent sorts rtl} / +1 555 0100 {dir=ltr, parent sorts rtl} / After b4:  {dir=ltr, parent sorts ltr}
+b4 412 paragraph "للمساعدة اتصل على" dir=rtl x=158 non-Arabic drawn left to right "" at x=null..null; Arabic letters at x=0..238
+b4 412 paragraph "+1 555 0100" dir=ltr x=239 non-Arabic drawn left to right "+1 555 0100" at x=0..156; Arabic letters at x=null..null
+b5 412 order: Before b5 {dir=ltr, parent sorts ltr} / للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C> {dir=rtl, parent sorts rtl} / After b5:  {dir=ltr, parent sorts ltr}
+b5 412 paragraph "للمساعدة اتصل على" dir=rtl x=158 non-Arabic drawn left to right "" at x=null..null; Arabic letters at x=0..238
+b5 412 paragraph "+1 555 0100" dir=ltr x=239 non-Arabic drawn left to right "+1 555 0100" at x=0..156; Arabic letters at x=null..null
+b6 412 order: Before b6 {dir=ltr, parent sorts ltr} / رمز المنتج 12-AB {dir=rtl, parent sorts rtl} / After b6:  {dir=ltr, parent sorts ltr}
+b6 412 paragraph "رمز المنتج 12-AB" dir=rtl x=16 non-Arabic drawn left to right "AB-12" at x=154..226; Arabic letters at x=240..380
+b7 412 order: Before b7 {dir=ltr, parent sorts ltr} / رمز المنتج <U+2066>12-AB<U+2069> {dir=rtl, parent sorts rtl} / After b7:  {dir=ltr, parent sorts ltr}
+b7 412 paragraph "رمز المنتج <U+2066>12-AB<U+2069>" dir=rtl x=16 non-Arabic drawn left to right "⁩12-AB" at x=154..226; Arabic letters at x=240..380
+o1 320 order: Before o1 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o1: 
+o1 320 place "١ اختر" x=220..304
+o1 320 place "٢ ادفع" x=125..209
+o1 320 place "٣ استلم" x=16..114
+o1 320 place "السابق" x=208..292
+o1 320 place "التالي" x=28..112
+o1 320 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o1 320 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o2 320 order: Before o2 / ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o2: 
+o2 320 place "١ اختر" x=220..304
+o2 320 place "٢ ادفع" x=125..209
+o2 320 place "٣ استلم" x=16..114
+o2 320 place "السابق" x=208..292
+o2 320 place "التالي" x=28..112
+o2 320 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o2 320 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o3 320 order: Before o3 / ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o3: 
+o3 320 place "١ اختر" x=16..100
+o3 320 place "٢ ادفع" x=111..195
+o3 320 place "٣ استلم" x=206..304
+o3 320 place "السابق" x=28..112
+o3 320 place "التالي" x=208..292
+o3 320 Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o3 320 Shift+Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o4 320 order: Before o4 / ٣ استلم / ٢ ادفع / ١ اختر / السابق / التالي / After o4: 
+o4 320 place "١ اختر" x=16..100
+o4 320 place "٢ ادفع" x=112..196
+o4 320 place "٣ استلم" x=208..306
+o4 320 place "السابق" x=208..292
+o4 320 place "التالي" x=28..112
+o4 320 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o4 320 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o5 320 order: Before o5 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o5: 
+o5 320 place "١ اختر" x=220..304
+o5 320 place "٢ ادفع" x=124..208
+o5 320 place "٣ استلم" x=14..112
+o5 320 place "السابق" x=208..292
+o5 320 place "التالي" x=28..112
+o5 320 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o5 320 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o6 320 order: Before o6 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o6: 
+o6 320 place "١ اختر" x=220..304
+o6 320 place "٢ ادفع" x=125..209
+o6 320 place "٣ استلم" x=16..114
+o6 320 place "السابق" x=208..292
+o6 320 place "التالي" x=28..112
+o6 320 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o6 320 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+o7 320 order: Before o7 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o7: 
+o7 320 place "١ اختر" x=40..124
+o7 320 place "٢ ادفع" x=40..124
+o7 320 place "٣ استلم" x=40..138
+o7 320 place "السابق" x=208..292
+o7 320 place "التالي" x=28..112
+o7 320 Tab: السابق -> التالي -> السابق -> التالي -> السابق
+o7 320 Shift+Tab: التالي -> السابق -> التالي -> السابق -> التالي
+b1 320 order: Before b1 / للمساعدة اتصل على +1 555 0100 / After b1: 
+b1 320 paragraph "للمساعدة اتصل على +1 555 0100" dir=rtl x=16 non-Arabic drawn left to right "1+0100 555" at x=7..288; Arabic letters at x=50..288
+b2 320 order: Before b2 / للمساعدة اتصل على <U+2066>+1 555 0100<U+2069> / After b2: 
+b2 320 paragraph "للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" dir=rtl x=16 non-Arabic drawn left to right "+1 ⁩555 0100" at x=7..288; Arabic letters at x=64..302
+b3 320 order: Before b3 / للمساعدة اتصل على <U+202A>+1 555 0100<U+202C> / After b3: 
+b3 320 paragraph "للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" dir=rtl x=16 non-Arabic drawn left to right "‪+1 ‬555 0100" at x=7..288; Arabic letters at x=64..302
+b4 320 order: Before b4 / للمساعدة اتصل على / +1 555 0100 / After b4: 
+b4 320 paragraph "للمساعدة اتصل على" dir=rtl x=66 non-Arabic drawn left to right "" at x=null..null; Arabic letters at x=0..238
+b4 320 paragraph "+1 555 0100" dir=ltr x=147 non-Arabic drawn left to right "+1 555 0100" at x=0..156; Arabic letters at x=null..null
+b5 320 order: Before b5 / للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C> / After b5: 
+b5 320 paragraph "للمساعدة اتصل على" dir=rtl x=66 non-Arabic drawn left to right "" at x=null..null; Arabic letters at x=0..238
+b5 320 paragraph "+1 555 0100" dir=ltr x=147 non-Arabic drawn left to right "+1 555 0100" at x=0..156; Arabic letters at x=null..null
+b6 320 order: Before b6 / رمز المنتج 12-AB / After b6: 
+b6 320 paragraph "رمز المنتج 12-AB" dir=rtl x=16 non-Arabic drawn left to right "AB-12" at x=62..134; Arabic letters at x=148..288
+b7 320 order: Before b7 / رمز المنتج <U+2066>12-AB<U+2069> / After b7: 
+b7 320 paragraph "رمز المنتج <U+2066>12-AB<U+2069>" dir=rtl x=16 non-Arabic drawn left to right "⁩12-AB" at x=62..134; Arabic letters at x=148..288
+app-ar order: Before app {dir=rtl, parent sorts rtl} / ١ اختر {dir=rtl, parent sorts rtl} / ٢ ادفع {dir=rtl, parent sorts rtl} / ٣ استلم {dir=rtl, parent sorts rtl} / السابق {dir=rtl, parent sorts rtl, button} / التالي {dir=rtl, parent sorts rtl, button} / After app {dir=rtl, parent sorts rtl}
+app-ar Tab: السابق -> التالي -> السابق
+o1 chain: id=10 dir=rtl label="١ اختر" locale=ar rect=Size(84.0, 20.0) <- id=9 dir=rtl label="" locale=ar rect=Size(768.0, 80.0) <- id=7 dir=null label="" locale=null rect=Size(800.0, 184.0) <- id=6 dir=null label="" locale=null rect=Size(800.0, 600.0) <- id=5 dir=null label="" locale=null rect=Size(800.0, 600.0) <- id=1 dir=ltr label="" locale=null rect=Size(800.0, 600.0) <- id=0 dir=null label="" locale=null rect=Size(2400.0, 1800.0)
+o2 chain: id=22 dir=rtl label="١ اختر" locale=null rect=Size(84.0, 20.0) <- id=20 dir=null label="" locale=null rect=Size(800.0, 184.0) <- id=19 dir=null label="" locale=null rect=Size(800.0, 600.0) <- id=18 dir=null label="" locale=null rect=Size(800.0, 600.0) <- id=1 dir=ltr label="" locale=null rect=Size(800.0, 600.0) <- id=0 dir=null label="" locale=null rect=Size(2400.0, 1800.0)
+00:01 +30: All tests passed!
