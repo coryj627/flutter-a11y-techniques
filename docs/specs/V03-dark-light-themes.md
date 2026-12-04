@@ -341,6 +341,19 @@ What these measures leave out, and what each gives up:
   undone and shown undone.
 - Colours the widget tests compare exactly are compared within 2 in each
   channel on Android and iOS.
+- **No read outside a screenshot.** A screenshot's pixels are one flat
+  array, row by row, so a box past the right edge would read the next
+  row's pixels (the first Codex review of pull request 225: a picture box
+  (55, 12) to (70, 18) on a 60 by 40 screenshot passed at 21:1 from
+  unrelated pixels, and a text box wholly past the right edge passed). On
+  every layer the pixel accessor throws for a coordinate outside the
+  screenshot, and every measure checks its whole rectangle, the rows round
+  a text and the pixel round a picture included, before it reads anything
+  (`requireInside`); a region is no longer cut to the screenshot. Each
+  layer's own test reads past every edge and across the row boundary, and
+  each fails (the widget tests, the web tree spec,
+  `noMeasureReadsOutsideTheScreenshot` on Android,
+  `testNoMeasureReadsOutsideTheScreenshot` on iOS).
 
 ### By layer
 
@@ -355,13 +368,37 @@ for on the page's colour, then on the screen settling.
 | L3 web | Each example's parts in light and dark: one element each, in order, a text with its words (Chromium's role generic), the picture an image named "Uploaded"; an image only where there is a picture, and Back the only button. The same pixel assertions as L1, in the four ways, on Chromium screenshots at a scale factor of 3, by `prefers-color-scheme` (read, set, the media query and the page's colour checked; put back and checked after every test). The measures on made-up pictures (the threshold of 2, the solid colour, the picture measure). No expected VoiceOver stop holds "/". The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (S16's and V12's cases, and the "end of group" cases of decision 5); each example's last element inside a `role="group"` element, light and dark, the measured set equal to `GROUP_END_EXAMPLES`; and the committed transcript re-judged from its rows (section 7) |
 | L3 Android | Each example's nodes in light and dark: their identifiers in order, each name, the class (`android.view.View`, the picture `android.widget.ImageView`), none clickable. The same pixel assertions as L1, in the four ways, on `UiAutomation.takeScreenshot` (each bitmap recycled once its pixels are copied), by `cmd uimode night` from the test's shell (read first, each change asserted to have taken, put back and asserted, whatever happens). TalkBack walked in light mode, set and put back. Run at the emulator's own size, and at 320 by 640 at 160 dpi with the three animation scales at 0 as CI's runner sets them |
 | L3 iOS | Each example's elements after the heading in light and dark: type (static text, the picture an image), label and identifier, and nothing else. The same pixel assertions as L1, in the four ways, on `XCUIScreen` screenshots in sRGB, by `XCUIDevice.appearance` (read in setUp, each change read back and shown on the page, put back and checked at the test's end and in tearDown). Dark is measured only once the page shows it: if it does not, the Settings app is opened and its page read, the witness of the system's own appearance (#F2F2F7 light, #000000 dark); drawn light, the test skips its dark half, after what it measured in light, its reason naming the colours read; drawn dark with the app's page light, or either colour neither of its two, it fails (`expectDark`, `darkDecision`, decision 4, with its own test on made-up readings). On CI's iOS 26.5 simulator the dark appearance did not take for V01's tests, so there the dark and turned-dark readings may not be made, and the spec says so (section 7) |
-| L4 TalkBack | Each part of each example in turn, light mode, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`), which also judges the committed transcript walk by walk (S17's reading after its first Codex review): exactly one "Result: PASS", the last walk right on its own with every row, every earlier walk incomplete on its own, no row taken from another walk, with regressions (three incomplete walks each missing another row, a failed result with right rows, a wrong walk then a right one, no result line) |
-| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V03VoiceOverState, V12's copied); light mode, set and put back; every utterance from the top of the screen to its end (V03Walk, S16's walk copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
-| L4 VoiceOver web | S12's walk and judge as the S08 to S12 judge update has them on main (pull request 222: S16's walk with the positions row, the "/" escape, the help message in both wordings and as the end witness's move back; `web_tests/vo/v03_vo_walks.js`), inside V12's state fixture (`web_tests/vo/v03_vo_state.js`), every stop judged, but for one trailing "end of group" with its witness on the examples whose last element the tree spec shows inside a group (decision 5: recorded, not judged); the transcript re-judged by the tree spec from its rows, and its one result line required to be a pass of all 18 browser and example pairs (`resultProblems`: a recording whose walks completed and whose VoiceOver cleanup failed is written "Result: FAIL" by the tool and fails) |
+| L4 TalkBack | Each part of each example in turn, light mode (night mode set no and read back, and each example's page witnessed drawn light, `showing(false)`, before TalkBack moves over it; put back and read back after), every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V03WholeUtterances`), which also judges the committed transcript walk by walk (S17's reading after its first Codex review): exactly one "Result: PASS", the last walk right on its own with every row, every earlier walk incomplete on its own, no row taken from another walk, with regressions (three incomplete walks each missing another row, a failed result with right rows, a wrong walk then a right one, no result line) |
+| L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V03VoiceOverState, V12's copied); light mode, set and read back, each example's page witnessed drawn light (#FBF8FF) before it is walked, and put back and checked however the walks end; every utterance from the top of the screen to its end (V03Walk, S16's walk copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
+| L4 VoiceOver web | S12's walk and judge as the S08 to S12 judge update has them on main (pull request 222: S16's walk with the positions row, the "/" escape, the help message in both wordings and as the end witness's move back; `web_tests/vo/v03_vo_walks.js`), inside V12's state fixture (`web_tests/vo/v03_vo_state.js`); before each example's walks the page's colour scheme set light and read back, and the page as drawn witnessed light, its colour near the viewport's corner #FBF8FF, not dark's #121318, and afterwards the scheme it had put back and read back (`inLightMode`, `web_tests/vo/v03_vo_appearance.js`, tested in the tree spec on doubles, an app drawn dark failing before any walk, and on the real page); every stop judged, but for one trailing "end of group" with its witness on the examples whose last element the tree spec shows inside a group (decision 5: recorded, not judged); the transcript re-judged by the tree spec from its rows, and its one result line required to be a pass of all 18 browser and example pairs (`resultProblems`: a recording whose walks completed and whose VoiceOver cleanup failed is written "Result: FAIL" by the tool and fails) |
 
 A colour is drawn, not spoken: the screen-reader layers record that each
 bad example reads as its good counterpart. They are walked in light mode;
 the trees (L3) are checked to be the same in both modes.
+
+### Every state a test claims, its witness, and its negative control
+
+After the first Codex review of pull request 225, every state a V03 test
+or recording says it was in is shown by a witness other than what the
+test measures, and every witness has a test in which it fails when the
+state is not there.
+
+| Layer | State claimed | Set by | Witness | Negative control |
+| --- | --- | --- | --- | --- |
+| L1 widget | Light or dark, opened | `platformBrightnessTestValue` | The page's colour in the capture, #FBF8FF or #121318 within 2 (`_expectPage`), and the app theme's brightness | "the page witness fails for the mode the page is not drawn in": light fails as dark and dark as light |
+| L1 widget | Turned dark while open, and back | The same value changed while it runs | The page's colour before the change and after it | The same test: the change turns which mode the witness holds for |
+| L1 widget | Light or dark, for the guidelines and the semantics | `platformBrightnessTestValue` | The app theme's brightness, asserted equal to the mode (not what is checked) | Each test runs in both modes, and each asserts its own brightness, so one would fail in the other |
+| L1 widget | A section's brightness | The section's `ThemeData` | The section's own colour, 2 logical pixels inside it | `good-section-theme` is dark in dark mode where `bad-forced-light` stays light: each fails the other's assertion |
+| L3 web | Light or dark, opened, turned, back | `page.emulateMedia({ colorScheme })` | The media query read back, and the page's colour in the screenshot (`steadyIn`), waited for | The real-page test: each mode reads its own page colour and not the other's, by the pixel tests' witness and by the VoiceOver walk's |
+| L3 web | The tree in both modes | The same | The same (`openIn`) | The same |
+| L3 Android | Light or dark, opened, turned, back | `cmd uimode night` from the test's shell | Night mode read back, and the page's luminance in the screenshot (`showing`), waited for | `theLightWitnessFailsOnAPageDrawnDark`: with night mode on, `showing(false)` fails |
+| L3 iOS | Light or dark, opened, turned, back | `XCUIDevice.appearance` | The appearance read back, and the page's colour in the screenshot (`expectPage`); not dark, the Settings app's page as the system's own witness (`darkDecision`) | `testTheLightWitnessFailsOnAPageDrawnDark`; `testTheDarkDecisionOnMadeUpReadings` (an app light on a system drawn dark fails) |
+| L4 TalkBack | Light | Night mode no, read back | `showing(false)` on each example before it is walked | `theLightWitnessFailsOnAPageDrawnDark` |
+| L4 VoiceOver iOS | Light | `XCUIDevice.appearance` light, read back | `expectPage(.light)` on each example before it is walked | `testTheLightWitnessFailsOnAPageDrawnDark` |
+| L4 VoiceOver web | Light | `page.emulateMedia({ colorScheme: 'light' })` | The media query read back, and the page's colour near the viewport's corner (`inLightMode`) | The tree spec's doubles: a page drawn dark under a light scheme, a scheme that does not take, a page drawn white, each fails before any walk; the real page read in both modes |
+| L3, L4 | The device put back | Each test's own restore | The setting read back after (night mode, the appearance, the colour scheme, VoiceOver's state); the Android runs' size, density and animation scales compared before and after | The VoiceOver state fixtures' doubles (a failed restore fails); `inLightMode`'s doubles (a scheme not put back fails) |
+| All | Every pixel read inside its screenshot | The measures | The accessor and `requireInside` throw | Each layer's test reading past every edge and across the row boundary |
+| All | Focus | Not claimed | No example has a control (decision 1) | None needed |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -523,6 +560,11 @@ its raw output, and the analyser.
   before (`android_tests_native.txt`,
   `android_tests_320x640_animations_off.txt`,
   `android_runs_2026-12-03_state.txt`).
+- **The web VoiceOver recording is to be made again**: after the first
+  Codex review of pull request 225 the walk sets light mode and witnesses
+  the page as drawn before each example (`inLightMode`), so its spec and
+  its method text changed after the recording below was made, which had
+  only Playwright's default scheme, light, unchecked.
 - **The web VoiceOver recording** (recorded 2026-12-03 by the principal,
   `python3 tool/voiceover_web.py V03`, macOS 27.2.1, Playwright 1.65.0,
   Guidepup 0.40.0; `docs/evidence/V03/voiceover-web.md`): "Result: PASS

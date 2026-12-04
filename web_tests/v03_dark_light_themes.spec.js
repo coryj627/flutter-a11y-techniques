@@ -35,6 +35,9 @@ import {
   spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, witnessBackHolds,
 } from './vo/v03_vo_walks.js';
 import { voiceOverRunning, withVoiceOverState } from './vo/v03_vo_state.js';
+import {
+  PAGE as APPEARANCE_PAGE, inLightMode, readPage as appearancePage, readScheme as appearanceScheme,
+} from './vo/v03_vo_appearance.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
 const { open } = technique('V03', { ready: exampleHeading, settle: 800 });
@@ -103,7 +106,36 @@ function decodePng(buffer) {
     }
     prev = line;
   }
-  return { width, height, pixels: out, at: (x, y) => out[y * width + x] };
+  return screenshot(width, height, out);
+}
+
+/**
+ * A screenshot of `width` by `height` pixels (0xRRGGBB, row by row). Its
+ * `at(x, y)` throws for a coordinate that is not a whole number inside it:
+ * the pixels are one flat array, so an x past the right edge would
+ * otherwise read the next row's pixels, and one past the end `undefined`.
+ */
+function screenshot(width, height, pixels) {
+  const at = (x, y) => {
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= width || y >= height) {
+      throw new Error(`the pixel (${x}, ${y}) is outside the ${width} by ${height} screenshot`);
+    }
+    return pixels[y * width + x];
+  };
+  return { width, height, pixels, at };
+}
+
+/**
+ * Throws unless the rectangle from (l, t) to (r, b), both corners
+ * included, is whole numbers, not empty, and wholly inside `s`: checked
+ * before a measure reads any of it, so that no part of a box is read from
+ * outside the screenshot or taken from another row.
+ */
+function requireInside(s, l, t, r, b, what) {
+  const whole = [l, t, r, b].every(Number.isInteger);
+  if (!whole || l > r || t > b || l < 0 || t < 0 || r >= s.width || b >= s.height) {
+    throw new Error(`${what}, (${l}, ${t}) to (${r}, ${b}), is not inside the ${s.width} by ${s.height} screenshot`);
+  }
 }
 
 /** A screenshot of CLIP, decoded; one logical pixel is DPR of its pixels. */
@@ -154,7 +186,8 @@ function textContrast(s, box, { over = 12 } = {}) {
   const l = Math.floor(box.left), r = Math.ceil(box.right) - 1;
   const t = Math.floor(box.top), b = Math.ceil(box.bottom) - 1;
   const above = t - 6, below = b + 6;
-  expect(above >= 0 && below < s.height, `box off the screen: ${JSON.stringify(box)}`).toBe(true);
+  // The whole box and the rows round it, every column, before any read.
+  requireInside(s, l, above, r, below, `the text box ${JSON.stringify(box)} with the rows 6 above and below it`);
   let textPixels = 0;
   for (let x = l; x <= r; x++) {
     const up = s.at(x, above), down = s.at(x, below);
@@ -199,6 +232,7 @@ function textContrast(s, box, { over = 12 } = {}) {
  * pixels have it, and how many solid pixels there are.
  */
 function solidColour(s, l, t, r, b, isInk) {
+  requireInside(s, l, t, r, b, 'the rectangle whose solid colour is taken');
   const counts = new Map();
   let solid = 0;
   for (let x = l; x < r; x++) {
@@ -224,25 +258,22 @@ function solidColour(s, l, t, r, b, isInk) {
  * picture pixels, and more than 10 solid ones, are required.
  */
 function pictureContrast(s, box) {
-  // The pixel taken as the colour round the picture must be inside the
-  // screenshot: one outside reads as undefined, which the arithmetic below
-  // would take for black. It is not moved to the nearest edge, which could
-  // be the picture itself.
-  const rx = Math.floor(box.left) - 6, ry = Math.round((box.top + box.bottom) / 2);
-  expect(
-    rx >= 0 && rx < s.width && ry >= 0 && ry < s.height,
-    `the pixel round the picture (${rx}, ${ry}) is outside the ${s.width} by ${s.height} screenshot`,
-  ).toBe(true);
+  // The pixel taken as the colour round the picture, and the whole picture
+  // box, must be inside the screenshot before anything is read. The pixel
+  // is not moved to the nearest edge, which could be the picture itself.
+  const l = Math.floor(box.left), t = Math.floor(box.top), r = Math.ceil(box.right) - 1, b = Math.ceil(box.bottom) - 1;
+  const rx = l - 6, ry = Math.round((box.top + box.bottom) / 2);
+  requireInside(s, rx, ry, rx, ry, 'the pixel round the picture');
+  requireInside(s, l, t, r, b, `the picture box ${JSON.stringify(box)}`);
   const round = s.at(rx, ry);
   let n = 0;
-  for (let y = Math.floor(box.top); y < Math.ceil(box.bottom); y++) {
-    for (let x = Math.floor(box.left); x < Math.ceil(box.right); x++) {
+  for (let y = t; y <= b; y++) {
+    for (let x = l; x <= r; x++) {
       if (diff(s.at(x, y), round) > 12) n++;
     }
   }
   expect(n, `no picture found in ${JSON.stringify(box)}`).toBeGreaterThan(20);
   // Its colour from its solid parts only (solidColour), as for a text.
-  const l = Math.floor(box.left), t = Math.floor(box.top), r = Math.ceil(box.right) - 1, b = Math.ceil(box.bottom) - 1;
   const { colour, most, solid } = solidColour(s, l, t, r, b, (x, y) => diff(s.at(x, y), round) > 12);
   expect(solid, `no solid part of the picture in ${JSON.stringify(box)}`).toBeGreaterThan(10);
   const q = ratio(colour, round);
@@ -251,6 +282,7 @@ function pictureContrast(s, box) {
 
 /** The commonest colour of `region` (pixels, right and bottom excluded). */
 function commonest(s, l, t, r, b) {
+  requireInside(s, l, t, r - 1, b - 1, 'the region whose commonest colour is taken');
   const counts = new Map();
   for (let y = t; y < b; y++) for (let x = l; x < r; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
   let colour = 0, most = -1;
@@ -268,8 +300,11 @@ function commonest(s, l, t, r, b) {
  * section, as for its text measure.
  */
 function inkBox(s, region, { over = 12 } = {}) {
-  const l = Math.max(0, Math.round(region.left)), t = Math.max(0, Math.round(region.top));
-  const r = Math.min(s.width, Math.round(region.right)), b = Math.min(s.height, Math.round(region.bottom));
+  // The region whole, not cut to the screenshot: a region past its edge is
+  // refused before anything is read (requireInside).
+  const l = Math.round(region.left), t = Math.round(region.top);
+  const r = Math.round(region.right), b = Math.round(region.bottom);
+  requireInside(s, l, t, r - 1, b - 1, `the region ${JSON.stringify(region)} searched for ink`);
   const w = r - l, h = b - t;
   const background = commonest(s, l, t, r, b);
   const ink = new Uint8Array(w * h);
@@ -531,7 +566,7 @@ test.describe('the measure', () => {
     const w = 60, h = 30;
     const pixels = new Uint32Array(w * h).fill(0xf4fbf8);
     for (let y = 12; y < 18; y++) for (let x = 15; x < 45; x++) pixels[y * w + x] = 0xffffff;
-    const s = { width: w, height: h, pixels, at: (x, y) => pixels[y * w + x] };
+    const s = screenshot(w, h, pixels);
     const box = { left: 10, top: 10, right: 50, bottom: 20 };
     expect(() => textContrast(s, box)).toThrow();
     const m = textContrast(s, box, { over: 2 });
@@ -551,7 +586,7 @@ test.describe('the measure', () => {
       pixels[15 * w + x] = 0x000000;
       pixels[16 * w + x] = 0x777777;
     }
-    const s = { width: w, height: h, pixels, at: (x, y) => pixels[y * w + x] };
+    const s = screenshot(w, h, pixels);
     const m = textContrast(s, { left: 8, top: 10, right: 52, bottom: 20 });
     expect(m.colour).toBe(0x000000);
     expect(m.lowest).toBeCloseTo(21, 2);
@@ -564,11 +599,64 @@ test.describe('the measure', () => {
     const w = 40, h = 20;
     const pixels = new Uint32Array(w * h).fill(0x121318);
     for (let y = 5; y < 15; y++) for (let x = 15; x < 25; x++) pixels[y * w + x] = 0x000000;
-    const s = { width: w, height: h, pixels, at: (x, y) => pixels[y * w + x] };
+    const s = screenshot(w, h, pixels);
     const m = pictureContrast(s, { left: 12, top: 2, right: 28, bottom: 18 });
     expect(m.colour).toBe(0x000000);
     expect(m.under).toBe(0x121318);
     expect(m.lowest).toBeCloseTo(1.13, 2);
+  });
+
+  // The first Codex review of pull request 225: the pixels are one flat
+  // array, so a box past the right edge read the next row's pixels (a
+  // picture box (55, 12) to (70, 18) on a 60 by 40 screenshot passed at
+  // 21:1 from unrelated pixels, and a text box wholly past the right edge
+  // passed too). Every read is now checked, and every box is checked whole
+  // before anything is read.
+  test('no measure reads outside the screenshot: every edge, and a box that would wrap into the next row', () => {
+    // 60 by 40: white, with black squares that a wrapped read would find
+    // (the start of each row) and a black bar inside (x 20 to 39, y 15 to 24).
+    const w = 60, h = 40;
+    const pixels = new Uint32Array(w * h).fill(0xffffff);
+    for (let y = 0; y < h; y++) for (let x = 0; x < 12; x++) pixels[y * w + x] = 0x000000;
+    for (let y = 15; y < 25; y++) for (let x = 20; x < 40; x++) pixels[y * w + x] = 0x000000;
+    const s = screenshot(w, h, pixels);
+    // The accessor.
+    for (const [x, y] of [[-1, 0], [0, -1], [w, 0], [0, h], [w, h], [60, 12], [1.5, 2], [2, 2.5], [NaN, 0]]) {
+      expect(() => s.at(x, y), `at(${x}, ${y})`).toThrow(/outside the 60 by 40 screenshot/);
+    }
+    expect(s.at(0, 0)).toBe(0x000000);
+    expect(s.at(w - 1, h - 1)).toBe(0xffffff);
+    // The review's two cases, then every edge, each one pixel over.
+    const inside = { left: 18, top: 13, right: 42, bottom: 27 };
+    const cases = [
+      ['a picture box wrapping past the right edge (the review\'s)', () => pictureContrast(s, { left: 55, top: 12, right: 70, bottom: 18 })],
+      ['a text box wholly past the right edge (the review\'s)', () => textContrast(s, { left: 65, top: 15, right: 80, bottom: 25 })],
+      ['a text box one past the right edge', () => textContrast(s, { ...inside, right: w + 1 })],
+      ['a text box one past the left edge', () => textContrast(s, { ...inside, left: -1 })],
+      ['a text box whose row above is above the top', () => textContrast(s, { ...inside, top: 5 })],
+      ['a text box whose row below is below the bottom', () => textContrast(s, { ...inside, bottom: 35 })],
+      ['a picture box one past the right edge', () => pictureContrast(s, { ...inside, right: w + 1 })],
+      ['a picture box one past the bottom', () => pictureContrast(s, { ...inside, bottom: h + 1 })],
+      ['a picture box above the top', () => pictureContrast(s, { ...inside, top: -1 })],
+      ['a picture whose pixel round it is left of the screenshot', () => pictureContrast(s, { ...inside, left: 5 })],
+      ['an ink region one past the right edge', () => inkBox(s, { ...inside, right: w + 1 })],
+      ['an ink region one past the bottom', () => inkBox(s, { ...inside, bottom: h + 1 })],
+      ['an ink region left of the left edge', () => inkBox(s, { ...inside, left: -1 })],
+      ['an ink region above the top', () => inkBox(s, { ...inside, top: -1 })],
+      ['a solid colour past the right edge', () => solidColour(s, 50, 10, w, 20, () => true)],
+      ['a solid colour past the bottom', () => solidColour(s, 10, 30, 20, h, () => true)],
+      ['the commonest colour past the right edge', () => commonest(s, 50, 10, w + 1, 20)],
+      ['an empty box (right before left)', () => textContrast(s, { left: 30, top: 15, right: 20, bottom: 25 })],
+    ];
+    for (const [what, measure] of cases) expect(measure, what).toThrow(/is not inside the 60 by 40 screenshot/);
+    // The same boxes inside the screenshot are measured: the bar, black on
+    // white, 21:1, and the ink found.
+    expect(textContrast(s, inside).lowest).toBeCloseTo(21, 2);
+    expect(pictureContrast(s, inside).lowest).toBeCloseTo(21, 2);
+    expect(inkBox(s, { left: 15, top: 10, right: 45, bottom: 30 })).toMatchObject({ left: 20, top: 15, right: 40, bottom: 25 });
+    // At the very edges, inside: the last column and the last row are read.
+    expect(() => commonest(s, 0, 0, w, h)).not.toThrow();
+    expect(() => solidColour(s, 0, 0, w - 1, h - 1, () => true)).not.toThrow();
   });
 });
 
@@ -1639,5 +1727,105 @@ test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it fo
     expect(voiceOverRunning(exec(1))).toBe(false);
     expect(() => voiceOverRunning(exec(2))).toThrow(/could not be read/);
     expect(calls[0]).toBe('/usr/bin/pgrep -x VoiceOver');
+  });
+});
+
+// The appearance the web VoiceOver walks are made in (inLightMode,
+// web_tests/vo/v03_vo_appearance.js): the first Codex review of pull
+// request 225 found that nothing checked the transcript's "light mode". On
+// doubles, every way it can go wrong; on the real page, that the witness
+// tells a page drawn dark from one drawn light.
+test.describe('the web VoiceOver walks are made in light mode, witnessed by the page as drawn, and put back', () => {
+  // A page whose scheme can be set (or not, `stuck`), whose drawn colour
+  // follows it (or is `forced`), and whose restore can fail.
+  const fake = ({ scheme = 'light', stuck = false, forced = null, restoreFails = false } = {}) => {
+    const state = { scheme, sets: [] };
+    return {
+      state,
+      readScheme: async () => state.scheme,
+      setScheme: async (s) => {
+        state.sets.push(s);
+        if (restoreFails && state.sets.length > 1) return;
+        if (!stuck) state.scheme = s;
+      },
+      readPage: async () => forced ?? APPEARANCE_PAGE[state.scheme],
+      wait: async () => {},
+      timeout: 600,
+    };
+  };
+  const run = async (f, body = async () => 'walked') => {
+    let walked = false;
+    try {
+      const out = await inLightMode(f, async () => { walked = true; return body(); });
+      return { ok: true, out, walked };
+    } catch (e) {
+      return { ok: false, message: e.message, cause: e.cause?.message, walked };
+    }
+  };
+
+  test('light set, read back and drawn light: the walk runs, and the scheme it had is put back', async () => {
+    for (const was of ['light', 'dark']) {
+      const f = fake({ scheme: was });
+      expect(await run(f), was).toEqual({ ok: true, out: 'walked', walked: true });
+      expect(f.state.sets, was).toEqual(['light', was]);
+      expect(f.state.scheme, was).toBe(was);
+    }
+  });
+
+  test('a wrong appearance fails before any walk: an app drawn dark, a scheme that does not take, a page neither colour', async () => {
+    const cases = [
+      ['the scheme reads light and the page is drawn dark (an app forced dark)', fake({ forced: APPEARANCE_PAGE.dark }),
+        /reads light and the page is drawn #121318, not light's #FBF8FF \(it is dark's\)/],
+      ['the scheme does not take', fake({ scheme: 'dark', stuck: true }), /set light and reads dark/],
+      ['the page drawn white (before the first frame)', fake({ forced: 0xffffff }), /drawn #FFFFFF, not light's #FBF8FF$/],
+    ];
+    for (const [what, f, message] of cases) {
+      const r = await run(f);
+      expect(r.ok, what).toBe(false);
+      expect(r.walked, `${what}: no walk`).toBe(false);
+      expect(r.message, what).toMatch(message);
+    }
+  });
+
+  test('a scheme not put back fails the test, the walk\'s own failure kept as its cause', async () => {
+    const passed = await run(fake({ scheme: 'dark', restoreFails: true }));
+    expect(passed).toMatchObject({ ok: false, walked: true, message: 'the colour scheme was not put back to dark: it reads light' });
+    const failed = await run(fake({ scheme: 'dark', restoreFails: true }), async () => { throw new Error('the walk failed'); });
+    expect(failed).toMatchObject({ ok: false, message: 'the colour scheme was not put back to dark: it reads light', cause: 'the walk failed' });
+    // A walk that fails with the scheme put back fails with its own error.
+    const own = await run(fake(), async () => { throw new Error('the walk failed'); });
+    expect(own).toMatchObject({ ok: false, message: 'the walk failed' });
+  });
+
+  test('on the real page the witness reads the page as drawn: light\'s colour in light, dark\'s in dark', async ({ page }) => {
+    await open(page, 'good-material');
+    await park(page);
+    for (const mode of ['light', 'dark', 'light']) {
+      await page.emulateMedia({ colorScheme: mode });
+      expect(await appearanceScheme(page), mode).toBe(mode);
+      await expect.poll(async () => hex(await appearancePage(page)), { message: `drawn ${mode}`, timeout: 10000 })
+        .toBe(hex(APPEARANCE_PAGE[mode]));
+      // The pixel tests' own page witness (pageColour, steadyIn) reads the
+      // same, so neither holds for the other mode.
+      expect(hex(pageColour(await shot(page))), `the pixel tests' witness in ${mode}`).toBe(hex(PAGE[mode]));
+    }
+    // And inLightMode on the real page, from dark: it walks in light and
+    // puts dark back.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(async () => hex(await appearancePage(page)), { timeout: 10000 }).toBe(hex(APPEARANCE_PAGE.dark));
+    const seen = [];
+    await inLightMode({
+      readScheme: () => appearanceScheme(page),
+      setScheme: (colorScheme) => page.emulateMedia({ colorScheme }),
+      readPage: () => appearancePage(page),
+      log: (line) => seen.push(line),
+    }, async () => { seen.push(`walk in ${await appearanceScheme(page)}`); });
+    expect(seen).toEqual([
+      'colour scheme before: dark',
+      'colour scheme set light: read light; the page drawn #FBF8FF',
+      'walk in light',
+      'colour scheme put back: dark (was dark)',
+    ]);
+    await page.emulateMedia({ colorScheme: 'light' });
   });
 });
