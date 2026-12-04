@@ -560,6 +560,27 @@ its raw output, and the analyser.
   before (`android_tests_native.txt`,
   `android_tests_320x640_animations_off.txt`,
   `android_runs_2026-12-03_state.txt`).
+- **After the first Codex review of pull request 225** (2026-12-04, the
+  same iPhone 17 simulator on iOS 27.2 and Android 17 emulator), with the
+  pixel guards and the light witness on every speech walk (section 6), on
+  the tree merged with main: `python3 tool/evidence.py V03 --only
+  android,talkback,ios,voiceover-ios,web` passed every layer. Android
+  passed, the guard and the light witness's regressions with it; the
+  TalkBack and iOS VoiceOver walks, each example's page witnessed drawn
+  light first, read every row as before
+  (`docs/evidence/V03/talkback-android.md`,
+  `docs/evidence/V03/voiceover-ios.md`); the web tree spec passed 103 of
+  103. In that run the iOS layer skipped every dark half, 11 of 27 tests,
+  none failed: the Settings witness of decision 4 saw the system drawn
+  light (#F2F2F7) with the appearance set and read back dark, on a
+  simulator that had been shut down and booted that morning before other
+  runs used it (`ios_tests_27.2_2026-12-04_skipped.txt`). The simulator
+  was shut down and booted again under the device lock and the iOS layer
+  run alone: all 27 tests passed, no skip, the negative control of the
+  light witness failing on the page drawn dark as it must; every one of
+  the earlier run's 220 logged figures is the same, the one new line being
+  that control's dark page (`ios_tests_27.2_2026-12-04.txt`). The
+  appearance read light and the text size large before and after.
 - **The web VoiceOver recording is to be made again**: after the first
   Codex review of pull request 225 the walk sets light mode and witnesses
   the page as drawn before each example (`inLightMode`), so its spec and
@@ -621,9 +642,9 @@ high-contrast themes (V02).
   (`docs/specs/V12-accessibility-settings.md`, section 2 and the iOS
   table). On this simulator the appearance can stop reaching every app,
   the Settings app included, until the simulator is shut down and booted
-  again: V03 saw it on iOS 27.0 (2026-11-28) and on 27.2 (2026-12-03), each
-  time the Settings app drawn light with the appearance set dark and dark
-  after a boot (section 7). V12's "not measured" may be this state; whether
+  again: V03 saw it on iOS 27.0 (2026-11-28) and on 27.2 (2026-12-03 and
+  2026-12-04), each time the Settings app drawn light with the appearance
+  set dark and dark after a boot (section 7). V12's "not measured" may be this state; whether
   it was was not measured. After a boot `XCUIDevice.appearance` reached
   the running app (`platformBrightness` dark and back, the probe's live
   fixtures, `ios_log.txt`), and V03's iOS tests now tell this state from an

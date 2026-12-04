@@ -148,6 +148,13 @@ any app until it was shut down and booted again (rounds 2 and 3, above).
   and drawing it again after a shutdown and boot under the device lock.
 - `ios_tests_27.2.txt`: the iOS tests' measures and results on iOS 27.2,
   2026-12-03, after that boot.
+- `ios_tests_27.2_2026-12-04_skipped.txt`: the iOS layer of 2026-12-04,
+  after the review's pixel guards and light witness: every dark half
+  skipped by the Settings witness (the system drawn light with the
+  appearance set dark), none failed.
+- `ios_tests_27.2_2026-12-04.txt`: the iOS layer run again the same day
+  after a shutdown and boot under the device lock: 27 tests passed, no
+  skip, every figure the same as in `ios_tests_27.2.txt`.
 - `web_tests_solid.txt`: the web tree spec again, on 2026-12-03, after its
   measures took a text's and the picture's colour from solid parts only
   (for CI's Linux renderer; spec, section 6): every figure as before, and
