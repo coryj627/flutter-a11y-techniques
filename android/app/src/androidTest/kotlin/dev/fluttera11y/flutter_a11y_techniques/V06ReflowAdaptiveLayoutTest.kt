@@ -18,7 +18,10 @@
 //   pixels are copied. The one pixel measure, `inkAtRightEdge`, counts the
 //   pixels of the screen's last two columns, over a band of rows, that
 //   differ from the page's colour by more than 12 in a channel: something
-//   drawn up to the edge and cut there. The band and the columns are checked
+//   drawn up to the edge and cut there. The emulator's screenshots have a
+//   green frame two pixels wide round the whole screen, drawn over the app;
+//   the columns just inside it are measured (`frameAtRight`, which finds it
+//   in a band of rows below the example where only the page is drawn). The band and the columns are checked
 //   to lie inside the screenshot first, and a read outside it throws.
 //
 // No Android setting changes text spacing (V12 measured the overrides null
@@ -117,15 +120,38 @@ internal fun commonest(s: V06Shot, r: Rect): Int {
 }
 
 /**
- * The pixels of the screenshot's last two columns, over the rows [top] to
- * [bottom] (exclusive), that differ from [page] by more than 12 in some
- * channel: something drawn up to the screen's right edge. The band must lie
- * inside the screenshot.
+ * How many of the screenshot's last columns, at most four, are a frame
+ * drawn over the app, not by it: columns unlike [page] (by more than 12 in
+ * some channel) in every row of a reference band, [refTop] to [refBottom]
+ * (exclusive), where the app draws only the page. On the emulator a green
+ * frame two pixels wide is drawn round the whole screen in the tests'
+ * screenshots (`docs/evidence/probes/v06/android_*.png`); its shade varies
+ * along its length, so it is found by its unlikeness to the page, not by
+ * one colour. The band must lie inside the screenshot.
  */
-internal fun inkAtRightEdge(s: V06Shot, top: Int, bottom: Int, page: Int): Int {
-    require(top >= 0 && bottom <= s.height && top < bottom) { "band $top..$bottom outside the ${s.width}x${s.height} screenshot" }
+internal fun frameAtRight(s: V06Shot, page: Int, refTop: Int, refBottom: Int): Int {
+    require(refTop >= 0 && refBottom <= s.height && refTop < refBottom) { "reference band $refTop..$refBottom outside the ${s.width}x${s.height} screenshot" }
     var n = 0
-    for (y in top until bottom) for (x in s.width - 2 until s.width) if (diff(s.at(x, y), page) > 12) n++
+    while (n < 4) {
+        val x = s.width - 1 - n
+        if ((refTop until refBottom).any { diff(s.at(x, it), page) <= 12 }) break
+        n++
+    }
+    return n
+}
+
+/**
+ * The pixels of the screenshot's last two columns inside the frame
+ * ([frameAtRight], over the reference band [refTop] to [refBottom]), over
+ * the rows [top] to [bottom] (exclusive), that differ from [page] by more
+ * than 12 in some channel: something drawn up to the screen's right edge.
+ * Both bands must lie inside the screenshot.
+ */
+internal fun inkAtRightEdge(s: V06Shot, top: Int, bottom: Int, page: Int, refTop: Int, refBottom: Int): Int {
+    require(top >= 0 && bottom <= s.height && top < bottom) { "band $top..$bottom outside the ${s.width}x${s.height} screenshot" }
+    val right = s.width - frameAtRight(s, page, refTop, refBottom)
+    var n = 0
+    for (y in top until bottom) for (x in right - 2 until right) if (diff(s.at(x, y), page) > 12) n++
     return n
 }
 
@@ -318,18 +344,23 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
 
     /**
      * [inkAtRightEdge] over the rows of [band], against the page's colour
-     * level with it. Logs the screenshot's size and the colours of the last
-     * two columns over the band, the commonest first; keeps the screenshot
-     * as [name].
+     * level with it, with a reference band for the frame 40 to 140 pixels
+     * below [band], where every example draws only the page (the kept
+     * screenshots). Logs the screenshot's size, the frame, and the colours
+     * of the two columns measured, the commonest first; keeps the
+     * screenshot as [name].
      */
     private fun edgeInk(name: String, band: Rect): Int {
         val s = shotNow(name)
         val page = pageColour(s, band)
-        val n = inkAtRightEdge(s, band.top, band.bottom, page)
+        val refTop = band.bottom + 40
+        val refBottom = band.bottom + 140
+        val n = inkAtRightEdge(s, band.top, band.bottom, page, refTop, refBottom)
+        val frame = frameAtRight(s, page, refTop, refBottom)
         val colours = HashMap<Int, Int>()
-        for (y in band.top until band.bottom) for (x in s.width - 2 until s.width) colours.merge(s.at(x, y), 1, Int::plus)
+        for (y in band.top until band.bottom) for (x in s.width - frame - 2 until s.width - frame) colours.merge(s.at(x, y), 1, Int::plus)
         val listed = colours.entries.sortedByDescending { it.value }.take(4).joinToString { "${hex(it.key)} x${it.value}" }
-        Log.i(TAG, "android $name: screenshot ${s.width}x${s.height}; ink at the right edge over $band: $n pixels unlike the page ${hex(page)}; edge colours $listed")
+        Log.i(TAG, "android $name: screenshot ${s.width}x${s.height}, a frame of $frame columns at the right (rows $refTop to $refBottom); ink at the right edge inside it over $band: $n pixels unlike the page ${hex(page)}; colours there $listed")
         return n
     }
 
@@ -341,15 +372,36 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
 
     @Test
     fun theEdgeMeasureFindsInkAtTheEdgeAndRefusesABandOutsideTheScreenshot() {
-        val w = 10; val h = 4
-        val px = IntArray(w * h) { 0xFFFFFF }
+        // Rows 0 to 3 are the band measured, rows 4 to 7 the reference band.
+        val w = 10; val h = 8
+        val white = 0xFFFFFF
+        val px = IntArray(w * h) { white }
         px[1 * w + 9] = 0x000000
         val s = V06Shot(w, h, px)
-        assertEquals(1, inkAtRightEdge(s, 0, h, 0xFFFFFF))
-        assertEquals(0, inkAtRightEdge(s, 2, h, 0xFFFFFF))
+        assertEquals("no frame on a plain page", 0, frameAtRight(s, white, 4, 8))
+        assertEquals(1, inkAtRightEdge(s, 0, 4, white, 4, 8))
+        assertEquals(0, inkAtRightEdge(s, 2, 4, white, 4, 8))
+        // A frame two columns wide, its shade varying: it is not ink, and the
+        // two columns inside it are measured.
+        val framed = IntArray(w * h) { if (it % w >= w - 2) 0xA7D326 + (it / w) else white }
+        val f = V06Shot(w, h, framed)
+        assertEquals(2, frameAtRight(f, white, 4, 8))
+        assertEquals("the frame alone is no ink", 0, inkAtRightEdge(f, 0, 4, white, 4, 8))
+        framed[2 * w + 7] = 0x000000
+        assertEquals("ink just inside the frame", 1, inkAtRightEdge(V06Shot(w, h, framed), 0, 4, white, 4, 8))
+        // Ink at the edge in the band only, not in the reference band, is ink.
+        val inked = IntArray(w * h) { if (it % w >= w - 2 && it / w < 4) 0x000000 else white }
+        assertEquals(0, frameAtRight(V06Shot(w, h, inked), white, 4, 8))
+        assertEquals(8, inkAtRightEdge(V06Shot(w, h, inked), 0, 4, white, 4, 8))
+        // A last column like the page in one reference row is not a frame.
+        framed[5 * w + 9] = white
+        assertEquals(0, frameAtRight(V06Shot(w, h, framed), white, 4, 8))
         var threw = false
-        try { inkAtRightEdge(s, 0, h + 1, 0xFFFFFF) } catch (e: IllegalArgumentException) { threw = true }
+        try { inkAtRightEdge(s, 0, h + 1, white, 4, 8) } catch (e: IllegalArgumentException) { threw = true }
         assertTrue("a band past the bottom throws", threw)
+        threw = false
+        try { frameAtRight(s, white, 4, h + 1) } catch (e: IllegalArgumentException) { threw = true }
+        assertTrue("a reference band past the bottom throws", threw)
         threw = false
         try { s.at(w, 0) } catch (e: IllegalArgumentException) { threw = true }
         assertTrue("a read past the right edge throws, never wraps into the next row", threw)
