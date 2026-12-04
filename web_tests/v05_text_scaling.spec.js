@@ -32,6 +32,14 @@
 // drawn as N lines shows N runs; the tallest run is a whole line's ink. The
 // sampler throws on a pixel or a rectangle outside the screenshot.
 //
+// The scale each part is drawn at (scalesOf): its ink widths added up over
+// the same at 16 px, for each text, the tile's title and subtitle apart,
+// each of good-rich's two spans apart, and the button's label inside its
+// fill. Each part's band (WEB_BANDS) is calibrated from captures: its edges
+// halfway to the scales measured at the neighbouring sizes, whose real
+// captures of every part, judged as the size claimed, must fall outside it
+// (expectScales).
+//
 // Zoom: Playwright cannot use the browser's own zoom command. 200% zoom of a
 // window 1280 by 800 changes what the page sees to a viewport of 640 by 400
 // CSS pixels at a device pixel ratio of 2: a new page made so, against 1280
@@ -224,6 +232,15 @@ function inkOf(s, box) {
     }
     if (from >= 0) rows.push([y, from, to]);
   }
+  return { ...runsOf(rows), page };
+}
+
+/**
+ * The rows with ink, each [y, leftmost, rightmost], top to bottom, joined
+ * into runs across gaps of at most 3 rows: each run's height, first row
+ * and width; the tallest run; and the widths added up.
+ */
+function runsOf(rows) {
   const runs = [];
   const widths = [];
   let start = -1; let last = -1; let left = Infinity; let right = -Infinity;
@@ -236,7 +253,7 @@ function inkOf(s, box) {
     left = Math.min(left, from); right = Math.max(right, to);
   }
   if (last >= 0) close();
-  return { runs, tops, widths, page, tallest: Math.max(0, ...runs), width: widths.reduce((a, w) => a + w, 0) };
+  return { runs, tops, widths, tallest: Math.max(0, ...runs), width: widths.reduce((a, w) => a + w, 0) };
 }
 
 /**
@@ -340,6 +357,182 @@ const tileParts = (base, scale, scaleSubtitle = scale) => {
     { name: 'subtitle', h0: base.runs[1], w0: base.widths[1], lo: scaleSubtitle, hi: scaleSubtitle },
   ];
 };
+
+// --- The scale each part is drawn at, against the neighbouring sizes ---------------------
+
+/**
+ * The columns of `s` with ink in the rows from `top` to `top + h` (not
+ * included) of `box`, against `page`, left to right. Throws outside the
+ * screenshot, as `at` does.
+ */
+function inkColumns(s, box, top, h, page) {
+  const l = Math.floor(box.left); const r = Math.ceil(box.right);
+  const cols = [];
+  for (let x = l; x < r; x++) {
+    for (let y = top; y < top + h; y++) {
+      if (diff(s.at(x, y), page) > 40) { cols.push(x); break; }
+    }
+  }
+  return cols;
+}
+
+/**
+ * `cols` (inkColumns) split at their widest gap: the ink widths left of it
+ * and right of it. Throws if there is no gap.
+ */
+function splitAtWidestGap(cols) {
+  let at = -1; let widest = 0;
+  for (let i = 1; i < cols.length; i++) {
+    const gap = cols[i] - cols[i - 1] - 1;
+    if (gap > widest) { widest = gap; at = i; }
+  }
+  if (at < 0) throw new RangeError(`no gap in ${cols.length} columns of ink`);
+  return [cols[at - 1] - cols[0] + 1, cols.at(-1) - cols[at] + 1];
+}
+
+/**
+ * The ink widths of good-rich's two spans, "Arrives " at 14 and "Tuesday"
+ * at 22, in a capture of the arrival line: one line split at its widest gap
+ * (the space between them; no gap between letters is as wide), or two
+ * lines, a span each. Throws for any other number of lines.
+ */
+function spanWidths(capture) {
+  const { runs, tops, widths, shot, box, page } = capture;
+  if (runs.length === 2) return [...widths];
+  if (runs.length !== 1) throw new RangeError(`the arrival line in ${runs.length} lines: ${JSON.stringify(runs)}`);
+  return splitAtWidestGap(inkColumns(shot, box, tops[0], runs[0], page));
+}
+
+/**
+ * A filled button's label, from a capture of the button's element (whose
+ * commonest colour, its `page`, is the button's fill): in each row, the
+ * pixels more than 40 from the fill between the row's first and last pixel
+ * of fill, so that the page round the button's round ends, and the edge
+ * between them, are not read; the rows joined into runs as inkOf joins
+ * them. (The button's side padding shrinks as the text grows, Material's
+ * scaledPadding, so the label reaches into the round ends at large sizes.)
+ * Throws if the box holds no label inside a fill.
+ */
+function labelInk(capture) {
+  const { shot: s, box, page: fill } = capture;
+  const l = Math.floor(box.left); const t = Math.floor(box.top);
+  const r = Math.ceil(box.right); const b = Math.ceil(box.bottom);
+  const isFill = (x, y) => diff(s.at(x, y), fill) <= 40;
+  const rows = [];
+  for (let y = t; y < b; y++) {
+    let first = -1; let last = -1;
+    for (let x = l; x < r; x++) if (isFill(x, y)) { if (first < 0) first = x; last = x; }
+    let from = -1; let to = -1;
+    for (let x = first + 1; first >= 0 && x < last; x++) if (!isFill(x, y)) { if (from < 0) from = x; to = x; }
+    if (from >= 0) rows.push([y, from, to]);
+  }
+  if (!rows.length) throw new RangeError(`no label inside a fill in ${JSON.stringify(box)}`);
+  return { ...runsOf(rows), page: fill };
+}
+
+/**
+ * A tile's title and subtitle scales in `now` against `base`, where each
+ * was one line: the runs split between the two where the title's scale over
+ * the subtitle's is nearest `ratio` (1 here: one scale for both), each the
+ * part's ink widths added up over its width at one line. A wrong split
+ * moves a whole line from one to the other, a third or more of either.
+ */
+function tileScales(base, now, ratio = 1) {
+  if (base.runs.length !== 2) throw new RangeError(`the tile at 16 px in ${base.runs.length} lines, not 2`);
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  let best = null;
+  for (let k = 1; k < now.runs.length; k++) {
+    const title = sum(now.widths.slice(0, k)) / base.widths[0];
+    const subtitle = sum(now.widths.slice(k)) / base.widths[1];
+    const off = Math.abs(Math.log(title / subtitle / ratio));
+    if (!best || off < best.off) best = { off, title, subtitle };
+  }
+  if (!best) throw new RangeError(`the tile in ${now.runs.length} lines`);
+  return { title: best.title, subtitle: best.subtitle };
+}
+
+/**
+ * The scale each of `slug`'s parts is drawn at in `now` against `base`
+ * (captures by element name, at 16 px and at the size judged): its ink
+ * widths added up over the same at 16 px. A width is hundreds of pixels at
+ * this device pixel ratio, where a height is a few tens (a pixel 2 to 4%).
+ * Width counts each line's ink from its first pixel to its last: a space
+ * lost where a line wraps, and letter spacing, which the text scale does
+ * not scale, make it a few percent less than the scale; the bands
+ * (WEB_BANDS) are calibrated from captures, so that holds the same at every
+ * size judged.
+ */
+function scalesOf(slug, base, now) {
+  if (slug === 'good-cupertino' || slug === 'bad-tile') return tileScales(base.tile, now.tile);
+  if (slug === 'good-rich' || slug === 'bad-fitted') {
+    if (slug === 'bad-fitted') return { arrival: now.arrival.width / base.arrival.width };
+    const [a0, t0] = spanWidths(base.arrival);
+    const [a, t] = spanWidths(now.arrival);
+    return { Arrives: a / a0, Tuesday: t / t0 };
+  }
+  const out = {};
+  for (const n of ['title', 'detail', 'count']) if (now[n]) out[n] = now[n].width / base[n].width;
+  if (now.button) out.button = labelInk(now.button).width / labelInk(base.button).width;
+  return out;
+}
+
+/**
+ * Each part's band of scales, by the root size judged: from the captures
+ * of the probe (docs/evidence/probes/v05/neighbours_web.txt), each edge
+ * halfway between the scale measured at the size judged and the one
+ * measured at its neighbour: 28 and 36 px for 32 px; for bad-clamped's
+ * clamp at 1.3, Chromium's Large and Very Large, 20 px (bad-clamped's own
+ * text below its clamp) and 24 px (good-material's, the same note
+ * unclamped); for bad-fitted, only a top edge, halfway to good-rich's
+ * arrival line at 20 px, the first size up. The spec, section 6, lists
+ * each band and its margin.
+ */
+const WEB_BANDS = {
+  'good-material title': [1.860, 2.104],
+  'good-material detail': [1.800, 2.034],
+  'good-material count': [1.847, 2.088],
+  'good-material button': [1.850, 2.095],
+  'good-cupertino title': [1.919, 2.179],
+  'good-cupertino subtitle': [1.907, 2.171],
+  'good-rich Arrives': [1.847, 2.085],
+  'good-rich Tuesday': [1.859, 2.105],
+  'bad-clamped title': [1.273, 1.396],
+  'bad-clamped detail': [1.263, 1.382],
+  'bad-clamped count': [1.267, 1.385],
+  'bad-clamped button': [1.265, 1.386],
+  'bad-fitted arrival': [0, 1.123],
+};
+
+const inBand = (m, [lo, hi]) => m >= lo && m <= hi;
+
+/**
+ * Logs every scale of `slug`'s parts in `caps` (captures by root size, 16
+ * the base), then asserts each part in its band at `target`, and, the
+ * negative controls, each part of each capture in `neighbours` (by root
+ * size; `from` gives another example's captures for a size, { slug, caps },
+ * read through `slug`'s own measure) outside it.
+ */
+function expectScales(slug, caps, target, neighbours, from = {}) {
+  const scales = {};
+  for (const px of [target, ...neighbours]) {
+    const c = from[px]?.caps ?? caps;
+    scales[px] = scalesOf(slug, c[16], c[px]);
+  }
+  for (const part of Object.keys(scales[target])) {
+    const band = WEB_BANDS[`${slug} ${part}`];
+    const seen = [target, ...neighbours].map((px) => `${scales[px][part]?.toFixed(4)} at ${px}px${from[px] ? ` (${from[px].slug})` : ''}`);
+    console.log(`V05 web scale ${slug} ${part}: ${seen.join(', ')}; band at ${target}px ${JSON.stringify(band)}`);
+  }
+  for (const [part, m] of Object.entries(scales[target])) {
+    const band = WEB_BANDS[`${slug} ${part}`];
+    expect(inBand(m, band), `${slug} ${part} at ${target}px: ${m} in ${JSON.stringify(band)}`).toBe(true);
+    for (const px of neighbours) {
+      const n = scales[px][part];
+      expect(typeof n, `${slug} ${part}: measured at ${px}px`).toBe('number');
+      expect(inBand(n, band), `${slug} ${part} at ${px}px, judged as ${target}px: ${n} must be outside ${JSON.stringify(band)}`).toBe(false);
+    }
+  }
+}
 
 /** The ink of `locator`'s element now, in a screenshot of the page at `dpr`. */
 async function inkOfElement(page, locator, dpr = DPR) {
@@ -528,6 +721,38 @@ test.describe('the measure', () => {
     for (const [from, to] of [[12, 15], [-1, 2], [3, 3], [1.5, 3]]) {
       expect(() => erased(two, all, from, to, twoInk.page), `${from} to ${to}`).toThrow(RangeError);
     }
+  });
+
+  // The part measures on made-up screenshots, as Android's and iOS's: a
+  // line of two words split at its widest gap; a button's label read inside
+  // its fill, where reading the whole box against the fill reads the page
+  // round the button too (the control); a tile's runs split where its
+  // title's and subtitle's scales agree.
+  test('the part measures: a line split at its widest gap, a button\'s label inside its fill, a tile split where its scales agree', () => {
+    const box = { left: 0, top: 0, right: 30, bottom: 10 };
+    // Two words with a one-column seam inside each: x 2 to 7 and 12 to 19.
+    const line = shotOf(30, 10, (x, y) => (((x >= 2 && x <= 7 && x !== 4 && y >= 2 && y <= 7)
+      || (x >= 12 && x <= 19 && x !== 15 && y >= 1 && y <= 8)) ? 0 : 0xffffff));
+    const c = { ...inkOf(line, box), shot: line, box };
+    expect(spanWidths(c)).toEqual([6, 8]);
+    expect(spanWidths({ ...c, runs: [5, 6], widths: [40, 50] })).toEqual([40, 50]);
+    expect(() => spanWidths({ ...c, runs: [5, 6, 7], widths: [1, 2, 3] })).toThrow(RangeError);
+    expect(() => splitAtWidestGap([3, 4, 5])).toThrow(RangeError);
+    // A button: its fill rows 1 to 8, round at rows 1, 2, 7 and 8, and a
+    // white label at x 3 to 26, rows 3 to 6, reaching into the round ends.
+    const span = { 1: [4, 25], 8: [4, 25], 2: [2, 27], 7: [2, 27], 3: [1, 28], 4: [1, 28], 5: [1, 28], 6: [1, 28] };
+    const button = shotOf(30, 10, (x, y) => {
+      if (y >= 3 && y <= 6 && x >= 3 && x <= 26) return 0xffffff;
+      return span[y] && x >= span[y][0] && x <= span[y][1] ? 0x515b92 : 0xfdf8ff;
+    });
+    const b = { ...inkOf(button, box), shot: button, box };
+    expect(b.page).toBe(0x515b92);
+    const label = labelInk(b);
+    expect([label.runs, label.widths]).toEqual([[4], [24]]);
+    expect([b.runs, b.widths]).toEqual([[10], [30]]);
+    // A tile: one line of title, two of subtitle, each at 2; the other
+    // split would give 4.5 and 0.75.
+    expect(tileScales({ runs: [10, 10], widths: [100, 200] }, { runs: [20, 20, 20], widths: [200, 250, 150] })).toEqual({ title: 2, subtitle: 2 });
   });
 
   // Each control is a real capture at another size with the root font's
@@ -746,47 +971,57 @@ test.describe('what each example gives the accessibility tree, at 16 px and at 3
   });
 });
 
-// --- Pixels at 16 px and at 32 px -------------------------------------------------------
+// --- Pixels at 16 px and at 32 px, and the sizes next to them -------------------------------
 
-/** Opens `slug` at 16 px, reads each id's ink, sets 32 px (witnessed), reads again. */
-async function grown(page, slug, names) {
+/**
+ * Opens `slug` at 16 px and reads each of `names`' ink, then sets each root
+ * size of `sizes` in turn (each witnessed) and reads them again: captures
+ * by size, 16 among them.
+ */
+async function atSizes(page, slug, names, sizes) {
   await openAt16(page, slug);
-  const at16 = {};
-  for (const n of names) at16[n] = await inkOfElement(page, part(page, slug, n));
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await setRoot(page, 32);
-  await witness(page, slug, 32);
-  const out = {};
-  for (const n of names) {
-    out[n] = [at16[n], await inkOfElement(page, part(page, slug, n))];
-    console.log(`V05 web ${slug} ${n}: runs ${out[n][0].runs} at 16px, ${out[n][1].runs} at 32px`);
+  const caps = { 16: {} };
+  for (const n of names) caps[16][n] = await inkOfElement(page, part(page, slug, n));
+  for (const px of sizes) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await setRoot(page, px);
+    await witness(page, slug, px);
+    caps[px] = {};
+    for (const n of names) caps[px][n] = await inkOfElement(page, part(page, slug, n));
   }
-  return out;
+  for (const n of names) {
+    console.log(`V05 web ${slug} ${n}: ${[16, ...sizes].map((px) => `runs ${caps[px][n].runs} widths ${caps[px][n].widths} at ${px}px`).join('; ')}`);
+  }
+  return caps;
 }
 
-const grew = ([a, b]) => b.tallest / a.tallest;
+/** Opens `slug` at 16 px, reads each part's ink, sets 32 px (witnessed), reads again: [at 16, at 32] by part. */
+async function grown(page, slug, names) {
+  const caps = await atSizes(page, slug, names, [32]);
+  return Object.fromEntries(names.map((n) => [n, [caps[16][n], caps[32][n]]]));
+}
 
-// Drawn at twice the size: the tallest run 1.84 to 2.25 times its height at
-// 16 px. Heights are a few tens of pixels, so a pixel is 2 to 4%, and the
-// edges' antialiasing adds about one (measured, 1.96 to 2.17). Below is
-// bad-clamped's 1.3 (measured 1.33 and 1.39); above, more than 36 px's
-// 2.25, a text scaled past the setting.
-const twice = (g, what) => {
-  expect(grew(g), `${what}: ${g[1].tallest} against ${g[0].tallest}`).toBeGreaterThanOrEqual(1.84);
-  expect(grew(g), `${what}: ${g[1].tallest} against ${g[0].tallest}`).toBeLessThanOrEqual(2.25);
-};
+const NOTE_NAMES = ['title', 'detail', 'button', 'count'];
 
-test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 px', () => {
-  test('good-material: the title and the detail are drawn twice as large, and the detail wraps', async ({ page }) => {
-    const g = await grown(page, 'good-material', ['title', 'detail']);
-    for (const n of ['title', 'detail']) twice(g[n], n);
-    expect(g.detail[1].runs.length).toBeGreaterThanOrEqual(2);
-    for (const n of ['title', 'detail']) expectWholeAndControls(g[n][1], onePart(n, g[n][0], 2), `good-material ${n}`);
+test.describe('what each text is drawn at, from the pixels, at 16 px, at 32 px, and at the sizes next to them', () => {
+  // Up to five sizes witnessed and read, on up to two pages a test.
+  test.describe.configure({ timeout: 120_000 });
+
+  // Each good example: every part drawn at 32 px's scale and whole there;
+  // the negative controls are its real captures at 28 and 36 px, each part
+  // judged as 32 px (outside its band), and its capture at 32 px with each
+  // line painted out, or its lower half (not whole).
+  test('good-material: each part drawn at 32 px\'s scale, not 28 or 36 px\'s, and whole; the detail wraps', async ({ page }) => {
+    const caps = await atSizes(page, 'good-material', NOTE_NAMES, [28, 36, 32]);
+    expectScales('good-material', caps, 32, [28, 36]);
+    expect(caps[32].detail.runs.length).toBeGreaterThanOrEqual(2);
+    for (const n of ['title', 'detail']) expectWholeAndControls(caps[32][n], onePart(n, caps[16][n], 2), `good-material ${n}`);
   });
 
-  test('good-cupertino: the tile is drawn twice as large, its subtitle wrapping', async ({ page }) => {
-    const { tile } = await grown(page, 'good-cupertino', ['tile']);
-    twice(tile, 'tile');
+  test('good-cupertino: the title and the subtitle drawn at 32 px\'s scale, not 28 or 36 px\'s, and whole; the subtitle wraps', async ({ page }) => {
+    const caps = await atSizes(page, 'good-cupertino', ['tile'], [28, 36, 32]);
+    expectScales('good-cupertino', caps, 32, [28, 36]);
+    const tile = [caps[16].tile, caps[32].tile];
     expect(tile[0].runs.length, 'one line each at 16 px').toBe(2);
     expect(tile[1].runs.length).toBeGreaterThanOrEqual(3);
     // The title's and subtitle's line limits are 10 and 20: six lines of
@@ -796,64 +1031,96 @@ test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 p
     expectWholeAndControls(tile[1], tileParts(tile[0], 2), 'good-cupertino tile');
   });
 
-  test('good-rich: the arrival line is drawn twice as large', async ({ page }) => {
-    const { arrival } = await grown(page, 'good-rich', ['arrival']);
-    twice(arrival, 'arrival');
+  test('good-rich: each span drawn at 32 px\'s scale, not 28 or 36 px\'s, and the line whole', async ({ page }) => {
+    const caps = await atSizes(page, 'good-rich', ['arrival'], [28, 36, 32]);
+    expectScales('good-rich', caps, 32, [28, 36]);
     // A line of the smaller span alone is about half the line's height:
     // any line may be that low, but the last, which holds the larger.
-    expectWholeAndControls(arrival[1], onePart('arrival', arrival[0], 2, { minLine: 0.4, lastMin: 0.65 }), 'good-rich arrival');
+    expectWholeAndControls(caps[32].arrival, onePart('arrival', caps[16].arrival, 2, { minLine: 0.4, lastMin: 0.65 }), 'good-rich arrival');
   });
 
-  test('bad-clamped: each text stops at about 130%', async ({ page }) => {
-    const g = await grown(page, 'bad-clamped', ['title', 'detail']);
-    for (const n of ['title', 'detail']) {
-      expect(grew(g[n]), n).toBeGreaterThanOrEqual(1.2);
-      expect(grew(g[n]), n).toBeLessThanOrEqual(1.4);
-    }
+  // The clamp at 1.3: each part drawn at 1.3 at 32 px. Its neighbours are
+  // Chromium's Large and Very Large text sizes, 20 px (1.25: bad-clamped's
+  // own note, below its clamp) and 24 px (1.5: good-material's note, the
+  // same texts unclamped; bad-clamped's is clamped there).
+  test('bad-clamped: each part stops at 1.3, not drawn at 20 or 24 px\'s scale', async ({ page }) => {
+    const caps = await atSizes(page, 'bad-clamped', NOTE_NAMES, [20, 32]);
+    const good = await atSizes(page, 'good-material', NOTE_NAMES, [24]);
+    expectScales('bad-clamped', caps, 32, [20, 24], { 24: { slug: 'good-material', caps: good } });
   });
 
-  test('bad-fitted: the arrival line does not grow', async ({ page }) => {
-    const { arrival } = await grown(page, 'bad-fitted', ['arrival']);
-    expect(grew(arrival)).toBeLessThanOrEqual(1.15);
+  // Not growing: its line at most the top of its band at 32 px; the
+  // negative control is good-rich's arrival line at 20 px, the first size
+  // up, through the same measure.
+  test('bad-fitted: the arrival line does not grow; good-rich\'s at the first size up does', async ({ page }) => {
+    const caps = await atSizes(page, 'bad-fitted', ['arrival'], [32]);
+    const rich = await atSizes(page, 'good-rich', ['arrival'], [20]);
+    expectScales('bad-fitted', caps, 32, [20], { 20: { slug: 'good-rich', caps: rich } });
   });
 
   // Each cut example against its good counterpart through the same measure
   // (the positive control): the counterpart's line wraps at 32 px, this
-  // one's is one run.
+  // one's is one run. Drawn at the larger size: its line as high as the
+  // counterpart's first line at 32 px; its own line at 16 px is not.
   test('bad-one-line: the detail is one line at 32 px, where good-material\'s wraps', async ({ page }) => {
     const good = (await grown(page, 'good-material', ['detail'])).detail;
     expect(good[1].runs.length).toBeGreaterThanOrEqual(2);
     const bad = (await grown(page, 'bad-one-line', ['detail'])).detail;
     expect(bad[0].runs.length).toBe(1);
     expect(bad[1].runs.length).toBe(1);
-    expect(bad[1].tallest, 'drawn at the larger size').toBeGreaterThanOrEqual(0.95 * good[1].runs[0]);
+    const large = (ink) => ink.tallest >= 0.95 * good[1].runs[0];
+    expect(large(bad[1]), `drawn at the larger size: ${bad[1].tallest} against ${good[1].runs[0]}`).toBe(true);
+    expect(large(bad[0]), `its line at 16 px is not: ${bad[0].tallest}`).toBe(false);
   });
 
+  // Clipped: one run, lower than a whole line at 32 px, in a box 20 high;
+  // drawn at 32 px, its first line's ink as wide as good-material's first
+  // line there (the same words), within 1%. Its own line at 16 px, unclipped
+  // and one line, passes the height check but not the width.
   test('bad-fixed-height: the detail is clipped to its box at 32 px', async ({ page }) => {
     const good = (await grown(page, 'good-material', ['detail'])).detail;
     const bad = (await grown(page, 'bad-fixed-height', ['detail'])).detail;
     expect(bad[1].runs.length).toBe(1);
     expect(bad[1].tallest, `clipped: ${bad[1].tallest} against ${good[1].runs[0]}`).toBeLessThan(0.9 * good[1].runs[0]);
+    const as32 = (ink) => Math.abs(ink.widths[0] - good[1].widths[0]) <= 0.01 * good[1].widths[0];
+    expect(as32(bad[1]), `drawn at 32 px: ${bad[1].widths[0]} against ${good[1].widths[0]}`).toBe(true);
+    expect(as32(bad[0]), `its line at 16 px is not: ${bad[0].widths[0]}`).toBe(false);
     const box = await part(page, 'bad-fixed-height', 'detail').boundingBox();
     expect(Math.abs(box.height - 20), `its box is 20 high: ${box.height}`).toBeLessThanOrEqual(1);
+    // good-material's detail's box at 32 px, which grows with its text, is not.
+    const goodHigh = (good[1].box.bottom - good[1].box.top) / DPR;
+    expect(Math.abs(goodHigh - 20), `good-material's detail's box at 32 px: ${goodHigh}`).toBeGreaterThan(1);
   });
 
+  // Cut: the title and the subtitle one line each at 32 px. Drawn at 32 px:
+  // its title in good-cupertino's title band (whose neighbours fail it in
+  // good-cupertino's test); its own tile at 16 px, also two lines, is not.
   test('bad-tile: the subtitle is one line at 32 px, where good-cupertino\'s wraps', async ({ page }) => {
     const good = (await grown(page, 'good-cupertino', ['tile'])).tile;
     expect(good[1].runs.length).toBeGreaterThanOrEqual(3);
     const bad = (await grown(page, 'bad-tile', ['tile'])).tile;
     expect(bad[1].runs.length, 'title and subtitle, one line each').toBe(2);
+    const band = WEB_BANDS['good-cupertino title'];
+    const title = (ink) => ink.widths[0] / bad[0].widths[0];
+    expect(inBand(title(bad[1]), band), `its title drawn at 32 px: ${title(bad[1])} in ${band}`).toBe(true);
+    expect(inBand(title(bad[0]), band), 'its title at 16 px is not').toBe(false);
   });
 
+  // Opened at 32 px, against changed to it: the same lines of the same
+  // heights and widths; changed to 28 px gives others (the control). And
+  // bad-clamped opened at 32 px: its detail in its clamp's band.
   test('opened at 32 px: good-material\'s detail is drawn as when changed to it', async ({ page }) => {
-    const live = (await grown(page, 'good-material', ['detail'])).detail[1];
+    const live = await atSizes(page, 'good-material', ['detail'], [28, 32]);
+    const same = (a, b) => JSON.stringify([a.runs, a.widths]) === JSON.stringify([b.runs, b.widths]);
     await openedAt(page, 'good-material', 32);
     const opened = await inkOfElement(page, part(page, 'good-material', 'detail'));
-    expect(opened.runs).toEqual(live.runs);
-    // And bad-clamped's, at its clamp.
+    expect(same(opened, live[32].detail), `${JSON.stringify(opened.runs)} ${JSON.stringify(opened.widths)}`).toBe(true);
+    expect(same(live[28].detail, live[32].detail), 'changed to 28 px, it is not').toBe(false);
+    const clampedBase = await atSizes(page, 'bad-clamped', ['detail'], []);
     await openedAt(page, 'bad-clamped', 32);
     const clamped = await inkOfElement(page, part(page, 'bad-clamped', 'detail'));
-    expect(clamped.tallest).toBeLessThan(0.8 * live.tallest);
+    const m = clamped.width / clampedBase[16].detail.width;
+    expect(inBand(m, WEB_BANDS['bad-clamped detail']), `bad-clamped's detail opened at 32 px: ${m}`).toBe(true);
   });
 
   test('the button counts at 32 px', async ({ page }) => {
@@ -930,36 +1197,60 @@ test.describe('200% zoom, as the page sees it', () => {
     }
   });
 
-  test('every example: nothing grows in the text scale, everything in pixels, and no text is cut', async ({ browser }) => {
-    test.setTimeout(240_000);
+  /**
+   * What is wrong with a text's ink `ink` at 200% zoom against `at100`, its
+   * ink at 100%, or null: every text, the clamped and the fitted included,
+   * is drawn at twice as many pixels, in as many lines (zoom scales the
+   * page, not the text scale, and the 640 CSS pixels left are wide enough
+   * for each line here). Its ink width is twice its width at 100% within 5%
+   * (175% and 250% zoom are 12.5% and 25% away); its height, a few tens of
+   * pixels, twice within 10%.
+   */
+  const zoomProblem = (ink, at100) => {
+    const wide = ink.width / at100.width;
+    const high = ink.tallest / at100.tallest;
+    if (Math.abs(wide - 2) > 0.1) return `${ink.width} wide against ${at100.width}: ${wide.toFixed(3)} times`;
+    if (Math.abs(high - 2) > 0.2) return `${ink.tallest} high against ${at100.tallest}: ${high.toFixed(3)} times`;
+    if (ink.runs.length !== at100.runs.length) return `${ink.runs.length} lines against ${at100.runs.length}`;
+    return null;
+  };
+
+  /** Each text part's ink of `slug` in a page at `zoom` percent, with the root font `px`. */
+  async function zoomInks(browser, slug, zoom, px = 16) {
+    const at = await zoomed(browser, slug, zoom);
+    if (px !== 16) await setRoot(at.page, px);
+    const r = await zoomReading(at.page, slug);
+    const inks = {};
+    for (const n of PARTS[slug].map(([name]) => name).filter((name) => name !== 'button' && name !== 'count')) {
+      inks[n] = await inkOfElement(at.page, part(at.page, slug, n), zoom / 100);
+    }
+    await at.context.close();
+    return { r, inks };
+  }
+
+  // The negative controls, for every example and every text: its real
+  // capture at 175% zoom, and at 200% zoom with the root font at 32 px (the
+  // text scale grown with the zoom), each through zoomProblem, which must
+  // find a problem.
+  test('every example: nothing grows in the text scale, everything in pixels, and no text is cut; not so at 175%, nor with the text scale grown', async ({ browser }) => {
+    test.setTimeout(480_000);
     for (const slug of Object.keys(PARTS)) {
-      const at100 = await zoomed(browser, slug, 100);
-      const r100 = await zoomReading(at100.page, slug);
+      const at100 = await zoomInks(browser, slug, 100);
+      const r100 = at100.r;
       expect(zoomWitness(r100, r100.inkWidth, 100), JSON.stringify(r100)).toBe(true);
       expect(zoomWitness(r100, r100.inkWidth, 200), 'the witness fails at 100%').toBe(false);
-      const parts = PARTS[slug].map(([n]) => n).filter((n) => n !== 'button' && n !== 'count');
-      const inks100 = {};
-      for (const n of parts) inks100[n] = await inkOfElement(at100.page, part(at100.page, slug, n), 1);
-      await at100.context.close();
-      const at200 = await zoomed(browser, slug, 200);
-      const r200 = await zoomReading(at200.page, slug);
-      expect(zoomWitness(r200, r100.inkWidth, 200), `${slug}: ${JSON.stringify(r200)} against ${r100.inkWidth}`).toBe(true);
-      for (const n of parts) {
-        const ink = await inkOfElement(at200.page, part(at200.page, slug, n), 2);
-        console.log(`V05 web zoom ${slug} ${n}: runs ${inks100[n].runs} at 100%, ${ink.runs} at 200%`);
-        // Every text, the clamped and the fitted included, is drawn at
-        // twice as many pixels, in as many lines: zoom scales the page, not
-        // the text scale, and the 640 CSS pixels left are wide enough for
-        // each line here. Its ink width is twice its width at 100% within
-        // 5% (175% and 250% are outside); its height, which is a few tens
-        // of pixels, twice within 10%.
-        const wide = ink.width / inks100[n].width;
-        const high = ink.tallest / inks100[n].tallest;
-        expect(Math.abs(wide - 2), `${slug} ${n}: ${ink.width} wide against ${inks100[n].width}`).toBeLessThanOrEqual(0.1);
-        expect(Math.abs(high - 2), `${slug} ${n}: ${ink.tallest} high against ${inks100[n].tallest}`).toBeLessThanOrEqual(0.2);
-        expect(ink.runs.length, `${slug} ${n}: lines`).toBe(inks100[n].runs.length);
+      const at200 = await zoomInks(browser, slug, 200);
+      expect(zoomWitness(at200.r, r100.inkWidth, 200), `${slug}: ${JSON.stringify(at200.r)} against ${r100.inkWidth}`).toBe(true);
+      const at175 = await zoomInks(browser, slug, 175);
+      const grownToo = await zoomInks(browser, slug, 200, 32);
+      for (const [n, ink100] of Object.entries(at100.inks)) {
+        const seen = [['200%', at200], ['175%', at175], ['200% at 32 px', grownToo]]
+          .map(([what, z]) => `${z.inks[n].runs} (${z.inks[n].width} wide) at ${what}: ${zoomProblem(z.inks[n], ink100) ?? 'none'}`);
+        console.log(`V05 web zoom ${slug} ${n}: runs ${ink100.runs} (${ink100.width} wide) at 100%; ${seen.join('; ')}`);
+        expect(zoomProblem(at200.inks[n], ink100), `${slug} ${n} at 200%`).toBeNull();
+        expect(zoomProblem(at175.inks[n], ink100), `${slug} ${n} at 175%, judged as 200%`).not.toBeNull();
+        expect(zoomProblem(grownToo.inks[n], ink100), `${slug} ${n} at 200% with the text at 32 px`).not.toBeNull();
       }
-      await at200.context.close();
     }
   });
 });

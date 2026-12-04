@@ -118,6 +118,28 @@ double _seenScale(RenderParagraph p) {
   return p.textScaler.scale(font) / font * (_rectOf(p).height / p.size.height);
 }
 
+/// Each span of [p] with text, and the size it is drawn at as a multiple
+/// of its own font size (its own, or the one it inherits): [p]'s text
+/// scaler's scale of that size, times any scaling transform above it.
+List<(String, double)> _spanScales(RenderParagraph p) {
+  final transform = _rectOf(p).height / p.size.height;
+  final out = <(String, double)>[];
+  void visit(InlineSpan span, double size) {
+    if (span is! TextSpan) return;
+    final own = span.style?.fontSize ?? size;
+    final text = span.text ?? '';
+    if (text.isNotEmpty) {
+      out.add((text, p.textScaler.scale(own) / own * transform));
+    }
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      visit(child, own);
+    }
+  }
+
+  visit(p.text, 14);
+  return out;
+}
+
 /// The height [p]'s text needs at its own width, with no line limit.
 double _needs(RenderParagraph p) {
   final painter = TextPainter(
@@ -535,6 +557,37 @@ void main() {
         }
       });
     }
+
+    // The per-text check above (each paragraph's scale within 0.01 of 2),
+    // made per span here, and its negative controls: each good example
+    // drawn at 180% and at 225%, the sizes next to 200% (witnessed), fails
+    // it for every text and every span; at 200% each passes.
+    testWidgets('each good example\'s every text and span: at 200% drawn at '
+        '2, and at 180% and 225% not', (tester) async {
+      for (final slug in _good) {
+        final base = await _base(tester, slug);
+        for (final (scale, passes) in [
+          (1.8, false),
+          (2.25, false),
+          (2.0, true),
+        ]) {
+          await _change(tester, scale);
+          await _witness(tester, base, scale);
+          final spans = [
+            for (final p in _paragraphs(tester, slug))
+              for (final (text, seen) in _spanScales(p)) (text, seen),
+          ];
+          expect(spans.length, greaterThanOrEqualTo(1), reason: slug);
+          for (final (text, seen) in spans) {
+            expect(
+              (seen - 2).abs() <= 0.01,
+              passes,
+              reason: '$slug at $scale: "$text" drawn at $seen',
+            );
+          }
+        }
+      }
+    });
 
     testWidgets('bad-clamped: every text drawn at 130%, none cut; below the '
         'clamp it follows', (tester) async {

@@ -29,12 +29,19 @@
 // ink, every pixel more than 40 from the page in some channel; the ink's
 // rows joined into runs across gaps of at most 3 rows. A text drawn as N
 // lines shows N runs, and the tallest run is a whole line's ink, ascender
-// to descender. Each text's tallest run at 2.0 over the same at 1.0 is the
-// size it grew by, compared with what the platform itself scales that font
-// size to at 2.0 (platformScale: Android's own converter,
-// TypedValue.applyDimension for sp in a context whose font scale is 2.0,
-// not Flutter's): Android's curve is not linear (14 to 26, 17 to 29).
-// The sampler refuses a pixel or a rectangle outside the screenshot.
+// to descender. The sampler refuses a pixel or a rectangle outside the
+// screenshot.
+//
+// The scale each part is drawn at (scalesOf): its ink widths added up over
+// the same at 1.0, for each text, the tile's title and subtitle apart, each
+// of good-rich's two spans apart, and the button's label inside its fill.
+// Each part's band at 2.0 (ANDROID_BANDS) is calibrated from captures: its
+// edges halfway to the scale measured at the neighbouring step, 1.8, whose
+// real capture of every part, judged as 2.0, must fall outside it
+// (assertScales); the scales are logged beside the platform's own
+// (platformScale: Android's converter, TypedValue.applyDimension for sp in
+// a context of that font scale, not Flutter's; Android's curve is not
+// linear, 14 to 26 and 17 to 29 at 2.0).
 package dev.fluttera11y.flutter_a11y_techniques
 
 import android.content.res.Configuration
@@ -99,17 +106,41 @@ private fun diff(a: Int, b: Int) = maxOf(
     kotlin.math.abs((a and 255) - (b and 255)),
 )
 
-/** A screenshot's pixels. [at] and [check] refuse what lies outside it. */
-internal class V05Shot(val width: Int, val height: Int, private val px: IntArray) {
+/**
+ * A screenshot's pixels. [at] and [check] refuse what lies outside it. A
+ * screenshot [kept] to a box holds that box's pixels alone (a capture keeps
+ * only its text's: a whole screen at 420 dpi is 10 MB, and a test of
+ * neighbouring scales holds a dozen captures), and [at] refuses any pixel
+ * outside the box.
+ */
+internal class V05Shot(
+    val width: Int,
+    val height: Int,
+    private val px: IntArray,
+    private val region: Rect = Rect(0, 0, width, height),
+) {
     init {
-        require(px.size == width * height) { "pixels ${px.size} for $width by $height" }
+        require(px.size == region.width() * region.height()) { "pixels ${px.size} for $region" }
     }
 
     fun at(x: Int, y: Int): Int {
         if (x < 0 || y < 0 || x >= width || y >= height) {
             throw IndexOutOfBoundsException("pixel ($x, $y) is outside the $width by $height screenshot")
         }
-        return px[y * width + x] and 0xFFFFFF
+        if (!region.contains(x, y)) {
+            throw IndexOutOfBoundsException("pixel ($x, $y) is outside the part kept, $region")
+        }
+        return px[(y - region.top) * region.width() + (x - region.left)] and 0xFFFFFF
+    }
+
+    /** This screenshot with only [box]'s pixels kept; see the class. */
+    fun kept(box: Rect): V05Shot {
+        val r = check(box)
+        val out = IntArray(r.width() * r.height())
+        for (y in r.top until r.bottom) for (x in r.left until r.right) {
+            out[(y - r.top) * r.width() + (x - r.left)] = at(x, y) or (0xFF shl 24)
+        }
+        return V05Shot(width, height, out, Rect(r))
     }
 
     /**
@@ -122,9 +153,12 @@ internal class V05Shot(val width: Int, val height: Int, private val px: IntArray
         if (from < r.top || to > r.bottom || from >= to) {
             throw IndexOutOfBoundsException("rows $from until $to are not inside ${r.top} until ${r.bottom}")
         }
+        if (!region.contains(r)) throw IndexOutOfBoundsException("$r is outside the part kept, $region")
         val out = px.copyOf()
-        for (y in from until to) for (x in r.left until r.right) out[y * width + x] = colour or (0xFF shl 24)
-        return V05Shot(width, height, out)
+        for (y in from until to) for (x in r.left until r.right) {
+            out[(y - region.top) * region.width() + (x - region.left)] = colour or (0xFF shl 24)
+        }
+        return V05Shot(width, height, out, Rect(region))
     }
 
     /**
@@ -239,6 +273,15 @@ internal fun inkOf(s: V05Shot, box: Rect): V05Ink {
         val inked = (r.left until r.right).filter { x -> diff(s.at(x, y), page) > 40 }
         if (inked.isEmpty()) null else Triple(y, inked.first(), inked.last())
     }
+    return runsOf(rows, page)
+}
+
+/**
+ * The rows with ink, each (y, leftmost, rightmost), top to bottom, joined
+ * into runs across gaps of at most 3 rows: each run's height, width and
+ * first row.
+ */
+internal fun runsOf(rows: List<Triple<Int, Int, Int>>, page: Int): V05Ink {
     val runs = mutableListOf<Int>()
     val widths = mutableListOf<Int>()
     var start = -1
@@ -270,6 +313,115 @@ internal fun inkOf(s: V05Shot, box: Rect): V05Ink {
     }
     return V05Ink(runs, widths, tops, page)
 }
+
+// --- The scale each part is drawn at, against the neighbouring scales --------
+
+/** The columns of [s] with ink in the rows [top] until [top] + [h] of [box], against [page], left to right. */
+internal fun inkColumns(s: V05Shot, box: Rect, top: Int, h: Int, page: Int): List<Int> {
+    val r = s.check(box)
+    return (r.left until r.right).filter { x -> (top until top + h).any { y -> diff(s.at(x, y), page) > 40 } }
+}
+
+/** [cols] (inkColumns) split at their widest gap: the ink widths left of it and right of it. */
+internal fun splitAtWidestGap(cols: List<Int>): Pair<Int, Int> {
+    var at = -1
+    var widest = 0
+    for (i in 1 until cols.size) {
+        val gap = cols[i] - cols[i - 1] - 1
+        if (gap > widest) {
+            widest = gap
+            at = i
+        }
+    }
+    if (at < 0) throw IllegalArgumentException("no gap in ${cols.size} columns of ink")
+    return (cols[at - 1] - cols[0] + 1) to (cols.last() - cols[at] + 1)
+}
+
+/**
+ * The ink widths of good-rich's two spans, "Arrives " at 14 and "Tuesday"
+ * at 22, in a capture of the arrival line: one line split at its widest
+ * gap (the space between them; no gap between letters is as wide), or two
+ * lines, a span each.
+ */
+internal fun spanWidths(c: V05Ink): Pair<Int, Int> = when (c.runs.size) {
+    2 -> c.widths[0] to c.widths[1]
+    1 -> splitAtWidestGap(inkColumns(c.shot!!, c.box!!, c.tops[0], c.runs[0], c.page))
+    else -> throw IllegalArgumentException("the arrival line in ${c.runs.size} lines: $c")
+}
+
+/**
+ * A filled button's label, from a capture of the button's node (whose
+ * commonest colour, its page, is the button's fill): in each row, the
+ * pixels more than 40 from the fill between the row's first and last pixel
+ * of fill, so that the page round the button's round ends, and the edge
+ * between them, are not read; the rows joined into runs as inkOf joins
+ * them. (The button's side padding shrinks as the text grows, Material's
+ * scaledPadding, so the label reaches into the round ends at large sizes.)
+ */
+internal fun labelInk(c: V05Ink): V05Ink {
+    val s = c.shot!!
+    val r = s.check(c.box!!)
+    val fill = c.page
+    fun isFill(x: Int, y: Int) = diff(s.at(x, y), fill) <= 40
+    val rows = (r.top until r.bottom).mapNotNull { y ->
+        val filled = (r.left until r.right).filter { x -> isFill(x, y) }
+        if (filled.isEmpty()) return@mapNotNull null
+        val label = (filled.first() + 1 until filled.last()).filter { x -> !isFill(x, y) }
+        if (label.isEmpty()) null else Triple(y, label.first(), label.last())
+    }
+    if (rows.isEmpty()) throw IllegalArgumentException("no label inside a fill in $r")
+    return runsOf(rows, fill)
+}
+
+/**
+ * A tile's title and subtitle scales in [now] against [base], where each
+ * was one line: the runs split between the two where the title's scale
+ * over the subtitle's is nearest [ratio] (the platform's for 17 sp over
+ * 12 sp at the scale captured), each the part's ink widths added up over
+ * its width at one line. A wrong split moves a whole line from one to the
+ * other, a third or more of either.
+ */
+internal fun tileScales(base: V05Ink, now: V05Ink, ratio: Double): Pair<Double, Double> {
+    require(base.runs.size == 2) { "the tile at 1.0 in ${base.runs.size} lines, not 2: $base" }
+    var best: Triple<Double, Double, Double>? = null
+    for (k in 1 until now.runs.size) {
+        val title = now.widths.subList(0, k).sum().toDouble() / base.widths[0]
+        val subtitle = now.widths.subList(k, now.runs.size).sum().toDouble() / base.widths[1]
+        val off = kotlin.math.abs(kotlin.math.ln(title / subtitle / ratio))
+        if (best == null || off < best.first) best = Triple(off, title, subtitle)
+    }
+    requireNotNull(best) { "the tile in ${now.runs.size} lines: $now" }
+    return best.second to best.third
+}
+
+/**
+ * Each part's band of scales at font scale 2.0, from the captures of the
+ * probe (docs/evidence/probes/v05/neighbours_android.txt), on both screens
+ * (the emulator's own, 2.625, and 320 by 640 at 1.0): each edge halfway
+ * between the scale measured at 2.0 and the one measured at its neighbour,
+ * 1.8 below (Android has no step above 2.0, so the top edge is as far
+ * above as the bottom is below). For bad-clamped's clamp at 1.3, the
+ * platform's steps on either side: 1.15 (bad-clamped's own note, below
+ * its clamp) and 1.5 (good-material's, the same texts unclamped). For
+ * bad-fitted, only a top edge, halfway to good-rich's arrival line at
+ * 1.15, the first step up. The spec, section 6, lists each band and its
+ * margin.
+ */
+internal val ANDROID_BANDS = mapOf(
+    "good-material title" to (1.671 to 1.797),
+    "good-material detail" to (1.731 to 1.839),
+    "good-material count" to (1.759 to 1.870),
+    "good-material button" to (1.787 to 1.899),
+    "good-cupertino title" to (1.671 to 1.811),
+    "good-cupertino subtitle" to (1.953 to 2.132),
+    "good-rich Arrives" to (1.767 to 1.879),
+    "good-rich Tuesday" to (1.507 to 1.646),
+    "bad-clamped title" to (1.213 to 1.365),
+    "bad-clamped detail" to (1.212 to 1.385),
+    "bad-clamped count" to (1.227 to 1.409),
+    "bad-clamped button" to (1.234 to 1.429),
+    "bad-fitted arrival" to (0.0 to 1.086),
+)
 
 @RunWith(AndroidJUnit4::class)
 class V05TextScalingTest : TechniqueTest("V05") {
@@ -485,7 +637,7 @@ class V05TextScalingTest : TechniqueTest("V05") {
                 now = null
                 false
             } else {
-                now = inkOf(s, r).also { it.shot = s; it.box = r }
+                now = inkOf(s, r).also { it.shot = s.kept(r); it.box = r }
                 now!!.runs == before && now!!.runs.isNotEmpty()
             }
         }
@@ -529,6 +681,17 @@ class V05TextScalingTest : TechniqueTest("V05") {
         val all = Rect(0, 0, 6, 14)
         val ink = inkOf(two, all)
         assertEquals(listOf(listOf(3, 4), listOf(1, 9), listOf(1, 1)), listOf(ink.runs, ink.tops, ink.widths))
+        // A screenshot kept to a box: the box reads as before, and a pixel or
+        // a box outside it, inside the screenshot, is refused.
+        val kept = two.kept(Rect(1, 8, 4, 13))
+        assertEquals(listOf(listOf(4), listOf(9), listOf(1)), inkOf(kept, Rect(1, 8, 4, 13)).let { listOf(it.runs, it.tops, it.widths) })
+        assertEquals(0, kept.at(2, 9))
+        for ((x, y) in listOf(0 to 9, 4 to 9, 2 to 7, 2 to 13, 2 to 1)) {
+            assertThrows("kept ($x, $y)", IndexOutOfBoundsException::class.java) { kept.at(x, y) }
+        }
+        assertThrows("kept, all", IndexOutOfBoundsException::class.java) { inkOf(kept, all) }
+        assertThrows("kept, erased outside", IndexOutOfBoundsException::class.java) { kept.erased(all, 1, 4, 0xFFFFFF) }
+        assertEquals(emptyList<Int>(), inkOf(kept.erased(Rect(1, 8, 4, 13), 9, 13, 0xFFFFFF), Rect(1, 8, 4, 13)).runs)
         // A line taken away, and the lower half of one, through the same
         // measure; rows outside the box, or none, are refused.
         assertEquals(listOf(3), inkOf(two.erased(all, 9, 13, ink.page), all).runs)
@@ -554,6 +717,47 @@ class V05TextScalingTest : TechniqueTest("V05") {
         )) {
             assertTrue(what, whole(ink, listOf(title, subtitle)) != null)
         }
+    }
+
+    /**
+     * The part measures on made-up screenshots, as the web's and iOS's: a
+     * line of two words split at its widest gap; a button's label read
+     * inside its fill, where reading the whole box against the fill reads
+     * the page round the button too (the control); a tile's runs split
+     * where its title's and subtitle's scales agree.
+     */
+    @Test
+    fun thePartMeasuresSplitALineReadALabelAndSplitATile() {
+        val w = 30
+        val h = 10
+        fun shotOf(f: (Int, Int) -> Int) = V05Shot(w, h, IntArray(w * h) { f(it % w, it / w) })
+        val box = Rect(0, 0, w, h)
+        // Two words with a one-column seam inside each: x 2 to 7 and 12 to 19.
+        val line = shotOf { x, y ->
+            if ((x in 2..7 && x != 4 && y in 2..7) || (x in 12..19 && x != 15 && y in 1..8)) 0 else 0xFFFFFF
+        }
+        val c = inkOf(line, box).also { it.shot = line; it.box = box }
+        assertEquals(6 to 8, spanWidths(c))
+        assertEquals(40 to 50, spanWidths(V05Ink(listOf(5, 6), listOf(40, 50))))
+        assertThrows(IllegalArgumentException::class.java) { spanWidths(V05Ink(listOf(5, 6, 7), listOf(1, 2, 3))) }
+        assertThrows(IllegalArgumentException::class.java) { splitAtWidestGap(listOf(3, 4, 5)) }
+        // A button: its fill rows 1 to 8, round at rows 1, 2, 7 and 8, and a
+        // white label at x 3 to 26, rows 3 to 6, reaching into the round ends.
+        val span = mapOf(1 to 4..25, 8 to 4..25, 2 to 2..27, 7 to 2..27) + (3..6).associateWith { 1..28 }
+        val button = shotOf { x, y ->
+            when {
+                y in 3..6 && x in 3..26 -> 0xFFFFFF
+                span[y]?.contains(x) == true -> 0x515B92
+                else -> 0xFDF8FF
+            }
+        }
+        val b = inkOf(button, box).also { it.shot = button; it.box = box }
+        assertEquals(0x515B92, b.page)
+        assertEquals(listOf(listOf(4), listOf(24)), labelInk(b).let { listOf(it.runs, it.widths) })
+        assertEquals(listOf(listOf(10), listOf(30)), listOf(b.runs, b.widths))
+        // A tile: one line of title, two of subtitle, each at 2; the other
+        // split would give 4.5 and 0.75.
+        assertEquals(2.0 to 2.0, tileScales(V05Ink(listOf(10, 10), listOf(100, 200)), V05Ink(listOf(20, 20, 20), listOf(200, 250, 150)), 1.0))
     }
 
     /**
@@ -622,26 +826,112 @@ class V05TextScalingTest : TechniqueTest("V05") {
         }
     }
 
-    // --- Pixels: what each text grows by ----------------------------------------
+    // --- Pixels: what each text is drawn at, against the neighbouring scales ----
 
     /**
-     * Opens [slug] at 1.0, reads the ink of each of [ids], sets 2.0 while it
-     * is open (witnessed), reads them again, and gives each id's (ink at
-     * 1.0, ink at 2.0).
+     * Opens [slug] at 1.0 and reads the ink of each of [parts], then sets
+     * each font scale of [scales] in turn while it is open (each witnessed)
+     * and reads them again: captures by scale, 1.0 among them, each by part.
      */
-    private fun grown(slug: String, ids: List<String>): Map<String, Pair<V05Ink, V05Ink>> {
+    private fun atScales(slug: String, parts: List<String>, scales: List<Double>): Map<Double, Map<String, V05Ink>> {
         fontScale("1.0")
         val base = openAtBaseline(slug)
-        val at1 = ids.associateWith { ink(it) }
-        fontScale("2.0")
-        witness(base, 2.0)
-        val at2 = ids.associateWith { ink(it) }
-        val out = ids.associateWith { at1.getValue(it) to at2.getValue(it) }
-        for ((id, v) in out) Log.i(TAG, "android $slug $id: ${v.first} at 1.0, ${v.second} at 2.0")
+        val out = linkedMapOf(1.0 to parts.associateWith { ink("v05-$slug-$it") })
+        for (scale in scales) {
+            fontScale(scale.toString())
+            witness(base, scale)
+            out[scale] = parts.associateWith { ink("v05-$slug-$it") }
+        }
+        for (p in parts) Log.i(TAG, "android $slug $p: " + out.entries.joinToString("; ") { "${it.value.getValue(p)} at ${it.key}" })
         return out
     }
 
-    private fun ratio(v: Pair<V05Ink, V05Ink>) = v.second.tallest.toDouble() / v.first.tallest
+    /** [atScales] at 1.0 and 2.0: (ink at 1.0, ink at 2.0) by part. */
+    private fun grown(slug: String, parts: List<String>): Map<String, Pair<V05Ink, V05Ink>> {
+        val caps = atScales(slug, parts, listOf(2.0))
+        return parts.associateWith { caps.getValue(1.0).getValue(it) to caps.getValue(2.0).getValue(it) }
+    }
+
+    /**
+     * The scale each of [slug]'s parts is drawn at in [now] against [base]
+     * (captures by part, at 1.0 and at [scale]): its ink widths added up
+     * over the same at 1.0. A width is hundreds of pixels on either screen,
+     * where a height is a dozen at 160 dpi (a pixel 5 to 8%; 1.8 and 2.0 are
+     * 7.7% apart for 16 sp). Width counts each line's ink from its first
+     * pixel to its last: a space lost where a line wraps, and letter
+     * spacing, which the text scale does not scale, make it a few percent
+     * less than the scale; the bands are calibrated from captures, so that
+     * holds the same at each scale judged.
+     */
+    private fun scalesOf(slug: String, base: Map<String, V05Ink>, now: Map<String, V05Ink>, scale: Double): Map<String, Double> {
+        fun ratio(p: String) = now.getValue(p).width.toDouble() / base.getValue(p).width
+        return when (slug) {
+            "good-cupertino", "bad-tile" -> {
+                val (t, s) = tileScales(
+                    base.getValue("tile"), now.getValue("tile"),
+                    platformScale(17f, scale.toFloat()) / platformScale(12f, scale.toFloat()),
+                )
+                mapOf("title" to t, "subtitle" to s)
+            }
+            "good-rich" -> {
+                val (a0, t0) = spanWidths(base.getValue("arrival"))
+                val (a, t) = spanWidths(now.getValue("arrival"))
+                mapOf("Arrives" to a.toDouble() / a0, "Tuesday" to t.toDouble() / t0)
+            }
+            "bad-fitted" -> mapOf("arrival" to ratio("arrival"))
+            else -> listOf("title", "detail", "count").filter { it in now }.associateWith { ratio(it) } +
+                (if ("button" in now) mapOf("button" to labelScale(base.getValue("button"), now.getValue("button"))) else emptyMap())
+        }
+    }
+
+    /**
+     * The button's label's ink width in [now] over the same in [base]; NaN,
+     * which no band holds, if either capture shows no button (logged).
+     */
+    private fun labelScale(base: V05Ink, now: V05Ink): Double = try {
+        val (a, b) = labelInk(base) to labelInk(now)
+        Log.i(TAG, "android button label: $a, then $b")
+        b.width.toDouble() / a.width
+    } catch (e: IllegalArgumentException) {
+        Log.i(TAG, "android button label: ${e.message} ($base, $now)")
+        Double.NaN
+    }
+
+    /**
+     * Logs every scale of [slug]'s parts in [caps] (by font scale, 1.0 the
+     * base), then asserts each part in its band at [target], and, the
+     * negative controls, each part of each capture at [neighbours] outside
+     * it, judged as [target] ([from] gives another example's captures for a
+     * scale, read through [slug]'s own measure).
+     */
+    private fun assertScales(
+        slug: String,
+        caps: Map<Double, Map<String, V05Ink>>,
+        target: Double,
+        neighbours: List<Double>,
+        from: Map<Double, Map<Double, Map<String, V05Ink>>> = emptyMap(),
+    ) {
+        val scales = (listOf(target) + neighbours).associateWith { s ->
+            val c = from[s] ?: caps
+            scalesOf(slug, c.getValue(1.0), c.getValue(s), s)
+        }
+        for (part in scales.getValue(target).keys) {
+            Log.i(
+                TAG,
+                "android scale $slug $part: " + scales.entries.joinToString(", ") { (s, m) ->
+                    "${m[part]} at $s" + (if (s in from) " (another example)" else "")
+                } + "; the platform's ${platformScale(16f, target.toFloat())} for 16 sp; band at $target ${ANDROID_BANDS["$slug $part"]}",
+            )
+        }
+        for ((part, m) in scales.getValue(target)) {
+            val (lo, hi) = ANDROID_BANDS.getValue("$slug $part")
+            assertTrue("$slug $part at $target: $m in $lo..$hi", m in lo..hi)
+            for (s in neighbours) {
+                val n = scales.getValue(s)[part] ?: throw AssertionError("$slug $part: not measured at $s")
+                assertFalse("$slug $part at $s, judged as $target: $n must be outside $lo..$hi", n in lo..hi)
+            }
+        }
+    }
 
     /**
      * Asserts [now] whole for [parts], and, as its negative controls, not
@@ -670,37 +960,31 @@ class V05TextScalingTest : TechniqueTest("V05") {
         return listOf(V05Part(name, base.runs[0], base.widths[0], lo, hi, minLine, lastMin))
     }
 
+    private val note = listOf("title", "detail", "button", "count")
+
     /**
-     * That a text grew by [r], within 8% below and 10% above [t], what the
-     * platform scales its font size to. Heights are tens of pixels at 160
-     * dpi, so a pixel is up to 8%. Below is bad-clamped's 1.3; above, a
-     * text scaled by 2.0 in a straight line and not on the platform's curve
-     * (2.0 for 16 sp is 14% above the platform's 1.75; 17 sp's, 17%).
+     * Each good example: every part drawn at 2.0's scale and whole there;
+     * the negative controls are its real captures at 1.8, each part judged
+     * as 2.0 (outside its band), and its capture at 2.0 with each line
+     * painted out, or its lower half (not whole).
      */
-    private fun follows(what: String, r: Double, t: Double) {
-        assertTrue("$what grew $r against the platform's $t: not under ${0.92 * t}", r >= 0.92 * t)
-        assertTrue("$what grew $r against the platform's $t: not over ${1.1 * t}", r <= 1.1 * t)
+    @Test
+    fun goodMaterialEachPartDrawnAt2NotAt1_8AndWhole() = withBaseline {
+        val caps = atScales("good-material", note, listOf(1.8, 2.0))
+        assertScales("good-material", caps, 2.0, listOf(1.8))
+        val at1 = caps.getValue(1.0)
+        val at2 = caps.getValue(2.0)
+        assertTrue("the detail wraps: ${at2.getValue("detail")}", at2.getValue("detail").runs.size >= 2)
+        assertWholeAndControls("good-material title", at2.getValue("title"), onePart("title", at1.getValue("title"), platformScale(16f, 2f)))
+        assertWholeAndControls("good-material detail", at2.getValue("detail"), onePart("detail", at1.getValue("detail"), platformScale(14f, 2f)))
     }
 
     @Test
-    fun goodMaterialEachTextGrowsAsThePlatformScalesIt() = withBaseline {
-        val g = grown("good-material", listOf("v05-good-material-title", "v05-good-material-detail"))
-        val title = g.getValue("v05-good-material-title")
-        val detail = g.getValue("v05-good-material-detail")
-        val t = platformScale(16f, 2f)
-        val d = platformScale(14f, 2f)
-        follows("title", ratio(title), t)
-        follows("detail", ratio(detail), d)
-        assertTrue("the detail wraps: $detail", detail.second.runs.size >= 2)
-        assertWholeAndControls("good-material title", title.second, onePart("title", title.first, t))
-        assertWholeAndControls("good-material detail", detail.second, onePart("detail", detail.first, d))
-    }
-
-    @Test
-    fun goodCupertinoTheTileGrowsAndItsSubtitleWraps() = withBaseline {
-        val (at1, at2) = grown("good-cupertino", listOf("v05-good-cupertino-tile")).values.single()
-        val t = platformScale(17f, 2f)
-        follows("the tile, $at1 to $at2,", at2.tallest.toDouble() / at1.tallest, t)
+    fun goodCupertinoTitleAndSubtitleDrawnAt2NotAt1_8AndWhole() = withBaseline {
+        val caps = atScales("good-cupertino", listOf("tile"), listOf(1.8, 2.0))
+        assertScales("good-cupertino", caps, 2.0, listOf(1.8))
+        val at1 = caps.getValue(1.0).getValue("tile")
+        val at2 = caps.getValue(2.0).getValue("tile")
         assertEquals("one line each at 1.0", 2, at1.runs.size)
         assertTrue("the subtitle wraps at 2.0: $at2", at2.runs.size >= 3)
         // The title's and subtitle's line limits are 10 and 20: six lines of
@@ -708,77 +992,111 @@ class V05TextScalingTest : TechniqueTest("V05") {
         // less (the spec, section 5, Decisions).
         assertTrue("at most six lines in all at 2.0: $at2", at2.runs.size <= 6)
         // The title is 17 and the subtitle 12 (CupertinoListTile's own sizes).
-        assertEquals("one line each at 1.0 to measure against: $at1", 2, at1.runs.size)
         val parts = listOf(
-            V05Part("title", at1.runs[0], at1.widths[0], t),
+            V05Part("title", at1.runs[0], at1.widths[0], platformScale(17f, 2f)),
             V05Part("subtitle", at1.runs[1], at1.widths[1], platformScale(12f, 2f)),
         )
         assertWholeAndControls("good-cupertino tile", at2, parts)
     }
 
     @Test
-    fun goodRichGrowsAsThePlatformScalesItsLargerSpan() = withBaseline {
-        val v = grown("good-rich", listOf("v05-good-rich-arrival")).values.single()
-        val t = platformScale(22f, 2f)
-        follows("the arrival line, 22 sp,", ratio(v), t)
+    fun goodRichEachSpanDrawnAt2NotAt1_8AndWhole() = withBaseline {
+        val caps = atScales("good-rich", listOf("arrival"), listOf(1.8, 2.0))
+        assertScales("good-rich", caps, 2.0, listOf(1.8))
         // Two sizes: "Arrives " at 14 and "Tuesday" at 22, each on its own
         // point of the platform's curve; a line of the smaller alone is
         // about half the line's height, but the last holds the larger.
+        val t = platformScale(22f, 2f)
         val lo = minOf(t, platformScale(14f, 2f))
         val hi = maxOf(t, platformScale(14f, 2f))
-        assertWholeAndControls("good-rich arrival", v.second, onePart("arrival", v.first, lo, hi, minLine = 0.4, lastMin = 0.65))
+        val at1 = caps.getValue(1.0).getValue("arrival")
+        assertWholeAndControls("good-rich arrival", caps.getValue(2.0).getValue("arrival"), onePart("arrival", at1, lo, hi, minLine = 0.4, lastMin = 0.65))
     }
 
+    /**
+     * The clamp at 1.3: each part drawn at 1.3 at 2.0. Its neighbours are
+     * the platform's steps on either side, 1.15 (bad-clamped's own note,
+     * below its clamp) and 1.5 (good-material's, the same texts unclamped;
+     * bad-clamped's is clamped there).
+     */
     @Test
-    fun badClampedEachTextStopsAt130Percent() = withBaseline {
-        val g = grown("bad-clamped", listOf("v05-bad-clamped-title", "v05-bad-clamped-detail"))
-        for ((id, v) in g) {
-            assertTrue("$id grew ${ratio(v)}: not past 1.4", ratio(v) <= 1.4)
-            assertTrue("$id grew ${ratio(v)}: to about 1.3", ratio(v) >= 1.2)
-        }
+    fun badClampedEachPartStopsAt1_3NotAt1_15Or1_5() = withBaseline {
+        val caps = atScales("bad-clamped", note, listOf(1.15, 2.0))
+        val good = atScales("good-material", note, listOf(1.5))
+        assertScales("bad-clamped", caps, 2.0, listOf(1.15, 1.5), mapOf(1.5 to good))
     }
 
+    /**
+     * Not growing: its line at most the top of its band at 2.0; the negative
+     * control is good-rich's arrival line at 1.15, the first step up,
+     * through the same measure.
+     */
     @Test
-    fun badFittedDoesNotGrow() = withBaseline {
-        val v = grown("bad-fitted", listOf("v05-bad-fitted-arrival")).values.single()
-        assertTrue("grew ${ratio(v)}: not past 1.15", ratio(v) <= 1.15)
+    fun badFittedDoesNotGrowWhereGoodRichDoesAt1_15() = withBaseline {
+        val caps = atScales("bad-fitted", listOf("arrival"), listOf(2.0))
+        val rich = atScales("good-rich", listOf("arrival"), listOf(1.15))
+        assertScales("bad-fitted", caps, 2.0, listOf(1.15), mapOf(1.15 to rich))
     }
 
     /**
      * The cut examples, each against its good counterpart through the same
      * measure (the positive control): the counterpart's line wraps at 2.0,
-     * this one's is one run.
+     * this one's is one run. Drawn at the larger size: its line as high as
+     * the counterpart's first line at 2.0, within 5%; its own at 1.0 is not.
      */
     @Test
     fun badOneLineTheDetailIsOneLineAt200Percent() = withBaseline {
-        val good = grown("good-material", listOf("v05-good-material-detail")).values.single()
+        val good = grown("good-material", listOf("detail")).values.single()
         assertTrue("good-material's detail wraps: ${good.second}", good.second.runs.size >= 2)
-        val bad = grown("bad-one-line", listOf("v05-bad-one-line-detail")).values.single()
+        val bad = grown("bad-one-line", listOf("detail")).values.single()
         assertEquals("one line at 1.0", 1, bad.first.runs.size)
         assertEquals("one line at 2.0: ${bad.second}", 1, bad.second.runs.size)
-        assertTrue("drawn at the larger size", bad.second.tallest >= 0.95 * good.second.runs.first())
+        fun large(i: V05Ink) = i.tallest >= 0.95 * good.second.runs.first()
+        assertTrue("drawn at the larger size: ${bad.second} against ${good.second}", large(bad.second))
+        assertFalse("its line at 1.0 is not: ${bad.first}", large(bad.first))
     }
 
+    /**
+     * Clipped: one run, lower than a whole line at 2.0, in a box 20 dp
+     * high; drawn at 2.0, its first line's ink as wide as good-material's
+     * first line there (the same words), within 1%. Its own line at 1.0,
+     * unclipped and one line, passes the height check but not the width.
+     */
     @Test
     fun badFixedHeightTheDetailIsClippedAt200Percent() = withBaseline {
-        val good = grown("good-material", listOf("v05-good-material-detail")).values.single()
-        val bad = grown("bad-fixed-height", listOf("v05-bad-fixed-height-detail")).values.single()
+        val good = grown("good-material", listOf("detail")).values.single()
+        val bad = grown("bad-fixed-height", listOf("detail")).values.single()
         assertEquals("one line at 1.0", 1, bad.first.runs.size)
         assertEquals("one run at 2.0: ${bad.second}", 1, bad.second.runs.size)
         assertTrue(
             "clipped: ${bad.second.tallest} under a whole line's ${good.second.runs.first()}",
             bad.second.tallest < 0.9 * good.second.runs.first(),
         )
+        fun as2(i: V05Ink) = kotlin.math.abs(i.widths[0] - good.second.widths[0]) <= 0.01 * good.second.widths[0]
+        assertTrue("drawn at 2.0: ${bad.second} against ${good.second}", as2(bad.second))
+        assertFalse("its line at 1.0 is not: ${bad.first}", as2(bad.first))
         val box = boundsOf(node("v05-bad-fixed-height-detail")).height()
         assertTrue("its box is 20 dp: $box", kotlin.math.abs(box - 20 * density) <= 2)
+        // good-material's detail's node at 2.0, which grows with its text, is not.
+        val goodBox = good.second.box!!.height()
+        assertFalse("good-material's detail's node at 2.0: $goodBox", kotlin.math.abs(goodBox - 20 * density) <= 2)
     }
 
+    /**
+     * Cut: the title and the subtitle one line each at 2.0. Drawn at 2.0:
+     * its title in good-cupertino's title band (whose neighbour fails it in
+     * good-cupertino's test); its own tile at 1.0, also two lines, is not.
+     */
     @Test
     fun badTileTheSubtitleIsOneLineAt200Percent() = withBaseline {
-        val good = grown("good-cupertino", listOf("v05-good-cupertino-tile")).values.single()
+        val good = grown("good-cupertino", listOf("tile")).values.single()
         assertTrue("good-cupertino wraps: ${good.second}", good.second.runs.size >= 3)
-        val bad = grown("bad-tile", listOf("v05-bad-tile-tile")).values.single()
+        val bad = grown("bad-tile", listOf("tile")).values.single()
         assertEquals("title and subtitle, one line each at 2.0: ${bad.second}", 2, bad.second.runs.size)
+        val (lo, hi) = ANDROID_BANDS.getValue("good-cupertino title")
+        fun title(i: V05Ink) = i.widths[0].toDouble() / bad.first.widths[0]
+        assertTrue("its title drawn at 2.0: ${title(bad.second)} in $lo..$hi", title(bad.second) in lo..hi)
+        assertFalse("its title at 1.0 is not", title(bad.first) in lo..hi)
     }
 
     // --- The button at 200% -----------------------------------------------------
