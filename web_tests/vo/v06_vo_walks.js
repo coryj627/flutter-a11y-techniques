@@ -610,8 +610,11 @@ export function judgeTranscript(text) {
         // row; with no usable positions row, by S16's rule only (the stop
         // before the last, at a position other than the move forward's),
         // so a help message there then fails.
+        // With no positions, the words alone, and never where they do not
+        // name one element (sharedWords, the table's end).
         const backHolds = Boolean(end) && (positions === undefined
           ? end.back !== '' && end.back === before && end.backAt !== end.forwardAt
+            && !sharedWords(stops) && !(before === TABLE_END.stops[0] && lastStop === TABLE_END.stops[1])
           : witnessBackHolds({ phrase: end.back, position: end.backAt }, stops, positions));
         const witnessed = Boolean(end) && stops.length >= 2 && backHolds && end.forward === lastStop
           && (positions === undefined || end.forwardAt === lastAt);
@@ -797,23 +800,48 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
  *   4", at exactly that cell's recorded position: the first recording's,
  *   in both browsers.
  *
+ * Where the words do not name one element (the table's end, whose last
+ * cell reads as the row above's last cell, or any stop before the last
+ * with the words of another stop: sharedWords), the position comes first:
+ * every form, the stop's own words included, holds only at exactly that
+ * stop's recorded position.
+ *
  * Help of another role, help at any other position, an empty or a frozen
  * reading fail. Without positions, only the first form can hold.
  */
 export function witnessBackHolds(back, stops, positions) {
   if (stops.length < 2 || back.phrase === '') return false;
   const before = stops[stops.length - 2];
+  const placed = Array.isArray(positions) && positions.length === stops.length;
   const lastAt = Array.isArray(positions) ? positions[positions.length - 1] : undefined;
   if (back.position === lastAt) return false;
-  if (back.phrase === before) return true;
-  if (!Array.isArray(positions) || positions.length !== stops.length) return false;
-  // The table's end (TABLE_END): the recorded position first, then the
-  // measured wording, exactly.
-  if (stops[stops.length - 2] === TABLE_END.stops[0] && stops[stops.length - 1] === TABLE_END.stops[1]
-    && back.position === positions[positions.length - 2]) {
-    return back.phrase === TABLE_END.back;
+  // Where the words do not name one element, the position comes first:
+  // at the table's end (TABLE_END), whose last cell reads as the row
+  // above's last cell does, and wherever the stop before the last has the
+  // words of another stop of the walk. The move back must then be at
+  // exactly that stop's recorded position, so a move back to the other
+  // element with the same words fails; with no positions it fails.
+  const tableEnd = before === TABLE_END.stops[0] && stops[stops.length - 1] === TABLE_END.stops[1];
+  if (tableEnd || sharedWords(stops)) {
+    if (!placed || back.position !== positions[positions.length - 2]) return false;
+    if (tableEnd) return back.phrase === before || back.phrase === TABLE_END.back;
+    return back.phrase === before || helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
   }
+  if (back.phrase === before) return true;
+  if (!placed) return false;
   return helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
+}
+
+/**
+ * Whether the stop before the last of `stops` has the words of another of
+ * its stops: the end witness's move back cannot then tell the two apart
+ * by its words (witnessBackHolds). V06's table has two such cells, each
+ * "Total 1.50 column 4 of 4"; no other V06 screen has two stops with the
+ * same words.
+ */
+export function sharedWords(stops) {
+  const i = stops.length - 2;
+  return i >= 0 && stops.some((s, j) => j !== i && s === stops[i]);
 }
 
 /**
