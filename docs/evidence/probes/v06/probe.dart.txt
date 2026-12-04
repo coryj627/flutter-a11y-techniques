@@ -2,9 +2,11 @@
 // docs/evidence/probes/v06/probe.dart.txt): what Flutter's layout widgets
 // do at a narrow width, and what the text spacing overrides do to text.
 //
-// Route `/f/<id>` (the web's address, Android's `route` extra) or the
-// environment variable PROBE_ID (the iOS simulator, `SIMCTL_CHILD_PROBE_ID`)
-// shows one fixture inside the catalog app's own `PageScaffold`, under an
+// Route `/f/<id>` (the web's address, Android's `route` extra), or on the
+// iOS simulator the file `v06probe_id.txt` in the app's temporary folder
+// (written by ios_probe.sh before each launch: `SIMCTL_CHILD_PROBE_ID`, the
+// environment variable PROBE_ID, did not reach the app in the first iOS
+// run, every launch showing w1), shows one fixture inside the catalog app's own `PageScaffold`, under an
 // "Example" heading and in a `Padding` of 16, as an example screen has it.
 // One and a half seconds after the first frame, and again whenever the
 // screen's metrics change, the probe walks the render tree under the
@@ -47,6 +49,11 @@ void main() {
 
 String _startId() {
   if (!kIsWeb) {
+    final file = File('${Directory.systemTemp.path}/v06probe_id.txt');
+    if (file.existsSync()) {
+      final id = file.readAsStringSync().trim();
+      if (id.isNotEmpty) return id;
+    }
     final env = Platform.environment['PROBE_ID'];
     if (env != null && env.isNotEmpty) return env;
   }

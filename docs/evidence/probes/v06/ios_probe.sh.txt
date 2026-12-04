@@ -7,8 +7,11 @@
 # On the shared iPhone 17 simulator, and then on an iPhone SE (3rd
 # generation) simulator made for the probe, booted, and shut down and
 # deleted afterwards (the narrowest iPhone this Xcode offers for iOS 27.2,
-# 375 points): for each fixture of lib/probe.dart (IDS), launches the probe
-# with PROBE_ID set (`SIMCTL_CHILD_PROBE_ID`), waits 5 s, takes a
+# 375 points): for each fixture of lib/probe.dart (IDS), writes its id to
+# v06probe_id.txt in the app's temporary folder (PROBE_ID, set by
+# `SIMCTL_CHILD_PROBE_ID`, did not reach the app in the first run, kept as
+# ios_log_first_run.txt: every launch showed w1), launches the probe with
+# PROBE_ID set as well, waits 5 s, takes a
 # screenshot, and reads the probe's own line from its file in the app's
 # temporary folder. The shared simulator's devices are listed before and
 # after.
@@ -26,6 +29,7 @@ run() {
   echo "== $label ($udid)"
   for id in $IDS; do
     rm -f "$C/tmp/v06probe.txt"
+    mkdir -p "$C/tmp"; printf %s "$id" > "$C/tmp/v06probe_id.txt"
     SIMCTL_CHILD_PROBE_ID=$id xcrun simctl launch --terminate-running-process "$udid" $BUNDLE >/dev/null
     sleep 5
     xcrun simctl io "$udid" screenshot "$OUT/ios-$label-$id.png" >/dev/null 2>&1
@@ -33,6 +37,7 @@ run() {
     tail -1 "$C/tmp/v06probe.txt" 2>/dev/null | sed "s/^V06PROBE /[ios $label] V06PROBE /"
   done
   xcrun simctl terminate "$udid" $BUNDLE 2>/dev/null
+  rm -f "$C/tmp/v06probe_id.txt" "$C/tmp/v06probe.txt"
 }
 BOOTED=$(xcrun simctl list devices booted | grep -E "iPhone 17 \(" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 run "$BOOTED" iphone17
