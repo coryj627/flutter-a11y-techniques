@@ -86,6 +86,23 @@ scrollable (its axis and its room to scroll).
   changed to the file and run again (`ios_log.txt`); the shared
   simulator's devices were listed before and after, the same, and the SE
   was gone after both runs.
+- **V06's own Android tests at CI's settings** (`android_runs.sh.txt`,
+  under the device lock; logs `android_runs_log*.txt`, the tests' "V06"
+  lines `android_tests_320x640_animations_off*.txt`, the edge measure's
+  screenshots `android_320x640_animations_off_*.png`): the class
+  `V06ReflowAdaptiveLayoutTest` run once with the screen at 320 by 640
+  pixels at 160 dpi and the three animation scales at 0, as CI's runner
+  sets them; the size, density, night mode and scales read before, put
+  back after and read again: the same ("restored: same as before"). In
+  the first run (`_run1`) the edge measure found ink at the right edge of
+  the good examples too: the screenshots show a green frame two pixels
+  wide round the whole screen, drawn over the app, not by it. The measure
+  now finds that frame in a band of rows where only the page is drawn and
+  measures the two columns inside it; in the last run the good examples
+  had no ink there (0 pixels) and `bad-fixed-width` 16, and every test
+  passed. A second run in between, with the frame looked for as one
+  colour down the whole screen, found no frame (its shade varies) and is
+  not kept.
 - **Chip on the web** (`chip_web.spec.js.txt`; log `chip_web_log.txt`):
   w1's chips' roles in Chromium and WebKit, and Chromium's accessibility
   tree (FL-561).
