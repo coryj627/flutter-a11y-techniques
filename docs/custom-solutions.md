@@ -101,10 +101,11 @@ example is added without a decision.
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
+| [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 148 | 51 | 13 | 84 |
+| All | 153 | 51 | 13 | 89 |
 
 ## C01 Button
 
@@ -530,6 +531,23 @@ Flagged: `good-cupertino`, `good-custom`.
 | `good-cupertino` | An `Actions` for Enter on the web round the `CupertinoButton` | `CupertinoButton` | Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-custom` | A button drawn by hand: `Semantics(button: true, label:, onTap:)`, with focus, keys, and a focus ring of its own | None for a drawn control | none | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-field` | `TestId` round a `TextField` | `Semantics.identifier` | As `good-merged` | R1, R2, R3, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | borderline: As `good-merged`: the project's `TestId` round a framework widget. |
+
+## V06 Reflow and adaptive layout
+
+Nothing flagged. Each good example lays out through a framework widget that
+takes the width it is given, through its documented parameters, and builds
+no role, state, focus, keys, or announcement. The tags of `good-wrap` are
+text in an outlined `DecoratedBox`, not Material's `Chip`, which is a
+checkbox on the web ([FL-561](flutter-limitations.md#fl-561)): a drawn
+border, not a control.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-wrap` | Nothing: the tags in a `Wrap(spacing:, runSpacing:)` | `Wrap` | none | R1, R2: Understanding 1.4.10, iOS: Responsive Layouts | not custom |
+| `good-expanded` | Nothing: the line in `Expanded` beside the icon in a `Row` | `Row`, `Expanded` | none | R1, R4: Understanding 1.4.10, iOS: Responsive Layouts, Android View: Text Resizing and Reflow | not custom |
+| `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)` | `DataTable`, `SingleChildScrollView` | none | R1, R2: Understanding 1.4.10 (its exception for data tables) | not custom |
+| `good-navigation-by-width` | Nothing: a `LayoutBuilder` chooses a `NavigationBar` below 600 logical pixels and a `NavigationRail` from 600 | `LayoutBuilder`, `NavigationBar`, `NavigationRail` | none | R1, R3: Android Compose: Adaptive Layouts, Flutter docs: Adaptive and responsive design | not custom |
+| `good-text-spacing` | Nothing: a `Text` with no fixed height | `Text` | none | R5, R6: Understanding 1.4.12, Android View: Text Resizing and Reflow | not custom |
 
 ## V12 Detecting accessibility settings
 

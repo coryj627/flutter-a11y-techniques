@@ -1,0 +1,53 @@
+"""Builds the probe README's table from the analysis files (kept as
+docs/evidence/probes/v06/table.py.txt). One column per platform and way,
+one row per fixture; a cell says what the analyser found:
+clean, or any of: overflow (a layout error reported), past N (paragraphs
+past the screen's right edge), sideways M (a horizontal scrollable with M
+pixels of room), cut (a paragraph shorter than its lines, or at its line
+limit)."""
+import re
+import sys
+
+P = sys.argv[1]
+cols = []
+cells = {}
+
+
+def verdict(line):
+    out = []
+    m = re.search(r"overflow=(\d+)(?: exceptions=(\d+))?", line)
+    if int(m.group(1)) or (m.group(2) and int(m.group(2))):
+        out.append("overflow")
+    past = int(re.search(r" past=(\d+)", line).group(1))
+    if past:
+        out.append(f"past {past}")
+    hs = re.search(r"hscroll=\[([^\]]*)\]", line).group(1)
+    rooms = [float(x.split("/")[1]) for x in re.findall(r"'([^']+)'", hs)]
+    if any(r > 0 for r in rooms):
+        out.append("sideways " + ",".join(f"{r:g}" for r in rooms if r > 0))
+    if re.search(r"short=\[['\"]", line) or re.search(r"limit=\[['\"]", line):
+        out.append("cut")
+    return ", ".join(out) or "clean"
+
+
+for name in sys.argv[2:]:
+    for line in open(f"{P}/{name}"):
+        parts = line.split()
+        if len(parts) < 4:
+            continue
+        label, fid = parts[0], parts[1]
+        cond = parts[2] if not parts[2].startswith("r") else ""
+        sp = re.search(r"spacing=(\S+)", line).group(1)
+        col = f"{label} {cond}".strip()
+        if col not in cols:
+            cols.append(col)
+        cells[(fid, col)] = verdict(line) + ("" if sp == "-,-,-,-" else " (spacing on)")
+
+ids = []
+for (fid, _) in cells:
+    if fid not in ids:
+        ids.append(fid)
+print("| Fixture | " + " | ".join(cols) + " |")
+print("| --- |" + " --- |" * len(cols))
+for fid in ids:
+    print(f"| {fid} | " + " | ".join(cells.get((fid, c), "") for c in cols) + " |")

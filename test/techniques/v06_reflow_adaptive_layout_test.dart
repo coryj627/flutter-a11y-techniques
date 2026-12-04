@@ -1,0 +1,772 @@
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/app/app.dart';
+import 'package:flutter_a11y_techniques/app/screens.dart';
+import 'package:flutter_a11y_techniques/catalog/registry.dart';
+import 'package:flutter_a11y_techniques/catalog/technique.dart';
+import 'package:flutter_a11y_techniques/techniques/v06_reflow_adaptive_layout/examples.dart';
+import 'package:flutter_a11y_techniques/techniques/v06_reflow_adaptive_layout/v06_reflow_adaptive_layout.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/examples.dart';
+
+/// L1 for V06 Reflow and adaptive layout
+/// (docs/specs/V06-reflow-adaptive-layout.md, section 6).
+///
+/// Every state a test claims is set and then witnessed by something other
+/// than what is measured: a width by the screen's `MediaQuery` size and the
+/// example's own constraints; the text spacing by the style each paragraph
+/// is laid out with (the overrides on it, and not on it without them); a
+/// destination by its selected flag. Each test sets its own size and puts
+/// the view back (`tester.view.reset`).
+///
+/// The reflow measure (`_measure`) reads the render tree under the example:
+/// - overflows: the layout errors the framework reported while the example
+///   was laid out (a `RenderFlex` that overflowed);
+/// - sideways: every scrollable under the example whose axis is horizontal
+///   and that has room to scroll (a maximum scroll extent over 0);
+/// - past the edge: every paragraph whose right edge is past the screen's
+///   and that is not inside a sideways scrollable;
+/// - cut: every paragraph whose box is shorter than its laid-out lines, or
+///   that hit its line limit.
+/// Icons are paragraphs too (a glyph of the icon font) and are measured the
+/// same way.
+const _good = [
+  'good-wrap',
+  'good-expanded',
+  'good-scrolling-table',
+  'good-navigation-by-width',
+  'good-text-spacing',
+];
+const _bad = [
+  'bad-scroll-row',
+  'bad-fixed-width',
+  'bad-extended-rail',
+  'bad-fixed-height',
+];
+
+const _narrow = Size(320, 640);
+const _wide = Size(1280, 800);
+
+/// WCAG 1.4.12's spacing as the web engine gives it to the app for a page
+/// whose root font is 16 pixels (measured, section 7): line height 1.5,
+/// letter spacing 0.12 em = 1.92, word spacing 0.16 em = 2.56, and
+/// paragraph spacing 2 em = 32.
+MediaQueryData _spacing(WidgetTester tester, double? paragraph) =>
+    MediaQueryData.fromView(
+      tester.view,
+      platformData: MediaQueryData(
+        platformBrightness: tester.platformDispatcher.platformBrightness,
+        textScaler: TextScaler.linear(
+          tester.platformDispatcher.textScaleFactor,
+        ),
+        lineHeightScaleFactorOverride: 1.5,
+        letterSpacingOverride: 1.92,
+        wordSpacingOverride: 2.56,
+        paragraphSpacingOverride: paragraph,
+      ),
+    );
+
+/// Opens [slug] in the real app on a screen of [size] logical pixels (a
+/// device pixel ratio of 1), with WCAG 1.4.12's spacing when [spacing], at
+/// [textScale] and [brightness]. Returns the layout errors reported while
+/// it opened. The size is witnessed: the screen's `MediaQuery` size.
+Future<List<String>> _open(
+  WidgetTester tester,
+  String slug, {
+  Size size = _narrow,
+  bool spacing = false,
+  double? paragraphSpacing = 32,
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  final app = A11yTechniquesApp(
+    registry: TechniqueRegistry([v06ReflowAdaptiveLayout]),
+    platform: AppPlatform.android,
+    initialRoute: '/t/V06/$slug',
+  );
+  // WidgetsApp builds its MediaQuery from the view, taking the text
+  // spacing overrides from a MediaQuery above it (MediaQueryData.fromView's
+  // platformData), as the engine's own values would be.
+  await tester.pumpWidget(
+    spacing
+        ? MediaQuery(data: _spacing(tester, paragraphSpacing), child: app)
+        : app,
+  );
+  await tester.pumpAndSettle();
+  final errors = <String>[];
+  for (
+    Object? e = tester.takeException();
+    e != null;
+    e = tester.takeException()
+  ) {
+    errors.add(e.toString().split('\n').first);
+  }
+  final shown = MediaQuery.sizeOf(tester.element(find.byType(ExampleScreen)));
+  expect(shown, size, reason: 'the screen is $size');
+  final mq = MediaQuery.of(tester.element(find.byType(ExampleScreen)));
+  expect(
+    [
+      mq.lineHeightScaleFactorOverride,
+      mq.letterSpacingOverride,
+      mq.wordSpacingOverride,
+    ],
+    spacing ? [1.5, 1.92, 2.56] : [null, null, null],
+    reason: 'the text spacing overrides reach the screen',
+  );
+  return errors;
+}
+
+/// The example's own widget.
+Finder _example(WidgetTester tester, String slug) {
+  final e = v06ReflowAdaptiveLayout.example(slug)!;
+  final widget = e.builder(tester.element(find.byType(ExampleScreen)));
+  return find.byType(widget.runtimeType);
+}
+
+class _Reflow {
+  _Reflow(
+    this.overflows,
+    this.sideways,
+    this.pastEdge,
+    this.cut,
+    this.paragraphs,
+  );
+
+  final List<String> overflows;
+
+  /// Each sideways scrollable with room to scroll: its maximum extent.
+  final List<double> sideways;
+  final List<String> pastEdge;
+  final List<String> cut;
+  final List<RenderParagraph> paragraphs;
+
+  bool get clean =>
+      overflows.isEmpty && sideways.isEmpty && pastEdge.isEmpty && cut.isEmpty;
+
+  @override
+  String toString() =>
+      'overflows $overflows, sideways $sideways, past the edge $pastEdge, cut $cut';
+}
+
+String _textOf(RenderParagraph p) => p.text.toPlainText();
+
+bool _isCut(RenderParagraph p) {
+  if (p.didExceedMaxLines) return true;
+  final painter = TextPainter(
+    text: p.text,
+    textDirection: p.textDirection,
+    textScaler: p.textScaler,
+    textAlign: p.textAlign,
+  )..layout(maxWidth: p.size.width);
+  final cut = p.size.height + 0.5 < painter.height;
+  painter.dispose();
+  return cut;
+}
+
+/// The reflow measure (see the top of the file) for [slug], with the
+/// layout [errors] [_open] returned.
+_Reflow _measure(WidgetTester tester, String slug, List<String> errors) {
+  final example = _example(tester, slug);
+  final screenWidth = MediaQuery.sizeOf(tester.element(example)).width;
+  final sideways = <double>[];
+  final sidewaysBoxes = <RenderObject>[];
+  for (final state in tester.stateList<ScrollableState>(
+    find.descendant(of: example, matching: find.byType(Scrollable)),
+  )) {
+    if (state.position.axis != Axis.horizontal) continue;
+    sidewaysBoxes.add(state.context.findRenderObject()!);
+    if (state.position.maxScrollExtent > 0) {
+      sideways.add(state.position.maxScrollExtent);
+    }
+  }
+  bool insideSideways(RenderObject o) {
+    for (RenderObject? p = o.parent; p != null; p = p.parent) {
+      if (sidewaysBoxes.contains(p)) return true;
+    }
+    return false;
+  }
+
+  final paragraphs = tester
+      .renderObjectList<RenderParagraph>(
+        find.descendant(of: example, matching: find.byType(RichText)),
+      )
+      .toList();
+  final past = <String>[];
+  final cut = <String>[];
+  for (final p in paragraphs) {
+    final right = p.localToGlobal(Offset(p.size.width, 0)).dx;
+    if (right > screenWidth + 0.5 && !insideSideways(p)) past.add(_textOf(p));
+    if (_isCut(p)) cut.add(_textOf(p));
+  }
+  return _Reflow(errors, sideways, past, cut, paragraphs);
+}
+
+RenderParagraph _paragraph(WidgetTester tester, String id) =>
+    tester.renderObject<RenderParagraph>(
+      find.descendant(of: byId(id), matching: find.byType(RichText)),
+    );
+
+/// The style the first span of [p] is laid out with.
+TextStyle _style(RenderParagraph p) {
+  TextStyle? style = p.text.style;
+  final span = p.text;
+  if (span is TextSpan) {
+    span.visitChildren((child) {
+      if (child.style != null) style = child.style;
+      return true;
+    });
+  }
+  return style!;
+}
+
+/// The labels of the named nodes after the "Example" heading, in traversal
+/// order, each with its identifier where it has one.
+List<String> _nodes(WidgetTester tester) {
+  final out = <SemanticsData>[];
+  void visit(SemanticsNode node) {
+    if (node.isMergedIntoParent) return;
+    out.add(node.getSemanticsData());
+    for (final child in node.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      visit(child);
+    }
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  final start = out.indexWhere((n) => n.label == 'Example');
+  expect(start, isNonNegative, reason: 'the Example heading');
+  return [
+    for (final n in out.skip(start + 1))
+      if (n.label.isNotEmpty)
+        n.identifier.isEmpty ? '"${n.label}"' : '${n.identifier} "${n.label}"',
+  ];
+}
+
+List<String> _tags(String slug) => [
+  for (var i = 0; i < tags.length; i++) 'v06-$slug-tag-${i + 1} "${tags[i]}"',
+];
+
+List<String> _table() {
+  const headers = ['Item', 'Qty', 'Price', 'Total'];
+  const rows = [
+    ['Apples', '3', '0.50', '1.50'],
+    ['Pears', '2', '0.75', '1.50'],
+  ];
+  return [
+    for (var c = 0; c < 4; c++)
+      'v06-good-scrolling-table-h${c + 1} "${headers[c]}"',
+    for (var r = 0; r < 2; r++)
+      for (var c = 0; c < 4; c++)
+        'v06-good-scrolling-table-r${r + 1}c${c + 1} "${rows[r][c]}"',
+  ];
+}
+
+/// The destinations as the bar and the rail name them: the label and its
+/// place, the same in both.
+List<String> _destinations() => [
+  for (var i = 0; i < pages.length; i++) '"${pages[i].$1}\nTab ${i + 1} of 3"',
+];
+
+/// What each example exposes after its "Example" heading at 320 by 640.
+final _expectedNodes = <String, List<String>>{
+  'good-wrap': _tags('good-wrap'),
+  'bad-scroll-row': _tags('bad-scroll-row'),
+  'good-expanded': ['v06-good-expanded-line "$shippingLine"'],
+  'bad-fixed-width': ['v06-bad-fixed-width-line "$shippingLine"'],
+  'good-scrolling-table': _table(),
+  'good-navigation-by-width': [
+    'v06-good-navigation-by-width-page "${pages[0].$3}"',
+    ..._destinations(),
+  ],
+  'bad-extended-rail': [
+    ..._destinations(),
+    'v06-bad-extended-rail-page "${pages[0].$3}"',
+  ],
+  'good-text-spacing': ['v06-good-text-spacing-paragraph "$deliveryParagraph"'],
+  'bad-fixed-height': ['v06-bad-fixed-height-paragraph "$deliveryParagraph"'],
+};
+
+/// The distinct tops of the tags of [slug]: one per row they are laid out in.
+Set<double> _tagRows(WidgetTester tester, String slug) => {
+  for (var i = 0; i < tags.length; i++)
+    tester.getTopLeft(byId('v06-$slug-tag-${i + 1}')).dy,
+};
+
+void main() {
+  test('the technique has the examples named in the spec', () {
+    expect(v06ReflowAdaptiveLayout.examples.map((e) => e.slug), [
+      ..._good,
+      ..._bad,
+    ]);
+    expect(_good, [
+      for (final e in v06ReflowAdaptiveLayout.examples)
+        if (e.kind == ExampleKind.good) e.slug,
+    ]);
+    expect(
+      v06ReflowAdaptiveLayout.examples.where((e) => e.isCustomSolution),
+      isEmpty,
+      reason: 'no good example is a custom solution',
+    );
+    expect(v06ReflowAdaptiveLayout.wcag.map((c) => c.number), [
+      '1.4.10',
+      '1.4.12',
+    ]);
+  });
+
+  group('good examples', () {
+    for (final slug in _good) {
+      for (final brightness in Brightness.values) {
+        testWidgets('$slug meets the guidelines (${brightness.name})', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug, brightness: brightness);
+          expect(
+            Theme.of(tester.element(_example(tester, slug))).brightness,
+            brightness,
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          handle.dispose();
+        });
+      }
+
+      // At 200% text on a phone: nothing overflows, nothing is cut, and
+      // nothing runs past the screen but inside a sideways scroll view of
+      // its own (the table, which 1.4.10 excepts).
+      testWidgets(
+        '$slug: at 200% text on a phone nothing overflows and no text is cut short',
+        (tester) async {
+          final errors = await _open(tester, slug, textScale: 2);
+          expect(
+            MediaQuery.textScalerOf(tester.element(_example(tester, slug)))
+                .scale(14),
+            28,
+          );
+          final m = _measure(tester, slug, errors);
+          expect(m.overflows, isEmpty, reason: '$m');
+          expect(m.pastEdge, isEmpty, reason: '$m');
+          expect(m.cut, isEmpty, reason: '$m');
+          if (slug != 'good-scrolling-table') {
+            expect(m.sideways, isEmpty, reason: '$m');
+          }
+        },
+      );
+    }
+  });
+
+  group('what each example exposes', () {
+    for (final slug in [..._good, ..._bad]) {
+      testWidgets('$slug: its nodes after the Example heading, in order', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await _open(tester, slug);
+        expect(_nodes(tester), _expectedNodes[slug]);
+        handle.dispose();
+      });
+    }
+
+    testWidgets(
+      'good-scrolling-table is a table: a table, its rows, headers and cells',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _open(tester, 'good-scrolling-table');
+        final roles = semanticsNodes(tester).map((n) => n.role).toList();
+        expect(roles.where((r) => r == SemanticsRole.table), hasLength(1));
+        expect(roles.where((r) => r == SemanticsRole.row), hasLength(3));
+        expect(
+          roles.where((r) => r == SemanticsRole.columnHeader),
+          hasLength(4),
+        );
+        expect(roles.where((r) => r == SemanticsRole.cell), hasLength(8));
+        handle.dispose();
+      },
+    );
+  });
+
+  group('1.4.10 at 320 by 640, with 1280 by 800 as the control', () {
+    testWidgets(
+      'good-wrap: every tag on the screen, in more rows when narrow than wide',
+      (tester) async {
+        var m = _measure(tester, 'good-wrap', await _open(tester, 'good-wrap'));
+        expect(m.clean, isTrue, reason: '$m');
+        final narrowRows = _tagRows(tester, 'good-wrap').length;
+        expect(narrowRows, greaterThan(1));
+        m = _measure(
+          tester,
+          'good-wrap',
+          await _open(tester, 'good-wrap', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+        // The test font draws each letter as a square, wider than the
+        // platforms' fonts, so the wide screen may still need two rows.
+        expect(_tagRows(tester, 'good-wrap').length, lessThan(narrowRows));
+      },
+    );
+
+    testWidgets(
+      'bad-scroll-row: the tags scroll sideways when narrow; not when wide',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'bad-scroll-row',
+          await _open(tester, 'bad-scroll-row'),
+        );
+        expect(m.sideways, hasLength(1), reason: '$m');
+        expect(m.overflows, isEmpty, reason: '$m');
+        expect(
+          m.pastEdge,
+          isEmpty,
+          reason: 'past the edge only inside its scroll view: $m',
+        );
+        expect(m.cut, isEmpty, reason: '$m');
+        expect(_tagRows(tester, 'bad-scroll-row'), hasLength(1));
+        // The last tag is past the screen's edge until the row is scrolled.
+        final last = byId('v06-bad-scroll-row-tag-5');
+        expect(tester.getTopRight(last).dx, greaterThan(320));
+        final row = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(BadScrollRow),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.drag(
+          find.byType(TagLabel).first,
+          Offset(-(row.position.maxScrollExtent + 100), 0),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getTopRight(last).dx, lessThanOrEqualTo(320));
+        // And the page scrolls down: two directions.
+        final page = tester.state<ScrollableState>(
+          find
+              .ancestor(
+                of: find.byType(BadScrollRow),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(page.position.axis, Axis.vertical);
+        m = _measure(
+          tester,
+          'bad-scroll-row',
+          await _open(tester, 'bad-scroll-row', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: 'wide, nothing to scroll: $m');
+      },
+    );
+
+    testWidgets(
+      'good-expanded: the line wraps on the screen; one line when wide',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'good-expanded',
+          await _open(tester, 'good-expanded'),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+        expect(
+          _paragraph(tester, 'v06-good-expanded-line')
+              .getBoxesForSelection(
+                TextSelection(baseOffset: 0, extentOffset: shippingLine.length),
+              )
+              .map((b) => b.top)
+              .toSet()
+              .length,
+          greaterThan(1),
+        );
+        m = _measure(
+          tester,
+          'good-expanded',
+          await _open(tester, 'good-expanded', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+      },
+    );
+
+    testWidgets(
+      'bad-fixed-width: the line overflows past the edge when narrow; not when wide',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'bad-fixed-width',
+          await _open(tester, 'bad-fixed-width'),
+        );
+        expect(m.overflows, [
+          contains('A RenderFlex overflowed'),
+        ], reason: '$m');
+        expect(m.pastEdge, [shippingLine], reason: '$m');
+        expect(m.sideways, isEmpty, reason: '$m');
+        expect(_paragraph(tester, 'v06-bad-fixed-width-line').size.width, 400);
+        m = _measure(
+          tester,
+          'bad-fixed-width',
+          await _open(tester, 'bad-fixed-width', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+      },
+    );
+
+    testWidgets(
+      'good-scrolling-table: only the table scrolls sideways, and only when narrow',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'good-scrolling-table',
+          await _open(tester, 'good-scrolling-table'),
+        );
+        expect(m.sideways, hasLength(1), reason: '$m');
+        expect(m.overflows, isEmpty, reason: '$m');
+        expect(m.pastEdge, isEmpty, reason: '$m');
+        expect(m.cut, isEmpty, reason: '$m');
+        final scroller = tester.widget<SingleChildScrollView>(
+          find
+              .ancestor(
+                of: find.byType(DataTable),
+                matching: find.byType(SingleChildScrollView),
+              )
+              .first,
+        );
+        expect(
+          scroller.scrollDirection,
+          Axis.horizontal,
+          reason: 'the table\'s own scroll view',
+        );
+        m = _measure(
+          tester,
+          'good-scrolling-table',
+          await _open(tester, 'good-scrolling-table', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+      },
+    );
+
+    testWidgets(
+      'good-navigation-by-width: a bar when narrow, a rail when wide, nothing cut',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'good-navigation-by-width',
+          await _open(tester, 'good-navigation-by-width'),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+        m = _measure(
+          tester,
+          'good-navigation-by-width',
+          await _open(tester, 'good-navigation-by-width', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+      },
+    );
+
+    for (final size in [_narrow, _wide]) {
+      testWidgets(
+        'good-navigation-by-width at $size: each destination selects its page, by tap and '
+        'by keyboard',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, 'good-navigation-by-width', size: size);
+          final page = byId('v06-good-navigation-by-width-page');
+          String shown() => tester
+              .widget<Text>(
+                find.descendant(of: page, matching: find.byType(Text)),
+              )
+              .data!;
+          bool selected(String label) =>
+              tester
+                  .getSemantics(find.text(label))
+                  .getSemanticsData()
+                  .flagsCollection
+                  .isSelected ==
+              Tristate.isTrue;
+          expect(shown(), pages[0].$3);
+          expect(selected('Home'), isTrue);
+          await tester.tap(find.text('Search'));
+          await tester.pumpAndSettle();
+          expect(shown(), pages[1].$3);
+          expect(selected('Search'), isTrue);
+          expect(selected('Home'), isFalse);
+          // Keyboard: Tab to Profile, Enter selects it.
+          var reached = false;
+          for (var i = 0; i < 10 && !reached; i++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.pump();
+            reached =
+                tester
+                    .getSemantics(find.text('Profile'))
+                    .getSemanticsData()
+                    .flagsCollection
+                    .isFocused ==
+                Tristate.isTrue;
+          }
+          expect(reached, isTrue, reason: 'Tab reaches Profile');
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+          expect(shown(), pages[2].$3);
+          expect(selected('Profile'), isTrue);
+          handle.dispose();
+        },
+      );
+    }
+
+    testWidgets(
+      'bad-extended-rail: the page is cut when narrow; not when wide',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'bad-extended-rail',
+          await _open(tester, 'bad-extended-rail'),
+        );
+        expect(m.cut, [pages[0].$3], reason: '$m');
+        expect(m.overflows, isEmpty, reason: '$m');
+        expect(m.pastEdge, isEmpty, reason: '$m');
+        expect(m.sideways, isEmpty, reason: '$m');
+        expect(
+          tester.getSize(find.byType(NavigationRail)).width,
+          256,
+          reason: 'extended',
+        );
+        expect(
+          _paragraph(tester, 'v06-bad-extended-rail-page').size.width,
+          lessThan(48),
+        );
+        m = _measure(
+          tester,
+          'bad-extended-rail',
+          await _open(tester, 'bad-extended-rail', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: '$m');
+      },
+    );
+
+    // The text spacing examples are not about width: at 320 by 640 their
+    // reflow is clean but for bad-fixed-height, whose two lines in the
+    // platforms' fonts are five in the test font (a square per letter), so
+    // its box is too small there even without spacing (section 6).
+    testWidgets('good-text-spacing: clean at 320 and wide', (tester) async {
+      var m = _measure(
+        tester,
+        'good-text-spacing',
+        await _open(tester, 'good-text-spacing'),
+      );
+      expect(m.clean, isTrue, reason: '$m');
+      m = _measure(
+        tester,
+        'good-text-spacing',
+        await _open(tester, 'good-text-spacing', size: _wide),
+      );
+      expect(m.clean, isTrue, reason: '$m');
+    });
+  });
+
+  group('1.4.12, the spacing as the web gives it', () {
+    for (final size in [_narrow, _wide]) {
+      testWidgets(
+        'good-text-spacing at $size: laid out with the spacing, taller, nothing cut',
+        (tester) async {
+          await _open(tester, 'good-text-spacing', size: size);
+          var p = _paragraph(tester, 'v06-good-text-spacing-paragraph');
+          final plain = p.size.height;
+          final s0 = _style(p);
+          expect(
+            [s0.letterSpacing, s0.wordSpacing],
+            isNot([1.92, 2.56]),
+            reason: 'the control',
+          );
+          final m = _measure(
+            tester,
+            'good-text-spacing',
+            await _open(tester, 'good-text-spacing', size: size, spacing: true),
+          );
+          p = _paragraph(tester, 'v06-good-text-spacing-paragraph');
+          final s = _style(p);
+          expect(
+            [s.height, s.letterSpacing, s.wordSpacing],
+            [1.5, 1.92, 2.56],
+            reason: 'the witness',
+          );
+          expect(p.size.height, greaterThan(plain), reason: 'it grew');
+          expect(m.clean, isTrue, reason: '$m');
+        },
+      );
+    }
+
+    testWidgets(
+      'bad-fixed-height: whole without the spacing, cut with it (wide: the test font)',
+      (tester) async {
+        var m = _measure(
+          tester,
+          'bad-fixed-height',
+          await _open(tester, 'bad-fixed-height', size: _wide),
+        );
+        expect(m.clean, isTrue, reason: 'the control: no spacing: $m');
+        var p = _paragraph(tester, 'v06-bad-fixed-height-paragraph');
+        expect(p.size.height, lessThanOrEqualTo(fixedParagraphHeight));
+        m = _measure(
+          tester,
+          'bad-fixed-height',
+          await _open(tester, 'bad-fixed-height', size: _wide, spacing: true),
+        );
+        p = _paragraph(tester, 'v06-bad-fixed-height-paragraph');
+        final s = _style(p);
+        expect(
+          [s.height, s.letterSpacing, s.wordSpacing],
+          [1.5, 1.92, 2.56],
+          reason: 'the witness',
+        );
+        expect(m.cut, [deliveryParagraph], reason: '$m');
+        expect(p.size.height, fixedParagraphHeight);
+      },
+    );
+
+    testWidgets(
+      'paragraph spacing reaches MediaQuery and no Text applies it (FL-560)',
+      (tester) async {
+        // With the paragraph spacing at 32 and with none, the rest of the
+        // spacing the same: MediaQuery has the value (the witness), and the
+        // paragraph is laid out the same height, with nothing after it.
+        final heights = <double>[];
+        for (final paragraph in [null, 32.0]) {
+          await _open(
+            tester,
+            'good-text-spacing',
+            spacing: true,
+            paragraphSpacing: paragraph,
+          );
+          final context = tester.element(_example(tester, 'good-text-spacing'));
+          expect(
+            MediaQuery.maybeParagraphSpacingOverrideOf(context),
+            paragraph,
+          );
+          heights.add(
+            tester.getSize(_example(tester, 'good-text-spacing')).height,
+          );
+          expect(
+            tester.getSize(byId('v06-good-text-spacing-paragraph')).height,
+            heights.last,
+          );
+        }
+        expect(heights[1], heights[0], reason: 'no space after the paragraph');
+      },
+    );
+  });
+}

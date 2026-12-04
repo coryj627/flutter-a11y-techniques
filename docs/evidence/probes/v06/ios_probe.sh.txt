@@ -1,0 +1,51 @@
+#!/bin/sh
+# V06 probe on iOS, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v06/ios_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build ios --simulator --debug -t lib/probe.dart`.
+# $1: output folder.
+#
+# On the shared iPhone 17 simulator, and then on an iPhone SE (3rd
+# generation) simulator made for the probe, booted, and shut down and
+# deleted afterwards (the narrowest iPhone this Xcode offers for iOS 27.2,
+# 375 points): for each fixture of lib/probe.dart (IDS), launches the probe
+# with PROBE_ID set (`SIMCTL_CHILD_PROBE_ID`), waits 5 s, takes a
+# screenshot, and reads the probe's own line from its file in the app's
+# temporary folder. The shared simulator's devices are listed before and
+# after.
+BUNDLE=dev.fluttera11y.flutterA11yTechniques
+APP=${PROBE_APP:-build/ios/iphonesimulator/Runner.app}
+OUT=$1
+mkdir -p "$OUT"
+echo "== $(date -u +%FT%TZ) devices before"
+xcrun simctl list devices | grep -E "Booted|probe-v06"
+run() {
+  udid=$1
+  label=$2
+  xcrun simctl install "$udid" "$APP" || return 1
+  C=$(xcrun simctl get_app_container "$udid" $BUNDLE data)
+  echo "== $label ($udid)"
+  for id in $IDS; do
+    rm -f "$C/tmp/v06probe.txt"
+    SIMCTL_CHILD_PROBE_ID=$id xcrun simctl launch --terminate-running-process "$udid" $BUNDLE >/dev/null
+    sleep 5
+    xcrun simctl io "$udid" screenshot "$OUT/ios-$label-$id.png" >/dev/null 2>&1
+    echo "-- ios $label $id $(date -u +%T)"
+    tail -1 "$C/tmp/v06probe.txt" 2>/dev/null | sed "s/^V06PROBE /[ios $label] V06PROBE /"
+  done
+  xcrun simctl terminate "$udid" $BUNDLE 2>/dev/null
+}
+BOOTED=$(xcrun simctl list devices booted | grep -E "iPhone 17 \(" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+run "$BOOTED" iphone17
+SE=$(xcrun simctl create probe-v06-se "iPhone SE (3rd generation)" com.apple.CoreSimulator.SimRuntime.iOS-27-2 2>&1)
+echo "== created: $SE"
+case "$SE" in
+  *-*-*-*-*)
+    xcrun simctl boot "$SE" && xcrun simctl bootstatus "$SE" -b >/dev/null 2>&1
+    run "$SE" se
+    xcrun simctl shutdown "$SE"
+    xcrun simctl delete "$SE"
+    ;;
+esac
+echo "== $(date -u +%FT%TZ) devices after"
+xcrun simctl list devices | grep -E "Booted|probe-v06"
+exit 0
