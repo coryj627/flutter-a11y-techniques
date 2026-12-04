@@ -119,11 +119,14 @@ private fun v09Commonest(s: V09Shot, r: Rect): Int {
 private fun v09Changes(prints: List<Long>) = prints.zipWithNext().count { (a, b) -> a != b }
 
 /**
- * Whether [prints] show motion: at least four different fingerprints, and
+ * Whether [prints] show motion: at least three different fingerprints, and
  * at least half of the steps a change. A light that blinks is the same at
- * its two ends, so different fingerprints alone are not asked to be many.
+ * its two ends, and the fast light's cycle (250 ms) is close to the
+ * screenshots' spacing, so that ten screenshots of it gave only three
+ * different prints in a Chromium run (2026-12-04): different fingerprints
+ * alone are not asked to be many.
  */
-private fun v09Moves(prints: List<Long>) = prints.toSet().size >= 4 && v09Changes(prints) * 2 >= prints.size - 1
+private fun v09Moves(prints: List<Long>) = prints.toSet().size >= 3 && v09Changes(prints) * 2 >= prints.size - 1
 
 private fun v09Hex(c: Int) = String.format("#%06X", c and 0xFFFFFF)
 
@@ -338,12 +341,14 @@ class V09ReducedMotionTest : TechniqueTest("V09") {
             val px = base.copyOf().also { it[y * w + x] = 0x000000 }
             assertEquals("($x, $y) is outside", v09Fingerprint(a, r), v09Fingerprint(V09Shot(w, h, px), r))
         }
-        // Moves: four different and half the steps changes; still, and a
+        // Moves: three different and half the steps changes; still, and a
         // light that only alternates between two, are not.
         assertTrue(v09Moves(listOf(1L, 2, 3, 4, 5, 6, 7, 8, 9, 10)))
         assertTrue(v09Moves(listOf(1L, 2, 3, 4, 1, 2, 3, 4, 1, 2)))
         assertTrue("still", !v09Moves(List(10) { 7L }))
         assertTrue("two states", !v09Moves(listOf(1L, 2, 1, 2, 1, 2, 1, 2, 1, 2)))
+        assertTrue("three prints, eight changes: the fast light aliased", v09Moves(listOf(1L, 2, 3, 1, 2, 1, 3, 2, 1, 1)))
+        assertTrue("three prints, four changes", !v09Moves(listOf(1L, 2, 3, 3, 3, 3, 3, 3, 2, 1)))
         assertTrue("one jump", !v09Moves(listOf(1L, 1, 1, 1, 1, 2, 3, 4, 4, 4)))
         assertEquals(0, v09Changes(List(5) { 3L }))
         assertEquals(4, v09Changes(listOf(1L, 2, 1, 2, 1)))

@@ -317,10 +317,13 @@ final class V09ReducedMotionUITests: XCTestCase, TechniqueUITest {
   /// How many fingerprints differ from the one before.
   static func changes(_ prints: [Int]) -> Int { zip(prints, prints.dropFirst()).filter { $0 != $1 }.count }
 
-  /// Motion: at least four different fingerprints, and at least half of
-  /// the steps a change. A blinking light is the same at its two ends, so
-  /// different fingerprints alone are not asked to be many.
-  static func moves(_ prints: [Int]) -> Bool { Set(prints).count >= 4 && changes(prints) * 2 >= prints.count - 1 }
+  /// Motion: at least three different fingerprints, and at least half of
+  /// the steps a change. A blinking light is the same at its two ends, and
+  /// the fast light's cycle (250 ms) is close to the screenshots' spacing,
+  /// so that ten screenshots of it gave only three different prints in a
+  /// Chromium run (V09's evidence run of 2026-12-04): different
+  /// fingerprints alone are not asked to be many.
+  static func moves(_ prints: [Int]) -> Bool { Set(prints).count >= 3 && changes(prints) * 2 >= prints.count - 1 }
 
   /// The gaps between screenshots, in microseconds, used in turn:
   /// irregular, so that no cycle can line up with them and look still.
@@ -411,6 +414,8 @@ final class V09ReducedMotionUITests: XCTestCase, TechniqueUITest {
     XCTAssertTrue(Self.moves([1, 2, 3, 4, 1, 2, 3, 4, 1, 2]))
     XCTAssertFalse(Self.moves(Array(repeating: 7, count: 10)), "still")
     XCTAssertFalse(Self.moves([1, 2, 1, 2, 1, 2, 1, 2, 1, 2]), "two states")
+    XCTAssertTrue(Self.moves([1, 2, 3, 1, 2, 1, 3, 2, 1, 1]), "three prints, eight changes: the fast light aliased")
+    XCTAssertFalse(Self.moves([1, 2, 3, 3, 3, 3, 3, 3, 2, 1]), "three prints, four changes")
     XCTAssertFalse(Self.moves([1, 1, 1, 1, 1, 2, 3, 4, 4, 4]), "one jump")
     XCTAssertEqual(Self.changes([3, 3, 3]), 0)
     XCTAssertEqual(Self.changes([1, 2, 1, 2, 1]), 4)

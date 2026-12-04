@@ -199,11 +199,14 @@ const hex = (c) => `#${c.toString(16).padStart(6, '0').toUpperCase()}`;
 const changes = (prints) => prints.slice(1).filter((p, i) => p !== prints[i]).length;
 
 /**
- * Motion: at least four different fingerprints, and at least half of the
- * steps a change. A blinking light is the same at its two ends, so different
- * fingerprints alone are not asked to be many.
+ * Motion: at least three different fingerprints, and at least half of the
+ * steps a change. A blinking light is the same at its two ends, and the fast
+ * light's cycle (250 ms) is close to the screenshots' spacing, so that ten
+ * screenshots of it gave only three different prints in a Chromium run
+ * (V09's evidence run of 2026-12-04): different fingerprints alone are not
+ * asked to be many.
  */
-const moves = (prints) => new Set(prints).size >= 4 && changes(prints) * 2 >= prints.length - 1;
+const moves = (prints) => new Set(prints).size >= 3 && changes(prints) * 2 >= prints.length - 1;
 
 /** The gaps between screenshots, in milliseconds, used in turn: irregular, so that no cycle lines up with them. */
 const GAPS = [170, 230, 150, 210, 190, 260, 140, 200, 180, 240];
@@ -265,6 +268,8 @@ test.describe('the measures', () => {
     expect(moves(['1', '2', '3', '4', '1', '2', '3', '4', '1', '2'])).toBe(true);
     expect(moves(Array(10).fill('7')), 'still').toBe(false);
     expect(moves(['1', '2', '1', '2', '1', '2', '1', '2', '1', '2']), 'two states').toBe(false);
+    expect(moves(['1', '2', '3', '1', '2', '1', '3', '2', '1', '1']), 'three prints, eight changes: the fast light aliased').toBe(true);
+    expect(moves(['1', '2', '3', '3', '3', '3', '3', '3', '2', '1']), 'three prints, four changes').toBe(false);
     expect(moves(['1', '1', '1', '1', '1', '2', '3', '4', '4', '4']), 'one jump').toBe(false);
     expect(changes(['3', '3', '3'])).toBe(0);
     expect(changes(['1', '2', '1', '2', '1'])).toBe(4);

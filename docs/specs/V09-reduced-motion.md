@@ -212,7 +212,7 @@ Motion is judged from frames over time, never one sample.
   fingerprinted in screenshots taken at irregular gaps (170, 230, 150,
   210, 190, 260, 140, 200, 180, 240 ms, in turn), so that no cycle lines
   up with the spacing. "Moves": ten screenshots over at least two
-  seconds, at least four different fingerprints, and at least half of the
+  seconds, at least three different fingerprints, and at least half of the
   steps a change. "Still": every fingerprint the same over at least 5.5
   seconds and at least 20 screenshots, the first taken a second after the
   press or the change, so that the frame it asked for has been drawn.
@@ -354,6 +354,16 @@ screenshots over time:
   screenshot is now wide enough, and a narrow one is a control that must
   be refused), and the test that judges the web VoiceOver recording again,
   which fails until the principal records it.
+- **The whole evidence run** (`--only android,talkback,ios,voiceover-ios,web`):
+  every layer passed but the web, where besides the recording test
+  `bad-fast-flash` gave only three different prints in ten screenshots
+  (eight changes): its cycle, 250 ms, is close to the screenshots'
+  spacing. "Moves" asked for four; it now asks for three, on every layer,
+  with half the steps a change as before, and the measure's tests have the
+  aliased pattern as a case that moves and three prints with four changes
+  as one that does not. Run again whole with it, every layer passed but
+  the recording test (Android 224 s, TalkBack on its first walk, iOS 20
+  tests, iOS VoiceOver every walk complete, web 50 of 51).
 
 ## 8. What is handed on
 
