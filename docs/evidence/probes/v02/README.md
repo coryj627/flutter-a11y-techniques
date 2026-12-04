@@ -168,3 +168,11 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
 - `voiceover-ios-round1.txt`: iOS VoiceOver's first walk, which read the
   first error text ("Enter an email address") twice, 81 characters; the
   error became "Not valid".
+- `voiceover-web-round6-fail.md.txt`: the principal's sixth web VoiceOver
+  recording, 2026-12-04, which failed one WebKit walk
+  (`bad-no-contrast-variant`): the end witness's move forward read "" at
+  2608, 0, 3360, 1780, a place on the screen outside the browser's page
+  (the walk's own stops are near 1044, 332), so VoiceOver's cursor had left
+  the page and the judge failed the walk. It is not a reading of the
+  example; the seventh recording, on the same commit, passed all 10 walks
+  with no retry and is the one committed.
