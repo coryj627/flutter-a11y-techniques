@@ -113,6 +113,21 @@ internal class V05Shot(val width: Int, val height: Int, private val px: IntArray
     }
 
     /**
+     * This screenshot with the rows [from] until [to] inside [box] painted
+     * [colour]: a line of ink there taken away, or the part of it in those
+     * rows. Refuses rows outside the box, or none.
+     */
+    fun erased(box: Rect, from: Int, to: Int, colour: Int): V05Shot {
+        val r = check(box)
+        if (from < r.top || to > r.bottom || from >= to) {
+            throw IndexOutOfBoundsException("rows $from until $to are not inside ${r.top} until ${r.bottom}")
+        }
+        val out = px.copyOf()
+        for (y in from until to) for (x in r.left until r.right) out[y * width + x] = colour or (0xFF shl 24)
+        return V05Shot(width, height, out)
+    }
+
+    /**
      * [r], checked to hold at least one pixel and to lie wholly inside the
      * screenshot: an empty or inverted box, or one clipped by any edge, is
      * refused.
@@ -130,10 +145,87 @@ internal class V05Shot(val width: Int, val height: Int, private val px: IntArray
  * ink width, leftmost to rightmost pixel; [width] is the widths added up, a
  * text's whole length of ink however it wraps.
  */
-internal class V05Ink(val runs: List<Int>, val widths: List<Int> = runs.map { 0 }) {
+internal class V05Ink(
+    val runs: List<Int>,
+    val widths: List<Int> = runs.map { 0 },
+    /** Each run's first row in the screenshot. */
+    val tops: List<Int> = runs.map { 0 },
+    /** The page's colour, the commonest in the box. */
+    val page: Int = 0,
+) {
     val tallest get() = runs.maxOrNull() ?: 0
     val width get() = widths.sum()
+
+    /** The screenshot and the box this was read from, for [whole]'s controls. */
+    var shot: V05Shot? = null
+    var box: Rect? = null
+
     override fun toString() = "runs $runs, widths $widths"
+}
+
+/**
+ * A text, or a tile's title or subtitle, to be found whole in a capture:
+ * its tallest run [h0] and its ink width [w0] where it is one line, the
+ * scale it is drawn at now, from [lo] to [hi] (one value but for a text of
+ * two font sizes on the platform's curve), and how low a line of it may be,
+ * a part of [h0] times the scale: [minLine], and [lastMin] for its last
+ * line.
+ */
+internal data class V05Part(
+    val name: String,
+    val h0: Int,
+    val w0: Int,
+    val lo: Double,
+    val hi: Double = lo,
+    val minLine: Double = 0.65,
+    val lastMin: Double = minLine,
+)
+
+/**
+ * Whether [now] holds each of [parts] whole, in order: the runs split
+ * among the parts, one run or more each, so that each part's widths add up
+ * to 0.88 to 1.1 times its w0 times its scale and each of its runs is at
+ * least minLine (its last lastMin) and at most 1.15 times its h0 times its
+ * scale. A line lost takes its width with it (a word or more, an eighth of
+ * the text or more here); a line cut takes its height (the lowest whole
+ * line here, one without a descender, is about 0.8 of h0; good-rich's line
+ * of its smaller span alone about 0.5). Null if some split holds, else
+ * what the last split tried lacked. The web's whole() and iOS's tileWhole
+ * are the same check.
+ */
+internal fun whole(now: V05Ink, parts: List<V05Part>): String? {
+    val n = now.runs.size
+    val splits = mutableListOf<List<IntRange>>()
+    fun split(from: Int, i: Int, acc: List<IntRange>) {
+        if (i == parts.size - 1) {
+            if (from < n) splits.add(acc + listOf(from until n))
+            return
+        }
+        for (to in from + 1 until n) split(to, i + 1, acc + listOf(from until to))
+    }
+    split(0, 0, emptyList())
+    if (splits.isEmpty()) return "$n runs for ${parts.size} parts: $now"
+    var why = ""
+    for (groups in splits) {
+        val wrong = groups.mapIndexedNotNull { i, g ->
+            val p = parts[i]
+            val width = g.sumOf { now.widths[it] }
+            if (width < 0.88 * p.lo * p.w0 || width > 1.1 * p.hi * p.w0) {
+                return@mapIndexedNotNull "${p.name}: ink $width wide against ${p.w0} at one line times ${p.lo}..${p.hi}"
+            }
+            for (k in g) {
+                val least = (if (k == g.last) p.lastMin else p.minLine) * p.lo * p.h0
+                if (now.runs[k] < least || now.runs[k] > 1.15 * p.hi * p.h0) {
+                    return@mapIndexedNotNull "${p.name}: a line ${now.runs[k]} high against ${p.h0} at one line " +
+                        "times ${p.lo}..${p.hi} (at least $least)"
+                }
+            }
+            null
+        }
+        if (wrong.isEmpty()) return null
+        why = wrong.joinToString("; ") + " ($now)"
+    }
+    return why
 }
 
 /** The ink in [box] of [s]; see the header. */
@@ -170,7 +262,13 @@ internal fun inkOf(s: V05Shot, box: Rect): V05Ink {
         runs.add(last - start + 1)
         widths.add(right - left + 1)
     }
-    return V05Ink(runs, widths)
+    val tops = mutableListOf<Int>()
+    var prev = -1
+    for ((y, _, _) in rows) {
+        if (prev < 0 || y - prev > 4) tops.add(y)
+        prev = y
+    }
+    return V05Ink(runs, widths, tops, page)
 }
 
 @RunWith(AndroidJUnit4::class)
@@ -365,17 +463,29 @@ class V05TextScalingTest : TechniqueTest("V05") {
             Thread.sleep(400)
             val s = shot()
             val r = boundsOf(node(id))
-            if (r.top < 0 || r.bottom > s.height || r.isEmpty) {
-                // Partly below the view: scrolled into it, and read again.
-                // A rectangle outside the screenshot is never sampled.
-                all().firstOrNull { it.isScrollable }?.performAction(
-                    if (r.bottom > s.height) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
-                    else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
-                )
+            // A node's bounds are cut to the scrolling view's: a text that
+            // runs past its edge reports only the part inside it, and its
+            // ink would be short. One that meets an edge the view can
+            // scroll past is scrolled a quarter of the screen, and read
+            // again; so is one partly outside the screenshot, which is
+            // never sampled.
+            val view = all().firstOrNull { it.isScrollable }
+            val vp = view?.let { boundsOf(it) }
+            fun can(action: AccessibilityNodeInfo.AccessibilityAction) = view?.actionList?.contains(action) == true
+            val below = r.bottom > s.height || (vp != null && r.bottom >= vp.bottom - 1 &&
+                can(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD))
+            val above = r.top < 0 || (vp != null && r.top <= vp.top + 1 &&
+                can(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD))
+            if (r.isEmpty || below || above) {
+                val x = s.width / 2
+                val quarter = s.height / 4
+                if (below || r.isEmpty) device.swipe(x, s.height / 2 + quarter / 2, x, s.height / 2 - quarter / 2, 20)
+                else device.swipe(x, s.height / 2 - quarter / 2, x, s.height / 2 + quarter / 2, 20)
+                Log.i(TAG, "android $id: bounds $r against the view's $vp; scrolled")
                 now = null
                 false
             } else {
-                now = inkOf(s, r)
+                now = inkOf(s, r).also { it.shot = s; it.box = r }
                 now!!.runs == before && now!!.runs.isNotEmpty()
             }
         }
@@ -415,7 +525,35 @@ class V05TextScalingTest : TechniqueTest("V05") {
         // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
         val px = IntArray(84) { 0xFFFFFF }
         for (y in listOf(1, 2, 3, 9, 10, 11, 12)) px[y * 6 + 2] = 0
-        assertEquals(listOf(3, 4), inkOf(V05Shot(6, 14, px), Rect(0, 0, 6, 14)).runs)
+        val two = V05Shot(6, 14, px)
+        val all = Rect(0, 0, 6, 14)
+        val ink = inkOf(two, all)
+        assertEquals(listOf(listOf(3, 4), listOf(1, 9), listOf(1, 1)), listOf(ink.runs, ink.tops, ink.widths))
+        // A line taken away, and the lower half of one, through the same
+        // measure; rows outside the box, or none, are refused.
+        assertEquals(listOf(3), inkOf(two.erased(all, 9, 13, ink.page), all).runs)
+        assertEquals(listOf(3, 2), inkOf(two.erased(all, 11, 13, ink.page), all).runs)
+        for ((from, to) in listOf(12 to 15, -1 to 2, 3 to 3)) {
+            assertThrows("$from until $to", IndexOutOfBoundsException::class.java) { two.erased(all, from, to, ink.page) }
+        }
+    }
+
+    /** The whole check on made-up inks, as the web's and iOS's. */
+    @Test
+    fun theWholeCheckRefusesALostOrCutLine() {
+        val title = V05Part("title", 12, 112, 1.7)
+        val subtitle = V05Part("subtitle", 13, 183, 2.0)
+        val tile = V05Ink(listOf(22, 23, 18), listOf(195, 234, 140))
+        assertEquals(null, whole(tile, listOf(title, subtitle)))
+        for ((what, ink) in listOf(
+            "no subtitle" to V05Ink(listOf(22), listOf(195)),
+            "the subtitle's last line lost" to V05Ink(listOf(22, 23), listOf(195, 234)),
+            "the subtitle's last line cut to half" to V05Ink(listOf(22, 23, 9), listOf(195, 234, 140)),
+            "the title lost" to V05Ink(listOf(23, 18), listOf(234, 140)),
+            "the title cut to half" to V05Ink(listOf(11, 23, 18), listOf(195, 234, 140)),
+        )) {
+            assertTrue(what, whole(ink, listOf(title, subtitle)) != null)
+        }
     }
 
     /**
@@ -506,6 +644,33 @@ class V05TextScalingTest : TechniqueTest("V05") {
     private fun ratio(v: Pair<V05Ink, V05Ink>) = v.second.tallest.toDouble() / v.first.tallest
 
     /**
+     * Asserts [now] whole for [parts], and, as its negative controls, not
+     * whole with each of its lines in turn painted out, or its lower half
+     * painted out, in the same screenshot, through the same measure.
+     */
+    private fun assertWholeAndControls(what: String, now: V05Ink, parts: List<V05Part>) {
+        assertEquals("$what: whole", null, whole(now, parts))
+        val s = now.shot!!
+        val box = now.box!!
+        for (i in now.runs.indices) {
+            val top = now.tops[i]
+            val h = now.runs[i]
+            for ((how, from) in listOf("taken away" to top, "cut to its upper half" to top + (h + 1) / 2)) {
+                val cut = inkOf(s.erased(box, from, top + h, now.page), box)
+                val why = whole(cut, parts)
+                Log.i(TAG, "android whole $what, line ${i + 1} $how: ${why ?: "passed"}")
+                assertTrue("$what, line ${i + 1} $how, must not be whole: $cut", why != null)
+            }
+        }
+    }
+
+    /** The part of a text whose ink was [base] where it was one line, at [lo] to [hi]. */
+    private fun onePart(name: String, base: V05Ink, lo: Double, hi: Double = lo, minLine: Double = 0.65, lastMin: Double = minLine): List<V05Part> {
+        assertEquals("$name: one line to measure against: $base", 1, base.runs.size)
+        return listOf(V05Part(name, base.runs[0], base.widths[0], lo, hi, minLine, lastMin))
+    }
+
+    /**
      * That a text grew by [r], within 8% below and 10% above [t], what the
      * platform scales its font size to. Heights are tens of pixels at 160
      * dpi, so a pixel is up to 8%. Below is bad-clamped's 1.3; above, a
@@ -527,6 +692,8 @@ class V05TextScalingTest : TechniqueTest("V05") {
         follows("title", ratio(title), t)
         follows("detail", ratio(detail), d)
         assertTrue("the detail wraps: $detail", detail.second.runs.size >= 2)
+        assertWholeAndControls("good-material title", title.second, onePart("title", title.first, t))
+        assertWholeAndControls("good-material detail", detail.second, onePart("detail", detail.first, d))
     }
 
     @Test
@@ -540,6 +707,13 @@ class V05TextScalingTest : TechniqueTest("V05") {
         // ink in all leaves each at most five, half the title's limit or
         // less (the spec, section 5, Decisions).
         assertTrue("at most six lines in all at 2.0: $at2", at2.runs.size <= 6)
+        // The title is 17 and the subtitle 12 (CupertinoListTile's own sizes).
+        assertEquals("one line each at 1.0 to measure against: $at1", 2, at1.runs.size)
+        val parts = listOf(
+            V05Part("title", at1.runs[0], at1.widths[0], t),
+            V05Part("subtitle", at1.runs[1], at1.widths[1], platformScale(12f, 2f)),
+        )
+        assertWholeAndControls("good-cupertino tile", at2, parts)
     }
 
     @Test
@@ -547,6 +721,12 @@ class V05TextScalingTest : TechniqueTest("V05") {
         val v = grown("good-rich", listOf("v05-good-rich-arrival")).values.single()
         val t = platformScale(22f, 2f)
         follows("the arrival line, 22 sp,", ratio(v), t)
+        // Two sizes: "Arrives " at 14 and "Tuesday" at 22, each on its own
+        // point of the platform's curve; a line of the smaller alone is
+        // about half the line's height, but the last holds the larger.
+        val lo = minOf(t, platformScale(14f, 2f))
+        val hi = maxOf(t, platformScale(14f, 2f))
+        assertWholeAndControls("good-rich arrival", v.second, onePart("arrival", v.first, lo, hi, minLine = 0.4, lastMin = 0.65))
     }
 
     @Test

@@ -275,6 +275,14 @@ and 2.0. Drawn at, native then 320 by 640: 0.85 and 0.87 at 0.85; 1.13 and
 2.0, against the platform's 1.625 at 1.8 and 1.75 at 2.0. Both runs passed;
 "restored: same as before".
 
+A fourth run, 14:33 to 14:42, after the second review (the logs committed
+are this run's): every good example's texts checked whole at 2.0 ("android
+whole" lines), with each line of the capture painted out in turn, or its
+lower half, as negative controls, none whole; a text that meets the
+scrolling view's edge is scrolled before it is read ("scrolled" lines; none
+in this run). Both runs: 14 tests, 13 passed, 1 skipped; "restored: same as
+before".
+
 ## Device state
 
 `device_state.sh.txt` reads every setting V05's probes and tests change:
@@ -300,7 +308,7 @@ matched it.
 | `table.py.txt` | The tables above, from the logs |
 | `device_state.sh.txt` | The device state reader; `device_state_after_pause.txt` |
 | `android_runs.sh.txt` | V05's Android suite at two sizes; `android_runs_log.txt`, `android_tests_native.txt`, `android_tests_320x640_animations_off.txt` |
-| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the run after the first review: 26 tests, 0 failures; it prints the tile check's controls at the largest size, and the body font's scale and `UIFontMetrics`' at each size) |
+| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the run after the second review: 25 tests, 0 failures; it prints each good example's whole check and its controls at both sizes, a drag where a text met the scrolling view's edge, and the body font's scale and `UIFontMetrics`' at each size) |
 | `fl550_probe.sh.txt` | Round 4, for FL-550, on the emulator and the simulator; its output is `fl550_device_log.txt` |
 | `fl550_web_log.txt` | Round 4 in Chromium and WebKit (the web probe with `-g "opened at a root font size"`, fixtures o1 to o4) |
 | `fl550_probe_test.dart.txt` | Round 4 in the widget tests: each bar with a plain `Text`, the page's scaler, and a `MediaQuery`, and the bars' own parameters, at 2.0 and 3.12, and the navigation bars' tooltips; its output is `fl550_widget_log.txt` |

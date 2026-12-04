@@ -61,6 +61,10 @@ const part = (page, slug, name) => byId(page, `v05-${slug}-${name}`);
 // --- Screenshots ---------------------------------------------------------------
 
 const PNG_COLOUR_TYPES = { 0: 'greyscale', 2: 'RGB', 3: 'palette', 4: 'greyscale with alpha', 6: 'RGBA' };
+const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+
+/** A malformed or unsupported PNG. */
+class PngError extends Error {}
 
 /**
  * The bytes per pixel of a PNG whose IHDR chunk is `ihdr`: 3 for 8-bit
@@ -68,40 +72,83 @@ const PNG_COLOUR_TYPES = { 0: 'greyscale', 2: 'RGB', 3: 'palette', 4: 'greyscale
  * it, rather than read the pixels with the wrong stride.
  */
 function pngChannels(ihdr) {
-  const [depth, colour, , , interlace] = ihdr.subarray(8, 13);
+  const [depth, colour, compression, filter, interlace] = ihdr.subarray(8, 13);
   const channels = { 2: 3, 6: 4 }[colour];
   if (!channels) {
-    throw new Error(`unsupported PNG colour type ${colour} (${PNG_COLOUR_TYPES[colour] ?? 'not a PNG colour type'}): only 2 (RGB) and 6 (RGBA) are read`);
+    throw new PngError(`unsupported PNG colour type ${colour} (${PNG_COLOUR_TYPES[colour] ?? 'not a PNG colour type'}): only 2 (RGB) and 6 (RGBA) are read`);
   }
-  if (depth !== 8) throw new Error(`unsupported PNG bit depth ${depth}: only 8 is read`);
-  if (interlace !== 0) throw new Error(`unsupported PNG interlace method ${interlace}: only 0 (none) is read`);
+  if (depth !== 8) throw new PngError(`unsupported PNG bit depth ${depth}: only 8 is read`);
+  if (compression !== 0) throw new PngError(`unsupported PNG compression method ${compression}: only 0 (deflate) is read`);
+  if (filter !== 0) throw new PngError(`unsupported PNG filter method ${filter}: only 0 (adaptive) is read`);
+  if (interlace !== 0) throw new PngError(`unsupported PNG interlace method ${interlace}: only 0 (none) is read`);
   return channels;
 }
 
-/** A PNG's pixels as 0xRRGGBB; `at` throws outside the image. */
+/**
+ * A PNG's pixels as 0xRRGGBB; `at` throws outside the image. Every byte is
+ * checked, so that a malformed file throws rather than give pixels it does
+ * not hold: the signature; each chunk whole inside the file, with its CRC;
+ * IHDR first, 13 bytes, a size of at least one pixel, and only what
+ * pngChannels reads; one run of IDAT chunks; IEND last, empty, with
+ * nothing after it; the inflated data exactly one filter byte and one row
+ * per row of the image; each filter byte 0 to 4.
+ */
 function decodePng(buffer) {
+  if (buffer.length < 8 || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) throw new PngError('not a PNG: the signature is wrong');
   let pos = 8;
   let width = 0;
   let height = 0;
   let channels = 0;
+  let ended = false;
+  let idatRun = 'before';
   const idat = [];
   while (pos < buffer.length) {
+    if (ended) throw new PngError(`${buffer.length - pos} bytes after IEND`);
+    if (pos + 12 > buffer.length) throw new PngError(`a chunk at ${pos} is cut short: ${buffer.length - pos} bytes left`);
     const length = buffer.readUInt32BE(pos);
-    const kind = buffer.toString('ascii', pos + 4, pos + 8);
+    const kind = buffer.toString('latin1', pos + 4, pos + 8);
+    if (!/^[A-Za-z]{4}$/.test(kind)) throw new PngError(`a chunk at ${pos} has no type: ${JSON.stringify(kind)}`);
+    if (pos + 12 + length > buffer.length) throw new PngError(`the ${kind} chunk at ${pos} runs ${pos + 12 + length - buffer.length} bytes past the file`);
     const body = buffer.subarray(pos + 8, pos + 8 + length);
+    const crc = buffer.readUInt32BE(pos + 8 + length);
+    if (zlib.crc32(buffer.subarray(pos + 4, pos + 8 + length)) !== crc) throw new PngError(`the ${kind} chunk at ${pos} fails its CRC`);
+    if ((pos === 8) !== (kind === 'IHDR')) throw new PngError(pos === 8 ? `the first chunk is ${kind}, not IHDR` : 'a second IHDR');
     if (kind === 'IHDR') {
+      if (length !== 13) throw new PngError(`IHDR is ${length} bytes, not 13`);
       width = body.readUInt32BE(0);
       height = body.readUInt32BE(4);
+      if (width === 0 || height === 0) throw new PngError(`the image is ${width} by ${height}`);
       channels = pngChannels(body);
-    } else if (kind === 'IDAT') idat.push(body);
+    } else if (kind === 'IDAT') {
+      if (idatRun === 'after') throw new PngError('IDAT chunks that are not one run');
+      idatRun = 'in';
+      idat.push(body);
+    } else {
+      if (idatRun === 'in') idatRun = 'after';
+      if (kind === 'IEND') {
+        if (length !== 0) throw new PngError(`IEND is ${length} bytes, not 0`);
+        ended = true;
+      } else if (kind[0] === kind[0].toUpperCase()) {
+        throw new PngError(`a critical chunk this reader does not know: ${kind}`);
+      }
+    }
     pos += 12 + length;
   }
-  if (!channels) throw new Error('the PNG has no IHDR chunk before its pixels');
-  const raw = zlib.inflateSync(Buffer.concat(idat));
+  if (!ended) throw new PngError('no IEND chunk');
+  if (!idat.length) throw new PngError('no IDAT chunk');
   const stride = width * channels;
+  let raw;
+  try {
+    raw = zlib.inflateSync(Buffer.concat(idat));
+  } catch (e) {
+    throw new PngError(`the pixel data does not inflate: ${e.message}`);
+  }
+  const want = height * (stride + 1);
+  if (raw.length !== want) throw new PngError(`the pixel data inflates to ${raw.length} bytes, not ${want} (${height} rows of 1 + ${stride})`);
   const out = Buffer.alloc(height * stride);
   for (let y = 0; y < height; y++) {
     const f = raw[y * (stride + 1)];
+    if (f > 4) throw new PngError(`row ${y} has filter type ${f}: only 0 to 4 exist`);
     for (let x = 0; x < stride; x++) {
       const v = raw[y * (stride + 1) + 1 + x];
       const a = x >= channels ? out[y * stride + x - channels] : 0;
@@ -180,7 +227,8 @@ function inkOf(s, box) {
   const runs = [];
   const widths = [];
   let start = -1; let last = -1; let left = Infinity; let right = -Infinity;
-  const close = () => { runs.push(last - start + 1); widths.push(right - left + 1); };
+  const tops = [];
+  const close = () => { runs.push(last - start + 1); tops.push(start); widths.push(right - left + 1); };
   for (const [y, from, to] of rows) {
     if (last >= 0 && y - last > 4) { close(); start = y; left = Infinity; right = -Infinity; }
     if (start < 0) start = y;
@@ -188,8 +236,110 @@ function inkOf(s, box) {
     left = Math.min(left, from); right = Math.max(right, to);
   }
   if (last >= 0) close();
-  return { runs, widths, tallest: Math.max(0, ...runs), width: widths.reduce((a, w) => a + w, 0) };
+  return { runs, tops, widths, page, tallest: Math.max(0, ...runs), width: widths.reduce((a, w) => a + w, 0) };
 }
+
+/**
+ * `s` with the screenshot rows from `from` to `to` (not included) inside
+ * `box` painted `colour`: a line of ink there taken away, or the part of
+ * it in those rows. Throws unless the rows are inside the box.
+ */
+function erased(s, box, from, to, colour) {
+  const l = Math.floor(box.left); const t = Math.floor(box.top);
+  const r = Math.ceil(box.right); const b = Math.ceil(box.bottom);
+  if (!(Number.isInteger(from) && Number.isInteger(to) && t <= from && from < to && to <= b)) {
+    throw new RangeError(`rows ${from} to ${to} are not inside ${t} to ${b}`);
+  }
+  return shotOf(s.width, s.height, (x, y) => (x >= l && x < r && y >= from && y < to ? colour : s.at(x, y)));
+}
+
+// --- Whole: every line of a text drawn, none lost or cut -------------------------
+
+/**
+ * Whether `now`, a capture's ink, holds each of `parts` whole: a text, or
+ * the title and the subtitle of a tile, in order. Each part is { name, h0,
+ * w0, lo, hi, minLine, lastMin }: its tallest run and its ink width (its
+ * runs' widths added up) where it is one line (h0, w0), the scale it is
+ * drawn at now, from lo to hi (one value but for a text of two font sizes
+ * on Android's curve), and how low a line of it may be, as a part of h0
+ * times the scale (0.65; 0.4 for a line of good-rich's smaller span alone),
+ * its last line in particular (lastMin). The runs are split among the
+ * parts in order, each part one run or more; a split holds when each
+ * part's widths add up to 0.88 to 1.1 times w0 times its scale, and each of
+ * its runs is at least minLine (its last lastMin) and at most 1.15 times
+ * h0 times its scale. A line lost takes its width with it: a word or more
+ * (an eighth of the text or more here); a line cut takes its height (the
+ * lowest whole line here, one without a descender, is about 0.8 of h0, the
+ * good-rich line of its smaller span alone about 0.5). Gives null if some
+ * split holds, else what the closest one lacked.
+ */
+function whole(now, parts) {
+  const n = now.runs.length;
+  const splits = [];
+  const split = (from, i, acc) => {
+    if (i === parts.length - 1) { if (from < n) splits.push([...acc, [from, n]]); return; }
+    for (let to = from + 1; to < n; to++) split(to, i + 1, [...acc, [from, to]]);
+  };
+  split(0, 0, []);
+  if (!splits.length) return `${n} runs for ${parts.length} parts: ${JSON.stringify(now.runs)}`;
+  let why = '';
+  for (const groups of splits) {
+    const wrong = groups.map(([from, to], i) => {
+      const { name, h0, w0, lo, hi, minLine = 0.65, lastMin = minLine } = parts[i];
+      const width = now.widths.slice(from, to).reduce((a, w) => a + w, 0);
+      if (width < 0.88 * lo * w0 || width > 1.1 * hi * w0) {
+        return `${name}: ink ${width} wide, against ${w0} at one line times ${lo}${hi !== lo ? ` to ${hi}` : ''}`;
+      }
+      for (let k = from; k < to; k++) {
+        const least = (k === to - 1 ? lastMin : minLine) * lo * h0;
+        if (now.runs[k] < least || now.runs[k] > 1.15 * hi * h0) {
+          return `${name}: a line ${now.runs[k]} high, against ${h0} at one line times ${lo}${hi !== lo ? ` to ${hi}` : ''} (at least ${least.toFixed(1)})`;
+        }
+      }
+      return null;
+    }).filter(Boolean);
+    if (!wrong.length) return null;
+    why = `${wrong.join('; ')} (runs ${JSON.stringify(now.runs)}, widths ${JSON.stringify(now.widths)})`;
+  }
+  return why;
+}
+
+/**
+ * Asserts `capture` (inkOfElement's, with its screenshot) whole for
+ * `parts`, and, as its negative controls, not whole with each of its lines
+ * in turn painted out, or its lower half painted out, in the same
+ * screenshot, through the same measure.
+ */
+function expectWholeAndControls(capture, parts, what) {
+  expect(whole(capture, parts), `${what}: whole`).toBeNull();
+  const controls = [];
+  capture.runs.forEach((h, i) => {
+    const top = capture.tops[i];
+    controls.push([`line ${i + 1} taken away`, top, top + h]);
+    controls.push([`line ${i + 1} cut to its upper half`, top + Math.ceil(h / 2), top + h]);
+  });
+  for (const [how, from, to] of controls) {
+    const cut = inkOf(erased(capture.shot, capture.box, from, to, capture.page), capture.box);
+    const why = whole(cut, parts);
+    console.log(`V05 web whole ${what}, ${how}: ${why ?? 'passed'}`);
+    expect(why, `${what}, ${how}: must not be whole: ${JSON.stringify(cut.runs)} ${JSON.stringify(cut.widths)}`).not.toBeNull();
+  }
+}
+
+/** The parts of a text whose ink was `base` where it was one line, at `scale`. */
+const onePart = (name, base, scale, more = {}) => {
+  expect(base.runs.length, `${name}: one line to measure against: ${JSON.stringify(base.runs)}`).toBe(1);
+  return [{ name, h0: base.runs[0], w0: base.widths[0], lo: scale, hi: scale, ...more }];
+};
+
+/** The tile's title and subtitle, from its ink where each was one line. */
+const tileParts = (base, scale, scaleSubtitle = scale) => {
+  expect(base.runs.length, `the tile: one line each to measure against: ${JSON.stringify(base.runs)}`).toBe(2);
+  return [
+    { name: 'title', h0: base.runs[0], w0: base.widths[0], lo: scale, hi: scale },
+    { name: 'subtitle', h0: base.runs[1], w0: base.widths[1], lo: scaleSubtitle, hi: scaleSubtitle },
+  ];
+};
 
 /** The ink of `locator`'s element now, in a screenshot of the page at `dpr`. */
 async function inkOfElement(page, locator, dpr = DPR) {
@@ -198,7 +348,9 @@ async function inkOfElement(page, locator, dpr = DPR) {
   const box = await locator.boundingBox();
   if (!box) throw new RangeError('the element has no box on the screen');
   const s = decodePng(await page.screenshot());
-  return inkOf(s, { left: box.x * dpr, top: box.y * dpr, right: (box.x + box.width) * dpr, bottom: (box.y + box.height) * dpr });
+  const px = { left: box.x * dpr, top: box.y * dpr, right: (box.x + box.width) * dpr, bottom: (box.y + box.height) * dpr };
+  // The screenshot and the box go with the ink, for whole's controls.
+  return { ...inkOf(s, px), shot: s, box: px };
 }
 
 // --- The text size -----------------------------------------------------------------
@@ -366,7 +518,16 @@ test.describe('the measure', () => {
     // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
     const ink = new Set([1, 2, 3, 9, 10, 11, 12]);
     const two = shotOf(6, 14, (x, y) => (x === 2 && ink.has(y) ? 0 : 0xffffff));
-    expect(inkOf(two, { left: 0, top: 0, right: 6, bottom: 14 }).runs).toEqual([3, 4]);
+    const all = { left: 0, top: 0, right: 6, bottom: 14 };
+    const twoInk = inkOf(two, all);
+    expect([twoInk.runs, twoInk.tops, twoInk.widths]).toEqual([[3, 4], [1, 9], [1, 1]]);
+    // A line taken away, and the lower half of one, through the same
+    // measure; rows outside the box, or none, are refused.
+    expect(inkOf(erased(two, all, 9, 13, twoInk.page), all).runs).toEqual([3]);
+    expect(inkOf(erased(two, all, 11, 13, twoInk.page), all).runs).toEqual([3, 2]);
+    for (const [from, to] of [[12, 15], [-1, 2], [3, 3], [1.5, 3]]) {
+      expect(() => erased(two, all, from, to, twoInk.page), `${from} to ${to}`).toThrow(RangeError);
+    }
   });
 
   // Each control is a real capture at another size with the root font's
@@ -409,33 +570,105 @@ test.describe('the measure', () => {
     await witness(page, slug, 16);
   });
 
-  test('the PNG reader refuses a colour type, depth or interlace it does not read, naming it', () => {
-    const png = (w, h, colour, depth, interlace, rows) => {
-      const chunk = (kind, body) => {
-        const head = Buffer.alloc(8);
-        head.writeUInt32BE(body.length, 0);
-        head.write(kind, 4, 'ascii');
-        return Buffer.concat([head, body, Buffer.alloc(4)]);
-      };
-      const ihdr = Buffer.alloc(13);
-      ihdr.writeUInt32BE(w, 0);
-      ihdr.writeUInt32BE(h, 4);
-      ihdr.set([depth, colour, 0, 0, interlace], 8);
-      const raw = Buffer.concat(rows.map((r) => Buffer.from([0, ...r])));
-      return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr),
-        chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-    };
-    // Positive controls: RGB and RGBA, two pixels each.
-    const rgb = decodePng(png(2, 1, 2, 8, 0, [[0x11, 0x22, 0x33, 0x44, 0x55, 0x66]]));
-    expect([rgb.at(0, 0), rgb.at(1, 0)]).toEqual([0x112233, 0x445566]);
-    const rgba = decodePng(png(2, 1, 6, 8, 0, [[0x11, 0x22, 0x33, 255, 0x44, 0x55, 0x66, 255]]));
-    expect([rgba.at(0, 0), rgba.at(1, 0)]).toEqual([0x112233, 0x445566]);
-    for (const [colour, name] of [[0, 'greyscale'], [3, 'palette'], [4, 'greyscale with alpha'], [5, 'not a PNG colour type']]) {
-      expect(() => decodePng(png(2, 1, colour, 8, 0, [[0, 0]])), `colour type ${colour}`)
-        .toThrow(`unsupported PNG colour type ${colour} (${name})`);
+  // PNGs made here: chunks with their CRCs, and rows filtered by the
+  // standard's own predictors, written out here (not the reader's code).
+  const chunk = (kind, body, crc) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(body.length, 0);
+    head.write(kind, 4, 'latin1');
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc ?? zlib.crc32(Buffer.concat([head.subarray(4), body])), 0);
+    return Buffer.concat([head, body, tail]);
+  };
+  const ihdrOf = ({ w = 2, h = 2, depth = 8, colour = 2, compression = 0, filter = 0, interlace = 0 } = {}) => {
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0);
+    ihdr.writeUInt32BE(h, 4);
+    ihdr.set([depth, colour, compression, filter, interlace], 8);
+    return ihdr;
+  };
+  /** `rows` of bytes (bpp bytes a pixel), each written with its filter type in `filters`. */
+  const filtered = (rows, filters, bpp) => Buffer.concat(rows.map((row, y) => {
+    const f = filters[y];
+    const up = y > 0 ? rows[y - 1] : row.map(() => 0);
+    const enc = row.map((v, x) => {
+      const a = x >= bpp ? row[x - bpp] : 0;
+      const b = up[x];
+      const c = x >= bpp ? up[x - bpp] : 0;
+      const pa = Math.abs(b - c); const pb = Math.abs(a - c); const pc = Math.abs(a + b - 2 * c);
+      const paeth = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      const pred = [0, a, b, (a + b) >> 1, paeth][f];
+      return (v - pred) & 255;
+    });
+    return Buffer.from([f, ...enc]);
+  }));
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const pngOf = (ihdr, raw, extra = {}) => Buffer.concat([
+    extra.signature ?? sig, chunk('IHDR', ihdr), ...(extra.before ?? []),
+    ...(extra.idat ?? [chunk('IDAT', zlib.deflateSync(raw))]), ...(extra.after ?? []),
+    ...(extra.end ?? [chunk('IEND', Buffer.alloc(0))]), extra.trailing ?? Buffer.alloc(0)]);
+
+  test('the PNG reader reads every filter type, and refuses a malformed or unsupported file, naming what is wrong', async ({ page }) => {
+    // Positive controls: a 3 by 5 RGB image and its RGBA twin, every row
+    // filtered by a different type (0 None, 1 Sub, 2 Up, 3 Average, 4 Paeth).
+    const pixels = [
+      [0x102030, 0xf0e0d0, 0x7f8081], [0x000000, 0xffffff, 0x123456], [0xfedcba, 0x010203, 0x808080],
+      [0x55aa55, 0xaa55aa, 0x0f0f0f], [0xc0ffee, 0xbada55, 0x00ff00]];
+    const bytes = (bpp) => pixels.map((row) => row.flatMap((p) => [(p >> 16) & 255, (p >> 8) & 255, p & 255, ...(bpp === 4 ? [200] : [])]));
+    for (const [colour, bpp] of [[2, 3], [6, 4]]) {
+      const img = decodePng(pngOf(ihdrOf({ w: 3, h: 5, colour }), filtered(bytes(bpp), [0, 1, 2, 3, 4], bpp)));
+      const read = [...Array(5)].map((_, y) => [...Array(3)].map((__, x) => img.at(x, y)));
+      expect(read, `colour type ${colour}`).toEqual(pixels);
     }
-    expect(() => decodePng(png(2, 1, 2, 16, 0, [[0, 0]]))).toThrow('unsupported PNG bit depth 16');
-    expect(() => decodePng(png(2, 1, 2, 8, 1, [[0, 0]]))).toThrow('unsupported PNG interlace method 1');
+    // And Chromium's own PNG encoder: a page of known colours.
+    await page.setViewportSize({ width: 40, height: 20 });
+    await page.setContent('<body style="margin:0"><div style="display:flex">'
+      + '<div style="width:20px;height:20px;background:#123456"></div><div style="width:20px;height:20px;background:#fedcba"></div></div>');
+    const real = decodePng(await page.screenshot());
+    expect([real.width, real.height]).toEqual([80, 40]);
+    expect([real.at(5, 5), real.at(75, 35)]).toEqual([0x123456, 0xfedcba]);
+
+    const ok = ihdrOf();
+    const raw = Buffer.alloc(2 * 7); // two rows: filter 0, then 2 RGB pixels
+    const bad = [
+      ['a wrong signature', pngOf(ok, raw, { signature: Buffer.from([137, 80, 78, 71, 13, 10, 26, 0]) }), 'the signature is wrong'],
+      ['no signature at all', Buffer.from([137, 80]), 'the signature is wrong'],
+      ['a chunk cut short', pngOf(ok, raw).subarray(0, 8 + 25 + 10), 'cut short'],
+      ['a chunk running past the file', pngOf(ok, raw).subarray(0, 8 + 25 + 14), 'past the file'],
+      ['a CRC that does not match', Buffer.concat([sig, chunk('IHDR', ok, 1234), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]), 'fails its CRC'],
+      ['IHDR not first', Buffer.concat([sig, chunk('tEXt', Buffer.from('a')), chunk('IHDR', ok), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]), 'not IHDR'],
+      ['IHDR of 12 bytes', Buffer.concat([sig, chunk('IHDR', ok.subarray(0, 12)), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]), 'IHDR is 12 bytes'],
+      ['a second IHDR', pngOf(ok, raw, { before: [chunk('IHDR', ok)] }), 'a second IHDR'],
+      ['no pixels: 0 wide', pngOf(ihdrOf({ w: 0 }), Buffer.alloc(2)), 'the image is 0 by 2'],
+      ['compression method 1', pngOf(ihdrOf({ compression: 1 }), raw), 'compression method 1'],
+      ['filter method 1', pngOf(ihdrOf({ filter: 1 }), raw), 'filter method 1'],
+      ['interlace method 1', pngOf(ihdrOf({ interlace: 1 }), raw), 'interlace method 1'],
+      ['bit depth 16', pngOf(ihdrOf({ depth: 16 }), raw), 'bit depth 16'],
+      ['colour type 0, greyscale', pngOf(ihdrOf({ colour: 0 }), raw), 'colour type 0 (greyscale)'],
+      ['colour type 3, palette', pngOf(ihdrOf({ colour: 3 }), raw), 'colour type 3 (palette)'],
+      ['colour type 4', pngOf(ihdrOf({ colour: 4 }), raw), 'colour type 4 (greyscale with alpha)'],
+      ['colour type 5', pngOf(ihdrOf({ colour: 5 }), raw), 'colour type 5 (not a PNG colour type)'],
+      ['no IDAT', pngOf(ok, raw, { idat: [] }), 'no IDAT'],
+      ['IDAT chunks that are not one run', pngOf(ok, raw, {
+        idat: [chunk('IDAT', zlib.deflateSync(raw).subarray(0, 4)), chunk('tEXt', Buffer.from('a')), chunk('IDAT', zlib.deflateSync(raw).subarray(4))],
+      }), 'not one run'],
+      ['an unknown critical chunk', pngOf(ok, raw, { after: [chunk('ABCD', Buffer.alloc(1))] }), 'critical chunk'],
+      ['no IEND', pngOf(ok, raw, { end: [] }), 'no IEND'],
+      ['IEND not empty', pngOf(ok, raw, { end: [chunk('IEND', Buffer.alloc(1))] }), 'IEND is 1 bytes'],
+      ['bytes after IEND', pngOf(ok, raw, { trailing: Buffer.alloc(3) }), '3 bytes after IEND'],
+      ['pixel data that does not inflate', pngOf(ok, raw, { idat: [chunk('IDAT', Buffer.from([1, 2, 3]))] }), 'does not inflate'],
+      // The finding: one pixel's data under a header of two, which read
+      // the second pixel as black.
+      ['one pixel short', pngOf(ihdrOf({ w: 2, h: 1 }), Buffer.from([0, 1, 2, 3])), 'inflates to 4 bytes, not 7'],
+      ['a byte too many', pngOf(ok, Buffer.alloc(15)), 'inflates to 15 bytes, not 14'],
+      ['filter type 5', pngOf(ok, Buffer.from([0, 1, 2, 3, 4, 5, 6, 5, 1, 2, 3, 4, 5, 6])), 'row 1 has filter type 5'],
+    ];
+    for (const [what, buffer, message] of bad) {
+      expect(() => decodePng(buffer), what).toThrow(PngError);
+      expect(() => decodePng(buffer), what).toThrow(message);
+    }
+    // Each malformed file is one change from a good one: the good one reads.
+    expect(decodePng(pngOf(ok, raw)).at(1, 1)).toBe(0);
   });
 });
 
@@ -548,6 +781,7 @@ test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 p
     const g = await grown(page, 'good-material', ['title', 'detail']);
     for (const n of ['title', 'detail']) twice(g[n], n);
     expect(g.detail[1].runs.length).toBeGreaterThanOrEqual(2);
+    for (const n of ['title', 'detail']) expectWholeAndControls(g[n][1], onePart(n, g[n][0], 2), `good-material ${n}`);
   });
 
   test('good-cupertino: the tile is drawn twice as large, its subtitle wrapping', async ({ page }) => {
@@ -559,11 +793,15 @@ test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 p
     // ink in all leaves each at most five, half the title's limit or less
     // (the spec, section 5, Decisions).
     expect(tile[1].runs.length, `at most six lines in all at 32 px: ${tile[1].runs.length}`).toBeLessThanOrEqual(6);
+    expectWholeAndControls(tile[1], tileParts(tile[0], 2), 'good-cupertino tile');
   });
 
   test('good-rich: the arrival line is drawn twice as large', async ({ page }) => {
     const { arrival } = await grown(page, 'good-rich', ['arrival']);
     twice(arrival, 'arrival');
+    // A line of the smaller span alone is about half the line's height:
+    // any line may be that low, but the last, which holds the larger.
+    expectWholeAndControls(arrival[1], onePart('arrival', arrival[0], 2, { minLine: 0.4, lastMin: 0.65 }), 'good-rich arrival');
   });
 
   test('bad-clamped: each text stops at about 130%', async ({ page }) => {
