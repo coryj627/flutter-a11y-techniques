@@ -139,9 +139,12 @@ export const ERROR_FIELD_PATTERN = /^Email( Required)? Not valid( Not valid( Req
 export const FIELD_PATTERNS = [FIELD_PATTERN, ERROR_FIELD_PATTERN];
 
 /**
- * Whether `reading` is a form of a text field with a hint: of any field
- * pattern. A stop is judged by its own entry's pattern (matchesStop); this
- * is what a re-read and the end witness need of a reading.
+ * Whether `reading` is a form of some text field with a hint: of any field
+ * pattern. For the tests' description of the patterns only: a stop, a
+ * re-read and an end witness are each matched by matchesStop against the
+ * one field expected there, never by this (the first review of pull
+ * request 226: matched by any pattern, a re-read or a witness could invent
+ * or lose the error).
  */
 export const fieldForm = (reading) => FIELD_PATTERNS.some((p) => p.test(spokenText(reading)));
 
@@ -330,6 +333,10 @@ export function judgeExampleWalk(walked, reachedEnd, expected, screen = [], posi
     if (reread.has(i) && !isFieldWithHint(whole[i])) {
       return { verdict: 'wrong', reason: `stop ${i + 1}, "${stops[i]}", was read again at its position, where ${stopLabel(whole[i])}, no text field with a hint, was expected` };
     }
+    const other = (reread.get(i) ?? []).find((phrase) => !matchesStop(phrase, whole[i]));
+    if (other !== undefined) {
+      return { verdict: 'wrong', reason: `stop ${i + 1} was read again as "${other}", not a form of ${stopLabel(whole[i])}, the field expected there` };
+    }
     if (stops[i] === '') {
       empty.push(i + 1);
       continue;
@@ -361,22 +368,19 @@ export function judgeExampleWalk(walked, reachedEnd, expected, screen = [], posi
 /**
  * Why a re-read `r` (`{ after, phrase, position }`: read after stop `after`
  * of `walked`, counted from 1) is not one, or null when it is: the stop it
- * follows must be a stop of the walk (not a help message left out), read
- * in a form of a text field with a hint (fieldForm), and the re-read must
- * be such a form too, at exactly the position recorded for that stop
+ * follows must be a stop of the walk (not a help message left out), and
+ * the re-read must be at exactly the position recorded for that stop
  * (`positions`, one per stop of `walked`). With no positions it cannot be
- * shown, and is not one. The principal's decision 3 of 2026-11-28.
+ * shown, and is not one. The principal's decision 3 of 2026-11-28. Whether
+ * the stop and its re-read are forms of the field expected at that place
+ * is judged where the stop is placed (judgeExampleWalk, judgeWalk), by
+ * matchesStop against that field alone, never by any field pattern (the
+ * first review of pull request 226).
  */
 export function rereadProblem(walked, positions, keep, r) {
   const k = r.after;
   if (!Number.isInteger(k) || k < 1 || k > walked.length || !keep[k - 1]) {
     return `a re-read "${r.phrase}" after stop ${k}, which the walk does not have`;
-  }
-  if (!fieldForm(walked[k - 1])) {
-    return `a re-read "${r.phrase}" after stop ${k}, "${walked[k - 1]}", which is not read as a text field with a hint`;
-  }
-  if (!fieldForm(r.phrase)) {
-    return `a re-read "${r.phrase}" after stop ${k}, which is not a form of a text field with a hint (${FIELD_PATTERNS.join(' or ')})`;
   }
   if (!Array.isArray(positions) || positions.length !== walked.length || positions[k - 1] !== r.position) {
     return `a re-read "${r.phrase}" after stop ${k} at ${r.position}, not at that stop's recorded position`;
@@ -386,15 +390,16 @@ export function rereadProblem(walked, positions, keep, r) {
 
 /**
  * The places, among the stops that `keep` keeps, of the stops `rereads`
- * re-read (a Set of indices), or the reason one of them is not a re-read
- * (rereadProblem), as a string.
+ * re-read (a Map from index to the phrases read again there), or the reason
+ * one of them is not a re-read (rereadProblem), as a string.
  */
 function rereadPlaces(walked, positions, keep, rereads) {
-  const places = new Set();
+  const places = new Map();
   for (const r of rereads) {
     const problem = rereadProblem(walked, positions, keep, r);
     if (problem) return problem;
-    places.add(keep.slice(0, r.after).filter(Boolean).length - 1);
+    const at = keep.slice(0, r.after).filter(Boolean).length - 1;
+    places.set(at, [...(places.get(at) ?? []), r.phrase]);
   }
   return places;
 }
@@ -569,10 +574,11 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * The text fields (this file's header), from the rows alone: the walk row
  * holds every reading, re-reads included; a re-read is a reading whose
  * position the positions row writes "re-read <bounds>" (REREAD), and only
- * such a reading is one; it must hold by rereadProblem (a form of a text
- * field with a hint, at exactly the recorded position of the stop before
- * it, itself such a form) and that stop must be judged in the place of a
- * text field with a hint (judgeWalk), or the walk is wrong. A reading the
+ * such a reading is one; it must hold by rereadProblem (at exactly the
+ * recorded position of the stop before it) and that stop must be judged in
+ * the place of a text field with a hint, the stop and every re-read of it
+ * forms of that very field by matchesStop (judgeWalk), or the walk is
+ * wrong. A reading the
  * positions row does not mark is a stop, so a re-read missing from the
  * positions row is a second stop, and fails; with no usable positions row
  * no reading is a re-read. An unresolved read may repeat the stop's
@@ -960,7 +966,7 @@ export async function collectWalk({ next, previous, capture, start, max = 40, wh
     heard = phrase;
     // A text field with a hint read again where it is, in another form: not
     // a stop (the principal's decision 3 of 2026-11-28).
-    if (rereading && now === position && stops.length > 0 && fieldForm(stops[stops.length - 1]) && fieldForm(phrase)) {
+    if (rereading && now === position && stops.length > 0 && formsOfOneField(whole, stops[stops.length - 1], phrase)) {
       rereads.push({ after: stops.length, phrase, position: now });
       continue;
     }
@@ -969,6 +975,17 @@ export async function collectWalk({ next, previous, capture, start, max = 40, wh
     positions.push(now);
   }
   return done(false, null, null);
+}
+
+/**
+ * Whether `a` and `b` are both forms of one and the same text field with a
+ * hint expected on the screen (`whole`), each by matchesStop against that
+ * field's own pattern: never by any field pattern, so a normal field's
+ * form never stands for the field in error, nor the other way round (the
+ * first review of pull request 226).
+ */
+export function formsOfOneField(whole, a, b) {
+  return Array.isArray(whole) && whole.some((e) => isFieldWithHint(e) && matchesStop(a, e) && matchesStop(b, e));
 }
 
 /**
@@ -990,7 +1007,7 @@ export function witnessForwardHolds(forward, stops, positions, whole = undefined
   if (forward.phrase === last) return true;
   const entry = Array.isArray(whole) ? whole[whole.length - 1] : undefined;
   if (!isMarkedField(entry) || !matchesStop(last, entry)) return false;
-  return forward.phrase === '' || (isFieldWithHint(entry) && fieldForm(forward.phrase));
+  return forward.phrase === '' || (isFieldWithHint(entry) && matchesStop(forward.phrase, entry));
 }
 
 /**
@@ -1034,7 +1051,7 @@ export function witnessBackHolds(back, stops, positions, whole = undefined) {
   // screen's last.
   const entry = !Array.isArray(whole) || whole.length < 2 ? undefined
     : stops[stops.length - 1] === END_OF_GROUP ? whole[whole.length - 1] : whole[whole.length - 2];
-  if (isFieldWithHint(entry) && matchesStop(before, entry) && fieldForm(back.phrase)) {
+  if (isFieldWithHint(entry) && matchesStop(before, entry) && matchesStop(back.phrase, entry)) {
     return back.position === positions[positions.length - 2];
   }
   return helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
@@ -1130,7 +1147,7 @@ export function judgeWalk(walked, reachedEnd, expected, screen = [], positions =
     const next = new Set();
     for (const c of places) {
       if (c >= whole.length) continue;
-      if (reread.has(i) && !isFieldWithHint(whole[c])) continue;
+      if (reread.has(i) && !(isFieldWithHint(whole[c]) && reread.get(i).every((phrase) => matchesStop(phrase, whole[c])))) continue;
       if (stops[i] === '' || matchesStop(stops[i], whole[c])) next.add(c + 1);
     }
     if (stops[i] === '') empty = true;

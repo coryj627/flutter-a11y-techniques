@@ -31,10 +31,10 @@
 // a hover by the mouse cursor Flutter sets on the page's body; keyboard
 // focus by document.activeElement.
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { test, expect } from '@playwright/test';
 import { voiceOverRunning, withVoiceOverState } from './vo/v02_vo_state.js';
 import { byId, technique } from './support/techniques.js';
+import { capture, decodePng } from './vo/v02_png.js';
 import {
   BROWSERS, END_OF_GROUP, ERROR_FIELD_PATTERN, GROUP_END_EXAMPLES, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
   VO_HELP, collectWalk, expectedPasses, passResult, endRow, fieldForm, helpRole, isFieldWithHint, isMarkedField, judgeCollectedWalk, judgeExampleWalk,
@@ -62,55 +62,6 @@ const BODY = 'We reply within two days.';
 const control = (page, slug, name) => byId(page, `v02-${slug}-${name}`);
 
 // --- Pixels: V01's, copied ---------------------------------------------------
-
-/** Decodes a PNG of 8-bit RGB or RGBA, not interlaced, as Chromium writes (V14's). */
-function decodePng(buffer) {
-  let pos = 8;
-  let width, height, channels;
-  const idat = [];
-  while (pos < buffer.length) {
-    const length = buffer.readUInt32BE(pos);
-    const type = buffer.toString('ascii', pos + 4, pos + 8);
-    const body = buffer.subarray(pos + 8, pos + 8 + length);
-    pos += 12 + length;
-    if (type === 'IHDR') {
-      width = body.readUInt32BE(0);
-      height = body.readUInt32BE(4);
-      if (body[8] !== 8 || body[12] !== 0) throw new Error('unsupported PNG');
-      channels = { 2: 3, 6: 4 }[body[9]];
-    } else if (type === 'IDAT') idat.push(body);
-    else if (type === 'IEND') break;
-  }
-  const raw = zlib.inflateSync(Buffer.concat(idat));
-  const stride = width * channels;
-  const out = new Uint32Array(width * height);
-  let prev = new Uint8Array(stride);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    const line = Uint8Array.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= channels ? line[x - channels] : 0;
-      const b = prev[x];
-      const c = x >= channels ? prev[x - channels] : 0;
-      let p = 0;
-      if (filter === 1) p = a;
-      else if (filter === 2) p = b;
-      else if (filter === 3) p = (a + b) >> 1;
-      else if (filter === 4) {
-        const q = a + b - c;
-        const pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c);
-        p = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      }
-      line[x] = (line[x] + p) & 255;
-    }
-    for (let x = 0; x < width; x++) {
-      const o = x * channels;
-      out[y * width + x] = (line[o] << 16) | (line[o + 1] << 8) | line[o + 2];
-    }
-    prev = line;
-  }
-  return { width, height, at: (x, y) => out[y * width + x] };
-}
 
 /** A screenshot of CLIP, decoded; one logical pixel is DPR of its pixels. */
 const shot = async (page) => decodePng(await page.screenshot({ clip: CLIP }));
@@ -156,7 +107,7 @@ function textContrast(s, box) {
   const l = Math.floor(box.left), r = Math.ceil(box.right) - 1;
   const t = Math.floor(box.top), b = Math.ceil(box.bottom) - 1;
   const above = t - 6, below = b + 6;
-  expect(above >= 0 && below < s.height, `box off the screen: ${JSON.stringify(box)}`).toBe(true);
+  s.contains({ left: l, top: above, right: r + 1, bottom: below + 1 }, 'the text box with the rows 6 above and below it');
   const counts = new Map();
   let textPixels = 0;
   for (let x = l; x <= r; x++) {
@@ -356,6 +307,7 @@ async function steadyShot(page, regions, caret = []) {
  */
 function edge(s, x0, y0, dx, dy, steps) {
   x0 = Math.round(x0); y0 = Math.round(y0);
+  s.at(x0 + dx * steps, y0 + dy * steps); // the walk's far end, inside
   const start = s.at(x0, y0);
   let e = start;
   for (let i = 1; i <= steps; i++) {
@@ -440,6 +392,28 @@ const hasFocus = (locator) => locator.evaluate((e) => e.contains(document.active
 
 /** The mouse cursor Flutter has set for what is under the mouse ("text", "pointer", or ""). */
 const cursorOf = (page) => page.evaluate(() => document.body.style.cursor);
+
+/** Whether the element under the point (x, y) (logical) is `locator`'s element or inside it. */
+const under = (locator, x, y) => locator.evaluate((e, [px0, py0]) => {
+  const t = document.elementFromPoint(px0, py0);
+  return t !== null && (t === e || e.contains(t));
+}, [x, y]);
+
+/** A strip along the left side of the control's rectangle `r` (logical): its outline, clear of its text. */
+const leftStrip = (r) => ({ left: r.left - 2, top: r.top + 8, right: r.left + 3, bottom: Math.min(r.bottom, r.top + 48) - 8 });
+
+/**
+ * The hover witness, specific to the target (the reviews of V01 and V03,
+ * 2026-12-03: Flutter's cursor is page-wide, and says nothing of which
+ * control is hovered): the element under the mouse at (x, y) is the
+ * target's own, and the target's outline (leftStrip) changed from `rest`,
+ * a steady screenshot taken before the hover. Returns what it found.
+ */
+async function hoverWitness(page, locator, x, y, rest, r) {
+  const strip = leftStrip(r);
+  const now = await steadyShot(page, [strip]);
+  return { under: await under(locator, x, y), changed: changedIn(now, rest, [strip], 12) };
+}
 
 /** Presses Tab until focus is on `locator`, at most 12 times, the mouse off every control. */
 async function focusByTab(page, locator) {
@@ -545,12 +519,21 @@ test.describe('the measure', () => {
     expect(ratio(0xffffff, 0xffffff)).toBe(1);
   });
 
+  test('the pixel accessor refuses a pixel or a rectangle outside the capture', () => {
+    const s = capture(3, 2, [0, 1, 2, 3, 4, 5]);
+    expect(s.at(2, 1)).toBe(5);
+    for (const [x, y] of [[-1, 0], [3, 0], [0, 2], [0, -1], [0.5, 0]]) expect(() => s.at(x, y), `(${x}, ${y})`).toThrow(RangeError);
+    s.contains({ left: 0, top: 0, right: 3, bottom: 2 }, 'the whole capture');
+    expect(() => s.contains({ left: 1, top: 0, right: 4, bottom: 2 }, 'one column out')).toThrow(RangeError);
+    expect(() => capture(3, 2, [0, 1, 2])).toThrow(RangeError);
+  });
+
   test('on a made-up picture inkBox leaves out a line and a cursor, and the text measure gives the text\'s ratio', () => {
     const w = 60 * DPR, h = 30 * DPR;
     const px0 = new Uint32Array(w * h).fill(0xffffff);
     for (let y = 10 * DPR; y < 16 * DPR; y++) for (let x = 20 * DPR; x < 40 * DPR; x++) px0[y * w + x] = 0x767676;
     for (let x = 0; x < w; x++) px0[2 * w + x] = 0x000000;
-    const s = { width: w, height: h, at: (x, y) => px0[y * w + x] };
+    const s = capture(w, h, px0);
     const box = inkBox(s, { left: 0, top: 0, right: w, bottom: h });
     expect(box).toMatchObject({ left: 20 * DPR, top: 10 * DPR, right: 40 * DPR, bottom: 16 * DPR });
     expect(textContrast(s, box).lowest).toBeCloseTo(4.54, 2);
@@ -652,11 +635,14 @@ for (const mode of MODES) {
         await openIn(page, 'bad-hovered-error', mode, forced);
         const field = await rectOf(control(page, 'bad-hovered-error', 'email'));
         const label = outlinedLabel(field);
-        const restShot = await steadyShot(page, [label]);
+        const restShot = await steadyShot(page, [label, leftStrip(field)]);
         const box = inkBox(restShot, px(label));
         expect(box, 'the label is drawn at rest').not.toBeNull();
         await page.mouse.move(field.cx, field.top + 24);
         await expect.poll(() => cursorOf(page), { message: 'the mouse is over the field' }).toBe('text');
+        const hover = await hoverWitness(page, control(page, 'bad-hovered-error', 'email'), field.cx, field.top + 24, restShot, field);
+        expect(hover.under, 'the field is the element under the mouse').toBe(true);
+        expect(hover.changed, 'the field\'s outline changed with the hover').toBeGreaterThan(0);
         const s = await steadyShot(page, [label, field]);
         let strongest = 1;
         for (let y = Math.floor(box.top); y < Math.ceil(box.bottom); y++) {
@@ -675,6 +661,35 @@ for (const mode of MODES) {
         await park(page);
         await expect.poll(() => cursorOf(page), { message: 'the mouse is off the field' }).not.toBe('text');
       }
+    });
+
+    // The rendered-page witness's own negative control: a page drawn in
+    // this mode is not the other mode's page, and a claim of the other
+    // scheme does not match the media queries.
+    test('the rendered-page witness refuses the other mode', async ({ page }) => {
+      await openIn(page, 'good-material', mode, 'none');
+      const other = mode === 'light' ? 'dark' : 'light';
+      expect(hex(pageColour(await shot(page))), `a ${mode} page read as ${other}`).not.toBe(hex(PAGE[other]));
+      expect((await mediaOf(page)).scheme).not.toBe(other);
+    });
+
+    // The hover witness's own negative control: the mouse on the button,
+    // the field's witness fails (it is not under the mouse, and its outline
+    // did not change), and the button's holds.
+    test('a hover on the button is no hover of the field', async ({ page }) => {
+      await openIn(page, 'good-material', mode, 'none');
+      const field = control(page, 'good-material', 'email');
+      const send = control(page, 'good-material', 'send');
+      const f = await rectOf(field);
+      const b = await rectOf(send);
+      const rest = await steadyShot(page, [leftStrip(f), leftStrip(b)]);
+      await page.mouse.move(b.cx, b.cy);
+      await expect.poll(() => cursorOf(page)).toBe('pointer');
+      const onField = await hoverWitness(page, field, b.cx, b.cy, rest, f);
+      expect(onField, 'the field, with the button hovered').toEqual({ under: false, changed: 0 });
+      const onSend = await hoverWitness(page, send, b.cx, b.cy, rest, b);
+      expect(onSend.under && onSend.changed > 0, `the button hovered: ${JSON.stringify(onSend)}`).toBe(true);
+      await park(page);
     });
 
     // States: each control of good-material focused (Tab), hovered, and
@@ -714,10 +729,14 @@ for (const mode of MODES) {
           // the text, in the middle of its height.
           const fillAt = [Math.round((r.left + 6) * DPR), Math.round(r.cy * DPR)];
           const fillBox = { left: r.left + 4, top: r.cy - 2, right: r.left + 8, bottom: r.cy + 2 };
-          const rest = (await steadyShot(page, [fillBox])).at(...fillAt);
-          // Hovered.
+          const restShot = await steadyShot(page, [fillBox, leftStrip(r)]);
+          const rest = restShot.at(...fillAt);
+          // Hovered: the target under the mouse, its outline changed.
           await page.mouse.move(r.cx, r.cy);
           await expect.poll(() => cursorOf(page)).toBe(id === 'email' ? 'text' : 'pointer');
+          const hover = await hoverWitness(page, c, r.cx, r.cy, restShot, r);
+          expect(hover.under, `${id} is the element under the mouse`).toBe(true);
+          expect(hover.changed, `${id}'s outline changed with the hover`).toBeGreaterThan(0);
           s = await steadyShot(page, [...texts.map((k) => regions[k]), fillBox]);
           if (id === 'send') expect(s.at(...fillAt), 'the hovered button\'s fill changed from rest').not.toBe(rest);
           const hovered = s.at(...fillAt);
@@ -1945,6 +1964,79 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
           expect(matchesStop(near, entry), `${slug}: "${near}" for "${words}"`).toBe(false);
         }
       }
+    }
+  });
+
+  // The first review of pull request 226: matched by any field pattern, a
+  // re-read or an end witness could invent the error on a normal field or
+  // lose it on the field in error and still pass. Each is matched by
+  // matchesStop against the one field expected there; both directions, in
+  // the collector and from the transcript's rows.
+  test('a re-read and an end witness are forms of the one field expected there, never of another field\'s pattern', async () => {
+    const he = 'bad-hovered-error';
+    const gm = 'good-material';
+    const cup = 'good-cupertino';
+    const h = fieldAt(he);
+    const g = fieldAt(gm);
+    const c = fieldAt(cup);
+    const EREE = 'Email Required Not valid Not valid edit text';
+    const LOSES_ERROR = ['Email edit text', ERR];
+    const INVENTS_ERROR = [EE, EREE];
+    // The collector: such a reading at the field's position is no re-read
+    // but a second stop; on a witness, the end is not witnessed.
+    const cases = [];
+    for (const f of LOSES_ERROR) {
+      cases.push([`${he}: its field read again as "${f}" at its position`, he, walkOn(he, undefined, withAfter(he, h, { phrase: f, position: P(h) })), 'wrong']);
+      cases.push([`${he}: the move back read "${f}" at its field's position`, he, walkOn(he, witnessReads('back', { phrase: f, position: P(h) })), 'wrong']);
+    }
+    for (const f of INVENTS_ERROR) {
+      cases.push([`${gm}: its field read again as "${f}" at its position`, gm, walkOn(gm, undefined, withAfter(gm, g, { phrase: f, position: P(g) })), 'wrong']);
+      cases.push([`${gm}: the move back read "${f}" at its field's position`, gm, walkOn(gm, witnessReads('back', { phrase: f, position: P(g) })), 'wrong']);
+      cases.push([`${cup}: the move forward read "${f}" at its field's position`, cup, walkOn(cup, witnessReads('forward', { phrase: f, position: P(c) })), 'wrong']);
+    }
+    // The same field's own other forms still hold.
+    cases.push([`${he}: its field read again as "${EREE}"`, he, walkOn(he, undefined, withAfter(he, h, { phrase: EREE, position: P(h) })), 'complete']);
+    cases.push([`${he}: the move back read "${EREE}" at its field's position`, he, walkOn(he, witnessReads('back', { phrase: EREE, position: P(h) })), 'complete']);
+    cases.push([`${gm}: the move back read "${ERR}" at its field's position`, gm, walkOn(gm, witnessReads('back', { phrase: ERR, position: P(g) })), 'complete']);
+    cases.push([`${cup}: the move forward read "${ERR}" at its field's position`, cup, walkOn(cup, witnessReads('forward', { phrase: ERR, position: P(c) })), 'complete']);
+    await check(cases);
+
+    // The transcript judge, from rows a lenient collector would have
+    // written: a re-read marked "re-read <bounds>" at the field's position
+    // in the other field's form is wrong; in the field's own form, right.
+    const reread = async (slug, at, phrase) => {
+      const walk = await walkOn(slug);
+      return { ...walk, rereads: [{ after: at + 1, phrase, position: P(at) }] };
+    };
+    const forced = [
+      ...LOSES_ERROR.map((f) => [`${he} re-read as "${f}"`, he, h, f, false]),
+      ...INVENTS_ERROR.map((f) => [`${gm} re-read as "${f}"`, gm, g, f, false]),
+      [`${he} re-read as "${EREE}"`, he, h, EREE, true],
+      [`${gm} re-read as "${ERR}"`, gm, g, ERR, true],
+    ];
+    for (const [what, slug, at, phrase, right] of forced) {
+      const walk = await reread(slug, at, phrase);
+      expect(judgeCollectedWalk(walk, EXPECTED_STOPS[slug], screenStops(slug)).verdict, what).toBe(right ? 'complete' : 'wrong');
+      const problems = await transcriptProblems(slug, walk);
+      expect(problems.length === 0, `${what}, from the rows: ${problems.join('; ') || 'no problems'}`).toBe(right);
+    }
+
+    // The committed recording, its end rows changed: good-material's move
+    // back given the error, bad-hovered-error's stripped of it.
+    const recorded = fs.readFileSync(new URL('../docs/evidence/V02/voiceover-web.md', import.meta.url), 'utf8');
+    expect(judgeTranscript(recorded)).toEqual([]);
+    const endBack = (slug, from, to) => {
+      const line = recorded.split('\n').find((l) => l.startsWith(`| \`${slug}-walk-1-end\` | back "${from}"`));
+      expect(line, `${slug}'s end row`).toBeTruthy();
+      return recorded.replace(line, line.replace(`back "${from}"`, `back "${to}"`));
+    };
+    for (const [what, text] of [
+      ['good-material\'s move back given the error', endBack('good-material', ERR, EE)],
+      ['good-material\'s move back as the field in error with focus', endBack('good-material', ERR, EREE)],
+      ['bad-hovered-error\'s move back without its error', endBack('bad-hovered-error', EREE, ERR)],
+      ['bad-hovered-error\'s move back as "Email edit text"', endBack('bad-hovered-error', EREE, 'Email edit text')],
+    ]) {
+      expect(judgeTranscript(text).length, what).toBeGreaterThan(0);
     }
   });
 

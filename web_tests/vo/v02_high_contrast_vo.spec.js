@@ -71,6 +71,7 @@ import navigation from '@guidepup/playwright/lib/navigateVoiceOverToWebContent.j
 import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoiceOver.js';
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './v02_vo_state.js';
 import { cursorBounds, lastPhrase, walkToEnd } from './vo_helpers.js';
+import { decodePng } from './v02_png.js';
 import {
   EXPECTED_STOPS, VO_HELP, collectWalk, judgeCollectedWalk, judgeOptions, runWalks, screenStops, spokenText, walkLogLines,
   wholeScreen,
@@ -129,39 +130,83 @@ async function walkOnce(page, voiceOver, browserName, whole, max = 40) {
   });
 }
 
+/** The page's light colour: the app's scheme's surface, which forced colours do not change. */
+const LIGHT_PAGE = 0xFBF8FF;
+const hex = (c) => `#${c.toString(16).padStart(6, '0').toUpperCase()}`;
+
+/** The media queries the walk's claims rest on. */
+const mediaOf = (page) => page.evaluate(() => ({
+  scheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  forced: matchMedia('(forced-colors: active)').matches ? 'active' : 'none',
+  more: matchMedia('(prefers-contrast: more)').matches,
+}));
+
+/** The page's colour as drawn: the bottom right of the viewport, where nothing else is drawn. */
+async function drawnPage(page) {
+  const s = decodePng(await page.screenshot());
+  return s.at(s.width - 3, s.height - 3);
+}
+
+/**
+ * The appearance and the preference the walk claims (light, no forced
+ * colours, no contrast preference: the request for more contrast off),
+ * set, not left to Playwright's defaults, and witnessed on the rendered
+ * page before the walk: the media queries match, and the page is drawn in
+ * the light page colour (the reviews of V01 and V03, 2026-12-03). Put back
+ * after the walk, pass or fail, and checked. Logged on a `V02VOMEDIA`
+ * line, which the transcript tool does not read.
+ */
+async function withClaimedAppearance(page, log, walk) {
+  const was = await mediaOf(page);
+  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
+  try {
+    expect(await mediaOf(page), 'the media queries the walk claims').toEqual({ scheme: 'light', forced: 'none', more: false });
+    await expect.poll(async () => hex(await drawnPage(page)), { message: 'the page is drawn light' }).toBe(hex(LIGHT_PAGE));
+    log(`set: light, forced colours none, no contrast preference; drawn page ${hex(await drawnPage(page))}`);
+    await walk();
+  } finally {
+    await page.emulateMedia({ colorScheme: was.scheme, forcedColors: was.forced, contrast: was.more ? 'more' : 'no-preference' });
+    const back = await mediaOf(page);
+    log(`put back: ${JSON.stringify(back)} (was ${JSON.stringify(was)})`);
+    expect(back, 'the media queries are back as they were').toEqual(was);
+  }
+}
+
 for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     await page.goto(`/#/t/V02/${slug}`, { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
     await page.waitForTimeout(600);
-    let latest;
-    const { verdict, reason, walks } = await runWalks(
-      async () => {
-        latest = await walkOnce(page, voiceOver, browserName, wholeScreen(expected, screenStops(slug)), 40);
-        return latest;
-      },
-      // A failed end witness is wrong for good, and an unresolved read
-      // makes the walk incomplete (judgeCollectedWalk).
-      () => judgeCollectedWalk(latest, expected, screenStops(slug), judgeOptions(slug)),
-      {
-        log: (walk, stops, judged) => {
-          // Every try is logged whole (walkLogLines), the screen's own stops
-          // and any help message included, so that the committed transcript
-          // keeps each walk's browser, example, try, and every stop it
-          // read, as stopsText writes them: an empty phrase "(empty)", a
-          // walk with no stops "(nothing)", and "/" in a stop "\/". Every
-          // walk logs its start capture (`<slug>-walk-<n>-start`), the
-          // cursor's position at each stop (`-positions`), and its
-          // unresolved reads (`-unresolved`, "none" or each), a re-read's
-          // position marked "re-read" on the positions row; a walk that
-          // read its end witness logs it (`-end`). judgeTranscript in
-          // v02_vo_walks.js reads them back, and
-          // web_tests/v02_high_contrast.spec.js judges the committed
-          // transcript again from these rows alone, and the lines' way
-          // through tool/voiceover_web.py on made-up walks.
-          for (const line of walkLogLines(browserName, slug, walk, judged, latest)) console.log(line);
+    await withClaimedAppearance(page, (line) => console.log(`V02VOMEDIA ${browserName} ${slug} | ${line}`), async () => {
+      let latest;
+      const { verdict, reason, walks } = await runWalks(
+        async () => {
+          latest = await walkOnce(page, voiceOver, browserName, wholeScreen(expected, screenStops(slug)), 40);
+          return latest;
         },
-      });
-    expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
+        // A failed end witness is wrong for good, and an unresolved read
+        // makes the walk incomplete (judgeCollectedWalk).
+        () => judgeCollectedWalk(latest, expected, screenStops(slug), judgeOptions(slug)),
+        {
+          log: (walk, stops, judged) => {
+            // Every try is logged whole (walkLogLines), the screen's own stops
+            // and any help message included, so that the committed transcript
+            // keeps each walk's browser, example, try, and every stop it
+            // read, as stopsText writes them: an empty phrase "(empty)", a
+            // walk with no stops "(nothing)", and "/" in a stop "\/". Every
+            // walk logs its start capture (`<slug>-walk-<n>-start`), the
+            // cursor's position at each stop (`-positions`), and its
+            // unresolved reads (`-unresolved`, "none" or each), a re-read's
+            // position marked "re-read" on the positions row; a walk that
+            // read its end witness logs it (`-end`). judgeTranscript in
+            // v02_vo_walks.js reads them back, and
+            // web_tests/v02_high_contrast.spec.js judges the committed
+            // transcript again from these rows alone, and the lines' way
+            // through tool/voiceover_web.py on made-up walks.
+            for (const line of walkLogLines(browserName, slug, walk, judged, latest)) console.log(line);
+          },
+        });
+      expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
+    });
   });
 }
