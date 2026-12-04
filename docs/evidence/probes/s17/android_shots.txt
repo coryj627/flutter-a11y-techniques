@@ -1,0 +1,10 @@
+screenshot android-o1.png
+screenshot android-o2.png
+screenshot android-o3.png
+screenshot android-b1.png
+screenshot android-b2.png
+screenshot android-b4.png
+screenshot android-b6.png
+screenshot android-b7.png
+Physical size: 1080x2424
+Physical density: 420
