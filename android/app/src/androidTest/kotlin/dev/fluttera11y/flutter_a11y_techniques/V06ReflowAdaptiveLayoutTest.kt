@@ -135,7 +135,7 @@ internal class V06Shot(val width: Int, val height: Int, private val px: IntArray
 }
 
 /** The commonest colour of [r], which must lie inside the screenshot and not be empty: one that does not is refused, never clipped. */
-internal fun commonest(s: V06Shot, r: Rect): Int {
+private fun commonest(s: V06Shot, r: Rect): Int {
     require(r.left >= 0 && r.top >= 0 && r.right <= s.width && r.bottom <= s.height && r.left < r.right && r.top < r.bottom) { "rect $r is outside the ${s.width}x${s.height} screenshot, or empty" }
     val counts = HashMap<Int, Int>()
     for (y in r.top until r.bottom) for (x in r.left until r.right) counts.merge(s.at(x, y), 1, Int::plus)
@@ -145,7 +145,7 @@ internal fun commonest(s: V06Shot, r: Rect): Int {
 }
 
 /** The app's page colour in light appearance (Material 3's surface for the app's seed). */
-internal const val LIGHT_PAGE = 0xFBF8FF
+private const val LIGHT_PAGE = 0xFBF8FF
 
 /**
  * Whether the screen is the one the tests claim, 320 by 640 dp at a density
@@ -154,7 +154,7 @@ internal const val LIGHT_PAGE = 0xFBF8FF
  * neighbouring states (375 wide, the emulator's own size and density, 160
  * dpi with another size).
  */
-internal fun screenIs320x640(size: String?, density: String?, px: Pair<Int, Int>, dp: Pair<Int, Int>) =
+private fun screenIs320x640(size: String?, density: String?, px: Pair<Int, Int>, dp: Pair<Int, Int>) =
     size == "320x640" && density == "160" && px == (320 to 640) && dp == (320 to 640)
 
 /**
@@ -167,7 +167,7 @@ internal fun screenIs320x640(size: String?, density: String?, px: Pair<Int, Int>
  * along its length, so it is found by its unlikeness to the page, not by
  * one colour. The band must lie inside the screenshot.
  */
-internal fun frameAtRight(s: V06Shot, page: Int, refTop: Int, refBottom: Int): Int {
+private fun frameAtRight(s: V06Shot, page: Int, refTop: Int, refBottom: Int): Int {
     require(refTop >= 0 && refBottom <= s.height && refTop < refBottom) { "reference band $refTop..$refBottom is outside the ${s.width}x${s.height} screenshot, or empty" }
     var n = 0
     while (n < 4) {
@@ -185,7 +185,7 @@ internal fun frameAtRight(s: V06Shot, page: Int, refTop: Int, refBottom: Int): I
  * than 12 in some channel: something drawn up to the screen's right edge.
  * Both bands must lie inside the screenshot.
  */
-internal fun inkAtRightEdge(s: V06Shot, top: Int, bottom: Int, page: Int, refTop: Int, refBottom: Int): Int {
+private fun inkAtRightEdge(s: V06Shot, top: Int, bottom: Int, page: Int, refTop: Int, refBottom: Int): Int {
     require(top >= 0 && bottom <= s.height && top < bottom) { "band $top..$bottom is outside the ${s.width}x${s.height} screenshot, or empty" }
     val right = s.width - frameAtRight(s, page, refTop, refBottom)
     var n = 0
