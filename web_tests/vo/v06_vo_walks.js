@@ -658,10 +658,14 @@ export function stopsText(stops) {
   return stops.map((s) => (s === '' ? EMPTY_STOP : s.replace(/[\\/]/g, '\\$&'))).join(' / ') || NO_STOPS;
 }
 
-/** The stops of a walk row's text (stopsText), each as it was read. */
+/**
+ * The stops of a walk row's text (stopsText), each as it was read. Only
+ * the two escapes stopsText writes, a backslash before a backslash or a
+ * "/", are undone; any other backslash is kept as it is.
+ */
 export function stopsOf(shown) {
   if (shown === NO_STOPS) return [];
-  return shown.split(' / ').map((s) => (s === EMPTY_STOP ? '' : s.replace(/\\(.)/g, '$1')));
+  return shown.split(' / ').map((s) => (s === EMPTY_STOP ? '' : s.replace(/\\([\\/])/g, '$1')));
 }
 
 /** One transcript row, as the VoiceOver spec logs a walk and the tool writes it. */

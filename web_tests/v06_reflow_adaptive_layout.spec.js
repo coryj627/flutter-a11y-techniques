@@ -134,6 +134,18 @@ const rects = (page, slug) => page.locator(`[flt-semantics-identifier^="v06-${sl
     return { id: e.getAttribute('flt-semantics-identifier'), left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   }));
 
+/**
+ * Whether `rs` (rectangles with `top` and `bottom`, read at one moment) are
+ * one row: every one's top within half the shortest one's height of every
+ * other's. A second row starts at least a whole tag lower (good-wrap's are
+ * 40 apart), so it fails this; a pixel or two between tags of one row,
+ * which the engine's positioning of each element may give, passes.
+ */
+const oneRow = (rs) => {
+  const tops = rs.map((r) => r.top);
+  return Math.max(...tops) - Math.min(...tops) < Math.min(...rs.map((r) => r.bottom - r.top)) / 2;
+};
+
 /** Flutter's sideways scroll views on the page: elements with overflow-x scroll, and their room to scroll. */
 const sidewaysViews = (page) => page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
   .filter((e) => getComputedStyle(e).overflowX === 'scroll')
@@ -623,6 +635,8 @@ for (const way of WAYS) {
       const rs = await rects(page, 'good-wrap');
       for (const r of rs) expect(r.right <= way.viewport.width + 0.5 && r.left >= 0, `${r.id} on the screen`).toBe(true);
       expect(new Set(rs.map((r) => Math.round(r.top))).size, 'more than one row').toBeGreaterThan(1);
+      // The control of bad-scroll-row's one-row witness: these tags are not one row.
+      expect(oneRow(rs), 'not one row (oneRow refuses wrapped tags)').toBe(false);
       expect(await sidewaysViews(page), 'no sideways scroll view').toEqual([]);
       await page.mouse.move(1, 1);
       expect(await edgeInkOver(page, union(rs))).toBe(0);
@@ -640,6 +654,10 @@ for (const way of WAYS) {
       // Scrolled sideways with the wheel over the row, as a user would.
       const first = await part(page, 'bad-scroll-row', 'tag-1').boundingBox();
       const middle = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
+      const heading = await exampleHeading(page).boundingBox();
+      const rowBefore = await rects(page, 'bad-scroll-row');
+      console.log(`V06 web bad-scroll-row ${way.name} before: heading y ${heading.y}; tags ${rowBefore.map((r) => `${r.left.toFixed(1)},${r.top.toFixed(1)} to ${r.right.toFixed(1)},${r.bottom.toFixed(1)}`).join(' | ')}`);
+      expect(oneRow(rowBefore), 'the tags in one row').toBe(true);
       await page.mouse.move(first.x + 4, first.y + first.height / 2);
       await expect(async () => {
         await page.mouse.wheel(200, 0);
@@ -650,14 +668,37 @@ for (const way of WAYS) {
       // middle tag, whole on the screen before and after, moved left as far
       // as the last did (Flutter's sideways scroll view keeps its element's
       // scrollLeft at 0, measured; the first tag's element is clipped to the
-      // view's edge); the page did not move.
+      // view's edge).
       const after = await last.boundingBox();
       const middleAfter = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
+      const headingAfter = await exampleHeading(page).boundingBox();
+      const rowAfter = await rects(page, 'bad-scroll-row');
+      console.log(`V06 web bad-scroll-row ${way.name} after: heading y ${headingAfter.y}; tags ${rowAfter.map((r) => `${r.left.toFixed(1)},${r.top.toFixed(1)} to ${r.right.toFixed(1)},${r.bottom.toFixed(1)}`).join(' | ')}`);
       expect(middleAfter.width, 'the middle tag whole after').toBeCloseTo(middle.width, 0);
       expect(middleAfter.x - middle.x, 'the middle tag moved left as far as the last').toBeCloseTo(after.x - before.x, 0);
       expect(middleAfter.x - middle.x, 'the row scrolled').toBeLessThan(-20);
-      expect(middleAfter.y, 'the page did not move').toBeCloseTo(first.y, 0);
-      expect(after.y, 'the tags stay in one row').toBeCloseTo(first.y, 0);
+      // The page did not move: the "Example" heading, outside the row, and
+      // each tag whole on the screen before and after, each against its own
+      // place before (not another tag's: on CI's Linux Chromium the middle
+      // tag stood 2 pixels above the first, at both sizes).
+      expect(headingAfter.y, 'the page did not move: the heading').toBeCloseTo(heading.y, 0);
+      expect(middleAfter.y, 'the page did not move: the middle tag').toBeCloseTo(middle.y, 0);
+      expect(after.y, 'the page did not move: the last tag').toBeCloseTo(before.y, 0);
+      // One row after the scroll too, every tag read at the same moment.
+      expect(oneRow(rowAfter), 'the tags stay in one row').toBe(true);
+      // The control of the page witness: the page scrolled back up with the
+      // wheel, where it can be (at 256 high, where it was scrolled down 10
+      // to bring the example into view), moves the heading and the middle
+      // tag down together, by more than the witness's half a pixel.
+      if (way.viewport.height === 256) {
+        await page.mouse.move(way.viewport.width / 2, way.viewport.height - 20);
+        await page.mouse.wheel(0, -40);
+        await expect.poll(async () => (await exampleHeading(page).boundingBox()).y - heading.y, { timeout: 5000 })
+          .toBeGreaterThanOrEqual(5);
+        const down = (await exampleHeading(page).boundingBox()).y - heading.y;
+        const moved = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
+        expect(moved.y - middle.y, 'the control: the middle tag moved down with the page').toBeCloseTo(down, 0);
+      }
     });
 
     test('good-expanded: the line wraps on the screen; nothing at the edge', async ({ page }) => {
@@ -1547,6 +1588,14 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     const odd = ['Rating: 3.4 / 5 Reviews', '', 'a\\b', '(x)'];
     expect(stopsOf(stopsText(odd))).toEqual(odd);
     expect(stopsText(odd).split(' / ')).toHaveLength(odd.length);
+    // The round trip both ways, with "/" and backslashes at either end and
+    // doubled; only the two escapes stopsText writes are undone, so a
+    // backslash before any other character, which stopsText never writes,
+    // is kept.
+    const slashes = ['/', '\\', '//', '\\\\', 'a/b\\c', '\\/ x /\\', 'end \\'];
+    expect(stopsOf(stopsText(slashes))).toEqual(slashes);
+    expect(stopsText(stopsOf(stopsText(slashes)))).toBe(stopsText(slashes));
+    expect(stopsOf('a\\nb / c\\x')).toEqual(['a\\nb', 'c\\x']);
     const exhausted = Array.from({ length: 20 }, (_, i) => w[i % w.length]);
     const cases = [
       ['a whole walk of every row in both browsers', transcript(right), true],
