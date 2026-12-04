@@ -126,7 +126,10 @@ FL-441.
   of the Android tests, before review, at the emulator's own size and at
   CI's 320 by 640 at 160 dpi.
 - `android_tests_native.txt` and `android_tests_320x640_animations_off.txt`:
-  the reviewed Android tests, run by the engineer with
+  the reviewed Android tests with the second review's state witnesses
+  (2026-12-04; every judged figure the same as the run of 2026-11-28
+  they replace, only the times of the samples logged before the
+  reading differ), run by the engineer with
   `android_runs.sh.txt` under the device lock (not by the evidence run,
   whose log does not keep the test's measures): at the emulator's own
   size, then at 320 by 640 at 160 dpi with the three animation scales at
@@ -135,9 +138,10 @@ FL-441.
   test's own "V01" log lines, per test, from the logcat files Gradle
   keeps.
 - `ios_tests.txt`: the iOS tests, from the evidence run, iOS 27.0
-  (2026-11-28); `ios_tests_27_2.txt`: the reviewed iOS tests, from the
-  evidence run on iOS 27.2 (2026-12-03), after the simulator was shut
-  down and booted again; `ios_dark_probe.txt` (from
+  (2026-11-28); `ios_tests_27_2.txt`: the reviewed iOS tests with the
+  second review's state witnesses, from the evidence run on iOS 27.2
+  (2026-12-04), after the simulator was shut down and booted again (it
+  replaces the run of 2026-12-03, whose measures were the same); `ios_dark_probe.txt` (from
   `ios_dark_probe.sh.txt`): before that reboot, dark set from the host
   with simctl, and the app drawn light.
 - `voiceover-web-round1-fail.md.txt` and `.log.txt`: the principal's

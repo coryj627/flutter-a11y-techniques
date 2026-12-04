@@ -44,15 +44,21 @@ dark mode (section 6).
   - the VoiceOver transcript: iOS 27.0 on 2026-11-28, and again on iOS
     27.2 (Xcode 27.2) on 2026-12-03, the same readings
     (`docs/evidence/V01/voiceover-ios.md` gives the runtime);
-  - light and dark, every example, the reviewed suite: iOS 27.2 (Xcode
-    27.2), 2026-12-03, after the simulator was shut down and booted again
-    (`ios_tests_27_2.txt`; every dark page #121318, no test skipped).
+  - light and dark, every example, the reviewed suite with the second
+    review's state witnesses: iOS 27.2 (Xcode 27.2), 2026-12-04, after
+    the simulator was shut down and booted again (`ios_tests_27_2.txt`;
+    every dark page #121318, no test skipped; the measures the same as
+    the suite's run of 2026-12-03, which it replaces).
   Dark mode did not always take. On CI's simulator, iOS 26.5, in pull
   request 223's first CI run, and on the local simulator on iOS 27.2 on
   2026-12-03 before it was shut down and booted again,
   `XCUIDevice.appearance` read back dark and every app page stayed light
   (#FBF8FF); `simctl ui appearance dark` from the host, then a fresh
-  launch, drew the app light as well (`ios_dark_probe.txt`). On iOS 27.0
+  launch, drew the app light as well (`ios_dark_probe.txt`). On
+  2026-12-04 the evidence run's iOS layer skipped all 12 dark halves the
+  same way, Settings drawn light (#F2F2F7), on a simulator booted that
+  morning and then used by three other techniques' runs; shut down and
+  booted again just before, the next run drew dark. On iOS 27.0
   it had once done the same until a reboot (section 7), as V03's engineer
   also found on iOS 27.2. So before a test's dark half the app's page is
   read, and a page that is not dark is judged by a witness outside the
