@@ -1,6 +1,3 @@
-The devices are in use by "V01 review 5: Swift control probe, reboot simulator, evidence android, ios, web" (pid 95110, started 2026-12-04 12:00:56, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac4a4550bcc42523e). Waiting for it to finish.
-The devices are in use by "V01 review 5: Swift control probe, reboot simulator, evidence android, ios, web" (pid 95110, started 2026-12-04 12:00:56, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac4a4550bcc42523e). Waiting for it to finish.
-The devices are in use by "V01 review 5: Swift control probe, reboot simulator, evidence android, ios, web" (pid 95110, started 2026-12-04 12:00:56, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac4a4550bcc42523e). Waiting for it to finish.
 == before
 size: Physical size: 1080x2424 
 density: Physical density: 420 
