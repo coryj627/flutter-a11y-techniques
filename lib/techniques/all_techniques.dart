@@ -42,6 +42,7 @@ import 's15_hints/s15_hints.dart';
 import 's16_language_page_parts/s16_language_page_parts.dart';
 import 's17_text_direction_rtl/s17_text_direction_rtl.dart';
 import 's22_semantics_identifiers/s22_semantics_identifiers.dart';
+import 'v01_colour_contrast/v01_colour_contrast.dart';
 import 'v12_accessibility_settings/v12_accessibility_settings.dart';
 import 'v13_touch_target_size/v13_touch_target_size.dart';
 import 'v14_focus_indicators/v14_focus_indicators.dart';
@@ -90,6 +91,7 @@ final List<Technique> allTechniques = [
   s16LanguagePageParts,
   s17TextDirectionRtl,
   s22SemanticsIdentifiers,
+  v01ColourContrast,
   v12AccessibilitySettings,
   v13TouchTargetSize,
   v14FocusIndicators,
