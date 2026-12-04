@@ -40,7 +40,7 @@ import { readFileSync } from 'node:fs';
 import { byId } from './support/techniques.js';
 import {
   BROWSERS, END_OF_GROUP, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, GROUP_END_EXAMPLES, RECORDED_TESTS, TABLE_END, TRANSCRIPT_ROWS,
-  collectWalk, endRow, groupEnd, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeOptions, judgeTranscript, judgeWalk,
+  collectWalk, endRow, groupEnd, helpRole, sharedWords, judgeCollectedWalk, judgeExampleWalk, judgeOptions, judgeTranscript, judgeWalk,
   positionsRow, resultProblems, runWalks, screenStops,
   spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, witnessBackHolds,
 } from './vo/v06_vo_walks.js';
@@ -1889,11 +1889,33 @@ test.describe('the judge expects the speech the first recording measured, and no
         swap('back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "row 3 of 3 1.50 column 4 of 4" at 274, 405, 302, 425', 1), END],
       ['the table\'s end witness reading the measured words at the table\'s bounds (WebKit)',
         swap('back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "row 3 of 3 1.50 column 4 of 4" at 730, 300, 1018, 452', 1), END],
+      // The row above's last cell has the last cell's own words: the
+      // ordinary reading there must fail too (Codex's finding).
+      ['the table\'s end witness reading the last cell\'s own words at the row above\'s last cell (Chromium)',
+        swap('back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "Total 1.50 column 4 of 4" at 274, 405, 302, 425', 1), END],
+      ['the table\'s end witness reading the last cell\'s own words at the row above\'s last cell (WebKit)',
+        swap('back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "Total 1.50 column 4 of 4" at 1023, 370, 1052, 390', 1), END],
     ];
     for (const [what, edit, why] of cases) {
       const problems = problemsOf(edit);
       expect(problems.some((p) => why.test(p)), `${what}: ${problems.join('; ') || 'no problems'}`).toBe(true);
       if (why === STOP) expect(problems.some((p) => END.test(p)), `${what}: the end witness still holds`).toBe(false);
+    }
+  });
+
+  test('the committed recording: the table\'s end witness holds at the last cell in either wording, and fails at the row above\'s last cell', () => {
+    const COMMITTED = new URL('../docs/evidence/V06/voiceover-web.md', import.meta.url);
+    const committed = (edit) => judgeTranscript(edit(readFileSync(COMMITTED, 'utf8')));
+    const END = /good-scrolling-table: walk 1's end witness read back /;
+    expect(committed((t) => t), 'as recorded').toEqual([]);
+    expect(committed(swap('back "row 3 of 3 1.50 column 4 of 4" at', 'back "Total 1.50 column 4 of 4" at', 2)),
+      'the last cell\'s own words at its recorded position, in both browsers').toEqual([]);
+    for (const [browser, from, to] of [
+      ['Chromium', 'back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "Total 1.50 column 4 of 4" at 274, 405, 302, 425'],
+      ['WebKit', 'back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "Total 1.50 column 4 of 4" at 1023, 370, 1052, 390'],
+    ]) {
+      const problems = committed(swap(from, to, 1));
+      expect(problems.some((p) => END.test(p)), `${browser}: ${problems.join('; ') || 'no problems'}`).toBe(true);
     }
   });
 
@@ -1907,6 +1929,8 @@ test.describe('the judge expects the speech the first recording measured, and no
     const cases = [
       ['the measured form at the last cell\'s recorded position', { phrase: TABLE_END.back, position: cell }, stops, positions, true],
       ['the last cell\'s own reading there', { phrase: TABLE_END.stops[0], position: cell }, stops, positions, true],
+      ['the last cell\'s own reading at the row above\'s last cell, which has the same words', { phrase: TABLE_END.stops[0], position: above }, stops, positions, false],
+      ['the last cell\'s own reading with no positions', { phrase: TABLE_END.stops[0], position: cell }, stops, undefined, false],
       ['the measured form at another cell\'s position', { phrase: TABLE_END.back, position: above }, stops, positions, false],
       ['the measured form at the table\'s position (the last stop\'s)', { phrase: TABLE_END.back, position: table }, stops, positions, false],
       ['another cell\'s wording at the last cell\'s position', { phrase: 'row 3 of 3 0.75 column 3 of 4', position: cell }, stops, positions, false],
@@ -1917,6 +1941,32 @@ test.describe('the judge expects the speech the first recording measured, and no
         ['Total 1.50 column 4 of 4', 'Price 0.75 column 3 of 4', 'Qty 2 column 2 of 4'], positions, false],
       ['the measured form with "end of group" last', { phrase: TABLE_END.back, position: cell },
         ['Price 0.75 column 3 of 4', TABLE_END.stops[0], END_OF_GROUP], positions, false],
+    ];
+    for (const [what, back, st, p, holds] of cases) expect(witnessBackHolds(back, st, p), what).toBe(holds);
+  });
+
+  test('where two stops have the same words, the move back holds only at the stop\'s recorded position; V06 has only the table\'s two Total cells', () => {
+    // Every example's whole walk, the screen's stops included: the only
+    // words two stops share are the table's last cells.
+    const shared = Object.entries(TRANSCRIPT_ROWS).flatMap(([slug, { screen, expected }]) => {
+      const whole = [...screen, EXAMPLE_HEADING, ...expected];
+      return [...new Set(whole.filter((w, i) => whole.indexOf(w) !== i))].map((w) => `${slug}: ${w}`);
+    });
+    expect(shared).toEqual(['good-scrolling-table: Total 1.50 column 4 of 4']);
+    // The rule on a made-up walk whose stop before the last has another
+    // stop's words, and its control with none.
+    const at = (i) => `10, ${100 + 20 * i}, 300, ${118 + 20 * i}`;
+    const twice = ['Apples', 'Pears', 'Apples', 'end of list'];
+    const once = ['Apples', 'Pears', 'Plums', 'end of list'];
+    const positions = twice.map((_, i) => at(i));
+    expect(sharedWords(twice)).toBe(true);
+    expect(sharedWords(once)).toBe(false);
+    const cases = [
+      ['shared words, at the stop\'s recorded position', { phrase: 'Apples', position: at(2) }, twice, positions, true],
+      ['shared words, at the other stop\'s position', { phrase: 'Apples', position: at(0) }, twice, positions, false],
+      ['shared words, at a new position', { phrase: 'Apples', position: at(9) }, twice, positions, false],
+      ['shared words, with no positions', { phrase: 'Apples', position: at(2) }, twice, undefined, false],
+      ['words of one stop only, at a new position (S16\'s rule)', { phrase: 'Plums', position: at(9) }, once, positions, true],
     ];
     for (const [what, back, st, p, holds] of cases) expect(witnessBackHolds(back, st, p), what).toBe(holds);
   });
