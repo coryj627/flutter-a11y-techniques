@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/app/screens.dart';
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
 import 'package:flutter_a11y_techniques/techniques/v01_colour_contrast/v01_colour_contrast.dart';
@@ -385,6 +386,20 @@ const _fingerGap = Duration(milliseconds: 100);
 
 /// A mouse button held 2.1 s, captured then and again 150 ms later.
 const _mouseFirst = Duration(milliseconds: 2100);
+
+/// The state V02 found (its FL-524, pending merge): a control focused by
+/// Tab, then hovered, then held by the mouse's button, all three at once.
+/// Material draws the focus, hover, and pressed highlights together.
+const _fhh = 'focused by Tab, hovered, and held 2 s by a mouse';
+
+/// A finger held on a control focused by Tab: a touch switches the focus
+/// highlight mode to touch, which hides the focus highlight, so the press
+/// is drawn as a press alone.
+const _touchAfterTab = 'focused by Tab, then pressed by a finger';
+
+/// Whether good-material's Send keeps 4.5:1 in [_fhh] in [brightness].
+/// Measured: 4.24:1 in light mode, 6.00:1 in dark (FL-518).
+bool _fhhKeeps(Brightness brightness) => brightness == Brightness.dark;
 const _mouseGap = Duration(milliseconds: 150);
 
 /// Presses at [at] and holds: with [mouse]'s button if given, else with a
@@ -1046,6 +1061,8 @@ void main() {
         'focused and hovered',
         'pressed',
         'held 2 s by a mouse',
+        _fhh,
+        _touchAfterTab,
       ]) {
         testWidgets('good-material: each control\'s text 4.5:1 or more when '
             '$state, the state witnessed and undone ($mode)', (tester) async {
@@ -1056,19 +1073,23 @@ void main() {
           await _openForPixels(tester, 'good-material', brightness);
           final mouse = await _mouse(tester);
           final focus = state.contains('focused');
-          final byMouse = state.startsWith('held');
+          final byMouse = state.contains('held');
           final hover = state.contains('hovered') || byMouse;
-          final press = state == 'pressed' || byMouse;
+          final press = state.contains('pressed') || byMouse;
           for (final (id, label) in [
             ('v01-good-material-email', 'Email'),
             ('v01-good-material-updates', 'Send me updates'),
             ('v01-good-material-send', 'Send'),
           ]) {
             final field = id.endsWith('email');
+            // A finger on a field focused by Tab: the field draws nothing
+            // for a press, and nothing would show the finger reached it.
+            if (field && state == _touchAfterTab) continue;
             final at = tester.getCenter(byId(id));
             final control = _rect(tester, byId(id));
             var textBox = _rect(tester, _text(label));
             var before = await _shot(tester);
+            final atRest = before;
             if (focus) {
               // The focus flag is the witness: off before the Tab, and on
               // after it (tabTo).
@@ -1112,7 +1133,33 @@ void main() {
                 reason: '$id held',
               );
               s = held.second;
-              if (field) {
+              if (focus) {
+                // Focused by Tab before the press: focus is kept while the
+                // press is held. With a mouse, the highlight mode stays
+                // traditional, so the focus highlight is drawn under the
+                // hover and the press; a finger switches it to touch
+                // (FocusManager.handlePointerEvent), which hides it.
+                expect(_focused(id), isTrue, reason: '$id lost focus');
+                expect(
+                  FocusManager.instance.highlightMode,
+                  byMouse
+                      ? FocusHighlightMode.traditional
+                      : FocusHighlightMode.touch,
+                  reason: '$id: the highlight mode while held',
+                );
+              }
+              if (field && focus) {
+                // A focused field draws nothing for a press. The witness
+                // that the press is on it: the mouse's hit test reaches the
+                // field's hover region (_over, above); for a finger, the
+                // field is not measured in this state (below).
+                expect(
+                  _undone(beforePress, s, area),
+                  isNull,
+                  reason: '$id drew a press',
+                );
+                await _letGo(tester, held.pointer);
+              } else if (field) {
                 // A text field draws nothing while pressed. The witness is
                 // that the press reached it: lifted, it has focus.
                 expect(_focused(id), isFalse, reason: '$id before the lift');
@@ -1123,18 +1170,81 @@ void main() {
                 await tester.pumpAndSettle();
                 expect(_focused(id), isFalse, reason: '$id kept its focus');
               } else {
-                expect(
-                  _drawn(beforePress, s, control, textBox),
-                  isNull,
-                  reason: '$id pressed',
-                );
-                await _letGo(tester, held.pointer);
+                if (state == _touchAfterTab) {
+                  // After a Tab, a finger's press is told from the control
+                  // just after the lift, still focused, in touch mode: the
+                  // touch hides the focus highlight and the pressed one is
+                  // the same tint (primary at 0.1 on Send), so against the
+                  // focused capture nothing changes; and against the
+                  // capture before the Tab the focused outline alone
+                  // (M3's OutlinedButton draws its side primary while
+                  // focused) would pass. The press must be gone with the
+                  // lift. Then the focus is taken off, for the undo.
+                  await _letGo(tester, held.pointer);
+                  final lifted = await _shot(tester);
+                  expect(_focused(id), isTrue, reason: '$id after the lift');
+                  expect(
+                    _drawn(lifted, s, control, textBox),
+                    isNull,
+                    reason: '$id pressed, and gone with the lift',
+                  );
+                  FocusManager.instance.primaryFocus!.unfocus();
+                  await tester.pumpAndSettle();
+                } else {
+                  expect(
+                    _drawn(beforePress, s, control, textBox),
+                    isNull,
+                    reason: '$id pressed',
+                  );
+                  await _letGo(tester, held.pointer);
+                }
               }
+            }
+            if (state == _fhh) {
+              // The non-text parts in the same capture: the checkbox's
+              // outline against the tile's highlights, and the button's
+              // outline against the page.
+              if (id.endsWith('updates') || id.endsWith('send')) {
+                final box = _rect(tester, find.byType(Checkbox));
+                final e = id.endsWith('updates')
+                    ? _edge(s, Offset(box.right - 3, box.center.dy), -1, 0, 66)
+                    : _edge(
+                        s,
+                        Offset(control.left - 6, control.center.dy),
+                        1,
+                        0,
+                        30,
+                      );
+                // ignore: avoid_print
+                print('V01 good-material $id $state $mode: edge $e');
+                expect(e.outside, greaterThanOrEqualTo(3), reason: '$id $e');
+              }
+              // Let go (above, off the control: no click), the mouse back
+              // on it: the control is drawn as focused and hovered before
+              // the press, in every pixel, still focused.
+              await mouse.moveTo(at);
+              await tester.pumpAndSettle();
+              expect(_over(tester, byId(id)), isTrue, reason: id);
+              expect(_focused(id), isTrue, reason: '$id let go');
+              expect(
+                _undone(beforePress, await _shot(tester), area),
+                isNull,
+                reason: '$id let go: not as focused and hovered before',
+              );
             }
             final m = _textContrast(s, _rect(tester, _text(label)));
             // ignore: avoid_print
             print('V01 good-material $id $state $mode: $m');
-            expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$id: $m');
+            if (state == _fhh &&
+                id.endsWith('send') &&
+                !_fhhKeeps(brightness)) {
+              // FL-518: the OutlinedButton's focus, hover, and pressed
+              // highlights drawn together; written to fail if it reaches
+              // 4.5:1.
+              expect(m.lowest, lessThan(4.5), reason: 'FL-518 $id: $m');
+            } else {
+              expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$id: $m');
+            }
             if (field && focus) {
               expect(_placeholderShown(tester, id, 'Required'), isNull);
               final hint = _textContrast(s, _rect(tester, _text('Required')));
@@ -1151,8 +1261,14 @@ void main() {
             }
             // Undone: the control as it was before the hover or the press,
             // and, for the checkbox, not checked: no click.
+            // After a finger, focus is taken off (above), so the control is
+            // as it was before the Tab.
             expect(
-              _undone(before, await _shot(tester), area),
+              _undone(
+                state == _touchAfterTab ? atRest : before,
+                await _shot(tester),
+                area,
+              ),
               isNull,
               reason: '$id after $state',
             );
@@ -1192,7 +1308,7 @@ void main() {
         expect(edge.inside, greaterThanOrEqualTo(3), reason: '$edge');
       });
 
-      for (final state in ['focused', 'hovered', 'pressed']) {
+      for (final state in ['focused', 'hovered', 'pressed', _fhh]) {
         testWidgets('good-cupertino: the button\'s text when $state, the '
             'state witnessed and undone ($mode)', (tester) async {
           await _openForPixels(tester, 'good-cupertino', brightness);
@@ -1228,6 +1344,58 @@ void main() {
             expect(_drawn(rest, s, control, textBox), isNull);
             await _letGo(tester, held.pointer);
           }
+          if (state == _fhh) {
+            // Focused by Tab (the flag the witness), the mouse on it (no
+            // hover drawn: the mouse over its hover region the witness),
+            // then the mouse's button held: the press drawn against the
+            // focused and hovered capture, focus kept, the highlight mode
+            // traditional. Let go off it (no click), the mouse back on: as
+            // focused and hovered before the press.
+            final mouse = await _mouse(tester);
+            expect(_focused(id), isFalse);
+            await _focus(tester, id);
+            final focused = await _shot(tester);
+            await _hover(tester, mouse, at);
+            final beforePress = await _shot(tester);
+            expect(_over(tester, byId(id)), isTrue);
+            expect(
+              _undone(focused, beforePress, area),
+              isNull,
+              reason: 'a hover drawn',
+            );
+            final held = await _hold(
+              tester,
+              at,
+              mouse: mouse,
+              first: _mouseFirst,
+              gap: _mouseGap,
+            );
+            expect(_steady(held.first, held.second, area), isNull);
+            s = held.second;
+            expect(_focused(id), isTrue, reason: 'focus lost');
+            expect(
+              FocusManager.instance.highlightMode,
+              FocusHighlightMode.traditional,
+            );
+            expect(
+              _drawn(beforePress, s, control, textBox),
+              isNull,
+              reason: 'pressed',
+            );
+            await _letGo(tester, held.pointer);
+            await mouse.moveTo(at);
+            await tester.pumpAndSettle();
+            expect(_over(tester, byId(id)), isTrue);
+            expect(
+              _undone(beforePress, await _shot(tester), area),
+              isNull,
+              reason: 'let go: not as focused and hovered before',
+            );
+            await mouse.moveTo(Offset.zero);
+            await tester.pumpAndSettle();
+            FocusManager.instance.primaryFocus!.unfocus();
+            await tester.pumpAndSettle();
+          }
           final m = _textContrast(s, textBox);
           // ignore: avoid_print
           print('V01 good-cupertino $state $mode: $m');
@@ -1237,6 +1405,123 @@ void main() {
           }
         });
       }
+
+      testWidgets('good-selection: each option\'s title 4.5:1 or more and '
+          'its ring 3:1 or more when focused by the keyboard, hovered, and '
+          'held 2 s by a mouse, the state witnessed and undone ($mode)', (
+        tester,
+      ) async {
+        await _openForPixels(tester, 'good-selection', brightness);
+        final mouse = await _mouse(tester);
+        for (final v in ['day', 'week', 'month']) {
+          final id = 'v01-good-selection-$v';
+          final title = v[0].toUpperCase() + v.substring(1);
+          final at = tester.getCenter(byId(id));
+          final control = _rect(tester, byId(id));
+          final textBox = _rect(tester, _text(title));
+          final area = _area(control, textBox);
+          final atRest = await _shot(tester);
+          // Focused by the keyboard: the flag the witness. With Week
+          // chosen, Tab reaches only Week in the widget tests: Day is
+          // reached by Tab to Week and then Up, Month by Down, each of
+          // which chooses it too; the other arrow puts the choice back
+          // below.
+          final arrows = {
+            'day': (LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown),
+            'month': (LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp),
+          }[v];
+          expect(_focused(id), isFalse, reason: '$id before the Tab');
+          if (arrows != null) {
+            await _focus(tester, 'v01-good-selection-week');
+            await tester.sendKeyEvent(arrows.$1);
+            await tester.pumpAndSettle();
+            expect(_focused(id), isTrue, reason: 'an arrow from Week: $id');
+            expect(_chosen('good-selection')[v], isTrue);
+          } else {
+            await _focus(tester, id);
+          }
+          final focused = await _shot(tester);
+          // Hovered: the mouse over its hover region, and the tile's hover
+          // highlight drawn over the focus highlight.
+          await _hover(tester, mouse, at);
+          final beforePress = await _shot(tester);
+          expect(_over(tester, byId(id)), isTrue, reason: id);
+          expect(
+            _drawn(focused, beforePress, control, textBox),
+            isNull,
+            reason: '$id hovered',
+          );
+          // Held by the mouse's button: the press drawn over both, steady,
+          // focus kept, the highlight mode traditional.
+          final held = await _hold(
+            tester,
+            at,
+            mouse: mouse,
+            first: _mouseFirst,
+            gap: _mouseGap,
+          );
+          expect(_steady(held.first, held.second, area), isNull, reason: id);
+          final s = held.second;
+          expect(_focused(id), isTrue, reason: '$id lost focus');
+          expect(
+            FocusManager.instance.highlightMode,
+            FocusHighlightMode.traditional,
+          );
+          expect(
+            _drawn(beforePress, s, control, textBox),
+            isNull,
+            reason: '$id pressed',
+          );
+          await _letGo(tester, held.pointer);
+          final m = _textContrast(s, textBox);
+          final radio = _rect(
+            tester,
+            find.descendant(
+              of: byId(id),
+              matching: find.byWidgetPredicate((w) => w is Radio),
+            ),
+          );
+          final ring = _edge(
+            s,
+            Offset(radio.left + 3, radio.center.dy),
+            1,
+            0,
+            (radio.width / 2 - 3).round(),
+          );
+          // ignore: avoid_print
+          print(
+            'V01 good-selection $id focused, hovered, held $mode: $m; ring $ring',
+          );
+          expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$id: $m');
+          expect(ring.outside, greaterThanOrEqualTo(3), reason: '$id $ring');
+          // Let go off it (no click), the mouse back on: as focused and
+          // hovered before the press; then the mouse off and the focus
+          // taken off: as at rest, Week still the one chosen.
+          await mouse.moveTo(at);
+          await tester.pumpAndSettle();
+          expect(_over(tester, byId(id)), isTrue, reason: id);
+          expect(
+            _undone(beforePress, await _shot(tester), area),
+            isNull,
+            reason: '$id let go: not as focused and hovered before',
+          );
+          await mouse.moveTo(Offset.zero);
+          await tester.pumpAndSettle();
+          if (arrows != null) {
+            await tester.sendKeyEvent(arrows.$2);
+            await tester.pumpAndSettle();
+            expect(_focused('v01-good-selection-week'), isTrue);
+          }
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+          expect(_undone(atRest, await _shot(tester), area), isNull);
+          expect(_chosen('good-selection'), {
+            'day': false,
+            'week': true,
+            'month': false,
+          }, reason: 'the press chose $v');
+        }
+      });
 
       testWidgets('good-caption: the caption 4.5:1 or more over the whole '
           'picture ($mode)', (tester) async {
@@ -1627,6 +1912,73 @@ void main() {
         });
       }
 
+      for (final (slug, id) in buttons) {
+        testWidgets('$slug: focus and hover with no button held, and an early '
+            'release, are not taken for $_fhh; nor is a return to focus '
+            'alone taken for a return to focused and hovered ($mode)', (
+          tester,
+        ) async {
+          await _openForPixels(tester, slug, brightness);
+          final at = tester.getCenter(byId(id));
+          final control = _rect(tester, byId(id));
+          final textBox = _rect(tester, _text('Send'));
+          final area = _area(control, textBox);
+          final mouse = await _mouse(tester);
+          await _focus(tester, id);
+          final focused = await _shot(tester);
+          await _hover(tester, mouse, at);
+          final beforePress = await _shot(tester);
+          expect(_over(tester, byId(id)), isTrue);
+          // The positive control: the button held, drawn against the
+          // capture before the press.
+          final held = await _hold(
+            tester,
+            at,
+            mouse: mouse,
+            first: _mouseFirst,
+            gap: _mouseGap,
+          );
+          expect(_drawn(beforePress, held.second, control, textBox), isNull);
+          await _letGo(tester, held.pointer);
+          await mouse.moveTo(at);
+          await tester.pumpAndSettle();
+          final back = await _shot(tester);
+          expect(_undone(beforePress, back, area), isNull);
+          // Focus and hover alone: the same wait, no button.
+          await _pumpFor(tester, _mouseFirst);
+          expect(
+            _drawn(beforePress, await _shot(tester), control, textBox),
+            isNotNull,
+            reason: 'focus and hover taken for a held press',
+          );
+          // An early release: the button down and up at once, then the
+          // same wait.
+          await mouse.down(at);
+          await tester.pump();
+          await mouse.up();
+          await _pumpFor(tester, _mouseFirst);
+          expect(_focused(id), isTrue);
+          expect(
+            _drawn(beforePress, await _shot(tester), control, textBox),
+            isNotNull,
+            reason: 'an early release taken for a held press',
+          );
+          // The return: against the capture with focus alone, the control
+          // focused and hovered after the release is not taken for it,
+          // where the button draws its hover (good-material's does;
+          // CupertinoButton draws none, so there the two are the same).
+          final hoverDrawn = _undone(focused, beforePress, area) != null;
+          expect(hoverDrawn, slug == 'good-material', reason: slug);
+          if (hoverDrawn) {
+            expect(
+              _undone(focused, back, area),
+              isNotNull,
+              reason: 'a return to focus alone taken for the return',
+            );
+          }
+        });
+      }
+
       testWidgets('good-material: a press beside the field leaves it '
           'without focus, so the field\'s press witness fails ($mode)', (
         tester,
@@ -1942,6 +2294,100 @@ void main() {
         expect(pressed.lowest, lessThan(4.5), reason: '$pressed');
         await _letGo(tester, held.pointer);
       });
+
+      // FL-518: an OutlinedButton as good-material's Send is (the app's
+      // theme with no splash, FL-515), focused by Tab, hovered, and held by
+      // a mouse: the focus, hover, and pressed highlights drawn together.
+      // With the defaults (primary at 0.1, 0.08, and 0.1), and with
+      // `ButtonStyle.overlayColor` at half of each (0.05, 0.04, and 0.05),
+      // each highlight still drawn.
+      for (final halved in [false, true]) {
+        final name = halved ? 'overlayColor at half' : 'the defaults';
+        testWidgets('FL-518: an OutlinedButton focused by Tab, hovered, and '
+            'held 2 s by a mouse, with $name ($mode)', (tester) async {
+          final node = FocusNode();
+          addTearDown(node.dispose);
+          await pumpAlone(
+            tester,
+            brightness,
+            Theme(
+              data: ThemeData(
+                colorSchemeSeed: Colors.indigo,
+                brightness: brightness,
+                splashFactory: NoSplash.splashFactory,
+              ),
+              child: Builder(
+                builder: (context) {
+                  final primary = Theme.of(context).colorScheme.primary;
+                  return OutlinedButton(
+                    focusNode: node,
+                    onPressed: () {},
+                    style: halved
+                        ? ButtonStyle(
+                            overlayColor: WidgetStateProperty.resolveWith((
+                              states,
+                            ) {
+                              if (states.contains(WidgetState.pressed)) {
+                                return primary.withValues(alpha: 0.05);
+                              }
+                              if (states.contains(WidgetState.hovered)) {
+                                return primary.withValues(alpha: 0.04);
+                              }
+                              if (states.contains(WidgetState.focused)) {
+                                return primary.withValues(alpha: 0.05);
+                              }
+                              return null;
+                            }),
+                          )
+                        : null,
+                    child: const Text('Send'),
+                  );
+                },
+              ),
+            ),
+          );
+          final button = find.byType(OutlinedButton);
+          final at = tester.getCenter(button);
+          final control = _rect(tester, button);
+          final textBox = _rect(tester, find.text('Send'));
+          final area = _area(control, textBox);
+          final mouse = await _mouse(tester);
+          final atRest = await _shot(tester);
+          expect(node.hasFocus, isFalse);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          expect(node.hasFocus, isTrue, reason: 'Tab did not reach it');
+          final focused = await _shot(tester);
+          expect(_drawn(atRest, focused, control, textBox), isNull);
+          await _hover(tester, mouse, at);
+          final beforePress = await _shot(tester);
+          expect(_over(tester, button), isTrue);
+          expect(_drawn(focused, beforePress, control, textBox), isNull);
+          final held = await _hold(
+            tester,
+            at,
+            mouse: mouse,
+            first: _mouseFirst,
+            gap: _mouseGap,
+          );
+          expect(_steady(held.first, held.second, area), isNull);
+          expect(node.hasFocus, isTrue);
+          expect(
+            _drawn(beforePress, held.second, control, textBox),
+            isNull,
+            reason: 'the press not drawn',
+          );
+          final m = _textContrast(held.second, textBox);
+          // ignore: avoid_print
+          print('V01 FL-518 $name $mode: $m');
+          if (!halved && brightness == Brightness.light) {
+            expect(m.lowest, lessThan(4.5), reason: '$m');
+          } else {
+            expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$m');
+          }
+          await _letGo(tester, held.pointer);
+        });
+      }
     }
   });
 }

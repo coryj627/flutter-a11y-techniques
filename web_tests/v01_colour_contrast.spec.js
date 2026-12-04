@@ -1691,10 +1691,15 @@ async function hoverCapture(page, c, state, unhovered, onto = c, off = []) {
  * (`drawsPress`) differs from the baseline in a tenth or more of its pixels
  * outside its texts (pressPixels), which also shows the release took the
  * press away; a text field draws nothing for a press, and no pixel of it or
- * its texts differs from the baseline. Returns the two captures,
- * [{ when, s }]; the mouse is left on the control, with focus on it.
+ * its texts differs from the baseline. Given `before`, a capture of the
+ * control focused and hovered taken before the button went down (the
+ * state focused by Tab, hovered, and pressed), the baseline must be that
+ * capture again, every pixel of the control and its texts: let go, the
+ * control returns to the state the press began from. Returns the two
+ * captures, [{ when, s }]; the mouse is left on the control, with focus on
+ * it.
  */
-async function holdPress(page, c, input = () => page.mouse.down(), off = []) {
+async function holdPress(page, c, input = () => page.mouse.down(), off = [], before = null) {
   const { locator, r, around, caret, boxes } = c;
   const onIt = () => expect.poll(() => cursorOf(page), { message: `${c.name}: Flutter's cursor for it`, timeout: 2000 }).toBe(c.cursor);
   const held = async (when) => {
@@ -1724,6 +1729,9 @@ async function holdPress(page, c, input = () => page.mouse.down(), off = []) {
   const baseline = await steadyShot(page, around, caret);
   expect(await hasFocus(locator), `${c.name} baseline: focus still on it`).toBe(true);
   expect(await noneHeld(page), `${c.name} baseline: no button held`).toBe(true);
+  if (before) {
+    expect(changedIn(baseline, before, around, 0), `${c.name} let go: drawn as focused and hovered before the press`).toBe(0);
+  }
   for (const { when, s } of shots) {
     if (off.includes('look')) continue;
     if (c.drawsPress) {
@@ -1780,7 +1788,21 @@ const STATE_CONTROLS = {
     unfocus: (page) => unfocusRadio(page, v.toLowerCase()),
   })),
 };
-const STATE_NAMES = ['focused', 'hovered', 'focused and hovered', 'pressed'];
+// Focus by Tab, the mouse onto the control, and a button held on it: the
+// three overlays Material's InkWell draws at once (focus, hover, pressed).
+// A press alone does not give a button Flutter's focus, so 'pressed' does
+// not draw the focus overlay; this state does.
+const FHH = 'focused by Tab, hovered, and pressed';
+const STATE_NAMES = ['focused', 'hovered', 'focused and hovered', 'pressed', FHH];
+
+// The texts measured under 4.5:1 in the state FHH, with Flutter's defaults
+// kept (the owner's rule): each is asserted under 4.5:1, so the test fails
+// if it reaches 4.5:1 and the limitation entry is to be revisited.
+// Measured with this build: good-material's Send in light mode 4.19:1,
+// #515B92 over #CECFE3 (FL-518); in dark mode it measures 6.00:1.
+const FHH_UNDER = {
+  'good-material send "Send" light': 'FL-518',
+};
 
 /**
  * Each of `controls` as found in `rest`, a screenshot of the example with
@@ -1819,8 +1841,14 @@ for (const mode of MODES) {
     for (const [slug, controls] of Object.entries(STATE_CONTROLS)) {
       for (const state of STATE_NAMES) {
         test(`${slug}: each control's text 4.5:1 or more when ${state}`, async ({ page }) => {
-          // A press is held 4 s on each control.
-          if (state === 'pressed') test.setTimeout(120_000);
+          // The time each state takes on CI's Linux runner, with software
+          // drawing, is three to four times this Mac's: good-cupertino
+          // focused and hovered took 28.5 s (light) and 31.0 s (dark) there,
+          // against 7.7 s and 8.0 s here, and failed at Playwright's 30 s
+          // default (run 47353918581); its press took 37.0 s and 41.9 s. A
+          // press is held 4 s on each control, and FHH adds a hover capture
+          // before it.
+          test.setTimeout(state.includes('pressed') ? 180_000 : 90_000);
           await openIn(page, slug, mode);
           // Each text's rectangle is found at rest, with nothing focused,
           // hovered, or pressed: a state's overlay, and a press's ripple
@@ -1845,7 +1873,12 @@ for (const mode of MODES) {
               for (const [t, box] of Object.entries(boxes)) {
                 const m = textContrast(s, box);
                 report(slug, `${c.name} "${t}"`, when, mode, m);
-                expect.soft(m.lowest, `${TEXT.sc}: ${c.name} "${t}" ${when}: ${m.text}`).toBeGreaterThanOrEqual(TEXT.min);
+                const under = state === FHH && FHH_UNDER[`${slug} ${c.name} "${t}" ${mode}`];
+                if (under) {
+                  expect.soft(m.lowest, `${under}: ${c.name} "${t}" ${when}, measured under 4.5:1 with Flutter's defaults; this fails if it reaches 4.5:1: ${m.text}`).toBeLessThan(TEXT.min);
+                } else {
+                  expect.soft(m.lowest, `${TEXT.sc}: ${c.name} "${t}" ${when}: ${m.text}`).toBeGreaterThanOrEqual(TEXT.min);
+                }
                 readings[`${t} ${when}`] = m.text;
               }
             };
@@ -1856,13 +1889,24 @@ for (const mode of MODES) {
             let unhovered = rest;
             if (state.includes('focused')) {
               expect(await (c.focus ?? ((p) => focusByTab(p, locator)))(page), `focus reaches ${c.name}`).toBe(true);
-              if (state === 'focused and hovered') {
+              if (state.includes('hovered')) {
                 await stateWitness(page, found[c.name], 'focused', 'without the mouse on it');
                 unhovered = await steadyShot(page, around, caret);
                 await stateWitness(page, found[c.name], 'focused', 'without the mouse on it');
               }
             }
-            if (state === 'pressed') {
+            if (state === FHH) {
+              // Focused by Tab (above), the mouse onto it, its witnesses
+              // before the capture and on it (hoverCapture), then a button
+              // held on it (holdPress), measured at 2 s and 4 s; let go, it
+              // must be drawn as in the capture before the press.
+              const before = await hoverCapture(page, found[c.name], 'focused and hovered', unhovered);
+              for (const { when, s } of await holdPress(page, found[c.name], undefined, [], before)) measure(s, `focused, hovered, ${when}`);
+              for (const t of Object.keys(boxes)) {
+                expect.soft(readings[`${t} focused, hovered, pressed 4 s`], `${c.name} "${t}": the press had settled by 2 s`)
+                  .toBe(readings[`${t} focused, hovered, pressed 2 s`]);
+              }
+            } else if (state === 'pressed') {
               // The press, its witnesses at both captures, and its release
               // (holdPress); the captures are measured once all are shown.
               // A mouse button pressed on a control gives it focus, which it
@@ -1884,7 +1928,7 @@ for (const mode of MODES) {
             }
             // Undone, and shown undone.
             await park(page);
-            if (state.includes('focused') || state === 'pressed') await (c.unfocus ?? focusBack)(page);
+            if (state.includes('focused') || state.includes('pressed')) await (c.unfocus ?? focusBack)(page);
             await asAtRest('after');
           }
         });
@@ -1945,6 +1989,62 @@ test.describe('the press witnesses fail a click, and a press the mouse left, in 
       }
     });
   }
+});
+
+// The witnesses of the state focused by Tab, hovered, and pressed (FHH),
+// against what can take its place: focus and hover with no button put
+// down; an early release (a click, down and up at once); and, for the
+// release's return, a capture that is not the state the press began from.
+// On good-material's Send, where the state is measured under 4.5:1
+// (FL-518); in light mode. The test first shows the state passing, in the
+// same page.
+test.describe('the focused, hovered, and held press fails without a held button, an early release, and the wrong state to return to', () => {
+  test.afterEach(async ({ page }) => restore(page));
+
+  test('good-material send', async ({ page }) => {
+    test.setTimeout(240_000);
+    await openIn(page, 'good-material', 'light');
+    const rest = await steadyShot(page, [WHOLE]);
+    const c = (await controlsAtRest(page, 'good-material', STATE_CONTROLS['good-material'].filter((x) => x.name === 'send'), rest)).send;
+    // Focus by Tab, the capture focused without the mouse, then the mouse
+    // onto it: the capture the press begins from, and the one without hover.
+    const ready = async () => {
+      expect(await focusByTab(page, c.locator), 'focus reaches send').toBe(true);
+      const unhovered = await steadyShot(page, c.around, c.caret);
+      return { unhovered, before: await hoverCapture(page, c, 'focused and hovered', unhovered) };
+    };
+    const reset = async () => {
+      await park(page);
+      expect(await noneHeld(page), 'no button held').toBe(true);
+      await focusBack(page);
+    };
+    const nothing = async () => {};
+    const click = async () => { await page.mouse.down(); await page.mouse.up(); };
+
+    let r = await ready();
+    expect((await holdPress(page, c, undefined, [], r.before)).map((x) => x.when), 'the state passes').toEqual(['pressed 2 s', 'pressed 4 s']);
+    await reset();
+
+    r = await ready();
+    await expect(holdPress(page, c, nothing, [], r.before), 'focus and hover alone fail').rejects.toThrow(/a mouse button held on it \(:active\)/);
+    await reset();
+    r = await ready();
+    await expect(holdPress(page, c, nothing, ['active'], r.before), 'focus and hover alone fail by the pixels alone').rejects.toThrow(/its pressed look/);
+    await reset();
+
+    r = await ready();
+    await expect(holdPress(page, c, click, [], r.before), 'an early release fails').rejects.toThrow(/a mouse button held on it \(:active\)/);
+    await reset();
+    r = await ready();
+    await expect(holdPress(page, c, click, ['active'], r.before), 'an early release fails by the pixels alone').rejects.toThrow(/its pressed look/);
+    await reset();
+
+    // Send draws its hover, so the capture without the mouse is not the
+    // state the press began from: the return fails against it.
+    r = await ready();
+    await expect(holdPress(page, c, undefined, [], r.unhovered), 'a return to another state fails').rejects.toThrow(/drawn as focused and hovered before the press/);
+    await reset();
+  });
 });
 
 // The hover witnesses against the mouse on another control with the same
