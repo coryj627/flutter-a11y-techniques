@@ -1,3 +1,4 @@
+V01 good-material checked dark: square #BAC3FF, 85% of it
 V01 good-material v01-good-material-email focused dark: text #BAC3FF, lowest 10.90:1 over #121318 (6442 of 6696 pixels the text colour)
 V01 good-material v01-good-material-updates focused dark: text #E4E1E9, lowest 10.20:1 over #2F3034 (28224 of 29648 pixels the text colour)
 V01 good-material v01-good-material-send focused dark: text #BAC3FF, lowest 8.95:1 over #232530 (7012 of 7310 pixels the text colour)
@@ -22,6 +23,7 @@ V01 bad-caption dark: text #E6E0E9, lowest 1.34:1 over #BEC3E5 (12054 of 12095 p
 V01 bad-colour-only dark: Week #BAC3FF against Day #E4E1E9 1.32:1
 V01 bad-colour-only dark: Week #BAC3FF against Month #E4E1E9 1.32:1
 V01 bad-faint-edge dark: edge #46464F: 1.99:1 against #121318, 1.99:1 against #121318
+V01 good-material checked light: square #515B92, 85% of it
 V01 good-material v01-good-material-email focused light: text #515B92, lowest 6.12:1 over #FBF8FF (6442 of 6696 pixels the text colour)
 V01 good-material v01-good-material-updates focused light: text #1B1B21, lowest 12.36:1 over #DCDAE0 (28224 of 29449 pixels the text colour)
 V01 good-material v01-good-material-send focused light: text #515B92, lowest 5.32:1 over #EAE8F4 (7012 of 7310 pixels the text colour)
@@ -46,6 +48,10 @@ V01 bad-caption light: text #E6E0E9, lowest 1.34:1 over #BEC3E5 (12054 of 12095 
 V01 bad-colour-only light: Week #515B92 against Day #1B1B21 2.66:1
 V01 bad-colour-only light: Week #515B92 against Month #1B1B21 2.66:1
 V01 bad-faint-edge light: edge #C7C5D0: 1.62:1 against #FBF8FF, 1.62:1 against #FBF8FF
+V01 good-material missed tap dark: the square's commonest colour, #121318, is only 61% of it
+V01 good-material missed tap light: the square's commonest colour, #FBF8FF, is only 61% of it
+V01 mode witness, ThemeMode.light, asked dark: the page is #FBF8FF, not #121318 (dark)
+V01 mode witness, ThemeMode.system, asked dark: null
 V01 FL-511 dark: edge #2A2B2F: 1.31:1 against #121318, 1.49:1 against #000000
 V01 FL-514 dark: at rest text #222C61, lowest 7.71:1 over #BAC3FF (10000 of 10200 pixels the text colour); pressed text #181D35, lowest 2.42:1 over #555974 (10000 of 10200 pixels the text colour)
 V01 FL-511 light: edge #E2DFE6: 1.25:1 against #FBF8FF, 1.32:1 against #FFFFFF

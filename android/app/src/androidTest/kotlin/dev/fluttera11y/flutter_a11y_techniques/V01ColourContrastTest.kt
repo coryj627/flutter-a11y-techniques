@@ -50,10 +50,24 @@
 //   the text measured: at rest, no control has keyboard focus and each
 //   toggle is as the example opens (the tree); dark or light, the device's
 //   setting read back, the system's own configuration, and the page's
-//   colour (modeVerdict); keyboard focus, the node's focused flag; checked
-//   or chosen, the tree; a press, what it draws outside the text and the
-//   rows the text measure reads that is gone once the finger is lifted
+//   colour (modeVerdict); keyboard focus, the node's focused flag (stopOf);
+//   a placeholder or hint shown, the field empty in the tree
+//   (emptyFieldVerdict); checked or chosen, the tree, and where a tap, a
+//   click or an arrow key set it, the transition: the state read just
+//   before the input is not the one expected and the state after is
+//   (transitionVerdict), so a tap that missed or did nothing fails before
+//   any capture; a press, what it draws outside the text and the rows the
+//   text measure reads that is gone once the finger is lifted
 //   (pressVerdict).
+// - The checked and chosen states are witnessed in the pixels as well,
+//   apart from the measures: the checkbox's inside, the square less 3 dp
+//   on every side, is one colour over more than half of it, the page's
+//   colour at rest (hollow) and, checked, not the page's and the colour the
+//   edge walk took for the fill (checkboxVerdict). Without it an unchecked
+//   box passes the checked measures: the walk takes the outline for the
+//   fill and the hollow middle counts as a mark. A radio button's dot is in
+//   the chosen ring only (dotVerdict); bad-colour-only's chosen colour
+//   moves to the title tapped (colourMovedVerdict).
 // - Light and dark are the device's own setting, `cmd uimode night yes/no`
 //   from the test's shell (inNight): the setting is read first, asserted to
 //   have taken, put back to the value read in a finally, and asserted to be
@@ -101,7 +115,8 @@
 //   in them, and the tree must then say it has focus. A button whose tap
 //   does nothing must also be back to its pixels at rest after the lift.
 //   The decisions are tested on made-up readings
-//   (thePressWitnessDecidesOnMadeUpReadings, theModeWitnessDecidesOnMadeUpReadings).
+//   (thePressWitnessDecidesOnMadeUpReadings, theModeWitnessDecidesOnMadeUpReadings,
+//   theCheckboxWitnessDecidesOnMadeUpReadings, theStateWitnessesDecideOnMadeUpReadings).
 // - The TalkBack walk is made in light mode, set and put back as above.
 // - Not measured: hover (the emulator has no mouse pointer the tests can
 //   drive), and a press on the Cupertino field (the widget tests do not
@@ -385,9 +400,7 @@ private fun modeVerdict(dark: Boolean, setting: String, system: Boolean?, page: 
     val other = if (dark) "light" else "dark"
     val readings = "night mode reads back \"$setting\", the system's configuration is ${nightName(system)}, " +
         "the page is ${hex(page)}"
-    if (setting != (if (dark) "yes" else "no")) return "$mode mode: the setting did not take: $readings"
-    if (system != dark) return "$mode mode: the system is not in $mode mode though the setting reads back " +
-        "\"$setting\": $readings"
+    modeTook(dark, setting, system)?.let { return "$it, the page is ${hex(page)}" }
     if (diff(page, if (dark) DARK_PAGE else LIGHT_PAGE) <= 2) return null
     if (diff(page, if (dark) LIGHT_PAGE else DARK_PAGE) <= 2) {
         return "$mode mode: the system is in $mode mode and the app's page is the $other page colour: $readings"
@@ -490,6 +503,130 @@ private fun pressVerdict(
                 "the text, not more than $tapDraws: the tap drew nothing, or had drawn it before the capture"
         }
     }
+    return null
+}
+
+/**
+ * Whether the device's mode has taken, outside the app: null when [setting]
+ * (the night mode setting read back, "yes" or "no") is [dark]'s and the
+ * system's own configuration [system] (nightIn) is in that mode, otherwise
+ * why not. modeVerdict begins with it, and setNight waits on it (the
+ * TalkBack walk's light mode has no page colour to read).
+ */
+private fun modeTook(dark: Boolean, setting: String, system: Boolean?): String? {
+    val mode = if (dark) "dark" else "light"
+    val readings = "night mode reads back \"$setting\", the system's configuration is ${nightName(system)}"
+    if (setting != (if (dark) "yes" else "no")) return "$mode mode: the setting did not take: $readings"
+    if (system != dark) return "$mode mode: the system is not in $mode mode though the setting reads back " +
+        "\"$setting\": $readings"
+    return null
+}
+
+/**
+ * The control with keyboard focus, from the nodes that have it, each as its
+ * resource name and its name: "none" when there is none, "back" for the
+ * Back button, the identifier's last part for one of [slug]'s controls,
+ * otherwise "other: ...". Two nodes with focus fail. The witness of keyboard
+ * focus, and (as "none") of a screen at rest.
+ */
+private fun stopOf(slug: String, focused: List<Pair<String?, String>>): String {
+    if (focused.isEmpty()) return "none"
+    assertEquals("nodes with focus: ${focused.map { it.first ?: it.second }}", 1, focused.size)
+    val (id, name) = focused.single()
+    if (name == "Back") return "back"
+    val i = id.orEmpty()
+    return if (i.startsWith("v01-$slug-")) i.removePrefix("v01-$slug-") else "other: $i $name"
+}
+
+/**
+ * The witness that a field's placeholder or hint is shown: the field is
+ * empty in the tree (Android says it shows its hint, or it has no text).
+ * null when empty, otherwise what it holds: a field holding text shows no
+ * placeholder, so measuring "the placeholder" there would measure the text.
+ */
+private fun emptyFieldVerdict(showingHint: Boolean, text: CharSequence?): String? =
+    if (showingHint || text.isNullOrEmpty()) null
+    else "the field holds \"$text\" and does not show its hint: no placeholder is drawn"
+
+/** null when the tree's states [actual] (a control's identifier to checked or selected) are [expected]. */
+private fun stateVerdict(actual: Map<String, Boolean>, expected: Map<String, Boolean>): String? =
+    if (actual == expected) null else "the tree reads $actual, not $expected"
+
+/**
+ * The verdict on a state set by an input (a tap, a click, an arrow key), in
+ * the tree: null when [before], read just before the input, is not yet
+ * [expected] and [after], read after it, is. A state already there before
+ * the input fails (the input could not be shown to have set it), and so does
+ * an input that did nothing (a tap that missed or a no-op tap leaves [after]
+ * as [before]), and one that set another state.
+ */
+private fun transitionVerdict(before: Map<String, Boolean>, after: Map<String, Boolean>, expected: Map<String, Boolean>): String? {
+    if (before.keys != expected.keys || after.keys != expected.keys) {
+        return "the readings name ${before.keys} and ${after.keys}, not ${expected.keys}"
+    }
+    if (before == expected) return "the tree read $expected before the input already: the input cannot be shown to set it"
+    if (after == before) return "the tree reads $after after the input, as before it: the input did nothing"
+    return stateVerdict(after, expected)?.let { "after the input: $it" }
+}
+
+/**
+ * The pixel witness of a chosen radio button, independent of the tree: null
+ * when [chosen]'s ring has more than [least] pixels 3:1 or more against the
+ * page in its middle (a dot) and every other ring none, otherwise why not.
+ * A tap that did nothing leaves the dot where it was, which fails for the
+ * radio button tapped.
+ */
+private fun dotVerdict(dots: Map<String, Int>, chosen: String, least: Int): String? {
+    val n = dots[chosen] ?: return "no reading for $chosen: $dots"
+    if (n <= least) return "no dot in $chosen's ring: $n pixels 3:1 or more against the page, not more than $least: $dots"
+    for ((v, k) in dots) if (v != chosen && k != 0) return "a dot in $v's ring, which is not chosen: $dots"
+    return null
+}
+
+/**
+ * The pixel witness that bad-colour-only's choice moved from [from] to [to]
+ * with a tap: null when [to]'s title colour before differs from [from]'s
+ * (the chosen colour) by more than 2 in some channel, and after the tap
+ * [to] has the chosen colour and [from] [to]'s old one, each within 2. A tap
+ * that did nothing leaves [to] in its old colour, which fails.
+ */
+private fun colourMovedVerdict(before: Map<String, Int>, after: Map<String, Int>, from: String, to: String): String? {
+    val chosen = before.getValue(from); val was = before.getValue(to)
+    if (diff(was, chosen) <= 2) {
+        return "before the tap $to's colour ${hex(was)} is $from's ${hex(chosen)} already: the colour cannot be seen to move"
+    }
+    val nowTo = after.getValue(to); val nowFrom = after.getValue(from)
+    if (diff(nowTo, chosen) > 2) {
+        return "after the tap $to is ${hex(nowTo)}, not the chosen colour ${hex(chosen)}: the colour did not move"
+    }
+    if (diff(nowFrom, was) > 2) return "after the tap $from is ${hex(nowFrom)}, not ${hex(was)}, $to's colour before"
+    return null
+}
+
+/**
+ * The pixel witness of a checkbox's state, independent of the tree and of
+ * the measures (edge, marks): its [interior] (the square less its outline
+ * and its rounded corners). One colour must cover more than half of it,
+ * within 2 in each channel. With [checked], that colour is the fill: not the
+ * page's (more than 12 off it in some channel), and within 2 of [edge], the
+ * colour the edge walk took, so the walk found the fill and not an outline.
+ * Not [checked], it is the page's colour within 2: the box is hollow.
+ *
+ * Without it, an unchecked box passes the checked measures: the walk takes
+ * its outline for the fill (3:1 against the page), and its hollow middle,
+ * the page's colour, is 3:1 against the outline, so it is counted as a check
+ * mark. A tap that missed, or one that did nothing, fails here.
+ */
+private fun checkboxVerdict(s: V01Shot, interior: Rect, page: Int, edge: Int, checked: Boolean): String? {
+    val c = commonest(s, interior)
+    var n = 0
+    for (y in interior.top until interior.bottom) for (x in interior.left until interior.right) if (diff(s.at(x, y), c) <= 2) n++
+    val all = interior.width() * interior.height()
+    val read = "the box's inside is ${hex(c)} in $n of $all pixels; the page ${hex(page)}, the edge walk's colour ${hex(edge)}"
+    if (n * 2 <= all) return "no colour fills more than half the box's inside: $read"
+    if (!checked) return if (diff(c, page) <= 2) null else "unchecked, the box is not hollow: $read"
+    if (diff(c, page) <= 12) return "checked, the box is hollow (the page's colour inside): a tap that missed or did nothing: $read"
+    if (diff(c, edge) > 2) return "checked, the fill is not what the edge walk took: the walk found an outline: $read"
     return null
 }
 
@@ -634,13 +771,11 @@ class V01ColourContrastTest : TechniqueTest("V01") {
      */
     private fun setNight(value: String) {
         shell("cmd uimode night $value")
-        var seen = ""
+        var seen: String? = ""
         try {
             waitFor("night mode $value, the system's configuration ${nightName(value == "yes")}") {
-                val setting = nightMode()
-                val system = systemNight()
-                seen = "night mode reads back \"$setting\", the system's configuration is ${nightName(system)}"
-                setting == value && system == (value == "yes")
+                seen = modeTook(value == "yes", nightMode(), systemNight())
+                seen == null
             }
         } catch (e: AssertionError) {
             throw AssertionError("${e.message}: $seen", e)
@@ -777,6 +912,47 @@ class V01ColourContrastTest : TechniqueTest("V01") {
     private fun atRest(slug: String) =
         waitFor("$slug: no control has keyboard focus at rest") { stop(slug) == "none" }
 
+    /** Each of [ids]' state in the tree, by [on] (checked or selected). */
+    private fun states(ids: List<String>, on: (AccessibilityNodeInfo) -> Boolean): Map<String, Boolean> =
+        ids.associateWith { on(nodeNow(it)) }
+
+    /** The radio buttons' or tiles' identifiers of [slug], Day, Week and Month. */
+    private fun choiceIds(slug: String) = VIEWS.map { "v01-$slug-${it.lowercase()}" }
+
+    /** Only [v] of Day, Week and Month on, for [slug]'s identifiers. */
+    private fun only(slug: String, v: String) = choiceIds(slug).associateWith { it == "v01-$slug-${v.lowercase()}" }
+
+    /** Waits up to 5 s for the tree's states of [expected]'s controls, by [on], to be [expected] (stateVerdict). */
+    private fun inState(what: String, expected: Map<String, Boolean>, on: (AccessibilityNodeInfo) -> Boolean) {
+        var why: String? = null
+        try {
+            waitFor(what) { why = stateVerdict(states(expected.keys.toList(), on), expected); why == null }
+        } catch (e: AssertionError) {
+            throw AssertionError("${e.message}: $why", e)
+        }
+    }
+
+    /**
+     * Waits up to 5 s for an input's transition in the tree (transitionVerdict):
+     * [before] was read just before the input; the states, by [on], must come
+     * to be [expected]. A no-op input fails.
+     */
+    private fun transition(what: String, before: Map<String, Boolean>, expected: Map<String, Boolean>, on: (AccessibilityNodeInfo) -> Boolean) {
+        var why: String? = null
+        try {
+            waitFor(what) { why = transitionVerdict(before, states(expected.keys.toList(), on), expected); why == null }
+        } catch (e: AssertionError) {
+            throw AssertionError("${e.message}: $why", e)
+        }
+        Log.i(TAG, "android $what: the tree went from $before to $expected")
+    }
+
+    /** The witness, in the tree, that [id]'s placeholder or hint is shown: the field is empty (emptyFieldVerdict). */
+    private fun showsPlaceholder(id: String, what: String) {
+        val n = nodeNow(id)
+        emptyFieldVerdict(n.isShowingHintText, n.text)?.let { throw AssertionError("$what: $it") }
+    }
+
     /** Fails unless [r] is wholly on the screen and above any soft keyboard. */
     private fun onScreen(what: String, r: Rect) {
         val bottom = imeTop()
@@ -900,15 +1076,9 @@ class V01ColourContrastTest : TechniqueTest("V01") {
     }
 
     /** The control with keyboard focus: its identifier's last part, "back", or "none". */
-    private fun stop(slug: String): String {
-        val focused = all().filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
-        if (focused.isEmpty()) return "none"
-        assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
-        val node = focused.single()
-        if (node.name() == "Back") return "back"
-        val id = node.viewIdResourceName.orEmpty()
-        return if (id.startsWith("v01-$slug-")) id.removePrefix("v01-$slug-") else "other: $id ${node.name()}"
-    }
+    private fun stop(slug: String): String = stopOf(slug,
+        all().filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+            .map { it.viewIdResourceName to it.name() })
 
     /** Presses Tab until [c] has focus, at most [max] times, waiting up to 3 s each time. */
     private fun tabTo(slug: String, c: String, max: Int = 6) {
@@ -1124,6 +1294,24 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val other = cases.getValue("a dark page of another colour")!!
         assertTrue(other, other.contains("neither") && other.contains("#000000"))
 
+        // The forced-light negative control: an app that forced the light
+        // theme would draw the light page with the system dark; that fails
+        // (above, "the system dark, the app's page light"), as does every
+        // dark test's page, read by page() before any pixel is measured.
+
+        // The mode's witnesses outside the app alone (modeTook), which the
+        // TalkBack walk's light mode waits on (setNight).
+        assertEquals(null, modeTook(true, "yes", true))
+        assertEquals(null, modeTook(false, "no", false))
+        val took = mapOf(
+            "light asked, the system night" to modeTook(false, "no", true),
+            "dark asked, the system notnight" to modeTook(true, "yes", false),
+            "light asked, the setting reads back yes" to modeTook(false, "yes", false),
+            "light asked, the setting reads back auto" to modeTook(false, "auto", false),
+            "light asked, the system's mode unread" to modeTook(false, "no", null),
+        )
+        for ((what, verdict) in took) assertTrue("$what must fail", verdict != null)
+
         assertEquals(true, nightIn("config: en-rUS-ldltr-sw411dp-w411dp-h890dp-normal-long-notround-port-night-420dpi-finger-v36\nabi: arm64-v8a"))
         assertEquals(false, nightIn("config: en-rUS-ldltr-sw411dp-w411dp-h890dp-normal-long-notround-port-notnight-420dpi-finger-v36"))
         assertEquals(null, nightIn("config: en-rUS-ldltr-sw411dp-port-420dpi"))
@@ -1195,6 +1383,136 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         for ((what, v) in fieldFailing) assertTrue("field: $what must fail", v != null)
     }
 
+    /**
+     * The checkbox's pixel witness (checkboxVerdict) on made-up readings, a
+     * box 18 pixels square with a 2-pixel outline, in light and dark. The
+     * regression: an unchecked box captured as "checked" (a tap that missed
+     * or did nothing) passes the checked measures, the fill 3:1 against the
+     * page and a mark 3:1 against it, as Codex found; the witness fails it.
+     * A checked box passes, and fails as "unchecked"; a fill other than the
+     * edge walk's colour fails.
+     */
+    @Test
+    fun theCheckboxWitnessDecidesOnMadeUpReadings() {
+        val w = 30; val h = 30
+        val square = Rect(5, 5, 23, 23)
+        val inside = square.shrunk(2, 2)
+        val interior = square.shrunk(3, 3)
+        // The checked measures' rectangle, 10 of 18 across the square's middle.
+        val inner = Rect(9, 9, 19, 19)
+        // page, outline (unchecked), fill and mark (checked): the colours the
+        // emulator's runs read (android_tests_native.txt).
+        for ((page, outline, fill, mark) in listOf(
+            listOf(LIGHT_PAGE, 0x46464F, 0x515B92, 0xFFFFFF),
+            listOf(DARK_PAGE, 0xC7C5D0, 0xBAC3FF, 0x222C61),
+        )) {
+            fun shot(vararg fills: Pair<Rect, Int>): V01Shot {
+                val px = IntArray(w * h) { page }
+                for ((r, c) in fills) for (y in r.top until r.bottom) for (x in r.left until r.right) px[y * w + x] = c
+                return V01Shot(w, h, px)
+            }
+            val unchecked = shot(square to outline, inside to page)
+            val checked = shot(square to fill, Rect(9, 13, 19, 15) to mark, Rect(15, 9, 17, 13) to mark)
+            val m = hex(page)
+
+            // The regression: the measures alone take the unchecked box for a
+            // checked one.
+            val walk = edge(unchecked, square.right + 2, square.centerY(), -1, 0, 8)
+            assertTrue("$m: the walk takes the outline for the fill: $walk", walk.edge == outline && walk.outside >= 3)
+            assertTrue("$m: the hollow middle counts as a mark", marks(unchecked, inner, walk.edge) > 30)
+            val noOp = checkboxVerdict(unchecked, interior, page, walk.edge, checked = true)
+            assertTrue("$m: an unchecked box as checked (a no-op tap) must fail", noOp != null)
+            assertTrue(noOp!!, noOp.contains("hollow"))
+
+            val filled = edge(checked, square.right + 2, square.centerY(), -1, 0, 8)
+            assertEquals("$m: the walk finds the fill", fill, filled.edge)
+            assertEquals("$m: a checked box passes", null, checkboxVerdict(checked, interior, page, filled.edge, checked = true))
+            assertEquals("$m: an unchecked box at rest passes", null, checkboxVerdict(unchecked, interior, page, walk.edge, checked = false))
+            assertTrue("$m: a checked box at rest must fail", checkboxVerdict(checked, interior, page, filled.edge, checked = false) != null)
+            assertTrue("$m: a fill the walk did not take must fail", checkboxVerdict(checked, interior, page, outline, checked = true) != null)
+            // Half the inside the mark's colour, half the fill's.
+            val speckled = shot(square to fill, Rect(8, 8, 20, 14) to mark)
+            assertTrue("$m: an inside no colour fills half of must fail",
+                checkboxVerdict(speckled, interior, page, fill, checked = true) != null)
+        }
+    }
+
+    /**
+     * The tree's state witnesses and the choice's pixel witnesses on made-up
+     * readings. A tap's transition (transitionVerdict) passes when the state
+     * was not there before and is after; a no-op tap, a state already there,
+     * and a tap that chose another fail. The dot (dotVerdict) and the
+     * colour (colourMovedVerdict) of a choice fail when the tap did nothing.
+     * Keyboard focus (stopOf) is "none" only when no node has it; a field
+     * holding text shows no placeholder (emptyFieldVerdict).
+     */
+    @Test
+    fun theStateWitnessesDecideOnMadeUpReadings() {
+        // A checkbox checked by a tap.
+        val u = "v01-good-material-updates"
+        assertEquals(null, transitionVerdict(mapOf(u to false), mapOf(u to true), mapOf(u to true)))
+        val box = mapOf(
+            "a no-op tap" to transitionVerdict(mapOf(u to false), mapOf(u to false), mapOf(u to true)),
+            "checked before the tap" to transitionVerdict(mapOf(u to true), mapOf(u to true), mapOf(u to true)),
+            "another control's reading" to transitionVerdict(mapOf("x" to false), mapOf("x" to true), mapOf(u to true)),
+        )
+        for ((what, v) in box) assertTrue("checkbox: $what must fail", v != null)
+
+        // A choice moved from Week to Day by a tap (radio buttons or tiles).
+        fun on(vararg vs: String) = VIEWS.associate { "v01-good-selection-${it.lowercase()}" to (it in vs) }
+        assertEquals(null, stateVerdict(on("Week"), on("Week")))
+        assertTrue("Day chosen at rest must fail", stateVerdict(on("Day"), on("Week")) != null)
+        assertEquals(null, transitionVerdict(on("Week"), on("Day"), on("Day")))
+        val choice = mapOf(
+            "a no-op tap" to transitionVerdict(on("Week"), on("Week"), on("Day")),
+            "Day chosen before the tap" to transitionVerdict(on("Day"), on("Day"), on("Day")),
+            "the tap chose Month" to transitionVerdict(on("Week"), on("Month"), on("Day")),
+            "Day and Week both chosen" to transitionVerdict(on("Week"), on("Day", "Week"), on("Day")),
+        )
+        for ((what, v) in choice) assertTrue("choice: $what must fail", v != null)
+
+        // The dot, in the pixels (the emulator's readings).
+        val week = mapOf("Day" to 0, "Week" to 407, "Month" to 0)
+        val day = mapOf("Day" to 407, "Week" to 0, "Month" to 0)
+        assertEquals(null, dotVerdict(week, "Week", 100))
+        assertEquals(null, dotVerdict(day, "Day", 100))
+        val dot = mapOf(
+            "a no-op tap (the dot still in Week)" to dotVerdict(week, "Day", 100),
+            "a dot in two rings" to dotVerdict(mapOf("Day" to 407, "Week" to 407, "Month" to 0), "Day", 100),
+            "a faint dot" to dotVerdict(mapOf("Day" to 60, "Week" to 0, "Month" to 0), "Day", 100),
+            "no reading for the ring" to dotVerdict(mapOf("Week" to 0, "Month" to 0), "Day", 100),
+        )
+        for ((what, v) in dot) assertTrue("dot: $what must fail", v != null)
+
+        // bad-colour-only's colour, in the pixels.
+        val chosen = 0x6750A4; val plain = 0x49454F
+        val before = mapOf("Day" to plain, "Week" to chosen, "Month" to plain)
+        val moved = mapOf("Day" to chosen, "Week" to plain, "Month" to plain)
+        assertEquals(null, colourMovedVerdict(before, moved, "Week", "Day"))
+        val colour = mapOf(
+            "a no-op tap" to colourMovedVerdict(before, before, "Week", "Day"),
+            "Day already the chosen colour" to colourMovedVerdict(moved, moved, "Week", "Day"),
+            "both the chosen colour after" to colourMovedVerdict(before, mapOf("Day" to chosen, "Week" to chosen, "Month" to plain), "Week", "Day"),
+        )
+        for ((what, v) in colour) assertTrue("colour: $what must fail", v != null)
+
+        // Keyboard focus and rest.
+        val slug = "good-material"
+        assertEquals("none", stopOf(slug, emptyList()))
+        assertEquals("email", stopOf(slug, listOf("v01-good-material-email" to "")))
+        assertEquals("back", stopOf(slug, listOf(null to "Back")))
+        assertTrue(stopOf(slug, listOf("v01-other-email" to "")).startsWith("other"))
+        assertTrue("a focused field is not at rest", stopOf(slug, listOf("v01-good-material-email" to "")) != "none")
+        val two = try { stopOf(slug, listOf("v01-good-material-email" to "", "v01-good-material-send" to "Send")); null } catch (e: AssertionError) { e }
+        assertTrue("two nodes with focus must fail", two != null)
+
+        // The placeholder shown.
+        assertEquals(null, emptyFieldVerdict(false, null))
+        assertEquals(null, emptyFieldVerdict(false, ""))
+        assertEquals(null, emptyFieldVerdict(true, "Email"))
+        assertTrue("a field holding text must fail", emptyFieldVerdict(false, "someone@example.com") != null)
+    }
+
     /** The example's named nodes after the "Example" heading, one line each, for the log. */
     private fun describe(): List<String> {
         val nodes = all()
@@ -1248,16 +1566,18 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             val n = nodeNow("v01-good-selection-${v.lowercase()}")
             assertEquals(v, RADIO, n.type()); assertEquals(v, n.name()); assertEquals(v, on, n.isChecked)
         }
+        val checked = states(choiceIds("good-selection")) { it.isChecked }
         assertTrue("tap Day", device.click(bounds("v01-good-selection-day").centerX(), bounds("v01-good-selection-day").centerY()))
-        waitFor("Day checked") { nodeNow("v01-good-selection-day").isChecked && !nodeNow("v01-good-selection-week").isChecked }
+        transition("good-selection the tap on Day", checked, only("good-selection", "Day")) { it.isChecked }
 
         open("bad-colour-only")
         for ((v, on) in VIEWS.zip(listOf(false, true, false))) {
             val n = nodeNow("v01-bad-colour-only-${v.lowercase()}")
             assertEquals(v, BUTTON, n.type()); assertEquals(v, n.name()); assertEquals(v, on, n.isSelected)
         }
+        val selected = states(choiceIds("bad-colour-only")) { it.isSelected }
         assertTrue("tap Day", device.click(bounds("v01-bad-colour-only-day").centerX(), bounds("v01-bad-colour-only-day").centerY()))
-        waitFor("Day selected") { nodeNow("v01-bad-colour-only-day").isSelected && !nodeNow("v01-bad-colour-only-week").isSelected }
+        transition("bad-colour-only the tap on Day", selected, only("bad-colour-only", "Day")) { it.isSelected }
 
         open("bad-faint-edge")
         nodeNow("v01-bad-faint-edge-email").let {
@@ -1274,12 +1594,22 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val updates: Box
         val square: Rect
         val send: Box
+        private val tile = bounds("v01-good-material-updates")
+
+        /** The checkbox's square where it is now, moved with the tile's node, which must keep its size. */
+        fun squareNow(): Rect {
+            val t = bounds("v01-good-material-updates")
+            assertEquals("the checkbox's tile kept its size", Pair(tile.width(), tile.height()), Pair(t.width(), t.height()))
+            return Rect(square).apply { offset(t.left - tile.left, t.top - tile.top) }
+        }
+
+        /** The checkbox's inside: the square [sq] less 3 dp on every side, its outline and rounded corners. */
+        fun interior(sq: Rect) = sq.shrunk(dp(3), dp(3))
 
         init {
             val (l, h) = materialField(s, "v01-good-material-email", page, "good-material email", hint = true)
             label = boxOf("v01-good-material-email", l)
             hint = boxOf("v01-good-material-email", h!!)
-            val tile = bounds("v01-good-material-updates")
             val ps = pieces(s, tile.shrunk(dp(1), dp(1)), commonest(s, tile), dp(8))
             Log.i(TAG, "android good-material updates pieces: $ps")
             assertEquals("the tile draws its title and its checkbox: $ps", 2, ps.size)
@@ -1306,9 +1636,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
      * not, by [on] (checked for radio buttons, selected for tiles).
      */
     private fun weekChosenAtRest(slug: String, on: (AccessibilityNodeInfo) -> Boolean) =
-        waitFor("$slug: Week chosen, Day and Month not, as the example opens") {
-            VIEWS.all { v -> on(nodeNow("v01-$slug-${v.lowercase()}")) == (v == "Week") }
-        }
+        inState("$slug: Week chosen, Day and Month not, as the example opens", only(slug, "Week"), on)
 
     @Test
     fun goodMaterialEveryTextAndEdgeAtRestAndWithKeyboardFocus() = inModes { dark ->
@@ -1320,6 +1648,8 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val page = page(s, field, dark)
         Log.i(TAG, "android good-material $m: page ${hex(page)}, density $density")
         val form = MaterialForm(s, page)
+        // The hint is shown: the field is empty in the tree.
+        showsPlaceholder("v01-good-material-email", "good-material $m rest hint")
         assertText(s, "good-material $m rest body", form.body.now())
         assertText(s, "good-material $m rest label", form.label.now())
         assertText(s, "good-material $m rest hint", form.hint.now())
@@ -1328,8 +1658,11 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         assertEdge("good-material $m field edge",
             measuredEdge(s, "good-material $m field edge", page, field.left - dp(4), field.centerY(), 1, 0, dp(10)))
         val sq = form.square
-        assertEdge("good-material $m checkbox edge",
-            measuredEdge(s, "good-material $m checkbox edge", page, sq.right + dp(2), sq.centerY(), -1, 0, dp(8)))
+        val box = measuredEdge(s, "good-material $m checkbox edge", page, sq.right + dp(2), sq.centerY(), -1, 0, dp(8))
+        // Unchecked in the pixels as well as the tree (materialAtRest): the box is hollow.
+        checkboxVerdict(s, form.interior(sq), page, box.edge, checked = false)
+            ?.let { throw AssertionError("good-material $m checkbox at rest: $it") }
+        assertEdge("good-material $m checkbox edge", box)
         val send = bounds("v01-good-material-send")
         assertEdge("good-material $m button outline",
             measuredEdge(s, "good-material $m button outline", page, send.left - dp(2), send.centerY(), 1, 0, dp(10)))
@@ -1343,6 +1676,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             "send" to listOf("send" to form.send),
         )) {
             tabTo("good-material", c, 1)
+            if (c == "email") showsPlaceholder("v01-good-material-email", "good-material $m focused hint")
             val f = settled(bounds("v01-good-material-$c").grown(dp(8)), "good-material-$m-focused-$c")
             for ((what, box) in boxes) assertText(f, "good-material $m focused $c $what", box.now())
         }
@@ -1372,8 +1706,16 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         // at both captures while held and not after the lift (the box
         // checked by the tap is not counted), and the box checked once the
         // finger is lifted.
+        val updatesId = "v01-good-material-updates"
         val updatesBox = form.updates.now()
-        val updates = pressed("v01-good-material-updates", "good-material-$m-pressed-updates",
+        // Unchecked before the press, in the tree and in the pixels (hollow).
+        val unchecked = states(listOf(updatesId)) { it.isChecked }
+        stateVerdict(unchecked, mapOf(updatesId to false))?.let { throw AssertionError("before the press: $it") }
+        val rest = form.square
+        val restEdge = edge(s, rest.right + dp(2), rest.centerY(), -1, 0, dp(8))
+        checkboxVerdict(s, form.interior(rest), page, restEdge.edge, checked = false)
+            ?.let { throw AssertionError("good-material $m checkbox before the press: $it") }
+        val updates = pressed(updatesId, "good-material-$m-pressed-updates",
             "good-material $m pressed updates", updatesBox, dp(10) * dp(10))
         assertText(updates.shot, "good-material $m pressed updates", updatesBox)
         // Each press is a tap once lifted: an odd number of them checks the
@@ -1381,20 +1723,28 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         // leaves it unchecked, and a click checks it for what follows.
         val odd = presses % 2 == 1
         waitFor("the checkbox ${if (odd) "checked" else "unchecked"} after $presses presses") {
-            nodeNow("v01-good-material-updates").isChecked == odd
+            nodeNow(updatesId).isChecked == odd
         }
         if (!odd) {
-            assertTrue("click the checkbox", nodeNow("v01-good-material-updates").performAction(AccessibilityNodeInfo.ACTION_CLICK))
-            waitFor("the checkbox checked") { nodeNow("v01-good-material-updates").isChecked }
+            assertTrue("click the checkbox", nodeNow(updatesId).performAction(AccessibilityNodeInfo.ACTION_CLICK))
         }
+        // The transition, in the tree, before the capture: unchecked before
+        // the press, checked now (a tap that missed or did nothing fails).
+        transition("good-material $m the checkbox checked", unchecked, mapOf(updatesId to true)) { it.isChecked }
 
         // Checked (the tree, above), once the ripple has gone: the fill 3:1
-        // against the page and the mark 3:1 against the fill.
-        val tile = bounds("v01-good-material-updates")
+        // against the page and the mark 3:1 against the fill. The fill is
+        // witnessed in the pixels first, apart from the measures: the box's
+        // inside is one colour, not the page's, and the edge walk's colour
+        // (checkboxVerdict), so an unchecked box's outline and hollow middle
+        // cannot pass for the fill and the mark.
+        val tile = bounds(updatesId)
         Thread.sleep(1_000)
         val c = settled(tile.grown(dp(4)), "good-material-$m-checked")
-        val sq = form.square
+        val sq = form.squareNow()
         val fill = measuredEdge(c, "good-material $m checked fill", page, sq.right + dp(2), sq.centerY(), -1, 0, dp(8))
+        checkboxVerdict(c, form.interior(sq), page, fill.edge, checked = true)
+            ?.let { throw AssertionError("good-material $m checked: $it") }
         assertEdge("good-material $m checked fill", fill)
         val inner = Rect(sq.centerX() - dp(5), sq.centerY() - dp(5), sq.centerX() + dp(5), sq.centerY() + dp(5))
         val mark = marks(c, inner, fill.edge)
@@ -1444,6 +1794,8 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val b = bounds("v01-good-cupertino-send")
         val send = boxOf("v01-good-cupertino-send",
             pieceOf(s, "v01-good-cupertino-send", b.shrunk(dp(8), dp(4)), "good-cupertino send").grown(2))
+        // The placeholder is shown: the field is empty in the tree.
+        showsPlaceholder(id, "good-cupertino $m rest placeholder")
         assertText(s, "good-cupertino $m rest label", label.now())
         assertText(s, "good-cupertino $m rest placeholder", placeholder.now())
         assertText(s, "good-cupertino $m rest send", send.now())
@@ -1452,6 +1804,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         // Keyboard focus: the witness is the node's focused flag.
         tabTo("good-cupertino", "back")
         tabTo("good-cupertino", "email", 1)
+        showsPlaceholder(id, "good-cupertino $m focused placeholder")
         val f = settled(field.grown(dp(8)), "good-cupertino-$m-focused-email")
         assertText(f, "good-cupertino $m focused label", label.now())
         assertText(f, "good-cupertino $m focused placeholder", placeholder.now())
@@ -1513,13 +1866,12 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             marks(s, Rect(ring.centerX() - dp(4), ring.centerY() - dp(4), ring.centerX() + dp(4), ring.centerY() + dp(4)), page)
         }
 
-    /** 1.4.11: a dot 3:1 or more against the page in [chosen]'s ring only. */
-    private fun assertDot(dots: Map<String, Int>, chosen: String) {
-        for (v in VIEWS) {
-            if (v == chosen) assertTrue("1.4.11, a dot 3:1 or more against the page in $v's ring: $dots", dots.getValue(v) > area3(100))
-            else assertEquals("no dot in $v's ring: $dots", 0, dots.getValue(v))
-        }
-    }
+    /**
+     * 1.4.11: a dot 3:1 or more against the page in [chosen]'s ring only
+     * (dotVerdict), the pixel witness of the choice apart from the tree.
+     */
+    private fun assertDot(dots: Map<String, Int>, chosen: String) =
+        dotVerdict(dots, chosen, area3(100))?.let { throw AssertionError("1.4.11, a dot in $chosen's ring only: $it") }
 
     @Test
     fun goodSelectionTitlesRingsAndTheDotAtRestAfterATapAndWithKeyboardFocus() = inModes { dark ->
@@ -1534,9 +1886,13 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         Log.i(TAG, "android good-selection $m dots before: $before")
         assertDot(before, "Week")
 
+        // The tap's transition, in the tree, before the capture: Week chosen
+        // just before it, Day after (a tap that missed or did nothing
+        // fails); then in the pixels, the dot moved (assertDot on both).
+        val chosenBefore = states(choiceIds("good-selection")) { it.isChecked }
         val day = bounds("v01-good-selection-day")
         assertTrue("tap Day", device.click(day.centerX(), day.centerY()))
-        waitFor("Day checked") { nodeNow("v01-good-selection-day").isChecked && !nodeNow("v01-good-selection-week").isChecked }
+        transition("good-selection $m the tap on Day", chosenBefore, only("good-selection", "Day")) { it.isChecked }
         Thread.sleep(1_000)
         val t = settled(screenRegion(), "good-selection-$m-after-tap")
         val after = dots(t, page, rings, "good-selection $m after the tap")
@@ -1545,12 +1901,18 @@ class V01ColourContrastTest : TechniqueTest("V01") {
 
         // Keyboard focus: Tab goes into the group at the chosen radio button
         // (Day, now), and each arrow moves the choice and the focus on. The
-        // witnesses are the focused flag and the checked state.
+        // witnesses are the focused flag and the checked state, each arrow's
+        // move asserted as a transition in the tree.
         tabTo("good-selection", "day")
         for ((v, next) in listOf("Day" to null, "Week" to "DOWN", "Month" to "DOWN")) {
             val c = v.lowercase()
-            if (next != null) keyTo("good-selection", next, c)
-            waitFor("$v checked") { nodeNow("v01-good-selection-$c").isChecked }
+            if (next != null) {
+                val was = states(choiceIds("good-selection")) { it.isChecked }
+                keyTo("good-selection", next, c)
+                transition("good-selection $m $next to $v", was, only("good-selection", v)) { it.isChecked }
+            } else {
+                inState("good-selection $m $v checked", only("good-selection", v)) { it.isChecked }
+            }
             val f = settled(bounds("v01-good-selection-$c").grown(dp(8)), "good-selection-$m-focused-$c")
             assertText(f, "good-selection $m focused $v title", rings.getValue(v).second.now())
         }
@@ -1573,10 +1935,11 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         for (v in listOf("Day", "Month", "Week")) {
             val c = v.lowercase()
             val box = rings.getValue(v).second.now()
+            val was = states(choiceIds("good-selection")) { it.isChecked }
             val held = pressed("v01-good-selection-$c", "good-selection-$m-pressed-$c",
                 "good-selection $m pressed $v title", box, dp(10) * dp(10))
             assertText(held.shot, "good-selection $m pressed $v title", box)
-            waitFor("$v checked after its press") { nodeNow("v01-good-selection-$c").isChecked }
+            transition("good-selection $m $v chosen by its press", was, only("good-selection", v)) { it.isChecked }
         }
     }
 
@@ -1590,6 +1953,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         val s = settled(screenRegion(), "bad-cupertino-placeholder-$m")
         val page = page(s, field, dark)
         val (label, placeholder) = cupertinoField(s, id, "bad-cupertino-placeholder $m")
+        showsPlaceholder(id, "bad-cupertino-placeholder $m placeholder")
         val p = measured(s, "bad-cupertino-placeholder $m placeholder", placeholder.now())
         // 1.4.3 fails: written to fail if Flutter's default placeholder
         // colour reaches 4.5:1 (FL-510).
@@ -1667,14 +2031,18 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             // stand out from the others at 3:1 (FL-513).
             assertTrue("1.4.1, Week's colour under 3:1 against $v's (FL-513): ${f2(q)}", q < 3)
         }
+        // The tap's transition, in the tree, before the capture: Week
+        // selected just before it, Day after (a tap that missed or did
+        // nothing fails); then in the pixels, the colour moved.
+        val was = states(choiceIds("bad-colour-only")) { it.isSelected }
         val day = bounds("v01-bad-colour-only-day")
         assertTrue("tap Day", device.click(day.centerX(), day.centerY()))
-        waitFor("Day selected") { nodeNow("v01-bad-colour-only-day").isSelected && !nodeNow("v01-bad-colour-only-week").isSelected }
+        transition("bad-colour-only $m the tap on Day", was, only("bad-colour-only", "Day")) { it.isSelected }
         Thread.sleep(1_000)
         val after = titles(settled(screenRegion(), "bad-colour-only-$m-after-tap"), "after the tap")
         Log.i(TAG, "android bad-colour-only $m after the tap on Day: Day ${hex(after.getValue("Day").colour)}, Week ${hex(after.getValue("Week").colour)}")
-        assertTrue("the colour moved to Day", diff(after.getValue("Day").colour, chosen) <= 2)
-        assertTrue("Week took Day's colour", diff(after.getValue("Week").colour, before.getValue("Day").colour) <= 2)
+        colourMovedVerdict(before.mapValues { it.value.colour }, after.mapValues { it.value.colour }, "Week", "Day")
+            ?.let { throw AssertionError("bad-colour-only $m, the positive control: $it") }
     }
 
     @Test

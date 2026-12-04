@@ -57,7 +57,10 @@
 //   mode, checks that the media query matches and that the page is drawn in
 //   the mode's colour (#FBF8FF, #121318) before it measures, and afterwards,
 //   pass or fail, sets back the scheme it read and checks the media query
-//   and the page's colour again.
+//   and the page's colour again. A regression forces the app to the other
+//   mode (forceAppScheme: Flutter's own query answered the other way, the
+//   browser's left as set): the media query matches and the test fails by
+//   the page's colour, dark and light.
 //
 // States: every example at rest, light and dark; then, for the good
 // examples' texts, light and dark: keyboard focus on each control, a mouse
@@ -70,11 +73,20 @@
 // control before each keyboard step (FL-484). The text cursor of a focused
 // field is not measured (it is not text, and it blinks).
 //
-// Each state is shown set before a pixel is read, by a witness that is not
-// the measured text: focus by the page's focus (document.activeElement); a
-// hover by the mouse cursor Flutter sets on the page's body for the control
-// under the mouse ("text" over a field, "pointer" over a button or a tile;
-// none over nothing), since a Cupertino field draws nothing on a hover; a
+// Each state is shown set before a pixel is read, and on the capture, by a
+// witness that is not the measured text: at rest, by no control of the
+// example focused or under the mouse, no cursor, and no button held
+// (atRest); a field's hint or placeholder, by the field empty (its input's
+// value); focus by the page's focus (document.activeElement); a hover by
+// the mouse cursor Flutter sets on the page's body for the control under
+// the mouse ("text" over a field, "pointer" over a button or a tile; none
+// over nothing), by the element the page hit-tests at the mouse's position
+// being the control's own (the cursor alone is the same over every button
+// and tile), and, where the control draws a hover (the Material field
+// without focus, the tiles, the Material button; not the Cupertino field
+// or button, nor the Material field with focus), by a hundredth or more of
+// its pixels outside its texts changed from the capture without the mouse
+// on it (at rest, or focused); a
 // press, at each of its two captures, by the focus a mouse button pressed on
 // a control gives it, which it did not have before, the cursor, the
 // browser's :active on the control's element (a button held on it, which a
@@ -86,8 +98,17 @@
 // pixels outside its texts, so the release is shown to take the press away;
 // a text field draws nothing for a press (no pixel of it or its texts
 // differs from the baseline), so there :active alone tells a held press from
-// a click. A choice or a check is shown by the element's state in the tree,
-// and a mode by the page's colour. Each state is then undone: the mouse is
+// a click. A choice or a check is shown by its transition in the tree (not
+// checked or chosen before the click, checked or chosen after it), and by
+// pixels the click must change against the capture before it: the
+// checkbox's inside, the page's colour before and one other colour after,
+// which must be the fill the edge measure takes; the middles of the two
+// radio buttons' rings; the two titles of bad-colour-only. A mode is shown
+// by the media query and the page's colour. Every witness has a regression
+// in which its state is absent and it fails: another control focused, the
+// mouse on another control with the same cursor, text in the field, a
+// click beside the checkbox or the option, an app forced to the other
+// mode. Each state is then undone: the mouse is
 // moved off the control before the button is let go (so the press is no
 // click: nothing is checked or chosen), focus is moved to Back with
 // Shift+Tab, a choice or a check is put back as it was; and the undoing is
@@ -481,20 +502,100 @@ const schemeOf = (page) => page.evaluate(() => (matchMedia('(prefers-color-schem
 /** page -> the colour scheme it had before openIn set one, and whether the example opened. */
 const before = new WeakMap();
 
+/** The pages trackPointer has run on. */
+const tracked = new WeakSet();
+
+/**
+ * Records where the mouse is as the page receives it: the position of the
+ * last pointermove, read on window in the capture phase, before Flutter's
+ * own handlers; from every load of the page on.
+ */
+async function trackPointer(page) {
+  if (tracked.has(page)) return;
+  tracked.add(page);
+  await page.addInitScript(() => {
+    window.addEventListener('pointermove', (e) => { window.__v01Pointer = { x: e.clientX, y: e.clientY }; }, true);
+  });
+}
+
+/**
+ * Whether the element the page hit-tests at the mouse's last position is
+ * `locator`'s element or inside it. Seen with this build: each control's
+ * own semantics element takes pointer events (a field's input, a tile's or
+ * a button's flt-semantics), and over nothing the hit is flutter-view. The
+ * witness that the mouse is on this control, not on another with the same
+ * cursor.
+ */
+const pointerOn = (locator) => locator.evaluate((e) => {
+  const p = window.__v01Pointer;
+  return !!p && e.contains(document.elementFromPoint(p.x, p.y));
+});
+
+/** The test identifier of what is under the mouse, or null: for messages. */
+const underPointer = (page) => page.evaluate(() => {
+  const p = window.__v01Pointer;
+  const e = p && document.elementFromPoint(p.x, p.y);
+  return e?.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier') ?? null;
+});
+
+/**
+ * The witness of an example at rest: no control of `slug` (no element
+ * identified v01-<slug>-...) has the page's focus or is under the mouse,
+ * Flutter sets no cursor, and no mouse button is held.
+ */
+async function atRest(page, slug, timeout = 3000) {
+  await expect.poll(() => page.evaluate((prefix) => {
+    const controls = [...document.querySelectorAll(`[flt-semantics-identifier^="${prefix}"]`)];
+    const id = (e) => (e ? controls.find((c) => c.contains(e))?.getAttribute('flt-semantics-identifier') ?? null : null);
+    const p = window.__v01Pointer;
+    return {
+      focus: id(document.activeElement),
+      pointer: p ? id(document.elementFromPoint(p.x, p.y)) : null,
+      cursor: document.body.style.cursor,
+      held: document.querySelectorAll(':active').length > 0,
+    };
+  }, `v01-${slug}-`), { message: `${slug} at rest: no control focused or under the mouse, no cursor, no button held`, timeout })
+    .toEqual({ focus: null, pointer: null, cursor: '', held: false });
+}
+
 /**
  * Reads the browser's colour scheme, sets it to `mode`, opens `slug`, and
- * checks that the media query matches and that the page is drawn in the
- * mode's colour.
+ * checks that the media query matches, that the page is drawn in the
+ * mode's colour, and that the example is at rest (atRest).
  */
 async function openIn(page, slug, mode) {
   before.set(page, { scheme: await schemeOf(page), opened: false });
+  await trackPointer(page);
   await page.emulateMedia({ colorScheme: mode });
   await open(page, slug);
   before.get(page).opened = true;
   await park(page);
   expect(await page.evaluate((m) => matchMedia(`(prefers-color-scheme: ${m})`).matches, mode), `the media query matches ${mode}`).toBe(true);
   await expect.poll(async () => hex(pageColour(await shot(page))), { message: `the page is drawn ${mode}` }).toBe(hex(PAGE[mode]));
+  await atRest(page, slug);
 }
+
+/**
+ * For the regressions only, an app that forces a mode: from the next load
+ * on, Flutter's own matchMedia('(prefers-color-scheme: dark)') (a call from
+ * main.dart.js, seen with this build) is answered as `scheme` would be, so
+ * the app draws `scheme` whatever the browser's; the tests' own matchMedia
+ * is not touched.
+ */
+const forceAppScheme = (page, scheme) => page.addInitScript((dark) => {
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = (q) => (q.replace(/\s/g, '') === '(prefers-color-scheme:dark)' && /main\.dart\.js/.test(new Error().stack ?? '')
+    ? real(dark ? 'all' : 'not all')
+    : real(q));
+}, scheme === 'dark');
+
+/**
+ * Whether `locator`'s field holds no text: its input's value, which Flutter
+ * keeps as the field's text, focused or not (seen with this build). A
+ * field's hint or placeholder is drawn only while it is empty.
+ */
+const fieldEmpty = (locator) => locator.locator('input').inputValue().then((v) => v === '');
+const expectFieldEmpty = async (locator, what) => expect(await fieldEmpty(locator), `${what}: the field is empty, so its hint is drawn`).toBe(true);
 
 /**
  * Sets the colour scheme back to the one openIn read, and checks it took:
@@ -518,8 +619,9 @@ const hasFocus = (locator) => locator.evaluate((e) => e.contains(document.active
 /**
  * The mouse cursor Flutter has set for what is under the mouse: the page's
  * body's cursor style, "text" over a field, "pointer" over a button or a
- * tile, "" over nothing (seen in Chromium with this build). The witness of
- * a hover: Flutter's own record of the control under the mouse.
+ * tile, "" over nothing (seen in Chromium with this build). One witness of
+ * a hover: Flutter's own record of what kind of control is under the mouse,
+ * the same for every button and tile (pointerOn says which).
  */
 const cursorOf = (page) => page.evaluate(() => document.body.style.cursor);
 
@@ -869,6 +971,188 @@ const expectText = (m, what) => expect(m.lowest, `${TEXT.sc}: "${what}": ${m.tex
 /** Expects an edge's contrast `q` (one side of the walk `e`) to meet 1.4.11's 3:1. */
 const expectNonText = (q, what, e) => expect(q, `${NON_TEXT.sc}: ${what}: ${e.text}`).toBeGreaterThanOrEqual(NON_TEXT.min);
 
+// --- A check and a choice, each set by a click and shown set ---------------
+//
+// Each is shown by its transition in the tree (unchecked or not chosen
+// before the input, checked or chosen after it), and again, apart from the
+// tree and from what is measured, by pixels that the click must change
+// against a capture taken before it. `input` is the click (the tests' own;
+// the regressions put a click beside the control in its place); `off`
+// names witnesses turned off ('tree'), only by the regressions, to show
+// that the pixel witness fails alone.
+
+/** The colour of the screenshot `s` at the logical point [x, y]. */
+const pixelAt = (s, [x, y]) => s.at(Math.round(x * DPR), Math.round(y * DPR));
+
+/**
+ * Points inside a checkbox's box `b` (logical) clear of its border and of
+ * its check mark: 4 in from its top left, bottom left, and bottom right
+ * corners (the mark runs from the middle of the left side, down to the
+ * bottom's middle, and up to the top right).
+ */
+const boxInterior = (b) => [[b.left + 4, b.top + 4], [b.left + 4, b.bottom - 4], [b.right - 4, b.bottom - 4]];
+
+/**
+ * Checks good-material's checkbox by `input`, and returns the capture of
+ * it checked, with focus moved to Back: { s, tile, box, fill }, `fill` the
+ * edge measure's walk from 4 outside the box. Shown, before the input:
+ * unchecked in the tree, and the box empty inside (the page's colour at
+ * each boxInterior point); after it: checked in the tree; and, apart from
+ * the tree, the box drawn where it was and filled inside: each interior
+ * point one colour, not the page's, changed from the capture before; and
+ * the fill the edge measure takes is that colour. A click that missed would
+ * leave the outline, which the edge measure would take for the fill.
+ */
+async function checkTheBox(page, mode, input, off = []) {
+  const slug = 'good-material';
+  const updates = control(page, slug, 'updates');
+  await expect(updates, 'the checkbox unchecked before the click, in the tree').not.toBeChecked();
+  const tile = await rectOf(updates);
+  const unchecked = await steadyShot(page, [WHOLE]);
+  const outline = shapeIn(unchecked, tileCheckbox(tile), 'the checkbox unchecked');
+  const points = boxInterior(outline);
+  for (const p of points) {
+    expect(hex(pixelAt(unchecked, p)), `the checkbox unchecked: its box empty inside at ${p}`).toBe(hex(PAGE[mode]));
+  }
+  await input();
+  if (!off.includes('tree')) await expect(updates, 'the checkbox checked after the click, in the tree').toBeChecked({ timeout: 2000 });
+  await focusBack(page);
+  expect(await rectOf(updates), 'the tile did not move').toEqual(tile);
+  const s = await steadyShot(page, [WHOLE]);
+  const box = shapeIn(s, tileCheckbox(tile), 'the checkbox');
+  for (const k of ['left', 'top', 'right', 'bottom']) {
+    expect(Math.abs(box[k] - outline[k]), `the box drawn where it was unchecked (${k}: ${box[k]}, ${outline[k]})`).toBeLessThanOrEqual(1);
+  }
+  const inside = points.map((p) => pixelAt(s, p));
+  const seen = `inside the box ${inside.map(hex).join(', ')}; before the click ${points.map((p) => hex(pixelAt(unchecked, p))).join(', ')}; the page ${hex(PAGE[mode])}`;
+  console.log(`V01 web ${slug} checked inside ${mode}: ${seen}`);
+  const filled = inside.every((c, i) => c === inside[0] && diff(c, PAGE[mode]) > 12 && diff(c, pixelAt(unchecked, points[i])) > 12);
+  expect(filled, `the box filled inside: ${seen}`).toBe(true);
+  const fill = edge(s, (box.right + 4) * DPR, box.cy * DPR, -1, 0, 30);
+  expect(hex(fill.edge), `the fill the edge measure takes is the box's inside (${fill.text})`).toBe(hex(inside[0]));
+  return { s, tile, box, fill };
+}
+
+/**
+ * A steady capture of good-selection, each radio button's ring and title
+ * measured (and asserted: the ring 3:1 or more against the page, the title
+ * 4.5:1 or more); returns { s, out, middles }: `out` the dot's pixels 3:1
+ * or more against the page in the middle of each ring, 4 logical pixels
+ * each way, which `middles` gives.
+ */
+async function radioDots(page, mode, when) {
+  const slug = 'good-selection';
+  const s = await steadyShot(page, [WHOLE]);
+  const out = {}, middles = {};
+  for (const v of ['Day', 'Week', 'Month']) {
+    const tile = await rectOf(control(page, slug, v.toLowerCase()));
+    const ring = shapeIn(s, radioRing(tile), `${v}'s radio button`);
+    const e = edge(s, (ring.left - 4) * DPR, ring.cy * DPR, 1, 0, Math.round((4 + (ring.right - ring.left) / 2) * DPR));
+    report(slug, `${v} ring ${when}`, 'rest', mode, e);
+    expectOnPage(e, mode, `${v} ring`);
+    expectNonText(e.outside, `${v}'s ring against the page`, e);
+    const title = textIn(s, radioTitle(tile));
+    report(slug, `"${v}" ${when}`, 'rest', mode, title);
+    expectText(title, v);
+    middles[v] = { left: ring.cx - 4, top: ring.cy - 4, right: ring.cx + 4, bottom: ring.cy + 4 };
+    out[v] = marks(s, middles[v], PAGE[mode]);
+  }
+  console.log(`V01 web ${slug} dots ${when} ${mode}: ${JSON.stringify(out)}`);
+  return { s, out, middles };
+}
+
+/**
+ * Moves good-selection's choice from Week to Day by `input`, and returns
+ * the captures before and after (radioDots), focus moved to Back. Shown:
+ * Week chosen and Day not, in the tree, before; Day chosen and Week not
+ * after; and, apart from the tree and from the dots' contrast, the middle
+ * of Day's ring and of Week's each changed (30 or more pixels by more than
+ * 12) from the capture before, and Month's not at all.
+ */
+async function chooseDay(page, mode, input, off = []) {
+  const radio = (v) => control(page, 'good-selection', v.toLowerCase());
+  await expect(radio('Week'), 'Week chosen before the click, in the tree').toBeChecked();
+  await expect(radio('Day'), 'Day not chosen before the click, in the tree').not.toBeChecked();
+  const first = await radioDots(page, mode, 'before');
+  await input();
+  if (!off.includes('tree')) {
+    await expect(radio('Day'), 'Day chosen after the click, in the tree').toBeChecked({ timeout: 2000 });
+    await expect(radio('Week'), 'Week not chosen after the click, in the tree').not.toBeChecked();
+  }
+  await focusBack(page);
+  const after = await radioDots(page, mode, 'after');
+  const moved = Object.fromEntries(['Day', 'Week', 'Month'].map((v) => [v, changedIn(after.s, first.s, [first.middles[v]])]));
+  console.log(`V01 web good-selection ${mode}: pixels changed by the click in each ring's middle ${JSON.stringify(moved)}`);
+  expect(moved.Day, `Day's ring redrawn by the click: ${JSON.stringify(moved)}`).toBeGreaterThanOrEqual(30);
+  expect(moved.Week, `Week's ring redrawn by the click: ${JSON.stringify(moved)}`).toBeGreaterThanOrEqual(30);
+  expect(moved.Month, `Month's ring as before: ${JSON.stringify(moved)}`).toBe(0);
+  return { first, after };
+}
+
+/**
+ * A steady capture of bad-colour-only, each tile's title measured
+ * (asserted 4.5:1 or more against the page) and nothing else drawn on its
+ * tile; returns { s, out, tiles }, `out` each title's measure.
+ */
+async function colourOnlyTitles(page, mode, when) {
+  const slug = 'bad-colour-only';
+  const s = await steadyShot(page, [WHOLE]);
+  const out = {}, tiles = {};
+  for (const v of ['Day', 'Week', 'Month']) {
+    const tile = await rectOf(control(page, slug, v.toLowerCase()));
+    tiles[v] = tile;
+    const box = inkBox(s, px(tileInside(tile)));
+    expect(box, `${v}: nothing drawn`).not.toBeNull();
+    const m = textContrast(s, box);
+    report(slug, `"${v}" ${when}`, 'rest', mode, m);
+    expectText(m, v);
+    out[v] = m;
+    // Nothing but the title is drawn on the tile: every pixel of the tile
+    // outside the title's box (2 logical pixels wider each way) is within 2
+    // of the tile's corner pixel.
+    const t = px(tile);
+    const corner = s.at(Math.round(t.left) + 1, Math.round(t.top) + 1);
+    expect(hex(corner), `${v}: the tile is the page's colour`).toBe(hex(PAGE[mode]));
+    let other = 0;
+    for (let y = Math.ceil(t.top); y < Math.floor(t.bottom); y++) {
+      for (let x = Math.ceil(t.left); x < Math.floor(t.right); x++) {
+        const inTitle = x >= box.left - 2 * DPR && x < box.right + 2 * DPR && y >= box.top - 2 * DPR && y < box.bottom + 2 * DPR;
+        if (!inTitle && diff(s.at(x, y), corner) > 2) other++;
+      }
+    }
+    expect(other, `${USE_OF_COLOR.sc}: ${v}: ${other} pixels besides the title`).toBe(0);
+  }
+  return { s, out, tiles };
+}
+
+/**
+ * Moves bad-colour-only's choice from Week to Day by `input`, and returns
+ * the captures before and after (colourOnlyTitles), focus moved to Back.
+ * Shown: aria-current "true" on Week and "false" on Day before, the other
+ * way round after; and, apart from the tree, Day's title and Week's each
+ * redrawn (20 or more pixels changed by more than 12 from the capture
+ * before), and Month's not at all.
+ */
+async function chooseColourOnly(page, mode, input, off = []) {
+  const tileOf = (v) => control(page, 'bad-colour-only', v.toLowerCase());
+  await expect(tileOf('Week'), 'Week chosen before the click (aria-current)').toHaveAttribute('aria-current', 'true');
+  await expect(tileOf('Day'), 'Day not chosen before the click (aria-current)').toHaveAttribute('aria-current', 'false');
+  const first = await colourOnlyTitles(page, mode, 'before');
+  await input();
+  if (!off.includes('tree')) {
+    await expect(tileOf('Day'), 'Day chosen after the click (aria-current)').toHaveAttribute('aria-current', 'true', { timeout: 2000 });
+    await expect(tileOf('Week'), 'Week not chosen after the click (aria-current)').toHaveAttribute('aria-current', 'false');
+  }
+  await focusBack(page);
+  const after = await colourOnlyTitles(page, mode, 'after');
+  const moved = Object.fromEntries(['Day', 'Week', 'Month'].map((v) => [v, changedIn(after.s, first.s, [tileInside(first.tiles[v])])]));
+  console.log(`V01 web bad-colour-only ${mode}: pixels changed by the click on each tile ${JSON.stringify(moved)}`);
+  expect(moved.Day, `Day's title redrawn by the click: ${JSON.stringify(moved)}`).toBeGreaterThanOrEqual(20);
+  expect(moved.Week, `Week's title redrawn by the click: ${JSON.stringify(moved)}`).toBeGreaterThanOrEqual(20);
+  expect(moved.Month, `Month's title as before: ${JSON.stringify(moved)}`).toBe(0);
+  return { first, after };
+}
+
 for (const mode of MODES) {
   test.describe(`at rest, ${mode}`, () => {
     test.afterEach(async ({ page }) => restore(page));
@@ -880,7 +1164,10 @@ for (const mode of MODES) {
       const tile = await rectOf(control(page, slug, 'updates'));
       const send = await rectOf(control(page, slug, 'send'));
       const body = await rectOf(page.getByText('We reply within two days.', { exact: true }));
+      await expectFieldEmpty(control(page, slug, 'email'), 'before the capture');
       const s = await steadyShot(page, [WHOLE], [outlinedInside(field)]);
+      await expectFieldEmpty(control(page, slug, 'email'), 'at the capture');
+      await atRest(page, slug);
       for (const [t, m] of [
         ['We reply within two days.', textContrast(s, px(body))],
         ['Email', textIn(s, outlinedLabel(field))],
@@ -910,16 +1197,10 @@ for (const mode of MODES) {
       const slug = 'good-material';
       await openIn(page, slug, mode);
       const updates = control(page, slug, 'updates');
-      await expect(updates).not.toBeChecked();
-      await updates.click();
-      // The witness: the checkbox's state in the tree. The click's focus is
-      // moved to Back, so that what is measured is checked, not focused.
-      await expect(updates).toBeChecked();
-      await focusBack(page);
-      const tile = await rectOf(updates);
-      const s = await steadyShot(page, [WHOLE]);
-      const box = shapeIn(s, tileCheckbox(tile), 'the checkbox');
-      const fill = edge(s, (box.right + 4) * DPR, box.cy * DPR, -1, 0, 30);
+      // The check, its transition in the tree, and its fill shown by the
+      // box's inside (checkTheBox). The click's focus is moved to Back, so
+      // that what is measured is checked, not focused.
+      const { s, tile, box, fill } = await checkTheBox(page, mode, () => updates.click());
       report(slug, 'checked fill', 'rest', mode, fill);
       expectOnPage(fill, mode, 'fill');
       expectNonText(fill.outside, 'the checked fill against the page', fill);
@@ -941,7 +1222,10 @@ for (const mode of MODES) {
       await openIn(page, slug, mode);
       const field = await rectOf(control(page, slug, 'email'));
       const send = await rectOf(control(page, slug, 'send'));
+      await expectFieldEmpty(control(page, slug, 'email'), 'before the capture');
       const s = await steadyShot(page, [WHOLE], [cupertinoInside(field)]);
+      await expectFieldEmpty(control(page, slug, 'email'), 'at the capture');
+      await atRest(page, slug);
       for (const [t, m] of [
         ['Email', textIn(s, labelAbove(field))],
         ['Required', textIn(s, cupertinoInside(field))],
@@ -961,6 +1245,7 @@ for (const mode of MODES) {
       const slug = 'good-caption';
       await openIn(page, slug, mode);
       const s = await steadyShot(page, [WHOLE]);
+      await atRest(page, slug);
       const m = textContrast(s, px(await rectOf(page.getByText('Harbour', { exact: true }))));
       report(slug, '"Harbour"', 'rest', mode, m);
       expectText(m, 'Harbour');
@@ -970,48 +1255,26 @@ for (const mode of MODES) {
       const slug = 'good-selection';
       await openIn(page, slug, mode);
       const radio = (v) => control(page, slug, v.toLowerCase());
-      const dots = async (when) => {
-        const s = await steadyShot(page, [WHOLE]);
-        const out = {};
-        for (const v of ['Day', 'Week', 'Month']) {
-          const tile = await rectOf(radio(v));
-          const ring = shapeIn(s, radioRing(tile), `${v}'s radio button`);
-          const e = edge(s, (ring.left - 4) * DPR, ring.cy * DPR, 1, 0, Math.round((4 + (ring.right - ring.left) / 2) * DPR));
-          report(slug, `${v} ring ${when}`, 'rest', mode, e);
-          expectOnPage(e, mode, `${v} ring`);
-          expectNonText(e.outside, `${v}'s ring against the page`, e);
-          const title = textIn(s, radioTitle(tile));
-          report(slug, `"${v}" ${when}`, 'rest', mode, title);
-          expectText(title, v);
-          // The dot: the middle of the ring, 4 logical pixels each way.
-          out[v] = marks(s, { left: ring.cx - 4, top: ring.cy - 4, right: ring.cx + 4, bottom: ring.cy + 4 }, PAGE[mode]);
-        }
-        console.log(`V01 web ${slug} dots ${when} ${mode}: ${JSON.stringify(out)}`);
-        return out;
-      };
       // The dot is a mark of 1.4.11 (the state of the radio button), 3:1 or
       // more against the page, and the only sign of the choice but the
       // colour (1.4.1).
       const dotMessage = (o) => `${NON_TEXT.sc}, the chosen radio button's dot against the page: ${JSON.stringify(o)}`;
-      await expect(radio('Week')).toBeChecked();
-      const first = await dots('before');
+      // The choice moved to Day, by its transition in the tree and the
+      // pixels of the rings' middles (chooseDay). The click's focus is moved
+      // to Back before the measure.
+      const { first: { out: first }, after: { out: after } } = await chooseDay(page, mode, () => radio('Day').click());
       expect(first.Week, dotMessage(first)).toBeGreaterThan(100);
       expect(first.Day, dotMessage(first)).toBe(0);
       expect(first.Month, dotMessage(first)).toBe(0);
-      // The witness of the new choice: Day's state in the tree. The click's
-      // focus is moved to Back before the measure.
-      await radio('Day').click();
-      await expect(radio('Day')).toBeChecked();
-      await focusBack(page);
-      const after = await dots('after');
       expect(after.Day, dotMessage(after)).toBeGreaterThan(100);
       expect(after.Week, dotMessage(after)).toBe(0);
       expect(after.Month, dotMessage(after)).toBe(0);
       // Undone: Week chosen again, its dot back.
       await radio('Week').click();
       await expect(radio('Week')).toBeChecked();
+      await expect(radio('Day')).not.toBeChecked();
       await focusBack(page);
-      const back = await dots('back');
+      const { out: back } = await radioDots(page, mode, 'back');
       expect(back.Week, dotMessage(back)).toBeGreaterThan(100);
       expect(back.Day, dotMessage(back)).toBe(0);
     });
@@ -1023,7 +1286,10 @@ for (const mode of MODES) {
       const slug = 'bad-cupertino-placeholder';
       await openIn(page, slug, mode);
       const field = await rectOf(control(page, slug, 'email'));
+      await expectFieldEmpty(control(page, slug, 'email'), 'before the capture');
       const s = await steadyShot(page, [WHOLE], [cupertinoInside(field)]);
+      await expectFieldEmpty(control(page, slug, 'email'), 'at the capture');
+      await atRest(page, slug);
       const placeholder = textIn(s, cupertinoInside(field));
       report(slug, '"Required"', 'rest', mode, placeholder);
       expect(placeholder.lowest, `the defect, under ${TEXT.sc}: ${placeholder.text}`).toBeLessThan(TEXT.min);
@@ -1041,6 +1307,7 @@ for (const mode of MODES) {
       const slug = 'bad-caption';
       await openIn(page, slug, mode);
       const s = await steadyShot(page, [WHOLE]);
+      await atRest(page, slug);
       const box = await rectOf(page.getByText('Harbour', { exact: true }));
       const whole = textContrast(s, px(box));
       report(slug, '"Harbour"', 'rest', mode, whole);
@@ -1058,36 +1325,10 @@ for (const mode of MODES) {
       const slug = 'bad-colour-only';
       await openIn(page, slug, mode);
       const tileOf = (v) => control(page, slug, v.toLowerCase());
-      const titles = async (when) => {
-        const s = await steadyShot(page, [WHOLE]);
-        const out = {};
-        for (const v of ['Day', 'Week', 'Month']) {
-          const tile = await rectOf(tileOf(v));
-          const box = inkBox(s, px(tileInside(tile)));
-          expect(box, `${v}: nothing drawn`).not.toBeNull();
-          const m = textContrast(s, box);
-          report(slug, `"${v}" ${when}`, 'rest', mode, m);
-          expectText(m, v);
-          out[v] = m;
-          // Nothing but the title is drawn on the tile: every pixel of the
-          // tile outside the title's box (2 logical pixels wider each way)
-          // is within 2 of the tile's corner pixel.
-          const t = px(tile);
-          const corner = s.at(Math.round(t.left) + 1, Math.round(t.top) + 1);
-          expect(hex(corner), `${v}: the tile is the page's colour`).toBe(hex(PAGE[mode]));
-          let other = 0;
-          for (let y = Math.ceil(t.top); y < Math.floor(t.bottom); y++) {
-            for (let x = Math.ceil(t.left); x < Math.floor(t.right); x++) {
-              const inTitle = x >= box.left - 2 * DPR && x < box.right + 2 * DPR && y >= box.top - 2 * DPR && y < box.bottom + 2 * DPR;
-              if (!inTitle && diff(s.at(x, y), corner) > 2) other++;
-            }
-          }
-          expect(other, `${USE_OF_COLOR.sc}: ${v}: ${other} pixels besides the title`).toBe(0);
-        }
-        return out;
-      };
-      await expect(tileOf('Week')).toHaveAttribute('aria-current', 'true');
-      const first = await titles('before');
+      // The choice moved to Day, by its transition in the tree
+      // (aria-current) and Day's title redrawn (chooseColourOnly). The
+      // click's focus is moved to Back before the measure.
+      const { first: { out: first }, after: { out: after } } = await chooseColourOnly(page, mode, () => tileOf('Day').click());
       const chosen = first.Week.colour;
       for (const v of ['Day', 'Month']) {
         const q = ratio(chosen, first[v].colour);
@@ -1096,12 +1337,6 @@ for (const mode of MODES) {
         expect(q, `the defect, under ${USE_OF_COLOR.sc}: Week against ${v}`).toBeLessThan(USE_OF_COLOR.min);
         expect(q, `Week against ${v}: the colours differ`).toBeGreaterThan(1);
       }
-      // The witness of the new choice: aria-current on Day. The click's
-      // focus is moved to Back before the measure.
-      await tileOf('Day').click();
-      await expect(tileOf('Day')).toHaveAttribute('aria-current', 'true');
-      await focusBack(page);
-      const after = await titles('after');
       expect(hex(after.Day.colour), 'the colour moved to Day').toBe(hex(chosen));
       expect(hex(after.Week.colour)).toBe(hex(first.Day.colour));
       // Undone: Week chosen again, in the tree and in its colour.
@@ -1109,7 +1344,7 @@ for (const mode of MODES) {
       await expect(tileOf('Week')).toHaveAttribute('aria-current', 'true');
       await expect(tileOf('Day')).toHaveAttribute('aria-current', 'false');
       await focusBack(page);
-      const again = await titles('back');
+      const { out: again } = await colourOnlyTitles(page, mode, 'back');
       expect(hex(again.Week.colour), 'the colour moved back to Week').toBe(hex(chosen));
     });
 
@@ -1120,6 +1355,7 @@ for (const mode of MODES) {
       const field = await rectOf(locator);
       const walk = (s) => edge(s, field.left * DPR - 12, field.cy * DPR, 1, 0, 30);
       let s = await steadyShot(page, [WHOLE]);
+      await atRest(page, slug);
       const rest = walk(s);
       report(slug, 'field', 'rest', mode, rest);
       expectOnPage(rest, mode, 'field');
@@ -1210,23 +1446,85 @@ const PRESS_DRAWN = 0.1;
  * them or more (by up to 16 to 44 in a channel), and focus and hover alone,
  * before and after a press, none.
  */
-function pressPixels(held, baseline, r, boxes) {
+const pressPixels = (held, baseline, r, boxes) => drawnPixels(held, baseline, r, boxes, PRESS_DRAWN, 'focused and hovered with no button held');
+
+/**
+ * In the control's rectangle `r` (logical), leaving out each text's ink box
+ * (`boxes`, screenshot pixels) grown by 2 logical pixels, the pixels where
+ * `s` differs at all from `base`; `drawn` when `share` or more of them do.
+ */
+function drawnPixels(s, base, r, boxes, share, baseName) {
   const a = px(r), grow = 2 * DPR;
   let changed = 0, total = 0, most = 0;
-  for (let y = Math.max(0, Math.floor(a.top)); y < Math.min(held.height, Math.ceil(a.bottom)); y++) {
-    for (let x = Math.max(0, Math.floor(a.left)); x < Math.min(held.width, Math.ceil(a.right)); x++) {
+  for (let y = Math.max(0, Math.floor(a.top)); y < Math.min(s.height, Math.ceil(a.bottom)); y++) {
+    for (let x = Math.max(0, Math.floor(a.left)); x < Math.min(s.width, Math.ceil(a.right)); x++) {
       if (boxes.some((b) => x >= b.left - grow && x < b.right + grow && y >= b.top - grow && y < b.bottom + grow)) continue;
       total++;
-      const d = diff(held.at(x, y), baseline.at(x, y));
+      const d = diff(s.at(x, y), base.at(x, y));
       if (d > 0) changed++;
       most = Math.max(most, d);
     }
   }
   return {
     changed, total, most,
-    drawn: total > 0 && changed >= PRESS_DRAWN * total,
-    text: `${changed} of ${total} pixels outside the texts differ from focused and hovered with no button held (largest ${most})`,
+    drawn: total > 0 && changed >= share * total,
+    text: `${changed} of ${total} pixels outside the texts differ from ${baseName} (largest ${most})`,
   };
+}
+
+/**
+ * The share of a control's pixels outside its texts that its hover must
+ * change, where it draws one. Measured with this build: good-material's
+ * field about 4%, its outline darkened (none once it has focus); the tiles
+ * and the Material button nine tenths or more, their hover overlay; the
+ * Cupertino field and button nothing.
+ */
+const HOVER_DRAWN = 0.01;
+
+/**
+ * Shows the state `state` set on the control `c` (as controlsAtRest finds
+ * it), at the moment `when`, by witnesses other than the measured text: a
+ * field's hint drawn, by the field empty (fieldEmpty); focus, by the page's
+ * focus on it; a hover, by Flutter's cursor for it, the element under the
+ * mouse being it (pointerOn: the cursor alone is the same over every
+ * button and tile), and, given the capture `look` ({ s, unhovered }), where
+ * the control draws its hover (c.hoverDraws[state]), a hundredth or more of
+ * its pixels outside its texts changed from `unhovered`, the same control
+ * without the mouse on it. `off` turns a witness off ('pointer'), only in
+ * the regressions, to show that the pixels fail alone.
+ */
+async function stateWitness(page, c, state, when, look = null, off = []) {
+  if (c.field) await expectFieldEmpty(c.locator, `${c.name} ${when}`);
+  if (state.includes('focused')) {
+    expect(await hasFocus(c.locator), `${c.name} ${when}: the page's focus is on it`).toBe(true);
+  }
+  if (state.includes('hovered')) {
+    expect(await cursorOf(page), `${c.name} ${when}: Flutter's cursor for it`).toBe(c.cursor);
+    if (!off.includes('pointer')) {
+      expect(await pointerOn(c.locator), `${c.name} ${when}: the element under the mouse is it (under the mouse: ${await underPointer(page)})`).toBe(true);
+    }
+    if (look) {
+      const p = drawnPixels(look.s, look.unhovered, c.r, Object.values(c.boxes), HOVER_DRAWN, 'it without the mouse on it');
+      console.log(`V01 web hover ${c.name} ${state} ${when}: ${p.text}`);
+      if (c.hoverDraws[state]) expect(p.drawn, `${c.name} ${when}: its hover drawn on it: ${p.text}`).toBe(true);
+    }
+  }
+}
+
+/**
+ * Moves the mouse onto `onto` (the control `c` itself in the tests;
+ * another control with the same cursor in the regressions), waits for
+ * Flutter's cursor for it, and takes a steady capture of `c` hovered in
+ * `state`, its witnesses (stateWitness) shown just before the capture and
+ * on it, against `unhovered`.
+ */
+async function hoverCapture(page, c, state, unhovered, onto = c, off = []) {
+  await page.mouse.move(onto.r.cx, onto.r.cy);
+  await expect.poll(() => cursorOf(page), { message: `${onto.name}: Flutter's cursor for it`, timeout: 2000 }).toBe(onto.cursor);
+  await stateWitness(page, c, state, 'before the capture', null, off);
+  const s = await steadyShot(page, c.around, c.caret);
+  await stateWitness(page, c, state, 'at the capture', { s, unhovered }, off);
+  return s;
 }
 
 /**
@@ -1258,6 +1556,7 @@ async function holdPress(page, c, input = () => page.mouse.down(), off = []) {
   const { locator, r, around, caret, boxes } = c;
   const onIt = () => expect.poll(() => cursorOf(page), { message: `${c.name}: Flutter's cursor for it`, timeout: 2000 }).toBe(c.cursor);
   const held = async (when) => {
+    if (c.field) await expectFieldEmpty(locator, `${c.name} ${when}`);
     expect(await hasFocus(locator), `${c.name} ${when}: the page's focus is on it`).toBe(true);
     expect(await cursorOf(page), `${c.name} ${when}: Flutter's cursor for it`).toBe(c.cursor);
     if (!off.includes('active')) expect(await heldOn(locator), `${c.name} ${when}: a mouse button held on it (:active)`).toBe(true);
@@ -1308,21 +1607,32 @@ async function holdPress(page, c, input = () => page.mouse.down(), off = []) {
 // (soft expectations), and the test fails if any is under 4.5:1 (1.4.3).
 // `cursor` is the mouse cursor Flutter sets over the control; `drawsPress`,
 // whether it draws a held press (holdPress): the buttons and tiles do, the
-// text fields do not.
+// text fields do not; `hoverDraws`, whether it draws a hover, alone and with
+// focus (stateWitness; HOVER_DRAWN gives what was measured); `field`, a
+// text field, whose hint is shown only while it is empty.
+const HOVER_ALWAYS = { hovered: true, 'focused and hovered': true };
+const HOVER_NEVER = { hovered: false, 'focused and hovered': false };
 const STATE_CONTROLS = {
   'good-material': [
-    { name: 'email', cursor: 'text', drawsPress: false, texts: (r) => ({ Email: outlinedLabel(r), Required: outlinedInside(r) }), caret: outlinedInside },
-    { name: 'updates', cursor: 'pointer', drawsPress: true, texts: (r) => ({ 'Send me updates': tileTitle(r) }), checkbox: true },
-    { name: 'send', cursor: 'pointer', drawsPress: true, texts: (r) => ({ Send: buttonInside(r, 12, 4) }) },
+    {
+      name: 'email', field: true, cursor: 'text', drawsPress: false, hoverDraws: { hovered: true, 'focused and hovered': false },
+      texts: (r) => ({ Email: outlinedLabel(r), Required: outlinedInside(r) }), caret: outlinedInside,
+    },
+    { name: 'updates', cursor: 'pointer', drawsPress: true, hoverDraws: HOVER_ALWAYS, texts: (r) => ({ 'Send me updates': tileTitle(r) }), checkbox: true },
+    { name: 'send', cursor: 'pointer', drawsPress: true, hoverDraws: HOVER_ALWAYS, texts: (r) => ({ Send: buttonInside(r, 12, 4) }) },
   ],
   'good-cupertino': [
-    { name: 'email', cursor: 'text', drawsPress: false, texts: (r) => ({ Email: labelAbove(r), Required: cupertinoInside(r) }), caret: cupertinoInside },
-    { name: 'send', cursor: 'pointer', drawsPress: true, texts: (r) => ({ Send: buttonInside(r, 10, 8) }) },
+    {
+      name: 'email', field: true, cursor: 'text', drawsPress: false, hoverDraws: HOVER_NEVER,
+      texts: (r) => ({ Email: labelAbove(r), Required: cupertinoInside(r) }), caret: cupertinoInside,
+    },
+    { name: 'send', cursor: 'pointer', drawsPress: true, hoverDraws: HOVER_NEVER, texts: (r) => ({ Send: buttonInside(r, 10, 8) }) },
   ],
   'good-selection': ['Day', 'Week', 'Month'].map((v) => ({
     name: v.toLowerCase(),
     cursor: 'pointer',
     drawsPress: true,
+    hoverDraws: HOVER_ALWAYS,
     texts: (r) => ({ [v]: radioTitle(r) }),
     focus: (page) => focusRadio(page, v.toLowerCase()),
     unfocus: (page) => unfocusRadio(page, v.toLowerCase()),
@@ -1398,22 +1708,17 @@ for (const mode of MODES) {
               }
             };
             const readings = {};
-            // Shows each part of the state set, by its witness.
-            const witness = async (when) => {
-              if (state.includes('focused')) {
-                expect(await hasFocus(locator), `${c.name} ${when}: the page's focus is on it`).toBe(true);
-              }
-              if (state.includes('hovered')) {
-                expect(await cursorOf(page), `${c.name} ${when}: Flutter's cursor for it`).toBe(c.cursor);
-              }
-            };
             await asAtRest('before');
+            // The capture a hover is told by: at rest for a hover alone; for
+            // focus and hover, the control focused, before the mouse moves on.
+            let unhovered = rest;
             if (state.includes('focused')) {
               expect(await (c.focus ?? ((p) => focusByTab(p, locator)))(page), `focus reaches ${c.name}`).toBe(true);
-            }
-            if (state.includes('hovered')) {
-              await page.mouse.move(r.cx, r.cy);
-              await expect.poll(() => cursorOf(page), { message: `${c.name}: Flutter's cursor for it`, timeout: 2000 }).toBe(c.cursor);
+              if (state === 'focused and hovered') {
+                await stateWitness(page, found[c.name], 'focused', 'without the mouse on it');
+                unhovered = await steadyShot(page, around, caret);
+                await stateWitness(page, found[c.name], 'focused', 'without the mouse on it');
+              }
             }
             if (state === 'pressed') {
               // The press, its witnesses at both captures, and its release
@@ -1425,10 +1730,14 @@ for (const mode of MODES) {
                 expect.soft(readings[`${t} pressed 4 s`], `${c.name} "${t}": the press had settled by 2 s`)
                   .toBe(readings[`${t} pressed 2 s`]);
               }
+            } else if (state.includes('hovered')) {
+              // The mouse onto the control, the hover's witnesses before
+              // the capture and on it (hoverCapture).
+              measure(await hoverCapture(page, found[c.name], state, unhovered), state);
             } else {
-              await witness(state);
+              await stateWitness(page, found[c.name], state, 'before the capture');
               const s = await steadyShot(page, around, caret);
-              await witness(state);
+              await stateWitness(page, found[c.name], state, 'at the capture');
               measure(s, state);
             }
             // Undone, and shown undone.
@@ -1494,6 +1803,186 @@ test.describe('the press witnesses fail a click, and a press the mouse left, in 
       }
     });
   }
+});
+
+// The hover witnesses against the mouse on another control with the same
+// cursor (the second review's finding 1): Day, Week, Month, the tiles, and
+// the buttons all set "pointer", so the cursor alone would pass with the
+// measured control at rest, or only focused. With the mouse on the other
+// control, the hover witness fails by the element under the mouse; where
+// the measured control draws its hover, it fails by its pixels alone too
+// (the element witness turned off). Each test first shows the hover on the
+// control itself passing, in the same page; in light mode, as no witness
+// depends on the mode.
+const HOVER_IMPOSTORS = [['good-material', 'send', 'updates'], ['good-material', 'updates', 'send'], ['good-selection', 'day', 'week'], ['good-cupertino', 'send', 'Back']];
+test.describe('the hover witnesses fail the mouse on another control with the same cursor', () => {
+  test.afterEach(async ({ page }) => restore(page));
+
+  for (const [slug, name, other] of HOVER_IMPOSTORS) {
+    for (const state of ['hovered', 'focused and hovered']) {
+      test(`${slug} ${name} ${state}, the mouse on ${other}`, async ({ page }) => {
+        test.setTimeout(60_000);
+        await openIn(page, slug, 'light');
+        const rest = await steadyShot(page, [WHOLE]);
+        const found = await controlsAtRest(page, slug, STATE_CONTROLS[slug], rest);
+        const c = found[name];
+        const onto = other === 'Back' ? { name: 'Back', r: await rectOf(backButton(page)), cursor: 'pointer' } : found[other];
+        // The state's focus, if any, and the capture without the hover.
+        const ready = async () => {
+          if (!state.includes('focused')) return rest;
+          expect(await (c.focus ?? ((p) => focusByTab(p, c.locator)))(page), `focus reaches ${name}`).toBe(true);
+          return steadyShot(page, c.around, c.caret);
+        };
+        const reset = async () => {
+          await park(page);
+          if (state.includes('focused')) await (c.unfocus ?? focusBack)(page);
+          await expect.poll(() => cursorOf(page), { message: 'no cursor', timeout: 2000 }).toBe('');
+        };
+
+        await hoverCapture(page, c, state, await ready());
+        await reset();
+
+        await expect(hoverCapture(page, c, state, await ready(), onto), `the mouse on ${other} fails`)
+          .rejects.toThrow(/the element under the mouse is it/);
+        await reset();
+        if (c.hoverDraws[state]) {
+          await expect(hoverCapture(page, c, state, await ready(), onto, ['pointer']), `the mouse on ${other} fails by the pixels alone`)
+            .rejects.toThrow(/its hover drawn on it/);
+          await reset();
+        }
+      });
+    }
+  }
+});
+
+// The other witnesses, each against input in which its state is absent
+// (the second review's sweep).
+test.describe('each state\'s witness fails where the state is absent', () => {
+  test.afterEach(async ({ page }) => restore(page));
+
+  // An app that forces the other mode: the browser's media query matches
+  // the mode asked for, and the page is drawn in the other; openIn fails by
+  // the page's colour alone.
+  for (const [mode, forced] of [['dark', 'light'], ['light', 'dark']]) {
+    test(`the mode: a ${mode} test on an app forced ${forced} fails by the page's colour`, async ({ page }) => {
+      await forceAppScheme(page, forced);
+      await expect(openIn(page, 'good-material', mode), `the app forced ${forced}`).rejects.toThrow(new RegExp(`the page is drawn ${mode}`));
+      expect(await page.evaluate((m) => matchMedia(`(prefers-color-scheme: ${m})`).matches, mode), `the media query matched ${mode}`).toBe(true);
+      expect(hex(pageColour(await shot(page))), `the app drew ${forced}`).toBe(hex(PAGE[forced]));
+      // The forced app draws `forced` whatever the browser's scheme, so
+      // restore checks the media query alone.
+      before.get(page).opened = false;
+    });
+  }
+
+  test('at rest: a control focused, or under the mouse, fails', async ({ page }) => {
+    const slug = 'good-material';
+    await openIn(page, slug, 'light');
+    expect(await focusByTab(page, control(page, slug, 'email')), 'focus reaches the field').toBe(true);
+    await expect(atRest(page, slug, 1000), 'the field focused').rejects.toThrow(/at rest/);
+    await focusBack(page);
+    await atRest(page, slug);
+    const send = await rectOf(control(page, slug, 'send'));
+    await page.mouse.move(send.cx, send.cy);
+    await expect(atRest(page, slug, 1000), 'the mouse on Send').rejects.toThrow(/at rest/);
+    await park(page);
+    await atRest(page, slug);
+  });
+
+  test('focus: focus on another control, or on Back, fails', async ({ page }) => {
+    const slug = 'good-material';
+    await openIn(page, slug, 'light');
+    const found = await controlsAtRest(page, slug, STATE_CONTROLS[slug], await steadyShot(page, [WHOLE]));
+    expect(await focusByTab(page, found.email.locator), 'focus reaches the field').toBe(true);
+    await stateWitness(page, found.email, 'focused', 'on the field');
+    await expect(stateWitness(page, found.send, 'focused', 'focus on the field'), 'Send, focus on the field').rejects.toThrow(/the page's focus is on it/);
+    await focusBack(page);
+    await expect(stateWitness(page, found.email, 'focused', 'focus on Back'), 'the field, focus on Back').rejects.toThrow(/the page's focus is on it/);
+  });
+
+  // Day's focus is reached by Up from Week, which chooses Day too
+  // (focusRadio). Without the Up, focus stays on Week: Day's focus witness
+  // fails, and Day is not chosen.
+  test('focus on Day: Week focused with no Up after it fails', async ({ page }) => {
+    const slug = 'good-selection';
+    await openIn(page, slug, 'light');
+    const found = await controlsAtRest(page, slug, STATE_CONTROLS[slug], await steadyShot(page, [WHOLE]));
+    expect(await focusByTab(page, found.week.locator), 'focus reaches Week').toBe(true);
+    await expect(stateWitness(page, found.day, 'focused', 'focus on Week'), 'Day, focus on Week').rejects.toThrow(/the page's focus is on it/);
+    await expect(found.day.locator, 'Day not chosen').not.toBeChecked();
+    await focusBack(page);
+    expect(await focusRadio(page, 'day'), 'with Up, focus reaches Day').toBe(true);
+    await stateWitness(page, found.day, 'focused', 'after Up');
+    await unfocusRadio(page, 'day');
+  });
+
+  // A field with text in it draws no hint: the witness fails, and holds
+  // again once the text is taken out. That the text went in is shown apart
+  // from the witness: the inside of the field redrawn, against the capture
+  // at rest.
+  for (const [slug, inside] of [['good-material', outlinedInside], ['good-cupertino', cupertinoInside], ['bad-cupertino-placeholder', cupertinoInside]]) {
+    test(`the hint shown: ${slug}'s field with text in it fails`, async ({ page }) => {
+      await openIn(page, slug, 'light');
+      const email = control(page, slug, 'email');
+      const region = [inside(await rectOf(email))];
+      const rest = await steadyShot(page, region, region);
+      await expectFieldEmpty(email, 'at first');
+      const type = async (keys) => {
+        await email.locator('input').click();
+        await expect.poll(() => hasFocus(email), { message: 'the field has focus', timeout: 2000 }).toBe(true);
+        await page.waitForTimeout(300);
+        for (const k of keys) await page.keyboard.press(k);
+        await page.waitForTimeout(300);
+        await focusBack(page);
+      };
+      await type(['a', 'b']);
+      const typed = await steadyShot(page, region, region);
+      expect(changedIn(typed, rest, region), 'the field redrawn with "ab" in it').toBeGreaterThan(20);
+      await expect(expectFieldEmpty(email, 'with "ab" typed'), 'with text in it').rejects.toThrow(/the field is empty/);
+      await type(['End', 'Backspace', 'Backspace']);
+      await expectFieldEmpty(email, 'with the text taken out');
+      expect(changedIn(await steadyShot(page, region, region), rest, region), 'the field drawn as at rest again').toBe(0);
+    });
+  }
+
+  // A click beside the control in place of the click on it (a missed
+  // click): the transition in the tree fails, and, with the tree's witness
+  // turned off, the pixels fail alone. Each test first shows the click on
+  // the control passing, and puts it back, in the same page.
+  const missed = (page) => () => page.mouse.click(398, 798);
+
+  test('the checkbox checked: a missed click fails', async ({ page }) => {
+    await openIn(page, 'good-material', 'light');
+    const updates = control(page, 'good-material', 'updates');
+    await checkTheBox(page, 'light', () => updates.click());
+    await updates.click();
+    await expect(updates).not.toBeChecked();
+    await focusBack(page);
+    await expect(checkTheBox(page, 'light', missed(page)), 'by the tree').rejects.toThrow(/the checkbox checked after the click, in the tree/);
+    await expect(checkTheBox(page, 'light', missed(page), ['tree']), 'by the box\'s inside').rejects.toThrow(/the box filled inside/);
+  });
+
+  test('good-selection\'s choice moved to Day: a missed click fails', async ({ page }) => {
+    await openIn(page, 'good-selection', 'light');
+    const radio = (v) => control(page, 'good-selection', v);
+    await chooseDay(page, 'light', () => radio('day').click());
+    await radio('week').click();
+    await expect(radio('week')).toBeChecked();
+    await focusBack(page);
+    await expect(chooseDay(page, 'light', missed(page)), 'by the tree').rejects.toThrow(/Day chosen after the click, in the tree/);
+    await expect(chooseDay(page, 'light', missed(page), ['tree']), 'by the rings\' middles').rejects.toThrow(/Day's ring redrawn by the click/);
+  });
+
+  test('bad-colour-only\'s choice moved to Day: a missed click fails', async ({ page }) => {
+    await openIn(page, 'bad-colour-only', 'light');
+    const tileOf = (v) => control(page, 'bad-colour-only', v);
+    await chooseColourOnly(page, 'light', () => tileOf('day').click());
+    await tileOf('week').click();
+    await expect(tileOf('week')).toHaveAttribute('aria-current', 'true');
+    await focusBack(page);
+    await expect(chooseColourOnly(page, 'light', missed(page)), 'by the tree').rejects.toThrow(/Day chosen after the click \(aria-current\)/);
+    await expect(chooseColourOnly(page, 'light', missed(page), ['tree']), 'by the titles').rejects.toThrow(/Day's title redrawn by the click/);
+  });
 });
 
 // --- The web VoiceOver judge ----------------------------------------------
