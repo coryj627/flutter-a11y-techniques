@@ -12,12 +12,13 @@ final v02HighContrast = Technique(
       'with colours of more contrast, and its text keeps 4.5:1 or more in '
       'light and dark either way.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(
-      note:
-          'The contrast level of Android 14 and later reaches the app, which '
-          'then starts again (V12, FL-504); "High contrast text" sets '
-          'nothing, and the medium level is told as high (FL-520). Measured '
-          'from the emulator\'s screenshots.',
+    AppPlatform.android: PlatformStatus.limitation(
+      'Only the contrast level of Android 14 and later reaches the app, and '
+      'a change of it starts the app again, losing what it held in memory; '
+      '"High contrast text" sets nothing (V12, FL-504). The medium level is '
+      'told as high, so it cannot be answered as medium (FL-520). No '
+      'documented parameter fills either gap. Both good examples answer the '
+      'level, measured from the emulator\'s screenshots.',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:

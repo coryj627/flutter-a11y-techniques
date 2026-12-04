@@ -34,9 +34,23 @@ export function voiceOverRunning(exec = execFileSync) {
   }
 }
 
-/** Quits VoiceOver outside Guidepup: `killall VoiceOver`. */
+/**
+ * Quits VoiceOver outside Guidepup: `killall VoiceOver`. killall exits 1
+ * when no process of that name is left (VoiceOver may quit by itself
+ * between the read and the kill): nothing to quit, not a failure, as
+ * pgrep's 1 is "none" in voiceOverRunning (Codoki's review of pull request
+ * 226). Any other failure throws. Either way the caller reads the state
+ * again afterwards. Returns whether a process was sent the signal. `exec`
+ * is for the tests.
+ */
 export function quitVoiceOver(exec = execFileSync) {
-  exec('/usr/bin/killall', ['VoiceOver'], { stdio: 'ignore', timeout: 5000 });
+  try {
+    exec('/usr/bin/killall', ['VoiceOver'], { stdio: 'ignore', timeout: 5000 });
+    return true;
+  } catch (error) {
+    if (error && error.status === 1) return false;
+    throw new Error(`VoiceOver could not be quit (killall VoiceOver: ${error && (error.status ?? error.message)})`);
+  }
 }
 
 /** Waits up to `ms` for `isRunning()` to be `want`; returns what it last read. */
@@ -63,7 +77,8 @@ const say = (on) => (on ? 'on' : 'off');
  * 3. `stop()`, its error kept, never swallowed;
  * 4. the state read again (waited for, as VoiceOver takes a moment to quit
  *    or come back); if it is not what was found, `restart()` (found on) or
- *    `quit()` (found off), and read again; still not what was found is a
+ *    `quit()` (found off), and read again whether that threw or not; a
+ *    restart or quit that threw, or a state still not what was found, is a
  *    failed restore.
  *
  * Throws one error naming every failure, in order, when there is any, so
@@ -89,12 +104,19 @@ export async function withVoiceOverState({ isRunning, start, use, stop, restart,
   }
   try {
     let now = await waitFor(before);
+    let failed = null;
     if (now !== before) {
-      if (before) await restart(); else await quit();
+      try {
+        if (before) await restart(); else await quit();
+      } catch (error) {
+        failed = error && error.message ? error.message : String(error);
+      }
+      // Read again whatever the restart or the quit said.
       now = await waitFor(before);
     }
     log(`left ${say(now)}`);
-    if (now !== before) errors.push(`VoiceOver not put back: found ${say(before)}, left ${say(now)}`);
+    if (failed !== null) errors.push(`VoiceOver not put back ${say(before)}: ${failed}`);
+    else if (now !== before) errors.push(`VoiceOver not put back: found ${say(before)}, left ${say(now)}`);
   } catch (error) {
     errors.push(`VoiceOver not put back ${say(before)}: ${error && error.message ? error.message : error}`);
   }
