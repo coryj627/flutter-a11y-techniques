@@ -42,7 +42,7 @@ import {
   OFF_TEXT, ON_TEXT, WITNESS_COLOURS, WITNESS_FIELD, WITNESS_SLUG, contrastStateOf, darkestIn, readWitness, withClaimedAppearance,
 } from './vo/v02_contrast_witness.js';
 import {
-  BROWSERS, END_OF_GROUP, ERROR_FIELD_PATTERN, GROUP_END_EXAMPLES, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
+  BROWSERS, END_OF_GROUP, ERROR_FIELD_PATTERN, GROUP_END_EXAMPLES, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, FIELD_PATTERN, NAME_ONLY_FIELD_PATTERN, REREAD, TRANSCRIPT_ROWS,
   VO_HELP, collectWalk, expectedPasses, passResult, endRow, fieldForm, helpRole, isFieldWithHint, isMarkedField, judgeCollectedWalk, judgeExampleWalk,
   judgeOptions, judgeTranscript, judgeWalk, matchesStop, takeGroupEnd, positionsOf, positionsRow, readingOf, rereadAt, runWalks, screenStops,
   splitReadings, spokenRole, spokenText, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, walkLogLines,
@@ -2065,12 +2065,13 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
     expect(marked.map(([slug, i, entry]) => [slug, i, entry.kind, String(entry.pattern)])).toEqual([
       ['good-material', 1, 'text field with a hint', String(FIELD_PATTERN)],
       ['good-cupertino', 0, 'text field with a hint', String(FIELD_PATTERN)],
-      ['bad-ignores-preference', 1, 'text field with a hint', String(FIELD_PATTERN)],
+      ['bad-ignores-preference', 1, 'text field with a hint', String(NAME_ONLY_FIELD_PATTERN)],
       ['bad-hovered-error', 1, 'text field with a hint', String(ERROR_FIELD_PATTERN)],
       ['bad-no-contrast-variant', 0, 'text field with a hint', String(FIELD_PATTERN)],
     ]);
     expect(String(FIELD_PATTERN)).toBe('/^Email( Required){0,2} edit text$/');
     expect(String(ERROR_FIELD_PATTERN)).toBe('/^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$/');
+    expect(String(NAME_ONLY_FIELD_PATTERN)).toBe('/^(Email( Required){0,2} edit text|Email Required)$/');
     const hint = EXPECTED_STOPS['good-cupertino'][0];
     for (const form of ['Email edit text', ER, ERR, 'Email\nRequired edit text', ' Email  Required edit text ']) {
       expect(matchesStop(form, hint), form).toBe(true);
@@ -2285,6 +2286,49 @@ test.describe('the text fields: one stop by a field pattern, a same-position re-
     ]) {
       expect(judgeTranscript(text).length, what).toBeGreaterThan(0);
     }
+  });
+
+  // The fifth web recording (2026-12-04): in Chromium, bad-ignores-preference's
+  // field read "Email Required", its name with focus and no role (FL-142's
+  // Chromium form), and the move back read it "Email Required Required edit
+  // text" at the same position. A form of that one field, at its place and
+  // position; anywhere else, wrong.
+  test('"Email Required" is a form of bad-ignores-preference\'s field only, at its place and position', async () => {
+    const NAME = 'Email Required';
+    const bi = 'bad-ignores-preference';
+    const b = fieldAt(bi);
+    const asRecorded = ({ cursor, phase }) => (cursor === b ? { phrase: phase === 'back' ? ERR : NAME, position: P(b) } : undefined);
+    const cases = [
+      [`${bi}: the field read "${NAME}"`, bi, walkOn(bi, readAs(b, NAME)), 'complete'],
+      [`${bi}: the field read "${NAME}", the move back "${ERR}" at its position, as recorded`, bi, walkOn(bi, asRecorded), 'complete'],
+      [`${bi}: the field read "${NAME}" again at its position`, bi, walkOn(bi, undefined, withAfter(bi, b, { phrase: NAME, position: P(b) })), 'complete'],
+      // The same phrase at another field.
+      ...['good-material', 'good-cupertino', 'bad-hovered-error', 'bad-no-contrast-variant'].map((slug) => [
+        `${slug}: its field read "${NAME}"`, slug, walkOn(slug, readAs(fieldAt(slug), NAME)), 'wrong']),
+      ['good-material: the move back read "Email Required" at its field\'s position', 'good-material',
+        walkOn('good-material', witnessReads('back', { phrase: NAME, position: P(fieldAt('good-material')) })), 'wrong'],
+      // The same phrase at another place or position of the same walk.
+      [`${bi}: the paragraph read "${NAME}"`, bi, walkOn(bi, readAs(b - 1, NAME)), 'wrong'],
+      [`${bi}: the button read "${NAME}"`, bi, walkOn(bi, readAs(b + 1, NAME)), 'wrong'],
+      [`${bi}: "${NAME}" after the field at another position`, bi, walkOn(bi, undefined, withAfter(bi, b, { phrase: NAME, position: P(40) })), 'wrong'],
+      [`${bi}: the field read "${NAME}", the move back "${ERR}" at another position`, bi,
+        walkOn(bi, ({ cursor, phase }) => (cursor === b ? { phrase: phase === 'back' ? ERR : NAME, position: phase === 'back' ? P(40) : P(b) } : undefined)), 'wrong'],
+    ];
+    await check(cases);
+
+    // The recording itself, from its rows: its result line a pass and the
+    // walk recorded complete, the transcript judge finds nothing wrong; the
+    // same reading moved to good-material's Chromium walk, it fails.
+    const probe = fs.readFileSync(new URL('../docs/evidence/probes/v02/voiceover-web-round5-fail.md.txt', import.meta.url), 'utf8');
+    const row = probe.split('\n').find((l) => l.startsWith(`| \`${bi}-walk-1\` | `) && l.includes(`/ ${NAME} / Send button (wrong: `));
+    expect(row, 'the fifth recording\'s Chromium row').toBeTruthy();
+    const passed = probe.replace(/^Result: FAIL.*$/m, passResult('5.1m'))
+      .replace(row, row.replace(/\(wrong: .*\) \|$/, '(complete: the whole screen, every stop in its place) |'));
+    expect(judgeTranscript(passed)).toEqual([]);
+    const gmRow = passed.split('\n').find((l) => l.startsWith('| `good-material-walk-1` | ') && l.includes(`/ ${ERR} / Send button`));
+    expect(gmRow, 'good-material\'s Chromium row').toBeTruthy();
+    expect(judgeTranscript(passed.replace(gmRow, gmRow.replace(`/ ${ERR} / Send button`, `/ ${NAME} / Send button`))).length,
+      'good-material\'s field read "Email Required"').toBeGreaterThan(0);
   });
 
   test('judgeWalk takes a re-read only of a field, at exactly its recorded position', () => {

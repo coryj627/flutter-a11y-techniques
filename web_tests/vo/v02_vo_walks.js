@@ -30,6 +30,9 @@
 //   fields with a hint or a placeholder, and ERROR_FIELD_PATTERN,
 //   `^Email( Required)? Not valid( Required)? edit text$`, for
 //   bad-hovered-error's field, whose error is in its name in every form;
+//   bad-ignores-preference's field alone may also be read "Email Required",
+//   its name with focus and no role (NAME_ONLY_FIELD_PATTERN, FL-142's
+//   Chromium form, heard in the fifth web recording);
 // - a reading in a form of a field pattern at exactly the position of the
 //   stop before it, when that stop was read in such a form, is that stop
 //   read again (a re-read): not a stop; it stays in the walk's row, and its
@@ -135,8 +138,25 @@ export const FIELD_PATTERN = /^Email( Required){0,2} edit text$/;
  */
 export const ERROR_FIELD_PATTERN = /^Email( Required)? Not valid( Not valid( Required)?| Required( Not valid)?)? edit text$/;
 
+/**
+ * How bad-ignores-preference's field, and no other, may be read: in a form of
+ * FIELD_PATTERN, or "Email Required" alone, its name with DOM focus
+ * ("Email\nRequired", its aria-label) with no placeholder and no role. That
+ * is the form FL-142 records for a Material field with a label and a hint on
+ * arrival in Chromium, and F02's web transcript reads for one ("Date of birth
+ * DD/MM/YYYY", F02's expected list for Chromium). The principal's fifth web
+ * recording (2026-12-04, docs/evidence/probes/v02/voiceover-web-round5-fail.md.txt)
+ * read this field so in Chromium, and its end witness's move back read it
+ * "Email Required Required edit text" at the same position: VoiceOver's
+ * whole phrase for the field, not a phrase cut short, so a form of this one
+ * field (the principal's instruction of 2026-12-04: decide from the evidence,
+ * and widen nothing beyond the field it was heard on). The other fields,
+ * good-material's of the same kind included, still need the role.
+ */
+export const NAME_ONLY_FIELD_PATTERN = /^(Email( Required){0,2} edit text|Email Required)$/;
+
 /** Every field pattern. */
-export const FIELD_PATTERNS = [FIELD_PATTERN, ERROR_FIELD_PATTERN];
+export const FIELD_PATTERNS = [FIELD_PATTERN, ERROR_FIELD_PATTERN, NAME_ONLY_FIELD_PATTERN];
 
 /**
  * Whether `reading` is a form of some text field with a hint: of any field
@@ -200,12 +220,13 @@ export const stopLabel = (entry) => (isFieldWithHint(entry)
 const MATERIAL_FIELD = fieldWithHint('Email Required Required edit text');
 const CUPERTINO_FIELD = fieldWithHint('Email Required edit text');
 const ERROR_FIELD = fieldWithHint('Email Not valid edit text', ERROR_FIELD_PATTERN);
+const NAME_ONLY_FIELD = fieldWithHint('Email Required Required edit text', NAME_ONLY_FIELD_PATTERN);
 const form = (field) => ['We reply within two days.', field, 'Send button'];
 
 export const EXPECTED_STOPS = {
   'good-material': form(MATERIAL_FIELD),
   'good-cupertino': [CUPERTINO_FIELD],
-  'bad-ignores-preference': form(MATERIAL_FIELD),
+  'bad-ignores-preference': form(NAME_ONLY_FIELD),
   'bad-hovered-error': form(ERROR_FIELD),
   'bad-no-contrast-variant': [CUPERTINO_FIELD],
 };

@@ -68,6 +68,13 @@ private const val BUTTON = "android.widget.Button"
 private const val VIEW = "android.view.View"
 private const val BODY = "We reply within two days."
 
+/** The app's page in light mode and in dark, as every example draws it at both contrast levels. */
+private const val PAGE_LIGHT = 0xFBF8FF
+private const val PAGE_DARK = 0x121318
+
+/** Whether [c] is one of the app's two page colours: the witness that a frame of the app is drawn. */
+private fun isPage(c: Int) = c == PAGE_LIGHT || c == PAGE_DARK
+
 /** Each example's title, as the app shows it in the app bar. */
 private val TITLES = mapOf(
     "good-material" to "Theme with more contrast on request",
@@ -529,11 +536,41 @@ class V02HighContrastTest : TechniqueTest("V02") {
         return Rect(0, h / 25, device.displayWidth, h - h / 25)
     }
 
-    /** The page's colour beside [near], light in light mode and dark in dark: the mode's witness. */
+    /** The page's colour in the 8 dp strip at the screen's left edge, level with [near]. */
+    private fun pageBeside(s: V02Shot, near: Rect) = commonest(s, Rect(0, near.top, dp(8), near.bottom))
+
+    /**
+     * A settled screenshot of [region] once the app has drawn a frame:
+     * polls, settled screenshot by settled screenshot, until the page
+     * beside the node [id] reads one of the app's two page colours
+     * ([PAGE_LIGHT] or [PAGE_DARK], the same at both contrast levels), and
+     * fails with the colour read if in 15 s it never does. On CI's
+     * emulator (API 35, 320 by 640 at 160 dpi) a screenshot taken about a
+     * second after an example opened read #000000 across the screen: the
+     * example's nodes were in the tree, and a settled screenshot taken,
+     * before a frame of the new activity was drawn (2026-12-04, run
+     * 47349612444). Returns the screenshot and the node's bounds read
+     * once the frame is drawn.
+     */
+    private fun drawn(region: Rect, id: String): Pair<V02Shot, Rect> {
+        val end = System.currentTimeMillis() + 15_000
+        var read = -1
+        while (true) {
+            val f = bounds(id)
+            val s = settled(region)
+            read = pageBeside(s, f)
+            if (isPage(read)) return s to f
+            Log.i(TAG, "android no frame drawn yet beside $id: the page reads ${hex(read)}")
+            if (System.currentTimeMillis() >= end) break
+        }
+        throw AssertionError("no frame of the app drawn in 15 s: the page beside $id reads ${hex(read)}, " +
+            "not ${hex(PAGE_LIGHT)} or ${hex(PAGE_DARK)}")
+    }
+
+    /** The page's colour beside [near]: [PAGE_DARK] in dark mode and [PAGE_LIGHT] in light, the mode's witness. */
     private fun page(s: V02Shot, near: Rect, dark: Boolean): Int {
-        val p = commonest(s, Rect(0, near.top, dp(8), near.bottom))
-        val l = luminance(p)
-        assertTrue("the page is ${hex(p)} in ${mode(dark)} mode", if (dark) l < 0.05 else l > 0.8)
+        val p = pageBeside(s, near)
+        assertEquals("the page in ${mode(dark)} mode", hex(if (dark) PAGE_DARK else PAGE_LIGHT), hex(p))
         return p
     }
 
@@ -709,8 +746,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
         assertEquals("the contrast level reads $level before $slug opens", level.toDouble(), contrast().toDouble(), 0.0)
         open(slug)
         atRest(slug)
-        val f = bounds("v02-$slug-email")
-        val s = settled(screenRegion())
+        val (s, f) = drawn(screenRegion(), "v02-$slug-email")
         val page = page(s, f, dark)
         val what = "$slug ${mode(dark)} contrast $level"
         val m = Layout(slug, s, page).measure(s, page, what)
@@ -907,8 +943,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
             val dark = night == "yes"
             open(slug, keys = true)
             atRest(slug)
-            val f = bounds("v02-$slug-email")
-            val s = settled(screenRegion())
+            val (s, f) = drawn(screenRegion(), "v02-$slug-email")
             val page = page(s, f, dark)
             val layout = Layout(slug, s, page)
             val what = "$slug ${mode(dark)} contrast 1.0 focused"
@@ -1005,6 +1040,28 @@ class V02HighContrastTest : TechniqueTest("V02") {
         s.contains(Rect(0, 0, 3, 2), "the whole capture")
         val out = try { s.contains(Rect(1, 0, 4, 2), "one column out"); false } catch (e: IllegalArgumentException) { true }
         assertTrue("a rectangle one column out refused", out)
+    }
+
+    /**
+     * The drawn-frame witness and the mode's page (CI, 2026-12-04): a
+     * screen of #000000, as CI read before a frame of the app was drawn, is
+     * not a page, nor is white, in either mode; each mode's page is
+     * accepted, and refused as the other mode's.
+     */
+    @Test
+    fun theDrawnFrameWitnessRefusesAnUndrawnScreen() {
+        val near = Rect(0, 0, 1, 4)
+        fun filled(c: Int) = V02Shot(dp(8), 4, IntArray(dp(8) * 4) { c })
+        fun refused(c: Int, dark: Boolean) = try { page(filled(c), near, dark); false } catch (e: AssertionError) { true }
+        for (c in listOf(0x000000, 0xFFFFFF)) {
+            assertTrue("${hex(c)} is not a page", !isPage(pageBeside(filled(c), near)))
+            for (dark in listOf(false, true)) assertTrue("${hex(c)} refused as the ${mode(dark)} page", refused(c, dark))
+        }
+        for ((c, dark) in listOf(PAGE_LIGHT to false, PAGE_DARK to true)) {
+            assertTrue("${hex(c)} is a page", isPage(pageBeside(filled(c), near)))
+            assertEquals("${hex(c)} accepted as the ${mode(dark)} page", c, page(filled(c), near, dark))
+            assertTrue("${hex(c)} refused as the ${mode(!dark)} page", refused(c, !dark))
+        }
     }
 
     /**
