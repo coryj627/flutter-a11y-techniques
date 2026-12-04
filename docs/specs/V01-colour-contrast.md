@@ -407,10 +407,12 @@ second Codex review; "none" is stated where there is none, with why.
 | iOS | Placeholder or hint shown | The field's value empty at rest | Made up: "a", "Required", and none fail |
 | All | Hovered on Android and iOS; pressed on iOS; error; disabled | None: not claimed (no pointer the tests can drive on Android and iOS; XCUITest cannot hold a press; no example has an error or a disabled control) | None |
 
-The witnesses added after the second review that have not yet met their
-fault on a device: the iOS Settings witness on a faulty simulator, and on
-iOS and Android every no-op tap and made-up reading above runs on the
-device for the first time in this round's evidence run.
+On 2026-12-04 every witness and negative control above ran on the
+devices, and all passed. The iOS Settings witness also met a faulty
+simulator: in the evidence run's first iOS layer the appearance read
+back dark, Settings was drawn #F2F2F7 and the app #FBF8FF, and all 12
+dark halves were skipped with that reason. After the simulator was shut
+down and booted again, the next run measured every dark half.
 
 ### By layer
 
