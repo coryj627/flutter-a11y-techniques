@@ -322,6 +322,33 @@ engineer's measurements that each asked for are in section 7.
   line in turn painted out, or its lower half, through the same check: on
   every good example, at 32 px on the web, at 2.0 on Android at both
   sizes, at Accessibility Large and the largest size on iOS.
+- **The scale each part is drawn at** (`scalesOf`, in JavaScript, Kotlin
+  and Swift): for each text, the tile's title and subtitle apart (its runs
+  split where the two scales agree, as the platform's curve gives them),
+  good-rich's two spans apart ("Arrives " and "Tuesday": one line split at
+  its widest gap, which is the space between them, or two lines, a span
+  each), and the button's label (in each row, the ink between the row's
+  first and last pixel of the button's fill). On the web and Android the
+  measure is the part's ink widths added up over the same at the default
+  size: hundreds of pixels, where a height is a dozen at 160 dpi, and a
+  pixel there is 5 to 8%, as far as 1.8 is from 2.0 for 16 sp. On iOS, at
+  the accessibility sizes, it is the part's tallest line's ink height over
+  the same at Large: a hundred pixels or so at 3 pixels a point, and not
+  moved by where the screen's width wraps a line (the simulator in CI is
+  not chosen by name); below them (`bad-clamped`, `bad-fitted`), where no
+  line here wraps and a height is a pixel or two from the next size's, the
+  widths. A width counts each line's ink from its first pixel to its last:
+  a space lost where a line wraps, and letter spacing, make it a few
+  percent less than the scale, the same at each size judged. So each
+  part's band is not the platform's scale plus or minus a tolerance: it is
+  calibrated from captures (`docs/evidence/probes/v05/bands.py.txt` over
+  the logged scales, `neighbours_*.txt`), each edge halfway between the
+  scale measured at the size judged and the one measured at its neighbour.
+  Every part's real capture at every neighbouring size, judged as the size
+  claimed, must fall outside its band, in the same run as the size
+  claimed; the bands and their margins are in "Each part's band" below.
+  Where there is no size above (Android's 2.0, iOS's largest), the top
+  edge is as far above as the bottom is below.
 - **The frame read is the whole text.** Flutter gives a node only the
   part of its rectangle inside its scrolling view, so a text that ran past
   the view's edge reported a shorter frame, and its ink was short: on iOS
@@ -370,14 +397,200 @@ done.
 | Web VoiceOver recording | root font 16 px | none; read | `textSizeWitness` (v05_vo_walks.js), before and after each walk: computed root 16px and the description 24 high within 2 | In the web tree spec: at 32 px it fails, also with the root's reading made 16px | As the web's 16 px row: zoom, which nothing in the run applies and which the words and stops judged do not depend on. The witness was not changed, so the recording made with it stands |
 | Every layer | none claimed for the theme | each layer's default, not changed | none | none | The theme is not claimed: the ink is measured against the page's own colour, read in each shot, so a dark page would be measured the same way; V03 measures the theme |
 
+### Each check, its neighbour, and its control
+
+Every assertion of the three suites, the state next to the one it claims
+(the neighbour), and what shows that the neighbour fails it: a real capture
+where one can be made, run in the same suite run as the claim. "Exact" marks
+an equality, which any other value fails; "made-up" a control on made-up
+pixels or walks.
+
+| Suite | Check | Its neighbour | The control |
+| --- | --- | --- | --- |
+| All three | The sampler: a pixel or a box inside the screenshot | a box clipped by an edge, beyond one, empty, inverted, or not finite | made-up: each refused, the whole screenshot read |
+| All three | `whole` | a line lost, or half of one | the real capture with each line painted out, or its lower half; and made-up inks |
+| All three | The part measures: the widest gap, the button's label, the tile's split | the label read with the page round the button; the other split of the tile | made-up: the box read against the fill gives 10 rows and 30 columns, the label 4 and 24; the other split gives 4.5 and 0.75 |
+| Web | The PNG reader | a file one change from a good one | made-up: 27 malformed files refused, each naming what is wrong; the good one reads |
+| Web | The 16 px witness (`textSizeWitness`) | 12 and 20 px | real captures, with the root font's reading held at 16px |
+| Web | The 32 px witness (`drawnScale` within 5%) | 28 and 36 px (and 24) | real captures, with the root font's reading held at 32px; the 32 px capture fails 28's and 36's |
+| Web | The 200% zoom witness | 175% and 250% (and 100%) | real pages, with the page's size held at 200%'s |
+| Web | Each good example's every part at 32 px's scale | 28 and 36 px | every part's real capture at both, judged as 32 px: outside its band |
+| Web | `good-material`'s detail wraps; `good-cupertino`'s subtitle wraps | one line | the 16 px captures, one line each (`onePart` and `tileParts` require it) |
+| Web | `good-cupertino`'s tile in six lines of ink or fewer | seven lines | none made: a ceiling, from decision 2; the widget tests count the lines from the render tree, each at most half its limit |
+| Web | `bad-clamped`'s every part at 1.3 | 20 px (1.25) and 24 px (1.5) | `bad-clamped`'s real capture at 20 px and `good-material`'s at 24 px, judged as its 32 px: outside its band |
+| Web | `bad-fitted`'s line at most its band's top | the first size up, 20 px | `good-rich`'s real line at 20 px, through the same measure |
+| Web | `bad-one-line`'s detail one run, drawn at the larger size | two lines; one line not scaled | `good-material`'s capture (two or more runs); its own 16 px capture fails "the larger size" |
+| Web | `bad-fixed-height`'s detail one run, lower than a whole line, as wide as `good-material`'s first line, its box 20 | the whole line; the line not scaled; a box that grows | `good-material`'s first line; its own 16 px capture fails the width; `good-material`'s detail's box at 32 px is not 20 |
+| Web | `bad-tile` two runs, its title in `good-cupertino`'s title band | three or more runs; the tile not scaled | `good-cupertino`'s capture; its own 16 px tile fails the band |
+| Web | Opened at 32 px, drawn as changed to 32 px | 28 px | the real 28 px capture differs; `bad-clamped`'s detail opened at 32 px in its band (whose controls are above) |
+| Web | Zoom: every text twice as many pixels, in as many lines | 175% zoom; the text scale grown with the zoom | every example's every text in a real page at 175%, and at 200% with the root font at 32 px: each fails |
+| Web | The tree: each part one element, its whole text, in order; the examples marked for "end of group" | a part missing, extra, swapped or cut; a group not marked | exact |
+| Web | The button counts at 32 px | no count | "Tracked: 0" before the click |
+| Web | The VoiceOver judge, collector, retries, transcript and state fixture | a wrong, short, extra or stale walk; a state not put back | made-up walks, transcripts and doubles |
+| Android | The 1.0 witness | 0.85 and 1.15 (and 2.0) | real captures |
+| Android | The 2.0 witness | 1.8 (and 1.5, 1.0) | real captures; the 2.0 capture fails 1.8's |
+| Android | Each good example's every part at 2.0's scale | 1.8 | every part's real capture at 1.8, judged as 2.0: outside its band |
+| Android | The detail and the subtitle wrap; the tile in six lines or fewer | one line; seven lines | the 1.0 captures; none for the ceiling, as on the web |
+| Android | `bad-clamped`'s every part at 1.3 | 1.15 and 1.5, the platform's steps on either side | `bad-clamped`'s real capture at 1.15 and `good-material`'s at 1.5: outside its band |
+| Android | `bad-fitted`'s line at most its band's top | 1.15, the first step up | `good-rich`'s real line at 1.15 |
+| Android | `bad-one-line`, `bad-fixed-height`, `bad-tile` | as on the web | as on the web, at 2.0 and 1.0; `good-material`'s detail's node at 2.0 is not 20 dp |
+| Android | The parts in order at 1.0, each part's name at 1.0 and 2.0 | a part missing, extra, swapped or cut | exact |
+| Android | The button counts at 2.0 | no count | the count 0 before the click |
+| Android | The baseline put back (`withBaseline`) | a setting left changed | each setting read back and compared with what was read first |
+| iOS | The Large witness | Extra Large (and Accessibility Large) | real captures |
+| iOS | The Accessibility Large witness; the largest's | Accessibility XL (and Large); Accessibility XXL | real captures |
+| iOS | Each good example's every part at Accessibility Large's scale | Accessibility Medium and Accessibility XL | every part's real capture at both, judged as Accessibility Large: outside its band |
+| iOS | Each good example's every part at the largest size's scale | Accessibility XXL (there is no size above) | every part's real capture at Accessibility XXL, judged as the largest: outside its band |
+| iOS | `bad-clamped`'s every part at 1.3 | XXL (1.24) and XXXL (1.35), UIKit's sizes on either side | `bad-clamped`'s real capture at XXL and `good-material`'s at XXXL: outside its band |
+| iOS | `bad-fitted`'s line at most its band's top | Extra Large, the first size up | `good-rich`'s real line at Extra Large |
+| iOS | `bad-one-line`, `bad-fixed-height`, `bad-tile`, the wraps, the tile's ceiling | as on the web | as on the web, at Accessibility Large and Large; `good-material`'s detail's frame there is not 20 points |
+| iOS | Each part's identifier and label at both sizes | a part missing or cut | exact |
+| iOS | The VoiceOver judge and collector; every expected utterance under 64 characters | a wrong, short or stale walk; a long utterance | made-up walks; `testTheJudgeRefusesALongExpectedUtterance` |
+| Widget tests | Each text and span drawn at 2 at 200% (`_seenScale`, per span) | 180% and 225% | each good example at both, witnessed: every text and span fails; `bad-clamped` at 1.3, its control 120% |
+
+### Each part's band
+
+Each part's band of drawn scales at the size claimed, from the captures in
+`docs/evidence/probes/v05/neighbours_web.txt`, `neighbours_android.txt` and
+`neighbours_ios.txt`, through `bands.py.txt`: each edge halfway between the
+scale measured at the size claimed and the nearest measured at the
+neighbour on that side. "Measured" is the scale at the size claimed (a range
+where two screens or runs differ); "below" and "above" are the neighbours'.
+The margin is the nearest any capture comes to an edge, as a part of the
+edge. Every neighbour in this table was captured and judged in the run that
+passed the size claimed (section 7).
+
+**Web** (Chromium at 2; the measure is each part's ink widths added up,
+over the same at 16 px; neighbours 28 and 36 px):
+
+| Part | Measured at 32 px | 28 px | 36 px | Band | Margin |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` title | 1.982 | 1.738 | 2.227 | 1.860 to 2.104 | 5.8% |
+| `good-material` detail | 1.917 | 1.683 | 2.152 | 1.800 to 2.034 | 5.7% |
+| `good-material` count | 1.970 | 1.725 | 2.206 | 1.847 to 2.088 | 5.7% |
+| `good-material` button's label | 1.974 | 1.726 | 2.216 | 1.850 to 2.095 | 5.8% |
+| `good-cupertino` title | 2.049 | 1.789 | 2.309 | 1.919 to 2.179 | 6.0% |
+| `good-cupertino` subtitle | 2.038 | 1.776 | 2.303 | 1.907 to 2.171 | 6.0% |
+| `good-rich` "Arrives " | 1.966 | 1.727 | 2.205 | 1.847 to 2.085 | 5.7% |
+| `good-rich` "Tuesday" | 1.982 | 1.737 | 2.228 | 1.859 to 2.105 | 5.8% |
+
+| Part | Measured at 32 px (1.3) | Below: its own at 20 px (1.25) | Above: `good-material`'s at 24 px (1.5) | Band | Margin |
+| --- | --- | --- | --- | --- | --- |
+| `bad-clamped` title | 1.298 | 1.249 | 1.493 | 1.273 to 1.396 | 1.7% |
+| `bad-clamped` detail | 1.285 | 1.240 | 1.479 | 1.263 to 1.382 | 1.6% |
+| `bad-clamped` count | 1.290 | 1.244 | 1.481 | 1.267 to 1.385 | 1.6% |
+| `bad-clamped` button's label | 1.288 | 1.242 | 1.484 | 1.265 to 1.386 | 1.6% |
+| `bad-fitted` line (a top edge) | 1.004 | | `good-rich`'s at 20 px: 1.242 | at most 1.123 | 10.6% |
+
+The clamp's lower neighbour is close: 1.25 against 1.3 is 4%, and the
+measured scales are 1.249 and 1.298, about 1.6% of the edge each side. In
+pixels: the detail is 595 at 20 px and 617 at 32 px, 11 from the edge each
+side; the title 281 and 292, 5.5; the count, the narrowest part, 163 and
+169, 3. The claim that `bad-clamped` stops at 1.3 also rests on
+the widget tests' render tree (`_seenScale`, every text at 1.3 at 200%, and
+at 1.2 at 120%), which is not the pixels.
+
+**Android** (the measure is each part's ink widths added up, over the same
+at 1.0; both screens, the emulator's own at 2.625 and 320 by 640 at 1.0; 2.0
+is Android's largest step, so there is no neighbour above and the top edge is
+as far above as the bottom is below). The bands were set from the first
+run's captures (the clamp's from 320 by 640 alone: at the emulator's own
+size that test ran out of memory, holding a dozen whole screenshots, and
+each capture now keeps its text's box alone) and held in the final run on
+both screens; the table gives both runs' scales and each band's margin
+over all of them:
+
+| Part | Measured at 2.0 | 1.8 | Band | Margin |
+| --- | --- | --- | --- | --- |
+| `good-material` title | 1.730 to 1.738 | 1.609, 1.611 | 1.671 to 1.797 | 3.3% |
+| `good-material` detail | 1.783 to 1.788 | 1.678, 1.679 | 1.731 to 1.839 | 2.8% |
+| `good-material` count | 1.803 to 1.826 | 1.697, 1.715 | 1.759 to 1.870 | 2.3% |
+| `good-material` button's label | 1.842 to 1.844 | 1.727, 1.733 | 1.787 to 1.899 | 2.9% |
+| `good-cupertino` title | 1.741 | 1.598, 1.601 | 1.671 to 1.811 | 3.8% |
+| `good-cupertino` subtitle | 2.042 to 2.044 | 1.831, 1.865 | 1.953 to 2.132 | 4.1% |
+| `good-rich` "Arrives " | 1.818 to 1.828 | 1.705, 1.716 | 1.767 to 1.879 | 2.7% |
+| `good-rich` "Tuesday" | 1.577 | 1.435, 1.437 | 1.507 to 1.646 | 4.2% |
+
+| Part | Measured at 2.0 (1.3) | Below: its own at 1.15 | Above: `good-material`'s at 1.5 | Band | Margin |
+| --- | --- | --- | --- | --- | --- |
+| `bad-clamped` title | 1.296 | 1.130, 1.130 | 1.432, 1.435 | 1.213 to 1.365 | 4.9% |
+| `bad-clamped` detail | 1.258 to 1.287 | 1.164, 1.167 | 1.513, 1.549 | 1.212 to 1.385 | 3.3% |
+| `bad-clamped` count | 1.288 to 1.291 | 1.167, 1.169 | 1.530, 1.552 | 1.227 to 1.409 | 4.1% |
+| `bad-clamped` button's label | 1.292 to 1.299 | 1.163, 1.169 | 1.558, 1.564 | 1.234 to 1.429 | 4.1% |
+| `bad-fitted` line (a top edge) | 1.067 to 1.069 | | `good-rich`'s at 1.15: 1.103, 1.104 | at most 1.086 | 1.6% |
+
+Android's heights cannot separate 1.8 from 2.0 at 160 dpi: `good-material`'s
+title is 12 pixels high at 1.0, 19 at 1.8 and 21 at 2.0, and a pixel is 8%
+of the scale; its width is 115, 185 and 199. That is why the measure is the
+width on both screens. `bad-fitted`'s edge is the closest: at 320 by 640 its
+line is 134 pixels at 1.0, 143 at 2.0, and `good-rich`'s 148 at 1.15, so the
+edge (145.5) is 2.5 pixels from each (6 at the emulator's own size: 374,
+386, edge 380). `FittedBox` fits the larger text to the line's width, so the
+line is drawn a little larger, not at 1.0. The claim that it is not drawn at
+the platform's scale rests also on the widget tests' render tree
+(`_seenScale`, the `FittedBox`'s transform: drawn at under 110% at 200%).
+
+**iOS** (3 pixels a point; at the accessibility sizes the measure is each
+part's tallest line's ink height over the same at Large, which does not move
+with where the screen's width wraps a line; UIKit's body scale is 33/17,
+1.94, at Accessibility Large and 53/17, 3.12, at the largest):
+
+| Part | Measured at Accessibility Large | Accessibility Medium | Accessibility XL | Band | Margin |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` title | 1.946 | 1.649 | 2.351 | 1.797 to 2.149 | 6.9% |
+| `good-material` detail | 1.949 | 1.667 | 2.385 | 1.808 to 2.167 | 6.5% |
+| `good-material` count | 1.938 | 1.625 | 2.344 | 1.781 to 2.141 | 7.3% |
+| `good-material` button's label | 1.923 | 1.615 | 2.333 | 1.769 to 2.128 | 7.2% |
+| `good-cupertino` title | 1.923 | 1.641 | 2.333 | 1.782 to 2.128 | 6.6% |
+| `good-cupertino` subtitle | 1.912 | 1.618 | 2.324 | 1.765 to 2.118 | 6.9% |
+| `good-rich` "Arrives " | 1.938 | 1.656 | 2.344 | 1.797 to 2.141 | 6.6% |
+| `good-rich` "Tuesday" | 1.919 | 1.645 | 2.355 | 1.782 to 2.137 | 6.4% |
+
+| Part | Measured at the largest | Accessibility XXL (no size above) | Band | Margin |
+| --- | --- | --- | --- | --- |
+| `good-material` title | 3.108 | 2.784 | 2.946 to 3.270 | 5.0% |
+| `good-material` detail | 3.128 | 2.795 | 2.962 to 3.295 | 5.0% |
+| `good-material` count | 3.094 | 2.750 | 2.922 to 3.266 | 5.3% |
+| `good-material` button's label | 3.077 | 2.744 | 2.910 to 3.244 | 5.1% |
+| `good-cupertino` title | 3.103 | 2.744 | 2.923 to 3.282 | 5.5% |
+| `good-cupertino` subtitle | 3.088 | 2.706 | 2.897 to 3.279 | 5.8% |
+| `good-rich` "Arrives " | 3.094 | 2.750 | 2.922 to 3.266 | 5.3% |
+| `good-rich` "Tuesday" | 3.097 | 2.758 | 2.927 to 3.266 | 5.2% |
+
+Below the accessibility sizes no text here wraps, and a height is a pixel or
+two from the next size's (the title is 37 pixels at Large, 46 at XXL, 48
+at 1.3), so the clamp and `bad-fitted` are measured by width, as on the web:
+
+| Part | Measured at Accessibility Large (1.3) | Below: its own at XXL (21/17, 1.24) | Above: `good-material`'s at XXXL (23/17, 1.35) | Band | Margin |
+| --- | --- | --- | --- | --- | --- |
+| `bad-clamped` title | 1.295 | 1.233 | 1.347 | 1.264 to 1.321 | 1.9% |
+| `bad-clamped` detail | 1.289 | 1.226 | 1.340 | 1.257 to 1.314 | 1.9% |
+| `bad-clamped` count | 1.289 | 1.223 | 1.341 | 1.256 to 1.315 | 2.0% |
+| `bad-clamped` button's label | 1.296 | 1.235 | 1.348 | 1.265 to 1.322 | 2.0% |
+| `bad-fitted` line (a top edge) | 1.007 | | `good-rich`'s at Extra Large: 1.114 | at most 1.061 | 5.0% |
+
+UIKit's steps round the clamp are 4% apart (1.24, 1.3, 1.35); in pixels
+the title is 455 at XXL and 478 at 1.3, its edge (466) 11 from each; the
+count, the narrowest part, 258 and 272, 7 from the edge. The heights at the
+accessibility sizes: a text's line at Large is 32 to 62 pixels, so the edges
+are 5 to 13 pixels from the size judged and from each neighbour (the title:
+61 at Accessibility Medium, 72 at Accessibility Large, 87 at
+Accessibility XL, the edges at 66.5 and 79.5). On every platform every
+part is separated from its neighbours by pixels, so no part's claim rests
+on another witness alone; where the margin is 2% or less (the clamp on the
+web and iOS, `bad-fitted` on Android) the widget tests' render tree
+(`_seenScale` per text and span: each good example's at 2 at 200%, and not
+at 180% or 225%; `bad-clamped`'s at 1.3; `bad-fitted`'s under 110%) says the
+same thing without pixels.
+
 ### By layer
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Good, light and dark: the four guidelines. Good, at 200% on 320 by 640 (opened at 100% and changed): every text drawn at 200%, none cut, none past the screen, no overflow. `bad-clamped` at 200%: every text at 130%, none cut; at 120%, every text at 120% (below the clamp it follows). `bad-fitted` at 200% (800 by 1600): its own scaler 2.0, drawn at under 110%; at 100% drawn at 100%. `bad-one-line`, `bad-fixed-height`, `bad-tile` (800 by 1600): the line whole at 100% and cut at 200%, by its line limit or (`bad-fixed-height`) clipped by its box of 20, every other text whole. Pixels at 100% and 200% (800 by 1600): the first word's ink 2.0 times as wide for the good examples, 1.3 for `bad-clamped`, 1.0 for `bad-fitted`; `bad-one-line`, `bad-fixed-height` and `bad-tile` one letter high of ink or less at 200% (the fixed height less than one), where the good counterpart, in the same test, draws two or more. Changed 100% to 200% and back while open: the good examples follow, `bad-clamped` to 130%. At 312% on 402 by 874: the good examples' texts drawn at 312%, none cut. `good-cupertino`'s title and subtitle at 200% on 320 by 640 and at 312% on 402 by 874 and 320 by 1600: each wraps and uses at most half its line limit (section 5, decision 2). The screen size each example is opened on, read back (`MediaQuery.sizeOf`). Semantics at 100% and 200%: each part one node with its whole text. The button counts a tap at 200% (`good-material`, `bad-clamped`). FL-550 on the SDK alone: the example screen's `AppBar` title at 134% where its description is at 200%; `AppBar` 1.34, `NavigationBar` 1.3, `BottomNavigationBar` 1.0, `MaterialBanner` 1.5, `CupertinoNavigationBar` 21/17. FL-550, what lifts a cap at 200%: the page's scaler in an `AppBar` title, a `CupertinoNavigationBar` middle and a `MaterialBanner`'s content, and a `MediaQuery` with the page's data round an `AppBar` title, each drawn at 200%, whole, inside its bar; at 312% the `AppBar` title so given cut and past its bar; `toolbarHeight`, `titleTextStyle`, `labelTextStyle` and `selectedLabelStyle` leave the caps; the navigation bars' long-press tooltips drawn at 200% where their labels stay at 130% and 100%. FL-551: a tile's subtitle cut at its default and with `Text(maxLines: null)`, whole with `Text(maxLines: 10)` |
-| L3 web | At 16 px and 32 px: each example's parts one element each, in order, with their whole text, the button a button with its name. The examples marked for "end of group" are those whose last element is inside a `role="group"`. Pixels, Chromium at 2: each text's tallest ink run at 32 px over 16 px, 1.84 to 2.25 for the good examples (below, `bad-clamped`'s 1.3; above, 36 px's 2.25), 1.2 to 1.4 for `bad-clamped`, 1.15 or less for `bad-fitted`; `good-material`'s detail and `good-cupertino`'s tile wrapping at 32 px, the tile in six lines of ink or fewer; `bad-one-line`'s detail one run at 32 px, drawn at the larger size; `bad-fixed-height`'s one run, clipped below a whole line, its box 20 high; `bad-tile`'s two runs where `good-cupertino`'s has three or more. Opened at 32 px: `good-material`'s detail drawn as when changed to it, and `bad-clamped`'s smaller. The button counts a click at 32 px. 200% zoom as the page sees it: every example's every text twice as many pixels wide within 5% and high within 10%, in as many lines as at 100%. The witness tests, each control a real capture at a neighbouring size or zoom. Every good example's texts whole at 32 px (`whole`), each line of the capture painted out in turn, or its lower half, as negative controls. The PNG reader checks every byte and names what is wrong: the signature, each chunk whole with its CRC, IHDR first and 13 bytes with its methods, one run of IDAT, IEND last and empty with nothing after it, the inflated data exactly a filter byte and a row per row, each filter byte 0 to 4, and only 8-bit RGB or RGBA; 27 malformed files refused, each one change from a good one, against a 3 by 5 image with every filter type in RGB and RGBA, and a Chromium screenshot of known colours, read right. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases on V05's screens), and the committed transcript judged again from its rows |
-| L3 Android | Every test from the baseline (`withBaseline`), the screen's size and density logged from the test process. The tree: each example's parts in order at 1.0, each part's name at 1.0 and 2.0. Pixels, opened at 1.0 and changed to 2.0 (witnessed): each text's tallest ink run grows by 0.92 to 1.1 times what the platform's own converter gives its font size at 2.0 (above: a text scaled by 2.0 in a straight line, off the platform's curve) (`platformScale`: `TypedValue.applyDimension` for `sp` in a configuration of font scale 2.0): `good-material`'s title (16) and detail (14), `good-cupertino`'s tile (title 17), `good-rich` (22); the detail and the tile's subtitle wrap, the tile in six lines of ink or fewer; every good example's texts whole at 2.0 (`whole`, with the tile's title at 17 and subtitle at 12), each line of the capture painted out in turn, or its lower half, as negative controls; `bad-clamped`'s title and detail 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line`'s detail one run where `good-material`'s, in the same test, has two or more; `bad-fixed-height`'s one run under 0.9 of a whole line, its node 20 dp; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at 2.0. Run at the emulator's size and at 320 by 640 at 160 dpi with the animation scales at 0 |
-| L3 iOS | Every test starts the app at a size by the launch argument (no device setting changed). The tree: each part's identifier and label at Large and Accessibility Large. Pixels, at Large and Accessibility Large (each witnessed): each good example's text grows by 0.92 to 1.08 times what UIKit sizes body text at between the two (the preferred body font's point size, `UIFont.preferredFont(forTextStyle: .body, compatibleWith:)`, in the test's own process: 17, 33, 53); the detail and the tile's subtitle wrap; at Accessibility XXXL the same against UIKit's scale there; at both sizes every good example's texts whole (`whole`), each line of the capture painted out in turn, or its lower half, as negative controls, and the check on made-up inks; the tile in six lines of ink or fewer; `bad-clamped` 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line` one run where `good-material`'s has two or more; `bad-fixed-height` clipped, its frame 20 points; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at Accessibility Large |
+| L1 widget tests | Good, light and dark: the four guidelines. Good, at 200% on 320 by 640 (opened at 100% and changed): every text drawn at 200%, none cut, none past the screen, no overflow. Each good example's every text and span drawn at 2 at 200%, and at 180% and 225% (witnessed) not. `bad-clamped` at 200%: every text at 130%, none cut; at 120%, every text at 120% (below the clamp it follows). `bad-fitted` at 200% (800 by 1600): its own scaler 2.0, drawn at under 110%; at 100% drawn at 100%. `bad-one-line`, `bad-fixed-height`, `bad-tile` (800 by 1600): the line whole at 100% and cut at 200%, by its line limit or (`bad-fixed-height`) clipped by its box of 20, every other text whole. Pixels at 100% and 200% (800 by 1600): the first word's ink 2.0 times as wide for the good examples, 1.3 for `bad-clamped`, 1.0 for `bad-fitted`; `bad-one-line`, `bad-fixed-height` and `bad-tile` one letter high of ink or less at 200% (the fixed height less than one), where the good counterpart, in the same test, draws two or more. Changed 100% to 200% and back while open: the good examples follow, `bad-clamped` to 130%. At 312% on 402 by 874: the good examples' texts drawn at 312%, none cut. `good-cupertino`'s title and subtitle at 200% on 320 by 640 and at 312% on 402 by 874 and 320 by 1600: each wraps and uses at most half its line limit (section 5, decision 2). The screen size each example is opened on, read back (`MediaQuery.sizeOf`). Semantics at 100% and 200%: each part one node with its whole text. The button counts a tap at 200% (`good-material`, `bad-clamped`). FL-550 on the SDK alone: the example screen's `AppBar` title at 134% where its description is at 200%; `AppBar` 1.34, `NavigationBar` 1.3, `BottomNavigationBar` 1.0, `MaterialBanner` 1.5, `CupertinoNavigationBar` 21/17. FL-550, what lifts a cap at 200%: the page's scaler in an `AppBar` title, a `CupertinoNavigationBar` middle and a `MaterialBanner`'s content, and a `MediaQuery` with the page's data round an `AppBar` title, each drawn at 200%, whole, inside its bar; at 312% the `AppBar` title so given cut and past its bar; `toolbarHeight`, `titleTextStyle`, `labelTextStyle` and `selectedLabelStyle` leave the caps; the navigation bars' long-press tooltips drawn at 200% where their labels stay at 130% and 100%. FL-551: a tile's subtitle cut at its default and with `Text(maxLines: null)`, whole with `Text(maxLines: 10)` |
+| L3 web | At 16 px and 32 px: each example's parts one element each, in order, with their whole text, the button a button with its name. The examples marked for "end of group" are those whose last element is inside a `role="group"`. Pixels, Chromium at 2: each good example's every part (each text, the tile's title and subtitle, good-rich's two spans, the button's label) drawn at 32 px's scale, in its band, and every part's real capture at 28 and 36 px outside it; `bad-clamped`'s every part at 1.3, and its own capture at 20 px and `good-material`'s at 24 px outside its band; `bad-fitted`'s line under its band's top, and `good-rich`'s at 20 px over it; `good-material`'s detail and `good-cupertino`'s tile wrapping at 32 px, the tile in six lines of ink or fewer; `bad-one-line`'s detail one run at 32 px, drawn at the larger size (its 16 px line not); `bad-fixed-height`'s one run, clipped below a whole line, as wide as `good-material`'s first line (its 16 px line not), its box 20 high (`good-material`'s not); `bad-tile`'s two runs where `good-cupertino`'s has three or more, its title in `good-cupertino`'s title band (its 16 px title not). Opened at 32 px: `good-material`'s detail drawn as when changed to it (and not as at 28 px), and `bad-clamped`'s in its band. The button counts a click at 32 px. 200% zoom as the page sees it: every example's every text twice as many pixels wide within 5% and high within 10%, in as many lines as at 100%; at 175% zoom, and at 200% with the root font at 32 px, every text fails that. The witness tests, each control a real capture at a neighbouring size or zoom. Every good example's texts whole at 32 px (`whole`), each line of the capture painted out in turn, or its lower half, as negative controls. The PNG reader checks every byte and names what is wrong: the signature, each chunk whole with its CRC, IHDR first and 13 bytes with its methods, one run of IDAT, IEND last and empty with nothing after it, the inflated data exactly a filter byte and a row per row, each filter byte 0 to 4, and only 8-bit RGB or RGBA; 27 malformed files refused, each one change from a good one, against a 3 by 5 image with every filter type in RGB and RGBA, and a Chromium screenshot of known colours, read right. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases on V05's screens), and the committed transcript judged again from its rows |
+| L3 Android | Every test from the baseline (`withBaseline`), the screen's size and density logged from the test process. The tree: each example's parts in order at 1.0, each part's name at 1.0 and 2.0. Pixels, opened at 1.0 and changed while open (each witnessed): each good example's every part drawn at 2.0's scale, in its band, and every part's real capture at 1.8 outside it (the platform's own scale for each font size, `platformScale`, `TypedValue.applyDimension` for `sp`, logged beside it); `bad-clamped`'s every part at 1.3, and its own capture at 1.15 and `good-material`'s at 1.5 outside its band; `bad-fitted`'s line under its band's top, and `good-rich`'s at 1.15 over it; the detail and the tile's subtitle wrap, the tile in six lines of ink or fewer; every good example's texts whole at 2.0 (`whole`, with the tile's title at 17 and subtitle at 12), each line of the capture painted out in turn, or its lower half, as negative controls; `bad-one-line`'s detail one run where `good-material`'s, in the same test, has two or more, drawn at the larger size (its 1.0 line not); `bad-fixed-height`'s one run under 0.9 of a whole line, as wide as `good-material`'s first line (its 1.0 line not), its node 20 dp (`good-material`'s not); `bad-tile` two runs where `good-cupertino`'s has three or more, its title in `good-cupertino`'s title band (its 1.0 title not). The button counts at 2.0. Run at the emulator's size and at 320 by 640 at 160 dpi with the animation scales at 0 |
+| L3 iOS | Every test starts the app at a size by the launch argument (no device setting changed). The tree: each part's identifier and label at Large and Accessibility Large. Pixels, each size opened afresh and witnessed: each good example's every part drawn at Accessibility Large's scale, in its band, and every part's real capture at Accessibility Medium and Accessibility XL outside it; the same at the largest size, against Accessibility XXL (UIKit's own body scale for each size, the preferred body font's point size over 17, `UIFont.preferredFont(forTextStyle: .body, compatibleWith:)`, in the test's own process, logged beside it); the detail and the tile's subtitle wrap; at both sizes every good example's texts whole (`whole`), each line of the capture painted out in turn, or its lower half, as negative controls, and the check on made-up inks; the tile in six lines of ink or fewer; `bad-clamped`'s every part at 1.3, and its own capture at XXL and `good-material`'s at XXXL outside its band; `bad-fitted`'s line under its band's top, and `good-rich`'s at Extra Large over it; `bad-one-line` one run where `good-material`'s has two or more, drawn at the larger size (its Large line not); `bad-fixed-height` clipped, as wide as `good-material`'s first line (its Large line not), its frame 20 points (`good-material`'s not); `bad-tile` two runs where `good-cupertino`'s has three or more, its title in `good-cupertino`'s title band (its Large title not). The button counts at Accessibility Large |
 | L4 TalkBack | At the font scale 1.0, witnessed; each part of each example in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V05WholeUtterances`), which also judges the committed transcript walk by walk, with V03's regressions |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (`V05VoiceOverState`, V03's copy of V12's); the app at Large, witnessed; every utterance from the top of the screen to its end (`V05Walk`, V03's copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
 | L4 VoiceOver web | V03's walk, judge and state fixture, copied (`web_tests/vo/v05_vo_walks.js`, `v05_vo_state.js`); the default text size witnessed before and after each walk; every stop judged, but for one trailing "end of group" on the examples whose last element the tree spec shows inside a group; the transcript judged again by the tree spec, its one result line a pass of all 16 browser and example pairs |
@@ -496,6 +709,23 @@ the witnesses (section 6), is the one committed.
   witness drew at 1.96 (2.00 on the VoiceOver spec's 1280 by 720 pages at
   1), 28 px at 1.71, 36 px at 2.21; 175%, 200% and 250% zoom at 1.750,
   2.000 and 2.497.
+- **Fifth round** (the third review: whole and "follows" let a
+  neighbouring scale pass; the recorded Android `good-material` title at 2.0
+  passed as 1.8, and 1.8's description as 2.0). Each example's every part
+  is now measured on its own and judged against its neighbours' real
+  captures (section 6, "Each part's band"). **Web**: the full V05 spec, 72
+  passed, every band's controls among them, and at 175% zoom and at 200%
+  zoom with the root at 32 px every text failed the zoom check (`bad-fitted`
+  at 200% and 32 px on its height, 1.52). **Android**: the calibration run
+  failed two tests, `bad-fitted`'s first edge (1.11, which `good-rich`'s
+  line at 1.15 met, at 1.103) and, at the emulator's own size, the clamp's
+  test, out of memory with a dozen whole screenshots held; each capture now
+  keeps its text's box alone. The final run, 15 tests, 14 passed and 1
+  skipped, on both screens. **iOS**: the calibration run and the final run,
+26 tests and 0 failures each, measured every scale the same to the last
+digit. **The widget tests**: each
+  good example's every text and span drawn at 2 at 200%, and not at 180% or
+  225%; 59 for V05, the full suite 3363.
 - **The device state** before and after every locked command matched the
   state read when the build resumed (the probe README, "Device state").
 

@@ -26,11 +26,22 @@
 // sRGB, at the simulator's own scale (3 on the iPhone 17): the text's
 // element frame; the page, the commonest colour in it; the ink, every pixel
 // more than 40 from the page in some channel; its rows joined into runs
-// across gaps of at most 4 rows. The tallest run at a size over the same at
-// Large is what the text grew by, compared with what UIKit itself sizes
-// body text at between the two (the preferred body font's point size, read
-// in the test's own process, not the app's). The sampler throws on a pixel
-// or a rectangle outside the screenshot.
+// across gaps of at most 4 rows. The sampler throws on a pixel or a
+// rectangle outside the screenshot.
+//
+// The scale each part is drawn at (scalesOf), for each text, the tile's
+// title and subtitle apart, each of good-rich's two spans apart, and the
+// button's label inside its fill: at the accessibility sizes its tallest
+// line's ink height over the same at Large (lines wrap there by the
+// screen's width, which the height does not depend on); below them, for
+// bad-clamped and bad-fitted, its ink widths added up over the same at
+// Large (no line wraps there, and a height is a pixel or two from the next
+// size's). Each part's band (bands) is calibrated from captures: its edges
+// halfway to the scale measured at the size next to the one judged, whose
+// real capture of every part, judged as that size, must fall outside it
+// (assertScales). UIKit's own scale for the size (the preferred body
+// font's point size over 17, read in the test's own process) is logged
+// beside it.
 //
 // Whole: each good example's every text at Accessibility Large and at the
 // largest size is checked whole (whole): its runs split among its parts
@@ -100,8 +111,12 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     case large = "UICTContentSizeCategoryL"
     case accessibilityLarge = "UICTContentSizeCategoryAccessibilityL"
     case largest = "UICTContentSizeCategoryAccessibilityXXXL"
-    // The sizes next to those claimed, for the witness's negative controls.
+    // The sizes next to those claimed, for the negative controls: of the
+    // witness, and of each part's scale.
     case extraLarge = "UICTContentSizeCategoryXL"
+    case extraExtraLarge = "UICTContentSizeCategoryXXL"
+    case extraExtraExtraLarge = "UICTContentSizeCategoryXXXL"
+    case accessibilityMedium = "UICTContentSizeCategoryAccessibilityM"
     case accessibilityExtraLarge = "UICTContentSizeCategoryAccessibilityXL"
     case accessibilityExtraExtraLarge = "UICTContentSizeCategoryAccessibilityXXL"
 
@@ -111,6 +126,9 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
       case .accessibilityLarge: return .accessibilityLarge
       case .largest: return .accessibilityExtraExtraExtraLarge
       case .extraLarge: return .extraLarge
+      case .extraExtraLarge: return .extraExtraLarge
+      case .extraExtraExtraLarge: return .extraExtraExtraLarge
+      case .accessibilityMedium: return .accessibilityMedium
       case .accessibilityExtraLarge: return .accessibilityExtraLarge
       case .accessibilityExtraExtraLarge: return .accessibilityExtraExtraLarge
       }
@@ -270,8 +288,13 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
 
   /// The ink in `frame` (points) of `s`; see the header.
   static func ink(_ s: Shot, _ frame: CGRect) throws -> Ink {
-    let (l, t, r, b) = try s.px(frame)
-    let page = try Self.page(s, frame)
+    try inkIn(s, s.px(frame), page: Self.page(s, frame))
+  }
+
+  /// The ink in the pixel box `box` (left, top, right, bottom) of `s`
+  /// against `page`; throws outside the screenshot, as `at` does.
+  static func inkIn(_ s: Shot, _ box: (Int, Int, Int, Int), page: UInt32) throws -> Ink {
+    let (l, t, r, b) = box
     // Each row with ink: its index, and its leftmost and rightmost ink pixel.
     var rows: [(Int, Int, Int)] = []
     for y in t..<b {
@@ -282,6 +305,12 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
       }
       if from >= 0 { rows.append((y, from, to)) }
     }
+    return runsOf(rows)
+  }
+
+  /// The rows with ink, each (y, leftmost, rightmost), top to bottom,
+  /// joined into runs across gaps of at most 3 rows.
+  static func runsOf(_ rows: [(Int, Int, Int)]) -> Ink {
     var runs: [Int] = [], tops: [Int] = [], widths: [Int] = []
     var start = -1, last = -1, left = Int.max, right = Int.min
     func close() {
@@ -488,33 +517,251 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  // MARK: Pixels: what each text grows by
+  // MARK: Pixels: what each text is drawn at, against the neighbouring sizes
 
-  /// The ink of each part of `slug` at Large and at `size`, each opened
-  /// afresh and witnessed.
-  /// The screenshot and frame of each part's last capture by grown, by
-  /// "slug part", for whole's controls.
-  private var captures: [String: (Shot, CGRect)] = [:]
+  /// A part's ink, with the screenshot and the frame it was read from.
+  struct Capture {
+    let ink: Ink
+    let shot: Shot
+    let frame: CGRect
+  }
 
-  private func grown(_ slug: String, _ parts: [String], to size: Size = .accessibilityLarge,
-                     file: StaticString = #filePath, line: UInt = #line) -> [String: (Ink, Ink)] {
+  /// Opens `slug` at Large and reads each of `parts`, then opens it afresh
+  /// at each size of `sizes` in turn (each witnessed) and reads them again:
+  /// captures by size, Large among them, each by part.
+  private func atSizes(_ slug: String, _ parts: [String], _ sizes: [Size],
+                       file: StaticString = #filePath, line: UInt = #line) -> [Size: [String: Capture]] {
     let base = baseAtLarge(slug, file: file, line: line)
-    var at1: [String: Ink] = [:]
-    for p in parts { at1[p] = inkOf(id(slug, p), file: file, line: line) }
-    open(slug, at: size, file: file, line: line)
-    witness(slug, base: base, size, file: file, line: line)
-    var out: [String: (Ink, Ink)] = [:]
-    for p in parts {
-      guard let a = at1[p], let b = settled(id(slug, p), file: file, line: line) else { continue }
-      out[p] = (a, b.ink)
-      captures["\(slug) \(p)"] = (b.shot, b.frame)
-      print("V05 ios \(slug) \(p): \(a) at Large, \(b.ink) at \(size)")
+    var out: [Size: [String: Capture]] = [:]
+    func read(_ size: Size) {
+      var caps: [String: Capture] = [:]
+      for p in parts {
+        guard let c = settled(id(slug, p), file: file, line: line) else { continue }
+        caps[p] = Capture(ink: c.ink, shot: c.shot, frame: c.frame)
+      }
+      XCTAssertEqual(caps.count, parts.count, "\(slug) at \(size): every part measured", file: file, line: line)
+      out[size] = caps
     }
-    XCTAssertEqual(out.count, parts.count, "\(slug): every part measured", file: file, line: line)
+    read(.large)
+    for size in sizes {
+      open(slug, at: size, file: file, line: line)
+      witness(slug, base: base, size, file: file, line: line)
+      read(size)
+    }
+    for p in parts {
+      let seen = ([Size.large] + sizes).map { "\(out[$0]?[p]?.ink.description ?? "none") at \($0)" }
+      print("V05 ios \(slug) \(p): \(seen.joined(separator: "; "))")
+    }
     return out
   }
 
-  private func ratio(_ v: (Ink, Ink)) -> Double { Double(v.1.tallest) / Double(v.0.tallest) }
+  /// The columns of `s` with ink in `rows` of the pixel box `box` against
+  /// `page`, left to right.
+  static func inkColumns(_ s: Shot, _ box: (Int, Int, Int, Int), rows: Range<Int>, page: UInt32) throws -> [Int] {
+    var cols: [Int] = []
+    for x in box.0..<box.2 {
+      for y in rows where channelDiff(try s.at(x, y), page) > 40 {
+        cols.append(x)
+        break
+      }
+    }
+    return cols
+  }
+
+  /// The index in `cols` (inkColumns) of the first column after their
+  /// widest gap; throws if there is no gap.
+  static func widestGap(_ cols: [Int]) throws -> Int {
+    var at = -1, widest = 0
+    for i in cols.indices.dropFirst() where cols[i] - cols[i - 1] - 1 > widest {
+      widest = cols[i] - cols[i - 1] - 1
+      at = i
+    }
+    guard at > 0 else { throw OutsideTheShot(description: "no gap in \(cols.count) columns of ink") }
+    return at
+  }
+
+  /// Good-rich's two spans, "Arrives " at 14 and "Tuesday" at 22, in a
+  /// capture of the arrival line: each one's ink width and height. One line
+  /// is split at its widest gap (the space between them; no gap between
+  /// letters is as wide), each side's height its rows of ink; two lines are
+  /// a span each.
+  static func spans(_ c: Capture) throws -> [(width: Int, height: Int)] {
+    let ink = c.ink
+    if ink.runs.count == 2 { return [(width: ink.widths[0], height: ink.runs[0]), (width: ink.widths[1], height: ink.runs[1])] }
+    guard ink.runs.count == 1 else {
+      throw OutsideTheShot(description: "the arrival line in \(ink.runs.count) lines: \(ink)")
+    }
+    let box = try c.shot.px(c.frame)
+    let page = try Self.page(c.shot, c.frame)
+    let rows = ink.tops[0]..<(ink.tops[0] + ink.runs[0])
+    let cols = try inkColumns(c.shot, box, rows: rows, page: page)
+    let at = try widestGap(cols)
+    return try [cols[0]...cols[at - 1], cols[at]...cols.last!].map { side in
+      var first = -1, last = -1
+      for y in rows {
+        for x in side where channelDiff(try c.shot.at(x, y), page) > 40 {
+          if first < 0 { first = y }
+          last = y
+          break
+        }
+      }
+      return (width: side.count, height: last - first + 1)
+    }
+  }
+
+  /// A filled button's label, from a capture of the button's element
+  /// (whose commonest colour is the button's fill): in each row, the
+  /// pixels more than 40 from the fill between the row's first and last
+  /// pixel of fill, so that the page round the button's round ends, and the
+  /// edge between them, are not read; the rows joined into runs as `ink`
+  /// joins them. (The button's side padding shrinks as the text grows,
+  /// Material's scaledPadding, so the label reaches into the round ends at
+  /// large sizes.)
+  static func labelInk(_ c: Capture) throws -> Ink {
+    let s = c.shot
+    let (l, t, r, b) = try s.px(c.frame)
+    let fill = try Self.page(s, c.frame)
+    func isFill(_ x: Int, _ y: Int) throws -> Bool { channelDiff(try s.at(x, y), fill) <= 40 }
+    var rows: [(Int, Int, Int)] = []
+    for y in t..<b {
+      var first = -1, last = -1
+      for x in l..<r where try isFill(x, y) {
+        if first < 0 { first = x }
+        last = x
+      }
+      guard first >= 0, first + 1 < last else { continue }
+      var from = -1, to = -1
+      for x in (first + 1)..<last where try !isFill(x, y) {
+        if from < 0 { from = x }
+        to = x
+      }
+      if from >= 0 { rows.append((y, from, to)) }
+    }
+    guard !rows.isEmpty else { throw OutsideTheShot(description: "no label inside a fill in \(c.frame)") }
+    return runsOf(rows)
+  }
+
+  /// A tile's runs split between its title and its subtitle, where each
+  /// was one line in `base`: where the title's ink widths added up over its
+  /// width at one line, against the same of the subtitle, are nearest 1 (one
+  /// scale for both). A wrong split moves a whole line from one to the
+  /// other, a third or more of either's width.
+  static func tileSplit(_ base: Ink, _ now: Ink) throws -> Int {
+    guard base.runs.count == 2 else { throw OutsideTheShot(description: "the tile at Large in \(base.runs.count) lines") }
+    var best: (off: Double, k: Int)? = nil
+    for k in 1..<max(1, now.runs.count) {
+      let title = Double(now.widths[..<k].reduce(0, +)) / Double(base.widths[0])
+      let subtitle = Double(now.widths[k...].reduce(0, +)) / Double(base.widths[1])
+      let off = abs(log(title / subtitle))
+      if best == nil || off < best!.off { best = (off, k) }
+    }
+    guard let k = best?.k else { throw OutsideTheShot(description: "the tile in \(now.runs.count) lines") }
+    return k
+  }
+
+  /// How a part's scale is read: its tallest line's ink height over the
+  /// same at Large (at the accessibility sizes, where lines wrap by the
+  /// screen's width and heights are a hundred pixels or so at 3 pixels a
+  /// point), or its ink widths added up over the same at Large (below them,
+  /// where no line here wraps and a height is a pixel or two from the
+  /// neighbouring size's).
+  enum Measure { case height, width }
+
+  /// The scale each of `slug`'s parts is drawn at in `now` against `base`
+  /// (captures by part, at Large and at the size judged), by `measure`.
+  static func scalesOf(_ slug: String, _ base: [String: Capture], _ now: [String: Capture],
+                       _ measure: Measure) throws -> [String: Double] {
+    func of(_ i: Ink) -> Int { measure == .height ? i.tallest : i.widths.reduce(0, +) }
+    func ratio(_ a: Ink, _ b: Ink) -> Double { Double(of(b)) / Double(of(a)) }
+    switch slug {
+    case "good-cupertino", "bad-tile":
+      let b = base["tile"]!.ink, n = now["tile"]!.ink
+      let k = try tileSplit(b, n)
+      let title = Ink(runs: Array(n.runs[..<k]), widths: Array(n.widths[..<k]))
+      let subtitle = Ink(runs: Array(n.runs[k...]), widths: Array(n.widths[k...]))
+      return ["title": ratio(Ink(runs: [b.runs[0]], widths: [b.widths[0]]), title),
+              "subtitle": ratio(Ink(runs: [b.runs[1]], widths: [b.widths[1]]), subtitle)]
+    case "good-rich":
+      let b = try spans(base["arrival"]!), n = try spans(now["arrival"]!)
+      func m(_ i: Int) -> Double {
+        measure == .height ? Double(n[i].height) / Double(b[i].height) : Double(n[i].width) / Double(b[i].width)
+      }
+      return ["Arrives": m(0), "Tuesday": m(1)]
+    case "bad-fitted":
+      return ["arrival": ratio(base["arrival"]!.ink, now["arrival"]!.ink)]
+    default:
+      var out: [String: Double] = [:]
+      for p in ["title", "detail", "count"] where now[p] != nil { out[p] = ratio(base[p]!.ink, now[p]!.ink) }
+      if let n = now["button"], let b = base["button"] { out["button"] = ratio(try labelInk(b), try labelInk(n)) }
+      return out
+    }
+  }
+
+  /// Each part's band of scales, by the size judged and the part: from the
+  /// captures of the probe (docs/evidence/probes/v05/neighbours_ios.txt),
+  /// each edge halfway between the scale measured at the size judged and
+  /// the one measured at its neighbour. Accessibility Large: Accessibility
+  /// Medium below, Accessibility XL above, by height. The largest:
+  /// Accessibility XXL below, by height; there is no size above, so the top
+  /// edge is as far above as the bottom is below. bad-clamped's clamp at
+  /// 1.3, at Accessibility Large: XXL (1.24: bad-clamped's own note, below
+  /// its clamp) and XXXL (1.35: good-material's, the same texts unclamped),
+  /// by width. bad-fitted: only a top edge, halfway to good-rich's arrival
+  /// line at XL, the first size up, by width. The spec, section 6, lists
+  /// each band and its margin.
+  static let bands: [Size: [String: ClosedRange<Double>]] = [
+    .accessibilityLarge: [
+      "good-material title": 1.797...2.149, "good-material detail": 1.808...2.167,
+      "good-material count": 1.781...2.141, "good-material button": 1.769...2.128,
+      "good-cupertino title": 1.782...2.128, "good-cupertino subtitle": 1.765...2.118,
+      "good-rich Arrives": 1.797...2.141, "good-rich Tuesday": 1.782...2.137,
+      "bad-clamped title": 1.264...1.321, "bad-clamped detail": 1.257...1.314,
+      "bad-clamped count": 1.256...1.315, "bad-clamped button": 1.265...1.322,
+      "bad-fitted arrival": 0...1.061,
+    ],
+    .largest: [
+      "good-material title": 2.946...3.270, "good-material detail": 2.962...3.295,
+      "good-material count": 2.922...3.266, "good-material button": 2.910...3.244,
+      "good-cupertino title": 2.923...3.282, "good-cupertino subtitle": 2.897...3.279,
+      "good-rich Arrives": 2.922...3.266, "good-rich Tuesday": 2.927...3.266,
+    ],
+  ]
+
+  /// Logs every scale of `slug`'s parts in `caps` (by size, Large the
+  /// base), then asserts each part in its band at `target`, and, the
+  /// negative controls, each part of each capture at `neighbours` outside
+  /// it, judged as `target` (`from` gives another example's captures for a
+  /// size, read through `slug`'s own measure).
+  private func assertScales(_ slug: String, _ caps: [Size: [String: Capture]], _ target: Size, _ neighbours: [Size],
+                            _ measure: Measure, from: [Size: [Size: [String: Capture]]] = [:]) throws {
+    var scales: [Size: [String: Double]] = [:]
+    for size in [target] + neighbours {
+      let c = from[size] ?? caps
+      guard let b = c[.large], let n = c[size] else { XCTFail("\(slug): no capture at \(size)"); return }
+      scales[size] = try Self.scalesOf(slug, b, n, measure)
+    }
+    let mine = scales[target]!
+    for part in mine.keys.sorted() {
+      let seen = ([target] + neighbours).map { "\(scales[$0]![part] ?? .nan) at \($0)\(from[$0] != nil ? " (another example)" : "")" }
+      print("V05 ios scale \(slug) \(part) by \(measure): \(seen.joined(separator: ", ")); UIKit's \(target.bodyScale); band at \(target) \(Self.bands[target]?["\(slug) \(part)"].map { "\($0)" } ?? "none")")
+    }
+    for (part, m) in mine.sorted(by: { $0.key < $1.key }) {
+      guard let band = Self.bands[target]?["\(slug) \(part)"] else { XCTFail("no band for \(slug) \(part) at \(target)"); continue }
+      XCTAssertTrue(band.contains(m), "\(slug) \(part) at \(target): \(m) in \(band)")
+      for size in neighbours {
+        guard let n = scales[size]?[part] else { XCTFail("\(slug) \(part): not measured at \(size)"); continue }
+        XCTAssertFalse(band.contains(n), "\(slug) \(part) at \(size), judged as \(target): \(n) must be outside \(band)")
+      }
+    }
+  }
+
+  static let noteParts = ["title", "detail", "button", "count"]
+
+  /// The sizes on either side of each size judged.
+  static let neighbours: [Size: [Size]] = [
+    .accessibilityLarge: [.accessibilityMedium, .accessibilityExtraLarge],
+    .largest: [.accessibilityExtraExtraLarge],
+  ]
 
   func testGoodExamplesGrowAsUIKitScalesBodyText() throws {
     try goodExamplesGrowAndAreWhole(at: .accessibilityLarge)
@@ -524,19 +771,20 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     try goodExamplesGrowAndAreWhole(at: .largest)
   }
 
-  /// At `size`, each good example's every text grows by UIKit's body scale
-  /// and is whole (whole), with every line painted out in turn, or its
-  /// lower half, as negative controls; the detail and the tile's subtitle
-  /// wrap, and the tile is six lines of ink or fewer.
+  /// At `size`, each good example's every part is drawn at its scale
+  /// (in its band; at the sizes next to it, outside it) and each text is
+  /// whole (whole), with every line painted out in turn, or its lower half,
+  /// as negative controls; the detail and the tile's subtitle wrap, and
+  /// the tile is six lines of ink or fewer.
   private func goodExamplesGrowAndAreWhole(at size: Size) throws {
     let want = size.bodyScale
-    for (slug, parts) in [("good-material", ["title", "detail"]), ("good-cupertino", ["tile"]), ("good-rich", ["arrival"])] {
-      for (part, v) in grown(slug, parts, to: size).sorted(by: { $0.key < $1.key }) {
-        XCTAssertGreaterThanOrEqual(ratio(v), 0.92 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
-        // Above: the next size up, 21% past Accessibility Large, 13% past
-        // Accessibility XXL at the largest.
-        XCTAssertLessThanOrEqual(ratio(v), 1.08 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
-        let (large, now) = v
+    let next = Self.neighbours[size]!
+    for (slug, parts) in [("good-material", Self.noteParts), ("good-cupertino", ["tile"]), ("good-rich", ["arrival"])] {
+      let caps = atSizes(slug, parts, next + [size])
+      try assertScales(slug, caps, size, next, .height)
+      for part in parts where part != "button" && part != "count" {
+        guard let large = caps[.large]?[part]?.ink, let c = caps[size]?[part] else { XCTFail("\(slug) \(part): no capture"); continue }
+        let now = c.ink
         let what = "\(slug) \(part) at \(size)"
         let wholeParts: [Part]
         switch part {
@@ -563,10 +811,21 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
           guard large.runs.count == 1 else { continue }
           wholeParts = [Part(name: part, h0: large.runs[0], w0: large.widths[0], scale: want)]
         }
-        guard let (shot, frame) = captures["\(slug) \(part)"] else { XCTFail("\(what): no capture"); continue }
-        try assertWholeAndControls(what, now, shot, frame, wholeParts)
+        try assertWholeAndControls(what, now, c.shot, c.frame, wholeParts)
       }
     }
+  }
+
+  /// [atSizes] at Large and Accessibility Large: (ink at Large, ink at
+  /// Accessibility Large) by part.
+  private func grown(_ slug: String, _ parts: [String], file: StaticString = #filePath,
+                     line: UInt = #line) -> [String: (Ink, Ink)] {
+    let caps = atSizes(slug, parts, [.accessibilityLarge], file: file, line: line)
+    var out: [String: (Ink, Ink)] = [:]
+    for p in parts {
+      if let a = caps[.large]?[p]?.ink, let b = caps[.accessibilityLarge]?[p]?.ink { out[p] = (a, b) }
+    }
+    return out
   }
 
   /// A text, or a tile's title or subtitle, to be found whole: its tallest
@@ -668,42 +927,124 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     XCTAssertNotNil(Self.whole(Ink(runs: [99, 122], tops: [0, 150], widths: [763, 773]), detail))
   }
 
-  func testBadClampedStopsAt130Percent() {
-    for (part, v) in grown("bad-clamped", ["title", "detail"]) {
-      XCTAssertTrue((1.2...1.4).contains(ratio(v)), "\(part) grew \(ratio(v)): \(v)")
+  /// The part measures on made-up screenshots, as Android's and the web's:
+  /// a line of two words split at its widest gap, each side's width and
+  /// height; a button's label read inside its fill, where reading the whole
+  /// box against the fill reads the page round the button too (the
+  /// control); a tile's runs split where its title's and subtitle's scales
+  /// agree.
+  func testThePartMeasuresSplitALineReadALabelAndSplitATile() throws {
+    let w = 30, h = 10
+    func shotOf(_ f: (Int, Int) -> UInt32) -> Shot {
+      var data = [UInt8](repeating: 255, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let v = f(x, y), o = (y * w + x) * 4
+          data[o] = UInt8((v >> 16) & 255); data[o + 1] = UInt8((v >> 8) & 255); data[o + 2] = UInt8(v & 255)
+        }
+      }
+      return Shot(width: w, height: h, data: data, scale: 1)
     }
+    let frame = CGRect(x: 0, y: 0, width: w, height: h)
+    // Two words with a one-column seam inside each: x 2 to 7, rows 2 to 7,
+    // and x 12 to 19, rows 1 to 8.
+    let line = shotOf { x, y in
+      ((2...7).contains(x) && x != 4 && (2...7).contains(y)) || ((12...19).contains(x) && x != 15 && (1...8).contains(y)) ? 0 : 0xFFFFFF
+    }
+    let c = Capture(ink: try Self.ink(line, frame), shot: line, frame: frame)
+    XCTAssertEqual(try Self.spans(c).map { [$0.width, $0.height] }, [[6, 6], [8, 8]])
+    let two = Capture(ink: Ink(runs: [5, 6], tops: [0, 9], widths: [40, 50]), shot: line, frame: frame)
+    XCTAssertEqual(try Self.spans(two).map { [$0.width, $0.height] }, [[40, 5], [50, 6]])
+    XCTAssertThrowsError(try Self.spans(Capture(ink: Ink(runs: [1, 2, 3], tops: [0, 3, 6], widths: [1, 2, 3]), shot: line, frame: frame)))
+    XCTAssertThrowsError(try Self.widestGap([3, 4, 5]))
+    // A button: its fill rows 1 to 8, round at rows 1, 2, 7 and 8, and a
+    // white label at x 3 to 26, rows 3 to 6, reaching into the round ends.
+    let span: [Int: ClosedRange<Int>] = [1: 4...25, 8: 4...25, 2: 2...27, 7: 2...27, 3: 1...28, 4: 1...28, 5: 1...28, 6: 1...28]
+    let button = shotOf { x, y in
+      if (3...6).contains(y) && (3...26).contains(x) { return 0xFFFFFF }
+      return span[y]?.contains(x) == true ? 0x515B92 : 0xFDF8FF
+    }
+    let b = Capture(ink: try Self.ink(button, frame), shot: button, frame: frame)
+    XCTAssertEqual(try Self.page(button, frame), 0x515B92)
+    let label = try Self.labelInk(b)
+    XCTAssertEqual([label.runs, label.widths], [[4], [24]])
+    XCTAssertEqual([b.ink.runs, b.ink.widths], [[10], [30]])
+    // A tile: one line of title, two of subtitle, each at 2; the other
+    // split would give 4.5 and 0.75.
+    XCTAssertEqual(try Self.tileSplit(Ink(runs: [10, 10], widths: [100, 200]), Ink(runs: [20, 20, 20], widths: [200, 250, 150])), 1)
   }
 
-  func testBadFittedDoesNotGrow() {
-    let v = grown("bad-fitted", ["arrival"])["arrival"]!
-    XCTAssertLessThanOrEqual(ratio(v), 1.15, "\(v)")
+  /// The clamp at 1.3: each part drawn at 1.3 at Accessibility Large. Its
+  /// neighbours are UIKit's sizes on either side, XXL (1.24: bad-clamped's
+  /// own note, below its clamp) and XXXL (1.35: good-material's, the same
+  /// texts unclamped; bad-clamped's is clamped there).
+  func testBadClampedStopsAt130Percent() throws {
+    let caps = atSizes("bad-clamped", Self.noteParts, [.extraExtraLarge, .accessibilityLarge])
+    let good = atSizes("good-material", Self.noteParts, [.extraExtraExtraLarge])
+    try assertScales("bad-clamped", caps, .accessibilityLarge, [.extraExtraLarge, .extraExtraExtraLarge], .width,
+                     from: [.extraExtraExtraLarge: good])
+  }
+
+  /// Not growing: its line at most the top of its band at Accessibility
+  /// Large; the negative control is good-rich's arrival line at XL, the
+  /// first size up, through the same measure.
+  func testBadFittedDoesNotGrow() throws {
+    let caps = atSizes("bad-fitted", ["arrival"], [.accessibilityLarge])
+    let rich = atSizes("good-rich", ["arrival"], [.extraLarge])
+    try assertScales("bad-fitted", caps, .accessibilityLarge, [.extraLarge], .width, from: [.extraLarge: rich])
   }
 
   /// The cut examples, each against its good counterpart through the same
   /// measure (the positive control): the counterpart's line wraps, this
-  /// one's is one run.
+  /// one's is one run. Drawn at the larger size: its line as high as the
+  /// counterpart's first line, within 5%; its own at Large is not.
   func testBadOneLineTheDetailIsOneLine() {
     let good = grown("good-material", ["detail"])["detail"]!
     XCTAssertGreaterThanOrEqual(good.1.runs.count, 2, "good-material's detail wraps: \(good)")
     let bad = grown("bad-one-line", ["detail"])["detail"]!
     XCTAssertEqual(bad.0.runs.count, 1, "\(bad)")
     XCTAssertEqual(bad.1.runs.count, 1, "\(bad)")
-    XCTAssertGreaterThanOrEqual(Double(bad.1.tallest), 0.95 * Double(good.1.runs[0]), "drawn at the larger size")
+    func large(_ i: Ink) -> Bool { Double(i.tallest) >= 0.95 * Double(good.1.runs[0]) }
+    XCTAssertTrue(large(bad.1), "drawn at the larger size: \(bad) against \(good)")
+    XCTAssertFalse(large(bad.0), "its line at Large is not: \(bad.0)")
   }
 
+  /// Clipped: one run, lower than a whole line, in a box 20 points high;
+  /// drawn at Accessibility Large, its first line's ink as wide as
+  /// good-material's first line there (the same words), within 1%. Its own
+  /// line at Large, unclipped and one line, passes the height check but not
+  /// the width.
   func testBadFixedHeightTheDetailIsClipped() {
-    let good = grown("good-material", ["detail"])["detail"]!
+    let goodCaps = atSizes("good-material", ["detail"], [.accessibilityLarge])
+    guard let a = goodCaps[.large]?["detail"], let b = goodCaps[.accessibilityLarge]?["detail"] else {
+      return XCTFail("good-material's detail: no capture")
+    }
+    let good = (a.ink, b.ink)
+    // good-material's detail's frame at Accessibility Large, which grows
+    // with its text, is not 20 points (the frame check's control).
+    XCTAssertGreaterThan(abs(b.frame.height - 20), 1, "good-material's detail's frame: \(b.frame)")
     let bad = grown("bad-fixed-height", ["detail"])["detail"]!
     XCTAssertEqual(bad.1.runs.count, 1, "\(bad)")
     XCTAssertLessThan(Double(bad.1.tallest), 0.9 * Double(good.1.runs[0]), "clipped: \(bad) against \(good)")
+    func asGood(_ i: Ink) -> Bool { abs(Double(i.widths[0] - good.1.widths[0])) <= 0.01 * Double(good.1.widths[0]) }
+    XCTAssertTrue(asGood(bad.1), "drawn at Accessibility Large: \(bad) against \(good)")
+    XCTAssertFalse(asGood(bad.0), "its line at Large is not: \(bad.0)")
     XCTAssertEqual(id("bad-fixed-height", "detail").frame.height, 20, accuracy: 1, "its box is 20 points")
   }
 
+  /// Cut: the title and the subtitle one line each. Drawn at Accessibility
+  /// Large: its title's height in good-cupertino's title band (whose
+  /// neighbours fail it in the good examples' test); its own tile at Large,
+  /// also two lines, is not.
   func testBadTileTheSubtitleIsOneLine() {
     let good = grown("good-cupertino", ["tile"])["tile"]!
     XCTAssertGreaterThanOrEqual(good.1.runs.count, 3, "good-cupertino wraps: \(good)")
     let bad = grown("bad-tile", ["tile"])["tile"]!
     XCTAssertEqual(bad.1.runs.count, 2, "title and subtitle, one line each: \(bad)")
+    let band = Self.bands[.accessibilityLarge]!["good-cupertino title"]!
+    func title(_ i: Ink) -> Double { Double(i.runs[0]) / Double(bad.0.runs[0]) }
+    XCTAssertTrue(band.contains(title(bad.1)), "its title drawn at Accessibility Large: \(title(bad.1)) in \(band)")
+    XCTAssertFalse(band.contains(title(bad.0)), "its title at Large is not")
   }
 
   func testTheButtonCountsAtAccessibilityLarge() {

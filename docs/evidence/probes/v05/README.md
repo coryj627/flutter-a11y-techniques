@@ -283,6 +283,20 @@ scrolling view's edge is scrolled before it is read ("scrolled" lines; none
 in this run). Both runs: 14 tests, 13 passed, 1 skipped; "restored: same as
 before".
 
+Fifth round (the third review: each part's scale against the neighbouring
+font scales). A calibration run at 17:35 to 17:43 logged every part's scale
+at 2.0 and at its neighbours ("android scale" lines); two tests failed, as
+expected of a run that sets the bands: `bad-fitted`'s band edge, set before
+any capture, held `good-rich`'s line at 1.15 (1.103), and at the emulator's
+own size the `bad-clamped` test ran out of memory, as each capture held its
+whole screenshot (10 MB at 420 dpi, a dozen in that test). Each capture now
+keeps its text's box alone (`V05Shot.kept`, with its own regressions), and
+the bands were set from the run's captures (`bands.py.txt`). The final run,
+17:46 to 17:53 (the logs committed are this run's), passed on both screens:
+15 tests, 14 passed, 1 skipped; every neighbouring-scale control and every
+line-removal and half-clip control in the one run; "restored: same as
+before". Both runs' scales and raw captures are `neighbours_android.txt`.
+
 ## Device state
 
 `device_state.sh.txt` reads every setting V05's probes and tests change:
@@ -308,7 +322,9 @@ matched it.
 | `table.py.txt` | The tables above, from the logs |
 | `device_state.sh.txt` | The device state reader; `device_state_after_pause.txt` |
 | `android_runs.sh.txt` | V05's Android suite at two sizes; `android_runs_log.txt`, `android_tests_native.txt`, `android_tests_320x640_animations_off.txt` |
-| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the run after the second review: 25 tests, 0 failures; it prints each good example's whole check and its controls at both sizes, a drag where a text met the scrolling view's edge, and the body font's scale and `UIFontMetrics`' at each size) |
+| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the final run of the fifth round, after the third review: 26 tests, 0 failures; it prints each part's scale at the size claimed and at its neighbours ("V05 ios scale"), each good example's whole check and its controls at both sizes, a drag where a text met the scrolling view's edge, and the body font's scale and `UIFontMetrics`' at each size) |
+| `neighbours_web.txt`, `neighbours_android.txt`, `neighbours_ios.txt` | Each example's every part (each text, the tile's title and subtitle, `good-rich`'s two spans, the button's label) captured at the size claimed and at the neighbouring sizes, on each platform: the scale each was drawn at, the raw ink (each line's height and width), and the bands calibrated from them (spec section 6, "Each part's band") |
+| `bands.py.txt` | The band calibration: `python3 bands.py.txt <log>...` reads the scale lines and prints each part's band, halfway between the size claimed and each neighbour, and its margin |
 | `fl550_probe.sh.txt` | Round 4, for FL-550, on the emulator and the simulator; its output is `fl550_device_log.txt` |
 | `fl550_web_log.txt` | Round 4 in Chromium and WebKit (the web probe with `-g "opened at a root font size"`, fixtures o1 to o4) |
 | `fl550_probe_test.dart.txt` | Round 4 in the widget tests: each bar with a plain `Text`, the page's scaler, and a `MediaQuery`, and the bars' own parameters, at 2.0 and 3.12, and the navigation bars' tooltips; its output is `fl550_widget_log.txt` |
