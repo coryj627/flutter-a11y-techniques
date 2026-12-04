@@ -620,7 +620,87 @@ void main() {
       // fill as hovered, so the press witness needs the press.
       await tester.pump(const Duration(milliseconds: 300));
       expect(fill(await _shot(tester)), hovered, reason: 'no press');
+      // A focus with no hover changes the fill as well, so the hover
+      // witness needs "not focused" too: the mouse off, Tab to the button.
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      await tabTo(tester, 'v02-good-material-send');
+      await tester.pumpAndSettle();
+      expect(fill(await _shot(tester)), isNot(rest), reason: 'focused');
+      expect(_focusedIn(tester, 'v02-good-material-send'), isTrue);
     });
+
+    // The held gate's negative controls (the fourth review of pull request
+    // 226): from the baseline of the button focused by Tab and hovered,
+    // the same 2.1 s with no press, and a press let go at once, leave the
+    // fill as the baseline, so the gate (the fill changed from it) fails
+    // for both; a press held changes it, and letting go brings it back.
+    // And a finger's tap let go at once leaves the button as at rest.
+    for (final b in Brightness.values) {
+      for (final hc in [false, true]) {
+        testWidgets('the held gate refuses focus and hover alone, and a '
+            'press let go early (${_name(b, hc)})', (tester) async {
+          await _openForPixels(tester, 'good-material', b, hc);
+          const id = 'v02-good-material-send';
+          final mouse = await tester.createGesture(
+            kind: PointerDeviceKind.mouse,
+          );
+          await mouse.addPointer(location: Offset.zero);
+          addTearDown(mouse.removePointer);
+          int fill(_Shot s) {
+            final r = _rect(tester, byId(id));
+            return s.at((r.left + 6 * _dpr).round(), r.center.dy.round());
+          }
+
+          Future<void> wait() async {
+            for (var i = 0; i < 14; i++) {
+              await tester.pump(const Duration(milliseconds: 150));
+            }
+          }
+
+          final base = await _heldBaseline(tester, mouse, id, fill);
+          await wait();
+          expect(fill(await _shot(tester)), base, reason: 'no press');
+          final early = await tester.startGesture(
+            tester.getCenter(byId(id)),
+            kind: PointerDeviceKind.mouse,
+          );
+          await early.up();
+          await wait();
+          expect(fill(await _shot(tester)), base, reason: 'let go early');
+          final held = await tester.startGesture(
+            tester.getCenter(byId(id)),
+            kind: PointerDeviceKind.mouse,
+          );
+          await wait();
+          expect(fill(await _shot(tester)), isNot(base), reason: 'held');
+          await held.up();
+          await tester.pumpAndSettle();
+          expect(fill(await _shot(tester)), base, reason: 'let go');
+          // A finger's press, whose baseline is the button at rest: let go
+          // at once and shot after the same 300 ms as a press, the fill is
+          // as at rest, so the finger's gate fails for it too.
+          await mouse.moveTo(Offset.zero);
+          await tester.pumpAndSettle();
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+          final rest = fill(await _shot(tester));
+          final tap = await tester.startGesture(
+            tester.getCenter(byId(id)),
+            kind: PointerDeviceKind.touch,
+          );
+          await tap.up();
+          for (var i = 0; i < 2; i++) {
+            await tester.pump(const Duration(milliseconds: 150));
+          }
+          expect(
+            fill(await _shot(tester)),
+            rest,
+            reason: 'a finger let go early',
+          );
+        });
+      }
+    }
   });
 
   group('pixels', () {
@@ -860,7 +940,6 @@ void main() {
             }
 
             final rest = fill(await _shot(tester));
-            TestGesture? held;
             if (state == 'focused') {
               await tabTo(tester, id);
               await tester.pumpAndSettle();
@@ -887,6 +966,13 @@ void main() {
                   isNot(rest),
                   reason: 'the hovered button\'s fill changed from rest',
                 );
+                // A focus changes the fill too (the fourth review of pull
+                // request 226), so the button must not have it.
+                expect(
+                  _focusedIn(tester, id),
+                  isFalse,
+                  reason: 'hovered, not focused',
+                );
               } else {
                 expect(
                   tester
@@ -901,25 +987,67 @@ void main() {
               final kind = state == 'pressed'
                   ? PointerDeviceKind.touch
                   : PointerDeviceKind.mouse;
-              var before = rest;
+              // The baseline (the fourth review of pull request 226):
+              // for a finger, the button at rest; for a mouse, the button
+              // focused by Tab and then hovered, so that the press must
+              // add its own change to focus and hover (_heldBaseline).
+              final before = kind == PointerDeviceKind.mouse
+                  ? await _heldBaseline(tester, mouse, id, fill)
+                  : rest;
               if (kind == PointerDeviceKind.mouse) {
-                await mouse.moveTo(tester.getCenter(byId(id)));
-                await tester.pumpAndSettle();
-                before = fill(await _shot(tester));
+                final m = _textContrast(
+                  await _shot(tester),
+                  _rect(tester, _text(label)),
+                );
+                // ignore: avoid_print
+                print(
+                  'V02 good-material $id focused and hovered ${_name(b, hc)}: $m',
+                );
+                expect(
+                  m.lowest,
+                  greaterThanOrEqualTo(hc ? 7 : 4.5),
+                  reason: '$id focused and hovered: $m',
+                );
               }
-              held = await tester.startGesture(
+              final held = await tester.startGesture(
                 tester.getCenter(byId(id)),
                 kind: kind,
               );
               for (var i = 0; i < (state == 'pressed' ? 2 : 14); i++) {
                 await tester.pump(const Duration(milliseconds: 150));
               }
-              final from = kind == PointerDeviceKind.mouse ? 'hovered' : 'rest';
+              final from = kind == PointerDeviceKind.mouse
+                  ? 'focused and hovered'
+                  : 'rest';
+              if (kind == PointerDeviceKind.touch) {
+                expect(
+                  _focusedIn(tester, id),
+                  isFalse,
+                  reason: 'a finger\'s press, not a focus',
+                );
+              }
               expect(
                 fill(await _shot(tester)),
                 isNot(before),
                 reason: 'the press: the button\'s fill changed from $from',
               );
+              // Measured below while held; let go after, and the fill must
+              // come back to the baseline.
+              final s = await _shot(tester);
+              final m = _textContrast(s, _rect(tester, _text(label)));
+              // ignore: avoid_print
+              print('V02 good-material $id $state ${_name(b, hc)}: $m');
+              _expectHeldText(m, b, hc, state, id);
+              await held.up();
+              await tester.pumpAndSettle();
+              expect(
+                fill(await _shot(tester)),
+                before,
+                reason: 'let go: the fill back to $from',
+              );
+              await mouse.moveTo(Offset.zero);
+              await tester.pumpAndSettle();
+              continue;
             }
             final s = await _shot(tester);
             final m = _textContrast(s, _rect(tester, _text(label)));
@@ -942,7 +1070,6 @@ void main() {
               );
               expect(edge.outside, greaterThanOrEqualTo(3), reason: '$edge');
             }
-            await held?.up();
             await mouse.moveTo(Offset.zero);
             await tester.pumpAndSettle();
           }
@@ -963,4 +1090,55 @@ void main() {
       });
     }
   });
+}
+
+/// The held gate's baseline (the fourth review of pull request 226): the
+/// button `id` focused by Tab and then hovered by `mouse`, settled; checks
+/// both and returns the fill there. A press measured against it must add
+/// its own change to focus and hover.
+Future<int> _heldBaseline(
+  WidgetTester tester,
+  TestGesture mouse,
+  String id,
+  int Function(_Shot) fill,
+) async {
+  await tabTo(tester, id);
+  await tester.pumpAndSettle();
+  await mouse.moveTo(tester.getCenter(byId(id)));
+  await tester.pumpAndSettle();
+  final focused = FocusManager.instance.primaryFocus?.context;
+  expect(
+    focused != null &&
+        find
+            .descendant(of: byId(id), matching: find.byWidget(focused.widget))
+            .evaluate()
+            .isNotEmpty,
+    isTrue,
+    reason: '$id focused for the held baseline',
+  );
+  return fill(await _shot(tester));
+}
+
+/// The button's text while pressed or held: 4.5:1 or more, and 7:1 or
+/// more with the request, except FL-524's state, held by a mouse after
+/// Tab focus, light, without the request, where Material's stacked
+/// overlays leave it under 4.5:1; written to fail when that changes, so
+/// that the entry is updated.
+void _expectHeldText(_Text m, Brightness b, bool hc, String state, String id) {
+  if (state.startsWith('held') && b == Brightness.light && !hc) {
+    expect(m.lowest, lessThan(4.5), reason: 'FL-524, $id: $m');
+    expect(m.lowest, greaterThan(4.0), reason: 'FL-524, $id: $m');
+    return;
+  }
+  expect(m.lowest, greaterThanOrEqualTo(hc ? 7 : 4.5), reason: '$id: $m');
+}
+
+/// Whether the primary focus is inside the control identified `id`.
+bool _focusedIn(WidgetTester tester, String id) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  return focused != null &&
+      find
+          .descendant(of: byId(id), matching: find.byWidget(focused.widget))
+          .evaluate()
+          .isNotEmpty;
 }

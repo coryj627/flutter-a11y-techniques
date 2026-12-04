@@ -423,12 +423,49 @@ const leftStrip = (r) => ({ left: r.left - 2, top: r.top + 8, right: r.left + 3,
  * 2026-12-03: Flutter's cursor is page-wide, and says nothing of which
  * control is hovered): the element under the mouse at (x, y) is the
  * target's own, and the target's outline (leftStrip) changed from `rest`,
- * a steady screenshot taken before the hover. Returns what it found.
+ * a steady screenshot taken before the hover, while it has no focus, which
+ * changes the outline as well. Returns what it found.
  */
 async function hoverWitness(page, locator, x, y, rest, r) {
   const strip = leftStrip(r);
   const now = await steadyShot(page, [strip]);
-  return { under: await under(locator, x, y), changed: changedIn(now, rest, [strip], 12) };
+  // Focus changes the outline too (the fourth review of pull request 226:
+  // what else would satisfy the witness), so the target must not have it.
+  return { under: await under(locator, x, y), changed: changedIn(now, rest, [strip], 12), focused: await hasFocus(locator) };
+}
+
+/**
+ * The held-button gate (the fourth review of pull request 226: a press
+ * focuses the button, and focus and hover stay after a press is let go, so
+ * a fill changed from "only hovered" does not show a press still held).
+ * The button `c` (rectangle `r`) is focused by Tab and then hovered, and
+ * that state, steady, is the baseline. `check(s)` passes for a screenshot
+ * `s` only while the button keeps focus and hover and its fill (`fillBox`,
+ * inside the outline, left of the text) differs from the baseline in every
+ * pixel by more than 12 in some channel: the press's own highlight and
+ * splash, on top of focus and hover. `expectReleased()` waits for the fill
+ * to come back to the baseline after the mouse button is let go.
+ * Its negative controls (the test "the held gate refuses focus and hover
+ * alone, and a press let go early"): the baseline state shot again, and a
+ * press let go at once and shot after the same 2 s, both fail `check`.
+ */
+async function heldGate(page, c, r, fillBox) {
+  expect(await focusByTab(page, c), 'Tab reaches the button').toBe(true);
+  await page.mouse.move(r.cx, r.cy);
+  await expect.poll(() => cursorOf(page)).toBe('pointer');
+  expect(await under(c, r.cx, r.cy), 'the button is under the mouse').toBe(true);
+  const base = await steadyShot(page, [fillBox]);
+  const area = (() => { const a = px(fillBox); return (Math.ceil(a.right) - Math.floor(a.left)) * (Math.ceil(a.bottom) - Math.floor(a.top)); })();
+  const check = async (s) => {
+    const focus = await hasFocus(c);
+    const hover = await under(c, r.cx, r.cy);
+    const changed = changedIn(s, base, [fillBox], 12);
+    return { ok: focus && hover && changed === area, focus, hover, changed, of: area };
+  };
+  const expectReleased = async () => {
+    await expect.poll(async () => changedIn(await shot(page), base, [fillBox], 2), { message: 'the press let go: the fill back to focused and hovered', timeout: 5000 }).toBe(0);
+  };
+  return { base, check, expectReleased };
 }
 
 /** Presses Tab until focus is on `locator`, at most 12 times, the mouse off every control. */
@@ -659,6 +696,7 @@ for (const mode of MODES) {
         const hover = await hoverWitness(page, control(page, 'bad-hovered-error', 'email'), field.cx, field.top + 24, restShot, field);
         expect(hover.under, 'the field is the element under the mouse').toBe(true);
         expect(hover.changed, 'the field\'s outline changed with the hover').toBeGreaterThan(0);
+        expect(hover.focused, 'the field hovered, not focused').toBe(false);
         const s = await steadyShot(page, [label, field]);
         let strongest = 1;
         for (let y = Math.floor(box.top); y < Math.ceil(box.bottom); y++) {
@@ -691,8 +729,11 @@ for (const mode of MODES) {
 
     // The hover witness's own negative control: the mouse on the button,
     // the field's witness fails (it is not under the mouse, and its outline
-    // did not change), and the button's holds.
-    test('a hover on the button is no hover of the field', async ({ page }) => {
+    // did not change), and the button's holds; a focus alone changes the
+    // field's outline but fails as a hover (focused, not under the mouse);
+    // and the focus witness's: the button focused, the field's outline as
+    // at rest.
+    test('a hover on the button is no hover of the field, and a focus is neither', async ({ page }) => {
       await openIn(page, 'good-material', mode, 'none');
       const field = control(page, 'good-material', 'email');
       const send = control(page, 'good-material', 'send');
@@ -702,21 +743,64 @@ for (const mode of MODES) {
       await page.mouse.move(b.cx, b.cy);
       await expect.poll(() => cursorOf(page)).toBe('pointer');
       const onField = await hoverWitness(page, field, b.cx, b.cy, rest, f);
-      expect(onField, 'the field, with the button hovered').toEqual({ under: false, changed: 0 });
+      expect(onField, 'the field, with the button hovered').toEqual({ under: false, changed: 0, focused: false });
       const onSend = await hoverWitness(page, send, b.cx, b.cy, rest, b);
-      expect(onSend.under && onSend.changed > 0, `the button hovered: ${JSON.stringify(onSend)}`).toBe(true);
+      expect(onSend.under && onSend.changed > 0 && !onSend.focused, `the button hovered: ${JSON.stringify(onSend)}`).toBe(true);
       await park(page);
+      // A focus with no hover changes the outline too, so the witness
+      // needs "not focused" as well as the change: Tab to the field, the
+      // mouse off it, and its witness says changed but focused.
+      expect(await focusByTab(page, field), 'Tab reaches the field').toBe(true);
+      const focusedOnly = await hoverWitness(page, field, 398, 798, rest, f);
+      expect(focusedOnly.changed > 0 && focusedOnly.focused && !focusedOnly.under, `the field focused, not hovered: ${JSON.stringify(focusedOnly)}`).toBe(true);
+      // The focus witness's own negative control: Tab on to the button, and
+      // the field's outline is back as at rest, with no focus.
+      expect(await focusByTab(page, send), 'Tab reaches the button').toBe(true);
+      const fieldNow = await steadyShot(page, [leftStrip(f)]);
+      expect(changedIn(fieldNow, rest, [leftStrip(f)], 12), 'the field\'s outline, with the button focused').toBe(0);
+      expect(await hasFocus(field), 'the field, with the button focused').toBe(false);
     });
 
+    // The held gate's negative controls, with and without forced colours:
+    // focus and hover alone (the baseline shot again after the same 2 s),
+    // and a press let go at once, shot after the same 2 s, both fail it; a
+    // press held passes it and is let go back to the baseline.
+    for (const forced of ['none', 'active']) {
+      test(`the held gate refuses focus and hover alone, and a press let go early (forced colours ${forced})`, async ({ page }) => {
+        await openIn(page, 'good-material', mode, forced);
+        const c = control(page, 'good-material', 'send');
+        const r = await rectOf(c);
+        const fillBox = { left: r.left + 4, top: r.cy - 2, right: r.left + 8, bottom: r.cy + 2 };
+        const g = await heldGate(page, c, r, fillBox);
+        await page.waitForTimeout(2000);
+        const idle = await g.check(await steadyShot(page, [fillBox]));
+        expect(idle.ok, `focus and hover alone: ${JSON.stringify(idle)}`).toBe(false);
+        expect(idle.focus && idle.hover, 'focus and hover kept').toBe(true);
+        await page.mouse.down();
+        await page.mouse.up();
+        await page.waitForTimeout(2000);
+        const early = await g.check(await steadyShot(page, [fillBox]));
+        expect(early.ok, `a press let go before the shot: ${JSON.stringify(early)}`).toBe(false);
+        expect(early.focus && early.hover, 'focus and hover kept after the early release').toBe(true);
+        await page.mouse.down();
+        await page.waitForTimeout(2000);
+        const held = await g.check(await steadyShot(page, [fillBox]));
+        expect(held.ok, `a press held: ${JSON.stringify(held)}`).toBe(true);
+        await page.mouse.up();
+        await g.expectReleased();
+        console.log(`V02 web held gate ${mode} forced=${forced}: idle ${JSON.stringify(idle)}; early ${JSON.stringify(early)}; held ${JSON.stringify(held)}`);
+        await park(page);
+      });
+    }
+
     // States: each control of good-material focused (Tab), hovered, and
-    // the button with a mouse button held 2 s (the mouse moved off before
-    // it is let go, so no click), with and without forced colours. Each
-    // state has its own witness, never the measured text: focus, the
-    // element's DOM focus; hovered, Flutter's cursor on the page and, for
-    // the button, its fill (a point inside its outline, clear of the text,
-    // a solid area) changed from rest; held, the button's focus arriving
-    // with the press and its fill changed from the same button only
-    // hovered. Each text 7:1 or more
+    // the button with a mouse button held 2 s, with and without forced
+    // colours. Each state has its own witness, never the measured text:
+    // focus, the element's DOM focus; hovered, Flutter's cursor on the page
+    // and, for the button, its fill (a point inside its outline, clear of
+    // the text, a solid area) changed from rest; held, heldGate: from a
+    // baseline of the button focused and hovered, its fill changed in every
+    // pixel while held and back on release. Each text 7:1 or more
     // with them and 4.5:1 or more without; the focused field's edge 3:1 or
     // more. good-cupertino's placeholder with the field focused.
     for (const forced of ['none', 'active']) {
@@ -727,9 +811,15 @@ for (const mode of MODES) {
         for (const [id, texts] of [['email', ['label', 'hint']], ['send', ['send']]]) {
           const c = control(page, 'good-material', id);
           const r = await rectOf(c);
-          // Focused.
+          // Focused: DOM focus on the control, and its outline drawn
+          // changed from rest, as Flutter draws its own focus (DOM focus
+          // alone can be on a semantics element Flutter does not draw as
+          // focused; the fourth review of pull request 226).
+          await park(page);
+          const unfocused = await steadyShot(page, [leftStrip(r)]);
           expect(await focusByTab(page, c), `Tab reaches ${id}`).toBe(true);
-          let s = await steadyShot(page, texts.map((k) => regions[k]), id === 'email' ? [regions.hint] : []);
+          let s = await steadyShot(page, [...texts.map((k) => regions[k]), leftStrip(r)], id === 'email' ? [regions.hint] : []);
+          expect(changedIn(s, unfocused, [leftStrip(r)], 12), `${id}'s outline drawn focused`).toBeGreaterThan(0);
           for (const k of texts) {
             const m = textIn(s, regions[k]);
             console.log(`V02 web good-material ${id} focused ${mode} forced=${forced} ${k}: ${m.text}`);
@@ -753,6 +843,7 @@ for (const mode of MODES) {
           const hover = await hoverWitness(page, c, r.cx, r.cy, restShot, r);
           expect(hover.under, `${id} is the element under the mouse`).toBe(true);
           expect(hover.changed, `${id}'s outline changed with the hover`).toBeGreaterThan(0);
+          expect(hover.focused, `${id} hovered, not focused`).toBe(false);
           s = await steadyShot(page, [...texts.map((k) => regions[k]), fillBox]);
           if (id === 'send') expect(s.at(...fillAt), 'the hovered button\'s fill changed from rest').not.toBe(rest);
           const hovered = s.at(...fillAt);
@@ -762,18 +853,33 @@ for (const mode of MODES) {
             expectTextMin(m, min, `${id} hovered ${k}`);
           }
           if (id === 'send') {
-            // Held 2 s.
-            expect(await hasFocus(c), 'the button has no focus before the press').toBe(false);
+            // Held 2 s, against a baseline of the button focused and
+            // hovered (heldGate): the press must add its own change to
+            // that, and take it away again on release.
+            const g = await heldGate(page, c, r, fillBox);
+            const fh = textIn(await steadyShot(page, [regions.send, fillBox]), regions.send);
+            console.log(`V02 web good-material send focused and hovered ${mode} forced=${forced}: ${fh.text}`);
+            expectTextMin(fh, min, 'send focused and hovered');
             await page.mouse.down();
             await page.waitForTimeout(2000);
-            await expect.poll(() => hasFocus(c), { message: 'the press focused the button' }).toBe(true);
             s = await steadyShot(page, [regions.send, fillBox]);
-            expect(s.at(...fillAt), 'the press: the button\'s fill changed from hovered').not.toBe(hovered);
+            const held = await g.check(s);
+            console.log(`V02 web good-material send held ${mode} forced=${forced}: ${JSON.stringify(held)}`);
+            expect(held.ok, `the button held: ${JSON.stringify(held)}`).toBe(true);
             const m = textIn(s, regions.send);
             console.log(`V02 web good-material send held ${mode} forced=${forced}: ${m.text}`);
-            expectTextMin(m, min, 'send held');
-            await park(page);
+            if (mode === 'light' && forced === 'none') {
+              // FL-524: Material stacks the focus, hover and press overlays
+              // and the splash; written to fail when that changes, so that
+              // the entry is updated.
+              expect(judgedText(m), `send held: ${m.text}`).toBe(true);
+              expect(m.lowest, `FL-524, send held: ${m.text}`).toBeLessThan(4.5);
+              expect(m.lowest, `FL-524, send held: ${m.text}`).toBeGreaterThan(4.0);
+            } else {
+              expectTextMin(m, min, 'send held');
+            }
             await page.mouse.up();
+            await g.expectReleased();
           }
           await park(page);
           await page.goto('about:blank');
@@ -838,12 +944,15 @@ test('prefers-contrast: more leaves good-material as without it, and forced colo
 });
 
 // The web VoiceOver walk's witness that the request for more contrast is off
-// (v02_contrast_witness.js; the third review of pull request 226): in each
-// browser the VoiceOver spec walks, at that browser's own viewport and
-// scale as the VoiceOver config gives them, the witness reads "off" with
-// forced colours none and "on" with them active, so the off assertion
-// rejects the on state. Its colours on known pixels, and a darkest pixel
-// that is neither, judged on made-up values.
+// (v02_contrast_witness.js; the third review of pull request 226): in
+// Chromium, at the VoiceOver config's viewport and scale, the witness reads
+// "off" with forced colours none and "on" with them active, so the off
+// assertion rejects the on state. WebKit is not installed on CI (Chromium
+// only), so this spec does not launch it: the VoiceOver gate itself reads
+// the witness "on" with forced colours active before it reads "off", in
+// whichever browser it walks, before every walk (the fourth review). Its
+// colours on known pixels, and a pixel that is neither, judged on made-up
+// values.
 test.describe('the web VoiceOver walk\'s contrast witness tells off from on', () => {
   test('on made-up colours: off, on, and neither', () => {
     expect(contrastStateOf(OFF_TEXT)).toBe('off');
@@ -865,7 +974,7 @@ test.describe('the web VoiceOver walk\'s contrast witness tells off from on', ()
     expect(contrastStateOf(0xe4e1e9, 'dark'), 'the dark body text').toBeNull();
   });
 
-  for (const [name, device] of [['chromium', 'Desktop Chrome'], ['webkit', 'Desktop Safari']]) {
+  for (const [name, device] of [['chromium', 'Desktop Chrome']]) {
     test(`in ${name}, at the VoiceOver config's viewport, light and dark: off without forced colours, on with them, each refusing the other`, async ({ playwright, baseURL }) => {
       const browser = await playwright[name].launch();
       try {
@@ -895,11 +1004,14 @@ test.describe('the web VoiceOver walk\'s contrast witness tells off from on', ()
   }
 
   // withClaimedAppearance, the VoiceOver spec's own gate, with a made-up walk:
-  // it sets the claimed state, reads the witness, opens the example, walks,
-  // and puts the media back; and, on a page whose media queries say "off"
-  // while forced colours are in fact active (the review's case: the queries
-  // and the page's colour satisfied, Flutter drawing the request), it fails
-  // at the witness and never walks.
+  // it reads the witness "on" with forced colours active, sets the claimed
+  // state, reads it "off", opens the example, walks, and puts the media
+  // back. On a page whose media queries say "off" while forced colours are
+  // in fact active (the third review's case: the queries and the page's
+  // colour satisfied, Flutter drawing the request), it fails at the "off"
+  // witness and never walks; on a page where forced colours never take, so
+  // the witness could not tell (the fourth review's), it fails at the "on"
+  // control and never walks.
   const openGoodCupertino = (page) => async () => {
     await page.goto('/#/t/V02/good-cupertino', { waitUntil: 'load' });
     await expect(exampleHeading(page)).toBeVisible({ timeout: 20000 });
@@ -911,7 +1023,8 @@ test.describe('the web VoiceOver walk\'s contrast witness tells off from on', ()
     let walked = 0;
     await withClaimedAppearance(page, (l) => lines.push(l), openGoodCupertino(page), async () => { walked++; });
     expect(walked).toBe(1);
-    expect(lines.some((l) => l.startsWith(`witness: ${WITNESS_SLUG}'s field drawn with darkest #46464F`)), lines.join('\n')).toBe(true);
+    expect(lines.some((l) => l.startsWith(`witness: ${WITNESS_SLUG}'s field drawn with darkest #000000`) && l.endsWith('the request on')), lines.join('\n')).toBe(true);
+    expect(lines.some((l) => l.startsWith(`witness: ${WITNESS_SLUG}'s field drawn with darkest #46464F`) && l.endsWith('the request off')), lines.join('\n')).toBe(true);
     expect(await mediaOf(page)).toEqual({ scheme: 'dark', forced: 'active', more: true });
     await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
   });
@@ -931,6 +1044,24 @@ test.describe('the web VoiceOver walk\'s contrast witness tells off from on', ()
         .rejects.toThrow(/the request for more contrast is drawn off/);
       expect(walked).toBe(0);
       expect((await mediaOf(page)).forced, 'forced colours were in fact active').toBe('active');
+    } finally {
+      await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
+    }
+  });
+
+  test('the VoiceOver spec\'s gate rejects a browser whose witness never reads the request on, and never walks', async ({ page }) => {
+    const blind = new Proxy(page, {
+      get(target, key) {
+        if (key === 'emulateMedia') return (o) => target.emulateMedia({ ...o, forcedColors: 'none' });
+        const v = target[key];
+        return typeof v === 'function' ? v.bind(target) : v;
+      },
+    });
+    let walked = 0;
+    try {
+      await expect(withClaimedAppearance(blind, () => {}, openGoodCupertino(page), async () => { walked++; }))
+        .rejects.toThrow(/the request for more contrast is drawn on/);
+      expect(walked).toBe(0);
     } finally {
       await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'no-preference' });
     }
