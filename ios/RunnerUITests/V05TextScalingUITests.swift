@@ -14,9 +14,12 @@
 // The witness that a size reached the screen is the screen's own
 // description line, outside the example ("Good example for Text scaling.
 // Material."): the tallest run of its ink, in ems of its 16 point font at
-// the screen's scale, is between 0.8 and 1.4 at Large, and at least 1.5
-// times that and 1.6 ems at Accessibility Large (witness). The negative
-// control: the check fails for the other size
+// the screen's scale, is between 0.9 and 1.0 at Large (0.9375 measured),
+// and at another size within 5% of UIKit's body scale for it times its ink
+// at Large, and between 0.9 and 1.0 ems times that scale (witness). The
+// negative controls: the check fails for each size claimed at the others,
+// and at the size next to each, Extra Large for Large, Accessibility XL for
+// Accessibility Large, Accessibility XXL for the largest
 // (testTheWitnessFailsForASizeThatWasNotSet).
 //
 // What a text is drawn at is read from XCUIScreen screenshots drawn into
@@ -87,12 +90,19 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     case large = "UICTContentSizeCategoryL"
     case accessibilityLarge = "UICTContentSizeCategoryAccessibilityL"
     case largest = "UICTContentSizeCategoryAccessibilityXXXL"
+    // The sizes next to those claimed, for the witness's negative controls.
+    case extraLarge = "UICTContentSizeCategoryXL"
+    case accessibilityExtraLarge = "UICTContentSizeCategoryAccessibilityXL"
+    case accessibilityExtraExtraLarge = "UICTContentSizeCategoryAccessibilityXXL"
 
     var category: UIContentSizeCategory {
       switch self {
       case .large: return .large
       case .accessibilityLarge: return .accessibilityLarge
       case .largest: return .accessibilityExtraExtraExtraLarge
+      case .extraLarge: return .extraLarge
+      case .accessibilityExtraLarge: return .accessibilityExtraLarge
+      case .accessibilityExtraExtraLarge: return .accessibilityExtraExtraLarge
       }
     }
 
@@ -146,9 +156,17 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
       return UInt32(data[o]) << 16 | UInt32(data[o + 1]) << 8 | UInt32(data[o + 2])
     }
 
-    /// A rectangle in points, in whole pixels; throws unless it is
-    /// non-empty and wholly inside the screenshot.
+    /// A rectangle in points, in whole pixels; throws unless it holds at
+    /// least one pixel and lies wholly inside the screenshot. An empty box,
+    /// a box stored with a negative size (CGRect would quietly turn it the
+    /// right way round), a box clipped by any edge, and a box with a
+    /// coordinate that is not a finite number (`Int` would trap on it,
+    /// `CGRect.null` and `.infinite` among them) are refused.
     func px(_ r: CGRect) throws -> (Int, Int, Int, Int) {
+      guard r.size.width > 0, r.size.height > 0,
+            [r.minX, r.minY, r.maxX, r.maxY, scale].allSatisfy({ $0.isFinite }) else {
+        throw OutsideTheShot(description: "\(r) is empty or not finite")
+      }
       let l = Int((r.minX * scale).rounded(.down)), t = Int((r.minY * scale).rounded(.down))
       let rt = Int((r.maxX * scale).rounded(.up)), b = Int((r.maxY * scale).rounded(.up))
       guard l < rt, t < b, l >= 0, t >= 0, rt <= width, b <= height else {
@@ -219,8 +237,24 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     for (x, y) in [(4, 0), (-1, 0), (0, 3), (0, -1), (4, 2)] {
       XCTAssertThrowsError(try s.at(x, y), "(\(x), \(y))")
     }
-    for r in [CGRect(x: 0, y: 0, width: 5, height: 3), CGRect(x: -1, y: 0, width: 3, height: 2),
-              CGRect(x: 0, y: 0, width: 4, height: 4), CGRect(x: 1, y: 1, width: 0, height: 1)] {
+    // Positive controls: the whole screenshot, a box inside it, one pixel.
+    for r in [CGRect(x: 0, y: 0, width: 4, height: 3), CGRect(x: 1, y: 1, width: 2, height: 1),
+              CGRect(x: 3, y: 2, width: 1, height: 1)] {
+      XCTAssertEqual(try Self.ink(s, r).runs, [], "\(r)")
+    }
+    for r in [
+      // Clipped by each edge: right, left, bottom, top.
+      CGRect(x: 0, y: 0, width: 5, height: 3), CGRect(x: -1, y: 0, width: 3, height: 2),
+      CGRect(x: 0, y: 0, width: 4, height: 4), CGRect(x: 0, y: -0.5, width: 2, height: 2),
+      // Wholly beyond each edge.
+      CGRect(x: 5, y: 0, width: 2, height: 2), CGRect(x: -3, y: 0, width: 2, height: 2),
+      CGRect(x: 0, y: 4, width: 2, height: 2), CGRect(x: 0, y: -3, width: 2, height: 2),
+      // Empty: no width, no height, a negative size.
+      CGRect(x: 1, y: 1, width: 0, height: 1), CGRect(x: 1, y: 1, width: 1, height: 0),
+      CGRect(x: 2, y: 2, width: -1, height: -1),
+      // Not finite.
+      CGRect(x: CGFloat.nan, y: 0, width: 2, height: 2), CGRect.null, CGRect.infinite,
+    ] {
       XCTAssertThrowsError(try Self.ink(s, r), "\(r)")
     }
     // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
@@ -268,12 +302,18 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
   private func ems(_ ink: Int) -> Double { Double(ink) / (16 * screenScale) }
 
   /// Whether the description's ink `now` says `size`, against `base`, its
-  /// ink at Large.
+  /// ink at Large: at Large, 0.9 to 1.0 ems (0.9375 measured; Extra Large
+  /// gives 1.05, Medium 0.88) and within 5% of `base`; at another size,
+  /// within 5% of UIKit's body scale for it times `base`, and 0.9 to 1.0
+  /// ems times that scale. The scales of neighbouring sizes are 12% or
+  /// more apart from Large up (Accessibility Medium 1.65, Large 1.94, XL
+  /// 2.35, XXL 2.76, XXXL 3.12).
   private func witnessSays(_ now: Int, base: Int, _ size: Size) -> Bool {
-    switch size {
-    case .large: return (0.8...1.4).contains(ems(now)) && abs(now - base) <= base / 20
-    default: return Double(now) >= 1.5 * Double(base) && ems(now) >= 1.6
+    if size == .large {
+      return (0.9...1.0).contains(ems(now)) && abs(now - base) <= base / 20
     }
+    let want = size.bodyScale
+    return abs(Double(now) / Double(base) - want) <= 0.05 * want && (0.9 * want...1.0 * want).contains(ems(now))
   }
 
   /// The description's ink of `slug` now.
@@ -306,6 +346,16 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     XCTAssertTrue(witnessSays(big, base: base, .accessibilityLarge))
     XCTAssertFalse(witnessSays(big, base: base, .large), "at Accessibility Large it does not say Large")
     XCTAssertFalse(witnessSays(big, base: big, .large), "nor with its own ink as the base: the ems alone fail")
+    XCTAssertFalse(witnessSays(big, base: base, .largest), "at Accessibility Large it does not say the largest")
+    // The sizes next to those claimed.
+    for (next, claimed) in [(Size.extraLarge, Size.large), (.accessibilityExtraLarge, .accessibilityLarge),
+                            (.accessibilityExtraExtraLarge, .largest)] {
+      open("good-material", at: next)
+      let ink = descriptionInk("good-material")
+      print("V05 ios witness control: description ink \(ink) at \(next), \(base) at Large, \(ems(ink)) ems")
+      XCTAssertGreaterThan(ink, base, "\(next) drew the description larger than Large")
+      XCTAssertFalse(witnessSays(ink, base: base, claimed), "at \(next) the witness does not say \(claimed)")
+    }
   }
 
   // MARK: The tree
@@ -376,6 +426,13 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     for (slug, parts) in [("good-material", ["detail"]), ("good-cupertino", ["tile"]), ("good-rich", ["arrival"])] {
       for (part, v) in grown(slug, parts, to: .largest) {
         XCTAssertGreaterThanOrEqual(ratio(v), 0.92 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
+        if slug == "good-cupertino" {
+          // The tile's title and subtitle have line limits of 10 and 20: six
+          // lines of ink in all leaves each at most five, half the title's
+          // limit or less (the spec, section 5, Decisions).
+          print("V05 ios good-cupertino tile at the largest size: \(v.1.runs.count) lines of ink")
+          XCTAssertLessThanOrEqual(v.1.runs.count, 6, "\(v)")
+        }
       }
     }
   }

@@ -50,12 +50,22 @@ What was measured, and how, is in sections 6 and 7.
 Android and iOS are limitations because of
 [FL-550](../flutter-limitations.md#fl-550): Material's and Cupertino's bars
 cap their own text below 200% (an `AppBar` title at 134%), and no parameter
-of theirs lifts the cap. A `Text` meets the rule on both; a screen with a
-bar cannot, and every screen of this app has its title in an `AppBar`.
-This follows the owner's rule that an unmet requirement with no documented
-parameter is a limitation, not "applies, with a note"; the principal may
-overrule it (section 5, Decisions). On the web 200% browser zoom enlarges
-the bars with the page, and 1.4.4 asks for one means.
+of theirs lifts the cap. A `Text` meets the rule on both. What lifts a
+bar's cap was measured, not assumed (section 7, and FL-550's list): a
+bar's title, middle or content given a `Text` with the page's own scaler
+(`Text.textScaler`), or a `MediaQuery` with the page's data round it, is
+drawn at the platform's size, whole and inside its bar, at 200% on Android,
+iOS, the web and in the widget tests; that is a workaround for an
+`AppBar`, a `CupertinoNavigationBar` and a `MaterialBanner`, and a custom
+one (it reads the scaler past the bar's clamp). A `NavigationBar`'s and a
+`BottomNavigationBar`'s labels are `String`s, the clamp is inside the bar,
+and nothing lifts theirs where they are drawn: only their long-press
+tooltip is drawn at 200% (widget tests only). That unmet requirement, with
+no workaround in place, keeps Android and iOS limitations under the owner's
+rule (an unmet requirement with no documented workaround is a limitation,
+not "applies, with a note"), as the principal agreed (section 5, decision
+3). On the web 200% browser zoom enlarges every bar with the page, and
+1.4.4 asks for one means.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -163,7 +173,7 @@ layer's `MediaQuery` in either.
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
 | `good-material` | Material | A delivery note: "Parcel delivered", "Left with the neighbour at number 12.", a button "Track parcel", and "Tracked: 0", which counts its presses | `Text` at the text theme's `titleMedium` and default, in a `Column`; a `FilledButton`; all at their defaults | R1, R2, R3, R5 |
-| `good-cupertino` | Cupertino | A list tile, "Parcel delivered" over "Left with the neighbour at number 12." | `CupertinoListTile` whose title and subtitle are `Text(maxLines: 6)` and `Text(maxLines: 10)`, more lines than either needs at the largest sizes measured | R1, R3 |
+| `good-cupertino` | Cupertino | A list tile, "Parcel delivered" over "Left with the neighbour at number 12." | `CupertinoListTile` whose title and subtitle are `Text(maxLines: 10)` and `Text(maxLines: 20)`, at least twice the lines either needs at the largest sizes measured (section 5, decision 2) | R1, R3 |
 | `good-rich` | Widgets layer | "Arrives Tuesday", the day in 22 bold | `Text.rich` with a span of its own size | R1, R4 |
 
 No good example is a custom solution: each uses a framework widget at its
@@ -190,34 +200,76 @@ said, as V12 says of its iOS-only defect.
 
 ### Decisions
 
-None made by the principal yet. Asked of the principal (the third is
-applied provisionally, under the owner's rule):
+Made by the principal on 2026-12-04, on the engineer's questions; the
+engineer's measurements that each asked for are in section 7.
 
 1. **The web's verdict.** Each defect shows on the web at a root font size
-   of 32 px and none at 200% zoom. The spec claims no 1.4.4 failure on the
-   web (section 3). Is that the reading wanted, or should the root font size
-   count as a means the author must not defeat?
+   of 32 px and none at 200% zoom. The principal agreed: 200% browser zoom
+   meets 1.4.4, so the web applies and no web failure is claimed (section
+   3); the root font size measurements are kept as what they are, the
+   browser's text size setting's stand-in, and each defect's mechanism.
 2. **`good-cupertino`'s `maxLines`.** The tile cuts its lines to one by
-   default, and `Text(maxLines: null)` keeps the limit (FL-551); the example
-   uses `Text.maxLines` with 6 and 10, enough at every size measured. A
-   finite number may still cut at a size not measured. Accept it as the
-   tile's documented parameter, or record the Cupertino tile as a limitation
-   with no good example?
-3. **FL-550 and the platform statuses.** Every example screen's title is
-   an `AppBar` title, drawn at 134% when the platform asks for 200%
-   (measured: widget tests, Android, iOS, the web), and no parameter lifts
-   the cap. Under the owner's rule (an unmet requirement with no documented
-   parameter is a limitation) the engineer set Android and iOS to
-   limitation, citing FL-550. Keep that, or make them "applies" on the
-   ground that no example is a bar? `PageScaffold` is a shared file
-   (`lib/app/widgets.dart`), and nothing is changed there.
+   default, and `Text(maxLines: null)` keeps the limit (FL-551). The
+   principal agreed to a finite `Text.maxLines` as the tile's documented
+   parameter, provided the measured line count at the largest size on each
+   platform fits inside the limits with room, and if any measured case
+   reached a limit, the limit raised and said so. Measured (section 7):
+   the widget tests' wide font put the title at 5 lines of its 6 at 312%
+   on a screen 320 wide, so the limits were raised from 6 and 10 to **10
+   and 20**; at those, every case measured uses at most half of each limit.
+
+   | Where | Size | Title (limit 10) | Subtitle (limit 20) |
+   | --- | --- | --- | --- |
+   | Widget tests, 320 by 640 | 200% | 3 | 5 |
+   | Widget tests, 402 by 874 | 312% | 3 | 5 |
+   | Widget tests, 320 by 1600 | 312% | 5 | 7 |
+   | iOS, iPhone 17 | the largest accessibility size, 312% | 2 | 3 |
+   | Android, 1080 by 2424 at 420 dpi, and 320 by 640 at 160 dpi | font scale 2.0 | 1 | 2 |
+   | Chromium | root font 32 px, 200% | 1 | 2 |
+
+   The widget tests count each text's laid-out lines (asserted: 2 or more,
+   at most half the limit). The devices and the browser count lines of
+   ink in the tile, title and subtitle together, each line a run (the
+   iOS run at the largest size: 5 runs, two the title's height and three
+   the subtitle's; asserted on each, 6 runs or fewer, which leaves either
+   text at most 5 lines).
+3. **FL-550 and the platform statuses.** The principal agreed that Android
+   and iOS are limitations citing FL-550, under the owner's rule (a measured
+   gap with no documented workaround), and asked that the entry state
+   exactly what was tried to lift the cap and what each measured, so that
+   "no workaround" is a measurement; and that a documented override inside
+   the title that lifts it is a workaround and changes the status, measured
+   before it is asserted. Measured (the probe's round 4, section 7): the
+   page's scaler in the title, or a `MediaQuery` with the page's data round
+   it, lifts the cap of an `AppBar`, a `CupertinoNavigationBar` and a
+   `MaterialBanner` at 200% on every layer; the bars' own parameters do
+   not; the navigation bars' labels are `String`s and nothing lifts theirs
+   in place, their long-press tooltip drawn at 200% (widget tests only).
+   So the bar titles have a workaround, and FL-550 says so; the navigation
+   bars' labels have none, and the statuses stay limitation for them. The
+   engineer's question for the principal: whether a navigation bar's
+   long-press tooltip at 200% counts as its label's means (it would make
+   Android and iOS "applies"), and whether the app's `PageScaffold`
+   (`lib/app/widgets.dart`, shared) should give its `AppBar` title the
+   page's scaler (section 8).
+4. **The web VoiceOver judge, collector and state fixture.** The principal
+   kept V03's (which passed review on 2026-12-04), with two corrections that
+   V02's and V01's reviews found, applied here: `quitVoiceOver` treats only
+   `killall`'s exit status 1 as nothing to quit (any other status, a signal
+   or a timeout throws, and the state is read again afterwards; tested on
+   doubles in the web tree spec), and every pixel accessor on every layer
+   (JavaScript, Dart, Kotlin, Swift) refuses a coordinate outside the
+   screenshot and an empty or clipped sampling region, with negative
+   controls beyond all four edges. The walks wait 20 s for the "Example"
+   heading, not 5 (a cold load timed out for V01 and V02).
 
 ### Not built
 
 - **A bar** (`AppBar`, `NavigationBar`, `CupertinoNavigationBar` and the
   others of FL-550): each is its own technique's (wave 8, navigation); the
-  caps were measured in the probe and the widget tests and are recorded in
-  FL-550.
+  caps, and what lifts them, were measured in the probe and the widget
+  tests and are recorded in FL-550. The workaround for a bar's title is a
+  custom solution and is not built as an example.
 - **An icon that scales** (`Icon(applyTextScaling: true)`): 1.4.4 is about
   text; an icon is not text. Measured in the probe (w10, w11).
 - **A row that overflows** (two `Text`s in a `Row` with no `Flexible`): what
@@ -256,7 +308,10 @@ applied provisionally, under the owner's rule):
 - **What the measures give up**: a text's ink run cannot tell two lines that
   touch (a font with no gap between lines) from one tall line; the only
   such text here is the tile's subtitle in the widget tests, measured there
-  in letters. Glyphs with no ascender or descender in a line make that
+  in letters. For the same reason a count of a text's lines from its ink
+  can come out low, never high: the devices' bound on the tile's lines (six
+  or fewer) is the upper one, and the exact counts are the widget tests',
+  from the render tree. Glyphs with no ascender or descender in a line make that
   line's run shorter; each comparison is between the same text at two
   sizes, or between two examples' same words.
 
@@ -264,34 +319,36 @@ applied provisionally, under the owner's rule):
 
 Every state a test or a recording claims, the witness that shows it was
 drawn, independent of what is measured, and the negative control that shows
-the witness can fail.
+the witness can fail. Each row was asked, on 2026-12-04, what else would
+also satisfy its witness; the last column says what was found and what was
+done.
 
-| Layer | State claimed | How it is set | Witness (not the thing measured) | Negative control |
-| --- | --- | --- | --- | --- |
-| Widget tests | 100%, 120%, 200%, 312% | `textScaleFactorTestValue`, opened at it or changed while open | The screen's description line, outside the example: its first word's ink width is the scale times its width at 100%, within 3% and a pixel (`_witness`) | "the witness fails for a scale that was not set": at 100% the 200% check fails; at 200% the 130% check fails |
-| Widget tests | a 320 by 640, 800 by 1600, or 402 by 874 screen | `tester.view` | The screen's layout is read from the render tree in each test | none needed: the size is the test framework's own |
-| Web | root font 16 px (default) | none; read | Computed root font 16px, and the description line's element 24 CSS pixels high (one line of 16 on 24) | "the witness fails for a size that was not set": at 32 px the 16 px check fails, and fails on the height alone with the root font's reading made 16px |
-| Web | root font 32 px, changed while open | `document.documentElement.style.fontSize` | Computed root font 32px, and the description line 48 or more high | the same test: at 16 px the 32 px check fails |
-| Web | root font 32 px, opened at it | a style sheet in the page's head before any script | The same as above | The same |
-| Web | 100% and 200% zoom as the page sees it | a new page at 1280 by 800 at 1, or 640 by 400 at 2 | `devicePixelRatio` and `innerWidth` read in the page, and the description line's ink 1.8 times as many pixels high or more at 200% | at 100% the 200% check fails (in the same test) |
-| Android | font scale 1.0 (baseline) | `settings put system font_scale 1.0`, read back; the three animation scales set to 1.0 and read back | The description line's tallest ink run, 0.8 to 1.4 ems of its 16 point font, and within 5% of its ink when opened at 1.0 | `theWitnessFailsForAScaleThatWasNotSet`: at 2.0 the 1.0 check fails, also with the 2.0 ink as its own base (the ems alone) |
-| Android | font scale 2.0, changed while open | `settings put`, read back | The description's ink at least 1.5 times its ink at 1.0, and 1.6 ems | the same test: at 1.0 the 2.0 check fails |
-| Android | CI's 320 by 640 at 160 dpi, animation scales 0 | the run script (`wm size`, `wm density`, `settings put global`), read before, put back and compared after | The run script's state lines before and after | none: a size not set would leave the native size, which the before and after lines show |
-| iOS | Large (default) | UIKit's launch argument `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryL`, the app started afresh | The description's tallest ink run, 0.8 to 1.4 ems of its 16 point font at the screen's scale | `testTheWitnessFailsForASizeThatWasNotSet`: at Accessibility Large the Large check fails, also with its own ink as the base |
-| iOS | Accessibility Large, Accessibility XXXL | the same launch argument | The description's ink at least 1.5 times its ink at Large, and 1.6 ems | the same test: at Large the Accessibility Large check fails |
-| TalkBack walk | font scale 1.0 | the Android baseline, set and read back before the walk, put back after | The Android 1.0 witness, on each example's screen before its walk | As Android's |
-| iOS VoiceOver walk | Large | the launch argument, the app started afresh before each example | The iOS Large witness, before VoiceOver is turned on | As iOS's |
-| Web VoiceOver recording | root font 16 px | none; read | `textSizeWitness` (v05_vo_walks.js), before and after each walk: computed root 16px and the description 24 high within 2 | In the web tree spec: at 32 px it fails, also with the root's reading made 16px |
-| Every layer | light mode | none: each layer's default, not changed | none: the light theme is not what is measured here, and V03 measures the theme | none |
+| Layer | State claimed | How it is set | Witness (not the thing measured) | Negative control | What else would satisfy it |
+| --- | --- | --- | --- | --- | --- |
+| Widget tests | 100%, 120%, 200%, 312% | `textScaleFactorTestValue`, opened at it or changed while open | The screen's description line, outside the example: its first word's ink width is the scale times its width at 100%, within 3% and a pixel (`_witness`) | "the witness fails for a scale that was not set": at 100% the 200% check fails; at 200% the 130% check fails | A scale within 3% of the one claimed; the scales set are exact test values, so none is near another |
+| Widget tests | a 320 by 640, 320 by 1600, 800 by 1600, or 402 by 874 screen | `tester.view` | The size the app's layout is given, `MediaQuery.sizeOf` on the example screen, checked equal to the size claimed each time an example is opened (`_openOn`) | the same test: the 320 by 640 screen is not 800 by 1600 or 402 by 874 | Found: the row had no witness; one was added |
+| Web | root font 16 px (default) | none; read | Computed root font 16px, and the description line's element 24 CSS pixels high within 2 (one line of 16 on 24) | "the witness fails for a size that was not set": at 32 px the 16 px check fails, and fails on the height alone with the root font's reading made 16px | Browser zoom, which leaves both the root font and CSS heights as they are. Nothing in these runs zooms: Playwright cannot use the browser's zoom (zoom is a viewport made so, the next rows), each test has a page of its own, and the VoiceOver walks judge words and stops, which zoom does not change |
+| Web | root font 32 px, changed while open | `document.documentElement.style.fontSize` | Computed root font 32px, and the description line 48 or more high | the same test: at 16 px the 32 px check fails | Another root font: excluded by the computed root, read exactly; the height alone would also take 40 px |
+| Web | root font 32 px, opened at it | a style sheet in the page's head before any script | The same as above | The same | The same |
+| Web | 100% and 200% zoom as the page sees it | a new page at 1280 by 800 at 1, or 640 by 400 at 2 | `devicePixelRatio` and `innerWidth` read in the page, and the description line's ink 1.8 times as many pixels high or more at 200% | at 100% the 200% check fails (in the same test) | A larger zoom: the ratio and width are read exactly |
+| Android | font scale 1.0 (baseline) | `settings put system font_scale 1.0`, read back; the three animation scales set to 1.0 and read back | The description line's tallest ink run, 0.93 to 1.07 ems of its 16 point font (1.0 measured at 420 and 160 dpi), and within 5% of its ink when opened at 1.0 | `theWitnessFailsForAScaleThatWasNotSet`: at 2.0 the 1.0 check fails, also with the 2.0 ink as its own base; at 1.15, the next size up, it fails, also with its own ink as the base (the ems alone) | Found: the band was 0.8 to 1.4 ems, which 1.15 and 1.3 also met, and the 5% check compares with the same run's own opening; narrowed, and the 1.15 control added |
+| Android | font scale 2.0, changed while open | `settings put`, read back | The description's ink within 10% of the platform's own scale for 16 sp at 2.0 (`platformScale`, 1.75), in ems and over its ink at 1.0 | the same test: at 1.0 the 2.0 check fails; at 1.5 it fails | Found: the check was "1.5 times and 1.6 ems or more", which 1.8 also met; narrowed, and the 1.5 control added. 1.8 (16 sp to 26, 7% smaller: a pixel at 160 dpi) still meets it: the setting's read-back is what says 2.0, not the ink |
+| Android | CI's 320 by 640 at 160 dpi, animation scales 0 | the run script (`wm size`, `wm density`, `settings put global`), read before, put back and compared after | The run script's state lines, and each test's "android screen" line, the display metrics the device gives the test process (320 by 640 at 1.0 in this run) | the run at the emulator's own size: 1080 by 2424 at 2.625 | Found: the size was witnessed only by what the script set; the test's own reading was added |
+| iOS | Large (default) | UIKit's launch argument `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryL`, the app started afresh | The description's tallest ink run, 0.9 to 1.0 ems of its 16 point font at the screen's scale (0.9375 measured), and within 5% of its ink at Large | `testTheWitnessFailsForASizeThatWasNotSet`: at Accessibility Large the Large check fails, also with its own ink as the base; at Extra Large, the next size up, it fails | Found: the band was 0.8 to 1.4 ems, which Extra Large to Extra Extra Extra Large also met; narrowed, and the Extra Large control added |
+| iOS | Accessibility Large, Accessibility XXXL | the same launch argument | The description's ink within 5% of UIKit's body scale for the size (`UIFontMetrics`) times its ink at Large, and 0.9 to 1.0 ems times that scale | the same test: at Large the Accessibility Large check fails; at Accessibility Large the largest's fails; at Accessibility XL the Accessibility Large check fails, at Accessibility XXL the largest's | Found: the check was "1.5 times and 1.6 ems or more" for both sizes, so a test claiming the largest size would have passed at Accessibility Large; each size now has its own scale, and the neighbouring sizes are controls |
+| TalkBack walk | font scale 1.0 | the Android baseline, set and read back before the walk, put back after | The Android 1.0 witness, on each example's screen before its walk | As Android's | As Android's 1.0 row (narrowed with it) |
+| iOS VoiceOver walk | Large | the launch argument, the app started afresh before each example | The iOS Large witness, before VoiceOver is turned on | As iOS's | As iOS's Large row (narrowed with it) |
+| Web VoiceOver recording | root font 16 px | none; read | `textSizeWitness` (v05_vo_walks.js), before and after each walk: computed root 16px and the description 24 high within 2 | In the web tree spec: at 32 px it fails, also with the root's reading made 16px | As the web's 16 px row: zoom, which nothing in the run applies and which the words and stops judged do not depend on. The witness was not changed, so the recording made with it stands |
+| Every layer | none claimed for the theme | each layer's default, not changed | none | none | The theme is not claimed: the ink is measured against the page's own colour, read in each shot, so a dark page would be measured the same way; V03 measures the theme |
 
 ### By layer
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Good, light and dark: the four guidelines. Good, at 200% on 320 by 640 (opened at 100% and changed): every text drawn at 200%, none cut, none past the screen, no overflow. `bad-clamped` at 200%: every text at 130%, none cut; at 120%, every text at 120% (below the clamp it follows). `bad-fitted` at 200% (800 by 1600): its own scaler 2.0, drawn at under 110%; at 100% drawn at 100%. `bad-one-line`, `bad-fixed-height`, `bad-tile` (800 by 1600): the line whole at 100% and cut at 200%, by its line limit or (`bad-fixed-height`) clipped by its box of 20, every other text whole. Pixels at 100% and 200% (800 by 1600): the first word's ink 2.0 times as wide for the good examples, 1.3 for `bad-clamped`, 1.0 for `bad-fitted`; `bad-one-line`, `bad-fixed-height` and `bad-tile` one letter high of ink or less at 200% (the fixed height less than one), where the good counterpart, in the same test, draws two or more. Changed 100% to 200% and back while open: the good examples follow, `bad-clamped` to 130%. At 312% on 402 by 874: the good examples' texts drawn at 312%, none cut. Semantics at 100% and 200%: each part one node with its whole text. The button counts a tap at 200% (`good-material`, `bad-clamped`). FL-550 on the SDK alone: the example screen's `AppBar` title at 134% where its description is at 200%; `AppBar` 1.34, `NavigationBar` 1.3, `BottomNavigationBar` 1.0, `MaterialBanner` 1.5, `CupertinoNavigationBar` 21/17. FL-551: a tile's subtitle cut at its default and with `Text(maxLines: null)`, whole with `Text(maxLines: 10)` |
-| L3 web | At 16 px and 32 px: each example's parts one element each, in order, with their whole text, the button a button with its name. The examples marked for "end of group" are those whose last element is inside a `role="group"`. Pixels, Chromium at 2: each text's tallest ink run at 32 px over 16 px, 1.84 or more for the good examples, 1.2 to 1.4 for `bad-clamped`, 1.15 or less for `bad-fitted`; `good-material`'s detail and `good-cupertino`'s tile wrapping at 32 px; `bad-one-line`'s detail one run at 32 px, drawn at the larger size; `bad-fixed-height`'s one run, clipped below a whole line, its box 20 high; `bad-tile`'s two runs where `good-cupertino`'s has three or more. Opened at 32 px: `good-material`'s detail drawn as when changed to it, and `bad-clamped`'s smaller. The button counts a click at 32 px. 200% zoom as the page sees it: every example's every text 1.8 times as many pixels high, in as many lines as at 100%. The witness tests. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases on V05's screens), and the committed transcript judged again from its rows |
-| L3 Android | Every test from the baseline (`withBaseline`). The tree: each example's parts in order at 1.0, each part's name at 1.0 and 2.0. Pixels, opened at 1.0 and changed to 2.0 (witnessed): each text's tallest ink run grows by at least 0.92 times what the platform's own converter gives its font size at 2.0 (`platformScale`: `TypedValue.applyDimension` for `sp` in a configuration of font scale 2.0): `good-material`'s title (16) and detail (14), `good-cupertino`'s tile (title 17), `good-rich` (22); the detail and the tile's subtitle wrap; `bad-clamped`'s title and detail 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line`'s detail one run where `good-material`'s, in the same test, has two or more; `bad-fixed-height`'s one run under 0.9 of a whole line, its node 20 dp; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at 2.0. Run at the emulator's size and at 320 by 640 at 160 dpi with the animation scales at 0 |
-| L3 iOS | Every test starts the app at a size by the launch argument (no device setting changed). The tree: each part's identifier and label at Large and Accessibility Large. Pixels, at Large and Accessibility Large (each witnessed): each good example's text grows by at least 0.92 times what UIKit scales body text by between the two (`UIFontMetrics`, in the test's own process); the detail and the tile's subtitle wrap; at Accessibility XXXL the same against UIKit's scale there; `bad-clamped` 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line` one run where `good-material`'s has two or more; `bad-fixed-height` clipped, its frame 20 points; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at Accessibility Large |
+| L1 widget tests | Good, light and dark: the four guidelines. Good, at 200% on 320 by 640 (opened at 100% and changed): every text drawn at 200%, none cut, none past the screen, no overflow. `bad-clamped` at 200%: every text at 130%, none cut; at 120%, every text at 120% (below the clamp it follows). `bad-fitted` at 200% (800 by 1600): its own scaler 2.0, drawn at under 110%; at 100% drawn at 100%. `bad-one-line`, `bad-fixed-height`, `bad-tile` (800 by 1600): the line whole at 100% and cut at 200%, by its line limit or (`bad-fixed-height`) clipped by its box of 20, every other text whole. Pixels at 100% and 200% (800 by 1600): the first word's ink 2.0 times as wide for the good examples, 1.3 for `bad-clamped`, 1.0 for `bad-fitted`; `bad-one-line`, `bad-fixed-height` and `bad-tile` one letter high of ink or less at 200% (the fixed height less than one), where the good counterpart, in the same test, draws two or more. Changed 100% to 200% and back while open: the good examples follow, `bad-clamped` to 130%. At 312% on 402 by 874: the good examples' texts drawn at 312%, none cut. `good-cupertino`'s title and subtitle at 200% on 320 by 640 and at 312% on 402 by 874 and 320 by 1600: each wraps and uses at most half its line limit (section 5, decision 2). The screen size each example is opened on, read back (`MediaQuery.sizeOf`). Semantics at 100% and 200%: each part one node with its whole text. The button counts a tap at 200% (`good-material`, `bad-clamped`). FL-550 on the SDK alone: the example screen's `AppBar` title at 134% where its description is at 200%; `AppBar` 1.34, `NavigationBar` 1.3, `BottomNavigationBar` 1.0, `MaterialBanner` 1.5, `CupertinoNavigationBar` 21/17. FL-550, what lifts a cap at 200%: the page's scaler in an `AppBar` title, a `CupertinoNavigationBar` middle and a `MaterialBanner`'s content, and a `MediaQuery` with the page's data round an `AppBar` title, each drawn at 200%, whole, inside its bar; at 312% the `AppBar` title so given cut and past its bar; `toolbarHeight`, `titleTextStyle`, `labelTextStyle` and `selectedLabelStyle` leave the caps; the navigation bars' long-press tooltips drawn at 200% where their labels stay at 130% and 100%. FL-551: a tile's subtitle cut at its default and with `Text(maxLines: null)`, whole with `Text(maxLines: 10)` |
+| L3 web | At 16 px and 32 px: each example's parts one element each, in order, with their whole text, the button a button with its name. The examples marked for "end of group" are those whose last element is inside a `role="group"`. Pixels, Chromium at 2: each text's tallest ink run at 32 px over 16 px, 1.84 or more for the good examples, 1.2 to 1.4 for `bad-clamped`, 1.15 or less for `bad-fitted`; `good-material`'s detail and `good-cupertino`'s tile wrapping at 32 px, the tile in six lines of ink or fewer; `bad-one-line`'s detail one run at 32 px, drawn at the larger size; `bad-fixed-height`'s one run, clipped below a whole line, its box 20 high; `bad-tile`'s two runs where `good-cupertino`'s has three or more. Opened at 32 px: `good-material`'s detail drawn as when changed to it, and `bad-clamped`'s smaller. The button counts a click at 32 px. 200% zoom as the page sees it: every example's every text 1.8 times as many pixels high, in as many lines as at 100%. The witness tests. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases on V05's screens), and the committed transcript judged again from its rows |
+| L3 Android | Every test from the baseline (`withBaseline`), the screen's size and density logged from the test process. The tree: each example's parts in order at 1.0, each part's name at 1.0 and 2.0. Pixels, opened at 1.0 and changed to 2.0 (witnessed): each text's tallest ink run grows by at least 0.92 times what the platform's own converter gives its font size at 2.0 (`platformScale`: `TypedValue.applyDimension` for `sp` in a configuration of font scale 2.0): `good-material`'s title (16) and detail (14), `good-cupertino`'s tile (title 17), `good-rich` (22); the detail and the tile's subtitle wrap, the tile in six lines of ink or fewer; `bad-clamped`'s title and detail 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line`'s detail one run where `good-material`'s, in the same test, has two or more; `bad-fixed-height`'s one run under 0.9 of a whole line, its node 20 dp; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at 2.0. Run at the emulator's size and at 320 by 640 at 160 dpi with the animation scales at 0 |
+| L3 iOS | Every test starts the app at a size by the launch argument (no device setting changed). The tree: each part's identifier and label at Large and Accessibility Large. Pixels, at Large and Accessibility Large (each witnessed): each good example's text grows by at least 0.92 times what UIKit scales body text by between the two (`UIFontMetrics`, in the test's own process); the detail and the tile's subtitle wrap; at Accessibility XXXL the same against UIKit's scale there, and the tile in six lines of ink or fewer; `bad-clamped` 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line` one run where `good-material`'s has two or more; `bad-fixed-height` clipped, its frame 20 points; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at Accessibility Large |
 | L4 TalkBack | At the font scale 1.0, witnessed; each part of each example in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V05WholeUtterances`), which also judges the committed transcript walk by walk, with V03's regressions |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (`V05VoiceOverState`, V03's copy of V12's); the app at Large, witnessed; every utterance from the top of the screen to its end (`V05Walk`, V03's copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
 | L4 VoiceOver web | V03's walk, judge and state fixture, copied (`web_tests/vo/v05_vo_walks.js`, `v05_vo_state.js`); the default text size witnessed before and after each walk; every stop judged, but for one trailing "end of group" on the examples whose last element the tree spec shows inside a group; the transcript judged again by the tree spec, its one result line a pass of all 16 browser and example pairs |
@@ -380,7 +437,11 @@ The runs on this branch (2026-12-04):
   the accessibility sizes (source read).
 - **The app's own screens** (a question for the principal, section 5,
   decision 3): every screen's title is an `AppBar` title, capped at 134%
-  (FL-550); `PageScaffold` is shared, and nothing is changed here.
+  (FL-550). The measured workaround, a title `Text` given the page's own
+  scaler, would lift it to 200% inside the bar on every platform, and at
+  iOS's largest size draw a line taller than the bar (87 in 56); it is a
+  custom solution. `PageScaffold` (`lib/app/widgets.dart`) is shared, and
+  nothing is changed here.
 - **V08 Large content viewer**: iOS shows a bar item's text enlarged on a
   long press where a bar does not grow; Flutter has no API for it
   ([FL-025](../flutter-limitations.md#fl-025)), and FL-550 cites it.

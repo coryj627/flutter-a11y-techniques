@@ -117,7 +117,9 @@ async function walkOnce(page, voiceOver, browserName, max = 40) {
 for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     await page.goto(`/#/t/V05/${slug}`, { waitUntil: 'load' });
-    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
+    // 20 s, not expect's default 5: a cold load timed out for V01 and V02.
+    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 }))
+      .toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(600);
     // The text size the walk claims, witnessed before it.
     const before = await textSizeReading(page, EXAMPLE_SCREENS[slug][1]);

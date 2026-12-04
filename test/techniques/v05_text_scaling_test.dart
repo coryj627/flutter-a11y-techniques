@@ -53,6 +53,13 @@ Future<void> _openOn(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await _open(tester, slug, textScale: scale);
+  // The witness of the screen's size: the size the app's own layout is
+  // given, read from the screen.
+  expect(
+    MediaQuery.sizeOf(tester.element(find.byType(ExampleScreen))),
+    size,
+    reason: 'the screen the example is laid out on',
+  );
 }
 
 /// Changes the text scale while the example is open, as the engine does.
@@ -124,6 +131,21 @@ double _needs(RenderParagraph p) {
   return h;
 }
 
+/// The number of lines [p]'s text is laid out in at its own width, with
+/// its own line limit.
+int _lines(RenderParagraph p) {
+  final painter = TextPainter(
+    text: p.text,
+    textDirection: p.textDirection,
+    textScaler: p.textScaler,
+    textAlign: p.textAlign,
+    maxLines: p.maxLines,
+  )..layout(maxWidth: p.size.width);
+  final n = painter.computeLineMetrics().length;
+  painter.dispose();
+  return n;
+}
+
 /// Whether [p] shows less than its whole text: it hit its line limit, or
 /// it is shorter than its text needs (clipped by its box).
 bool _cut(RenderParagraph p) =>
@@ -148,7 +170,9 @@ class _Shot {
     return pixels[y * width + x];
   }
 
-  /// [r] in whole pixels; throws unless it lies wholly inside the shot.
+  /// [r] in whole pixels; throws unless it lies wholly inside the shot
+  /// and holds at least one pixel: an empty box, a box clipped by any edge,
+  /// and a box with a coordinate that is not a finite number are refused.
   Rect inside(Rect r) {
     final whole = Rect.fromLTRB(
       r.left.floorToDouble(),
@@ -156,7 +180,8 @@ class _Shot {
       r.right.ceilToDouble(),
       r.bottom.ceilToDouble(),
     );
-    if (whole.isEmpty ||
+    if (!whole.isFinite ||
+        whole.isEmpty ||
         whole.left < 0 ||
         whole.top < 0 ||
         whole.right > width ||
@@ -321,6 +346,14 @@ void main() {
       await _change(tester, 2);
       expect(_isScaled(await _descriptionWord(tester), base, 2), isTrue);
       expect(_isScaled(await _descriptionWord(tester), base, 1.3), isFalse);
+      // The screen size's witness (_openOn) reads 320 by 640 here, not the
+      // other sizes the tests use: it can fail.
+      final screen = MediaQuery.sizeOf(
+        tester.element(find.byType(ExampleScreen)),
+      );
+      expect(screen, const Size(320, 640));
+      expect(screen, isNot(_wide));
+      expect(screen, isNot(const Size(402, 874)));
     });
 
     test('the sampler refuses a pixel or a box outside the shot', () {
@@ -329,12 +362,29 @@ void main() {
       for (final (x, y) in [(4, 0), (-1, 0), (0, 3), (0, -1), (4, 2)]) {
         expect(() => s.at(x, y), throwsRangeError, reason: '($x, $y)');
       }
+      // Positive controls: the whole shot, a box inside it, one pixel.
       expect(s.inside(const Rect.fromLTRB(0, 0, 4, 3)), isNotNull);
+      expect(s.inside(const Rect.fromLTRB(1, 1, 3, 2)), isNotNull);
+      expect(s.inside(const Rect.fromLTRB(3, 2, 4, 3)), isNotNull);
+      expect(_ink(s, const Rect.fromLTRB(1, 1, 3, 2), 1).word, 0);
       for (final r in [
+        // Clipped by each edge: right, left, bottom, top.
         const Rect.fromLTRB(0, 0, 5, 3),
         const Rect.fromLTRB(-1, 0, 2, 2),
         const Rect.fromLTRB(0, 0, 4, 3.5),
+        const Rect.fromLTRB(0, -0.5, 2, 2),
+        // Wholly beyond each edge.
+        const Rect.fromLTRB(5, 0, 7, 2),
+        const Rect.fromLTRB(-3, 0, -1, 2),
+        const Rect.fromLTRB(0, 4, 2, 6),
+        const Rect.fromLTRB(0, -3, 2, -1),
+        // Empty: no width, no height, inverted.
         const Rect.fromLTRB(1, 1, 1, 2),
+        const Rect.fromLTRB(1, 1, 2, 1),
+        const Rect.fromLTRB(2, 2, 1, 1),
+        // Not finite.
+        const Rect.fromLTRB(double.nan, 0, 2, 2),
+        const Rect.fromLTRB(0, 0, double.infinity, 2),
       ]) {
         expect(() => s.inside(r), throwsRangeError, reason: '$r');
         expect(() => _ink(s, r, 2), throwsRangeError, reason: '$r');
@@ -565,6 +615,42 @@ void main() {
         }
       });
     }
+
+    // good-cupertino's title and subtitle have finite line limits, 10 and
+    // 20 (FL-551; 6 and 10 until this test found the title at 5 of 6 at
+    // 312% on 320 wide). At the largest sizes measured, on the narrowest screen
+    // and on the iPhone's, each must use at most half its limit, so a
+    // limit is not near being reached. The widget tests' font is about
+    // twice as wide as a real one: these are more lines than the devices
+    // draw (the spec, section 5, Decisions).
+    for (final (scale, size) in [
+      (2.0, const Size(320, 640)),
+      (3.12, const Size(402, 874)),
+      // 320 wide, and tall enough for the description, the witness, to
+      // stay on the screen at 312%.
+      (3.12, const Size(320, 1600)),
+    ]) {
+      testWidgets('good-cupertino at ${scale}x on ${size.width.toInt()} by '
+          '${size.height.toInt()}: its title and subtitle use at most half '
+          'their line limits', (tester) async {
+        final base = await _base(tester, 'good-cupertino', size: size);
+        await _change(tester, scale);
+        await _witness(tester, base, scale);
+        for (final (which, limit) in [('Parcel', 10), ('Left with', 20)]) {
+          final p = _paragraph(tester, 'v05-good-cupertino-tile', which);
+          final lines = _lines(p);
+          // ignore: avoid_print
+          print(
+            'V05 lines good-cupertino $which at $scale on $size: '
+            '$lines of ${p.maxLines}',
+          );
+          expect(p.maxLines, limit);
+          expect(_cut(p), isFalse, reason: which);
+          expect(lines, greaterThanOrEqualTo(2), reason: '$which wraps');
+          expect(lines, lessThanOrEqualTo(limit ~/ 2), reason: which);
+        }
+      });
+    }
   });
 
   group('semantics', () {
@@ -695,6 +781,206 @@ void main() {
         ),
         closeTo(21 / 17, 0.005),
       );
+    });
+
+    // What was tried to lift the caps, at 200% on the iPhone's 402 by 874
+    // (FL-550 lists each with what it measured; the probe's
+    // fl550_widget_log.txt has 312% too). A title, middle or content that
+    // is a Text given the page's own scaler, read outside the bar, is drawn
+    // at 200%, whole and inside the bar; the bars' own parameters change
+    // nothing; the navigation bars' labels are Strings, and only their
+    // long-press tooltips are drawn at 200%.
+    testWidgets('FL-550: what lifts a bar\'s cap at 200%, and what does not', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(402, 874);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      Future<(double, bool, bool)> attempt(
+        Type bar,
+        Widget Function(BuildContext page) build,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (page) =>
+                  Scaffold(body: Column(children: [build(page)])),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final p = tester.renderObject<RenderParagraph>(
+          find
+              .descendant(
+                of: find.text('Parcels'),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        final box = tester.renderObject<RenderBox>(find.byType(bar).first);
+        final b = MatrixUtils.transformRect(
+          box.getTransformTo(null),
+          Offset.zero & box.size,
+        ).inflate(0.5);
+        final r = _rectOf(p);
+        final inside = b.contains(r.topLeft) && b.contains(r.bottomRight);
+        return (_seenScale(p), _cut(p), inside);
+      }
+
+      Text page(BuildContext c) =>
+          Text('Parcels', textScaler: MediaQuery.textScalerOf(c));
+      Widget pageData(BuildContext c) =>
+          MediaQuery(data: MediaQuery.of(c), child: const Text('Parcels'));
+      final lifted = <String, (Type, Widget Function(BuildContext))>{
+        'AppBar title, Text(textScaler: the page\'s)': (
+          AppBar,
+          (c) => AppBar(title: page(c)),
+        ),
+        'AppBar title, MediaQuery(the page\'s data)': (
+          AppBar,
+          (c) => AppBar(title: pageData(c)),
+        ),
+        'CupertinoNavigationBar middle, Text(textScaler: the page\'s)': (
+          CupertinoNavigationBar,
+          (c) => CupertinoNavigationBar(
+            automaticallyImplyLeading: false,
+            middle: page(c),
+          ),
+        ),
+        'MaterialBanner content, Text(textScaler: the page\'s)': (
+          MaterialBanner,
+          (c) => MaterialBanner(
+            content: page(c),
+            actions: [TextButton(onPressed: () {}, child: const Text('OK'))],
+          ),
+        ),
+      };
+      for (final MapEntry(key: how, value: (bar, build)) in lifted.entries) {
+        final (drawn, cut, inside) = await attempt(bar, build);
+        expect(drawn, closeTo(2, 0.005), reason: how);
+        expect(cut, isFalse, reason: how);
+        expect(inside, isTrue, reason: how);
+      }
+      // The negative controls, through the same measures: the plain title
+      // at 134%; and at 312% the lifted title, cut and past its bar (the
+      // workaround's own limit, FL-550).
+      expect(
+        (await attempt(AppBar, (_) => AppBar(title: const Text('Parcels')))).$1,
+        closeTo(1.34, 0.005),
+      );
+      tester.platformDispatcher.textScaleFactorTestValue = 3.12;
+      final (drawn, cut, inside) = await attempt(
+        AppBar,
+        (c) => AppBar(title: page(c)),
+      );
+      expect(drawn, closeTo(3.12, 0.005));
+      expect(cut, isTrue, reason: 'cut at 312%');
+      expect(inside, isFalse, reason: 'past its bar at 312%');
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      // The bars' own parameters do not lift the cap.
+      final kept = <String, (Type, Widget Function(BuildContext), double)>{
+        'AppBar toolbarHeight: 112': (
+          AppBar,
+          (_) => AppBar(toolbarHeight: 112, title: const Text('Parcels')),
+          1.34,
+        ),
+        'AppBar titleTextStyle: 22': (
+          AppBar,
+          (_) => AppBar(
+            titleTextStyle: const TextStyle(fontSize: 22, color: Colors.black),
+            title: const Text('Parcels'),
+          ),
+          1.34,
+        ),
+        'NavigationBar labelTextStyle': (
+          NavigationBar,
+          (_) => NavigationBar(
+            labelTextStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 12),
+            ),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.inbox), label: 'Parcels'),
+              NavigationDestination(icon: Icon(Icons.person), label: 'Account'),
+            ],
+          ),
+          1.3,
+        ),
+        'BottomNavigationBar selectedLabelStyle': (
+          BottomNavigationBar,
+          (_) => BottomNavigationBar(
+            selectedLabelStyle: const TextStyle(fontSize: 14),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.inbox),
+                label: 'Parcels',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person),
+                label: 'Account',
+              ),
+            ],
+          ),
+          1.0,
+        ),
+      };
+      for (final MapEntry(key: how, value: (bar, build, cap)) in kept.entries) {
+        expect(
+          (await attempt(bar, build)).$1,
+          closeTo(cap, 0.005),
+          reason: how,
+        );
+      }
+      // The navigation bars' long-press tooltips: NavigationBar's is its
+      // label by default, BottomNavigationBar's only when given.
+      for (final bar in <Widget>[
+        NavigationBar(
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.inbox), label: 'Parcels'),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Account'),
+          ],
+        ),
+        BottomNavigationBar(
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.inbox),
+              label: 'Parcels',
+              tooltip: 'Parcels',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person),
+              label: 'Account',
+              tooltip: 'Account',
+            ),
+          ],
+        ),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: const SizedBox(), bottomNavigationBar: bar),
+          ),
+        );
+        await tester.pumpAndSettle();
+        List<RenderParagraph> parcels() => tester
+            .renderObjectList<RenderParagraph>(find.byType(RichText))
+            .where((p) => p.text.toPlainText() == 'Parcels')
+            .toList();
+        expect(parcels(), hasLength(1), reason: 'no tooltip before the press');
+        final label = parcels().single;
+        await tester.longPress(find.byIcon(Icons.inbox));
+        await tester.pump(const Duration(milliseconds: 500));
+        final tip = parcels().singleWhere((p) => !identical(p, label));
+        expect(_seenScale(label), lessThan(1.31), reason: '${bar.runtimeType}');
+        expect(
+          _seenScale(tip),
+          closeTo(2, 0.005),
+          reason: '${bar.runtimeType}',
+        );
+        expect(_cut(tip), isFalse);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+      }
     });
 
     testWidgets('FL-551: a CupertinoListTile\'s subtitle is one line at its '

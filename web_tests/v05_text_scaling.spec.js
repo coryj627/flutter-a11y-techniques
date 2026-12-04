@@ -44,7 +44,7 @@ import {
   positionsRow, resultProblems, runWalks, screenStops,
   spokenRole, startRow, stopsOf, stopsText, textSizeReading, textSizeWitness, transcriptRow, unresolvedRow, witnessBackHolds,
 } from './vo/v05_vo_walks.js';
-import { voiceOverRunning, withVoiceOverState } from './vo/v05_vo_state.js';
+import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './vo/v05_vo_state.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
 const { open } = technique('V05', { ready: exampleHeading, settle: 800 });
@@ -157,6 +157,7 @@ async function inkOfElement(page, locator, dpr = DPR) {
   await locator.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   const box = await locator.boundingBox();
+  if (!box) throw new RangeError('the element has no box on the screen');
   const s = decodePng(await page.screenshot());
   return inkOf(s, { left: box.x * dpr, top: box.y * dpr, right: (box.x + box.width) * dpr, bottom: (box.y + box.height) * dpr });
 }
@@ -241,8 +242,24 @@ test.describe('the measure', () => {
     for (const [x, y] of [[4, 0], [-1, 0], [0, 3], [0, -1], [4, 2], [1.5, 0]]) {
       expect(() => s.at(x, y), `(${x}, ${y})`).toThrow(RangeError);
     }
-    for (const box of [{ left: 0, top: 0, right: 5, bottom: 3 }, { left: -1, top: 0, right: 2, bottom: 2 },
-      { left: 0, top: 0, right: 4, bottom: 3.5 }, { left: 1, top: 1, right: 1, bottom: 2 }]) {
+    // Positive controls: the whole screenshot, a box inside it, one pixel.
+    for (const box of [{ left: 0, top: 0, right: 4, bottom: 3 }, { left: 1, top: 1, right: 3, bottom: 2 },
+      { left: 3, top: 2, right: 4, bottom: 3 }]) {
+      expect(inkOf(s, box).runs, JSON.stringify(box)).toEqual([]);
+    }
+    for (const box of [
+      // Clipped by each edge: right, left, bottom, top.
+      { left: 0, top: 0, right: 5, bottom: 3 }, { left: -1, top: 0, right: 2, bottom: 2 },
+      { left: 0, top: 0, right: 4, bottom: 3.5 }, { left: 0, top: -0.5, right: 2, bottom: 2 },
+      // Wholly beyond each edge.
+      { left: 5, top: 0, right: 7, bottom: 2 }, { left: -3, top: 0, right: -1, bottom: 2 },
+      { left: 0, top: 4, right: 2, bottom: 6 }, { left: 0, top: -3, right: 2, bottom: -1 },
+      // Empty: no width, no height, inverted.
+      { left: 1, top: 1, right: 1, bottom: 2 }, { left: 1, top: 1, right: 2, bottom: 1 },
+      { left: 2, top: 2, right: 1, bottom: 1 },
+      // Not a number, missing, or not finite.
+      { left: NaN, top: 0, right: 2, bottom: 2 }, { top: 0, right: 2, bottom: 2 },
+      { left: 0, top: 0, right: Infinity, bottom: 2 }]) {
       expect(() => inkOf(s, box), JSON.stringify(box)).toThrow(RangeError);
     }
     // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
@@ -373,6 +390,10 @@ test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 p
     expect(grew(tile)).toBeGreaterThanOrEqual(1.84);
     expect(tile[0].runs.length, 'one line each at 16 px').toBe(2);
     expect(tile[1].runs.length).toBeGreaterThanOrEqual(3);
+    // The title's and subtitle's line limits are 10 and 20: six lines of
+    // ink in all leaves each at most five, half the title's limit or less
+    // (the spec, section 5, Decisions).
+    expect(tile[1].runs.length, `at most six lines in all at 32 px: ${tile[1].runs.length}`).toBeLessThanOrEqual(6);
   });
 
   test('good-rich: the arrival line is drawn twice as large', async ({ page }) => {
@@ -1334,7 +1355,8 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
 test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it found it, and fails if it cannot', () => {
   /** A made-up Mac: `on` is whether a VoiceOver process is running. */
   function mac({ on, startFails = false, walkFails = false, stopFails = false, stopLeavesOn = false,
-    stopRestoresUser = true, restartFails = false, quitFails = false, readFails = false } = {}) {
+    stopRestoresUser = true, restartFails = false, quitFails = false, readFails = false,
+    quitThrows = false, quitThrowsButQuits = false } = {}) {
     const m = { on, calls: [], lines: [] };
     let userQuit = false;
     m.isRunning = () => {
@@ -1357,10 +1379,16 @@ test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it fo
       if (!stopLeavesOn) m.on = userQuit && stopRestoresUser;
     };
     m.restart = async () => { m.calls.push('restart'); if (restartFails) throw new Error('restart failed'); m.on = true; };
-    m.quit = async () => { m.calls.push('quit'); if (!quitFails) m.on = false; };
+    m.quit = async () => {
+      m.calls.push('quit');
+      if (quitThrowsButQuits) { m.on = false; throw new Error('VoiceOver could not be quit (killall VoiceOver: timed out)'); }
+      if (quitThrows) throw new Error('VoiceOver could not be quit (killall VoiceOver: 2)');
+      if (!quitFails) m.on = false;
+    };
+    m.reads = 0;
     m.run = () => withVoiceOverState({
       isRunning: m.isRunning, start: m.start, use: m.use, stop: m.stop, restart: m.restart, quit: m.quit,
-      wait: async () => m.isRunning(), log: (l) => m.lines.push(l),
+      wait: async () => { m.reads++; return m.isRunning(); }, log: (l) => m.lines.push(l),
     });
     return m;
   }
@@ -1430,6 +1458,42 @@ test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it fo
     const m = mac({ on: false, readFails: true });
     await expect(m.run()).rejects.toThrow(/could not be read/);
     expect(m.calls).toEqual([]);
+  });
+
+  test('a quit that throws is reported, and the state is read again after it', async () => {
+    // killall failed and VoiceOver stayed on: both reported, and what was
+    // read after the quit is what is reported.
+    const stayed = mac({ on: false, stopLeavesOn: true, quitThrows: true });
+    await expect(stayed.run()).rejects.toThrow(
+      /VoiceOver not put back off: VoiceOver could not be quit \(killall VoiceOver: 2\); VoiceOver not put back: found off, left on/);
+    expect(stayed.reads).toBe(2);
+    expect(stayed.lines).toEqual(['found off', 'left on']);
+    // killall timed out, though VoiceOver did quit: the error still fails
+    // the test, and the read after it shows the state left.
+    const went = mac({ on: false, stopLeavesOn: true, quitThrowsButQuits: true });
+    await expect(went.run()).rejects.toThrow(/VoiceOver not put back off: VoiceOver could not be quit \(killall VoiceOver: timed out\)/);
+    expect(went.reads).toBe(2);
+    expect(went.lines).toEqual(['found off', 'left off']);
+    expect(went.on).toBe(false);
+  });
+
+  test('quitVoiceOver: only killall\'s exit status 1 is nothing to quit; any other status, a signal or a timeout throws', () => {
+    const calls = [];
+    const exec = (error) => (file, args) => {
+      calls.push([file, ...args].join(' '));
+      if (error) throw Object.assign(new Error('exit'), error);
+      return '';
+    };
+    expect(quitVoiceOver(exec(null))).toBeUndefined();
+    expect(calls[0]).toBe('/usr/bin/killall VoiceOver');
+    // No process named VoiceOver: nothing to quit.
+    expect(quitVoiceOver(exec({ status: 1 }))).toBeUndefined();
+    // Positive control above; each of these must throw.
+    expect(() => quitVoiceOver(exec({ status: 2 }))).toThrow(/could not be quit \(killall VoiceOver: 2\)/);
+    expect(() => quitVoiceOver(exec({ status: null, signal: 'SIGTERM', code: 'ETIMEDOUT' })))
+      .toThrow(/could not be quit \(killall VoiceOver: timed out\)/);
+    expect(() => quitVoiceOver(exec({ status: 1, signal: 'SIGKILL' }))).toThrow(/could not be quit/);
+    expect(() => quitVoiceOver(exec({ status: undefined, code: 'ENOENT' }))).toThrow(/could not be quit/);
   });
 
   test('the independent read is pgrep -x VoiceOver: running, not running, and no answer', () => {

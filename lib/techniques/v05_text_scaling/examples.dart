@@ -107,8 +107,8 @@ class GoodCupertino extends StatelessWidget {
     return const TestId(
       'v05-good-cupertino-tile',
       child: CupertinoListTile(
-        title: Text('Parcel delivered', maxLines: 6),
-        subtitle: Text(detailText, maxLines: 10),
+        title: Text('Parcel delivered', maxLines: 10),
+        subtitle: Text(detailText, maxLines: 20),
       ),
     );
   }

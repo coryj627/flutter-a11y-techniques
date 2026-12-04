@@ -1,0 +1,46 @@
+FL550T scale=2.0 | NavigationBar (tooltip defaults to the label) | label drawn=1.30 | tooltip found=true drawn=2.00 font=14.0 cut=false at 748.0..788.0
+FL550T scale=2.0 | BottomNavigationBar (tooltip: the label) | label drawn=1.00 | tooltip found=true drawn=2.00 font=14.0 cut=false at 763.0..803.0
+FL550T scale=3.12 | NavigationBar (tooltip defaults to the label) | label drawn=1.30 | tooltip found=true drawn=3.12 font=14.0 cut=false at 726.0..788.0
+FL550T scale=3.12 | BottomNavigationBar (tooltip: the label) | label drawn=1.00 | tooltip found=true drawn=3.12 font=14.0 cut=false at 741.0..803.0
+FL550P scale=2.0 | AppBar title | plain Text | drawn=1.34 cut=false text=9.5..46.5 bar=0.0..56.0 inside=true errors=none
+FL550P scale=2.0 | AppBar title | Text(textScaler: the page's) | drawn=2.00 cut=false text=0.0..56.0 bar=0.0..56.0 inside=true errors=none
+FL550P scale=2.0 | AppBar title | MediaQuery(the page's data) round the Text | drawn=2.00 cut=false text=0.0..56.0 bar=0.0..56.0 inside=true errors=none
+FL550P scale=2.0 | AppBar toolbarHeight 112 | plain Text | drawn=1.34 cut=false text=37.5..74.5 bar=0.0..112.0 inside=true errors=none
+FL550P scale=2.0 | AppBar toolbarHeight 112 | Text(textScaler: the page's) | drawn=2.00 cut=false text=28.0..84.0 bar=0.0..112.0 inside=true errors=none
+FL550P scale=2.0 | AppBar toolbarHeight 112 | MediaQuery(the page's data) round the Text | drawn=2.00 cut=false text=28.0..84.0 bar=0.0..112.0 inside=true errors=none
+FL550P scale=2.0 | AppBar titleTextStyle 22 | plain Text | drawn=1.34 cut=false text=13.5..42.5 bar=0.0..56.0 inside=true errors=none
+FL550P scale=2.0 | AppBar titleTextStyle 22 | Text(textScaler: the page's) | drawn=2.00 cut=false text=6.0..50.0 bar=0.0..56.0 inside=true errors=none
+FL550P scale=2.0 | AppBar titleTextStyle 22 | MediaQuery(the page's data) round the Text | drawn=2.00 cut=false text=6.0..50.0 bar=0.0..56.0 inside=true errors=none
+FL550P scale=2.0 | CupertinoNavigationBar middle | plain Text | drawn=1.24 cut=false text=11.5..32.5 bar=0.0..44.0 inside=true errors=none
+FL550P scale=2.0 | CupertinoNavigationBar middle | Text(textScaler: the page's) | drawn=2.00 cut=false text=5.0..39.0 bar=0.0..44.0 inside=true errors=none
+FL550P scale=2.0 | CupertinoNavigationBar middle | MediaQuery(the page's data) round the Text | drawn=2.00 cut=false text=5.0..39.0 bar=0.0..44.0 inside=true errors=none
+FL550P scale=2.0 | MaterialBanner content | plain Text | drawn=1.50 cut=false text=13.0..43.0 bar=0.0..54.0 inside=true errors=none
+FL550P scale=2.0 | MaterialBanner content | Text(textScaler: the page's) | drawn=2.00 cut=false text=8.0..48.0 bar=0.0..54.0 inside=true errors=none
+FL550P scale=2.0 | MaterialBanner content | MediaQuery(the page's data) round the Text | drawn=2.00 cut=false text=8.0..48.0 bar=0.0..54.0 inside=true errors=none
+FL550P scale=2.0 | NavigationBar (label is a String) | plain Text | drawn=1.30 cut=false text=47.0..69.0 bar=0.0..80.0 inside=true errors=none
+FL550P scale=2.0 | NavigationBar (label is a String) | Text(textScaler: the page's) | drawn=1.30 cut=false text=47.0..69.0 bar=0.0..80.0 inside=true errors=none
+FL550P scale=2.0 | NavigationBar (label is a String) | MediaQuery(the page's data) round the Text | drawn=1.30 cut=false text=47.0..69.0 bar=0.0..80.0 inside=true errors=none
+FL550P scale=2.0 | BottomNavigationBar (label is a String) | plain Text | drawn=1.00 cut=false text=31.0..51.0 bar=0.0..58.0 inside=true errors=none
+FL550P scale=2.0 | BottomNavigationBar (label is a String) | Text(textScaler: the page's) | drawn=1.00 cut=false text=31.0..51.0 bar=0.0..58.0 inside=true errors=none
+FL550P scale=2.0 | BottomNavigationBar (label is a String) | MediaQuery(the page's data) round the Text | drawn=1.00 cut=false text=31.0..51.0 bar=0.0..58.0 inside=true errors=none
+FL550P scale=3.12 | AppBar title | plain Text | drawn=1.34 cut=false text=9.5..46.5 bar=0.0..56.0 inside=true errors=none
+FL550P scale=3.12 | AppBar title | Text(textScaler: the page's) | drawn=3.12 cut=true text=-15.5..71.5 bar=0.0..56.0 inside=false errors=none
+FL550P scale=3.12 | AppBar title | MediaQuery(the page's data) round the Text | drawn=3.12 cut=true text=-15.5..71.5 bar=0.0..56.0 inside=false errors=none
+FL550P scale=3.12 | AppBar toolbarHeight 112 | plain Text | drawn=1.34 cut=false text=37.5..74.5 bar=0.0..112.0 inside=true errors=none
+FL550P scale=3.12 | AppBar toolbarHeight 112 | Text(textScaler: the page's) | drawn=3.12 cut=true text=12.5..99.5 bar=0.0..112.0 inside=true errors=none
+FL550P scale=3.12 | AppBar toolbarHeight 112 | MediaQuery(the page's data) round the Text | drawn=3.12 cut=true text=12.5..99.5 bar=0.0..112.0 inside=true errors=none
+FL550P scale=3.12 | AppBar titleTextStyle 22 | plain Text | drawn=1.34 cut=false text=13.5..42.5 bar=0.0..56.0 inside=true errors=none
+FL550P scale=3.12 | AppBar titleTextStyle 22 | Text(textScaler: the page's) | drawn=3.12 cut=true text=-6.5..62.5 bar=0.0..56.0 inside=false errors=none
+FL550P scale=3.12 | AppBar titleTextStyle 22 | MediaQuery(the page's data) round the Text | drawn=3.12 cut=true text=-6.5..62.5 bar=0.0..56.0 inside=false errors=none
+FL550P scale=3.12 | CupertinoNavigationBar middle | plain Text | drawn=1.24 cut=false text=11.5..32.5 bar=0.0..44.0 inside=true errors=none
+FL550P scale=3.12 | CupertinoNavigationBar middle | Text(textScaler: the page's) | drawn=3.12 cut=true text=0.0..44.0 bar=0.0..44.0 inside=true errors=none
+FL550P scale=3.12 | CupertinoNavigationBar middle | MediaQuery(the page's data) round the Text | drawn=3.12 cut=true text=0.0..44.0 bar=0.0..44.0 inside=true errors=none
+FL550P scale=3.12 | MaterialBanner content | plain Text | drawn=1.50 cut=false text=13.0..43.0 bar=0.0..54.0 inside=true errors=none
+FL550P scale=3.12 | MaterialBanner content | Text(textScaler: the page's) | drawn=3.12 cut=false text=2.0..126.0 bar=0.0..126.0 inside=true errors=none
+FL550P scale=3.12 | MaterialBanner content | MediaQuery(the page's data) round the Text | drawn=3.12 cut=false text=2.0..126.0 bar=0.0..126.0 inside=true errors=none
+FL550P scale=3.12 | NavigationBar (label is a String) | plain Text | drawn=1.30 cut=false text=47.0..69.0 bar=0.0..80.0 inside=true errors=none
+FL550P scale=3.12 | NavigationBar (label is a String) | Text(textScaler: the page's) | drawn=1.30 cut=false text=47.0..69.0 bar=0.0..80.0 inside=true errors=none
+FL550P scale=3.12 | NavigationBar (label is a String) | MediaQuery(the page's data) round the Text | drawn=1.30 cut=false text=47.0..69.0 bar=0.0..80.0 inside=true errors=none
+FL550P scale=3.12 | BottomNavigationBar (label is a String) | plain Text | drawn=1.00 cut=false text=31.0..51.0 bar=0.0..58.0 inside=true errors=none
+FL550P scale=3.12 | BottomNavigationBar (label is a String) | Text(textScaler: the page's) | drawn=1.00 cut=false text=31.0..51.0 bar=0.0..58.0 inside=true errors=none
+FL550P scale=3.12 | BottomNavigationBar (label is a String) | MediaQuery(the page's data) round the Text | drawn=1.00 cut=false text=31.0..51.0 bar=0.0..58.0 inside=true errors=none
