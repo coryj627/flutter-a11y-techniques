@@ -292,6 +292,13 @@ raw files.
   scrolled sideways (188 pixels of room for the probe's tags at 288 on the
   web; 58 for the table); an extended `NavigationRail` left the text
   beside it shorter than its lines at 320 and not at 1280.
+- **iOS** (probe, iPhone 17 at 402 points and iPhone SE at 375, iOS
+  27.2): the same widgets clean, and the `Row` of tags, the 400-wide line
+  and the unflexed line past the edge at both widths; the table in its
+  scroll view had 12.6 points of room at 375 and none at 402; the
+  extended rail did not cut the text beside it at either width (nor on
+  Android at its own 411 dp): its defect needs a screen narrower than any
+  iPhone this Xcode offers.
 - **What reaches assistive technology of a part past the edge.** On the
   web an element is clipped to the window (`bad-fixed-width`'s line, 52 to
   320); a part wholly past the edge of an overflowing `Row` had no
