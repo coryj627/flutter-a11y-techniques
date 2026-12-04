@@ -99,7 +99,9 @@ private fun hex(c: Int) = String.format("#%06X", c and 0xFFFFFF)
 
 /** A screenshot's pixels as 0xRRGGBB. A read outside it throws. */
 internal class V06Shot(val width: Int, val height: Int, private val px: IntArray) {
-    constructor(b: Bitmap) : this(b.width, b.height, IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) })
+    init {
+        require(width > 0 && height > 0 && px.size == width * height) { "a screenshot of ${width}x$height with ${px.size} pixels" }
+    }
 
     fun at(x: Int, y: Int): Int {
         if (x < 0 || y < 0 || x >= width || y >= height) {
@@ -107,17 +109,53 @@ internal class V06Shot(val width: Int, val height: Int, private val px: IntArray
         }
         return px[y * width + x] and 0xFFFFFF
     }
+
+    /**
+     * Whether [other] has the same size and every pixel the same, but in a
+     * margin of 4 round the edge, where the emulator draws its frame over
+     * the app (its shade may change; the app's own pixels must not).
+     */
+    fun same(other: V06Shot): Boolean {
+        if (width != other.width || height != other.height) return false
+        for (y in 4 until height - 4) for (x in 4 until width - 4) if (px[y * width + x] != other.px[y * width + x]) return false
+        return true
+    }
+
+    companion object {
+        /**
+         * The pixels of [b], which must be ARGB_8888 (a hardware bitmap is
+         * copied to it first, by the caller): any other config throws,
+         * never read another way.
+         */
+        fun of(b: Bitmap): V06Shot {
+            require(b.config == Bitmap.Config.ARGB_8888) { "a screenshot bitmap of config ${b.config}, not ARGB_8888" }
+            return V06Shot(b.width, b.height, IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) })
+        }
+    }
 }
 
-/** The commonest colour of [r], which must lie inside the screenshot. */
+/** The commonest colour of [r], which must lie inside the screenshot and not be empty: one that does not is refused, never clipped. */
 internal fun commonest(s: V06Shot, r: Rect): Int {
-    require(r.left >= 0 && r.top >= 0 && r.right <= s.width && r.bottom <= s.height && !r.isEmpty) { "rect $r outside the ${s.width}x${s.height} screenshot" }
+    require(r.left >= 0 && r.top >= 0 && r.right <= s.width && r.bottom <= s.height && r.left < r.right && r.top < r.bottom) { "rect $r is outside the ${s.width}x${s.height} screenshot, or empty" }
     val counts = HashMap<Int, Int>()
     for (y in r.top until r.bottom) for (x in r.left until r.right) counts.merge(s.at(x, y), 1, Int::plus)
     var colour = 0; var most = -1
     for ((c, n) in counts) if (n > most || (n == most && c < colour)) { colour = c; most = n }
     return colour
 }
+
+/** The app's page colour in light appearance (Material 3's surface for the app's seed). */
+internal const val LIGHT_PAGE = 0xFBF8FF
+
+/**
+ * Whether the screen is the one the tests claim, 320 by 640 dp at a density
+ * of 1.0: `wm`'s overrides read 320x640 and 160, and the display the device
+ * reports is 320 by 640 pixels and 320 by 640 dp. The controls refuse the
+ * neighbouring states (375 wide, the emulator's own size and density, 160
+ * dpi with another size).
+ */
+internal fun screenIs320x640(size: String?, density: String?, px: Pair<Int, Int>, dp: Pair<Int, Int>) =
+    size == "320x640" && density == "160" && px == (320 to 640) && dp == (320 to 640)
 
 /**
  * How many of the screenshot's last columns, at most four, are a frame
@@ -130,7 +168,7 @@ internal fun commonest(s: V06Shot, r: Rect): Int {
  * one colour. The band must lie inside the screenshot.
  */
 internal fun frameAtRight(s: V06Shot, page: Int, refTop: Int, refBottom: Int): Int {
-    require(refTop >= 0 && refBottom <= s.height && refTop < refBottom) { "reference band $refTop..$refBottom outside the ${s.width}x${s.height} screenshot" }
+    require(refTop >= 0 && refBottom <= s.height && refTop < refBottom) { "reference band $refTop..$refBottom is outside the ${s.width}x${s.height} screenshot, or empty" }
     var n = 0
     while (n < 4) {
         val x = s.width - 1 - n
@@ -148,7 +186,7 @@ internal fun frameAtRight(s: V06Shot, page: Int, refTop: Int, refBottom: Int): I
  * Both bands must lie inside the screenshot.
  */
 internal fun inkAtRightEdge(s: V06Shot, top: Int, bottom: Int, page: Int, refTop: Int, refBottom: Int): Int {
-    require(top >= 0 && bottom <= s.height && top < bottom) { "band $top..$bottom outside the ${s.width}x${s.height} screenshot" }
+    require(top >= 0 && bottom <= s.height && top < bottom) { "band $top..$bottom is outside the ${s.width}x${s.height} screenshot, or empty" }
     val right = s.width - frameAtRight(s, page, refTop, refBottom)
     var n = 0
     for (y in top until bottom) for (x in right - 2 until right) if (diff(s.at(x, y), page) > 12) n++
@@ -165,6 +203,14 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
     /** The override `wm` reports for "size" or "density", or null if there is none. */
     private fun override(what: String): String? =
         shell("wm $what").lines().firstOrNull { it.startsWith("Override") }?.substringAfter(":")?.trim()
+
+    /** What the screen reads now: `wm`'s overrides, and the display's size in pixels and in dp. */
+    private data class Screen(val size: String?, val density: String?, val px: Pair<Int, Int>, val dp: Pair<Int, Int>)
+
+    private fun screenNow(): Screen {
+        val dp = device.displaySizeDp
+        return Screen(override("size"), override("density"), device.displayWidth to device.displayHeight, dp.x to dp.y)
+    }
 
     private fun waitFor(what: String, millis: Long = 10_000, ok: () -> Boolean) {
         val end = System.currentTimeMillis() + millis
@@ -198,9 +244,11 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
             shell("wm size 320x640")
             shell("wm density 160")
             waitFor("the screen at 320x640, 160 dpi") {
-                override("size") == "320x640" && override("density") == "160" &&
-                    device.displayWidth == 320 && device.displayHeight == 640
+                val now = screenNow()
+                assertTrue("the screen read $now", screenIs320x640(now.size, now.density, now.px, now.dp))
+                true
             }
+            Log.i(TAG, "android screen set: ${screenNow()}")
             block()
         } catch (t: Throwable) {
             failure = t
@@ -345,7 +393,7 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
                 val dir = java.io.File(inst.targetContext.filesDir, "v06").also { it.mkdirs() }
                 java.io.FileOutputStream(java.io.File(dir, "$name.png")).use { readable.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
-            return V06Shot(readable)
+            return V06Shot.of(readable)
         } finally {
             if (readable !== b) readable.recycle()
             b.recycle()
@@ -356,15 +404,42 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
     private fun pageColour(s: V06Shot, band: Rect) = commonest(s, Rect(0, band.top, 8, band.bottom))
 
     /**
+     * A screenshot of a drawn, settled frame: screenshots are taken until two
+     * in a row are the same, pixel for pixel, and the page's colour level
+     * with [band] is the light page's ([LIGHT_PAGE]); a screen not drawn yet
+     * (CI's emulator gave V02 a black one before the first frame) or still
+     * moving is waited for, up to ten seconds, and the test fails with the
+     * colour last read. The screenshot is the screen the tests claim, 320
+     * by 640 pixels. Kept as [name].
+     */
+    private fun settledShot(name: String, band: Rect): V06Shot {
+        val end = System.currentTimeMillis() + 10_000
+        var last: V06Shot? = null
+        var colour = -1
+        while (System.currentTimeMillis() < end) {
+            val s = shotNow()
+            assertEquals("the screenshot is the screen, 320 by 640 pixels", 320 to 640, s.width to s.height)
+            colour = pageColour(s, band)
+            if (colour == LIGHT_PAGE && last?.same(s) == true) {
+                val kept = shotNow(name)
+                if (kept.same(s)) return kept
+            }
+            last = s
+            Thread.sleep(250)
+        }
+        throw AssertionError("$name: no settled frame with the light page ${hex(LIGHT_PAGE)} in ten seconds; the page colour last read ${hex(colour)}")
+    }
+
+    /**
      * [inkAtRightEdge] over the rows of [band], against the page's colour
-     * level with it, with a reference band for the frame 40 to 140 pixels
-     * below [band], where every example draws only the page (the kept
-     * screenshots). Logs the screenshot's size, the frame, and the colours
-     * of the two columns measured, the commonest first; keeps the
-     * screenshot as [name].
+     * level with it, on a settled frame ([settledShot]), with a reference
+     * band for the frame 40 to 140 pixels below [band], where every example
+     * draws only the page (the kept screenshots). Logs the screenshot's
+     * size, the frame, and the colours of the two columns measured, the
+     * commonest first; keeps the screenshot as [name].
      */
     private fun edgeInk(name: String, band: Rect): Int {
-        val s = shotNow(name)
+        val s = settledShot(name, band)
         val page = pageColour(s, band)
         val refTop = band.bottom + 40
         val refBottom = band.bottom + 140
@@ -409,15 +484,81 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
         // A last column like the page in one reference row is not a frame.
         framed[5 * w + 9] = white
         assertEquals(0, frameAtRight(V06Shot(w, h, framed), white, 4, 8))
-        var threw = false
-        try { inkAtRightEdge(s, 0, h + 1, white, 4, 8) } catch (e: IllegalArgumentException) { threw = true }
-        assertTrue("a band past the bottom throws", threw)
-        threw = false
-        try { frameAtRight(s, white, 4, h + 1) } catch (e: IllegalArgumentException) { threw = true }
-        assertTrue("a reference band past the bottom throws", threw)
-        threw = false
-        try { s.at(w, 0) } catch (e: IllegalArgumentException) { threw = true }
-        assertTrue("a read past the right edge throws, never wraps into the next row", threw)
+
+        // Each control names the guard that must refuse it (its message's
+        // start): a band by the band's own check, before any pixel is read,
+        // so that losing that check fails here even though a pixel read
+        // would refuse it later; a pixel by the accessor's.
+        val outside = " is outside the ${w}x$h screenshot"
+        for ((what, top, bottom) in listOf(
+            Triple("past the bottom", 0, h + 1), Triple("above the top", -1, 2),
+            Triple("empty", 2, 2), Triple("upside down", 3, 1),
+        )) {
+            refused("a band $what", "band $top..$bottom$outside, or empty") { inkAtRightEdge(s, top, bottom, white, 4, 8) }
+            refused("a reference band $what", "reference band $top..$bottom$outside, or empty") { frameAtRight(s, white, top, bottom) }
+        }
+        for ((what, r) in listOf(
+            "past the left edge" to Rect(-1, 0, 2, 2), "past the right edge" to Rect(8, 0, w + 1, 2),
+            "above the top" to Rect(0, -1, 2, 2), "past the bottom" to Rect(0, 6, 2, h + 1),
+            "empty" to Rect(2, 2, 2, 4), "upside down" to Rect(4, 2, 2, 4),
+        )) {
+            refused("a rect $what", "rect $r$outside, or empty") { commonest(s, r) }
+        }
+        for ((what, xy) in listOf(
+            "past the right edge, which flat indexing would wrap into the next row" to (w to 0),
+            "past the left edge" to (-1 to 1), "above the top" to (0 to -1), "past the bottom" to (0 to h),
+        )) {
+            refused("a read $what", "pixel (${xy.first}, ${xy.second})$outside") { s.at(xy.first, xy.second) }
+        }
+        // A screenshot narrower than the measure's columns reads past its
+        // left edge, and is refused there.
+        refused("a screenshot one pixel wide", "pixel (-1, 0) is outside the 1x8 screenshot") {
+            inkAtRightEdge(V06Shot(1, h, IntArray(h) { white }), 0, 4, white, 4, 8)
+        }
+        refused("pixels that are not the size given", "a screenshot of 2x2 with 3 pixels") { V06Shot(2, 2, IntArray(3)) }
+        // The bitmap's config: ARGB_8888 is read; any other is refused, never
+        // read another way.
+        val argb = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF102030.toInt()) }
+        assertEquals(0x102030, V06Shot.of(argb).at(1, 1))
+        argb.recycle()
+        val rgb565 = Bitmap.createBitmap(2, 2, Bitmap.Config.RGB_565)
+        refused("a bitmap of another config", "a screenshot bitmap of config RGB_565, not ARGB_8888") { V06Shot.of(rgb565) }
+        rgb565.recycle()
+    }
+
+    /**
+     * The witness of the screen's size refuses the neighbouring states: 375
+     * wide (the narrowest iPhone), the emulator's own size and density, 320
+     * by 640 at another density, and a display in dp that is not 320 by 640.
+     */
+    @Test
+    fun theScreenWitnessRefusesTheNeighbouringSizes() {
+        assertTrue(screenIs320x640("320x640", "160", 320 to 640, 320 to 640))
+        for ((what, args) in listOf(
+            "375 wide" to listOf("375x640", "160", 375 to 640, 375 to 640),
+            "321 wide" to listOf("321x640", "160", 321 to 640, 321 to 640),
+            "the emulator's own" to listOf(null, null, 1080 to 2424, 411 to 923),
+            "320 by 640 pixels at 320 dpi" to listOf("320x640", "320", 320 to 640, 160 to 320),
+            "the overrides read, the display not changed yet" to listOf("320x640", "160", 1080 to 2424, 411 to 923),
+        )) {
+            @Suppress("UNCHECKED_CAST")
+            assertTrue(what, !screenIs320x640(args[0] as String?, args[1] as String?, args[2] as Pair<Int, Int>, args[3] as Pair<Int, Int>))
+        }
+    }
+
+    /**
+     * Runs [block] and passes only if it throws IllegalArgumentException
+     * whose message is exactly [message]: any other outcome, no throw, or
+     * another throw (another guard's included), fails, with what happened.
+     */
+    private fun refused(what: String, message: String, block: () -> Any?) {
+        val result = try {
+            block()
+        } catch (e: IllegalArgumentException) {
+            assertEquals("$what: refused by its own guard", message, e.message)
+            return
+        }
+        throw AssertionError("$what: not refused; it gave $result")
     }
 
     /**

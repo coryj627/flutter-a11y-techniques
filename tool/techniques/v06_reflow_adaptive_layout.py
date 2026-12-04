@@ -111,9 +111,12 @@ VOICEOVER_IOS_METHOD = (
     "own title, description and, for a bad example, its defect, then the "
     "\"Example\" heading, and after it exactly the expected stops. A walk "
     "that does not reach the end fails. Every expected utterance is under "
-    "64 characters but the paragraph (76), judged by its first 64 whether "
-    "the service returns it whole or cut there (a test refuses any other "
-    "long one). The simulator is an iPhone 17, 402 points wide: a layout is "
+    "64 characters but the paragraph (76); it alone, and only at its one "
+    "stop in good-text-spacing and bad-fixed-height, is judged by its first "
+    "64 characters, whether the service returns it whole or cut there; "
+    "every other stop is judged whole (a test refuses any other long one, "
+    "and a mutation shows the same 64 characters elsewhere fail). The "
+    "simulator is an iPhone 17, its window read as 402 points wide: a layout is "
     "not spoken, and these rows record what each example's parts say, not "
     "its defect",
     "Spoken, in swipe order",
@@ -121,8 +124,10 @@ VOICEOVER_IOS_METHOD = (
 
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
-    "VoiceOver started and stopped inside V06's own fixture (V03's, copied: the Mac's VoiceOver "
-    "state read with `pgrep -x VoiceOver` before and after, put back if it differs, and checked); "
+    "VoiceOver started and stopped inside V06's own fixture (V03's, copied, with V02's quit: the "
+    "Mac's VoiceOver state read with `pgrep -x VoiceOver` before and after, put back if it "
+    "differs (`killall VoiceOver`, its 1 alone read as nothing to quit), and read again and "
+    "checked whatever the restart or quit said); "
     "the page's viewport 320 by 640 CSS pixels, set by the config and read in the page before "
     "the walk; focus the Back button and capture VoiceOver's last phrase and its cursor's "
     "position there (the walk's start row), then `voiceOver.next()` to the end of the screen, "

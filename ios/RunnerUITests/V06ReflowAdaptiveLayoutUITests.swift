@@ -80,10 +80,12 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
 
   private func id(_ slug: String, _ part: String) -> XCUIElement { element("v06-\(slug)-\(part)") }
 
-  /// The window's width in points, the witness of the width a test runs at.
-  private func width() -> CGFloat {
+  /// The window's width in points, the witness of the width a test runs
+  /// at: 402 (`widthIs402`), asserted.
+  private func width(file: StaticString = #filePath, line: UInt = #line) -> CGFloat {
     let w = app.windows.firstMatch.frame.width
     print("V06 ios window width: \(w)")
+    XCTAssertTrue(Self.widthIs402(w), "the window is 402 points wide, not \(w)", file: file, line: line)
     return w
   }
 
@@ -155,6 +157,7 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(Self.tree.keys.sorted(), Self.screens.keys.sorted())
     for slug in Self.screens.keys.sorted() {
       open(slug)
+      _ = width()
       let got = exampleElements()
       print("V06 ios tree \(slug): \(got)")
       XCTAssertEqual(got, Self.tree[slug]!, slug)
@@ -163,6 +166,7 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
 
   // MARK: Pixels
 
+  /// A read, a region or a screenshot the measure refuses.
   struct OutsideShot: Error, CustomStringConvertible {
     let description: String
   }
@@ -174,6 +178,18 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     /// Pixels per point.
     let scale: CGFloat
 
+    /// A screenshot of `width` by `height` pixels, four bytes each (red,
+    /// green, blue, unused); anything else is refused.
+    init(width: Int, height: Int, data: [UInt8], scale: CGFloat) throws {
+      guard width > 0, height > 0, data.count == width * height * 4, scale.isFinite, scale > 0 else {
+        throw OutsideShot(description: "a screenshot of \(width)x\(height) with \(data.count) bytes at a scale of \(scale)")
+      }
+      self.width = width
+      self.height = height
+      self.data = data
+      self.scale = scale
+    }
+
     /// The pixel at (x, y) as 0xRRGGBB; a read outside the screenshot
     /// throws, never wraps into another row.
     func at(_ x: Int, _ y: Int) throws -> UInt32 {
@@ -183,21 +199,53 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
       let o = (y * width + x) * 4
       return UInt32(data[o]) << 16 | UInt32(data[o + 1]) << 8 | UInt32(data[o + 2])
     }
+
+    /// Whether `other` is the same screenshot, every byte.
+    func same(_ other: Shot) -> Bool { width == other.width && height == other.height && data == other.data }
+
+    /// The rows of pixels a frame in points spans: its top rounded down
+    /// and its bottom up. A frame that is not a finite region (null,
+    /// infinite, huge but finite such as CGRect.infinite's), that is empty,
+    /// or that is not wholly inside the screenshot is refused, compared as
+    /// floating point before any conversion to Int (which would trap on a
+    /// huge value), and never clipped to the screenshot.
+    func rows(of frame: CGRect) throws -> (top: Int, bottom: Int) {
+      let top = frame.minY * scale, bottom = frame.maxY * scale
+      guard !frame.isNull, !frame.isInfinite, top.isFinite, bottom.isFinite,
+            top >= 0, bottom <= CGFloat(height), bottom - top >= 1 else {
+        throw OutsideShot(description: "frame \(frame) is outside the \(width)x\(height) screenshot, or empty")
+      }
+      let t = Int(top.rounded(.down)), b = Int(bottom.rounded(.up))
+      return (t, b)
+    }
+
+    /// A screenshot's pixels, read from an image of 8 bits a channel, 32
+    /// bits a pixel, in an RGB colour space; any other form is refused,
+    /// never read another way. Drawn into an sRGB context.
+    static func of(_ cg: CGImage, pointWidth: CGFloat) throws -> Shot {
+      guard cg.bitsPerComponent == 8, cg.bitsPerPixel == 32, cg.colorSpace?.model == .rgb else {
+        let model = cg.colorSpace.map { "model \($0.model.rawValue)" } ?? "none"
+        throw OutsideShot(description: "a screenshot image of \(cg.bitsPerComponent) bits a channel, \(cg.bitsPerPixel) a pixel, colour space \(model)")
+      }
+      let w = cg.width, h = cg.height
+      var data = [UInt8](repeating: 0, count: w * h * 4)
+      let space = CGColorSpace(name: CGColorSpace.sRGB)!
+      let drawn: Bool = data.withUnsafeMutableBytes { buffer in
+        guard let context = CGContext(
+          data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+          space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+        context.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return true
+      }
+      guard drawn else { throw OutsideShot(description: "the screenshot could not be drawn into an sRGB context") }
+      return try Shot(width: w, height: h, data: data, scale: CGFloat(w) / pointWidth)
+    }
   }
 
-  private func shot() -> Shot {
+  private func shot() throws -> Shot {
     let image = XCUIScreen.main.screenshot().image
-    let cg = image.cgImage!
-    let w = cg.width, h = cg.height
-    var data = [UInt8](repeating: 0, count: w * h * 4)
-    let space = CGColorSpace(name: CGColorSpace.sRGB)!
-    data.withUnsafeMutableBytes { buffer in
-      let context = CGContext(
-        data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
-        space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-      context.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
-    }
-    return Shot(width: w, height: h, data: data, scale: CGFloat(w) / image.size.width)
+    guard let cg = image.cgImage else { throw OutsideShot(description: "the screenshot has no image") }
+    return try Shot.of(cg, pointWidth: image.size.width)
   }
 
   static func channelDiff(_ a: UInt32, _ b: UInt32) -> Int {
@@ -206,17 +254,24 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
         abs(Int(a & 255) - Int(b & 255)))
   }
 
-  /// The pixels of the screenshot's last two columns over the rows `top`
-  /// to `bottom` (exclusive) that differ by more than 12 in some channel
-  /// from the commonest colour of the 8 pixels at its left edge over the
-  /// same rows. The band must lie inside the screenshot.
-  static func edgeInk(_ s: Shot, top: Int, bottom: Int) throws -> Int {
+  /// The page's colour over the rows `top` to `bottom` (exclusive): the
+  /// commonest colour of the 8 pixels at the screenshot's left edge. The
+  /// band must be inside the screenshot and not empty: one that is not is
+  /// refused, never clipped.
+  static func pageColour(_ s: Shot, top: Int, bottom: Int) throws -> UInt32 {
     guard top >= 0, bottom <= s.height, top < bottom else {
-      throw OutsideShot(description: "band \(top)..<\(bottom) is outside the \(s.width)x\(s.height) screenshot")
+      throw OutsideShot(description: "band \(top)..<\(bottom) is outside the \(s.width)x\(s.height) screenshot, or empty")
     }
     var counts: [UInt32: Int] = [:]
     for y in top..<bottom { for x in 0..<8 { counts[try s.at(x, y), default: 0] += 1 } }
-    let page = counts.max { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) }!.key
+    return counts.max { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) }!.key
+  }
+
+  /// The pixels of the screenshot's last two columns over the rows `top`
+  /// to `bottom` (exclusive) that differ by more than 12 in some channel
+  /// from the page's colour over the same rows (`pageColour`).
+  static func edgeInk(_ s: Shot, top: Int, bottom: Int) throws -> Int {
+    let page = try pageColour(s, top: top, bottom: bottom)
     var n = 0
     for y in top..<bottom {
       for x in (s.width - 2)..<s.width where channelDiff(try s.at(x, y), page) > 12 { n += 1 }
@@ -224,12 +279,57 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     return n
   }
 
-  /// edgeInk over the rows of `frame` (points), on a new screenshot.
+  /// The app's page colour in light appearance (Material 3's surface for
+  /// the app's seed), and how far a screenshot's sRGB reading of it may be
+  /// in a channel (the simulator's screenshot may be in another RGB space).
+  static let lightPage: UInt32 = 0xFBF8FF
+  static let lightPageTolerance = 2
+
+  /// A screenshot of a drawn, settled frame: screenshots are taken until
+  /// two in a row are the same, every byte, and the page's colour over
+  /// `rows` is the light page's; the test fails with the colour last read
+  /// if none is in ten seconds. The screenshot is the window, pixel for
+  /// pixel at its scale (the width's witness on the pixels).
+  private func settledShot(_ rows: (top: Int, bottom: Int), window: CGRect) throws -> Shot {
+    let deadline = Date().addingTimeInterval(10)
+    var last: Shot? = nil
+    var colour: UInt32 = 0
+    while Date() < deadline {
+      let s = try shot()
+      guard CGFloat(s.width) == window.width * s.scale, CGFloat(s.height) == window.height * s.scale else {
+        throw OutsideShot(description: "the screenshot, \(s.width)x\(s.height) at \(s.scale), is not the window \(window)")
+      }
+      colour = try Self.pageColour(s, top: rows.top, bottom: rows.bottom)
+      if Self.channelDiff(colour, Self.lightPage) <= Self.lightPageTolerance, let last, last.same(s) { return s }
+      last = s
+      usleep(250_000)
+    }
+    throw OutsideShot(description: "no settled frame with the light page in ten seconds; the page colour last read \(String(format: "#%06X", colour))")
+  }
+
+  /// edgeInk over the rows of `frame` (points), on a settled frame.
   private func edgeInk(_ frame: CGRect) throws -> Int {
-    let s = shot()
-    let n = try Self.edgeInk(s, top: Int(frame.minY * s.scale), bottom: Int(frame.maxY * s.scale))
-    print("V06 ios ink at the right edge over \(frame): \(n) pixels")
+    let probe = try shot()
+    let rows = try probe.rows(of: frame)
+    let s = try settledShot(rows, window: app.windows.firstMatch.frame)
+    let n = try Self.edgeInk(s, top: rows.top, bottom: rows.bottom)
+    let page = try Self.pageColour(s, top: rows.top, bottom: rows.bottom)
+    print("V06 ios ink at the right edge over \(frame): \(n) pixels; screenshot \(s.width)x\(s.height) at \(s.scale), page \(String(format: "#%06X", page))")
     return n
+  }
+
+  /// Runs `body`, which must throw OutsideShot whose description is exactly
+  /// `message`: no throw, another error, or another message (another
+  /// guard's) fails, with what happened.
+  private func refused(_ what: String, _ message: String, file: StaticString = #filePath, line: UInt = #line, _ body: () throws -> Any) {
+    do {
+      let result = try body()
+      XCTFail("\(what): not refused; it gave \(result)", file: file, line: line)
+    } catch let e as OutsideShot {
+      XCTAssertEqual(e.description, message, "\(what): refused by its own guard", file: file, line: line)
+    } catch {
+      XCTFail("\(what): refused by another error, \(error)", file: file, line: line)
+    }
   }
 
   func testTheEdgeMeasureFindsInkAtTheEdgeAndRefusesABandOutsideTheScreenshot() throws {
@@ -237,12 +337,65 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     var data = [UInt8](repeating: 255, count: w * h * 4)
     let o = (1 * w + 9) * 4
     data[o] = 0; data[o + 1] = 0; data[o + 2] = 0
-    let s = Shot(width: w, height: h, data: data, scale: 1)
+    let s = try Shot(width: w, height: h, data: data, scale: 2)
     XCTAssertEqual(try Self.edgeInk(s, top: 0, bottom: h), 1)
     XCTAssertEqual(try Self.edgeInk(s, top: 2, bottom: h), 0)
-    XCTAssertThrowsError(try Self.edgeInk(s, top: 0, bottom: h + 1), "a band past the bottom")
-    XCTAssertThrowsError(try s.at(w, 0), "a read past the right edge never wraps into the next row")
-    XCTAssertThrowsError(try s.at(0, -1), "a read above the top")
+    // Each control names the guard that must refuse it: a band by the
+    // band's own check, before any pixel is read, so that losing that check
+    // fails here even though a pixel read would refuse it later; a pixel by
+    // the accessor's; a frame by the conversion's, before any Int.
+    let outside = " is outside the \(w)x\(h) screenshot"
+    for (what, top, bottom) in [("past the bottom", 0, h + 1), ("above the top", -1, 2), ("empty", 2, 2), ("upside down", 3, 1)] {
+      refused("a band \(what)", "band \(top)..<\(bottom)\(outside), or empty") { try Self.edgeInk(s, top: top, bottom: bottom) }
+      refused("a band \(what)", "band \(top)..<\(bottom)\(outside), or empty") { try Self.pageColour(s, top: top, bottom: bottom) }
+    }
+    for (what, x, y) in [
+      ("past the right edge, which flat indexing would wrap into the next row", w, 0),
+      ("past the left edge", -1, 1), ("above the top", 0, -1), ("past the bottom", 0, h),
+    ] {
+      refused("a read \(what)", "pixel (\(x), \(y))\(outside)") { try s.at(x, y) }
+    }
+    // Frames in points, at a scale of 2: the screenshot is 2 points high.
+    XCTAssertTrue(try s.rows(of: CGRect(x: 0, y: 0.25, width: 1, height: 1.5)) == (0, 4))
+    let huge = CGFloat.greatestFiniteMagnitude
+    for (what, frame) in [
+      ("null", CGRect.null), ("infinite", CGRect.infinite), ("huge but finite", CGRect(x: 0, y: 0, width: 1, height: huge / 4)),
+      ("far above the top", CGRect(x: 0, y: -huge / 4, width: 1, height: 1)),
+      ("empty", CGRect.zero), ("past the bottom", CGRect(x: 0, y: 1, width: 1, height: 1.5)), ("above the top", CGRect(x: 0, y: -0.5, width: 1, height: 1)),
+      ("not a number", CGRect(x: 0, y: CGFloat.nan, width: 1, height: 1)),
+    ] {
+      refused("a frame \(what)", "frame \(frame) is outside the \(w)x\(h) screenshot, or empty") { try s.rows(of: frame) }
+    }
+    // A screenshot narrower than the measure's columns reads past its left
+    // edge, and is refused there; bytes that are not the size given are
+    // refused.
+    let narrow = try Shot(width: 1, height: 2, data: [UInt8](repeating: 255, count: 8), scale: 1)
+    refused("a screenshot one pixel wide", "pixel (1, 0) is outside the 1x2 screenshot") { try Self.edgeInk(narrow, top: 0, bottom: 2) }
+    refused("bytes that are not the size given", "a screenshot of 2x2 with 15 bytes at a scale of 1.0") {
+      try Shot(width: 2, height: 2, data: [UInt8](repeating: 0, count: 15), scale: 1)
+    }
+    // The image's form: 8-bit RGB is read; grey or 16 bits a channel is
+    // refused, never read another way.
+    func image(_ space: CGColorSpace, bits: Int, components: Int, info: UInt32) -> CGImage {
+      let bytesPerRow = 2 * components * bits / 8
+      let context = CGContext(data: nil, width: 2, height: 2, bitsPerComponent: bits, bytesPerRow: bytesPerRow, space: space, bitmapInfo: info)!
+      context.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+      context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+      return context.makeImage()!
+    }
+    let rgb = image(CGColorSpace(name: CGColorSpace.sRGB)!, bits: 8, components: 4, info: CGImageAlphaInfo.noneSkipLast.rawValue)
+    XCTAssertEqual(try Shot.of(rgb, pointWidth: 1).at(1, 1), 0xFF0000)
+    let grey = image(CGColorSpaceCreateDeviceGray(), bits: 8, components: 1, info: CGImageAlphaInfo.none.rawValue)
+    refused("a grey image", "a screenshot image of 8 bits a channel, 8 a pixel, colour space model 0") { try Shot.of(grey, pointWidth: 1) }
+  }
+
+  /// The width witness: the window is 402 points wide, the iPhone 17's and
+  /// the iPhone 17 Pro's (CI's). The controls: the neighbouring widths.
+  static func widthIs402(_ w: CGFloat) -> Bool { w == 402 }
+
+  func testTheWidthWitnessRefusesTheNeighbouringWidths() {
+    XCTAssertTrue(Self.widthIs402(402))
+    for w: CGFloat in [375, 320, 401.5, 403, 440] { XCTAssertFalse(Self.widthIs402(w), "\(w)") }
   }
 
   // MARK: Reflow at the simulator's width
@@ -357,6 +510,7 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
 
   func testTheTextSpacingParagraphsAreWholeAtThePlatformsSpacing() throws {
     open("good-text-spacing")
+    _ = width()
     let good = id("good-text-spacing", "paragraph").frame
     open("bad-fixed-height")
     let bad = id("bad-fixed-height", "paragraph").frame
@@ -378,6 +532,10 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     let screen: [String]
     /// What it says after the heading, to the end of the screen.
     let content: [String]
+    /// The one stop of `content`, by its index, that is judged by its
+    /// first 64 characters (the paragraph); every other stop is judged
+    /// whole.
+    var long: Int? = nil
   }
 
   /// The stops above the "Example" heading, with it: the title, the
@@ -404,7 +562,7 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     Speech(slug: "good-scrolling-table", screen: screenStops("good-scrolling-table"), content: tableStops),
     Speech(slug: "good-navigation-by-width", screen: screenStops("good-navigation-by-width"),
            content: [pages[0]] + destinationStops),
-    Speech(slug: "good-text-spacing", screen: screenStops("good-text-spacing"), content: [paragraph]),
+    Speech(slug: "good-text-spacing", screen: screenStops("good-text-spacing"), content: [paragraph], long: 0),
     // A stop with no speech where the sideways scroll view is, then the
     // tags (the first run; S08's lazy list has the same stop). The table's
     // scroll view, with no room to scroll at 402 points, has none.
@@ -412,35 +570,47 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     Speech(slug: "bad-fixed-width", screen: screenStops("bad-fixed-width"), content: [line]),
     Speech(slug: "bad-extended-rail", screen: screenStops("bad-extended-rail"),
            content: railStops + [pages[0]]),
-    Speech(slug: "bad-fixed-height", screen: screenStops("bad-fixed-height"), content: [paragraph]),
+    Speech(slug: "bad-fixed-height", screen: screenStops("bad-fixed-height"), content: [paragraph], long: 0),
   ]
 
-  /// An expected utterance of 64 characters or more is judged by its first
-  /// 64 (V12's rule): the paragraph. The service may return it cut there
-  /// or whole (it returned the paragraph whole in the first run): either
-  /// matches when its first 64 characters are the expected ones.
+  /// The paragraph, 76 characters, is judged by its first 64 (V12's rule),
+  /// and only it, only where it is expected: the one stop each of
+  /// good-text-spacing's and bad-fixed-height's content names (`long`).
+  /// The service may return it cut there or whole (it returned it whole in
+  /// the first run): either matches when its first 64 characters are the
+  /// expected ones. Every other stop, wherever it is, is judged whole.
   ///
-  /// Whether `heard` is `expected`: exactly, or for an expected utterance
-  /// of 64 characters or more, by its first 64 characters.
-  static func matches(_ heard: String, _ expected: String) -> Bool {
-    expected.count >= 64 ? heard.count >= 64 && heard.prefix(64) == expected.prefix(64) : heard == expected
+  /// Whether `heard` is `expected`: exactly, or, when `byPrefix` (the bound
+  /// stop) and the expected utterance is 64 characters or more, by its
+  /// first 64 characters.
+  static func matches(_ heard: String, _ expected: String, byPrefix: Bool) -> Bool {
+    byPrefix && expected.count >= 64 ? heard.count >= 64 && heard.prefix(64) == expected.prefix(64) : heard == expected
   }
 
-  static func allMatch(_ heard: [String], _ expected: [String]) -> Bool {
-    heard.count == expected.count && zip(heard, expected).allSatisfy { matches($0, $1) }
+  /// Whether `heard` is `expected`, stop by stop, the stop at index `long`
+  /// alone judged by its first 64 characters.
+  static func allMatch(_ heard: [String], _ expected: [String], long: Int? = nil) -> Bool {
+    heard.count == expected.count
+      && zip(heard, expected).enumerated().allSatisfy { matches($0.element.0, $0.element.1, byPrefix: $0.offset == long) }
   }
 
   func testExpectedUtterancesAreShortEnoughOrJudgedByTheirFirst64() {
     XCTAssertEqual(Self.speech.map { $0.slug }.sorted(), Self.screens.keys.sorted())
     for example in Self.speech {
-      for utterance in example.screen + example.content where utterance.count >= 64 {
-        print("V06 ios judged by its first 64 characters: \(utterance.debugDescription)")
+      for utterance in example.screen where utterance.count >= 64 {
+        XCTFail("\(example.slug): the screen's \"\(utterance)\" is 64 characters or more, and the screen's stops are judged whole")
+      }
+      for (i, utterance) in example.content.enumerated() where utterance.count >= 64 {
+        print("V06 ios judged by its first 64 characters: \(example.slug) stop \(i) \(utterance.debugDescription)")
         XCTAssertTrue(
-          utterance.hasPrefix("Good example for") || utterance.hasPrefix("Bad example for")
-            || utterance == Self.paragraph,
-          "\(example.slug): \"\(utterance)\" is 64 characters or more and not one of the lines judged by their first 64")
+          utterance == Self.paragraph && example.long == i,
+          "\(example.slug): \"\(utterance)\" at \(i) is 64 characters or more and not the one stop bound to be judged by its first 64")
+      }
+      if let long = example.long {
+        XCTAssertEqual(example.content[long], Self.paragraph, "\(example.slug): the bound stop is the paragraph")
       }
     }
+    XCTAssertEqual(Self.speech.filter { $0.long != nil }.map { $0.slug }.sorted(), ["bad-fixed-height", "good-text-spacing"])
   }
 
   func testTheJudgeTiesAWalkToItsScreen() {
@@ -483,6 +653,24 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     var longer = whole
     longer[0] += " Extra"
     XCTAssertFalse(V06Walk.judge(longer, reachedEnd: true, fixed).isEmpty, "a title with more after it")
+    // The rule is bound to the one stop at its one position. The same
+    // paragraph's first 64 characters with other words after them, at any
+    // other place, fail: in a made-up example that expects the paragraph
+    // twice, the second not bound; and as a screen stop.
+    let changed = String(Self.paragraph.prefix(64)) + " Orders placed after noon ship tomorrow."
+    let twice = Speech(slug: "bad-fixed-height", screen: fixed.screen, content: [Self.paragraph, Self.paragraph], long: 0)
+    XCTAssertTrue(V06Walk.judge(fixed.screen + [changed, Self.paragraph], reachedEnd: true, twice).isEmpty, "changed after 64 at the bound stop")
+    XCTAssertFalse(V06Walk.judge(fixed.screen + [Self.paragraph, changed], reachedEnd: true, twice).isEmpty, "changed after 64 at a stop not bound")
+    XCTAssertFalse(V06Walk.judge(fixed.screen + [Self.paragraph, String(Self.paragraph.prefix(64))], reachedEnd: true, twice).isEmpty,
+                   "cut at 64 at a stop not bound")
+    let unbound = Speech(slug: "bad-fixed-height", screen: fixed.screen, content: [Self.paragraph])
+    XCTAssertFalse(V06Walk.judge(fixed.screen + [changed], reachedEnd: true, unbound).isEmpty, "the same stop, not bound: judged whole")
+    let asScreen = Speech(slug: "bad-fixed-height", screen: [fixed.screen[0], Self.paragraph, fixed.screen[2], fixed.screen[3]], content: fixed.content, long: 0)
+    XCTAssertFalse(V06Walk.judge([fixed.screen[0], changed, fixed.screen[2], fixed.screen[3]] + fixed.content, reachedEnd: true, asScreen).isEmpty,
+                   "changed after 64 as a screen stop")
+    XCTAssertFalse(Self.matches(changed, Self.paragraph, byPrefix: false))
+    XCTAssertTrue(Self.matches(changed, Self.paragraph, byPrefix: true))
+    XCTAssertFalse(Self.matches("Short", "Short and more", byPrefix: true), "under 64 is judged whole even where bound")
     // The sideways row's silent stop is expected, and only there.
     let row = Self.speech.first { $0.slug == "bad-scroll-row" }!
     XCTAssertTrue(V06Walk.judge(row.screen + row.content, reachedEnd: true, row).isEmpty, "the row with its silent stop")
@@ -623,12 +811,12 @@ enum V06Walk {
       return problems + ["no \"\(lastHeading)\" stop: \(normal)"]
     }
     let screen = Array(normal[...heading])
-    if !V06ReflowAdaptiveLayoutUITests.allMatch(screen, screenWant) {
+    if !V06ReflowAdaptiveLayoutUITests.allMatch(screen, screenWant, long: nil) {
       problems.append("the screen's own stops were \(screen), not \(screenWant): not this example's screen")
     }
     let content = Array(normal[(heading + 1)...])
     let contentWant = want(example.content)
-    if !V06ReflowAdaptiveLayoutUITests.allMatch(content, contentWant) {
+    if !V06ReflowAdaptiveLayoutUITests.allMatch(content, contentWant, long: example.long) {
       problems.append("after the heading: \(content), where \(contentWant) was expected")
     }
     return problems

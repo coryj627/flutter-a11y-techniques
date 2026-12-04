@@ -1,19 +1,23 @@
-# V06 Android tests, 320x640_animations_off, 2026-12-04 08:22: gradle exit 0
-BUILD SUCCESSFUL in 56s
+# V06 Android tests, 320x640_animations_off, 2026-12-04 12:29: gradle exit 0
+BUILD SUCCESSFUL in 1m 1s
 ## badExtendedRailThePageIsSqueezedIntoAStrip
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android bad-extended-rail rail Rect(16, 312 - 272, 444), page Rect(284, 304 - 304, 544)
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## badFixedWidthTheLineIsCutOffAtTheEdge
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android bad-fixed-width line Rect(52, 304 - 320, 324) on a screen 320 wide
 android bad-fixed-width: screenshot 320x640, a frame of 2 columns at the right (rows 364 to 464); ink at the right edge inside it over Rect(52, 304 - 320, 324): 16 pixels unlike the page #FBF8FF; colours there #FBF8FF x12, #FAF8FD x12, #1C1D21 x8, #D3D1D8 x5
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## badScrollRowTheTagsScrollSideways
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## everyExampleHasItsNodes
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android good-wrap tag-1: android.view.View "Vegan" Rect(16, 248 - 80, 280)
 android good-wrap tag-2: android.view.View "No nuts" Rect(88, 248 - 163, 280)
 android good-wrap tag-3: android.view.View "Organic" Rect(171, 248 - 245, 280)
@@ -45,21 +49,27 @@ android bad-fixed-height paragraph: android.view.View "Delivery is free on order
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## goodExpandedTheLineWrapsOnTheScreen
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android good-expanded: screenshot 320x640, a frame of 2 columns at the right (rows 328 to 428); ink at the right edge inside it over Rect(52, 248 - 304, 288): 0 pixels unlike the page #FBF8FF; colours there #FBF8FF x40, #FAF8FD x40
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## goodNavigationByWidthABarUnderThePageAndEachDestinationSelectsItsPage
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## goodScrollingTableOnlyTheTableScrollsSideways
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## goodWrapEveryTagOnTheScreenInMoreThanOneRow
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android good-wrap: screenshot 320x640, a frame of 2 columns at the right (rows 360 to 460); ink at the right edge inside it over Rect(0, 248 - 320, 320): 0 pixels unlike the page #FBF8FF; colours there #FBF8FF x72, #FAF8FD x72
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
 ## talkBackWalk
 ## theEdgeMeasureFindsInkAtTheEdgeAndRefusesABandOutsideTheScreenshot
+## theScreenWitnessRefusesTheNeighbouringSizes
 ## theTextSpacingParagraphsAreWholeAtThePlatformsSpacing
 android screen before: size override 320x640, density override 160, 320x640
+android screen set: Screen(size=320x640, density=160, px=(320, 640), dp=(320, 640))
 android good-text-spacing Rect(16, 248 - 304, 288), bad-fixed-height Rect(16, 304 - 304, 345)
 android screen put back: size override 320x640, density override 160 (were 320x640, 160)
