@@ -1,0 +1,529 @@
+// L3 (tree and pixels) and L4 (TalkBack walk) for V05 Text scaling on
+// Android. Spec: docs/specs/V05-text-scaling.md, section 6.
+//
+// The text size is the device's own setting, `settings put system
+// font_scale` from the test's shell, which the engine passes to the app as
+// its text scaler. Every test reads the font scale and the three animation
+// scales first, sets each to its baseline (1.0) and checks it, and puts each
+// back afterwards, whatever happens, and checks it (withBaseline); the
+// accessibility services are read before and checked unchanged after. CI's
+// emulator starts with the three animation scales at 0, so the baseline is
+// set here and not assumed.
+//
+// The witness that a font scale reached the screen is the screen's own
+// description line, outside the example ("Good example for Text scaling.
+// Material."): the tallest run of its ink in a screenshot, against the same
+// at 1.0, must be at least 1.5 times as tall at 2.0 (its 16 point text
+// is drawn at 28, 1.75, on this platform's curve) and within 5% at 1.0
+// (witness). The negative control: the check fails for 2.0 while the font
+// scale is 1.0 (theWitnessFailsForAScaleThatWasNotSet).
+//
+// What a text is drawn at is read from screenshots (UiAutomation's, at the
+// emulator's own density, each bitmap recycled once its pixels are
+// copied): its node's rectangle; the page, the commonest colour in it; the
+// ink, every pixel more than 40 from the page in some channel; the ink's
+// rows joined into runs across gaps of at most 3 rows. A text drawn as N
+// lines shows N runs, and the tallest run is a whole line's ink, ascender
+// to descender. Each text's tallest run at 2.0 over the same at 1.0 is the
+// size it grew by, compared with what the platform itself scales that font
+// size to at 2.0 (platformScale: Android's own converter,
+// TypedValue.applyDimension for sp in a context whose font scale is 2.0,
+// not Flutter's): Android's curve is not linear (14 to 26, 17 to 29).
+// The sampler refuses a pixel or a rectangle outside the screenshot.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.util.Log
+import android.util.TypedValue
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private const val TAG = "V05"
+
+/** Each example's title, as the app shows it in the app bar. */
+private val TITLES = mapOf(
+    "good-material" to "Text that follows the text size",
+    "good-cupertino" to "List tile whose lines wrap",
+    "good-rich" to "Rich text in two sizes",
+    "bad-clamped" to "Text scale clamped",
+    "bad-one-line" to "Line limited to one line",
+    "bad-fixed-height" to "Text in a box of fixed height",
+    "bad-fitted" to "Text shrunk to fit",
+    "bad-tile" to "List tile at its defaults",
+)
+
+private const val DETAIL = "Left with the neighbour at number 12."
+private val NOTE = listOf(
+    "title" to "Parcel delivered", "detail" to DETAIL, "button" to "Track parcel", "count" to "Tracked: 0",
+)
+
+/**
+ * Each example's parts after its "Example" heading, in order: the part's
+ * name in its test identifier, and its name as the node gives it.
+ */
+private val PARTS = mapOf(
+    "good-material" to NOTE,
+    "good-cupertino" to listOf("tile" to "Parcel delivered\n$DETAIL"),
+    "good-rich" to listOf("arrival" to "Arrives Tuesday"),
+    "bad-clamped" to NOTE,
+    "bad-one-line" to NOTE,
+    "bad-fixed-height" to NOTE,
+    "bad-fitted" to listOf("arrival" to "Arrives Tuesday"),
+    "bad-tile" to listOf("tile" to "Parcel delivered\n$DETAIL"),
+)
+
+private const val FONT_SCALE = "system font_scale"
+private val ANIMATION_SCALES = listOf(
+    "global transition_animation_scale", "global window_animation_scale", "global animator_duration_scale",
+)
+private val ACCESSIBILITY = listOf("secure enabled_accessibility_services", "secure accessibility_enabled")
+private val BASELINE = linkedMapOf(FONT_SCALE to "1.0") + ANIMATION_SCALES.associateWith { "1.0" }
+
+private fun diff(a: Int, b: Int) = maxOf(
+    kotlin.math.abs(((a shr 16) and 255) - ((b shr 16) and 255)),
+    kotlin.math.abs(((a shr 8) and 255) - ((b shr 8) and 255)),
+    kotlin.math.abs((a and 255) - (b and 255)),
+)
+
+/** A screenshot's pixels. [at] and [check] refuse what lies outside it. */
+internal class V05Shot(val width: Int, val height: Int, private val px: IntArray) {
+    init {
+        require(px.size == width * height) { "pixels ${px.size} for $width by $height" }
+    }
+
+    fun at(x: Int, y: Int): Int {
+        if (x < 0 || y < 0 || x >= width || y >= height) {
+            throw IndexOutOfBoundsException("pixel ($x, $y) is outside the $width by $height screenshot")
+        }
+        return px[y * width + x] and 0xFFFFFF
+    }
+
+    /** [r], checked to be non-empty and wholly inside the screenshot. */
+    fun check(r: Rect): Rect {
+        if (r.isEmpty || r.left < 0 || r.top < 0 || r.right > width || r.bottom > height) {
+            throw IndexOutOfBoundsException("$r is not inside the $width by $height screenshot")
+        }
+        return r
+    }
+}
+
+/** The ink of a text's rectangle: each run's height, top to bottom. */
+internal class V05Ink(val runs: List<Int>) {
+    val tallest get() = runs.maxOrNull() ?: 0
+    override fun toString() = "runs $runs"
+}
+
+/** The ink in [box] of [s]; see the header. */
+internal fun inkOf(s: V05Shot, box: Rect): V05Ink {
+    val r = s.check(box)
+    val counts = HashMap<Int, Int>()
+    for (y in r.top until r.bottom) for (x in r.left until r.right) counts.merge(s.at(x, y), 1, Int::plus)
+    val page = counts.maxByOrNull { it.value }!!.key
+    val rows = (r.top until r.bottom).filter { y -> (r.left until r.right).any { x -> diff(s.at(x, y), page) > 40 } }
+    val runs = mutableListOf<Int>()
+    var start = -1
+    var last = -1
+    for (y in rows) {
+        if (last >= 0 && y - last > 4) {
+            runs.add(last - start + 1)
+            start = y
+        }
+        if (start < 0) start = y
+        last = y
+    }
+    if (last >= 0) runs.add(last - start + 1)
+    return V05Ink(runs)
+}
+
+@RunWith(AndroidJUnit4::class)
+class V05TextScalingTest : TechniqueTest("V05") {
+    private fun open(slug: String) {
+        openExample(slug, By.desc(TITLES.getValue(slug)), settleMillis = 800)
+    }
+
+    private fun shell(command: String): String = device.executeShellCommand(command).trim()
+
+    private fun get(key: String) = shell("settings get $key")
+
+    /**
+     * Waits up to [millis] for [ok]. A lookup that misses (node() and
+     * revealed() throw an AssertionError) counts as not yet.
+     */
+    private fun waitFor(what: String, millis: Long = 8_000, ok: () -> Boolean) {
+        val end = System.currentTimeMillis() + millis
+        var miss: String? = null
+        while (System.currentTimeMillis() < end) {
+            try {
+                if (ok()) return
+                miss = null
+            } catch (e: AssertionError) {
+                miss = e.message
+            }
+            Thread.sleep(200)
+        }
+        throw AssertionError("timed out waiting for $what" + (miss?.let { ": $it" } ?: ""))
+    }
+
+    /** Sets [key] to [value] and checks that it reads so. */
+    private fun put(key: String, value: String) {
+        shell("settings put $key $value")
+        assertEquals("$key set", value, get(key))
+    }
+
+    /**
+     * Runs [body] from a checked baseline: the font scale and the three
+     * animation scales read and kept, each set to 1.0 and checked; the
+     * accessibility services read. Afterwards, however [body] ends, each is
+     * put back (deleted where it was not set) and checked, and the services
+     * checked unchanged; a failure to put back is added to the test's own
+     * failure, not lost.
+     */
+    private fun withBaseline(body: () -> Unit) {
+        val original = BASELINE.keys.associateWith { get(it) }
+        val services = ACCESSIBILITY.associateWith { get(it) }
+        Log.i(TAG, "android settings before: $original $services")
+        var failure: Throwable? = null
+        try {
+            for ((key, value) in BASELINE) put(key, value)
+            body()
+        } catch (t: Throwable) {
+            failure = t
+            throw t
+        } finally {
+            val back = try {
+                for ((key, value) in original) {
+                    if (value == "null") shell("settings delete $key") else shell("settings put $key $value")
+                }
+                for ((key, value) in original) assertEquals("$key put back", value, get(key))
+                for ((key, value) in services) assertEquals("$key unchanged", value, get(key))
+                null
+            } catch (e: AssertionError) {
+                e
+            }
+            Log.i(TAG, "android settings after: ${BASELINE.keys.associateWith { get(it) }}")
+            if (back != null) {
+                val f = failure
+                if (f == null) throw back else f.addSuppressed(back)
+            }
+        }
+    }
+
+    /** Sets the font scale to [value], checked on the setting itself. */
+    private fun fontScale(value: String) = put(FONT_SCALE, value)
+
+    // --- Screenshots and the witness -----------------------------------------
+
+    private fun shot(): V05Shot {
+        val bitmap: Bitmap = automation.takeScreenshot()
+        try {
+            val px = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(px, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            return V05Shot(bitmap.width, bitmap.height, px)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun boundsOf(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }
+
+    /** The screen's description line, outside the example. */
+    private fun description(): AccessibilityNodeInfo {
+        var found: AccessibilityNodeInfo? = null
+        waitFor("the description line") {
+            found = all().firstOrNull { Regex("^(Good|Bad) example for Text scaling\\.").containsMatchIn(it.name()) }
+            found != null
+        }
+        return found!!
+    }
+
+    /** The description's tallest run of ink now, once two readings 400 ms apart agree. */
+    private fun descriptionInk(): Int {
+        var before = -1
+        var now = -2
+        waitFor("the description to settle") {
+            before = now
+            Thread.sleep(400)
+            now = inkOf(shot(), boundsOf(description())).tallest
+            now == before && now > 0
+        }
+        return now
+    }
+
+    private val density get() = inst.targetContext.resources.displayMetrics.density
+
+    /**
+     * The description's ink [now] in ems of its 16 point font at 1.0 on this
+     * screen: a line's ink, ascender to descender, is about 1.2 ems at 1.0
+     * and 2 at 2.0 (16 to 28 on this platform's curve).
+     */
+    private fun ems(now: Int) = now / (16 * density)
+
+    /**
+     * Whether the description's ink [now] says [scale]: at 1.0, between 0.8
+     * and 1.4 ems and within 5% of [base], its ink when opened at 1.0; at
+     * 2.0, at least 1.5 times [base] and 1.6 ems.
+     */
+    private fun witnessSays(now: Int, base: Int, scale: Double): Boolean =
+        if (scale == 1.0) ems(now) in 0.8..1.4 && kotlin.math.abs(now - base) <= 0.05 * base
+        else now >= 1.5 * base && ems(now) >= 1.6
+
+    /** The witness that [scale] reached the screen; see the header. */
+    private fun witness(base: Int, scale: Double) {
+        var now = 0
+        waitFor("the description drawn at font scale $scale ($now against $base at 1.0)") {
+            now = descriptionInk()
+            witnessSays(now, base, scale)
+        }
+        Log.i(TAG, "android witness: description ink $now at $scale, $base at 1.0")
+    }
+
+    /** What the platform itself scales [sp] to at font scale [scale], over [sp]. */
+    private fun platformScale(sp: Float, scale: Float): Double {
+        val conf = Configuration(inst.targetContext.resources.configuration).apply { fontScale = scale }
+        val metrics = inst.targetContext.createConfigurationContext(conf).resources.displayMetrics
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics) / metrics.density / sp.toDouble()
+    }
+
+    /** The ink of the node [id] now, once two readings 400 ms apart agree. */
+    private fun ink(id: String): V05Ink {
+        var before: List<Int>? = null
+        var now: V05Ink? = null
+        waitFor("$id to settle, whole on the screen") {
+            before = now?.runs
+            Thread.sleep(400)
+            val s = shot()
+            val r = boundsOf(node(id))
+            if (r.top < 0 || r.bottom > s.height || r.isEmpty) {
+                // Partly below the view: scrolled into it, and read again.
+                // A rectangle outside the screenshot is never sampled.
+                all().firstOrNull { it.isScrollable }?.performAction(
+                    if (r.bottom > s.height) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                    else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
+                )
+                now = null
+                false
+            } else {
+                now = inkOf(s, r)
+                now!!.runs == before && now!!.runs.isNotEmpty()
+            }
+        }
+        return now!!
+    }
+
+    /** Opens [slug] at the baseline, 1.0, and returns the description's ink there. */
+    private fun openAtBaseline(slug: String): Int {
+        assertEquals("font scale", "1.0", get(FONT_SCALE))
+        open(slug)
+        return descriptionInk()
+    }
+
+    // --- The measure and the witness on their own ------------------------------
+
+    @Test
+    fun theSamplerRefusesWhatLiesOutsideTheScreenshot() {
+        val s = V05Shot(4, 3, IntArray(12) { 0xFFFFFF })
+        assertEquals(0xFFFFFF, s.at(3, 2))
+        for ((x, y) in listOf(4 to 0, -1 to 0, 0 to 3, 0 to -1, 4 to 2)) {
+            assertThrows("($x, $y)", IndexOutOfBoundsException::class.java) { s.at(x, y) }
+        }
+        for (r in listOf(Rect(0, 0, 5, 3), Rect(-1, 0, 2, 2), Rect(0, 0, 4, 4), Rect(1, 1, 1, 2))) {
+            assertThrows("$r", IndexOutOfBoundsException::class.java) { inkOf(s, r) }
+        }
+        // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
+        val px = IntArray(84) { 0xFFFFFF }
+        for (y in listOf(1, 2, 3, 9, 10, 11, 12)) px[y * 6 + 2] = 0
+        assertEquals(listOf(3, 4), inkOf(V05Shot(6, 14, px), Rect(0, 0, 6, 14)).runs)
+    }
+
+    @Test
+    fun theWitnessFailsForAScaleThatWasNotSet() = withBaseline {
+        val base = openAtBaseline("good-material")
+        val at1 = descriptionInk()
+        assertFalse("at 1.0 the witness does not say 2.0 ($at1, $base)", witnessSays(at1, base, 2.0))
+        fontScale("2.0")
+        witness(base, 2.0)
+        val at2 = descriptionInk()
+        assertFalse("at 2.0 the witness does not say 1.0", witnessSays(at2, base, 1.0))
+        // Nor with the ink at 2.0 taken as its own base: the ems alone fail.
+        assertFalse("at 2.0 the ems do not say 1.0 (${ems(at2)})", witnessSays(at2, at2, 1.0))
+        Log.i(TAG, "android witness ems: ${ems(at1)} at 1.0, ${ems(at2)} at 2.0")
+    }
+
+    // --- The tree ---------------------------------------------------------------
+
+    /** Each example's parts, in order, with their names, at 1.0 and at 2.0. */
+    @Test
+    fun eachExampleHasItsNodesAtBothScales() = withBaseline {
+        for ((slug, parts) in PARTS) {
+            for (scale in listOf("1.0", "2.0")) {
+                fontScale("1.0")
+                val base = openAtBaseline(slug)
+                if (scale == "2.0") {
+                    fontScale(scale)
+                    witness(base, 2.0)
+                }
+                if (scale == "1.0") {
+                    // At 1.0 every example is on the screen whole: its
+                    // parts in order, and no other. At 2.0 an example can
+                    // run below the screen, so each part is looked up,
+                    // scrolled to if need be.
+                    val ids = all().mapNotNull { it.viewIdResourceName }.filter { it.startsWith("v05-$slug-") }
+                    assertEquals("$slug: the parts in order", parts.map { "v05-$slug-${it.first}" }, ids)
+                }
+                for ((part, name) in parts) {
+                    assertEquals("$slug $part at $scale", name, node("v05-$slug-$part").name())
+                }
+            }
+        }
+    }
+
+    // --- Pixels: what each text grows by ----------------------------------------
+
+    /**
+     * Opens [slug] at 1.0, reads the ink of each of [ids], sets 2.0 while it
+     * is open (witnessed), reads them again, and gives each id's (ink at
+     * 1.0, ink at 2.0).
+     */
+    private fun grown(slug: String, ids: List<String>): Map<String, Pair<V05Ink, V05Ink>> {
+        fontScale("1.0")
+        val base = openAtBaseline(slug)
+        val at1 = ids.associateWith { ink(it) }
+        fontScale("2.0")
+        witness(base, 2.0)
+        val at2 = ids.associateWith { ink(it) }
+        val out = ids.associateWith { at1.getValue(it) to at2.getValue(it) }
+        for ((id, v) in out) Log.i(TAG, "android $slug $id: ${v.first} at 1.0, ${v.second} at 2.0")
+        return out
+    }
+
+    private fun ratio(v: Pair<V05Ink, V05Ink>) = v.second.tallest.toDouble() / v.first.tallest
+
+    @Test
+    fun goodMaterialEachTextGrowsAsThePlatformScalesIt() = withBaseline {
+        val g = grown("good-material", listOf("v05-good-material-title", "v05-good-material-detail"))
+        val title = g.getValue("v05-good-material-title")
+        val detail = g.getValue("v05-good-material-detail")
+        val t = platformScale(16f, 2f)
+        val d = platformScale(14f, 2f)
+        assertTrue("title ${ratio(title)} against the platform's $t", ratio(title) >= 0.92 * t)
+        assertTrue("detail ${ratio(detail)} against the platform's $d", ratio(detail) >= 0.92 * d)
+        assertTrue("the detail wraps: $detail", detail.second.runs.size >= 2)
+    }
+
+    @Test
+    fun goodCupertinoTheTileGrowsAndItsSubtitleWraps() = withBaseline {
+        val (at1, at2) = grown("good-cupertino", listOf("v05-good-cupertino-tile")).values.single()
+        val t = platformScale(17f, 2f)
+        assertTrue("title ${at2.tallest} / ${at1.tallest} against $t", at2.tallest.toDouble() / at1.tallest >= 0.92 * t)
+        assertEquals("one line each at 1.0", 2, at1.runs.size)
+        assertTrue("the subtitle wraps at 2.0: $at2", at2.runs.size >= 3)
+    }
+
+    @Test
+    fun goodRichGrowsAsThePlatformScalesItsLargerSpan() = withBaseline {
+        val v = grown("good-rich", listOf("v05-good-rich-arrival")).values.single()
+        val t = platformScale(22f, 2f)
+        assertTrue("${ratio(v)} against the platform's $t for 22", ratio(v) >= 0.92 * t)
+    }
+
+    @Test
+    fun badClampedEachTextStopsAt130Percent() = withBaseline {
+        val g = grown("bad-clamped", listOf("v05-bad-clamped-title", "v05-bad-clamped-detail"))
+        for ((id, v) in g) {
+            assertTrue("$id grew ${ratio(v)}: not past 1.4", ratio(v) <= 1.4)
+            assertTrue("$id grew ${ratio(v)}: to about 1.3", ratio(v) >= 1.2)
+        }
+    }
+
+    @Test
+    fun badFittedDoesNotGrow() = withBaseline {
+        val v = grown("bad-fitted", listOf("v05-bad-fitted-arrival")).values.single()
+        assertTrue("grew ${ratio(v)}: not past 1.15", ratio(v) <= 1.15)
+    }
+
+    /**
+     * The cut examples, each against its good counterpart through the same
+     * measure (the positive control): the counterpart's line wraps at 2.0,
+     * this one's is one run.
+     */
+    @Test
+    fun badOneLineTheDetailIsOneLineAt200Percent() = withBaseline {
+        val good = grown("good-material", listOf("v05-good-material-detail")).values.single()
+        assertTrue("good-material's detail wraps: ${good.second}", good.second.runs.size >= 2)
+        val bad = grown("bad-one-line", listOf("v05-bad-one-line-detail")).values.single()
+        assertEquals("one line at 1.0", 1, bad.first.runs.size)
+        assertEquals("one line at 2.0: ${bad.second}", 1, bad.second.runs.size)
+        assertTrue("drawn at the larger size", bad.second.tallest >= 0.95 * good.second.runs.first())
+    }
+
+    @Test
+    fun badFixedHeightTheDetailIsClippedAt200Percent() = withBaseline {
+        val good = grown("good-material", listOf("v05-good-material-detail")).values.single()
+        val bad = grown("bad-fixed-height", listOf("v05-bad-fixed-height-detail")).values.single()
+        assertEquals("one line at 1.0", 1, bad.first.runs.size)
+        assertEquals("one run at 2.0: ${bad.second}", 1, bad.second.runs.size)
+        assertTrue(
+            "clipped: ${bad.second.tallest} under a whole line's ${good.second.runs.first()}",
+            bad.second.tallest < 0.9 * good.second.runs.first(),
+        )
+        val box = boundsOf(node("v05-bad-fixed-height-detail")).height()
+        assertTrue("its box is 20 dp: $box", kotlin.math.abs(box - 20 * density) <= 2)
+    }
+
+    @Test
+    fun badTileTheSubtitleIsOneLineAt200Percent() = withBaseline {
+        val good = grown("good-cupertino", listOf("v05-good-cupertino-tile")).values.single()
+        assertTrue("good-cupertino wraps: ${good.second}", good.second.runs.size >= 3)
+        val bad = grown("bad-tile", listOf("v05-bad-tile-tile")).values.single()
+        assertEquals("title and subtitle, one line each at 2.0: ${bad.second}", 2, bad.second.runs.size)
+    }
+
+    // --- The button at 200% -----------------------------------------------------
+
+    @Test
+    fun theButtonCountsAt200Percent() = withBaseline {
+        for (slug in listOf("good-material", "bad-clamped")) {
+            fontScale("1.0")
+            val base = openAtBaseline(slug)
+            fontScale("2.0")
+            witness(base, 2.0)
+            assertEquals(0, count(slug))
+            assertTrue("click", node("v05-$slug-button").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            waitForCount(slug, 1)
+        }
+    }
+
+    /**
+     * L4. TalkBack focus on each part of each example in turn, five seconds
+     * each, at the baseline font scale 1.0, set and witnessed before the
+     * walk and put back after (withBaseline). The rows are in
+     * tool/techniques/v05_text_scaling.py.
+     */
+    @Test
+    fun talkBackWalk() {
+        assumeTalkBack()
+        withBaseline {
+            val walk: List<Pair<String, List<Stop>>> = PARTS.map { (slug, parts) ->
+                slug to parts.map { (part, _) -> Stop("v05-$slug-$part") { node("v05-$slug-$part") } }
+            }
+            var base = 0
+            talkBackWalk(walk, open = { slug ->
+                open(slug)
+                base = descriptionInk()
+                // The witness of 1.0: the font scale reads 1.0, and the
+                // description's ink holds still at what it is there.
+                assertEquals("font scale", "1.0", get(FONT_SCALE))
+                witness(base, 1.0)
+            }, dwellMillis = { 5_000 })
+        }
+    }
+}

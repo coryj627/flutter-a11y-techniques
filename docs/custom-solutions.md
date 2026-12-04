@@ -101,10 +101,11 @@ example is added without a decision.
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
+| [V05 Text scaling](#v05-text-scaling) | 3 | 0 | 0 | 3 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 148 | 51 | 13 | 84 |
+| All | 151 | 51 | 13 | 87 |
 
 ## C01 Button
 
@@ -530,6 +531,19 @@ Flagged: `good-cupertino`, `good-custom`.
 | `good-cupertino` | An `Actions` for Enter on the web round the `CupertinoButton` | `CupertinoButton` | Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-custom` | A button drawn by hand: `Semantics(button: true, label:, onTap:)`, with focus, keys, and a focus ring of its own | None for a drawn control | none | R1, R2, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | custom |
 | `good-field` | `TestId` round a `TextField` | `Semantics.identifier` | As `good-merged` | R1, R2, R3, R4: iOS Accessibility Identifier, Apple: accessibilityIdentifier, Project rule | borderline: As `good-merged`: the project's `TestId` round a framework widget. |
+
+## V05 Text scaling
+
+Nothing flagged. Each good example is a framework widget at its defaults,
+or with a documented parameter of its own: each `Text` reads the text
+scaler from `MediaQuery`, as its documentation says it does. Nothing with
+a role, a state, focus, keys, or an announcement is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `Text` at the theme's styles and a `FilledButton`, in a `Column`, at their defaults | `Text`, `FilledButton` | none | R1, R2, R3: iOS Dynamic Type, Android View Text Resizing and Reflow, Understanding 1.4.4 | not custom |
+| `good-cupertino` | Nothing built: a `CupertinoListTile` whose title and subtitle are `Text`s with their own `maxLines` | `CupertinoListTile` | The tile cuts its title and subtitle to one line by default ([FL-551](flutter-limitations.md#fl-551)); `Text.maxLines` raises the limit | R1, R3: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
+| `good-rich` | Nothing: `Text.rich` with a span of its own size | `Text.rich` | none | R1, R4: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
 
 ## V12 Detecting accessibility settings
 
