@@ -1,4 +1,4 @@
-== android runs (native and 320x640) at 10:03:48
+== android runs (native and 320x640) at 12:29:35
 == before
 size: Physical size: 1080x2424 
 density: Physical density: 420 

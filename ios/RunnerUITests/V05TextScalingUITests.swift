@@ -29,8 +29,15 @@
 // across gaps of at most 4 rows. The tallest run at a size over the same at
 // Large is what the text grew by, compared with what UIKit itself sizes
 // body text at between the two (the preferred body font's point size, read
-// in the test's own process, not the app's). The sampler throws on a pixel or a rectangle outside the
-// screenshot.
+// in the test's own process, not the app's). The sampler throws on a pixel
+// or a rectangle outside the screenshot.
+//
+// The tile at the largest size (tileWhole): its title's lines and its
+// subtitle's, told apart by their heights, each text whole by its lines'
+// ink widths added up against its width at Large. Its negative controls
+// are the real capture with the subtitle, or either text's last line, or
+// the lower half of that line, painted out, through the same check
+// (testGoodCupertinoTileAtTheLargestSizeIsWhole).
 import XCTest
 
 final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
@@ -218,38 +225,81 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
         abs(Int(a & 255) - Int(b & 255)))
   }
 
-  /// The ink of a text: each run's height in pixels, top to bottom.
+  /// The ink of a text: each run's height in pixels, top to bottom, its
+  /// first row in the screenshot, and its ink width, leftmost to rightmost
+  /// pixel.
   struct Ink: CustomStringConvertible {
     let runs: [Int]
+    var tops: [Int] = []
+    var widths: [Int] = []
     var tallest: Int { runs.max() ?? 0 }
-    var description: String { "runs \(runs)" }
+    var description: String { "runs \(runs), widths \(widths)" }
+  }
+
+  /// The commonest colour in `frame` (points) of `s`: the page.
+  static func page(_ s: Shot, _ frame: CGRect) throws -> UInt32 {
+    let (l, t, r, b) = try s.px(frame)
+    var counts: [UInt32: Int] = [:]
+    for y in t..<b { for x in l..<r { counts[try s.at(x, y), default: 0] += 1 } }
+    return counts.max { $0.value < $1.value }!.key
+  }
+
+  /// `s` with the screenshot rows `rows` inside `frame` painted the page's
+  /// colour: a line of ink there taken away, or the part of it in `rows`.
+  /// Throws if `rows` is not inside the frame.
+  static func erased(_ s: Shot, _ frame: CGRect, rows: Range<Int>) throws -> Shot {
+    let (l, t, r, b) = try s.px(frame)
+    guard rows.lowerBound >= t, rows.upperBound <= b, !rows.isEmpty else {
+      throw OutsideTheShot(description: "rows \(rows) are not inside \(frame)'s \(t)..<\(b)")
+    }
+    let page = try Self.page(s, frame)
+    var data = s.data
+    for y in rows {
+      for x in l..<r {
+        let o = (y * s.width + x) * 4
+        data[o] = UInt8((page >> 16) & 255)
+        data[o + 1] = UInt8((page >> 8) & 255)
+        data[o + 2] = UInt8(page & 255)
+      }
+    }
+    return Shot(width: s.width, height: s.height, data: data, scale: s.scale)
   }
 
   /// The ink in `frame` (points) of `s`; see the header.
   static func ink(_ s: Shot, _ frame: CGRect) throws -> Ink {
     let (l, t, r, b) = try s.px(frame)
-    var counts: [UInt32: Int] = [:]
-    for y in t..<b { for x in l..<r { counts[try s.at(x, y), default: 0] += 1 } }
-    let page = counts.max { $0.value < $1.value }!.key
-    var rows: [Int] = []
+    let page = try Self.page(s, frame)
+    // Each row with ink: its index, and its leftmost and rightmost ink pixel.
+    var rows: [(Int, Int, Int)] = []
     for y in t..<b {
+      var from = -1, to = -1
       for x in l..<r where channelDiff(try s.at(x, y), page) > 40 {
-        rows.append(y)
-        break
+        if from < 0 { from = x }
+        to = x
       }
+      if from >= 0 { rows.append((y, from, to)) }
     }
-    var runs: [Int] = []
-    var start = -1, last = -1
-    for y in rows {
+    var runs: [Int] = [], tops: [Int] = [], widths: [Int] = []
+    var start = -1, last = -1, left = Int.max, right = Int.min
+    func close() {
+      runs.append(last - start + 1)
+      tops.append(start)
+      widths.append(right - left + 1)
+    }
+    for (y, from, to) in rows {
       if last >= 0 && y - last > 4 {
-        runs.append(last - start + 1)
+        close()
         start = y
+        left = Int.max
+        right = Int.min
       }
       if start < 0 { start = y }
       last = y
+      left = min(left, from)
+      right = max(right, to)
     }
-    if last >= 0 { runs.append(last - start + 1) }
-    return Ink(runs: runs)
+    if last >= 0 { close() }
+    return Ink(runs: runs, tops: tops, widths: widths)
   }
 
   func testTheSamplerRefusesWhatLiesOutsideTheScreenshot() throws {
@@ -281,13 +331,30 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     // Two lines of ink, rows 1 to 3 and 9 to 12, in a white 6 by 14 box.
     var data = [UInt8](repeating: 255, count: 6 * 14 * 4)
     for y in [1, 2, 3, 9, 10, 11, 12] { for k in 0..<3 { data[(y * 6 + 2) * 4 + k] = 0 } }
-    let two = try Self.ink(Shot(width: 6, height: 14, data: data, scale: 1), CGRect(x: 0, y: 0, width: 6, height: 14))
+    let twoShot = Shot(width: 6, height: 14, data: data, scale: 1)
+    let box = CGRect(x: 0, y: 0, width: 6, height: 14)
+    let two = try Self.ink(twoShot, box)
     XCTAssertEqual(two.runs, [3, 4])
+    XCTAssertEqual(two.tops, [1, 9])
+    XCTAssertEqual(two.widths, [1, 1])
+    // Taking a line away, or the lower half of one, through the same
+    // measure; and rows outside the box are refused.
+    XCTAssertEqual(try Self.ink(Self.erased(twoShot, box, rows: 9..<13), box).runs, [3])
+    XCTAssertEqual(try Self.ink(Self.erased(twoShot, box, rows: 11..<13), box).runs, [3, 2])
+    XCTAssertThrowsError(try Self.erased(twoShot, box, rows: 12..<15))
+    XCTAssertThrowsError(try Self.erased(twoShot, box, rows: 3..<3))
   }
 
   /// The ink of `element` now, once two readings 400 ms apart agree; the
   /// element is scrolled into the screen first if it is not wholly on it.
   private func inkOf(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) -> Ink? {
+    settled(element, file: file, line: line)?.ink
+  }
+
+  /// The ink of `element` once settled (inkOf), with the screenshot and the
+  /// frame it was read from.
+  private func settled(_ element: XCUIElement, file: StaticString = #filePath,
+                       line: UInt = #line) -> (ink: Ink, shot: Shot, frame: CGRect)? {
     var before: [Int]? = nil
     let deadline = Date().addingTimeInterval(10)
     while Date() < deadline {
@@ -301,7 +368,7 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
       }
       do {
         let now = try Self.ink(s, frame)
-        if now.runs == before && !now.runs.isEmpty { return now }
+        if now.runs == before && !now.runs.isEmpty { return (now, s, frame) }
         before = now.runs
       } catch {
         XCTFail("\(error)", file: file, line: line)
@@ -433,6 +500,8 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     for (slug, parts) in [("good-material", ["title", "detail"]), ("good-cupertino", ["tile"]), ("good-rich", ["arrival"])] {
       for (part, v) in grown(slug, parts) {
         XCTAssertGreaterThanOrEqual(ratio(v), 0.92 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
+        // Above: Accessibility XL's 2.35, 21% past Accessibility Large's 1.94.
+        XCTAssertLessThanOrEqual(ratio(v), 1.08 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
       }
     }
     // The detail and the tile's subtitle wrap.
@@ -447,17 +516,116 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     // At the largest size the good examples' texts grow by UIKit's body
     // scale and none is a single line where it needs more.
     let want = Size.largest.bodyScale
-    for (slug, parts) in [("good-material", ["detail"]), ("good-cupertino", ["tile"]), ("good-rich", ["arrival"])] {
+    for (slug, parts) in [("good-material", ["detail"]), ("good-rich", ["arrival"])] {
       for (part, v) in grown(slug, parts, to: .largest) {
         XCTAssertGreaterThanOrEqual(ratio(v), 0.92 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
-        if slug == "good-cupertino" {
-          // The tile's title and subtitle have line limits of 10 and 20: six
-          // lines of ink in all leaves each at most five, half the title's
-          // limit or less (the spec, section 5, Decisions).
-          print("V05 ios good-cupertino tile at the largest size: \(v.1.runs.count) lines of ink")
-          XCTAssertLessThanOrEqual(v.1.runs.count, 6, "\(v)")
-        }
+        XCTAssertLessThanOrEqual(ratio(v), 1.08 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
       }
+    }
+  }
+
+  /// Whether the tile's ink `now`, at a size whose body scale is `scale`,
+  /// holds its title and its subtitle whole, against `large`, its ink at
+  /// Large (one line each: title, then subtitle). nil if whole; otherwise
+  /// what is wrong.
+  ///
+  /// Each line is told by its height: a title line is the title's line at
+  /// Large times `scale` within 6% (the title, "Parcel delivered", has no
+  /// descender, so each of its lines is as tall); a subtitle line 0.75 to
+  /// 1.05 times the subtitle's (a line without a descender is about 0.8).
+  /// The title's lines come first, then the subtitle's, at least one each,
+  /// and no other. Each text is whole when its lines' ink widths added up
+  /// are 0.88 to 1.12 times its width at Large times `scale`: a space lost
+  /// where a line wraps, and letter spacing the text scale does not scale,
+  /// each move it a few percent, where a last line lost takes a word or
+  /// more. A last line clipped is shorter than a line, and is no line.
+  static func tileWhole(_ now: Ink, large: Ink, scale: Double) -> String? {
+    guard large.runs.count == 2, large.widths.count == 2 else { return "not one line each at Large: \(large)" }
+    let title = Double(large.runs[0]) * scale, subtitle = Double(large.runs[1]) * scale
+    var kinds: [String] = []
+    for h in now.runs.map(Double.init) {
+      if abs(h - title) <= 0.06 * title {
+        kinds.append("title")
+      } else if (0.75 * subtitle...1.05 * subtitle).contains(h) {
+        kinds.append("subtitle")
+      } else {
+        return "a run \(Int(h)) high is neither a title line (\(Int(title))) nor a subtitle line (\(Int(subtitle))): \(now)"
+      }
+    }
+    let titles = kinds.prefix { $0 == "title" }.count
+    guard titles >= 1, kinds.count > titles, kinds.dropFirst(titles).allSatisfy({ $0 == "subtitle" }) else {
+      return "not title lines then subtitle lines: \(kinds), \(now)"
+    }
+    for (name, range, atLarge) in [("title", 0..<titles, large.widths[0]), ("subtitle", titles..<kinds.count, large.widths[1])] {
+      let width = range.map { now.widths[$0] }.reduce(0, +)
+      let r = Double(width) / (Double(atLarge) * scale)
+      if !(0.88...1.12).contains(r) {
+        return "the \(name)'s ink is \(width) wide, \(r) of \(atLarge) at Large times \(scale): \(now)"
+      }
+    }
+    return nil
+  }
+
+  func testGoodCupertinoTileAtTheLargestSizeIsWhole() throws {
+    // At the largest size the tile's title and subtitle are each whole,
+    // told apart by their lines' heights; each negative control is the
+    // real capture with a line, or the lower half of one, painted out, and
+    // fails the same check.
+    let scale = Size.largest.bodyScale
+    let base = baseAtLarge("good-cupertino")
+    guard let large = inkOf(id("good-cupertino", "tile")) else { return }
+    open("good-cupertino", at: .largest)
+    witness("good-cupertino", base: base, .largest)
+    guard let (now, shot, frame) = settled(id("good-cupertino", "tile")) else { return }
+    print("V05 ios good-cupertino tile: \(large) at Large, \(now) at the largest size")
+    let whole = Self.tileWhole(now, large: large, scale: scale)
+    XCTAssertNil(whole, "the tile at the largest size")
+    XCTAssertGreaterThanOrEqual(Double(now.tallest) / Double(large.tallest), 0.92 * scale, "\(now) against \(large)")
+    // The title's and subtitle's line limits are 10 and 20: six lines of
+    // ink in all leaves each at most five, half the title's limit or less
+    // (the spec, section 5, Decisions).
+    XCTAssertLessThanOrEqual(now.runs.count, 6, "\(now)")
+    guard whole == nil else { return }
+    let title = Double(large.runs[0]) * scale
+    let titles = now.runs.prefix { abs(Double($0) - title) <= 0.06 * title }.count
+    let line = { (i: Int) in now.tops[i]..<(now.tops[i] + now.runs[i]) }
+    let half = { (i: Int) in (now.tops[i] + now.runs[i] / 2)..<(now.tops[i] + now.runs[i]) }
+    let last = now.runs.count - 1
+    let controls: [(String, [Range<Int>])] = [
+      ("the subtitle taken away", (titles...last).map(line)),
+      ("the title's last line taken away", [line(titles - 1)]),
+      ("the title's last line clipped to its upper half", [half(titles - 1)]),
+      ("the subtitle's last line taken away", [line(last)]),
+      ("the subtitle's last line clipped to its upper half", [half(last)]),
+    ]
+    for (what, rows) in controls {
+      let cut = try rows.reduce(shot) { try Self.erased($0, frame, rows: $1) }
+      let ink = try Self.ink(cut, frame)
+      let why = Self.tileWhole(ink, large: large, scale: scale)
+      print("V05 ios tile control, \(what): \(ink): \(why ?? "passed")")
+      XCTAssertNotNil(why, "\(what) must fail the check: \(ink)")
+    }
+  }
+
+  /// The check on made-up inks: the real capture's runs (at Large [39, 34],
+  /// at the largest [119, 121, 85, 105, 84]) with widths that add up.
+  func testTheTileCheckRefusesALostOrClippedLine() {
+    let large = Ink(runs: [39, 34], tops: [0, 60], widths: [300, 500])
+    let s = 3.0
+    let whole = Ink(runs: [117, 117, 85, 102, 84], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])
+    XCTAssertNil(Self.tileWhole(whole, large: large, scale: s))
+    let cases: [(String, Ink)] = [
+      ("no subtitle", Ink(runs: [117, 117], tops: [0, 130], widths: [400, 500])),
+      ("the title's last line lost", Ink(runs: [117, 85, 102, 84], tops: [0, 260, 370, 490], widths: [400, 600, 600, 300])),
+      ("the subtitle's last line lost", Ink(runs: [117, 117, 85, 102], tops: [0, 130, 260, 370], widths: [400, 500, 600, 600])),
+      ("the subtitle's last line half", Ink(runs: [117, 117, 85, 102, 42], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])),
+      ("the title's last line at 80%", Ink(runs: [117, 94, 85, 102, 84], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])),
+      ("the subtitle first", Ink(runs: [85, 117, 117, 102, 84], tops: [0, 130, 260, 370, 490], widths: [600, 400, 500, 600, 300])),
+      ("not one line each at Large", whole),
+    ]
+    for (what, ink) in cases {
+      let base = what == "not one line each at Large" ? Ink(runs: [39], tops: [0], widths: [300]) : large
+      XCTAssertNotNil(Self.tileWhole(ink, large: base, scale: s), what)
     }
   }
 
