@@ -217,8 +217,42 @@ private fun f2(d: Double) = "%.2f".format(d)
 /** A screenshot's pixels as 0xRRGGBB. */
 private class V01Shot(val width: Int, val height: Int, private val px: IntArray) {
     constructor(b: Bitmap) : this(b.width, b.height, IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) })
-    fun at(x: Int, y: Int) = px[y * width + x] and 0xFFFFFF
+    /**
+     * The colour at ([x], [y]); it throws off the screenshot. An array read
+     * at a column past the right edge gives the next row's pixel, which
+     * would be measured as if it were the control's.
+     */
+    fun at(x: Int, y: Int): Int {
+        if (x < 0 || y < 0 || x >= width || y >= height) {
+            throw IndexOutOfBoundsException("pixel ($x, $y) is not on the $width by $height screenshot")
+        }
+        return px[y * width + x] and 0xFFFFFF
+    }
 }
+
+/**
+ * Checks that [r] (left and top in, right and bottom out) is not empty and
+ * is wholly on [s]: it throws otherwise, never clipped to what is on it (a
+ * region clipped to nothing would count nothing changed, and one clipped in
+ * part would measure less than it names). Returns [r].
+ */
+private fun onShot(s: V01Shot, r: Rect, what: String): Rect {
+    if (r.right <= r.left || r.bottom <= r.top) throw IndexOutOfBoundsException("$what $r: empty")
+    if (r.left < 0 || r.top < 0 || r.right > s.width || r.bottom > s.height) {
+        throw IndexOutOfBoundsException("$what $r: not wholly on the ${s.width} by ${s.height} screenshot")
+    }
+    return r
+}
+
+/** Two screenshots to compare pixel for pixel: the same size, or it throws. */
+private fun sameSize(a: V01Shot, b: V01Shot) {
+    if (a.width != b.width || a.height != b.height) {
+        throw IndexOutOfBoundsException("screenshots of different sizes: ${a.width} by ${a.height} and ${b.width} by ${b.height}")
+    }
+}
+
+/** [r] moved by ([dx], [dy]). */
+private fun moved(r: Rect, dx: Int, dy: Int) = Rect(r.left + dx, r.top + dy, r.right + dx, r.bottom + dy)
 
 /** What the text measure found. */
 private class V01Text(val colour: Int, val lowest: Double, val under: Int, val textPixels: Int, val core: Int) {
@@ -239,7 +273,8 @@ private class V01Text(val colour: Int, val lowest: Double, val under: Int, val t
 private fun textContrast(s: V01Shot, box: Rect): V01Text {
     val l = box.left; val r = box.right - 1; val t = box.top; val b = box.bottom - 1
     val above = t - 6; val below = b + 6
-    assertTrue("box off the screen: $box", above >= 0 && below < s.height && l >= 0 && r < s.width)
+    // The box and the rows 6 above and below it, all on the screenshot.
+    onShot(s, Rect(l, above, r + 1, below + 1), "the text box $box with the rows round it")
     val counts = LinkedHashMap<Int, Int>()
     var textPixels = 0
     for (x in l..r) {
@@ -285,6 +320,10 @@ private class V01Edge(val start: Int, val edge: Int, val end: Int) {
  * the first and against the last.
  */
 private fun edge(s: V01Shot, x0: Int, y0: Int, dx: Int, dy: Int, steps: Int): V01Edge {
+    if (steps < 1 || Math.abs(dx) + Math.abs(dy) != 1) throw IndexOutOfBoundsException("an edge walk of $steps steps by ($dx, $dy)")
+    // A straight walk: its first and last pixels on the screenshot, every one between is.
+    val x1 = x0 + dx * steps; val y1 = y0 + dy * steps
+    onShot(s, Rect(minOf(x0, x1), minOf(y0, y1), maxOf(x0, x1) + 1, maxOf(y0, y1) + 1), "the edge walk from ($x0, $y0)")
     val start = s.at(x0, y0)
     var e = start
     for (i in 1..steps) {
@@ -296,6 +335,7 @@ private fun edge(s: V01Shot, x0: Int, y0: Int, dx: Int, dy: Int, steps: Int): V0
 
 /** The pixels of [area] that are 3:1 or more against [against] (section 6, item 3; _marks). */
 private fun marks(s: V01Shot, area: Rect, against: Int): Int {
+    onShot(s, area, "the area searched for marks")
     var n = 0
     for (y in area.top until area.bottom) for (x in area.left until area.right) {
         if (ratio(s.at(x, y), against) >= 3) n++
@@ -305,6 +345,7 @@ private fun marks(s: V01Shot, area: Rect, against: Int): Int {
 
 /** The commonest colour of [r]. */
 private fun commonest(s: V01Shot, r: Rect): Int {
+    onShot(s, r, "the region whose commonest colour is taken")
     val counts = HashMap<Int, Int>()
     for (y in r.top until r.bottom) for (x in r.left until r.right) counts.merge(s.at(x, y), 1, Int::plus)
     var colour = 0; var most = -1
@@ -321,6 +362,7 @@ private fun commonest(s: V01Shot, r: Rect): Int {
  * edge, not a letter.
  */
 private fun pieces(s: V01Shot, region: Rect, bg: Int, gap: Int, threshold: Int = 12, lineOver: Int? = null): List<Rect> {
+    onShot(s, region, "the region searched for what is drawn")
     val w = region.width(); val h = region.height()
     val on = BooleanArray(w * h)
     for (y in 0 until h) for (x in 0 until w) on[y * w + x] = diff(s.at(region.left + x, region.top + y), bg) > threshold
@@ -411,23 +453,25 @@ private fun modeVerdict(dark: Boolean, setting: String, system: Boolean?, page: 
 
 /** How many pixels of [r] differ by more than 2 between [a] and [b]. */
 private fun changed(a: V01Shot, b: V01Shot, r: Rect): Int {
+    sameSize(a, b)
+    onShot(a, r, "the region compared")
     var n = 0
     for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(a.at(x, y), b.at(x, y)) > 2) n++
     return n
 }
 
-/** Whether ([x], [y]) is a pixel of [s]. */
-private fun inside(s: V01Shot, x: Int, y: Int) = x >= 0 && y >= 0 && x < s.width && y < s.height
-
 /**
  * How many pixels of [r] outside [except] differ by more than 2 between [a]
  * and [b], each pixel of [b] read [dx], [dy] away (where the control has
- * moved to in [b]). A pixel whose counterpart is off [b] is not counted.
+ * moved to in [b]). [r] must be wholly on [a], and moved, wholly on [b]:
+ * otherwise it throws, rather than leave out what is off a screenshot.
  */
 private fun changedOutside(a: V01Shot, b: V01Shot, r: Rect, except: Rect, dx: Int = 0, dy: Int = 0): Int {
+    onShot(a, r, "the region compared")
+    onShot(b, moved(r, dx, dy), "the region compared, where the control has moved to")
     var n = 0
     for (y in r.top until r.bottom) for (x in r.left until r.right) {
-        if (except.contains(x, y) || !inside(b, x + dx, y + dy)) continue
+        if (except.contains(x, y)) continue
         if (diff(a.at(x, y), b.at(x + dx, y + dy)) > 2) n++
     }
     return n
@@ -446,9 +490,12 @@ private fun changedOutside(a: V01Shot, b: V01Shot, r: Rect, except: Rect, dx: In
  * the lift did not remove.
  */
 private fun pressDrawn(rest: V01Shot, held: V01Shot, after: V01Shot, control: Rect, read: Rect, dx: Int = 0, dy: Int = 0): Int {
+    sameSize(rest, held)
+    onShot(held, control, "the control compared")
+    onShot(after, moved(control, dx, dy), "the control compared, where it has moved to")
     var n = 0
     for (y in control.top until control.bottom) for (x in control.left until control.right) {
-        if (read.contains(x, y) || !inside(after, x + dx, y + dy)) continue
+        if (read.contains(x, y)) continue
         val c = held.at(x, y)
         if (diff(c, rest.at(x, y)) > 2 && diff(c, after.at(x + dx, y + dy)) > 2) n++
     }
@@ -540,13 +587,16 @@ private fun stopOf(slug: String, focused: List<Pair<String?, String>>): String {
 
 /**
  * The witness that a field's placeholder or hint is shown: the field is
- * empty in the tree (Android says it shows its hint, or it has no text).
- * null when empty, otherwise what it holds: a field holding text shows no
+ * empty in the tree, its node's text empty. Flutter's bridge puts the
+ * field's value in the node's text (and its hint in the hint text) and
+ * never sets "showing hint text", so that flag is not taken as a witness: a
+ * node flagged as showing its hint while it holds text fails too. null when
+ * empty, otherwise what it holds: a field holding text shows no
  * placeholder, so measuring "the placeholder" there would measure the text.
  */
 private fun emptyFieldVerdict(showingHint: Boolean, text: CharSequence?): String? =
-    if (showingHint || text.isNullOrEmpty()) null
-    else "the field holds \"$text\" and does not show its hint: no placeholder is drawn"
+    if (text.isNullOrEmpty()) null
+    else "the field holds \"$text\"${if (showingHint) " (flagged as showing its hint)" else ""}: no placeholder is drawn"
 
 /** null when the tree's states [actual] (a control's identifier to checked or selected) are [expected]. */
 private fun stateVerdict(actual: Map<String, Boolean>, expected: Map<String, Boolean>): String? =
@@ -619,6 +669,7 @@ private fun colourMovedVerdict(before: Map<String, Int>, after: Map<String, Int>
  */
 private fun checkboxVerdict(s: V01Shot, interior: Rect, page: Int, edge: Int, checked: Boolean): String? {
     val c = commonest(s, interior)
+    onShot(s, interior, "the box's inside")
     var n = 0
     for (y in interior.top until interior.bottom) for (x in interior.left until interior.right) if (diff(s.at(x, y), c) <= 2) n++
     val all = interior.width() * interior.height()
@@ -844,7 +895,8 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             val next = bitmap()
             val a = V01Shot(last); val b = V01Shot(next)
             changed = 0
-            val r = Rect(region).apply { intersect(0, 0, b.width, b.height) }
+            sameSize(a, b)
+            val r = onShot(b, Rect(region), "the region waited on to settle")
             for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(a.at(x, y), b.at(x, y)) > 12) changed++
             last = next
             if (changed <= caret()) {
@@ -1169,10 +1221,12 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         onScreen(id, r)
         // What the text measure reads: the box and the rows 6 above and below it.
         val read = Rect(text.left, text.top - 6, text.right, text.bottom + 6)
-        val area = Rect(r.left - dp(4), r.top - dp(4), r.right + dp(4), r.bottom + dp(4)).apply {
-            union(read)
-            intersect(0, 0, device.displayWidth, device.displayHeight)
-        }
+        val area = Rect(r.left - dp(4), r.top - dp(4), r.right + dp(4), r.bottom + dp(4)).apply { union(read) }
+        // Wholly on the screen, or the press is not measured: not clipped.
+        assertTrue(
+            "$what: the area compared, the control 4 dp round and what its text measure reads, $area, " +
+                "is not wholly on the ${device.displayWidth} by ${device.displayHeight} screen",
+            area.left >= 0 && area.top >= 0 && area.right <= device.displayWidth && area.bottom <= device.displayHeight)
         val tries = if (drawn == null) 1 else PRESS_TRIES
         presses = 0
         var result: V01Press? = null
@@ -1263,6 +1317,86 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         assertEquals(4.54, ratio(0x767676, 0xFFFFFF), 0.01)
         assertEquals(3.03, ratio(0x949494, 0xFFFFFF), 0.01)
         assertEquals(1.0, ratio(0xFFFFFF, 0xFFFFFF), 0.0)
+    }
+
+    /**
+     * A made-up screenshot, 180 by 120, white, with a block of #767676
+     * (4.54:1) at 60 to 120 across and 45 to 72 down. Moved past each edge,
+     * every pixel read, text measure, edge walk, mark count, region search,
+     * and comparison throws, where an array read would have measured the
+     * next row; no region is clipped to what is on the screenshot.
+     */
+    @Test
+    fun pixelReadsOffTheScreenshotThrow() {
+        val w = 180; val h = 120
+        fun picture(changed: Boolean = false): V01Shot {
+            val p = IntArray(w * h) { 0xFFFFFF }
+            for (y in 45 until 72) for (x in 60 until 120) p[y * w + x] = 0x767676
+            if (changed) p[10 * w + 10] = 0
+            return V01Shot(w, h, p)
+        }
+        fun off(what: String, block: () -> Unit) {
+            try {
+                block()
+            } catch (e: IndexOutOfBoundsException) {
+                return
+            }
+            throw AssertionError("$what: read off the screenshot without throwing")
+        }
+        val s = picture()
+        val b = picture(changed = true)
+        val text = Rect(60, 45, 120, 72)
+        for ((x, y) in listOf(-1 to 10, w to 10, 10 to -1, 10 to h, w + 5 to 0)) off("pixel ($x, $y)") { s.at(x, y) }
+        assertEquals(4.54, textContrast(s, text).lowest, 0.01)
+        for ((name, box) in listOf(
+            "wholly past the right edge" to Rect(w + 60, 45, w + 120, 72),
+            "across the right edge" to Rect(w - 20, 45, w + 20, 72),
+            "past the left edge" to Rect(-40, 45, -1, 72),
+            "its row above off the top" to Rect(60, 3, 120, 30),
+            "its row below off the bottom" to Rect(60, 90, 120, h - 3),
+            "wholly below" to Rect(60, h + 45, 120, h + 72),
+            "empty" to Rect(60, 45, 60, 72),
+        )) off("text box $name") { textContrast(s, box) }
+        assertEquals(0xFFFFFF, edge(s, 30, 40, 0, 1, 10).edge)
+        for ((name, walk) in listOf(
+            "ends past the right" to listOf(w - 3, 50, 1, 0),
+            "starts past the right" to listOf(w + 2, 50, -1, 0),
+            "ends past the left" to listOf(3, 50, -1, 0),
+            "starts past the left" to listOf(-2, 50, 1, 0),
+            "ends past the top" to listOf(30, 3, 0, -1),
+            "starts past the top" to listOf(30, -2, 0, 1),
+            "ends past the bottom" to listOf(30, h - 3, 0, 1),
+            "starts past the bottom" to listOf(30, h + 2, 0, -1),
+        )) off("edge walk $name") { edge(s, walk[0], walk[1], walk[2], walk[3], 6) }
+        off("a walk of no steps") { edge(s, 30, 6, 0, 1, 0) }
+        off("a diagonal walk") { edge(s, 30, 6, 1, 1, 6) }
+        assertEquals(60 * 27, marks(s, text, 0xFFFFFF))
+        val whole = Rect(0, 0, w, h)
+        assertEquals(1, changed(s, b, whole))
+        for ((name, r) in listOf(
+            "right" to Rect(170, 10, w + 1, 20),
+            "left" to Rect(-1, 10, 5, 20),
+            "top" to Rect(10, -1, 20, 5),
+            "bottom" to Rect(10, 115, 20, h + 1),
+            "wholly below" to Rect(10, h + 10, 20, h + 20),
+            "empty" to Rect(10, 10, 20, 10),
+        )) {
+            off("marks $name") { marks(s, r, 0xFFFFFF) }
+            off("commonest $name") { commonest(s, r) }
+            off("pieces $name") { pieces(s, r, 0xFFFFFF, 3) }
+            off("changed $name") { changed(s, b, r) }
+            off("changedOutside $name") { changedOutside(s, b, r, Rect()) }
+            off("pressDrawn $name") { pressDrawn(s, b, s, r, Rect()) }
+            off("checkboxVerdict $name") { checkboxVerdict(s, r, 0xFFFFFF, 0x767676, true) }
+        }
+        // Where the control has moved to in the capture after: a region on
+        // the first screenshot but, moved, off the second throws, where the
+        // pixels off it were left out of the count before.
+        off("changedOutside moved off the right") { changedOutside(s, b, Rect(150, 10, 170, 20), Rect(), dx = 20) }
+        off("pressDrawn moved off the bottom") { pressDrawn(s, b, s, Rect(10, 100, 20, 110), Rect(), dy = 15) }
+        val small = V01Shot(w - 3, h, IntArray((w - 3) * h) { 0xFFFFFF })
+        off("two sizes") { changed(s, small, Rect(0, 0, 5, 5)) }
+        off("two sizes, the press") { pressDrawn(s, small, s, Rect(0, 0, 5, 5), Rect()) }
     }
 
     /**
@@ -1509,7 +1643,8 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         // The placeholder shown.
         assertEquals(null, emptyFieldVerdict(false, null))
         assertEquals(null, emptyFieldVerdict(false, ""))
-        assertEquals(null, emptyFieldVerdict(true, "Email"))
+        assertEquals(null, emptyFieldVerdict(true, ""))
+        assertTrue("a field flagged as showing its hint while it holds text must fail", emptyFieldVerdict(true, "Email") != null)
         assertTrue("a field holding text must fail", emptyFieldVerdict(false, "someone@example.com") != null)
     }
 
@@ -2013,6 +2148,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             val tile = bounds("v01-bad-colour-only-${v.lowercase()}")
             val page = s.at(tile.left + 1, tile.top + 1)
             assertTrue("$v: the tile's corner is the page (${hex(pagec)}), not ${hex(page)}", diff(page, pagec) <= 2)
+            onShot(s, tile, "$v's tile")
             var other = 0
             for (y in tile.top until tile.bottom) for (x in tile.left until tile.right) {
                 if (!box.contains(x, y) && diff(s.at(x, y), page) > 2) other++
