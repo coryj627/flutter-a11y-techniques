@@ -1,5 +1,5 @@
-# V05 Android tests, native, 2026-12-04 12:47: gradle exit 0
-BUILD SUCCESSFUL in 3m 1s
+# V05 Android tests, native, 2026-12-04 14:36: gradle exit 0
+BUILD SUCCESSFUL in 3m 5s
 ## badClampedEachTextStopsAt130Percent
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
@@ -54,6 +54,12 @@ android settings before: {system font_scale=1.0, global transition_animation_sca
 android screen: 1080x2424 px at density 2.625
 android witness: description runs [73, 72], widths [758, 625] at 2.0, runs [42], widths [829] at 1.0; drawn at 1.713457823567289, the platform's 1.75
 android good-cupertino v05-good-cupertino-tile: runs [34, 30], widths [293, 480] at 1.0, runs [58, 62, 48], widths [510, 681, 299] at 2.0
+android whole good-cupertino tile, line 1 taken away: title: ink 681 wide against 293 at one line times 1.7058823529411764..1.7058823529411764; subtitle: ink 299 wide against 480 at one line times 2.0..2.0 (runs [62, 48], widths [681, 299])
+android whole good-cupertino tile, line 1 cut to its upper half: title: ink 1191 wide against 293 at one line times 1.7058823529411764..1.7058823529411764; subtitle: ink 299 wide against 480 at one line times 2.0..2.0 (runs [29, 62, 48], widths [510, 681, 299])
+android whole good-cupertino tile, line 2 taken away: subtitle: ink 299 wide against 480 at one line times 2.0..2.0 (runs [58, 48], widths [510, 299])
+android whole good-cupertino tile, line 2 cut to its upper half: title: ink 1191 wide against 293 at one line times 1.7058823529411764..1.7058823529411764; subtitle: ink 299 wide against 480 at one line times 2.0..2.0 (runs [58, 31, 48], widths [510, 681, 299])
+android whole good-cupertino tile, line 3 taken away: subtitle: ink 681 wide against 480 at one line times 2.0..2.0 (runs [58, 62], widths [510, 681])
+android whole good-cupertino tile, line 3 cut to its upper half: title: ink 1191 wide against 293 at one line times 1.7058823529411764..1.7058823529411764; subtitle: ink 284 wide against 480 at one line times 2.0..2.0 (runs [58, 62, 24], widths [510, 681, 284])
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## goodMaterialEachTextGrowsAsThePlatformScalesIt
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
@@ -61,12 +67,20 @@ android screen: 1080x2424 px at density 2.625
 android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
 android good-material v05-good-material-title: runs [32], widths [301] at 1.0, runs [57], widths [523] at 2.0
 android good-material v05-good-material-detail: runs [36], widths [630] at 1.0, runs [68, 53], widths [783, 340] at 2.0
+android whole good-material title, line 1 taken away: 0 runs for 1 parts: runs [], widths []
+android whole good-material title, line 1 cut to its upper half: title: a line 29 high against 32 at one line times 1.75..1.75 (at least 36.4) (runs [29], widths [523])
+android whole good-material detail, line 1 taken away: detail: ink 340 wide against 630 at one line times 1.8571428571428572..1.8571428571428572 (runs [53], widths [340])
+android whole good-material detail, line 1 cut to its upper half: detail: a line 34 high against 36 at one line times 1.8571428571428572..1.8571428571428572 (at least 43.45714285714286) (runs [34, 53], widths [783, 340])
+android whole good-material detail, line 2 taken away: detail: ink 783 wide against 630 at one line times 1.8571428571428572..1.8571428571428572 (runs [68], widths [783])
+android whole good-material detail, line 2 cut to its upper half: detail: a line 27 high against 36 at one line times 1.8571428571428572..1.8571428571428572 (at least 43.45714285714286) (runs [68, 27], widths [783, 323])
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## goodRichGrowsAsThePlatformScalesItsLargerSpan
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
 android witness: description runs [73, 72], widths [758, 747] at 2.0, runs [42], widths [900] at 1.0; drawn at 1.7183140397744139, the platform's 1.75
 android good-rich v05-good-rich-arrival: runs [56], widths [350] at 1.0, runs [90], widths [585] at 2.0
+android whole good-rich arrival, line 1 taken away: 0 runs for 1 parts: runs [], widths []
+android whole good-rich arrival, line 1 cut to its upper half: arrival: a line 45 high against 56 at one line times 1.5909090909090908..1.8571428571428572 (at least 57.909090909090914) (runs [45], widths [575])
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## talkBackWalk
 ## theButtonCountsAt200Percent
@@ -76,6 +90,7 @@ android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42],
 android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## theSamplerRefusesWhatLiesOutsideTheScreenshot
+## theWholeCheckRefusesALostOrCutLine
 ## theWitnessFailsForAScaleThatWasNotSet
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625

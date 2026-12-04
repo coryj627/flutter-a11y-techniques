@@ -32,12 +32,15 @@
 // in the test's own process, not the app's). The sampler throws on a pixel
 // or a rectangle outside the screenshot.
 //
-// The tile at the largest size (tileWhole): its title's lines and its
-// subtitle's, told apart by their heights, each text whole by its lines'
-// ink widths added up against its width at Large. Its negative controls
-// are the real capture with the subtitle, or either text's last line, or
-// the lower half of that line, painted out, through the same check
-// (testGoodCupertinoTileAtTheLargestSizeIsWhole).
+// Whole: each good example's every text at Accessibility Large and at the
+// largest size is checked whole (whole): its runs split among its parts
+// (a text, or a tile's title and subtitle), each part's lines' ink widths
+// added up against its width at Large times the scale, each line's height
+// a line's. Its negative controls are the real capture with each line in
+// turn, or its lower half, painted out, through the same check
+// (goodExamplesGrowAndAreWhole). An element's frame is cut to the
+// scrolling view's, so a text that meets the view's edge is dragged into
+// it before it is read (settled).
 import XCTest
 
 final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
@@ -361,8 +364,21 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
       usleep(400_000)
       let s = shot()
       let frame = element.frame
-      if frame.maxY * s.scale > CGFloat(s.height) || frame.minY < 0 {
-        app.swipeUp()
+      // An element's frame is cut to the scrolling view's (Flutter gives a
+      // node the part of its rectangle inside its scrollable's): a text
+      // that runs past the view's edge reports only the part inside it,
+      // and its ink would be short. One that meets the view's top or bottom
+      // edge, or is partly outside the screenshot, is dragged a quarter of
+      // the screen and read again.
+      let view = app.scrollViews.firstMatch
+      let port = view.exists ? view.frame : app.windows.firstMatch.frame
+      let below = frame.maxY * s.scale > CGFloat(s.height) || frame.maxY >= port.maxY - 1
+      let above = frame.minY < 0 || (frame.minY <= port.minY + 1 && port.minY > 0)
+      if frame.isEmpty || below || above {
+        print("V05 ios \(element.identifier): frame \(frame) against the view's \(port); dragged")
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below || frame.isEmpty ? 0.6 : 0.35))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below || frame.isEmpty ? 0.35 : 0.6))
+        from.press(forDuration: 0.05, thenDragTo: to)
         before = nil
         continue
       }
@@ -476,6 +492,10 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
 
   /// The ink of each part of `slug` at Large and at `size`, each opened
   /// afresh and witnessed.
+  /// The screenshot and frame of each part's last capture by grown, by
+  /// "slug part", for whole's controls.
+  private var captures: [String: (Shot, CGRect)] = [:]
+
   private func grown(_ slug: String, _ parts: [String], to size: Size = .accessibilityLarge,
                      file: StaticString = #filePath, line: UInt = #line) -> [String: (Ink, Ink)] {
     let base = baseAtLarge(slug, file: file, line: line)
@@ -485,9 +505,10 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     witness(slug, base: base, size, file: file, line: line)
     var out: [String: (Ink, Ink)] = [:]
     for p in parts {
-      guard let a = at1[p], let b = inkOf(id(slug, p), file: file, line: line) else { continue }
-      out[p] = (a, b)
-      print("V05 ios \(slug) \(p): \(a) at Large, \(b) at \(size)")
+      guard let a = at1[p], let b = settled(id(slug, p), file: file, line: line) else { continue }
+      out[p] = (a, b.ink)
+      captures["\(slug) \(p)"] = (b.shot, b.frame)
+      print("V05 ios \(slug) \(p): \(a) at Large, \(b.ink) at \(size)")
     }
     XCTAssertEqual(out.count, parts.count, "\(slug): every part measured", file: file, line: line)
     return out
@@ -495,138 +516,156 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
 
   private func ratio(_ v: (Ink, Ink)) -> Double { Double(v.1.tallest) / Double(v.0.tallest) }
 
-  func testGoodExamplesGrowAsUIKitScalesBodyText() {
-    let want = Size.accessibilityLarge.bodyScale
+  func testGoodExamplesGrowAsUIKitScalesBodyText() throws {
+    try goodExamplesGrowAndAreWhole(at: .accessibilityLarge)
+  }
+
+  func testGoodExamplesAtTheLargestSizeAreWhole() throws {
+    try goodExamplesGrowAndAreWhole(at: .largest)
+  }
+
+  /// At `size`, each good example's every text grows by UIKit's body scale
+  /// and is whole (whole), with every line painted out in turn, or its
+  /// lower half, as negative controls; the detail and the tile's subtitle
+  /// wrap, and the tile is six lines of ink or fewer.
+  private func goodExamplesGrowAndAreWhole(at size: Size) throws {
+    let want = size.bodyScale
     for (slug, parts) in [("good-material", ["title", "detail"]), ("good-cupertino", ["tile"]), ("good-rich", ["arrival"])] {
-      for (part, v) in grown(slug, parts) {
+      for (part, v) in grown(slug, parts, to: size).sorted(by: { $0.key < $1.key }) {
         XCTAssertGreaterThanOrEqual(ratio(v), 0.92 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
-        // Above: Accessibility XL's 2.35, 21% past Accessibility Large's 1.94.
+        // Above: the next size up, 21% past Accessibility Large, 13% past
+        // Accessibility XXL at the largest.
         XCTAssertLessThanOrEqual(ratio(v), 1.08 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
+        let (large, now) = v
+        let what = "\(slug) \(part) at \(size)"
+        let wholeParts: [Part]
+        switch part {
+        case "tile":
+          XCTAssertEqual(large.runs.count, 2, "one line each at Large: \(large)")
+          guard large.runs.count == 2 else { continue }
+          XCTAssertGreaterThanOrEqual(now.runs.count, 3, "the subtitle wraps: \(now)")
+          // The title's and subtitle's line limits are 10 and 20: six
+          // lines of ink in all leaves each at most five, half the title's
+          // limit or less (the spec, section 5, Decisions).
+          XCTAssertLessThanOrEqual(now.runs.count, 6, "\(now)")
+          wholeParts = [Part(name: "title", h0: large.runs[0], w0: large.widths[0], scale: want),
+                        Part(name: "subtitle", h0: large.runs[1], w0: large.widths[1], scale: want)]
+        case "arrival":
+          // A line of the smaller span alone is about half the line's
+          // height: any line may be that low, but the last, which holds
+          // the larger.
+          XCTAssertEqual(large.runs.count, 1, "one line at Large: \(large)")
+          guard large.runs.count == 1 else { continue }
+          wholeParts = [Part(name: part, h0: large.runs[0], w0: large.widths[0], scale: want, minLine: 0.4, lastMin: 0.65)]
+        default:
+          if part == "detail" { XCTAssertGreaterThanOrEqual(now.runs.count, 2, "the detail wraps: \(now)") }
+          XCTAssertEqual(large.runs.count, 1, "one line at Large: \(large)")
+          guard large.runs.count == 1 else { continue }
+          wholeParts = [Part(name: part, h0: large.runs[0], w0: large.widths[0], scale: want)]
+        }
+        guard let (shot, frame) = captures["\(slug) \(part)"] else { XCTFail("\(what): no capture"); continue }
+        try assertWholeAndControls(what, now, shot, frame, wholeParts)
       }
-    }
-    // The detail and the tile's subtitle wrap.
-    let detail = grown("good-material", ["detail"])["detail"]!
-    XCTAssertGreaterThanOrEqual(detail.1.runs.count, 2, "\(detail)")
-    let tile = grown("good-cupertino", ["tile"])["tile"]!
-    XCTAssertEqual(tile.0.runs.count, 2, "one line each at Large: \(tile)")
-    XCTAssertGreaterThanOrEqual(tile.1.runs.count, 3, "\(tile)")
-  }
-
-  func testGoodExamplesAtTheLargestSizeAreWhole() {
-    // At the largest size the good examples' texts grow by UIKit's body
-    // scale and none is a single line where it needs more.
-    let want = Size.largest.bodyScale
-    for (slug, parts) in [("good-material", ["detail"]), ("good-rich", ["arrival"])] {
-      for (part, v) in grown(slug, parts, to: .largest) {
-        XCTAssertGreaterThanOrEqual(ratio(v), 0.92 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
-        XCTAssertLessThanOrEqual(ratio(v), 1.08 * want, "\(slug) \(part): \(v) against UIKit's \(want)")
-      }
-    }
-  }
-
-  /// Whether the tile's ink `now`, at a size whose body scale is `scale`,
-  /// holds its title and its subtitle whole, against `large`, its ink at
-  /// Large (one line each: title, then subtitle). nil if whole; otherwise
-  /// what is wrong.
-  ///
-  /// Each line is told by its height: a title line is the title's line at
-  /// Large times `scale` within 6% (the title, "Parcel delivered", has no
-  /// descender, so each of its lines is as tall); a subtitle line 0.75 to
-  /// 1.05 times the subtitle's (a line without a descender is about 0.8).
-  /// The title's lines come first, then the subtitle's, at least one each,
-  /// and no other. Each text is whole when its lines' ink widths added up
-  /// are 0.88 to 1.12 times its width at Large times `scale`: a space lost
-  /// where a line wraps, and letter spacing the text scale does not scale,
-  /// each move it a few percent, where a last line lost takes a word or
-  /// more. A last line clipped is shorter than a line, and is no line.
-  static func tileWhole(_ now: Ink, large: Ink, scale: Double) -> String? {
-    guard large.runs.count == 2, large.widths.count == 2 else { return "not one line each at Large: \(large)" }
-    let title = Double(large.runs[0]) * scale, subtitle = Double(large.runs[1]) * scale
-    var kinds: [String] = []
-    for h in now.runs.map(Double.init) {
-      if abs(h - title) <= 0.06 * title {
-        kinds.append("title")
-      } else if (0.75 * subtitle...1.05 * subtitle).contains(h) {
-        kinds.append("subtitle")
-      } else {
-        return "a run \(Int(h)) high is neither a title line (\(Int(title))) nor a subtitle line (\(Int(subtitle))): \(now)"
-      }
-    }
-    let titles = kinds.prefix { $0 == "title" }.count
-    guard titles >= 1, kinds.count > titles, kinds.dropFirst(titles).allSatisfy({ $0 == "subtitle" }) else {
-      return "not title lines then subtitle lines: \(kinds), \(now)"
-    }
-    for (name, range, atLarge) in [("title", 0..<titles, large.widths[0]), ("subtitle", titles..<kinds.count, large.widths[1])] {
-      let width = range.map { now.widths[$0] }.reduce(0, +)
-      let r = Double(width) / (Double(atLarge) * scale)
-      if !(0.88...1.12).contains(r) {
-        return "the \(name)'s ink is \(width) wide, \(r) of \(atLarge) at Large times \(scale): \(now)"
-      }
-    }
-    return nil
-  }
-
-  func testGoodCupertinoTileAtTheLargestSizeIsWhole() throws {
-    // At the largest size the tile's title and subtitle are each whole,
-    // told apart by their lines' heights; each negative control is the
-    // real capture with a line, or the lower half of one, painted out, and
-    // fails the same check.
-    let scale = Size.largest.bodyScale
-    let base = baseAtLarge("good-cupertino")
-    guard let large = inkOf(id("good-cupertino", "tile")) else { return }
-    open("good-cupertino", at: .largest)
-    witness("good-cupertino", base: base, .largest)
-    guard let (now, shot, frame) = settled(id("good-cupertino", "tile")) else { return }
-    print("V05 ios good-cupertino tile: \(large) at Large, \(now) at the largest size")
-    let whole = Self.tileWhole(now, large: large, scale: scale)
-    XCTAssertNil(whole, "the tile at the largest size")
-    XCTAssertGreaterThanOrEqual(Double(now.tallest) / Double(large.tallest), 0.92 * scale, "\(now) against \(large)")
-    // The title's and subtitle's line limits are 10 and 20: six lines of
-    // ink in all leaves each at most five, half the title's limit or less
-    // (the spec, section 5, Decisions).
-    XCTAssertLessThanOrEqual(now.runs.count, 6, "\(now)")
-    guard whole == nil else { return }
-    let title = Double(large.runs[0]) * scale
-    let titles = now.runs.prefix { abs(Double($0) - title) <= 0.06 * title }.count
-    let line = { (i: Int) in now.tops[i]..<(now.tops[i] + now.runs[i]) }
-    let half = { (i: Int) in (now.tops[i] + now.runs[i] / 2)..<(now.tops[i] + now.runs[i]) }
-    let last = now.runs.count - 1
-    let controls: [(String, [Range<Int>])] = [
-      ("the subtitle taken away", (titles...last).map(line)),
-      ("the title's last line taken away", [line(titles - 1)]),
-      ("the title's last line clipped to its upper half", [half(titles - 1)]),
-      ("the subtitle's last line taken away", [line(last)]),
-      ("the subtitle's last line clipped to its upper half", [half(last)]),
-    ]
-    for (what, rows) in controls {
-      let cut = try rows.reduce(shot) { try Self.erased($0, frame, rows: $1) }
-      let ink = try Self.ink(cut, frame)
-      let why = Self.tileWhole(ink, large: large, scale: scale)
-      print("V05 ios tile control, \(what): \(ink): \(why ?? "passed")")
-      XCTAssertNotNil(why, "\(what) must fail the check: \(ink)")
     }
   }
 
-  /// The check on made-up inks: the real capture's runs (at Large [39, 34],
-  /// at the largest [119, 121, 85, 105, 84]) with widths that add up.
-  func testTheTileCheckRefusesALostOrClippedLine() {
-    let large = Ink(runs: [39, 34], tops: [0, 60], widths: [300, 500])
-    let s = 3.0
+  /// A text, or a tile's title or subtitle, to be found whole: its tallest
+  /// run `h0` and its ink width `w0` where it is one line, the scale it is
+  /// drawn at now, and how low a line of it may be, a part of `h0` times
+  /// the scale: `minLine`, and `lastMin` for its last line.
+  struct Part {
+    let name: String
+    let h0: Int
+    let w0: Int
+    let scale: Double
+    var minLine = 0.65
+    var lastMin = 0.65
+  }
+
+  /// Whether `now` holds each of `parts` whole, in order: the runs split
+  /// among the parts, one run or more each, so that each part's widths add
+  /// up to 0.88 to 1.1 times its w0 times its scale (a space lost where a
+  /// line wraps, and letter spacing the text scale does not scale, each
+  /// move it a few percent), and each of its runs is at least minLine (its
+  /// last lastMin) and at most 1.15 times its h0 times its scale. A line
+  /// lost takes its width with it (a word or more, an eighth of the text or
+  /// more here); a line cut takes its height (the lowest whole line here,
+  /// one without a descender, is about 0.8 of h0; good-rich's line of its
+  /// smaller span alone about 0.5). nil if some split holds, else what the
+  /// last split tried lacked. The web's whole() and Android's are the same.
+  static func whole(_ now: Ink, _ parts: [Part]) -> String? {
+    let n = now.runs.count
+    var splits: [[Range<Int>]] = []
+    func split(_ from: Int, _ i: Int, _ acc: [Range<Int>]) {
+      if i == parts.count - 1 {
+        if from < n { splits.append(acc + [from..<n]) }
+        return
+      }
+      if from + 1 < n { for to in (from + 1)..<n { split(to, i + 1, acc + [from..<to]) } }
+    }
+    split(0, 0, [])
+    if splits.isEmpty { return "\(n) runs for \(parts.count) parts: \(now)" }
+    var why = ""
+    for groups in splits {
+      var wrong: [String] = []
+      for (i, g) in groups.enumerated() {
+        let p = parts[i]
+        let width = g.map { now.widths[$0] }.reduce(0, +)
+        if Double(width) < 0.88 * p.scale * Double(p.w0) || Double(width) > 1.1 * p.scale * Double(p.w0) {
+          wrong.append("\(p.name): ink \(width) wide against \(p.w0) at one line times \(p.scale)")
+          continue
+        }
+        for k in g {
+          let least = (k == g.upperBound - 1 ? p.lastMin : p.minLine) * p.scale * Double(p.h0)
+          if Double(now.runs[k]) < least || Double(now.runs[k]) > 1.15 * p.scale * Double(p.h0) {
+            wrong.append("\(p.name): a line \(now.runs[k]) high against \(p.h0) at one line times \(p.scale) (at least \(least))")
+            break
+          }
+        }
+      }
+      if wrong.isEmpty { return nil }
+      why = wrong.joined(separator: "; ") + " (\(now))"
+    }
+    return why
+  }
+
+  /// Asserts `now` whole for `parts`, and, as its negative controls, not
+  /// whole with each of its lines in turn painted out, or its lower half
+  /// painted out, in the same screenshot, through the same measure.
+  private func assertWholeAndControls(_ what: String, _ now: Ink, _ shot: Shot, _ frame: CGRect, _ parts: [Part]) throws {
+    let why = Self.whole(now, parts)
+    XCTAssertNil(why, "\(what): whole")
+    print("V05 ios whole \(what): \(now): \(why ?? "whole")")
+    for i in now.runs.indices {
+      let top = now.tops[i], h = now.runs[i]
+      for (how, from) in [("taken away", top), ("cut to its upper half", top + (h + 1) / 2)] {
+        let cut = try Self.ink(Self.erased(shot, frame, rows: from..<(top + h)), frame)
+        let why = Self.whole(cut, parts)
+        print("V05 ios whole \(what), line \(i + 1) \(how): \(why ?? "passed")")
+        XCTAssertNotNil(why, "\(what), line \(i + 1) \(how), must not be whole: \(cut)")
+      }
+    }
+  }
+
+  /// The check on made-up inks: the tile's runs at Large [39, 34] and at
+  /// the largest [119, 121, 85, 105, 84], with widths that add up.
+  func testTheWholeCheckRefusesALostOrCutLine() {
+    let parts = [Part(name: "title", h0: 39, w0: 300, scale: 3), Part(name: "subtitle", h0: 34, w0: 500, scale: 3)]
     let whole = Ink(runs: [117, 117, 85, 102, 84], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])
-    XCTAssertNil(Self.tileWhole(whole, large: large, scale: s))
+    XCTAssertNil(Self.whole(whole, parts))
     let cases: [(String, Ink)] = [
       ("no subtitle", Ink(runs: [117, 117], tops: [0, 130], widths: [400, 500])),
       ("the title's last line lost", Ink(runs: [117, 85, 102, 84], tops: [0, 260, 370, 490], widths: [400, 600, 600, 300])),
       ("the subtitle's last line lost", Ink(runs: [117, 117, 85, 102], tops: [0, 130, 260, 370], widths: [400, 500, 600, 600])),
+      ("the subtitle's first line lost", Ink(runs: [117, 117, 102, 84], tops: [0, 130, 370, 490], widths: [400, 500, 600, 300])),
       ("the subtitle's last line half", Ink(runs: [117, 117, 85, 102, 42], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])),
-      ("the title's last line at 80%", Ink(runs: [117, 94, 85, 102, 84], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])),
-      ("the subtitle first", Ink(runs: [85, 117, 117, 102, 84], tops: [0, 130, 260, 370, 490], widths: [600, 400, 500, 600, 300])),
-      ("not one line each at Large", whole),
+      ("the title's last line half", Ink(runs: [117, 58, 85, 102, 84], tops: [0, 130, 260, 370, 490], widths: [400, 500, 600, 600, 300])),
     ]
-    for (what, ink) in cases {
-      let base = what == "not one line each at Large" ? Ink(runs: [39], tops: [0], widths: [300]) : large
-      XCTAssertNotNil(Self.tileWhole(ink, large: base, scale: s), what)
-    }
+    for (what, ink) in cases { XCTAssertNotNil(Self.whole(ink, parts), what) }
+    // good-material's capture at the largest size in the first review's run:
+    // two lines of three, the third outside the frame read.
+    let detail = [Part(name: "detail", h0: 39, w0: 762, scale: 53.0 / 17)]
+    XCTAssertNotNil(Self.whole(Ink(runs: [99, 122], tops: [0, 150], widths: [763, 773]), detail))
   }
 
   func testBadClampedStopsAt130Percent() {
