@@ -1,0 +1,118 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420; TalkBack versionName=17.0.0.889642762
+==== o1 tree
+                   | android.view.View | "Before o1" x=42..1038 text="" desc="Before o1" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "١ اختر" x=958..1038 text="" desc="١ اختر" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "٢ ادفع" x=510..591 text="" desc="٢ ادفع" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "٣ استلم" x=42..143 text="" desc="٣ استلم" textLocale=- descLocale=[ar]@0..7 focusable=true
+                     | android.widget.Button | "السابق" x=870..1038 text="" desc="السابق" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "التالي" x=42..210 text="" desc="التالي" textLocale=- descLocale=[ar]@0..6 focusable=true
+                  o1-after | android.view.View | "After o1: " x=42..1038 text="" desc="After o1: " textLocale=- descLocale=[ar]@0..10 focusable=true
+o1 tree order: Before o1 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o1: 
+o1 Tab stops: (android.widget.FrameLayout no name) -> Back -> السابق -> التالي -> Back
+o1 Shift+Tab stops: (none) -> (none) -> Back -> التالي -> السابق
+==== o2 tree
+                   | android.view.View | "Before o2" x=42..1038 text="" desc="Before o2" textLocale=- descLocale=[en]@0..9 focusable=true
+                   | android.view.View | "٣ استلم" x=42..143 text="" desc="٣ استلم" textLocale=- descLocale=[en]@0..7 focusable=true
+                   | android.view.View | "٢ ادفع" x=510..591 text="" desc="٢ ادفع" textLocale=- descLocale=[en]@0..6 focusable=true
+                   | android.view.View | "١ اختر" x=958..1038 text="" desc="١ اختر" textLocale=- descLocale=[en]@0..6 focusable=true
+                   | android.widget.Button | "التالي" x=42..210 text="" desc="التالي" textLocale=- descLocale=[en]@0..6 focusable=true
+                   | android.widget.Button | "السابق" x=870..1038 text="" desc="السابق" textLocale=- descLocale=[en]@0..6 focusable=true
+                  o2-after | android.view.View | "After o2: " x=42..1038 text="" desc="After o2: " textLocale=- descLocale=[en]@0..10 focusable=true
+o2 tree order: Before o2 / ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o2: 
+o2 Tab stops: (none) -> السابق -> التالي -> Back -> السابق
+o2 Shift+Tab stops: (none) -> التالي -> Back -> التالي -> السابق
+==== o3 tree
+                   | android.view.View | "Before o3" x=42..1038 text="" desc="Before o3" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "٣ استلم" x=937..1038 text="" desc="٣ استلم" textLocale=- descLocale=[ar]@0..7 focusable=true
+                     | android.view.View | "٢ ادفع" x=489..570 text="" desc="٢ ادفع" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "١ اختر" x=42..122 text="" desc="١ اختر" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "التالي" x=870..1038 text="" desc="التالي" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "السابق" x=42..210 text="" desc="السابق" textLocale=- descLocale=[ar]@0..6 focusable=true
+                  o3-after | android.view.View | "After o3: " x=42..1038 text="" desc="After o3: " textLocale=- descLocale=[ar]@0..10 focusable=true
+o3 tree order: Before o3 / ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o3: 
+o3 Tab stops: (none) -> التالي -> السابق -> Back -> التالي
+o3 Shift+Tab stops: (none) -> التالي -> Back -> السابق -> التالي
+==== o4 tree
+                   | android.view.View | "Before o4" x=42..1038 text="" desc="Before o4" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "٣ استلم" x=706..807 text="" desc="٣ استلم" textLocale=- descLocale=[ar]@0..7 focusable=true
+                     | android.view.View | "٢ ادفع" x=374..455 text="" desc="٢ ادفع" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "١ اختر" x=42..122 text="" desc="١ اختر" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "السابق" x=870..1038 text="" desc="السابق" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "التالي" x=42..210 text="" desc="التالي" textLocale=- descLocale=[ar]@0..6 focusable=true
+                  o4-after | android.view.View | "After o4: " x=42..1038 text="" desc="After o4: " textLocale=- descLocale=[ar]@0..10 focusable=true
+o4 tree order: Before o4 / ٣ استلم / ٢ ادفع / ١ اختر / السابق / التالي / After o4: 
+o4 Tab stops: (none) -> (none) -> التالي -> Back -> السابق
+o4 Shift+Tab stops: (none) -> السابق -> Back -> التالي -> السابق
+==== o5 tree
+                   | android.view.View | "Before o5" x=42..1038 text="" desc="Before o5" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "١ اختر" x=958..1038 text="" desc="١ اختر" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "٢ ادفع" x=625..706 text="" desc="٢ ادفع" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "٣ استلم" x=273..374 text="" desc="٣ استلم" textLocale=- descLocale=[ar]@0..7 focusable=true
+                     | android.widget.Button | "السابق" x=870..1038 text="" desc="السابق" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "التالي" x=42..210 text="" desc="التالي" textLocale=- descLocale=[ar]@0..6 focusable=true
+                  o5-after | android.view.View | "After o5: " x=42..1038 text="" desc="After o5: " textLocale=- descLocale=[ar]@0..10 focusable=true
+o5 tree order: Before o5 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o5: 
+o5 Tab stops: (none) -> السابق -> التالي -> Back -> السابق
+o5 Shift+Tab stops: (none) -> السابق -> Back -> التالي -> السابق
+==== o6 tree
+                   | android.view.View | "Before o6" x=42..1038 text="" desc="Before o6" textLocale=- descLocale=[en]@0..9 focusable=true
+                     | android.view.View | "١ اختر" x=958..1038 text="" desc="١ اختر" textLocale=- descLocale=[en]@0..6 focusable=true
+                     | android.view.View | "٢ ادفع" x=510..591 text="" desc="٢ ادفع" textLocale=- descLocale=[en]@0..6 focusable=true
+                     | android.view.View | "٣ استلم" x=42..143 text="" desc="٣ استلم" textLocale=- descLocale=[en]@0..7 focusable=true
+                     | android.widget.Button | "السابق" x=870..1038 text="" desc="السابق" textLocale=- descLocale=[en]@0..6 focusable=true
+                     | android.widget.Button | "التالي" x=42..210 text="" desc="التالي" textLocale=- descLocale=[en]@0..6 focusable=true
+                  o6-after | android.view.View | "After o6: " x=42..1038 text="" desc="After o6: " textLocale=- descLocale=[en]@0..10 focusable=true
+o6 tree order: Before o6 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o6: 
+o6 Tab stops: (none) -> السابق -> التالي -> Back -> السابق
+o6 Shift+Tab stops: (none) -> السابق -> Back -> التالي -> السابق
+==== o7 tree
+                   | android.view.View | "Before o7" x=42..1038 text="" desc="Before o7" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "١ اختر" x=105..185 text="" desc="١ اختر" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "٢ ادفع" x=105..186 text="" desc="٢ ادفع" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.view.View | "٣ استلم" x=105..206 text="" desc="٣ استلم" textLocale=- descLocale=[ar]@0..7 focusable=true
+                     | android.widget.Button | "السابق" x=870..1038 text="" desc="السابق" textLocale=- descLocale=[ar]@0..6 focusable=true
+                     | android.widget.Button | "التالي" x=42..210 text="" desc="التالي" textLocale=- descLocale=[ar]@0..6 focusable=true
+                  o7-after | android.view.View | "After o7: " x=42..1038 text="" desc="After o7: " textLocale=- descLocale=[ar]@0..10 focusable=true
+o7 tree order: Before o7 / ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o7: 
+o7 Tab stops: (none) -> السابق -> التالي -> Back -> السابق
+o7 Shift+Tab stops: (none) -> السابق -> Back -> التالي -> السابق
+==== b1 tree
+                   | android.view.View | "Before b1" x=42..1038 text="" desc="Before b1" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "للمساعدة اتصل على +1 555 0100" x=42..1038 text="" desc="للمساعدة اتصل على +1 555 0100" textLocale=- descLocale=[ar]@0..29 focusable=true
+                  b1-after | android.view.View | "After b1: " x=42..1038 text="" desc="After b1: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b1 tree order: Before b1 / للمساعدة اتصل على +1 555 0100 / After b1: 
+==== b2 tree
+                   | android.view.View | "Before b2" x=42..1038 text="" desc="Before b2" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" x=42..1038 text="" desc="للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" textLocale=- descLocale=[ar]@0..31 focusable=true
+                  b2-after | android.view.View | "After b2: " x=42..1038 text="" desc="After b2: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b2 tree order: Before b2 / للمساعدة اتصل على <U+2066>+1 555 0100<U+2069> / After b2: 
+==== b3 tree
+                   | android.view.View | "Before b3" x=42..1038 text="" desc="Before b3" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" x=42..1038 text="" desc="للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" textLocale=- descLocale=[ar]@0..31 focusable=true
+                  b3-after | android.view.View | "After b3: " x=42..1038 text="" desc="After b3: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b3 tree order: Before b3 / للمساعدة اتصل على <U+202A>+1 555 0100<U+202C> / After b3: 
+==== b4 tree
+                   | android.view.View | "Before b4" x=42..1038 text="" desc="Before b4" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "للمساعدة اتصل على" x=781..1038 text="" desc="للمساعدة اتصل على" textLocale=- descLocale=[ar]@0..17 focusable=true
+                     | android.view.View | "+1 555 0100" x=559..770 text="" desc="+1 555 0100" textLocale=- descLocale=[ar]@0..11 focusable=true
+                  b4-after | android.view.View | "After b4: " x=42..1038 text="" desc="After b4: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b4 tree order: Before b4 / للمساعدة اتصل على / +1 555 0100 / After b4: 
+==== b5 tree
+                   | android.view.View | "Before b5" x=42..1038 text="" desc="Before b5" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>" x=42..1038 text="" desc="للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>" textLocale=- descLocale=[ar]@0..31 focusable=true
+                  b5-after | android.view.View | "After b5: " x=42..1038 text="" desc="After b5: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b5 tree order: Before b5 / للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C> / After b5: 
+==== b6 tree
+                   | android.view.View | "Before b6" x=42..1038 text="" desc="Before b6" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "رمز المنتج 12-AB" x=42..1038 text="" desc="رمز المنتج 12-AB" textLocale=- descLocale=[ar]@0..16 focusable=true
+                  b6-after | android.view.View | "After b6: " x=42..1038 text="" desc="After b6: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b6 tree order: Before b6 / رمز المنتج 12-AB / After b6: 
+==== b7 tree
+                   | android.view.View | "Before b7" x=42..1038 text="" desc="Before b7" textLocale=- descLocale=[ar]@0..9 focusable=true
+                     | android.view.View | "رمز المنتج <U+2066>12-AB<U+2069>" x=42..1038 text="" desc="رمز المنتج <U+2066>12-AB<U+2069>" textLocale=- descLocale=[ar]@0..18 focusable=true
+                  b7-after | android.view.View | "After b7: " x=42..1038 text="" desc="After b7: " textLocale=- descLocale=[ar]@0..10 focusable=true
+b7 tree order: Before b7 / رمز المنتج <U+2066>12-AB<U+2069> / After b7: 
+lang at first: lang-text | android.view.View | "Language check" x=0..276 text="" desc="Language check" textLocale=- descLocale=[en]@0..14 focusable=true
+lang on o1, first step:  | android.view.View | "١ اختر" x=958..1038 text="" desc="١ اختر" textLocale=- descLocale=[ar]@0..6 focusable=true
+lang on o1, Before o1:  | android.view.View | "Before o1" x=42..1038 text="" desc="Before o1" textLocale=- descLocale=[ar]@0..9 focusable=true
+lang after Back: lang-text | android.view.View | "Language check" x=0..276 text="" desc="Language check" textLocale=- descLocale=[ar]@0..14 focusable=true
