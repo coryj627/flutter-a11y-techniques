@@ -1,0 +1,51 @@
+######## device state before
+== 2026-12-04T06:13:40
+android font_scale=1.0
+android Physical size: 1080x2424 
+android Physical density: 420 
+android transition_animation_scale=1.0
+android window_animation_scale=1.0
+android animator_duration_scale=null
+android Night mode: no
+android enabled_accessibility_services=null
+ios iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+ios content_size=large appearance=light
+######## ios round 3
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== before: content_size large; appearance light
+   content_size set large: large at 06:13:42
+   started at 06:13:43
+== ios size large: 712 lines
+   content_size set extra-extra-extra-large: extra-extra-extra-large at 06:15:58
+   started at 06:15:59
+== ios size extra-extra-extra-large: 712 lines
+   content_size set accessibility-medium: accessibility-medium at 06:18:14
+   started at 06:18:15
+== ios size accessibility-medium: 712 lines
+   content_size set accessibility-large: accessibility-large at 06:20:31
+   started at 06:20:31
+== ios size accessibility-large: 712 lines
+   content_size set accessibility-extra-extra-extra-large: accessibility-extra-extra-extra-large at 06:22:50
+   started at 06:22:50
+== ios size accessibility-extra-extra-extra-large: 712 lines
+   content_size set large: large at 06:25:07
+   started at 06:25:07
+== ios live: accessibility-extra-extra-extra-large while /f/all is open
+   content_size set accessibility-extra-extra-extra-large: accessibility-extra-extra-extra-large at 06:27:12
+== ios live: back to large
+   content_size set large: large at 06:27:17
+== ios live: 928 lines
+== after: content_size large; appearance light
+== same as before: True
+######## device state after
+== 2026-12-04T06:27:23
+android font_scale=1.0
+android Physical size: 1080x2424 
+android Physical density: 420 
+android transition_animation_scale=1.0
+android window_animation_scale=1.0
+android animator_duration_scale=null
+android Night mode: no
+android enabled_accessibility_services=null
+ios iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+ios content_size=large appearance=light

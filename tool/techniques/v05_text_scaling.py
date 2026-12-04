@@ -35,8 +35,14 @@ def _note(slug):
     }
 
 
+# The tile is one node whose label is its title and subtitle with a line
+# break between them. Predicted as two utterances; TalkBack read it as one
+# (the first walk, 2026-12-04, kept in docs/evidence/probes/v05/): logcat
+# splits the utterance at the line break and the tool joins the lines with
+# a space, which is how the row compares it (tool/talkback.py,
+# utterance_text).
 def _tile(slug):
-    return {f"v05-{slug}-tile": _whole("Parcel delivered", "Left with the neighbour at number 12.")}
+    return {f"v05-{slug}-tile": _whole("Parcel delivered Left with the neighbour at number 12.")}
 
 
 def _arrival(slug):
@@ -82,10 +88,13 @@ TALKBACK_METHOD = (
 VOICEOVER_IOS_METHOD = (
     "VoiceOver's state read first (`isEnabled`) and put back after, checked, "
     "from a checked off baseline (V05VoiceOverState, a copy of V12's); the "
-    "simulator's text size at the default, Large, read in the Settings app "
-    "first, set and witnessed by the screen's own description line, and put "
-    "back after; then `XCUIVoiceOverService.moveForward()` from the top of "
-    "the screen to its end (V05Walk, a copy of S16's S16Walk): a stop read "
+    "app started afresh before each example at the text size Large by "
+    "UIKit's launch argument (`-UIPreferredContentSizeCategoryName "
+    "UICTContentSizeCategoryL`, the app's own; no device setting changed), "
+    "witnessed by the screen's own description line before VoiceOver is "
+    "turned on; then `XCUIVoiceOverService.moveForward()` from the top of "
+    "the screen to its end (V05Walk, a copy of V03's V03Walk, itself S16's "
+    "S16Walk): a stop read "
     "twice in a row in the middle of the walk fails, and the last utterance "
     "read again twice is the end only when one move back then reads the "
     "stop before it and one move forward the last again; the walk must first "

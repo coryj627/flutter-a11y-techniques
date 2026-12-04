@@ -1,0 +1,73 @@
+# V05 Android tests, 320x640_animations_off, 2026-12-04 06:32: gradle exit 0
+BUILD SUCCESSFUL in 2m 41s
+## badClampedEachTextStopsAt130Percent
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android bad-clamped v05-bad-clamped-title: runs [12] at 1.0, runs [15] at 2.0
+android bad-clamped v05-bad-clamped-detail: runs [14] at 1.0, runs [18, 13] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## badFittedDoesNotGrow
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android bad-fitted v05-bad-fitted-arrival: runs [22] at 1.0, runs [22] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## badFixedHeightTheDetailIsClippedAt200Percent
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android good-material v05-good-material-detail: runs [14] at 1.0, runs [25, 19] at 2.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android bad-fixed-height v05-bad-fixed-height-detail: runs [14] at 1.0, runs [13] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## badOneLineTheDetailIsOneLineAt200Percent
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android good-material v05-good-material-detail: runs [14] at 1.0, runs [25, 19] at 2.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android bad-one-line v05-bad-one-line-detail: runs [14] at 1.0, runs [25] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## badTileTheSubtitleIsOneLineAt200Percent
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android good-cupertino v05-good-cupertino-tile: runs [12, 13] at 1.0, runs [22, 23, 18] at 2.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android bad-tile v05-bad-tile-tile: runs [12, 13] at 1.0, runs [22, 23] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## eachExampleHasItsNodesAtBothScales
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## goodCupertinoTheTileGrowsAndItsSubtitleWraps
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android good-cupertino v05-good-cupertino-tile: runs [12, 13] at 1.0, runs [22, 23, 18] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## goodMaterialEachTextGrowsAsThePlatformScalesIt
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android good-material v05-good-material-title: runs [12] at 1.0, runs [21] at 2.0
+android good-material v05-good-material-detail: runs [14] at 1.0, runs [25, 19] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## goodRichGrowsAsThePlatformScalesItsLargerSpan
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android good-rich v05-good-rich-arrival: runs [22] at 1.0, runs [33] at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## talkBackWalk
+## theButtonCountsAt200Percent
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness: description ink 27 at 2.0, 16 at 1.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}
+## theSamplerRefusesWhatLiesOutsideTheScreenshot
+## theWitnessFailsForAScaleThatWasNotSet
+android settings before: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
+android witness: description ink 27 at 2.0, 16 at 1.0
+android witness ems: 1.0 at 1.0, 1.6875 at 2.0
+android settings after: {system font_scale=1.0, global transition_animation_scale=0, global window_animation_scale=0, global animator_duration_scale=0}

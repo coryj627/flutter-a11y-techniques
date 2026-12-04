@@ -1,0 +1,98 @@
+V05 ios witness bad-clamped: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-clamped: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios bad-clamped title: runs [37] at Large, runs [48] at accessibilityLarge
+V05 ios bad-clamped detail: runs [39] at Large, runs [51] at accessibilityLarge
+Test Case '-[RunnerUITests.V05TextScalingUITests testBadClampedStopsAt130Percent]' passed (28.223 seconds).
+V05 ios witness bad-fitted: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-fitted: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios bad-fitted arrival: runs [62] at Large, runs [63] at accessibilityLarge
+Test Case '-[RunnerUITests.V05TextScalingUITests testBadFittedDoesNotGrow]' passed (24.749 seconds).
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-material detail: runs [39] at Large, runs [76, 61] at accessibilityLarge
+V05 ios witness bad-fixed-height: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-fixed-height: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios bad-fixed-height detail: runs [39] at Large, runs [34] at accessibilityLarge
+Test Case '-[RunnerUITests.V05TextScalingUITests testBadFixedHeightTheDetailIsClipped]' passed (49.713 seconds).
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-material detail: runs [39] at Large, runs [76, 61] at accessibilityLarge
+V05 ios witness bad-one-line: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-one-line: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios bad-one-line detail: runs [39] at Large, runs [76] at accessibilityLarge
+Test Case '-[RunnerUITests.V05TextScalingUITests testBadOneLineTheDetailIsOneLine]' passed (49.282 seconds).
+V05 ios witness good-cupertino: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-cupertino: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-cupertino tile: runs [39, 34] at Large, runs [75, 65, 52] at accessibilityLarge
+V05 ios witness bad-tile: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-tile: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios bad-tile tile: runs [39, 34] at Large, runs [75, 65] at accessibilityLarge
+Test Case '-[RunnerUITests.V05TextScalingUITests testBadTileTheSubtitleIsOneLine]' passed (49.119 seconds).
+V05 ios witness bad-clamped: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-clamped: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness bad-fitted: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-fitted: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness bad-fixed-height: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-fixed-height: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness bad-one-line: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-one-line: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness bad-tile: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-tile: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness good-cupertino: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-cupertino: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness good-rich: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-rich: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+Test Case '-[RunnerUITests.V05TextScalingUITests testEachExampleHasItsElementsAtBothSizes]' passed (180.602 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testExpectedUtterancesAreShortEnough]' passed (0.045 seconds).
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 140 at largest, 45 at Large, 2.9166666666666665 ems
+V05 ios good-material detail: runs [39] at Large, runs [99, 122] at largest
+V05 ios witness good-cupertino: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-cupertino: description ink 140 at largest, 45 at Large, 2.9166666666666665 ems
+V05 ios good-cupertino tile: runs [39, 34] at Large, runs [119, 121, 85, 105, 84] at largest
+V05 ios witness good-rich: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-rich: description ink 140 at largest, 45 at Large, 2.9166666666666665 ems
+V05 ios good-rich arrival: runs [62] at Large, runs [99, 192] at largest
+Test Case '-[RunnerUITests.V05TextScalingUITests testGoodExamplesAtTheLargestSizeAreWhole]' passed (74.382 seconds).
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-material title: runs [37] at Large, runs [72] at accessibilityLarge
+V05 ios good-material detail: runs [39] at Large, runs [76, 61] at accessibilityLarge
+V05 ios witness good-cupertino: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-cupertino: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-cupertino tile: runs [39, 34] at Large, runs [75, 65, 52] at accessibilityLarge
+V05 ios witness good-rich: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-rich: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-rich arrival: runs [62] at Large, runs [119] at accessibilityLarge
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-material detail: runs [39] at Large, runs [76, 61] at accessibilityLarge
+V05 ios witness good-cupertino: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-cupertino: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios good-cupertino tile: runs [39, 34] at Large, runs [75, 65, 52] at accessibilityLarge
+Test Case '-[RunnerUITests.V05TextScalingUITests testGoodExamplesGrowAsUIKitScalesBodyText]' passed (125.562 seconds).
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness good-material: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+V05 ios witness bad-clamped: description ink 45 at large, 45 at Large, 0.9375 ems
+V05 ios witness bad-clamped: description ink 87 at accessibilityLarge, 45 at Large, 1.8125 ems
+Test Case '-[RunnerUITests.V05TextScalingUITests testTheButtonCountsAtAccessibilityLarge]' passed (46.415 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testTheCollectorFailsADuplicateStopAndAnUnwitnessedEnd]' passed (0.055 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testTheJudgeRefusesALongExpectedUtterance]' passed (0.050 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testTheJudgeTiesAWalkToItsScreen]' passed (0.042 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testTheSamplerRefusesWhatLiesOutsideTheScreenshot]' passed (0.041 seconds).
+V05 ios witness good-material: description ink 45 at large, 45 at Large, 0.9375 ems
+Test Case '-[RunnerUITests.V05TextScalingUITests testTheWitnessFailsForASizeThatWasNotSet]' passed (23.015 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateACleanupThatDoesNotTakeIsReported]' passed (0.349 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateAFailedCleanupFailsAWalkThatPassed]' passed (0.056 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateAFailedWalkAndAFailedCleanupAreBothReported]' passed (0.042 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateAFailedWalkStillPutsItBackAndRethrows]' passed (0.040 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateAWalkFromOffTurnsItOnAndPutsItBackOff]' passed (0.036 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateAWalkFromOnLeavesItOn]' passed (0.037 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateOneThatWillNotTurnOnFailsTheWalkAndChangesNothing]' passed (0.037 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateTheOffBaselineFromOnAndFromOff]' passed (0.327 seconds).
+Test Case '-[RunnerUITests.V05TextScalingUITests testV05VoiceOverStateTheRestoreReportsWhatItCouldNotDo]' passed (0.056 seconds).
+	 Executed 24 tests, with 0 failures (0 unexpected) in 652.276 (652.289) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 652.276 (652.290) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 652.276 (652.290) seconds
