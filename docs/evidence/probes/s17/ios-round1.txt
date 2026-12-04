@@ -1,0 +1,24 @@
+    iPhone 17 (261C3598-4E19-49C3-8FDE-8244FD6C677E) (Booted) 
+large
+== testTree
+o1 EL type=48 label="Before o1" frame=(16.0, 134.0, 370.0, 20.0)
+o1 EL type=48 label="After o1: " frame=(16.0, 267.0, 370.0, 20.0)
+o1 element order: Before o1 / After o1: 
+/Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a2a68be649657223f/ios/RunnerUITests/ProbeS17UITests.swift:71: error: -[RunnerUITests.ProbeS17UITests testTree] : Failed to get matching snapshot: No matches found for Elements matching predicate '"o1-after" IN identifiers' from input {(
+Test Case '-[RunnerUITests.ProbeS17UITests testTree]' failed (19.955 seconds).
+== testVoiceOver
+VO o1 walk: o1 / Before o1 / ١ اختر / ٢ ادفع / ٣ استلم / السابق زر / التالي زر / After o1:
+VO o2 walk: o2 / Before o2 / ٣ استلم / ٢ ادفع / ١ اختر / التالي Button / السابق Button / After o2:
+VO o3 walk: o3 / Before o3 / ٣ استلم / ٢ ادفع / ١ اختر / التالي زر / السابق زر / After o3:
+VO o4 walk: o4 / Before o4 / ٣ استلم / ٢ ادفع / ١ اختر / السابق زر / التالي زر / After o4:
+VO o5 walk: o5 / Before o5 / ١ اختر / ٢ ادفع / ٣ استلم / السابق زر / التالي زر / After o5:
+VO o6 walk: o6 / Before o6 / ١ اختر / ٢ ادفع / ٣ استلم / السابق Button / التالي Button / After o6:
+VO o7 walk: o7 / Before o7 / ١ اختر / ٢ ادفع / ٣ استلم / السابق زر / التالي زر / After o7:
+VO b1 walk: b1 / Before b1 / للمساعدة اتصل على +1 555 0100 / After b1:
+VO b2 walk: b2 / Before b2 / للمساعدة اتصل على <U+2066>+1 555 0100<U+2069> / After b2:
+VO b3 walk: b3 / Before b3 / للمساعدة اتصل على <U+202A>+1 555 0100<U+202C> / After b3:
+VO b4 walk: b4 / Before b4 / للمساعدة اتصل على / +1 555 0100 / After b4:
+VO b5 walk: b5 / Before b5 / للمساعدة اتصل على <U+202A>+1 555 0100<U+202C> / After b5:
+VO b6 walk: b6 / Before b6 / رمز المنتج 12-AB / After b6:
+VO b7 walk: b7 / Before b7 / رمز المنتج <U+2066>12-AB<U+2069> / After b7:
+Test Case '-[RunnerUITests.ProbeS17UITests testVoiceOver]' passed (237.570 seconds).
