@@ -335,7 +335,7 @@ done.
 | Android | font scale 2.0, changed while open | `settings put`, read back | The description's ink within 10% of the platform's own scale for 16 sp at 2.0 (`platformScale`, 1.75), in ems and over its ink at 1.0 | the same test: at 1.0 the 2.0 check fails; at 1.5 it fails | Found: the check was "1.5 times and 1.6 ems or more", which 1.8 also met; narrowed, and the 1.5 control added. 1.8 (16 sp to 26, 7% smaller: a pixel at 160 dpi) still meets it: the setting's read-back is what says 2.0, not the ink |
 | Android | CI's 320 by 640 at 160 dpi, animation scales 0 | the run script (`wm size`, `wm density`, `settings put global`), read before, put back and compared after | The run script's state lines, and each test's "android screen" line, the display metrics the device gives the test process (320 by 640 at 1.0 in this run) | the run at the emulator's own size: 1080 by 2424 at 2.625 | Found: the size was witnessed only by what the script set; the test's own reading was added |
 | iOS | Large (default) | UIKit's launch argument `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryL`, the app started afresh | The description's tallest ink run, 0.9 to 1.0 ems of its 16 point font at the screen's scale (0.9375 measured), and within 5% of its ink at Large | `testTheWitnessFailsForASizeThatWasNotSet`: at Accessibility Large the Large check fails, also with its own ink as the base; at Extra Large, the next size up, it fails | Found: the band was 0.8 to 1.4 ems, which Extra Large to Extra Extra Extra Large also met; narrowed, and the Extra Large control added |
-| iOS | Accessibility Large, Accessibility XXXL | the same launch argument | The description's ink within 5% of UIKit's body scale for the size (`UIFontMetrics`) times its ink at Large, and 0.9 to 1.0 ems times that scale | the same test: at Large the Accessibility Large check fails; at Accessibility Large the largest's fails; at Accessibility XL the Accessibility Large check fails, at Accessibility XXL the largest's | Found: the check was "1.5 times and 1.6 ems or more" for both sizes, so a test claiming the largest size would have passed at Accessibility Large; each size now has its own scale, and the neighbouring sizes are controls |
+| iOS | Accessibility Large, Accessibility XXXL | the same launch argument | The description's ink within 5% of UIKit's body scale for the size (the preferred body font's point size over 17) times its ink at Large, and 0.9 to 1.0 ems times that scale | the same test: at Large the Accessibility Large check fails; at Accessibility Large the largest's fails; at Accessibility XL the Accessibility Large check fails, at Accessibility XXL the largest's | Found: the check was "1.5 times and 1.6 ems or more" for both sizes, so a test claiming the largest size would have passed at Accessibility Large; each size now has its own scale, and the neighbouring sizes are controls. The first run of the narrowed check failed every test at Accessibility Large and the largest: the scale had been read from `UIFontMetrics.scaledValue`, which scales by a curve of its own (1.82 at Accessibility Large where the body font is 1.94, 2.82 at the largest where it is 3.12), and the 0.92 tolerance of the growth tests had hidden it; the scale is now the body font's point size, and the old reading is logged beside it |
 | TalkBack walk | font scale 1.0 | the Android baseline, set and read back before the walk, put back after | The Android 1.0 witness, on each example's screen before its walk | As Android's | As Android's 1.0 row (narrowed with it) |
 | iOS VoiceOver walk | Large | the launch argument, the app started afresh before each example | The iOS Large witness, before VoiceOver is turned on | As iOS's | As iOS's Large row (narrowed with it) |
 | Web VoiceOver recording | root font 16 px | none; read | `textSizeWitness` (v05_vo_walks.js), before and after each walk: computed root 16px and the description 24 high within 2 | In the web tree spec: at 32 px it fails, also with the root's reading made 16px | As the web's 16 px row: zoom, which nothing in the run applies and which the words and stops judged do not depend on. The witness was not changed, so the recording made with it stands |
@@ -348,7 +348,7 @@ done.
 | L1 widget tests | Good, light and dark: the four guidelines. Good, at 200% on 320 by 640 (opened at 100% and changed): every text drawn at 200%, none cut, none past the screen, no overflow. `bad-clamped` at 200%: every text at 130%, none cut; at 120%, every text at 120% (below the clamp it follows). `bad-fitted` at 200% (800 by 1600): its own scaler 2.0, drawn at under 110%; at 100% drawn at 100%. `bad-one-line`, `bad-fixed-height`, `bad-tile` (800 by 1600): the line whole at 100% and cut at 200%, by its line limit or (`bad-fixed-height`) clipped by its box of 20, every other text whole. Pixels at 100% and 200% (800 by 1600): the first word's ink 2.0 times as wide for the good examples, 1.3 for `bad-clamped`, 1.0 for `bad-fitted`; `bad-one-line`, `bad-fixed-height` and `bad-tile` one letter high of ink or less at 200% (the fixed height less than one), where the good counterpart, in the same test, draws two or more. Changed 100% to 200% and back while open: the good examples follow, `bad-clamped` to 130%. At 312% on 402 by 874: the good examples' texts drawn at 312%, none cut. `good-cupertino`'s title and subtitle at 200% on 320 by 640 and at 312% on 402 by 874 and 320 by 1600: each wraps and uses at most half its line limit (section 5, decision 2). The screen size each example is opened on, read back (`MediaQuery.sizeOf`). Semantics at 100% and 200%: each part one node with its whole text. The button counts a tap at 200% (`good-material`, `bad-clamped`). FL-550 on the SDK alone: the example screen's `AppBar` title at 134% where its description is at 200%; `AppBar` 1.34, `NavigationBar` 1.3, `BottomNavigationBar` 1.0, `MaterialBanner` 1.5, `CupertinoNavigationBar` 21/17. FL-550, what lifts a cap at 200%: the page's scaler in an `AppBar` title, a `CupertinoNavigationBar` middle and a `MaterialBanner`'s content, and a `MediaQuery` with the page's data round an `AppBar` title, each drawn at 200%, whole, inside its bar; at 312% the `AppBar` title so given cut and past its bar; `toolbarHeight`, `titleTextStyle`, `labelTextStyle` and `selectedLabelStyle` leave the caps; the navigation bars' long-press tooltips drawn at 200% where their labels stay at 130% and 100%. FL-551: a tile's subtitle cut at its default and with `Text(maxLines: null)`, whole with `Text(maxLines: 10)` |
 | L3 web | At 16 px and 32 px: each example's parts one element each, in order, with their whole text, the button a button with its name. The examples marked for "end of group" are those whose last element is inside a `role="group"`. Pixels, Chromium at 2: each text's tallest ink run at 32 px over 16 px, 1.84 or more for the good examples, 1.2 to 1.4 for `bad-clamped`, 1.15 or less for `bad-fitted`; `good-material`'s detail and `good-cupertino`'s tile wrapping at 32 px, the tile in six lines of ink or fewer; `bad-one-line`'s detail one run at 32 px, drawn at the larger size; `bad-fixed-height`'s one run, clipped below a whole line, its box 20 high; `bad-tile`'s two runs where `good-cupertino`'s has three or more. Opened at 32 px: `good-material`'s detail drawn as when changed to it, and `bad-clamped`'s smaller. The button counts a click at 32 px. 200% zoom as the page sees it: every example's every text 1.8 times as many pixels high, in as many lines as at 100%. The witness tests. The VoiceOver judge, collector, retry loop, transcript judge and state fixture on made-up walks and doubles (V03's cases on V05's screens), and the committed transcript judged again from its rows |
 | L3 Android | Every test from the baseline (`withBaseline`), the screen's size and density logged from the test process. The tree: each example's parts in order at 1.0, each part's name at 1.0 and 2.0. Pixels, opened at 1.0 and changed to 2.0 (witnessed): each text's tallest ink run grows by at least 0.92 times what the platform's own converter gives its font size at 2.0 (`platformScale`: `TypedValue.applyDimension` for `sp` in a configuration of font scale 2.0): `good-material`'s title (16) and detail (14), `good-cupertino`'s tile (title 17), `good-rich` (22); the detail and the tile's subtitle wrap, the tile in six lines of ink or fewer; `bad-clamped`'s title and detail 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line`'s detail one run where `good-material`'s, in the same test, has two or more; `bad-fixed-height`'s one run under 0.9 of a whole line, its node 20 dp; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at 2.0. Run at the emulator's size and at 320 by 640 at 160 dpi with the animation scales at 0 |
-| L3 iOS | Every test starts the app at a size by the launch argument (no device setting changed). The tree: each part's identifier and label at Large and Accessibility Large. Pixels, at Large and Accessibility Large (each witnessed): each good example's text grows by at least 0.92 times what UIKit scales body text by between the two (`UIFontMetrics`, in the test's own process); the detail and the tile's subtitle wrap; at Accessibility XXXL the same against UIKit's scale there, and the tile in six lines of ink or fewer; `bad-clamped` 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line` one run where `good-material`'s has two or more; `bad-fixed-height` clipped, its frame 20 points; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at Accessibility Large |
+| L3 iOS | Every test starts the app at a size by the launch argument (no device setting changed). The tree: each part's identifier and label at Large and Accessibility Large. Pixels, at Large and Accessibility Large (each witnessed): each good example's text grows by at least 0.92 times what UIKit sizes body text at between the two (the preferred body font's point size, `UIFont.preferredFont(forTextStyle: .body, compatibleWith:)`, in the test's own process: 17, 33, 53); the detail and the tile's subtitle wrap; at Accessibility XXXL the same against UIKit's scale there, and the tile in six lines of ink or fewer; `bad-clamped` 1.2 to 1.4; `bad-fitted` 1.15 or less; `bad-one-line` one run where `good-material`'s has two or more; `bad-fixed-height` clipped, its frame 20 points; `bad-tile` two runs where `good-cupertino`'s has three or more. The button counts at Accessibility Large |
 | L4 TalkBack | At the font scale 1.0, witnessed; each part of each example in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`); mutation tests in `tool/test_talkback.py` (`V05WholeUtterances`), which also judges the committed transcript walk by walk, with V03's regressions |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (`V05VoiceOverState`, V03's copy of V12's); the app at Large, witnessed; every utterance from the top of the screen to its end (`V05Walk`, V03's copied): the screen's own title, description and defect, then exactly the example's stops; made-up walks for the judge and the collector |
 | L4 VoiceOver web | V03's walk, judge and state fixture, copied (`web_tests/vo/v05_vo_walks.js`, `v05_vo_state.js`); the default text size witnessed before and after each walk; every stop judged, but for one trailing "end of group" on the examples whose last element the tree spec shows inside a group; the transcript judged again by the tree spec, its one result line a pass of all 16 browser and example pairs |
@@ -387,32 +387,52 @@ first, on every layer, with 36 fixtures; the examples were chosen from it.
   the simulator's text size at accessibility-medium; another technique's
   run took the device lock in that state and hung (the probe README).
 
-The runs on this branch (2026-12-04):
+The runs on this branch (2026-12-04). The first round is described where
+it differs; the second, after the principal's decisions and the review of
+the witnesses (section 6), is the one committed.
 
-- **Android** (`android_runs.sh.txt`): V05's 13 tests at the emulator's
-  size and at 320 by 640 at 160 dpi with the animation scales 0: 12 passed
-  and `talkBackWalk` skipped (it runs under `tool/talkback.py`), both runs.
-  At font scale 2.0 the good examples' texts' tallest ink runs grew by 1.6
-  to 1.9 times their height at 1.0 at the native size, 1.5 to 1.8 at 320
-  by 640 (Android's curve, and fewer pixels), `bad-clamped`'s by 1.25 to
-  1.34, `bad-fitted`'s by 1.00 to 1.02.
-- **iOS** (`tool/evidence.py V05 --only ios`): 24 tests, 0 failures. At
-  Accessibility Large (UIKit's body scale 1.94) the good examples grew by
-  1.9 to 1.95, `bad-clamped` by 1.30 to 1.31, `bad-fitted` by 1.02;
-  `bad-fixed-height`'s detail was 34 pixels of ink where a line is 76.
-- **TalkBack** (`tool/evidence.py V05 --only talkback`): the first walk
-  was wrong on the two tiles: their rows predicted the title and the
-  subtitle as two utterances, and TalkBack read one, "Parcel delivered
-  Left with the neighbour at number 12." (the label's line break, which
-  the log splits at). The rows were rewritten from what was heard, the
-  mutation tests given "the tile read as two utterances", and the failed
-  transcript kept (`talkback-round1-fail.md.txt`). The second walk: right,
-  every row, on its first walk.
-- **VoiceOver on iOS**: every example right on its first walk, both runs;
+- **Android** (`android_runs.sh.txt`, `android_runs_log.txt`): V05's 13
+  tests at the emulator's size and at 320 by 640 at 160 dpi with the
+  animation scales 0: 12 passed and `talkBackWalk` skipped (it runs under
+  `tool/talkback.py`), both runs, both rounds. At font scale 2.0 the good
+  examples' texts' tallest ink runs grew by 1.6 to 1.9 times their height
+  at 1.0 at the native size, 1.5 to 1.8 at 320 by 640 (Android's curve, and
+  fewer pixels), `bad-clamped`'s by 1.25 to 1.34, `bad-fitted`'s by 1.00 to
+  1.02. The narrowed witness, in ems of the description's 16 point font:
+  1.0 at 1.0, 1.14 and 1.13 at 1.15, 1.43 and 1.44 at 1.5, 1.74 and 1.69 at
+  2.0 (native, then 320 by 640), against the platform's 1.75 for 16 sp at
+  2.0 and 1.63 at 1.8. Each test's "android screen" line read 1080 by 2424
+  at 2.625 in the first run and 320 by 640 at 1.0 in the second.
+  `good-cupertino`'s tile: 3 runs of ink at 2.0 on both screens.
+- **iOS** (`tool/evidence.py V05 --only ios`, `ios_tests.txt`): 24 tests,
+  0 failures. The second round's first run failed every test at
+  Accessibility Large and the largest size: the narrowed witness compared
+  the ink with `UIFontMetrics.scaledValue`'s scale, which is not the body
+  font's (1.82 where the body font is 33/17, 1.94; 2.82 where it is 53/17,
+  3.12), and the old check's tolerance had hidden it. The scale is now the
+  preferred body font's point size; the next run's sampler test crashed on
+  `CGRect.infinite`, whose huge, finite edges reached a conversion to
+  `Int`, and the sampler now refuses them before it; then 24 of 24. At
+  Accessibility Large the good examples grew by 1.9 to 1.95, `bad-clamped`
+  by 1.30 to 1.31, `bad-fitted` by 1.02; `bad-fixed-height`'s detail was 34
+  pixels of ink where a line is 76. The witness's ink: 45 at Large, 50 at
+  Extra Large, 87 at Accessibility Large, 105 at Accessibility XL, 124 at
+  Accessibility XXL, 140 at the largest. `good-cupertino`'s tile at the
+  largest size: 5 runs of ink, two of the title's height and three of the
+  subtitle's.
+- **TalkBack** (`tool/evidence.py V05 --only talkback`): in the first
+  round, the first walk was wrong on the two tiles: their rows predicted the
+  title and the subtitle as two utterances, and TalkBack read one, "Parcel
+  delivered Left with the neighbour at number 12." (the label's line break,
+  which the log splits at). The rows were rewritten from what was heard,
+  the mutation tests given "the tile read as two utterances", and the
+  failed transcript kept (`talkback-round1-fail.md.txt`). Since then every
+  row right on its first walk, both rounds, the transcript the same.
+- **VoiceOver on iOS**: every example right on its first walk, every run;
   each bad example read as its good counterpart.
-- **The widget tests**: 53, all pass. **The web tree**: 66 pass; the one
-  failure is the committed web VoiceOver transcript, not recorded yet (the
-  principal records it).
+- **The widget tests**: 57, all pass. **The web tree**: 69 pass, the
+  committed web VoiceOver transcript (recorded by the principal, 16
+  passed) judged again among them.
 - **The device state** before and after every locked command matched the
   state read when the build resumed (the probe README, "Device state").
 
