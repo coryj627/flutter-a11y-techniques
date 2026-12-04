@@ -343,8 +343,19 @@ The runs on this branch (2026-12-04):
   Accessibility Large (UIKit's body scale 1.94) the good examples grew by
   1.9 to 1.95, `bad-clamped` by 1.30 to 1.31, `bad-fitted` by 1.02;
   `bad-fixed-height`'s detail was 34 pixels of ink where a line is 76.
+- **TalkBack** (`tool/evidence.py V05 --only talkback`): the first walk
+  was wrong on the two tiles: their rows predicted the title and the
+  subtitle as two utterances, and TalkBack read one, "Parcel delivered
+  Left with the neighbour at number 12." (the label's line break, which
+  the log splits at). The rows were rewritten from what was heard, the
+  mutation tests given "the tile read as two utterances", and the failed
+  transcript kept (`talkback-round1-fail.md.txt`). The second walk: right,
+  every row, on its first walk.
+- **VoiceOver on iOS**: every example right on its first walk, both runs;
+  each bad example read as its good counterpart.
 - **The widget tests**: 53, all pass. **The web tree**: 66 pass; the one
-  failure is the committed web VoiceOver transcript, not recorded yet.
+  failure is the committed web VoiceOver transcript, not recorded yet (the
+  principal records it).
 - **The device state** before and after every locked command matched the
   state read when the build resumed (the probe README, "Device state").
 
