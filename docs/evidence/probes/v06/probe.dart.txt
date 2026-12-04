@@ -1,0 +1,442 @@
+// V06 probe (throwaway, not committed; kept as
+// docs/evidence/probes/v06/probe.dart.txt): what Flutter's layout widgets
+// do at a narrow width, and what the text spacing overrides do to text.
+//
+// Route `/f/<id>` (the web's address, Android's `route` extra) or the
+// environment variable PROBE_ID (the iOS simulator, `SIMCTL_CHILD_PROBE_ID`)
+// shows one fixture inside the catalog app's own `PageScaffold`, under an
+// "Example" heading and in a `Padding` of 16, as an example screen has it.
+// One and a half seconds after the first frame, and again whenever the
+// screen's metrics change, the probe walks the render tree under the
+// fixture and writes one line, `V06PROBE {json}`, to the log (and, off the
+// web, to `v06probe.txt` in the app's temporary folder):
+//
+// - the screen's logical size, its device pixel ratio, the text scale, and
+//   the four text spacing overrides `MediaQuery` has;
+// - every layout overflow the framework reported (FlutterError), by its
+//   message's first line;
+// - every paragraph under the fixture: its text, its global rectangle,
+//   whether it ran past the screen's right edge, whether it hit a line
+//   limit, and whether its box is shorter than its laid-out lines;
+//   the effective height, letter and word spacing of its first span;
+// - every scrollable under the fixture: its axis, its viewport extent, and
+//   its maximum scroll extent;
+// - every render box whose right edge is past the screen's, by type.
+import 'dart:convert';
+import 'dart:io' show Directory, File, FileMode, Platform;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+
+import 'app/widgets.dart';
+
+final _overflows = <String>[];
+
+void main() {
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    _overflows.add(details.exceptionAsString().split('\n').first);
+    previous?.call(details);
+  };
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+String _startId() {
+  if (!kIsWeb) {
+    final env = Platform.environment['PROBE_ID'];
+    if (env != null && env.isNotEmpty) return env;
+  }
+  final name = ui.PlatformDispatcher.instance.defaultRouteName;
+  final parts = name.split('/')..removeWhere((p) => p.isEmpty);
+  return parts.length >= 2 && parts[0] == 'f' ? parts[1] : 'w1';
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final start = _startId();
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+      ),
+      initialRoute: '/f/$start',
+      onGenerateInitialRoutes: (name) => [_route(name)],
+      onGenerateRoute: (s) => _route(s.name ?? '/f/w1'),
+    );
+  }
+
+  Route<void> _route(String name) {
+    final parts = name.split('/')..removeWhere((p) => p.isEmpty);
+    final id = parts.length >= 2 && parts[0] == 'f' ? parts[1] : 'w1';
+    return PageRouteBuilder<void>(
+      settings: RouteSettings(name: '/f/$id'),
+      pageBuilder: (_, _, _) => FixtureScreen(id: id),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureScreenState();
+}
+
+class _FixtureScreenState extends State<FixtureScreen>
+    with WidgetsBindingObserver {
+  final _key = GlobalKey();
+  int _round = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => Future<void>.delayed(const Duration(milliseconds: 1500), _report),
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() => _later();
+
+  @override
+  void didChangeTextScaleFactor() => _later();
+
+  @override
+  void didChangePlatformBrightness() => _later();
+
+  void _later() =>
+      Future<void>.delayed(const Duration(milliseconds: 1500), _report);
+
+  void _report() {
+    if (!mounted) return;
+    final mq = MediaQuery.of(context);
+    final root = _key.currentContext?.findRenderObject();
+    final screenW = mq.size.width;
+    final paragraphs = <Map<String, Object?>>[];
+    final scrollables = <Map<String, Object?>>[];
+    final past = <String>[];
+    void visit(RenderObject o) {
+      if (o is RenderBox && o.hasSize && o.attached) {
+        final r = MatrixUtils.transformRect(
+          o.getTransformTo(null),
+          Offset.zero & o.size,
+        );
+        if (r.right > screenW + 0.5) {
+          past.add('${o.runtimeType}@${r.right.toStringAsFixed(1)}');
+        }
+        if (o is RenderParagraph) {
+          final painter = TextPainter(
+            text: o.text,
+            textDirection: o.textDirection,
+            textScaler: o.textScaler,
+            textAlign: o.textAlign,
+          )..layout(maxWidth: o.size.width);
+          final span = o.text;
+          TextStyle? style = span.style;
+          if (span is TextSpan && span.children != null) {
+            for (final c in span.children!) {
+              if (c.style != null) style = c.style;
+            }
+          }
+          paragraphs.add({
+            'text': o.text.toPlainText().replaceAll('\n', ' '),
+            'rect': [
+              r.left,
+              r.top,
+              r.right,
+              r.bottom,
+            ].map((v) => double.parse(v.toStringAsFixed(1))).toList(),
+            'pastRight': r.right > screenW + 0.5,
+            'exceededMaxLines': o.didExceedMaxLines,
+            'boxShort': o.size.height + 0.5 < painter.height,
+            'laidOutH': double.parse(painter.height.toStringAsFixed(1)),
+            'boxH': double.parse(o.size.height.toStringAsFixed(1)),
+            'height': style?.height,
+            'letterSpacing': style?.letterSpacing,
+            'wordSpacing': style?.wordSpacing,
+            'fontSize': style?.fontSize,
+          });
+          painter.dispose();
+        }
+      }
+      o.visitChildren(visit);
+    }
+
+    if (root != null) visit(root);
+    // Every scrollable, by its state: the fixture's own, and the page's,
+    // which is above the fixture.
+    final page = <Map<String, Object?>>[];
+    void scroll(Element e, List<Map<String, Object?>> into) {
+      if (e is StatefulElement && e.state is ScrollableState) {
+        final p = (e.state as ScrollableState).position;
+        if (p.hasContentDimensions) {
+          into.add({
+            'axis': p.axis.name,
+            'viewport': double.parse(p.viewportDimension.toStringAsFixed(1)),
+            'max': double.parse(p.maxScrollExtent.toStringAsFixed(1)),
+          });
+        }
+      }
+      e.visitChildren((c) => scroll(c, into));
+    }
+
+    final fixtureElement = _key.currentContext as Element?;
+    if (fixtureElement != null) scroll(fixtureElement, scrollables);
+    (context as Element).visitChildren((c) => scroll(c, page));
+    final line = jsonEncode({
+      'id': widget.id,
+      'round': _round++,
+      'platform': kIsWeb ? 'web' : Platform.operatingSystem,
+      'size': [mq.size.width, mq.size.height],
+      'dpr': mq.devicePixelRatio,
+      'textScale14': mq.textScaler.scale(14),
+      'overrides': {
+        'lineHeight': mq.lineHeightScaleFactorOverride,
+        'letter': mq.letterSpacingOverride,
+        'word': mq.wordSpacingOverride,
+        'paragraph': mq.paragraphSpacingOverride,
+      },
+      'overflows': _overflows,
+      'scrollables': scrollables,
+      'allViewports': page,
+      'pastRight': past.length,
+      'paragraphs': paragraphs,
+    });
+    debugPrint('V06PROBE $line', wrapWidth: 100000);
+    if (!kIsWeb) {
+      File('${Directory.systemTemp.path}/v06probe.txt')
+          .writeAsStringSync('V06PROBE $line\n', mode: FileMode.append);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fixture = fixtures[widget.id];
+    return PageScaffold(
+      title: 'Probe ${widget.id}',
+      children: [
+        BodyText('V06 ${widget.id}'),
+        const SectionHeading('Example'),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: KeyedSubtree(
+            key: _key,
+            child: fixture == null
+                ? Text('no fixture ${widget.id}')
+                : Builder(builder: fixture),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+const _tags = ['Vegan', 'Gluten free', 'Nut free', 'Organic', 'Low sugar'];
+
+List<Widget> _chips() => [for (final t in _tags) Chip(label: Text(t))];
+
+const _long =
+    'Your order ships from the warehouse on Monday and arrives in three days.';
+
+const _para =
+    'Text spacing: the user can set the space between lines, letters and '
+    'words, and after paragraphs. The box grows to fit.';
+
+final fixtures = <String, WidgetBuilder>{
+  // A row of tags: Wrap, a plain Row, a horizontal scroll view.
+  'w1': (_) => Wrap(spacing: 8, runSpacing: 8, children: _chips()),
+  'w2': (_) => Row(spacing: 8, children: _chips()),
+  'w3': (_) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(spacing: 8, children: _chips()),
+  ),
+  // An icon and a long line: Expanded, Flexible, a fixed width, unflexed.
+  'f1': (_) => const Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(Icons.local_shipping),
+      SizedBox(width: 12),
+      Expanded(child: Text(_long)),
+    ],
+  ),
+  'f2': (_) => const Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(Icons.local_shipping),
+      SizedBox(width: 12),
+      Flexible(child: Text(_long)),
+    ],
+  ),
+  'f3': (_) => const Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(Icons.local_shipping),
+      SizedBox(width: 12),
+      SizedBox(width: 400, child: Text(_long)),
+    ],
+  ),
+  'f4': (_) => const Row(
+    children: [Icon(Icons.local_shipping), SizedBox(width: 12), Text(_long)],
+  ),
+  // Buttons: OverflowBar, a plain Row.
+  'o1': (_) => OverflowBar(
+    spacing: 8,
+    overflowSpacing: 8,
+    children: [
+      OutlinedButton(onPressed: () {}, child: const Text('Save draft')),
+      OutlinedButton(onPressed: () {}, child: const Text('Preview')),
+      FilledButton(onPressed: () {}, child: const Text('Publish')),
+    ],
+  ),
+  'o2': (_) => Row(
+    spacing: 8,
+    children: [
+      OutlinedButton(onPressed: () {}, child: const Text('Save draft')),
+      OutlinedButton(onPressed: () {}, child: const Text('Preview')),
+      FilledButton(onPressed: () {}, child: const Text('Publish')),
+    ],
+  ),
+  // A data table: in a horizontal scroll view, and bare.
+  't1': (_) =>
+      SingleChildScrollView(scrollDirection: Axis.horizontal, child: _table()),
+  't2': (_) => _table(),
+  // Navigation by width; a rail that is always extended; a bar of five.
+  'n1': (_) => LayoutBuilder(
+    builder: (context, c) => SizedBox(
+      height: 200,
+      child: c.maxWidth < 600
+          ? _bar(3)
+          : Row(
+              children: [
+                _rail(false),
+                const Expanded(child: Text(_long)),
+              ],
+            ),
+    ),
+  ),
+  'n2': (_) => SizedBox(
+    height: 240,
+    child: Row(
+      children: [
+        _rail(true),
+        const Expanded(child: Text(_long)),
+      ],
+    ),
+  ),
+  'n3': (_) => SizedBox(height: 120, child: _bar(5)),
+  'n4': (_) => SizedBox(
+    height: 240,
+    child: Row(
+      children: [
+        _rail(false),
+        const Expanded(child: Text(_long)),
+      ],
+    ),
+  ),
+  // Text spacing: a free paragraph, a fixed height, a line limit, a style
+  // of its own, two paragraphs, Material widgets.
+  's1': (_) => const Text(_para),
+  's2': (_) => const SizedBox(height: 60, child: Text(_para)),
+  's3': (_) => const Text(_para, maxLines: 2, overflow: TextOverflow.ellipsis),
+  's4': (_) => const Text(
+    _para,
+    style: TextStyle(height: 1.0, letterSpacing: 0, wordSpacing: 0),
+  ),
+  's5': (_) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [Text('First paragraph.'), Text('Second paragraph.')],
+  ),
+  's6': (_) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const ListTile(title: Text('Delivery'), subtitle: Text(_long)),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: FilledButton(
+          onPressed: () {},
+          child: const Text('Track parcel'),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, children: _chips().take(2).toList()),
+      const SizedBox(height: 8),
+      const TextField(decoration: InputDecoration(labelText: 'Note')),
+    ],
+  ),
+  's7': (_) => const SizedBox(
+    height: 60,
+    child: SingleChildScrollView(child: Text(_para)),
+  ),
+};
+
+Widget _table() => DataTable(
+  columns: const [
+    DataColumn(label: Text('Item')),
+    DataColumn(label: Text('Qty'), numeric: true),
+    DataColumn(label: Text('Price'), numeric: true),
+    DataColumn(label: Text('Total'), numeric: true),
+  ],
+  rows: const [
+    DataRow(
+      cells: [
+        DataCell(Text('Apples')),
+        DataCell(Text('3')),
+        DataCell(Text('0.50')),
+        DataCell(Text('1.50')),
+      ],
+    ),
+    DataRow(
+      cells: [
+        DataCell(Text('Pears')),
+        DataCell(Text('2')),
+        DataCell(Text('0.75')),
+        DataCell(Text('1.50')),
+      ],
+    ),
+  ],
+);
+
+const _dest = [
+  ('Home', Icons.home_outlined),
+  ('Search', Icons.search),
+  ('Profile', Icons.person_outline),
+  ('Orders', Icons.receipt_long_outlined),
+  ('Settings', Icons.settings_outlined),
+];
+
+Widget _bar(int n) => NavigationBar(
+  selectedIndex: 0,
+  onDestinationSelected: (_) {},
+  destinations: [
+    for (final (label, icon) in _dest.take(n))
+      NavigationDestination(icon: Icon(icon), label: label),
+  ],
+);
+
+Widget _rail(bool extended) => NavigationRail(
+  selectedIndex: 0,
+  extended: extended,
+  labelType: extended ? null : NavigationRailLabelType.all,
+  onDestinationSelected: (_) {},
+  destinations: [
+    for (final (label, icon) in _dest.take(3))
+      NavigationRailDestination(icon: Icon(icon), label: Text(label)),
+  ],
+);

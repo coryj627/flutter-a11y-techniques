@@ -216,6 +216,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-502](#fl-502) | On iOS Reduce Motion sets only `AccessibilityFeatures.reduceMotion`, which `MediaQueryData` does not carry: `disableAnimations` is never set, so `MediaQuery.disableAnimationsOf` and framework animations ignore Reduce Motion | iOS | Confirmed |
 | [FL-503](#fl-503) | On Android `accessibleNavigation` turns on when any accessibility service reads the app's nodes, not only TalkBack, and is off at a screen's first frame even with TalkBack running | Android | Confirmed |
 | [FL-504](#fl-504) | On Android `highContrast` follows the contrast level of Android 14 and later, not "High contrast text"; a change of the contrast level reaches the running app and then the app starts again, and Bold text reaches it only when it starts again | Android | Confirmed ("High contrast text"); Observed (the restart) |
+| [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
+| [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
+| [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7543,6 +7546,103 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: `docs/evidence/probes/v12/probe_android.py.txt`; "High
   contrast text" in
   `V12AccessibilitySettingsTest.highContrastTextLeavesHighContrastOff`.
+- Workaround: none within the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-560
+
+**The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph.**
+
+- Status: Confirmed. Flutter 3.47.5. The web engine (read in the pinned
+  web SDK, `platform_dispatcher.dart`, `_addTypographySettingsObserver`)
+  reads the `margin-bottom` a style sheet gives its hidden measurement
+  paragraph and reports it as `paragraphSpacingOverride`; `Text.build`
+  (`widgets/text.dart`, read) applies the line height, letter and word
+  spacing overrides and has, in place of the fourth, the comment "TODO
+  ... Investigate ways the framework can automatically apply
+  MediaQueryData.paragraphSpacingOverride to its own text components".
+  Found in V06.
+- WCAG: 1.4.12 Text Spacing, whose intent is that a user can override an
+  author's text spacing; spacing after paragraphs is one of its four
+  values.
+- What happens: with `p { margin-bottom: 2em !important; }` in the page
+  (the usual 1.4.12 style sheet's paragraph rule), Chromium computed 32
+  pixels for the measurement paragraph and the app's `MediaQuery` had
+  `paragraphSpacingOverride` 32, before the app ran and when the sheet
+  was added while it ran (the V06 probe, `docs/evidence/probes/v06/`,
+  Chromium and WebKit); the paragraph of `good-text-spacing` and the page
+  round it were exactly as tall as with no sheet (the web tree spec,
+  "FL-560"), and in the widget tests a paragraph laid out with the
+  override at 32 and at none was the same height. Android and iOS never
+  set the override (V12: null on both).
+- Effect: a user whose tool adds space after paragraphs gets none in a
+  Flutter web app; paragraphs stay as close as the app drew them. Nothing
+  is lost, so no content fails 1.4.12 by it, but the spacing the
+  criterion is there to let a user set is not shown.
+- Reproduce: `web_tests/v06_reflow_adaptive_layout.spec.js`, "FL-560";
+  `test/techniques/v06_reflow_adaptive_layout_test.dart`, "paragraph
+  spacing reaches MediaQuery and no Text applies it".
+- Workaround: none that the framework's widgets give. An app could read
+  `MediaQuery.maybeParagraphSpacingOverrideOf` and add the space itself
+  after each paragraph; that would be a mechanism of the app's own, and is
+  not built or measured here.
+- Upstream issue: not searched yet (D25).
+
+## FL-561
+
+**On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action.**
+
+- Status: Confirmed (source read); Observed in Chromium's accessibility
+  tree. Flutter 3.47.5. `RawChip`'s build (`material/chip.dart`, read)
+  wraps the chip in `Semantics(selected: kIsWeb ? null : widget.selected,
+  checked: kIsWeb ? widget.selected : null)`, with the comment that
+  `aria-checked` "makes more sense than aria-current for a selected chip"
+  on the web; a `Chip`'s `selected` is false, so on the web it has a
+  checked state of false. Found in V06, while building its tags.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: five plain `Chip(label: Text(...))`s, with no
+  `onPressed`, `onSelected` or `onDeleted` (the V06 probe's fixture w1),
+  were each an element with `role="checkbox"` and `aria-checked="false"`
+  named by its label, in Playwright's Chromium and WebKit at 320 by 640,
+  and Chromium's accessibility tree had five checkboxes, not checked
+  (`docs/evidence/probes/v06/chip_web_log.txt`, with its spec,
+  `chip_web.spec.js.txt`). Android and iOS were not looked at: on them
+  the chip has the selected flag instead (source read).
+- Effect: a screen reader on the web reads a tag that is only text as a
+  checkbox that is not checked, which a user may try to check.
+- Reproduce: open a `Chip(label: Text('Vegan'))` in a web build and read
+  its element's role.
+- Workaround: for a tag that is only text, text in a box of its own
+  (`good-wrap`'s tags), as V06 does; this does not fix a chip.
+- Upstream issue: not searched yet (D25).
+
+## FL-562
+
+**On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more.**
+
+- Status: Confirmed. Flutter 3.47.5, Chromium (Playwright 1.65.0). The web
+  engine (read in the pinned web SDK, `platform_dispatcher.dart`) reads the
+  `letter-spacing` and `word-spacing` the browser computes for its hidden
+  measurement paragraph, whose font is the page's root size, 16 pixels, as
+  pixels, and reports them as `letterSpacingOverride` and
+  `wordSpacingOverride`; `Text` applies each as a number of logical
+  pixels to every text it draws. Found in V06.
+- WCAG: 1.4.12 Text Spacing (letter spacing at least 0.12 times the font
+  size, word spacing at least 0.16 times).
+- What happens: with `letter-spacing: 0.12em` and `word-spacing: 0.16em`
+  for every element, the app was told 1.92 and 2.56 (the V06 probe and the
+  web tree spec). The screen's title, a 22-pixel heading of 20 characters
+  and two spaces, "Paragraph that grows", was 209.83 pixels wide with no
+  sheet and 253.34 with it, 43.52 wider: exactly 20 times 1.92 and 2 times
+  2.56, where 0.12 and 0.16 of 22 pixels would have made it 59.84 wider
+  (the web tree spec, "FL-562", 1280 by 800). The body text, 14 pixels, is
+  given 1.92 a letter where 0.12 em is 1.68. The line height, a number with
+  no unit, is applied as a multiple of each text's own size.
+- Effect: a user who sets letter and word spacing in em, as the criterion
+  and its bookmarklets do, gets about 0.087 em on a 22-pixel title and
+  0.137 em on 14-pixel body text; a heading's spacing is less than the
+  user asked for.
+- Reproduce: `web_tests/v06_reflow_adaptive_layout.spec.js`, "FL-562".
 - Workaround: none within the SDK.
 - Upstream issue: not searched yet (D25).
 

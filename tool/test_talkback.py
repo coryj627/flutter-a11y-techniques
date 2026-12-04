@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "V06", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1905,6 +1905,229 @@ class S12WholeUtterances(unittest.TestCase):
         self.assertTrue(tb.problems(ident, ["off. ", "Show tracking", "Switch"]))
         self.assertTrue(tb.problems(ident, ["on. ", "Show tracking", "Switch", "Double-tap to toggle"]))
         self.assertTrue(tb.problems(ident, ["checked. off. ", "Show tracking", "Switch", "Double-tap to toggle"]))
+
+
+class V06WholeUtterances(unittest.TestCase):
+    """V06's rows are whole-utterance forms ("== A / B"), written from what
+    TalkBack read in the walk (docs/evidence/V06/talkback-android.md). For
+    each row, the right reading passes, with and without the usage hint once
+    at the end, and each mutation fails: the speech said twice, an added
+    role, a wrong word or number, the usage hint twice, and each sibling
+    part's reading in place of the row's own, or before it."""
+
+    def rows(self):
+        return [i for i in tb.EXPECT if i.startswith("v06-")]
+
+    def heard(self, ident):
+        """The utterances the row was written from, in order."""
+        return tb.row_slots(tb.EXPECT[ident][0][0])[:-1]
+
+    def test_every_v06_row_is_a_whole_utterance_form(self):
+        rows = self.rows()
+        # Five tags twice, two lines, twelve cells, two pages and six
+        # destinations, two paragraphs.
+        self.assertEqual(len(rows), 34)
+        for ident in rows:
+            must, must_not = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+            self.assertEqual(must_not, [], ident)
+
+    def test_each_row_passes_its_reading_and_fails_each_mutation(self):
+        rows = self.rows()
+        for ident in rows:
+            right = self.heard(ident)
+            self.assertEqual(tb.problems(ident, right), [], f"{ident}: right")
+            self.assertEqual(tb.problems(ident, right + ["Double-tap to activate"]), [],
+                             f"{ident}: right, with the usage hint")
+            wrong_word = [right[0] + " more"] + right[1:]
+            cases = {
+                "the speech said twice": right + right,
+                "an added role": right + ["Heading"],
+                "a button's role": right + ["Button"],
+                "a wrong word": wrong_word,
+                "the usage hint twice": right + ["Double-tap to activate", "Double-tap to activate"],
+            }
+            slug = ident[len("v06-"):].rsplit("-", 1)[0]
+            for other in rows:
+                if other == ident or not other.startswith(f"v06-{slug.split('-')[0]}-{slug.split('-')[1]}-"):
+                    continue
+                heard = self.heard(other)
+                if heard != right:
+                    cases[f"the sibling reading of {other}"] = heard
+                    cases[f"the sibling reading of {other} before its own"] = heard + right
+            for what, fragments in cases.items():
+                self.assertNotEqual(fragments, right, f"{ident}: {what} is a mutation")
+                self.assertTrue(tb.problems(ident, fragments), f"{ident}: {what}: {fragments}")
+
+    def test_v06_is_judged_whole(self):
+        self.assertIn("V06", tb.STRICT)
+
+    # The committed transcript, read walk by walk (S17's reading, after its
+    # first Codex review, copied here: no shared helper is changed).
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "V06", "talkback-android.md")
+    CUT = " (captured of the cut-off speech: "
+
+    @classmethod
+    def expected(cls):
+        return [i for i in tb.EXPECT if i.startswith("v06-")]
+
+    @classmethod
+    def read_walks(cls, text):
+        """V03's own reading of a TalkBack transcript in the form
+        strict_report writes it, walk by walk, never mixing two walks:
+        (result lines, "Walks: N" counts, the listed walks as (n, verdict),
+        the walk sections as n -> {verdict, spoken, cut, problems}, whether
+        a Failures section is there). `spoken` and `cut` are as parse_speech
+        gives them, so that judge_walk judges each walk again on its own."""
+        lines = text.splitlines()
+        results = [l for l in lines if l.startswith("Result:")]
+        counts = [int(m.group(1)) for l in lines for m in [re.match(r"^Walks: (\d+)\.", l)] if m]
+        listed = [(int(m.group(1)), m.group(2)) for l in lines
+                  for m in [re.match(r"^- Walk (\d+): (right|wrong|incomplete)\b", l)] if m]
+        sections, current, failures = {}, None, False
+        for line in lines:
+            head = re.match(r"^## Walk (\d+) \((right|wrong|incomplete)\)$", line)
+            if head:
+                n = int(head.group(1))
+                current = (n, {"verdict": head.group(2), "spoken": {}, "cut": {}, "problems": []})
+                if n in sections:
+                    current[1]["problems"].append(f"walk {n}'s section appears twice")
+                    sections[n]["problems"].append(f"walk {n}'s section appears twice")
+                else:
+                    sections[n] = current[1]
+                continue
+            if line.startswith("## "):
+                failures = failures or line == "## Failures"
+                current = None
+                continue
+            row = re.match(r"^\| `([^`]+)` \| (.*) \|$", line)
+            if not row or current is None:
+                continue
+            n, walk = current
+            ident, text_ = row.group(1), row.group(2)
+            if ident in walk["spoken"]:
+                walk["problems"].append(f"walk {n}: {ident} appears twice")
+                continue
+            captured = []
+            if cls.CUT in text_:
+                text_, rest = text_.split(cls.CUT, 1)
+                captured = re.findall(r'"(.*?)"(?: / |\)$)', rest)
+            walk["spoken"][ident] = [] if text_ == "(nothing)" else text_.split(" / ")
+            if captured:
+                walk["cut"][ident] = captured
+        return results, counts, listed, sections, failures
+
+    @classmethod
+    def transcript_problems(cls, text):
+        """What is wrong with a TalkBack transcript of V06, read walk by walk:
+        exactly one result line, "Result: PASS"; one "Walks: N" line, its N
+        the number of walks listed, numbered 1 to N, at most MAX_WALKS, each
+        with its own section, once, under the verdict it is listed with; no
+        Failures section; the last walk, judged again on its own
+        (judge_walk), right, with every expected row and nothing else; every
+        earlier walk, judged again on its own, incomplete (not right, not
+        wrong). No row is ever taken from another walk."""
+        results, counts, listed, sections, failures = cls.read_walks(text)
+        expected = cls.expected()
+        problems = []
+        if results != ["Result: PASS"]:
+            problems.append(f"the result lines are {results}, where exactly one \"Result: PASS\" is required")
+        numbers = [n for n, _ in listed]
+        if not listed or numbers != list(range(1, len(listed) + 1)) or len(listed) > tb.MAX_WALKS:
+            problems.append(f"walks listed {numbers}")
+            return problems
+        if counts != [len(listed)]:
+            problems.append(f"\"Walks:\" lines say {counts}, where {len(listed)} walks are listed")
+        if failures:
+            problems.append("a Failures section")
+        if sorted(sections) != numbers:
+            problems.append(f"walk sections {sorted(sections)}, where walks {numbers} are listed")
+        for n, verdict in listed:
+            walk = sections.get(n)
+            if walk is None:
+                continue
+            problems += walk["problems"]
+            if walk["verdict"] != verdict:
+                problems.append(f"walk {n} is listed {verdict} and its section says {walk['verdict']}")
+            extra = [i for i in walk["spoken"] if i not in expected]
+            if extra:
+                problems.append(f"walk {n} has rows that are not V06's: {extra}")
+            judged, reasons = tb.judge_walk(walk["spoken"], expected, walk["cut"], set())
+            want = "right" if n == len(listed) else "incomplete"
+            if verdict != want or judged != want:
+                problems.append(f"walk {n} is listed {verdict} and judges {judged} on its own, where {want} is "
+                                f"required ({'; '.join(reasons) or 'no reasons'})")
+        return problems
+
+    def committed_walk(self):
+        """The committed transcript's last walk: element -> fragments."""
+        with open(self.TRANSCRIPT) as f:
+            _, _, listed, sections, _ = self.read_walks(f.read())
+        return dict(sections[len(listed)]["spoken"])
+
+    def test_the_committed_transcript_is_right_walk_by_walk(self):
+        with open(self.TRANSCRIPT) as f:
+            self.assertEqual(self.transcript_problems(f.read()), [])
+        rows = self.committed_walk()
+        expected = self.expected()
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_a_transcript_is_judged_walk_by_walk(self):
+        """S17's first Codex review: a reading that kept the first row of each
+        element across every walk let three incomplete walks, each missing
+        another row, pass together. Each case is a transcript strict_report
+        writes (or one edited from it), named."""
+        right = self.committed_walk()
+        expected = self.expected()
+
+        def without(ident):
+            return {k: v for k, v in right.items() if k != ident}
+
+        def tries(*walks):
+            out = []
+            for spoken in walks:
+                verdict, reasons = tb.judge_walk(spoken, expected, {}, set())
+                out.append(tb.Try(spoken, verdict, reasons, {}))
+            return out
+
+        def text(walks):
+            return "\n".join(tb.strict_report(walks)[1])
+
+        wrong = dict(right)
+        wrong["v06-good-wrap-tag-1"] = ["No nuts"]
+        silent = dict(right)
+        silent["v06-good-expanded-line"] = []
+        cut = dict(right)
+        cut["v06-good-text-spacing-paragraph"] = [tb.INCOMPLETE]
+        one = text(tries(right))
+        three_incomplete = text(tries(without(expected[0]), without(expected[1]), without(expected[2])))
+        cases = [
+            ("one right walk", one, True),
+            ("an incomplete walk, then a right one", text(tries(without(expected[3]), right)), True),
+            ("an incomplete walk with nothing spoken for one row, then a right one", text(tries(silent, right)), True),
+            ("an incomplete walk with one row cut off, then a right one", text(tries(cut, right)), True),
+            ("three incomplete walks, each missing another row (S17's review's reproduction)", three_incomplete, False),
+            ("the same with its result made a pass", three_incomplete.replace("Result: FAIL", "Result: PASS"), False),
+            ("a failed result with every row right", one.replace("Result: PASS", "Result: FAIL"), False),
+            ("a wrong walk, then a right one", text(tries(wrong, right)), False),
+            ("a right walk, then another", text(tries(right, right)), False),
+            ("no result line", one.replace("Result: PASS", ""), False),
+            ("two result lines", one.replace("Result: PASS", "Result: PASS\nResult: PASS"), False),
+            ("a last walk listed right with a row missing",
+             one.replace(f"| `{expected[4]}` |", "| `x-removed` |"), False),
+            ("a last walk with a row twice",
+             one.replace(f"| `{expected[1]}` |", f"| `{expected[0]}` | Vegan |\n| `{expected[1]}` |", 1),
+             False),
+            ("a walk section missing",
+             text(tries(without(expected[3]), right)).split("## Walk 1 (incomplete)")[0], False),
+            ("four walks", text(tries(without(expected[0]), without(expected[1]), without(expected[2]), right)), False),
+        ]
+        got = [(what, self.transcript_problems(t) == []) for what, t, _ in cases]
+        self.assertEqual(got, [(what, passes) for what, _, passes in cases])
+        self.assertTrue(any("Result: PASS" in p for p in self.transcript_problems(three_incomplete)))
 
 
 if __name__ == "__main__":
