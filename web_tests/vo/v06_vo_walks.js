@@ -66,21 +66,53 @@ const TAGS = ['Vegan', 'No nuts', 'Organic', 'Low salt', 'Low fat'];
 const LINE = 'Your order ships on Monday and arrives in three days.';
 const HOME = 'Home: your recent orders and the items you saved.';
 const PARAGRAPH = 'Delivery is free on orders over 20 pounds. Orders placed by noon ship today.';
-const TABLE = ['Item', 'Qty', 'Price', 'Total', 'Apples', '3', '0.50', '1.50', 'Pears', '2', '0.75', '1.50'];
-// The bar's destinations are tabs in a tab list (role tab, aria-selected);
-// the rail's are buttons named with their place (the web tree spec).
-const BAR = ['Home selected tab', 'Search tab', 'Profile tab'];
-const RAIL = ['Home Tab 1 of 3 button', 'Search Tab 2 of 3 button', 'Profile Tab 3 of 3 button'];
+// The table as VoiceOver read it in both browsers in the first recording
+// (2026-12-04, docs/evidence/probes/v06/voiceover-web-2026-12-04-fail.md.txt):
+// the table, each header with its column, each cell with its header and
+// column, the first cell of a row with the row's place, and "end of table"
+// at the table's bounds, the walk's last stop.
+const TABLE = [
+  'table 4 columns, 3 rows',
+  'Item column 1 of 4', 'Qty column 2 of 4', 'Price column 3 of 4', 'Total column 4 of 4',
+  'row 2 of 3 Item Apples column 1 of 4', 'Qty 3 column 2 of 4', 'Price 0.50 column 3 of 4', 'Total 1.50 column 4 of 4',
+  'row 3 of 3 Item Pears column 1 of 4', 'Qty 2 column 2 of 4', 'Price 0.75 column 3 of 4', 'Total 1.50 column 4 of 4',
+  'end of table',
+];
+// The bar's destinations are tabs in a tab list (role tab, aria-selected):
+// VoiceOver read the selected one as "selected tab" and each with its
+// place, ", 1 of 3". The rail's are buttons named with their place, "Tab 1
+// of 3"; the selected one has aria-current (the engine writes a selected
+// state on any role but row and tab as aria-current: FL-201's mechanism),
+// read "current item". Both as the first recording read them, in both
+// browsers.
+const BAR = ['Home selected tab, 1 of 3', 'Search tab, 2 of 3', 'Profile tab, 3 of 3'];
+const RAIL = ['Home Tab 1 of 3 current item button', 'Search Tab 2 of 3 button', 'Profile Tab 3 of 3 button'];
+
+/**
+ * The table's end, as the first recording read it in both browsers: the
+ * walk's last two stops (`stops`), its last cell and "end of table"; and
+ * the one move back from "end of table" that the end witness accepts
+ * besides the cell's own reading (`back`): VoiceOver, coming back into the
+ * table from its end, read the last cell with its row's place and without
+ * its header, "row 3 of 3 1.50 column 4 of 4", at exactly that cell's
+ * recorded position. witnessBackHolds checks the position first, then this
+ * wording exactly; any other cell's reading, this wording at any other
+ * position, or after any other last two stops, fails.
+ */
+export const TABLE_END = {
+  stops: ['Total 1.50 column 4 of 4', 'end of table'],
+  back: 'row 3 of 3 1.50 column 4 of 4',
+};
 
 // slug -> everything VoiceOver speaks (web_tests/vo/v06_reflow_adaptive_layout_vo.spec.js,
 // which judges each walk against it) after the "Example" heading, to the
 // end of the screen, in order, one entry for each element its cursor stops
 // on. Predicted before any recording, from the page's elements and
 // Chromium's accessibility tree (the web tree spec): each text its words, a
-// table cell its text, a tab its name, state and role, a button its name
-// and role. Each bad example is expected to read as its good counterpart: a
-// layout is not spoken. Not recorded yet: the first recording will show
-// which predictions hold.
+// tab its name, state and role, a button its name and role; the table, the
+// tabs and the rail's selected button as the first recording (2026-12-04)
+// read them, in both browsers (above). Each bad example is expected to
+// read as its good counterpart: a layout is not spoken.
 export const EXPECTED_STOPS = {
   'good-wrap': TAGS,
   'good-expanded': [LINE],
@@ -117,7 +149,8 @@ export function helpRole(phrase) {
  * as S17's copy of this judge on main has it, so that a help message is
  * matched to the role as VoiceOver spoke it); "image" for "Uploaded
  * image"; "button" for a button's reading (the rail's destinations);
- * "tab" for a tab's (the bar's). Null for a reading with no role part,
+ * "tab" for a tab's (the bar's), as VoiceOver reads one, "Search tab, 2 of
+ * 3", and not for "Search tab", a form it did not read. Null for a reading with no role part,
  * such as a plain text: such a stop allows no help message after it.
  */
 export function spokenRole(reading) {
@@ -125,7 +158,7 @@ export function spokenRole(reading) {
   if (heading) return heading[1];
   if (/\S image$/.test(reading)) return 'image';
   if (/\S button$/.test(reading)) return 'button';
-  if (/\S tab$/.test(reading)) return 'tab';
+  if (/\S tab, \d+ of \d+$/.test(reading)) return 'tab';
   return null;
 }
 
@@ -755,6 +788,11 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
  *   is live. Such a witness shows liveness and position, not the element's
  *   words.
  *
+ * - at the table's end (TABLE_END), and only there, VoiceOver's reading of
+ *   the last cell coming back into the table, "row 3 of 3 1.50 column 4 of
+ *   4", at exactly that cell's recorded position: the first recording's,
+ *   in both browsers.
+ *
  * Help of another role, help at any other position, an empty or a frozen
  * reading fail. Without positions, only the first form can hold.
  */
@@ -765,6 +803,12 @@ export function witnessBackHolds(back, stops, positions) {
   if (back.position === lastAt) return false;
   if (back.phrase === before) return true;
   if (!Array.isArray(positions) || positions.length !== stops.length) return false;
+  // The table's end (TABLE_END): the recorded position first, then the
+  // measured wording, exactly.
+  if (stops[stops.length - 2] === TABLE_END.stops[0] && stops[stops.length - 1] === TABLE_END.stops[1]
+    && back.position === positions[positions.length - 2]) {
+    return back.phrase === TABLE_END.back;
+  }
   return helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
 }
 

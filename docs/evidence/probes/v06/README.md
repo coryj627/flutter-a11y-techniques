@@ -100,16 +100,49 @@ scrollable (its axis and its room to scroll).
   now finds that frame in a band of rows where only the page is drawn and
   measures the two columns inside it; in the last run the good examples
   had no ink there (0 pixels) and `bad-fixed-width` 16, and every test
-  passed. The kept run is the sweep's (12 tests, 1 skipped: the TalkBack
-  walk, which the evidence tool runs): each test reads the screen back as
-  320 by 640 pixels and dp at 160 ("android screen set"), and the edge
-  measure reads a settled screenshot of 320 by 640 whose page is
-  #FBF8FF. A second run in between, with the frame looked for as one
+  passed. A second run in between, with the frame looked for as one
   colour down the whole screen, found no frame (its shade varies) and is
-  not kept.
+  not kept. The kept run is the sweep's (12 tests, 1 skipped: the
+  TalkBack walk, which the evidence tool runs): each test reads the
+  screen back as 320 by 640 pixels and dp at 160 ("android screen set"),
+  and the edge measure reads a settled screenshot of 320 by 640 whose
+  page is #FBF8FF.
 - **Chip on the web** (`chip_web.spec.js.txt`; log `chip_web_log.txt`):
   w1's chips' roles in Chromium and WebKit, and Chromium's accessibility
   tree (FL-561).
+- **The first web VoiceOver recording** (2026-12-04, made by the
+  principal at de4c351 with `python3 tool/voiceover_web.py V06`; kept as
+  `voiceover-web-2026-12-04-fail.md.txt`): FAIL, 6 failed and 12 passed,
+  the same three walks in Chromium and WebKit, each on speech the judge
+  had predicted, not measured; the six other examples' walks were
+  complete. What it read:
+  - `good-navigation-by-width`: the bar's tabs with their place, "Home
+    selected tab, 1 of 3", "Search tab, 2 of 3", "Profile tab, 3 of 3",
+    where the judge expected "Home selected tab", "Search tab", "Profile
+    tab".
+  - `bad-extended-rail`: the selected destination "Home Tab 1 of 3
+    current item button" (the engine writes its selected state as
+    `aria-current`), the others "Search Tab 2 of 3 button" and "Profile
+    Tab 3 of 3 button"; the judge expected "Home Tab 1 of 3 button".
+  - `good-scrolling-table`: the table, "table 4 columns, 3 rows", then
+    each header with its column ("Item column 1 of 4"), each cell with
+    its header and column, the first of a row with its row's place ("row
+    2 of 3 Item Apples column 1 of 4"), and "end of table" at the table's
+    bounds. The end witness's move back from there read the last cell
+    with its row's place and without its header, "row 3 of 3 1.50 column
+    4 of 4", at exactly the last cell's recorded position; the judge took
+    only the cell's own reading, "Total 1.50 column 4 of 4", and failed
+    the walk there (its stops, cell texts alone, were predictions too).
+
+  The judge (`web_tests/vo/v06_vo_walks.js`) now expects that speech
+  exactly, and accepts that move back only at the table's end, at the
+  last cell's recorded position, in exactly those words (`TABLE_END`).
+  The web tree spec replays this recording through the fixed judge
+  (every walk complete in both browsers) and fails each neighbouring
+  state: Home not selected or with no place, Search selected, the rail's
+  Home without "current item", another cell's value, and the move back
+  reading another cell, another row's place, or the right words at
+  another position.
 
 `analyse.py.txt` turns a log into one row per probe line
 (`widget_tests_analysis.txt`, `web_analysis.txt`, `android_analysis.txt`,

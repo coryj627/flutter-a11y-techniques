@@ -39,7 +39,7 @@ import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { byId } from './support/techniques.js';
 import {
-  BROWSERS, END_OF_GROUP, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, GROUP_END_EXAMPLES, RECORDED_TESTS, TRANSCRIPT_ROWS,
+  BROWSERS, END_OF_GROUP, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, GROUP_END_EXAMPLES, RECORDED_TESTS, TABLE_END, TRANSCRIPT_ROWS,
   collectWalk, endRow, groupEnd, helpRole, judgeCollectedWalk, judgeExampleWalk, judgeOptions, judgeTranscript, judgeWalk,
   positionsRow, resultProblems, runWalks, screenStops,
   spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, witnessBackHolds,
@@ -933,6 +933,8 @@ test.describe('1.4.12, the text spacing style sheet', () => {
 // ancestor.
 const LAST = {
   'good-navigation-by-width': (page) => page.getByRole('tab', { name: 'Profile', exact: true }),
+  // The last stop, "end of table", is read at the table's own bounds.
+  'good-scrolling-table': (page) => page.getByRole('table'),
 };
 test('the examples marked for "end of group" are those whose last element is inside a group', async ({ page }) => {
   // 9 s locally; CI is about four times slower.
@@ -1059,13 +1061,17 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       ['heading level 1 Tags in a sideways scroll', 'heading level 1'],
       ['heading level 2 Example', 'heading level 2'],
       ['Tags in a sideways scroll', null],
-      ['Search tab', 'tab'],
+      ['Search tab, 2 of 3', 'tab'],
+      ['Home selected tab, 1 of 3', 'tab'],
+      // Not a form VoiceOver read for a tab: no role.
+      ['Search tab', null],
       ['Uploaded image', 'image'],
       ['Refresh button', 'button'],
       ['report.pdf', null],
       ['Your order ships on Monday and arrives in three days.', null],
-      ['Search tab', 'tab'],
       ['Home Tab 1 of 3 button', 'button'],
+      ['Home Tab 1 of 3 current item button', 'button'],
+      ['Total 1.50 column 4 of 4', null],
       ['Defect: On a narrow screen the tags scroll sideways.', null],
     ];
     for (const [reading, role] of roles) expect(spokenRole(reading), reading).toBe(role);
@@ -1103,7 +1109,7 @@ const WITNESS = {
   row: 'good-navigation-by-width',
   help: TAB_HELP,
   wrongHelp: BUTTON_HELP,
-  pair: ['Search tab', 'Profile tab'],
+  pair: ['Search tab, 2 of 3', 'Profile tab, 3 of 3'],
 };
 
 // How the walks are made again (runWalks), judged by judgeWalk as the
@@ -1774,6 +1780,117 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     // Never skipped: a missing file fails here.
     const text = readFileSync(new URL('../docs/evidence/V06/voiceover-web.md', import.meta.url), 'utf8');
     expect(judgeTranscript(text)).toEqual([]);
+  });
+});
+
+// The first recording (2026-12-04, kept as
+// docs/evidence/probes/v06/voiceover-web-2026-12-04-fail.md.txt) failed
+// three walks in both browsers on speech the judge had predicted wrongly:
+// the bar's tabs with their place, the rail's selected button with
+// "current item", and the table read cell by cell, whose end witness read
+// the last cell back with its row's place. The judge now expects what was
+// measured, exactly; these tests hold it to that, and show that no change
+// admits a neighbouring state.
+test.describe('the judge expects the speech the first recording measured, and nothing next to it', () => {
+  const FAILED = new URL('../docs/evidence/probes/v06/voiceover-web-2026-12-04-fail.md.txt', import.meta.url);
+  // The failed recording replayed: its rows as recorded, with the result
+  // line and each walk's recorded verdict made "complete", so that
+  // judgeTranscript judges every walk again from its rows alone (stops,
+  // positions, end witness) with the fixed judge. `edit` changes the
+  // recorded rows first, for the controls.
+  const replay = (edit = (t) => t) => edit(readFileSync(FAILED, 'utf8'))
+    .replace(/^Result: FAIL \(.*\)$/m, `Result: PASS (${RECORDED_TESTS} passed (6.2m))`)
+    .replace(/^(\| `[a-z-]+-walk-\d+` \| .*) \(wrong: .*\) \|$/gm, '$1 (complete: replayed) |');
+  // Every occurrence of `from` in the recording replaced by `to`; the count
+  // of occurrences is checked, so that a control that changes nothing
+  // cannot pass.
+  const swap = (from, to, count) => (t) => {
+    expect(t.split(from).length - 1, `"${from}" in the recording`).toBe(count);
+    return t.split(from).join(to);
+  };
+  const problemsOf = (edit) => judgeTranscript(replay(edit));
+
+  test('the failed recording, judged again by the fixed judge: every walk of every example complete, in both browsers', () => {
+    const text = readFileSync(FAILED, 'utf8');
+    expect(text, 'the recording as it was: failed').toMatch(/^Result: FAIL \(6 failed; 12 passed/m);
+    expect(text.match(/\(wrong: /g), 'three walks wrong in each browser').toHaveLength(6);
+    expect(problemsOf()).toEqual([]);
+  });
+
+  test('the replay fails on each neighbouring state, for that state', () => {
+    // `why`: the problem the case must raise. A changed stop must make its
+    // walk judge wrong with its end witness still holding; a changed move
+    // back must fail the end witness.
+    const STOP = /: the last walk, 1, was recorded complete and judges wrong$/;
+    const END = /: walk 1's end witness read back /;
+    const cases = [
+      ['the bar\'s Home not selected', swap('/ Home selected tab, 1 of 3 /', '/ Home tab, 1 of 3 /', 2), STOP],
+      ['the bar\'s Home without its place', swap('/ Home selected tab, 1 of 3 /', '/ Home selected tab /', 2), STOP],
+      // Search is the stop before the last: its end row's move back changed with it.
+      ['the bar\'s Search selected', swap('Search tab, 2 of 3', 'Search selected tab, 2 of 3', 4), STOP],
+      ['the bar\'s Search at another place', swap('Search tab, 2 of 3', 'Search tab, 3 of 3', 4), STOP],
+      ['the rail\'s Home without "current item"', swap('/ Home Tab 1 of 3 current item button /', '/ Home Tab 1 of 3 button /', 2), STOP],
+      ['the rail\'s Search with "current item"', swap('/ Search Tab 2 of 3 button /', '/ Search Tab 2 of 3 current item button /', 2), STOP],
+      ['a table cell with another value', swap('/ Price 0.75 column 3 of 4 /', '/ Price 0.70 column 3 of 4 /', 2), STOP],
+      ['the table\'s end witness reading another cell at the last cell\'s position',
+        swap('back "row 3 of 3 1.50 column 4 of 4"', 'back "row 3 of 3 0.75 column 3 of 4"', 2), END],
+      ['the table\'s end witness reading another row\'s place',
+        swap('back "row 3 of 3 1.50 column 4 of 4"', 'back "row 2 of 3 1.50 column 4 of 4"', 2), END],
+      ['the table\'s end witness reading the measured words at the row above\'s last cell (Chromium)',
+        swap('back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "row 3 of 3 1.50 column 4 of 4" at 274, 405, 302, 425', 1), END],
+      ['the table\'s end witness reading the measured words at the table\'s bounds (WebKit)',
+        swap('back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "row 3 of 3 1.50 column 4 of 4" at 730, 300, 1018, 452', 1), END],
+    ];
+    for (const [what, edit, why] of cases) {
+      const problems = problemsOf(edit);
+      expect(problems.some((p) => why.test(p)), `${what}: ${problems.join('; ') || 'no problems'}`).toBe(true);
+      if (why === STOP) expect(problems.some((p) => END.test(p)), `${what}: the end witness still holds`).toBe(false);
+    }
+  });
+
+  test('the table\'s end witness: the recorded position first, then exactly the measured wording, only after the table\'s last two stops', () => {
+    const cell = '274, 453, 302, 473';
+    const table = '38, 335, 326, 487';
+    const above = '274, 405, 302, 425';
+    const stops = ['Price 0.75 column 3 of 4', ...TABLE_END.stops];
+    const positions = ['243, 453, 272, 473', cell, table];
+    expect(TABLE_END.stops).toEqual(EXPECTED_STOPS['good-scrolling-table'].slice(-2));
+    const cases = [
+      ['the measured form at the last cell\'s recorded position', { phrase: TABLE_END.back, position: cell }, stops, positions, true],
+      ['the last cell\'s own reading there', { phrase: TABLE_END.stops[0], position: cell }, stops, positions, true],
+      ['the measured form at another cell\'s position', { phrase: TABLE_END.back, position: above }, stops, positions, false],
+      ['the measured form at the table\'s position (the last stop\'s)', { phrase: TABLE_END.back, position: table }, stops, positions, false],
+      ['another cell\'s wording at the last cell\'s position', { phrase: 'row 3 of 3 0.75 column 3 of 4', position: cell }, stops, positions, false],
+      ['another row\'s place at the last cell\'s position', { phrase: 'row 2 of 3 1.50 column 4 of 4', position: cell }, stops, positions, false],
+      ['the form cut short', { phrase: 'row 3 of 3 1.50', position: cell }, stops, positions, false],
+      ['the measured form with no positions', { phrase: TABLE_END.back, position: cell }, stops, undefined, false],
+      ['the measured form after other last two stops', { phrase: TABLE_END.back, position: cell },
+        ['Total 1.50 column 4 of 4', 'Price 0.75 column 3 of 4', 'Qty 2 column 2 of 4'], positions, false],
+      ['the measured form with "end of group" last', { phrase: TABLE_END.back, position: cell },
+        ['Price 0.75 column 3 of 4', TABLE_END.stops[0], END_OF_GROUP], positions, false],
+    ];
+    for (const [what, back, st, p, holds] of cases) expect(witnessBackHolds(back, st, p), what).toBe(holds);
+  });
+
+  test('the measured tabs and rail buttons, exactly, and no neighbouring state', () => {
+    const judge = (slug, stops) => judgeWalk([...screenStops(slug), EXAMPLE_HEADING, ...stops], true,
+      EXPECTED_STOPS[slug], screenStops(slug)).verdict;
+    const bar = EXPECTED_STOPS['good-navigation-by-width'];
+    const rail = EXPECTED_STOPS['bad-extended-rail'];
+    expect(bar.slice(1)).toEqual(['Home selected tab, 1 of 3', 'Search tab, 2 of 3', 'Profile tab, 3 of 3']);
+    expect(rail.slice(0, 3)).toEqual(['Home Tab 1 of 3 current item button', 'Search Tab 2 of 3 button', 'Profile Tab 3 of 3 button']);
+    const at = (list, i, v) => list.map((x, j) => (j === i ? v : x));
+    const cases = [
+      ['the bar as measured', judge('good-navigation-by-width', bar), 'complete'],
+      ['the bar, Home not selected', judge('good-navigation-by-width', at(bar, 1, 'Home tab, 1 of 3')), 'wrong'],
+      ['the bar, Home with no place', judge('good-navigation-by-width', at(bar, 1, 'Home selected tab')), 'wrong'],
+      ['the bar, Profile selected too', judge('good-navigation-by-width', at(bar, 3, 'Profile selected tab, 3 of 3')), 'wrong'],
+      ['the rail as measured', judge('bad-extended-rail', rail), 'complete'],
+      ['the rail, Home without "current item"', judge('bad-extended-rail', at(rail, 0, 'Home Tab 1 of 3 button')), 'wrong'],
+      ['the rail, Profile "current item"', judge('bad-extended-rail', at(rail, 2, 'Profile Tab 3 of 3 current item button')), 'wrong'],
+      ['the rail read as tabs', judge('bad-extended-rail', at(rail, 0, 'Home selected tab, 1 of 3')), 'wrong'],
+    ];
+    expect(cases.map(([what, v]) => [what, v])).toEqual(cases.map(([what, , want]) => [what, want]));
   });
 });
 

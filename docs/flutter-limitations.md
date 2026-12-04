@@ -7825,7 +7825,12 @@ yet), **Fixed in x.y** (verified on that version).
     "selected Home Tab 1 of 3 Button"
     (`docs/evidence/V06/voiceover-ios.md`).
   - Web (Chromium and WebKit): the rail's destinations are buttons named
-    "Home Tab 1 of 3" (V06's web tree spec).
+    "Home Tab 1 of 3" (V06's web tree spec). VoiceOver read them "Home Tab
+    1 of 3 current item button", "Search Tab 2 of 3 button" (V06's first
+    web recording, 2026-12-04): a button role, the selected one's state
+    as `aria-current` (FL-201's mechanism), which for a navigation
+    destination says which is current. The bar's are tabs: "Home
+    selected tab, 1 of 3". So the web has no gap here.
 - Effect: a TalkBack or VoiceOver user hears a rail's destinations as
   text with a tab position and no role; only TalkBack's usage hint, or
   VoiceOver's lack of one, says each can be activated. A `NavigationBar`
