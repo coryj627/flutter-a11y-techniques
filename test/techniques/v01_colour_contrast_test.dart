@@ -40,7 +40,9 @@ const _bad = [
 /// The device pixel ratio of the pixel tests.
 const _dpr = 3.0;
 
-/// Opens [slug] on a screen of 400 by 800 logical pixels at [_dpr].
+/// Opens [slug] on a screen of 400 by 800 logical pixels at [_dpr], and
+/// checks that it is drawn in [brightness] ([_drawnIn]) and at rest
+/// ([_atRest]).
 Future<void> _openForPixels(
   WidgetTester tester,
   String slug,
@@ -50,6 +52,27 @@ Future<void> _openForPixels(
   tester.view.devicePixelRatio = _dpr;
   addTearDown(tester.view.reset);
   await _open(tester, slug, brightness: brightness);
+  expect(await _drawnIn(tester, brightness), isNull);
+  expect(_atRest(tester), isNull);
+}
+
+/// The page's colour in each mode: `surface` of the scheme from the app's
+/// seed (the spec, section 7).
+const _pageColour = {Brightness.light: 0xFBF8FF, Brightness.dark: 0x121318};
+
+/// Whether the app is drawn in [brightness], the mode it was asked for:
+/// null if the page, 2 logical pixels from the screen's left edge and half
+/// way down, is [_pageColour] for [brightness]; otherwise the colour read.
+/// The thresholds are the same in both modes, so an app drawn light when
+/// asked for dark would repeat the light measurements and pass; this is
+/// the dark state's witness.
+Future<String?> _drawnIn(WidgetTester tester, Brightness brightness) async {
+  final s = await _shot(tester);
+  final c = s.at((2 * tester.view.devicePixelRatio).round(), s.height ~/ 2);
+  final want = _pageColour[brightness]!;
+  return c == want
+      ? null
+      : 'the page is ${_hex(c)}, not ${_hex(want)} (${brightness.name})';
 }
 
 // --- Pixels ---------------------------------------------------------------
@@ -352,7 +375,13 @@ Future<void> _letGo(WidgetTester tester, TestGesture pointer) async {
 // and, once the input is undone, the control back as it was in every
 // pixel. Where a control draws nothing for the state (a text field pressed,
 // a focused field hovered, a Cupertino button hovered) the witness is named
-// where it is used.
+// where it is used. The other states have witnesses of their own: the mode
+// by the page's colour ([_drawnIn]), rest by no focus and no mouse
+// ([_atRest]), focus, a box checked, and a choice moved by the tree's flags
+// (each off before the input and on after it), a box checked also by its
+// square filled ([_filled]), and a placeholder shown by its field empty and
+// nothing hiding it ([_placeholderShown]). The group "state witnesses"
+// below has the regressions in which each is absent.
 
 /// How many pixels of [area] differ between [a] and [b], outside [except].
 int _changed(_Shot a, _Shot b, Rect area, {Rect? except}) {
@@ -427,6 +456,188 @@ Rect _area(Rect control, Rect text) => control.expandToInclude(text.inflate(8));
 bool _focused(String id) =>
     dataById(id).flagsCollection.isFocused == Tristate.isTrue;
 
+/// Whether the screen is at rest: null if no semantics node has focus and
+/// no mouse is connected (so nothing can be hovered); otherwise what is
+/// not at rest. No pointer is down in a test at rest: none is made.
+String? _atRest(WidgetTester tester) {
+  final focused = [
+    for (final d in semanticsNodes(tester))
+      if (d.flagsCollection.isFocused == Tristate.isTrue)
+        d.identifier.isEmpty ? d.label : d.identifier,
+  ];
+  if (focused.isNotEmpty) return 'focused: ${focused.join(', ')}';
+  if (tester.binding.mouseTracker.mouseIsConnected) {
+    return 'a mouse is connected';
+  }
+  return null;
+}
+
+/// Whether the field [id] shows its placeholder or hint [text]: null if
+/// the field's text is empty, and between [text] and the field no
+/// `Visibility` hides it and no opacity is under 1 (CupertinoTextField
+/// hides its placeholder by a `Visibility`, InputDecorator its hint by an
+/// `AnimatedOpacity`, once the field holds text); otherwise why not.
+String? _placeholderShown(WidgetTester tester, String id, String text) {
+  final editable = tester.widget<EditableText>(
+    find.descendant(of: byId(id), matching: find.byType(EditableText)),
+  );
+  final value = editable.controller.text;
+  if (value.isNotEmpty) return 'the field holds "$value"';
+  final field = tester.element(byId(id));
+  String? why;
+  tester
+      .element(find.descendant(of: byId(id), matching: find.text(text)))
+      .visitAncestorElements((e) {
+        if (e == field) return false;
+        final w = e.widget;
+        if (w is Visibility && !w.visible) why = '"$text" hidden';
+        if (w is AnimatedOpacity && w.opacity < 1) {
+          why = '"$text" at opacity ${w.opacity}';
+        }
+        if (w is Opacity && w.opacity < 1) {
+          why = '"$text" at opacity ${w.opacity}';
+        }
+        return why == null;
+      });
+  return why;
+}
+
+/// The commonest colour of [area] in [s], and the share of [area]'s
+/// pixels that are that colour.
+(int, double) _commonest(_Shot s, Rect area) {
+  final counts = <int, int>{};
+  var all = 0;
+  for (var y = area.top.round(); y < area.bottom.round(); y++) {
+    for (var x = area.left.round(); x < area.right.round(); x++) {
+      counts[s.at(x, y)] = (counts[s.at(x, y)] ?? 0) + 1;
+      all++;
+    }
+  }
+  final top = counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
+  return (top.key, top.value / all);
+}
+
+/// Whether a checkbox, its widget's physical rectangle [box], is drawn
+/// filled in [s]: the square Flutter draws, 18 logical pixels wide at the
+/// box's centre, three quarters or more one colour, and that colour not
+/// the square's commonest in [before], the box unchecked. Returns the fill
+/// and null, or the colour found and why it is not a fill. Unchecked, the
+/// square is its outline and the page inside it, the page some three
+/// fifths of it; checked, the fill is all of it but the check mark.
+(int, String?) _filled(_Shot before, _Shot s, Rect box) {
+  final square = Rect.fromCenter(
+    center: box.center,
+    width: 18 * _dpr,
+    height: 18 * _dpr,
+  );
+  final (fill, share) = _commonest(s, square);
+  final (unchecked, _) = _commonest(before, square);
+  if (share < 0.75) {
+    return (
+      fill,
+      'the square\'s commonest colour, ${_hex(fill)}, is only '
+          '${(share * 100).round()}% of it',
+    );
+  }
+  if (fill == unchecked) {
+    return (fill, 'the square is ${_hex(fill)}, as it was unchecked');
+  }
+  return (fill, null);
+}
+
+/// A point on the page under the last of a list's tiles [lastId], 40
+/// logical pixels down, where no control is: a tap there is a tap that
+/// misses.
+Offset _under(WidgetTester tester, String lastId) {
+  final r = tester.getRect(byId(lastId));
+  return Offset(r.center.dx, r.bottom + 40);
+}
+
+/// Which of good-selection's options are chosen, by the tree: each
+/// option's checked flag.
+Map<String, bool> _chosen(String slug) => {
+  for (final v in ['day', 'week', 'month'])
+    v: slug == 'good-selection'
+        ? dataById('v01-$slug-$v').flagsCollection.isChecked ==
+              CheckedState.isTrue
+        : dataById('v01-$slug-$v').flagsCollection.isSelected ==
+              Tristate.isTrue,
+};
+
+/// good-selection: checks each option's title 4.5:1 or more and its
+/// radio button's ring 3:1 or more, and returns, for each, the pixels of
+/// the middle of its ring 3:1 or more against the page: its dot.
+Future<Map<String, int>> _dots(WidgetTester tester) async {
+  final s = await _shot(tester);
+  final page = s.at(
+    2,
+    (_rect(tester, byId('v01-good-selection-day')).top - 2).round(),
+  );
+  final out = <String, int>{};
+  for (final v in ['day', 'week', 'month']) {
+    final radio = _rect(
+      tester,
+      find.descendant(
+        of: byId('v01-good-selection-$v'),
+        matching: find.byWidgetPredicate((w) => w is Radio),
+      ),
+    );
+    final ring = _edge(
+      s,
+      Offset(radio.left + 3, radio.center.dy),
+      1,
+      0,
+      (radio.width / 2 - 3).round(),
+    );
+    expect(ring.outside, greaterThanOrEqualTo(3), reason: '$v ring $ring');
+    final title = _textContrast(
+      s,
+      _rect(tester, _text(v[0].toUpperCase() + v.substring(1))),
+    );
+    expect(title.lowest, greaterThanOrEqualTo(4.5), reason: '$v: $title');
+    // The dot: the middle of the ring, 4 logical pixels each way.
+    out[v] = _marks(
+      s,
+      Rect.fromCenter(
+        center: radio.center,
+        width: 4 * _dpr * 2,
+        height: 4 * _dpr * 2,
+      ),
+      page,
+    );
+  }
+  return out;
+}
+
+/// bad-colour-only: checks each title 4.5:1 or more against the page and
+/// nothing but the title drawn on its tile, and returns what the text
+/// measure found for each.
+Future<Map<String, _Text>> _titles(WidgetTester tester) async {
+  final s = await _shot(tester);
+  final out = <String, _Text>{};
+  for (final v in ['Day', 'Week', 'Month']) {
+    final m = _textContrast(s, _rect(tester, _text(v)));
+    expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$v: $m');
+    out[v] = m;
+    // Nothing but the title is drawn on the tile: every pixel of the tile
+    // outside the title's box is the page's colour.
+    final tile = _rect(tester, byId('v01-bad-colour-only-${v.toLowerCase()}'));
+    final title = _rect(tester, _text(v)).inflate(2);
+    final page = s.at(tile.left.round() + 1, tile.top.round() + 1);
+    var other = 0;
+    for (var y = tile.top.ceil(); y < tile.bottom.floor(); y++) {
+      for (var x = tile.left.ceil(); x < tile.right.floor(); x++) {
+        if (!title.contains(Offset(x.toDouble(), y.toDouble())) &&
+            _diff(s.at(x, y), page) > 2) {
+          other++;
+        }
+      }
+    }
+    expect(other, 0, reason: '$v: $other pixels besides the title');
+  }
+  return out;
+}
+
 Finder _text(String text) => find.text(text).last;
 
 void main() {
@@ -456,6 +667,8 @@ void main() {
         testWidgets('$slug (${brightness.name})', (tester) async {
           final handle = tester.ensureSemantics();
           await _open(tester, slug, brightness: brightness);
+          expect(await _drawnIn(tester, brightness), isNull);
+          expect(_atRest(tester), isNull);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -491,6 +704,8 @@ void main() {
       expect(paragraphs, isNotEmpty);
       for (final p in paragraphs) {
         final text = p.text.toPlainText();
+        // The witness of 200%: the paragraph draws its text twice as big.
+        expect(p.textScaler.scale(10), 20, reason: '"$text" not at 200%');
         expect(p.didExceedMaxLines, isFalse, reason: '"$text" hit its limit');
         final painter = TextPainter(
           text: p.text,
@@ -630,6 +845,15 @@ void main() {
           'edge, the checkbox, and the button\'s outline 3:1 or more, at '
           'rest ($mode)', (tester) async {
         await _openForPixels(tester, 'good-material', brightness);
+        expect(_atRest(tester), isNull);
+        expect(
+          dataById('v01-good-material-updates').flagsCollection.isChecked,
+          CheckedState.isFalse,
+        );
+        expect(
+          _placeholderShown(tester, 'v01-good-material-email', 'Required'),
+          isNull,
+        );
         final s = await _shot(tester);
         for (final t in [
           'We reply within two days.',
@@ -679,13 +903,46 @@ void main() {
       });
 
       testWidgets('good-material: the checkbox checked, its fill 3:1 against '
-          'the page and its mark 3:1 against the fill ($mode)', (tester) async {
+          'the page and its mark 3:1 against the fill; the tap witnessed '
+          'checking it, and the square witnessed filled ($mode)', (
+        tester,
+      ) async {
         await _openForPixels(tester, 'good-material', brightness);
-        await tester.tap(byId('v01-good-material-updates'));
+        const id = 'v01-good-material-updates';
+        final unchecked = await _shot(tester);
+        expect(dataById(id).flagsCollection.isChecked, CheckedState.isFalse);
+        await tester.tap(byId(id));
         await tester.pumpAndSettle();
+        expect(
+          dataById(id).flagsCollection.isChecked,
+          CheckedState.isTrue,
+          reason: 'the tap did not check the box',
+        );
         final s = await _shot(tester);
         final box = _rect(tester, find.byType(Checkbox));
+        final (filled, why) = _filled(unchecked, s, box);
+        final (_, share) = _commonest(
+          s,
+          Rect.fromCenter(
+            center: box.center,
+            width: 18 * _dpr,
+            height: 18 * _dpr,
+          ),
+        );
+        // ignore: avoid_print
+        print(
+          'V01 good-material checked $mode: square ${_hex(filled)}, '
+          '${(share * 100).round()}% of it',
+        );
+        expect(why, isNull, reason: 'the box is not drawn filled');
         final fill = _edge(s, Offset(box.right - 3, box.center.dy), -1, 0, 66);
+        expect(
+          fill.edge,
+          filled,
+          reason:
+              'the edge measure took ${_hex(fill.edge)} for the fill, '
+              'not the square\'s ${_hex(filled)}',
+        );
         expect(fill.outside, greaterThanOrEqualTo(3), reason: 'fill $fill');
         final inner = Rect.fromCenter(
           center: box.center,
@@ -733,6 +990,9 @@ void main() {
             var textBox = _rect(tester, _text(label));
             var before = await _shot(tester);
             if (focus) {
+              // The focus flag is the witness: off before the Tab, and on
+              // after it (tabTo).
+              expect(_focused(id), isFalse, reason: '$id before the Tab');
               await _focus(tester, id);
               before = await _shot(tester);
               // A focused field's label is laid out again; it is measured
@@ -796,6 +1056,7 @@ void main() {
             print('V01 good-material $id $state $mode: $m');
             expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$id: $m');
             if (field && focus) {
+              expect(_placeholderShown(tester, id, 'Required'), isNull);
               final hint = _textContrast(s, _rect(tester, _text('Required')));
               expect(
                 hint.lowest,
@@ -829,6 +1090,11 @@ void main() {
           'button\'s text 4.5:1 or more, the field\'s edge 3:1 or more '
           'against the page and the field ($mode)', (tester) async {
         await _openForPixels(tester, 'good-cupertino', brightness);
+        expect(_atRest(tester), isNull);
+        expect(
+          _placeholderShown(tester, 'v01-good-cupertino-email', 'Required'),
+          isNull,
+        );
         final s = await _shot(tester);
         for (final t in ['Email', 'Required', 'Send']) {
           final m = _textContrast(s, _rect(tester, _text(t)));
@@ -858,6 +1124,7 @@ void main() {
           final rest = await _shot(tester);
           var s = rest;
           if (state == 'focused') {
+            expect(_focused(id), isFalse);
             await _focus(tester, id);
             s = await _shot(tester);
           }
@@ -905,63 +1172,24 @@ void main() {
           'button\'s ring 3:1 or more, and only the chosen one has a dot; a '
           'tap on Day moves the dot ($mode)', (tester) async {
         await _openForPixels(tester, 'good-selection', brightness);
-        Future<Map<String, int>> dots() async {
-          final s = await _shot(tester);
-          final page = s.at(
-            2,
-            (_rect(tester, byId('v01-good-selection-day')).top - 2).round(),
-          );
-          final out = <String, int>{};
-          for (final v in ['day', 'week', 'month']) {
-            final radio = _rect(
-              tester,
-              find.descendant(
-                of: byId('v01-good-selection-$v'),
-                matching: find.byWidgetPredicate((w) => w is Radio),
-              ),
-            );
-            final ring = _edge(
-              s,
-              Offset(radio.left + 3, radio.center.dy),
-              1,
-              0,
-              (radio.width / 2 - 3).round(),
-            );
-            expect(
-              ring.outside,
-              greaterThanOrEqualTo(3),
-              reason: '$v ring $ring',
-            );
-            final title = _textContrast(
-              s,
-              _rect(tester, _text(v[0].toUpperCase() + v.substring(1))),
-            );
-            expect(
-              title.lowest,
-              greaterThanOrEqualTo(4.5),
-              reason: '$v: $title',
-            );
-            // The dot: the middle of the ring, 4 logical pixels each way.
-            out[v] = _marks(
-              s,
-              Rect.fromCenter(
-                center: radio.center,
-                width: 4 * _dpr * 2,
-                height: 4 * _dpr * 2,
-              ),
-              page,
-            );
-          }
-          return out;
-        }
-
-        final before = await dots();
+        expect(_chosen('good-selection'), {
+          'day': false,
+          'week': true,
+          'month': false,
+        });
+        final before = await _dots(tester);
         expect(before['week'], greaterThan(100), reason: '$before');
         expect(before['day'], 0, reason: '$before');
         expect(before['month'], 0, reason: '$before');
         await tester.tap(byId('v01-good-selection-day'));
         await tester.pumpAndSettle();
-        final after = await dots();
+        // The tree witnesses the tap: Day chosen, and Week no longer.
+        expect(_chosen('good-selection'), {
+          'day': true,
+          'week': false,
+          'month': false,
+        }, reason: 'the tap did not choose Day');
+        final after = await _dots(tester);
         expect(after['day'], greaterThan(100), reason: '$after');
         expect(after['week'], 0, reason: '$after');
       });
@@ -974,6 +1202,14 @@ void main() {
         tester,
       ) async {
         await _openForPixels(tester, 'bad-cupertino-placeholder', brightness);
+        expect(
+          _placeholderShown(
+            tester,
+            'v01-bad-cupertino-placeholder-email',
+            'Required',
+          ),
+          isNull,
+        );
         final s = await _shot(tester);
         final placeholder = _textContrast(s, _rect(tester, _text('Required')));
         // ignore: avoid_print
@@ -1028,36 +1264,12 @@ void main() {
         tester,
       ) async {
         await _openForPixels(tester, 'bad-colour-only', brightness);
-        Future<Map<String, _Text>> titles() async {
-          final s = await _shot(tester);
-          final out = <String, _Text>{};
-          for (final v in ['Day', 'Week', 'Month']) {
-            final m = _textContrast(s, _rect(tester, _text(v)));
-            expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '$v: $m');
-            out[v] = m;
-            // Nothing but the title is drawn on the tile: every pixel of
-            // the tile outside the title's box is the page's colour.
-            final tile = _rect(
-              tester,
-              byId('v01-bad-colour-only-${v.toLowerCase()}'),
-            );
-            final title = _rect(tester, _text(v)).inflate(2);
-            final page = s.at(tile.left.round() + 1, tile.top.round() + 1);
-            var other = 0;
-            for (var y = tile.top.ceil(); y < tile.bottom.floor(); y++) {
-              for (var x = tile.left.ceil(); x < tile.right.floor(); x++) {
-                if (!title.contains(Offset(x.toDouble(), y.toDouble())) &&
-                    _diff(s.at(x, y), page) > 2) {
-                  other++;
-                }
-              }
-            }
-            expect(other, 0, reason: '$v: $other pixels besides the title');
-          }
-          return out;
-        }
-
-        final before = await titles();
+        expect(_chosen('bad-colour-only'), {
+          'day': false,
+          'week': true,
+          'month': false,
+        });
+        final before = await _titles(tester);
         final chosen = before['Week']!.colour;
         for (final v in ['Day', 'Month']) {
           final q = _ratio(chosen, before[v]!.colour);
@@ -1071,7 +1283,13 @@ void main() {
         }
         await tester.tap(byId('v01-bad-colour-only-day'));
         await tester.pumpAndSettle();
-        final after = await titles();
+        // The tree witnesses the tap: Day selected, and Week no longer.
+        expect(_chosen('bad-colour-only'), {
+          'day': true,
+          'week': false,
+          'month': false,
+        }, reason: 'the tap did not select Day');
+        final after = await _titles(tester);
         expect(after['Day']!.colour, chosen, reason: 'the colour moved to Day');
         expect(after['Week']!.colour, before['Day']!.colour);
       });
@@ -1080,6 +1298,7 @@ void main() {
           'page at rest; with focus the same measure finds it 3:1 or more '
           '($mode)', (tester) async {
         await _openForPixels(tester, 'bad-faint-edge', brightness);
+        expect(_atRest(tester), isNull);
         var s = await _shot(tester);
         final field = _rect(tester, byId('v01-bad-faint-edge-email'));
         final rest = _edge(
@@ -1095,6 +1314,7 @@ void main() {
         expect(rest.outside, greaterThan(1.2), reason: 'the edge is drawn');
         final label = _textContrast(s, _rect(tester, _text('Email')));
         expect(label.lowest, greaterThanOrEqualTo(4.5), reason: '$label');
+        expect(_focused('v01-bad-faint-edge-email'), isFalse);
         await _focus(tester, 'v01-bad-faint-edge-email');
         s = await _shot(tester);
         final focused = _edge(
@@ -1122,17 +1342,26 @@ void main() {
     for (final brightness in Brightness.values) {
       final mode = brightness.name;
 
-      for (final (slug, id) in buttons) {
-        testWidgets('$slug: a hover and a press beside the button are not '
-            'taken for one ($mode)', (tester) async {
+      for (final (slug, id, label) in [
+        ('good-material', 'v01-good-material-email', 'Email'),
+        ('good-material', 'v01-good-material-updates', 'Send me updates'),
+        ('good-material', 'v01-good-material-send', 'Send'),
+        ('good-cupertino', 'v01-good-cupertino-send', 'Send'),
+      ]) {
+        testWidgets('$slug: a hover, a finger\'s press, and a mouse button '
+            'held, each beside $id, are not taken for its state ($mode)', (
+          tester,
+        ) async {
           await _openForPixels(tester, slug, brightness);
           final control = _rect(tester, byId(id));
-          final textBox = _rect(tester, _text('Send'));
+          final textBox = _rect(tester, _text(label));
           final rest = await _shot(tester);
-          // The page to the right of the button, which is at the left.
+          // The page to the right of the example's button, which is at the
+          // left; the field and the tile are above it.
+          final send = byId('v01-$slug-send');
           final beside = Offset(
-            tester.getRect(byId(id)).right + 40,
-            tester.getCenter(byId(id)).dy,
+            tester.getRect(send).right + 40,
+            tester.getCenter(send).dy,
           );
           final mouse = await _mouse(tester);
           await _hover(tester, mouse, beside);
@@ -1142,18 +1371,30 @@ void main() {
             isNotNull,
             reason: 'a missed hover taken for a hover',
           );
-          await mouse.moveTo(Offset.zero);
-          await tester.pumpAndSettle();
-          final held = await _hold(tester, beside);
-          expect(_steady(held.first, held.second, control), isNull);
-          expect(
-            _drawn(rest, held.second, control, textBox),
-            isNotNull,
-            reason: 'a missed press taken for a press',
-          );
-          await _letGo(tester, held.pointer);
+          for (final byMouse in [false, true]) {
+            final held = await _hold(
+              tester,
+              beside,
+              mouse: byMouse ? mouse : null,
+              first: byMouse ? _mouseFirst : _fingerFirst,
+              gap: byMouse ? _mouseGap : _fingerGap,
+            );
+            expect(_steady(held.first, held.second, control), isNull);
+            expect(
+              _drawn(rest, held.second, control, textBox),
+              isNotNull,
+              reason: 'a missed press taken for a press',
+            );
+            await _letGo(tester, held.pointer);
+            if (id.endsWith('email')) {
+              // The field's press witness: no focus after the lift.
+              expect(_focused(id), isFalse);
+            }
+          }
         });
+      }
 
+      for (final (slug, id) in buttons) {
         testWidgets('$slug: a capture while the press is still fading in, '
             'and one while it is fading out, are not taken for steady or '
             'undone ($mode)', (tester) async {
@@ -1222,7 +1463,212 @@ void main() {
         await tester.pumpAndSettle();
         expect(_focused(field), isTrue);
       });
+
+      testWidgets('good-material: a completed tap on the field in place of '
+          'the held press gives it focus before the lift the press test '
+          'waits for, so the field\'s press witness fails ($mode)', (
+        tester,
+      ) async {
+        await _openForPixels(tester, 'good-material', brightness);
+        const field = 'v01-good-material-email';
+        await tester.tap(byId(field));
+        await tester.pumpAndSettle();
+        // The press test requires the field without focus while held.
+        expect(_focused(field), isTrue, reason: 'a click taken for a press');
+      });
+
+      testWidgets('good-material: a completed tap on the checkbox in place '
+          'of the held press checks it, so its undone witness fails '
+          '($mode)', (tester) async {
+        await _openForPixels(tester, 'good-material', brightness);
+        const id = 'v01-good-material-updates';
+        await tester.tap(byId(id));
+        await tester.pumpAndSettle();
+        // The press test requires it unchecked once the press is undone.
+        expect(
+          dataById(id).flagsCollection.isChecked,
+          CheckedState.isTrue,
+          reason: 'a click taken for a press',
+        );
+      });
+
+      testWidgets('good-material: a tap that misses the checkbox leaves it '
+          'unchecked, and neither the tree nor the square takes it for '
+          'checked, though the edge and marks measures alone would '
+          '($mode)', (tester) async {
+        await _openForPixels(tester, 'good-material', brightness);
+        const id = 'v01-good-material-updates';
+        final unchecked = await _shot(tester);
+        await tester.tapAt(_under(tester, 'v01-good-material-send'));
+        await tester.pumpAndSettle();
+        expect(
+          dataById(id).flagsCollection.isChecked,
+          CheckedState.isFalse,
+          reason: 'a missed tap taken for a check',
+        );
+        final s = await _shot(tester);
+        final box = _rect(tester, find.byType(Checkbox));
+        final (_, why) = _filled(unchecked, s, box);
+        // ignore: avoid_print
+        print('V01 good-material missed tap $mode: $why');
+        expect(why, isNotNull, reason: 'an empty box taken for a filled one');
+        // What the checked test measured before it had a witness: on the
+        // unchecked box, the outline taken for the fill and the page in it
+        // for a mark, both pass.
+        final fill = _edge(s, Offset(box.right - 3, box.center.dy), -1, 0, 66);
+        expect(fill.outside, greaterThanOrEqualTo(3), reason: '$fill');
+        expect(
+          _marks(
+            s,
+            Rect.fromCenter(center: box.center, width: 30, height: 30),
+            fill.edge,
+          ),
+          greaterThan(30),
+        );
+      });
+
+      for (final slug in ['good-selection', 'bad-colour-only']) {
+        testWidgets('$slug: a tap that misses Day leaves Week chosen, by the '
+            'tree and by the pixels ($mode)', (tester) async {
+          await _openForPixels(tester, slug, brightness);
+          final before = {'day': false, 'week': true, 'month': false};
+          expect(_chosen(slug), before);
+          await tester.tapAt(_under(tester, 'v01-$slug-month'));
+          await tester.pumpAndSettle();
+          expect(
+            _chosen(slug),
+            before,
+            reason: 'a missed tap taken for a choice',
+          );
+          if (slug == 'good-selection') {
+            final dots = await _dots(tester);
+            expect(dots['day'], 0, reason: 'the dot moved: $dots');
+            expect(dots['week'], greaterThan(100), reason: '$dots');
+          } else {
+            final titles = await _titles(tester);
+            expect(
+              titles['Day']!.colour,
+              isNot(titles['Week']!.colour),
+              reason: 'the colour moved',
+            );
+          }
+        });
+      }
+
+      for (final (slug, field) in [
+        ('good-material', 'v01-good-material-email'),
+        ('good-cupertino', 'v01-good-cupertino-email'),
+        ('bad-cupertino-placeholder', 'v01-bad-cupertino-placeholder-email'),
+      ]) {
+        testWidgets('$slug: with focus, or a mouse connected, the screen is '
+            'not taken for at rest; with text in the field the placeholder '
+            'is not taken for shown ($mode)', (tester) async {
+          await _openForPixels(tester, slug, brightness);
+          expect(_atRest(tester), isNull);
+          expect(_placeholderShown(tester, field, 'Required'), isNull);
+          await _focus(tester, field);
+          expect(_atRest(tester), isNotNull, reason: 'focus taken for rest');
+          await tester.enterText(
+            find.descendant(
+              of: byId(field),
+              matching: find.byType(EditableText),
+            ),
+            'a',
+          );
+          await tester.pumpAndSettle();
+          expect(
+            _placeholderShown(tester, field, 'Required'),
+            isNotNull,
+            reason: 'a filled field taken for one showing its placeholder',
+          );
+          // Hidden, not removed: the text measure is what would fail.
+          expect(find.text('Required'), findsOneWidget);
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+          expect(_focused(field), isFalse);
+          await tester.enterText(
+            find.descendant(
+              of: byId(field),
+              matching: find.byType(EditableText),
+            ),
+            '',
+          );
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+          expect(_placeholderShown(tester, field, 'Required'), isNull);
+          expect(_atRest(tester), isNull);
+          await _mouse(tester);
+          expect(
+            _atRest(tester),
+            isNotNull,
+            reason: 'a mouse connected taken for rest',
+          );
+        });
+      }
     }
+
+    testWidgets('good-material: at 100% text the 200% witness fails', (
+      tester,
+    ) async {
+      await _open(tester, 'good-material');
+      final p = tester.renderObject<RenderParagraph>(
+        find.descendant(of: _text('Send'), matching: find.byType(RichText)),
+      );
+      expect(p.textScaler.scale(10), isNot(20), reason: '100% taken for 200%');
+    });
+
+    // The mode's witness: the same example, the platform dark, in an app
+    // forced to ThemeMode.light is not taken for dark, though every text
+    // the dark test measures there passes; the same app following the
+    // platform is.
+    testWidgets('good-material: an app forced to light mode is not taken '
+        'for dark; one following the platform is', (tester) async {
+      tester.view.physicalSize = const Size(400 * _dpr, 800 * _dpr);
+      tester.view.devicePixelRatio = _dpr;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final example = v01ColourContrast.examples.firstWhere(
+        (e) => e.slug == 'good-material',
+      );
+      for (final themeMode in [ThemeMode.light, ThemeMode.system]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(themeMode),
+            theme: ThemeData(colorSchemeSeed: Colors.indigo),
+            darkTheme: ThemeData(
+              colorSchemeSeed: Colors.indigo,
+              brightness: Brightness.dark,
+            ),
+            themeMode: themeMode,
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Builder(builder: example.builder),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final why = await _drawnIn(tester, Brightness.dark);
+        // ignore: avoid_print
+        print(
+          'V01 mode witness, ThemeMode.${themeMode.name}, asked dark: $why',
+        );
+        if (themeMode == ThemeMode.light) {
+          expect(why, isNotNull, reason: 'a light app taken for dark');
+          final s = await _shot(tester);
+          for (final t in ['We reply within two days.', 'Email', 'Send']) {
+            final m = _textContrast(s, _rect(tester, _text(t)));
+            expect(m.lowest, greaterThanOrEqualTo(4.5), reason: '"$t": $m');
+          }
+        } else {
+          expect(why, isNull);
+          // And the dark app asked for light is not taken for light.
+          expect(await _drawnIn(tester, Brightness.light), isNotNull);
+        }
+      }
+    });
   });
 
   // The defaults good-cupertino changes, each on its own in the app's
@@ -1255,6 +1701,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(await _drawnIn(tester, brightness), isNull);
+      expect(_atRest(tester), isNull);
     }
 
     for (final brightness in Brightness.values) {

@@ -68,9 +68,26 @@
 //   cannot be: XCUITest has no pointer on iOS. good-selection's radio
 //   buttons are one Tab stop (RadioGroup): Tab reaches Week, the chosen
 //   one, and the next Tab goes to Back, so Day and Month are not measured
-//   with focus. The checkbox checked and a choice moved to Day are each
-//   put back by a tap, and checked back; every test opens its example by a
-//   cold start, which begins from rest.
+//   with focus. A field's focus is shown absent at rest, before the Tabs;
+//   a control's drawn focus is shown not to be taken for another's (the
+//   witness of a control Tab did not reach fails on the same screenshot).
+//   The checkbox checked and a choice moved to Day are each shown by the
+//   tree changing, the checkbox's value "0" to "1" and Week alone selected
+//   to Day alone, before the capture; the checkbox also by its fill, the
+//   interior of its box one colour other than the page's at three spots
+//   the check mark does not cross (checkboxFill), which is not what the
+//   edge and marks measures read. A tap on the "Example" heading, beside
+//   the controls, comes first, and must leave the tree as it was and,
+//   for the checkbox, show no fill: the no-op regression. Each is put
+//   back by a tap, and checked back; every test opens its example by a
+//   cold start, which begins from rest. A field's hint or placeholder is
+//   measured only with the field empty (its value "") at rest.
+// - Each witness's decision is a function, tested on made-up screenshots
+//   and readings in which the state is absent (testTheStateWitnessesCanFail
+//   and testTheDarkHalfDecision): a light page for dark (an app forced
+//   light), focus drawn on another control or only in the measured text,
+//   an unchecked box whose outline and empty centre the edge and marks
+//   measures would pass, and a field that is not empty.
 // - Settling. A screenshot is measured once two screenshots 400 ms apart
 //   differ, by more than 2 in some channel, in no more than 0.5% of the
 //   example's region (a blinking cursor is less), so that a ripple or a
@@ -224,12 +241,32 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(selected(), want, "\(slug): \(chosen) alone selected", file: file, line: line)
   }
 
+  /// The views of `slug` XCUITest shows selected.
+  private func selectedViews(_ slug: String) -> [String] {
+    ["day", "week", "month"].filter { id(slug, $0).isSelected }
+  }
+
+  /// The no-op regression for a choice: a tap on the "Example" heading,
+  /// beside the tiles, must move nothing; after 1 s, Week alone is still
+  /// selected, so the witness of a choice moved to Day (expectChosen) would
+  /// fail on it.
+  private func expectANoOpTapMovesNothing(
+    _ slug: String, _ tag: String, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    element(labelled: "Example").tap()
+    usleep(1_000_000)
+    let got = selectedViews(slug)
+    print("V01 ios \(tag) after a tap beside the tiles: selected \(got)")
+    XCTAssertEqual(got, ["week"], "\(tag) regression: a tap beside the tiles moved the choice", file: file, line: line)
+  }
+
   func testATapOnDayMovesTheChoice() {
     // In bad-colour-only the state reaches the tree; its defect is what is
     // drawn (the pixel tests).
     for slug in ["good-selection", "bad-colour-only"] {
       open(slug)
       expectChosen(slug, "week")
+      expectANoOpTapMovesNothing(slug, slug)
       id(slug, "day").tap()
       expectChosen(slug, "day")
       id(slug, "week").tap()
@@ -483,16 +520,24 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     var s = shot()
     guard let want = Self.page[appearance] else { return true }
     let deadline = Date().addingTimeInterval(10)
-    while Self.channelDiff(pageColour(s), want) > 2 && Date() < deadline {
+    while !Self.pageShows(appearance, pageColour(s)) && Date() < deadline {
       usleep(300_000)
       s = shot()
     }
     let got = pageColour(s)
     print("V01 ios page in \(Self.name(appearance)): \(Self.hex(got))")
-    XCTAssertLessThanOrEqual(
-      Self.channelDiff(got, want), 2,
+    XCTAssertTrue(
+      Self.pageShows(appearance, got),
       "the app's page is \(Self.hex(got)), not \(Self.name(appearance))'s \(Self.hex(want))", file: file, line: line)
-    return Self.channelDiff(got, want) <= 2
+    return Self.pageShows(appearance, got)
+  }
+
+  /// The mode's witness in the app: the page's colour is within 2 in every
+  /// channel of `appearance`'s page colour. False for an appearance with no
+  /// page colour, so an app forced light fails it for dark.
+  static func pageShows(_ appearance: XCUIDevice.Appearance, _ colour: UInt32) -> Bool {
+    guard let want = page[appearance] else { return false }
+    return channelDiff(colour, want) <= 2
   }
 
   /// Puts the simulator's appearance back as it was when the test began,
@@ -670,6 +715,116 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(V01DarkHalf.background(made(0xF2F2F7, [(3, 20, 0x000000)])), 0xF2F2F7, "a pixel beside it")
   }
 
+  /// A made-up screenshot, `w` by `h` pixels of `fill`, with each rectangle
+  /// (in pixels) of `rects` painted its colour.
+  static func madeShot(
+    _ w: Int, _ h: Int, _ fill: UInt32, _ rects: [(CGRect, UInt32)] = [], scale: CGFloat = 1
+  ) -> Shot {
+    var data = [UInt8](repeating: 0, count: w * h * 4)
+    func put(_ x: Int, _ y: Int, _ c: UInt32) {
+      let o = (y * w + x) * 4
+      data[o] = UInt8((c >> 16) & 255); data[o + 1] = UInt8((c >> 8) & 255); data[o + 2] = UInt8(c & 255)
+    }
+    for y in 0..<h { for x in 0..<w { put(x, y, fill) } }
+    for (r, c) in rects {
+      for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) { put(x, y, c) } }
+    }
+    return Shot(width: w, height: h, data: data, scale: scale)
+  }
+
+  func testTheStateWitnessesCanFail() {
+    // Each witness on made-up input in which its state is absent.
+    let light = V01DarkHalf.lightPage, dark = V01DarkHalf.darkPage
+
+    // The mode: the app's page. An app forced light shows the light page
+    // with the appearance dark, which fails dark's witness; with the
+    // system drawing dark, the dark half fails (testTheDarkHalfDecision).
+    let pages: [(String, XCUIDevice.Appearance, UInt32, Bool)] = [
+      ("light, the light page", .light, light, true),
+      ("dark, the dark page", .dark, dark, true),
+      ("dark, within 2 of the dark page", .dark, 0x131418, true),
+      ("dark, an app forced light", .dark, light, false),
+      ("light, an app forced dark", .light, dark, false),
+      ("dark, a page of another colour", .dark, 0x808080, false),
+      ("dark, 3 from the dark page", .dark, 0x151318, false),
+      ("unspecified, the light page", .unspecified, light, false),
+    ]
+    for (what, appearance, colour, want) in pages {
+      XCTAssertEqual(Self.pageShows(appearance, colour), want, what)
+    }
+    if case .fail = V01DarkHalf.decide(readBackDark: true, page: light, settings: V01DarkHalf.settingsDark) {
+    } else {
+      XCTFail("an app forced light, the system drawing dark: the dark half is not failed")
+    }
+
+    // Focus drawn by Tab: a 50 point target, another control beside it, and
+    // the target's measured text, 30 by 10 pixels, excluded.
+    let target = CGRect(x: 0, y: 0, width: 50, height: 50), other = CGRect(x: 60, y: 0, width: 50, height: 50)
+    let textBox = CGRect(x: 10, y: 10, width: 30, height: 10)
+    let rest = Self.madeShot(120, 60, light)
+    let grey: UInt32 = 0x808080
+    func focus(_ rects: [CGRect]) -> FocusWitness {
+      Self.focusWitness(
+        rest: rest, now: Self.madeShot(120, 60, light, rects.map { ($0, grey) }), target: target,
+        excluding: [textBox], others: [other])
+    }
+    let focusCases: [(String, [CGRect], Bool)] = [
+      ("focus drawn on the target", [target], true),
+      ("nothing drawn", [], false),
+      ("focus drawn on another control only", [other], false),
+      ("focus drawn on the target and another control", [target, other], false),
+      ("only the measured text changed", [textBox], false),
+      ("1000 pixels or fewer changed outside the text", [CGRect(x: 0, y: 30, width: 50, height: 20)], false),
+    ]
+    for (what, rects, want) in focusCases {
+      let w = focus(rects)
+      XCTAssertEqual(w.holds, want, "\(what): \(w)")
+    }
+    // Focus gone: the target as at rest, and not with focus still drawn.
+    XCTAssertTrue(Self.backAtRest(rest: rest, now: rest, target))
+    XCTAssertFalse(Self.backAtRest(rest: rest, now: Self.madeShot(120, 60, light, [(target, grey)]), target))
+    XCTAssertFalse(
+      Self.backAtRest(rest: rest, now: Self.madeShot(120, 60, light, [(CGRect(x: 49, y: 49, width: 1, height: 1), grey)]), target),
+      "one pixel still drawn")
+
+    // The checkbox, centre (25, 20), its box 18 by 18 pixels from (16, 11).
+    // Unchecked: a 2 pixel outline (#46464F, as measured) round the page.
+    // Checked: filled #515B92 with a white mark.
+    let centre = CGPoint(x: 25, y: 20), outline: UInt32 = 0x46464F, fillColour: UInt32 = 0x515B92
+    let unchecked = Self.madeShot(50, 40, light, [
+      (CGRect(x: 16, y: 11, width: 18, height: 2), outline), (CGRect(x: 16, y: 27, width: 18, height: 2), outline),
+      (CGRect(x: 16, y: 11, width: 2, height: 18), outline), (CGRect(x: 32, y: 11, width: 2, height: 18), outline),
+    ])
+    let mark = CGRect(x: 22, y: 22, width: 6, height: 2)
+    let checked = Self.madeShot(50, 40, light, [(CGRect(x: 16, y: 11, width: 18, height: 18), fillColour), (mark, 0xFFFFFF)])
+    // The finding: on the unchecked box (a missed or no-op tap) the edge
+    // walk takes the outline for the fill, and the marks measure counts the
+    // empty centre as a mark, so both measures pass.
+    let walk = Self.edge(unchecked, 44, 20, -1, 0, 22)
+    XCTAssertEqual(Self.hex(walk.edge), Self.hex(outline))
+    XCTAssertGreaterThanOrEqual(walk.outside, Self.nonText1411, "\(walk)")
+    XCTAssertGreaterThan(Self.marks(unchecked, CGRect(x: 20, y: 15, width: 10, height: 10), walk.edge), 30)
+    // The fill witness fails it.
+    XCTAssertNil(Self.checkboxFill(unchecked, centre: centre, page: light), "unchecked: the outline round the page")
+    XCTAssertNil(Self.checkboxFill(Self.madeShot(50, 40, light), centre: centre, page: light), "nothing drawn")
+    XCTAssertEqual(Self.checkboxFill(checked, centre: centre, page: light), fillColour, "checked")
+    XCTAssertNil(Self.checkboxFill(checked, centre: CGPoint(x: 75, y: 60), page: light), "the spots off the screen")
+    let wholeBox = CGRect(x: 16, y: 11, width: 18, height: 18)
+    let markOnASpot = Self.madeShot(50, 40, light, [(wholeBox, fillColour), (CGRect(x: 19, y: 14, width: 2, height: 2), 0xFFFFFF)])
+    XCTAssertNil(Self.checkboxFill(markOnASpot, centre: centre, page: light), "a spot not the fill's colour")
+    let nearPage = Self.madeShot(50, 40, light, [(wholeBox, 0xF5F2F9)])
+    XCTAssertNil(Self.checkboxFill(nearPage, centre: centre, page: light), "a fill within 12 of the page")
+
+    // A field's hint or placeholder: shown only with the field empty.
+    let values: [(String, Any?, Bool)] = [
+      ("empty", "", true), ("text typed", "a", false), ("the placeholder's words as its value", "Required", false),
+      ("no value", nil, false),
+    ]
+    for (what, value, want) in values {
+      XCTAssertEqual(Self.isEmptyField(value), want, what)
+    }
+  }
+
   /// Opens `slug` in the current mode, checks the page shows the mode, and
   /// returns a screenshot once the example has stopped changing; nil, after
   /// a failure, if the page does not show the mode, so that nothing is
@@ -811,6 +966,54 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   /// A radio button's centre: 36 points right of its tile's left edge.
   private static func radioCentre(_ tile: CGRect) -> CGPoint { CGPoint(x: tile.minX + 36, y: tile.midY) }
 
+  /// Three spots inside the checkbox's 18 point box, in points from its
+  /// centre, that Material's check mark does not cross (its stroke runs
+  /// from (-6.3, -0.9) to (-1.8, 3.6) to (6.3, -4.5); each spot is 3 points
+  /// or more from it): top left, bottom left, bottom right.
+  static let fillSpots: [CGPoint] = [CGPoint(x: -5, y: -5), CGPoint(x: -5, y: 5), CGPoint(x: 5, y: 5)]
+
+  /// The witness that the checkbox is checked, other than what the edge and
+  /// marks measures read: its interior filled. Every pixel of the three
+  /// 1 point squares at `fillSpots` from `centre` (in points) is within 2
+  /// in every channel of the first, and that colour differs from `page` by
+  /// more than 12 in some channel; returns it, or nil. Unchecked, the
+  /// interior is the page's colour, and the edge walk would take the
+  /// outline for the fill and the marks measure the empty centre for a
+  /// mark.
+  static func checkboxFill(_ s: Shot, centre: CGPoint, page: UInt32) -> UInt32? {
+    var colour: UInt32?
+    for o in fillSpots {
+      let r = s.px(CGRect(x: centre.x + o.x - 0.5, y: centre.y + o.y - 0.5, width: 1, height: 1))
+      let l = Int(r.minX.rounded(.down)), t = Int(r.minY.rounded(.down))
+      let rt = Int(r.maxX.rounded(.up)), b = Int(r.maxY.rounded(.up))
+      guard l >= 0, t >= 0, rt <= s.width, b <= s.height, l < rt, t < b else { return nil }
+      for y in t..<b {
+        for x in l..<rt {
+          let c = s.at(x, y)
+          if let colour {
+            if channelDiff(c, colour) > 2 { return nil }
+          } else {
+            colour = c
+          }
+        }
+      }
+    }
+    guard let colour, channelDiff(colour, page) > 12 else { return nil }
+    return colour
+  }
+
+  /// The witness that a field's hint or placeholder is shown: the field is
+  /// empty, its value "" (a Flutter text field's value is its text; the
+  /// hint and placeholder are not in it).
+  static func isEmptyField(_ value: Any?) -> Bool { (value as? String) == "" }
+
+  /// Fails unless the field `e` is empty (isEmptyField).
+  private func expectEmpty(_ tag: String, _ e: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertTrue(
+      Self.isEmptyField(e.value), "\(tag): \(e.identifier) is not empty (\(String(describing: e.value))), so its "
+        + "hint or placeholder is not shown", file: file, line: line)
+  }
+
   // MARK: Focus
 
   private func tab() {
@@ -838,12 +1041,50 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
     _ tag: String, on target: XCUIElement, excluding: [CGRect] = [], others: [XCUIElement], rest: Shot, now: Shot,
     file: StaticString = #filePath, line: UInt = #line
   ) {
-    let drawn = Self.changed(rest, now, now.px(target.frame), excluding: excluding)
-    let elsewhere = others.map { Self.changed(rest, now, now.px($0.frame)) }
-    print("V01 ios \(tag) focus on \(target.label.debugDescription): \(drawn) pixels changed outside its texts; elsewhere \(elsewhere)")
-    XCTAssertGreaterThan(drawn, 1000, "\(tag): Tab drew nothing on \(target.label)", file: file, line: line)
-    XCTAssertEqual(elsewhere, others.map { _ in 0 }, "\(tag): Tab changed another control", file: file, line: line)
+    let w = Self.focusWitness(rest: rest, now: now, target: target.frame, excluding: excluding, others: others.map(\.frame))
+    print("V01 ios \(tag) focus on \(target.label.debugDescription): \(w)")
+    XCTAssertGreaterThan(w.drawn, 1000, "\(tag): Tab drew nothing on \(target.label)", file: file, line: line)
+    XCTAssertEqual(w.elsewhere, others.map { _ in 0 }, "\(tag): Tab changed another control", file: file, line: line)
   }
+
+  /// The regression for the focus witness on real screenshots: with focus
+  /// on another control, `target`'s witness must fail.
+  private func expectFocusNotOn(
+    _ tag: String, _ target: XCUIElement, excluding: [CGRect] = [], others: [XCUIElement], rest: Shot, now: Shot,
+    file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let w = Self.focusWitness(rest: rest, now: now, target: target.frame, excluding: excluding, others: others.map(\.frame))
+    print("V01 ios \(tag) the witness of focus on \(target.label.debugDescription), focus elsewhere: \(w)")
+    XCTAssertFalse(
+      w.holds, "\(tag) regression: focus on another control is taken for focus on \(target.label); \(w)",
+      file: file, line: line)
+  }
+
+  /// What the focus witness found: the pixels of the target's frame that
+  /// changed from rest outside the texts measured in it, and of each other
+  /// control's frame.
+  struct FocusWitness: CustomStringConvertible {
+    let drawn: Int
+    let elsewhere: [Int]
+    /// Focus is on the target: more than 1000 of its pixels changed outside
+    /// its texts, and no other control's pixel changed.
+    var holds: Bool { drawn > 1000 && elsewhere.allSatisfy { $0 == 0 } }
+    var description: String { "\(drawn) pixels changed outside its texts; elsewhere \(elsewhere)" }
+  }
+
+  /// The focus witness (expectFocusDrawn): `target` and `others` are frames
+  /// in points, `excluding` the measured texts' boxes in pixels.
+  static func focusWitness(
+    rest: Shot, now: Shot, target: CGRect, excluding: [CGRect] = [], others: [CGRect]
+  ) -> FocusWitness {
+    FocusWitness(
+      drawn: changed(rest, now, now.px(target), excluding: excluding),
+      elsewhere: others.map { changed(rest, now, now.px($0)) })
+  }
+
+  /// The witness that focus left a control: no pixel of its frame (in
+  /// points) differs from rest.
+  static func backAtRest(rest: Shot, now: Shot, _ frame: CGRect) -> Bool { changed(rest, now, now.px(frame)) == 0 }
 
   /// The witness that focus left `target`: in `now`, its frame is as it
   /// was at rest.
@@ -852,7 +1093,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
   ) {
     let left = Self.changed(rest, now, now.px(target.frame))
     print("V01 ios \(tag) focus gone from \(target.label.debugDescription): \(left) pixels differ from rest")
-    XCTAssertEqual(left, 0, "\(tag): \(target.label) is not back as it was at rest", file: file, line: line)
+    XCTAssertTrue(
+      Self.backAtRest(rest: rest, now: now, target.frame), "\(tag): \(target.label) is not back as it was at rest",
+      file: file, line: line)
   }
 
   // MARK: Tests
@@ -880,6 +1123,8 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       let tag = "\(slug) rest \(m)"
       let page = pageColour(s)
       let field = id(slug, "email").frame, tile = id(slug, "updates").frame, send = id(slug, "send").frame
+      expectEmpty(tag, id(slug, "email"))
+      XCTAssertEqual(id(slug, "updates").value as? String, "0", "\(tag): the box is not checked at rest")
       text(tag, "We reply within two days.", s, frameBox(s, element(labelled: "We reply within two days.")), meets143: true)
       text(tag, "Email", s, Self.inkBox(s, Self.floatingLabelArea(field)), meets143: true)
       text(tag, "Required", s, Self.inkBox(s, Self.insideArea(field)), meets143: true)
@@ -910,15 +1155,42 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       let updates = id(slug, "updates")
       let tile = updates.frame
       let title = Self.inkBox(rest, Self.checkboxTitleArea(tile))
+      let box = Self.checkboxCentre(tile)
+      // At rest: unchecked, by the tree and by no fill.
       XCTAssertEqual(updates.value as? String, "0", "\(tag): the box is not checked at rest")
+      let restFill = Self.checkboxFill(rest, centre: box, page: pageColour(rest))
+      XCTAssertNil(restFill, "\(tag): a fill at rest, \(restFill.map(Self.hex) ?? "")")
+      // The no-op regression: a tap on the "Example" heading, beside the
+      // box, leaves it unchecked, and both witnesses say so, where the edge
+      // and marks measures alone (logged) would pass on the outline and the
+      // empty centre.
+      element(labelled: "Example").tap()
+      let missed = settled()
+      XCTAssertEqual(updates.value as? String, "0", "\(tag) regression: a tap beside the box checked it")
+      let missedFill = Self.checkboxFill(missed, centre: box, page: pageColour(missed))
+      XCTAssertNil(missedFill, "\(tag) regression: a fill witnessed after a tap beside the box, \(missedFill.map(Self.hex) ?? "")")
+      let missedEdge = Self.edge(missed, Int((box.x + 19) * missed.scale), Int(box.y * missed.scale), -1, 0, Int(22 * missed.scale))
+      let missedMark = Self.marks(missed, missed.px(CGRect(x: box.x - 5, y: box.y - 5, width: 10, height: 10)), missedEdge.edge)
+      print("V01 ios \(tag) after a tap beside the box: value \(String(describing: updates.value)), fill "
+        + "\(missedFill.map(Self.hex) ?? "none"); the measures alone: \(missedEdge), mark \(missedMark) pixels")
+      // The transition, by the tree: "0" to "1".
       updates.tap()
       expectValue(updates, "1", "\(tag): the tap checked the box")
       let s = settled()
       expectStill(tag, updates, tile)
       let page = pageColour(s)
-      let box = Self.checkboxCentre(tile)
       let fill = edge(tag, "checkbox fill", s, page: page, box.x + 19, box.y, -1, 0, 22)
       XCTAssertGreaterThanOrEqual(fill.outside, Self.nonText1411, "\(tag) fill: 1.4.11 needs 3:1; \(fill)")
+      // The fill, witnessed apart from the walk: the interior is one colour
+      // other than the page's, and it is the colour the walk took.
+      let filled = Self.checkboxFill(s, centre: box, page: page)
+      print("V01 ios \(tag) the box's interior: \(filled.map(Self.hex) ?? "not one colour other than the page's")")
+      if let filled {
+        XCTAssertLessThanOrEqual(
+          Self.channelDiff(filled, fill.edge), 2, "\(tag): the walk's fill \(Self.hex(fill.edge)) is not the interior's \(Self.hex(filled))")
+      } else {
+        XCTFail("\(tag): the box's interior is not filled")
+      }
       // The mark: the middle of the box, 5 points each way.
       let inner = s.px(CGRect(x: box.x - 5, y: box.y - 5, width: 10, height: 10))
       let mark = Self.marks(s, inner, fill.edge)
@@ -943,6 +1215,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       let hint = Self.inkBox(rest, Self.insideArea(emailFrame))
       let title = Self.inkBox(rest, Self.checkboxTitleArea(updatesFrame))
       let sendText = Self.inkBox(rest, Self.buttonTextArea(sendFrame))
+      // The field's focus witness reads false at rest, and the field is
+      // empty, so its hint is shown.
+      expectKeyboardFocus(email, false)
+      expectEmpty(tag, email)
       tab()  // Back
       tab()
       expectKeyboardFocus(email)
@@ -955,6 +1231,8 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       s = settled()
       expectStill(tag, updates, updatesFrame)
       expectFocusDrawn(tag, on: updates, excluding: [title].compactMap { $0 }, others: [email, send], rest: rest, now: s)
+      // Focus on the checkbox's tile is not taken for focus on Send.
+      expectFocusNotOn(tag, send, excluding: [sendText].compactMap { $0 }, others: [email, updates], rest: rest, now: s)
       text(tag, "Send me updates", s, title, meets143: true)
       tab()
       s = settled()
@@ -973,6 +1251,7 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       guard let s = openIn(slug) else { return }
       let tag = "\(slug) rest \(m)"
       let field = id(slug, "email").frame, send = id(slug, "send").frame
+      expectEmpty(tag, id(slug, "email"))
       text(tag, "Email", s, Self.inkBox(s, Self.labelAboveArea(field)), meets143: true)
       text(tag, "Required", s, Self.inkBox(s, Self.insideArea(field)), meets143: true)
       text(tag, "Send", s, Self.inkBox(s, Self.buttonTextArea(send)), meets143: true)
@@ -995,11 +1274,17 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       let label = Self.inkBox(rest, Self.labelAboveArea(emailFrame))
       let placeholder = Self.inkBox(rest, Self.insideArea(emailFrame))
       let sendText = Self.inkBox(rest, Self.buttonTextArea(sendFrame))
+      // The field's focus witness reads false at rest, and the field is
+      // empty, so its placeholder is shown.
+      expectKeyboardFocus(email, false)
+      expectEmpty(tag, email)
       tab()  // Back
       tab()
       expectKeyboardFocus(email)
       var s = settled()
       expectStill(tag, email, emailFrame)
+      // Focus in the field is not taken for focus on Send.
+      expectFocusNotOn(tag, send, excluding: [sendText].compactMap { $0 }, others: [email], rest: rest, now: s)
       textWhileCursorBlinks(tag, "Email", s, label)
       textWhileCursorBlinks(tag, "Required", s, placeholder)
       tab()
@@ -1059,6 +1344,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       XCTAssertGreaterThan(before["week"] ?? 0, 100, "a dot in Week's radio button: \(before)")
       XCTAssertEqual(before["day"], 0, "no dot in Day's: \(before)")
       XCTAssertEqual(before["month"], 0, "no dot in Month's: \(before)")
+      // The transition, by the tree: Week alone selected, a tap beside the
+      // tiles moving nothing (the no-op regression), then Day alone.
+      expectChosen(slug, "week")
+      expectANoOpTapMovesNothing(slug, "\(slug) \(m)")
       id(slug, "day").tap()
       expectChosen(slug, "day")
       let after = dots("\(slug) after a tap on Day \(m)")
@@ -1085,6 +1374,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       // The group's one Tab stop is the chosen radio button, Week.
       expectStill(tag, week, weekFrame)
       expectFocusDrawn(tag, on: week, excluding: [title].compactMap { $0 }, others: [day, month], rest: rest, now: s)
+      // Focus on Week is not taken for focus on Day or on Month.
+      expectFocusNotOn(tag, day, others: [week, month], rest: rest, now: s)
+      expectFocusNotOn(tag, month, others: [day, week], rest: rest, now: s)
       text(tag, "Week", s, title, meets143: true)
       // The next Tab leaves the group, for Back: neither Day nor Month is
       // a Tab stop, and Week is as it was at rest.
@@ -1103,6 +1395,7 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       guard let s = openIn(slug) else { return }
       let tag = "\(slug) \(m)"
       let field = id(slug, "email").frame
+      expectEmpty(tag, id(slug, "email"))
       if let p = text(tag, "Required", s, Self.inkBox(s, Self.insideArea(field))) {
         XCTAssertLessThan(p.lowest, Self.text143, "\(tag): FL-510, the placeholder under 1.4.3's 4.5:1: \(p)")
         XCTAssertGreaterThan(p.lowest, 1.2, "\(tag): the placeholder is drawn: \(p)")
@@ -1180,6 +1473,10 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
         XCTAssertLessThan(q, Self.lightness141, "\(m): FL-513, Week against \(v) under 1.4.1's lightness difference of 3:1")
         XCTAssertGreaterThan(q, 1, "\(m): Week's colour is not \(v)'s")
       }
+      // The transition, by the tree: Week alone selected, a tap beside the
+      // tiles moving nothing (the no-op regression), then Day alone.
+      expectChosen(slug, "week")
+      expectANoOpTapMovesNothing(slug, "\(slug) \(m)")
       id(slug, "day").tap()
       expectChosen(slug, "day")
       let after = titles("\(slug) after a tap on Day \(m)")
@@ -1208,7 +1505,9 @@ final class V01ColourContrastUITests: XCTestCase, TechniqueUITest {
       XCTAssertLessThan(rest.outside, Self.nonText1411, "\(tag): the field's edge under 1.4.11's 3:1 at rest: \(rest)")
       XCTAssertGreaterThan(rest.outside, 1.2, "\(tag): the edge is drawn: \(rest)")
       text(tag, "Email", s, Self.inkBox(s, Self.floatingLabelArea(field)), meets143: true)
-      // The positive control: the same walk finds the edge with focus.
+      // The positive control: the same walk finds the edge with focus,
+      // whose witness reads false at rest.
+      expectKeyboardFocus(email, false)
       tab()  // Back
       tab()
       expectKeyboardFocus(email)
