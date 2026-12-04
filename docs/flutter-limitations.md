@@ -231,6 +231,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
 | [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
 | [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them | Android, iOS | Confirmed (source read; observed) |
+| [FL-564](#fl-564) | On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn | Web | Confirmed (source read; reproduced in Chromium on macOS with 2 pixels of room added; observed on CI's Linux Chromium, 2 pixels) |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -8198,6 +8199,48 @@ yet), **Fixed in x.y** (verified on that version).
   TalkBack or on iOS with VoiceOver; or V06's `bad-extended-rail`.
 - Workaround: none within the framework's widget; the destinations are
   built inside the rail, out of the app's reach.
+- Upstream issue: not searched yet (D25).
+
+## FL-564
+
+**On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn.**
+
+- Status: Confirmed (source read; reproduced; observed). Flutter 3.47.5.
+  The web engine's scrollable role (`engine/semantics/scrollable.dart`
+  in the pinned web SDK, read), after each semantics update: when the
+  framework's `scrollPosition` differs from the element's own scroll
+  position (`scrollLeft` for a sideways view), it sets
+  `element.scrollTop = scrollPosition`, for a sideways view as for a
+  vertical one. For a sideways view it then takes no vertical
+  adjustment (`verticalScrollAdjustment = 0`), so whatever `scrollTop`
+  the browser keeps moves the view's children up. The browser clamps
+  `scrollTop` to the element's vertical room (`scrollHeight` less
+  `clientHeight`): none, nothing moves. Found in V06.
+- WCAG: none failed: the parts are still reachable and named; their
+  bounds are off by the room.
+- What happens: V06's `bad-scroll-row`, its tags in a sideways
+  `SingleChildScrollView`, scrolled with the mouse wheel:
+  - Chromium on macOS (Playwright 1.65.0): the view's element has no
+    vertical room (`scrollHeight` 32, `clientHeight` 32); its
+    `scrollTop` stays 0 and its `scrollLeft` 0, and nothing is lifted.
+    With an element 2 pixels taller than the view added inside it, the
+    same scroll left `scrollLeft` at 0 and set `scrollTop` to 2, and
+    every tag's element rose 2 pixels; the "Example" heading, outside
+    the view, did not move (V06's web tree spec, "FL-564: given vertical
+    room ...").
+  - Chromium on CI's Linux runner (ubuntu-latest): after the same
+    scroll, every tag's element was 2 pixels higher than before, at 320
+    by 640 and at 320 by 256 at a pixel ratio of 4, and the heading had
+    not moved (the spec's log lines). Where the 2 pixels of room come
+    from on Linux was not measured.
+- Effect: a screen reader's focus outline, and anything that reads the
+  parts' bounds, sits up to the room above the drawn part. 2 pixels on
+  CI's Linux Chromium.
+- Reproduce: a sideways `SingleChildScrollView` whose semantics element
+  has vertical room, in a web build, scrolled sideways; or V06's web
+  tree spec.
+- Workaround: none within the framework's widget; the engine writes
+  the element's scroll position.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->

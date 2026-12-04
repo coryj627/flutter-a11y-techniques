@@ -135,16 +135,38 @@ const rects = (page, slug) => page.locator(`[flt-semantics-identifier^="v06-${sl
   }));
 
 /**
- * Whether `rs` (rectangles with `top` and `bottom`, read at one moment) are
- * one row: every one's top within half the shortest one's height of every
- * other's. A second row starts at least a whole tag lower (good-wrap's are
- * 40 apart), so it fails this; a pixel or two between tags of one row,
- * which the engine's positioning of each element may give, passes.
+ * Whether `rs` (rectangles with `top`, read at one moment) are one row:
+ * every top the same, to half a pixel. A second row starts a whole tag
+ * lower (good-wrap's are 40 apart), so it fails this.
  */
 const oneRow = (rs) => {
   const tops = rs.map((r) => r.top);
-  return Math.max(...tops) - Math.min(...tops) < Math.min(...rs.map((r) => r.bottom - r.top)) / 2;
+  return Math.max(...tops) - Math.min(...tops) <= 0.5;
 };
+
+/**
+ * The most a sideways scroll view's parts may be lifted (LIFT_BOUND, in
+ * CSS pixels) by the web engine writing the view's sideways scroll offset
+ * to its element's scrollTop
+ * ([FL-564](../docs/flutter-limitations.md#fl-564)): the browser clamps
+ * that write to the element's vertical room, 0 on macOS's Chromium, 2 on
+ * CI's Linux Chromium, both measured. A wrapped row (a whole tag lower) or
+ * a page scroll (the heading moves; the control moves it 5 or more)
+ * cannot meet it.
+ */
+const LIFT_BOUND = 2;
+
+/**
+ * bad-scroll-row's sideways scroll view, read: its element's scrollTop
+ * (`lift`), its vertical room (scrollHeight less clientHeight), and its
+ * scrollLeft.
+ */
+const rowView = (page) => page.evaluate(() => {
+  const tag = document.querySelector('[flt-semantics-identifier="v06-bad-scroll-row-tag-3"]');
+  let e = tag.parentElement;
+  while (e && !e.querySelector(':scope > flt-semantics-scroll-overflow')) e = e.parentElement;
+  return e && { lift: e.scrollTop, room: e.scrollHeight - e.clientHeight, left: e.scrollLeft };
+});
 
 /** Flutter's sideways scroll views on the page: elements with overflow-x scroll, and their room to scroll. */
 const sidewaysViews = (page) => page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
@@ -656,8 +678,10 @@ for (const way of WAYS) {
       const middle = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
       const heading = await exampleHeading(page).boundingBox();
       const rowBefore = await rects(page, 'bad-scroll-row');
-      console.log(`V06 web bad-scroll-row ${way.name} before: heading y ${heading.y}; tags ${rowBefore.map((r) => `${r.left.toFixed(1)},${r.top.toFixed(1)} to ${r.right.toFixed(1)},${r.bottom.toFixed(1)}`).join(' | ')}`);
+      const viewBefore = await rowView(page);
+      console.log(`V06 web bad-scroll-row ${way.name} before: heading y ${heading.y}; view ${JSON.stringify(viewBefore)}; tags ${rowBefore.map((r) => `${r.left.toFixed(1)},${r.top.toFixed(1)} to ${r.right.toFixed(1)},${r.bottom.toFixed(1)}`).join(' | ')}`);
       expect(oneRow(rowBefore), 'the tags in one row').toBe(true);
+      expect(viewBefore.lift, 'the view not lifted before it is scrolled').toBe(0);
       await page.mouse.move(first.x + 4, first.y + first.height / 2);
       await expect(async () => {
         await page.mouse.wheel(200, 0);
@@ -673,17 +697,20 @@ for (const way of WAYS) {
       const middleAfter = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
       const headingAfter = await exampleHeading(page).boundingBox();
       const rowAfter = await rects(page, 'bad-scroll-row');
-      console.log(`V06 web bad-scroll-row ${way.name} after: heading y ${headingAfter.y}; tags ${rowAfter.map((r) => `${r.left.toFixed(1)},${r.top.toFixed(1)} to ${r.right.toFixed(1)},${r.bottom.toFixed(1)}`).join(' | ')}`);
+      const viewAfter = await rowView(page);
+      console.log(`V06 web bad-scroll-row ${way.name} after: heading y ${headingAfter.y}; view ${JSON.stringify(viewAfter)}; tags ${rowAfter.map((r) => `${r.left.toFixed(1)},${r.top.toFixed(1)} to ${r.right.toFixed(1)},${r.bottom.toFixed(1)}`).join(' | ')}`);
       expect(middleAfter.width, 'the middle tag whole after').toBeCloseTo(middle.width, 0);
       expect(middleAfter.x - middle.x, 'the middle tag moved left as far as the last').toBeCloseTo(after.x - before.x, 0);
       expect(middleAfter.x - middle.x, 'the row scrolled').toBeLessThan(-20);
-      // The page did not move: the "Example" heading, outside the row, and
-      // each tag whole on the screen before and after, each against its own
-      // place before (not another tag's: on CI's Linux Chromium the middle
-      // tag stood 2 pixels above the first, at both sizes).
+      // The page did not move: the "Example" heading, outside the row.
       expect(headingAfter.y, 'the page did not move: the heading').toBeCloseTo(heading.y, 0);
-      expect(middleAfter.y, 'the page did not move: the middle tag').toBeCloseTo(middle.y, 0);
-      expect(after.y, 'the page did not move: the last tag').toBeCloseTo(before.y, 0);
+      // The tags' elements may be lifted together by the engine (FL-564):
+      // by exactly the view's scrollTop, which is at most LIFT_BOUND and
+      // its room (CI's Linux Chromium: 2 at both sizes; macOS: 0).
+      expect(viewAfter.lift, 'the lift within the view\'s room').toBeLessThanOrEqual(viewAfter.room);
+      expect(viewAfter.lift, `the lift at most ${LIFT_BOUND}`).toBeLessThanOrEqual(LIFT_BOUND);
+      expect(middle.y - middleAfter.y, 'the middle tag lifted by the view\'s scrollTop, no more').toBeCloseTo(viewAfter.lift, 0);
+      expect(before.y - after.y, 'the last tag lifted by the view\'s scrollTop, no more').toBeCloseTo(viewAfter.lift, 0);
       // One row after the scroll too, every tag read at the same moment.
       expect(oneRow(rowAfter), 'the tags stay in one row').toBe(true);
       // The control of the page witness: the page scrolled back up with the
@@ -697,8 +724,38 @@ for (const way of WAYS) {
           .toBeGreaterThanOrEqual(5);
         const down = (await exampleHeading(page).boundingBox()).y - heading.y;
         const moved = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
-        expect(moved.y - middle.y, 'the control: the middle tag moved down with the page').toBeCloseTo(down, 0);
+        expect(moved.y - middle.y, 'the control: the middle tag moved down with the page').toBeCloseTo(down - viewAfter.lift, 0);
       }
+    });
+
+    test('FL-564: given vertical room, the sideways scroll view is lifted by its scroll, up to that room, and its tags with it', async ({ page }) => {
+      await at(page, 'bad-scroll-row');
+      // Two pixels of vertical room, as CI's Linux Chromium has: an element
+      // inside the view two pixels taller than it.
+      await page.evaluate(() => {
+        const tag = document.querySelector('[flt-semantics-identifier="v06-bad-scroll-row-tag-3"]');
+        let e = tag.parentElement;
+        while (e && !e.querySelector(':scope > flt-semantics-scroll-overflow')) e = e.parentElement;
+        const d = document.createElement('div');
+        d.style.cssText = `position: absolute; left: 0; top: 0; width: 1px; height: ${e.clientHeight + 2}px; pointer-events: none;`;
+        e.append(d);
+      });
+      expect(await rowView(page)).toEqual({ lift: 0, room: 2, left: 0 });
+      const heading = await exampleHeading(page).boundingBox();
+      const middle = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
+      const first = await part(page, 'bad-scroll-row', 'tag-1').boundingBox();
+      await page.mouse.move(first.x + 4, first.y + first.height / 2);
+      await page.mouse.wheel(200, 0);
+      await expect.poll(async () => (await part(page, 'bad-scroll-row', 'tag-3').boundingBox()).x, { timeout: 5000 })
+        .toBeLessThan(middle.x - 20);
+      await page.waitForTimeout(400);
+      // The view's scrollLeft stays 0; its scrollTop takes the sideways
+      // offset, clamped to the room: the tags lifted 2, the page not.
+      expect(await rowView(page)).toEqual({ lift: 2, room: 2, left: 0 });
+      const after = await part(page, 'bad-scroll-row', 'tag-3').boundingBox();
+      expect(middle.y - after.y, 'the tag lifted by the room').toBeCloseTo(2, 0);
+      expect((await exampleHeading(page).boundingBox()).y, 'the page did not move').toBeCloseTo(heading.y, 0);
+      expect(oneRow(await rects(page, 'bad-scroll-row')), 'still one row').toBe(true);
     });
 
     test('good-expanded: the line wraps on the screen; nothing at the edge', async ({ page }) => {
