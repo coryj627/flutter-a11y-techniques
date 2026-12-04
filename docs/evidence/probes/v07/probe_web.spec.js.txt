@@ -1,0 +1,112 @@
+// V07 probe on the web (throwaway; kept as
+// docs/evidence/probes/v07/probe_web.spec.js.txt, run with
+// probe_web.config.js.txt against `flutter build web -t lib/probe.dart -o
+// build/web_probe`), in Playwright's Chromium and WebKit.
+//
+// Every call the page makes to `screen.orientation.lock` and `unlock` is
+// recorded, with how it ended, by wrapping them before the app's script
+// runs. For each fixture of lib/probe.dart: at a viewport of 320 by 640
+// ("portrait"), presses "Add a stop" twice with the mouse, sends Tab until
+// the probe says the button has keyboard focus, scrolls the page 40 pixels
+// with the wheel; logs the probe's own line, what the browser says of its
+// orientation (`screen.orientation.type`, the `orientation` media query),
+// and every labelled semantics element's rectangle; then at 640 by 320
+// ("turned"), at 320 by 640 again ("back"), and at 640 by 320 after the
+// app's Back ("closed"). Screenshots go to V07_OUT.
+import { test } from '@playwright/test';
+
+const out = process.env.V07_OUT;
+const ids = (process.env.V07_IDS ?? '').split(' ').filter(Boolean);
+
+test.describe.configure({ retries: 0 });
+test.use({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 2 });
+
+test('fixtures', async ({ page, browserName }) => {
+  test.setTimeout(1_800_000);
+  let lines = [];
+  page.on('console', (m) => {
+    const t = m.text();
+    if (t.startsWith('V07PROBE ') || t.startsWith('V07LOCK ')) lines.push(t);
+    if (t.startsWith('V07LOCK ')) console.log(`[${browserName} live ${new Date().toISOString()}] ${t}`);
+  });
+  await page.addInitScript(() => {
+    const o = screen.orientation;
+    if (!o) {
+      console.log('V07LOCK no screen.orientation');
+      return;
+    }
+    const lock = o.lock?.bind(o);
+    const unlock = o.unlock?.bind(o);
+    o.lock = (type) => {
+      console.log(`V07LOCK lock(${type}) called`);
+      if (!lock) return Promise.reject(new Error('no lock'));
+      return lock(type).then(
+        (v) => { console.log(`V07LOCK lock(${type}) resolved`); return v; },
+        (e) => { console.log(`V07LOCK lock(${type}) rejected: ${e.name}: ${e.message}`); throw e; },
+      );
+    };
+    o.unlock = () => {
+      console.log('V07LOCK unlock() called');
+      try {
+        const r = unlock?.();
+        console.log('V07LOCK unlock() returned');
+        return r;
+      } catch (e) {
+        console.log(`V07LOCK unlock() threw: ${e.name}: ${e.message}`);
+        throw e;
+      }
+    };
+  });
+  const look = async (id, step) => {
+    await page.waitForTimeout(2500);
+    const doc = await page.evaluate(() => ({
+      inner: [window.innerWidth, window.innerHeight],
+      type: screen.orientation?.type ?? null,
+      mediaPortrait: matchMedia('(orientation: portrait)').matches,
+      scrollWidth: document.documentElement.scrollWidth,
+      nodes: [...document.querySelectorAll('flt-semantics')]
+        .map((el) => {
+          const text = (el.getAttribute('aria-label') || '').trim() ||
+            (el.children.length === 0 ? el.textContent.trim() : '');
+          const r = el.getBoundingClientRect();
+          return text ? `${text.slice(0, 24)}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}` : null;
+        })
+        .filter(Boolean),
+    }));
+    for (const l of lines) console.log(`[${browserName} ${id} ${step}] ${l}`);
+    lines = [];
+    console.log(`V07DOC ${browserName} ${id} ${step} ${JSON.stringify(doc)}`);
+    await page.screenshot({ path: `${out}/web-${browserName}-${id}-${step}.png` });
+  };
+  for (const id of ids) {
+    lines = [];
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('about:blank');
+    await page.goto(`/#/f/${id}`);
+    await page.locator('flt-semantics').first().waitFor({ state: 'attached', timeout: 20000 });
+    await page.waitForTimeout(2500);
+    const button = page.getByRole('button', { name: 'Add a stop' });
+    if (await button.count()) {
+      await button.click();
+      await page.waitForTimeout(300);
+      await button.click();
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(1800);
+        if (lines.at(-1)?.includes('"focus":"add-a-stop"')) break;
+      }
+    }
+    await page.mouse.move(160, 400);
+    await page.mouse.wheel(0, 40);
+    await look(id, 'portrait');
+    await page.setViewportSize({ width: 640, height: 320 });
+    await look(id, 'turned');
+    await page.setViewportSize({ width: 320, height: 640 });
+    await look(id, 'back');
+    await page.setViewportSize({ width: 640, height: 320 });
+    await page.waitForTimeout(1500);
+    const back = page.getByRole('button', { name: 'Back' });
+    if (await back.count()) await back.click();
+    await look(id, 'closed');
+  }
+});

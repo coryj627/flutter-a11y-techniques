@@ -1,0 +1,32 @@
+#!/bin/sh
+# V07 probe on iOS, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v07/ios_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build ios --simulator --debug -t lib/probe.dart` and
+# `xcodebuild build-for-testing` with V07ProbeUITests in RunnerUITests.
+# $1: output folder; IDS: the fixtures.
+#
+# Lists the booted simulators, runs V07ProbeUITests (which reads the
+# orientation first and puts it back), then prints the probe's own lines from
+# its file in the app's temporary folder, each after the test's log line it
+# follows in time (both carry the time), and lists the simulators again.
+BUNDLE=dev.fluttera11y.flutterA11yTechniques
+OUT=$1
+mkdir -p "$OUT"
+echo "== $(date -u +%FT%TZ) devices before"
+xcrun simctl list devices | grep -E "Booted"
+C=$(xcrun simctl get_app_container booted $BUNDLE data 2>/dev/null)
+[ -n "$C" ] && rm -f "$C/tmp/v07probe.txt" "$C/tmp/v07probe_id.txt"
+cd ios || exit 1
+TEST_RUNNER_V07_IDS="$IDS" TEST_RUNNER_V07_OUT="$OUT" xcodebuild test-without-building \
+  -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
+  -destination "platform=iOS Simulator,name=iPhone 17" \
+  -only-testing:RunnerUITests/V07ProbeUITests \
+  -derivedDataPath ../build/ios_uitest 2>&1 | grep -E "V07IOS|Test Case|error|\*\* " > "$OUT/ios_test_log.txt"
+cd ..
+cat "$OUT/ios_test_log.txt"
+C=$(xcrun simctl get_app_container booted $BUNDLE data 2>/dev/null)
+echo "== probe lines ($C/tmp/v07probe.txt)"
+cat "$C/tmp/v07probe.txt" 2>/dev/null
+echo "== $(date -u +%FT%TZ) devices after"
+xcrun simctl list devices | grep -E "Booted"
+exit 0

@@ -1,0 +1,70 @@
+// V07 probe in widget tests (throwaway; kept as
+// docs/evidence/probes/v07/probe_test.dart.txt). Each fixture of
+// lib/probe.dart at 320 by 640 ("portrait"), then turned to 640 by 320
+// ("landscape"), then back, the probe's own line printed each time, with the
+// platform messages the app sent (SystemChrome.setPreferredOrientations).
+// Before the turn the button is pressed twice and focused by Tab, and the
+// page scrolled down 40 pixels, so that what survives the turn is read.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart' as probe;
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const ids = ['n1', 'm1', 'm2', 'm3', 'l1', 'l2', 'r1', 't1', 'h1'];
+  for (final id in ids) {
+    testWidgets('V07 probe $id', (tester) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method.startsWith('SystemChrome.setPreferred')) {
+            calls.add('${call.method} ${call.arguments}');
+          }
+          return null;
+        },
+      );
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+      final lines = <String>[];
+      final old = debugPrint;
+      debugPrint = (String? m, {int? wrapWidth}) {
+        if (m != null && m.startsWith('V07PROBE')) lines.add(m);
+      };
+      addTearDown(() => debugPrint = old);
+      probe.probeCount.value = 0;
+      await tester.pumpWidget(probe.ProbeApp(start: id));
+      await tester.pumpAndSettle();
+      final button = find.text('Add a stop');
+      if (button.evaluate().isNotEmpty) {
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.tap(button);
+        for (var i = 0; i < 10 && !probe.probeButtonFocus.hasPrimaryFocus; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+      }
+      await tester.pump(const Duration(seconds: 2));
+      lines.add('== portrait, after two presses and a Tab');
+      for (final (label, size) in [
+        ('landscape', const Size(640, 320)),
+        ('portrait-again', const Size(320, 640)),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+        lines.add('== $label');
+      }
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.pop();
+      await tester.pumpAndSettle();
+      lines.add('== popped');
+      // ignore: avoid_print
+      print('[wt $id] ${lines.join('\n[wt $id] ')}\n[wt $id] channel: $calls');
+      debugPrint = old;
+    });
+  }
+}

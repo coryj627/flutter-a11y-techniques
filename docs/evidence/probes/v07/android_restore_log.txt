@@ -1,0 +1,21 @@
+== 2026-12-04T21:47:17Z found
+   accelerometer_rotation: 0
+   user_rotation: 0
+   size: Physical size: 1080x2424 
+   density: Physical density: 420 
+   display: mCurrentRotation=ROTATION_0
+   top: topResumedActivity=ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+== 2026-12-04T21:47:20Z put back
+   accelerometer_rotation: 1
+   user_rotation: 0
+   size: Physical size: 1080x2424 
+   density: Physical density: 420 
+   display: mCurrentRotation=ROTATION_0
+   top: topResumedActivity=ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+== 2026-12-04T21:47:30Z ten seconds later
+   accelerometer_rotation: 1
+   user_rotation: 0
+   size: Physical size: 1080x2424 
+   density: Physical density: 420 
+   display: mCurrentRotation=ROTATION_0
+   top: topResumedActivity=ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity
