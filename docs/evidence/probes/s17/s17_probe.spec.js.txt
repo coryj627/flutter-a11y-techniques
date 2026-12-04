@@ -1,0 +1,170 @@
+// S17 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/s17/s17_probe.spec.js.txt with s17probe.config.js.txt).
+// For each fixture of lib/probe.dart, at 412 by 915 and 320 by 640: the
+// fixture's semantics elements with text, in the document's order, with
+// their position, role, any dir and lang attribute on them or above them,
+// and the label with control characters written <U+xxxx>; Chromium's
+// accessibility tree in its order; the html element's dir and lang; for the
+// order fixtures every stop of Tab and of Shift+Tab; and a screenshot of
+// each fixture. Then plain HTML pages with dir, bdi and bdo for comparison.
+import { test } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+const ids = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'];
+const SHOTS = process.env.S17_SHOTS ?? 'probe_shots';
+
+const esc = (s) =>
+  [...String(s)]
+    .map((c) => {
+      const r = c.codePointAt(0);
+      if (r === 10) return '\\n';
+      if ((r >= 0x200e && r <= 0x200f) || (r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) || r === 0x061c) {
+        return `<U+${r.toString(16).toUpperCase()}>`;
+      }
+      return c;
+    })
+    .join('');
+
+function log(...a) {
+  console.log('S17WEB', ...a.map((x) => esc(x)));
+}
+
+async function fresh(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await page.locator(`[flt-semantics-identifier="${id}-after"]`).waitFor();
+  await page.waitForTimeout(800);
+}
+
+async function active(page) {
+  return page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || !e.closest('flt-semantics-host')) return `(page: ${e?.tagName})`;
+    return `${e.getAttribute('role') ?? e.tagName} "${(e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 40)}"`;
+  });
+}
+
+async function axOrder(page, context, id) {
+  const cdp = await context.newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  let inside = false;
+  const root = nodes.find((n) => !n.parentId);
+  const visit = (n) => {
+    if (!n) return;
+    const name = n.name?.value ?? '';
+    if (name === `Before ${id}`) inside = true;
+    if (inside && !n.ignored && n.role?.value !== 'InlineTextBox' && name) {
+      out.push(`${n.role?.value}:"${name}"`);
+    }
+    if (name.startsWith(`After ${id}`)) inside = false;
+    for (const c of n.childIds ?? []) visit(byId.get(c));
+  };
+  visit(root);
+  return out;
+}
+
+test.describe.configure({ mode: 'serial' });
+
+for (const [w, h] of [
+  [412, 915],
+  [320, 640],
+]) {
+  for (const id of ids) {
+    test(`probe ${id} at ${w}x${h}`, async ({ page, context }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await fresh(page, id);
+      const dom = await page.evaluate((id) => {
+        const host = document.querySelector('flt-semantics-host');
+        const out = [];
+        let inside = false;
+        const above = (e, attr) => {
+          for (let p = e; p; p = p.parentElement) if (p.hasAttribute?.(attr)) return `${attr}=${p.getAttribute(attr)}@${p.tagName.toLowerCase()}`;
+          return `${attr}=-`;
+        };
+        for (const e of host.querySelectorAll('*')) {
+          const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+          const label = e.getAttribute('aria-label') || own;
+          if (!label) continue;
+          if (label === `Before ${id}`) inside = true;
+          if (inside) {
+            const r = e.getBoundingClientRect();
+            out.push(`${e.getAttribute('role') || e.tagName.toLowerCase()}:"${label}" @x=${Math.round(r.x)}..${Math.round(r.right)} ${above(e, 'dir')} ${above(e, 'lang')}`);
+          }
+          if (label.startsWith(`After ${id}`)) inside = false;
+        }
+        const dirs = [...document.querySelectorAll('[dir]')].map((e) => `${e.tagName.toLowerCase()}[dir=${e.getAttribute('dir')}]`);
+        const html = document.documentElement;
+        return { out, dirs, html: `html dir=${html.getAttribute('dir')} lang=${html.getAttribute('lang')}` };
+      }, id);
+      log(id, `${w}`, 'dom order', dom.out.join(' / '));
+      log(id, `${w}`, 'elements with dir', dom.dirs.length ? dom.dirs.join(' ') : '(none)');
+      log(id, `${w}`, dom.html);
+      log(id, `${w}`, 'ax order', (await axOrder(page, context, id)).join(' / '));
+      if (w === 412) {
+        mkdirSync(SHOTS, { recursive: true });
+        await page.screenshot({ path: `${SHOTS}/web-${id}.png`, clip: { x: 0, y: 56, width: 412, height: 200 } });
+      }
+      if (id.startsWith('o') && w === 412) {
+        for (const key of ['Tab', 'Shift+Tab']) {
+          await fresh(page, id);
+          const stops = [];
+          for (let i = 0; i < 6; i++) {
+            await page.keyboard.press(key);
+            await page.waitForTimeout(250);
+            stops.push(await active(page));
+          }
+          log(id, `${w}`, `${key} stops`, stops.join(' -> '));
+        }
+      }
+    });
+  }
+}
+
+test('the page language before and after an override', async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto('/#/lang');
+  await page.locator('[flt-semantics-identifier="lang-text"]').waitFor();
+  await page.waitForTimeout(800);
+  const lang = () => page.evaluate(() => `html lang=${document.documentElement.getAttribute('lang')}`);
+  log('lang', 'on /lang at first', await lang());
+  await page.getByRole('button', { name: 'Open o1' }).click();
+  await page.locator('[flt-semantics-identifier="o1-after"]').waitFor();
+  await page.waitForTimeout(800);
+  log('lang', 'on /o1', await lang());
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.locator('[flt-semantics-identifier="lang-text"]').waitFor();
+  await page.waitForTimeout(1500);
+  log('lang', 'on /lang after Back', await lang());
+  log('lang', 'lang-text element lang', await page.evaluate(() => {
+    const e = document.querySelector('[flt-semantics-identifier="lang-text"]');
+    for (let p = e; p; p = p.parentElement) if (p.hasAttribute('lang')) return `${p.getAttribute('lang')}@${p.tagName.toLowerCase()}`;
+    return '-';
+  }));
+});
+
+test('plain HTML comparison', async ({ page, context }) => {
+  const pages = {
+    // A page in Arabic with dir=rtl on html, a flex row of three steps.
+    'rtl-flex': '<html lang="ar" dir="rtl"><body><div style="display:flex;gap:16px"><p>١ اختر</p><p>٢ ادفع</p><p>٣ استلم</p></div></body></html>',
+    // A phone number in Arabic text, no markup.
+    'number-plain': '<html lang="ar" dir="rtl"><body><p id="t">للمساعدة اتصل على +1 555 0100</p></body></html>',
+    // The number in bdi.
+    'number-bdi': '<html lang="ar" dir="rtl"><body><p id="t">للمساعدة اتصل على <bdi>+1 555 0100</bdi></p></body></html>',
+    // The number in a span with dir=ltr.
+    'number-dir': '<html lang="ar" dir="rtl"><body><p id="t">للمساعدة اتصل على <span dir="ltr">+1 555 0100</span></p></body></html>',
+    // The number in bdo dir=ltr.
+    'number-bdo': '<html lang="ar" dir="rtl"><body><p id="t">للمساعدة اتصل على <bdo dir="ltr">+1 555 0100</bdo></p></body></html>',
+  };
+  for (const [name, html] of Object.entries(pages)) {
+    await page.setViewportSize({ width: 412, height: 200 });
+    await page.setContent(`<!doctype html>${html}`);
+    const cdp = await context.newCDPSession(page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const names = nodes.filter((n) => !n.ignored && n.role?.value === 'StaticText').map((n) => n.name?.value);
+    log('html', name, 'ax text', names.join(' / '));
+    mkdirSync(SHOTS, { recursive: true });
+    await page.screenshot({ path: `${SHOTS}/html-${name}.png` });
+  }
+});

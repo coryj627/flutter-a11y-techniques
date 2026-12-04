@@ -100,11 +100,12 @@ example is added without a decision.
 | [S14 Values and state descriptions](#s14-values-and-state-descriptions) | 4 | 2 | 1 | 1 |
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
+| [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 148 | 51 | 13 | 84 |
+| All | 150 | 51 | 13 | 86 |
 
 ## C01 Button
 
@@ -519,6 +520,19 @@ role and behaviour.
 | `good-passage` | Nothing: `Semantics(localeForSubtree: Locale('fr'))` round the passage's `Text` | `Semantics.localeForSubtree` | `Localizations.override`, documented for a part of an app in another locale, sets the whole app's language ([FL-360](flutter-limitations.md#fl-360)) | R2, R4: iOS Language, Android View Text Language Identification, H58 | not custom |
 | `good-phrase` | Nothing: `TextSpan(text:, locale: Locale('fr'))` round the phrase in a `Text.rich` | `TextSpan.locale` | none on Android and iOS; nothing on the web ([FL-020](flutter-limitations.md#fl-020)) | R3: Android View Text Language Identification (`LocaleSpan`), iOS Language (an attributed string's language) | not custom |
 | `good-language-menu` | Nothing: `Semantics(localeForSubtree:)` round each `ListTile` | `ListTile`, `Semantics.localeForSubtree` | The language set inside the tile is lost ([FL-361](flutter-limitations.md#fl-361)), avoided by setting it round the tile | R2, R5: iOS Language, Android View Text Language Identification, H58 | not custom |
+
+## S17 Text direction and RTL layout
+
+Nothing flagged. The direction comes from the locale, given with
+`Localizations.override` and the SDK's own `GlobalMaterialLocalizations`
+delegates (flutter_localizations), the way the internationalization guide
+describes; the number is a `Text` with its documented `textDirection`. The
+widgets keep their own roles and behaviour, and nothing is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-locale` | Nothing: `Localizations.override` to Arabic with `GlobalMaterialLocalizations.delegates` round a `Row` of steps and a `Row` of `TextButton`s, each with a focus outline through its own `style`, under a text that says opening it marks the app Arabic (S16's FL-360) | `Localizations`, `GlobalMaterialLocalizations`, `Row`, `TextButton` | A faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1, R2, R3: Understanding 1.3.2, Flutter internationalization guide, HTML `dir` | not custom |
+| `good-number` | Nothing: the number as its own `Text(textDirection: TextDirection.ltr)` beside the Arabic text, in the same locale | `Text.textDirection` | none | R4: H34, H56, HTML `bdi` | not custom |
 
 ## S22 Semantics identifiers for testing
 

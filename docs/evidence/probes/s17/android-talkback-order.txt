@@ -1,0 +1,86 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420; TalkBack versionName=17.0.0.889642762
+o1 start on Before o1
+s17-o1-0 on ١ اختر
+s17-o1-1 on ٢ ادفع
+s17-o1-2 on ٣ استلم
+s17-o1-3 on السابق
+s17-o1-4 on التالي
+s17-o1-5 on After o1: 
+o1 TalkBack order: ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o1: 
+o2 start on Before o2
+s17-o2-0 on ٣ استلم
+s17-o2-1 on ٢ ادفع
+s17-o2-2 on ١ اختر
+s17-o2-3 on التالي
+s17-o2-4 on السابق
+s17-o2-5 on After o2: 
+o2 TalkBack order: ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o2: 
+o3 start on Before o3
+s17-o3-0 on ٣ استلم
+s17-o3-1 on ٢ ادفع
+s17-o3-2 on ١ اختر
+s17-o3-3 on التالي
+s17-o3-4 on السابق
+s17-o3-5 on After o3: 
+o3 TalkBack order: ٣ استلم / ٢ ادفع / ١ اختر / التالي / السابق / After o3: 
+o4 start on Before o4
+s17-o4-0 on ٣ استلم
+s17-o4-1 on ٢ ادفع
+s17-o4-2 on ١ اختر
+s17-o4-3 on السابق
+s17-o4-4 on التالي
+s17-o4-5 on After o4: 
+o4 TalkBack order: ٣ استلم / ٢ ادفع / ١ اختر / السابق / التالي / After o4: 
+o5 start on Before o5
+s17-o5-0 on ١ اختر
+s17-o5-1 on ٢ ادفع
+s17-o5-2 on ٣ استلم
+s17-o5-3 on السابق
+s17-o5-4 on التالي
+s17-o5-5 on After o5: 
+o5 TalkBack order: ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o5: 
+o6 start on Before o6
+s17-o6-0 on ١ اختر
+s17-o6-1 on ٢ ادفع
+s17-o6-2 on ٣ استلم
+s17-o6-3 on السابق
+s17-o6-4 on التالي
+s17-o6-5 on After o6: 
+o6 TalkBack order: ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o6: 
+o7 start on Before o7
+s17-o7-0 on ١ اختر
+s17-o7-1 on ٢ ادفع
+s17-o7-2 on ٣ استلم
+s17-o7-3 on السابق
+s17-o7-4 on التالي
+s17-o7-5 on After o7: 
+o7 TalkBack order: ١ اختر / ٢ ادفع / ٣ استلم / السابق / التالي / After o7: 
+b1 start on Before b1
+s17-b1-0 on للمساعدة اتصل على +1 555 0100
+s17-b1-1 on After b1: 
+b1 TalkBack order: للمساعدة اتصل على +1 555 0100 / After b1: 
+b2 start on Before b2
+s17-b2-0 on للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>
+s17-b2-1 on After b2: 
+b2 TalkBack order: للمساعدة اتصل على <U+2066>+1 555 0100<U+2069> / After b2: 
+b3 start on Before b3
+s17-b3-0 on للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>
+s17-b3-1 on After b3: 
+b3 TalkBack order: للمساعدة اتصل على <U+202A>+1 555 0100<U+202C> / After b3: 
+b4 start on Before b4
+s17-b4-0 on للمساعدة اتصل على
+s17-b4-1 on +1 555 0100
+s17-b4-2 on After b4: 
+b4 TalkBack order: للمساعدة اتصل على / +1 555 0100 / After b4: 
+b5 start on Before b5
+s17-b5-0 on للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>
+s17-b5-1 on After b5: 
+b5 TalkBack order: للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C> / After b5: 
+b6 start on Before b6
+s17-b6-0 on رمز المنتج 12-AB
+s17-b6-1 on After b6: 
+b6 TalkBack order: رمز المنتج 12-AB / After b6: 
+b7 start on Before b7
+s17-b7-0 on رمز المنتج <U+2066>12-AB<U+2069>
+s17-b7-1 on After b7: 
+b7 TalkBack order: رمز المنتج <U+2066>12-AB<U+2069> / After b7: 

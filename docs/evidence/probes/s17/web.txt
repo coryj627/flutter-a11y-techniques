@@ -1,0 +1,136 @@
+o1 412 dom order span:"Before o1" @x=16..393 dir=- lang=ar@html / span:"١ اختر" @x=362..396 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=193..228 dir=- lang=ar@flt-semantics / span:"٣ استلم" @x=16..59 dir=- lang=ar@flt-semantics / button:"السابق" @x=334..396 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o1: " @x=16..397 dir=- lang=ar@html
+o1 412 elements with dir (none)
+o1 412 html dir=null lang=ar
+o1 412 ax order StaticText:"Before o1" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o1:"
+o1 412 Tab stops button "Back" -> button "السابق" -> button "التالي" -> (page: BODY) -> (page: FLUTTER-VIEW) -> button "Back"
+o1 412 Shift+Tab stops button "التالي" -> button "السابق" -> button "Back" -> (page: BODY) -> button "التالي" -> button "السابق"
+o2 412 dom order span:"Before o2" @x=16..393 dir=- lang=en@html / span:"٣ استلم" @x=16..59 dir=- lang=en@html / span:"٢ ادفع" @x=193..228 dir=- lang=en@html / span:"١ اختر" @x=362..396 dir=- lang=en@html / button:"التالي" @x=16..72 dir=- lang=en@html / button:"السابق" @x=334..396 dir=- lang=en@html / span:"After o2: " @x=16..397 dir=- lang=en@html
+o2 412 elements with dir (none)
+o2 412 html dir=null lang=en
+o2 412 ax order StaticText:"Before o2" / StaticText:"٣ استلم" / StaticText:"٢ ادفع" / StaticText:"١ اختر" / button:"التالي" / StaticText:"التالي" / button:"السابق" / StaticText:"السابق" / StaticText:"After o2:"
+o2 412 Tab stops button "Back" -> button "السابق" -> button "التالي" -> button "السابق" -> button "التالي" -> button "السابق"
+o2 412 Shift+Tab stops button "التالي" -> button "السابق" -> button "Back" -> (page: BODY) -> button "السابق" -> button "Back"
+o3 412 dom order span:"Before o3" @x=16..393 dir=- lang=ar@html / span:"٣ استلم" @x=353..396 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=184..219 dir=- lang=ar@flt-semantics / span:"١ اختر" @x=16..50 dir=- lang=ar@flt-semantics / button:"التالي" @x=340..396 dir=- lang=ar@flt-semantics / button:"السابق" @x=16..78 dir=- lang=ar@flt-semantics / span:"After o3: " @x=16..397 dir=- lang=ar@html
+o3 412 elements with dir (none)
+o3 412 html dir=null lang=ar
+o3 412 ax order StaticText:"Before o3" / StaticText:"٣ استلم" / StaticText:"٢ ادفع" / StaticText:"١ اختر" / button:"التالي" / StaticText:"التالي" / button:"السابق" / StaticText:"السابق" / StaticText:"After o3:"
+o3 412 Tab stops button "Back" -> button "التالي" -> button "السابق" -> (page: BODY) -> (page: FLUTTER-VIEW) -> button "Back"
+o3 412 Shift+Tab stops button "السابق" -> button "التالي" -> button "Back" -> (page: BODY) -> button "السابق" -> button "التالي"
+o4 412 dom order span:"Before o4" @x=16..393 dir=- lang=ar@html / span:"٣ استلم" @x=269..312 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=143..178 dir=- lang=ar@flt-semantics / span:"١ اختر" @x=16..50 dir=- lang=ar@flt-semantics / button:"السابق" @x=334..396 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o4: " @x=16..397 dir=- lang=ar@html
+o4 412 elements with dir (none)
+o4 412 html dir=null lang=ar
+o4 412 ax order StaticText:"Before o4" / StaticText:"٣ استلم" / StaticText:"٢ ادفع" / StaticText:"١ اختر" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o4:"
+o4 412 Tab stops button "Back" -> button "السابق" -> button "التالي" -> (page: BODY) -> (page: FLUTTER-VIEW) -> button "Back"
+o4 412 Shift+Tab stops button "التالي" -> button "السابق" -> button "Back" -> (page: BODY) -> button "التالي" -> button "السابق"
+o5 412 dom order span:"Before o5" @x=16..393 dir=- lang=ar@html / span:"١ اختر" @x=362..396 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=234..269 dir=- lang=ar@flt-semantics / span:"٣ استلم" @x=100..143 dir=- lang=ar@flt-semantics / button:"السابق" @x=334..396 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o5: " @x=16..397 dir=- lang=ar@html
+o5 412 elements with dir (none)
+o5 412 html dir=null lang=ar
+o5 412 ax order StaticText:"Before o5" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o5:"
+o5 412 Tab stops button "Back" -> button "السابق" -> button "التالي" -> (page: BODY) -> (page: FLUTTER-VIEW) -> button "Back"
+o5 412 Shift+Tab stops button "التالي" -> button "السابق" -> button "Back" -> (page: BODY) -> button "التالي" -> button "السابق"
+o6 412 dom order span:"Before o6" @x=16..393 dir=- lang=en@html / span:"١ اختر" @x=362..396 dir=- lang=en@html / span:"٢ ادفع" @x=193..228 dir=- lang=en@html / span:"٣ استلم" @x=16..59 dir=- lang=en@html / button:"السابق" @x=334..396 dir=- lang=en@html / button:"التالي" @x=16..72 dir=- lang=en@html / span:"After o6: " @x=16..397 dir=- lang=en@html
+o6 412 elements with dir (none)
+o6 412 html dir=null lang=en
+o6 412 ax order StaticText:"Before o6" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o6:"
+o6 412 Tab stops button "Back" -> button "السابق" -> button "التالي" -> (page: BODY) -> (page: FLUTTER-VIEW) -> button "Back"
+o6 412 Shift+Tab stops button "التالي" -> button "السابق" -> button "Back" -> (page: BODY) -> button "التالي" -> button "السابق"
+o7 412 dom order span:"Before o7" @x=16..393 dir=- lang=ar@html / span:"١ اختر" @x=40..74 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=40..75 dir=- lang=ar@flt-semantics / span:"٣ استلم" @x=40..83 dir=- lang=ar@flt-semantics / button:"السابق" @x=334..396 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o7: " @x=16..397 dir=- lang=ar@html
+o7 412 elements with dir (none)
+o7 412 html dir=null lang=ar
+o7 412 ax order StaticText:"Before o7" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o7:"
+o7 412 Tab stops button "Back" -> button "السابق" -> button "التالي" -> (page: BODY) -> (page: FLUTTER-VIEW) -> button "Back"
+o7 412 Shift+Tab stops button "التالي" -> button "السابق" -> button "Back" -> (page: BODY) -> button "التالي" -> button "السابق"
+b1 412 dom order span:"Before b1" @x=16..393 dir=- lang=ar@html / span:"للمساعدة اتصل على +1 555 0100" @x=16..397 dir=- lang=ar@flt-semantics / span:"After b1: " @x=16..397 dir=- lang=ar@html
+b1 412 elements with dir (none)
+b1 412 html dir=null lang=ar
+b1 412 ax order StaticText:"Before b1" / StaticText:"للمساعدة اتصل على +1 555 0100" / StaticText:"After b1:"
+b2 412 dom order span:"Before b2" @x=16..393 dir=- lang=ar@html / span:"للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" @x=16..397 dir=- lang=ar@flt-semantics / span:"After b2: " @x=16..397 dir=- lang=ar@html
+b2 412 elements with dir (none)
+b2 412 html dir=null lang=ar
+b2 412 ax order StaticText:"Before b2" / StaticText:"للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" / StaticText:"After b2:"
+b3 412 dom order span:"Before b3" @x=16..393 dir=- lang=ar@html / span:"للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" @x=16..397 dir=- lang=ar@flt-semantics / span:"After b3: " @x=16..397 dir=- lang=ar@html
+b3 412 elements with dir (none)
+b3 412 html dir=null lang=ar
+b3 412 ax order StaticText:"Before b3" / StaticText:"للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" / StaticText:"After b3:"
+b4 412 dom order span:"Before b4" @x=16..393 dir=- lang=ar@html / span:"للمساعدة اتصل على" @x=284..396 dir=- lang=ar@flt-semantics / span:"+1 555 0100" @x=200..280 dir=- lang=ar@flt-semantics / span:"After b4: " @x=16..397 dir=- lang=ar@html
+b4 412 elements with dir (none)
+b4 412 html dir=null lang=ar
+b4 412 ax order StaticText:"Before b4" / StaticText:"للمساعدة اتصل على" / StaticText:"+1 555 0100" / StaticText:"After b4:"
+b5 412 dom order span:"Before b5" @x=16..393 dir=- lang=ar@html / span:"للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>" @x=16..397 dir=- lang=ar@flt-semantics / span:"After b5: " @x=16..397 dir=- lang=ar@html
+b5 412 elements with dir (none)
+b5 412 html dir=null lang=ar
+b5 412 ax order StaticText:"Before b5" / StaticText:"للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" / StaticText:"After b5:"
+b6 412 dom order span:"Before b6" @x=16..393 dir=- lang=ar@html / span:"رمز المنتج 12-AB" @x=16..395 dir=- lang=ar@flt-semantics / span:"After b6: " @x=16..397 dir=- lang=ar@html
+b6 412 elements with dir (none)
+b6 412 html dir=null lang=ar
+b6 412 ax order StaticText:"Before b6" / StaticText:"رمز المنتج 12-AB" / StaticText:"After b6:"
+b7 412 dom order span:"Before b7" @x=16..393 dir=- lang=ar@html / span:"رمز المنتج <U+2066>12-AB<U+2069>" @x=16..395 dir=- lang=ar@flt-semantics / span:"After b7: " @x=16..397 dir=- lang=ar@html
+b7 412 elements with dir (none)
+b7 412 html dir=null lang=ar
+b7 412 ax order StaticText:"Before b7" / StaticText:"رمز المنتج <U+2066>12-AB<U+2069>" / StaticText:"After b7:"
+o1 320 dom order span:"Before o1" @x=16..302 dir=- lang=ar@html / span:"١ اختر" @x=270..304 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=147..182 dir=- lang=ar@flt-semantics / span:"٣ استلم" @x=16..59 dir=- lang=ar@flt-semantics / button:"السابق" @x=242..304 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o1: " @x=16..305 dir=- lang=ar@html
+o1 320 elements with dir (none)
+o1 320 html dir=null lang=ar
+o1 320 ax order StaticText:"Before o1" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o1:"
+o2 320 dom order span:"Before o2" @x=16..302 dir=- lang=en@html / span:"٣ استلم" @x=16..59 dir=- lang=en@html / span:"٢ ادفع" @x=147..182 dir=- lang=en@html / span:"١ اختر" @x=270..304 dir=- lang=en@html / button:"التالي" @x=16..72 dir=- lang=en@html / button:"السابق" @x=242..304 dir=- lang=en@html / span:"After o2: " @x=16..305 dir=- lang=en@html
+o2 320 elements with dir (none)
+o2 320 html dir=null lang=en
+o2 320 ax order StaticText:"Before o2" / StaticText:"٣ استلم" / StaticText:"٢ ادفع" / StaticText:"١ اختر" / button:"التالي" / StaticText:"التالي" / button:"السابق" / StaticText:"السابق" / StaticText:"After o2:"
+o3 320 dom order span:"Before o3" @x=16..302 dir=- lang=ar@html / span:"٣ استلم" @x=261..304 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=138..173 dir=- lang=ar@flt-semantics / span:"١ اختر" @x=16..50 dir=- lang=ar@flt-semantics / button:"التالي" @x=248..304 dir=- lang=ar@flt-semantics / button:"السابق" @x=16..78 dir=- lang=ar@flt-semantics / span:"After o3: " @x=16..305 dir=- lang=ar@html
+o3 320 elements with dir (none)
+o3 320 html dir=null lang=ar
+o3 320 ax order StaticText:"Before o3" / StaticText:"٣ استلم" / StaticText:"٢ ادفع" / StaticText:"١ اختر" / button:"التالي" / StaticText:"التالي" / button:"السابق" / StaticText:"السابق" / StaticText:"After o3:"
+o4 320 dom order span:"Before o4" @x=16..302 dir=- lang=ar@html / span:"٣ استلم" @x=208..251 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=112..147 dir=- lang=ar@flt-semantics / span:"١ اختر" @x=16..50 dir=- lang=ar@flt-semantics / button:"السابق" @x=242..304 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o4: " @x=16..305 dir=- lang=ar@html
+o4 320 elements with dir (none)
+o4 320 html dir=null lang=ar
+o4 320 ax order StaticText:"Before o4" / StaticText:"٣ استلم" / StaticText:"٢ ادفع" / StaticText:"١ اختر" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o4:"
+o5 320 dom order span:"Before o5" @x=16..302 dir=- lang=ar@html / span:"١ اختر" @x=270..304 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=173..208 dir=- lang=ar@flt-semantics / span:"٣ استلم" @x=69..112 dir=- lang=ar@flt-semantics / button:"السابق" @x=242..304 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o5: " @x=16..305 dir=- lang=ar@html
+o5 320 elements with dir (none)
+o5 320 html dir=null lang=ar
+o5 320 ax order StaticText:"Before o5" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o5:"
+o6 320 dom order span:"Before o6" @x=16..302 dir=- lang=en@html / span:"١ اختر" @x=270..304 dir=- lang=en@html / span:"٢ ادفع" @x=147..182 dir=- lang=en@html / span:"٣ استلم" @x=16..59 dir=- lang=en@html / button:"السابق" @x=242..304 dir=- lang=en@html / button:"التالي" @x=16..72 dir=- lang=en@html / span:"After o6: " @x=16..305 dir=- lang=en@html
+o6 320 elements with dir (none)
+o6 320 html dir=null lang=en
+o6 320 ax order StaticText:"Before o6" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o6:"
+o7 320 dom order span:"Before o7" @x=16..302 dir=- lang=ar@html / span:"١ اختر" @x=40..74 dir=- lang=ar@flt-semantics / span:"٢ ادفع" @x=40..75 dir=- lang=ar@flt-semantics / span:"٣ استلم" @x=40..83 dir=- lang=ar@flt-semantics / button:"السابق" @x=242..304 dir=- lang=ar@flt-semantics / button:"التالي" @x=16..72 dir=- lang=ar@flt-semantics / span:"After o7: " @x=16..305 dir=- lang=ar@html
+o7 320 elements with dir (none)
+o7 320 html dir=null lang=ar
+o7 320 ax order StaticText:"Before o7" / StaticText:"١ اختر" / StaticText:"٢ ادفع" / StaticText:"٣ استلم" / button:"السابق" / StaticText:"السابق" / button:"التالي" / StaticText:"التالي" / StaticText:"After o7:"
+b1 320 dom order span:"Before b1" @x=16..302 dir=- lang=ar@html / span:"للمساعدة اتصل على +1 555 0100" @x=16..304 dir=- lang=ar@flt-semantics / span:"After b1: " @x=16..305 dir=- lang=ar@html
+b1 320 elements with dir (none)
+b1 320 html dir=null lang=ar
+b1 320 ax order StaticText:"Before b1" / StaticText:"للمساعدة اتصل على +1 555 0100" / StaticText:"After b1:"
+b2 320 dom order span:"Before b2" @x=16..302 dir=- lang=ar@html / span:"للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" @x=16..304 dir=- lang=ar@flt-semantics / span:"After b2: " @x=16..305 dir=- lang=ar@html
+b2 320 elements with dir (none)
+b2 320 html dir=null lang=ar
+b2 320 ax order StaticText:"Before b2" / StaticText:"للمساعدة اتصل على <U+2066>+1 555 0100<U+2069>" / StaticText:"After b2:"
+b3 320 dom order span:"Before b3" @x=16..302 dir=- lang=ar@html / span:"للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" @x=16..304 dir=- lang=ar@flt-semantics / span:"After b3: " @x=16..305 dir=- lang=ar@html
+b3 320 elements with dir (none)
+b3 320 html dir=null lang=ar
+b3 320 ax order StaticText:"Before b3" / StaticText:"للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" / StaticText:"After b3:"
+b4 320 dom order span:"Before b4" @x=16..302 dir=- lang=ar@html / span:"للمساعدة اتصل على" @x=192..304 dir=- lang=ar@flt-semantics / span:"+1 555 0100" @x=108..188 dir=- lang=ar@flt-semantics / span:"After b4: " @x=16..305 dir=- lang=ar@html
+b4 320 elements with dir (none)
+b4 320 html dir=null lang=ar
+b4 320 ax order StaticText:"Before b4" / StaticText:"للمساعدة اتصل على" / StaticText:"+1 555 0100" / StaticText:"After b4:"
+b5 320 dom order span:"Before b5" @x=16..302 dir=- lang=ar@html / span:"للمساعدة اتصل على\n<U+202A>+1 555 0100<U+202C>" @x=16..304 dir=- lang=ar@flt-semantics / span:"After b5: " @x=16..305 dir=- lang=ar@html
+b5 320 elements with dir (none)
+b5 320 html dir=null lang=ar
+b5 320 ax order StaticText:"Before b5" / StaticText:"للمساعدة اتصل على <U+202A>+1 555 0100<U+202C>" / StaticText:"After b5:"
+b6 320 dom order span:"Before b6" @x=16..302 dir=- lang=ar@html / span:"رمز المنتج 12-AB" @x=16..303 dir=- lang=ar@flt-semantics / span:"After b6: " @x=16..305 dir=- lang=ar@html
+b6 320 elements with dir (none)
+b6 320 html dir=null lang=ar
+b6 320 ax order StaticText:"Before b6" / StaticText:"رمز المنتج 12-AB" / StaticText:"After b6:"
+b7 320 dom order span:"Before b7" @x=16..302 dir=- lang=ar@html / span:"رمز المنتج <U+2066>12-AB<U+2069>" @x=16..303 dir=- lang=ar@flt-semantics / span:"After b7: " @x=16..305 dir=- lang=ar@html
+b7 320 elements with dir (none)
+b7 320 html dir=null lang=ar
+b7 320 ax order StaticText:"Before b7" / StaticText:"رمز المنتج <U+2066>12-AB<U+2069>" / StaticText:"After b7:"
+lang on /lang at first html lang=en
+lang on /o1 html lang=ar
+lang on /lang after Back html lang=ar
+lang lang-text element lang ar@html
+html rtl-flex ax text ١ اختر / ٢ ادفع / ٣ استلم
+html number-plain ax text للمساعدة اتصل على +1 555 0100
+html number-bdi ax text للمساعدة اتصل على  / +1 555 0100
+html number-dir ax text للمساعدة اتصل على  / +1 555 0100
+html number-bdo ax text للمساعدة اتصل على  / +1 555 0100
+  30 passed (1.3m)
