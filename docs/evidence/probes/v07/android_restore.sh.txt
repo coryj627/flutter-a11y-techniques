@@ -1,0 +1,23 @@
+#!/bin/sh
+# Reads the rotation settings, puts them back to what the V07 Android probe
+# rerun read before it ran (accelerometer_rotation 1, user_rotation 0), and
+# reads them again, twice, ten seconds apart. Under tool/with_devices.py.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+show() {
+  echo "   accelerometer_rotation: $($ADB shell settings get system accelerometer_rotation | tr -d '\r')"
+  echo "   user_rotation: $($ADB shell settings get system user_rotation | tr -d '\r')"
+  echo "   size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+  echo "   density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  echo "   display: $($ADB shell dumpsys window displays | grep -o -E 'mCurrentRotation=[^ ]+' | head -1 | tr -d '\r')"
+  echo "   top: $($ADB shell dumpsys activity activities | tr -d '\r' | grep -o 'topResumedActivity=[^ ]* [^ ]* [^ ]*' | head -1)"
+}
+echo "== $(date -u +%FT%TZ) found"
+show
+$ADB shell settings put system user_rotation 0
+$ADB shell settings put system accelerometer_rotation 1
+sleep 3
+echo "== $(date -u +%FT%TZ) put back"
+show
+sleep 10
+echo "== $(date -u +%FT%TZ) ten seconds later"
+show

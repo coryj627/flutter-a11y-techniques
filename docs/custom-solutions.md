@@ -103,10 +103,11 @@ example is added without a decision.
 | [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
+| [V07 Device orientation](#v07-device-orientation) | 1 | 0 | 0 | 1 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 154 | 51 | 13 | 90 |
+| All | 155 | 51 | 13 | 91 |
 
 ## C01 Button
 
@@ -557,6 +558,18 @@ defaults, or with its own documented colour parameters; nothing is built.
 | `good-cupertino` | Nothing: `placeholderStyle`, `decoration`, and `pressedOpacity` with colours from `CupertinoColors.systemGrey`'s high-contrast variants | `CupertinoTextField`, `CupertinoButton` | A faint placeholder ([FL-510](flutter-limitations.md#fl-510)), a faint edge ([FL-511](flutter-limitations.md#fl-511)), text faded while pressed ([FL-514](flutter-limitations.md#fl-514)), each filled with the widget's own parameter | R1 to R4, R7: iOS SwiftUI: Contrast, Understanding 1.4.3, Understanding 1.4.11 | not custom |
 | `good-caption` | Nothing: `GridTileBar(backgroundColor:)` | `GridTile`, `GridTileBar` | A caption with no background ([FL-512](flutter-limitations.md#fl-512)) | R1, R5: iOS SwiftUI: Contrast, F83, Understanding 1.4.11 | not custom |
 | `good-selection` | Nothing: `RadioListTile` in a `RadioGroup`, under a `Theme` with `splashFactory: NoSplash.splashFactory` | `RadioListTile` | Text under 4.5:1 while a mouse button is held on the web ([FL-515](flutter-limitations.md#fl-515)), filled with the theme's own parameter | R6, R7: Understanding 1.4.1, Understanding 1.4.3 | not custom |
+## V07 Device orientation
+
+Nothing flagged. The good example sets no orientation, and lays its card
+out with a `Flex` whose direction `MediaQuery.orientationOf` chooses; the
+semantics container round its text column is FL-420's documented
+workaround, `Semantics` through its documented parameters. Nothing with a
+role, a state, focus, keys, or an announcement is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-follows-device` | Nothing: no `SystemChrome.setPreferredOrientations`; a `Flex` whose `direction` is chosen by `MediaQuery.orientationOf`, the text column in `Semantics(container: true, explicitChildNodes: true)` | `MediaQuery`, `Flex`, `Semantics.container` | Beside a taller picture the framework reads the column's later parts before its first ([FL-420](flutter-limitations.md#fl-420)), filled by the semantics container, as S11 `good-columns` has it | R1 to R5: iOS SwiftUI: Device Orientation, Android View: Device Orientation, Understanding 1.3.4, F97, F100, ACT b33eff | not custom |
+
 ## V12 Detecting accessibility settings
 
 Nothing flagged. Each good example reads a setting through the framework's

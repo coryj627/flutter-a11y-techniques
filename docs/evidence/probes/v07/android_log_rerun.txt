@@ -1,0 +1,267 @@
+== device: Android 17 2026-12-04T21:16:46Z
+== state before
+   size: Physical size: 1080x2424 
+   density: Physical density: 420 
+   accelerometer_rotation: 1
+   user_rotation: 0
+   window_animation_scale: 1.0
+   transition_animation_scale: 1.0
+   animator_duration_scale: null
+   accessibility services: null
+== set: auto-rotate off, user rotation 0, 320x640 at 160
+   size: Physical size: 1080x2424 Override size: 320x640 
+   density: Physical density: 420 Override density: 160 
+   accelerometer_rotation: 0
+   user_rotation: 0
+   window_animation_scale: 1.0
+   transition_animation_scale: 1.0
+   animator_duration_scale: null
+   accessibility services: null
+-- android rerun n1 portrait 21:17:24
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{103616155 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun n1 portrait] V07PROBE {"fixture":"n1","time":"2026-12-04T21:17:14.782419Z","size":[640.0,320.0],"dpr":1.0,"orientation":"landscape","builder":null,"count":0,"focus":"other","scroll":[0.0,400.0],"overflows":[],"paragraphs":[{"text":"","rect":[53.0,224.0,149.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[53.0,336.0,388.0,356.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[53.0,364.0,149.3,384.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[77.0,406.0,145.1,426.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[53.0,128.0,624.0,152.0]},{"label":"Example","heading":true,"rect":[53.0,172.0,624.0,200.0]},{"label":"Map","id":"probe-picture","rect":[53.0,224.0,149.0,296.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[53.0,336.0,388.0,356.0]},{"label":"Stops added: 0","rect":[53.0,364.0,149.3,384.0]},{"label":"Add a stop","button":true,"rect":[53.0,392.0,169.1,440.0]},{"label":"Line 1 after the example.","rect":[53.0,460.0,624.0,484.0]},{"label":"Line 2 after the example.","rect":[53.0,492.0,624.0,516.0]},{"label":"Line 3 after the example.","rect":[53.0,524.0,624.0,548.0]},{"label":"Line 4 after the example.","rect":[53.0,556.0,624.0,580.0]},{"label":"Line 5 after the example.","rect":[53.0,588.0,624.0,612.0]},{"label":"Line 6 after the example.","rect":[53.0,620.0,624.0,644.0]},{"label":"Focus: other","rect":[53.0,652.0,624.0,676.0]},{"label":"Back","button":true,"rect":[41.0,56.0,89.0,104.0]},{"label":"Probe n1","heading":true,"rect":[109.0,66.0,196.7,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][640,320] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[41,56][89,104] focused=false
+   node android.view.View text='' desc='Probe n1' id='' bounds=[109,66][197,94] focused=false
+   node android.view.View text='' desc='Fixture n1.' id='' bounds=[53,128][624,152] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[53,172][624,200] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[53,224][149,296] focused=false
+-- android rerun n1 turned 21:17:31
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{103616155 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun n1 turned] V07PROBE {"fixture":"n1","time":"2026-12-04T21:17:14.782419Z","size":[640.0,320.0],"dpr":1.0,"orientation":"landscape","builder":null,"count":0,"focus":"other","scroll":[0.0,400.0],"overflows":[],"paragraphs":[{"text":"","rect":[53.0,224.0,149.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[53.0,336.0,388.0,356.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[53.0,364.0,149.3,384.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[77.0,406.0,145.1,426.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[53.0,128.0,624.0,152.0]},{"label":"Example","heading":true,"rect":[53.0,172.0,624.0,200.0]},{"label":"Map","id":"probe-picture","rect":[53.0,224.0,149.0,296.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[53.0,336.0,388.0,356.0]},{"label":"Stops added: 0","rect":[53.0,364.0,149.3,384.0]},{"label":"Add a stop","button":true,"rect":[53.0,392.0,169.1,440.0]},{"label":"Line 1 after the example.","rect":[53.0,460.0,624.0,484.0]},{"label":"Line 2 after the example.","rect":[53.0,492.0,624.0,516.0]},{"label":"Line 3 after the example.","rect":[53.0,524.0,624.0,548.0]},{"label":"Line 4 after the example.","rect":[53.0,556.0,624.0,580.0]},{"label":"Line 5 after the example.","rect":[53.0,588.0,624.0,612.0]},{"label":"Line 6 after the example.","rect":[53.0,620.0,624.0,644.0]},{"label":"Focus: other","rect":[53.0,652.0,624.0,676.0]},{"label":"Back","button":true,"rect":[41.0,56.0,89.0,104.0]},{"label":"Probe n1","heading":true,"rect":[109.0,66.0,196.7,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][640,320] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[41,56][89,104] focused=false
+   node android.view.View text='' desc='Probe n1' id='' bounds=[109,66][197,94] focused=false
+   node android.view.View text='' desc='Fixture n1.' id='' bounds=[53,128][624,152] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[53,172][624,200] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[53,224][149,296] focused=false
+-- android rerun n1 back 21:17:38
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{103616155 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun n1 back] V07PROBE {"fixture":"n1","time":"2026-12-04T21:17:34.312216Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,224.0,112.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,384.0,112.3,404.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,426.0,108.1,446.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[16.0,128.0,304.0,152.0]},{"label":"Example","heading":true,"rect":[16.0,172.0,304.0,200.0]},{"label":"Map","id":"probe-picture","rect":[16.0,224.0,112.0,320.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0]},{"label":"Stops added: 0","rect":[16.0,384.0,112.3,404.0]},{"label":"Add a stop","button":true,"rect":[16.0,412.0,132.1,460.0]},{"label":"Line 1 after the example.","rect":[16.0,480.0,304.0,504.0]},{"label":"Line 2 after the example.","rect":[16.0,512.0,304.0,536.0]},{"label":"Line 3 after the example.","rect":[16.0,544.0,304.0,568.0]},{"label":"Line 4 after the example.","rect":[16.0,576.0,304.0,600.0]},{"label":"Line 5 after the example.","rect":[16.0,608.0,304.0,616.0]},{"label":"Line 6 after the example.","rect":[16.0,640.0,304.0,664.0]},{"label":"Focus: other","rect":[16.0,672.0,304.0,696.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe n1","heading":true,"rect":[72.0,66.0,159.7,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe n1' id='' bounds=[72,66][160,94] focused=false
+   node android.view.View text='' desc='Fixture n1.' id='' bounds=[16,128][304,152] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,172][304,200] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,224][112,320] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,336][304,376] focused=false
+   node android.view.View text='' desc='Stops added: 0' id='' bounds=[16,384][112,404] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,412][132,460] focused=false
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,480][304,504] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,512][304,536] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,544][304,568] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,576][304,600] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,608][304,616] focused=false
+-- android rerun n1 closed 21:17:51
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{103616155 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+-- android rerun m1 portrait 21:18:09
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{178734348 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun m1 portrait] V07PROBE {"fixture":"m1","time":"2026-12-04T21:18:04.829858Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,224.0,112.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,384.0,112.3,404.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,426.0,108.1,446.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[16.0,128.0,304.0,152.0]},{"label":"Example","heading":true,"rect":[16.0,172.0,304.0,200.0]},{"label":"Map","id":"probe-picture","rect":[16.0,224.0,112.0,320.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0]},{"label":"Stops added: 2","rect":[16.0,384.0,112.3,404.0]},{"label":"Add a stop","button":true,"rect":[16.0,412.0,132.1,460.0]},{"label":"Line 1 after the example.","rect":[16.0,480.0,304.0,504.0]},{"label":"Line 2 after the example.","rect":[16.0,512.0,304.0,536.0]},{"label":"Line 3 after the example.","rect":[16.0,544.0,304.0,568.0]},{"label":"Line 4 after the example.","rect":[16.0,576.0,304.0,600.0]},{"label":"Line 5 after the example.","rect":[16.0,608.0,304.0,616.0]},{"label":"Line 6 after the example.","rect":[16.0,640.0,304.0,664.0]},{"label":"Focus: add-a-stop","rect":[16.0,672.0,304.0,696.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe m1","heading":true,"rect":[72.0,66.0,166.8,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe m1' id='' bounds=[72,66][167,94] focused=false
+   node android.view.View text='' desc='Fixture m1.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun m1 turned 21:18:17
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{178734348 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun m1 turned] V07PROBE {"fixture":"m1","time":"2026-12-04T21:18:12.446842Z","size":[640.0,320.0],"dpr":1.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[40.0,288.0],"overflows":[],"paragraphs":[{"text":"","rect":[53.0,184.0,149.0,280.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[165.0,184.0,500.0,204.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[165.0,212.0,261.3,232.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[189.0,254.0,257.1,274.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[53.0,108.0,624.0,112.0]},{"label":"Example","heading":true,"rect":[53.0,132.0,624.0,160.0]},{"label":"Map","id":"probe-picture","rect":[53.0,184.0,149.0,280.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[165.0,184.0,500.0,204.0]},{"label":"Stops added: 2","rect":[165.0,212.0,261.3,232.0]},{"label":"Add a stop","button":true,"rect":[165.0,240.0,281.1,288.0]},{"label":"Line 1 after the example.","rect":[53.0,308.0,624.0,332.0]},{"label":"Line 2 after the example.","rect":[53.0,340.0,624.0,364.0]},{"label":"Line 3 after the example.","rect":[53.0,372.0,624.0,396.0]},{"label":"Line 4 after the example.","rect":[53.0,404.0,624.0,428.0]},{"label":"Line 5 after the example.","rect":[53.0,436.0,624.0,460.0]},{"label":"Line 6 after the example.","rect":[53.0,468.0,624.0,492.0]},{"label":"Focus: add-a-stop","rect":[53.0,500.0,624.0,524.0]},{"label":"Back","button":true,"rect":[41.0,56.0,89.0,104.0]},{"label":"Probe m1","heading":true,"rect":[109.0,66.0,203.8,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][640,320] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[41,56][89,104] focused=false
+   node android.view.View text='' desc='Probe m1' id='' bounds=[109,66][204,94] focused=false
+   node android.view.View text='' desc='Fixture m1.' id='' bounds=[53,108][624,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[53,132][624,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[53,184][149,280] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[165,212][261,232] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[165,240][281,288] focused=true
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[165,184][500,204] focused=false
+-- android rerun m1 back 21:18:24
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{178734348 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun m1 back] V07PROBE {"fixture":"m1","time":"2026-12-04T21:18:19.512620Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[40.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,184.0,112.0,280.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,296.0,304.0,336.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,344.0,112.3,364.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,386.0,108.1,406.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[16.0,108.0,304.0,112.0]},{"label":"Example","heading":true,"rect":[16.0,132.0,304.0,160.0]},{"label":"Map","id":"probe-picture","rect":[16.0,184.0,112.0,280.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,296.0,304.0,336.0]},{"label":"Stops added: 2","rect":[16.0,344.0,112.3,364.0]},{"label":"Add a stop","button":true,"rect":[16.0,372.0,132.1,420.0]},{"label":"Line 1 after the example.","rect":[16.0,440.0,304.0,464.0]},{"label":"Line 2 after the example.","rect":[16.0,472.0,304.0,496.0]},{"label":"Line 3 after the example.","rect":[16.0,504.0,304.0,528.0]},{"label":"Line 4 after the example.","rect":[16.0,536.0,304.0,560.0]},{"label":"Line 5 after the example.","rect":[16.0,568.0,304.0,592.0]},{"label":"Line 6 after the example.","rect":[16.0,600.0,304.0,616.0]},{"label":"Focus: add-a-stop","rect":[16.0,632.0,304.0,656.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe m1","heading":true,"rect":[72.0,66.0,166.8,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe m1' id='' bounds=[72,66][167,94] focused=false
+   node android.view.View text='' desc='Fixture m1.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun m1 closed 21:18:36
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{178734348 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+-- android rerun m2 portrait 21:18:55
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{33092653 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun m2 portrait] V07PROBE {"fixture":"m2","time":"2026-12-04T21:18:50.020248Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[0.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,224.0,112.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,384.0,112.3,404.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,426.0,108.1,446.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[16.0,128.0,304.0,152.0]},{"label":"Example","heading":true,"rect":[16.0,172.0,304.0,200.0]},{"label":"Map","id":"probe-picture","rect":[16.0,224.0,112.0,320.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0]},{"label":"Stops added: 2","rect":[16.0,384.0,112.3,404.0]},{"label":"Add a stop","button":true,"rect":[16.0,412.0,132.1,460.0]},{"label":"Line 1 after the example.","rect":[16.0,480.0,304.0,504.0]},{"label":"Line 2 after the example.","rect":[16.0,512.0,304.0,536.0]},{"label":"Line 3 after the example.","rect":[16.0,544.0,304.0,568.0]},{"label":"Line 4 after the example.","rect":[16.0,576.0,304.0,600.0]},{"label":"Line 5 after the example.","rect":[16.0,608.0,304.0,616.0]},{"label":"Line 6 after the example.","rect":[16.0,640.0,304.0,664.0]},{"label":"Focus: add-a-stop","rect":[16.0,672.0,304.0,696.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe m2","heading":true,"rect":[72.0,66.0,166.8,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe m2' id='' bounds=[72,66][167,94] focused=false
+   node android.view.View text='' desc='Fixture m2.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun m2 turned 21:19:02
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{33092653 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun m2 turned] V07PROBE {"fixture":"m2","time":"2026-12-04T21:18:57.561039Z","size":[640.0,320.0],"dpr":1.0,"orientation":"landscape","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[40.0,400.0],"overflows":[],"paragraphs":[{"text":"","rect":[53.0,184.0,149.0,280.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[53.0,296.0,388.0,316.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[53.0,324.0,149.3,344.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[77.0,366.0,145.1,386.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[53.0,108.0,624.0,112.0]},{"label":"Example","heading":true,"rect":[53.0,132.0,624.0,160.0]},{"label":"Map","id":"probe-picture","rect":[53.0,184.0,149.0,280.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[53.0,296.0,388.0,316.0]},{"label":"Stops added: 2","rect":[53.0,324.0,149.3,344.0]},{"label":"Add a stop","button":true,"rect":[53.0,352.0,169.1,400.0]},{"label":"Line 1 after the example.","rect":[53.0,420.0,624.0,444.0]},{"label":"Line 2 after the example.","rect":[53.0,452.0,624.0,476.0]},{"label":"Line 3 after the example.","rect":[53.0,484.0,624.0,508.0]},{"label":"Line 4 after the example.","rect":[53.0,516.0,624.0,540.0]},{"label":"Line 5 after the example.","rect":[53.0,548.0,624.0,572.0]},{"label":"Line 6 after the example.","rect":[53.0,580.0,624.0,604.0]},{"label":"Focus: add-a-stop","rect":[53.0,612.0,624.0,636.0]},{"label":"Back","button":true,"rect":[41.0,56.0,89.0,104.0]},{"label":"Probe m2","heading":true,"rect":[109.0,66.0,203.8,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][640,320] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[41,56][89,104] focused=false
+   node android.view.View text='' desc='Probe m2' id='' bounds=[109,66][204,94] focused=false
+   node android.view.View text='' desc='Fixture m2.' id='' bounds=[53,108][624,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[53,132][624,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[53,184][149,280] focused=false
+-- android rerun m2 back 21:19:09
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{33092653 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun m2 back] V07PROBE {"fixture":"m2","time":"2026-12-04T21:19:04.645817Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[40.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,184.0,112.0,280.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,296.0,304.0,336.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,344.0,112.3,364.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,386.0,108.1,406.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[16.0,108.0,304.0,112.0]},{"label":"Example","heading":true,"rect":[16.0,132.0,304.0,160.0]},{"label":"Map","id":"probe-picture","rect":[16.0,184.0,112.0,280.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,296.0,304.0,336.0]},{"label":"Stops added: 2","rect":[16.0,344.0,112.3,364.0]},{"label":"Add a stop","button":true,"rect":[16.0,372.0,132.1,420.0]},{"label":"Line 1 after the example.","rect":[16.0,440.0,304.0,464.0]},{"label":"Line 2 after the example.","rect":[16.0,472.0,304.0,496.0]},{"label":"Line 3 after the example.","rect":[16.0,504.0,304.0,528.0]},{"label":"Line 4 after the example.","rect":[16.0,536.0,304.0,560.0]},{"label":"Line 5 after the example.","rect":[16.0,568.0,304.0,592.0]},{"label":"Line 6 after the example.","rect":[16.0,600.0,304.0,616.0]},{"label":"Focus: add-a-stop","rect":[16.0,632.0,304.0,656.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe m2","heading":true,"rect":[72.0,66.0,166.8,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe m2' id='' bounds=[72,66][167,94] focused=false
+   node android.view.View text='' desc='Fixture m2.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun m2 closed 21:19:21
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{33092653 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+-- android rerun l1 portrait 21:19:40
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{172501818 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun l1 portrait] V07PROBE {"fixture":"l1","time":"2026-12-04T21:19:35.106120Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,224.0,112.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,384.0,112.3,404.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,426.0,108.1,446.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l1.","rect":[16.0,128.0,304.0,152.0]},{"label":"Example","heading":true,"rect":[16.0,172.0,304.0,200.0]},{"label":"Map","id":"probe-picture","rect":[16.0,224.0,112.0,320.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0]},{"label":"Stops added: 2","rect":[16.0,384.0,112.3,404.0]},{"label":"Add a stop","button":true,"rect":[16.0,412.0,132.1,460.0]},{"label":"Line 1 after the example.","rect":[16.0,480.0,304.0,504.0]},{"label":"Line 2 after the example.","rect":[16.0,512.0,304.0,536.0]},{"label":"Line 3 after the example.","rect":[16.0,544.0,304.0,568.0]},{"label":"Line 4 after the example.","rect":[16.0,576.0,304.0,600.0]},{"label":"Line 5 after the example.","rect":[16.0,608.0,304.0,616.0]},{"label":"Line 6 after the example.","rect":[16.0,640.0,304.0,664.0]},{"label":"Focus: add-a-stop","rect":[16.0,672.0,304.0,696.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe l1","heading":true,"rect":[72.0,66.0,152.9,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe l1' id='' bounds=[72,66][153,94] focused=false
+   node android.view.View text='' desc='Fixture l1.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun l1 turned 21:19:47
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{172501818 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun l1 turned] V07PROBE {"fixture":"l1","time":"2026-12-04T21:19:35.106120Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,224.0,112.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,384.0,112.3,404.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,426.0,108.1,446.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l1.","rect":[16.0,128.0,304.0,152.0]},{"label":"Example","heading":true,"rect":[16.0,172.0,304.0,200.0]},{"label":"Map","id":"probe-picture","rect":[16.0,224.0,112.0,320.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0]},{"label":"Stops added: 2","rect":[16.0,384.0,112.3,404.0]},{"label":"Add a stop","button":true,"rect":[16.0,412.0,132.1,460.0]},{"label":"Line 1 after the example.","rect":[16.0,480.0,304.0,504.0]},{"label":"Line 2 after the example.","rect":[16.0,512.0,304.0,536.0]},{"label":"Line 3 after the example.","rect":[16.0,544.0,304.0,568.0]},{"label":"Line 4 after the example.","rect":[16.0,576.0,304.0,600.0]},{"label":"Line 5 after the example.","rect":[16.0,608.0,304.0,616.0]},{"label":"Line 6 after the example.","rect":[16.0,640.0,304.0,664.0]},{"label":"Focus: add-a-stop","rect":[16.0,672.0,304.0,696.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe l1","heading":true,"rect":[72.0,66.0,152.9,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe l1' id='' bounds=[72,66][153,94] focused=false
+   node android.view.View text='' desc='Fixture l1.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun l1 back 21:19:54
+   display: cur=320x640 mCurrentRotation=ROTATION_0 
+   wm: mLastOrientation=1 mUserRotation=ROTATION_0 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{172501818 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun l1 back] V07PROBE {"fixture":"l1","time":"2026-12-04T21:19:35.106120Z","size":[320.0,640.0],"dpr":1.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,100.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,224.0,112.0,320.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,384.0,112.3,404.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,426.0,108.1,446.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l1.","rect":[16.0,128.0,304.0,152.0]},{"label":"Example","heading":true,"rect":[16.0,172.0,304.0,200.0]},{"label":"Map","id":"probe-picture","rect":[16.0,224.0,112.0,320.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,336.0,304.0,376.0]},{"label":"Stops added: 2","rect":[16.0,384.0,112.3,404.0]},{"label":"Add a stop","button":true,"rect":[16.0,412.0,132.1,460.0]},{"label":"Line 1 after the example.","rect":[16.0,480.0,304.0,504.0]},{"label":"Line 2 after the example.","rect":[16.0,512.0,304.0,536.0]},{"label":"Line 3 after the example.","rect":[16.0,544.0,304.0,568.0]},{"label":"Line 4 after the example.","rect":[16.0,576.0,304.0,600.0]},{"label":"Line 5 after the example.","rect":[16.0,608.0,304.0,616.0]},{"label":"Line 6 after the example.","rect":[16.0,640.0,304.0,664.0]},{"label":"Focus: add-a-stop","rect":[16.0,672.0,304.0,696.0]},{"label":"Back","button":true,"rect":[4.0,56.0,52.0,104.0]},{"label":"Probe l1","heading":true,"rect":[72.0,66.0,152.9,94.0]}]}
+   node android.widget.FrameLayout text='' desc='' id='android:id/content' bounds=[0,0][320,640] focused=false
+   node android.widget.Button text='' desc='Back' id='' bounds=[4,56][52,104] focused=false
+   node android.view.View text='' desc='Probe l1' id='' bounds=[72,66][153,94] focused=false
+   node android.view.View text='' desc='Fixture l1.' id='' bounds=[16,108][304,112] focused=false
+   node android.view.View text='' desc='Example' id='' bounds=[16,132][304,160] focused=false
+   node android.view.View text='' desc='Map' id='probe-picture' bounds=[16,184][112,280] focused=false
+   node android.view.View text='' desc='Your route has four stops and takes twelve minutes.' id='' bounds=[16,296][304,336] focused=false
+   node android.view.View text='' desc='Stops added: 2' id='' bounds=[16,344][112,364] focused=false
+   node android.widget.Button text='' desc='Add a stop' id='' bounds=[16,372][132,420] focused=true
+   node android.view.View text='' desc='Line 1 after the example.' id='' bounds=[16,440][304,464] focused=false
+   node android.view.View text='' desc='Line 2 after the example.' id='' bounds=[16,472][304,496] focused=false
+   node android.view.View text='' desc='Line 3 after the example.' id='' bounds=[16,504][304,528] focused=false
+   node android.view.View text='' desc='Line 4 after the example.' id='' bounds=[16,536][304,560] focused=false
+   node android.view.View text='' desc='Line 5 after the example.' id='' bounds=[16,568][304,592] focused=false
+   node android.view.View text='' desc='Line 6 after the example.' id='' bounds=[16,600][304,616] focused=false
+-- android rerun l1 closed 21:20:06
+   display: cur=640x320 mCurrentRotation=ROTATION_90 
+   wm: mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, 
+   top: topResumedActivity=ActivityRecord{172501818 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity
+   app: 
+[android rerun l1 closed] V07PROBE {"fixture":"home","size":[640.0,320.0],"orientation":"landscape"}
+== state after
+   size: Physical size: 1080x2424 
+   density: Physical density: 420 
+   accelerometer_rotation: 0
+   user_rotation: 1
+   window_animation_scale: 1.0
+   transition_animation_scale: 1.0
+   animator_duration_scale: null
+   accessibility services: null
