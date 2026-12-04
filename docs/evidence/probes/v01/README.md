@@ -115,7 +115,13 @@ FL-441.
 
 ## The V01 tests' own measurements
 
-- `widget_tests.txt`: the V01 widget tests' logged measures.
+- `widget_tests.txt`: the V01 widget tests' logged measures (again on
+  2026-12-04, with the state focused by Tab, hovered, and held, focused by
+  Tab then pressed by a finger, and FL-518's fixtures; every earlier line
+  the same).
+- `web_fhh.txt`: the web tree spec's state focused by Tab, hovered, and
+  pressed, on every good example's controls, light and dark, with its
+  regressions (2026-12-04; FL-518).
 - `web_tests_round1.txt`: the first full run of the web tree spec, which
   found FL-515; `web_pressed.txt`: its pressed-state tests again, with
   FL-515's readings asserted; `web_tests_evidence_run1.txt`: the web layer

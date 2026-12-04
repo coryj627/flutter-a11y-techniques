@@ -226,6 +226,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-515](#fl-515) | On the web, a mouse button held on a Material button or list tile lowers its text under 4.5:1: the ink splash is drawn over the pressed highlight and the hover tint | Web (Chromium, WebKit) | Confirmed |
 | [FL-516](#fl-516) | A `CupertinoSwitch` at its defaults is under 3:1 against the page in light mode, off and on | All | Observed |
 | [FL-517](#fl-517) | `CupertinoColors.secondaryLabel` and `tertiaryLabel` are under 4.5:1 as text on a light page, and Cupertino widgets use them for text by default | All | Observed |
+| [FL-518](#fl-518) | A Material `OutlinedButton` focused by Tab, hovered, and held by a mouse at once draws its three highlights together, and its text falls under 4.5:1 in light mode | Web; widget tests (any platform with a keyboard and a mouse) | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -7998,6 +7999,58 @@ yet), **Fixed in x.y** (verified on that version).
   configurations"; on this page its counterpart does not.
 - Workaround: a `style` with `CupertinoColors.label`, or another colour
   of 4.5:1; not tried on these widgets.
+- Upstream issue: not searched yet (D25).
+
+## FL-518
+
+**A Material `OutlinedButton` focused by Tab, hovered, and held by a mouse at once draws its three highlights together, and its text falls under 4.5:1 in light mode.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted, written to fail when the
+  text reaches 4.5:1, by the V01 widget tests ("good-material: each
+  control's text ... when focused by Tab, hovered, and held 2 s by a
+  mouse" and "FL-518: an OutlinedButton ... with the defaults") and by
+  V01's web tree spec in Chromium (the state "focused by Tab, hovered, and
+  pressed", at 2 s and 4 s held). Not measured on Android or iOS: neither
+  layer drives a mouse. V02 found the same state on its own Send button
+  (FL-524, V02's, pending merge). Read in the source:
+  `material/ink_well.dart` draws a separate highlight for focus, hover,
+  and press, each in the `overlayColor` resolved for that state alone,
+  and keeps all three while all three states hold; `FocusManager` keeps
+  the focus highlight shown while the mouse is used
+  (`FocusHighlightMode.traditional`; a touch switches to `touch` and hides
+  it).
+- What happens: V01 `good-material`'s `OutlinedButton` "Send", under the
+  theme with no splash (FL-515), its default `overlayColor` (`primary` at
+  0.1 focused, 0.08 hovered, 0.1 pressed) drawn three times over:
+  - light mode: #515B92 over #D0D0E3, 4.24:1, in the widget tests; over
+    #CECFE3, 4.19:1, in Chromium. In the widget tests: at rest 6.12:1,
+    focused 5.32:1, hovered 5.51:1, focused and hovered with no button
+    held 4.80:1, and held by a mouse without focus (the hover and the
+    press) 4.80:1.
+  - dark mode: 6.00:1 over #3D4053 on both layers.
+  - The same state on V01's other good controls stays 4.5:1 or more: the
+    checkbox tile and the radio tiles 10.32:1 or more light and 5.09:1
+    dark, the fields 6.12:1 or more, the `CupertinoButton` 5.13:1 or more;
+    the checkbox's outline 5.66:1 and 3.86:1 and the radio rings 3.87:1 or
+    more against the tile's highlights (widget tests).
+  - A finger pressed on the button after Tab draws the press alone (the
+    touch hides the focus highlight): 5.32:1 light, 8.95:1 dark (widget
+    tests).
+- WCAG: 1.4.3 Contrast (Minimum), in a state a keyboard user with a mouse
+  reaches by moving the pointer onto the focused button and pressing.
+- Workaround, in the SDK, measured: `ButtonStyle.overlayColor`, which the
+  button passes to its `InkWell` for each state. Set to half of each
+  default (`primary` at 0.05 focused, 0.04 hovered, 0.05 pressed), every
+  highlight still drawn (the focus, the hover, and the press each change
+  the button's pixels in the test), the text is 5.07:1 over #E4E3F0 in
+  light mode and 8.24:1 over #292B38 in dark, in the widget tests (V01
+  "FL-518: ... with overlayColor at half"); not measured on the web. The
+  overlay drawn at once must stay under about a fifth of `primary` for
+  4.5:1 (computed from the colours). V01's example keeps Flutter's
+  defaults, so its Send button is under 4.5:1 in this state.
+- How to read this entry: any two of the highlights keep the text at
+  4.5:1 (4.80:1); the three at once do not, and `InkWell` gives no way to draw fewer
+  while all three states hold. Re-check when the pinned version changes.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
