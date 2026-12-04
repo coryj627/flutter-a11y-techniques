@@ -1,84 +1,88 @@
-# V05 Android tests, native, 2026-12-04 10:19: gradle exit 0
-BUILD SUCCESSFUL in 2m 53s
+# V05 Android tests, native, 2026-12-04 12:47: gradle exit 0
+BUILD SUCCESSFUL in 3m 1s
 ## badClampedEachTextStopsAt130Percent
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android bad-clamped v05-bad-clamped-title: runs [32] at 1.0, runs [43] at 2.0
-android bad-clamped v05-bad-clamped-detail: runs [36] at 1.0, runs [48] at 2.0
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
+android bad-clamped v05-bad-clamped-title: runs [32], widths [301] at 1.0, runs [43], widths [390] at 2.0
+android bad-clamped v05-bad-clamped-detail: runs [36], widths [630] at 1.0, runs [48], widths [811] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## badFittedDoesNotGrow
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android bad-fitted v05-bad-fitted-arrival: runs [56] at 1.0, runs [57] at 2.0
+android witness: description runs [73, 72], widths [707, 747] at 2.0, runs [42], widths [870] at 1.0; drawn at 1.7178305293078282, the platform's 1.75
+android bad-fitted v05-bad-fitted-arrival: runs [56], widths [350] at 1.0, runs [57], widths [374] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## badFixedHeightTheDetailIsClippedAt200Percent
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android good-material v05-good-material-detail: runs [36] at 1.0, runs [68, 53] at 2.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android bad-fixed-height v05-bad-fixed-height-detail: runs [36] at 1.0, runs [35] at 2.0
+android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
+android good-material v05-good-material-detail: runs [36], widths [630] at 1.0, runs [68, 53], widths [783, 340] at 2.0
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
+android bad-fixed-height v05-bad-fixed-height-detail: runs [36], widths [630] at 1.0, runs [35], widths [783] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## badOneLineTheDetailIsOneLineAt200Percent
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android good-material v05-good-material-detail: runs [36] at 1.0, runs [68, 53] at 2.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android bad-one-line v05-bad-one-line-detail: runs [36] at 1.0, runs [68] at 2.0
+android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
+android good-material v05-good-material-detail: runs [36], widths [630] at 1.0, runs [68, 53], widths [783, 340] at 2.0
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
+android bad-one-line v05-bad-one-line-detail: runs [36], widths [630] at 1.0, runs [68], widths [982] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## badTileTheSubtitleIsOneLineAt200Percent
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android good-cupertino v05-good-cupertino-tile: runs [34, 30] at 1.0, runs [58, 62, 48] at 2.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android bad-tile v05-bad-tile-tile: runs [34, 30] at 1.0, runs [58, 62] at 2.0
+android witness: description runs [73, 72], widths [758, 625] at 2.0, runs [42], widths [829] at 1.0; drawn at 1.713457823567289, the platform's 1.75
+android good-cupertino v05-good-cupertino-tile: runs [34, 30], widths [293, 480] at 1.0, runs [58, 62, 48], widths [510, 681, 299] at 2.0
+android witness: description runs [73, 72], widths [707, 625] at 2.0, runs [42], widths [799] at 1.0; drawn at 1.7127455077308817, the platform's 1.75
+android bad-tile v05-bad-tile-tile: runs [34, 30], widths [293, 480] at 1.0, runs [58, 62], widths [510, 890] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## eachExampleHasItsNodesAtBothScales
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
+android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
+android witness: description runs [73, 72], widths [758, 625] at 2.0, runs [42], widths [829] at 1.0; drawn at 1.713457823567289, the platform's 1.75
+android witness: description runs [73, 72], widths [758, 747] at 2.0, runs [42], widths [900] at 1.0; drawn at 1.7183140397744139, the platform's 1.75
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
+android witness: description runs [73, 72], widths [707, 747] at 2.0, runs [42], widths [870] at 1.0; drawn at 1.7178305293078282, the platform's 1.75
+android witness: description runs [73, 72], widths [707, 625] at 2.0, runs [42], widths [799] at 1.0; drawn at 1.7127455077308817, the platform's 1.75
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## goodCupertinoTheTileGrowsAndItsSubtitleWraps
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android good-cupertino v05-good-cupertino-tile: runs [34, 30] at 1.0, runs [58, 62, 48] at 2.0
+android witness: description runs [73, 72], widths [758, 625] at 2.0, runs [42], widths [829] at 1.0; drawn at 1.713457823567289, the platform's 1.75
+android good-cupertino v05-good-cupertino-tile: runs [34, 30], widths [293, 480] at 1.0, runs [58, 62, 48], widths [510, 681, 299] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## goodMaterialEachTextGrowsAsThePlatformScalesIt
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android good-material v05-good-material-title: runs [32] at 1.0, runs [57] at 2.0
-android good-material v05-good-material-detail: runs [36] at 1.0, runs [68, 53] at 2.0
+android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
+android good-material v05-good-material-title: runs [32], widths [301] at 1.0, runs [57], widths [523] at 2.0
+android good-material v05-good-material-detail: runs [36], widths [630] at 1.0, runs [68, 53], widths [783, 340] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## goodRichGrowsAsThePlatformScalesItsLargerSpan
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android good-rich v05-good-rich-arrival: runs [56] at 1.0, runs [90] at 2.0
+android witness: description runs [73, 72], widths [758, 747] at 2.0, runs [42], widths [900] at 1.0; drawn at 1.7183140397744139, the platform's 1.75
+android good-rich v05-good-rich-arrival: runs [56], widths [350] at 1.0, runs [90], widths [585] at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## talkBackWalk
 ## theButtonCountsAt200Percent
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness: description ink 73 at 2.0, 42 at 1.0
+android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
+android witness: description runs [73, 72], widths [707, 572] at 2.0, runs [42], widths [768] at 1.0; drawn at 1.7115752828546562, the platform's 1.75
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}
 ## theSamplerRefusesWhatLiesOutsideTheScreenshot
 ## theWitnessFailsForAScaleThatWasNotSet
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625
-android witness: description ink 73 at 2.0, 42 at 1.0
-android witness ems: 1.0 at 1.0, 1.1428572 at 1.15, 1.4285715 at 1.5, 1.7380953 at 2.0; the platform's 16 sp: 1.625 at 1.8, 1.75 at 2.0
+android witness: description runs [34], widths [685] at 0.85, runs [42], widths [798] at 1.0; drawn at 0.8486902669679471, the platform's 0.8500000238418579
+android witness: description runs [48], widths [895] at 1.15, runs [42], widths [798] at 1.0; drawn at 1.1298853460540632, the platform's 1.1312499046325684
+android witness: description runs [60, 47], widths [860, 237] at 1.5, runs [42], widths [798] at 1.0; drawn at 1.4003682316511843, the platform's 1.4375
+android witness: description runs [68, 53], widths [967, 266] at 1.8, runs [42], widths [798] at 1.0; drawn at 1.5824755209640975, the platform's 1.625
+android witness: description runs [73, 72], widths [758, 572] at 2.0, runs [42], widths [798] at 1.0; drawn at 1.7123608670181605, the platform's 1.75
+android witness: 1.0: runs [42], widths [798], ems 1.0, drawn at 1.0; 0.85: runs [34], widths [685], ems 0.8095238, drawn at 0.8486902669679471; 1.15: runs [48], widths [895], ems 1.1428572, drawn at 1.1298853460540632; 1.5: runs [60, 47], widths [860, 237], ems 1.4285715, drawn at 1.4003682316511843; 1.8: runs [68, 53], widths [967, 266], ems 1.6190476, drawn at 1.5824755209640975; 2.0: runs [73, 72], widths [758, 572], ems 1.7380953, drawn at 1.7123608670181605; the platform's 16 sp: 1.625 at 1.8, 1.75 at 2.0
 android settings after: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null}

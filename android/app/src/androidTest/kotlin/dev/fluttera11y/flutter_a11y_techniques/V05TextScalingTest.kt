@@ -12,16 +12,16 @@
 //
 // The witness that a font scale reached the screen is the screen's own
 // description line, outside the example ("Good example for Text scaling.
-// Material."): the tallest run of its ink in a screenshot, against the same
-// in ems of its 16 point font: at 1.0, 0.93 to 1.07 ems and within 5% of
-// its ink when opened at 1.0; at 2.0, within 10% of what the platform's
-// own converter gives 16 sp at 2.0 (1.75, 16 to 28 on its curve), both in
-// ems and against its ink at 1.0 (witness). The negative controls: the
-// check fails for 2.0 while the font scale is 1.0, for 1.0 at 2.0, for 1.0
-// at 1.15 (the next size up), and for 2.0 at 1.5
-// (theWitnessFailsForAScaleThatWasNotSet). It cannot tell 2.0 from 1.8
-// (16 sp at 26, 7% smaller: a pixel at 160 dpi); the setting's read-back
-// says which.
+// Material."), in a screenshot. At 1.0: the tallest run of its ink, 0.93 to
+// 1.07 ems of its 16 point font, and within 5% of its ink when opened at
+// 1.0. At another scale: the scale it is drawn at, its lines' ink widths
+// added up, less its letter spacing (which the text scale does not scale),
+// over the same at 1.0, within 3.5% of what the platform's own converter
+// gives 16 sp at that scale (1.75 at 2.0, 16 to 28 on its curve; 1.625 at
+// 1.8), and its tallest run within 10% of that in ems (witness). The
+// negative controls are real captures at the neighbouring scales: 0.85,
+// 1.15 and 2.0 fail 1.0; 1.8 and 1.5 fail 2.0; 2.0 fails 1.8
+// (theWitnessFailsForAScaleThatWasNotSet).
 //
 // What a text is drawn at is read from screenshots (UiAutomation's, at the
 // emulator's own density, each bitmap recycled once its pixels are
@@ -125,10 +125,15 @@ internal class V05Shot(val width: Int, val height: Int, private val px: IntArray
     }
 }
 
-/** The ink of a text's rectangle: each run's height, top to bottom. */
-internal class V05Ink(val runs: List<Int>) {
+/**
+ * The ink of a text's rectangle: each run's height, top to bottom, and its
+ * ink width, leftmost to rightmost pixel; [width] is the widths added up, a
+ * text's whole length of ink however it wraps.
+ */
+internal class V05Ink(val runs: List<Int>, val widths: List<Int> = runs.map { 0 }) {
     val tallest get() = runs.maxOrNull() ?: 0
-    override fun toString() = "runs $runs"
+    val width get() = widths.sum()
+    override fun toString() = "runs $runs, widths $widths"
 }
 
 /** The ink in [box] of [s]; see the header. */
@@ -137,20 +142,35 @@ internal fun inkOf(s: V05Shot, box: Rect): V05Ink {
     val counts = HashMap<Int, Int>()
     for (y in r.top until r.bottom) for (x in r.left until r.right) counts.merge(s.at(x, y), 1, Int::plus)
     val page = counts.maxByOrNull { it.value }!!.key
-    val rows = (r.top until r.bottom).filter { y -> (r.left until r.right).any { x -> diff(s.at(x, y), page) > 40 } }
+    // Each row with ink: its index, and its leftmost and rightmost ink pixel.
+    val rows = (r.top until r.bottom).mapNotNull { y ->
+        val inked = (r.left until r.right).filter { x -> diff(s.at(x, y), page) > 40 }
+        if (inked.isEmpty()) null else Triple(y, inked.first(), inked.last())
+    }
     val runs = mutableListOf<Int>()
+    val widths = mutableListOf<Int>()
     var start = -1
     var last = -1
-    for (y in rows) {
+    var left = Int.MAX_VALUE
+    var right = Int.MIN_VALUE
+    for ((y, from, to) in rows) {
         if (last >= 0 && y - last > 4) {
             runs.add(last - start + 1)
+            widths.add(right - left + 1)
             start = y
+            left = Int.MAX_VALUE
+            right = Int.MIN_VALUE
         }
         if (start < 0) start = y
         last = y
+        left = minOf(left, from)
+        right = maxOf(right, to)
     }
-    if (last >= 0) runs.add(last - start + 1)
-    return V05Ink(runs)
+    if (last >= 0) {
+        runs.add(last - start + 1)
+        widths.add(right - left + 1)
+    }
+    return V05Ink(runs, widths)
 }
 
 @RunWith(AndroidJUnit4::class)
@@ -259,17 +279,17 @@ class V05TextScalingTest : TechniqueTest("V05") {
         return found!!
     }
 
-    /** The description's tallest run of ink now, once two readings 400 ms apart agree. */
-    private fun descriptionInk(): Int {
-        var before = -1
-        var now = -2
+    /** The description's ink now, once two readings 400 ms apart agree. */
+    private fun descriptionInk(): V05Ink {
+        var before: V05Ink? = null
+        var now: V05Ink? = null
         waitFor("the description to settle") {
             before = now
             Thread.sleep(400)
-            now = inkOf(shot(), boundsOf(description())).tallest
-            now == before && now > 0
+            now = inkOf(shot(), boundsOf(description()))
+            now!!.tallest > 0 && now!!.runs == before?.runs && now!!.widths == before?.widths
         }
-        return now
+        return now!!
     }
 
     private val density get() = inst.targetContext.resources.displayMetrics.density
@@ -279,29 +299,54 @@ class V05TextScalingTest : TechniqueTest("V05") {
      * screen: a line's ink, ascender to descender, is about 1.2 ems at 1.0
      * and 2 at 2.0 (16 to 28 on this platform's curve).
      */
-    private fun ems(now: Int) = now / (16 * density)
+    private fun ems(now: V05Ink) = now.tallest / (16 * density)
 
     /**
-     * Whether the description's ink [now] says [scale]: at 1.0, between 0.93
-     * and 1.07 ems (1.0 measured, at 420 and at 160 dpi; 1.15, the next size
-     * up, gives 1.15) and within 5% of [base], its ink when opened at 1.0;
-     * at 2.0, within 10% of the platform's own scale for 16 sp at 2.0, in
-     * ems and over [base] (1.5, the size below 1.8, gives 1.44).
+     * The part of the description's ink width that is letter spacing:
+     * Material's bodyLarge, its style, puts 0.5 dp between letters, and
+     * the text scale does not scale it (Flutter scales a style's font size,
+     * not its letter spacing; measured on the web, where a 304 pixel line
+     * at 16 px is 588 at 32 px, 2 * (304 - 19.5) + 19.5).
      */
-    private fun witnessSays(now: Int, base: Int, scale: Double): Boolean {
-        if (scale == 1.0) return ems(now) in 0.93..1.07 && kotlin.math.abs(now - base) <= 0.05 * base
+    private fun spacing() = (description().name().length - 1) * 0.5 * density
+
+    /**
+     * The scale the description is drawn at in [now] against [base]: its
+     * ink width less letter spacing, over the same at 1.0. A line's ink is
+     * hundreds of pixels wide, so a pixel at each end is under 1%; a space
+     * lost where the line wraps, about 2%.
+     */
+    private fun drawnScale(now: V05Ink, base: V05Ink, spacing: Double) = (now.width - spacing) / (base.width - spacing)
+
+    /**
+     * Whether the description's ink [now] says [scale]. At 1.0: its tallest
+     * run between 0.93 and 1.07 ems (1.0 measured, at 420 and at 160 dpi;
+     * 1.15, the next size up, gives 1.15) and within 5% of [base], its ink
+     * when opened at 1.0. Elsewhere: the scale it is drawn at (drawnScale)
+     * within 3.5% of the platform's own scale for 16 sp at [scale], and its
+     * tallest run within 10% of it in ems. The platform gives 16 sp 1.75 at
+     * 2.0 and 1.625 at 1.8, 7.7% apart, so the two bands do not meet (1.689
+     * and 1.682 at their nearest).
+     */
+    private fun witnessSays(now: V05Ink, base: V05Ink, scale: Double, spacing: Double = spacing()): Boolean {
+        if (scale == 1.0) return ems(now) in 0.93..1.07 && kotlin.math.abs(now.tallest - base.tallest) <= 0.05 * base.tallest
         val want = platformScale(16f, scale.toFloat())
-        return ems(now) in 0.9 * want..1.1 * want && now.toDouble() / base in 0.9 * want..1.1 * want
+        return ems(now) in 0.9 * want..1.1 * want && kotlin.math.abs(drawnScale(now, base, spacing) - want) <= 0.035 * want
     }
 
     /** The witness that [scale] reached the screen; see the header. */
-    private fun witness(base: Int, scale: Double) {
-        var now = 0
+    private fun witness(base: V05Ink, scale: Double) {
+        var now: V05Ink? = null
+        val spacing = spacing()
         waitFor("the description drawn at font scale $scale ($now against $base at 1.0)") {
             now = descriptionInk()
-            witnessSays(now, base, scale)
+            witnessSays(now!!, base, scale, spacing)
         }
-        Log.i(TAG, "android witness: description ink $now at $scale, $base at 1.0")
+        Log.i(
+            TAG,
+            "android witness: description $now at $scale, $base at 1.0; drawn at " +
+                "${drawnScale(now!!, base, spacing)}, the platform's ${platformScale(16f, scale.toFloat())}",
+        )
     }
 
     /** What the platform itself scales [sp] to at font scale [scale], over [sp]. */
@@ -338,7 +383,7 @@ class V05TextScalingTest : TechniqueTest("V05") {
     }
 
     /** Opens [slug] at the baseline, 1.0, and returns the description's ink there. */
-    private fun openAtBaseline(slug: String): Int {
+    private fun openAtBaseline(slug: String): V05Ink {
         assertEquals("font scale", "1.0", get(FONT_SCALE))
         open(slug)
         return descriptionInk()
@@ -373,32 +418,41 @@ class V05TextScalingTest : TechniqueTest("V05") {
         assertEquals(listOf(3, 4), inkOf(V05Shot(6, 14, px), Rect(0, 0, 6, 14)).runs)
     }
 
+    /**
+     * Each control is a real capture at a neighbouring scale, so that only
+     * the rendered check can fail it: were the check deleted, the control
+     * would pass and this test fail. 0.85 and 1.15 are the sizes next to
+     * 1.0; 1.8 the size below 2.0, and 1.5 below that.
+     */
     @Test
     fun theWitnessFailsForAScaleThatWasNotSet() = withBaseline {
         val base = openAtBaseline("good-material")
+        val spacing = spacing()
         val at1 = descriptionInk()
-        assertFalse("at 1.0 the witness does not say 2.0 ($at1, $base)", witnessSays(at1, base, 2.0))
-        fontScale("2.0")
-        witness(base, 2.0)
-        val at2 = descriptionInk()
-        assertFalse("at 2.0 the witness does not say 1.0", witnessSays(at2, base, 1.0))
-        // Nor with the ink at 2.0 taken as its own base: the ems alone fail.
-        assertFalse("at 2.0 the ems do not say 1.0 (${ems(at2)})", witnessSays(at2, at2, 1.0))
-        // The sizes next to the ones claimed: 1.15 is not 1.0, 1.5 is not 2.0.
-        fontScale("1.15")
-        var at115 = 0
-        waitFor("the description to grow at 1.15") { at115 = descriptionInk(); at115 > at1 }
-        assertFalse("at 1.15 the witness does not say 1.0 (${ems(at115)})", witnessSays(at115, base, 1.0))
-        assertFalse("nor with its own ink as the base: the ems alone fail", witnessSays(at115, at115, 1.0))
-        fontScale("1.5")
-        var at15 = 0
-        waitFor("the description to grow at 1.5") { at15 = descriptionInk(); at15 > at115 }
-        assertFalse("at 1.5 the witness does not say 2.0 (${ems(at15)})", witnessSays(at15, base, 2.0))
+        assertTrue("at 1.0 the witness says 1.0 ($at1, $base)", witnessSays(at1, base, 1.0, spacing))
+        assertFalse("at 1.0 the witness does not say 2.0 ($at1, $base)", witnessSays(at1, base, 2.0, spacing))
+        val seen = mutableMapOf("1.0" to at1)
+        for (scale in listOf("0.85", "1.15", "1.5", "1.8", "2.0")) {
+            fontScale(scale)
+            witness(base, scale.toDouble())
+            seen[scale] = descriptionInk()
+        }
+        fun says(at: String, scale: Double) = witnessSays(seen.getValue(at), base, scale, spacing)
+        fun what(at: String) =
+            "$at: ${seen.getValue(at)}, ems ${ems(seen.getValue(at))}, drawn at ${drawnScale(seen.getValue(at), base, spacing)}"
+        assertFalse("0.85 is not 1.0: ${what("0.85")}", says("0.85", 1.0))
+        assertFalse("1.15 is not 1.0: ${what("1.15")}", says("1.15", 1.0))
+        assertFalse("2.0 is not 1.0: ${what("2.0")}", says("2.0", 1.0))
+        assertFalse("1.8 is not 2.0: ${what("1.8")}", says("1.8", 2.0))
+        assertFalse("1.5 is not 2.0: ${what("1.5")}", says("1.5", 2.0))
+        assertFalse("2.0 is not 1.8: ${what("2.0")}", says("2.0", 1.8))
+        // Nor with the capture at 2.0 taken as its own base: the ems alone fail 1.0.
+        val at2 = seen.getValue("2.0")
+        assertFalse("at 2.0 the ems do not say 1.0 (${ems(at2)})", witnessSays(at2, at2, 1.0, spacing))
         Log.i(
             TAG,
-            "android witness ems: ${ems(at1)} at 1.0, ${ems(at115)} at 1.15, ${ems(at15)} at 1.5, " +
-                "${ems(at2)} at 2.0; the platform's 16 sp: ${platformScale(16f, 1.8f)} at 1.8, " +
-                "${platformScale(16f, 2f)} at 2.0",
+            "android witness: " + seen.keys.joinToString("; ") { what(it) } +
+                "; the platform's 16 sp: ${platformScale(16f, 1.8f)} at 1.8, ${platformScale(16f, 2f)} at 2.0",
         )
     }
 
@@ -451,6 +505,18 @@ class V05TextScalingTest : TechniqueTest("V05") {
 
     private fun ratio(v: Pair<V05Ink, V05Ink>) = v.second.tallest.toDouble() / v.first.tallest
 
+    /**
+     * That a text grew by [r], within 8% below and 10% above [t], what the
+     * platform scales its font size to. Heights are tens of pixels at 160
+     * dpi, so a pixel is up to 8%. Below is bad-clamped's 1.3; above, a
+     * text scaled by 2.0 in a straight line and not on the platform's curve
+     * (2.0 for 16 sp is 14% above the platform's 1.75; 17 sp's, 17%).
+     */
+    private fun follows(what: String, r: Double, t: Double) {
+        assertTrue("$what grew $r against the platform's $t: not under ${0.92 * t}", r >= 0.92 * t)
+        assertTrue("$what grew $r against the platform's $t: not over ${1.1 * t}", r <= 1.1 * t)
+    }
+
     @Test
     fun goodMaterialEachTextGrowsAsThePlatformScalesIt() = withBaseline {
         val g = grown("good-material", listOf("v05-good-material-title", "v05-good-material-detail"))
@@ -458,8 +524,8 @@ class V05TextScalingTest : TechniqueTest("V05") {
         val detail = g.getValue("v05-good-material-detail")
         val t = platformScale(16f, 2f)
         val d = platformScale(14f, 2f)
-        assertTrue("title ${ratio(title)} against the platform's $t", ratio(title) >= 0.92 * t)
-        assertTrue("detail ${ratio(detail)} against the platform's $d", ratio(detail) >= 0.92 * d)
+        follows("title", ratio(title), t)
+        follows("detail", ratio(detail), d)
         assertTrue("the detail wraps: $detail", detail.second.runs.size >= 2)
     }
 
@@ -467,7 +533,7 @@ class V05TextScalingTest : TechniqueTest("V05") {
     fun goodCupertinoTheTileGrowsAndItsSubtitleWraps() = withBaseline {
         val (at1, at2) = grown("good-cupertino", listOf("v05-good-cupertino-tile")).values.single()
         val t = platformScale(17f, 2f)
-        assertTrue("title ${at2.tallest} / ${at1.tallest} against $t", at2.tallest.toDouble() / at1.tallest >= 0.92 * t)
+        follows("the tile, $at1 to $at2,", at2.tallest.toDouble() / at1.tallest, t)
         assertEquals("one line each at 1.0", 2, at1.runs.size)
         assertTrue("the subtitle wraps at 2.0: $at2", at2.runs.size >= 3)
         // The title's and subtitle's line limits are 10 and 20: six lines of
@@ -480,7 +546,7 @@ class V05TextScalingTest : TechniqueTest("V05") {
     fun goodRichGrowsAsThePlatformScalesItsLargerSpan() = withBaseline {
         val v = grown("good-rich", listOf("v05-good-rich-arrival")).values.single()
         val t = platformScale(22f, 2f)
-        assertTrue("${ratio(v)} against the platform's $t for 22", ratio(v) >= 0.92 * t)
+        follows("the arrival line, 22 sp,", ratio(v), t)
     }
 
     @Test
@@ -563,10 +629,9 @@ class V05TextScalingTest : TechniqueTest("V05") {
             val walk: List<Pair<String, List<Stop>>> = PARTS.map { (slug, parts) ->
                 slug to parts.map { (part, _) -> Stop("v05-$slug-$part") { node("v05-$slug-$part") } }
             }
-            var base = 0
             talkBackWalk(walk, open = { slug ->
                 open(slug)
-                base = descriptionInk()
+                val base = descriptionInk()
                 // The witness of 1.0: the font scale reads 1.0, and the
                 // description's ink holds still at what it is there.
                 assertEquals("font scale", "1.0", get(FONT_SCALE))

@@ -146,6 +146,13 @@ int _lines(RenderParagraph p) {
   return n;
 }
 
+/// [p]'s text and what [_cut] reads of it, for a failure's message.
+String _state(RenderParagraph p) =>
+    '"${p.text.toPlainText()}": ${p.size.height.toStringAsFixed(1)} high, '
+    'needs ${_needs(p).toStringAsFixed(1)}, ${_lines(p)} lines of '
+    '${p.maxLines ?? 'no limit'}, exceeded ${p.didExceedMaxLines}, drawn at '
+    '${_seenScale(p).toStringAsFixed(3)}';
+
 /// Whether [p] shows less than its whole text: it hit its line limit, or
 /// it is shorter than its text needs (clipped by its box).
 bool _cut(RenderParagraph p) =>
@@ -220,9 +227,9 @@ int _channelDiff(int a, int b) => [16, 8, 0]
 class _Ink {
   _Ink(this.word, this.letter, this.height);
 
-  /// The width of the first run of ink along the first line, in pixels:
-  /// the first word, or its first letters (some of the font's letters are
-  /// not squares).
+  /// The width of the first run of ink along the first line, in pixels,
+  /// across gaps of less than a quarter of a letter: the first word, or
+  /// its first letters (some of the font's letters are not squares).
   final int word;
 
   /// The size the paragraph's font is laid out at, in pixels, from the
@@ -274,10 +281,24 @@ _Ink _ink(_Shot s, Rect box, double letter) {
     x++;
   }
   final from = x;
-  while (x < r.right && ink(x, y)) {
-    x++;
+  // The word's letters touch, but where a letter's edge falls inside a
+  // pixel the rasteriser may leave that column paler than the threshold
+  // (CI's Linux runner did, at 120%: "Bad" read as one letter, 19 pixels).
+  // A gap of less than a quarter of a letter is inside the word; the
+  // space between words is a whole letter wide in this font.
+  final seam = (letter / 4).floor().clamp(1, 1 << 20);
+  var end = x;
+  while (x < r.right) {
+    if (ink(x, y)) {
+      x++;
+      end = x;
+    } else if (x - end + 1 < seam) {
+      x++;
+    } else {
+      break;
+    }
   }
-  return _Ink(x - from, letter, last - first + 1);
+  return _Ink(end - from, letter, last - first + 1);
 }
 
 /// The ink of [p]'s text now, read with [p]'s root font at its scale as
@@ -342,10 +363,35 @@ void main() {
     ) async {
       final base = await _base(tester, 'good-material');
       // At 100% the description is not drawn at 200%: the check can fail.
-      expect(_isScaled(await _descriptionWord(tester), base, 2), isFalse);
+      final at100 = await _descriptionWord(tester);
+      expect(
+        _isScaled(at100, base, 2),
+        isFalse,
+        reason: 'at 100%: $at100 pixels, $base at 100%',
+      );
       await _change(tester, 2);
-      expect(_isScaled(await _descriptionWord(tester), base, 2), isTrue);
-      expect(_isScaled(await _descriptionWord(tester), base, 1.3), isFalse);
+      final at200 = await _descriptionWord(tester);
+      expect(
+        _isScaled(at200, base, 2),
+        isTrue,
+        reason: 'at 200%: $at200 pixels, $base at 100%',
+      );
+      expect(
+        _isScaled(at200, base, 1.3),
+        isFalse,
+        reason: 'at 200%: $at200 pixels, $base at 100%',
+      );
+      // The neighbouring scales of those claimed, captured: 120% is not
+      // 130%, and 130% is neither 120% nor the clamp's neighbour 140%.
+      await _change(tester, 1.2);
+      final at120 = await _descriptionWord(tester);
+      expect(_isScaled(at120, base, 1.2), isTrue, reason: '$at120, $base');
+      expect(_isScaled(at120, base, 1.3), isFalse, reason: '$at120, $base');
+      await _change(tester, 1.3);
+      final at130 = await _descriptionWord(tester);
+      expect(_isScaled(at130, base, 1.3), isTrue, reason: '$at130, $base');
+      expect(_isScaled(at130, base, 1.2), isFalse, reason: '$at130, $base');
+      expect(_isScaled(at130, base, 1.4), isFalse, reason: '$at130, $base');
       // The screen size's witness (_openOn) reads 320 by 640 here, not the
       // other sizes the tests use: it can fail.
       final screen = MediaQuery.sizeOf(
@@ -412,6 +458,38 @@ void main() {
       );
       expect(none.word, 0);
     });
+
+    test('a word reads whole across a pale seam between its letters, and '
+        'ends at a space', () {
+      // Letters 8 pixels square on a white 40 by 12 box, row 4 the line
+      // read: "AB" with a pale (unread) column between them at x 9, then a
+      // space of a whole letter, then "C".
+      List<int> line(Set<int> columns) {
+        final px = List<int>.filled(40 * 12, 0xFFFFFF);
+        for (var y = 1; y < 9; y++) {
+          for (final x in columns) {
+            px[y * 40 + x] = 0;
+          }
+        }
+        return px;
+      }
+
+      final ab = {
+        for (var x = 1; x < 9; x++) x,
+        for (var x = 10; x < 18; x++) x,
+      };
+      final c = {for (var x = 26; x < 34; x++) x};
+      const box = Rect.fromLTWH(0, 0, 40, 12);
+      // Across the seam: both letters, 17 pixels, and not on across the
+      // space to "C".
+      expect(_ink(_Shot(40, 12, line({...ab, ...c})), box, 8).word, 17);
+      // A gap of a quarter letter or more ends the word too: "A", 8 wide.
+      final apart = {
+        for (var x = 1; x < 9; x++) x,
+        for (var x = 11; x < 19; x++) x,
+      };
+      expect(_ink(_Shot(40, 12, line(apart)), box, 8).word, 8);
+    });
   });
 
   group('guidelines', () {
@@ -448,7 +526,7 @@ void main() {
         for (final p in paragraphs) {
           final text = p.text.toPlainText();
           expect(_seenScale(p), closeTo(2, 0.01), reason: '"$text"');
-          expect(_cut(p), isFalse, reason: '"$text" is cut short');
+          expect(_cut(p), isFalse, reason: _state(p));
           expect(
             _rectOf(p).right,
             lessThanOrEqualTo(320.5),
@@ -465,7 +543,7 @@ void main() {
       await _witness(tester, base, 2);
       for (final p in _paragraphs(tester, 'bad-clamped')) {
         expect(_seenScale(p), closeTo(1.3, 0.01), reason: '${p.text}');
-        expect(_cut(p), isFalse);
+        expect(_cut(p), isFalse, reason: _state(p));
       }
       // Its positive control: below the clamp it follows, at 120%.
       await _change(tester, 1.2);
@@ -487,7 +565,7 @@ void main() {
       // Its own scaler is the screen's: the FittedBox shrinks it back.
       expect(p.textScaler.scale(14), 28);
       expect(_seenScale(p), lessThan(1.1));
-      expect(_cut(p), isFalse);
+      expect(_cut(p), isFalse, reason: _state(p));
     });
 
     for (final (slug, id, which) in [
@@ -499,22 +577,26 @@ void main() {
         tester,
       ) async {
         final base = await _base(tester, slug, size: _wide);
-        expect(_cut(_paragraph(tester, id, which)), isFalse, reason: '100%');
+        expect(
+          _cut(_paragraph(tester, id, which)),
+          isFalse,
+          reason: _state(_paragraph(tester, id, which)),
+        );
         await _change(tester, 2);
         await _witness(tester, base, 2);
         final p = _paragraph(tester, id, which);
         expect(_seenScale(p), closeTo(2, 0.01), reason: 'it does grow');
-        expect(_cut(p), isTrue, reason: 'cut short at 200%');
+        expect(_cut(p), isTrue, reason: _state(p));
         if (slug == 'bad-fixed-height') {
-          expect(p.didExceedMaxLines, isFalse, reason: 'clipped, not limited');
+          expect(p.didExceedMaxLines, isFalse, reason: _state(p));
           expect(p.size.height, 20, reason: 'its box is 20 high');
         } else {
-          expect(p.didExceedMaxLines, isTrue, reason: 'its line limit');
+          expect(p.didExceedMaxLines, isTrue, reason: _state(p));
         }
         // Every other text of the example is whole.
         for (final other in _paragraphs(tester, slug)) {
           if (identical(other, p)) continue;
-          expect(_cut(other), isFalse, reason: '${other.text}');
+          expect(_cut(other), isFalse, reason: _state(other));
         }
       });
     }
@@ -589,7 +671,7 @@ void main() {
         await _witness(tester, base, 2);
         for (final p in _paragraphs(tester, slug)) {
           expect(_seenScale(p), closeTo(want, 0.01), reason: '${p.text}');
-          expect(_cut(p), isFalse);
+          expect(_cut(p), isFalse, reason: _state(p));
         }
         await _change(tester, 1);
         await _witness(tester, base, 1);
@@ -610,7 +692,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await _witness(tester, base, 3.12);
         for (final p in _paragraphs(tester, slug)) {
-          expect(_cut(p), isFalse, reason: '${p.text}');
+          expect(_cut(p), isFalse, reason: _state(p));
           expect(_seenScale(p), closeTo(3.12, 0.01));
         }
       });
@@ -645,7 +727,7 @@ void main() {
             '$lines of ${p.maxLines}',
           );
           expect(p.maxLines, limit);
-          expect(_cut(p), isFalse, reason: which);
+          expect(_cut(p), isFalse, reason: _state(p));
           expect(lines, greaterThanOrEqualTo(2), reason: '$which wraps');
           expect(lines, lessThanOrEqualTo(limit ~/ 2), reason: which);
         }
@@ -861,8 +943,9 @@ void main() {
       for (final MapEntry(key: how, value: (bar, build)) in lifted.entries) {
         final (drawn, cut, inside) = await attempt(bar, build);
         expect(drawn, closeTo(2, 0.005), reason: how);
-        expect(cut, isFalse, reason: how);
-        expect(inside, isTrue, reason: how);
+        final seen = '$how: drawn at $drawn, cut $cut, inside $inside';
+        expect(cut, isFalse, reason: seen);
+        expect(inside, isTrue, reason: seen);
       }
       // The negative controls, through the same measures: the plain title
       // at 134%; and at 312% the lifted title, cut and past its bar (the
@@ -877,8 +960,9 @@ void main() {
         (c) => AppBar(title: page(c)),
       );
       expect(drawn, closeTo(3.12, 0.005));
-      expect(cut, isTrue, reason: 'cut at 312%');
-      expect(inside, isFalse, reason: 'past its bar at 312%');
+      final seen = 'at 312%: drawn at $drawn, cut $cut, inside $inside';
+      expect(cut, isTrue, reason: seen);
+      expect(inside, isFalse, reason: seen);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       // The bars' own parameters do not lift the cap.
       final kept = <String, (Type, Widget Function(BuildContext), double)>{
@@ -978,7 +1062,7 @@ void main() {
           closeTo(2, 0.005),
           reason: '${bar.runtimeType}',
         );
-        expect(_cut(tip), isFalse);
+        expect(_cut(tip), isFalse, reason: _state(tip));
         await tester.pumpAndSettle(const Duration(seconds: 3));
       }
     });
@@ -1012,15 +1096,16 @@ void main() {
         );
       }
 
-      expect((await subtitle(const Text(_detail))).didExceedMaxLines, isTrue);
+      final plain = await subtitle(const Text(_detail));
+      expect(plain.didExceedMaxLines, isTrue, reason: _state(plain));
       final nullLimit = await subtitle(const Text(_detail, maxLines: null));
       expect(
         nullLimit.didExceedMaxLines,
         isTrue,
-        reason: 'null is the tile\'s 1',
+        reason: 'null is the tile\'s 1: ${_state(nullLimit)}',
       );
       final ten = await subtitle(const Text(_detail, maxLines: 10));
-      expect(_cut(ten), isFalse);
+      expect(_cut(ten), isFalse, reason: _state(ten));
     });
   });
 

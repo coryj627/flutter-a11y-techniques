@@ -15,11 +15,15 @@
 // root font size first, sets it, checks it, and puts it back and checks it.
 //
 // The witness that a size reached the screen is the screen's own
-// description line, outside the example: its element's height in CSS
-// pixels, 24 at 16 px (one line of Material's bodyLarge, 16 on 24), and at
-// least 48 at 32 px (sizeWitness). Its negative control: the check fails
-// for the size that was not set ("the witness fails for a size that was
-// not set").
+// description line, outside the example. At 16 px: its element's height in
+// CSS pixels, 24 within 2 (one line of Material's bodyLarge, 16 on 24; the
+// VoiceOver recording's textSizeWitness). At another size: what the line
+// is drawn at, its tallest ink run in the screenshot over the same at 16
+// px on the same page, within 5% of the size over 16 (sizeWitness). Its
+// negative controls are real captures at the neighbouring sizes (12 and 20
+// px against 16; 24, 28 and 36 px against 32) with the root font's
+// reading held at the size claimed, so that only the rendered check can
+// fail them ("the witness fails for a size that was not set").
 //
 // What a text is drawn at is read from Chromium's screenshots at a device
 // scale factor of 2: the text's element rectangle; the page, the commonest
@@ -56,12 +60,30 @@ const part = (page, slug, name) => byId(page, `v05-${slug}-${name}`);
 
 // --- Screenshots ---------------------------------------------------------------
 
+const PNG_COLOUR_TYPES = { 0: 'greyscale', 2: 'RGB', 3: 'palette', 4: 'greyscale with alpha', 6: 'RGBA' };
+
+/**
+ * The bytes per pixel of a PNG whose IHDR chunk is `ihdr`: 3 for 8-bit
+ * RGB, 4 for 8-bit RGBA, not interlaced. Throws for anything else, naming
+ * it, rather than read the pixels with the wrong stride.
+ */
+function pngChannels(ihdr) {
+  const [depth, colour, , , interlace] = ihdr.subarray(8, 13);
+  const channels = { 2: 3, 6: 4 }[colour];
+  if (!channels) {
+    throw new Error(`unsupported PNG colour type ${colour} (${PNG_COLOUR_TYPES[colour] ?? 'not a PNG colour type'}): only 2 (RGB) and 6 (RGBA) are read`);
+  }
+  if (depth !== 8) throw new Error(`unsupported PNG bit depth ${depth}: only 8 is read`);
+  if (interlace !== 0) throw new Error(`unsupported PNG interlace method ${interlace}: only 0 (none) is read`);
+  return channels;
+}
+
 /** A PNG's pixels as 0xRRGGBB; `at` throws outside the image. */
 function decodePng(buffer) {
   let pos = 8;
   let width = 0;
   let height = 0;
-  let channels = 4;
+  let channels = 0;
   const idat = [];
   while (pos < buffer.length) {
     const length = buffer.readUInt32BE(pos);
@@ -70,10 +92,11 @@ function decodePng(buffer) {
     if (kind === 'IHDR') {
       width = body.readUInt32BE(0);
       height = body.readUInt32BE(4);
-      channels = { 2: 3, 6: 4 }[body[9]];
+      channels = pngChannels(body);
     } else if (kind === 'IDAT') idat.push(body);
     pos += 12 + length;
   }
+  if (!channels) throw new Error('the PNG has no IHDR chunk before its pixels');
   const raw = zlib.inflateSync(Buffer.concat(idat));
   const stride = width * channels;
   const out = Buffer.alloc(height * stride);
@@ -123,8 +146,10 @@ const diff = (a, b) => Math.max(
 
 /**
  * The ink in `box` (screenshot pixels, { left, top, right, bottom }) of
- * `s`: each run's height, top to bottom. Throws unless the box is
- * non-empty and wholly inside the screenshot.
+ * `s`: each run's height (`runs`) and ink width, leftmost to rightmost
+ * pixel (`widths`), top to bottom; the tallest run; and `width`, the
+ * runs' widths added up, a text's whole length of ink however it wraps.
+ * Throws unless the box is non-empty and wholly inside the screenshot.
  */
 function inkOf(s, box) {
   const l = Math.floor(box.left); const t = Math.floor(box.top);
@@ -133,23 +158,37 @@ function inkOf(s, box) {
     throw new RangeError(`${JSON.stringify(box)} is not inside the ${s.width} by ${s.height} screenshot`);
   }
   const counts = new Map();
-  for (let y = t; y < b; y++) for (let x = l; x < r; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
-  const page = [...counts.entries()].reduce((m, e) => (e[1] > m[1] ? e : m))[0];
-  const rows = [];
   for (let y = t; y < b; y++) {
     for (let x = l; x < r; x++) {
-      if (diff(s.at(x, y), page) > 40) { rows.push(y); break; }
+      const v = s.at(x, y);
+      counts.set(v, (counts.get(v) ?? 0) + 1);
     }
   }
+  const page = [...counts.entries()].reduce((m, e) => (e[1] > m[1] ? e : m))[0];
+  // Each row with ink: its index, and its leftmost and rightmost ink pixel.
+  const rows = [];
+  for (let y = t; y < b; y++) {
+    let from = -1; let to = -1;
+    for (let x = l; x < r; x++) {
+      if (diff(s.at(x, y), page) > 40) {
+        if (from < 0) from = x;
+        to = x;
+      }
+    }
+    if (from >= 0) rows.push([y, from, to]);
+  }
   const runs = [];
-  let start = -1; let last = -1;
-  for (const y of rows) {
-    if (last >= 0 && y - last > 4) { runs.push(last - start + 1); start = y; }
+  const widths = [];
+  let start = -1; let last = -1; let left = Infinity; let right = -Infinity;
+  const close = () => { runs.push(last - start + 1); widths.push(right - left + 1); };
+  for (const [y, from, to] of rows) {
+    if (last >= 0 && y - last > 4) { close(); start = y; left = Infinity; right = -Infinity; }
     if (start < 0) start = y;
     last = y;
+    left = Math.min(left, from); right = Math.max(right, to);
   }
-  if (last >= 0) runs.push(last - start + 1);
-  return { runs, tallest: Math.max(0, ...runs) };
+  if (last >= 0) close();
+  return { runs, widths, tallest: Math.max(0, ...runs), width: widths.reduce((a, w) => a + w, 0) };
 }
 
 /** The ink of `locator`'s element now, in a screenshot of the page at `dpr`. */
@@ -172,19 +211,77 @@ async function setRoot(page, px) {
   await expect.poll(() => rootFont(page)).toBe(`${px}px`);
 }
 
-/** The description line's reading (textSizeReading in v05_vo_walks.js). */
-const reading = (page, slug) => textSizeReading(page, EXAMPLE_SCREENS[slug][1]);
+/** The description of `slug`'s screen, by its text. */
+const description = (page, slug) => page.getByText(EXAMPLE_SCREENS[slug][1], { exact: true });
 
-/** Whether a reading says the root font `px`: 24 high at 16, 48 or more at 32. */
-function sizeWitness(r, px) {
-  if (px === 16) return textSizeWitness(r);
-  return r?.rootFont === `${px}px` && r.found === 1 && r.description >= 48;
+// Material's bodyLarge, the description's style, puts 0.5 logical pixels
+// between letters, and the text scale does not scale it (Flutter scales a
+// style's font size, not its letter spacing): measured, a 16 px line of
+// 304 pixels at 1 is 588 at 32 px, 2 * (304 - 19.5) + 19.5, where 19.5 is
+// its 39 gaps between letters.
+const DESCRIPTION_LETTER_SPACING = 0.5;
+
+/**
+ * The description line's reading (textSizeReading in v05_vo_walks.js), and
+ * its ink in a screenshot at the page's own device pixel ratio: `width`,
+ * its lines' ink widths added up; `spacing`, the part of that width that is
+ * letter spacing, which does not scale; and `ink`, the tallest run.
+ */
+async function reading(page, slug) {
+  const text = EXAMPLE_SCREENS[slug][1];
+  const r = await textSizeReading(page, text);
+  if (r.found !== 1) return r;
+  const dpr = await page.evaluate(() => devicePixelRatio);
+  const ink = await inkOfElement(page, description(page, slug), dpr);
+  return { ...r, ink: ink.tallest, width: ink.width, spacing: (text.length - 1) * DESCRIPTION_LETTER_SPACING * dpr };
 }
 
-/** Waits for the witness of `px` on `slug`'s screen. */
+// Each page's description ink width at 16 px, by slug: the calibration of
+// the rendered witness (witness at 16 records it).
+const BASE = new WeakMap();
+const baseOf = (page, slug) => {
+  const base = BASE.get(page)?.[slug];
+  if (!base) throw new Error(`no 16 px capture of ${slug}'s description on this page to measure against`);
+  return base;
+};
+
+// How far the scale drawn may be from the scale claimed: 5%. Root sizes
+// 4 px apart differ by 12.5% or more at 32 px (28 px is 1.75, 36 px
+// 2.25), so no neighbour's band meets 2's: 1.84 and 2.14 at their nearest,
+// against 1.9 and 2.1. A line's ink is hundreds of pixels long, so a pixel
+// at each end is under 1%; a space lost where the line wraps, about 2%.
+const SCALE_BAND = 0.05;
+
+/**
+ * Whether a reading says the root font `px`. At 16: textSizeWitness, the
+ * VoiceOver recording's (24 high within 2). Elsewhere: the root reads
+ * `px`, and the scale the description is drawn at (drawnScale, against
+ * its width at 16 px, `base`) is px / 16 within 5%. The rendered part is
+ * what separates a neighbouring size; the root font alone is a setting
+ * read back.
+ */
+function sizeWitness(r, px, base) {
+  if (px === 16) return textSizeWitness(r);
+  return r?.rootFont === `${px}px` && r.found === 1 && drawnAt(r, base, px);
+}
+
+/** The scale the description is drawn at in `r`: its ink width less letter spacing, over the same at 16 px. */
+const drawnScale = (r, base) => (r.width - r.spacing) / (base - r.spacing);
+
+/** Whether the description in `r` is drawn at px / 16, within SCALE_BAND. */
+function drawnAt(r, base, px) {
+  const want = px / 16;
+  return typeof r?.width === 'number' && base > r.spacing && Math.abs(drawnScale(r, base) - want) <= SCALE_BAND * want;
+}
+
+/** Waits for the witness of `px` on `slug`'s screen; at 16, records the description's ink. */
 async function witness(page, slug, px) {
-  await expect.poll(async () => sizeWitness(await reading(page, slug), px), { timeout: 8000 }).toBe(true);
-  console.log(`V05 web witness ${slug} at ${px}px: ${JSON.stringify(await reading(page, slug))}`);
+  const base = px === 16 ? undefined : baseOf(page, slug);
+  await expect.poll(async () => sizeWitness(await reading(page, slug), px, base), { timeout: 8000 }).toBe(true);
+  const r = await reading(page, slug);
+  expect(sizeWitness(r, px, base), `the witness of ${px}px held, and holds: ${JSON.stringify(r)}`).toBe(true);
+  if (px === 16) BASE.set(page, { ...BASE.get(page), [slug]: r.width });
+  console.log(`V05 web witness ${slug} at ${px}px: ${JSON.stringify(r)}${base ? `, drawn at ${drawnScale(r, base).toFixed(3)}` : ''}`);
 }
 
 /** Opens `slug` at the default size, witnessed; the size is put back after each test. */
@@ -194,8 +291,12 @@ async function openAt16(page, slug) {
   await witness(page, slug, 16);
 }
 
-/** Opens `slug` with the root font `px` set before any script runs (opened at it). */
+/**
+ * Opens `slug` with the root font `px` set before any script runs (opened
+ * at it), after a capture at 16 px on the same page to measure against.
+ */
 async function openedAt(page, slug, px) {
+  await openAt16(page, slug);
   await page.route(/\/(index\.html)?(\?.*)?$/, async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace('<head>', `<head><style>html { font-size: ${px}px; }</style>`);
@@ -268,20 +369,73 @@ test.describe('the measure', () => {
     expect(inkOf(two, { left: 0, top: 0, right: 6, bottom: 14 }).runs).toEqual([3, 4]);
   });
 
-  test('the witness fails for a size that was not set', async ({ page }) => {
-    await openAt16(page, 'good-material');
-    const at16 = await reading(page, 'good-material');
-    expect(sizeWitness(at16, 32), `at 16 px it does not say 32: ${JSON.stringify(at16)}`).toBe(false);
+  // Each control is a real capture at another size with the root font's
+  // reading held at the size claimed, so only the rendered check can fail
+  // it: were that check deleted, the control would pass the witness and
+  // this test would fail.
+  test('the witness fails for a size that was not set, drawn at a neighbouring size', async ({ page }) => {
+    const slug = 'good-material';
+    await openAt16(page, slug);
+    const base = baseOf(page, slug);
+    const at16 = await reading(page, slug);
+    expect(sizeWitness({ ...at16, rootFont: '32px' }, 32, base), `16 px said to be 32: ${JSON.stringify(at16)}`).toBe(false);
+    // The neighbours of 16 px, Chromium's Small (12) and Large (20), against
+    // the VoiceOver recording's witness, the root read as 16px.
+    for (const px of [12, 20]) {
+      await setRoot(page, px);
+      await witness(page, slug, px);
+      const r = await reading(page, slug);
+      expect(textSizeWitness({ ...r, rootFont: '16px' }), `${px} px said to be 16: ${JSON.stringify(r)}`).toBe(false);
+    }
+    // The neighbours of 32 px, each drawn and witnessed at its own size.
+    for (const px of [24, 28, 36]) {
+      await setRoot(page, px);
+      await witness(page, slug, px);
+      const r = await reading(page, slug);
+      expect(sizeWitness({ ...r, rootFont: '32px' }, 32, base),
+        `${px} px said to be 32: drawn at ${drawnScale(r, base).toFixed(3)}, ${JSON.stringify(r)}`).toBe(false);
+    }
     await setRoot(page, 32);
-    await witness(page, 'good-material', 32);
-    const at32 = await reading(page, 'good-material');
-    expect(sizeWitness(at32, 16), `at 32 px it does not say 16: ${JSON.stringify(at32)}`).toBe(false);
+    await witness(page, slug, 32);
+    const at32 = await reading(page, slug);
+    for (const px of [28, 36]) {
+      expect(sizeWitness({ ...at32, rootFont: `${px}px` }, px, base), `32 px said to be ${px}: ${JSON.stringify(at32)}`).toBe(false);
+    }
     // The VoiceOver spec's witness (textSizeWitness) fails at 32 px, also
     // with the root font's reading made 16 px: the line's height alone.
     expect(textSizeWitness(at32)).toBe(false);
     expect(textSizeWitness({ ...at32, rootFont: '16px' })).toBe(false);
     await setRoot(page, 16);
-    await witness(page, 'good-material', 16);
+    await witness(page, slug, 16);
+  });
+
+  test('the PNG reader refuses a colour type, depth or interlace it does not read, naming it', () => {
+    const png = (w, h, colour, depth, interlace, rows) => {
+      const chunk = (kind, body) => {
+        const head = Buffer.alloc(8);
+        head.writeUInt32BE(body.length, 0);
+        head.write(kind, 4, 'ascii');
+        return Buffer.concat([head, body, Buffer.alloc(4)]);
+      };
+      const ihdr = Buffer.alloc(13);
+      ihdr.writeUInt32BE(w, 0);
+      ihdr.writeUInt32BE(h, 4);
+      ihdr.set([depth, colour, 0, 0, interlace], 8);
+      const raw = Buffer.concat(rows.map((r) => Buffer.from([0, ...r])));
+      return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr),
+        chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+    };
+    // Positive controls: RGB and RGBA, two pixels each.
+    const rgb = decodePng(png(2, 1, 2, 8, 0, [[0x11, 0x22, 0x33, 0x44, 0x55, 0x66]]));
+    expect([rgb.at(0, 0), rgb.at(1, 0)]).toEqual([0x112233, 0x445566]);
+    const rgba = decodePng(png(2, 1, 6, 8, 0, [[0x11, 0x22, 0x33, 255, 0x44, 0x55, 0x66, 255]]));
+    expect([rgba.at(0, 0), rgba.at(1, 0)]).toEqual([0x112233, 0x445566]);
+    for (const [colour, name] of [[0, 'greyscale'], [3, 'palette'], [4, 'greyscale with alpha'], [5, 'not a PNG colour type']]) {
+      expect(() => decodePng(png(2, 1, colour, 8, 0, [[0, 0]])), `colour type ${colour}`)
+        .toThrow(`unsupported PNG colour type ${colour} (${name})`);
+    }
+    expect(() => decodePng(png(2, 1, 2, 16, 0, [[0, 0]]))).toThrow('unsupported PNG bit depth 16');
+    expect(() => decodePng(png(2, 1, 2, 8, 1, [[0, 0]]))).toThrow('unsupported PNG interlace method 1');
   });
 });
 
@@ -295,9 +449,10 @@ test.describe('the VoiceOver recording\'s witness of the default size', () => {
       await open(page, slug);
       const at16 = await reading(page, slug);
       expect(textSizeWitness(at16), JSON.stringify(at16)).toBe(true);
+      await witness(page, slug, 16);
       await setRoot(page, 32);
-      // Once the line is drawn at 32 px (48 high or more), the witness of
-      // 16 px fails, also with the root's reading made 16px.
+      // Once the line is drawn at 32 px (twice its ink at 16 px), the
+      // witness of 16 px fails, also with the root's reading made 16px.
       await witness(page, slug, 32);
       const at32 = await reading(page, slug);
       expect(textSizeWitness(at32), JSON.stringify(at32)).toBe(false);
@@ -378,16 +533,26 @@ async function grown(page, slug, names) {
 
 const grew = ([a, b]) => b.tallest / a.tallest;
 
+// Drawn at twice the size: the tallest run 1.84 to 2.25 times its height at
+// 16 px. Heights are a few tens of pixels, so a pixel is 2 to 4%, and the
+// edges' antialiasing adds about one (measured, 1.96 to 2.17). Below is
+// bad-clamped's 1.3 (measured 1.33 and 1.39); above, more than 36 px's
+// 2.25, a text scaled past the setting.
+const twice = (g, what) => {
+  expect(grew(g), `${what}: ${g[1].tallest} against ${g[0].tallest}`).toBeGreaterThanOrEqual(1.84);
+  expect(grew(g), `${what}: ${g[1].tallest} against ${g[0].tallest}`).toBeLessThanOrEqual(2.25);
+};
+
 test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 px', () => {
   test('good-material: the title and the detail are drawn twice as large, and the detail wraps', async ({ page }) => {
     const g = await grown(page, 'good-material', ['title', 'detail']);
-    for (const n of ['title', 'detail']) expect(grew(g[n]), n).toBeGreaterThanOrEqual(1.84);
+    for (const n of ['title', 'detail']) twice(g[n], n);
     expect(g.detail[1].runs.length).toBeGreaterThanOrEqual(2);
   });
 
   test('good-cupertino: the tile is drawn twice as large, its subtitle wrapping', async ({ page }) => {
     const { tile } = await grown(page, 'good-cupertino', ['tile']);
-    expect(grew(tile)).toBeGreaterThanOrEqual(1.84);
+    twice(tile, 'tile');
     expect(tile[0].runs.length, 'one line each at 16 px').toBe(2);
     expect(tile[1].runs.length).toBeGreaterThanOrEqual(3);
     // The title's and subtitle's line limits are 10 and 20: six lines of
@@ -398,7 +563,7 @@ test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 p
 
   test('good-rich: the arrival line is drawn twice as large', async ({ page }) => {
     const { arrival } = await grown(page, 'good-rich', ['arrival']);
-    expect(grew(arrival)).toBeGreaterThanOrEqual(1.84);
+    twice(arrival, 'arrival');
   });
 
   test('bad-clamped: each text stops at about 130%', async ({ page }) => {
@@ -468,12 +633,16 @@ test.describe('what each text is drawn at, from the pixels, at 16 px and at 32 p
 // --- 200% zoom, as the page sees it -------------------------------------------------------
 
 test.describe('200% zoom, as the page sees it', () => {
-  /** A page of `slug` at 1280 by 800 at 1 (100%) or 640 by 400 at 2 (200%). */
+  /**
+   * A page of `slug` at `zoom` percent of a window 1280 by 800: a viewport
+   * of 1280 by 800 CSS pixels over zoom / 100, at a device pixel ratio of
+   * zoom / 100 (640 by 400 at 2 for 200%).
+   */
   async function zoomed(browser, slug, zoom) {
     const context = await browser.newContext({
       baseURL: test.info().project.use.baseURL,
-      viewport: zoom === 200 ? { width: 640, height: 400 } : { width: 1280, height: 800 },
-      deviceScaleFactor: zoom === 200 ? 2 : 1,
+      viewport: { width: Math.round(128000 / zoom), height: Math.round(80000 / zoom) },
+      deviceScaleFactor: zoom / 100,
     });
     const page = await context.newPage();
     await open(page, slug);
@@ -481,39 +650,75 @@ test.describe('200% zoom, as the page sees it', () => {
     return { context, page };
   }
 
-  /** The witness of a zoom: the page's own size, and the description's ink in screenshot pixels. */
+  /**
+   * The witness of a zoom: the page's own size, and the description's ink
+   * in screenshot pixels: its tallest run, and its width (one line here, at
+   * every zoom tried: 640 CSS pixels and more hold it).
+   */
   async function zoomReading(page, slug) {
     const seen = await page.evaluate(() => ({ dpr: devicePixelRatio, width: innerWidth }));
     const ink = await inkOfElement(page, page.getByText(EXAMPLE_SCREENS[slug][1], { exact: true }), seen.dpr);
-    return { ...seen, ink: ink.tallest };
+    return { ...seen, ink: ink.tallest, inkWidth: ink.width, lines: ink.runs.length };
   }
 
-  const zoomWitness = (r, base, zoom) => (zoom === 200
-    ? r.dpr === 2 && r.width === 640 && r.ink >= 1.8 * base
-    : r.dpr === 1 && r.width === 1280 && Math.abs(r.ink - base) <= 1);
+  // Whether a reading `r` is of `zoom` percent, against the description's
+  // ink width at 100% (`base`): the page's size, and the description drawn
+  // in one line at zoom / 100 times as many pixels, within 5%. Zoom scales
+  // letter spacing with the rest, so the width needs no correction. Chrome's
+  // zoom steps next to 200% are 175% and 250%, 12.5% and 25% away.
+  const zoomWitness = (r, base, zoom) => r.dpr === zoom / 100 && r.width === Math.round(128000 / zoom)
+    && r.lines === 1 && Math.abs(r.inkWidth / base - zoom / 100) <= 0.05 * (zoom / 100);
+
+  // Each control is a real capture at a neighbouring zoom with the page's
+  // own size held at the zoom claimed, so only the rendered check can fail
+  // it: were that check deleted, the control would pass the witness.
+  test('the zoom witness fails for a zoom that was not set, drawn at a neighbouring zoom', async ({ browser }) => {
+    const slug = 'good-material';
+    const at100 = await zoomed(browser, slug, 100);
+    const r100 = await zoomReading(at100.page, slug);
+    await at100.context.close();
+    expect(zoomWitness(r100, r100.inkWidth, 100), JSON.stringify(r100)).toBe(true);
+    const as200 = { dpr: 2, width: 640 };
+    expect(zoomWitness({ ...r100, ...as200 }, r100.inkWidth, 200), `100% said to be 200%: ${JSON.stringify(r100)}`).toBe(false);
+    for (const zoom of [175, 200, 250]) {
+      const at = await zoomed(browser, slug, zoom);
+      const r = await zoomReading(at.page, slug);
+      await at.context.close();
+      console.log(`V05 web zoom witness ${slug} at ${zoom}%: ${JSON.stringify(r)}, drawn at ${(r.inkWidth / r100.inkWidth).toFixed(3)}`);
+      expect(zoomWitness(r, r100.inkWidth, zoom), `its own witness at ${zoom}%: ${JSON.stringify(r)}`).toBe(true);
+      if (zoom !== 200) {
+        expect(zoomWitness({ ...r, ...as200 }, r100.inkWidth, 200), `${zoom}% said to be 200%: ${JSON.stringify(r)}`).toBe(false);
+      }
+    }
+  });
 
   test('every example: nothing grows in the text scale, everything in pixels, and no text is cut', async ({ browser }) => {
     test.setTimeout(240_000);
     for (const slug of Object.keys(PARTS)) {
       const at100 = await zoomed(browser, slug, 100);
       const r100 = await zoomReading(at100.page, slug);
-      expect(zoomWitness(r100, r100.ink, 100)).toBe(true);
-      expect(zoomWitness(r100, r100.ink, 200), 'the witness fails at 100%').toBe(false);
+      expect(zoomWitness(r100, r100.inkWidth, 100), JSON.stringify(r100)).toBe(true);
+      expect(zoomWitness(r100, r100.inkWidth, 200), 'the witness fails at 100%').toBe(false);
       const parts = PARTS[slug].map(([n]) => n).filter((n) => n !== 'button' && n !== 'count');
       const inks100 = {};
       for (const n of parts) inks100[n] = await inkOfElement(at100.page, part(at100.page, slug, n), 1);
       await at100.context.close();
       const at200 = await zoomed(browser, slug, 200);
       const r200 = await zoomReading(at200.page, slug);
-      expect(zoomWitness(r200, r100.ink, 200), `${slug}: ${JSON.stringify(r200)} against ${r100.ink}`).toBe(true);
+      expect(zoomWitness(r200, r100.inkWidth, 200), `${slug}: ${JSON.stringify(r200)} against ${r100.inkWidth}`).toBe(true);
       for (const n of parts) {
         const ink = await inkOfElement(at200.page, part(at200.page, slug, n), 2);
         console.log(`V05 web zoom ${slug} ${n}: runs ${inks100[n].runs} at 100%, ${ink.runs} at 200%`);
         // Every text, the clamped and the fitted included, is drawn at
         // twice as many pixels, in as many lines: zoom scales the page, not
         // the text scale, and the 640 CSS pixels left are wide enough for
-        // each line here.
-        expect(ink.tallest / inks100[n].tallest, `${slug} ${n}`).toBeGreaterThanOrEqual(1.8);
+        // each line here. Its ink width is twice its width at 100% within
+        // 5% (175% and 250% are outside); its height, which is a few tens
+        // of pixels, twice within 10%.
+        const wide = ink.width / inks100[n].width;
+        const high = ink.tallest / inks100[n].tallest;
+        expect(Math.abs(wide - 2), `${slug} ${n}: ${ink.width} wide against ${inks100[n].width}`).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(high - 2), `${slug} ${n}: ${ink.tallest} high against ${inks100[n].tallest}`).toBeLessThanOrEqual(0.2);
         expect(ink.runs.length, `${slug} ${n}: lines`).toBe(inks100[n].runs.length);
       }
       await at200.context.close();
