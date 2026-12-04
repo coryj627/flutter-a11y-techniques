@@ -701,6 +701,13 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     ['help with positions of the wrong length: fails', [...whole, HELP], at(whole), 'wrong'],
     ['image help after the title heading, at its position: fails', [own[0], HELP, ...whole.slice(1)],
       at([own[0], HELP, ...whole.slice(1)], [1]), 'wrong'],
+    // S17's rule: help about a heading is tied to a heading's reading.
+    ['heading help after the title heading, at its position: left out (S17\'s rule)',
+      [own[0], 'You are currently on a heading level 1, inside of web content.', ...whole.slice(1)],
+      at([own[0], 'You are currently on a heading level 1, inside of web content.', ...whole.slice(1)], [1]), 'complete'],
+    ['heading help after a plain text, at its position: fails',
+      [...whole, 'You are currently on a heading, inside of web content.'],
+      at([...whole, 'You are currently on a heading, inside of web content.'], [n]), 'wrong'],
   ];
   test(`a help message is left out only when tied to the stop before it, by position and spoken role (${helpCases.length} cases)`, () => {
     for (const [what, stops, positions, verdict] of helpCases) {
@@ -710,8 +717,10 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
 
   test('a reading\'s spoken role comes from its role part only, and a help message names its role', () => {
     const roles = [
-      ['heading level 1 Tags in a sideways scroll', 'heading'],
-      ['heading level 2 Example', 'heading'],
+      ['heading level 1 Tags in a sideways scroll', 'heading level 1'],
+      ['heading level 2 Example', 'heading level 2'],
+      ['Tags in a sideways scroll', null],
+      ['Search tab', 'tab'],
       ['Uploaded image', 'image'],
       ['Refresh button', 'button'],
       ['report.pdf', null],

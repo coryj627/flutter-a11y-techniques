@@ -112,16 +112,20 @@ export function helpRole(phrase) {
 
 /**
  * The role VoiceOver spoke in a reading, from the role part of the reading
- * only, never from the element's name: "heading" for "heading level 1
- * Tags that wrap"; "image" for "Uploaded image"; "button" for a
- * button's reading (the rail's destinations); "tab" for a tab's (the bar's). Null for a reading with no role part, such as a plain
- * text: such a stop allows no help message after it.
+ * only, never from the element's name: "heading level 1" for "heading
+ * level 1 Tags that wrap" (a heading's role comes first, its level kept,
+ * as S17's copy of this judge on main has it, so that a help message is
+ * matched to the role as VoiceOver spoke it); "image" for "Uploaded
+ * image"; "button" for a button's reading (the rail's destinations);
+ * "tab" for a tab's (the bar's). Null for a reading with no role part,
+ * such as a plain text: such a stop allows no help message after it.
  */
 export function spokenRole(reading) {
-  if (/^heading level \d+ /.test(reading)) return 'heading';
-  if (/ image$/.test(reading)) return 'image';
-  if (/ button$/.test(reading)) return 'button';
-  if (/ tab$/.test(reading)) return 'tab';
+  const heading = /^(heading level \d+) \S/.exec(reading);
+  if (heading) return heading[1];
+  if (/\S image$/.test(reading)) return 'image';
+  if (/\S button$/.test(reading)) return 'button';
+  if (/\S tab$/.test(reading)) return 'tab';
   return null;
 }
 
@@ -139,8 +143,14 @@ export function helpAfterStop(stops, positions, i) {
   if (positions.length !== stops.length || positions[i] !== positions[i - 1]) return false;
   const before = stops[i - 1];
   if (before === '' || VO_HELP.test(before)) return false;
-  const role = helpRole(stops[i]);
-  return role !== null && role === spokenRole(before);
+  // S17's rule (s17_vo_walks.js on main): the help's role, in either case,
+  // is the reading's, and help about "a heading" or "a heading level N" is
+  // tied to a heading's reading of that level.
+  const named = helpRole(stops[i]);
+  const spoken = spokenRole(before);
+  if (named === null || spoken === null) return false;
+  const role = named.toLowerCase();
+  return role === spoken || (role === 'heading' && spoken.startsWith('heading level '));
 }
 
 /**
