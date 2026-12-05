@@ -300,8 +300,8 @@ raw files.
   app opened, the user rotation reading 0, after a test whose app had
   last been in landscape, so the app's window was 640 by 320 in
   "portrait". The test now changes the size and density first, waits
-  for them, and only then puts the settings, and waits until they read
-  back as put and still do two seconds later; and once an example is
+  for them, and only then puts the settings, and holds each at the value
+  put (`v07Hold`, below: "After the late write"); and once an example is
   open it witnesses the display again, turns it back to rotation 0 if it
   is not there, and waits for the app's window to be portrait's.
 - **After review (Codex, PR 231).** The Android clean-up tried the
@@ -470,13 +470,47 @@ raw files.
   The first run of the suite with these changes, while the host was busy
   with other builds, failed twice. A made-up command, which takes a few
   milliseconds, missed the control's 300 ms deadline once; the controls'
-  deadline is now 1 second. And in `bad-rotated`'s clean-up, auto-rotate
-  was put back to 1 with status 0 and nothing printed, but read 0 for the
-  next 10 seconds; the clean-up failed, named, and the run's own put-back
-  restored it. This looks like the window manager writing its rotation
-  over the setting after the size and density reset (seen before, above),
-  later than the 2-second pause allows under load; it was not seen again.
-  The rerun passed: 16 tests, 1 skipped.
+  deadline is now 1 second. The other failure is the next bullet.
+- **After the late write (2026-12-05).** In that run `bad-rotated`'s
+  clean-up put auto-rotate back to 1, status 0 and nothing printed, after
+  the size and density reset and a fixed 2-second pause, and it then read
+  0 for the next 10 seconds: the window manager's own write of the
+  rotation settings after a change of size or density (seen on
+  2026-12-04, above, where it wrote the user rotation too) landed after
+  the put. The clean-up failed by name, but the later tests then read 0
+  as the emulator's auto-rotate and put that back; the run's own put-back
+  restored 1. The old clean-up's reads bound when it landed: after the
+  put, made about 2.1 seconds after the reset, and before the read 2
+  seconds after the first one, so between about 2 and 4.3 seconds after
+  the reset, under load. A fixed pause was the defect. Each rotation
+  setting, auto-rotate and the user rotation, in the clean-up and in the
+  set-up, is now put once and then held (`v07Hold`): read every 250 ms,
+  it must read the value put on every read for 6 seconds from its last
+  put; a read of another value is a late write, so the value is put
+  again, the re-put logged with its time since the size or density
+  changed, and the 6 seconds start again; a read that fails counts as not
+  held and starts them again too. The step fails by name, with the last
+  read and every re-put's time, only if the value is not held by 20
+  seconds. The fixed pause is gone. 6 seconds from a put made just after
+  the reset covers the 4.3 seconds measured, with room; 20 seconds allows
+  two late writes and a hold. The late write could not be brought about
+  again to time it more closely: a probe of five resets with no app in
+  front, with and without four busy loops on the device, saw none in the
+  2.4 to 8 seconds read after each; and two runs of the suite, one with four busy loops
+  on the device and one with all 18 host cores busy, logged no re-put.
+  Its control (`theRotationSettingsAreHeldPastALateWrite`) runs the
+  clean-up on a made-up device whose clock moves only by its pauses: a
+  late write over auto-rotate, and over the user rotation, once after the
+  first put, is put again once, noted with its time, held for the whole
+  window after the re-put, and the device ends as found with no failure;
+  a late write after every put fails that read back by name, with the
+  last read and the re-puts, within the bound, and the other setting is
+  still put back and held; a read that always fails fails by name and is
+  not put again. The clean-up's other controls run unchanged, a repeated
+  re-put of a failing write counted once in the restores' order. Runs:
+  the suite passed with the device loaded and with the host loaded (17
+  tests, 1 skipped, the TalkBack walk), the baseline read back as found
+  after each, in the same command.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
