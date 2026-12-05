@@ -104,10 +104,11 @@ example is added without a decision.
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
+| [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 159 | 51 | 13 | 95 |
+| All | 161 | 51 | 13 | 97 |
 
 ## C01 Button
 
@@ -575,6 +576,19 @@ border, not a control.
 | `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)` | `DataTable`, `SingleChildScrollView` | none | R1, R2: Understanding 1.4.10 (its exception for data tables) | not custom |
 | `good-navigation-by-width` | Nothing: a `LayoutBuilder` chooses a `NavigationBar` below 600 logical pixels and a `NavigationRail` from 600 | `LayoutBuilder`, `NavigationBar`, `NavigationRail` | none | R1, R3: Android Compose: Adaptive Layouts, Flutter docs: Adaptive and responsive design | not custom |
 | `good-text-spacing` | Nothing: a `Text` with no fixed height | `Text` | none | R5, R6: Understanding 1.4.12, Android View: Text Resizing and Reflow | not custom |
+
+## V09 Reduced motion and animation control
+
+Nothing flagged. Each good example is a framework animation stopped
+through its own documented parameter (`RepeatingAnimationBuilder.paused`)
+and a framework button (`OutlinedButton`) that sets it; the request for
+less motion is read as V12's `good-motion` reads it. Nothing with a role,
+a state, focus, keys, or an announcement is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-pause` | Nothing: a `RepeatingAnimationBuilder` whose `paused` is the user's choice, or the platform's request for less motion until the user chooses; an `OutlinedButton` that sets the choice | `RepeatingAnimationBuilder`, `OutlinedButton`, `MediaQuery`, `WidgetsBindingObserver` | A repeating animation does not stop for the request by itself ([FL-590](flutter-limitations.md#fl-590)), and iOS sets only `reduceMotion` ([FL-502](flutter-limitations.md#fl-502)), both filled with the framework's own parameters | R1, R2, R3, R4: Understanding 2.2.2, Android View: Animation Control, iOS SwiftUI: Reduce Motion, Flutter API: AccessibilityFeatures.reduceMotion | not custom |
+| `good-blink` | Nothing: the same, for a light that fades in and out once a second | `RepeatingAnimationBuilder`, `OutlinedButton`, `MediaQuery`, `WidgetsBindingObserver` | As `good-pause` | R1, R2, R3, R4, R5: Understanding 2.2.2, Android View: Animation Control, iOS SwiftUI: Reduce Motion, Flutter API: AccessibilityFeatures.reduceMotion, Understanding 2.3.1 | not custom |
 
 ## V12 Detecting accessibility settings
 
