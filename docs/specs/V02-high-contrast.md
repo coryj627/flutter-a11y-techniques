@@ -8,10 +8,10 @@ colours of more contrast, and keeps 1.4.3 in every presentation. How the
 request reaches an app on each platform is V12's (cited, not repeated:
 [V12's spec](V12-accessibility-settings.md), section 7, on main
 since pull request 221, with [FL-500](../flutter-limitations.md#fl-500) to [FL-504](../flutter-limitations.md#fl-504)); the default colours of
-Flutter's widgets, and the measures used here, are V01's (V01's spec,
-sections 6 and 7, on branch `v01-colour-contrast`). V01 is not on main
-yet, so its limitation ids (FL-510 to FL-517) are named here without
-links.
+Flutter's widgets, and the measures used here, are V01's ([V01's
+spec](V01-colour-contrast.md), sections 6 and 7, on main since pull
+request 223, with [FL-510](../flutter-limitations.md#fl-510) to
+[FL-518](../flutter-limitations.md#fl-518)).
 
 ## 1. Rule
 
@@ -185,7 +185,7 @@ placeholder (V01's Cupertino field).
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | The form in a scheme of more contrast when the platform asks for it | `Theme(data:)` chosen by `MediaQuery.highContrastOf`: `ColorScheme.fromSeed(seedColor: Colors.indigo, contrastLevel: 1.0)` for the request, the app's theme otherwise, each with no ink splash (V01's FL-515) | R1 to R5 |
+| `good-material` | Material | The form in a scheme of more contrast when the platform asks for it | `Theme(data:)` chosen by `MediaQuery.highContrastOf`: `ColorScheme.fromSeed(seedColor: Colors.indigo, contrastLevel: 1.0)` for the request, the app's theme otherwise, each with no ink splash (V01's [FL-515](../flutter-limitations.md#fl-515)) | R1 to R5 |
 | `good-cupertino` | Cupertino | The field's placeholder and edge in a grey with a high-contrast variant | One `CupertinoDynamicColor.withBrightnessAndContrast`: #6C6C70 and #AEAEB2 (`systemGrey`'s high-contrast colours, V01's), and for the request #3C3C43 and #EBEBF5 (the base colours of `CupertinoColors.label`'s light and dark greys, opaque); the example's own choice, with no source for the values | R1, R2, R3, R5 |
 
 `good-material` chooses its theme round itself because the catalog's
@@ -204,10 +204,15 @@ finding that a nested `Theme` passes the `CupertinoTheme` above it on).
 request 226). With its button focused by Tab, then hovered and held by a
 mouse, light mode, without the request, "Send" is 4.19:1 (Chromium) and
 4.24:1 (the widget tests). Material paints the focus, hover and press
-highlights together, with the ink splash already off (V01's FL-515). Each
+highlights together, with the ink splash already off (V01's
+[FL-515](../flutter-limitations.md#fl-515)). It is the gap V01 records as
+[FL-518](../flutter-limitations.md#fl-518) on its own Send button, with the
+same colours (4.24:1 and 4.19:1). Each
 highlight alone, and focus with hover, keep 4.5:1 or more (4.79:1). With
 the request it is 7.96:1. The documented `ButtonStyle.overlayColor` could
-lighten the highlights by hand; the example keeps the defaults under the
+lighten the highlights by hand (V01 measured it in FL-518: at half of each
+default, 5.07:1 light and 8.24:1 dark, in its widget tests; not measured on
+V02's button); the example keeps the defaults under the
 "framework widget first" rule, and the tests assert the gap, written to
 fail when it closes. Whether the example should set the overlay by hand is
 a question for the principal (section 8).
@@ -288,10 +293,12 @@ on the examples whose last element is inside a group (section 6).
 - **`ThemeData(useSystemColors: true)` as the web's answer to forced
   colours.** It reads the system colours once (FL-521); measured in the
   probe only.
-- **Cupertino's own defaults with the request** (V01's FL-510, FL-517): the
-  default placeholder and `secondaryLabel` stay under 4.5:1 with the
-  request (section 7). Not built: V01 has them as bad examples, and FL-510
-  and FL-517 are V01's to extend once V01 is merged.
+- **Cupertino's own defaults with the request** (V01's
+  [FL-510](../flutter-limitations.md#fl-510),
+  [FL-517](../flutter-limitations.md#fl-517)): the default placeholder and
+  `secondaryLabel` stay under 4.5:1 with the request (section 7). Not
+  built: V01 has them as bad examples, and FL-510 and FL-517 are V01's
+  entries to extend (section 8).
 - **A widgets-layer example**: the widgets layer has no colours of its own.
 
 ## 6. Assertions by layer
@@ -464,9 +471,9 @@ source" marks what was not.
   `systemBlue` 3.82:1 to 7.19:1, `systemGrey` 3.10:1 to 4.97:1,
   `secondaryLabel` 3.38:1 to 4.16:1, `tertiaryLabel` and
   `placeholderText` 1.71:1 to 2.02:1; the default `CupertinoTextField`
-  placeholder 1.64:1 to 1.93:1 against the page (V01's FL-510 holds with
+  placeholder 1.64:1 to 1.93:1 against the page (V01's [FL-510](../flutter-limitations.md#fl-510) holds with
   the request), a `CupertinoListTile`'s subtitle 3.38:1 to 4.16:1 (V01's
-  FL-517 holds), a `CupertinoSwitch`'s on track 2.11:1 to 4.18:1; a
+  [FL-517](../flutter-limitations.md#fl-517) holds), a `CupertinoSwitch`'s on track 2.11:1 to 4.18:1; a
   `CupertinoButton` under a default `CupertinoThemeData` 3.82:1 to 7.19:1
   (its default fails 1.4.3 in light mode, V01's FL-242, and meets it only
   with the request). `cupertino_colors_computed.txt` has every
@@ -682,10 +689,11 @@ Increase Contrast on a device (measured in the widget tests and Chromium).
 
 ## 8. What is handed on
 
-- **V01**, once merged: FL-510 and FL-517 hold with the request (the
+- **V01** (on main since pull request 223): [FL-510](../flutter-limitations.md#fl-510)
+  and [FL-517](../flutter-limitations.md#fl-517) hold with the request (the
   default placeholder 1.93:1 and 2.62:1 against the page, `secondaryLabel`
   4.16:1 on the light page, measured here in the widget tests and
-  Chromium); their entries can say so.
+  Chromium); their entries do not say so yet, and can.
 - **V03 Dark and light themes**: an app's `highContrastDarkTheme` is
   chosen only when the platform is dark and asks for more contrast; a
   `themeMode` of dark without a dark platform uses it too (source read,

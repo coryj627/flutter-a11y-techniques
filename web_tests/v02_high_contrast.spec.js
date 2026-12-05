@@ -14,8 +14,8 @@
 // as the control that changes nothing.
 //
 // Every contrast is read from pixels, never from the theme, with V01's
-// measures, copied from V01's web tree spec (web_tests/v01_colour_contrast.spec.js
-// on V01's branch): the text measure (textContrast), inkBox for a text that
+// measures, copied from V01's web tree spec (web_tests/v01_colour_contrast.spec.js,
+// on main since pull request 223): the text measure (textContrast), inkBox for a text that
 // has no element of its own, the edge measure (edge), and the steady
 // screenshot. The page is 400 by 800 at a device scale factor of 3, the
 // widget tests' pixel ratio. Each test reads the colour scheme and the
@@ -1072,8 +1072,8 @@ test.describe('the web VoiceOver walk\'s contrast witness tells off from on', ()
 // on main), with the S08 to S12 judge update's (s12_hiding_content.spec.js on
 // branch origin/web-vo-judges-s08-s12): the positions row, a stop's " / "
 // escaped, both wordings of VoiceOver's help message, and the end witness's
-// move back reading that help, as V01's spec has them (web_tests/v01_colour_contrast.spec.js
-// on V01's branch). VO_SLUG is the example whose screen the made-up walks
+// move back reading that help, as V01's spec has them (web_tests/v01_colour_contrast.spec.js,
+// on main since pull request 223). VO_SLUG is the example whose screen the made-up walks
 // are drawn on, with MADE_UP as its content (V01's tiles: four stops, three
 // of them buttons, which the help-message rule needs, as V12's spec does on
 // its own screens); WRONG_TITLE is another V02 example's title, read where VO_SLUG's is expected; TIED is a help message

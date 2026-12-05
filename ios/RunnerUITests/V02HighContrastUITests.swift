@@ -13,7 +13,7 @@
 //
 // The pixels. Every contrast is read from XCUIScreen screenshots drawn into
 // sRGB, with V01's measures copied from V01's iOS test
-// (V01ColourContrastUITests.swift on V01's branch: textContrast, inkBox,
+// (V01ColourContrastUITests.swift, on main: textContrast, inkBox,
 // edge, the settled screenshot, the appearance), never from the theme.
 // Light and dark are XCUIDevice.appearance, set, checked on the app's page
 // colour, and put back, as V01's test does. A text that is an element of
