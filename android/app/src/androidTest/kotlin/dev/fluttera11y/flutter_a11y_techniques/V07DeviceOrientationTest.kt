@@ -75,27 +75,61 @@ private fun v07ScreenIs(rotation: Int, size: String?, density: String?, displayR
     rotation in 0..1 && size == "320x640" && density == "160" && displayRotation == rotation &&
         px == (if (rotation == 0) 320 to 640 else 640 to 320)
 
+/** How many times a clean-up step is tried when an interrupt stops it; every step can be repeated. */
+private const val V07_CLEANUP_TRIES = 3
+
 /**
  * Runs every clean-up step in order, each whatever the steps before it did,
- * and returns their failures, each named by its step.
+ * and returns their failures, each named by its step. The clean-up owns
+ * interruption: an interrupt of the caller found on entry, or raised by a
+ * step (thrown, as [v07Shell] and a pause throw it, or left in the flag),
+ * is noted and the flag cleared, so the steps after it still run their
+ * shell commands; a step an interrupt stopped is tried again, up to
+ * [V07_CLEANUP_TRIES] in all, and then fails by name. If there was any
+ * interrupt, an InterruptedException saying so comes first in the
+ * failures, and the flag stays clear until [v07ThrowAfterCleanup] sets it
+ * again as it reports them.
  */
-private fun v07Cleanup(vararg steps: Pair<String, () -> Unit>): List<Throwable> =
-    steps.mapNotNull { (what, step) ->
-        try {
-            step()
-            null
-        } catch (t: Throwable) {
-            AssertionError("$what: ${t.message}", t)
+private fun v07Cleanup(vararg steps: Pair<String, () -> Unit>): List<Throwable> {
+    var interrupts = if (Thread.interrupted()) 1 else 0
+    val failures = mutableListOf<Throwable>()
+    for ((what, step) in steps) {
+        var tries = 0
+        while (true) {
+            tries++
+            val thrown = try {
+                step()
+                null
+            } catch (t: Throwable) {
+                t
+            }
+            val raised = Thread.interrupted()  // noted and cleared, thrown or left in the flag
+            val stopped = thrown is InterruptedException || (raised && thrown != null)
+            if (raised || thrown is InterruptedException) interrupts++
+            if (stopped && tries < V07_CLEANUP_TRIES) continue
+            when {
+                stopped -> failures += AssertionError("$what: interrupted on each of its $V07_CLEANUP_TRIES tries: ${thrown!!.message}", thrown)
+                thrown != null -> failures += AssertionError("$what: ${thrown.message}", thrown)
+            }
+            break
         }
     }
+    if (interrupts > 0) {
+        failures.add(0, InterruptedException("the clean-up was interrupted $interrupts time(s); every step was still tried"))
+    }
+    return failures
+}
 
 /**
  * After clean-up: with the test's own [failure], each clean-up failure is
  * added to it, which stays the one thrown; with none, the first clean-up
- * failure is thrown, the others added to it.
+ * failure is thrown, the others added to it. Where the clean-up was
+ * interrupted ([v07Cleanup]), the caller's interrupt flag is set again
+ * here, as the interruption is reported.
  */
 private fun v07ThrowAfterCleanup(failure: Throwable?, cleanup: List<Throwable>) {
     if (cleanup.isEmpty()) return
+    if (cleanup.any { it is InterruptedException }) Thread.currentThread().interrupt()
     if (failure != null) {
         cleanup.forEach { failure.addSuppressed(it) }
         return
@@ -896,7 +930,10 @@ private val V07_SET = mapOf("size" to "320x640", "density" to "160", "accelerome
  * [notes]. Where [lateWrite] names a setting, the device writes
  * [lateValue] over it after a put, as the window manager does late after a
  * change of size or density: at the first read after each of the first
- * [lateTimes] puts.
+ * [lateTimes] puts. Where [interruptOn] names the home key or a shell
+ * command, its first [interruptTimes] calls are interrupted as [v07Shell]
+ * reports one: the caller's flag set, an InterruptedException thrown, and
+ * nothing done.
  */
 private class V07FakeDevice(
     private val failOn: String?,
@@ -906,6 +943,8 @@ private class V07FakeDevice(
     private val lateWrite: String? = null,
     private val lateValue: String = "0",
     private var lateTimes: Int = 0,
+    private val interruptOn: String? = null,
+    private var interruptTimes: Int = 0,
 ) : V07Device {
     val calls = mutableListOf<String>()
     val state = start.toMutableMap()
@@ -913,7 +952,16 @@ private class V07FakeDevice(
     private var clock = 0L
     private var lateDue = false
 
+    private fun interrupted(call: String) {
+        if (call != interruptOn || interruptTimes <= 0) return
+        interruptTimes--
+        calls.add("interrupted: $call")
+        Thread.currentThread().interrupt()
+        throw InterruptedException("$call: interrupted")
+    }
+
     override fun home(): Boolean {
+        interrupted("home")
         calls.add("home")
         if (failOn != "home") return true
         if (how == V07Fail.THROWS) throw AssertionError("the home key failed")
@@ -921,6 +969,7 @@ private class V07FakeDevice(
     }
 
     override fun shell(command: String): V07Run {
+        interrupted(command)
         calls.add(command)
         if (command == failOn) {
             return when (how) {
@@ -1583,6 +1632,82 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertEquals("a read that fails: not held, by name", listOf("auto-rotate read back"), failures.map { it.message!!.substringBefore(":") })
         assertTrue("a read that fails: said: ${failures[0].message}", failures[0].message!!.contains("last a read that failed"))
         assertEquals("a read that fails: nothing put again", 1, unread.calls.count { it == "settings put system accelerometer_rotation 1" })
+    }
+
+    /**
+     * The clean-up owns interruption ([v07Cleanup]), on made-up devices,
+     * with no device touched. The caller interrupted during the first
+     * restore of the screen, during a middle restore (auto-rotate), during
+     * a hold (the user rotation's), and before the clean-up began: each
+     * stopped step is tried again, every restore runs, every setting ends
+     * at the value found, the interruption comes first among the failures
+     * with no other failure, and the caller's flag is clear until
+     * [v07ThrowAfterCleanup] reports it, which sets it again and throws it
+     * (or adds it to the test's own failure). Interrupts that keep coming
+     * on one restore fail that step by name after its tries, and every
+     * other step still runs and holds.
+     */
+    @Test
+    fun theCleanUpOwnsAnInterrupt() {
+        try {
+            cleanUpOwnsAnInterrupt()
+        } finally {
+            Thread.interrupted()  // this thread never left interrupted for the next test
+        }
+    }
+
+    private fun cleanUpOwnsAnInterrupt() {
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val asFound = mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")
+        val restores = listOf(
+            "home", "wm size reset", "wm density reset",
+            "settings put system accelerometer_rotation 1", "settings put system user_rotation 0",
+        )
+        assertFalse("this thread not interrupted to begin with", Thread.interrupted())
+
+        for (on in listOf("wm size reset", "settings put system accelerometer_rotation 1", "settings get system user_rotation")) {
+            val d = V07FakeDevice(null, interruptOn = on, interruptTimes = 1)
+            val failures = v07PutBack(d, found)
+            assertFalse("$on interrupted: the flag clear while the clean-up runs and until it is reported", Thread.currentThread().isInterrupted)
+            assertEquals("$on interrupted: interrupted once", 1, d.calls.count { it == "interrupted: $on" })
+            assertEquals("$on interrupted: every restore run, in order", restores, d.calls.filter { it in restores }.distinct())
+            assertEquals("$on interrupted: every setting as found", asFound, d.state.toMap())
+            assertTrue("$on interrupted: the interruption first: ${failures.map { it.message }}", failures.firstOrNull() is InterruptedException)
+            assertEquals("$on interrupted: no other failure", 1, failures.size)
+            val reported = runCatching { v07ThrowAfterCleanup(null, failures) }.exceptionOrNull()
+            assertTrue("$on interrupted: reported as an InterruptedException: $reported", reported is InterruptedException)
+            assertTrue("$on interrupted: the flag set again as it is reported", Thread.interrupted())
+        }
+
+        // Interrupted before the clean-up began: noted, cleared, every step run; added to the test's own failure.
+        Thread.currentThread().interrupt()
+        val early = V07FakeDevice(null)
+        val earlyFailures = v07PutBack(early, found)
+        assertFalse("interrupted before: the flag clear while the clean-up runs", Thread.currentThread().isInterrupted)
+        assertEquals("interrupted before: every restore run", restores, early.calls.filter { it in restores }.distinct())
+        assertEquals("interrupted before: every setting as found", asFound, early.state.toMap())
+        assertTrue("interrupted before: the interruption first", earlyFailures.singleOrNull() is InterruptedException)
+        val own = AssertionError("the test's own failure")
+        v07ThrowAfterCleanup(own, earlyFailures)
+        assertTrue("interrupted before: added to the test's own failure", own.suppressed.single() is InterruptedException)
+        assertTrue("interrupted before: the flag set again", Thread.interrupted())
+
+        // Interrupts that keep coming on one restore: that step fails by name after its tries; the others run and hold.
+        val always = V07FakeDevice(null, interruptOn = "wm density reset", interruptTimes = Int.MAX_VALUE)
+        val alwaysFailures = v07PutBack(always, found)
+        assertFalse("interrupts that keep coming: the flag clear while the clean-up runs", Thread.currentThread().isInterrupted)
+        assertEquals("interrupts that keep coming: tried $V07_CLEANUP_TRIES times", V07_CLEANUP_TRIES, always.calls.count { it == "interrupted: wm density reset" })
+        assertTrue("interrupts that keep coming: the interruption first", alwaysFailures.first() is InterruptedException)
+        assertEquals(
+            "interrupts that keep coming: the density's steps fail by name: ${alwaysFailures.map { it.message }}",
+            listOf("the density put back", "the density read back"), alwaysFailures.drop(1).map { it.message!!.substringBefore(":") },
+        )
+        assertTrue("interrupts that keep coming: said: ${alwaysFailures[1].message}", alwaysFailures[1].message!!.contains("interrupted on each of its $V07_CLEANUP_TRIES tries"))
+        assertEquals("interrupts that keep coming: every other restore run", restores - "wm density reset", always.calls.filter { it in restores }.distinct())
+        assertEquals("interrupts that keep coming: the rotation settings as found", asFound, always.state.filterKeys { it in asFound })
+        assertFalse("interrupts that keep coming: the size put back", "size" in always.state)
+        assertTrue("interrupts that keep coming: reported", runCatching { v07ThrowAfterCleanup(null, alwaysFailures) }.exceptionOrNull() is InterruptedException)
+        assertTrue("interrupts that keep coming: the flag set again", Thread.interrupted())
     }
 
     /**
