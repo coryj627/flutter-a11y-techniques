@@ -5,10 +5,12 @@
 // Every test runs at 320 by 640 dp, WCAG 1.4.10's width: the screen is set
 // to 320 by 640 pixels at 160 dpi from the test's shell (`wm size`, `wm
 // density`), whatever the emulator's own size, as CI's emulator already is.
-// The size and density are read first; each change is asserted to have
-// taken, by the window manager's own reading and by the app's (the screen's
-// width the device reports, 320 pixels, at a density of 1.0); and what was
-// read is put back afterwards, whatever happens, and asserted to be back,
+// The size and density overrides are read first; each change is asserted
+// to have taken, by the window manager's own reading (its override, or its
+// physical value where it keeps none: it keeps none when the value asked
+// for is the screen's own, as on CI) and by the app's (the screen's width
+// the device reports, 320 pixels, at a density of 1.0); and the overrides
+// read are put back afterwards, whatever happens, and asserted to be back,
 // also when the test failed (the failure then carries it) (`narrow`).
 //
 // What each test reads:
@@ -148,11 +150,36 @@ private fun commonest(s: V06Shot, r: Rect): Int {
 private const val LIGHT_PAGE = 0xFBF8FF
 
 /**
+ * A `wm size` or `wm density` reading: its physical value and its
+ * override, each null where the output has no such line.
+ */
+private data class V06Wm(val physical: String?, val override: String?) {
+    /**
+     * What the screen is now: the override where there is one, else the
+     * physical value; null if neither was read, which no witness passes.
+     * Android keeps no override when the one asked for equals the physical
+     * value (measured: on an emulator of 1080x2424 at 420, `wm size
+     * 1080x2424` and `wm density 420` leave only the "Physical" lines), as
+     * on CI's emulator, 320x640 at 160 already; so an override alone is no
+     * reading of the screen.
+     */
+    val effective: String? get() = override ?: physical
+}
+
+/** [V06Wm] from the output of `wm size` or `wm density`. */
+private fun v06WmReading(output: String): V06Wm {
+    val lines = output.lines().map { it.trim() }
+    fun value(prefix: String) = lines.firstOrNull { it.startsWith(prefix) }?.substringAfter(":")?.trim()?.takeIf { it.isNotEmpty() }
+    return V06Wm(value("Physical"), value("Override"))
+}
+
+/**
  * Whether the screen is the one the tests claim, 320 by 640 dp at a density
- * of 1.0: `wm`'s overrides read 320x640 and 160, and the display the device
- * reports is 320 by 640 pixels and 320 by 640 dp. The controls refuse the
- * neighbouring states (375 wide, the emulator's own size and density, 160
- * dpi with another size).
+ * of 1.0: `wm`'s effective size and density ([V06Wm.effective]) read 320x640
+ * and 160, and the display the device reports is 320 by 640 pixels and 320
+ * by 640 dp. The controls refuse the neighbouring states (375 wide, the
+ * emulator's own size and density, 160 dpi with another size, nothing
+ * read).
  */
 private fun screenIs320x640(size: String?, density: String?, px: Pair<Int, Int>, dp: Pair<Int, Int>) =
     size == "320x640" && density == "160" && px == (320 to 640) && dp == (320 to 640)
@@ -200,16 +227,25 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
 
     private fun shell(command: String): String = device.executeShellCommand(command).trim()
 
-    /** The override `wm` reports for "size" or "density", or null if there is none. */
-    private fun override(what: String): String? =
-        shell("wm $what").lines().firstOrNull { it.startsWith("Override") }?.substringAfter(":")?.trim()
+    /** What `wm` reports for "size" or "density": its physical value and its override. */
+    private fun wm(what: String): V06Wm = v06WmReading(shell("wm $what"))
 
-    /** What the screen reads now: `wm`'s overrides, and the display's size in pixels and in dp. */
-    private data class Screen(val size: String?, val density: String?, val px: Pair<Int, Int>, val dp: Pair<Int, Int>)
+    /**
+     * What the screen reads now: `wm`'s effective size and density (the
+     * override, or the physical value where there is none), its overrides,
+     * and the display's size in pixels and in dp.
+     */
+    private data class Screen(
+        val size: String?, val density: String?,
+        val sizeOverride: String?, val densityOverride: String?,
+        val px: Pair<Int, Int>, val dp: Pair<Int, Int>,
+    )
 
     private fun screenNow(): Screen {
         val dp = device.displaySizeDp
-        return Screen(override("size"), override("density"), device.displayWidth to device.displayHeight, dp.x to dp.y)
+        val size = wm("size")
+        val density = wm("density")
+        return Screen(size.effective, density.effective, size.override, density.override, device.displayWidth to device.displayHeight, dp.x to dp.y)
     }
 
     private fun waitFor(what: String, millis: Long = 10_000, ok: () -> Boolean) {
@@ -229,23 +265,35 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
 
     /**
      * Runs [block] with the screen at 320 by 640 pixels at 160 dpi, 320 by
-     * 640 dp. The size and density overrides are read first; the change is
-     * asserted to have taken, by `wm` and by the display the device reports;
-     * and what was read is put back afterwards, whatever happens, and
-     * asserted to be back. Should that fail after the test failed, it is
-     * added to the test's failure, not lost.
+     * 640 dp ([screenIs320x640], on `wm`'s effective values: where the
+     * screen is that size already, as CI's emulator is, Android keeps no
+     * override, and the physical values are the reading).
      */
-    private fun narrow(block: () -> Unit) {
-        val size0 = override("size")
-        val density0 = override("density")
-        Log.i(TAG, "android screen before: size override $size0, density override $density0, ${device.displayWidth}x${device.displayHeight}")
+    private fun narrow(block: () -> Unit) =
+        atScreen("320x640", "160", { screenIs320x640(it.size, it.density, it.px, it.dp) }, block)
+
+    /**
+     * Runs [block] with `wm`'s size and density set to [size] and
+     * [density]. The overrides are read first; the change is asserted to
+     * have taken by [taken], on the screen read again until it passes (a
+     * reading of nothing never passes); and the overrides read are put back
+     * afterwards, whatever happens ("reset" where there was none), and
+     * asserted to be back, with the effective values they give. Should that
+     * fail after the test failed, it is added to the test's failure, not
+     * lost.
+     */
+    private fun atScreen(size: String, density: String, taken: (Screen) -> Boolean, block: () -> Unit) {
+        val before = screenNow()
+        val size0 = before.sizeOverride
+        val density0 = before.densityOverride
+        Log.i(TAG, "android screen before: $before")
         var failure: Throwable? = null
         try {
-            shell("wm size 320x640")
-            shell("wm density 160")
-            waitFor("the screen at 320x640, 160 dpi") {
+            shell("wm size $size")
+            shell("wm density $density")
+            waitFor("the screen at $size, $density dpi") {
                 val now = screenNow()
-                assertTrue("the screen read $now", screenIs320x640(now.size, now.density, now.px, now.dp))
+                assertTrue("the screen read $now", taken(now))
                 true
             }
             Log.i(TAG, "android screen set: ${screenNow()}")
@@ -257,10 +305,14 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
             if (size0 == null) shell("wm size reset") else shell("wm size $size0")
             if (density0 == null) shell("wm density reset") else shell("wm density $density0")
             val back = try {
-                waitFor("the screen put back") { override("size") == size0 && override("density") == density0 }
+                waitFor("the screen put back to $before") {
+                    val now = screenNow()
+                    now.sizeOverride == size0 && now.densityOverride == density0 &&
+                        now.size != null && now.size == before.size && now.density != null && now.density == before.density
+                }
                 null
             } catch (e: AssertionError) { e }
-            Log.i(TAG, "android screen put back: size override ${override("size")}, density override ${override("density")} (were $size0, $density0)")
+            Log.i(TAG, "android screen put back: ${screenNow()} (was $before)")
             if (back != null) {
                 val f = failure
                 if (f == null) throw back else f.addSuppressed(back)
@@ -529,7 +581,8 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
     /**
      * The witness of the screen's size refuses the neighbouring states: 375
      * wide (the narrowest iPhone), the emulator's own size and density, 320
-     * by 640 at another density, and a display in dp that is not 320 by 640.
+     * by 640 at another density, a display in dp that is not 320 by 640, and
+     * nothing read from `wm`.
      */
     @Test
     fun theScreenWitnessRefusesTheNeighbouringSizes() {
@@ -537,13 +590,53 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
         for ((what, args) in listOf(
             "375 wide" to listOf("375x640", "160", 375 to 640, 375 to 640),
             "321 wide" to listOf("321x640", "160", 321 to 640, 321 to 640),
-            "the emulator's own" to listOf(null, null, 1080 to 2424, 411 to 923),
+            "the emulator's own" to listOf("1080x2424", "420", 1080 to 2424, 411 to 923),
             "320 by 640 pixels at 320 dpi" to listOf("320x640", "320", 320 to 640, 160 to 320),
             "the overrides read, the display not changed yet" to listOf("320x640", "160", 1080 to 2424, 411 to 923),
+            "nothing read from wm, the display 320 by 640" to listOf(null, null, 320 to 640, 320 to 640),
+            "no size read from wm" to listOf(null, "160", 320 to 640, 320 to 640),
         )) {
             @Suppress("UNCHECKED_CAST")
             assertTrue(what, !screenIs320x640(args[0] as String?, args[1] as String?, args[2] as Pair<Int, Int>, args[3] as Pair<Int, Int>))
         }
+    }
+
+    /**
+     * `wm`'s reading: the override where there is one, else the physical
+     * value (CI's emulator, asked for its own 320x640 and 160, shows only
+     * the "Physical" lines), and nothing where neither line is there.
+     */
+    @Test
+    fun theWmReadingIsTheOverrideElseThePhysicalValue() {
+        assertEquals(V06Wm("320x640", null), v06WmReading("Physical size: 320x640"))
+        assertEquals("320x640", v06WmReading("Physical size: 320x640\n").effective)
+        assertEquals("160", v06WmReading("Physical density: 160").effective)
+        assertEquals(V06Wm("1080x2424", "320x640"), v06WmReading("Physical size: 1080x2424\nOverride size: 320x640"))
+        assertEquals("320x640", v06WmReading("Physical size: 1080x2424\r\nOverride size: 320x640\r\n").effective)
+        assertEquals("160", v06WmReading("Physical density: 420\nOverride density: 160").effective)
+        assertEquals("1080x2424", v06WmReading("Physical size: 1080x2424").effective)
+        for (nothing in listOf("", "\n", "Error: no display", "Physical size:", "Override size: ")) {
+            assertEquals("no reading from \"$nothing\"", null, v06WmReading(nothing).effective)
+        }
+    }
+
+    /**
+     * CI's case, made on any emulator: the size and density asked for are
+     * the screen's own (read from `wm`'s physical values), so Android keeps
+     * no override. The wait still sees the screen taken, by the physical
+     * values; no override is left while it is; and the put-back, from no
+     * override or from the one there was, leaves the overrides as found
+     * (asserted inside [atScreen]).
+     */
+    @Test
+    fun theScreenWaitSeesTheScreensOwnSizeWithNoOverrideKept() {
+        val size = requireNotNull(wm("size").physical) { "wm size read no physical size: ${wm("size")}" }
+        val density = requireNotNull(wm("density").physical) { "wm density read no physical density: ${wm("density")}" }
+        var seen: Screen? = null
+        atScreen(size, density, { it.size == size && it.density == density }) { seen = screenNow() }
+        Log.i(TAG, "android screen at its own $size, $density: $seen")
+        assertEquals("no size override kept for the screen's own size: $seen", null, seen?.sizeOverride)
+        assertEquals("no density override kept for the screen's own density: $seen", null, seen?.densityOverride)
     }
 
     /**
