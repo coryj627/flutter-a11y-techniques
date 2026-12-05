@@ -1,0 +1,10 @@
+#!/bin/sh
+# V03 probe, round 2, under one hold of the device lock (throwaway; kept as
+# docs/evidence/probes/v03/round2.sh.txt): Android for the fixtures added
+# after round 1 (b6, b7, m1 to m6), then iOS for every fixture.
+G=/private/tmp/claude-501/-Users-cory-dev-flutter-a11y-techniques--claude-worktrees-wave0-prep-51ac0e/18a0fc9d-6a75-4c6c-bf6e-8c96fa8f6ae7/scratchpad/v03eng
+IDS="b6 b7 m1 m2 m3 m4 m5 m6" LIVE="b6 m1 m2 m3 m4 m5" TREE="" sh $G/gen/android_probe.sh $G/shots/android > $G/android_probe_round2_log.txt 2>&1
+IDS="p0 a1 a2 a3 a4 a5 a6 b1 b2 b3 b4 b5 b6 b7 m1 m2 m3 m4 m5 m6 c1 c2 c3 c4 c5 c6 c7 c8 c9 n1 n2 n3 n4 n5 n6 n7" \
+  LIVE="a1 a2 a4 a5 a6 b1 b3 b4 b6 m1 m2 m3 m4 m5 c1 c2 c3 n1 n2 n3 n5" TREE="b1 b2 b3 b4 c1 c3 n1 n3" \
+  sh $G/gen/ios_probe.sh $G/shots/ios > $G/ios_probe_log.txt 2>&1
+exit 0
