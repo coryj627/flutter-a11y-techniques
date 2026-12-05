@@ -58,7 +58,17 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import kotlin.math.roundToInt
+import java.io.IOException
 import org.junit.After
+import org.junit.AssumptionViolatedException
+import org.junit.internal.AssumptionViolatedException as JUnitAssumption
+import org.junit.runner.Description
+import org.junit.runner.JUnitCore
+import org.junit.runner.Request
+import org.junit.runner.Result
+import org.junit.runner.notification.RunNotifier
+import org.junit.runners.ParentRunner
+import org.junit.runners.model.Statement
 import org.junit.Assume.assumeTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -411,28 +421,34 @@ class V02HighContrastTest : TechniqueTest("V02") {
      * V01's: runs [block] once for each night mode of [values], set by the
      * device's own setting, each asserted to have taken; the value read
      * first is put back afterwards, whatever happens, and asserted back.
+     * The putting back is guarded as putBack's is (the eighth review of
+     * pull request 226, which asked for every clean-up in the file): an
+     * interrupt is cleared while it runs and set again after, anything it
+     * throws is reported with the test's own failure (cleanUpReport), not
+     * in place of it.
      */
     private fun inNight(values: List<String>, block: (String) -> Unit) {
         val original = nightMode()
         assertTrue("night mode is one the test can put back: $original", original in listOf("yes", "no", "auto"))
-        var failure: Throwable? = null
-        try {
+        guarded({
             for (value in values) {
                 setNight(value)
                 assertEquals("night mode took", value, nightMode())
                 block(value)
             }
-        } catch (t: Throwable) {
-            failure = t
-            throw t
-        } finally {
-            shell("cmd uimode night $original")
-            val back = try { waitFor("night mode back to $original") { nightMode() == original }; null } catch (e: AssertionError) { e }
-            Log.i(TAG, "android night mode put back to ${nightMode()} (was $original)")
-            if (back != null) {
-                val f = failure
-                if (f == null) throw back else f.addSuppressed(back)
+        }) { failure ->
+            val problems = mutableListOf<Throwable>()
+            var interrupted = Thread.interrupted()
+            try {
+                shell("cmd uimode night $original")
+                waitFor("night mode back to $original") { nightMode() == original }
+            } catch (t: Throwable) {
+                if (t is InterruptedException || Thread.interrupted()) interrupted = true
+                problems += t
             }
+            Log.i(TAG, "android night mode put back to ${runCatching { nightMode() }.getOrElse { "unread: $it" }} (was $original)")
+            if (interrupted) Thread.currentThread().interrupt()
+            cleanUpReport(failure, problems)
         }
     }
 
@@ -525,9 +541,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
      * left before the settings were put back). An interrupt is cleared
      * while the settings are put back, so that the shell commands run, and
      * set again afterwards if one was caught or pending. Returns what the
-     * caller throws: [testFailure], the test's own, with every clean-up
-     * failure added to it; or, after a test that passed, the first clean-up
-     * failure with the rest added; or null when there is none.
+     * caller throws, by cleanUpReport.
      */
     private fun putBack(saved: Map<String, String>, testFailure: Throwable?, close: () -> Unit): Throwable? {
         val problems = mutableListOf<Throwable>()
@@ -538,27 +552,91 @@ class V02HighContrastTest : TechniqueTest("V02") {
             if (t is InterruptedException) interrupted = true
             problems += t
         }
-        if (Thread.interrupted()) interrupted = true
-        for ((k, v) in saved) {
-            try {
-                if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
-                val now = secure(k)
-                if (now != v) problems += AssertionError("$k not put back: before the test $v, after $now")
-            } catch (t: Throwable) {
-                if (t is InterruptedException || Thread.interrupted()) interrupted = true
-                problems += AssertionError("$k not put back", t)
-            }
-        }
+        val (restoring, interruptedRestoring) = putEach(saved)
+        problems += restoring
+        if (interruptedRestoring) interrupted = true
         val after = saved.keys.associateWith { k -> runCatching { secure(k) }.getOrElse { "unread: $it" } }
         Log.i(TAG, "android settings after the test: $after")
         if (interrupted) Thread.currentThread().interrupt()
+        return cleanUpReport(testFailure, problems)
+    }
+
+    /** Puts the secure setting [k] back to [v], as `settings get` read it: deleted where it read "null". */
+    private fun putSetting(k: String, v: String) {
+        if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
+    }
+
+    /**
+     * Puts each setting of [saved] back with [put] (putSetting but for the
+     * fault-injection test) and reads it back, each setting in its own
+     * guarded step, so that a put or a read that throws (an IOException
+     * from UiDevice.executeShellCommand, say) does not keep the next
+     * setting from being put back. An interrupt pending at the start is
+     * cleared, so that the shell commands run. Returns every failure, and
+     * whether an interrupt was pending or met, for the caller to set again.
+     */
+    private fun putEach(saved: Map<String, String>, put: (String, String) -> Unit = ::putSetting): Pair<List<Throwable>, Boolean> {
+        val problems = mutableListOf<Throwable>()
+        var interrupted = Thread.interrupted()
+        for ((k, v) in saved) {
+            try {
+                put(k, v)
+                val now = secure(k)
+                if (now != v) problems += AssertionError("$k not put back: before the test $v, after $now")
+            } catch (t: Throwable) {
+                if (t is InterruptedException) interrupted = true
+                if (Thread.interrupted()) interrupted = true
+                problems += AssertionError("$k not put back", t)
+            }
+        }
+        return problems to interrupted
+    }
+
+    /**
+     * What a test ends with, from its own failure [testFailure] (null if
+     * it passed) and its clean-up's [problems]. With no problem, the
+     * test's own end. After a test that failed, its failure, with every
+     * problem added to it. After a test that passed, the first problem,
+     * with the rest added to it. After a test that stopped on an
+     * assumption, which JUnit 4 reports as skipped without looking at what
+     * was added to it (the eighth review of pull request 226, Codex: a
+     * level that did not take, then a failed clean-up, showed as a skip
+     * with the device left changed), an AssertionError with the
+     * assumption as its cause and every problem added: a failure.
+     */
+    private fun cleanUpReport(testFailure: Throwable?, problems: List<Throwable>): Throwable? {
+        if (problems.isEmpty()) return testFailure
+        if (testFailure is JUnitAssumption) {
+            val e = AssertionError("the clean-up failed after the test stopped on an assumption (${testFailure.message}): ${problems.first().message}", testFailure)
+            problems.forEach { e.addSuppressed(it) }
+            return e
+        }
         if (testFailure != null) {
             problems.forEach { testFailure.addSuppressed(it) }
             return testFailure
         }
-        val first = problems.firstOrNull() ?: return null
+        val first = problems.first()
         problems.drop(1).forEach { first.addSuppressed(it) }
         return first
+    }
+
+    /**
+     * Runs [body], then, however it ended, [cleanUp] with the body's
+     * failure (null if it passed). Throws what cleanUp returns when that is
+     * not the body's own failure; the body's failure is thrown as it is
+     * otherwise. withBaseline's shape, and the runner-level control's.
+     */
+    private fun guarded(body: () -> Unit, cleanUp: (Throwable?) -> Throwable?) {
+        var failure: Throwable? = null
+        try {
+            body()
+        } catch (t: Throwable) {
+            failure = t
+            throw t
+        } finally {
+            val report = cleanUp(failure)
+            if (report != null && report !== failure) throw report
+        }
     }
 
     /**
@@ -566,13 +644,15 @@ class V02HighContrastTest : TechniqueTest("V02") {
      * "High contrast text" (high_text_contrast_enabled) first, sets them
      * to 0.0 and 0 and checks them, and afterwards, however it ends, puts
      * each back as it was (deleted where it was not set) and checks it. A
-     * failed restore after a failed test is added to its failure.
+     * failed restore is reported as cleanUpReport says.
      */
     private fun withBaseline(block: () -> Unit) {
         val saved = baselineKeys.associateWith { secure(it) }
         Log.i(TAG, "android settings before the test: $saved")
-        var failure: Throwable? = null
-        try {
+        // The app is closed before the level is put back, as before any
+        // change of it (closeApp); each setting is put back whatever the
+        // close did (putBack).
+        guarded({
             // The text size and bold text, asserted at their defaults, not
             // assumed (the coordinator, 2026-12-03, after another
             // technique left the simulator's text size enlarged): a wrong
@@ -586,17 +666,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
             assertEquals("the baseline contrast level", 0.0, contrast().toDouble(), 0.0)
             assertEquals("\"High contrast text\" off", "0", secure("high_text_contrast_enabled"))
             block()
-        } catch (t: Throwable) {
-            failure = t
-            throw t
-        } finally {
-            // The app is closed before the level is put back, as before any
-            // change of it (closeApp); each setting is put back whatever the
-            // close did (putBack). A clean-up failure fails a test that
-            // passed and is added to the failure of one that did not.
-            val report = putBack(saved, failure, ::closeApp)
-            if (report != null && report !== failure) throw report
-        }
+        }) { failure -> putBack(saved, failure, ::closeApp) }
     }
 
     // --- Screenshots -------------------------------------------------------
@@ -1179,13 +1249,12 @@ class V02HighContrastTest : TechniqueTest("V02") {
      * failure after a failing test and as the failure after a passing one;
      * after an interrupted close the thread's interrupt is set again.
      * Whatever happens, the settings read first are put back at the end
-     * through the plain shell, and checked.
+     * (fallback).
      */
     private fun cleanUpFault(fault: Throwable) {
         val saved = baselineKeys.associateWith { secure(it) }
         Log.i(TAG, "android fault ${fault.javaClass.simpleName}: settings before the test: $saved")
-        var failure: Throwable? = null
-        try {
+        guarded({
             closeApp()
             fun change() {
                 shell("settings put secure contrast_level 1.0")
@@ -1215,20 +1284,118 @@ class V02HighContrastTest : TechniqueTest("V02") {
             change()
             assertEquals("nothing reported when nothing failed", null, putBack(saved, null) {})
             assertEquals("both settings put back", saved, baselineKeys.associateWith { secure(it) })
-        } catch (t: Throwable) {
-            failure = t
-            throw t
-        } finally {
-            Thread.interrupted()
-            for ((k, v) in saved) if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
-            val after = baselineKeys.associateWith { secure(it) }
-            Log.i(TAG, "android fault ${fault.javaClass.simpleName}: settings after the test: $after")
-            if (after != saved) {
-                val e = AssertionError("settings not put back: before $saved, after $after")
-                val f = failure
-                if (f == null) throw e else f.addSuppressed(e)
-            }
+        }) { failure -> fallback(saved, failure, "fault ${fault.javaClass.simpleName}") }
+    }
+
+    /**
+     * The fault-injection tests' own clean-up: puts each setting of [saved]
+     * back and reads it back, each in its own guarded step (putEach), keeps
+     * an interrupt that was pending or met, and reports every failure with
+     * the test's own [failure] (cleanUpReport). Before the eighth review it
+     * put the settings back in one unguarded loop, so that a put that threw
+     * kept the next setting from being put back and replaced the test's
+     * failure.
+     */
+    private fun fallback(saved: Map<String, String>, failure: Throwable?, what: String): Throwable? {
+        val (problems, interrupted) = putEach(saved)
+        val after = saved.keys.associateWith { k -> runCatching { secure(k) }.getOrElse { "unread: $it" } }
+        Log.i(TAG, "android $what: settings after the test: $after")
+        if (interrupted) Thread.currentThread().interrupt()
+        return cleanUpReport(failure, problems)
+    }
+
+    /**
+     * putEach's control: with both settings changed, the put of the first,
+     * contrast_level, made to throw an IOException, as
+     * UiDevice.executeShellCommand can. The second, high_text_contrast_enabled,
+     * is still put back and read back; the first is still changed, and its
+     * failure is the one reported, naming it, with the IOException as its
+     * cause. Then the fallback puts both back.
+     */
+    @Test
+    fun aFailedFirstRestoreStillPutsTheSecondBack() {
+        val saved = baselineKeys.associateWith { secure(it) }
+        Log.i(TAG, "android first restore failing: settings before the test: $saved")
+        guarded({
+            closeApp()
+            shell("settings put secure contrast_level 1.0")
+            shell("settings put secure high_text_contrast_enabled 1")
+            assertEquals("changed for the control", mapOf("contrast_level" to "1.0", "high_text_contrast_enabled" to "1"),
+                baselineKeys.associateWith { secure(it) })
+            val injected = IOException("injected: the first put failed")
+            val (problems, interrupted) = putEach(saved) { k, v -> if (k == "contrast_level") throw injected else putSetting(k, v) }
+            assertEquals("the second setting put back after the first failed", saved.getValue("high_text_contrast_enabled"), secure("high_text_contrast_enabled"))
+            assertEquals("the first setting not put back: the failure was real", "1.0", secure("contrast_level"))
+            assertEquals("one failure: $problems", 1, problems.size)
+            assertTrue("it names contrast_level: ${problems.single().message}", problems.single().message.orEmpty().startsWith("contrast_level"))
+            assertTrue("its cause is the injected IOException", problems.single().cause === injected)
+            assertTrue("no interrupt", !interrupted)
+        }) { failure -> fallback(saved, failure, "first restore failing") }
+    }
+
+    /**
+     * Runs [test] as JUnit runs a test: through ParentRunner.runLeaf, which
+     * every test of every class goes through, under a JUnitCore of its own
+     * (not reported to the instrumentation's listener), and returns JUnit's
+     * result. Built from a runner with one child, not an inner class with
+     * @Test, which the test runner would find and run on its own.
+     */
+    private fun junitRun(name: String, test: () -> Unit): Result {
+        val description = Description.createTestDescription("V02CleanUpControl", name)
+        val runner = object : ParentRunner<String>(Any::class.java) {
+            override fun getChildren(): MutableList<String> = mutableListOf(name)
+            override fun describeChild(child: String): Description = description
+            override fun runChild(child: String, notifier: RunNotifier) =
+                runLeaf(object : Statement() { override fun evaluate() = test() }, description, notifier)
         }
+        return JUnitCore().run(Request.runner(runner))
+    }
+
+    /**
+     * The runner-level control of cleanUpReport, with guarded, as
+     * withBaseline uses them, and no device setting touched: JUnit's own
+     * classification of each end. A test stopped by an assumption whose
+     * clean-up failed is a failure, carrying the assumption as its cause
+     * and the clean-up's failure; with a clean clean-up it is still a skip.
+     * A passing test whose clean-up failed fails with that failure; a
+     * failing test keeps its own failure, with the clean-up's added; a
+     * passing test with a clean clean-up passes.
+     */
+    @Test
+    fun junitReportsACleanUpFailureAfterAnAssumptionAsAFailure() {
+        fun case(name: String, body: () -> Unit, problems: List<Throwable>) =
+            junitRun(name) { guarded(body) { failure -> cleanUpReport(failure, problems) } }
+        val skip = { throw AssumptionViolatedException("injected: the level did not take") }
+
+        val restore = AssertionError("injected: contrast_level not put back")
+        val skippedDirty = case("assumption, clean-up failed", skip, listOf(restore))
+        assertEquals("run", 1, skippedDirty.runCount)
+        assertEquals("reported as a failure", 1, skippedDirty.failureCount)
+        assertEquals("not as a skip", 0, skippedDirty.assumptionFailureCount)
+        val e = skippedDirty.failures.single().exception
+        assertTrue("an AssertionError: $e", e is AssertionError)
+        assertTrue("the assumption is its cause: ${e.cause}", e.cause is JUnitAssumption)
+        assertTrue("the clean-up's failure is added: ${e.suppressed.toList()}", e.suppressed.any { it === restore })
+
+        val skippedClean = case("assumption, clean-up clean", skip, emptyList())
+        assertEquals("no failure", 0, skippedClean.failureCount)
+        assertEquals("a skip", 1, skippedClean.assumptionFailureCount)
+
+        val restore2 = AssertionError("injected: high_text_contrast_enabled not put back")
+        val passedDirty = case("passed, clean-up failed", {}, listOf(restore2))
+        assertEquals("a passing test with a failed clean-up fails", 1, passedDirty.failureCount)
+        assertTrue("with the clean-up's failure", passedDirty.failures.single().exception === restore2)
+
+        val own = AssertionError("injected: the test's own failure")
+        val restore3 = AssertionError("injected: contrast_level not put back")
+        val failedDirty = case("failed, clean-up failed", { throw own }, listOf(restore3))
+        assertEquals("one failure", 1, failedDirty.failureCount)
+        assertTrue("the test's own failure", failedDirty.failures.single().exception === own)
+        assertTrue("with the clean-up's added", own.suppressed.any { it === restore3 })
+
+        val passedClean = case("passed, clean-up clean", {}, emptyList())
+        assertEquals("passes", 0, passedClean.failureCount + passedClean.assumptionFailureCount)
+        assertEquals("ran", 1, passedClean.runCount)
     }
 
     @Test
