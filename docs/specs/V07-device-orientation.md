@@ -387,8 +387,8 @@ raw files.
   had already exited passes, and one the kill did not end fails, with what
   `kill` said; a find or a read that fails fails too. The deadline is
   reasoned from measurement: every shell command of the suite was timed,
-  and the slowest took 56 ms (`wm density reset`) in four local runs; 5
-  seconds is about a hundred times that, for a slower runner, and half
+  and the slowest took 70 ms (`wm density 160`) in six local runs; 5
+  seconds is about seventy times that, for a slower runner, and half
   the 10 seconds the test's waits allow.
 
   One thing the test cannot do: cancel a platform call that blocks.
@@ -420,6 +420,63 @@ raw files.
   `theRealShellEndsACommandWhoseReadFails` makes stdout fail a second
   after sh's pid while `sleep 39` runs; in both the command fails, named,
   and the shell and its `sleep` are gone.
+- **After review: one release for every exit, interrupts included.** An
+  interrupt of the caller while it waited skipped the kill, and one while
+  `sh` was starting skipped abandoning and registering the start; and the
+  find of a shell's processes dropped `pgrep`'s status, so a failed find
+  read as a short list. `v07Shell` is now one lifecycle: acquire (start
+  `sh` on a thread of its own), run (the pid, then the command, the
+  readers and the writer on threads of their own, the caller waiting
+  until the deadline), and one `finally` that releases everything,
+  whatever ended the run. Its steps, in order, each guarded so that a
+  failure or an interrupt in one cannot skip the next: (1) the pipes
+  taken, or the start marked abandoned, so a start that returns later
+  closes its own; (2) the three descriptors closed, which ends a blocked
+  read; (3) every thread interrupted and waited for, up to 2 seconds in
+  all (the start too, unless it has not returned); (4) a start that has
+  not returned registered against the transport; (5) on any end that is
+  not a success, the shell and what it started ended and checked gone
+  (`v07End`). An interrupt of the caller at any wait, in the run or in
+  the release, is noted and its flag cleared, so the release's own waits
+  and the kill's own commands still run; an interrupt during the kill
+  tries the kill again (up to 3 tries). Every problem goes into one
+  failure, named, the others kept with it; if the caller was interrupted,
+  its flag is set again and an InterruptedException carrying that failure
+  is thrown, after the release, never before. The find (`v07TreeScript`)
+  keeps each `pgrep` status: 0 (found) and 1 (none) go on, any other
+  fails the call, says on stderr which find failed with what status, and
+  is passed up through every call above it.
+
+  Every exit, against that one `finally`, and the control that covers it
+  (made-up streams are `V07FakeTransport`; "device" is the real shell on
+  the emulator):
+
+  | Exit | What the release does | Control |
+  |---|---|---|
+  | The command ends, status 0 | Descriptors closed, threads waited for; nothing to end; the output returned | `theShellEndsWithinItsDeadlineWhateverItsStreamsDo` (a command that ends: every descriptor closed, no shell ended, no thread left); every device test's own commands |
+  | The command ends with another status, or with stderr | The same: `sh` printed the status and ended at the end of its stdin, so nothing is ended; the caller's check (status 0 and nothing on stderr) fails its step | `theRealShellReportsStderrAndTheStatus` (device: a failing command's stderr and status read; `wm size abc` refused, the override unchanged); `theCleanUpTriesEveryRestoreWhateverFailsBeforeIt` (refused on stdout, on stderr only, by status alone) |
+  | The deadline passes, a stream not ended | Descriptors closed, threads interrupted and waited for, the shell ended by its pid; "timed out" | Made-up stdout that never ends and stderr that never ends, alone and in a clean-up step (later restores still run); device: `theRealShellEndsACommandThatStalls` (`sleep 37`, 2 seconds) |
+  | The deadline passes, starting `sh` not returned | Start marked abandoned, not waited for, registered; no pid, so nothing to end; later commands on that transport refused at once while it is blocked; a late return closes its own descriptors | Made-up start that waits on a gate: named, the next command refused at once, then released: its descriptors closed, the transport working again |
+  | A read throws | Its failure ends the wait at once; descriptors closed, threads waited for, the shell ended; "failed", the read's failure kept | Made-up read that throws, alone and in a clean-up step; device: `theRealShellEndsACommandWhoseReadFails` (stdout fails a second after the pid, `sleep 39` running) |
+  | A write throws | The same; a write that fails before the pid is read never writes the command, and is named "no pid from sh" | Made-up write of the command that throws, alone and in a clean-up step |
+  | A close throws | Step 2 keeps the failure; steps 3 to 5 still run, and the shell is ended since the end is not a success | `theShellReleasesEverythingOnEveryExit`: a close that throws, the command failed, the close's failure kept, the shell ended |
+  | The caller interrupted while `sh` starts | Noted; start abandoned and registered, as for a start that has not returned; no pid, nothing to end; then the flag set and an InterruptedException | `theShellReleasesEverythingOnEveryExit`: interrupted at 100 ms of a start held on a gate: InterruptedException, named, flag set, the next command refused; once released, its descriptors closed and the transport working again |
+  | The caller interrupted while the command runs | Noted; descriptors closed, threads waited for, the shell ended; then the flag and the exception | `theShellReleasesEverythingOnEveryExit` (stdout that never ends, interrupted at 300 ms: the shell ended, everything closed, no thread left, flag set); device: `theRealShellEndsAnInterruptedCommand` (`sleep 41`, interrupted at 1 second: the shell and its `sleep` gone, flag set) |
+  | The caller interrupted during the release's waits | Noted; the wait kept up to its bound; then the kill; then the flag and the exception | `theShellReleasesEverythingOnEveryExit`: stderr's read ends 800 ms after its close, interrupted at 500 ms: it returns only after the read ended, the shell ended, flag set |
+  | The caller interrupted during the kill | Noted; the kill tried again, up to 3 tries; then the flag and the exception | `theShellReleasesEverythingOnEveryExit`: a kill that takes 600 ms, interrupted at 300 ms: tried twice, completed once, the interrupted try kept, flag set |
+  | The kill fails | Its failure kept, not retried; the shell named "NOT ended" | `theShellEndsWithinItsDeadlineWhateverItsStreamsDo`: a kill that fails; `v07End` on scripted replies (a kill that did not end one, a find that fails or misses the pid, a read after the kill that fails) |
+  | The find fails (`pgrep` other than 0 or 1) | The find's command fails, so `v07End` fails and the kill is the step's failure | Device: `theTreeFindPassesUpEveryPgrepFailure` runs the generated function itself, with the real `pgrep` (the shell and its `sleep 43` listed, status 0) and with a stand-in `pgrep` shell function that returns 2 at the root and then at the `sleep` (status 1, and stderr names the pid and the status) |
+
+  The first run of the suite with these changes, while the host was busy
+  with other builds, failed twice. A made-up command, which takes a few
+  milliseconds, missed the control's 300 ms deadline once; the controls'
+  deadline is now 1 second. And in `bad-rotated`'s clean-up, auto-rotate
+  was put back to 1 with status 0 and nothing printed, but read 0 for the
+  next 10 seconds; the clean-up failed, named, and the run's own put-back
+  restored it. This looks like the window manager writing its rotation
+  over the setting after the size and density reset (seen before, above),
+  later than the 2-second pause allows under load; it was not seen again.
+  The rerun passed: 16 tests, 1 skipped.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
