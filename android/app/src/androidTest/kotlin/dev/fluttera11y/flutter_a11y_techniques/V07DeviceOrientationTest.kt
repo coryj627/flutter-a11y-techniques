@@ -18,7 +18,9 @@
 // same test, is the display turning once the example is closed.
 package dev.fluttera11y.flutter_a11y_techniques
 
+import android.app.UiAutomation
 import android.graphics.Rect
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -91,50 +93,106 @@ private fun v07ThrowAfterCleanup(failure: Throwable?, cleanup: List<Throwable>) 
 }
 
 /**
- * A shell command that changes something, checked by its reply: `wm size`,
- * `wm density`, `settings put` and `input keyevent` print nothing when
- * they succeed, and print the error (exiting 0) when they do not;
- * `settings delete` prints "Deleted N rows". Any other reply fails.
+ * What a shell command did: its standard output, its standard error, and
+ * its exit status, null where none was reported. Android's commands report
+ * a refusal on standard error with status 255 and nothing on standard output
+ * (`wm size abc`, `settings put system`, `input keyevent`: the probe of
+ * 2026-12-05 on Android 17), so all three are kept apart and checked.
  */
-private fun v07Write(shell: (String) -> String, command: String) {
-    val out = shell(command).trim()
-    val ok = if (command.startsWith("settings delete ")) Regex("Deleted \\d+ rows?").matches(out) else out.isEmpty()
-    if (!ok) throw AssertionError("$command replied \"$out\"")
+private data class V07Run(val out: String, val err: String, val status: Int?) {
+    /** The command's run, for a failure's message. */
+    fun said(command: String) = "$command: status $status, stdout \"${out.trim()}\", stderr \"${err.trim()}\""
+
+    /** Whether it ended with status 0 and wrote nothing to standard error. */
+    val clean get() = status == 0 && err.isBlank()
+}
+
+private const val V07_STATUS = "v07-status="
+
+/**
+ * A command's run from what `sh` printed: [stdout] ends with the line
+ * "v07-status=N" that [v07RealShell] has `sh` print after the command, which
+ * is taken off and read as the status; with no such line, the status is
+ * null, which no check accepts.
+ */
+private fun v07Split(stdout: String, stderr: String): V07Run {
+    val lines = stdout.trimEnd().lines()
+    val status = lines.lastOrNull()?.takeIf { it.startsWith(V07_STATUS) }?.removePrefix(V07_STATUS)?.trim()?.toIntOrNull()
+    val out = if (status == null) stdout else lines.dropLast(1).joinToString("\n")
+    return V07Run(out, stderr, status)
+}
+
+/**
+ * Runs [command] on the device as the shell user, and returns its stdout,
+ * stderr and exit status. UiDevice.executeShellCommand returns stdout only,
+ * so a refused write read as success. Here `sh` is started with
+ * UiAutomation.executeShellCommandRwe (API 31 and later; CI's emulator is
+ * API 35, the local one 37), which hands back stdout, stdin and stderr
+ * apart; the command, its own stdin closed, and then `echo v07-status=$?`
+ * are written to sh's stdin, because executeShellCommandRwe splits its
+ * argument at spaces and does not take a quoted `sh -c '...'`.
+ */
+private fun v07RealShell(automation: UiAutomation, command: String): V07Run {
+    val (stdout, stdin, stderr) = automation.executeShellCommandRwe("sh")
+    ParcelFileDescriptor.AutoCloseOutputStream(stdin).use {
+        it.write("$command </dev/null\necho $V07_STATUS\$?\n".toByteArray())
+    }
+    var err = ""
+    val errReader = Thread { err = ParcelFileDescriptor.AutoCloseInputStream(stderr).use { String(it.readBytes()) } }
+    errReader.start()
+    val out = ParcelFileDescriptor.AutoCloseInputStream(stdout).use { String(it.readBytes()) }
+    errReader.join(30_000)
+    if (errReader.isAlive) throw AssertionError("$command: its stderr was not closed in 30 seconds")
+    return v07Split(out, err)
+}
+
+/**
+ * A shell command that changes something, checked by its run: `wm size`,
+ * `wm density`, `settings put` and `input keyevent` end with status 0 and
+ * print nothing when they succeed; `settings delete` prints "Deleted N
+ * rows". Any other status, anything on stderr, or any other stdout fails.
+ */
+private fun v07Write(shell: (String) -> V07Run, command: String) {
+    val run = shell(command)
+    val out = run.out.trim()
+    val ok = run.clean && if (command.startsWith("settings delete ")) Regex("Deleted \\d+ rows?").matches(out) else out.isEmpty()
+    if (!ok) throw AssertionError(run.said(command))
 }
 
 /**
  * The override `wm size` or `wm density` reports, or null where it reports
- * none. Its reply must have the "Physical" line, so an error printed in its
- * place fails instead of reading as "no override".
+ * none. It must end with status 0, nothing on stderr, and the "Physical"
+ * line, so an error in its place fails instead of reading as "no override".
  */
-private fun v07Override(shell: (String) -> String, what: String): String? {
-    val lines = shell("wm $what").lines().map { it.trim() }
-    if (lines.none { it.startsWith("Physical $what:") }) {
-        throw AssertionError("wm $what replied \"${lines.joinToString(" / ")}\"")
-    }
+private fun v07Override(shell: (String) -> V07Run, what: String): String? {
+    val run = shell("wm $what")
+    val lines = run.out.lines().map { it.trim() }
+    if (!run.clean || lines.none { it.startsWith("Physical $what:") }) throw AssertionError(run.said("wm $what"))
     return lines.firstOrNull { it.startsWith("Override $what:") }?.substringAfter(":")?.trim()
 }
 
 /**
- * A system setting, or null where it is not set ("null"). The reply must be
- * one word, so an error printed in its place fails instead of being read as
- * the setting's value.
+ * A system setting, or null where it is not set ("null"). It must end with
+ * status 0, nothing on stderr, and one word, so an error in its place fails
+ * instead of being read as the setting's value.
  */
-private fun v07Setting(shell: (String) -> String, name: String): String? {
-    val out = shell("settings get system $name").trim()
-    if (out.isEmpty() || out.contains(Regex("\\s"))) throw AssertionError("settings get system $name replied \"$out\"")
+private fun v07Setting(shell: (String) -> V07Run, name: String): String? {
+    val run = shell("settings get system $name")
+    val out = run.out.trim()
+    if (!run.clean || out.isEmpty() || out.contains(Regex("\\s"))) throw AssertionError(run.said("settings get system $name"))
     return out.takeUnless { it == "null" }
 }
 
 /**
  * What V07's clean-up does to the device: the home key, which reports
- * failure by returning false; a shell command, whose reply is checked; a
- * wait for a condition; and a pause. The test passes the real device; the
- * clean-up's control passes a made-up one that fails where it is told to.
+ * failure by returning false; a shell command, whose stdout, stderr and
+ * status are checked; a wait for a condition; and a pause. The test passes
+ * the real device; the clean-up's control passes a made-up one that fails
+ * where it is told to.
  */
 private interface V07Device {
     fun home(): Boolean
-    fun shell(command: String): String
+    fun shell(command: String): V07Run
     fun waitFor(what: String, ok: () -> Boolean)
     fun sleep(millis: Long)
 }
@@ -177,22 +235,31 @@ private fun v07PutBack(d: V07Device, found: V07Found): List<Throwable> {
     )
 }
 
-/** How [V07FakeDevice] fails its one operation. */
-private enum class V07Fail { THROWS, RETURNS_FALSE, PRINTS_AN_ERROR }
+/**
+ * How [V07FakeDevice] fails its one operation: by throwing; the home key by
+ * returning false; a shell command, changing nothing, by printing an error
+ * on stdout with status 0, by printing it on stderr only with status 255
+ * (as `wm` and `settings` do on Android 17), or by its status alone.
+ */
+private enum class V07Fail { THROWS, RETURNS_FALSE, PRINTS_AN_ERROR, ERROR_ON_STDERR, STATUS_ONLY }
+
+/** The fake's state when a test has set the screen: the overrides, auto-rotate off, rotation 1. */
+private val V07_SET = mapOf("size" to "320x640", "density" to "160", "accelerometer_rotation" to "0", "user_rotation" to "1")
 
 /**
  * A made-up device for the clean-up's control: `wm` and the system
- * settings kept in a map, every call recorded in order, and [failOn] (the
- * home key, or one exact shell command) failing each time it is called, as
- * [how] says: by throwing; the home key by returning false; a shell command
- * by printing an error and changing nothing, as `wm` and `settings` do.
- * A wait is tried once.
+ * settings kept in a map, from [start], every call recorded in order, and
+ * [failOn] (the home key, or one exact shell command) failing each time it
+ * is called, as [how] says. A shell command's stdout, stderr and status
+ * are kept apart, as [v07RealShell] reports them. A wait is tried once.
  */
-private class V07FakeDevice(private val failOn: String?, private val how: V07Fail = V07Fail.THROWS) : V07Device {
+private class V07FakeDevice(
+    private val failOn: String?,
+    private val how: V07Fail = V07Fail.THROWS,
+    start: Map<String, String> = V07_SET,
+) : V07Device {
     val calls = mutableListOf<String>()
-    val state = mutableMapOf(
-        "size" to "320x640", "density" to "160", "accelerometer_rotation" to "0", "user_rotation" to "1",
-    )
+    val state = start.toMutableMap()
 
     override fun home(): Boolean {
         calls.add("home")
@@ -201,20 +268,26 @@ private class V07FakeDevice(private val failOn: String?, private val how: V07Fai
         return false
     }
 
-    override fun shell(command: String): String {
+    override fun shell(command: String): V07Run {
         calls.add(command)
         if (command == failOn) {
-            if (how == V07Fail.THROWS) throw AssertionError("$command failed")
-            return "Error: $command could not be done"
+            return when (how) {
+                V07Fail.THROWS -> throw AssertionError("$command failed")
+                V07Fail.PRINTS_AN_ERROR -> V07Run("Error: $command could not be done", "", 0)
+                V07Fail.ERROR_ON_STDERR -> V07Run("", "Error: $command could not be done", 255)
+                V07Fail.STATUS_ONLY -> V07Run("", "", 1)
+                V07Fail.RETURNS_FALSE -> throw AssertionError("a shell command cannot return false")
+            }
         }
         val w = command.split(" ")
+        fun ok(out: String = "") = V07Run(out, "", 0)
         return when {
-            w[0] == "wm" && w.size == 3 && w[2] == "reset" -> { state.remove(w[1]); "" }
-            w[0] == "wm" && w.size == 3 -> { state[w[1]] = w[2]; "" }
-            w[0] == "wm" && w.size == 2 -> "Physical ${w[1]}: 0" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: "")
-            command.startsWith("settings put system ") -> { state[w[3]] = w[4]; "" }
-            command.startsWith("settings delete system ") -> { state.remove(w[3]); "Deleted 1 rows" }
-            command.startsWith("settings get system ") -> state[w[3]] ?: "null"
+            w[0] == "wm" && w.size == 3 && w[2] == "reset" -> { state.remove(w[1]); ok() }
+            w[0] == "wm" && w.size == 3 -> { state[w[1]] = w[2]; ok() }
+            w[0] == "wm" && w.size == 2 -> ok("Physical ${w[1]}: 0" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: ""))
+            command.startsWith("settings put system ") -> { state[w[3]] = w[4]; ok() }
+            command.startsWith("settings delete system ") -> { state.remove(w[3]); ok("Deleted 1 rows") }
+            command.startsWith("settings get system ") -> ok(state[w[3]] ?: "null")
             else -> throw AssertionError("unexpected command $command")
         }
     }
@@ -236,7 +309,8 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
     // --- The screen's size and rotation -------------------------------------
 
-    private fun shell(command: String): String = device.executeShellCommand(command).trim()
+    /** A shell command's stdout, stderr and status ([v07RealShell]). */
+    private fun shell(command: String): V07Run = v07RealShell(automation, command)
 
     /** The override `wm` reports for "size" or "density", or null if there is none; the reply checked (v07Override). */
     private fun override(what: String): String? = v07Override(::shell, what)
@@ -277,7 +351,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     /** The real device, for [v07PutBack]. */
     private val realDevice = object : V07Device {
         override fun home(): Boolean = device.pressHome()
-        override fun shell(command: String): String = this@V07DeviceOrientationTest.shell(command)
+        override fun shell(command: String): V07Run = this@V07DeviceOrientationTest.shell(command)
         override fun waitFor(what: String, ok: () -> Boolean) = this@V07DeviceOrientationTest.waitFor(what) { ok() }
         override fun sleep(millis: Long) = Thread.sleep(millis)
     }
@@ -631,7 +705,12 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
      * home key, the size, the density, auto-rotate and the user rotation,
      * and each read): every other restore still runs, in the same order;
      * the failure is kept, named by its step; and a restore that failed is
-     * also caught by its read back. Last, how the failures are thrown: the
+     * also caught by its read back. The same where the failure is reported
+     * by the home key returning false, or by a command's stdout, stderr or
+     * status; and a write refused on stderr or by its status is its step's
+     * failure also where the value already is the one to put back, so the
+     * read back holds. Then the checks on their own, and the status line
+     * of the real shell. Last, how the failures are thrown: the
      * test's own stays the one thrown, with the clean-up's added; with none,
      * the first clean-up failure, with the rest added.
      */
@@ -678,24 +757,43 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         }
 
         // Failures reported by a return value or a reply, not by throwing:
-        // the home key returning false, and each write and read printing an
-        // error and changing nothing.
-        val quiet = listOf(
-            Triple("home", V07Fail.RETURNS_FALSE, listOf("the home screen")),
-            Triple("wm size reset", V07Fail.PRINTS_AN_ERROR, listOf("the size put back", "the size read back")),
-            Triple("wm density reset", V07Fail.PRINTS_AN_ERROR, listOf("the density put back", "the density read back")),
-            Triple("settings put system accelerometer_rotation 1", V07Fail.PRINTS_AN_ERROR, listOf("auto-rotate put back", "auto-rotate read back")),
-            Triple("settings put system user_rotation 0", V07Fail.PRINTS_AN_ERROR, listOf("the user rotation put back", "the user rotation read back")),
-            Triple("wm size", V07Fail.PRINTS_AN_ERROR, listOf("the size read back")),
-            Triple("wm density", V07Fail.PRINTS_AN_ERROR, listOf("the density read back")),
-            Triple("settings get system accelerometer_rotation", V07Fail.PRINTS_AN_ERROR, listOf("auto-rotate read back")),
-            Triple("settings get system user_rotation", V07Fail.PRINTS_AN_ERROR, listOf("the user rotation read back")),
+        // the home key returning false; and each write and read changing
+        // nothing and saying so on stdout (status 0), on stderr only (status
+        // 255, as Android 17 does), or by its status alone.
+        assertEquals(listOf("the home screen"), v07PutBack(V07FakeDevice("home", V07Fail.RETURNS_FALSE), found).map { it.message!!.substringBefore(":") })
+        for (how in listOf(V07Fail.PRINTS_AN_ERROR, V07Fail.ERROR_ON_STDERR, V07Fail.STATUS_ONLY)) {
+            for ((failOn, steps) in cases.filter { it.first != "home" }) {
+                val d = V07FakeDevice(failOn, how)
+                val failures = v07PutBack(d, found)
+                assertEquals("$failOn $how: every restore still tried, in order", restores, restoresIn(d.calls))
+                assertEquals("$failOn $how: the failures kept, each named by its step", steps, failures.map { it.message!!.substringBefore(":") })
+            }
+        }
+        // A write refused on stderr or by its status where the value is
+        // already the one to put back: the read back holds, and the refused
+        // write is still its step's failure, the only one.
+        val asFound = mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")
+        val alreadyMatching = listOf(
+            "wm size reset" to "the size put back",
+            "wm density reset" to "the density put back",
+            "settings put system accelerometer_rotation 1" to "auto-rotate put back",
+            "settings put system user_rotation 0" to "the user rotation put back",
         )
-        for ((failOn, how, steps) in quiet) {
-            val d = V07FakeDevice(failOn, how)
-            val failures = v07PutBack(d, found)
-            assertEquals("$failOn $how: every restore still tried, in order", restores, restoresIn(d.calls))
-            assertEquals("$failOn $how: the failures kept, each named by its step", steps, failures.map { it.message!!.substringBefore(":") })
+        for (how in listOf(V07Fail.ERROR_ON_STDERR, V07Fail.STATUS_ONLY)) {
+            for ((failOn, step) in alreadyMatching) {
+                val d = V07FakeDevice(failOn, how, start = asFound)
+                val failures = v07PutBack(d, found)
+                assertEquals("$failOn $how, already as found: every restore still tried, in order", restores, restoresIn(d.calls))
+                assertEquals("$failOn $how, already as found: the refused write alone", listOf(step), failures.map { it.message!!.substringBefore(":") })
+                assertEquals("$failOn $how, already as found: the device as found", asFound, d.state.toMap())
+            }
+            // The same for a setting put back by deleting it.
+            val unset = found.copy(user = null)
+            val d = V07FakeDevice("settings delete system user_rotation", how, start = mapOf("accelerometer_rotation" to "1"))
+            assertEquals(
+                "settings delete $how, already unset: the refused delete alone",
+                listOf("the user rotation put back"), v07PutBack(d, unset).map { it.message!!.substringBefore(":") },
+            )
         }
         // The home key returning false, kept beside the test's own failure.
         val homeFalse = v07PutBack(V07FakeDevice("home", V07Fail.RETURNS_FALSE), found)
@@ -703,23 +801,39 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         val ownAndHome = AssertionError("the test's own failure")
         v07ThrowAfterCleanup(ownAndHome, homeFalse)
         assertEquals("the home key's failure added to the test's own", homeFalse, ownAndHome.suppressed.toList())
-        // The checked replies on their own: a write's empty reply and
-        // "Deleted 1 rows" pass, anything else fails; a read's error fails.
-        v07Write({ "" }, "wm size reset")
-        v07Write({ "Deleted 1 rows" }, "settings delete system user_rotation")
-        for ((reply, command) in listOf(
-            "Error: bad size" to "wm size reset", "" to "settings delete system user_rotation",
-            "java.lang.SecurityException" to "settings put system user_rotation 0",
+        // The checks on their own. A write passes with status 0, nothing on
+        // stderr, and an empty stdout ("Deleted 1 rows" for a delete); any
+        // other stdout, anything on stderr, or another or no status fails.
+        fun ok(out: String) = V07Run(out, "", 0)
+        v07Write({ ok("") }, "wm size reset")
+        v07Write({ ok("Deleted 1 rows") }, "settings delete system user_rotation")
+        for ((run, command) in listOf(
+            ok("Error: bad size") to "wm size reset",
+            ok("") to "settings delete system user_rotation",
+            V07Run("", "Error: bad size abc", 255) to "wm size reset",
+            V07Run("", "Bad arguments", 0) to "settings put system user_rotation 0",
+            V07Run("", "", 255) to "settings put system user_rotation 0",
+            V07Run("Deleted 1 rows", "", 1) to "settings delete system user_rotation",
+            V07Run("", "", null) to "input keyevent KEYCODE_TAB",
         )) {
-            val thrown = runCatching { v07Write({ reply }, command) }.exceptionOrNull()
-            assertTrue("$command replying \"$reply\" fails", thrown is AssertionError)
+            val thrown = runCatching { v07Write({ run }, command) }.exceptionOrNull()
+            assertTrue("$command with $run fails", thrown is AssertionError)
         }
-        assertEquals(null, v07Override({ "Physical size: 1080x2424" }, "size"))
-        assertEquals("320x640", v07Override({ "Physical size: 1080x2424\nOverride size: 320x640" }, "size"))
-        assertTrue("an error in place of wm's reply fails", runCatching { v07Override({ "Error: no display" }, "size") }.isFailure)
-        assertEquals(null, v07Setting({ "null" }, "user_rotation"))
-        assertEquals("0", v07Setting({ "0" }, "user_rotation"))
-        assertTrue("an error in place of the setting fails", runCatching { v07Setting({ "Error: no such setting" }, "user_rotation") }.isFailure)
+        // A read: the same status and stderr, and its own stdout.
+        assertEquals(null, v07Override({ ok("Physical size: 1080x2424") }, "size"))
+        assertEquals("320x640", v07Override({ ok("Physical size: 1080x2424\nOverride size: 320x640") }, "size"))
+        for (run in listOf(ok("Error: no display"), V07Run("Physical size: 1080x2424", "a warning", 0), V07Run("Physical size: 1080x2424", "", 255))) {
+            assertTrue("wm size with $run fails", runCatching { v07Override({ run }, "size") }.isFailure)
+        }
+        assertEquals(null, v07Setting({ ok("null") }, "user_rotation"))
+        assertEquals("0", v07Setting({ ok("0") }, "user_rotation"))
+        for (run in listOf(ok("Error: no such setting"), V07Run("", "Bad arguments", 255), V07Run("0", "", null))) {
+            assertTrue("settings get with $run fails", runCatching { v07Setting({ run }, "user_rotation") }.isFailure)
+        }
+        // The status line the real shell has sh print, taken off stdout.
+        assertEquals(V07Run("Physical size: 1080x2424", "", 0), v07Split("Physical size: 1080x2424\nv07-status=0\n", ""))
+        assertEquals(V07Run("", "Error: bad size abc\n", 255), v07Split("v07-status=255\n", "Error: bad size abc\n"))
+        assertEquals("no status line: no status", null, v07Split("Physical size: 1080x2424\n", "").status)
 
         // How the failures are thrown.
         val failures = v07PutBack(V07FakeDevice("wm size reset"), found)
@@ -733,6 +847,27 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertSame("the first clean-up failure thrown", failures[0], thrown)
         assertTrue("the second added to it", failures[0].suppressed.contains(failures[1]))
         v07ThrowAfterCleanup(null, emptyList())
+    }
+
+    /**
+     * The real shell ([v07RealShell]) on this device keeps stdout, stderr
+     * and the status apart, and a write the device refuses fails
+     * [v07Write]. The refused write is `wm size abc`, which changes nothing
+     * (the probe of 2026-12-05): the size override is read before and must
+     * read the same after.
+     */
+    @Test
+    fun theRealShellReportsStderrAndTheStatus() {
+        val size0 = override("size")
+        assertEquals("a command that succeeds", V07Run("v07", "", 0), shell("echo v07").let { it.copy(out = it.out.trim()) })
+        val missing = shell("ls /v07-no-such-path")
+        Log.i(V07_TAG, "android real shell: ${missing.said("ls /v07-no-such-path")}")
+        assertTrue("a failing command: its status: $missing", missing.status != null && missing.status != 0)
+        assertTrue("a failing command: its stderr: $missing", missing.err.isNotBlank())
+        val refused = runCatching { write("wm size abc") }.exceptionOrNull()
+        Log.i(V07_TAG, "android refused write: ${refused?.message}")
+        assertTrue("wm size abc fails v07Write: $refused", refused is AssertionError && refused.message!!.contains("bad size"))
+        assertEquals("the size override as read before", size0, override("size"))
     }
 
     /**
