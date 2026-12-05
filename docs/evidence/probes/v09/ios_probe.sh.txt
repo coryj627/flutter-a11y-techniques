@@ -1,0 +1,65 @@
+#!/bin/bash
+# V09 probe on iOS, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v09/ios_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build ios --simulator --debug -t lib/probe.dart` and
+# `xcodebuild build-for-testing` into build/ios_uitest_probe. $1: output
+# folder.
+#
+# On the shared iPhone 17 simulator: reads the accessibility defaults and
+# the Motion page's switches first; then, each a cold start of the probe
+# read after 24 s (one round): Reduce Motion off; Reduce Motion on; and
+# "live", started with it off, on at 20 s, off at 44 s, read at 70 s. Then
+# the same for Dim Flashing Lights if the page has it. Every switch it
+# touches is put back to what it read first, and the page and the defaults
+# are read again.
+OUT=$1
+mkdir -p "$OUT"
+BUNDLE=dev.fluttera11y.flutterA11yTechniques
+DD=build/ios_uitest_probe
+UDID=$(xcrun simctl list devices booted | grep -E "iPhone 17 \(" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+echo "== $(date -u +%FT%TZ) booted iPhone 17: $UDID ($(xcrun simctl list devices booted | grep -E 'iPhone 17 \(' | xargs))"
+xcrun simctl spawn "$UDID" defaults read com.apple.Accessibility > "$OUT/ios-a11y-defaults-before.txt" 2>&1
+xcrun simctl install "$UDID" $DD/Build/Products/Debug-iphonesimulator/Runner.app || exit 1
+C=$(xcrun simctl get_app_container "$UDID" $BUNDLE data)
+t() {
+  ( cd ios && env TEST_RUNNER_V09_SWITCH="$2" TEST_RUNNER_V09_ON="$3" xcodebuild test-without-building \
+      -workspace Runner.xcworkspace -scheme Runner -destination "id=$UDID" \
+      -only-testing:"RunnerUITests/ProbeV09UITests/$1" -derivedDataPath ../$DD 2>&1 ) |
+    grep --line-buffered -E "V09IOS|error:|passed|failed" | grep -v "Test Suite"
+}
+page() { t testV09ReadMotionPage | tee "$OUT/motion-page-$1.txt"; }
+value() { grep "switch \"$1\"" "$OUT/motion-page-before.txt" | sed -E 's/.*= //'; }
+launch() {
+  rm -f "$C/tmp/v09probe.txt"
+  xcrun simctl launch --terminate-running-process "$UDID" $BUNDLE >/dev/null
+}
+readout() { sed "s/^V09PROBE /[ios $1] V09PROBE /" "$C/tmp/v09probe.txt" 2>/dev/null; }
+page before
+RM0=$(value "Reduce Motion")
+DFL0=$(value "Dim Flashing Lights")
+echo "== Reduce Motion was '$RM0', Dim Flashing Lights was '$DFL0'"
+for sw in "Reduce Motion" "Dim Flashing Lights"; do
+  [ "$sw" = "Dim Flashing Lights" ] && [ -z "$DFL0" ] && { echo "== no Dim Flashing Lights switch"; continue; }
+  tag=$(echo "$sw" | tr 'A-Z ' 'a-z-')
+  echo "== $sw"
+  t testV09SetSwitch "$sw" 0
+  launch; sleep 24; echo "-- $(date -u +%T) $tag off, cold"; readout "$tag-off"
+  t testV09SetSwitch "$sw" 1
+  launch; sleep 24; echo "-- $(date -u +%T) $tag on, cold"; readout "$tag-on"
+  t testV09SetSwitch "$sw" 0
+  launch; sleep 20
+  echo "-- $(date -u +%T) $tag live: on"; t testV09SetSwitch "$sw" 1
+  sleep 24
+  echo "-- $(date -u +%T) $tag live: off"; t testV09SetSwitch "$sw" 0
+  sleep 26
+  echo "-- $(date -u +%T) $tag live read"; readout "$tag-live"
+done
+xcrun simctl terminate "$UDID" $BUNDLE 2>/dev/null
+echo "== putting back"
+[ -n "$RM0" ] && t testV09SetSwitch "Reduce Motion" "$RM0"
+[ -n "$DFL0" ] && t testV09SetSwitch "Dim Flashing Lights" "$DFL0"
+page after
+xcrun simctl spawn "$UDID" defaults read com.apple.Accessibility > "$OUT/ios-a11y-defaults-after.txt" 2>&1
+diff "$OUT/ios-a11y-defaults-before.txt" "$OUT/ios-a11y-defaults-after.txt" && echo "== defaults unchanged"
+diff <(grep switch "$OUT/motion-page-before.txt") <(grep switch "$OUT/motion-page-after.txt") && echo "== Motion page switches as before"
+exit 0
