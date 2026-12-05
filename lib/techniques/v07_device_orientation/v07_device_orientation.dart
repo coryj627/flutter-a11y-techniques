@@ -25,9 +25,9 @@ final v07DeviceOrientation = Technique(
     AppPlatform.web: PlatformStatus.applies(
       note:
           'Measured as a viewport of 320 by 640 turned to 640 by 320. A lock '
-          'is passed to the browser (screen.orientation.lock); in Chromium on '
-          'a desktop the viewport still turns. A phone\'s browser was not '
-          'measured.',
+          'is passed to the browser (screen.orientation.lock); on a desktop '
+          'browser it has no effect on the viewport (Chromium resolves it, '
+          'WebKit leaves it pending). A phone\'s browser was not measured.',
     ),
   },
   wcag: const [WcagCriterion('1.3.4', 'Orientation', 'orientation')],
