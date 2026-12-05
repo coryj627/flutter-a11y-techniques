@@ -137,7 +137,8 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   the contrast level and its negative control, the clean-up's
   fault-injection controls, and the eighth review's two controls (an
   assumption with a failed clean-up reported as a failure; a failed first
-  restore that still puts the second setting back): 25 tests, 24 passed,
+  restore that still puts the second setting back), and the ninth's (a
+  keyboard that fails after registering is removed): 26 tests, 25 passed,
   and `talkBackWalk` skipped, as it is outside `tool/talkback.py`.
 - `android_ci_black_frames.txt`: why CI's emulator read the page #000000
   for 15 s and more in V02's Android tests (runs 47232383681 to
