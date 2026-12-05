@@ -91,12 +91,49 @@ private fun v07ThrowAfterCleanup(failure: Throwable?, cleanup: List<Throwable>) 
 }
 
 /**
- * What V07's clean-up does to the device: the home key, a shell command, a
- * wait for a condition, and a pause. The test passes the real device; the
+ * A shell command that changes something, checked by its reply: `wm size`,
+ * `wm density`, `settings put` and `input keyevent` print nothing when
+ * they succeed, and print the error (exiting 0) when they do not;
+ * `settings delete` prints "Deleted N rows". Any other reply fails.
+ */
+private fun v07Write(shell: (String) -> String, command: String) {
+    val out = shell(command).trim()
+    val ok = if (command.startsWith("settings delete ")) Regex("Deleted \\d+ rows?").matches(out) else out.isEmpty()
+    if (!ok) throw AssertionError("$command replied \"$out\"")
+}
+
+/**
+ * The override `wm size` or `wm density` reports, or null where it reports
+ * none. Its reply must have the "Physical" line, so an error printed in its
+ * place fails instead of reading as "no override".
+ */
+private fun v07Override(shell: (String) -> String, what: String): String? {
+    val lines = shell("wm $what").lines().map { it.trim() }
+    if (lines.none { it.startsWith("Physical $what:") }) {
+        throw AssertionError("wm $what replied \"${lines.joinToString(" / ")}\"")
+    }
+    return lines.firstOrNull { it.startsWith("Override $what:") }?.substringAfter(":")?.trim()
+}
+
+/**
+ * A system setting, or null where it is not set ("null"). The reply must be
+ * one word, so an error printed in its place fails instead of being read as
+ * the setting's value.
+ */
+private fun v07Setting(shell: (String) -> String, name: String): String? {
+    val out = shell("settings get system $name").trim()
+    if (out.isEmpty() || out.contains(Regex("\\s"))) throw AssertionError("settings get system $name replied \"$out\"")
+    return out.takeUnless { it == "null" }
+}
+
+/**
+ * What V07's clean-up does to the device: the home key, which reports
+ * failure by returning false; a shell command, whose reply is checked; a
+ * wait for a condition; and a pause. The test passes the real device; the
  * clean-up's control passes a made-up one that fails where it is told to.
  */
 private interface V07Device {
-    fun home()
+    fun home(): Boolean
     fun shell(command: String): String
     fun waitFor(what: String, ok: () -> Boolean)
     fun sleep(millis: Long)
@@ -115,12 +152,10 @@ private data class V07Found(val size: String?, val density: String?, val auto: S
  * order.
  */
 private fun v07PutBack(d: V07Device, found: V07Found): List<Throwable> {
-    fun override(what: String): String? =
-        d.shell("wm $what").lines().firstOrNull { it.startsWith("Override") }?.substringAfter(":")?.trim()
-    fun setting(name: String): String? = d.shell("settings get system $name").takeUnless { it == "null" }
-    fun put(name: String, value: String?) {
-        d.shell(if (value == null) "settings delete system $name" else "settings put system $name $value")
-    }
+    fun override(what: String): String? = v07Override(d::shell, what)
+    fun setting(name: String): String? = v07Setting(d::shell, name)
+    fun put(name: String, value: String?) =
+        v07Write(d::shell, if (value == null) "settings delete system $name" else "settings put system $name $value")
     fun held(name: String, value: String?) {
         d.waitFor("$name $value, and still two seconds later") {
             if (setting(name) != value) return@waitFor false
@@ -129,9 +164,9 @@ private fun v07PutBack(d: V07Device, found: V07Found): List<Throwable> {
         }
     }
     return v07Cleanup(
-        "the home screen" to { d.home() },
-        "the size put back" to { d.shell(if (found.size == null) "wm size reset" else "wm size ${found.size}") },
-        "the density put back" to { d.shell(if (found.density == null) "wm density reset" else "wm density ${found.density}") },
+        "the home screen" to { if (!d.home()) throw AssertionError("pressHome() returned false") },
+        "the size put back" to { v07Write(d::shell, if (found.size == null) "wm size reset" else "wm size ${found.size}") },
+        "the density put back" to { v07Write(d::shell, if (found.density == null) "wm density reset" else "wm density ${found.density}") },
         "the size read back" to { d.waitFor("the size override ${found.size}") { override("size") == found.size } },
         "the density read back" to { d.waitFor("the density override ${found.density}") { override("density") == found.density } },
         "the pause after the size and density" to { d.sleep(2_000) },
@@ -142,33 +177,43 @@ private fun v07PutBack(d: V07Device, found: V07Found): List<Throwable> {
     )
 }
 
+/** How [V07FakeDevice] fails its one operation. */
+private enum class V07Fail { THROWS, RETURNS_FALSE, PRINTS_AN_ERROR }
+
 /**
  * A made-up device for the clean-up's control: `wm` and the system
  * settings kept in a map, every call recorded in order, and [failOn] (the
- * home key, or one exact shell command) throwing each time it is called.
+ * home key, or one exact shell command) failing each time it is called, as
+ * [how] says: by throwing; the home key by returning false; a shell command
+ * by printing an error and changing nothing, as `wm` and `settings` do.
  * A wait is tried once.
  */
-private class V07FakeDevice(private val failOn: String?) : V07Device {
+private class V07FakeDevice(private val failOn: String?, private val how: V07Fail = V07Fail.THROWS) : V07Device {
     val calls = mutableListOf<String>()
     val state = mutableMapOf(
         "size" to "320x640", "density" to "160", "accelerometer_rotation" to "0", "user_rotation" to "1",
     )
 
-    override fun home() {
+    override fun home(): Boolean {
         calls.add("home")
-        if (failOn == "home") throw AssertionError("the home key failed")
+        if (failOn != "home") return true
+        if (how == V07Fail.THROWS) throw AssertionError("the home key failed")
+        return false
     }
 
     override fun shell(command: String): String {
         calls.add(command)
-        if (command == failOn) throw AssertionError("$command failed")
+        if (command == failOn) {
+            if (how == V07Fail.THROWS) throw AssertionError("$command failed")
+            return "Error: $command could not be done"
+        }
         val w = command.split(" ")
         return when {
             w[0] == "wm" && w.size == 3 && w[2] == "reset" -> { state.remove(w[1]); "" }
             w[0] == "wm" && w.size == 3 -> { state[w[1]] = w[2]; "" }
             w[0] == "wm" && w.size == 2 -> "Physical ${w[1]}: 0" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: "")
             command.startsWith("settings put system ") -> { state[w[3]] = w[4]; "" }
-            command.startsWith("settings delete system ") -> { state.remove(w[3]); "" }
+            command.startsWith("settings delete system ") -> { state.remove(w[3]); "Deleted 1 rows" }
             command.startsWith("settings get system ") -> state[w[3]] ?: "null"
             else -> throw AssertionError("unexpected command $command")
         }
@@ -193,16 +238,20 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
     private fun shell(command: String): String = device.executeShellCommand(command).trim()
 
-    /** The override `wm` reports for "size" or "density", or null if there is none. */
-    private fun override(what: String): String? =
-        shell("wm $what").lines().firstOrNull { it.startsWith("Override") }?.substringAfter(":")?.trim()
+    /** The override `wm` reports for "size" or "density", or null if there is none; the reply checked (v07Override). */
+    private fun override(what: String): String? = v07Override(::shell, what)
 
-    /** A system setting, or null where it is not set ("null"). */
-    private fun setting(name: String): String? = shell("settings get system $name").takeUnless { it == "null" }
+    /** A system setting, or null where it is not set ("null"); the reply checked (v07Setting). */
+    private fun setting(name: String): String? = v07Setting(::shell, name)
 
-    private fun putSetting(name: String, value: String?) {
-        if (value == null) shell("settings delete system $name") else shell("settings put system $name $value")
-    }
+    /** A shell command that changes something, its reply checked (v07Write). */
+    private fun write(command: String) = v07Write(::shell, command)
+
+    private fun putSetting(name: String, value: String?) =
+        write(if (value == null) "settings delete system $name" else "settings put system $name $value")
+
+    /** The home key, which reports failure by returning false. */
+    private fun home() = assertTrue("pressHome() returned true", device.pressHome())
 
     private data class Screen(val size: String?, val density: String?, val rotation: Int, val px: Pair<Int, Int>)
 
@@ -227,7 +276,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
     /** The real device, for [v07PutBack]. */
     private val realDevice = object : V07Device {
-        override fun home() { device.pressHome() }
+        override fun home(): Boolean = device.pressHome()
         override fun shell(command: String): String = this@V07DeviceOrientationTest.shell(command)
         override fun waitFor(what: String, ok: () -> Boolean) = this@V07DeviceOrientationTest.waitFor(what) { ok() }
         override fun sleep(millis: Long) = Thread.sleep(millis)
@@ -256,8 +305,8 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             // back over them (the evidence run of 2026-12-04, where the put
             // back read auto-rotate 0 and user rotation 1 where 1 and 0 had
             // been put).
-            shell("wm size 320x640")
-            shell("wm density 160")
+            write("wm size 320x640")
+            write("wm density 160")
             waitFor("the overrides 320x640 and 160") { override("size") == "320x640" && override("density") == "160" }
             Thread.sleep(2_000)
             putRotationSettings("0", "0")
@@ -273,7 +322,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             // (docs/evidence/probes/v07/): it is given time, and the test
             // starts from the home screen.
             Thread.sleep(15_000)
-            device.pressHome()
+            home()
             device.waitForIdle()
             Log.i(V07_TAG, "android set: ${screenNow()}")
             block()
@@ -417,7 +466,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     /** Tab until the example's button has keyboard focus; the first Tab can be used up leaving touch mode. */
     private fun tabToAdd(slug: String) {
         for (i in 0 until 8) {
-            shell("input keyevent KEYCODE_TAB")
+            write("input keyevent KEYCODE_TAB")
             Thread.sleep(600)
             if (nodeNow("v07-$slug-add").isFocused) return
         }
@@ -498,7 +547,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             waitFor("the button keeps keyboard focus at rotation $rotation") { nodeNow("v07-$slug-add").isFocused }
         }
         // The button still works from the keyboard.
-        shell("input keyevent KEYCODE_SPACE")
+        write("input keyevent KEYCODE_SPACE")
         waitFor("Space presses it") { stops(slug) == "Stops added: 3" }
     }
 
@@ -627,6 +676,50 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             if (failOn != "wm size reset") assertFalse("$failOn failing: the size still put back", "size" in d.state)
             if (failOn != "wm density reset") assertFalse("$failOn failing: the density still put back", "density" in d.state)
         }
+
+        // Failures reported by a return value or a reply, not by throwing:
+        // the home key returning false, and each write and read printing an
+        // error and changing nothing.
+        val quiet = listOf(
+            Triple("home", V07Fail.RETURNS_FALSE, listOf("the home screen")),
+            Triple("wm size reset", V07Fail.PRINTS_AN_ERROR, listOf("the size put back", "the size read back")),
+            Triple("wm density reset", V07Fail.PRINTS_AN_ERROR, listOf("the density put back", "the density read back")),
+            Triple("settings put system accelerometer_rotation 1", V07Fail.PRINTS_AN_ERROR, listOf("auto-rotate put back", "auto-rotate read back")),
+            Triple("settings put system user_rotation 0", V07Fail.PRINTS_AN_ERROR, listOf("the user rotation put back", "the user rotation read back")),
+            Triple("wm size", V07Fail.PRINTS_AN_ERROR, listOf("the size read back")),
+            Triple("wm density", V07Fail.PRINTS_AN_ERROR, listOf("the density read back")),
+            Triple("settings get system accelerometer_rotation", V07Fail.PRINTS_AN_ERROR, listOf("auto-rotate read back")),
+            Triple("settings get system user_rotation", V07Fail.PRINTS_AN_ERROR, listOf("the user rotation read back")),
+        )
+        for ((failOn, how, steps) in quiet) {
+            val d = V07FakeDevice(failOn, how)
+            val failures = v07PutBack(d, found)
+            assertEquals("$failOn $how: every restore still tried, in order", restores, restoresIn(d.calls))
+            assertEquals("$failOn $how: the failures kept, each named by its step", steps, failures.map { it.message!!.substringBefore(":") })
+        }
+        // The home key returning false, kept beside the test's own failure.
+        val homeFalse = v07PutBack(V07FakeDevice("home", V07Fail.RETURNS_FALSE), found)
+        assertEquals(listOf("the home screen: pressHome() returned false"), homeFalse.map { it.message })
+        val ownAndHome = AssertionError("the test's own failure")
+        v07ThrowAfterCleanup(ownAndHome, homeFalse)
+        assertEquals("the home key's failure added to the test's own", homeFalse, ownAndHome.suppressed.toList())
+        // The checked replies on their own: a write's empty reply and
+        // "Deleted 1 rows" pass, anything else fails; a read's error fails.
+        v07Write({ "" }, "wm size reset")
+        v07Write({ "Deleted 1 rows" }, "settings delete system user_rotation")
+        for ((reply, command) in listOf(
+            "Error: bad size" to "wm size reset", "" to "settings delete system user_rotation",
+            "java.lang.SecurityException" to "settings put system user_rotation 0",
+        )) {
+            val thrown = runCatching { v07Write({ reply }, command) }.exceptionOrNull()
+            assertTrue("$command replying \"$reply\" fails", thrown is AssertionError)
+        }
+        assertEquals(null, v07Override({ "Physical size: 1080x2424" }, "size"))
+        assertEquals("320x640", v07Override({ "Physical size: 1080x2424\nOverride size: 320x640" }, "size"))
+        assertTrue("an error in place of wm's reply fails", runCatching { v07Override({ "Error: no display" }, "size") }.isFailure)
+        assertEquals(null, v07Setting({ "null" }, "user_rotation"))
+        assertEquals("0", v07Setting({ "0" }, "user_rotation"))
+        assertTrue("an error in place of the setting fails", runCatching { v07Setting({ "Error: no such setting" }, "user_rotation") }.isFailure)
 
         // How the failures are thrown.
         val failures = v07PutBack(V07FakeDevice("wm size reset"), found)

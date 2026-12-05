@@ -314,7 +314,15 @@ raw files.
   stays the one thrown (`v07ThrowAfterCleanup`). Its control runs the
   real `v07PutBack` on a made-up device whose shell fails on each
   operation in turn, and shows every other restore still runs, in order,
-  with each failure kept and named. iOS already put the orientation back in its own teardown block
+  with each failure kept and named. Failures reported by a return value
+  or a reply rather than by throwing are checked too, in the set-up and
+  the clean-up: `pressHome()` must return true; `wm size`, `wm density`,
+  `settings put` and `input keyevent` must reply nothing, and
+  `settings delete` "Deleted N rows"; a `wm` read must carry its
+  "Physical" line and a setting read one word, so an error printed in
+  their place fails instead of reading as "no override" or a value. The
+  control covers the home key returning false (kept beside the test's
+  own failure) and each write and read printing an error. iOS already put the orientation back in its own teardown block
   and VoiceOver in another, each run whatever else failed, and the web
   VoiceOver fixture already tries its stop and its restore apart, with
   controls. The web VoiceOver end witness accepted the stop before the
