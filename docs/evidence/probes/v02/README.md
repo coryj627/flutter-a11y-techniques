@@ -134,7 +134,8 @@ The figures are in the spec, section 7, and in FL-520 to FL-523.
   drawn: neither local run had to wait for a frame, and the same tests
   without the witness passed locally at 320 by 640 as well). The 320 by
   640 file is from 2026-12-05, with the app closed before each change of
-  the contrast level and its negative control (20 tests, all passed).
+  the contrast level and its negative control, and the clean-up's
+  fault-injection controls (23 tests, all passed).
 - `android_ci_black_frames.txt`: why CI's emulator read the page #000000
   for 15 s and more in V02's Android tests (runs 47232383681 to
   47498989319): each time after a change of the contrast level with the
