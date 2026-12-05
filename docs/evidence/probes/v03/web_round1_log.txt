@@ -1,0 +1,240 @@
+npm notice run npx
+npm notice run 'playwright' test -c v03_probe.config.js
+
+Running 6 tests using 1 worker
+
+V03PROBE web chromium light p0: V03 p0 platform=light theme=light cupertino=light
+V03PROBE web chromium dark p0: V03 p0 platform=dark theme=dark cupertino=dark
+V03PROBE web chromium light a1: V03 a1 platform=light theme=light cupertino=lightBody text
+V03PROBE web chromium dark a1: V03 a1 platform=dark theme=dark cupertino=darkBody text
+V03PROBE web chromium live a1 before: V03 a1 platform=light theme=light cupertino=lightBody text
+V03PROBE web chromium live a1 after dark: V03 a1 platform=dark theme=dark cupertino=darkBody text
+V03PROBE web chromium live a1 back to light: V03 a1 platform=light theme=light cupertino=lightBody text
+V03PROBE web chromium light a2: V03 a2 platform=light theme=light cupertino=lightHard black
+V03PROBE web chromium dark a2: V03 a2 platform=dark theme=dark cupertino=darkHard black
+V03PROBE web chromium live a2 before: V03 a2 platform=light theme=light cupertino=lightHard black
+V03PROBE web chromium live a2 after dark: V03 a2 platform=dark theme=dark cupertino=darkHard black
+V03PROBE web chromium live a2 back to light: V03 a2 platform=light theme=light cupertino=lightHard black
+V03PROBE web chromium light a3: V03 a3 platform=light theme=light cupertino=lightHard white
+V03PROBE web chromium dark a3: V03 a3 platform=dark theme=dark cupertino=darkHard white
+V03PROBE web chromium light a4: V03 a4 platform=light theme=light cupertino=lightBy platform
+V03PROBE web chromium dark a4: V03 a4 platform=dark theme=dark cupertino=darkBy platform
+V03PROBE web chromium live a4 before: V03 a4 platform=light theme=light cupertino=lightBy platform
+V03PROBE web chromium live a4 after dark: V03 a4 platform=dark theme=dark cupertino=darkBy platform
+V03PROBE web chromium live a4 back to light: V03 a4 platform=light theme=light cupertino=lightBy platform
+V03PROBE web chromium light a5: V03 a5 platform=light theme=light cupertino=lightRead once
+V03PROBE web chromium dark a5: V03 a5 platform=dark theme=dark cupertino=darkRead once
+V03PROBE web chromium live a5 before: V03 a5 platform=light theme=light cupertino=lightRead once
+V03PROBE web chromium live a5 after dark: V03 a5 platform=dark theme=dark cupertino=darkRead once
+V03PROBE web chromium live a5 back to light: V03 a5 platform=light theme=light cupertino=lightRead once
+V03PROBE web chromium light a6: V03 a6 platform=light theme=light cupertino=lightScheme role
+V03PROBE web chromium dark a6: V03 a6 platform=dark theme=dark cupertino=darkScheme role
+V03PROBE web chromium live a6 before: V03 a6 platform=light theme=light cupertino=lightScheme role
+V03PROBE web chromium live a6 after dark: V03 a6 platform=dark theme=dark cupertino=darkScheme role
+V03PROBE web chromium live a6 back to light: V03 a6 platform=light theme=light cupertino=lightScheme role
+V03PROBE web chromium light b1: V03 b1 platform=light theme=light cupertino=lightShare
+V03PROBE web chromium dark b1: V03 b1 platform=dark theme=dark cupertino=darkShare
+V03PROBE web chromium live b1 before: V03 b1 platform=light theme=light cupertino=lightShare
+V03PROBE web chromium live b1 after dark: V03 b1 platform=dark theme=dark cupertino=darkShare
+V03PROBE web chromium live b1 back to light: V03 b1 platform=light theme=light cupertino=lightShare
+V03PROBE web chromium light b2: V03 b2 platform=light theme=light cupertino=lightShare
+V03PROBE web chromium dark b2: V03 b2 platform=dark theme=dark cupertino=darkShare
+V03PROBE web chromium light b3: V03 b3 platform=light theme=light cupertino=lightUpload
+V03PROBE web chromium dark b3: V03 b3 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web chromium live b3 before: V03 b3 platform=light theme=light cupertino=lightUpload
+V03PROBE web chromium live b3 after dark: V03 b3 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web chromium live b3 back to light: V03 b3 platform=light theme=light cupertino=lightUpload
+V03PROBE web chromium light b4: V03 b4 platform=light theme=light cupertino=lightUpload
+V03PROBE web chromium dark b4: V03 b4 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web chromium live b4 before: V03 b4 platform=light theme=light cupertino=lightUpload
+V03PROBE web chromium live b4 after dark: V03 b4 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web chromium live b4 back to light: V03 b4 platform=light theme=light cupertino=lightUpload
+V03PROBE web chromium light b5: V03 b5 platform=light theme=light cupertino=light
+V03PROBE web chromium dark b5: V03 b5 platform=dark theme=dark cupertino=dark
+V03PROBE web chromium light c1: V03 c1 platform=light theme=light cupertino=lightUnresolved
+V03PROBE web chromium dark c1: V03 c1 platform=dark theme=dark cupertino=darkUnresolved
+V03PROBE web chromium live c1 before: V03 c1 platform=light theme=light cupertino=lightUnresolved
+V03PROBE web chromium live c1 after dark: V03 c1 platform=dark theme=dark cupertino=darkUnresolved
+V03PROBE web chromium live c1 back to light: V03 c1 platform=light theme=light cupertino=lightUnresolved
+V03PROBE web chromium light c2: V03 c2 platform=light theme=light cupertino=lightResolved
+V03PROBE web chromium dark c2: V03 c2 platform=dark theme=dark cupertino=darkResolved
+V03PROBE web chromium live c2 before: V03 c2 platform=light theme=light cupertino=lightResolved
+V03PROBE web chromium live c2 after dark: V03 c2 platform=dark theme=dark cupertino=darkResolved
+V03PROBE web chromium live c2 back to light: V03 c2 platform=light theme=light cupertino=lightResolved
+V03PROBE web chromium light c3: V03 c3 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web chromium dark c3: V03 c3 platform=dark theme=dark cupertino=darkWi-Fi
+V03PROBE web chromium live c3 before: V03 c3 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web chromium live c3 after dark: V03 c3 platform=dark theme=dark cupertino=darkWi-Fi
+V03PROBE web chromium live c3 back to light: V03 c3 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web chromium light c4: V03 c4 platform=light theme=light cupertino=lightTheme style
+V03PROBE web chromium dark c4: V03 c4 platform=dark theme=dark cupertino=darkTheme style
+V03PROBE web chromium light c5: V03 c5 platform=light theme=light cupertino=lightEdit
+V03PROBE web chromium dark c5: V03 c5 platform=dark theme=dark cupertino=darkEdit
+V03PROBE web chromium light c6: V03 c6 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web chromium dark c6: V03 c6 platform=dark theme=dark cupertino=lightWi-Fi
+V03PROBE web chromium light c7: V03 c7 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web chromium dark c7: V03 c7 platform=dark theme=dark cupertino=darkWi-Fi
+V03PROBE web chromium light c8: V03 c8 platform=light theme=light cupertino=lightOn system background
+V03PROBE web chromium dark c8: V03 c8 platform=dark theme=dark cupertino=darkOn system background
+V03PROBE web chromium light c9: V03 c9 platform=light theme=light cupertino=lightUnresolved background
+V03PROBE web chromium dark c9: V03 c9 platform=dark theme=dark cupertino=darkUnresolved background
+V03PROBE web chromium light n1: V03 n1 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium dark n1: V03 n1 platform=dark theme=light cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n1 before: V03 n1 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium live n1 after dark: V03 n1 platform=dark theme=light cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n1 back to light: V03 n1 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium light n2: V03 n2 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium dark n2: V03 n2 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n2 before: V03 n2 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium live n2 after dark: V03 n2 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n2 back to light: V03 n2 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium light n3: V03 n3 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium dark n3: V03 n3 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n3 before: V03 n3 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium live n3 after dark: V03 n3 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n3 back to light: V03 n3 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium light n4: V03 n4 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium dark n4: V03 n4 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium light n5: V03 n5 platform=light theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium dark n5: V03 n5 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n5 before: V03 n5 platform=light theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n5 after dark: V03 n5 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium live n5 back to light: V03 n5 platform=light theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium light n6: V03 n6 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium dark n6: V03 n6 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web chromium light n7: V03 n7 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web chromium dark n7: V03 n7 platform=dark theme=light cupertino=darkPanel textGoWi-Fi
+  ✓  1 [chromium] › v03_probe.spec.js:36:1 › screenshots (2.7m)
+V03PROBE web chromium light before the app (bootstrap withheld): {"matches":false,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques"]}
+V03PROBE web chromium light with the app: {"matches":false,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"host":{"tag":"FLUTTER-VIEW","colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques","generator=Flutter","viewport=width=device-width, initial-scale=1.0, maximum-scale=5.0"]}
+V03PROBE web chromium dark before the app (bootstrap withheld): {"matches":true,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques"]}
+V03PROBE web chromium dark with the app: {"matches":true,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"host":{"tag":"FLUTTER-VIEW","colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques","generator=Flutter","viewport=width=device-width, initial-scale=1.0, maximum-scale=5.0"]}
+  ✓  2 [chromium] › v03_probe.spec.js:63:1 › the page itself (5.2s)
+V03PROBE web tree light b1: button:"Share"
+V03PROBE web tree dark b1: button:"Share"
+V03PROBE web tree light b2: button:"Share"
+V03PROBE web tree dark b2: button:"Share"
+V03PROBE web tree light b3: button:"Upload"
+V03PROBE web tree dark b3: button:"Upload"
+V03PROBE web tree light b4: button:"Upload"
+V03PROBE web tree dark b4: button:"Upload"
+V03PROBE web tree light c1: 
+V03PROBE web tree dark c1: 
+V03PROBE web tree light c3: 
+V03PROBE web tree dark c3: 
+V03PROBE web tree light n1: button:"Go"
+V03PROBE web tree dark n1: button:"Go"
+V03PROBE web tree light n3: button:"Go"
+V03PROBE web tree dark n3: button:"Go"
+  ✓  3 [chromium] › v03_probe.spec.js:107:1 › accessibility tree of the icon and panel fixtures (26.8s)
+V03PROBE web webkit light p0: V03 p0 platform=light theme=light cupertino=light
+V03PROBE web webkit dark p0: V03 p0 platform=dark theme=dark cupertino=dark
+V03PROBE web webkit light a1: V03 a1 platform=light theme=light cupertino=lightBody text
+V03PROBE web webkit dark a1: V03 a1 platform=dark theme=dark cupertino=darkBody text
+V03PROBE web webkit live a1 before: V03 a1 platform=light theme=light cupertino=lightBody text
+V03PROBE web webkit live a1 after dark: V03 a1 platform=dark theme=dark cupertino=darkBody text
+V03PROBE web webkit live a1 back to light: V03 a1 platform=light theme=light cupertino=lightBody text
+V03PROBE web webkit light a2: V03 a2 platform=light theme=light cupertino=lightHard black
+V03PROBE web webkit dark a2: V03 a2 platform=dark theme=dark cupertino=darkHard black
+V03PROBE web webkit live a2 before: V03 a2 platform=light theme=light cupertino=lightHard black
+V03PROBE web webkit live a2 after dark: V03 a2 platform=dark theme=dark cupertino=darkHard black
+V03PROBE web webkit live a2 back to light: V03 a2 platform=light theme=light cupertino=lightHard black
+V03PROBE web webkit light a3: V03 a3 platform=light theme=light cupertino=lightHard white
+V03PROBE web webkit dark a3: V03 a3 platform=dark theme=dark cupertino=darkHard white
+V03PROBE web webkit light a4: V03 a4 platform=light theme=light cupertino=lightBy platform
+V03PROBE web webkit dark a4: V03 a4 platform=dark theme=dark cupertino=darkBy platform
+V03PROBE web webkit live a4 before: V03 a4 platform=light theme=light cupertino=lightBy platform
+V03PROBE web webkit live a4 after dark: V03 a4 platform=dark theme=dark cupertino=darkBy platform
+V03PROBE web webkit live a4 back to light: V03 a4 platform=light theme=light cupertino=lightBy platform
+V03PROBE web webkit light a5: V03 a5 platform=light theme=light cupertino=lightRead once
+V03PROBE web webkit dark a5: V03 a5 platform=dark theme=dark cupertino=darkRead once
+V03PROBE web webkit live a5 before: V03 a5 platform=light theme=light cupertino=lightRead once
+V03PROBE web webkit live a5 after dark: V03 a5 platform=dark theme=dark cupertino=darkRead once
+V03PROBE web webkit live a5 back to light: V03 a5 platform=light theme=light cupertino=lightRead once
+V03PROBE web webkit light a6: V03 a6 platform=light theme=light cupertino=lightScheme role
+V03PROBE web webkit dark a6: V03 a6 platform=dark theme=dark cupertino=darkScheme role
+V03PROBE web webkit live a6 before: V03 a6 platform=light theme=light cupertino=lightScheme role
+V03PROBE web webkit live a6 after dark: V03 a6 platform=dark theme=dark cupertino=darkScheme role
+V03PROBE web webkit live a6 back to light: V03 a6 platform=light theme=light cupertino=lightScheme role
+V03PROBE web webkit light b1: V03 b1 platform=light theme=light cupertino=lightShare
+V03PROBE web webkit dark b1: V03 b1 platform=dark theme=dark cupertino=darkShare
+V03PROBE web webkit live b1 before: V03 b1 platform=light theme=light cupertino=lightShare
+V03PROBE web webkit live b1 after dark: V03 b1 platform=dark theme=dark cupertino=darkShare
+V03PROBE web webkit live b1 back to light: V03 b1 platform=light theme=light cupertino=lightShare
+V03PROBE web webkit light b2: V03 b2 platform=light theme=light cupertino=lightShare
+V03PROBE web webkit dark b2: V03 b2 platform=dark theme=dark cupertino=darkShare
+V03PROBE web webkit light b3: V03 b3 platform=light theme=light cupertino=lightUpload
+V03PROBE web webkit dark b3: V03 b3 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web webkit live b3 before: V03 b3 platform=light theme=light cupertino=lightUpload
+V03PROBE web webkit live b3 after dark: V03 b3 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web webkit live b3 back to light: V03 b3 platform=light theme=light cupertino=lightUpload
+V03PROBE web webkit light b4: V03 b4 platform=light theme=light cupertino=lightUpload
+V03PROBE web webkit dark b4: V03 b4 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web webkit live b4 before: V03 b4 platform=light theme=light cupertino=lightUpload
+V03PROBE web webkit live b4 after dark: V03 b4 platform=dark theme=dark cupertino=darkUpload
+V03PROBE web webkit live b4 back to light: V03 b4 platform=light theme=light cupertino=lightUpload
+V03PROBE web webkit light b5: V03 b5 platform=light theme=light cupertino=light
+V03PROBE web webkit dark b5: V03 b5 platform=dark theme=dark cupertino=dark
+V03PROBE web webkit light c1: V03 c1 platform=light theme=light cupertino=lightUnresolved
+V03PROBE web webkit dark c1: V03 c1 platform=dark theme=dark cupertino=darkUnresolved
+V03PROBE web webkit live c1 before: V03 c1 platform=light theme=light cupertino=lightUnresolved
+V03PROBE web webkit live c1 after dark: V03 c1 platform=dark theme=dark cupertino=darkUnresolved
+V03PROBE web webkit live c1 back to light: V03 c1 platform=light theme=light cupertino=lightUnresolved
+V03PROBE web webkit light c2: V03 c2 platform=light theme=light cupertino=lightResolved
+V03PROBE web webkit dark c2: V03 c2 platform=dark theme=dark cupertino=darkResolved
+V03PROBE web webkit live c2 before: V03 c2 platform=light theme=light cupertino=lightResolved
+V03PROBE web webkit live c2 after dark: V03 c2 platform=dark theme=dark cupertino=darkResolved
+V03PROBE web webkit live c2 back to light: V03 c2 platform=light theme=light cupertino=lightResolved
+V03PROBE web webkit light c3: V03 c3 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web webkit dark c3: V03 c3 platform=dark theme=dark cupertino=darkWi-Fi
+V03PROBE web webkit live c3 before: V03 c3 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web webkit live c3 after dark: V03 c3 platform=dark theme=dark cupertino=darkWi-Fi
+V03PROBE web webkit live c3 back to light: V03 c3 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web webkit light c4: V03 c4 platform=light theme=light cupertino=lightTheme style
+V03PROBE web webkit dark c4: V03 c4 platform=dark theme=dark cupertino=darkTheme style
+V03PROBE web webkit light c5: V03 c5 platform=light theme=light cupertino=lightEdit
+V03PROBE web webkit dark c5: V03 c5 platform=dark theme=dark cupertino=darkEdit
+V03PROBE web webkit light c6: V03 c6 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web webkit dark c6: V03 c6 platform=dark theme=dark cupertino=lightWi-Fi
+V03PROBE web webkit light c7: V03 c7 platform=light theme=light cupertino=lightWi-Fi
+V03PROBE web webkit dark c7: V03 c7 platform=dark theme=dark cupertino=darkWi-Fi
+V03PROBE web webkit light c8: V03 c8 platform=light theme=light cupertino=lightOn system background
+V03PROBE web webkit dark c8: V03 c8 platform=dark theme=dark cupertino=darkOn system background
+V03PROBE web webkit light c9: V03 c9 platform=light theme=light cupertino=lightUnresolved background
+V03PROBE web webkit dark c9: V03 c9 platform=dark theme=dark cupertino=darkUnresolved background
+V03PROBE web webkit light n1: V03 n1 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit dark n1: V03 n1 platform=dark theme=light cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n1 before: V03 n1 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit live n1 after dark: V03 n1 platform=dark theme=light cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n1 back to light: V03 n1 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit light n2: V03 n2 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit dark n2: V03 n2 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n2 before: V03 n2 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit live n2 after dark: V03 n2 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n2 back to light: V03 n2 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit light n3: V03 n3 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit dark n3: V03 n3 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n3 before: V03 n3 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit live n3 after dark: V03 n3 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n3 back to light: V03 n3 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit light n4: V03 n4 platform=light theme=dark cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit dark n4: V03 n4 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit light n5: V03 n5 platform=light theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit dark n5: V03 n5 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n5 before: V03 n5 platform=light theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n5 after dark: V03 n5 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit live n5 back to light: V03 n5 platform=light theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit light n6: V03 n6 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit dark n6: V03 n6 platform=dark theme=dark cupertino=darkPanel textGoWi-Fi
+V03PROBE web webkit light n7: V03 n7 platform=light theme=light cupertino=lightPanel textGoWi-Fi
+V03PROBE web webkit dark n7: V03 n7 platform=dark theme=light cupertino=darkPanel textGoWi-Fi
+  ✓  4 [webkit] › v03_probe.spec.js:36:1 › screenshots (2.8m)
+V03PROBE web webkit light before the app (bootstrap withheld): {"matches":false,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques"]}
+V03PROBE web webkit light with the app: {"matches":false,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"host":{"tag":"FLUTTER-VIEW","colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques","generator=Flutter","viewport=width=device-width, initial-scale=1.0, maximum-scale=5.0"]}
+V03PROBE web webkit dark before the app (bootstrap withheld): {"matches":true,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)","color":"rgb(0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques"]}
+V03PROBE web webkit dark with the app: {"matches":true,"html":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"body":{"colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"host":{"tag":"FLUTTER-VIEW","colorScheme":"normal","background":"rgba(0, 0, 0, 0)"},"metas":["UTF-8=","X-UA-Compatible=IE=Edge","description=Live good and bad examples of accessible Flutter techniques.","mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black","apple-mobile-web-app-title=Flutter A11Y Techniques","generator=Flutter","viewport=width=device-width, initial-scale=1.0, maximum-scale=5.0"]}
+  ✓  5 [webkit] › v03_probe.spec.js:63:1 › the page itself (5.4s)
+  -  6 [webkit] › v03_probe.spec.js:107:1 › accessibility tree of the icon and panel fixtures
+
+  1 skipped
+  5 passed (6.2m)

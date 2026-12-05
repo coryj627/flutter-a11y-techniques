@@ -104,11 +104,12 @@ example is added without a decision.
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V02 High contrast preference](#v02-high-contrast-preference) | 2 | 0 | 1 | 1 |
+| [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
 | [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 158 | 51 | 14 | 93 |
+| All | 162 | 51 | 14 | 97 |
 
 ## C01 Button
 
@@ -569,6 +570,20 @@ principal's decision of 2026-12-03; the spec, section 5).
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | A `Theme` round the form whose data is chosen by `MediaQuery.highContrastOf`: a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` when the platform asks for more contrast, the app's theme otherwise | `MaterialApp(highContrastTheme:, highContrastDarkTheme:)`, which chooses the theme for a whole app; the catalog's `MaterialApp` is shared and sets neither | none | R1, R2, R3, R4, R5: iOS Increase Contrast, `MediaQueryData.highContrast`, Understanding 1.4.3, Understanding 1.4.6 | borderline: Only documented parameters are used (`MediaQuery.highContrastOf`, whose flag "expects the application to adjust its color palette", `Theme`, `ColorScheme.fromSeed(contrastLevel:)`), and nothing behaves differently; but the choice of theme is what `MaterialApp.highContrastTheme` does for a whole app, made by hand round one example because the shared app has no high-contrast theme. |
 | `good-cupertino` | Nothing: one `CupertinoDynamicColor.withBrightnessAndContrast` for the field's placeholder and edge, through `placeholderStyle` and `decoration`, which Cupertino resolves against the context | `CupertinoDynamicColor`, `CupertinoTextField` | none | R1, R2, R3, R5: iOS Increase Contrast, `CupertinoDynamicColor.highContrastColor`, Understanding 1.4.3, Understanding 1.4.6 | not custom |
+
+## V03 Dark and light themes
+
+Nothing flagged. Each example's colours come from the theme through the
+framework's documented parameters, or are resolved with the documented
+method; nothing is built, and the widgets keep their own role and
+behaviour.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: two `Text`s, one at the text theme's default and one in `ColorScheme.onSurfaceVariant`, under the app's `MaterialApp(theme:, darkTheme:)` | `Text`, `MaterialApp.darkTheme` | none | R1, R2, R3: Android View Dark Theme, Android Compose Dark and Light Themes, iOS Dark Mode | not custom |
+| `good-cupertino` | Nothing: a `CupertinoListTile`, and a `Text` in `CupertinoColors.label.resolveFrom(context)` | `CupertinoListTile`, `CupertinoDynamicColor.resolveFrom` | none | R1, R2, R4: iOS Dark Mode | not custom |
+| `good-tinted-image` | Nothing: `Image.memory(color:, colorBlendMode: BlendMode.srcIn)` with the scheme's `onSurface` | `Image.color` | none | R2, R5: iOS Dark Mode, Understanding 1.4.11 | not custom |
+| `good-section-theme` | Nothing: a `Theme` whose `ThemeData` takes its `brightness` from `Theme.brightnessOf(context)` | `Theme`, `ThemeData.brightness` | A section's theme of another brightness does not reach its Cupertino widgets ([FL-530](flutter-limitations.md#fl-530)), avoided by keeping the app's brightness | R1, R2, R6: Android View Dark Theme, Flutter's `Theme` documentation | not custom |
 
 ## V09 Reduced motion and animation control
 

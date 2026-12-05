@@ -39,8 +39,11 @@
 //   equally common, the first met, columns left to right and each column
 //   top to bottom, as in the widget tests.
 // - A focused field draws a blinking cursor; each screenshot of a field is
-//   taken when the cursor is not drawn in it (caretFree), trying for at
-//   most 20 s (CARET_BUDGET), at uneven intervals.
+//   taken when the cursor is not drawn in it (caretFree): at once, or else
+//   with the time Flutter draws its frames at held and moved on 150 ms at
+//   a time (frameTime), a frame and a screenshot after each step, until a
+//   frame has the cursor off (shotWithoutCaret), for at most 3 s of the
+//   frames' time and 20 s of real time (CARET_BUDGET).
 // - The checkbox and the radio buttons have no element of their own (each
 //   is merged into its tile), so each is found as the shape drawn in the
 //   tile's control part (inkBox again), and the edge measure walks from 4
@@ -420,40 +423,139 @@ function caretFree(s, region) {
   return true;
 }
 
-/**
- * The time shotWithoutCaret waits for a screenshot with no text cursor.
- * Flutter blinks the cursor 500 ms on and 500 ms off. On this Mac the
- * first or second screenshot is free of it; on CI's Linux runner, with
- * software drawing, a screenshot takes about four times as long, and on
- * 2026-12-04 (run 47370349328) 30 tries a fixed 100 ms apart all found the
- * cursor drawn in good-cupertino's field.
- */
+/** The real time shotWithoutCaret takes, at most, to find a screenshot with no text cursor drawn. */
 const CARET_BUDGET = 20_000;
 /**
- * The waits between tries, uneven so that the tries do not keep one phase
- * of the blink: with a screenshot taking a whole blink less a wait, a fixed
- * wait would land on the cursor drawn every time.
+ * The steps of the frames' time, in ms, and how many: shotWithoutCaret
+ * moves the time the app's frames are drawn at on by CARET_STEP and takes a
+ * screenshot, up to CARET_STEPS times (3 s of the frames' time).
+ *
+ * Why: Cupertino's cursor fades (CupertinoTextField's cursorOpacityAnimates)
+ * and is wholly off for only 0.65 s to 0.8875 s of each second of an
+ * animation whose time is the frames' own, started again on a frame each
+ * cycle (widgets/editable_text.dart). On CI's Linux runner, with software
+ * drawing, a cursor stayed drawn for 20 s and 40 screenshots (run
+ * 47520068298), and here, with every frame slowed to 260 or 300 ms, the
+ * same: the frames drawn are the same few moments of each cycle, and the
+ * wholly-off ones can be none of them, so no wait between screenshots finds
+ * one (docs/evidence/probes/v01/web_caret.txt). A text measured with the
+ * cursor drawn over it, or with the cursor's pixels left out, would be
+ * measured in part; so the frames' time is moved instead. Flutter's web
+ * engine takes a frame's time from the time the browser hands its
+ * requestAnimationFrame callback (lib/_engine/engine/frame_service.dart),
+ * and asks window.requestAnimationFrame for each frame; frameTime, installed
+ * by openIn, hands it the browser's time, or, while shotWithoutCaret holds
+ * it, a held time moved on 150 ms a step, the app's frames waiting between
+ * steps (so the page is idle for each screenshot, and draws one frame a
+ * step). Each step's frame is drawn at a moment of the cycle 150 ms on,
+ * less than the 237 ms the cursor is wholly off, so a frame with it off is
+ * drawn and screenshotted within one cycle, however long the runner takes
+ * to draw it. The frames are still the browser's, and the page's timers
+ * run in real time: Material's cursor (on and off every 500 ms on a timer)
+ * goes off as it always does, drawn at the next step. Playwright's
+ * page.clock was tried first and dropped: its timer-driven frames made a
+ * screenshot under software drawing take 26 s (the record).
  */
-const CARET_WAITS = [100, 330, 170, 410, 240];
+const CARET_STEP = 150;
+const CARET_STEPS = 20;
+/** The real time, in ms, a step waits for the app's frame at the new time. */
+const CARET_FRAME_WAIT = 2000;
+
+/** The pages frameTime has run on. */
+const timed = new WeakSet();
 
 /**
- * A screenshot with no cursor drawn in any of `regions` (caretFree),
- * trying for at most `budget` ms. A screenshot with the cursor drawn is
- * never returned: when the time is up it fails, giving the tries made.
+ * From every load of the page on, window.requestAnimationFrame hands its
+ * callbacks the browser's frame time plus an offset (0 until a time is
+ * held), never less than the time last handed on. While a time is held
+ * (window.__v01Frame.held), a callback waits, from browser frame to browser
+ * frame, until a step lets frames through (due), and is handed the held
+ * time.
  */
-async function shotWithoutCaret(page, regions, budget = CARET_BUDGET) {
+async function frameTime(page) {
+  if (timed.has(page)) return;
+  timed.add(page);
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    const f = { raf, offset: 0, held: null, due: false, real: null, given: null };
+    window.__v01Frame = f;
+    window.requestAnimationFrame = (callback) => {
+      const run = (t) => {
+        f.real = t;
+        if (f.held !== null && !f.due) return raf(run);
+        const v = Math.max(f.held ?? t + f.offset, f.given ?? -Infinity);
+        f.given = v;
+        return callback(v);
+      };
+      return raf(run);
+    };
+  });
+}
+
+/**
+ * Holds the frames' time at the time last handed on, moved on `step` ms,
+ * lets the app's frames through until one has been handed that time (at
+ * most `wait` ms), holds them again, and waits one more frame of the
+ * browser's. True if the frame came.
+ */
+const stepFrames = (page, step, wait = CARET_FRAME_WAIT) => page.evaluate(async ({ step, wait }) => {
+  const f = window.__v01Frame;
+  f.held = (f.held ?? f.given) + step;
+  f.due = true;
+  const end = performance.now() + wait;
+  const next = () => new Promise((r) => f.raf(r));
+  try {
+    while (f.given !== f.held && performance.now() < end) await next();
+  } finally {
+    f.due = false;
+  }
+  const came = f.given === f.held;
+  await next();
+  return came;
+}, { step, wait });
+
+/** Lets the frames' time run again from the held time, at the browser's pace. */
+const releaseFrames = (page) => page.evaluate(() => {
+  const f = window.__v01Frame;
+  if (f.held === null) return;
+  if (f.real !== null) f.offset = f.held - f.real;
+  f.held = null;
+  f.due = false;
+});
+
+/**
+ * A screenshot with no cursor drawn in any of `regions` (caretFree). The
+ * first screenshot, if free of a cursor, is returned. If not, the frames'
+ * time (frameTime) is held and moved on CARET_STEP ms at a time, a
+ * screenshot after each step's frame, until one has no cursor drawn, for at
+ * most CARET_STEPS steps or `budget` ms of real time; then the frames' time
+ * runs on again from where it was held. A screenshot with the cursor drawn
+ * is never returned: when the steps or the time run out it fails, giving
+ * both. `take` takes the screenshot (shot; made-up pictures in the
+ * regressions).
+ */
+async function shotWithoutCaret(page, regions, budget = CARET_BUDGET, take = () => shot(page)) {
   const start = Date.now();
-  for (let i = 0; ; i++) {
-    const s = await shot(page);
-    if (regions.every((r) => caretFree(s, r))) {
-      // Logged when the cursor was seen more than twice, so a slow runner's
-      // waits are on record.
-      if (i >= 2) console.log(`V01 web cursor: ${i + 1} screenshots, ${Date.now() - start} ms`);
-      return s;
+  const free = (s) => regions.every((r) => caretFree(s, r));
+  let s = await take();
+  if (free(s)) return s;
+  if (!timed.has(page)) throw new Error('a text cursor is drawn, and the page\'s frame time cannot be moved (openIn installs frameTime)');
+  let late = 0;
+  try {
+    for (let i = 1; ; i++) {
+      if (!(await stepFrames(page, CARET_STEP))) late++;
+      s = await take();
+      if (free(s)) {
+        console.log(`V01 web cursor: off after ${i} steps of ${CARET_STEP} ms of the frames' time, ${Date.now() - start} ms${late ? `, ${late} with no frame within ${CARET_FRAME_WAIT} ms` : ''}`);
+        return s;
+      }
+      const spent = Date.now() - start;
+      if (i >= CARET_STEPS || spent >= budget) {
+        throw new Error(`a text cursor stayed drawn for ${spent} ms (${i + 1} screenshots, ${i} steps of ${CARET_STEP} ms of the frames' time${late ? `, ${late} with no frame within ${CARET_FRAME_WAIT} ms` : ''})`);
+      }
     }
-    const spent = Date.now() - start;
-    if (spent >= budget) throw new Error(`a text cursor stayed drawn for ${spent} ms (${i + 1} screenshots)`);
-    await page.waitForTimeout(CARET_WAITS[i % CARET_WAITS.length]);
+  } finally {
+    await releaseFrames(page);
   }
 }
 
@@ -640,11 +742,14 @@ async function atRest(page, slug, timeout = 3000) {
 /**
  * Reads the browser's colour scheme, sets it to `mode`, opens `slug`, and
  * checks that the media query matches, that the page is drawn in the
- * mode's colour, and that the example is at rest (atRest).
+ * mode's colour, and that the example is at rest (atRest). Before the
+ * page loads, frameTime is installed: the frames' time is the browser's
+ * until shotWithoutCaret holds and moves it.
  */
 async function openIn(page, slug, mode) {
   before.set(page, { scheme: await schemeOf(page), opened: false });
   await trackPointer(page);
+  await frameTime(page);
   await page.emulateMedia({ colorScheme: mode });
   await open(page, slug);
   before.get(page).opened = true;
@@ -777,16 +882,69 @@ test.describe('the measure', () => {
   // out the line and the cursor, the measure finds #767676 at 4.54:1, and
   // caretFree sees the cursor.
   // In the picture's own pixels, DPR to a logical pixel.
-  const picture = (withCaret) => {
+  // `under`, rectangles [l, t, r, b, colour] drawn before the cursor.
+  const picture = (withCaret, under = []) => {
     const w = 60 * DPR, h = 40 * DPR;
     const p = new Int32Array(w * h).fill(0xffffff);
     const fill = (l, t, r, b, c) => { for (let y = t; y < b; y++) for (let x = l; x < r; x++) p[y * w + x] = c; };
     fill(0, 15, 180, 18, 0x767680);
     fill(59, 44, 121, 73, 0xb0b0b0);
     fill(60, 45, 120, 72, 0x767676);
+    for (const u of under) fill(...u);
     if (withCaret) fill(48, 33, 54, 87, 0x515b92);
     return picturePixels(w, h, (x, y) => p[y * w + x]);
   };
+
+  // A defect under the cursor, or beside it, is measured, never hidden:
+  // the cursor witness (shotWithoutCaret, given made-up screenshots and a
+  // page whose frame time does nothing) returns only a screenshot with no cursor
+  // drawn, and the text measure on it finds #767676 over #AAAAAA, 1.96:1,
+  // under 4.5:1; the screenshots with the cursor drawn, on which the same
+  // measure would pass (the cursor's columns hold no text pixel, and the
+  // rest of the text is 4.54:1), are never returned, and with only those
+  // the witness fails. A defect drawn beside the cursor only with focus
+  // differs from the picture at rest, so the comparison as at rest finds it.
+  test('a contrast defect under the cursor or beside it fails, and the cursor witness never hands on a screenshot with the cursor drawn', async () => {
+    const region = { left: 2, top: 3, right: 58, bottom: 37 };
+    const box = { left: 40, top: 45, right: 120, bottom: 72 };
+    // The pale ground (39 rows, from the row the measure reads above the
+    // box to the one below, too short to be taken for a cursor) and the
+    // grey text, over the cursor's six columns (48 to 54), and over the
+    // three columns each side of them.
+    const defects = {
+      'under the cursor': [[48, 39, 54, 78, 0xaaaaaa], [48, 45, 54, 72, 0x767676]],
+      'beside the cursor': [[45, 39, 48, 78, 0xaaaaaa], [45, 45, 48, 72, 0x767676], [54, 39, 57, 78, 0xaaaaaa], [54, 45, 57, 72, 0x767676]],
+    };
+    const fakePage = () => {
+      const p = { evaluate: async () => true };
+      timed.add(p);
+      return p;
+    };
+    const witness = (pictures, budget = CARET_BUDGET) => {
+      let i = 0;
+      return shotWithoutCaret(fakePage(), [region], budget, async () => pictures[Math.min(i++, pictures.length - 1)]);
+    };
+    for (const [where, under] of Object.entries(defects)) {
+      const drawn = picture(true, under), off = picture(false, under);
+      expect(caretFree(drawn, region), where).toBe(false);
+      expect(caretFree(off, region), where).toBe(true);
+      const s = await witness([drawn, drawn, off]);
+      expect(s, `${where}: the screenshot with the cursor off`).toBe(off);
+      const m = textContrast(s, box);
+      expect(hex(m.colour), where).toBe('#767676');
+      expect(m.lowest, `${where}: ${m.text}`).toBeCloseTo(ratio(0x767676, 0xaaaaaa), 2);
+      expect(m.lowest, `${where}: ${m.text}`).toBeLessThan(TEXT.min);
+      await expect(witness([drawn]), `${where}: only screenshots with the cursor drawn`).rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(21 screenshots, 20 steps of 150 ms of the frames' time\)/);
+    }
+    // Drawn over the defect, the cursor hides it from the measure: why such
+    // a screenshot is never measured.
+    expect(textContrast(picture(true, defects['under the cursor']), box).lowest).toBeCloseTo(4.54, 2);
+    // A defect beside the cursor drawn only with focus: the capture differs
+    // from the one at rest, by the states test's own comparison (changedIn
+    // at its threshold, every pixel of the region counted), in each of the
+    // defect's pixels.
+    expect(changedIn(picture(false, defects['beside the cursor']), picture(false), [region])).toBe(6 * 39);
+  });
 
   test('on a made-up picture inkBox leaves out a line and a cursor, and the text measure gives the text\'s ratio', () => {
     const region = { left: 2, top: 3, right: 58, bottom: 37 };
@@ -2168,13 +2326,15 @@ test.describe('each state\'s witness fails where the state is absent', () => {
   // The cursor witness never takes a screenshot with a cursor drawn: a
   // region in which a line as tall as a cursor is always drawn (the
   // Material field's left edge) fails once the time is up, and the field's
-  // inside, with no focus and so no cursor, passes at once.
+  // inside, with no focus and so no cursor, passes at once. Nothing on the
+  // page at rest asks for a frame, so a step may wait its 2 s for none, and
+  // says so.
   test('a cursor that never goes fails the cursor witness when its time is up', async ({ page }) => {
     await openIn(page, 'good-material', 'light');
     const r = await rectOf(control(page, 'good-material', 'email'));
     const edgeStrip = { left: r.left - 2, top: r.top + 2, right: r.left + 3, bottom: r.bottom - 2 };
     expect(caretFree(await shot(page), edgeStrip), 'the edge is taken for a cursor').toBe(false);
-    await expect(shotWithoutCaret(page, [edgeStrip], 2000)).rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(\d+ screenshots\)/);
+    await expect(shotWithoutCaret(page, [edgeStrip], 2000)).rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(\d+ screenshots, \d+ steps of 150 ms of the frames' time(, \d+ with no frame within 2000 ms)?\)/);
     const inside = { left: r.left + 8, top: r.top + 8, right: r.right - 8, bottom: r.bottom - 8 };
     expect(caretFree(await shotWithoutCaret(page, [inside], 2000), inside)).toBe(true);
   });
