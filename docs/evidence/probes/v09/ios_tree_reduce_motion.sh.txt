@@ -1,0 +1,28 @@
+#!/bin/bash
+# Runs the V09 iOS tree test twice, Reduce Motion preset on then off, and
+# reads the setting back after each run. Run under tool/with_devices.py:
+#   python3 tool/with_devices.py --label "V09 iOS tree" -- bash <this file>
+set -u
+ROOT=$(git rev-parse --show-toplevel)
+SIM=$(xcrun simctl list devices booted | grep -o "iPhone 17 ([0-9A-F-]*)" | grep -o "[0-9A-F-]\{36\}")
+OUT=${OUT:-$ROOT/build/v09_ios_tree}; mkdir -p "$OUT"
+read_rm() { xcrun simctl spawn "$SIM" defaults read com.apple.Accessibility ReduceMotionEnabled 2>&1; }
+echo "found before anything: $(read_rm)"
+FOUND=$(read_rm)
+cd "$ROOT" && fvm flutter build ios --simulator --debug > "$OUT/ios_tree_build.log" 2>&1 || { echo "build failed"; exit 1; }
+for preset in true false; do
+  xcrun simctl spawn "$SIM" defaults write com.apple.Accessibility ReduceMotionEnabled -bool $preset
+  echo "preset $preset; reads $(read_rm)"
+  cd "$ROOT/ios" && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
+    -destination "platform=iOS Simulator,name=iPhone 17" \
+    -only-testing:RunnerUITests/V09ReducedMotionUITests/testEachExampleHasItsElements \
+    -derivedDataPath "$ROOT/build/ios_uitest" > "$OUT/ios_tree_$preset.log" 2>&1
+  echo "run with preset $preset exit $?"
+  grep -E "V09 switch|Test Case .*(passed|failed)|error:|TEST (SUCCEEDED|FAILED)|\*\* TEST" "$OUT/ios_tree_$preset.log"
+  echo "after run with preset $preset: $(read_rm)"
+done
+# Put back what was found.
+if [ "$FOUND" = "1" ]; then xcrun simctl spawn "$SIM" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true;
+elif [ "$FOUND" = "0" ]; then xcrun simctl spawn "$SIM" defaults write com.apple.Accessibility ReduceMotionEnabled -bool false;
+else xcrun simctl spawn "$SIM" defaults delete com.apple.Accessibility ReduceMotionEnabled; fi
+echo "restored to found ($FOUND): $(read_rm)"

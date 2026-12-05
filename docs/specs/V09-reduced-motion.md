@@ -37,8 +37,7 @@ any one second.
 | --- | --- | --- |
 | Applies | Limitation | Applies |
 
-These statuses are the engineer's proposal; the principal decides
-(section 5, "Decisions").
+The principal decided these statuses (section 5, "Decisions").
 
 - **Android, applies.** Remove animations, and the transition animation
   scale at 0 alone, set `disableAnimations` (V12; the probe). The good
@@ -166,11 +165,13 @@ uses a framework button.
 
 ### Decisions
 
-For the principal; the engineer's proposals:
+The principal's decisions, 2026-12-04, on the engineer's proposals:
 
 1. iOS is `PlatformStatus.limitation`, citing FL-025 (Dim Flashing Lights,
-   R6, extended there rather than given a new entry: the mechanism is the
-   same, a setting with no flag) and FL-502. Android and the web apply.
+   R6) and FL-502; Android and the web apply. The principal has reported
+   the iOS limitation to the owner. FL-025 is extended rather than given a
+   new entry (accepted): the mechanism is the same, a setting with no
+   flag.
 2. FL-590 (repeating animations ignore the request) and FL-591 (a
    status-driven loop runs at twenty times its rate) are new; FL-502 is
    extended with the measurement of framework animations on iOS.
@@ -180,6 +181,8 @@ For the principal; the engineer's proposals:
    first 64 characters, whether the service returns it whole or cut there
    (V06's rule): the good examples' line is 64 characters, the widgets
    layer's 68, and the first run heard the 68 whole (section 7).
+5. The three things below not built (a carousel, a Cupertino variant, a
+   drawn status-driven loop) are accepted as not built.
 
 ### Not built
 
@@ -251,10 +254,10 @@ Motion is judged from frames over time, never one sample.
 | L1 widget tests | The witness of the request, two-sided. Good, light and dark: the four guidelines. Every example at 200% text on 320 by 640: no overflow, no text past the screen or its line limit. Semantics after the "Example" heading: the region one node with its identifier and its words ("Delivery van", "Live: the match has started."), then the button with its name, a button, focusable, with a tap action; `bad-no-pause` its region only. 2.2.2: every example moves at the baseline; each button pauses (still for five seconds, "Play …") and plays (moving, "Pause …"), by tap and by Tab with Space and Enter; `bad-no-pause` has no button, switch, or icon button and moves after five seconds. The request: each flag alone and both, before the example opens and turned on and off while it is open: the four examples that follow it are still (the light shown whole) and named "Play …", and move again once it is gone; `bad-ignores-setting` moves and stays "Pause animation". `good-pause` under the request: Play moves it, and the choice holds when the request goes and when it comes back; Pause stops it. 2.3.1: `good-blink` declares 500 ms reversing and counts one flash in any second, light and dark; `bad-fast-flash` declares 125 ms and counts four; each light is 24 by 24, under the area threshold. The framework: FL-590 (a `RepeatingAnimationBuilder` and a `CircularProgressIndicator` move on with `disableAnimations`, while `paused` and `TickerMode(enabled: false)` are still), FL-591 (a status-driven loop of 500 ms ends 4 times in two seconds, over 40 with `disableAnimations`, 4 with `reduceMotion` alone), and a forward animation of 300 ms in one or two frames with `disableAnimations`, 18 or 19 with `reduceMotion` alone (FL-502) |
 | L3 web | Chromium only. The region by its identifier and its words; the button by role and name; `bad-no-pause` with no button. Every example moves with no preference; each button pauses and plays by click, and good-pause's by Tab, Space and Enter; `bad-no-pause` moves after 5.5 s. `prefers-reduced-motion: reduce` before the page loads: the four that follow it open still and "Play …", `bad-ignores-setting` moves; turned on while the page runs: `good-pause` stops, and moves again when it is turned back, `bad-ignores-setting` moves on; the user's choice holds under it. Each screen shows the title and lines the VoiceOver judge expects; the examples marked for "end of group" are those whose last element is inside a group; the VoiceOver judge's regressions (V06's, whole) |
 | L3 Android | Every test reads the three animation scales and night mode first, sets the baseline (1.0, "no") and checks it, and puts back and checks what it found, however it ends (`withV09Baseline`). Each example's region and button by identifier, with their words; every example moves at the baseline; each button pauses and plays; `bad-no-pause` moves after five seconds; Remove animations (the three scales at 0, each read back) before the example opens: the four that follow it still, `bad-ignores-setting` moving; turned on while `good-pause` is open, it stops, and moves again when the scales are put back to 1.0, while `bad-ignores-setting` moves on under it; the button plays `good-pause` under it; the animator duration scale alone leaves the van moving. Run once at CI's 320 by 640, 160 dpi, with the scales at 0 before the run |
-| L3 iOS | Each example's elements; every example moves with Reduce Motion off; each button pauses and plays; `bad-no-pause` moves after five seconds; Reduce Motion (each switch read first, and put back by a teardown block registered before anything changes, then read back) on before the example opens: the four that follow it still, `bad-ignores-setting` moving; turned on while `good-pause` is open, it stops, and moves again once it is off, while `bad-ignores-setting`, turned on while it is open, moves on (and `good-pause`, opened in the same running app, says "Play animation"); the button plays `good-pause` under it |
+| L3 iOS | Every test that opens an example reads Reduce Motion first, registers the teardown that puts it back and reads it back, then sets it off and reads it off (`savedThenOff`), the tree test included (Codex's review of 9355dca: with Reduce Motion left on, the good buttons rightly say "Play …"). Each example's elements; every example moves with Reduce Motion off; each button pauses and plays; `bad-no-pause` moves after five seconds; Reduce Motion (each switch read first, and put back by a teardown block registered before anything changes, then read back) on before the example opens: the four that follow it still, `bad-ignores-setting` moving; turned on while `good-pause` is open, it stops, and moves again once it is off, while `bad-ignores-setting`, turned on while it is open, moves on (and `good-pause`, opened in the same running app, says "Play animation"); the button plays `good-pause` under it |
 | L4 TalkBack | TalkBack on before each example opens, the scales at the baseline; focus moved to the region, then the button, five seconds each; each row a whole utterance (`== A / B`), written from the first walk (`docs/evidence/probes/v09/talkback-first-walk.txt`); V09 is in `STRICT`, so each walk is judged whole. Mutation tests in `tool/test_talkback.py`: speech said twice, the name said twice, an added role, a wrong word, the usage hint twice, the button's other name, no role, each sibling's label in place of the row's own, before it and after it, each alone and in a whole walk; the committed transcript judged again walk by walk, and edited by hand it fails |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, from a checked off baseline, with Reduce Motion read and kept off; a walk from the top of each screen: the title as a heading, the description, a bad example's defect, the "Example" heading, then exactly the example's stops (the van or the status, then the button). A stop read twice fails; the end only with its witness; every expected utterance under 64 characters but the screen's description line (64 characters on the good examples' screens, 68 on the widgets layer's), judged by its first 64 whether the service returns it whole or cut there (V06's rule): made-up walks show it right whole and cut at 64, and wrong with another ending, cut at 63, or its last character changed, and the defect line cut wrong |
-| L4 VoiceOver web | V06's collector, retry loop, judge, transcript judge, state fixture and regressions, copied whole into V09's files; the expected stops are the tree spec's (region, then button). Not recorded: the principal records it |
+| L4 VoiceOver web | V06's collector, retry loop, judge, transcript judge, state fixture and regressions, copied into V09's files; the expected stops are the tree spec's (region, then button). Each page is opened with `prefers-reduced-motion: no-preference` set and read back from the page's own `matchMedia`. One change from V06 (Codex's review of 9355dca): the end witness's move back must read the stop before the last, or its help, at exactly that stop's recorded position, whatever the words, and every stop's position must be recorded and valid; V06 left the position out for words found only once, because one of its examples moves when VoiceOver scrolls its row, and no V09 element does. Controls in the collector's and the transcript judge's tests: the right unique words at 0, 0, 0, 0, at another earlier stop's position, at the last stop's, and with a position missing or malformed, each refused; the committed recording with Chromium's `good-pause` witness moved to 0, 0, 0, 0 or to another stop's position fails. Recorded by the principal |
 
 What the tests skip or cannot see, and what each gives up:
 
@@ -353,7 +356,7 @@ screenshots over time:
   the page band's eight columns (the band refused it, as it should; the
   screenshot is now wide enough, and a narrow one is a control that must
   be refused), and the test that judges the web VoiceOver recording again,
-  which fails until the principal records it.
+  which failed until the principal recorded it.
 - **The whole evidence run** (`--only android,talkback,ios,voiceover-ios,web`):
   every layer passed but the web, where besides the recording test
   `bad-fast-flash` gave only three different prints in ten screenshots
@@ -364,6 +367,26 @@ screenshots over time:
   as one that does not. Run again whole with it, every layer passed but
   the recording test (Android 224 s, TalkBack on its first walk, iOS 20
   tests, iOS VoiceOver every walk complete, web 50 of 51).
+- **Web VoiceOver** (recorded by the principal, Chromium and WebKit): the
+  first recording passed 9 walks of 10; in WebKit, `bad-fast-flash`'s end
+  witness read "LogiPluginService has no windows" at 0, 0, 0, 0, another
+  program on the Mac having taken VoiceOver's cursor, and the judge refused
+  it (kept as `docs/evidence/probes/v09/voiceover-web-2026-12-04-fail.md.txt`).
+  The second, with nothing changed, passed all 10
+  (`docs/evidence/V09/voiceover-web.md`).
+- **After Codex's review of 9355dca**: the end witness now requires the
+  recorded position whatever the words (section 6); the committed
+  recording, judged again by the changed transcript judge, still passes,
+  and the web tree spec passed 52 of 52. Not recorded again: only the
+  judge changed.
+  The iOS tree test now sets its own Reduce Motion baseline; run alone
+  twice under the lock, with Reduce Motion on before the run and with it
+  off, it read the switch as found, set it off, passed, and put it back
+  each time, and the setting read the same after
+  (`docs/evidence/probes/v09/ios_tree_reduce_motion.txt`). The web
+  VoiceOver spec now sets `prefers-reduced-motion: no-preference` itself
+  and reads it back; it is Playwright's default, under which the walks
+  were recorded, so they stand.
 
 ## 8. What is handed on
 

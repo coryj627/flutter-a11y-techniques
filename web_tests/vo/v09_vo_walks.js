@@ -540,28 +540,21 @@ export function judgeTranscript(text) {
         }
         const gaps = (read ?? []).map((r) => r.after);
         // The walk reached its end only if its end row is there and is a
-        // witness: the move back read the stop before the last, not empty,
-        // at a position other than the last stop's, and the move forward
-        // read the last stop at its recorded position (S17's check, from
-        // the positions row; with no usable positions row, S16's: the two
-        // readings at different positions).
+        // witness: the move back read the stop before the last (or
+        // VoiceOver's help about it) at exactly that stop's recorded
+        // position, and the move forward read the last stop at its recorded
+        // position. With no usable positions row there is no witness.
         const end = ends.get(`${key} ${n}`);
         ends.delete(`${key} ${n}`);
         const before = stops[stops.length - 2];
         const lastStop = stops[stops.length - 1];
         const lastAt = positions ? positions[positions.length - 1] : undefined;
         // The move back is judged by witnessBackHolds, from the positions
-        // row; with no usable positions row, by S16's rule only (the stop
-        // before the last, at a position other than the move forward's),
-        // so a help message there then fails.
-        // With no positions, the words alone, and never where they do not
-        // name one element (sharedWords).
-        const backHolds = Boolean(end) && (positions === undefined
-          ? end.back !== '' && end.back === before && end.backAt !== end.forwardAt
-            && !sharedWords(stops)
-          : witnessBackHolds({ phrase: end.back, position: end.backAt }, stops, positions));
+        // row, which it requires complete and valid.
+        const backHolds = Boolean(end)
+          && witnessBackHolds({ phrase: end.back, position: end.backAt }, stops, positions);
         const witnessed = Boolean(end) && stops.length >= 2 && backHolds && end.forward === lastStop
-          && (positions === undefined || end.forwardAt === lastAt);
+          && positions !== undefined && end.forwardAt === lastAt;
         if (end && !witnessed) {
           problems.push(`${key}: walk ${n}'s end witness read back "${end.back}" at ${end.backAt} and forward "${end.forward}" at ${end.forwardAt}, where "${before}" and then "${lastStop}" at another position were expected`);
         }
@@ -724,47 +717,37 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
 
 /**
  * Whether the end witness's move back holds, for a walk's `stops` and
- * `positions`. It must read something other than an empty phrase, at a
- * position other than the last stop's, and either:
+ * `positions`. The positions must be complete and valid (one cursor bounds
+ * for each stop), and the move back must read something other than an
+ * empty phrase at exactly the position recorded for the stop before the
+ * last during the walk (which is not the last stop's), and either:
  *
  * - the stop before the last, by its phrase (S16's rule); or
  * - VoiceOver's help message about that stop (VO_HELP, either wording),
- *   whose role (helpRole) is the role spoken in that stop's reading, at
- *   exactly the position recorded for that stop during the walk
- *   (helpAfterStop, this technique's own rule, on the stop and the move
- *   back). The principal's decision, 2026-11-28, after S08's ninth and tenth
- *   web recordings read "You are currently in a empty group." there: the
- *   position recorded during the walk ties the help to that element, and a
- *   new phrase at another position than the last stop's shows the capture
- *   is live. Such a witness shows liveness and position, not the element's
- *   words.
+ *   whose role (helpRole) is the role spoken in that stop's reading
+ *   (helpAfterStop). The principal's decision, 2026-11-28, after S08's
+ *   ninth and tenth web recordings read "You are currently in a empty
+ *   group." there.
  *
- * Where the words do not name one element (any stop before the last with
- * the words of another stop: sharedWords), the position comes first:
- * every form, the stop's own words included, holds only at exactly that
- * stop's recorded position.
+ * The position is required for both forms, whether or not the words name
+ * one element (sharedWords): V06 left it out for words that name one
+ * element because one of its examples' elements move when VoiceOver
+ * scrolls its row; no V09 element moves when VoiceOver scrolls (the
+ * committed recording's witnesses are each at the recorded position), so
+ * the right words at any other position, a stop's or none, fail. Added on
+ * Codex's review of 9355dca.
  *
- * Help of another role, help at any other position, an empty or a frozen
- * reading fail. Without positions, only the first form can hold.
+ * Help of another role, an empty or a frozen reading, any other position,
+ * and missing or malformed positions fail.
  */
 export function witnessBackHolds(back, stops, positions) {
   if (stops.length < 2 || back.phrase === '') return false;
+  if (!Array.isArray(positions) || positions.length !== stops.length || !positions.every((p) => BOUNDS.test(p))) return false;
   const before = stops[stops.length - 2];
-  const placed = Array.isArray(positions) && positions.length === stops.length;
-  const lastAt = Array.isArray(positions) ? positions[positions.length - 1] : undefined;
-  if (back.position === lastAt) return false;
-  // Where the words do not name one element, the position comes first:
-  // wherever the stop before the last has the words of another stop of the
-  // walk. The move back must then be at exactly that stop's recorded
-  // position, so a move back to the other element with the same words
-  // fails; with no positions it fails.
-  if (sharedWords(stops)) {
-    if (!placed || back.position !== positions[positions.length - 2]) return false;
-    return back.phrase === before || helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
-  }
-  if (back.phrase === before) return true;
-  if (!placed) return false;
-  return helpAfterStop([before, back.phrase], [positions[positions.length - 2], back.position], 1);
+  const beforeAt = positions[positions.length - 2];
+  const lastAt = positions[positions.length - 1];
+  if (back.position === lastAt || back.position !== beforeAt) return false;
+  return back.phrase === before || helpAfterStop([before, back.phrase], [beforeAt, back.position], 1);
 }
 
 /**

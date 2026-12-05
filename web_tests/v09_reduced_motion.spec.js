@@ -756,6 +756,13 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
         ? { phrase: '', position: at(words.length - 2) } : el)), 'wrong'],
       ['a wrong witness: the move back reads the right words at the last stop\'s position', await drive(screen, (c, el, n) => (n === words.length + 3
         ? { phrase: words.at(-2), position: at(words.length - 1) } : el)), 'wrong'],
+      // The right words of the stop before the last (unique on the
+      // screen) at a position other than its recorded one: since Codex's
+      // review of 9355dca the position is required for every stop.
+      ['a wrong witness: the move back reads the right unique words at 0, 0, 0, 0', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: words.at(-2), position: '0, 0, 0, 0' } : el)), 'wrong'],
+      ['a wrong witness: the move back reads the right unique words at another non-final stop\'s position', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: words.at(-2), position: at(1) } : el)), 'wrong'],
       ['a wrong witness: the move forward reads another place', await drive(screen, (c, el, n) => (n === words.length + 4
         ? { phrase: words.at(-1), position: '1, 1, 1, 1' } : el)), 'wrong'],
       ['a wrong witness: the move forward reads another stop', await drive(screen, (c, el, n) => (n === words.length + 4
@@ -1112,6 +1119,12 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       ['an end witness that read back an empty phrase', replaced('-end', endRow(R, 1, { back: { phrase: '', position: '1, 2, 3, 4' }, forward: witnessOf(w).forward })), false],
       ['an end witness whose move back read the right words at the last position', replaced('-end',
         endRow(R, 1, { back: { phrase: witnessOf(w).back.phrase, position: witnessOf(w).forward.position }, forward: witnessOf(w).forward })), false],
+      // The right unique words at a position other than the stop's
+      // recorded one (Codex's review of 9355dca).
+      ['an end witness whose move back read the right unique words at 0, 0, 0, 0', replaced('-end',
+        endRow(R, 1, { back: { phrase: witnessOf(w).back.phrase, position: '0, 0, 0, 0' }, forward: witnessOf(w).forward })), false],
+      ['an end witness whose move back read the right unique words at another non-final stop\'s position', replaced('-end',
+        endRow(R, 1, { back: { phrase: witnessOf(w).back.phrase, position: placesOf(w)[1] }, forward: witnessOf(w).forward })), false],
       ['an end witness whose move forward read another stop', replaced('-end',
         endRow(R, 1, { back: witnessOf(w).back, forward: { phrase: 'Extra', position: witnessOf(w).forward.position } })), false],
       // The start row.
@@ -1311,13 +1324,28 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       + '(python3 tool/voiceover_web.py V09, run by the principal only)').toBe(true);
     expect(judgeTranscript(fs.readFileSync(file, 'utf8'))).toEqual([]);
   });
+
+  test('the committed recording with an end witness moved off its stop\'s recorded position fails', () => {
+    // Codex's review of 9355dca: Chromium's good-pause witness read back
+    // "Delivery van" (words no other stop has) at 0, 0, 0, 0 passed before
+    // the position was required for every stop.
+    const text = fs.readFileSync(new URL('../docs/evidence/V09/voiceover-web.md', import.meta.url), 'utf8');
+    const row = '| `good-pause-walk-1-end` | back "Delivery van" at 318, 311, 1007, 358 / forward "Pause animation button" at 318, 367, 472, 399 |';
+    expect(text.split('\n').filter((l) => l === row)).toHaveLength(1);
+    for (const [what, at] of [['0, 0, 0, 0', '0, 0, 0, 0'], ['the description\'s position', '318, 215, 1007, 239']]) {
+      const moved = text.replace(row, row.replace('at 318, 311, 1007, 358', `at ${at}`));
+      expect(moved, what).not.toBe(text);
+      expect(judgeTranscript(moved).some((p) => p.includes('good-pause') && p.includes('end witness')), what).toBe(true);
+    }
+  });
 });
 
 
 // V06's test of stops with the same words (sharedWords, witnessBackHolds),
-// carried over: the rule is kept though no V09 screen needs it.
-test.describe('the end witness where two stops share their words', () => {
-  test('where two stops have the same words, the move back holds only at the stop\'s recorded position; no V09 screen has two', () => {
+// carried over, with the position required for every stop since Codex's
+// review of 9355dca: no V09 element moves when VoiceOver scrolls.
+test.describe('the end witness reads the stop before the last at its recorded position', () => {
+  test('the move back holds only at the stop\'s recorded position, whether or not its words are shared; no V09 screen has two stops with the same words', () => {
     // Every example's whole walk, the screen's stops included: no two stops
     // share their words.
     const shared = Object.entries(TRANSCRIPT_ROWS).flatMap(([slug, { screen, expected }]) => {
@@ -1338,7 +1366,14 @@ test.describe('the end witness where two stops share their words', () => {
       ['shared words, at the other stop\'s position', { phrase: 'Apples', position: at(0) }, twice, positions, false],
       ['shared words, at a new position', { phrase: 'Apples', position: at(9) }, twice, positions, false],
       ['shared words, with no positions', { phrase: 'Apples', position: at(2) }, twice, undefined, false],
-      ['words of one stop only, at a new position (S16\'s rule)', { phrase: 'Plums', position: at(9) }, once, positions, true],
+      ['words of one stop only, at the stop\'s recorded position', { phrase: 'Plums', position: at(2) }, once, positions, true],
+      ['words of one stop only, at a new position', { phrase: 'Plums', position: at(9) }, once, positions, false],
+      ['words of one stop only, at 0, 0, 0, 0', { phrase: 'Plums', position: '0, 0, 0, 0' }, once, positions, false],
+      ['words of one stop only, at another non-final stop\'s position', { phrase: 'Plums', position: at(1) }, once, positions, false],
+      ['words of one stop only, at the last stop\'s position', { phrase: 'Plums', position: at(3) }, once, positions, false],
+      ['words of one stop only, with no positions', { phrase: 'Plums', position: at(2) }, once, undefined, false],
+      ['words of one stop only, with a position missing', { phrase: 'Plums', position: at(2) }, once, positions.slice(1), false],
+      ['words of one stop only, with a position that is not cursor bounds', { phrase: 'Plums', position: at(2) }, once, [at(0), 'nowhere', at(2), at(3)], false],
     ];
     for (const [what, back, st, p, holds] of cases) expect(witnessBackHolds(back, st, p), what).toBe(holds);
   });
