@@ -205,7 +205,11 @@ final class V09ReducedMotionUITests: XCTestCase, TechniqueUITest {
     return [region, Seen(type: .button, label: "Pause \(what(slug))", identifier: "v09-\(slug)-button")]
   }
 
+  /// With Reduce Motion on, the good examples open paused and their buttons
+  /// say "Play …", so the test sets its own baseline, Reduce Motion off,
+  /// read first and put back after (Codex's review of 9355dca).
   func testEachExampleHasItsElements() {
+    guard savedThenOff(Self.motion, Self.reduceMotion) else { return }
     for slug in Self.slugs {
       open(slug)
       let got = exampleElements()

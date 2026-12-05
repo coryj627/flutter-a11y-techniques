@@ -112,7 +112,16 @@ async function walkOnce(page, voiceOver, browserName, max = 40) {
 
 for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
+    // Every example opens moving, its button reading "Pause", only when the
+    // page is not asked for less motion. The baseline is set here, not left
+    // to Playwright's default, and the page's own media query witnesses it
+    // (on Codex's review of 9355dca). It is the default this walk was
+    // recorded under, so the recording stands. The page is the test's own,
+    // so nothing is left to restore.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(`/#/t/V09/${slug}`, { waitUntil: 'load' });
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(false);
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)).toBe(true);
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(600);
     let latest;

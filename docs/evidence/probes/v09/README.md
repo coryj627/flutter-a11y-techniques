@@ -106,6 +106,13 @@ it.
 - `android_320x640.sh.txt` and `android_320x640.txt`: the Android suite at
   CI's 320 by 640 at 160 dpi, the animation scales at 0 before the run,
   with the device state read before and after.
+- `ios_tree_reduce_motion.sh.txt` and `ios_tree_reduce_motion.txt`: the
+  iOS tree test (`testEachExampleHasItsElements`) run twice on 2026-12-04
+  after Codex's review of 9355dca, once with Reduce Motion set on before
+  the run and once with it off (through `defaults` in the simulator, read
+  back before each run). Each time the test read the switch as found, set
+  it off for its baseline, passed, and put it back, and the setting read
+  the same after; the simulator was left as found (off).
 
 ## The rounds
 
