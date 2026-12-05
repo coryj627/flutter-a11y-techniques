@@ -182,7 +182,8 @@ class Workspace:
         return subprocess.run(
             ["bash", str(SCRIPT), *args],
             cwd=self.android, capture_output=True, text=True, timeout=120,
-            env={**os.environ,
+            env={**{key: value for key, value in os.environ.items()
+                    if key not in ("SHARD", "SHARDS", "LIMIT_SECONDS")},
                  "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}",
                  "TEST_DIR": str(self.tests), "DIAG_DIR": str(self.diag),
                  "POLL_SECONDS": "0.5", "SETTLE_SECONDS": "0.5", **env})
@@ -242,7 +243,125 @@ class ClassListTest(unittest.TestCase):
     def test_runs_nothing_when_there_are_no_classes(self):
         result = self.space.run()
         self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(f"no file in {self.space.tests} has a @Test", result.stderr)
         self.assertFalse((self.space.android / "calls").exists())
+
+
+def class_names(count):
+    """`count` class names whose name order is their number order."""
+    return [f"C{number:03d}Test" for number in range(count)]
+
+
+class ShardTest(unittest.TestCase):
+    """CI runs the classes in shards: SHARD of SHARDS, from 1."""
+
+    def setUp(self):
+        self.space = Workspace(self)
+
+    def write(self, names):
+        for name in names:
+            write_class(self.space.tests, name)
+
+    def listed(self, shard=None, shards=None, folder=None):
+        env = {}
+        if shard is not None:
+            env["SHARD"] = shard
+        if shards is not None:
+            env["SHARDS"] = shards
+        if folder is not None:
+            env["TEST_DIR"] = str(folder)
+        result = self.space.run("--list", **env)
+        return result.returncode, result.stdout.split(), result.stderr
+
+    def assert_split(self, names, shards, folder=None):
+        """Every shard of `shards` lists its classes; together they are
+        the whole list in name order, each class in exactly one shard."""
+        parts = []
+        for shard in range(1, shards + 1):
+            code, listed, error = self.listed(str(shard), str(shards), folder)
+            self.assertEqual(code, 0, error)
+            parts.append(listed)
+        everything = [name for part in parts for name in part]
+        self.assertEqual(sorted(everything), sorted(names), parts)
+        self.assertEqual(len(everything), len(set(everything)), parts)
+        self.assertLessEqual(max(map(len, parts)) - min(map(len, parts)), 1, parts)
+        for part in parts:
+            self.assertEqual(part, sorted(part))
+        return parts
+
+    def test_takes_the_classes_in_turn_in_name_order(self):
+        names = class_names(7)
+        self.write(reversed(names))
+        self.assertEqual(self.assert_split(names, 3),
+                         [[names[0], names[3], names[6]],
+                          [names[1], names[4]],
+                          [names[2], names[5]]])
+
+    def test_the_default_is_one_shard_of_every_class(self):
+        names = class_names(5)
+        self.write(names)
+        self.assertEqual(self.listed()[:2], (0, names))
+        self.assertEqual(self.listed("1", "1")[:2], (0, names))
+        self.assertEqual(self.listed(shard="1")[:2], (0, names))
+        self.assertEqual(self.listed(shards="1")[:2], (0, names))
+
+    def test_the_shards_hold_every_class_once_for_any_count(self):
+        written = 0
+        for count in (1, 2, 3, 4, 5, 7, 10, 16, 46):
+            names = class_names(count)
+            self.write(names[written:])
+            written = count
+            for shards in (1, 2, 3, 4, 5, 7):
+                if shards > count:
+                    continue
+                with self.subTest(classes=count, shards=shards):
+                    self.assert_split(names, shards)
+
+    def test_a_new_class_moves_only_the_classes_after_it(self):
+        names = [f"C{number:02d}Test" for number in range(0, 20, 2)]
+        self.write(names)
+        before = self.assert_split(names, 3)
+        write_class(self.space.tests, "C09Test")
+        after = self.assert_split(sorted(names + ["C09Test"]), 3)
+        old, new = ({name: shard for shard, part in enumerate(parts) for name in part}
+                    for parts in (before, after))
+        self.assertEqual([n for n in names if old[n] != new[n]],
+                         [n for n in names if n > "C09Test"])
+
+    def test_the_real_folder_splits_into_three_shards(self):
+        folder = SCRIPT.parents[1] / "android/app/src/androidTest/kotlin" / PKG.replace(".", "/")
+        expected = sorted(p.stem for p in folder.glob("*.kt") if "@Test" in p.read_text())
+        for shards in (1, 2, 3):
+            with self.subTest(shards=shards):
+                self.assert_split(expected, shards, folder)
+
+    def test_refuses_a_shard_that_is_not_one_of_the_shards(self):
+        self.write(class_names(5))
+        for shard, shards in (("0", "3"), ("4", "3"), ("2", "1"), ("1", "0"),
+                              ("x", "3"), ("1", "three"), ("", "3"), ("1", ""),
+                              ("-1", "3"), ("1.5", "3"), ("01", "3"), ("1", "1000")):
+            with self.subTest(shard=shard, shards=shards):
+                code, listed, error = self.listed(shard, shards)
+                self.assertEqual((code, listed), (1, []))
+                self.assertIn("SHARD and SHARDS must be whole numbers from 1", error)
+                self.assertIn(f"SHARD='{shard}', SHARDS='{shards}'", error)
+
+    def test_refuses_a_shard_with_no_class(self):
+        self.write(class_names(2))
+        self.assertEqual(self.listed("2", "3")[:2], (0, [class_names(2)[1]]))
+        code, listed, error = self.listed("3", "3")
+        self.assertEqual((code, listed), (1, []))
+        self.assertIn("shard 3 of 3 has no class: there are only 2 test classes", error)
+
+    def test_runs_nothing_for_a_bad_shard(self):
+        self.write(class_names(3))
+        for shard, shards in (("4", "3"), ("1", "x")):
+            with self.subTest(shard=shard, shards=shards):
+                result = self.space.run(SHARD=shard, SHARDS=shards)
+                self.assertEqual(result.returncode, 1)
+                self.assertFalse((self.space.android / "calls").exists())
+                self.assertFalse(self.space.diag.exists())
 
 
 @unittest.skipUnless(sys.platform.startswith("linux"), "the script reads /proc")
@@ -287,6 +406,49 @@ class RunTest(unittest.TestCase):
         result = self.space.run()
         self.assertEqual(result.returncode, 1)
         self.assertIn("no test of F01FieldsTest finished", result.stdout)
+
+    def test_a_shard_runs_its_own_classes_and_sweeps_past_every_shards(self):
+        self.space.finished(*self.names)
+        result = self.space.run("-Pextra=1", SHARD="2", SHARDS="2")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("shard 2 of 2: 1 of the 3 test classes", result.stdout)
+        self.assertEqual([call.split()[1] for call in self.batches()],
+                         [f"-Pandroid.testInstrumentationRunnerArguments.class={PKG}.F01FieldsTest"])
+        self.assertIn(
+            "notClass=" + ",".join(f"{PKG}.{name}" for name in self.names) + " -Pextra=1",
+            self.calls()[-1])
+        self.assertIn("sweep: any test outside the 3 classes of all 2 shards", result.stdout)
+        self.assertIn("sweep: no test outside the list", result.stdout)
+
+    def test_the_time_limit_is_90_minutes_for_every_class_and_60_for_a_shard(self):
+        self.space.finished(*self.names)
+        for env, limit in (({}, 5400), ({"SHARD": "1", "SHARDS": "1"}, 5400),
+                           ({"SHARD": "2", "SHARDS": "3"}, 3600),
+                           ({"SHARD": "2", "SHARDS": "3", "LIMIT_SECONDS": "4000"}, 4000),
+                           ({"LIMIT_SECONDS": "4000"}, 4000)):
+            with self.subTest(**env):
+                result = self.space.run(**env)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"the tests are stopped after {limit} seconds", result.stdout)
+
+    def test_a_shard_fails_only_for_its_own_class_that_never_ran(self):
+        self.space.finished("C01ButtonTest")
+        result = self.space.run(SHARD="1", SHARDS="2")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no test of S01NamesTest finished", result.stdout)
+        self.assertNotIn("no test of F01FieldsTest finished", result.stdout)
+        self.assertNotIn("no test of C01ButtonTest finished", result.stdout)
+        self.assertIn("the reports are in the android-test-report-1 artifact", result.stdout)
+
+    def test_a_shard_fails_when_the_sweep_finds_a_test_outside_every_shard(self):
+        self.space.finished(*self.names)
+        self.space.gradle("exit 0", sweep=self.space.logs(
+            "run started: 1 tests", f"started: opens({PKG}.MissedTest)",
+            f"finished: opens({PKG}.MissedTest)",
+            "run finished: 1 tests, 0 failed, 0 ignored") + "exit 0")
+        result = self.space.run(SHARD="3", SHARDS="3")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("not an empty run", result.stdout)
 
     def test_fails_when_a_batch_fails_and_still_runs_the_rest(self):
         self.space.finished(*self.names)
