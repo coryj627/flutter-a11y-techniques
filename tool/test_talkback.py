@@ -2575,12 +2575,24 @@ class V09WholeUtterances(unittest.TestCase):
 
     def test_a_table_edited_by_hand_fails(self):
         text = self.committed()
-        row = "| `v09-bad-no-pause-track` | Delivery van |"
-        self.assertIn(row + "\n", text)
+        # The row as the deciding (last) walk recorded it, read from the
+        # transcript rather than copied, so that a walk recorded again is
+        # tested the same way.
+        lines = text.split("\n")
+        at = [i for i, line in enumerate(lines) if line.startswith("| `v09-bad-no-pause-track` |")]
+        self.assertTrue(at, "no v09-bad-no-pause-track row in the committed transcript")
+        last = at[-1]
+        row = lines[last]
+        self.assertIn("van", row)
+
+        def edited(new):
+            return "\n".join(lines[:last] + ([] if new is None else [new]) + lines[last + 1:])
+
+        self.assertEqual(edited(row), text)
         # A row's speech changed: its walk judges wrong.
-        self.assertTrue(self.transcript_problems(text.replace(row, row.replace("van", "truck"))))
+        self.assertTrue(self.transcript_problems(edited(row.replace("van", "truck"))))
         # A row taken out of the deciding walk: incomplete, not right.
-        problems = self.transcript_problems(text.replace(row + "\n", ""))
+        problems = self.transcript_problems(edited(None))
         self.assertTrue(any("missing ['v09-bad-no-pause-track']" in p for p in problems), problems)
         # The result made a failure.
         self.assertTrue(self.transcript_problems(text.replace("Result: PASS", "Result: FAIL")))

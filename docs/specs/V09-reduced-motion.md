@@ -257,7 +257,7 @@ Motion is judged from frames over time, never one sample.
 | L3 iOS | Every test that opens an example reads Reduce Motion first, registers the teardown that puts it back and reads it back, then sets it off and reads it off (`savedThenOff`), the tree test included (Codex's review of 9355dca: with Reduce Motion left on, the good buttons rightly say "Play …"). Each example's elements; every example moves with Reduce Motion off; each button pauses and plays; `bad-no-pause` moves after five seconds; Reduce Motion (each switch read first, and put back by a teardown block registered before anything changes, then read back) on before the example opens: the four that follow it still, `bad-ignores-setting` moving; turned on while `good-pause` is open, it stops, and moves again once it is off, while `bad-ignores-setting`, turned on while it is open, moves on (and `good-pause`, opened in the same running app, says "Play animation"); the button plays `good-pause` under it |
 | L4 TalkBack | TalkBack on before each example opens, the scales at the baseline; focus moved to the region, then the button, five seconds each; each row a whole utterance (`== A / B`), written from the first walk (`docs/evidence/probes/v09/talkback-first-walk.txt`); V09 is in `STRICT`, so each walk is judged whole. Mutation tests in `tool/test_talkback.py`: speech said twice, the name said twice, an added role, a wrong word, the usage hint twice, the button's other name, no role, each sibling's label in place of the row's own, before it and after it, each alone and in a whole walk; the committed transcript judged again walk by walk, and edited by hand it fails |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, from a checked off baseline, with Reduce Motion read and kept off; a walk from the top of each screen: the title as a heading, the description, a bad example's defect, the "Example" heading, then exactly the example's stops (the van or the status, then the button). A stop read twice fails; the end only with its witness; every expected utterance under 64 characters but the screen's description line (64 characters on the good examples' screens, 68 on the widgets layer's), judged by its first 64 whether the service returns it whole or cut there (V06's rule): made-up walks show it right whole and cut at 64, and wrong with another ending, cut at 63, or its last character changed, and the defect line cut wrong |
-| L4 VoiceOver web | V06's collector, retry loop, judge, transcript judge, state fixture and regressions, copied into V09's files; the expected stops are the tree spec's (region, then button). Each page is opened with `prefers-reduced-motion: no-preference` set and read back from the page's own `matchMedia`. One change from V06 (Codex's review of 9355dca): the end witness's move back must read the stop before the last, or its help, at exactly that stop's recorded position, whatever the words, and every stop's position must be recorded and valid; V06 left the position out for words found only once, because one of its examples moves when VoiceOver scrolls its row, and no V09 element does. Controls in the collector's and the transcript judge's tests: the right unique words at 0, 0, 0, 0, at another earlier stop's position, at the last stop's, and with a position missing or malformed, each refused; the committed recording with Chromium's `good-pause` witness moved to 0, 0, 0, 0 or to another stop's position fails. Recorded by the principal |
+| L4 VoiceOver web | V06's collector, retry loop, judge, transcript judge, state fixture and regressions, copied into V09's files; the expected stops are the tree spec's (region, then button). Each page is opened with `prefers-reduced-motion: no-preference` set and read back from the page's own `matchMedia`. One change from V06 (Codex's review of 9355dca): the end witness's move back must read the stop before the last, or its help, at exactly that stop's recorded position, whatever the words, and every stop's position must be recorded and valid; V06 left the position out for words found only once, because one of its examples moves when VoiceOver scrolls its row, and no V09 element does. Controls in the collector's and the transcript judge's tests: the right unique words at 0, 0, 0, 0, at another earlier stop's position, at the last stop's, and with a position missing or malformed, each refused; every end row of the committed recording, read with its own walk's stops and positions rows (nothing copied from it), moved to 0, 0, 0, 0 or to another earlier stop's recorded position fails, on walks that end with "end of group" and on walks that do not; the same two moves fail on made-up walks of both kinds. Recorded by the principal |
 
 What the tests skip or cannot see, and what each gives up:
 
@@ -376,17 +376,24 @@ screenshots over time:
   (`docs/evidence/V09/voiceover-web.md`).
 - **After Codex's review of 9355dca**: the end witness now requires the
   recorded position whatever the words (section 6); the committed
-  recording, judged again by the changed transcript judge, still passes,
-  and the web tree spec passed 52 of 52. Not recorded again: only the
-  judge changed.
+  recording, judged again by the changed transcript judge, still passed,
+  and the web tree spec passed 52 of 52.
   The iOS tree test now sets its own Reduce Motion baseline; run alone
   twice under the lock, with Reduce Motion on before the run and with it
   off, it read the switch as found, set it off, passed, and put it back
   each time, and the setting read the same after
   (`docs/evidence/probes/v09/ios_tree_reduce_motion.txt`). The web
   VoiceOver spec now sets `prefers-reduced-motion: no-preference` itself
-  and reads it back; it is Playwright's default, under which the walks
-  were recorded, so they stand.
+  and reads it back (Playwright's default).
+- **Recorded again at 1745d6b** by the principal, since the method text
+  and the walk's set-up had changed: PASS, 10 walks. Chromium's
+  `good-pause` walk now ends with "end of group", as its `bad-fast-flash`
+  walk already did. The test
+  that moved the committed end witness had copied the old recording's
+  `good-pause` row and failed on the new one; it now reads every end row
+  from the recording itself, and nothing in the web spec or the tool tests
+  is copied from a recording (the TalkBack test that edits a row by hand
+  now reads that row from the transcript too).
 
 ## 8. What is handed on
 
