@@ -173,3 +173,11 @@ FL-441.
   windows" at 0, 0, 0, 0: another app on the Mac had taken VoiceOver's
   cursor, and the judge failed the walk. Neither is a reading of the
   example; the third recording passed all 16 walks with no retry.
+- `web_caret.txt`: why the web tree spec's wait for a screenshot with no
+  text cursor failed on CI (good-cupertino's field, "a text cursor stayed
+  drawn for 20644 ms (40 screenshots)", run 47520068298), measured on
+  2026-12-05: the cursor still blinks, what is seen is the cursor alone,
+  and Cupertino's fading cursor is wholly off for about 240 ms a second,
+  which frames slowed to 260 ms or more skip every second; the old wait
+  failing the same way here with the frames slowed, and the cursor's
+  mask (`blinkOnly`) passing, with the full spec's runs.
