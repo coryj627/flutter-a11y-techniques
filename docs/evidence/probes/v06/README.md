@@ -102,7 +102,7 @@ scrollable (its axis and its room to scroll).
   had no ink there (0 pixels) and `bad-fixed-width` 16, and every test
   passed. A second run in between, with the frame looked for as one
   colour down the whole screen, found no frame (its shade varies) and is
-  not kept. The kept run is of 2026-12-05 (16 tests, 1 skipped: the
+  not kept. The kept run is of 2026-12-05 (17 tests, 1 skipped: the
   TalkBack walk, which the evidence tool runs): each test reads the
   screen back as 320 by 640 pixels and dp at 160 ("android screen set"),
   and the edge measure reads a settled screenshot of 320 by 640 whose
@@ -120,7 +120,14 @@ scrollable (its axis and its room to scroll).
   gives an empty and an error reply for the size and for the density
   through the test's shell seam: each stopped with only the reads run (no
   write, no reset), and a reply of "Physical" lines only set the screen
-  and reset it.
+  and reset it. The size and the density are put back each on its own;
+  "theScreenIsPutBackPartByPartAndTheTestsFailureKept" throws on `wm size
+  reset`, and on `wm density reset`, with the test failed, passed, and
+  skipped by an assumption: the other was still put back and read back,
+  the test's own failure was what was thrown with the clean-up's
+  suppressed in it, the clean-up's was thrown where the test passed, and
+  thrown as a failure, the assumption suppressed in it, where it was
+  skipped.
 - **Chip on the web** (`chip_web.spec.js.txt`; log `chip_web_log.txt`):
   w1's chips' roles in Chromium and WebKit, and Chromium's accessibility
   tree (FL-561).
