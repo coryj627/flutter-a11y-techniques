@@ -316,13 +316,27 @@ raw files.
   operation in turn, and shows every other restore still runs, in order,
   with each failure kept and named. Failures reported by a return value
   or a reply rather than by throwing are checked too, in the set-up and
-  the clean-up: `pressHome()` must return true; `wm size`, `wm density`,
-  `settings put` and `input keyevent` must reply nothing, and
+  the clean-up: `pressHome()` must return true. Every shell command's
+  stdout, stderr and exit status are read apart: `UiDevice`'s
+  `executeShellCommand` returns stdout only, and Android 17 reports a
+  refused `wm size abc`, `settings put` or `input keyevent` on stderr
+  with status 255 and nothing on stdout (the probe of 2026-12-05), so a
+  refused write read as done. The test's shell (`v07RealShell`) starts
+  `sh` with `UiAutomation.executeShellCommandRwe` (API 31 and later; CI
+  runs API 35), writes the command and `echo v07-status=$?` to its stdin
+  (that call splits its argument at spaces, so a quoted `sh -c` cannot
+  be passed), and reads stdout and stderr apart. Every command must end
+  with status 0 and nothing on stderr; `wm size`, `wm density`,
+  `settings put` and `input keyevent` must print nothing, and
   `settings delete` "Deleted N rows"; a `wm` read must carry its
-  "Physical" line and a setting read one word, so an error printed in
-  their place fails instead of reading as "no override" or a value. The
-  control covers the home key returning false (kept beside the test's
-  own failure) and each write and read printing an error. iOS already put the orientation back in its own teardown block
+  "Physical" line and a setting read one word. The control covers the
+  home key returning false (kept beside the test's own failure); each
+  write and read failing on stdout, on stderr only, or by its status
+  alone; and a write refused on stderr or by its status where the value
+  already is the one to put back, which is still its step's failure
+  though the read back holds. A test on the device runs the real shell:
+  a failing command's stderr and status are read, and `wm size abc` is
+  refused by the write check, the size override unchanged. iOS already put the orientation back in its own teardown block
   and VoiceOver in another, each run whatever else failed, and the web
   VoiceOver fixture already tries its stop and its restore apart, with
   controls. The web VoiceOver end witness accepted the stop before the
