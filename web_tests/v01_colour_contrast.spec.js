@@ -39,10 +39,11 @@
 //   equally common, the first met, columns left to right and each column
 //   top to bottom, as in the widget tests.
 // - A focused field draws a blinking cursor; each screenshot of a field is
-//   one with the cursor not drawn in it (caretFree), or one in which the
-//   cursor's own pixels, shown by its blink to be the only pixels changing
-//   on the page, are masked and left out of every measure
-//   (shotWithoutCaret), trying for at most 20 s (CARET_BUDGET).
+//   taken when the cursor is not drawn in it (caretFree): at once, or else
+//   with the time Flutter draws its frames at held and moved on 150 ms at
+//   a time (frameTime), a frame and a screenshot after each step, until a
+//   frame has the cursor off (shotWithoutCaret), for at most 3 s of the
+//   frames' time and 20 s of real time (CARET_BUDGET).
 // - The checkbox and the radio buttons have no element of their own (each
 //   is merged into its tile), so each is found as the shape drawn in the
 //   tile's control part (inkBox again), and the edge measure walks from 4
@@ -227,31 +228,18 @@ function decodePng(buffer) {
  * flat array read at a column past the right edge gives the next row's
  * pixel, and past the bottom undefined, which the luminance takes for
  * black: either would be measured as if it were the control's.
- *
- * `mask`, rectangles in pixels ({ l, t, r, b }, right and bottom
- * excluded), hides the pixels of a text cursor (shotWithoutCaret):
- * `hidden(x, y)` says whether a pixel is under the mask, and `at` throws
- * for one, so that no measure can read a cursor's pixel as the control's.
- * The measures that read a region (textContrast, inkBox, commonest,
- * caretFree, changedIn, drawnPixels) leave hidden pixels out; the others
- * (edge, marks) throw.
  */
-function picturePixels(width, height, get, mask = []) {
-  const hidden = (x, y) => mask.some((m) => x >= m.l && x < m.r && y >= m.t && y < m.b);
+function picturePixels(width, height, get) {
   return {
-    width, height, mask, hidden,
+    width, height,
     at: (x, y) => {
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= width || y >= height) {
         throw new RangeError(`pixel (${x}, ${y}) is not on the ${width} by ${height} screenshot`);
       }
-      if (hidden(x, y)) throw new RangeError(`pixel (${x}, ${y}) is under the text cursor's mask ${JSON.stringify(mask)}`);
       return get(x, y);
     },
   };
 }
-
-/** The screenshot `s` with the pixels of `mask` hidden (picturePixels). */
-const withMask = (s, mask) => picturePixels(s.width, s.height, (x, y) => s.at(x, y), [...s.mask, ...mask]);
 
 /**
  * The pixel bounds `left`, `top` (in), `right`, `bottom` (out), whole
@@ -313,10 +301,7 @@ async function rectOf(locator) {
  * in some channel is a text pixel; the text's colour is the commonest text
  * pixel; and the contrast is the lowest, over every column with a pixel of
  * exactly that colour, of the text's colour against either colour round it
- * there. More than 20 text pixels are required. A column whose pixel above
- * or below is under a text cursor's mask (picturePixels) is left out, and
- * so is every masked pixel of the box: `hiddenColumns` counts the columns
- * left out.
+ * there. More than 20 text pixels are required.
  */
 function textContrast(s, box) {
   const l = Math.floor(box.left), r = Math.ceil(box.right) - 1;
@@ -324,14 +309,11 @@ function textContrast(s, box) {
   const above = t - 6, below = b + 6;
   // The box and the rows 6 above and below it, all on the screenshot.
   onShot(s, l, above, r + 1, below + 1, `the text box ${JSON.stringify(box)} with the rows round it`);
-  const open = (x) => !s.hidden(x, above) && !s.hidden(x, below);
   const counts = new Map();
-  let textPixels = 0, hiddenColumns = 0;
+  let textPixels = 0;
   for (let x = l; x <= r; x++) {
-    if (!open(x)) { hiddenColumns++; continue; }
     const up = s.at(x, above), down = s.at(x, below);
     for (let y = t; y <= b; y++) {
-      if (s.hidden(x, y)) continue;
       const c = s.at(x, y);
       if (diff(c, up) > 12 && diff(c, down) > 12) {
         textPixels++;
@@ -346,9 +328,8 @@ function textContrast(s, box) {
   for (const [c, n] of counts) if (n > most) { colour = c; most = n; }
   let lowest = Infinity, under = 0;
   for (let x = l; x <= r; x++) {
-    if (!open(x)) continue;
     let has = false;
-    for (let y = t; y <= b && !has; y++) has = !s.hidden(x, y) && s.at(x, y) === colour;
+    for (let y = t; y <= b && !has; y++) has = s.at(x, y) === colour;
     if (!has) continue;
     for (const c of [s.at(x, above), s.at(x, below)]) {
       const q = ratio(colour, c);
@@ -356,16 +337,16 @@ function textContrast(s, box) {
     }
   }
   return {
-    colour, lowest, under, textPixels, core: most, hiddenColumns,
+    colour, lowest, under, textPixels, core: most,
     text: `text ${hex(colour)}, lowest ${lowest.toFixed(2)}:1 over ${hex(under)} (${most} of ${textPixels} pixels the text colour)`,
   };
 }
 
-/** The commonest colour of `region` (pixels, right and bottom excluded), masked pixels left out. */
+/** The commonest colour of `region` (pixels, right and bottom excluded). */
 function commonest(s, l, t, r, b) {
   onShot(s, l, t, r, b, 'the region whose commonest colour is taken');
   const counts = new Map();
-  for (let y = t; y < b; y++) for (let x = l; x < r; x++) if (!s.hidden(x, y)) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
+  for (let y = t; y < b; y++) for (let x = l; x < r; x++) counts.set(s.at(x, y), (counts.get(s.at(x, y)) ?? 0) + 1);
   let colour = 0, most = -1;
   for (const [c, n] of counts) if (n > most || (n === most && c < colour)) { colour = c; most = n; }
   return colour;
@@ -384,8 +365,7 @@ function inkBox(s, region) {
   const w = r - l, h = b - t;
   const background = commonest(s, l, t, r, b);
   const ink = new Uint8Array(w * h);
-  // A masked pixel (picturePixels) is not ink.
-  for (let y = t; y < b; y++) for (let x = l; x < r; x++) ink[(y - t) * w + (x - l)] = !s.hidden(x, y) && diff(s.at(x, y), background) > 12 ? 1 : 0;
+  for (let y = t; y < b; y++) for (let x = l; x < r; x++) ink[(y - t) * w + (x - l)] = diff(s.at(x, y), background) > 12 ? 1 : 0;
   const seen = new Uint8Array(w * h);
   let box = null, dropped = 0;
   for (let i0 = 0; i0 < w * h; i0++) {
@@ -427,8 +407,7 @@ function textIn(s, region) {
 /**
  * Whether no text cursor is drawn in `region` (logical): no column has a
  * run of pixels, differing from the region's commonest colour by more than
- * 12, 14 logical pixels or more tall (CARET_TALL). No letter of these texts
- * is that tall. A masked pixel (picturePixels) ends a run.
+ * 12, 14 logical pixels or more tall. No letter of these texts is that tall.
  */
 function caretFree(s, region) {
   const { left, top, right, bottom } = px(region);
@@ -437,137 +416,150 @@ function caretFree(s, region) {
   for (let x = l; x < r; x++) {
     let run = 0;
     for (let y = t; y < b; y++) {
-      run = !s.hidden(x, y) && diff(s.at(x, y), background) > 12 ? run + 1 : 0;
-      if (run >= CARET_TALL * DPR) return false;
+      run = diff(s.at(x, y), background) > 12 ? run + 1 : 0;
+      if (run >= 14 * DPR) return false;
     }
   }
   return true;
 }
 
-/** The height, in logical pixels, from which a run of pixels in one column is taken for a text cursor. */
-const CARET_TALL = 14;
-/**
- * The widest, in logical pixels, that the pixels changed by a cursor's
- * blink may be: Flutter draws the cursor 2 logical pixels wide
- * (EditableText's cursorWidth), and anti-aliasing can add a pixel of the
- * screenshot at each side. Measured with this build: 6 pixels of the
- * screenshot (2 logical) for both fields.
- */
-const CARET_WIDE = 3;
-
-/**
- * The time shotWithoutCaret takes, at most, to find a screenshot with no
- * text cursor drawn, or the cursor's blink alone.
- */
+/** The real time shotWithoutCaret takes, at most, to find a screenshot with no text cursor drawn. */
 const CARET_BUDGET = 20_000;
 /**
- * The waits between tries, uneven so that the tries do not keep one phase
- * of the blink: with a screenshot taking a whole blink less a wait, a fixed
- * wait would land on the cursor drawn every time.
+ * The steps of the frames' time, in ms, and how many: shotWithoutCaret
+ * moves the time the app's frames are drawn at on by CARET_STEP and takes a
+ * screenshot, up to CARET_STEPS times (3 s of the frames' time).
+ *
+ * Why: Cupertino's cursor fades (CupertinoTextField's cursorOpacityAnimates)
+ * and is wholly off for only 0.65 s to 0.8875 s of each second of an
+ * animation whose time is the frames' own, started again on a frame each
+ * cycle (widgets/editable_text.dart). On CI's Linux runner, with software
+ * drawing, a cursor stayed drawn for 20 s and 40 screenshots (run
+ * 47520068298), and here, with every frame slowed to 260 or 300 ms, the
+ * same: the frames drawn are the same few moments of each cycle, and the
+ * wholly-off ones can be none of them, so no wait between screenshots finds
+ * one (docs/evidence/probes/v01/web_caret.txt). A text measured with the
+ * cursor drawn over it, or with the cursor's pixels left out, would be
+ * measured in part; so the frames' time is moved instead. Flutter's web
+ * engine takes a frame's time from the time the browser hands its
+ * requestAnimationFrame callback (lib/_engine/engine/frame_service.dart),
+ * and asks window.requestAnimationFrame for each frame; frameTime, installed
+ * by openIn, hands it the browser's time, or, while shotWithoutCaret holds
+ * it, a held time moved on 150 ms a step, the app's frames waiting between
+ * steps (so the page is idle for each screenshot, and draws one frame a
+ * step). Each step's frame is drawn at a moment of the cycle 150 ms on,
+ * less than the 237 ms the cursor is wholly off, so a frame with it off is
+ * drawn and screenshotted within one cycle, however long the runner takes
+ * to draw it. The frames are still the browser's, and the page's timers
+ * run in real time: Material's cursor (on and off every 500 ms on a timer)
+ * goes off as it always does, drawn at the next step. Playwright's
+ * page.clock was tried first and dropped: its timer-driven frames made a
+ * screenshot under software drawing take 26 s (the record).
  */
-const CARET_WAITS = [100, 330, 170, 410, 240];
+const CARET_STEP = 150;
+const CARET_STEPS = 20;
+/** The real time, in ms, a step waits for the app's frame at the new time. */
+const CARET_FRAME_WAIT = 2000;
+
+/** The pages frameTime has run on. */
+const timed = new WeakSet();
 
 /**
- * Whether `s` and `prev`, two screenshots each with a text cursor drawn in
- * one of `regions` (logical), show the blink of that cursor and nothing
- * else: the pixels that differ between them, over the whole screenshot,
- * are some, and their rectangle is at most CARET_WIDE logical pixels wide,
- * CARET_TALL or more tall, and inside one of `regions`; and, with that
- * rectangle grown by 1 logical pixel each way masked (the anti-aliased
- * pixels at the cursor's sides can be the same in both), no cursor is left
- * drawn in any region of either (caretFree). Returns { s, mask }: `s` with
- * the mask (picturePixels), and the mask; or { why }, why not.
+ * From every load of the page on, window.requestAnimationFrame hands its
+ * callbacks the browser's frame time plus an offset (0 until a time is
+ * held), never less than the time last handed on. While a time is held
+ * (window.__v01Frame.held), a callback waits, from browser frame to browser
+ * frame, until a step lets frames through (due), and is handed the held
+ * time.
  */
-function blinkOnly(s, prev, regions) {
-  sameSize(s, prev);
-  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
-  for (let y = 0; y < s.height; y++) {
-    for (let x = 0; x < s.width; x++) {
-      if (s.at(x, y) === prev.at(x, y)) continue;
-      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-    }
-  }
-  if (x1 < 0) return { why: 'two screenshots with it drawn were the same in every pixel: it did not blink' };
-  const changed = `[${x0}, ${y0}, ${x1 + 1}, ${y1 + 1}]`;
-  if (x1 - x0 + 1 > CARET_WIDE * DPR || y1 - y0 + 1 < CARET_TALL * DPR) {
-    return { why: `the pixels that changed between two screenshots, ${changed}, are not a cursor's alone (${CARET_WIDE} logical pixels wide or less and ${CARET_TALL} or more tall)` };
-  }
-  const inside = regions.map(px).some((a) => x0 >= a.left && x1 + 1 <= a.right && y0 >= a.top && y1 + 1 <= a.bottom);
-  if (!inside) return { why: `the pixels that changed between two screenshots, ${changed}, are not inside ${JSON.stringify(regions)}` };
-  const mask = { l: x0 - DPR, t: y0 - DPR, r: x1 + 1 + DPR, b: y1 + 1 + DPR };
-  const masked = withMask(s, [mask]);
-  if (![masked, withMask(prev, [mask])].every((m) => regions.every((r) => caretFree(m, r)))) {
-    return { why: `a cursor is drawn outside the pixels that changed, ${changed}: what blinked is not all of it` };
-  }
-  return { s: masked, mask };
+async function frameTime(page) {
+  if (timed.has(page)) return;
+  timed.add(page);
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    const f = { raf, offset: 0, held: null, due: false, real: null, given: null };
+    window.__v01Frame = f;
+    window.requestAnimationFrame = (callback) => {
+      const run = (t) => {
+        f.real = t;
+        if (f.held !== null && !f.due) return raf(run);
+        const v = Math.max(f.held ?? t + f.offset, f.given ?? -Infinity);
+        f.given = v;
+        return callback(v);
+      };
+      return raf(run);
+    };
+  });
 }
 
 /**
- * A screenshot in which no text cursor is drawn in any of `regions`
- * (logical), or in which the cursor's pixels, and only its pixels, are
- * masked: what is measured on it is never a cursor's pixel.
- *
- * Each try takes a screenshot. If no cursor is drawn in it (caretFree), it
- * is returned. If one is, it is compared with each of the last three
- * screenshots that had one drawn (blinkOnly): where the only pixels that
- * differ, over the whole screenshot, are a cursor's (at most CARET_WIDE
- * logical pixels wide, CARET_TALL or more tall, in one of `regions`), and
- * no cursor is left drawn once they are masked, the screenshot is returned
- * with them masked (picturePixels). Unless `free` is false (the positive
- * control below), the first of the two found is taken. When `budget` ms
- * are spent with neither found, it fails, giving the tries and why no two
- * screenshots showed the blink alone.
- *
- * Why not wait for the cursor to be off: Cupertino's cursor fades
- * (CupertinoTextField's cursorOpacityAnimates), and is wholly off for only
- * about 240 ms of each second, the frames of an animation whose time is the
- * frames' own. On CI's Linux runner, with software drawing, frames come
- * about 200 to 300 ms apart while the cursor animates, the animation
- * starting again on a frame each second, so the same few moments of the
- * blink are drawn every second and the wholly-off ones can be none of
- * them: there a cursor stayed drawn for 20 s and 40 screenshots (run
- * 47520068298), and here, with each frame slowed to 217 ms, none of 25
- * screenshots in 6 s had it off (docs/evidence/probes/v01/web_caret.txt).
- * Its fade still changes its pixels from frame to frame, which is what is
- * taken instead: any two frames of the second apart in the cursor's
- * opacity show its blink.
+ * Holds the frames' time at the time last handed on, moved on `step` ms,
+ * lets the app's frames through until one has been handed that time (at
+ * most `wait` ms), holds them again, and waits one more frame of the
+ * browser's. True if the frame came.
  */
-async function shotWithoutCaret(page, regions, budget = CARET_BUDGET, { free = true } = {}) {
+const stepFrames = (page, step, wait = CARET_FRAME_WAIT) => page.evaluate(async ({ step, wait }) => {
+  const f = window.__v01Frame;
+  f.held = (f.held ?? f.given) + step;
+  f.due = true;
+  const end = performance.now() + wait;
+  const next = () => new Promise((r) => f.raf(r));
+  try {
+    while (f.given !== f.held && performance.now() < end) await next();
+  } finally {
+    f.due = false;
+  }
+  const came = f.given === f.held;
+  await next();
+  return came;
+}, { step, wait });
+
+/** Lets the frames' time run again from the held time, at the browser's pace. */
+const releaseFrames = (page) => page.evaluate(() => {
+  const f = window.__v01Frame;
+  if (f.held === null) return;
+  if (f.real !== null) f.offset = f.held - f.real;
+  f.held = null;
+  f.due = false;
+});
+
+/**
+ * A screenshot with no cursor drawn in any of `regions` (caretFree). The
+ * first screenshot, if free of a cursor, is returned. If not, the frames'
+ * time (frameTime) is held and moved on CARET_STEP ms at a time, a
+ * screenshot after each step's frame, until one has no cursor drawn, for at
+ * most CARET_STEPS steps or `budget` ms of real time; then the frames' time
+ * runs on again from where it was held. A screenshot with the cursor drawn
+ * is never returned: when the steps or the time run out it fails, giving
+ * both. `take` takes the screenshot (shot; made-up pictures in the
+ * regressions).
+ */
+async function shotWithoutCaret(page, regions, budget = CARET_BUDGET, take = () => shot(page)) {
   const start = Date.now();
-  const drawn = [];
-  let why = 'only one screenshot had a cursor drawn';
-  for (let i = 0; ; i++) {
-    const s = await shot(page);
-    if (regions.every((r) => caretFree(s, r))) {
-      if (free) {
-        // Logged when the cursor was seen more than twice, so a slow
-        // runner's waits are on record.
-        if (i >= 2) console.log(`V01 web cursor: ${i + 1} screenshots, ${Date.now() - start} ms`);
+  const free = (s) => regions.every((r) => caretFree(s, r));
+  let s = await take();
+  if (free(s)) return s;
+  if (!timed.has(page)) throw new Error('a text cursor is drawn, and the page\'s frame time cannot be moved (openIn installs frameTime)');
+  let late = 0;
+  try {
+    for (let i = 1; ; i++) {
+      if (!(await stepFrames(page, CARET_STEP))) late++;
+      s = await take();
+      if (free(s)) {
+        console.log(`V01 web cursor: off after ${i} steps of ${CARET_STEP} ms of the frames' time, ${Date.now() - start} ms${late ? `, ${late} with no frame within ${CARET_FRAME_WAIT} ms` : ''}`);
         return s;
       }
-    } else {
-      for (const prev of drawn) {
-        const b = blinkOnly(s, prev, regions);
-        if (b.s) {
-          console.log(`V01 web cursor masked: ${JSON.stringify(b.mask)}, ${i + 1} screenshots, ${Date.now() - start} ms`);
-          return b.s;
-        }
-        why = b.why;
+      const spent = Date.now() - start;
+      if (i >= CARET_STEPS || spent >= budget) {
+        throw new Error(`a text cursor stayed drawn for ${spent} ms (${i + 1} screenshots, ${i} steps of ${CARET_STEP} ms of the frames' time${late ? `, ${late} with no frame within ${CARET_FRAME_WAIT} ms` : ''})`);
       }
-      drawn.unshift(s);
-      drawn.length = Math.min(drawn.length, 3);
     }
-    const spent = Date.now() - start;
-    if (spent >= budget) throw new Error(`a text cursor stayed drawn for ${spent} ms (${i + 1} screenshots), and no two screenshots showed its blink alone: ${why}`);
-    await page.waitForTimeout(CARET_WAITS[i % CARET_WAITS.length]);
+  } finally {
+    await releaseFrames(page);
   }
 }
 
-/**
- * The pixels of `regions` (logical) where `s` differs from `base` by more
- * than `by` in some channel; a pixel under a text cursor's mask in either
- * (picturePixels) is not compared.
- */
+/** The pixels of `regions` (logical) where `s` differs from `base` by more than `by` in some channel. */
 function changedIn(s, base, regions, by = 12) {
   sameSize(s, base);
   if (regions.length === 0) throw new RangeError('no region to compare');
@@ -581,7 +573,6 @@ function changedIn(s, base, regions, by = 12) {
         const i = y * s.width + x;
         if (seen.has(i)) continue;
         seen.add(i);
-        if (s.hidden(x, y) || base.hidden(x, y)) continue;
         if (diff(s.at(x, y), base.at(x, y)) > by) n++;
       }
     }
@@ -591,9 +582,8 @@ function changedIn(s, base, regions, by = 12) {
 
 /**
  * A screenshot to measure: the later of two in a row, 250 ms apart, each
- * with no text cursor drawn in `caret` (logical regions), or its pixels
- * masked (shotWithoutCaret), that agree in every pixel of `regions`
- * (logical) not masked in either, so that what is measured is no longer
+ * with no text cursor drawn in `caret` (logical regions), that agree in
+ * every pixel of `regions` (logical), so that what is measured is no longer
  * moving. Fails if no two agree within 5 s.
  */
 async function steadyShot(page, regions, caret = []) {
@@ -752,11 +742,14 @@ async function atRest(page, slug, timeout = 3000) {
 /**
  * Reads the browser's colour scheme, sets it to `mode`, opens `slug`, and
  * checks that the media query matches, that the page is drawn in the
- * mode's colour, and that the example is at rest (atRest).
+ * mode's colour, and that the example is at rest (atRest). Before the
+ * page loads, frameTime is installed: the frames' time is the browser's
+ * until shotWithoutCaret holds and moves it.
  */
 async function openIn(page, slug, mode) {
   before.set(page, { scheme: await schemeOf(page), opened: false });
   await trackPointer(page);
+  await frameTime(page);
   await page.emulateMedia({ colorScheme: mode });
   await open(page, slug);
   before.get(page).opened = true;
@@ -889,64 +882,68 @@ test.describe('the measure', () => {
   // out the line and the cursor, the measure finds #767676 at 4.54:1, and
   // caretFree sees the cursor.
   // In the picture's own pixels, DPR to a logical pixel.
-  // `caret` is the cursor's colour (a blink part way, a lighter one);
-  // `more`, other rectangles [l, t, r, b, colour] drawn last.
-  const picture = (withCaret, caret = 0x515b92, more = []) => {
+  // `under`, rectangles [l, t, r, b, colour] drawn before the cursor.
+  const picture = (withCaret, under = []) => {
     const w = 60 * DPR, h = 40 * DPR;
     const p = new Int32Array(w * h).fill(0xffffff);
     const fill = (l, t, r, b, c) => { for (let y = t; y < b; y++) for (let x = l; x < r; x++) p[y * w + x] = c; };
     fill(0, 15, 180, 18, 0x767680);
     fill(59, 44, 121, 73, 0xb0b0b0);
     fill(60, 45, 120, 72, 0x767676);
-    if (withCaret) fill(48, 33, 54, 87, caret);
-    for (const m of more) fill(...m);
+    for (const u of under) fill(...u);
+    if (withCaret) fill(48, 33, 54, 87, 0x515b92);
     return picturePixels(w, h, (x, y) => p[y * w + x]);
   };
 
-  // The cursor's blink alone (blinkOnly): the cursor of the picture above
-  // drawn in two colours, as two moments of its fade. The pixels that
-  // differ are its 6 by 54 (2 by 18 logical); grown by a logical pixel
-  // each way they are masked, and on the masked picture every measure
-  // gives what it gives with no cursor drawn. Anything else changed, a
-  // change wider than a cursor or shorter, or outside the region, and a
-  // cursor that did not change, are refused, each saying why; and a
-  // masked pixel read by a measure that does not leave masks out throws.
-  test('on made-up pictures a cursor\'s blink alone is masked, and nothing else is', () => {
+  // A defect under the cursor, or beside it, is measured, never hidden:
+  // the cursor witness (shotWithoutCaret, given made-up screenshots and a
+  // page whose frame time does nothing) returns only a screenshot with no cursor
+  // drawn, and the text measure on it finds #767676 over #AAAAAA, 1.96:1,
+  // under 4.5:1; the screenshots with the cursor drawn, on which the same
+  // measure would pass (the cursor's columns hold no text pixel, and the
+  // rest of the text is 4.54:1), are never returned, and with only those
+  // the witness fails. A defect drawn beside the cursor only with focus
+  // differs from the picture at rest, so the comparison as at rest finds it.
+  test('a contrast defect under the cursor or beside it fails, and the cursor witness never hands on a screenshot with the cursor drawn', async () => {
     const region = { left: 2, top: 3, right: 58, bottom: 37 };
-    const free = picture(false);
-    const a = picture(true), b = picture(true, 0x9ba1c4);
-    const proved = blinkOnly(a, b, [region]);
-    expect(proved.why).toBeUndefined();
-    expect(proved.mask).toEqual({ l: 45, t: 30, r: 57, b: 90 });
-    const s = proved.s;
-    expect(caretFree(a, region)).toBe(false);
-    expect(caretFree(s, region)).toBe(true);
-    const box = inkBox(s, px(region));
-    expect(box).toEqual(inkBox(free, px(region)));
-    const text = { left: 60, top: 45, right: 120, bottom: 72 };
-    expect(textContrast(s, text).text).toBe(textContrast(free, text).text);
-    expect(textContrast(s, text).hiddenColumns).toBe(0);
-    expect(changedIn(s, free, [region], 0), 'no pixel outside the mask differs from the picture with no cursor').toBe(0);
-    expect(changedIn(a, free, [region], 0), 'the cursor\'s pixels do').toBe(6 * 54);
-    // A text box over the mask: its masked columns are left out, and counted.
-    const over = { left: 40, top: 45, right: 120, bottom: 72 };
-    expect(textContrast(s, over).hiddenColumns).toBe(12);
-    expect(() => s.at(50, 50), 'a masked pixel read').toThrow(/under the text cursor's mask/);
-    expect(() => edge(s, 40, 50, 1, 0, 20), 'an edge walk across the mask').toThrow(/under the text cursor's mask/);
-    expect(() => marks(s, region, 0xffffff), 'marks counted over the mask').toThrow(/under the text cursor's mask/);
-
-    expect(blinkOnly(a, picture(true), [region]).why, 'the same cursor twice').toMatch(/it did not blink/);
-    expect(blinkOnly(a, picture(true, 0x9ba1c4, [[150, 100, 153, 103, 0x000000]]), [region]).why, 'something else changed too')
-      .toMatch(/are not a cursor's alone/);
-    expect(blinkOnly(picture(true, 0x515b92, [[42, 33, 54, 87, 0x515b92]]), picture(true, 0x9ba1c4, [[42, 33, 54, 87, 0x9ba1c4]]), [region]).why, 'a change 4 logical pixels wide')
-      .toMatch(/are not a cursor's alone/);
-    expect(blinkOnly(picture(true, 0x515b92, [[48, 60, 54, 87, 0xffffff]]), picture(true, 0x9ba1c4, [[48, 60, 54, 87, 0xffffff]]), [region]).why, 'a change 9 logical pixels tall')
-      .toMatch(/are not a cursor's alone/);
-    expect(blinkOnly(a, b, [{ left: 20, top: 3, right: 58, bottom: 37 }]).why, 'outside the region').toMatch(/are not inside/);
-    // A second cursor-shaped line in the region that does not blink is not masked.
-    const line = [100, 20, 103, 80, 0x515b92];
-    expect(blinkOnly(picture(true, 0x515b92, [line]), picture(true, 0x9ba1c4, [line]), [region]).why, 'a line that stays')
-      .toMatch(/a cursor is drawn outside the pixels that changed/);
+    const box = { left: 40, top: 45, right: 120, bottom: 72 };
+    // The pale ground (39 rows, from the row the measure reads above the
+    // box to the one below, too short to be taken for a cursor) and the
+    // grey text, over the cursor's six columns (48 to 54), and over the
+    // three columns each side of them.
+    const defects = {
+      'under the cursor': [[48, 39, 54, 78, 0xaaaaaa], [48, 45, 54, 72, 0x767676]],
+      'beside the cursor': [[45, 39, 48, 78, 0xaaaaaa], [45, 45, 48, 72, 0x767676], [54, 39, 57, 78, 0xaaaaaa], [54, 45, 57, 72, 0x767676]],
+    };
+    const fakePage = () => {
+      const p = { evaluate: async () => true };
+      timed.add(p);
+      return p;
+    };
+    const witness = (pictures, budget = CARET_BUDGET) => {
+      let i = 0;
+      return shotWithoutCaret(fakePage(), [region], budget, async () => pictures[Math.min(i++, pictures.length - 1)]);
+    };
+    for (const [where, under] of Object.entries(defects)) {
+      const drawn = picture(true, under), off = picture(false, under);
+      expect(caretFree(drawn, region), where).toBe(false);
+      expect(caretFree(off, region), where).toBe(true);
+      const s = await witness([drawn, drawn, off]);
+      expect(s, `${where}: the screenshot with the cursor off`).toBe(off);
+      const m = textContrast(s, box);
+      expect(hex(m.colour), where).toBe('#767676');
+      expect(m.lowest, `${where}: ${m.text}`).toBeCloseTo(ratio(0x767676, 0xaaaaaa), 2);
+      expect(m.lowest, `${where}: ${m.text}`).toBeLessThan(TEXT.min);
+      await expect(witness([drawn]), `${where}: only screenshots with the cursor drawn`).rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(21 screenshots, 20 steps of 150 ms of the frames' time\)/);
+    }
+    // Drawn over the defect, the cursor hides it from the measure: why such
+    // a screenshot is never measured.
+    expect(textContrast(picture(true, defects['under the cursor']), box).lowest).toBeCloseTo(4.54, 2);
+    // A defect beside the cursor drawn only with focus: the capture differs
+    // from the one at rest, by the states test's own comparison (changedIn
+    // at its threshold, every pixel of the region counted), in each of the
+    // defect's pixels.
+    expect(changedIn(picture(false, defects['beside the cursor']), picture(false), [region])).toBe(6 * 39);
   });
 
   test('on a made-up picture inkBox leaves out a line and a cursor, and the text measure gives the text\'s ratio', () => {
@@ -1288,7 +1285,7 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
 });
 
 /** Logs one measure, as the widget tests print theirs. */
-const report = (slug, what, state, mode, m) => console.log(`V01 web ${slug} ${what} ${state} ${mode}: ${m.text}${m.hiddenColumns ? `; ${m.hiddenColumns} columns under the text cursor's mask left out` : ''}`);
+const report = (slug, what, state, mode, m) => console.log(`V01 web ${slug} ${what} ${state} ${mode}: ${m.text}`);
 
 /** The whole of every screenshot, in logical pixels. */
 const WHOLE = { left: 0, top: 0, right: CLIP.width, bottom: CLIP.height };
@@ -1779,8 +1776,7 @@ const pressPixels = (held, baseline, r, boxes) => drawnPixels(held, baseline, r,
 
 /**
  * In the control's rectangle `r` (logical), leaving out each text's ink box
- * (`boxes`, screenshot pixels) grown by 2 logical pixels and the pixels
- * under a text cursor's mask in either screenshot, the pixels where
+ * (`boxes`, screenshot pixels) grown by 2 logical pixels, the pixels where
  * `s` differs at all from `base`; `drawn` when `share` or more of them do.
  */
 function drawnPixels(s, base, r, boxes, share, baseName) {
@@ -1791,8 +1787,6 @@ function drawnPixels(s, base, r, boxes, share, baseName) {
   for (let y = o.t; y < o.b; y++) {
     for (let x = o.l; x < o.r; x++) {
       if (boxes.some((b) => x >= b.left - grow && x < b.right + grow && y >= b.top - grow && y < b.bottom + grow)) continue;
-      // Under a text cursor's mask in either (picturePixels): not compared.
-      if (s.hidden(x, y) || base.hidden(x, y)) continue;
       total++;
       const d = diff(s.at(x, y), base.at(x, y));
       if (d > 0) changed++;
@@ -2071,19 +2065,10 @@ for (const mode of MODES) {
                 } else {
                   expect.soft(m.lowest, `${TEXT.sc}: ${c.name} "${t}" ${when}: ${m.text}`).toBeGreaterThanOrEqual(TEXT.min);
                 }
-                readings[`${t} ${when}`] = m;
+                readings[`${t} ${when}`] = m.text;
               }
             };
             const readings = {};
-            // The two readings of a held press, to agree: every word of the
-            // measure; where the cursor was masked in either capture, its
-            // colour, lowest ratio, and colour under (the pixel counts then
-            // differ by the masked columns).
-            const settled = (t, early, late) => {
-              const [a, b] = [readings[`${t} ${early}`], readings[`${t} ${late}`]];
-              const say = (m) => (a.hiddenColumns || b.hiddenColumns ? `text ${hex(m.colour)}, lowest ${m.lowest.toFixed(2)}:1 over ${hex(m.under)}` : m.text);
-              expect.soft(say(b), `${c.name} "${t}": the press had settled by 2 s`).toBe(say(a));
-            };
             await asAtRest('before');
             // The capture a hover is told by: at rest for a hover alone; for
             // focus and hover, the control focused, before the mouse moves on.
@@ -2103,14 +2088,20 @@ for (const mode of MODES) {
               // must be drawn as in the capture before the press.
               const before = await hoverCapture(page, found[c.name], 'focused and hovered', unhovered);
               for (const { when, s } of await holdPress(page, found[c.name], undefined, [], before)) measure(s, `focused, hovered, ${when}`);
-              for (const t of Object.keys(boxes)) settled(t, 'focused, hovered, pressed 2 s', 'focused, hovered, pressed 4 s');
+              for (const t of Object.keys(boxes)) {
+                expect.soft(readings[`${t} focused, hovered, pressed 4 s`], `${c.name} "${t}": the press had settled by 2 s`)
+                  .toBe(readings[`${t} focused, hovered, pressed 2 s`]);
+              }
             } else if (state === 'pressed') {
               // The press, its witnesses at both captures, and its release
               // (holdPress); the captures are measured once all are shown.
               // A mouse button pressed on a control gives it focus, which it
               // did not have before (asAtRest).
               for (const { when, s } of await holdPress(page, found[c.name])) measure(s, when);
-              for (const t of Object.keys(boxes)) settled(t, 'pressed 2 s', 'pressed 4 s');
+              for (const t of Object.keys(boxes)) {
+                expect.soft(readings[`${t} pressed 4 s`], `${c.name} "${t}": the press had settled by 2 s`)
+                  .toBe(readings[`${t} pressed 2 s`]);
+              }
             } else if (state.includes('hovered')) {
               // The mouse onto the control, the hover's witnesses before
               // the capture and on it (hoverCapture).
@@ -2332,56 +2323,21 @@ test.describe('the hover witnesses fail the mouse on another control with the sa
 test.describe('each state\'s witness fails where the state is absent', () => {
   test.afterEach(async ({ page }) => restore(page));
 
-  // The cursor witness never measures a cursor's pixel: a region in which a
-  // line as tall as a cursor is always drawn (the Material field's left
-  // edge) is neither free of a cursor nor a blink, and fails once the time
-  // is up, saying so; and the field's inside, with no focus and so no
-  // cursor, passes at once, with nothing masked.
+  // The cursor witness never takes a screenshot with a cursor drawn: a
+  // region in which a line as tall as a cursor is always drawn (the
+  // Material field's left edge) fails once the time is up, and the field's
+  // inside, with no focus and so no cursor, passes at once. Nothing on the
+  // page at rest asks for a frame, so a step may wait its 2 s for none, and
+  // says so.
   test('a cursor that never goes fails the cursor witness when its time is up', async ({ page }) => {
     await openIn(page, 'good-material', 'light');
     const r = await rectOf(control(page, 'good-material', 'email'));
     const edgeStrip = { left: r.left - 2, top: r.top + 2, right: r.left + 3, bottom: r.bottom - 2 };
     expect(caretFree(await shot(page), edgeStrip), 'the edge is taken for a cursor').toBe(false);
-    await expect(shotWithoutCaret(page, [edgeStrip], 2000))
-      .rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(\d+ screenshots\), and no two screenshots showed its blink alone: two screenshots with it drawn were the same in every pixel: it did not blink/);
+    await expect(shotWithoutCaret(page, [edgeStrip], 2000)).rejects.toThrow(/a text cursor stayed drawn for \d+ ms \(\d+ screenshots, \d+ steps of 150 ms of the frames' time(, \d+ with no frame within 2000 ms)?\)/);
     const inside = { left: r.left + 8, top: r.top + 8, right: r.right - 8, bottom: r.bottom - 8 };
-    const s = await shotWithoutCaret(page, [inside], 2000);
-    expect(caretFree(s, inside)).toBe(true);
-    expect(s.mask, 'nothing masked').toEqual([]);
+    expect(caretFree(await shotWithoutCaret(page, [inside], 2000), inside)).toBe(true);
   });
-
-  // The cursor's mask, on the page: good-cupertino's field focused by Tab,
-  // whose cursor fades (cursorOpacityAnimates), taken only by its blink
-  // (shotWithoutCaret, `free` false). The mask is the cursor's size, in the
-  // field, and the capture is the capture at rest in every pixel of the
-  // field and its texts but the mask (the field draws nothing else for
-  // focus), and each text measures as at rest. In both modes.
-  for (const mode of MODES) {
-    test(`the cursor's blink alone masked: good-cupertino's field focused, ${mode}, measured as at rest`, async ({ page }) => {
-      test.setTimeout(60_000);
-      const slug = 'good-cupertino';
-      await openIn(page, slug, mode);
-      const rest = await steadyShot(page, [WHOLE]);
-      const c = (await controlsAtRest(page, slug, STATE_CONTROLS[slug].filter((x) => x.name === 'email'), rest)).email;
-      expect(await focusByTab(page, c.locator), 'focus reaches the field').toBe(true);
-      await stateWitness(page, c, 'focused', 'before the capture');
-      const s = await shotWithoutCaret(page, c.caret, CARET_BUDGET, { free: false });
-      await stateWitness(page, c, 'focused', 'at the capture');
-      expect(s.mask, 'one mask').toHaveLength(1);
-      const [m] = s.mask;
-      const field = px(c.caret[0]);
-      expect(m.r - m.l, `the mask ${JSON.stringify(m)} a cursor's width`).toBeLessThanOrEqual((CARET_WIDE + 2) * DPR);
-      expect(m.l >= field.left - DPR && m.r <= field.right + DPR && m.t >= field.top - DPR && m.b <= field.bottom + DPR, `the mask ${JSON.stringify(m)} in the field ${JSON.stringify(field)}`).toBe(true);
-      expect(changedIn(s, rest, c.around, 0), 'the field and its texts as at rest outside the mask').toBe(0);
-      for (const [t, box] of Object.entries(c.boxes)) {
-        const focused = textContrast(s, box), atRest = textContrast(rest, box);
-        console.log(`V01 web cursor masked ${slug} "${t}" ${mode}: ${focused.text}, ${focused.hiddenColumns} columns masked; at rest ${atRest.text}`);
-        const measured = (x) => ({ colour: hex(x.colour), lowest: x.lowest.toFixed(2), under: hex(x.under) });
-        expect(measured(focused), `"${t}" measured with the cursor masked as at rest`).toEqual(measured(atRest));
-      }
-      await focusBack(page);
-    });
-  }
 
   // An app that forces the other mode: the browser's media query matches
   // the mode asked for, and the page is drawn in the other; openIn fails by
