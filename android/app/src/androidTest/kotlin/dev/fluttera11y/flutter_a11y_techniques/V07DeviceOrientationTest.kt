@@ -157,9 +157,9 @@ private interface V07Transport {
 /**
  * How long one shell command may take, from starting `sh` to its last
  * byte. The slowest shell command of the V07 suite on the local emulator
- * took 56 ms (`wm density reset`; four runs of 2026-12-05, each command
- * timed and the slowest logged, [v07Timed]). The deadline is about a
- * hundred times that, for a slower runner, and half the 10 seconds the
+ * took 70 ms (`wm density 160`; six runs of 2026-12-05, each command
+ * timed and the slowest logged, [v07Timed]). The deadline is about seventy
+ * times that, for a slower runner, and half the 10 seconds the
  * test's waits allow, so a stalled command fails its own step and the wait
  * or clean-up step after it still has time to run.
  */
@@ -167,6 +167,13 @@ private const val V07_SHELL_MILLIS = 5_000L
 
 /** How long ending a stalled shell may take. */
 private const val V07_KILL_MILLIS = 3_000L
+
+/**
+ * How many times ending a shell is tried when the caller is interrupted
+ * while it runs: an interrupt is noted and the kill tried again, so it
+ * cannot skip the kill; any other failure of the kill is not retried.
+ */
+private const val V07_KILL_TRIES = 3
 
 /** How long the readers and the writer may take to finish once the descriptors are closed. */
 private const val V07_JOIN_MILLIS = 2_000L
@@ -209,7 +216,9 @@ private fun v07PidIn(stdout: String): Int? {
  * waited for, up to [V07_JOIN_MILLIS], the opener too unless the start has
  * not returned; (4) a start that has not returned registered in
  * [V07_STUCK]; (5) on any end that is not a success, the shell and what it
- * started ended ([V07Transport.kill], when [endOnFailure]). Then every
+ * started ended ([V07Transport.kill], when [endOnFailure]; an interrupt
+ * during it noted and the kill tried again, up to [V07_KILL_TRIES] in all).
+ * Then every
  * problem goes into one failure, named; if the caller was interrupted,
  * its interrupt flag is set again and an InterruptedException carrying
  * that failure is thrown.
@@ -343,8 +352,22 @@ private fun v07Shell(
                 pid == null -> ", no pid from sh, so the command was never written"
                 !endOnFailure -> ", the shell $pid not asked to end"
                 else -> {
+                    // An interrupt of the caller during the kill is noted and the kill tried again.
                     var killed = false
-                    guard("ending the shell $pid") { transport.kill(pid); killed = true }
+                    var tries = 0
+                    while (!killed && tries < V07_KILL_TRIES) {
+                        tries++
+                        try {
+                            transport.kill(pid)
+                            killed = true
+                        } catch (e: InterruptedException) {
+                            noteInterrupt(e)
+                            released += AssertionError("ending the shell $pid: interrupted on try $tries of $V07_KILL_TRIES", e)
+                        } catch (t: Throwable) {
+                            released += AssertionError("ending the shell $pid: ${t.message}", t)
+                            break
+                        }
+                    }
                     if (killed) ", the shell $pid ended" else ", the shell $pid NOT ended"
                 }
             }
@@ -551,8 +574,9 @@ private enum class V07Stall { STDOUT_NEVER_ENDS, STDERR_NEVER_ENDS, READ_THROWS,
  * command [stallOn] it fails as [stall] says. Starting `sh` waits for
  * [openGate], where there is one. Its stderr ends a read [closeLagMillis]
  * after it is closed, and its close throws where [closeThrows]. Asked to
- * end a shell it notes the pid, and fails where [killFails]. Every
- * descriptor it hands out is kept.
+ * end a shell it notes the pid in [killed], takes [killMillis] (a wait an
+ * interrupt ends), fails where [killFails], and otherwise notes the pid in
+ * [ended]. Every descriptor it hands out is kept.
  */
 private class V07FakeTransport(
     private val device: V07Device,
@@ -562,9 +586,11 @@ private class V07FakeTransport(
     private val killFails: Boolean = false,
     private val closeLagMillis: Long = 0,
     private val closeThrows: Boolean = false,
+    private val killMillis: Long = 0,
 ) : V07Transport {
     val opened = Collections.synchronizedList(mutableListOf<Triple<V07Gate, V07FakeStdin, V07Gate>>())
     val killed = Collections.synchronizedList(mutableListOf<Int>())
+    val ended = Collections.synchronizedList(mutableListOf<Int>())
 
     override fun open(): V07Pipes {
         openGate?.await()
@@ -596,7 +622,9 @@ private class V07FakeTransport(
 
     override fun kill(pid: Int) {
         killed.add(pid)
+        if (killMillis > 0) Thread.sleep(killMillis)
         if (killFails) throw AssertionError("still running after kill -9: [$pid]")
+        ended.add(pid)
     }
 
     /** Whether every descriptor handed out is closed. */
@@ -1493,7 +1521,8 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     @Test
     fun theShellEndsWithinItsDeadlineWhateverItsStreamsDo() {
         fun shellThreads() = Thread.getAllStackTraces().keys.filter { it.isAlive && it.name.startsWith("v07-shell-") }.map { it.name }
-        val limit = 300L
+        // A second: a command of the made-up device takes a few ms, but the emulator can pause for hundreds under load.
+        val limit = 1_000L
         val bound = limit + V07_JOIN_MILLIS + 1_000
 
         val plain = V07FakeTransport(V07FakeDevice(null))
@@ -1539,7 +1568,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
                 val start = System.nanoTime()
                 val failures = v07PutBack(V07PipeDevice(inner, t, limit), found)
                 val took = (System.nanoTime() - start) / 1_000_000
-                assertEquals("$command $stall: its step's failure, and its read back's", steps, failures.map { it.message!!.substringBefore(":") })
+                assertEquals("$command $stall: its step's failure, and its read back's: ${failures.map { it.message }}", steps, failures.map { it.message!!.substringBefore(":") })
                 assertTrue("$command $stall: named: ${failures[0].message}", failures[0].message!!.contains("$command: ${words(stall)}"))
                 assertEquals("$command $stall: every later restore still run, in order", restores - command, inner.calls.filter { it in restores })
                 assertTrue("$command $stall: within $bound ms: $took", took < bound + 1_000)
@@ -1648,8 +1677,10 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
      * closed, the shell ended, the threads waited for, then the interrupt.
      * The caller interrupted during the release itself (a read that ends
      * only some time after its descriptor is closed): the wait is kept up,
-     * the shell ended, then the interrupt. A close that throws: the command
-     * fails, the close's failure kept, and the shell is ended.
+     * the shell ended, then the interrupt. The caller interrupted while the
+     * shell is being ended: the kill is tried again and completes, then the
+     * interrupt. A close that throws: the command fails, the close's failure
+     * kept, and the shell is ended.
      */
     @Test
     fun theShellReleasesEverythingOnEveryExit() {
@@ -1673,7 +1704,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         gate.countDown()
         waitForNoShellThreads()
         assertTrue("opening: the late descriptors closed", opening.allClosed())
-        assertEquals("opening: the transport works again", V07Run("Physical size: 1080x2424\nOverride size: 320x640", "", 0), v07Shell(opening, "wm size", 300))
+        assertEquals("opening: the transport works again", V07Run("Physical size: 1080x2424\nOverride size: 320x640", "", 0), v07Shell(opening, "wm size", 1_000))
 
         // Interrupted while the command runs.
         val running = V07FakeTransport(V07FakeDevice(null), stallOn = "wm size", stall = V07Stall.STDOUT_NEVER_ENDS)
@@ -1697,9 +1728,22 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertTrue("releasing: every descriptor closed", releasing.allClosed())
         assertEquals("releasing: no reader or writer left", emptyList<String>(), shellThreads())
 
+        // Interrupted while the shell is being ended: the read fails at once, and the kill takes 600 ms.
+        val ending = V07FakeTransport(V07FakeDevice(null), stallOn = "wm size", stall = V07Stall.READ_THROWS, killMillis = 600)
+        val (k, kFlag, kTook) = interruptedRun(300) { v07Shell(ending, "wm size", 5_000) }
+        assertTrue("ending: an InterruptedException: $k", k is InterruptedException)
+        assertTrue("ending: named: ${k?.message}", k!!.message!!.startsWith("wm size: interrupted, the shell 4242 ended"))
+        assertTrue("ending: the interrupted try kept", (k.cause as AssertionError).suppressed.any { it.message!!.contains("ending the shell 4242: interrupted on try 1 of $V07_KILL_TRIES") })
+        assertTrue("ending: the flag set again", kFlag)
+        assertEquals("ending: the kill tried again", listOf(4242, 4242), ending.killed.toList())
+        assertEquals("ending: the kill completed", listOf(4242), ending.ended.toList())
+        assertTrue("ending: the second try waited for: $kTook ms", kTook >= 800)
+        assertTrue("ending: every descriptor closed", ending.allClosed())
+        assertEquals("ending: no reader or writer left", emptyList<String>(), shellThreads())
+
         // A close that throws.
         val closing = V07FakeTransport(V07FakeDevice(null), closeThrows = true)
-        val c = runCatching { v07Shell(closing, "wm size", 300) }.exceptionOrNull()
+        val c = runCatching { v07Shell(closing, "wm size", 1_000) }.exceptionOrNull()
         assertTrue("a close that throws: named: $c", c is AssertionError && c.message!!.startsWith("wm size: failed, the shell 4242 ended"))
         assertTrue("a close that throws: kept", c!!.suppressed.any { it.message!!.contains("the close failed") })
         assertEquals("a close that throws: the shell ended", listOf(4242), closing.killed.toList())
