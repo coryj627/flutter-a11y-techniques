@@ -43,6 +43,7 @@ import 's16_language_page_parts/s16_language_page_parts.dart';
 import 's17_text_direction_rtl/s17_text_direction_rtl.dart';
 import 's22_semantics_identifiers/s22_semantics_identifiers.dart';
 import 'v01_colour_contrast/v01_colour_contrast.dart';
+import 'v07_device_orientation/v07_device_orientation.dart';
 import 'v09_reduced_motion/v09_reduced_motion.dart';
 import 'v12_accessibility_settings/v12_accessibility_settings.dart';
 import 'v13_touch_target_size/v13_touch_target_size.dart';
@@ -93,6 +94,7 @@ final List<Technique> allTechniques = [
   s17TextDirectionRtl,
   s22SemanticsIdentifiers,
   v01ColourContrast,
+  v07DeviceOrientation,
   v09ReducedMotion,
   v12AccessibilitySettings,
   v13TouchTargetSize,
