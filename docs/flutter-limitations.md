@@ -227,6 +227,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-516](#fl-516) | A `CupertinoSwitch` at its defaults is under 3:1 against the page in light mode, off and on | All | Observed |
 | [FL-517](#fl-517) | `CupertinoColors.secondaryLabel` and `tertiaryLabel` are under 4.5:1 as text on a light page, and Cupertino widgets use them for text by default | All | Observed |
 | [FL-518](#fl-518) | A Material `OutlinedButton` focused by Tab, hovered, and held by a mouse at once draws its three highlights together, and its text falls under 4.5:1 in light mode | Web; widget tests (any platform with a keyboard and a mouse) | Confirmed |
+| [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
+| [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -1007,6 +1009,15 @@ yet), **Fixed in x.y** (verified on that version).
     Reduce Transparency and Differentiate Without Color, turned on in the
     simulator's Settings app while the app ran, changed nothing the app
     is told (`docs/evidence/probes/v12/ios-round1.txt`).
+  - Dim Flashing Lights, read again for V09 (2026-12-04): no
+    `AccessibilityFeatures` flag and no listener in the engine (source
+    read, `AccessibilityFeatures.swift` at the pin), so an app cannot slow
+    or dim its own flashing content when the user has asked iOS to. The
+    iOS 27.2 simulator's Settings > Accessibility > Motion page has no Dim
+    Flashing Lights switch (`docs/evidence/probes/v09/ios-motion-page-before.txt`),
+    so nothing was measured; a real device was not tried. V09's iOS status
+    is a limitation for this: the iOS reference's DimFlashingLights
+    technique has no Flutter counterpart.
 - Effect: the iOS techniques for these features cannot be reproduced in
   Flutter without writing platform code, which is outside this project's
   rule that good examples use SDK mechanisms.
@@ -7676,8 +7687,17 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: an app that follows the documented `MediaQuery` flag for
   animations is not told to reduce motion for an iOS user who asked for
   it (measured: `bad-animations-only`), and `AnimationController`'s own
-  behaviour, which reads `disableAnimations`, would not change (source
-  read; no animation was measured).
+  behaviour, which reads `disableAnimations`, does not change. Measured
+  in V09's probe (iOS 27.2 simulator, `docs/evidence/probes/v09/`), from
+  frames over time: with Reduce Motion on, before the app started and
+  turned on while it ran, an `AnimatedSwitcher`, an `AnimatedOpacity`, a
+  controller's `forward()`, a `MaterialPageRoute` push and pop, and an ink
+  ripple each took as long as with it off (312 to 545 ms), where the same
+  request on Android and the web cut them to a few frames; an animated
+  GIF kept playing. V09's widget test "a forward animation runs at 5% with
+  disableAnimations, and not with reduceMotion alone (FL-502)" holds the
+  same. So on iOS an app stops or shortens its motion only where it reads
+  `reduceMotion` itself (V09's good examples).
 - Reproduce: `/t/V12/bad-animations-only` says "Reduce motion: off" on iOS
   with Reduce Motion on; `/t/V12/good-motion`, which reads both flags,
   says "on".
@@ -8069,6 +8089,85 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: any two of the highlights keep the text at
   4.5:1 (4.80:1); the three at once do not, and `InkWell` gives no way to draw fewer
   while all three states hold. Re-check when the pinned version changes.
+- Upstream issue: not searched yet (D25).
+
+## FL-590
+
+**A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage`.**
+
+- Status: Confirmed, Flutter 3.47.5: the widget test "FL-590: a repeating
+  animation does not stop for disableAnimations; paused and TickerMode do
+  stop it" (`test/techniques/v09_reduced_motion_test.dart`); V09's
+  `bad-ignores-setting` measured moving under the request on the Android 17
+  emulator (Remove animations, the three scales at 0) and in Chromium
+  (`prefers-reduced-motion: reduce`), from screenshots over time; the
+  probe, on the Android 17 emulator, the iOS 27.2 simulator, Chromium and
+  WebKit (`docs/evidence/probes/v09/`). Source read:
+  `AnimationController.repeat` and `_repeat` build their simulation
+  without reading `SemanticsBinding.disableAnimations`, which only
+  `_animateToInternal` reads, and only for `AnimationBehavior.normal`.
+  Found in V09.
+- WCAG: 2.2.2 Pause, Stop, Hide (the request for less motion is not a
+  pause control, and 2.2.2 does not require that it be followed; it is
+  what a user who asked for less motion expects), and 2.3.3 Animation from
+  Interactions as context.
+- What happens: with `disableAnimations` set, a one-shot animation of the
+  default behaviour finishes in one to three frames (16 to 49 ms on
+  Android, 22 to 112 ms on the web, from 300 to 500 ms; the probe's
+  `timed` rows), but every repeating fixture of the probe moved in every
+  sample, as at the baseline (23 or so changes in 24 samples over 3 s):
+  `RepeatingAnimationBuilder`, `CircularProgressIndicator`,
+  `LinearProgressIndicator`, `CupertinoActivityIndicator`. A forward
+  animation with `AnimationBehavior.preserve` and `PageController.nextPage`
+  (which drives its scroll position with its own simulation) took their
+  full 300 ms. On iOS nothing changes, since Reduce Motion does not set
+  `disableAnimations` (FL-502). An animated GIF did stop on Android and the
+  web (the engine's image codec reads the flag; source not read), and did
+  not on iOS.
+- Effect: an app that leaves it to the framework to follow the platform's
+  request for less motion still shows any loop, spinner, or carousel it
+  has, on every platform.
+- Reproduce: `/t/V09/bad-ignores-setting` with Remove animations on
+  (Android) or `prefers-reduced-motion: reduce` (web): the van moves on.
+- Workaround, in the SDK, measured: read the request
+  (`MediaQuery.disableAnimationsOf(context)` and
+  `AccessibilityFeatures.reduceMotion`, FL-502) and stop the animation
+  through its own documented parameter: `RepeatingAnimationBuilder.paused`
+  (V09's good examples), `CupertinoActivityIndicator.animating`, or
+  `TickerMode(enabled: false)` around any ticker-driven widget; each was
+  still (no change in any sample) in the probe on every platform. A
+  determinate progress indicator (a `value`) does not loop. For a timed
+  carousel, the app's own timer is the thing to stop.
+- Upstream issue: not searched yet (D25).
+
+## FL-591
+
+**With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash.**
+
+- Status: Confirmed, Flutter 3.47.5: the widget test "FL-591: a loop built
+  from forward and reverse runs at 5% of its duration with
+  disableAnimations (never drawn)"; the probe's `loop` column, never drawn
+  (3 ends in 2 s at the baseline, 59 with the request on Android and in
+  Chromium, 71 in WebKit). Source read:
+  `AnimationController._animateToInternal` scales the duration by 0.05
+  when `SemanticsBinding.instance.disableAnimations` is true and the
+  behaviour is `AnimationBehavior.normal`. Found in V09.
+- WCAG: 2.3.1 Three Flashes or Below Threshold.
+- What happens: an animation that pulses once a second, made the common
+  way before `repeat()` (forward, then reverse at each end, from the status
+  listener), turns at each end about 30 times a second once the platform
+  asks for less motion; a request meant to calm the screen can make a
+  large pulse flash far over three times a second. `repeat()` is not
+  scaled (FL-590), and neither is a controller with
+  `AnimationBehavior.preserve`.
+- Effect: a hazard that exists only for the users who asked for less
+  motion. V09 does not draw it: its example would flash over the threshold
+  on screen.
+- Reproduce: the widget test, or the probe's `loop` fixture (never drawn).
+- Workaround, in the SDK: build a loop with `repeat()` or
+  `RepeatingAnimationBuilder`, which keep their rate, and stop it on the
+  request (FL-590); or give the controller
+  `animationBehavior: AnimationBehavior.preserve`. Not built as an example.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->

@@ -1,0 +1,117 @@
+The devices are in use by "probe V07 android diag" (pid 46092, started 2026-12-04 15:28:47, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-af5046f4df383b132). Waiting for it to finish.
+== 2026-12-04T20:29:43Z booted iPhone 17: A4589D3E-017C-41A0-8C0C-7886F4765C94 (iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted))
+V09IOS switch "Reduce Motion" = 0
+V09IOS switch "Auto-Play Animated Images" = 1
+V09IOS switch "Auto-Play Video Previews" = 1
+V09IOS switch "Auto-Play Message Effects" = 1
+V09IOS switch "Prefer Non-Blinking Cursor" = 0
+V09IOS switch "" = 0
+V09IOS switch "" = 1
+V09IOS switch "" = 1
+V09IOS switch "" = 1
+V09IOS switch "" = 0
+V09IOS text "Motion"
+Test Case '-[RunnerUITests.ProbeV09UITests testV09ReadMotionPage]' passed (11.321 seconds).
+== Reduce Motion was '0', Dim Flashing Lights was ''
+== Reduce Motion
+V09IOS set "Reduce Motion" want 0 now 0 after 0 taps; probe was running false
+Test Case '-[RunnerUITests.ProbeV09UITests testV09SetSwitch]' passed (8.767 seconds).
+-- 20:30:47 reduce-motion off, cold
+[ios reduce-motion-off] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-off] V09PROBE {"t":3018,"kind":"repeating","round":1,"ms":3009,"samples":24,"changes":{"rab":23,"rab-paused":0,"cpi":23,"lpi":23,"cai":21,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":11}
+[ios reduce-motion-off] V09PROBE {"t":3347,"kind":"timed","round":1,"id":"switcher-300","ms":326,"frames":17}
+[ios reduce-motion-off] V09PROBE {"t":4281,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":329,"frames":19}
+[ios reduce-motion-off] V09PROBE {"t":5214,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":328,"frames":19}
+[ios reduce-motion-off] V09PROBE {"t":6130,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":312,"frames":18}
+[ios reduce-motion-off] V09PROBE {"t":7064,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":330,"frames":19}
+[ios reduce-motion-off] V09PROBE {"t":8197,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":500}
+[ios reduce-motion-off] V09PROBE {"t":8198,"kind":"timed","round":1,"id":"route-push","ms":529,"frames":31}
+[ios reduce-motion-off] V09PROBE {"t":9347,"kind":"timed","round":1,"id":"route-pop","ms":545,"frames":31}
+[ios reduce-motion-off] V09PROBE {"t":10734,"kind":"timed","round":1,"id":"ink-tap","ms":466,"changedSamples":21,"backToBefore":true}
+[ios reduce-motion-off] V09PROBE {"t":13339,"kind":"loop","round":1,"endsIn2s":3}
+[ios reduce-motion-off] V09PROBE {"t":13341,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+V09IOS set "Reduce Motion" want 1 now 1 after 1 taps; probe was running true
+Test Case '-[RunnerUITests.ProbeV09UITests testV09SetSwitch]' passed (13.009 seconds).
+-- 20:31:28 reduce-motion on, cold
+[ios reduce-motion-on] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":true,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-on] V09PROBE {"t":3024,"kind":"repeating","round":1,"ms":3015,"samples":25,"changes":{"rab":24,"rab-paused":0,"cpi":24,"lpi":24,"cai":23,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":11}
+[ios reduce-motion-on] V09PROBE {"t":3345,"kind":"timed","round":1,"id":"switcher-300","ms":319,"frames":18}
+[ios reduce-motion-on] V09PROBE {"t":4276,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":329,"frames":19}
+[ios reduce-motion-on] V09PROBE {"t":5209,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":328,"frames":19}
+[ios reduce-motion-on] V09PROBE {"t":6143,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":328,"frames":19}
+[ios reduce-motion-on] V09PROBE {"t":7078,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":331,"frames":19}
+[ios reduce-motion-on] V09PROBE {"t":8211,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":500}
+[ios reduce-motion-on] V09PROBE {"t":8212,"kind":"timed","round":1,"id":"route-push","ms":529,"frames":31}
+[ios reduce-motion-on] V09PROBE {"t":9362,"kind":"timed","round":1,"id":"route-pop","ms":545,"frames":31}
+[ios reduce-motion-on] V09PROBE {"t":10746,"kind":"timed","round":1,"id":"ink-tap","ms":464,"changedSamples":21,"backToBefore":true}
+[ios reduce-motion-on] V09PROBE {"t":13353,"kind":"loop","round":1,"endsIn2s":3}
+[ios reduce-motion-on] V09PROBE {"t":13354,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":true,"semantics.disableAnimations":false,"platform":"iOS"}
+V09IOS set "Reduce Motion" want 0 now 0 after 1 taps; probe was running true
+Test Case '-[RunnerUITests.ProbeV09UITests testV09SetSwitch]' passed (12.305 seconds).
+-- 20:32:04 reduce-motion live: on
+V09IOS set "Reduce Motion" want 1 now 1 after 1 taps; probe was running true
+Test Case '-[RunnerUITests.ProbeV09UITests testV09SetSwitch]' passed (12.592 seconds).
+-- 20:32:45 reduce-motion live: off
+V09IOS set "Reduce Motion" want 0 now 0 after 1 taps; probe was running true
+Test Case '-[RunnerUITests.ProbeV09UITests testV09SetSwitch]' passed (11.847 seconds).
+-- 20:33:26 reduce-motion live read
+[ios reduce-motion-live] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":3121,"kind":"repeating","round":1,"ms":3115,"samples":25,"changes":{"rab":24,"rab-paused":0,"cpi":24,"lpi":24,"cai":24,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":12}
+[ios reduce-motion-live] V09PROBE {"t":3455,"kind":"timed","round":1,"id":"switcher-300","ms":332,"frames":18}
+[ios reduce-motion-live] V09PROBE {"t":4387,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":326,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":5320,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":328,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":6253,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":328,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":7172,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":316,"frames":18}
+[ios reduce-motion-live] V09PROBE {"t":8288,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":500}
+[ios reduce-motion-live] V09PROBE {"t":8289,"kind":"timed","round":1,"id":"route-push","ms":511,"frames":30}
+[ios reduce-motion-live] V09PROBE {"t":9422,"kind":"timed","round":1,"id":"route-pop","ms":528,"frames":31}
+[ios reduce-motion-live] V09PROBE {"t":10807,"kind":"timed","round":1,"id":"ink-tap","ms":463,"changedSamples":21,"backToBefore":true}
+[ios reduce-motion-live] V09PROBE {"t":13414,"kind":"loop","round":1,"endsIn2s":3}
+[ios reduce-motion-live] V09PROBE {"t":13414,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":32424,"kind":"flags","why":"change","round":1,"featureChanges":1,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":true,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":34428,"kind":"flags","why":"round","round":2,"featureChanges":1,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":true,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":37451,"kind":"repeating","round":2,"ms":3021,"samples":24,"changes":{"rab":23,"rab-paused":0,"cpi":23,"lpi":23,"cai":22,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":11}
+[ios reduce-motion-live] V09PROBE {"t":37770,"kind":"timed","round":2,"id":"switcher-300","ms":318,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":38703,"kind":"timed","round":2,"id":"implicit-opacity-300","ms":329,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":39636,"kind":"timed","round":2,"id":"controller-forward-300-normal","ms":328,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":40570,"kind":"timed","round":2,"id":"controller-forward-300-preserve","ms":330,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":41504,"kind":"timed","round":2,"id":"pageview-nextpage-300","ms":329,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":42636,"kind":"route","round":2,"type":"MaterialPageRoute<void>","transitionDuration":500}
+[ios reduce-motion-live] V09PROBE {"t":42637,"kind":"timed","round":2,"id":"route-push","ms":530,"frames":31}
+[ios reduce-motion-live] V09PROBE {"t":43770,"kind":"timed","round":2,"id":"route-pop","ms":530,"frames":31}
+[ios reduce-motion-live] V09PROBE {"t":45139,"kind":"timed","round":2,"id":"ink-tap","ms":450,"changedSamples":21,"backToBefore":true}
+[ios reduce-motion-live] V09PROBE {"t":47745,"kind":"loop","round":2,"endsIn2s":3}
+[ios reduce-motion-live] V09PROBE {"t":47746,"kind":"flags","why":"end","round":2,"featureChanges":1,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":true,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":71945,"kind":"flags","why":"change","round":2,"featureChanges":2,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":73946,"kind":"flags","why":"round","round":3,"featureChanges":2,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+[ios reduce-motion-live] V09PROBE {"t":76967,"kind":"repeating","round":3,"ms":3019,"samples":24,"changes":{"rab":23,"rab-paused":0,"cpi":23,"lpi":23,"cai":22,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":11}
+[ios reduce-motion-live] V09PROBE {"t":77287,"kind":"timed","round":3,"id":"switcher-300","ms":319,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":78220,"kind":"timed","round":3,"id":"implicit-opacity-300","ms":327,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":79153,"kind":"timed","round":3,"id":"controller-forward-300-normal","ms":330,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":80086,"kind":"timed","round":3,"id":"controller-forward-300-preserve","ms":329,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":81021,"kind":"timed","round":3,"id":"pageview-nextpage-300","ms":331,"frames":19}
+[ios reduce-motion-live] V09PROBE {"t":82154,"kind":"route","round":3,"type":"MaterialPageRoute<void>","transitionDuration":500}
+[ios reduce-motion-live] V09PROBE {"t":82155,"kind":"timed","round":3,"id":"route-push","ms":528,"frames":31}
+[ios reduce-motion-live] V09PROBE {"t":83287,"kind":"timed","round":3,"id":"route-pop","ms":529,"frames":31}
+[ios reduce-motion-live] V09PROBE {"t":84657,"kind":"timed","round":3,"id":"ink-tap","ms":447,"changedSamples":21,"backToBefore":true}
+[ios reduce-motion-live] V09PROBE {"t":87266,"kind":"loop","round":3,"endsIn2s":3}
+[ios reduce-motion-live] V09PROBE {"t":87266,"kind":"flags","why":"end","round":3,"featureChanges":2,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"iOS"}
+== no Dim Flashing Lights switch
+== putting back
+V09IOS set "Reduce Motion" want 0 now 0 after 0 taps; probe was running false
+Test Case '-[RunnerUITests.ProbeV09UITests testV09SetSwitch]' passed (8.577 seconds).
+V09IOS switch "Reduce Motion" = 0
+V09IOS switch "Auto-Play Animated Images" = 1
+V09IOS switch "Auto-Play Video Previews" = 1
+V09IOS switch "Auto-Play Message Effects" = 1
+V09IOS switch "Prefer Non-Blinking Cursor" = 0
+V09IOS switch "" = 0
+V09IOS switch "" = 1
+V09IOS switch "" = 1
+V09IOS switch "" = 1
+V09IOS switch "" = 0
+V09IOS text "Motion"
+Test Case '-[RunnerUITests.ProbeV09UITests testV09ReadMotionPage]' passed (8.761 seconds).
+20a21
+>     ReduceMotionReduceSlideTransitionsPreference = 0;
+== Motion page switches as before

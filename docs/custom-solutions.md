@@ -104,10 +104,11 @@ example is added without a decision.
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V07 Device orientation](#v07-device-orientation) | 1 | 0 | 0 | 1 |
+| [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 155 | 51 | 13 | 91 |
+| All | 157 | 51 | 13 | 93 |
 
 ## C01 Button
 
@@ -558,6 +559,7 @@ defaults, or with its own documented colour parameters; nothing is built.
 | `good-cupertino` | Nothing: `placeholderStyle`, `decoration`, and `pressedOpacity` with colours from `CupertinoColors.systemGrey`'s high-contrast variants | `CupertinoTextField`, `CupertinoButton` | A faint placeholder ([FL-510](flutter-limitations.md#fl-510)), a faint edge ([FL-511](flutter-limitations.md#fl-511)), text faded while pressed ([FL-514](flutter-limitations.md#fl-514)), each filled with the widget's own parameter | R1 to R4, R7: iOS SwiftUI: Contrast, Understanding 1.4.3, Understanding 1.4.11 | not custom |
 | `good-caption` | Nothing: `GridTileBar(backgroundColor:)` | `GridTile`, `GridTileBar` | A caption with no background ([FL-512](flutter-limitations.md#fl-512)) | R1, R5: iOS SwiftUI: Contrast, F83, Understanding 1.4.11 | not custom |
 | `good-selection` | Nothing: `RadioListTile` in a `RadioGroup`, under a `Theme` with `splashFactory: NoSplash.splashFactory` | `RadioListTile` | Text under 4.5:1 while a mouse button is held on the web ([FL-515](flutter-limitations.md#fl-515)), filled with the theme's own parameter | R6, R7: Understanding 1.4.1, Understanding 1.4.3 | not custom |
+
 ## V07 Device orientation
 
 Nothing flagged. The good example sets no orientation, and lays its card
@@ -569,6 +571,19 @@ role, a state, focus, keys, or an announcement is built.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-follows-device` | Nothing: no `SystemChrome.setPreferredOrientations`; a `Flex` whose `direction` is chosen by `MediaQuery.orientationOf`, the text column in `Semantics(container: true, explicitChildNodes: true)` | `MediaQuery`, `Flex`, `Semantics.container` | Beside a taller picture the framework reads the column's later parts before its first ([FL-420](flutter-limitations.md#fl-420)), filled by the semantics container, as S11 `good-columns` has it | R1 to R5: iOS SwiftUI: Device Orientation, Android View: Device Orientation, Understanding 1.3.4, F97, F100, ACT b33eff | not custom |
+
+## V09 Reduced motion and animation control
+
+Nothing flagged. Each good example is a framework animation stopped
+through its own documented parameter (`RepeatingAnimationBuilder.paused`)
+and a framework button (`OutlinedButton`) that sets it; the request for
+less motion is read as V12's `good-motion` reads it. Nothing with a role,
+a state, focus, keys, or an announcement is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-pause` | Nothing: a `RepeatingAnimationBuilder` whose `paused` is the user's choice, or the platform's request for less motion until the user chooses; an `OutlinedButton` that sets the choice | `RepeatingAnimationBuilder`, `OutlinedButton`, `MediaQuery`, `WidgetsBindingObserver` | A repeating animation does not stop for the request by itself ([FL-590](flutter-limitations.md#fl-590)), and iOS sets only `reduceMotion` ([FL-502](flutter-limitations.md#fl-502)), both filled with the framework's own parameters | R1, R2, R3, R4: Understanding 2.2.2, Android View: Animation Control, iOS SwiftUI: Reduce Motion, Flutter API: AccessibilityFeatures.reduceMotion | not custom |
+| `good-blink` | Nothing: the same, for a light that fades in and out once a second | `RepeatingAnimationBuilder`, `OutlinedButton`, `MediaQuery`, `WidgetsBindingObserver` | As `good-pause` | R1, R2, R3, R4, R5: Understanding 2.2.2, Android View: Animation Control, iOS SwiftUI: Reduce Motion, Flutter API: AccessibilityFeatures.reduceMotion, Understanding 2.3.1 | not custom |
 
 ## V12 Detecting accessibility settings
 

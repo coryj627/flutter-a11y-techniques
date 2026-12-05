@@ -1,0 +1,42 @@
+# Writes a 4 by 4, two-frame, looping GIF (frames of colour 0 and colour 1,
+# two greys close in luminance, 250 ms each) as a Dart list, for the V09
+# probe. LZW with a clear code before every pixel, so the code size stays
+# 3 bits.
+import struct
+
+
+def lzw(indices):
+    state = {"bits": 0, "n": 0}
+    out = bytearray()
+
+    def emit(code):
+        state["bits"] |= code << state["n"]
+        state["n"] += 3
+        while state["n"] >= 8:
+            out.append(state["bits"] & 0xFF)
+            state["bits"] >>= 8
+            state["n"] -= 8
+
+    for i in indices:
+        emit(4)
+        emit(i)
+    emit(5)
+    if state["n"]:
+        out.append(state["bits"] & 0xFF)
+    return bytes(out)
+
+
+def frame(idx):
+    data = lzw([idx] * 16)
+    gce = b"\x21\xF9\x04\x00" + struct.pack("<H", 25) + b"\x00\x00"
+    desc = b"\x2C" + struct.pack("<HHHH", 0, 0, 4, 4) + b"\x00"
+    sub = b"".join(bytes([len(data[i:i + 255])]) + data[i:i + 255]
+                   for i in range(0, len(data), 255))
+    return gce + desc + b"\x02" + sub + b"\x00"
+
+
+head = b"GIF89a" + struct.pack("<HH", 4, 4) + b"\x81\x00\x00"
+table = bytes([0x80, 0x80, 0x80, 0xA0, 0xA0, 0xA0, 0, 0, 0, 255, 255, 255])
+loop = b"\x21\xFF\x0BNETSCAPE2.0\x03\x01\x00\x00\x00"
+gif = head + table + loop + frame(0) + frame(1) + b"\x3B"
+print(", ".join(str(b) for b in gif))
