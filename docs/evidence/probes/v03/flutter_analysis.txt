@@ -1,0 +1,943 @@
+== flutter-dark-a1-rest box=914x134 page=#121318 fill=none
+   #121318  87.99%  1.00:1 on page
+   #E4E1E9  11.45% 14.35:1 on page
+   #A8A6AD   0.27%  7.71:1 on page
+   ink: 14706 pixels; commonest #E4E1E9 (14024) 14.35:1 on page
+== flutter-dark-a2-rest box=914x134 page=#121318 fill=none
+   #121318  86.48%  1.00:1 on page
+   #020303  12.89%  1.11:1 on page
+   #0B0B0E   0.34%  1.06:1 on page
+   #070709   0.27%  1.09:1 on page
+   ink: 16124 pixels; commonest #020303 (15787)  1.11:1 on page
+== flutter-dark-a3-rest box=914x134 page=#121318 fill=none
+   #121318  86.48%  1.00:1 on page
+   #FFFFFF  12.89% 18.55:1 on page
+   #BBBBBD   0.34%  9.68:1 on page
+   ink: 16555 pixels; commonest #FFFFFF (15787) 18.55:1 on page
+== flutter-dark-a4-rest box=914x134 page=#121318 fill=none
+   #121318  86.03%  1.00:1 on page
+   #FFFFFF  13.20% 18.55:1 on page
+   #BBBBBD   0.38%  9.68:1 on page
+   #ECECED   0.20% 15.71:1 on page
+   ink: 17114 pixels; commonest #FFFFFF (16166) 18.55:1 on page
+== flutter-dark-a5-rest box=914x134 page=#121318 fill=none
+   #121318  87.99%  1.00:1 on page
+   #FFFFFF  11.45% 18.55:1 on page
+   #BBBBBD   0.27%  9.68:1 on page
+   ink: 14706 pixels; commonest #FFFFFF (14024) 18.55:1 on page
+== flutter-dark-a6-rest box=914x134 page=#121318 fill=none
+   #121318  84.94%  1.00:1 on page
+   #E4E1E9  14.30% 14.35:1 on page
+   #A8A6AD   0.40%  7.71:1 on page
+   #D4D1D9   0.20% 12.30:1 on page
+   ink: 18447 pixels; commonest #E4E1E9 (17509) 14.35:1 on page
+== flutter-dark-b1-rest box=914x218 page=#121318 fill=none
+   #121318  99.05%  1.00:1 on page
+   #C7C5D0   0.81% 10.89:1 on page
+   ink: 1890 pixels; commonest #C7C5D0 (1620) 10.89:1 on page
+== flutter-dark-b2-rest box=914x218 page=#121318 fill=none
+   #121318  99.05%  1.00:1 on page
+   #000000   0.81%  1.13:1 on page
+   ink: 1710 pixels; commonest #000000 (1620)  1.13:1 on page
+== flutter-dark-b3-rest box=914x218 page=#121318 fill=none
+   #121318  99.05%  1.00:1 on page
+   #000000   0.63%  1.13:1 on page
+   ink: 1572 pixels; commonest #000000 (1246)  1.13:1 on page
+== flutter-dark-b4-rest box=914x218 page=#121318 fill=none
+   #121318  99.03%  1.00:1 on page
+   #C7C5D0   0.63% 10.89:1 on page
+   ink: 1920 pixels; commonest #C7C5D0 (1246) 10.89:1 on page
+== flutter-dark-b5-rest box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #E4E1E9   0.93% 14.35:1 on page
+   ink: 1920 pixels; commonest #E4E1E9 (1246) 14.35:1 on page
+== flutter-dark-b6-rest box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #FFFFFF   0.93% 18.55:1 on page
+   ink: 1920 pixels; commonest #FFFFFF (1246) 18.55:1 on page
+== flutter-dark-b7-rest box=914x146 page=#121318 fill=none
+   #121318  98.58%  1.00:1 on page
+   #FFFFFF   1.21% 18.55:1 on page
+   ink: 1890 pixels; commonest #FFFFFF (1620) 18.55:1 on page
+== flutter-dark-c1-rest box=914x134 page=#121318 fill=none
+   #121318  84.97%  1.00:1 on page
+   #000000  14.30%  1.13:1 on page
+   #0A0A0D   0.38%  1.07:1 on page
+   #050507   0.21%  1.10:1 on page
+   ink: 17934 pixels; commonest #000000 (17509)  1.13:1 on page
+== flutter-dark-c2-rest box=914x134 page=#121318 fill=none
+   #121318  87.99%  1.00:1 on page
+   #FFFFFF  11.45% 18.55:1 on page
+   #BBBBBD   0.27%  9.68:1 on page
+   ink: 14706 pixels; commonest #FFFFFF (14024) 18.55:1 on page
+== flutter-dark-c3-rest box=914x206 page=#121318 fill=none
+   #121318  93.07%  1.00:1 on page
+   #FFFFFF   6.62% 18.55:1 on page
+   ink: 13052 pixels; commonest #FFFFFF (12454) 18.55:1 on page
+== flutter-dark-c4-rest box=914x125 page=#121318 fill=#FFFFFF
+   #121318  77.11%  1.00:1 on page 18.55:1 on fill
+   #FFFFFF  21.86% 18.55:1 on page  1.00:1 on fill
+   #F8F9F9   0.42% 17.59:1 on page  1.05:1 on fill
+   #EDEDEE   0.42% 15.86:1 on page  1.17:1 on fill
+   ink: 591 pixels; commonest #EDEDEE (475) 15.86:1 on page  1.17:1 on fill
+== flutter-dark-c5-rest box=914x221 page=#121318 fill=none
+   #121318  94.80%  1.00:1 on page
+   #BAC3FF   4.95% 10.90:1 on page
+   ink: 10504 pixels; commonest #BAC3FF (10002) 10.90:1 on page
+== flutter-dark-c6-rest box=914x206 page=#121318 fill=none
+   #121318  93.07%  1.00:1 on page
+   #000000   6.62%  1.13:1 on page
+   ink: 13050 pixels; commonest #000000 (12450)  1.13:1 on page
+== flutter-dark-c7-rest box=914x206 page=#121318 fill=none
+   #121318  93.07%  1.00:1 on page
+   #FFFFFF   6.62% 18.55:1 on page
+   ink: 13052 pixels; commonest #FFFFFF (12454) 18.55:1 on page
+== flutter-dark-c8-rest box=914x242 page=#121318 fill=#000000
+   #000000  48.81%  1.13:1 on page  1.00:1 on fill
+   #121318  36.20%  1.00:1 on page  1.13:1 on fill
+   #FFFFFF  14.24% 18.55:1 on page 21.00:1 on fill
+   #B6B6B6   0.39%  9.15:1 on page 10.36:1 on fill
+   #EBEBEB   0.22% 15.56:1 on page 17.62:1 on fill
+   ink: 33153 pixels; commonest #FFFFFF (31491) 18.55:1 on page 21.00:1 on fill
+== flutter-dark-c9-rest box=914x242 page=#121318 fill=#FFFFFF
+   #FFFFFF  63.80% 18.55:1 on page  1.00:1 on fill
+   #121318  36.20%  1.00:1 on page 18.55:1 on fill
+   ink: none
+== flutter-dark-m1-rest box=914x218 page=#121318 fill=none
+   #121318  99.43%  1.00:1 on page
+   #C7C5D0   0.55% 10.89:1 on page
+   ink: 1132 pixels; commonest #C7C5D0 (1096) 10.89:1 on page
+== flutter-dark-m2-rest box=914x218 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #BAC3FF   1.24% 10.90:1 on page
+   ink: 2896 pixels; commonest #BAC3FF (2473) 10.90:1 on page
+== flutter-dark-m3-rest box=914x218 page=#121318 fill=none
+   #121318  95.22%  1.00:1 on page
+   #90909A   2.53%  5.87:1 on page
+   #BAC3FF   1.77% 10.90:1 on page
+   ink: 9416 pixels; commonest #90909A (5009)  5.87:1 on page
+== flutter-dark-m4-rest box=914x242 page=#121318 fill=none
+   #121318  91.78%  1.00:1 on page
+   #C7C5D0   5.21% 10.89:1 on page
+   #90909A   2.67%  5.87:1 on page
+   ink: 18114 pixels; commonest #C7C5D0 (11520) 10.89:1 on page
+== flutter-dark-m5-rest box=914x218 page=#121318 fill=none
+   #121318  93.40%  1.00:1 on page
+   #34343A   4.29%  1.50:1 on page
+   #90909A   1.94%  5.87:1 on page
+   ink: 13128 pixels; commonest #34343A (8526)  1.50:1 on page
+== flutter-dark-m6-rest box=914x218 page=#121318 fill=none
+   #121318  93.41%  1.00:1 on page
+   #BAC3FF   4.34% 10.90:1 on page
+   #222C61   1.97%  1.41:1 on page
+   ink: 13107 pixels; commonest #BAC3FF (8630) 10.90:1 on page
+== flutter-dark-n1-rest box=914x530 page=#121318 fill=#F4FBF8
+   #F4FBF8  71.75% 17.67:1 on page  1.00:1 on fill
+   #121318  20.93%  1.00:1 on page 17.67:1 on fill
+   #161D1C   3.25%  1.08:1 on page 16.31:1 on fill
+   #FFFFFF   2.69% 18.55:1 on page  1.05:1 on fill
+   #006A60   0.72%  2.85:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.13:1 on page  4.28:1 on fill
+   ink: 6558 pixels; commonest #006A60 (3485)  2.85:1 on page  6.19:1 on fill
+== flutter-dark-n2-rest box=914x530 page=#121318 fill=#0E1513
+   #0E1513  71.75%  1.00:1 on page  1.00:1 on fill
+   #121318  20.93%  1.00:1 on page  1.00:1 on fill
+   #DDE4E1   3.25% 14.36:1 on page 14.32:1 on fill
+   #FFFFFF   2.57% 18.55:1 on page 18.50:1 on fill
+   #82D5C8   0.72% 10.87:1 on page 10.83:1 on fill
+   #899390   0.29%  5.87:1 on page  5.85:1 on fill
+   ink: 35351 pixels; commonest #DDE4E1 (15746) 14.36:1 on page 14.32:1 on fill
+== flutter-dark-n3-rest box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #BAC3FF   0.72% 10.90:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-dark-n4-rest box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #BAC3FF   0.72% 10.90:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-dark-n5-rest box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #BAC3FF   0.72% 10.90:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-dark-n6-rest box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #009688   0.72%  5.05:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-dark-n7-rest box=914x530 page=#121318 fill=#FEF7FF
+   #FEF7FF  71.75% 17.63:1 on page  1.00:1 on fill
+   #121318  20.93%  1.00:1 on page 17.63:1 on fill
+   #1D1B20   3.25%  1.09:1 on page 16.23:1 on fill
+   #FFFFFF   2.69% 18.55:1 on page  1.05:1 on fill
+   #6750A4   0.72%  2.88:1 on page  6.12:1 on fill
+   #79747E   0.29%  4.07:1 on page  4.33:1 on fill
+   ink: 6558 pixels; commonest #6750A4 (3485)  2.88:1 on page  6.12:1 on fill
+== flutter-dark-p0-rest box=914x194 page=#121318 fill=none
+   #121318 100.00%  1.00:1 on page
+   ink: none
+== flutter-light-a1-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #1B1B21  11.45% 16.30:1 on page
+   #939298   0.27%  2.93:1 on page
+   ink: 14706 pixels; commonest #1B1B21 (14024) 16.30:1 on page
+== flutter-light-a2-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.48%  1.00:1 on page
+   #212122  12.89% 15.30:1 on page
+   #969599   0.34%  2.83:1 on page
+   ink: 16555 pixels; commonest #212122 (15787) 15.30:1 on page
+== flutter-light-a3-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.48%  1.00:1 on page
+   #FFFFFF  13.51%  1.05:1 on page
+   ink: none
+== flutter-light-a4-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.03%  1.00:1 on page
+   #212122  13.20% 15.30:1 on page
+   #969599   0.38%  2.83:1 on page
+   #605F61   0.20%  6.04:1 on page
+   ink: 17114 pixels; commonest #212122 (16166) 15.30:1 on page
+== flutter-light-a5-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #212122  11.45% 15.30:1 on page
+   #969599   0.27%  2.83:1 on page
+   ink: 14706 pixels; commonest #212122 (14024) 15.30:1 on page
+== flutter-light-a6-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  84.94%  1.00:1 on page
+   #1B1B21  14.30% 16.30:1 on page
+   #939298   0.40%  2.93:1 on page
+   #5B5A61   0.20%  6.48:1 on page
+   ink: 18447 pixels; commonest #1B1B21 (17509) 16.30:1 on page
+== flutter-light-b1-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.05%  1.00:1 on page
+   #46464F   0.81%  8.88:1 on page
+   ink: 1890 pixels; commonest #46464F (1620)  8.88:1 on page
+== flutter-light-b2-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.05%  1.00:1 on page
+   #000000   0.81% 19.97:1 on page
+   ink: 1890 pixels; commonest #000000 (1620) 19.97:1 on page
+== flutter-light-b3-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== flutter-light-b4-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.03%  1.00:1 on page
+   #46464F   0.63%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== flutter-light-b5-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #1B1B21   0.93% 16.30:1 on page
+   ink: 1920 pixels; commonest #1B1B21 (1246) 16.30:1 on page
+== flutter-light-b6-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== flutter-light-b7-rest box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.58%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 1890 pixels; commonest #212122 (1620) 15.30:1 on page
+== flutter-light-c1-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  84.97%  1.00:1 on page
+   #000000  14.30% 19.97:1 on page
+   #878589   0.37%  3.48:1 on page
+   #484749   0.20%  8.79:1 on page
+   ink: 18404 pixels; commonest #000000 (17509) 19.97:1 on page
+== flutter-light-c2-rest box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #000000  11.45% 19.97:1 on page
+   #878589   0.27%  3.48:1 on page
+   ink: 14706 pixels; commonest #000000 (14024) 19.97:1 on page
+== flutter-light-c3-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-light-c4-rest box=914x125 page=#FBF8FF fill=#000000
+   #FBF8FF  77.11%  1.00:1 on page 19.97:1 on fill
+   #000000  21.84% 19.97:1 on page  1.00:1 on fill
+   #29292A   0.42% 13.82:1 on page  1.44:1 on fill
+   #464547   0.42%  9.07:1 on page  2.20:1 on fill
+   ink: 1198 pixels; commonest #29292A (475) 13.82:1 on page  1.44:1 on fill
+== flutter-light-c5-rest box=914x221 page=#FBF8FF fill=none
+   #FBF8FF  94.80%  1.00:1 on page
+   #515B92   4.95%  6.12:1 on page
+   ink: 10504 pixels; commonest #515B92 (10000)  6.12:1 on page
+== flutter-light-c6-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-light-c7-rest box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-light-c8-rest box=914x242 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  48.81%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  36.20%  1.00:1 on page  1.05:1 on fill
+   #000000  14.24% 19.97:1 on page 21.00:1 on fill
+   #898989   0.39%  3.33:1 on page  3.50:1 on fill
+   #494949   0.22%  8.56:1 on page  9.00:1 on fill
+   ink: 33153 pixels; commonest #000000 (31491) 19.97:1 on page 21.00:1 on fill
+== flutter-light-c9-rest box=914x242 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  63.80%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  36.20%  1.00:1 on page  1.05:1 on fill
+   ink: none
+== flutter-light-m1-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.43%  1.00:1 on page
+   #46464F   0.55%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== flutter-light-m2-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #515B92   1.24%  6.12:1 on page
+   ink: 2618 pixels; commonest #515B92 (2473)  6.12:1 on page
+== flutter-light-m3-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  95.22%  1.00:1 on page
+   #767680   2.53%  4.27:1 on page
+   #515B92   1.77%  6.12:1 on page
+   ink: 9418 pixels; commonest #767680 (5009)  4.27:1 on page
+== flutter-light-m4-rest box=914x242 page=#FBF8FF fill=none
+   #FBF8FF  91.78%  1.00:1 on page
+   #46464F   5.21%  8.88:1 on page
+   #767680   2.67%  4.27:1 on page
+   ink: 18024 pixels; commonest #46464F (11520)  8.88:1 on page
+== flutter-light-m5-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  93.40%  1.00:1 on page
+   #E4E1E9   4.29%  1.23:1 on page
+   #767680   1.93%  4.27:1 on page
+   ink: 13128 pixels; commonest #E4E1E9 (8529)  1.23:1 on page
+== flutter-light-m6-rest box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  93.41%  1.00:1 on page
+   #515B92   4.35%  6.12:1 on page
+   #FFFFFF   1.97%  1.05:1 on page
+   ink: 9155 pixels; commonest #515B92 (8630)  6.12:1 on page
+== flutter-light-n1-rest box=914x530 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #161D1C   3.25% 16.28:1 on page 16.31:1 on fill
+   #000000   2.57% 19.97:1 on page 20.00:1 on fill
+   #006A60   0.72%  6.18:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.27:1 on page  4.28:1 on fill
+   ink: 35356 pixels; commonest #161D1C (15746) 16.28:1 on page 16.31:1 on fill
+== flutter-light-n2-rest box=914x530 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #161D1C   3.25% 16.28:1 on page 16.31:1 on fill
+   #000000   2.57% 19.97:1 on page 20.00:1 on fill
+   #006A60   0.72%  6.18:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.27:1 on page  4.28:1 on fill
+   ink: 35356 pixels; commonest #161D1C (15746) 16.28:1 on page 16.31:1 on fill
+== flutter-light-n3-rest box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #000000   2.57% 19.97:1 on page  1.13:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 35350 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-light-n4-rest box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #000000   2.57% 19.97:1 on page  1.13:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 35350 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-light-n5-rest box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #FFFFFF   2.57%  1.05:1 on page 18.55:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 22543 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-light-n6-rest box=914x530 page=#FBF8FF fill=none
+   #FBF8FF  92.68%  1.00:1 on page
+   #1B1B21   3.25% 16.30:1 on page
+   #000000   2.57% 19.97:1 on page
+   #009688   0.72%  3.49:1 on page
+   #767680   0.29%  4.27:1 on page
+   ink: 35356 pixels; commonest #1B1B21 (15746) 16.30:1 on page
+== flutter-light-n7-rest box=914x530 page=#FBF8FF fill=#FEF7FF
+   #FEF7FF  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #1D1B20   3.25% 16.24:1 on page 16.23:1 on fill
+   #000000   2.57% 19.97:1 on page 19.96:1 on fill
+   #6750A4   0.72%  6.13:1 on page  6.12:1 on fill
+   #79747E   0.29%  4.33:1 on page  4.33:1 on fill
+   ink: 35356 pixels; commonest #1D1B20 (15746) 16.24:1 on page 16.23:1 on fill
+== flutter-light-p0-rest box=914x194 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== flutter-live-a1-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #1B1B21  11.45% 16.30:1 on page
+   #939298   0.27%  2.93:1 on page
+   ink: 14706 pixels; commonest #1B1B21 (14024) 16.30:1 on page
+== flutter-live-a1-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #1B1B21  11.45% 16.30:1 on page
+   #939298   0.27%  2.93:1 on page
+   ink: 14706 pixels; commonest #1B1B21 (14024) 16.30:1 on page
+== flutter-live-a1-dark box=914x134 page=#121318 fill=none
+   #121318  87.99%  1.00:1 on page
+   #E4E1E9  11.45% 14.35:1 on page
+   #A8A6AD   0.27%  7.71:1 on page
+   ink: 14706 pixels; commonest #E4E1E9 (14024) 14.35:1 on page
+== flutter-live-a2-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.48%  1.00:1 on page
+   #212122  12.89% 15.30:1 on page
+   #969599   0.34%  2.83:1 on page
+   ink: 16555 pixels; commonest #212122 (15787) 15.30:1 on page
+== flutter-live-a2-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.48%  1.00:1 on page
+   #212122  12.89% 15.30:1 on page
+   #969599   0.34%  2.83:1 on page
+   ink: 16555 pixels; commonest #212122 (15787) 15.30:1 on page
+== flutter-live-a2-dark box=914x134 page=#121318 fill=none
+   #121318  86.48%  1.00:1 on page
+   #020303  12.89%  1.11:1 on page
+   #0B0B0E   0.34%  1.06:1 on page
+   #070709   0.27%  1.09:1 on page
+   ink: 16124 pixels; commonest #020303 (15787)  1.11:1 on page
+== flutter-live-a3-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.48%  1.00:1 on page
+   #FFFFFF  13.51%  1.05:1 on page
+   ink: none
+== flutter-live-a3-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.48%  1.00:1 on page
+   #FFFFFF  13.51%  1.05:1 on page
+   ink: none
+== flutter-live-a3-dark box=914x134 page=#121318 fill=none
+   #121318  86.48%  1.00:1 on page
+   #FFFFFF  12.89% 18.55:1 on page
+   #BBBBBD   0.34%  9.68:1 on page
+   ink: 16555 pixels; commonest #FFFFFF (15787) 18.55:1 on page
+== flutter-live-a4-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.03%  1.00:1 on page
+   #212122  13.20% 15.30:1 on page
+   #969599   0.38%  2.83:1 on page
+   #605F61   0.20%  6.04:1 on page
+   ink: 17114 pixels; commonest #212122 (16166) 15.30:1 on page
+== flutter-live-a4-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  86.03%  1.00:1 on page
+   #212122  13.20% 15.30:1 on page
+   #969599   0.38%  2.83:1 on page
+   #605F61   0.20%  6.04:1 on page
+   ink: 17114 pixels; commonest #212122 (16166) 15.30:1 on page
+== flutter-live-a4-dark box=914x134 page=#121318 fill=none
+   #121318  86.03%  1.00:1 on page
+   #FFFFFF  13.20% 18.55:1 on page
+   #BBBBBD   0.38%  9.68:1 on page
+   #ECECED   0.20% 15.71:1 on page
+   ink: 17114 pixels; commonest #FFFFFF (16166) 18.55:1 on page
+== flutter-live-a5-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #212122  11.45% 15.30:1 on page
+   #969599   0.27%  2.83:1 on page
+   ink: 14706 pixels; commonest #212122 (14024) 15.30:1 on page
+== flutter-live-a5-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #212122  11.45% 15.30:1 on page
+   #969599   0.27%  2.83:1 on page
+   ink: 14706 pixels; commonest #212122 (14024) 15.30:1 on page
+== flutter-live-a5-dark box=914x134 page=#121318 fill=none
+   #121318  87.99%  1.00:1 on page
+   #020303  11.45%  1.11:1 on page
+   #0B0B0E   0.28%  1.06:1 on page
+   #070709   0.27%  1.09:1 on page
+   ink: 14360 pixels; commonest #020303 (14024)  1.11:1 on page
+== flutter-live-a6-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  84.94%  1.00:1 on page
+   #1B1B21  14.30% 16.30:1 on page
+   #939298   0.40%  2.93:1 on page
+   #5B5A61   0.20%  6.48:1 on page
+   ink: 18447 pixels; commonest #1B1B21 (17509) 16.30:1 on page
+== flutter-live-a6-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  84.94%  1.00:1 on page
+   #1B1B21  14.30% 16.30:1 on page
+   #939298   0.40%  2.93:1 on page
+   #5B5A61   0.20%  6.48:1 on page
+   ink: 18447 pixels; commonest #1B1B21 (17509) 16.30:1 on page
+== flutter-live-a6-dark box=914x134 page=#121318 fill=none
+   #121318  84.94%  1.00:1 on page
+   #E4E1E9  14.30% 14.35:1 on page
+   #A8A6AD   0.40%  7.71:1 on page
+   #D4D1D9   0.20% 12.30:1 on page
+   ink: 18447 pixels; commonest #E4E1E9 (17509) 14.35:1 on page
+== flutter-live-b1-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.05%  1.00:1 on page
+   #46464F   0.81%  8.88:1 on page
+   ink: 1890 pixels; commonest #46464F (1620)  8.88:1 on page
+== flutter-live-b1-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.05%  1.00:1 on page
+   #46464F   0.81%  8.88:1 on page
+   ink: 1890 pixels; commonest #46464F (1620)  8.88:1 on page
+== flutter-live-b1-dark box=914x218 page=#121318 fill=none
+   #121318  99.05%  1.00:1 on page
+   #C7C5D0   0.81% 10.89:1 on page
+   ink: 1890 pixels; commonest #C7C5D0 (1620) 10.89:1 on page
+== flutter-live-b2-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.05%  1.00:1 on page
+   #000000   0.81% 19.97:1 on page
+   ink: 1890 pixels; commonest #000000 (1620) 19.97:1 on page
+== flutter-live-b2-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.05%  1.00:1 on page
+   #000000   0.81% 19.97:1 on page
+   ink: 1890 pixels; commonest #000000 (1620) 19.97:1 on page
+== flutter-live-b2-dark box=914x218 page=#121318 fill=none
+   #121318  99.05%  1.00:1 on page
+   #000000   0.81%  1.13:1 on page
+   ink: 1710 pixels; commonest #000000 (1620)  1.13:1 on page
+== flutter-live-b3-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.03%  1.00:1 on page
+   #000000   0.63% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== flutter-live-b3-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.03%  1.00:1 on page
+   #000000   0.63% 19.97:1 on page
+   ink: 1920 pixels; commonest #000000 (1246) 19.97:1 on page
+== flutter-live-b3-dark box=914x218 page=#121318 fill=none
+   #121318  99.05%  1.00:1 on page
+   #000000   0.63%  1.13:1 on page
+   ink: 1572 pixels; commonest #000000 (1246)  1.13:1 on page
+== flutter-live-b4-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.03%  1.00:1 on page
+   #46464F   0.63%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== flutter-live-b4-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.03%  1.00:1 on page
+   #46464F   0.63%  8.88:1 on page
+   ink: 1920 pixels; commonest #46464F (1246)  8.88:1 on page
+== flutter-live-b4-dark box=914x218 page=#121318 fill=none
+   #121318  99.03%  1.00:1 on page
+   #C7C5D0   0.63% 10.89:1 on page
+   ink: 1920 pixels; commonest #C7C5D0 (1246) 10.89:1 on page
+== flutter-live-b5-back box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #1B1B21   0.93% 16.30:1 on page
+   ink: 1920 pixels; commonest #1B1B21 (1246) 16.30:1 on page
+== flutter-live-b5-before box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #1B1B21   0.93% 16.30:1 on page
+   ink: 1920 pixels; commonest #1B1B21 (1246) 16.30:1 on page
+== flutter-live-b5-dark box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #E4E1E9   0.93% 14.35:1 on page
+   ink: 1920 pixels; commonest #E4E1E9 (1246) 14.35:1 on page
+== flutter-live-b6-back box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== flutter-live-b6-before box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #212122   0.93% 15.30:1 on page
+   ink: 1920 pixels; commonest #212122 (1246) 15.30:1 on page
+== flutter-live-b6-dark box=914x146 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #FFFFFF   0.93% 18.55:1 on page
+   ink: 1920 pixels; commonest #FFFFFF (1246) 18.55:1 on page
+== flutter-live-b7-back box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.58%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 1890 pixels; commonest #212122 (1620) 15.30:1 on page
+== flutter-live-b7-before box=914x146 page=#FBF8FF fill=none
+   #FBF8FF  98.58%  1.00:1 on page
+   #212122   1.21% 15.30:1 on page
+   ink: 1890 pixels; commonest #212122 (1620) 15.30:1 on page
+== flutter-live-b7-dark box=914x146 page=#121318 fill=none
+   #121318  98.58%  1.00:1 on page
+   #FFFFFF   1.21% 18.55:1 on page
+   ink: 1890 pixels; commonest #FFFFFF (1620) 18.55:1 on page
+== flutter-live-c1-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  84.97%  1.00:1 on page
+   #000000  14.30% 19.97:1 on page
+   #878589   0.37%  3.48:1 on page
+   #484749   0.20%  8.79:1 on page
+   ink: 18404 pixels; commonest #000000 (17509) 19.97:1 on page
+== flutter-live-c1-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  84.97%  1.00:1 on page
+   #000000  14.30% 19.97:1 on page
+   #878589   0.37%  3.48:1 on page
+   #484749   0.20%  8.79:1 on page
+   ink: 18404 pixels; commonest #000000 (17509) 19.97:1 on page
+== flutter-live-c1-dark box=914x134 page=#121318 fill=none
+   #121318  84.97%  1.00:1 on page
+   #000000  14.30%  1.13:1 on page
+   #0A0A0D   0.38%  1.07:1 on page
+   #050507   0.21%  1.10:1 on page
+   ink: 17934 pixels; commonest #000000 (17509)  1.13:1 on page
+== flutter-live-c2-back box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #000000  11.45% 19.97:1 on page
+   #878589   0.27%  3.48:1 on page
+   ink: 14706 pixels; commonest #000000 (14024) 19.97:1 on page
+== flutter-live-c2-before box=914x134 page=#FBF8FF fill=none
+   #FBF8FF  87.99%  1.00:1 on page
+   #000000  11.45% 19.97:1 on page
+   #878589   0.27%  3.48:1 on page
+   ink: 14706 pixels; commonest #000000 (14024) 19.97:1 on page
+== flutter-live-c2-dark box=914x134 page=#121318 fill=none
+   #121318  87.99%  1.00:1 on page
+   #FFFFFF  11.45% 18.55:1 on page
+   #BBBBBD   0.27%  9.68:1 on page
+   ink: 14706 pixels; commonest #FFFFFF (14024) 18.55:1 on page
+== flutter-live-c3-back box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-live-c3-before box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-live-c3-dark box=914x206 page=#121318 fill=none
+   #121318  93.07%  1.00:1 on page
+   #FFFFFF   6.62% 18.55:1 on page
+   ink: 13052 pixels; commonest #FFFFFF (12454) 18.55:1 on page
+== flutter-live-c4-back box=914x125 page=#FBF8FF fill=#000000
+   #FBF8FF  77.11%  1.00:1 on page 19.97:1 on fill
+   #000000  21.84% 19.97:1 on page  1.00:1 on fill
+   #29292A   0.42% 13.82:1 on page  1.44:1 on fill
+   #464547   0.42%  9.07:1 on page  2.20:1 on fill
+   ink: 1198 pixels; commonest #29292A (475) 13.82:1 on page  1.44:1 on fill
+== flutter-live-c4-before box=914x125 page=#FBF8FF fill=#000000
+   #FBF8FF  77.11%  1.00:1 on page 19.97:1 on fill
+   #000000  21.84% 19.97:1 on page  1.00:1 on fill
+   #29292A   0.42% 13.82:1 on page  1.44:1 on fill
+   #464547   0.42%  9.07:1 on page  2.20:1 on fill
+   ink: 1198 pixels; commonest #29292A (475) 13.82:1 on page  1.44:1 on fill
+== flutter-live-c4-dark box=914x125 page=#121318 fill=#FFFFFF
+   #121318  77.11%  1.00:1 on page 18.55:1 on fill
+   #FFFFFF  21.86% 18.55:1 on page  1.00:1 on fill
+   #F8F9F9   0.42% 17.59:1 on page  1.05:1 on fill
+   #EDEDEE   0.42% 15.86:1 on page  1.17:1 on fill
+   ink: 591 pixels; commonest #EDEDEE (475) 15.86:1 on page  1.17:1 on fill
+== flutter-live-c5-back box=914x221 page=#FBF8FF fill=none
+   #FBF8FF  94.80%  1.00:1 on page
+   #515B92   4.95%  6.12:1 on page
+   ink: 10504 pixels; commonest #515B92 (10000)  6.12:1 on page
+== flutter-live-c5-before box=914x221 page=#FBF8FF fill=none
+   #FBF8FF  94.80%  1.00:1 on page
+   #515B92   4.95%  6.12:1 on page
+   ink: 10504 pixels; commonest #515B92 (10000)  6.12:1 on page
+== flutter-live-c5-dark box=914x221 page=#121318 fill=none
+   #121318  94.80%  1.00:1 on page
+   #BAC3FF   4.95% 10.90:1 on page
+   ink: 10504 pixels; commonest #BAC3FF (10002) 10.90:1 on page
+== flutter-live-c6-back box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-live-c6-before box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-live-c6-dark box=914x206 page=#121318 fill=none
+   #121318  93.07%  1.00:1 on page
+   #000000   6.62%  1.13:1 on page
+   ink: 13050 pixels; commonest #000000 (12450)  1.13:1 on page
+== flutter-live-c7-back box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-live-c7-before box=914x206 page=#FBF8FF fill=none
+   #FBF8FF  93.07%  1.00:1 on page
+   #000000   6.61% 19.97:1 on page
+   ink: 13052 pixels; commonest #000000 (12450) 19.97:1 on page
+== flutter-live-c7-dark box=914x206 page=#121318 fill=none
+   #121318  93.07%  1.00:1 on page
+   #FFFFFF   6.62% 18.55:1 on page
+   ink: 13052 pixels; commonest #FFFFFF (12454) 18.55:1 on page
+== flutter-live-c8-back box=914x242 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  48.81%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  36.20%  1.00:1 on page  1.05:1 on fill
+   #000000  14.24% 19.97:1 on page 21.00:1 on fill
+   #898989   0.39%  3.33:1 on page  3.50:1 on fill
+   #494949   0.22%  8.56:1 on page  9.00:1 on fill
+   ink: 33153 pixels; commonest #000000 (31491) 19.97:1 on page 21.00:1 on fill
+== flutter-live-c8-before box=914x242 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  48.81%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  36.20%  1.00:1 on page  1.05:1 on fill
+   #000000  14.24% 19.97:1 on page 21.00:1 on fill
+   #898989   0.39%  3.33:1 on page  3.50:1 on fill
+   #494949   0.22%  8.56:1 on page  9.00:1 on fill
+   ink: 33153 pixels; commonest #000000 (31491) 19.97:1 on page 21.00:1 on fill
+== flutter-live-c8-dark box=914x242 page=#121318 fill=#000000
+   #000000  48.81%  1.13:1 on page  1.00:1 on fill
+   #121318  36.20%  1.00:1 on page  1.13:1 on fill
+   #FFFFFF  14.24% 18.55:1 on page 21.00:1 on fill
+   #B6B6B6   0.39%  9.15:1 on page 10.36:1 on fill
+   #EBEBEB   0.22% 15.56:1 on page 17.62:1 on fill
+   ink: 33153 pixels; commonest #FFFFFF (31491) 18.55:1 on page 21.00:1 on fill
+== flutter-live-c9-back box=914x242 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  63.80%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  36.20%  1.00:1 on page  1.05:1 on fill
+   ink: none
+== flutter-live-c9-before box=914x242 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  63.80%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  36.20%  1.00:1 on page  1.05:1 on fill
+   ink: none
+== flutter-live-c9-dark box=914x242 page=#121318 fill=#FFFFFF
+   #FFFFFF  63.80% 18.55:1 on page  1.00:1 on fill
+   #121318  36.20%  1.00:1 on page 18.55:1 on fill
+   ink: none
+== flutter-live-m1-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.43%  1.00:1 on page
+   #46464F   0.55%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== flutter-live-m1-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  99.43%  1.00:1 on page
+   #46464F   0.55%  8.88:1 on page
+   ink: 1132 pixels; commonest #46464F (1096)  8.88:1 on page
+== flutter-live-m1-dark box=914x218 page=#121318 fill=none
+   #121318  99.43%  1.00:1 on page
+   #C7C5D0   0.55% 10.89:1 on page
+   ink: 1132 pixels; commonest #C7C5D0 (1096) 10.89:1 on page
+== flutter-live-m2-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #515B92   1.24%  6.12:1 on page
+   ink: 2618 pixels; commonest #515B92 (2473)  6.12:1 on page
+== flutter-live-m2-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  98.55%  1.00:1 on page
+   #515B92   1.24%  6.12:1 on page
+   ink: 2618 pixels; commonest #515B92 (2473)  6.12:1 on page
+== flutter-live-m2-dark box=914x218 page=#121318 fill=none
+   #121318  98.55%  1.00:1 on page
+   #BAC3FF   1.24% 10.90:1 on page
+   ink: 2896 pixels; commonest #BAC3FF (2473) 10.90:1 on page
+== flutter-live-m3-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  95.22%  1.00:1 on page
+   #767680   2.53%  4.27:1 on page
+   #515B92   1.77%  6.12:1 on page
+   ink: 9418 pixels; commonest #767680 (5009)  4.27:1 on page
+== flutter-live-m3-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  95.22%  1.00:1 on page
+   #767680   2.53%  4.27:1 on page
+   #515B92   1.77%  6.12:1 on page
+   ink: 9418 pixels; commonest #767680 (5009)  4.27:1 on page
+== flutter-live-m3-dark box=914x218 page=#121318 fill=none
+   #121318  95.22%  1.00:1 on page
+   #90909A   2.53%  5.87:1 on page
+   #BAC3FF   1.77% 10.90:1 on page
+   ink: 9416 pixels; commonest #90909A (5009)  5.87:1 on page
+== flutter-live-m4-back box=914x242 page=#FBF8FF fill=none
+   #FBF8FF  91.78%  1.00:1 on page
+   #46464F   5.21%  8.88:1 on page
+   #767680   2.67%  4.27:1 on page
+   ink: 18024 pixels; commonest #46464F (11520)  8.88:1 on page
+== flutter-live-m4-before box=914x242 page=#FBF8FF fill=none
+   #FBF8FF  91.78%  1.00:1 on page
+   #46464F   5.21%  8.88:1 on page
+   #767680   2.67%  4.27:1 on page
+   ink: 18024 pixels; commonest #46464F (11520)  8.88:1 on page
+== flutter-live-m4-dark box=914x242 page=#121318 fill=none
+   #121318  91.78%  1.00:1 on page
+   #C7C5D0   5.21% 10.89:1 on page
+   #90909A   2.67%  5.87:1 on page
+   ink: 18114 pixels; commonest #C7C5D0 (11520) 10.89:1 on page
+== flutter-live-m5-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  93.40%  1.00:1 on page
+   #E4E1E9   4.29%  1.23:1 on page
+   #767680   1.93%  4.27:1 on page
+   ink: 13128 pixels; commonest #E4E1E9 (8529)  1.23:1 on page
+== flutter-live-m5-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  93.40%  1.00:1 on page
+   #E4E1E9   4.29%  1.23:1 on page
+   #767680   1.93%  4.27:1 on page
+   ink: 13128 pixels; commonest #E4E1E9 (8529)  1.23:1 on page
+== flutter-live-m5-dark box=914x218 page=#121318 fill=none
+   #121318  93.40%  1.00:1 on page
+   #34343A   4.29%  1.50:1 on page
+   #90909A   1.94%  5.87:1 on page
+   ink: 13128 pixels; commonest #34343A (8526)  1.50:1 on page
+== flutter-live-m6-back box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  93.41%  1.00:1 on page
+   #515B92   4.35%  6.12:1 on page
+   #FFFFFF   1.97%  1.05:1 on page
+   ink: 9155 pixels; commonest #515B92 (8630)  6.12:1 on page
+== flutter-live-m6-before box=914x218 page=#FBF8FF fill=none
+   #FBF8FF  93.41%  1.00:1 on page
+   #515B92   4.35%  6.12:1 on page
+   #FFFFFF   1.97%  1.05:1 on page
+   ink: 9155 pixels; commonest #515B92 (8630)  6.12:1 on page
+== flutter-live-m6-dark box=914x218 page=#121318 fill=none
+   #121318  93.41%  1.00:1 on page
+   #BAC3FF   4.34% 10.90:1 on page
+   #222C61   1.97%  1.41:1 on page
+   ink: 13107 pixels; commonest #BAC3FF (8630) 10.90:1 on page
+== flutter-live-n1-back box=914x530 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #161D1C   3.25% 16.28:1 on page 16.31:1 on fill
+   #000000   2.57% 19.97:1 on page 20.00:1 on fill
+   #006A60   0.72%  6.18:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.27:1 on page  4.28:1 on fill
+   ink: 35356 pixels; commonest #161D1C (15746) 16.28:1 on page 16.31:1 on fill
+== flutter-live-n1-before box=914x530 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #161D1C   3.25% 16.28:1 on page 16.31:1 on fill
+   #000000   2.57% 19.97:1 on page 20.00:1 on fill
+   #006A60   0.72%  6.18:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.27:1 on page  4.28:1 on fill
+   ink: 35356 pixels; commonest #161D1C (15746) 16.28:1 on page 16.31:1 on fill
+== flutter-live-n1-dark box=914x530 page=#121318 fill=#F4FBF8
+   #F4FBF8  71.75% 17.67:1 on page  1.00:1 on fill
+   #121318  20.93%  1.00:1 on page 17.67:1 on fill
+   #161D1C   3.25%  1.08:1 on page 16.31:1 on fill
+   #FFFFFF   2.69% 18.55:1 on page  1.05:1 on fill
+   #006A60   0.72%  2.85:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.13:1 on page  4.28:1 on fill
+   ink: 6558 pixels; commonest #006A60 (3485)  2.85:1 on page  6.19:1 on fill
+== flutter-live-n2-back box=914x530 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #161D1C   3.25% 16.28:1 on page 16.31:1 on fill
+   #000000   2.57% 19.97:1 on page 20.00:1 on fill
+   #006A60   0.72%  6.18:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.27:1 on page  4.28:1 on fill
+   ink: 35356 pixels; commonest #161D1C (15746) 16.28:1 on page 16.31:1 on fill
+== flutter-live-n2-before box=914x530 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #161D1C   3.25% 16.28:1 on page 16.31:1 on fill
+   #000000   2.57% 19.97:1 on page 20.00:1 on fill
+   #006A60   0.72%  6.18:1 on page  6.19:1 on fill
+   #6F7977   0.29%  4.27:1 on page  4.28:1 on fill
+   ink: 35356 pixels; commonest #161D1C (15746) 16.28:1 on page 16.31:1 on fill
+== flutter-live-n2-dark box=914x530 page=#121318 fill=#0E1513
+   #0E1513  71.75%  1.00:1 on page  1.00:1 on fill
+   #121318  20.93%  1.00:1 on page  1.00:1 on fill
+   #DDE4E1   3.25% 14.36:1 on page 14.32:1 on fill
+   #FFFFFF   2.57% 18.55:1 on page 18.50:1 on fill
+   #82D5C8   0.72% 10.87:1 on page 10.83:1 on fill
+   #899390   0.29%  5.87:1 on page  5.85:1 on fill
+   ink: 35351 pixels; commonest #DDE4E1 (15746) 14.36:1 on page 14.32:1 on fill
+== flutter-live-n3-back box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #000000   2.57% 19.97:1 on page  1.13:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 35350 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-live-n3-before box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #000000   2.57% 19.97:1 on page  1.13:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 35350 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-live-n3-dark box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #BAC3FF   0.72% 10.90:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-live-n4-back box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #000000   2.57% 19.97:1 on page  1.13:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 35350 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-live-n4-before box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #000000   2.57% 19.97:1 on page  1.13:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 35350 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-live-n4-dark box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #BAC3FF   0.72% 10.90:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-live-n5-back box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #FFFFFF   2.57%  1.05:1 on page 18.55:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 22543 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-live-n5-before box=914x530 page=#FBF8FF fill=#121318
+   #121318  71.75% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page 17.64:1 on fill
+   #E4E1E9   3.25%  1.23:1 on page 14.35:1 on fill
+   #FFFFFF   2.57%  1.05:1 on page 18.55:1 on fill
+   #BAC3FF   0.72%  1.62:1 on page 10.90:1 on fill
+   #90909A   0.29%  3.01:1 on page  5.87:1 on fill
+   ink: 22543 pixels; commonest #E4E1E9 (15746)  1.23:1 on page 14.35:1 on fill
+== flutter-live-n5-dark box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #BAC3FF   0.72% 10.90:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-live-n6-back box=914x530 page=#FBF8FF fill=none
+   #FBF8FF  92.68%  1.00:1 on page
+   #1B1B21   3.25% 16.30:1 on page
+   #000000   2.57% 19.97:1 on page
+   #009688   0.72%  3.49:1 on page
+   #767680   0.29%  4.27:1 on page
+   ink: 35356 pixels; commonest #1B1B21 (15746) 16.30:1 on page
+== flutter-live-n6-before box=914x530 page=#FBF8FF fill=none
+   #FBF8FF  92.68%  1.00:1 on page
+   #1B1B21   3.25% 16.30:1 on page
+   #000000   2.57% 19.97:1 on page
+   #009688   0.72%  3.49:1 on page
+   #767680   0.29%  4.27:1 on page
+   ink: 35356 pixels; commonest #1B1B21 (15746) 16.30:1 on page
+== flutter-live-n6-dark box=914x530 page=#121318 fill=none
+   #121318  92.68%  1.00:1 on page
+   #E4E1E9   3.25% 14.35:1 on page
+   #FFFFFF   2.57% 18.55:1 on page
+   #009688   0.72%  5.05:1 on page
+   #90909A   0.29%  5.87:1 on page
+   ink: 35352 pixels; commonest #E4E1E9 (15746) 14.35:1 on page
+== flutter-live-n7-back box=914x530 page=#FBF8FF fill=#FEF7FF
+   #FEF7FF  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #1D1B20   3.25% 16.24:1 on page 16.23:1 on fill
+   #000000   2.57% 19.97:1 on page 19.96:1 on fill
+   #6750A4   0.72%  6.13:1 on page  6.12:1 on fill
+   #79747E   0.29%  4.33:1 on page  4.33:1 on fill
+   ink: 35356 pixels; commonest #1D1B20 (15746) 16.24:1 on page 16.23:1 on fill
+== flutter-live-n7-before box=914x530 page=#FBF8FF fill=#FEF7FF
+   #FEF7FF  71.75%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.93%  1.00:1 on page  1.00:1 on fill
+   #1D1B20   3.25% 16.24:1 on page 16.23:1 on fill
+   #000000   2.57% 19.97:1 on page 19.96:1 on fill
+   #6750A4   0.72%  6.13:1 on page  6.12:1 on fill
+   #79747E   0.29%  4.33:1 on page  4.33:1 on fill
+   ink: 35356 pixels; commonest #1D1B20 (15746) 16.24:1 on page 16.23:1 on fill
+== flutter-live-n7-dark box=914x530 page=#121318 fill=#FEF7FF
+   #FEF7FF  71.75% 17.63:1 on page  1.00:1 on fill
+   #121318  20.93%  1.00:1 on page 17.63:1 on fill
+   #1D1B20   3.25%  1.09:1 on page 16.23:1 on fill
+   #FFFFFF   2.69% 18.55:1 on page  1.05:1 on fill
+   #6750A4   0.72%  2.88:1 on page  6.12:1 on fill
+   #79747E   0.29%  4.07:1 on page  4.33:1 on fill
+   ink: 6558 pixels; commonest #6750A4 (3485)  2.88:1 on page  6.12:1 on fill
+== flutter-live-p0-back box=914x194 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== flutter-live-p0-before box=914x194 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== flutter-live-p0-dark box=914x194 page=#121318 fill=none
+   #121318 100.00%  1.00:1 on page
+   ink: none

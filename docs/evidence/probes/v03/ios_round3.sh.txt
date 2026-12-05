@@ -1,0 +1,38 @@
+#!/bin/sh
+# V03 probe on iOS, round 3, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v03/ios_round3.sh.txt). Round 2 found the simulator
+# drew no dark mode: XCUIDevice.appearance read back dark and the app's page
+# stayed light (ios-round2-stopped.txt). As V01 found on 2026-11-28, a
+# shutdown and boot of the simulator under the device lock brought dark
+# mode back there. So: the Settings app's screenshot in dark, as the system
+# draws it, before; the simulator shut down and booted again; the same
+# screenshot after; then the probe of every fixture; the appearance put
+# back to light and read.
+UDID=261C3598-4E19-49C3-8FDE-8244FD6C677E
+OUT=$1
+mkdir -p "$OUT"
+settings_dark() {
+  xcrun simctl ui $UDID appearance dark
+  sleep 2
+  xcrun simctl launch $UDID com.apple.Preferences >/dev/null
+  sleep 4
+  xcrun simctl io $UDID screenshot "$OUT/settings-dark-$1.png" >/dev/null 2>&1
+  xcrun simctl terminate $UDID com.apple.Preferences
+  xcrun simctl ui $UDID appearance light
+  echo "== settings in dark, $1: appearance now $(xcrun simctl ui $UDID appearance)"
+}
+echo "== simctl appearance before: $(xcrun simctl ui $UDID appearance)"
+settings_dark before
+echo "== shutting down and booting $UDID at $(date +%H:%M:%S)"
+xcrun simctl shutdown $UDID
+xcrun simctl boot $UDID
+xcrun simctl bootstatus $UDID -b >/dev/null 2>&1
+echo "== booted at $(date +%H:%M:%S)"
+sleep 10
+settings_dark after
+IDS="p0 a1 a2 a3 a4 a5 a6 b1 b2 b3 b4 b5 b6 b7 m1 m2 m3 m4 m5 m6 c1 c2 c3 c4 c5 c6 c7 c8 c9 n1 n2 n3 n4 n5 n6 n7" \
+  LIVE="a1 a2 a4 a5 a6 b1 b3 b4 b6 m1 m2 m3 m4 m5 c1 c2 c3 n1 n2 n3 n5" TREE="b1 b2 b3 b4 c1 c3 n1 n3" \
+  sh "$(dirname "$0")/ios_probe.sh" "$OUT"
+xcrun simctl ui $UDID appearance light
+echo "== simctl appearance at the end: $(xcrun simctl ui $UDID appearance)"
+exit 0

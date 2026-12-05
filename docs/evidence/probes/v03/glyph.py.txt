@@ -1,0 +1,46 @@
+"""Writes a 48 by 48 PNG: a black upload glyph (an arrow up over a tray) on
+transparency, and prints its bytes as a Dart list."""
+import struct
+import sys
+import zlib
+
+N = 48
+px = [[0] * N for _ in range(N)]
+
+
+def fill(x0, y0, x1, y1):
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            px[y][x] = 1
+
+
+# The arrow's head, a triangle widening from row 4 to row 19.
+for y in range(4, 20):
+    half = (y - 4) + 1
+    fill(24 - half, y, 24 + half, y + 1)
+# The shaft.
+fill(20, 20, 28, 32)
+# The tray: its bottom and its two sides.
+fill(6, 38, 42, 44)
+fill(6, 28, 12, 44)
+fill(36, 28, 42, 44)
+
+raw = b""
+for y in range(N):
+    raw += b"\x00" + b"".join(
+        b"\x00\x00\x00\xff" if px[y][x] else b"\x00\x00\x00\x00" for x in range(N)
+    )
+
+
+def chunk(t, d):
+    return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+
+
+png = (
+    b"\x89PNG\r\n\x1a\n"
+    + chunk(b"IHDR", struct.pack(">IIBBBBB", N, N, 8, 6, 0, 0, 0))
+    + chunk(b"IDAT", zlib.compress(raw, 9))
+    + chunk(b"IEND", b"")
+)
+open(sys.argv[1], "wb").write(png)
+print(", ".join(str(b) for b in png))
