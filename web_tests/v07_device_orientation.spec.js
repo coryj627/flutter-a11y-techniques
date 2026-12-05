@@ -198,11 +198,13 @@ test.describe('the turn', () => {
 
   // bad-locked-portrait asks the browser to lock the screen to portrait
   // when it opens, and to unlock it when it closes; good-follows-device,
-  // the control, asks nothing. In Chromium on a desktop the lock changes
-  // nothing the page can see: the viewport turned is laid out as
-  // landscape's (measured, and asserted, so that a change shows).
+  // the control, asks nothing. That is a request, not a failure: in
+  // Chromium on a desktop the lock changes nothing the page can see, and
+  // the viewport turned is laid out as landscape's (measured, and
+  // asserted, so that a change shows). No failure of 1.3.4 is measured
+  // here; a phone's browser was not measured.
   for (const [slug, asked] of [['bad-locked-portrait', true], ['good-follows-device', false]]) {
-    test(`${slug}: ${asked ? 'locks to portrait while open, and unlocks when closed' : 'asks for no lock'}`, async ({ page }) => {
+    test(`${slug}: ${asked ? 'asks the browser for a portrait lock while open and an unlock when closed, and the view still turns' : 'asks for no lock, and the view turns'}`, async ({ page }) => {
       test.setTimeout(45_000);
       await recordLocks(page);
       await openAt(page, slug);
@@ -1104,6 +1106,27 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       .toEqual(cases.map(([what, , ok]) => [what, ok]));
   });
 
+  // Codex's review of PR 231: in the transcript, the end row's move back
+  // with the stop before the last's own words holds only at that stop's
+  // recorded position, on V07's own rows.
+  test('the transcript: the end row\'s move back with the right words holds only at that stop\'s recorded position', () => {
+    const stops = whole(R);
+    const at = placesOf(stops);
+    const back = (position) => transcript(() => rows.flatMap((row) => (row === R
+      ? walkRows(R, 1, stops, 'complete', { witness: { back: { phrase: stops.at(-2), position }, forward: { phrase: stops.at(-1), position: at.at(-1) } } })
+      : rowsOf(row))));
+    const cases = [
+      ['at its recorded position', back(at.at(-2)), true],
+      ['at another non-final stop\'s position (the title\'s)', back(at[0]), false],
+      ['at another non-final stop\'s position (the heading\'s)', back(at[stops.indexOf(EXAMPLE_HEADING)]), false],
+      ['at 0, 0, 0, 0', back('0, 0, 0, 0'), false],
+      ['with no positions row', transcript(() => rows.flatMap((row) => (row === R
+        ? walkRows(R, 1, stops, 'complete').filter((r) => !r.includes('-positions`')) : rowsOf(row)))), false],
+    ];
+    expect(cases.map(([what, text]) => [what, judgeTranscript(text).length === 0]))
+      .toEqual(cases.map(([what, , ok]) => [what, ok]));
+  });
+
   test('the end witness\'s move back: the stop before the last, or VoiceOver\'s help about it at exactly its recorded position', async () => {
     const [a, b] = WITNESS.pair;
     const at = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
@@ -1111,6 +1134,15 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     const positions = [at(0), at(1), at(2)];
     const cases = [
       ['the stop before the last, read again', { phrase: a, position: at(1) }, positions, true],
+      // Codex's review of PR 231: the words hold only at that stop's
+      // recorded position, never alone.
+      ['the stop before the last\'s words, at another non-final stop\'s position', { phrase: a, position: at(0) }, positions, false],
+      ['the stop before the last\'s words, at 0, 0, 0, 0', { phrase: a, position: '0, 0, 0, 0' }, positions, false],
+      ['the stop before the last\'s words, at a position never recorded', { phrase: a, position: at(7) }, positions, false],
+      ['the stop before the last\'s words, with no positions', { phrase: a, position: at(1) }, undefined, false],
+      ['the stop before the last\'s words, with positions one short', { phrase: a, position: at(1) }, positions.slice(1), false],
+      ['the stop before the last\'s words, with an empty recorded position', { phrase: a, position: '' }, [at(0), '', at(2)], false],
+      ['help naming its role, at 0, 0, 0, 0', { phrase: WITNESS.help, position: '0, 0, 0, 0' }, positions, false],
       ['help naming its role, at its recorded position', { phrase: WITNESS.help, position: at(1) }, positions, true],
       ['help naming another role, at its recorded position', { phrase: WITNESS.wrongHelp, position: at(1) }, positions, false],
       ['help naming its role, at another position', { phrase: WITNESS.help, position: at(7) }, positions, false],
@@ -1137,8 +1169,16 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     expect(held.reachedEnd, 'help at the recorded position').toBe(true);
     expect(held.problem, 'help at the recorded position').toBeNull();
     expect(held.witness.back.phrase, 'the end row keeps the help as captured').toBe(WITNESS.help);
-    for (const back of [{ phrase: WITNESS.help, position: at(7) }, { phrase: WITNESS.wrongHelp, position: at(1) }]) {
+    const words = await walk({ phrase: a, position: at(1) });
+    expect(words.reachedEnd, 'the words at the recorded position').toBe(true);
+    expect(words.problem, 'the words at the recorded position').toBeNull();
+    for (const back of [
+      { phrase: WITNESS.help, position: at(7) }, { phrase: WITNESS.wrongHelp, position: at(1) },
+      // The right words at another non-final stop's position, and at 0, 0, 0, 0.
+      { phrase: a, position: at(0) }, { phrase: a, position: '0, 0, 0, 0' },
+    ]) {
       const failed = await walk(back);
+      expect(failed.reachedEnd, JSON.stringify(back)).toBe(false);
       expect(failed.problem, JSON.stringify(back)).toMatch(/^the end is not witnessed: a move back read/);
     }
     if (!WITNESS.row) return;
