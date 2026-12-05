@@ -1,0 +1,244 @@
+# V03 iOS tests, from the evidence run of 2026-11-28 (build/evidence/V03/ios.log): each test's result and its V03 log lines
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios bad-forced-light light section #F4FBF8
+V03 ios bad-forced-light light text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios bad-forced-light dark section #F4FBF8
+V03 ios bad-forced-light dark text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios bad-forced-light turned dark section #F4FBF8
+V03 ios bad-forced-light turned dark text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios bad-forced-light turned back to light section #F4FBF8
+V03 ios bad-forced-light turned back to light text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testBadForcedLightTheSectionStaysLight]' passed (39.892 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios bad-half-theme light tile title: text #000000, lowest 20.00:1 over #F4FBF8 (869 of 1497 pixels that colour)
+V03 ios bad-half-theme light text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios bad-half-theme dark tile title: text #FFFFFF, lowest 1.05:1 over #F4FBF8 (877 of 1319 pixels that colour)
+V03 ios bad-half-theme dark text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios bad-half-theme turned dark tile title: text #FFFFFF, lowest 1.05:1 over #F4FBF8 (877 of 1319 pixels that colour)
+V03 ios bad-half-theme turned dark text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios bad-half-theme turned back to light tile title: text #000000, lowest 20.00:1 over #F4FBF8 (869 of 1497 pixels that colour)
+V03 ios bad-half-theme turned back to light text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testBadHalfThemeTheTileIsWhiteOnTheLightSectionInDarkMode]' passed (39.373 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios bad-hard-coded light status: text #212122, lowest 15.30:1 over #FBF8FF (2419 of 4644 pixels that colour)
+V03 ios bad-hard-coded light time: text #46464F, lowest 8.88:1 over #FBF8FF (1990 of 3701 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios bad-hard-coded dark status: text #020303, lowest 1.11:1 over #121318 (2419 of 3175 pixels that colour)
+V03 ios bad-hard-coded dark time: text #C7C5D0, lowest 10.89:1 over #121318 (1990 of 3701 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios bad-hard-coded turned dark status: text #020303, lowest 1.11:1 over #121318 (2419 of 3175 pixels that colour)
+V03 ios bad-hard-coded turned dark time: text #C7C5D0, lowest 10.89:1 over #121318 (1990 of 3701 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios bad-hard-coded turned back to light status: text #212122, lowest 15.30:1 over #FBF8FF (2419 of 4644 pixels that colour)
+V03 ios bad-hard-coded turned back to light time: text #46464F, lowest 8.88:1 over #FBF8FF (1990 of 3701 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testBadHardCodedTheFirstLineIsUnder4_5To1InDarkMode]' passed (39.423 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios bad-image light picture: #000000, lowest 19.97:1 over #FBF8FF (1246 of 1920 pixels that colour)
+V03 ios bad-image light file: text #1B1B21, lowest 16.30:1 over #FBF8FF (1163 of 2147 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios bad-image dark picture: #000000, lowest 1.13:1 over #121318 (1246 of 1572 pixels that colour)
+V03 ios bad-image dark file: text #E4E1E9, lowest 14.35:1 over #121318 (1163 of 2142 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios bad-image turned dark picture: #000000, lowest 1.13:1 over #121318 (1246 of 1572 pixels that colour)
+V03 ios bad-image turned dark file: text #E4E1E9, lowest 14.35:1 over #121318 (1163 of 2142 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios bad-image turned back to light picture: #000000, lowest 19.97:1 over #FBF8FF (1246 of 1920 pixels that colour)
+V03 ios bad-image turned back to light file: text #1B1B21, lowest 16.30:1 over #FBF8FF (1163 of 2147 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testBadImageThePictureIsUnder3To1InDarkMode]' passed (39.415 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios bad-unresolved light line: text #000000, lowest 19.97:1 over #FBF8FF (2104 of 3966 pixels that colour)
+V03 ios bad-unresolved light tile title: text #000000, lowest 19.97:1 over #FBF8FF (869 of 1462 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios bad-unresolved dark line: text #000000, lowest 1.13:1 over #121318 (2104 of 2787 pixels that colour)
+V03 ios bad-unresolved dark tile title: text #FFFFFF, lowest 18.55:1 over #121318 (869 of 1461 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios bad-unresolved turned dark line: text #000000, lowest 1.13:1 over #121318 (2104 of 2787 pixels that colour)
+V03 ios bad-unresolved turned dark tile title: text #FFFFFF, lowest 18.55:1 over #121318 (869 of 1461 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios bad-unresolved turned back to light line: text #000000, lowest 19.97:1 over #FBF8FF (2104 of 3966 pixels that colour)
+V03 ios bad-unresolved turned back to light tile title: text #000000, lowest 19.97:1 over #FBF8FF (869 of 1462 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testBadUnresolvedTheLineIsUnder4_5To1InDarkMode]' passed (39.442 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testContrastRatioIsWCAGs]' passed (0.076 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios tree light bad-forced-light: [48 "Teal section" v03-bad-forced-light-text]
+V03 ios page in light: #FBF8FF
+V03 ios tree light bad-half-theme: [48 "Teal section" v03-bad-half-theme-text, 48 "Wi-Fi" v03-bad-half-theme-tile]
+V03 ios page in light: #FBF8FF
+V03 ios tree light bad-hard-coded: [48 "Your files are backed up." v03-bad-hard-coded-status, 48 "Last backup: today" v03-bad-hard-coded-time]
+V03 ios page in light: #FBF8FF
+V03 ios tree light bad-image: [43 "Uploaded" v03-bad-image-picture, 48 "report.pdf" v03-bad-image-file]
+V03 ios page in light: #FBF8FF
+V03 ios tree light bad-unresolved: [48 "Wi-Fi" v03-bad-unresolved-tile, 48 "Connected to Home." v03-bad-unresolved-line]
+V03 ios page in light: #FBF8FF
+V03 ios tree light good-cupertino: [48 "Wi-Fi" v03-good-cupertino-tile, 48 "Connected to Home." v03-good-cupertino-line]
+V03 ios page in light: #FBF8FF
+V03 ios tree light good-material: [48 "Your files are backed up." v03-good-material-status, 48 "Last backup: today" v03-good-material-time]
+V03 ios page in light: #FBF8FF
+V03 ios tree light good-section-theme: [48 "Teal section" v03-good-section-theme-text, 48 "Wi-Fi" v03-good-section-theme-tile]
+V03 ios page in light: #FBF8FF
+V03 ios tree light good-tinted-image: [43 "Uploaded" v03-good-tinted-image-picture, 48 "report.pdf" v03-good-tinted-image-file]
+V03 ios page in dark: #121318
+V03 ios tree dark bad-forced-light: [48 "Teal section" v03-bad-forced-light-text]
+V03 ios page in dark: #121318
+V03 ios tree dark bad-half-theme: [48 "Teal section" v03-bad-half-theme-text, 48 "Wi-Fi" v03-bad-half-theme-tile]
+V03 ios page in dark: #121318
+V03 ios tree dark bad-hard-coded: [48 "Your files are backed up." v03-bad-hard-coded-status, 48 "Last backup: today" v03-bad-hard-coded-time]
+V03 ios page in dark: #121318
+V03 ios tree dark bad-image: [43 "Uploaded" v03-bad-image-picture, 48 "report.pdf" v03-bad-image-file]
+V03 ios page in dark: #121318
+V03 ios tree dark bad-unresolved: [48 "Wi-Fi" v03-bad-unresolved-tile, 48 "Connected to Home." v03-bad-unresolved-line]
+V03 ios page in dark: #121318
+V03 ios tree dark good-cupertino: [48 "Wi-Fi" v03-good-cupertino-tile, 48 "Connected to Home." v03-good-cupertino-line]
+V03 ios page in dark: #121318
+V03 ios tree dark good-material: [48 "Your files are backed up." v03-good-material-status, 48 "Last backup: today" v03-good-material-time]
+V03 ios page in dark: #121318
+V03 ios tree dark good-section-theme: [48 "Teal section" v03-good-section-theme-text, 48 "Wi-Fi" v03-good-section-theme-tile]
+V03 ios page in dark: #121318
+V03 ios tree dark good-tinted-image: [43 "Uploaded" v03-good-tinted-image-picture, 48 "report.pdf" v03-good-tinted-image-file]
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testEachExampleHasItsElementsInBothModes]' passed (136.725 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testExpectedUtterancesAreShortEnough]' passed (0.062 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios good-cupertino light tile title: text #000000, lowest 19.97:1 over #FBF8FF (869 of 1462 pixels that colour)
+V03 ios good-cupertino light line: text #000000, lowest 19.97:1 over #FBF8FF (2104 of 3966 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios good-cupertino dark tile title: text #FFFFFF, lowest 18.55:1 over #121318 (869 of 1461 pixels that colour)
+V03 ios good-cupertino dark line: text #FFFFFF, lowest 18.55:1 over #121318 (2104 of 3943 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios good-cupertino turned dark tile title: text #FFFFFF, lowest 18.55:1 over #121318 (869 of 1461 pixels that colour)
+V03 ios good-cupertino turned dark line: text #FFFFFF, lowest 18.55:1 over #121318 (2104 of 3943 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios good-cupertino turned back to light tile title: text #000000, lowest 19.97:1 over #FBF8FF (869 of 1462 pixels that colour)
+V03 ios good-cupertino turned back to light line: text #000000, lowest 19.97:1 over #FBF8FF (2104 of 3966 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testGoodCupertinoTheTileAndTheLineInEveryMode]' passed (39.369 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios good-material light status: text #1B1B21, lowest 16.30:1 over #FBF8FF (2419 of 4644 pixels that colour)
+V03 ios good-material light time: text #46464F, lowest 8.88:1 over #FBF8FF (1990 of 3701 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios good-material dark status: text #E4E1E9, lowest 14.35:1 over #121318 (2419 of 4628 pixels that colour)
+V03 ios good-material dark time: text #C7C5D0, lowest 10.89:1 over #121318 (1990 of 3701 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios good-material turned dark status: text #E4E1E9, lowest 14.35:1 over #121318 (2419 of 4628 pixels that colour)
+V03 ios good-material turned dark time: text #C7C5D0, lowest 10.89:1 over #121318 (1990 of 3701 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios good-material turned back to light status: text #1B1B21, lowest 16.30:1 over #FBF8FF (2419 of 4644 pixels that colour)
+V03 ios good-material turned back to light time: text #46464F, lowest 8.88:1 over #FBF8FF (1990 of 3701 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testGoodMaterialBothLinesInEveryMode]' passed (39.218 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios good-section-theme light section #F4FBF8
+V03 ios good-section-theme light text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios good-section-theme light tile title: text #000000, lowest 20.00:1 over #F4FBF8 (869 of 1462 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios good-section-theme dark section #0E1513
+V03 ios good-section-theme dark text: text #DDE4E1, lowest 14.32:1 over #0E1513 (1243 of 2351 pixels that colour)
+V03 ios good-section-theme dark tile title: text #FFFFFF, lowest 18.50:1 over #0E1513 (869 of 1461 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios good-section-theme turned dark section #0E1513
+V03 ios good-section-theme turned dark text: text #DDE4E1, lowest 14.32:1 over #0E1513 (1243 of 2351 pixels that colour)
+V03 ios good-section-theme turned dark tile title: text #FFFFFF, lowest 18.50:1 over #0E1513 (869 of 1461 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios good-section-theme turned back to light section #F4FBF8
+V03 ios good-section-theme turned back to light text: text #161D1C, lowest 16.31:1 over #F4FBF8 (1243 of 2356 pixels that colour)
+V03 ios good-section-theme turned back to light tile title: text #000000, lowest 20.00:1 over #F4FBF8 (869 of 1462 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testGoodSectionThemeTheSectionFollowsTheMode]' passed (39.384 seconds).
+V03 ios appearance at the start: light
+V03 ios page in light: #FBF8FF
+V03 ios good-tinted-image light picture: #1B1B21, lowest 16.30:1 over #FBF8FF (1246 of 1920 pixels that colour)
+V03 ios good-tinted-image light file: text #1B1B21, lowest 16.30:1 over #FBF8FF (1163 of 2147 pixels that colour)
+V03 ios page in dark: #121318
+V03 ios good-tinted-image dark picture: #E4E1E9, lowest 14.35:1 over #121318 (1246 of 1920 pixels that colour)
+V03 ios good-tinted-image dark file: text #E4E1E9, lowest 14.35:1 over #121318 (1163 of 2142 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios good-tinted-image turned dark picture: #E4E1E9, lowest 14.35:1 over #121318 (1246 of 1920 pixels that colour)
+V03 ios good-tinted-image turned dark file: text #E4E1E9, lowest 14.35:1 over #121318 (1163 of 2142 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios page in dark: #121318
+V03 ios page in light: #FBF8FF
+V03 ios good-tinted-image turned back to light picture: #1B1B21, lowest 16.30:1 over #FBF8FF (1246 of 1920 pixels that colour)
+V03 ios good-tinted-image turned back to light file: text #1B1B21, lowest 16.30:1 over #FBF8FF (1163 of 2147 pixels that colour)
+V03 ios page in light: #FBF8FF
+V03 ios appearance put back to light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testGoodTintedImageThePictureInEveryMode]' passed (39.441 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testTheCollectorFailsADuplicateStopAndAnUnwitnessedEnd]' passed (0.072 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testTheJudgeRefusesALongExpectedUtterance]' passed (0.056 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testTheJudgeTiesAWalkToItsScreen]' passed (0.061 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateACleanupThatDoesNotTakeIsReported]' passed (0.355 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateAFailedCleanupFailsAWalkThatPassed]' passed (0.057 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateAFailedWalkAndAFailedCleanupAreBothReported]' passed (0.053 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateAFailedWalkStillPutsItBackAndRethrows]' passed (0.050 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateAWalkFromOffTurnsItOnAndPutsItBackOff]' passed (0.051 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateAWalkFromOnLeavesItOn]' passed (0.056 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateOneThatWillNotTurnOnFailsTheWalkAndChangesNothing]' passed (0.049 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateTheOffBaselineFromOnAndFromOff]' passed (0.352 seconds).
+V03 ios appearance at the start: light
+Test Case '-[RunnerUITests.V03DarkLightThemesUITests testV03VoiceOverStateTheRestoreReportsWhatItCouldNotDo]' passed (0.063 seconds).

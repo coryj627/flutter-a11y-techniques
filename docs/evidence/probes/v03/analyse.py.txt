@@ -1,0 +1,196 @@
+"""V03 probe analyser (throwaway; kept as
+docs/evidence/probes/v03/analyse.py.txt). V01's analyser
+(docs/evidence/probes/v01/analyse.py.txt), with its PNG decoder, its frame
+finder, and its solid colours, adapted to V03's captures.
+
+Usage: analyse.py PNG...
+
+Each PNG is a screenshot of one fixture of lib/probe.dart, named
+<platform>-<mode>-<id>-<state>.png. For each, finds the fixture's box by its
+magenta frame (#FF00FF), and prints:
+
+- page: the commonest colour along the inside edge of the box;
+- fill: the commonest colour of the box that is not the page, if it covers
+  a fifth of the box or more (a nested theme's panel), else none;
+- the solid colours in the box (a pixel is solid if one of its four
+  neighbours has the same colour, within 2 in every channel; colours within
+  2 of a commoner one counted as it), commonest first, those with at least
+  0.2% of the box's pixels or 40 pixels, at most 10, each with its share,
+  its contrast against the page, and against the fill if there is one.
+
+Colours are the pixels' own; ratios are WCAG's relative luminance formula.
+"""
+import collections
+import os
+import struct
+import sys
+import zlib
+
+
+def read_png(path):
+    data = open(path, "rb").read()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", path
+    pos, idat = 8, b""
+    while pos < len(data):
+        n, = struct.unpack(">I", data[pos:pos + 4])
+        kind = data[pos + 4:pos + 8]
+        body = data[pos + 8:pos + 8 + n]
+        pos += 12 + n
+        if kind == b"IHDR":
+            w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", body)
+            assert depth == 8 and interlace == 0, (path, depth, interlace)
+            ch = {2: 3, 6: 4}[ctype]
+        elif kind == b"IDAT":
+            idat += body
+        elif kind == b"IEND":
+            break
+    raw = zlib.decompress(idat)
+    stride = w * ch
+    prev = bytearray(stride)
+    px = [None] * h
+    i = 0
+    for y in range(h):
+        f = raw[i]
+        line = bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        for x in range(stride):
+            a = line[x - ch] if x >= ch else 0
+            b = prev[x]
+            c = prev[x - ch] if x >= ch else 0
+            if f == 1:
+                line[x] = (line[x] + a) & 255
+            elif f == 2:
+                line[x] = (line[x] + b) & 255
+            elif f == 3:
+                line[x] = (line[x] + ((a + b) >> 1)) & 255
+            elif f == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+                line[x] = (line[x] + pr) & 255
+        px[y] = [(line[x] << 16) | (line[x + 1] << 8) | line[x + 2] for x in range(0, stride, ch)]
+        prev = line
+    return w, h, px
+
+
+def lin(v):
+    s = v / 255
+    return s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
+
+
+def lum(c):
+    return 0.2126 * lin((c >> 16) & 255) + 0.7152 * lin((c >> 8) & 255) + 0.0722 * lin(c & 255)
+
+
+def ratio(a, b):
+    x, y = lum(a), lum(b)
+    hi, lo = max(x, y), min(x, y)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def near(a, b, t):
+    return all(abs(((a >> s) & 255) - ((b >> s) & 255)) <= t for s in (16, 8, 0))
+
+
+def hexc(c):
+    return "#%06X" % c
+
+
+def box(w, h, px):
+    xs, ys = [], []
+    for y in range(h):
+        row = px[y]
+        for x in range(w):
+            c = row[x]
+            if ((c >> 16) & 255) > 240 and ((c >> 8) & 255) < 15 and (c & 255) > 240:
+                xs.append(x)
+                ys.append(y)
+    if not xs:
+        return None
+    l, r, t, b = min(xs), max(xs), min(ys), max(ys)
+    mid = (t + b) // 2
+    k = 0
+    while near(px[mid][l + k], 0xFF00FF, 15):
+        k += 1
+    inset = k + 2
+    return l + inset, t + inset, r - inset, b - inset
+
+
+def solid_hist(px, l, t, r, b):
+    hist = collections.Counter()
+    for y in range(t, b + 1):
+        for x in range(l, r + 1):
+            c = px[y][x]
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                xx, yy = x + dx, y + dy
+                if l <= xx <= r and t <= yy <= b and near(px[yy][xx], c, 2):
+                    hist[c] += 1
+                    break
+    return hist
+
+
+def merge(hist):
+    out = collections.Counter()
+    for c, n in hist.most_common():
+        for k in out:
+            if near(k, c, 2):
+                out[k] += n
+                break
+        else:
+            out[c] = n
+    return out
+
+
+def edge_page(px, l, t, r, b):
+    ring = collections.Counter()
+    for x in range(l, r + 1):
+        ring[px[t][x]] += 1
+        ring[px[b][x]] += 1
+    for y in range(t, b + 1):
+        ring[px[y][l]] += 1
+        ring[px[y][r]] += 1
+    return ring.most_common(1)[0][0]
+
+
+def main():
+    for path in sorted(sys.argv[1:]):
+        name = os.path.basename(path)[:-4]
+        w, h, px = read_png(path)
+        bx = box(w, h, px)
+        if bx is None:
+            # No fixture drawn (the page before the app's first frame): the
+            # commonest colours of the whole screenshot.
+            whole = collections.Counter(c for row in px for c in row)
+            print("== %s: no box; the whole screenshot, %dx%d: %s" % (name, w, h, ", ".join(
+                "%s %.2f%%" % (hexc(c), 100 * n / (w * h)) for c, n in whole.most_common(3))))
+            continue
+        l, t, r, b = bx
+        page = edge_page(px, l, t, r, b)
+        hist = merge(solid_hist(px, l, t, r, b))
+        area = (r - l + 1) * (b - t + 1)
+        keep = [(c, n) for c, n in hist.most_common() if n >= max(40, area * 0.002)]
+        fill = next((c for c, n in keep if not near(c, page, 2) and n >= area * 0.2), None)
+        print("== %s box=%dx%d page=%s fill=%s" % (
+            name, r - l + 1, b - t + 1, hexc(page), hexc(fill) if fill is not None else "none"))
+        for c, n in keep[:10]:
+            vs_fill = " %5.2f:1 on fill" % ratio(c, fill) if fill is not None else ""
+            print("   %s %6.2f%% %5.2f:1 on page%s" % (hexc(c), 100 * n / area, ratio(c, page), vs_fill))
+        # The ink: pixels that differ by more than 12 in some channel from
+        # the page and from the fill. Its commonest exact colour, and how
+        # many pixels have it.
+        ink = collections.Counter()
+        for y in range(t, b + 1):
+            for x in range(l, r + 1):
+                c = px[y][x]
+                if not near(c, page, 12) and (fill is None or not near(c, fill, 12)):
+                    ink[c] += 1
+        if ink:
+            c, n = ink.most_common(1)[0]
+            vs_fill = " %5.2f:1 on fill" % ratio(c, fill) if fill is not None else ""
+            print("   ink: %d pixels; commonest %s (%d) %5.2f:1 on page%s" % (
+                sum(ink.values()), hexc(c), n, ratio(c, page), vs_fill))
+        else:
+            print("   ink: none")
+
+
+main()

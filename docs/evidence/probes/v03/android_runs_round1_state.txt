@@ -1,0 +1,25 @@
+The devices are in use by "probe V03 ios round 3 (simulator rebooted)" (pid 41429, started 2026-11-28 12:11:53, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a27f9d85b24b07c5e). Waiting for it to finish.
+== before
+size: Physical size: 1080x2424 
+density: Physical density: 420 
+night: Night mode: yes
+window_animation_scale: 1.0
+transition_animation_scale: 1.0
+animator_duration_scale: null
+native: gradle exit 1
+== set
+size: Physical size: 1080x2424 Override size: 320x640 
+density: Physical density: 420 Override density: 160 
+night: Night mode: yes
+window_animation_scale: 0
+transition_animation_scale: 0
+animator_duration_scale: 0
+320x640_animations_off: gradle exit 1
+== after
+size: Physical size: 1080x2424 
+density: Physical density: 420 
+night: Night mode: yes
+window_animation_scale: 1.0
+transition_animation_scale: 1.0
+animator_duration_scale: null
+restored: same as before
