@@ -34,13 +34,14 @@
 # @Test anywhere in it, a comment included: a file wrongly taken for a test
 # fails the run, where a test file wrongly passed over would not be noticed.
 #
-# After the batches, one more Gradle run asks the test runner for every test
-# that is in none of those classes. It should find none. If it runs any, or
-# never reaches the test runner, the script fails: the list above missed a
-# class, and this is the test runner's own word for it, whatever the file
-# looked like. The script fails if it finds none, if such a file does not
-# declare a class of its own name, or if, at the end, the test runner's log
-# does not show at least one finished test for every one of those classes.
+# After the batches, one more Gradle run (the sweep) asks the test runner
+# for every test that is in none of those classes, of any shard. It should
+# find none. If it runs any, or never reaches the test runner, the script
+# fails: the list above missed a class, and this is the test runner's own
+# word for it, whatever the file looked like. The script fails if it finds
+# no such file, if such a file does not declare a class of its own name, or
+# if, at the end, the test runner's log does not show at least one finished
+# test for every one of this shard's classes.
 #
 # The test runner's log comes from `adb logcat` readers in the background,
 # and a reader can stop on its own: in one run both had stopped before
@@ -64,10 +65,25 @@
 # it at the start of the run, or at the sweep's start: a sweep or a missing
 # class that only a whole read could clear fails without one, and says so.
 #
+# The classes are split into SHARDS shards, and this run takes shard SHARD
+# (counted from 1; by default shard 1 of 1, every class). CI runs each
+# shard as a job of its own on an emulator of its own, because one job no
+# longer fits: with 46 classes the run of branch v03-dark-light-themes
+# (run 47411711008, attempt 3) was stopped at the old limit of 90 minutes
+# two classes from the end, though none had failed. The classes are dealt
+# out in turn in name order: class i (from 0) goes to shard i mod SHARDS + 1.
+# So the shards differ in size by at most one class, and a new class moves
+# only the classes after it in name order to the next shard. Each class is
+# in exactly one shard, and together the shards hold the whole list; the
+# script's tests check that for several numbers of shards and classes. The
+# sweep below uses the whole list, not this shard's, in every shard: so
+# every shard shows that no test is outside the whole list, and the whole
+# list is split with none left out and none twice.
+#
 # Run from android/, as the emulator runner action does. Arguments are
 # passed to Gradle. Every batch runs even if an earlier one failed; the
 # script fails if any did. With --list as the only argument it prints the
-# classes it would run, one per line, and runs nothing.
+# classes this shard would run, one per line, and runs nothing.
 set -u
 
 DIAG_DIR=${DIAG_DIR:-$PWD/../build/android-diagnostics}
@@ -81,8 +97,18 @@ FIRST_TEST_SECONDS=${FIRST_TEST_SECONDS:-600}
 # classes a run with no failure took 46 minutes with the build and the
 # emulator's start (run 44963677359), and with 30, and one batch that
 # failed, a run was stopped at the limit of 50 minutes (run 44974865777,
-# attempt 2). The limit is now 90 minutes, for the classes still to come.
-LIMIT_SECONDS=${LIMIT_SECONDS:-5400}
+# attempt 2). The limit was then raised to 90 minutes. With 46 classes a
+# run with no failure took 87 minutes (run 47450710055), and on branch
+# v03-dark-light-themes (run 47411711008, attempt 3) a run with 46 classes,
+# none of them failing, took 90 minutes for its first 44 (123 seconds a
+# class; I08 alone took 7 minutes) and was stopped there. So the classes
+# are now split into shards (above), each with this limit. Dealt into
+# three shards, the 46 classes of the first run add up to 35, 28 and 24
+# minutes, and the 44 of the second to 37, 30 and 24. The limit is 60
+# minutes: room in the slowest shard for about ten more classes at the
+# slower run's rate. When a shard comes near it, add a shard in the
+# workflow rather than raising it.
+LIMIT_SECONDS=${LIMIT_SECONDS:-3600}
 MIN_AVAILABLE_MB=${MIN_AVAILABLE_MB:-600}
 BATCH_CLASSES=${BATCH_CLASSES:-1}
 POLL_SECONDS=${POLL_SECONDS:-10}
@@ -118,7 +144,36 @@ $files
 EOF_FILES
 }
 
+# This run's shard. An empty value is refused, not taken for the default.
+SHARD=${SHARD-1}
+SHARDS=${SHARDS-1}
+if ! [[ "$SHARD" =~ ^[1-9][0-9]{0,2}$ && "$SHARDS" =~ ^[1-9][0-9]{0,2}$ ]] \
+  || [ "$SHARD" -gt "$SHARDS" ]; then
+  echo "ci_android_tests: SHARD and SHARDS must be whole numbers from 1 to 999, with SHARD at most SHARDS (SHARD='$SHARD', SHARDS='$SHARDS')" >&2
+  exit 1
+fi
+
+# The classes of this shard, in CLASSES, from every class, in ALL_CLASSES:
+# class i (from 0) of the name-ordered list is in shard i mod SHARDS + 1.
+# Fails if this shard has no class.
+pick_shard() {
+  local i
+  ALL_CLASSES=("${CLASSES[@]}")
+  CLASSES=()
+  for ((i = SHARD - 1; i < ${#ALL_CLASSES[@]}; i += SHARDS)); do
+    CLASSES+=("${ALL_CLASSES[i]}")
+  done
+  if [ "${#CLASSES[@]}" -eq 0 ]; then
+    echo "ci_android_tests: shard $SHARD of $SHARDS has no class: there are only ${#ALL_CLASSES[@]} test classes" >&2
+    return 1
+  fi
+}
+
 find_classes || exit 1
+pick_shard || exit 1
+# CI names each shard's artifacts after it: android-diagnostics-2.
+ARTIFACT_SUFFIX=""
+[ "$SHARDS" -gt 1 ] && ARTIFACT_SUFFIX="-$SHARD"
 if [ "${1:-}" = --list ]; then
   printf '%s\n' "${CLASSES[@]}"
   exit 0
@@ -528,7 +583,7 @@ run_batch() {
       dump_state stuck full
       stop_gradle
       cleanup
-      say "failed: $reason. The state is in the android-diagnostics artifact."
+      say "failed: $reason. The state is in the android-diagnostics$ARTIFACT_SUFFIX artifact."
       exit 1
     fi
   done
@@ -589,7 +644,7 @@ for try in 1 2 3; do
   [ "$try" -lt 3 ] && sleep "$POLL_SECONDS"
 done
 if [ "$cleared" -ne 1 ]; then
-  say "failed: the device's log could not be cleared of test runner lines from before this run, which could pass a class this run did not run. No test was run; the lines are in test-runner-at-start.txt in the android-diagnostics artifact."
+  say "failed: the device's log could not be cleared of test runner lines from before this run, which could pass a class this run did not run. No test was run; the lines are in test-runner-at-start.txt in the android-diagnostics$ARTIFACT_SUFFIX artifact."
   exit 1
 fi
 # The line every later read of the device's log must still have to count
@@ -609,6 +664,9 @@ LAST_PRINT=0
 MIN_SEEN=$(available_mb)
 FAILED=0
 
+if [ "$SHARDS" -gt 1 ]; then
+  say "shard $SHARD of $SHARDS: ${#CLASSES[@]} of the ${#ALL_CLASSES[@]} test classes, class $SHARD in name order and every ${SHARDS} classes after it"
+fi
 say "${#CLASSES[@]} test classes, in batches of $BATCH_CLASSES"
 batch=0
 for ((i = 0; i < ${#CLASSES[@]}; i += BATCH_CLASSES)); do
@@ -634,11 +692,15 @@ for ((i = 0; i < ${#CLASSES[@]}; i += BATCH_CLASSES)); do
   fi
 done
 
-# The sweep: every test that is in none of the classes above. There should
-# be none. Gradle's own result is not used, since it may count a run with
-# no tests as a failure; the test runner's log is.
+# The sweep: every test that is in none of the classes of any shard. There
+# should be none. With shards it leaves out every shard's classes, not only
+# this one's, which the other shards run. Gradle's own result is not used,
+# since it may count a run with no tests as a failure; the test runner's
+# log is.
 all=""
-for c in "${CLASSES[@]}"; do all="$all${all:+,}$PKG.$c"; done
+for c in "${ALL_CLASSES[@]}"; do all="$all${all:+,}$PKG.$c"; done
+sweep_what="those ${#ALL_CLASSES[@]} classes"
+[ "$SHARDS" -gt 1 ] && sweep_what="the ${#ALL_CLASSES[@]} classes of all $SHARDS shards"
 
 # The only sweep that passes is one the test runner itself reports as empty
 # from start to end: one start, a finish with 0 tests, 0 failed and 0
@@ -683,7 +745,7 @@ if ! sweep_from=$(mark_device sweep); then
   FAILED=1
   say "failed: could not mark the sweep's start in the device's log, so its lines cannot be told from the batches'. The sweep was not run, so nothing shows that every test class was in the list."
 else
-  say "sweep: any test outside those ${#CLASSES[@]} classes (the device's lines from $sweep_from on)"
+  say "sweep: any test outside $sweep_what (the device's lines from $sweep_from on)"
   run_batch "notClass=$all"
   rc=$?
   sleep "$SETTLE_SECONDS"
@@ -754,5 +816,5 @@ done
 say "$(grep -cF 'TestRunner: finished: ' "$TESTS_LOG" 2>/dev/null) tests finished in ${#CLASSES[@]} classes"
 
 cleanup
-[ "$FAILED" -ne 0 ] && say "failed: a batch failed or a class did not run; the reports are in the android-test-report artifact"
+[ "$FAILED" -ne 0 ] && say "failed: a batch failed or a class did not run; the reports are in the android-test-report$ARTIFACT_SUFFIX artifact"
 exit $FAILED
