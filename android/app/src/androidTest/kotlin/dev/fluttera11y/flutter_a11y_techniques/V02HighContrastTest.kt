@@ -282,27 +282,56 @@ private fun Rect.shrunk(dx: Int, dy: Int) = Rect(left + dx, top + dy, right - dx
  * Closing the session removes the device ([attached] says whether it is
  * still there). One left by an earlier run would make the wait for the
  * registration pass at once, so none may be there before it.
+ *
+ * Once the session is open, whatever the registration meets (a failed
+ * device read, an interrupt in a wait, a timeout) closes both of its
+ * descriptors before the constructor gives up: the caller never gets the
+ * keyboard, so nothing else could close it. The original failure escapes,
+ * with any failure to close added to it, and the interrupt status is kept.
+ * [pause] is the waits, a seam for the fault controls.
  */
-private class V02Keyboard(automation: UiAutomation, dumpsys: () -> String) : AutoCloseable {
+private class V02Keyboard(
+    automation: UiAutomation,
+    dumpsys: () -> String,
+    pause: (Long) -> Unit = { Thread.sleep(it) },
+) : AutoCloseable {
     init {
         assertTrue("a \"$NAME\" is already attached, left by an earlier run", !attached())
     }
 
     private val fds: Array<ParcelFileDescriptor> = automation.executeShellCommandRw("uinput -")
-    private val stdin = ParcelFileDescriptor.AutoCloseOutputStream(fds[1])
+    private val stdin = try {
+        ParcelFileDescriptor.AutoCloseOutputStream(fds[1])
+    } catch (t: Throwable) {
+        throw failed(t, listOf({ fds[1].close() }, { fds[0].close() }))
+    }
 
     init {
-        send("""{"id":1,"command":"register","name":"$NAME","vid":4660,"pid":22137,"bus":"usb",""" +
-            """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_SYN"]},""" +
-            """{"type":"UI_SET_KEYBIT","data":["KEY_TAB","KEY_SPACE","KEY_ENTER","KEY_LEFTSHIFT","KEY_DOWN","KEY_UP"]}]}""")
-        // Android has to have configured the device before its keys count.
-        val end = System.currentTimeMillis() + 10_000
-        while (!dumpsys().contains(NAME)) {
-            if (System.currentTimeMillis() > end) throw AssertionError("the uinput keyboard was not registered")
-            Thread.sleep(200)
+        try {
+            send("""{"id":1,"command":"register","name":"$NAME","vid":4660,"pid":22137,"bus":"usb",""" +
+                """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_SYN"]},""" +
+                """{"type":"UI_SET_KEYBIT","data":["KEY_TAB","KEY_SPACE","KEY_ENTER","KEY_LEFTSHIFT","KEY_DOWN","KEY_UP"]}]}""")
+            // Android has to have configured the device before its keys count.
+            val end = System.currentTimeMillis() + 10_000
+            while (!dumpsys().contains(NAME)) {
+                if (System.currentTimeMillis() > end) throw AssertionError("the uinput keyboard was not registered")
+                pause(POLL_MILLIS)
+            }
+            pause(SETTLE_MILLIS)
+        } catch (t: Throwable) {
+            throw failed(t, closing())
         }
-        Thread.sleep(1_000)
     }
+
+    /**
+     * The steps that end the session, each run whatever the one before did:
+     * the end of stdin (uinput exits, which removes the device, and its
+     * descriptor closes), then stdout read to its end and closed.
+     */
+    private fun closing(): List<() -> Unit> = listOf(
+        { stdin.close() },
+        { ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() } },
+    )
 
     private fun send(json: String) {
         stdin.write((json + "\n").toByteArray())
@@ -314,13 +343,37 @@ private class V02Keyboard(automation: UiAutomation, dumpsys: () -> String) : Aut
         """{"id":1,"command":"inject","events":["EV_KEY","$key",1,"EV_SYN","SYN_REPORT",0,""" +
             """"EV_KEY","$key",0,"EV_SYN","SYN_REPORT",0]}""")
 
+    /** Ends the session: every step is run; the first failure is thrown, with the rest added. */
     override fun close() {
-        stdin.close()
-        ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() }
+        val problems = runEach(closing())
+        if (problems.isNotEmpty()) throw problems.first().also { first -> problems.drop(1).forEach(first::addSuppressed) }
     }
 
     companion object {
         const val NAME = "V02 test keyboard"
+        const val POLL_MILLIS = 200L
+        const val SETTLE_MILLIS = 1_000L
+
+        /** Runs every step, whatever the others throw, and returns what they threw. */
+        private fun runEach(steps: List<() -> Unit>): List<Throwable> = steps.mapNotNull { step ->
+            try {
+                step(); null
+            } catch (t: Throwable) {
+                t
+            }
+        }
+
+        /**
+         * [t], once [steps] have closed what the session holds, with their
+         * failures added to it. The interrupt status is cleared while they
+         * run and set again after, also when [t] is the interrupt.
+         */
+        private fun failed(t: Throwable, steps: List<() -> Unit>): Throwable {
+            val interrupted = Thread.interrupted() || t is InterruptedException
+            runEach(steps).forEach(t::addSuppressed)
+            if (interrupted) Thread.currentThread().interrupt()
+            return t
+        }
 
         /** Whether an input device of this name is attached to the device now. */
         fun attached(): Boolean = InputDevice.getDeviceIds().any { InputDevice.getDevice(it)?.name == NAME }
@@ -350,20 +403,37 @@ class V02HighContrastTest : TechniqueTest("V02") {
 
     private var keyboard: V02Keyboard? = null
 
-    /** Removes the test's keyboard, if it registered one, and asserts it is gone. */
+    /**
+     * Removes the test's keyboard, if it registered one, and asserts it is
+     * gone. The wait runs even if the close throws; the interrupt status is
+     * cleared while they run, so the wait can, and set again after.
+     */
     @After
     fun removeKeyboard() {
         val k = keyboard ?: return
         keyboard = null
-        k.close()
-        waitFor("the uinput keyboard removed", 10_000) { !V02Keyboard.attached() }
+        val interrupted = Thread.interrupted()
+        var failure: Throwable? = null
+        try {
+            k.close()
+        } catch (t: Throwable) {
+            failure = t
+        }
+        try {
+            waitFor("the uinput keyboard removed", 10_000) { !V02Keyboard.attached() }
+        } catch (t: Throwable) {
+            val first = failure
+            if (first == null) failure = t else first.addSuppressed(t)
+        }
+        if (interrupted) Thread.currentThread().interrupt()
+        failure?.let { throw it }
     }
 
     // --- Opening, waiting, and the device's settings ---------------------
 
     /** Opens [slug] and scrolls to its end; with [keys], registers the keyboard first. */
     private fun open(slug: String, keys: Boolean = false) {
-        if (keys && keyboard == null) keyboard = V02Keyboard(automation) { device.executeShellCommand("dumpsys input") }
+        if (keys && keyboard == null) keyboard = V02Keyboard(automation, dumpsys = { device.executeShellCommand("dumpsys input") })
         openExample(slug, By.desc(TITLES.getValue(slug)), settleMillis = 500)
         scrollToEnd()
     }
@@ -671,9 +741,22 @@ class V02HighContrastTest : TechniqueTest("V02") {
 
     // --- Screenshots -------------------------------------------------------
 
-    private fun bitmap(): Bitmap {
-        val b = automation.takeScreenshot()!!
-        return if (b.config == Bitmap.Config.HARDWARE) b.copy(Bitmap.Config.ARGB_8888, false) else b
+    /**
+     * A screenshot's pixels. The screenshot, and the copy a hardware bitmap
+     * needs before its pixels can be read, are recycled before it returns,
+     * whatever the copy or the read throws.
+     */
+    private fun shot(): V02Shot {
+        val taken = automation.takeScreenshot() ?: throw AssertionError("UiAutomation took no screenshot")
+        var copy: Bitmap? = null
+        try {
+            val readable = if (taken.config != Bitmap.Config.HARDWARE) taken else
+                (taken.copy(Bitmap.Config.ARGB_8888, false) ?: throw AssertionError("the screenshot could not be copied")).also { copy = it }
+            return V02Shot(readable)
+        } finally {
+            copy?.recycle()
+            taken.recycle()
+        }
     }
 
     /** The most pixels a field's caret covers: 3 dp by 30 dp. */
@@ -681,12 +764,12 @@ class V02HighContrastTest : TechniqueTest("V02") {
 
     /** V01's: a screenshot once [region] has stopped changing (two, 300 ms apart, differing in no more than a caret). */
     private fun settled(region: Rect): V02Shot {
-        var last = bitmap()
+        var last = shot()
         var changed = -1
         repeat(20) {
             Thread.sleep(300)
-            val next = bitmap()
-            val a = V02Shot(last); val b = V02Shot(next)
+            val next = shot()
+            val a = last; val b = next
             changed = 0
             val r = Rect(region).apply { intersect(0, 0, b.width, b.height) }
             for (y in r.top until r.bottom) for (x in r.left until r.right) if (diff(a.at(x, y), b.at(x, y)) > 12) changed++
@@ -1331,6 +1414,76 @@ class V02HighContrastTest : TechniqueTest("V02") {
             assertTrue("its cause is the injected IOException", problems.single().cause === injected)
             assertTrue("no interrupt", !interrupted)
         }) { failure -> fallback(saved, failure, "first restore failing") }
+    }
+
+    /**
+     * The keyboard's control: a registration that fails after the device is
+     * attached leaves nothing behind. First the device read is made to throw
+     * an IOException, as UiDevice.executeShellCommand can, once it lists the
+     * keyboard; then the thread is interrupted in the wait that follows the
+     * registration. Each time the keyboard is seen attached before the
+     * fault, the fault is what escapes (the interrupt with its status kept),
+     * and the input device is then gone. Then another keyboard registers,
+     * and is removed.
+     */
+    @Test
+    fun aKeyboardThatFailsAfterRegisteringIsRemoved() {
+        val dumpsys = { device.executeShellCommand("dumpsys input") }
+        fun seenAttached(): Boolean {
+            val end = System.currentTimeMillis() + 5_000
+            while (System.currentTimeMillis() < end) {
+                if (V02Keyboard.attached()) return true
+                Thread.sleep(100)
+            }
+            return false
+        }
+
+        val readFault = IOException("injected: dumpsys input failed")
+        var attachedAtRead = false
+        val readThrown = try {
+            keyboard = V02Keyboard(automation, dumpsys = {
+                val d = dumpsys()
+                if (d.contains(V02Keyboard.NAME)) {
+                    attachedAtRead = seenAttached()
+                    throw readFault
+                }
+                d
+            })
+            null
+        } catch (t: Throwable) {
+            t
+        }
+        assertTrue("the device read's own IOException escapes: $readThrown", readThrown === readFault)
+        assertTrue("the keyboard was attached when the read failed", attachedAtRead)
+        assertEquals("the session closed cleanly", listOf<Throwable>(), readFault.suppressed.toList())
+        waitFor("the keyboard removed after the failed read", 10_000) { !V02Keyboard.attached() }
+        Log.i(TAG, "android keyboard fault: failed read: attached before, removed after")
+
+        var attachedAtWait = false
+        val waitThrown = try {
+            keyboard = V02Keyboard(automation, dumpsys, pause = { ms ->
+                if (ms == V02Keyboard.SETTLE_MILLIS) {
+                    attachedAtWait = seenAttached()
+                    Thread.currentThread().interrupt()
+                }
+                Thread.sleep(ms)
+            })
+            null
+        } catch (t: Throwable) {
+            t
+        }
+        val statusKept = Thread.interrupted() // read, and cleared for the waits below
+        assertTrue("the interrupt escapes: $waitThrown", waitThrown is InterruptedException)
+        assertTrue("the interrupt status is kept", statusKept)
+        assertTrue("the keyboard was attached when the wait was interrupted", attachedAtWait)
+        assertEquals("the session closed cleanly", listOf<Throwable>(), waitThrown!!.suppressed.toList())
+        waitFor("the keyboard removed after the interrupt", 10_000) { !V02Keyboard.attached() }
+        Log.i(TAG, "android keyboard fault: interrupted wait: attached before, removed after")
+
+        keyboard = V02Keyboard(automation, dumpsys)
+        waitFor("another keyboard attached") { V02Keyboard.attached() }
+        removeKeyboard()
+        Log.i(TAG, "android keyboard fault: another keyboard registered and removed")
     }
 
     /**
