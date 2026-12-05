@@ -36,12 +36,20 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.AssumptionViolatedException
+import org.junit.internal.AssumptionViolatedException as JUnitAssumption
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.Description
+import org.junit.runner.JUnitCore
+import org.junit.runner.Request
 import org.junit.runner.RunWith
+import org.junit.runner.notification.RunNotifier
+import org.junit.runners.ParentRunner
+import org.junit.runners.model.Statement
 
 private const val V07_TAG = "V07"
 
@@ -120,22 +128,30 @@ private fun v07Cleanup(vararg steps: Pair<String, () -> Unit>): List<Throwable> 
     return failures
 }
 
+/** Whether [t] is an assumption that did not hold, which JUnit reports as a skip whatever is added to it. */
+private fun v07IsAssumption(t: Throwable) = t is AssumptionViolatedException || t is JUnitAssumption
+
 /**
  * After clean-up: with the test's own [failure], each clean-up failure is
  * added to it, which stays the one thrown; with none, the first clean-up
- * failure is thrown, the others added to it. Where the clean-up was
- * interrupted ([v07Cleanup]), the caller's interrupt flag is set again
- * here, as the interruption is reported.
+ * failure is thrown, the others added to it. Where the test's own is an
+ * assumption that did not hold ([v07IsAssumption]), JUnit would report it
+ * as a skip, so a clean-up that failed or was interrupted is thrown
+ * instead, the assumption added to it; with a clean clean-up the
+ * assumption stays a skip. Where the clean-up was interrupted
+ * ([v07Cleanup]), the caller's interrupt flag is set again here, as the
+ * interruption is reported.
  */
 private fun v07ThrowAfterCleanup(failure: Throwable?, cleanup: List<Throwable>) {
     if (cleanup.isEmpty()) return
     if (cleanup.any { it is InterruptedException }) Thread.currentThread().interrupt()
-    if (failure != null) {
+    if (failure != null && !v07IsAssumption(failure)) {
         cleanup.forEach { failure.addSuppressed(it) }
         return
     }
     val first = cleanup.first()
     cleanup.drop(1).forEach { first.addSuppressed(it) }
+    failure?.let { first.addSuppressed(it) }
     throw first
 }
 
@@ -1831,6 +1847,102 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertTrue("a failing test, interrupted in the clean-up: the interruption added", own.suppressed.singleOrNull() is InterruptedException)
         assertTrue("a failing test, interrupted in the clean-up: the flag set", Thread.interrupted())
         assertEquals("a failing test, interrupted in the clean-up: as found", asFound, both.state.toMap())
+    }
+
+    /**
+     * Runs [test] as JUnit runs a test: through ParentRunner.runLeaf, which
+     * every test of every class goes through, under a JUnitCore of its own
+     * (not reported to the instrumentation's listener), and returns JUnit's
+     * result. Built from a runner with one child, not a class with @Test,
+     * which the test runner would find and run on its own.
+     */
+    private fun junitRun(name: String, test: () -> Unit): org.junit.runner.Result {
+        val description = Description.createTestDescription("V07CleanUpControl", name)
+        val runner = object : ParentRunner<String>(Any::class.java) {
+            override fun getChildren(): MutableList<String> = mutableListOf(name)
+            override fun describeChild(child: String): Description = description
+            override fun runChild(child: String, notifier: RunNotifier) =
+                runLeaf(object : Statement() { override fun evaluate() = test() }, description, notifier)
+        }
+        return JUnitCore().run(Request.runner(runner))
+    }
+
+    /**
+     * A test stopped by an assumption (as the shared TalkBack walk checks
+     * TalkBack again inside [turnable], once the screen is set) whose
+     * clean-up then fails or is interrupted, in the frame every turning test
+     * runs in ([v07WithCleanup]) on made-up devices, with no device touched.
+     * The clean-up's failure is thrown, the assumption added to it; an
+     * interruption is thrown as one, the flag set; with a clean clean-up the
+     * assumption itself is thrown. Then JUnit's own classification of each,
+     * through [junitRun]: a failure, not a skip, where the clean-up failed
+     * or was interrupted, and a skip where it was clean. Both kinds of
+     * assumption are matched.
+     */
+    @Test
+    fun anAssumptionWithAFailedCleanUpIsAFailure() {
+        try {
+            assumptionWithAFailedCleanUp()
+        } finally {
+            Thread.interrupted()  // this thread never left interrupted for the next test
+        }
+    }
+
+    private fun assumptionWithAFailedCleanUp() {
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val asFound = mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")
+        fun skip(): () -> Unit = { throw AssumptionViolatedException("injected: TalkBack is not enabled") }
+        fun run(d: V07FakeDevice, body: () -> Unit): Throwable? =
+            try {
+                v07WithCleanup(d, found, body = body)
+                null
+            } catch (t: Throwable) {
+                t
+            }
+        assertFalse("this thread not interrupted to begin with", Thread.interrupted())
+
+        val failed = V07FakeDevice("wm size reset")
+        val failedThrown = run(failed, skip())
+        assertTrue(
+            "a skip, the clean-up failed: the clean-up's failure thrown: $failedThrown",
+            failedThrown is AssertionError && failedThrown.message!!.startsWith("the size put back"),
+        )
+        assertTrue("a skip, the clean-up failed: the assumption added", failedThrown!!.suppressed.any { v07IsAssumption(it) })
+        assertEquals("a skip, the clean-up failed: the rotation settings still as found", asFound, failed.state.filterKeys { it in asFound })
+
+        val interrupted = V07FakeDevice(null, interruptOn = "wm size reset", interruptTimes = 1)
+        val interruptedThrown = run(interrupted, skip())
+        assertTrue("a skip, the clean-up interrupted: the interruption thrown: $interruptedThrown", interruptedThrown is InterruptedException)
+        assertTrue("a skip, the clean-up interrupted: the assumption added", interruptedThrown!!.suppressed.any { v07IsAssumption(it) })
+        assertTrue("a skip, the clean-up interrupted: the flag set", Thread.interrupted())
+        assertEquals("a skip, the clean-up interrupted: as found", asFound, interrupted.state.toMap())
+
+        val clean = V07FakeDevice(null)
+        val cleanThrown = run(clean, skip())
+        assertTrue("a skip, the clean-up clean: the assumption itself: $cleanThrown", cleanThrown is AssumptionViolatedException)
+        assertEquals("a skip, the clean-up clean: as found", asFound, clean.state.toMap())
+
+        val internal = run(V07FakeDevice("wm size reset")) { throw JUnitAssumption("injected: the older assumption") }
+        assertTrue("the older kind of assumption, the clean-up failed: the clean-up's failure thrown: $internal", internal is AssertionError)
+
+        // JUnit's own classification.
+        val failedRun = junitRun("assumption, clean-up failed") { v07WithCleanup(V07FakeDevice("wm size reset"), found, body = skip()) }
+        assertEquals("JUnit, the clean-up failed: run", 1, failedRun.runCount)
+        assertEquals("JUnit, the clean-up failed: a failure", 1, failedRun.failureCount)
+        assertEquals("JUnit, the clean-up failed: not a skip", 0, failedRun.assumptionFailureCount)
+        assertTrue("JUnit, the clean-up failed: the clean-up's failure", failedRun.failures.single().exception is AssertionError)
+
+        val interruptedRun = junitRun("assumption, clean-up interrupted") {
+            v07WithCleanup(V07FakeDevice(null, interruptOn = "wm size reset", interruptTimes = 1), found, body = skip())
+        }
+        Thread.interrupted()  // the interruption's flag, set as it was reported, cleared for what follows
+        assertEquals("JUnit, the clean-up interrupted: a failure", 1, interruptedRun.failureCount)
+        assertEquals("JUnit, the clean-up interrupted: not a skip", 0, interruptedRun.assumptionFailureCount)
+        assertTrue("JUnit, the clean-up interrupted: the interruption", interruptedRun.failures.single().exception is InterruptedException)
+
+        val cleanRun = junitRun("assumption, clean-up clean") { v07WithCleanup(V07FakeDevice(null), found, body = skip()) }
+        assertEquals("JUnit, the clean-up clean: no failure", 0, cleanRun.failureCount)
+        assertEquals("JUnit, the clean-up clean: a skip", 1, cleanRun.assumptionFailureCount)
     }
 
     /**
