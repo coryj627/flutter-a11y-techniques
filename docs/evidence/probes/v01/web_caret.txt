@@ -1,0 +1,65 @@
+V01 web tree spec: the text cursor of a focused field, 2026-12-05, Flutter 3.47.5, Chromium (Playwright), 400 by 800 at a device scale factor of 3.
+
+1. The failure on CI
+
+On main after V01 merged, the web job of other techniques' PRs failed three times on one V01 test, good-cupertino's field, in the dark state tests:
+  PR 229, run 47520068298, head 338ec17: "focused by Tab, hovered, and pressed", from shotWithoutCaret via steadyShot via holdPress: "a text cursor stayed drawn for 20644 ms (40 screenshots)".
+  Earlier: the same test "when focused", "20094 ms".
+Every other wait in that run's log took 3 screenshots in about 700 ms, but for good-cupertino's field: 4 to 15 screenshots, up to 7.8 s, in the states focused, focused and hovered, pressed, and FHH. The Material field was never slow there.
+
+2. What Flutter draws (read in the source, widgets/editable_text.dart)
+
+With cursorOpacityAnimates true (CupertinoTextField's default; a Material TextField's follows the platform, read in material/text_field.dart: true on iOS only, false on macOS and Linux, so the Material field's cursor here and on CI does not fade), the cursor's opacity is an animation, restarted from a Timer(Duration.zero) when it completes, whose key frames are 1 from 0 to 0.5 s, fading to 0 at 0.65 s, 0 until 0.85 s, back to 1 at 1 s. It is wholly off only from 0.65 s to 0.8875 s of each cycle (about 240 ms), and its time is the frames' own time stamps. With cursorOpacityAnimates false, a Timer.periodic of 500 ms sets it on and off: off for a whole 500 ms, whatever the frames.
+
+3. What the spec's cursor test sees: the cursor alone
+
+Where the cursor test (caretFree: a column with a run 14 logical pixels or more tall, more than 12 from the region's commonest colour) finds a cursor, in pixels of the screenshot:
+  good-cupertino's field: columns 72 to 77 (2 logical pixels), rows 609 to 674. Its placeholder "Required" is drawn at 75, 621 to 260, 671, so the cursor stands over the R's first columns.
+  good-material's field: columns 96 to 101, rows 657 to 734; "Required" at 100, 674 to 293, 721; the label "Email" rows 609 to 637.
+No selection handle (a mouse draws none), no focus ring (the field draws none for focus on the web), no pressed fill (a field draws nothing for a press): the pixels that change between two screenshots of the focused Cupertino field, over the whole screenshot, are those columns and rows and nothing else (measured with the first fix, part 5).
+
+4. Why waiting fails: slow frames skip the cursor's off moments
+
+Sampled with screenshots as fast as they come, 6 s per state, good-cupertino's field focused (dark), here:
+  frames 17 ms apart (this Mac as it is): cursor levels 255, 236, 217, 197, then none; free of the cursor about 200 to 300 ms of each second; 135 of 584 screenshots in 40 s free.
+  every frame slowed by a busy loop of 200 ms (frames 217 ms apart): 0 of 25 screenshots free; the cursor's level still changing from screenshot to screenshot (it blinks).
+  every frame slowed by 300 ms (317 ms apart): 1 of 17 free.
+  slowed by 150 ms: 0 of 5 in 6 s.
+  Chromium on SwiftShader (--use-angle=swiftshader --enable-unsafe-swiftshader), and the CPU throttled 8 times (CDP Emulation.setCPUThrottlingRate): frames still 17 to 33 ms apart; no slow wait.
+Each cycle restarts on a frame, so with frames 200 to 300 ms apart the same few moments of the blink are drawn every second, and the 240 ms wholly off can fall between frames every time. No wait between screenshots, uneven or not, can then find the cursor off: it is never drawn off. The cursor does not stop blinking; what fails is the wait for its off moments, which depends on the runner's frame rate.
+
+The old spec (origin/main 6d01a7f) with every frame slowed while a text input has focus (a copy of the spec with a busy loop on every frame from the first focus, not committed), good-cupertino dark "when focused", once each:
+  slowed 170 ms: passed, the waits 4 screenshots 6.1 s and 7 screenshots 10.9 s.
+  slowed 200 ms: passed, 9 screenshots 16.1 s, twice.
+  slowed 260 ms: failed, "a text cursor stayed drawn for 20187 ms (9 screenshots)".
+  slowed 300 ms: failed, "a text cursor stayed drawn for 20746 ms (8 screenshots)".
+Both failures are the failure on CI.
+
+5. The first fix, the cursor's blink masked (b95ccef), and why it was replaced
+
+b95ccef took, when no screenshot had the cursor off, one with it drawn that differed from an earlier one only in a cursor-sized rectangle, and masked that rectangle grown by a logical pixel, the measures leaving its pixels out. The review found that this leaves pixels unmeasured: a defect in the grown columns beside the cursor (#767676 over #AAAAAA, 1.96:1) was masked and the text measured 4.54:1, passing, and a defect only with focus there escaped the comparison as at rest. And under the cursor itself: on good-cupertino's field the cursor stands over the first three columns of the R of "Required" (75 to 77) and over the row the measure reads above the box (615), so a masked capture measures that text in part.
+
+The other ways weighed:
+  - The masked pixels filled from other frames: a fading cursor is not an absent one. With the off frames skipped, no frame shows those pixels without the cursor, and the cursor's blend (an opacity not known for each frame, rounded to 8 bits) does not give the pixel under it exactly.
+  - A mask of the changed pixels only, failing the measure when text lies under it: the cursor of an empty field stands at its start, on the placeholder's first letter, so every masked capture of good-cupertino's field would fail: the flake made a failure on slow runners.
+  - The cursor removed at source: there is no documented parameter for the page. showCursor is the app's own widget's (lib/ is not changed for a test); EditableText.debugDeterministicCursor is for debug builds, and draws the cursor on; TickerMode is not reachable from the page.
+  - Stalls of the page's thread between screenshots, uneven, to move the frames: tried; with a busy loop of 300 ms on every frame of the browser, 2 of 3 runs of good-cupertino dark "when focused" still failed, and in a run with Chromium on SwiftShader and the Mac's CPU loaded one wait took 18 screenshots and 20.1 s. It moves the odds, not the frames' moments.
+  - The page's clock (Playwright's page.clock: install before the page loads, then pauseAt and fastForward 150 ms a step): tried, and it passed every run with the GPU (the full spec on one worker, 144 passed, 11.2 min; on 8 workers, 1.6 min; frames slowed 300 ms, 144 passed, 10.9 min, and good-cupertino's states twice each, 20 passed, where the old spec failed 8 of 10). Dropped for Chromium on SwiftShader, the software drawing CI's runner has: with the clock installed, the first screenshot after a paused step took 26 s (timed in the wait: fastForward 2 ms, the screenshot 25959 ms) with the Mac otherwise idle, and with its CPU loaded 8 of good-cupertino's 10 states failed on the 20 s budget, each step 4 to 5 s. The clock drives the page's requestAnimationFrame from its own timers, not from the browser's frames, so nothing paces the drawing to what SwiftShader can draw.
+
+6. The fix: the frames' time, held and stepped
+
+Flutter's web engine takes each frame's time from the time the browser hands its requestAnimationFrame callback (lib/_engine/engine/frame_service.dart: requestAnimationFrame((highResTime) => _renderFrame(highResTime)), the frame's time stamp Duration(microseconds: 1000 * highResTime)), and it calls window.requestAnimationFrame for each frame. openIn installs, before the page loads (an init script, as trackPointer's and forceAppScheme's), frameTime: window.requestAnimationFrame hands its callbacks the browser's time plus an offset, 0 until a time is held, never less than the time last handed on; while a time is held, a callback waits from browser frame to browser frame until a step lets frames through, and is handed the held time. shotWithoutCaret returns the first screenshot if it has no cursor drawn (caretFree, as before). If it has one, the frames' time is held at the time last handed on and moved on 150 ms a step; each step lets the app's frames through until one has been handed the new time (at most 2 s), holds them again, waits one more frame of the browser's, and takes a screenshot, until one has no cursor; then the frames' time runs on from the held time at the browser's pace (the offset set so that it never goes back). The frames are still the browser's, paced by what it can draw; between steps the app draws nothing, so the page is idle for each screenshot. The page's timers and Date are untouched: the Cupertino cursor's restart Timer(Duration.zero) fires as ever, and the Material cursor's 500 ms Timer.periodic goes on and off in real time, drawn at the next step. Without the gate (the held time alone, the app drawing a frame at it on every browser frame), good-cupertino's ten state tests with every frame slowed 300 ms, each twice, 2 workers: 7 of 20 failed (16.1 min), each step and its screenshot taking about 4 s ("a text cursor stayed drawn for 22493 ms (6 screenshots, 5 steps ...)", and test time-outs); the gate was added for that. 150 ms is less than the 237 ms the Cupertino cursor is wholly off, so within one cycle and its restart a frame with it off is drawn, however long the runner takes to draw it. At most 20 steps (3 s of the frames' time) and 20 s of real time; a screenshot with the cursor drawn is never returned, and when either runs out the test fails, giving both. Nothing in a returned screenshot is left out of a measure.
+
+The regression on made-up pictures (the measure, in the spec): a contrast defect, #767676 over #AAAAAA (1.96:1), under the cursor's six columns, and one in the three columns each side of them (the first fix's grown columns). For each, the cursor witness, given two screenshots with the cursor drawn and one with it off, returns the one with it off, and the text measure on it reads #767676 at 1.96:1, under 4.5:1; given only screenshots with the cursor drawn, it fails after 21 screenshots and 20 steps. The same measure on the screenshot with the cursor drawn over the defect reads 4.54:1, passing: why such a screenshot is never measured. A defect beside the cursor drawn only with focus differs from the picture at rest in all of its 234 pixels by the states test's comparison (changedIn at its threshold).
+
+7. Runs of the new spec, 2026-12-05, this Mac
+
+Each wait that stepped logs its steps; "longest" is the real time of the longest such wait. No step in these runs waited its 2 s for a frame.
+  1. As CI runs it (the file on one worker): 144 passed, 11.5 min; 76 waits stepped, 1 to 7 steps, the longest 692 ms. Every "Required" of good-cupertino read light #6C6C70 5.23:1 over #FFFFFF and dark #AEAEB2 9.50:1 over #000000, in every state, as at rest.
+  2. Every test of the file at once on 8 workers (--fully-parallel --workers 8): 144 passed, 1.6 min; 76 waits stepped, 1 to 7 steps, the longest 707 ms.
+  3. Chromium on SwiftShader (--use-angle=swiftshader --enable-unsafe-swiftshader), 2 workers (--fully-parallel): 144 passed, 6.0 min; 81 waits stepped, 1 to 5 steps, the longest 729 ms. Where page.clock took 26 s for one screenshot.
+  4. good-cupertino's ten state tests on SwiftShader, 2 workers: 10 passed, 59.8 s, the longest wait 1.0 s; again with the Mac's 18 cores loaded by 72 spinning processes: 10 passed, 1.9 min, 37 waits stepped, 1 to 8 steps, the longest 4.4 s. Where page.clock failed 8 of 10.
+  5. good-cupertino's ten state tests with every frame slowed 300 ms from the first focus (as in part 4), each twice (--repeat-each 2), 2 workers: 20 passed, 7.5 min; 88 waits stepped, 3 to 7 steps, the longest 5.4 s. The old spec there (part 4's copy of origin/main's): 8 of 10 failed, "a text cursor stayed drawn for 21119 to 22700 ms (10 screenshots)".
+  6. Every frame slowed 300 ms, the whole file, 2 workers: 144 passed, 12.5 min; 97 waits stepped, 1 to 7 steps, the longest 5.4 s.
+
+Not committed: the copies of the spec used for the slowed and SwiftShader runs (Chromium's arguments from PROBE_ARGS; a busy loop of PROBE_BUSY ms in each frame callback of the page from the first focus on) and the sampling probe.

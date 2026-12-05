@@ -1,0 +1,605 @@
+== android-dark-a1-rest box=799x116 page=#121318 fill=none
+   #121318  98.19%  1.00:1 on page
+   #E4E1E9   0.94% 14.35:1 on page
+   ink: 1581 pixels; commonest #E4E1E9 (872) 14.35:1 on page
+== android-dark-a2-rest box=799x116 page=#121318 fill=none
+   #121318  98.14%  1.00:1 on page
+   #020303   1.12%  1.11:1 on page
+   ink: 1239 pixels; commonest #020303 (983)  1.11:1 on page
+== android-dark-a3-rest box=799x116 page=#121318 fill=none
+   #121318  97.99%  1.00:1 on page
+   #FFFFFF   1.05% 18.55:1 on page
+   ink: 1779 pixels; commonest #FFFFFF (973) 18.55:1 on page
+== android-dark-a4-rest box=799x116 page=#121318 fill=none
+   #121318  97.79%  1.00:1 on page
+   #FFFFFF   1.16% 18.55:1 on page
+   ink: 1981 pixels; commonest #FFFFFF (1079) 18.55:1 on page
+== android-dark-a5-rest box=799x116 page=#121318 fill=none
+   #121318  98.08%  1.00:1 on page
+   #FFFFFF   0.96% 18.55:1 on page
+   ink: 1719 pixels; commonest #FFFFFF (890) 18.55:1 on page
+== android-dark-a6-rest box=799x116 page=#121318 fill=none
+   #121318  97.79%  1.00:1 on page
+   #E4E1E9   1.10% 14.35:1 on page
+   ink: 1953 pixels; commonest #E4E1E9 (1019) 14.35:1 on page
+== android-dark-b1-rest box=799x190 page=#121318 fill=none
+   #121318  99.42%  1.00:1 on page
+   #C7C5D0   0.42% 10.89:1 on page
+   ink: 837 pixels; commonest #C7C5D0 (632) 10.89:1 on page
+== android-dark-b2-rest box=799x190 page=#121318 fill=none
+   #121318  99.45%  1.00:1 on page
+   #000000   0.43%  1.13:1 on page
+   ink: 724 pixels; commonest #000000 (635)  1.13:1 on page
+== android-dark-b3-rest box=799x190 page=#121318 fill=none
+   #121318  99.09%  1.00:1 on page
+   #000000   0.69%  1.13:1 on page
+   ink: 1214 pixels; commonest #000000 (1012)  1.13:1 on page
+== android-dark-b4-rest box=799x190 page=#121318 fill=none
+   #121318  99.01%  1.00:1 on page
+   #C7C5D0   0.67% 10.89:1 on page
+   ink: 1424 pixels; commonest #C7C5D0 (1008) 10.89:1 on page
+== android-dark-b5-rest box=799x127 page=#121318 fill=none
+   #121318  98.54%  1.00:1 on page
+   #E4E1E9   1.03% 14.35:1 on page
+   ink: 1438 pixels; commonest #E4E1E9 (1044) 14.35:1 on page
+== android-dark-b6-rest box=799x127 page=#121318 fill=none
+   #121318  98.54%  1.00:1 on page
+   #FFFFFF   1.03% 18.55:1 on page
+   ink: 1442 pixels; commonest #FFFFFF (1044) 18.55:1 on page
+== android-dark-b7-rest box=799x127 page=#121318 fill=none
+   #121318  98.07%  1.00:1 on page
+   #FFFFFF   1.66% 18.55:1 on page
+   ink: 1937 pixels; commonest #FFFFFF (1681) 18.55:1 on page
+== android-dark-c1-rest box=799x116 page=#121318 fill=none
+   #121318  98.08%  1.00:1 on page
+   #000000   1.10%  1.13:1 on page
+   ink: 1401 pixels; commonest #000000 (959)  1.13:1 on page
+== android-dark-c2-rest box=799x116 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #FFFFFF   0.87% 18.55:1 on page
+   ink: 1580 pixels; commonest #FFFFFF (805) 18.55:1 on page
+== android-dark-c3-rest box=799x179 page=#121318 fill=none
+   #121318  99.17%  1.00:1 on page
+   #FFFFFF   0.49% 18.55:1 on page
+   ink: 1154 pixels; commonest #FFFFFF (703) 18.55:1 on page
+== android-dark-c4-rest box=799x116 page=#121318 fill=none
+   #121318  96.95%  1.00:1 on page
+   #FFFFFF   1.75% 18.55:1 on page
+   ink: 2762 pixels; commonest #FFFFFF (1626) 18.55:1 on page
+== android-dark-c5-rest box=799x200 page=#121318 fill=none
+   #121318  99.34%  1.00:1 on page
+   #BAC3FF   0.40% 10.90:1 on page
+   ink: 1009 pixels; commonest #BAC3FF (638) 10.90:1 on page
+== android-dark-c6-rest box=799x179 page=#121318 fill=none
+   #121318  99.23%  1.00:1 on page
+   #000000   0.51%  1.13:1 on page
+   ink: 858 pixels; commonest #000000 (706)  1.13:1 on page
+== android-dark-c7-rest box=799x179 page=#121318 fill=none
+   #121318  99.17%  1.00:1 on page
+   #FFFFFF   0.49% 18.55:1 on page
+   ink: 1154 pixels; commonest #FFFFFF (703) 18.55:1 on page
+== android-dark-c8-rest box=799x158 page=#121318 fill=#000000
+   #000000  51.65%  1.13:1 on page  1.00:1 on fill
+   #121318  45.27%  1.00:1 on page  1.13:1 on fill
+   #FFFFFF   1.52% 18.55:1 on page 21.00:1 on fill
+   ink: 3520 pixels; commonest #FFFFFF (1925) 18.55:1 on page 21.00:1 on fill
+== android-dark-c9-rest box=799x158 page=#121318 fill=#FFFFFF
+   #FFFFFF  54.73% 18.55:1 on page  1.00:1 on fill
+   #121318  45.27%  1.00:1 on page 18.55:1 on fill
+   ink: none
+== android-dark-m1-rest box=799x190 page=#121318 fill=none
+   #121318  99.41%  1.00:1 on page
+   #C7C5D0   0.59% 10.89:1 on page
+   ink: 889 pixels; commonest #C7C5D0 (889) 10.89:1 on page
+== android-dark-m2-rest box=799x190 page=#121318 fill=none
+   #121318  98.53%  1.00:1 on page
+   #BAC3FF   1.30% 10.90:1 on page
+   ink: 2226 pixels; commonest #BAC3FF (1972) 10.90:1 on page
+== android-dark-m3-rest box=799x190 page=#121318 fill=none
+   #121318  97.00%  1.00:1 on page
+   #90909A   2.63%  5.87:1 on page
+   #BAC3FF   0.21% 10.90:1 on page
+   ink: 4547 pixels; commonest #90909A (3992)  5.87:1 on page
+== android-dark-m4-rest box=799x211 page=#121318 fill=none
+   #121318  96.66%  1.00:1 on page
+   #90909A   2.57%  5.87:1 on page
+   #C7C5D0   0.45% 10.89:1 on page
+   ink: 5583 pixels; commonest #90909A (4337)  5.87:1 on page
+== android-dark-m5-rest box=799x190 page=#121318 fill=none
+   #121318  93.46%  1.00:1 on page
+   #34343A   4.35%  1.50:1 on page
+   #90909A   2.09%  5.87:1 on page
+   ink: 9929 pixels; commonest #34343A (6618)  1.50:1 on page
+== android-dark-m6-rest box=799x190 page=#121318 fill=none
+   #121318  93.46%  1.00:1 on page
+   #BAC3FF   4.41% 10.90:1 on page
+   #222C61   1.98%  1.41:1 on page
+   ink: 9928 pixels; commonest #BAC3FF (6691) 10.90:1 on page
+== android-dark-n1-rest box=799x463 page=#121318 fill=#F4FBF8
+   #F4FBF8  78.07% 17.67:1 on page  1.00:1 on fill
+   #121318  20.73%  1.00:1 on page 17.67:1 on fill
+   #6F7977   0.32%  4.13:1 on page  4.28:1 on fill
+   #161D1C   0.22%  1.08:1 on page 16.31:1 on fill
+   #FFFFFF   0.21% 18.55:1 on page  1.05:1 on fill
+   ink: 2465 pixels; commonest #6F7977 (1185)  4.13:1 on page  4.28:1 on fill
+== android-dark-n2-rest box=799x463 page=#121318 fill=#0E1513
+   #0E1513  78.04%  1.00:1 on page  1.00:1 on fill
+   #121318  20.73%  1.00:1 on page  1.00:1 on fill
+   #899390   0.33%  5.87:1 on page  5.85:1 on fill
+   #DDE4E1   0.22% 14.36:1 on page 14.32:1 on fill
+   ink: 4429 pixels; commonest #899390 (1185)  5.87:1 on page  5.85:1 on fill
+== android-dark-n3-rest box=799x463 page=#121318 fill=none
+   #121318  98.77%  1.00:1 on page
+   #90909A   0.32%  5.87:1 on page
+   #E4E1E9   0.22% 14.35:1 on page
+   ink: 4431 pixels; commonest #90909A (1185)  5.87:1 on page
+== android-dark-n4-rest box=799x463 page=#121318 fill=none
+   #121318  98.77%  1.00:1 on page
+   #90909A   0.32%  5.87:1 on page
+   #E4E1E9   0.22% 14.35:1 on page
+   ink: 4431 pixels; commonest #90909A (1185)  5.87:1 on page
+== android-dark-n5-rest box=799x463 page=#121318 fill=none
+   #121318  98.77%  1.00:1 on page
+   #90909A   0.32%  5.87:1 on page
+   #E4E1E9   0.22% 14.35:1 on page
+   ink: 4431 pixels; commonest #90909A (1185)  5.87:1 on page
+== android-dark-n6-rest box=799x463 page=#121318 fill=none
+   #121318  98.77%  1.00:1 on page
+   #90909A   0.32%  5.87:1 on page
+   #E4E1E9   0.22% 14.35:1 on page
+   ink: 4424 pixels; commonest #90909A (1185)  5.87:1 on page
+== android-dark-n7-rest box=799x463 page=#121318 fill=#FEF7FF
+   #FEF7FF  78.09% 17.63:1 on page  1.00:1 on fill
+   #121318  20.73%  1.00:1 on page 17.63:1 on fill
+   #79747E   0.32%  4.07:1 on page  4.33:1 on fill
+   #1D1B20   0.22%  1.09:1 on page 16.23:1 on fill
+   #FFFFFF   0.22% 18.55:1 on page  1.05:1 on fill
+   ink: 2463 pixels; commonest #79747E (1185)  4.07:1 on page  4.33:1 on fill
+== android-dark-p0-rest box=799x169 page=#121318 fill=none
+   #121318 100.00%  1.00:1 on page
+   ink: none
+== android-light-a1-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.18%  1.00:1 on page
+   #1B1B21   0.94% 16.30:1 on page
+   ink: 1587 pixels; commonest #1B1B21 (872) 16.30:1 on page
+== android-light-a2-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.94%  1.00:1 on page
+   #212122   1.06% 15.30:1 on page
+   ink: 1847 pixels; commonest #212122 (983) 15.30:1 on page
+== android-light-a3-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.46%  1.00:1 on page
+   #FFFFFF   1.32%  1.05:1 on page
+   ink: none
+== android-light-a4-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.79%  1.00:1 on page
+   #212122   1.16% 15.30:1 on page
+   ink: 1981 pixels; commonest #212122 (1079) 15.30:1 on page
+== android-light-a5-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.08%  1.00:1 on page
+   #212122   0.96% 15.30:1 on page
+   ink: 1716 pixels; commonest #212122 (890) 15.30:1 on page
+== android-light-a6-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.76%  1.00:1 on page
+   #1B1B21   1.10% 16.30:1 on page
+   ink: 1975 pixels; commonest #1B1B21 (1019) 16.30:1 on page
+== android-light-b1-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.42%  1.00:1 on page
+   #46464F   0.42%  8.88:1 on page
+   ink: 837 pixels; commonest #46464F (632)  8.88:1 on page
+== android-light-b2-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.42%  1.00:1 on page
+   #000000   0.42% 19.97:1 on page
+   ink: 845 pixels; commonest #000000 (632) 19.97:1 on page
+== android-light-b3-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.04%  1.00:1 on page
+   #000000   0.66% 19.97:1 on page
+   ink: 1398 pixels; commonest #000000 (1008) 19.97:1 on page
+== android-light-b4-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.01%  1.00:1 on page
+   #46464F   0.67%  8.88:1 on page
+   ink: 1424 pixels; commonest #46464F (1008)  8.88:1 on page
+== android-light-b5-rest box=799x127 page=#FBF8FF fill=none
+   #FBF8FF  98.54%  1.00:1 on page
+   #1B1B21   1.03% 16.30:1 on page
+   ink: 1438 pixels; commonest #1B1B21 (1044) 16.30:1 on page
+== android-light-b6-rest box=799x127 page=#FBF8FF fill=none
+   #FBF8FF  98.54%  1.00:1 on page
+   #212122   1.03% 15.30:1 on page
+   ink: 1438 pixels; commonest #212122 (1044) 15.30:1 on page
+== android-light-b7-rest box=799x127 page=#FBF8FF fill=none
+   #FBF8FF  98.07%  1.00:1 on page
+   #212122   1.66% 15.30:1 on page
+   ink: 1935 pixels; commonest #212122 (1681) 15.30:1 on page
+== android-light-c1-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.91%  1.00:1 on page
+   #000000   1.02% 19.97:1 on page
+   ink: 1860 pixels; commonest #000000 (950) 19.97:1 on page
+== android-light-c2-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.23%  1.00:1 on page
+   #000000   0.87% 19.97:1 on page
+   ink: 1583 pixels; commonest #000000 (805) 19.97:1 on page
+== android-light-c3-rest box=799x179 page=#FBF8FF fill=none
+   #FBF8FF  99.17%  1.00:1 on page
+   #000000   0.49% 19.97:1 on page
+   ink: 1155 pixels; commonest #000000 (703) 19.97:1 on page
+== android-light-c4-rest box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  96.95%  1.00:1 on page
+   #000000   1.75% 19.97:1 on page
+   ink: 2763 pixels; commonest #000000 (1626) 19.97:1 on page
+== android-light-c5-rest box=799x200 page=#FBF8FF fill=none
+   #FBF8FF  99.35%  1.00:1 on page
+   #515B92   0.40%  6.12:1 on page
+   ink: 999 pixels; commonest #515B92 (638)  6.12:1 on page
+== android-light-c6-rest box=799x179 page=#FBF8FF fill=none
+   #FBF8FF  99.17%  1.00:1 on page
+   #000000   0.49% 19.97:1 on page
+   ink: 1155 pixels; commonest #000000 (703) 19.97:1 on page
+== android-light-c7-rest box=799x179 page=#FBF8FF fill=none
+   #FBF8FF  99.17%  1.00:1 on page
+   #000000   0.49% 19.97:1 on page
+   ink: 1155 pixels; commonest #000000 (703) 19.97:1 on page
+== android-light-c8-rest box=799x158 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  51.65%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  45.27%  1.00:1 on page  1.05:1 on fill
+   #000000   1.52% 19.97:1 on page 21.00:1 on fill
+   ink: 3742 pixels; commonest #000000 (1925) 19.97:1 on page 21.00:1 on fill
+== android-light-c9-rest box=799x158 page=#FBF8FF fill=#FFFFFF
+   #FFFFFF  54.73%  1.05:1 on page  1.00:1 on fill
+   #FBF8FF  45.27%  1.00:1 on page  1.05:1 on fill
+   ink: none
+== android-light-m1-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.41%  1.00:1 on page
+   #46464F   0.59%  8.88:1 on page
+   ink: 889 pixels; commonest #46464F (889)  8.88:1 on page
+== android-light-m2-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  98.53%  1.00:1 on page
+   #515B92   1.30%  6.12:1 on page
+   ink: 1972 pixels; commonest #515B92 (1972)  6.12:1 on page
+== android-light-m3-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  97.00%  1.00:1 on page
+   #767680   2.63%  4.27:1 on page
+   #515B92   0.21%  6.12:1 on page
+   ink: 4535 pixels; commonest #767680 (3992)  4.27:1 on page
+== android-light-m4-rest box=799x211 page=#FBF8FF fill=none
+   #FBF8FF  96.66%  1.00:1 on page
+   #767680   2.57%  4.27:1 on page
+   #46464F   0.45%  8.88:1 on page
+   ink: 5583 pixels; commonest #767680 (4337)  4.27:1 on page
+== android-light-m5-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  93.46%  1.00:1 on page
+   #E4E1E9   4.35%  1.23:1 on page
+   #767680   2.09%  4.27:1 on page
+   ink: 9929 pixels; commonest #E4E1E9 (6617)  1.23:1 on page
+== android-light-m6-rest box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  93.46%  1.00:1 on page
+   #515B92   4.41%  6.12:1 on page
+   #FFFFFF   1.98%  1.05:1 on page
+   ink: 6891 pixels; commonest #515B92 (6690)  6.12:1 on page
+== android-light-n1-rest box=799x463 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #6F7977   0.32%  4.27:1 on page  4.28:1 on fill
+   #161D1C   0.22% 16.28:1 on page 16.31:1 on fill
+   ink: 4437 pixels; commonest #6F7977 (1185)  4.27:1 on page  4.28:1 on fill
+== android-light-n2-rest box=799x463 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #6F7977   0.32%  4.27:1 on page  4.28:1 on fill
+   #161D1C   0.22% 16.28:1 on page 16.31:1 on fill
+   ink: 4437 pixels; commonest #6F7977 (1185)  4.27:1 on page  4.28:1 on fill
+== android-light-n3-rest box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.06% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 4150 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-light-n4-rest box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.06% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 4150 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-light-n5-rest box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.04% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 3726 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-light-n6-rest box=799x463 page=#FBF8FF fill=none
+   #FBF8FF  98.77%  1.00:1 on page
+   #767680   0.32%  4.27:1 on page
+   #1B1B21   0.22% 16.30:1 on page
+   ink: 4439 pixels; commonest #767680 (1185)  4.27:1 on page
+== android-light-n7-rest box=799x463 page=#FBF8FF fill=#FEF7FF
+   #FEF7FF  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #79747E   0.32%  4.33:1 on page  4.33:1 on fill
+   #1D1B20   0.22% 16.24:1 on page 16.23:1 on fill
+   ink: 4435 pixels; commonest #79747E (1185)  4.33:1 on page  4.33:1 on fill
+== android-light-p0-rest box=799x169 page=#FBF8FF fill=none
+   #FBF8FF 100.00%  1.00:1 on page
+   ink: none
+== android-live-a1-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.18%  1.00:1 on page
+   #1B1B21   0.94% 16.30:1 on page
+   ink: 1587 pixels; commonest #1B1B21 (872) 16.30:1 on page
+== android-live-a1-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.18%  1.00:1 on page
+   #1B1B21   0.94% 16.30:1 on page
+   ink: 1587 pixels; commonest #1B1B21 (872) 16.30:1 on page
+== android-live-a1-dark box=799x116 page=#121318 fill=none
+   #121318  98.19%  1.00:1 on page
+   #E4E1E9   0.94% 14.35:1 on page
+   ink: 1581 pixels; commonest #E4E1E9 (872) 14.35:1 on page
+== android-live-a2-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.94%  1.00:1 on page
+   #212122   1.06% 15.30:1 on page
+   ink: 1847 pixels; commonest #212122 (983) 15.30:1 on page
+== android-live-a2-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.94%  1.00:1 on page
+   #212122   1.06% 15.30:1 on page
+   ink: 1847 pixels; commonest #212122 (983) 15.30:1 on page
+== android-live-a2-dark box=799x116 page=#121318 fill=none
+   #121318  98.14%  1.00:1 on page
+   #020303   1.12%  1.11:1 on page
+   ink: 1239 pixels; commonest #020303 (983)  1.11:1 on page
+== android-live-a4-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.79%  1.00:1 on page
+   #212122   1.16% 15.30:1 on page
+   ink: 1981 pixels; commonest #212122 (1079) 15.30:1 on page
+== android-live-a4-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.79%  1.00:1 on page
+   #212122   1.16% 15.30:1 on page
+   ink: 1981 pixels; commonest #212122 (1079) 15.30:1 on page
+== android-live-a4-dark box=799x116 page=#121318 fill=none
+   #121318  97.79%  1.00:1 on page
+   #FFFFFF   1.16% 18.55:1 on page
+   ink: 1981 pixels; commonest #FFFFFF (1079) 18.55:1 on page
+== android-live-a5-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.08%  1.00:1 on page
+   #212122   0.96% 15.30:1 on page
+   ink: 1716 pixels; commonest #212122 (890) 15.30:1 on page
+== android-live-a5-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.08%  1.00:1 on page
+   #212122   0.96% 15.30:1 on page
+   ink: 1716 pixels; commonest #212122 (890) 15.30:1 on page
+== android-live-a5-dark box=799x116 page=#121318 fill=none
+   #121318  98.25%  1.00:1 on page
+   #020303   1.04%  1.11:1 on page
+   ink: 1215 pixels; commonest #020303 (890)  1.11:1 on page
+== android-live-a6-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.76%  1.00:1 on page
+   #1B1B21   1.10% 16.30:1 on page
+   ink: 1975 pixels; commonest #1B1B21 (1019) 16.30:1 on page
+== android-live-a6-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.76%  1.00:1 on page
+   #1B1B21   1.10% 16.30:1 on page
+   ink: 1975 pixels; commonest #1B1B21 (1019) 16.30:1 on page
+== android-live-a6-dark box=799x116 page=#121318 fill=none
+   #121318  97.79%  1.00:1 on page
+   #E4E1E9   1.10% 14.35:1 on page
+   ink: 1953 pixels; commonest #E4E1E9 (1019) 14.35:1 on page
+== android-live-b1-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.42%  1.00:1 on page
+   #46464F   0.42%  8.88:1 on page
+   ink: 837 pixels; commonest #46464F (632)  8.88:1 on page
+== android-live-b1-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.42%  1.00:1 on page
+   #46464F   0.42%  8.88:1 on page
+   ink: 837 pixels; commonest #46464F (632)  8.88:1 on page
+== android-live-b1-dark box=799x190 page=#121318 fill=none
+   #121318  99.42%  1.00:1 on page
+   #C7C5D0   0.42% 10.89:1 on page
+   ink: 837 pixels; commonest #C7C5D0 (632) 10.89:1 on page
+== android-live-b3-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.04%  1.00:1 on page
+   #000000   0.66% 19.97:1 on page
+   ink: 1398 pixels; commonest #000000 (1008) 19.97:1 on page
+== android-live-b3-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.04%  1.00:1 on page
+   #000000   0.66% 19.97:1 on page
+   ink: 1398 pixels; commonest #000000 (1008) 19.97:1 on page
+== android-live-b3-dark box=799x190 page=#121318 fill=none
+   #121318  99.09%  1.00:1 on page
+   #000000   0.69%  1.13:1 on page
+   ink: 1214 pixels; commonest #000000 (1012)  1.13:1 on page
+== android-live-b4-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.01%  1.00:1 on page
+   #46464F   0.67%  8.88:1 on page
+   ink: 1424 pixels; commonest #46464F (1008)  8.88:1 on page
+== android-live-b4-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.01%  1.00:1 on page
+   #46464F   0.67%  8.88:1 on page
+   ink: 1424 pixels; commonest #46464F (1008)  8.88:1 on page
+== android-live-b4-dark box=799x190 page=#121318 fill=none
+   #121318  99.01%  1.00:1 on page
+   #C7C5D0   0.67% 10.89:1 on page
+   ink: 1424 pixels; commonest #C7C5D0 (1008) 10.89:1 on page
+== android-live-b6-back box=799x127 page=#FBF8FF fill=none
+   #FBF8FF  98.54%  1.00:1 on page
+   #212122   1.03% 15.30:1 on page
+   ink: 1438 pixels; commonest #212122 (1044) 15.30:1 on page
+== android-live-b6-before box=799x127 page=#FBF8FF fill=none
+   #FBF8FF  98.54%  1.00:1 on page
+   #212122   1.03% 15.30:1 on page
+   ink: 1438 pixels; commonest #212122 (1044) 15.30:1 on page
+== android-live-b6-dark box=799x127 page=#121318 fill=none
+   #121318  98.54%  1.00:1 on page
+   #FFFFFF   1.03% 18.55:1 on page
+   ink: 1442 pixels; commonest #FFFFFF (1044) 18.55:1 on page
+== android-live-c1-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.91%  1.00:1 on page
+   #000000   1.02% 19.97:1 on page
+   ink: 1860 pixels; commonest #000000 (950) 19.97:1 on page
+== android-live-c1-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  97.91%  1.00:1 on page
+   #000000   1.02% 19.97:1 on page
+   ink: 1860 pixels; commonest #000000 (950) 19.97:1 on page
+== android-live-c1-dark box=799x116 page=#121318 fill=none
+   #121318  98.08%  1.00:1 on page
+   #000000   1.10%  1.13:1 on page
+   ink: 1401 pixels; commonest #000000 (959)  1.13:1 on page
+== android-live-c2-back box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.23%  1.00:1 on page
+   #000000   0.87% 19.97:1 on page
+   ink: 1583 pixels; commonest #000000 (805) 19.97:1 on page
+== android-live-c2-before box=799x116 page=#FBF8FF fill=none
+   #FBF8FF  98.23%  1.00:1 on page
+   #000000   0.87% 19.97:1 on page
+   ink: 1583 pixels; commonest #000000 (805) 19.97:1 on page
+== android-live-c2-dark box=799x116 page=#121318 fill=none
+   #121318  98.23%  1.00:1 on page
+   #FFFFFF   0.87% 18.55:1 on page
+   ink: 1580 pixels; commonest #FFFFFF (805) 18.55:1 on page
+== android-live-c3-back box=799x179 page=#FBF8FF fill=none
+   #FBF8FF  99.17%  1.00:1 on page
+   #000000   0.49% 19.97:1 on page
+   ink: 1155 pixels; commonest #000000 (703) 19.97:1 on page
+== android-live-c3-before box=799x179 page=#FBF8FF fill=none
+   #FBF8FF  99.17%  1.00:1 on page
+   #000000   0.49% 19.97:1 on page
+   ink: 1155 pixels; commonest #000000 (703) 19.97:1 on page
+== android-live-c3-dark box=799x179 page=#121318 fill=none
+   #121318  99.17%  1.00:1 on page
+   #FFFFFF   0.49% 18.55:1 on page
+   ink: 1154 pixels; commonest #FFFFFF (703) 18.55:1 on page
+== android-live-m1-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.41%  1.00:1 on page
+   #46464F   0.59%  8.88:1 on page
+   ink: 889 pixels; commonest #46464F (889)  8.88:1 on page
+== android-live-m1-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  99.41%  1.00:1 on page
+   #46464F   0.59%  8.88:1 on page
+   ink: 889 pixels; commonest #46464F (889)  8.88:1 on page
+== android-live-m1-dark box=799x190 page=#121318 fill=none
+   #121318  99.41%  1.00:1 on page
+   #C7C5D0   0.59% 10.89:1 on page
+   ink: 889 pixels; commonest #C7C5D0 (889) 10.89:1 on page
+== android-live-m2-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  98.53%  1.00:1 on page
+   #515B92   1.30%  6.12:1 on page
+   ink: 1972 pixels; commonest #515B92 (1972)  6.12:1 on page
+== android-live-m2-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  98.53%  1.00:1 on page
+   #515B92   1.30%  6.12:1 on page
+   ink: 1972 pixels; commonest #515B92 (1972)  6.12:1 on page
+== android-live-m2-dark box=799x190 page=#121318 fill=none
+   #121318  98.53%  1.00:1 on page
+   #BAC3FF   1.30% 10.90:1 on page
+   ink: 2226 pixels; commonest #BAC3FF (1972) 10.90:1 on page
+== android-live-m3-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  97.00%  1.00:1 on page
+   #767680   2.63%  4.27:1 on page
+   #515B92   0.21%  6.12:1 on page
+   ink: 4535 pixels; commonest #767680 (3992)  4.27:1 on page
+== android-live-m3-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  97.00%  1.00:1 on page
+   #767680   2.63%  4.27:1 on page
+   #515B92   0.21%  6.12:1 on page
+   ink: 4535 pixels; commonest #767680 (3992)  4.27:1 on page
+== android-live-m3-dark box=799x190 page=#121318 fill=none
+   #121318  97.00%  1.00:1 on page
+   #90909A   2.63%  5.87:1 on page
+   #BAC3FF   0.21% 10.90:1 on page
+   ink: 4547 pixels; commonest #90909A (3992)  5.87:1 on page
+== android-live-m4-back box=799x211 page=#FBF8FF fill=none
+   #FBF8FF  96.66%  1.00:1 on page
+   #767680   2.57%  4.27:1 on page
+   #46464F   0.45%  8.88:1 on page
+   ink: 5583 pixels; commonest #767680 (4337)  4.27:1 on page
+== android-live-m4-before box=799x211 page=#FBF8FF fill=none
+   #FBF8FF  96.66%  1.00:1 on page
+   #767680   2.57%  4.27:1 on page
+   #46464F   0.45%  8.88:1 on page
+   ink: 5583 pixels; commonest #767680 (4337)  4.27:1 on page
+== android-live-m4-dark box=799x211 page=#121318 fill=none
+   #121318  96.66%  1.00:1 on page
+   #90909A   2.57%  5.87:1 on page
+   #C7C5D0   0.45% 10.89:1 on page
+   ink: 5583 pixels; commonest #90909A (4337)  5.87:1 on page
+== android-live-m5-back box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  93.46%  1.00:1 on page
+   #E4E1E9   4.35%  1.23:1 on page
+   #767680   2.09%  4.27:1 on page
+   ink: 9929 pixels; commonest #E4E1E9 (6617)  1.23:1 on page
+== android-live-m5-before box=799x190 page=#FBF8FF fill=none
+   #FBF8FF  93.46%  1.00:1 on page
+   #E4E1E9   4.35%  1.23:1 on page
+   #767680   2.09%  4.27:1 on page
+   ink: 9929 pixels; commonest #E4E1E9 (6617)  1.23:1 on page
+== android-live-m5-dark box=799x190 page=#121318 fill=none
+   #121318  93.46%  1.00:1 on page
+   #34343A   4.35%  1.50:1 on page
+   #90909A   2.09%  5.87:1 on page
+   ink: 9929 pixels; commonest #34343A (6618)  1.50:1 on page
+== android-live-n1-back box=799x463 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #6F7977   0.32%  4.27:1 on page  4.28:1 on fill
+   #161D1C   0.22% 16.28:1 on page 16.31:1 on fill
+   ink: 4437 pixels; commonest #6F7977 (1185)  4.27:1 on page  4.28:1 on fill
+== android-live-n1-before box=799x463 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #6F7977   0.32%  4.27:1 on page  4.28:1 on fill
+   #161D1C   0.22% 16.28:1 on page 16.31:1 on fill
+   ink: 4437 pixels; commonest #6F7977 (1185)  4.27:1 on page  4.28:1 on fill
+== android-live-n1-dark box=799x463 page=#121318 fill=#F4FBF8
+   #F4FBF8  78.07% 17.67:1 on page  1.00:1 on fill
+   #121318  20.73%  1.00:1 on page 17.67:1 on fill
+   #6F7977   0.32%  4.13:1 on page  4.28:1 on fill
+   #161D1C   0.22%  1.08:1 on page 16.31:1 on fill
+   #FFFFFF   0.21% 18.55:1 on page  1.05:1 on fill
+   ink: 2465 pixels; commonest #6F7977 (1185)  4.13:1 on page  4.28:1 on fill
+== android-live-n2-back box=799x463 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #6F7977   0.32%  4.27:1 on page  4.28:1 on fill
+   #161D1C   0.22% 16.28:1 on page 16.31:1 on fill
+   ink: 4437 pixels; commonest #6F7977 (1185)  4.27:1 on page  4.28:1 on fill
+== android-live-n2-before box=799x463 page=#FBF8FF fill=#F4FBF8
+   #F4FBF8  78.04%  1.00:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page  1.00:1 on fill
+   #6F7977   0.32%  4.27:1 on page  4.28:1 on fill
+   #161D1C   0.22% 16.28:1 on page 16.31:1 on fill
+   ink: 4437 pixels; commonest #6F7977 (1185)  4.27:1 on page  4.28:1 on fill
+== android-live-n2-dark box=799x463 page=#121318 fill=#0E1513
+   #0E1513  78.04%  1.00:1 on page  1.00:1 on fill
+   #121318  20.73%  1.00:1 on page  1.00:1 on fill
+   #899390   0.33%  5.87:1 on page  5.85:1 on fill
+   #DDE4E1   0.22% 14.36:1 on page 14.32:1 on fill
+   ink: 4429 pixels; commonest #899390 (1185)  5.87:1 on page  5.85:1 on fill
+== android-live-n3-back box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.06% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 4150 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-live-n3-before box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.06% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 4150 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-live-n3-dark box=799x463 page=#121318 fill=none
+   #121318  98.77%  1.00:1 on page
+   #90909A   0.32%  5.87:1 on page
+   #E4E1E9   0.22% 14.35:1 on page
+   ink: 4431 pixels; commonest #90909A (1185)  5.87:1 on page
+== android-live-n5-back box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.04% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 3726 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-live-n5-before box=799x463 page=#FBF8FF fill=#121318
+   #121318  78.04% 17.64:1 on page  1.00:1 on fill
+   #FBF8FF  20.73%  1.00:1 on page 17.64:1 on fill
+   #90909A   0.32%  3.01:1 on page  5.87:1 on fill
+   #E4E1E9   0.22%  1.23:1 on page 14.35:1 on fill
+   ink: 3726 pixels; commonest #90909A (1185)  3.01:1 on page  5.87:1 on fill
+== android-live-n5-dark box=799x463 page=#121318 fill=none
+   #121318  98.77%  1.00:1 on page
+   #90909A   0.32%  5.87:1 on page
+   #E4E1E9   0.22% 14.35:1 on page
+   ink: 4431 pixels; commonest #90909A (1185)  5.87:1 on page
