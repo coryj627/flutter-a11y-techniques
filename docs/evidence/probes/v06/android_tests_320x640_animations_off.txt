@@ -1,5 +1,5 @@
-# V06 Android tests, 320x640_animations_off, 2026-12-05 07:30: gradle exit 0
-BUILD SUCCESSFUL in 57s
+# V06 Android tests, 320x640_animations_off, 2026-12-05 10:58: gradle exit 0
+BUILD SUCCESSFUL in 1m 1s
 ## badExtendedRailThePageIsSqueezedIntoAStrip
 android screen before: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640))
 android screen set: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640))
@@ -75,7 +75,32 @@ android screen, an error for the density: ran [wm size, wm density]; wm density 
 android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
 android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
 android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
-android screen, physical lines only: ran [wm size, wm density, wm size, wm density, wm size 320x640, wm density 160, wm size, wm density, wm size, wm density, wm size reset, wm density reset, wm size, wm density, wm size, wm density]
+android screen, physical lines only: ran [wm size, wm density, wm size, wm density, wm size 320x640, wm density 160, wm size, wm density, wm size, wm density, wm size reset, wm size, wm density reset, wm density, wm size, wm density]
+## theScreenIsPutBackPartByPartAndTheTestsFailureKept
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, wm size reset throws, the test failed: ran [wm size 320x640, wm density 160, wm size reset, wm density reset]; thrown java.lang.AssertionError: the test's own failure, suppressed [java.lang.AssertionError: putting the screen's size back failed: java.lang.IllegalStateException: injected: wm size reset]
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, wm size reset throws, the test passed: ran [wm size 320x640, wm density 160, wm size reset, wm density reset]; thrown java.lang.AssertionError: putting the screen's size back failed: java.lang.IllegalStateException: injected: wm size reset, suppressed []
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, wm size reset throws, the test assumed: ran [wm size 320x640, wm density 160, wm size reset, wm density reset]; thrown java.lang.AssertionError: the clean-up failed after an assumption skipped the test (the test's own assumption): putting the screen's size back failed: java.lang.IllegalStateException: injected: wm size reset, suppressed [org.junit.AssumptionViolatedException: the test's own assumption]
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, wm density reset throws, the test failed: ran [wm size 320x640, wm density 160, wm size reset, wm density reset]; thrown java.lang.AssertionError: the test's own failure, suppressed [java.lang.AssertionError: putting the screen's density back failed: java.lang.IllegalStateException: injected: wm density reset]
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, wm density reset throws, the test passed: ran [wm size 320x640, wm density 160, wm size reset, wm density reset]; thrown java.lang.AssertionError: putting the screen's density back failed: java.lang.IllegalStateException: injected: wm density reset, suppressed []
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, wm density reset throws, the test assumed: ran [wm size 320x640, wm density 160, wm size reset, wm density reset]; thrown java.lang.AssertionError: the clean-up failed after an assumption skipped the test (the test's own assumption): putting the screen's density back failed: java.lang.IllegalStateException: injected: wm density reset, suppressed [org.junit.AssumptionViolatedException: the test's own assumption]
 ## theScreenWaitSeesTheScreensOwnSizeWithNoOverrideKept
 android screen before: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640))
 android screen set: Screen(size=1080x2424, density=420, sizeOverride=null, densityOverride=null, px=(1080, 2424), dp=(411, 923))
