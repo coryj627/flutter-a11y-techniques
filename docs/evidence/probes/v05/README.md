@@ -297,6 +297,12 @@ the bands were set from the run's captures (`bands.py.txt`). The final run,
 line-removal and half-clip control in the one run; "restored: same as
 before". Both runs' scales and raw captures are `neighbours_android.txt`.
 
+Sixth round (the fourth review: no control passes on a failed measure).
+The suite with each scale and witness reading required to be a measurement,
+and a regression on made-up captures (logged as "android made-up scale",
+apart from the probe's lines): 16 tests, 15 passed, 1 skipped, on both
+screens; "restored: same as before" (the logs committed are this run's).
+
 ## Device state
 
 `device_state.sh.txt` reads every setting V05's probes and tests change:
@@ -322,7 +328,7 @@ matched it.
 | `table.py.txt` | The tables above, from the logs |
 | `device_state.sh.txt` | The device state reader; `device_state_after_pause.txt` |
 | `android_runs.sh.txt` | V05's Android suite at two sizes; `android_runs_log.txt`, `android_tests_native.txt`, `android_tests_320x640_animations_off.txt` |
-| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the final run of the fifth round, after the third review: 26 tests, 0 failures; it prints each part's scale at the size claimed and at its neighbours ("V05 ios scale"), each good example's whole check and its controls at both sizes, a drag where a text met the scrolling view's edge, and the body font's scale and `UIFontMetrics`' at each size) |
+| `ios_tests.txt` | The iOS tree tests' results and their own "V05" lines (`tool/evidence.py V05 --only ios`, 2026-12-04, the run of the sixth round, after the fourth review: 27 tests, 0 failures, every scale the same as the fifth round's; it prints each part's scale at the size claimed and at its neighbours ("V05 ios scale"), each good example's whole check and its controls at both sizes, a drag where a text met the scrolling view's edge, and the body font's scale and `UIFontMetrics`' at each size) |
 | `neighbours_web.txt`, `neighbours_android.txt`, `neighbours_ios.txt` | Each example's every part (each text, the tile's title and subtitle, `good-rich`'s two spans, the button's label) captured at the size claimed and at the neighbouring sizes, on each platform: the scale each was drawn at, the raw ink (each line's height and width), and the bands calibrated from them (spec section 6, "Each part's band") |
 | `bands.py.txt` | The band calibration: `python3 bands.py.txt <log>...` reads the scale lines and prints each part's band, halfway between the size claimed and each neighbour, and its margin |
 | `fl550_probe.sh.txt` | Round 4, for FL-550, on the emulator and the simulator; its output is `fl550_device_log.txt` |

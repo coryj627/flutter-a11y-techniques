@@ -579,6 +579,13 @@ void main() {
           ];
           expect(spans.length, greaterThanOrEqualTo(1), reason: slug);
           for (final (text, seen) in spans) {
+            // A scale that is NaN, infinite or 0 or less is a measure that
+            // failed: "not 2" on it would pass the control.
+            expect(
+              seen.isFinite && seen > 0,
+              isTrue,
+              reason: '$slug at $scale: "$text" not measured ($seen)',
+            );
             expect(
               (seen - 2).abs() <= 0.01,
               passes,

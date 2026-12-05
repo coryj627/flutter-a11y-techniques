@@ -409,6 +409,7 @@ pixels or walks.
 | --- | --- | --- | --- |
 | All three | The sampler: a pixel or a box inside the screenshot | a box clipped by an edge, beyond one, empty, inverted, or not finite | made-up: each refused, the whole screenshot read |
 | All three | `whole` | a line lost, or half of one | the real capture with each line painted out, or its lower half; and made-up inks |
+| All three | Every scale judged is a measurement (finite, above 0), at the size claimed and at each neighbour | a measure that failed: a label not read, NaN, 0, infinite, missing | made-up: a valid capture with a neighbour's unreadable label fails through the device tests' path; each such value fails (section 6, "No control passes on a failed measure") |
 | All three | The part measures: the widest gap, the button's label, the tile's split | the label read with the page round the button; the other split of the tile | made-up: the box read against the fill gives 10 rows and 30 columns, the label 4 and 24; the other split gives 4.5 and 0.75 |
 | Web | The PNG reader | a file one change from a good one | made-up: 27 malformed files refused, each naming what is wrong; the good one reads |
 | Web | The 16 px witness (`textSizeWitness`) | 12 and 20 px | real captures, with the root font's reading held at 16px |
@@ -447,6 +448,50 @@ pixels or walks.
 | iOS | Each part's identifier and label at both sizes | a part missing or cut | exact |
 | iOS | The VoiceOver judge and collector; every expected utterance under 64 characters | a wrong, short or stale walk; a long utterance | made-up walks; `testTheJudgeRefusesALongExpectedUtterance` |
 | Widget tests | Each text and span drawn at 2 at 200% (`_seenScale`, per span) | 180% and 225% | each good example at both, witnessed: every text and span fails; `bad-clamped` at 1.3, its control 120% |
+
+### No control passes on a failed measure
+
+A control is a check that must fail, so a measure that failed (NaN, 0,
+infinite, nothing read) would pass it: every band and every witness is
+false for NaN. Found in the fourth review: on Android a button's label that
+could not be read gave NaN, and NaN was "outside the band". Now, on every
+layer:
+
+- Each scale, at the size claimed and at each neighbour, must be a finite
+  number above 0 before it is judged (`measured` and `judgeScales` in
+  Kotlin, `isMeasured` and `scaleProblems` in Swift and JavaScript); a part
+  missing at a neighbour, a part with no band, or nothing measured at the
+  size claimed, fails. A label or a span that cannot be read throws, and
+  fails the test. Regressions on made-up captures, per layer
+  (`aNeighbourWhosePartCannotBeMeasuredFailsTheScaleCheck`, and the same in
+  Swift and JavaScript): a valid capture at the size claimed with a
+  neighbour's button whose label cannot be read fails, through the same
+  path as the device tests; with a readable label it passes; NaN, 0, less
+  than 0, both infinities, and (JavaScript) null, undefined and a string
+  each fail, at the neighbour and at the size claimed.
+- The witnesses refuse a reading that was not made: Android's
+  `witnessSays` (the ems and the drawn scale measured), the web's
+  `sizeWitness`, `drawnAt`, `zoomWitness` and `zoomProblem` (the
+  description found once, its height and ink measured), and each
+  `textSizeWitness` control (`measuredReading`, the VoiceOver file
+  unchanged). A web wait (`expect.poll`) treats such a reading as "not
+  yet" (`notYet`, a `MeasureError` alone), and the witness is checked again
+  after it, strictly.
+- A text's capture with no ink is refused where it is read (Android's
+  `ink` and `descriptionInk`, iOS's `settled`, which fails the test, and
+  the web's `inkOfElement`); the widget tests' per-span check requires each
+  span's scale finite and above 0 before "not 2".
+
+What remains on a measurement path, and why it cannot pass a control:
+`whole` returns no reason when a text is whole, and its controls are the
+same box of the same screenshot with rows painted out (a capture with no
+ink there is the line removed, measured); Kotlin's `waitFor` treats an
+AssertionError as "not yet" in waits for a positive state, which time out
+into a failure; iOS's `settled` returns nothing only after recording a
+failure (`continueAfterFailure`), and `descriptionInk`'s 0 then follows a
+failed test (the witness controls also require the neighbour's ink larger
+than Large's); the PNG reader's catch rethrows as a `PngError`;
+`withBaseline`'s catch rethrows.
 
 ### Each part's band
 
@@ -726,6 +771,16 @@ the witnesses (section 6), is the one committed.
 digit. **The widget tests**: each
   good example's every text and span drawn at 2 at 200%, and not at 180% or
   225%; 59 for V05, the full suite 3363.
+- **Sixth round** (the fourth review: on Android a button's label that
+  could not be read gave NaN, and NaN passed as "outside the band"). Every
+  scale and every witness reading is now required to be a measurement
+  before it is judged, on every layer (section 6, "No control passes on a
+  failed measure"), with a regression per layer. **Web**: 73 passed.
+  **iOS**: 27 tests, 0 failures, every scale the same as the fifth round's.
+  **Android**: 16 tests, 15 passed and 1 skipped, on both screens;
+  "restored: same as before". The made-up captures of the regressions log
+  as "made-up scale", apart from the probe's scale lines. The widget
+  tests: 59 for V05, the full suite 3363.
 - **The device state** before and after every locked command matched the
   state read when the build resumed (the probe README, "Device state").
 

@@ -395,6 +395,44 @@ internal fun tileScales(base: V05Ink, now: V05Ink, ratio: Double): Pair<Double, 
 }
 
 /**
+ * [v], refused (an AssertionError) unless it is a finite number above 0: a
+ * scale that is NaN, infinite, 0 or less is a measure that failed, not a
+ * measurement, and lies outside every band, so a control judged on it
+ * would pass.
+ */
+internal fun measured(v: Double?, what: String): Double {
+    if (v == null || !v.isFinite() || v <= 0.0) throw AssertionError("$what: not measured ($v)")
+    return v
+}
+
+/**
+ * Asserts each part of [scales] at [target] (by font scale, each part's
+ * scale) in its band of [bands], and, the negative controls, each part at
+ * each of [neighbours] outside it. Every scale, at [target] and at each
+ * neighbour, must first be [measured]: a part missing at a neighbour, or
+ * one whose measure failed, fails the test.
+ */
+internal fun judgeScales(
+    slug: String,
+    target: Double,
+    neighbours: List<Double>,
+    scales: Map<Double, Map<String, Double>>,
+    bands: Map<String, Pair<Double, Double>>,
+) {
+    val mine = scales[target] ?: throw AssertionError("$slug: no scales at $target")
+    if (mine.isEmpty()) throw AssertionError("$slug: no part measured at $target")
+    for ((part, raw) in mine) {
+        val (lo, hi) = bands["$slug $part"] ?: throw AssertionError("$slug $part: no band at $target")
+        val m = measured(raw, "$slug $part at $target")
+        assertTrue("$slug $part at $target: $m in $lo..$hi", m in lo..hi)
+        for (s in neighbours) {
+            val n = measured(scales[s]?.get(part), "$slug $part at $s, judged as $target")
+            assertFalse("$slug $part at $s, judged as $target: $n must be outside $lo..$hi", n in lo..hi)
+        }
+    }
+}
+
+/**
  * Each part's band of scales at font scale 2.0, from the captures of the
  * probe (docs/evidence/probes/v05/neighbours_android.txt), on both screens
  * (the emulator's own, 2.625, and 320 by 640 at 1.0): each edge halfway
@@ -579,9 +617,13 @@ class V05TextScalingTest : TechniqueTest("V05") {
      * and 1.682 at their nearest).
      */
     private fun witnessSays(now: V05Ink, base: V05Ink, scale: Double, spacing: Double = spacing()): Boolean {
+        // A reading whose measure failed is refused, not "not this size".
+        measured(ems(now).toDouble(), "the description's ems in $now")
+        measured(ems(base).toDouble(), "the description's ems at 1.0 in $base")
         if (scale == 1.0) return ems(now) in 0.93..1.07 && kotlin.math.abs(now.tallest - base.tallest) <= 0.05 * base.tallest
         val want = platformScale(16f, scale.toFloat())
-        return ems(now) in 0.9 * want..1.1 * want && kotlin.math.abs(drawnScale(now, base, spacing) - want) <= 0.035 * want
+        val drawn = measured(drawnScale(now, base, spacing), "the description's drawn scale in $now against $base")
+        return ems(now) in 0.9 * want..1.1 * want && kotlin.math.abs(drawn - want) <= 0.035 * want
     }
 
     /** The witness that [scale] reached the screen; see the header. */
@@ -761,6 +803,74 @@ class V05TextScalingTest : TechniqueTest("V05") {
     }
 
     /**
+     * No control passes because a measure failed. A valid capture at the
+     * size claimed, with a neighbour's capture whose part cannot be
+     * measured (a button whose label cannot be read), fails the scale
+     * check, through the same path as the device tests (assertScales); the
+     * same neighbour with a readable label passes it (the positive
+     * control). And each value a failed measure could leave (NaN, 0, less
+     * than 0, infinite, none) fails it, at the neighbour and at the size
+     * claimed.
+     */
+    @Test
+    fun aNeighbourWhosePartCannotBeMeasuredFailsTheScaleCheck() {
+        val w = 30
+        val h = 10
+        val box = Rect(0, 0, w, h)
+        // good-material's button as in the test above, its fill rows 1 to 8,
+        // its white label at x [labelFrom] to [labelTo], rows 3 to 6, or none.
+        val span = mapOf(1 to 4..25, 8 to 4..25, 2 to 2..27, 7 to 2..27) + (3..6).associateWith { 1..28 }
+        fun button(label: IntRange?): V05Ink {
+            val s = V05Shot(w, h, IntArray(w * h) { i ->
+                val x = i % w
+                val y = i / w
+                when {
+                    label != null && y in 3..6 && x in label -> 0xFFFFFF
+                    span[y]?.contains(x) == true -> 0x515B92
+                    else -> 0xFDF8FF
+                }
+            })
+            return inkOf(s, box).also { it.shot = s; it.box = box }
+        }
+        val whole = button(3..26)
+        val narrow = button(9..20)
+        val blank = button(null)
+        assertThrows(IllegalArgumentException::class.java) { labelInk(blank) }
+        val bands = mapOf("good-material button" to (0.9 to 1.1))
+        fun caps(neighbour: V05Ink) = mapOf(
+            1.0 to mapOf("button" to whole),
+            2.0 to mapOf("button" to whole),
+            1.8 to mapOf("button" to neighbour),
+        )
+        // The positive control: the label read at both, 24 and 12 wide.
+        assertScales("good-material", caps(narrow), 2.0, listOf(1.8), bands = bands, madeUp = true)
+        // The neighbour's label cannot be read: the check fails.
+        val e = assertThrows(AssertionError::class.java) {
+            assertScales("good-material", caps(blank), 2.0, listOf(1.8), bands = bands, madeUp = true)
+        }
+        assertTrue("${e.message}", e.message!!.contains("cannot be read"))
+        // Every value a failed measure could leave, at the neighbour and at
+        // the size claimed, fails; a measured one outside the band passes.
+        for (bad in listOf(Double.NaN, 0.0, -0.5, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+            for (scales in listOf(
+                mapOf(2.0 to mapOf("button" to 1.0), 1.8 to mapOf("button" to bad)),
+                mapOf(2.0 to mapOf("button" to bad), 1.8 to mapOf("button" to 0.5)),
+            )) {
+                assertThrows("$bad in $scales", AssertionError::class.java) {
+                    judgeScales("good-material", 2.0, listOf(1.8), scales, bands)
+                }
+            }
+        }
+        assertThrows("missing at the neighbour", AssertionError::class.java) {
+            judgeScales("good-material", 2.0, listOf(1.8), mapOf(2.0 to mapOf("button" to 1.0), 1.8 to emptyMap()), bands)
+        }
+        assertThrows("no band", AssertionError::class.java) {
+            judgeScales("good-material", 2.0, listOf(1.8), mapOf(2.0 to mapOf("title" to 1.0), 1.8 to mapOf("title" to 0.5)), bands)
+        }
+        judgeScales("good-material", 2.0, listOf(1.8), mapOf(2.0 to mapOf("button" to 1.0), 1.8 to mapOf("button" to 0.5)), bands)
+    }
+
+    /**
      * Each control is a real capture at a neighbouring scale, so that only
      * the rendered check can fail it: were the check deleted, the control
      * would pass and this test fail. 0.85 and 1.15 are the sizes next to
@@ -885,16 +995,18 @@ class V05TextScalingTest : TechniqueTest("V05") {
     }
 
     /**
-     * The button's label's ink width in [now] over the same in [base]; NaN,
-     * which no band holds, if either capture shows no button (logged).
+     * The button's label's ink width in [now] over the same in [base]. A
+     * capture whose label cannot be read fails the test: a measure that
+     * failed is not a scale, and no control may pass on one.
      */
-    private fun labelScale(base: V05Ink, now: V05Ink): Double = try {
-        val (a, b) = labelInk(base) to labelInk(now)
+    private fun labelScale(base: V05Ink, now: V05Ink): Double {
+        val (a, b) = try {
+            labelInk(base) to labelInk(now)
+        } catch (e: IllegalArgumentException) {
+            throw AssertionError("the button's label cannot be read: ${e.message} ($base, $now)", e)
+        }
         Log.i(TAG, "android button label: $a, then $b")
-        b.width.toDouble() / a.width
-    } catch (e: IllegalArgumentException) {
-        Log.i(TAG, "android button label: ${e.message} ($base, $now)")
-        Double.NaN
+        return b.width.toDouble() / a.width
     }
 
     /**
@@ -910,6 +1022,10 @@ class V05TextScalingTest : TechniqueTest("V05") {
         target: Double,
         neighbours: List<Double>,
         from: Map<Double, Map<Double, Map<String, V05Ink>>> = emptyMap(),
+        bands: Map<String, Pair<Double, Double>> = ANDROID_BANDS,
+        // Made-up captures log under another name, kept out of the probe's
+        // scale lines (bands.py.txt reads "android scale").
+        madeUp: Boolean = false,
     ) {
         val scales = (listOf(target) + neighbours).associateWith { s ->
             val c = from[s] ?: caps
@@ -918,19 +1034,12 @@ class V05TextScalingTest : TechniqueTest("V05") {
         for (part in scales.getValue(target).keys) {
             Log.i(
                 TAG,
-                "android scale $slug $part: " + scales.entries.joinToString(", ") { (s, m) ->
+                (if (madeUp) "android made-up scale" else "android scale") + " $slug $part: " + scales.entries.joinToString(", ") { (s, m) ->
                     "${m[part]} at $s" + (if (s in from) " (another example)" else "")
-                } + "; the platform's ${platformScale(16f, target.toFloat())} for 16 sp; band at $target ${ANDROID_BANDS["$slug $part"]}",
+                } + "; the platform's ${platformScale(16f, target.toFloat())} for 16 sp; band at $target ${bands["$slug $part"]}",
             )
         }
-        for ((part, m) in scales.getValue(target)) {
-            val (lo, hi) = ANDROID_BANDS.getValue("$slug $part")
-            assertTrue("$slug $part at $target: $m in $lo..$hi", m in lo..hi)
-            for (s in neighbours) {
-                val n = scales.getValue(s)[part] ?: throw AssertionError("$slug $part: not measured at $s")
-                assertFalse("$slug $part at $s, judged as $target: $n must be outside $lo..$hi", n in lo..hi)
-            }
-        }
+        judgeScales(slug, target, neighbours, scales, bands)
     }
 
     /**
@@ -1094,7 +1203,7 @@ class V05TextScalingTest : TechniqueTest("V05") {
         val bad = grown("bad-tile", listOf("tile")).values.single()
         assertEquals("title and subtitle, one line each at 2.0: ${bad.second}", 2, bad.second.runs.size)
         val (lo, hi) = ANDROID_BANDS.getValue("good-cupertino title")
-        fun title(i: V05Ink) = i.widths[0].toDouble() / bad.first.widths[0]
+        fun title(i: V05Ink) = measured(i.widths[0].toDouble() / bad.first.widths[0], "bad-tile's title in $i")
         assertTrue("its title drawn at 2.0: ${title(bad.second)} in $lo..$hi", title(bad.second) in lo..hi)
         assertFalse("its title at 1.0 is not", title(bad.first) in lo..hi)
     }

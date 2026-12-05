@@ -1,5 +1,10 @@
-# V05 Android tests, native, 2026-12-04 17:46: gradle exit 0
-BUILD SUCCESSFUL in 3m 45s
+# V05 Android tests, native, 2026-12-04 23:07: gradle exit 0
+BUILD SUCCESSFUL in 3m 46s
+## aNeighbourWhosePartCannotBeMeasuredFailsTheScaleCheck
+android button label: runs [4], widths [24], then runs [4], widths [24]
+android button label: runs [4], widths [24], then runs [4], widths [12]
+android made-up scale good-material button: 1.0 at 2.0, 0.5 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (0.9, 1.1)
+android button label: runs [4], widths [24], then runs [4], widths [24]
 ## badClampedEachPartStopsAt1_3NotAt1_15Or1_5
 android settings before: {system font_scale=1.0, global transition_animation_scale=1.0, global window_animation_scale=1.0, global animator_duration_scale=null} {secure enabled_accessibility_services=null, secure accessibility_enabled=1}
 android screen: 1080x2424 px at density 2.625

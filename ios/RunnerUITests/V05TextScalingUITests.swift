@@ -734,25 +734,66 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
   /// size, read through `slug`'s own measure).
   private func assertScales(_ slug: String, _ caps: [Size: [String: Capture]], _ target: Size, _ neighbours: [Size],
                             _ measure: Measure, from: [Size: [Size: [String: Capture]]] = [:]) throws {
+    let scales = try Self.scalesAt(slug, caps, target, neighbours, measure, from: from)
+    for part in (scales[target] ?? [:]).keys.sorted() {
+      let seen = ([target] + neighbours).map { (size: Size) -> String in
+        let v = scales[size]?[part].map { (x: Double) in "\(x)" } ?? "none"
+        return "\(v) at \(size)\(from[size] != nil ? " (another example)" : "")"
+      }
+      print("V05 ios scale \(slug) \(part) by \(measure): \(seen.joined(separator: ", ")); UIKit's \(target.bodyScale); band at \(target) \(Self.bands[target]?["\(slug) \(part)"].map { "\($0)" } ?? "none")")
+    }
+    for problem in Self.scaleProblems(slug, target, neighbours, scales, bands: Self.bands[target] ?? [:]) {
+      XCTFail(problem)
+    }
+  }
+
+  /// Each part's scale of `slug` at `target` and at each of `neighbours`
+  /// (`from` gives another example's captures for a size), each against
+  /// its capture at Large. Throws if a capture is missing or a part's
+  /// measure fails (a label that cannot be read, a line that cannot be
+  /// split): a measure that failed fails the test.
+  static func scalesAt(_ slug: String, _ caps: [Size: [String: Capture]], _ target: Size, _ neighbours: [Size],
+                       _ measure: Measure, from: [Size: [Size: [String: Capture]]] = [:]) throws -> [Size: [String: Double]] {
     var scales: [Size: [String: Double]] = [:]
     for size in [target] + neighbours {
       let c = from[size] ?? caps
-      guard let b = c[.large], let n = c[size] else { XCTFail("\(slug): no capture at \(size)"); return }
-      scales[size] = try Self.scalesOf(slug, b, n, measure)
+      guard let b = c[.large], let n = c[size] else { throw OutsideTheShot(description: "\(slug): no capture at \(size)") }
+      scales[size] = try scalesOf(slug, b, n, measure)
     }
-    let mine = scales[target]!
-    for part in mine.keys.sorted() {
-      let seen = ([target] + neighbours).map { "\(scales[$0]![part] ?? .nan) at \($0)\(from[$0] != nil ? " (another example)" : "")" }
-      print("V05 ios scale \(slug) \(part) by \(measure): \(seen.joined(separator: ", ")); UIKit's \(target.bodyScale); band at \(target) \(Self.bands[target]?["\(slug) \(part)"].map { "\($0)" } ?? "none")")
-    }
+    return scales
+  }
+
+  /// Whether `v` is a measurement: a finite number above 0. A scale that
+  /// is NaN, infinite, 0 or less is a measure that failed, and lies outside
+  /// every band, so a control judged on it would pass.
+  static func isMeasured(_ v: Double?) -> Bool {
+    guard let v else { return false }
+    return v.isFinite && v > 0
+  }
+
+  /// What is wrong with `scales` for `slug` at `target` against `bands`:
+  /// each part at `target` must be measured and in its band, and, the
+  /// negative controls, each part at each of `neighbours` measured and
+  /// outside it. A part missing at a neighbour, or one whose measure
+  /// failed, is a problem, never a control passed. Empty if all hold.
+  static func scaleProblems(_ slug: String, _ target: Size, _ neighbours: [Size], _ scales: [Size: [String: Double]],
+                            bands: [String: ClosedRange<Double>]) -> [String] {
+    guard let mine = scales[target], !mine.isEmpty else { return ["\(slug): no part measured at \(target)"] }
+    var problems: [String] = []
     for (part, m) in mine.sorted(by: { $0.key < $1.key }) {
-      guard let band = Self.bands[target]?["\(slug) \(part)"] else { XCTFail("no band for \(slug) \(part) at \(target)"); continue }
-      XCTAssertTrue(band.contains(m), "\(slug) \(part) at \(target): \(m) in \(band)")
+      guard let band = bands["\(slug) \(part)"] else { problems.append("no band for \(slug) \(part) at \(target)"); continue }
+      if !isMeasured(m) { problems.append("\(slug) \(part) at \(target): not measured (\(m))"); continue }
+      if !band.contains(m) { problems.append("\(slug) \(part) at \(target): \(m) not in \(band)") }
       for size in neighbours {
-        guard let n = scales[size]?[part] else { XCTFail("\(slug) \(part): not measured at \(size)"); continue }
-        XCTAssertFalse(band.contains(n), "\(slug) \(part) at \(size), judged as \(target): \(n) must be outside \(band)")
+        let n = scales[size]?[part]
+        guard let n, isMeasured(n) else {
+          problems.append("\(slug) \(part) at \(size), judged as \(target): not measured (\(n.map { "\($0)" } ?? "none"))")
+          continue
+        }
+        if band.contains(n) { problems.append("\(slug) \(part) at \(size), judged as \(target): \(n) must be outside \(band)") }
       }
     }
+    return problems
   }
 
   static let noteParts = ["title", "detail", "button", "count"]
@@ -972,6 +1013,72 @@ final class V05TextScalingUITests: XCTestCase, TechniqueUITest {
     // A tile: one line of title, two of subtitle, each at 2; the other
     // split would give 4.5 and 0.75.
     XCTAssertEqual(try Self.tileSplit(Ink(runs: [10, 10], widths: [100, 200]), Ink(runs: [20, 20, 20], widths: [200, 250, 150])), 1)
+  }
+
+  /// No control passes because a measure failed. A valid capture at the
+  /// size claimed, with a neighbour's capture whose part cannot be measured
+  /// (a button whose label cannot be read), fails the scale check, through
+  /// the same path as the device tests (scalesAt, then scaleProblems); the
+  /// same neighbour with a readable label passes it (the positive control).
+  /// And each value a failed measure could leave (NaN, 0, less than 0,
+  /// infinite, none) is a problem, at the neighbour and at the size claimed.
+  func testANeighbourWhosePartCannotBeMeasuredFailsTheScaleCheck() throws {
+    let w = 30, h = 10
+    let frame = CGRect(x: 0, y: 0, width: w, height: h)
+    // good-material's button as in the test above, its fill rows 1 to 8,
+    // its white label at `label`, rows 3 to 6, or none.
+    let span: [Int: ClosedRange<Int>] = [1: 4...25, 8: 4...25, 2: 2...27, 7: 2...27, 3: 1...28, 4: 1...28, 5: 1...28, 6: 1...28]
+    func button(_ label: ClosedRange<Int>?) throws -> Capture {
+      var data = [UInt8](repeating: 255, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let v: UInt32 = label.map { (3...6).contains(y) && $0.contains(x) } == true
+            ? 0xFFFFFF : span[y]?.contains(x) == true ? 0x515B92 : 0xFDF8FF
+          let o = (y * w + x) * 4
+          data[o] = UInt8((v >> 16) & 255); data[o + 1] = UInt8((v >> 8) & 255); data[o + 2] = UInt8(v & 255)
+        }
+      }
+      let s = Shot(width: w, height: h, data: data, scale: 1)
+      return Capture(ink: try Self.ink(s, frame), shot: s, frame: frame)
+    }
+    let whole = try button(3...26), narrow = try button(9...20), blank = try button(nil)
+    XCTAssertThrowsError(try Self.labelInk(blank))
+    let bands: [String: ClosedRange<Double>] = ["good-material button": 0.9...1.1]
+    func caps(_ neighbour: Capture) -> [Size: [String: Capture]] {
+      [.large: ["button": whole], .accessibilityLarge: ["button": whole], .accessibilityMedium: ["button": neighbour]]
+    }
+    for measure in [Measure.height, .width] {
+      // The positive control: the label read at both, 24 and 12 wide, 4
+      // high each (by height the narrow label is in the band, and fails).
+      let read = try Self.scalesAt("good-material", caps(narrow), .accessibilityLarge, [.accessibilityMedium], measure)
+      let problems = Self.scaleProblems("good-material", .accessibilityLarge, [.accessibilityMedium], read, bands: bands)
+      XCTAssertEqual(problems.isEmpty, measure == .width, "\(measure): \(problems)")
+      // The neighbour's label cannot be read: the check fails.
+      XCTAssertThrowsError(try Self.scalesAt("good-material", caps(blank), .accessibilityLarge, [.accessibilityMedium], measure),
+                           "\(measure): a neighbour whose label cannot be read")
+    }
+    // Every value a failed measure could leave, at the neighbour and at the
+    // size claimed, is a problem; a measured one outside the band is not.
+    for bad in [Double.nan, 0, -0.5, .infinity, -.infinity] {
+      for scales: [Size: [String: Double]] in [
+        [.accessibilityLarge: ["button": 1.0], .accessibilityMedium: ["button": bad]],
+        [.accessibilityLarge: ["button": bad], .accessibilityMedium: ["button": 0.5]],
+      ] {
+        XCTAssertFalse(Self.scaleProblems("good-material", .accessibilityLarge, [.accessibilityMedium], scales, bands: bands).isEmpty,
+                       "\(bad) in \(scales)")
+      }
+    }
+    XCTAssertFalse(Self.scaleProblems("good-material", .accessibilityLarge, [.accessibilityMedium],
+                                      [.accessibilityLarge: ["button": 1.0], .accessibilityMedium: [:]], bands: bands).isEmpty,
+                   "missing at the neighbour")
+    XCTAssertFalse(Self.scaleProblems("good-material", .accessibilityLarge, [.accessibilityMedium],
+                                      [.accessibilityLarge: ["title": 1.0], .accessibilityMedium: ["title": 0.5]], bands: bands).isEmpty,
+                   "no band")
+    XCTAssertFalse(Self.scaleProblems("good-material", .accessibilityLarge, [.accessibilityMedium],
+                                      [.accessibilityLarge: [:]], bands: bands).isEmpty,
+                   "nothing measured at the size claimed")
+    XCTAssertEqual(Self.scaleProblems("good-material", .accessibilityLarge, [.accessibilityMedium],
+                                      [.accessibilityLarge: ["button": 1.0], .accessibilityMedium: ["button": 0.5]], bands: bands), [])
   }
 
   /// The clamp at 1.3: each part drawn at 1.3 at Accessibility Large. Its
