@@ -466,6 +466,8 @@ raw files.
   | The caller interrupted during the kill | Noted; the kill tried again, up to 3 tries; then the flag and the exception | `theShellReleasesEverythingOnEveryExit`: a kill that takes 600 ms, interrupted at 300 ms: tried twice, completed once, the interrupted try kept, flag set |
   | The kill fails | Its failure kept, not retried; the shell named "NOT ended" | `theShellEndsWithinItsDeadlineWhateverItsStreamsDo`: a kill that fails; `v07End` on scripted replies (a kill that did not end one, a find that fails or misses the pid, a read after the kill that fails) |
   | The find fails (`pgrep` other than 0 or 1) | The find's command fails, so `v07End` fails and the kill is the step's failure | Device: `theTreeFindPassesUpEveryPgrepFailure` runs the generated function itself, with the real `pgrep` (the shell and its `sleep 43` listed, status 0) and with a stand-in `pgrep` shell function that returns 2 at the root and then at the `sleep` (status 1, and stderr names the pid and the status) |
+  | The caller interrupted during a clean-up step (a restore, a read back, a hold), or before the clean-up began | The shell's own exit, as above, throws InterruptedException with the flag set again; the clean-up (`v07Cleanup`) owns it: it notes and clears the flag on entry and after every step, tries a stopped step again (up to 3 tries; every restore can be repeated), and runs every later restore, read back and hold; the interruption comes first among the failures, and the flag is set again only as `v07ThrowAfterCleanup` reports it (thrown, or added to the test's own failure) | `theCleanUpOwnsAnInterrupt`: made-up device interrupted during the first restore of the screen (`wm size reset`), a middle one (auto-rotate), the user rotation's hold, and before the clean-up began: every restore run, every setting as found, the flag clear until reported, then set and the InterruptedException thrown or added |
+  | Interrupts that keep coming on one clean-up step | That step fails by name after its 3 tries ("interrupted on each of its 3 tries"); every other step still runs and holds; the interruption is reported as above | `theCleanUpOwnsAnInterrupt`: the density's reset interrupted on every call: tried 3 times, the density's put back and read back fail by name, every other restore run and the rotation settings as found, the flag set as it is reported |
 
   The first run of the suite with these changes, while the host was busy
   with other builds, failed twice. A made-up command, which takes a few
@@ -511,6 +513,21 @@ raw files.
   the suite passed with the device loaded and with the host loaded (17
   tests, 1 skipped, the TalkBack walk), the baseline read back as found
   after each, in the same command.
+- **After review: the clean-up owns interruption.** An interrupt during
+  a restore's shell command left the flag set (as `v07Shell` sets it
+  again before throwing), and `v07Cleanup` caught the exception without
+  clearing it, so the next restore's shell failed at once and set it
+  again: the rest of the clean-up cascaded, leaving the shared emulator
+  changed. The single-shell controls did not reach this. `v07Cleanup` now
+  notes and clears the flag on entry and after every step (an interrupt
+  thrown by a step, or left in the flag), tries a step an interrupt
+  stopped again, up to 3 tries (the restores and holds can be repeated),
+  and runs every remaining restore, read back and 6-second hold; only
+  then, as `v07ThrowAfterCleanup` reports the failures, is the flag set
+  again and the interruption, which comes first among them, thrown (or
+  added to the test's own failure). The set-up has no undo path of its
+  own: whatever stops it, `turnable`'s `finally` runs this clean-up. The
+  exit table above has its two rows and their control.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
