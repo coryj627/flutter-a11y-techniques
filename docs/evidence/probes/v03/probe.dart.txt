@@ -1,0 +1,365 @@
+// V03 probe (throwaway, not committed; kept as
+// docs/evidence/probes/v03/probe.dart.txt): what Flutter draws in the
+// system's light and dark appearance, for the framework's theme parameters
+// and for each candidate defect, and what a change of appearance while the
+// app runs does to it.
+//
+// The app is the catalog app's `MaterialApp`: `theme` and `darkTheme` from
+// `colorSchemeSeed: Colors.indigo`, `themeMode` left at its default,
+// `ThemeMode.system`, so the platform's own appearance chooses (no test
+// brightness, no route for dark). Route `/f/<id>` shows one fixture in a box
+// framed by a magenta (#FF00FF) line 3 logical pixels wide, with 16 logical
+// pixels of the page inside the frame, as V01's probe did. Above the box a
+// line names the fixture and what the app was told: the platform's
+// brightness (`MediaQuery.platformBrightnessOf`), the Material theme's
+// (`Theme.of(context).brightness`) and the Cupertino theme's
+// (`CupertinoTheme.brightnessOf`), each read at the box, inside any nested
+// theme of the fixture; the same line is printed to the log on every build.
+import 'dart:typed_data';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const _seed = Colors.indigo;
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: _seed),
+      darkTheme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark),
+      initialRoute: '/f/p0',
+      onGenerateRoute: (settings) {
+        final parts = (settings.name ?? '').split('/')
+          ..removeWhere((p) => p.isEmpty);
+        final id = parts.length >= 2 && parts[0] == 'f' ? parts[1] : 'p0';
+        return PageRouteBuilder<void>(
+          settings: settings,
+          pageBuilder: (_, _, _) => FixtureScreen(id: id),
+        );
+      },
+    );
+  }
+}
+
+class FixtureScreen extends StatelessWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final build = fixtures[id];
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: build == null
+              ? Text('no fixture $id')
+              : build(_Framed(id: id)),
+        ),
+      ),
+    );
+  }
+}
+
+/// The fixture's box and, above it, the line that names the fixture and
+/// the brightness read at the box.
+class _Framed extends StatelessWidget {
+  const _Framed({required this.id, this.child});
+
+  final String id;
+  final Widget? child;
+
+  _Framed wrap(Widget child) => _Framed(id: id, child: child);
+
+  @override
+  Widget build(BuildContext context) {
+    final line =
+        'V03 $id platform=${MediaQuery.platformBrightnessOf(context).name} '
+        'theme=${Theme.of(context).brightness.name} '
+        'cupertino=${CupertinoTheme.brightnessOf(context).name}';
+    debugPrint('V03PROBE $line');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // The line is drawn on the screen's own page, outside any nested
+        // theme's panel: its colour is not measured.
+        Text(line, style: const TextStyle(fontSize: 12)),
+        const SizedBox(height: 12),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFFFF00FF), width: 3),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(width: 280, child: child),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A black upload glyph, an arrow over a tray, on transparency: 48 by 48
+/// pixels, drawn at 24 logical pixels. A picture made for a light page.
+final glyphPng = Uint8List.fromList(const [
+  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 48, //
+  0, 0, 0, 48, 8, 6, 0, 0, 0, 87, 2, 249, 135, 0, 0, 0, 123, 73, 68, 65, 84, //
+  120, 218, 237, 216, 57, 14, 192, 32, 20, 3, 81, 238, 127, 105, 167, 73, //
+  27, 41, 10, 203, 103, 194, 88, 114, 239, 215, 32, 160, 53, 99, 204, 204, //
+  228, 46, 122, 60, 18, 145, 135, 162, 199, 35, 16, 121, 89, 244, 248, 45, //
+  17, 249, 88, 244, 248, 45, 16, 25, 84, 244, 248, 18, 68, 38, 21, 61, 126, //
+  9, 34, 139, 138, 30, 63, 5, 145, 162, 162, 199, 151, 29, 177, 232, 203, //
+  156, 0, 1, 2, 4, 8, 232, 254, 89, 232, 5, 12, 131, 11, 16, 80, 4, 216, //
+  230, 87, 79, 128, 0, 1, 63, 5, 96, 158, 150, 2, 4, 8, 128, 3, 140, 57, 33, //
+  23, 129, 6, 189, 95, 185, 213, 136, 78, 0, 0, 0, 0, 73, 69, 78, 68, 174, //
+  66, 96, 130, //
+]);
+
+void _noop() {}
+
+Widget _col(List<Widget> c) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: c,
+);
+
+/// A panel on the theme's own page colour (a `Material` of type canvas,
+/// whose colour is the theme's `canvasColor`, `surface`), with a line of
+/// text, a Material button, and a Cupertino list tile.
+Widget _panel() => Material(
+  child: Padding(
+    padding: const EdgeInsets.all(12),
+    child: _col([
+      const Text('Panel text'),
+      const SizedBox(height: 8),
+      OutlinedButton(onPressed: _noop, child: const Text('Go')),
+      const SizedBox(height: 8),
+      const CupertinoListTile(title: Text('Wi-Fi')),
+    ]),
+  ),
+);
+
+/// Reads the platform's brightness once, when first built, and keeps the
+/// colour it chose then.
+class _ReadOnce extends StatefulWidget {
+  const _ReadOnce();
+
+  @override
+  State<_ReadOnce> createState() => _ReadOnceState();
+}
+
+class _ReadOnceState extends State<_ReadOnce> {
+  Color? _colour;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _colour ??=
+        View.of(context).platformDispatcher.platformBrightness ==
+            Brightness.dark
+        ? Colors.white
+        : Colors.black87;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('Read once', style: TextStyle(color: _colour));
+}
+
+final Map<String, Widget Function(_Framed frame)> fixtures = {
+  // The page alone.
+  'p0': (f) => f.wrap(const SizedBox(height: 40)),
+  // Text.
+  'a1': (f) => f.wrap(const Text('Body text')),
+  'a2': (f) => f.wrap(
+    const Text('Hard black', style: TextStyle(color: Colors.black87)),
+  ),
+  'a3': (f) =>
+      f.wrap(const Text('Hard white', style: TextStyle(color: Colors.white))),
+  'a4': (f) => f.wrap(
+    Builder(
+      builder: (c) => Text(
+        'By platform',
+        style: TextStyle(
+          color: MediaQuery.platformBrightnessOf(c) == Brightness.dark
+              ? Colors.white
+              : Colors.black87,
+        ),
+      ),
+    ),
+  ),
+  'a5': (f) => f.wrap(const _ReadOnce()),
+  'a6': (f) => f.wrap(
+    Builder(
+      builder: (c) => Text(
+        'Scheme role',
+        style: TextStyle(color: Theme.of(c).colorScheme.onSurface),
+      ),
+    ),
+  ),
+  // Icons and pictures.
+  'b1': (f) => f.wrap(
+    IconButton(onPressed: _noop, tooltip: 'Share', icon: const Icon(Icons.share)),
+  ),
+  'b2': (f) => f.wrap(
+    IconButton(
+      onPressed: _noop,
+      tooltip: 'Share',
+      icon: const Icon(Icons.share, color: Colors.black),
+    ),
+  ),
+  'b3': (f) => f.wrap(
+    IconButton(
+      onPressed: _noop,
+      tooltip: 'Upload',
+      icon: Image.memory(glyphPng, width: 24, height: 24),
+    ),
+  ),
+  'b4': (f) => f.wrap(
+    IconButton(
+      onPressed: _noop,
+      tooltip: 'Upload',
+      icon: ImageIcon(MemoryImage(glyphPng)),
+    ),
+  ),
+  'b5': (f) => f.wrap(
+    Builder(
+      builder: (c) => Image.memory(
+        glyphPng,
+        width: 24,
+        height: 24,
+        color: Theme.of(c).colorScheme.onSurface,
+        colorBlendMode: BlendMode.srcIn,
+      ),
+    ),
+  ),
+  'b6': (f) => f.wrap(ImageIcon(MemoryImage(glyphPng), size: 24)),
+  'b7': (f) => f.wrap(const Icon(Icons.cloud_done)),
+  // Material controls' boundaries at the theme's defaults.
+  'm1': (f) => f.wrap(Checkbox(value: false, onChanged: (_) {})),
+  'm2': (f) => f.wrap(Checkbox(value: true, onChanged: (_) {})),
+  'm3': (f) => f.wrap(OutlinedButton(onPressed: _noop, child: const Text('Go'))),
+  'm4': (f) => f.wrap(
+    const TextField(
+      decoration: InputDecoration(
+        labelText: 'Email',
+        border: OutlineInputBorder(),
+      ),
+    ),
+  ),
+  'm5': (f) => f.wrap(Switch(value: false, onChanged: (_) {})),
+  'm6': (f) => f.wrap(Switch(value: true, onChanged: (_) {})),
+  // Cupertino colours and widgets.
+  'c1': (f) => f.wrap(
+    const Text('Unresolved', style: TextStyle(color: CupertinoColors.label)),
+  ),
+  'c2': (f) => f.wrap(
+    Builder(
+      builder: (c) => Text(
+        'Resolved',
+        style: TextStyle(color: CupertinoColors.label.resolveFrom(c)),
+      ),
+    ),
+  ),
+  'c3': (f) => f.wrap(const CupertinoListTile(title: Text('Wi-Fi'))),
+  'c4': (f) => f.wrap(
+    Builder(
+      builder: (c) =>
+          Text('Theme style', style: CupertinoTheme.of(c).textTheme.textStyle),
+    ),
+  ),
+  'c5': (f) => f.wrap(
+    CupertinoButton(onPressed: _noop, child: const Text('Edit')),
+  ),
+  'c6': (f) => CupertinoTheme(
+    data: const CupertinoThemeData(brightness: Brightness.light),
+    child: f.wrap(const CupertinoListTile(title: Text('Wi-Fi'))),
+  ),
+  'c7': (f) => CupertinoTheme(
+    data: const CupertinoThemeData(),
+    child: f.wrap(const CupertinoListTile(title: Text('Wi-Fi'))),
+  ),
+  'c8': (f) => f.wrap(
+    Builder(
+      builder: (c) => ColoredBox(
+        color: CupertinoColors.systemBackground.resolveFrom(c),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(
+            'On system background',
+            style: TextStyle(color: CupertinoColors.label.resolveFrom(c)),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'c9': (f) => f.wrap(
+    const ColoredBox(
+      color: CupertinoColors.systemBackground,
+      child: Padding(
+        padding: EdgeInsets.all(8),
+        child: Text(
+          'Unresolved background',
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+    ),
+  ),
+  // Nested themes.
+  'n1': (f) => Theme(
+    data: ThemeData(colorSchemeSeed: Colors.teal),
+    child: f.wrap(_panel()),
+  ),
+  'n2': (f) => Builder(
+    builder: (c) => Theme(
+      data: ThemeData(
+        colorSchemeSeed: Colors.teal,
+        brightness: Theme.brightnessOf(c),
+      ),
+      child: f.wrap(_panel()),
+    ),
+  ),
+  'n3': (f) => Theme(
+    data: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark),
+    child: f.wrap(_panel()),
+  ),
+  'n4': (f) => Theme(
+    data: ThemeData(
+      colorSchemeSeed: _seed,
+      brightness: Brightness.dark,
+      cupertinoOverrideTheme: const CupertinoThemeData(
+        brightness: Brightness.dark,
+      ),
+    ),
+    child: f.wrap(_panel()),
+  ),
+  'n5': (f) {
+    final dark = ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark);
+    return Theme(
+      data: dark,
+      child: CupertinoTheme(
+        data: MaterialBasedCupertinoThemeData(materialTheme: dark),
+        child: f.wrap(_panel()),
+      ),
+    );
+  },
+  'n6': (f) => Builder(
+    builder: (c) => Theme(
+      data: Theme.of(c).copyWith(
+        colorScheme: Theme.of(c).colorScheme.copyWith(primary: Colors.teal),
+      ),
+      child: f.wrap(_panel()),
+    ),
+  ),
+  'n7': (f) => Theme(data: ThemeData.light(), child: f.wrap(_panel())),
+};

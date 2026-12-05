@@ -1,0 +1,85 @@
+#!/bin/sh
+# V03 probe on Android, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v03/android_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build apk --debug -t lib/probe.dart`. Reads the night
+# mode first and puts it back at the end, and checks it.
+#
+# For each fixture of lib/probe.dart (IDS): with night mode off, opens it by
+# its route (a cold start), waits 3 s, takes a screenshot; the same with
+# night mode on. For the LIVE fixtures: opened with night mode off, a
+# screenshot; night mode turned on while it runs, 3 s, a screenshot; off
+# again, 3 s, a screenshot. Each step's fixture line (the brightness the app
+# was told) is read from the UI Automator tree. For TREE fixtures, the tree's
+# nodes in each mode. Writes PNGs to $1.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+OUT=$1
+mkdir -p "$OUT"
+NIGHT0=$($ADB shell cmd uimode night | tr -d '\r')
+echo "== night mode before: $NIGHT0"
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+echo "== device: Android $($ADB shell getprop ro.build.version.release | tr -d '\r'), $($ADB shell wm size | tail -1 | tr -d '\r'), density $($ADB shell wm density | tail -1 | tr -d '\r')"
+night() {
+  $ADB shell cmd uimode night "$1" >/dev/null
+  echo "   night mode set $1: $($ADB shell cmd uimode night | tr -d '\r')"
+}
+open() {
+  $ADB shell am force-stop $PKG
+  $ADB shell am start -W -n $PKG/.MainActivity --es route "/f/$1" >/dev/null
+  sleep 3
+}
+dump() {
+  $ADB exec-out uiautomator dump /dev/tty 2>/dev/null
+}
+line() {
+  dump | python3 -c '
+import re, sys
+m = re.search(r"(?:text|content-desc)=\"(V03 [^\"]*)\"", sys.stdin.read())
+print(m.group(1) if m else "no line")
+'
+}
+tree() {
+  dump | python3 -c '
+import re, sys
+for m in re.finditer(r"<node ([^>]*)>", sys.stdin.read()):
+    a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", m.group(1)))
+    if a.get("package") != "dev.fluttera11y.flutter_a11y_techniques":
+        continue
+    if not (a.get("text") or a.get("content-desc") or a.get("clickable") == "true"):
+        continue
+    if (a.get("text") or "").startswith("V03 "):
+        continue
+    print("   %s text=%r desc=%r clickable=%s" % (a.get("class"), a.get("text"), a.get("content-desc"), a.get("clickable")))
+'
+}
+for id in $IDS; do
+  for mode in light dark; do
+    if [ $mode = dark ]; then night yes; else night no; fi
+    open "$id"
+    $ADB exec-out screencap -p > "$OUT/android-$mode-$id-rest.png"
+    echo "android $mode $id: $(line)"
+    case " $TREE " in *" $id "*) echo "== tree $mode $id"; tree ;; esac
+  done
+  case " $LIVE " in *" $id "*)
+    night no
+    open "$id"
+    $ADB exec-out screencap -p > "$OUT/android-live-$id-before.png"
+    echo "android live $id before: $(line)"
+    night yes
+    sleep 3
+    $ADB exec-out screencap -p > "$OUT/android-live-$id-dark.png"
+    echo "android live $id after dark: $(line)"
+    night no
+    sleep 3
+    $ADB exec-out screencap -p > "$OUT/android-live-$id-back.png"
+    echo "android live $id back to light: $(line)"
+  ;; esac
+done
+$ADB shell am force-stop $PKG
+case "$NIGHT0" in
+  *yes*) $ADB shell cmd uimode night yes >/dev/null ;;
+  *auto*) $ADB shell cmd uimode night auto >/dev/null ;;
+  *) $ADB shell cmd uimode night no >/dev/null ;;
+esac
+echo "== night mode after: $($ADB shell cmd uimode night | tr -d '\r') (before: $NIGHT0)"
+exit 0
