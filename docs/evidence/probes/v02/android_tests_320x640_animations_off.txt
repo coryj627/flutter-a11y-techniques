@@ -1,456 +1,459 @@
-# V02 Android tests, 320x640_animations_off, 2026-12-04 11:11: gradle exit 0
-BUILD SUCCESSFUL in 3m 16s
+# V02 Android tests, 320x640_animations_off, 2026-12-05 04:36: gradle exit 0
+BUILD SUCCESSFUL in 3m 26s
 ## badHoveredErrorAtRestBothLevels
-11:09:02.220 TestRunner: started: badHoveredErrorAtRestBothLevels(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:02.234 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:08.466 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:09:08.467 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:09:08.469 android bad-hovered-error field bottom edge at 395
-11:09:08.469 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
-11:09:08.470 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
-11:09:08.471 android bad-hovered-error light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:09:08.472 android bad-hovered-error light contrast 0.0 label: text #BA1A1A, lowest 6.14:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:09:08.472 android bad-hovered-error light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:09:08.473 android bad-hovered-error light contrast 0.0 error: text #CE6062, lowest 3.65:1 over #FBF8FF (14 of 229 pixels the text colour, 0 solid)
-11:09:08.473 android bad-hovered-error light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:09:08.474 android bad-hovered-error light contrast 0.0 field edge: edge #BA1A1A: 6.14:1 against #FBF8FF, 6.14:1 against #FBF8FF
-11:09:08.475 android bad-hovered-error light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:09:08.475 android bad-hovered-error light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #BA1A1A, lowest 6.14:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "error" text #CE6062, lowest 3.65:1 over #FBF8FF (14 of 229 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #BA1A1A: 6.14:1 against #FBF8FF, 6.14:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:09:08.475 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:09:08.475 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 label: text #BA1A1A, lowest 6.14:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:09:08.475 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:09:08.475 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 error: text #CE6062, lowest 3.65:1 over #FBF8FF (14 of 229 pixels the text colour, 0 solid)
-11:09:08.475 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:09:12.668 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:09:12.670 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:09:12.672 android bad-hovered-error field bottom edge at 395
-11:09:12.673 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
-11:09:12.674 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
-11:09:12.676 android bad-hovered-error light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:09:12.677 android bad-hovered-error light contrast 1.0 label: text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:09:12.679 android bad-hovered-error light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:09:12.680 android bad-hovered-error light contrast 1.0 error: text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid)
-11:09:12.681 android bad-hovered-error light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
-11:09:12.681 android bad-hovered-error light contrast 1.0 field edge: edge #600004: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF
-11:09:12.682 android bad-hovered-error light contrast 1.0 button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:09:12.682 android bad-hovered-error light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid); "error" text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid); field edge edge #600004: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 label: text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 error: text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid)
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 label: text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:09:12.683 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 error: text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid)
-11:09:16.929 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:09:16.930 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:09:16.931 android bad-hovered-error field bottom edge at 395
-11:09:16.931 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
-11:09:16.932 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
-11:09:16.935 android bad-hovered-error dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:09:16.936 android bad-hovered-error dark contrast 0.0 label: text #FFB4AB, lowest 10.93:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:16.937 android bad-hovered-error dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:09:16.938 android bad-hovered-error dark contrast 0.0 error: text #B5817D, lowest 5.65:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
-11:09:16.938 android bad-hovered-error dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:09:16.939 android bad-hovered-error dark contrast 0.0 field edge: edge #FFB4AB: 10.93:1 against #121318, 10.93:1 against #121318
-11:09:16.940 android bad-hovered-error dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:09:16.940 android bad-hovered-error dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFB4AB, lowest 10.93:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "error" text #B5817D, lowest 5.65:1 over #121318 (14 of 229 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #FFB4AB: 10.93:1 against #121318, 10.93:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:09:16.940 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:09:16.940 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 label: text #FFB4AB, lowest 10.93:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:16.940 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:09:16.940 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 error: text #B5817D, lowest 5.65:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
-11:09:16.940 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:09:20.615 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:09:20.617 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:09:20.617 android bad-hovered-error field bottom edge at 395
-11:09:20.618 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
-11:09:20.619 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
-11:09:20.620 android bad-hovered-error dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:09:20.621 android bad-hovered-error dark contrast 1.0 label: text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:20.621 android bad-hovered-error dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:09:20.622 android bad-hovered-error dark contrast 1.0 error: text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
-11:09:20.623 android bad-hovered-error dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:09:20.623 android bad-hovered-error dark contrast 1.0 field edge: edge #FFECE9: 16.28:1 against #121318, 16.28:1 against #121318
-11:09:20.625 android bad-hovered-error dark contrast 1.0 button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:09:20.625 android bad-hovered-error dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid); "error" text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid); "send" text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #FFECE9: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 label: text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 error: text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 label: text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:20.625 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 error: text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
-11:09:20.659 android night mode put back to no (was no)
-11:09:20.705 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:20.706 TestRunner: finished: badHoveredErrorAtRestBothLevels(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:31.243 TestRunner: started: badHoveredErrorAtRestBothLevels(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:31.257 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:37.468 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:34:37.469 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:34:37.470 android bad-hovered-error field bottom edge at 395
+04:34:37.471 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
+04:34:37.472 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
+04:34:37.473 android bad-hovered-error light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:37.473 android bad-hovered-error light contrast 0.0 label: text #BA1A1A, lowest 6.14:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:37.474 android bad-hovered-error light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:34:37.474 android bad-hovered-error light contrast 0.0 error: text #CE6062, lowest 3.65:1 over #FBF8FF (14 of 229 pixels the text colour, 0 solid)
+04:34:37.475 android bad-hovered-error light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:34:37.476 android bad-hovered-error light contrast 0.0 field edge: edge #BA1A1A: 6.14:1 against #FBF8FF, 6.14:1 against #FBF8FF
+04:34:37.477 android bad-hovered-error light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:37.477 android bad-hovered-error light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #BA1A1A, lowest 6.14:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "error" text #CE6062, lowest 3.65:1 over #FBF8FF (14 of 229 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #BA1A1A: 6.14:1 against #FBF8FF, 6.14:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:37.477 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:37.477 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 label: text #BA1A1A, lowest 6.14:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:37.477 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:34:37.477 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 error: text #CE6062, lowest 3.65:1 over #FBF8FF (14 of 229 pixels the text colour, 0 solid)
+04:34:37.477 android not judged (no solid stroke): bad-hovered-error light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:34:41.779 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:34:41.780 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:34:41.782 android bad-hovered-error field bottom edge at 395
+04:34:41.783 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
+04:34:41.784 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
+04:34:41.786 android bad-hovered-error light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:41.787 android bad-hovered-error light contrast 1.0 label: text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:41.787 android bad-hovered-error light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:34:41.788 android bad-hovered-error light contrast 1.0 error: text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid)
+04:34:41.789 android bad-hovered-error light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
+04:34:41.792 android bad-hovered-error light contrast 1.0 field edge: edge #600004: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF
+04:34:41.793 android bad-hovered-error light contrast 1.0 button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:34:41.793 android bad-hovered-error light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid); "error" text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid); field edge edge #600004: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 label: text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 error: text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid)
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 label: text #600004, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:41.793 android not judged (no solid stroke): bad-hovered-error light contrast 1.0 error: text #914E53, lowest 5.84:1 over #FBF8FF (14 of 231 pixels the text colour, 0 solid)
+04:34:46.217 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:34:46.218 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:34:46.220 android bad-hovered-error field bottom edge at 395
+04:34:46.220 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
+04:34:46.221 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
+04:34:46.223 android bad-hovered-error dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:34:46.223 android bad-hovered-error dark contrast 0.0 label: text #FFB4AB, lowest 10.93:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:46.224 android bad-hovered-error dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:34:46.224 android bad-hovered-error dark contrast 0.0 error: text #B5817D, lowest 5.65:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
+04:34:46.224 android bad-hovered-error dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:34:46.225 android bad-hovered-error dark contrast 0.0 field edge: edge #FFB4AB: 10.93:1 against #121318, 10.93:1 against #121318
+04:34:46.226 android bad-hovered-error dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:34:46.226 android bad-hovered-error dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFB4AB, lowest 10.93:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "error" text #B5817D, lowest 5.65:1 over #121318 (14 of 229 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #FFB4AB: 10.93:1 against #121318, 10.93:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:34:46.226 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:34:46.226 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 label: text #FFB4AB, lowest 10.93:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:46.226 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:34:46.226 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 error: text #B5817D, lowest 5.65:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
+04:34:46.226 android not judged (no solid stroke): bad-hovered-error dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:34:50.560 android bad-hovered-error field Rect(16, 340 - 304, 416), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:34:50.561 android bad-hovered-error hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:34:50.561 android bad-hovered-error field bottom edge at 395
+04:34:50.562 android bad-hovered-error error pieces in Rect(18, 398 - 302, 418): [Rect(33, 402 - 82, 412)]
+04:34:50.563 android bad-hovered-error send pieces in Rect(36, 440 - 76, 472): [Rect(40, 450 - 71, 461)]
+04:34:50.565 android bad-hovered-error dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:34:50.565 android bad-hovered-error dark contrast 1.0 label: text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:50.566 android bad-hovered-error dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:34:50.567 android bad-hovered-error dark contrast 1.0 error: text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
+04:34:50.567 android bad-hovered-error dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:34:50.569 android bad-hovered-error dark contrast 1.0 field edge: edge #FFECE9: 16.28:1 against #121318, 16.28:1 against #121318
+04:34:50.570 android bad-hovered-error dark contrast 1.0 button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:34:50.570 android bad-hovered-error dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid); "error" text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid); "send" text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #FFECE9: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 label: text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 error: text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 label: text #FFECE9, lowest 16.28:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:50.570 android not judged (no solid stroke): bad-hovered-error dark contrast 1.0 error: text #B5A8A7, lowest 8.06:1 over #121318 (14 of 229 pixels the text colour, 0 solid)
+04:34:50.604 android night mode put back to no (was no)
+04:34:50.890 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:50.890 TestRunner: finished: badHoveredErrorAtRestBothLevels(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## badIgnoresPreferenceDrawsTheSameColoursInDarkMode
-11:10:33.991 TestRunner: started: badIgnoresPreferenceDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:10:34.003 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:40.310 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:10:40.312 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:10:40.313 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
-11:10:40.314 android bad-ignores-preference dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:40.315 android bad-ignores-preference dark contrast 0.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:40.316 android bad-ignores-preference dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:10:40.316 android bad-ignores-preference dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:40.317 android bad-ignores-preference dark contrast 0.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:40.317 android bad-ignores-preference dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:40.317 android bad-ignores-preference dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:42.469 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:10:42.470 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:10:42.471 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:10:42.472 android good-material dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:42.473 android good-material dark contrast 0.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:42.474 android good-material dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:10:42.474 android good-material dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:42.475 android good-material dark contrast 0.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:42.475 android good-material dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:42.475 android good-material dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:46.647 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:10:46.648 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:10:46.650 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
-11:10:46.651 android bad-ignores-preference dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:46.651 android bad-ignores-preference dark contrast 1.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:46.653 android bad-ignores-preference dark contrast 1.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:10:46.654 android bad-ignores-preference dark contrast 1.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:46.654 android bad-ignores-preference dark contrast 1.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:46.655 android bad-ignores-preference dark contrast 1.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:46.655 android bad-ignores-preference dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:48.778 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:10:48.780 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:10:48.781 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:10:48.783 android good-material dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:48.784 android good-material dark contrast 1.0 label: text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:48.785 android good-material dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:10:48.785 android good-material dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:48.786 android good-material dark contrast 1.0 field edge: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:10:48.788 android good-material dark contrast 1.0 button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:10:48.788 android good-material dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid); "send" text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:10:48.788 android not judged (no solid stroke): bad-ignores-preference dark body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:48.788 android not judged (no solid stroke): bad-ignores-preference dark label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:48.788 android not judged (no solid stroke): bad-ignores-preference dark hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:10:48.788 android not judged (no solid stroke): bad-ignores-preference dark send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:48.829 android night mode put back to no (was no)
-11:10:48.859 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:48.860 TestRunner: finished: badIgnoresPreferenceDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:36:05.102 TestRunner: started: badIgnoresPreferenceDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:36:05.115 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:36:11.380 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:36:11.382 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:36:11.383 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
+04:36:11.385 android bad-ignores-preference dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:36:11.386 android bad-ignores-preference dark contrast 0.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:36:11.387 android bad-ignores-preference dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:36:11.388 android bad-ignores-preference dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:36:11.389 android bad-ignores-preference dark contrast 0.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:11.390 android bad-ignores-preference dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:11.390 android bad-ignores-preference dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:13.506 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:36:13.508 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:36:13.509 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:36:13.511 android good-material dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:36:13.512 android good-material dark contrast 0.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:36:13.512 android good-material dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:36:13.514 android good-material dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:36:13.514 android good-material dark contrast 0.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:13.515 android good-material dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:13.515 android good-material dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:17.835 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:36:17.837 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:36:17.838 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
+04:36:17.840 android bad-ignores-preference dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:36:17.841 android bad-ignores-preference dark contrast 1.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:36:17.842 android bad-ignores-preference dark contrast 1.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:36:17.843 android bad-ignores-preference dark contrast 1.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:36:17.844 android bad-ignores-preference dark contrast 1.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:17.844 android bad-ignores-preference dark contrast 1.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:17.844 android bad-ignores-preference dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:36:19.960 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:36:19.962 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:36:19.963 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:36:19.965 android good-material dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:36:19.966 android good-material dark contrast 1.0 label: text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:36:19.967 android good-material dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:36:19.968 android good-material dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:36:19.969 android good-material dark contrast 1.0 field edge: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:36:19.970 android good-material dark contrast 1.0 button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:36:19.970 android good-material dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid); "send" text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:36:19.971 android not judged (no solid stroke): bad-ignores-preference dark body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:36:19.971 android not judged (no solid stroke): bad-ignores-preference dark label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:36:19.971 android not judged (no solid stroke): bad-ignores-preference dark hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:36:19.971 android not judged (no solid stroke): bad-ignores-preference dark send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:36:20.006 android night mode put back to no (was no)
+04:36:20.272 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:36:20.272 TestRunner: finished: badIgnoresPreferenceDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## badIgnoresPreferenceDrawsTheSameColoursInLightMode
-11:08:27.248 TestRunner: started: badIgnoresPreferenceDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:08:27.259 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:33.495 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:08:33.496 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:08:33.497 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
-11:08:33.500 android bad-ignores-preference light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:08:33.501 android bad-ignores-preference light contrast 0.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:33.501 android bad-ignores-preference light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:08:33.502 android bad-ignores-preference light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:08:33.503 android bad-ignores-preference light contrast 0.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:33.503 android bad-ignores-preference light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:33.503 android bad-ignores-preference light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:35.872 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:08:35.873 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:08:35.875 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:08:35.876 android good-material light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:08:35.877 android good-material light contrast 0.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:35.877 android good-material light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:08:35.878 android good-material light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:08:35.878 android good-material light contrast 0.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:35.879 android good-material light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:35.879 android good-material light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:40.061 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
-11:08:40.062 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
-11:08:40.063 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
-11:08:40.064 android bad-ignores-preference light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:08:40.065 android bad-ignores-preference light contrast 1.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:40.065 android bad-ignores-preference light contrast 1.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:08:40.066 android bad-ignores-preference light contrast 1.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:08:40.066 android bad-ignores-preference light contrast 1.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:40.067 android bad-ignores-preference light contrast 1.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:40.067 android bad-ignores-preference light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:08:42.231 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:08:42.233 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:08:42.235 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:08:42.236 android good-material light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:08:42.237 android good-material light contrast 1.0 label: text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:42.238 android good-material light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:08:42.239 android good-material light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
-11:08:42.239 android good-material light contrast 1.0 field edge: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:08:42.240 android good-material light contrast 1.0 button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:08:42.240 android good-material light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid); field edge edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:08:42.241 android not judged (no solid stroke): bad-ignores-preference light body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:08:42.241 android not judged (no solid stroke): bad-ignores-preference light label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:42.241 android not judged (no solid stroke): bad-ignores-preference light hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:08:42.241 android not judged (no solid stroke): bad-ignores-preference light send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:08:42.254 android night mode put back to no (was no)
-11:08:42.277 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:42.278 TestRunner: finished: badIgnoresPreferenceDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:55.502 TestRunner: started: badIgnoresPreferenceDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:55.512 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:01.773 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:34:01.775 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:34:01.777 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
+04:34:01.780 android bad-ignores-preference light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:01.781 android bad-ignores-preference light contrast 0.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:01.783 android bad-ignores-preference light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:34:01.784 android bad-ignores-preference light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:34:01.784 android bad-ignores-preference light contrast 0.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:01.786 android bad-ignores-preference light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:01.786 android bad-ignores-preference light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:03.934 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:34:03.936 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:34:03.937 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:34:03.938 android good-material light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:03.939 android good-material light contrast 0.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:03.941 android good-material light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:34:03.941 android good-material light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:34:03.942 android good-material light contrast 0.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:03.943 android good-material light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:03.943 android good-material light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:08.287 android bad-ignores-preference field Rect(16, 340 - 304, 396), top edge at 340; pieces in Rect(22, 328 - 298, 352): [Rect(33, 334 - 63, 344)]
+04:34:08.288 android bad-ignores-preference hint pieces in Rect(22, 353 - 298, 382): [Rect(33, 361 - 98, 376)]
+04:34:08.289 android bad-ignores-preference send pieces in Rect(36, 420 - 76, 452): [Rect(40, 430 - 71, 441)]
+04:34:08.290 android bad-ignores-preference light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:08.290 android bad-ignores-preference light contrast 1.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:08.291 android bad-ignores-preference light contrast 1.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:34:08.292 android bad-ignores-preference light contrast 1.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:34:08.292 android bad-ignores-preference light contrast 1.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:08.293 android bad-ignores-preference light contrast 1.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:08.293 android bad-ignores-preference light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:34:10.451 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:34:10.453 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:34:10.455 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:34:10.457 android good-material light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:10.458 android good-material light contrast 1.0 label: text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:10.458 android good-material light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:34:10.459 android good-material light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
+04:34:10.460 android good-material light contrast 1.0 field edge: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:34:10.460 android good-material light contrast 1.0 button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:34:10.460 android good-material light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid); field edge edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:34:10.461 android not judged (no solid stroke): bad-ignores-preference light body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:34:10.461 android not judged (no solid stroke): bad-ignores-preference light label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:34:10.461 android not judged (no solid stroke): bad-ignores-preference light hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:34:10.461 android not judged (no solid stroke): bad-ignores-preference light send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:34:10.473 android night mode put back to no (was no)
+04:34:10.654 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:10.655 TestRunner: finished: badIgnoresPreferenceDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## badNoContrastVariantDrawsTheSameColoursInDarkMode
-11:07:51.498 TestRunner: started: badNoContrastVariantDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:07:51.525 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:07:58.126 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
-11:07:58.131 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
-11:07:58.133 android bad-no-contrast-variant dark contrast 0.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:07:58.134 android bad-no-contrast-variant dark contrast 0.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
-11:07:58.135 android bad-no-contrast-variant dark contrast 0.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:07:58.136 android bad-no-contrast-variant dark contrast 0.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:08:00.262 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:08:00.267 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:08:00.269 android good-cupertino dark contrast 0.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:08:00.270 android good-cupertino dark contrast 0.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
-11:08:00.270 android good-cupertino dark contrast 0.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:08:00.270 android good-cupertino dark contrast 0.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:08:04.428 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
-11:08:04.434 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
-11:08:04.436 android bad-no-contrast-variant dark contrast 1.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:08:04.437 android bad-no-contrast-variant dark contrast 1.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
-11:08:04.438 android bad-no-contrast-variant dark contrast 1.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:08:04.438 android bad-no-contrast-variant dark contrast 1.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:08:06.573 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:08:06.576 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:08:06.578 android good-cupertino dark contrast 1.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:08:06.579 android good-cupertino dark contrast 1.0 placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
-11:08:06.580 android good-cupertino dark contrast 1.0 field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
-11:08:06.580 android good-cupertino dark contrast 1.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid); field edge edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
-11:08:06.580 android not judged (no solid stroke): bad-no-contrast-variant dark label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:08:06.580 android not judged (no solid stroke): bad-no-contrast-variant dark placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
-11:08:06.610 android night mode put back to no (was no)
-11:08:06.647 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:06.648 TestRunner: finished: badNoContrastVariantDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:19.705 TestRunner: started: badNoContrastVariantDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:19.716 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:33:25.940 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
+04:33:25.945 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
+04:33:25.947 android bad-no-contrast-variant dark contrast 0.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:25.949 android bad-no-contrast-variant dark contrast 0.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
+04:33:25.950 android bad-no-contrast-variant dark contrast 0.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:33:25.950 android bad-no-contrast-variant dark contrast 0.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:33:28.160 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:33:28.165 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:33:28.167 android good-cupertino dark contrast 0.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:28.168 android good-cupertino dark contrast 0.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
+04:33:28.169 android good-cupertino dark contrast 0.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:33:28.169 android good-cupertino dark contrast 0.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:33:32.492 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
+04:33:32.496 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
+04:33:32.498 android bad-no-contrast-variant dark contrast 1.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:32.499 android bad-no-contrast-variant dark contrast 1.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
+04:33:32.500 android bad-no-contrast-variant dark contrast 1.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:33:32.500 android bad-no-contrast-variant dark contrast 1.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:33:34.619 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:33:34.621 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:33:34.623 android good-cupertino dark contrast 1.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:34.624 android good-cupertino dark contrast 1.0 placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
+04:33:34.625 android good-cupertino dark contrast 1.0 field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+04:33:34.625 android good-cupertino dark contrast 1.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid); field edge edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+04:33:34.625 android not judged (no solid stroke): bad-no-contrast-variant dark label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:34.625 android not judged (no solid stroke): bad-no-contrast-variant dark placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
+04:33:34.661 android night mode put back to no (was no)
+04:33:34.917 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:33:34.917 TestRunner: finished: badNoContrastVariantDrawsTheSameColoursInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## badNoContrastVariantDrawsTheSameColoursInLightMode
-11:09:31.588 TestRunner: started: badNoContrastVariantDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:31.600 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:37.808 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
-11:09:37.809 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
-11:09:37.811 android bad-no-contrast-variant light contrast 0.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:37.812 android bad-no-contrast-variant light contrast 0.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
-11:09:37.813 android bad-no-contrast-variant light contrast 0.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:09:37.813 android bad-no-contrast-variant light contrast 0.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:09:39.924 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:09:39.925 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:09:39.926 android good-cupertino light contrast 0.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:39.927 android good-cupertino light contrast 0.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
-11:09:39.928 android good-cupertino light contrast 0.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:09:39.928 android good-cupertino light contrast 0.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:09:44.071 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
-11:09:44.071 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
-11:09:44.073 android bad-no-contrast-variant light contrast 1.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:44.074 android bad-no-contrast-variant light contrast 1.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
-11:09:44.074 android bad-no-contrast-variant light contrast 1.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:09:44.074 android bad-no-contrast-variant light contrast 1.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:09:46.208 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:09:46.209 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:09:46.213 android good-cupertino light contrast 1.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:46.214 android good-cupertino light contrast 1.0 placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
-11:09:46.214 android good-cupertino light contrast 1.0 field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
-11:09:46.214 android good-cupertino light contrast 1.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid); field edge edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
-11:09:46.215 android not judged (no solid stroke): bad-no-contrast-variant light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:46.215 android not judged (no solid stroke): bad-no-contrast-variant light placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
-11:09:46.230 android night mode put back to no (was no)
-11:09:46.254 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:46.254 TestRunner: finished: badNoContrastVariantDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:01.760 TestRunner: started: badNoContrastVariantDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:01.773 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:08.024 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
+04:35:08.025 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
+04:35:08.027 android bad-no-contrast-variant light contrast 0.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:35:08.028 android bad-no-contrast-variant light contrast 0.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
+04:35:08.028 android bad-no-contrast-variant light contrast 0.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:35:08.029 android bad-no-contrast-variant light contrast 0.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:35:10.143 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:35:10.144 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:35:10.146 android good-cupertino light contrast 0.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:35:10.147 android good-cupertino light contrast 0.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
+04:35:10.148 android good-cupertino light contrast 0.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:35:10.148 android good-cupertino light contrast 0.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:35:14.433 android bad-no-contrast-variant label pieces in Rect(16, 298 - 304, 327): [Rect(17, 308 - 51, 319)]
+04:35:14.435 android bad-no-contrast-variant placeholder pieces in Rect(19, 331 - 301, 361): [Rect(25, 340 - 87, 355)]
+04:35:14.437 android bad-no-contrast-variant light contrast 1.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:35:14.437 android bad-no-contrast-variant light contrast 1.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
+04:35:14.438 android bad-no-contrast-variant light contrast 1.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:35:14.438 android bad-no-contrast-variant light contrast 1.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:35:16.575 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:35:16.576 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:35:16.580 android good-cupertino light contrast 1.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:35:16.581 android good-cupertino light contrast 1.0 placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
+04:35:16.581 android good-cupertino light contrast 1.0 field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+04:35:16.581 android good-cupertino light contrast 1.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid); field edge edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+04:35:16.582 android not judged (no solid stroke): bad-no-contrast-variant light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:35:16.582 android not judged (no solid stroke): bad-no-contrast-variant light placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
+04:35:16.596 android night mode put back to no (was no)
+04:35:16.777 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:16.777 TestRunner: finished: badNoContrastVariantDrawsTheSameColoursInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## everyExampleHasItsNodesAtTheHighLevel
-11:10:20.561 TestRunner: started: everyExampleHasItsNodesAtTheHighLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:10:20.573 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:26.469 android tree good-material 1.0: field desc="" hint="Email" text="null"
-11:10:28.281 android tree good-cupertino 1.0: field desc="" hint="Email
-11:10:28.281 Required" text="null"
-11:10:30.111 android tree bad-ignores-preference 1.0: field desc="" hint="Email" text="null"
-11:10:31.930 android tree bad-hovered-error 1.0: field desc="" hint="Email
-11:10:31.930 Not valid, Not valid" text="null"
-11:10:33.766 android tree bad-no-contrast-variant 1.0: field desc="" hint="Email
-11:10:33.766 Required" text="null"
-11:10:33.787 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:33.787 TestRunner: finished: everyExampleHasItsNodesAtTheHighLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:51.900 TestRunner: started: everyExampleHasItsNodesAtTheHighLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:51.912 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:57.782 android tree good-material 1.0: field desc="" hint="Email" text="null"
+04:35:59.564 android tree good-cupertino 1.0: field desc="" hint="Email
+04:35:59.564 Required" text="null"
+04:36:01.374 android tree bad-ignores-preference 1.0: field desc="" hint="Email" text="null"
+04:36:03.151 android tree bad-hovered-error 1.0: field desc="" hint="Email
+04:36:03.151 Not valid, Not valid" text="null"
+04:36:04.922 android tree bad-no-contrast-variant 1.0: field desc="" hint="Email
+04:36:04.922 Required" text="null"
+04:36:05.101 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:36:05.102 TestRunner: finished: everyExampleHasItsNodesAtTheHighLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## everyExampleHasItsNodesAtTheStandardLevel
-11:10:07.216 TestRunner: started: everyExampleHasItsNodesAtTheStandardLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:10:07.231 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:13.105 android tree good-material 0.0: field desc="" hint="Email" text="null"
-11:10:14.898 android tree good-cupertino 0.0: field desc="" hint="Email
-11:10:14.898 Required" text="null"
-11:10:16.766 android tree bad-ignores-preference 0.0: field desc="" hint="Email" text="null"
-11:10:18.603 android tree bad-hovered-error 0.0: field desc="" hint="Email
-11:10:18.603 Not valid, Not valid" text="null"
-11:10:20.436 android tree bad-no-contrast-variant 0.0: field desc="" hint="Email
-11:10:20.436 Required" text="null"
-11:10:20.459 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:20.459 TestRunner: finished: everyExampleHasItsNodesAtTheStandardLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:38.549 TestRunner: started: everyExampleHasItsNodesAtTheStandardLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:38.573 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:44.471 android tree good-material 0.0: field desc="" hint="Email" text="null"
+04:35:46.268 android tree good-cupertino 0.0: field desc="" hint="Email
+04:35:46.268 Required" text="null"
+04:35:48.090 android tree bad-ignores-preference 0.0: field desc="" hint="Email" text="null"
+04:35:49.912 android tree bad-hovered-error 0.0: field desc="" hint="Email
+04:35:49.912 Not valid, Not valid" text="null"
+04:35:51.717 android tree bad-no-contrast-variant 0.0: field desc="" hint="Email
+04:35:51.717 Required" text="null"
+04:35:51.899 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:51.899 TestRunner: finished: everyExampleHasItsNodesAtTheStandardLevel(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodCupertinoAnswersTheContrastLevelInDarkMode
-11:09:46.305 TestRunner: started: goodCupertinoAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:46.330 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:52.553 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:09:52.554 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:09:52.555 android good-cupertino dark contrast 0.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:09:52.556 android good-cupertino dark contrast 0.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
-11:09:52.556 android good-cupertino dark contrast 0.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:09:52.556 android good-cupertino dark contrast 0.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
-11:09:56.219 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:09:56.219 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:09:56.223 android good-cupertino dark contrast 1.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:09:56.223 android good-cupertino dark contrast 1.0 placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
-11:09:56.224 android good-cupertino dark contrast 1.0 field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
-11:09:56.224 android good-cupertino dark contrast 1.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid); field edge edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
-11:09:56.224 android not judged (no solid stroke): good-cupertino dark label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:09:56.225 android not judged (no solid stroke): good-cupertino dark placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
-11:09:56.225 android not judged (no solid stroke): good-cupertino dark label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:09:56.225 android not judged (no solid stroke): good-cupertino dark placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
-11:09:56.262 android night mode put back to no (was no)
-11:09:56.297 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:56.298 TestRunner: finished: goodCupertinoAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:16.778 TestRunner: started: goodCupertinoAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:16.796 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:23.064 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:35:23.064 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:35:23.065 android good-cupertino dark contrast 0.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:35:23.066 android good-cupertino dark contrast 0.0 placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
+04:35:23.067 android good-cupertino dark contrast 0.0 field edge: edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:35:23.067 android good-cupertino dark contrast 0.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid); field edge edge #AEAEB2: 8.39:1 against #121318, 9.50:1 against #000000
+04:35:27.351 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:35:27.352 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:35:27.354 android good-cupertino dark contrast 1.0 label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:35:27.354 android good-cupertino dark contrast 1.0 placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
+04:35:27.355 android good-cupertino dark contrast 1.0 field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+04:35:27.355 android good-cupertino dark contrast 1.0: "label" text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid); "placeholder" text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid); field edge edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+04:35:27.355 android not judged (no solid stroke): good-cupertino dark label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:35:27.355 android not judged (no solid stroke): good-cupertino dark placeholder: text #AEAEB2, lowest 9.50:1 over #000000 (69 of 388 pixels the text colour, 0 solid)
+04:35:27.355 android not judged (no solid stroke): good-cupertino dark label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:35:27.355 android not judged (no solid stroke): good-cupertino dark placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
+04:35:27.379 android night mode put back to no (was no)
+04:35:27.655 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:27.655 TestRunner: finished: goodCupertinoAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodCupertinoAnswersTheContrastLevelInLightMode
-11:08:42.338 TestRunner: started: goodCupertinoAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:08:42.360 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:48.608 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:08:48.609 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:08:48.611 android good-cupertino light contrast 0.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:08:48.613 android good-cupertino light contrast 0.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
-11:08:48.614 android good-cupertino light contrast 0.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:08:48.614 android good-cupertino light contrast 0.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
-11:08:52.341 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:08:52.342 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:08:52.344 android good-cupertino light contrast 1.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:08:52.345 android good-cupertino light contrast 1.0 placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
-11:08:52.346 android good-cupertino light contrast 1.0 field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
-11:08:52.346 android good-cupertino light contrast 1.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid); field edge edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
-11:08:52.346 android not judged (no solid stroke): good-cupertino light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:08:52.346 android not judged (no solid stroke): good-cupertino light placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
-11:08:52.346 android not judged (no solid stroke): good-cupertino light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:08:52.346 android not judged (no solid stroke): good-cupertino light placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
-11:08:52.358 android night mode put back to no (was no)
-11:08:52.386 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:52.386 TestRunner: finished: goodCupertinoAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:10.660 TestRunner: started: goodCupertinoAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:10.683 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:16.937 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:34:16.938 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:34:16.940 android good-cupertino light contrast 0.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:34:16.941 android good-cupertino light contrast 0.0 placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
+04:34:16.941 android good-cupertino light contrast 0.0 field edge: edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:34:16.942 android good-cupertino light contrast 0.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid); field edge edge #6C6C70: 4.97:1 against #FBF8FF, 5.23:1 against #FFFFFF
+04:34:21.234 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:34:21.236 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:34:21.238 android good-cupertino light contrast 1.0 label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:34:21.239 android good-cupertino light contrast 1.0 placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
+04:34:21.239 android good-cupertino light contrast 1.0 field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+04:34:21.240 android good-cupertino light contrast 1.0: "label" text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid); "placeholder" text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid); field edge edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+04:34:21.240 android not judged (no solid stroke): good-cupertino light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:34:21.240 android not judged (no solid stroke): good-cupertino light placeholder: text #6C6C70, lowest 5.23:1 over #FFFFFF (69 of 378 pixels the text colour, 0 solid)
+04:34:21.240 android not judged (no solid stroke): good-cupertino light label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:34:21.240 android not judged (no solid stroke): good-cupertino light placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
+04:34:21.253 android night mode put back to no (was no)
+04:34:21.434 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:21.434 TestRunner: finished: goodCupertinoAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodCupertinoWithKeyboardFocusAtTheHighLevelInDarkMode
-11:08:06.805 TestRunner: started: goodCupertinoWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:08:06.820 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:14.255 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:08:14.255 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:08:15.577 android good-cupertino dark contrast 1.0 focused email label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:08:15.577 android not judged (no solid stroke): good-cupertino dark contrast 1.0 focused email label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
-11:08:15.580 android good-cupertino dark contrast 1.0 focused email placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
-11:08:15.580 android not judged (no solid stroke): good-cupertino dark contrast 1.0 focused email placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
-11:08:15.580 android good-cupertino dark contrast 1.0 focused field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
-11:08:15.607 android night mode put back to no (was no)
-11:08:15.657 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:16.477 TestRunner: finished: goodCupertinoWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:34.918 TestRunner: started: goodCupertinoWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:34.933 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:33:42.422 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:33:42.422 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:33:43.741 android good-cupertino dark contrast 1.0 focused email label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:43.742 android not judged (no solid stroke): good-cupertino dark contrast 1.0 focused email label: text #E4E1E9, lowest 14.35:1 over #121318 (32 of 198 pixels the text colour, 0 solid)
+04:33:43.743 android good-cupertino dark contrast 1.0 focused email placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
+04:33:43.743 android not judged (no solid stroke): good-cupertino dark contrast 1.0 focused email placeholder: text #EBEBF5, lowest 17.73:1 over #000000 (69 of 393 pixels the text colour, 0 solid)
+04:33:43.745 android good-cupertino dark contrast 1.0 focused field edge: edge #EBEBF5: 15.67:1 against #121318, 17.73:1 against #000000
+04:33:43.786 android night mode put back to no (was no)
+04:33:44.033 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:33:44.852 TestRunner: finished: goodCupertinoWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodCupertinoWithKeyboardFocusAtTheHighLevelInLightMode
-11:08:52.437 TestRunner: started: goodCupertinoWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:08:52.461 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:59.922 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
-11:08:59.923 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
-11:09:01.244 android good-cupertino light contrast 1.0 focused email label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:01.244 android not judged (no solid stroke): good-cupertino light contrast 1.0 focused email label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
-11:09:01.245 android good-cupertino light contrast 1.0 focused email placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
-11:09:01.245 android not judged (no solid stroke): good-cupertino light contrast 1.0 focused email placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
-11:09:01.246 android good-cupertino light contrast 1.0 focused field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
-11:09:01.261 android night mode put back to no (was no)
-11:09:01.290 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:02.113 TestRunner: finished: goodCupertinoWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:21.434 TestRunner: started: goodCupertinoWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:21.450 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:28.894 android good-cupertino label pieces in Rect(16, 242 - 304, 271): [Rect(17, 252 - 51, 263)]
+04:34:28.895 android good-cupertino placeholder pieces in Rect(19, 275 - 301, 305): [Rect(25, 284 - 87, 299)]
+04:34:30.217 android good-cupertino light contrast 1.0 focused email label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:34:30.217 android not judged (no solid stroke): good-cupertino light contrast 1.0 focused email label: text #1B1B21, lowest 16.30:1 over #FBF8FF (32 of 198 pixels the text colour, 0 solid)
+04:34:30.218 android good-cupertino light contrast 1.0 focused email placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
+04:34:30.218 android not judged (no solid stroke): good-cupertino light contrast 1.0 focused email placeholder: text #3C3C43, lowest 10.94:1 over #FFFFFF (69 of 388 pixels the text colour, 0 solid)
+04:34:30.220 android good-cupertino light contrast 1.0 focused field edge: edge #3C3C43: 10.41:1 against #FBF8FF, 10.94:1 against #FFFFFF
+04:34:30.233 android night mode put back to no (was no)
+04:34:30.414 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:31.236 TestRunner: finished: goodCupertinoWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodMaterialAnswersTheContrastLevelInDarkMode
-11:09:56.449 TestRunner: started: goodMaterialAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:56.460 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:02.766 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:10:02.768 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:10:02.769 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:10:02.770 android good-material dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:02.771 android good-material dark contrast 0.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:02.771 android good-material dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:10:02.772 android good-material dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:02.772 android good-material dark contrast 0.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:02.773 android good-material dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:02.773 android good-material dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
-11:10:06.994 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:10:06.995 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:10:06.998 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:10:06.999 android good-material dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:07.000 android good-material dark contrast 1.0 label: text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:07.000 android good-material dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:10:07.001 android good-material dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:07.001 android good-material dark contrast 1.0 field edge: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:10:07.002 android good-material dark contrast 1.0 button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:10:07.002 android good-material dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid); "send" text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
-11:10:07.002 android not judged (no solid stroke): good-material dark body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark label: text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:10:07.002 android not judged (no solid stroke): good-material dark send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
-11:10:07.028 android night mode put back to no (was no)
-11:10:07.064 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:07.064 TestRunner: finished: goodMaterialAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:27.656 TestRunner: started: goodMaterialAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:35:27.684 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:33.937 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:35:33.938 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:35:33.939 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:35:33.940 android good-material dark contrast 0.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:35:33.941 android good-material dark contrast 0.0 label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:35:33.941 android good-material dark contrast 0.0 hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:35:33.942 android good-material dark contrast 0.0 send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:35:33.942 android good-material dark contrast 0.0 field edge: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:35:33.943 android good-material dark contrast 0.0 button outline: edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:35:33.943 android good-material dark contrast 0.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid); "send" text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318; button outline edge #90909A: 5.87:1 against #121318, 5.87:1 against #121318
+04:35:38.241 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:35:38.243 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:35:38.245 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:35:38.246 android good-material dark contrast 1.0 body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:35:38.247 android good-material dark contrast 1.0 label: text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:35:38.248 android good-material dark contrast 1.0 hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:35:38.249 android good-material dark contrast 1.0 send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:35:38.250 android good-material dark contrast 1.0 field edge: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:35:38.251 android good-material dark contrast 1.0 button outline: edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:35:38.251 android good-material dark contrast 1.0: "body" text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid); "label" text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid); "hint" text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid); "send" text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid); field edge edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318; button outline edge #F0EFFA: 16.28:1 against #121318, 16.28:1 against #121318
+04:35:38.251 android not judged (no solid stroke): good-material dark body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark label: text #C7C5D0, lowest 10.89:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark hint: text #C7C5D0, lowest 10.89:1 over #121318 (75 of 378 pixels the text colour, 0 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark send: text #BAC3FF, lowest 10.90:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark body: text #E4E1E9, lowest 14.35:1 over #121318 (96 of 786 pixels the text colour, 1 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark label: text #FFFFFF, lowest 18.55:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:35:38.251 android not judged (no solid stroke): good-material dark send: text #EFEEFF, lowest 16.20:1 over #121318 (48 of 194 pixels the text colour, 0 solid)
+04:35:38.281 android night mode put back to no (was no)
+04:35:38.548 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:38.548 TestRunner: finished: goodMaterialAnswersTheContrastLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodMaterialAnswersTheContrastLevelInLightMode
-11:10:49.062 TestRunner: started: goodMaterialAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:10:49.079 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:55.352 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:10:55.354 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:10:55.356 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:10:55.357 android good-material light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:10:55.358 android good-material light contrast 0.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:10:55.359 android good-material light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:10:55.360 android good-material light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:10:55.361 android good-material light contrast 0.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:10:55.361 android good-material light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:10:55.362 android good-material light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
-11:10:59.030 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:10:59.032 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:10:59.033 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:10:59.035 android good-material light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:10:59.036 android good-material light contrast 1.0 label: text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:10:59.036 android good-material light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:10:59.038 android good-material light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
-11:10:59.039 android good-material light contrast 1.0 field edge: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:10:59.039 android good-material light contrast 1.0 button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:10:59.040 android good-material light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid); field edge edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
-11:10:59.040 android not judged (no solid stroke): good-material light body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light label: text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:10:59.040 android not judged (no solid stroke): good-material light send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
-11:10:59.054 android night mode put back to no (was no)
-11:10:59.075 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:10:59.076 TestRunner: finished: goodMaterialAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:36:20.273 TestRunner: started: goodMaterialAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:36:20.289 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:36:26.590 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:36:26.592 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:36:26.593 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:36:26.595 android good-material light contrast 0.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:36:26.595 android good-material light contrast 0.0 label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:36:26.596 android good-material light contrast 0.0 hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:36:26.597 android good-material light contrast 0.0 send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:36:26.598 android good-material light contrast 0.0 field edge: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:36:26.599 android good-material light contrast 0.0 button outline: edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:36:26.599 android good-material light contrast 0.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid); "send" text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid); field edge edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF; button outline edge #767680: 4.27:1 against #FBF8FF, 4.27:1 against #FBF8FF
+04:36:30.901 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:36:30.902 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:36:30.904 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:36:30.906 android good-material light contrast 1.0 body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:36:30.907 android good-material light contrast 1.0 label: text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:36:30.908 android good-material light contrast 1.0 hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:36:30.910 android good-material light contrast 1.0 send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
+04:36:30.911 android good-material light contrast 1.0 field edge: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:36:30.912 android good-material light contrast 1.0 button outline: edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:36:30.912 android good-material light contrast 1.0: "body" text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid); "label" text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid); "hint" text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid); "send" text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid); field edge edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF; button outline edge #2B2C34: 13.20:1 against #FBF8FF, 13.20:1 against #FBF8FF
+04:36:30.912 android not judged (no solid stroke): good-material light body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light label: text #46464F, lowest 8.88:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light hint: text #46464F, lowest 8.88:1 over #FBF8FF (75 of 378 pixels the text colour, 0 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light send: text #515B92, lowest 6.12:1 over #FBF8FF (48 of 191 pixels the text colour, 0 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light body: text #1B1B21, lowest 16.30:1 over #FBF8FF (96 of 797 pixels the text colour, 1 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light label: text #000000, lowest 19.97:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:36:30.912 android not judged (no solid stroke): good-material light send: text #1E275C, lowest 13.32:1 over #FBF8FF (48 of 193 pixels the text colour, 0 solid)
+04:36:30.928 android night mode put back to no (was no)
+04:36:31.109 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:36:31.109 TestRunner: finished: goodMaterialAnswersTheContrastLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodMaterialWithKeyboardFocusAtTheHighLevelInDarkMode
-11:09:20.863 TestRunner: started: goodMaterialWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:20.873 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:28.384 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:09:28.386 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:09:28.387 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:09:29.717 android good-material dark contrast 1.0 focused email label: text #EFEEFF, lowest 16.20:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:29.717 android not judged (no solid stroke): good-material dark contrast 1.0 focused email label: text #EFEEFF, lowest 16.20:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
-11:09:29.719 android good-material dark contrast 1.0 focused email hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:09:29.719 android not judged (no solid stroke): good-material dark contrast 1.0 focused email hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
-11:09:29.720 android good-material dark contrast 1.0 focused field edge: edge #EFEEFF: 16.20:1 against #121318, 16.20:1 against #121318
-11:09:30.547 android good-material dark contrast 1.0 focused send send: text #EFEEFF, lowest 12.61:1 over #292930 (48 of 192 pixels the text colour, 0 solid)
-11:09:30.547 android not judged (no solid stroke): good-material dark contrast 1.0 focused send send: text #EFEEFF, lowest 12.61:1 over #292930 (48 of 192 pixels the text colour, 0 solid)
-11:09:30.582 android night mode put back to no (was no)
-11:09:30.620 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:09:31.435 TestRunner: finished: goodMaterialWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:50.893 TestRunner: started: goodMaterialWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:50.908 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:34:58.484 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:34:58.486 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:34:58.488 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:34:59.818 android good-material dark contrast 1.0 focused email label: text #EFEEFF, lowest 16.20:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:59.820 android not judged (no solid stroke): good-material dark contrast 1.0 focused email label: text #EFEEFF, lowest 16.20:1 over #121318 (16 of 143 pixels the text colour, 0 solid)
+04:34:59.821 android good-material dark contrast 1.0 focused email hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:34:59.822 android not judged (no solid stroke): good-material dark contrast 1.0 focused email hint: text #FFFFFF, lowest 18.55:1 over #121318 (75 of 401 pixels the text colour, 0 solid)
+04:34:59.823 android good-material dark contrast 1.0 focused field edge: edge #EFEEFF: 16.20:1 against #121318, 16.20:1 against #121318
+04:35:00.648 android good-material dark contrast 1.0 focused send send: text #EFEEFF, lowest 12.61:1 over #292930 (48 of 192 pixels the text colour, 0 solid)
+04:35:00.648 android not judged (no solid stroke): good-material dark contrast 1.0 focused send send: text #EFEEFF, lowest 12.61:1 over #292930 (48 of 192 pixels the text colour, 0 solid)
+04:35:00.670 android night mode put back to no (was no)
+04:35:00.935 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:35:01.759 TestRunner: finished: goodMaterialWithKeyboardFocusAtTheHighLevelInDarkMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## goodMaterialWithKeyboardFocusAtTheHighLevelInLightMode
-11:08:16.629 TestRunner: started: goodMaterialWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:08:16.644 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:24.134 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
-11:08:24.136 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
-11:08:24.137 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
-11:08:25.456 android good-material light contrast 1.0 focused email label: text #1E275C, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:25.457 android not judged (no solid stroke): good-material light contrast 1.0 focused email label: text #1E275C, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
-11:08:25.458 android good-material light contrast 1.0 focused email hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:08:25.458 android not judged (no solid stroke): good-material light contrast 1.0 focused email hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
-11:08:25.459 android good-material light contrast 1.0 focused field edge: edge #1E275C: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF
-11:08:26.284 android good-material light contrast 1.0 focused send send: text #1E275C, lowest 11.01:1 over #E4E3EE (48 of 192 pixels the text colour, 0 solid)
-11:08:26.284 android not judged (no solid stroke): good-material light contrast 1.0 focused send send: text #1E275C, lowest 11.01:1 over #E4E3EE (48 of 192 pixels the text colour, 0 solid)
-11:08:26.300 android night mode put back to no (was no)
-11:08:26.325 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
-11:08:27.145 TestRunner: finished: goodMaterialWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:44.853 TestRunner: started: goodMaterialWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:44.864 android settings before the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:33:52.348 android good-material field Rect(16, 284 - 304, 340), top edge at 284; pieces in Rect(22, 272 - 298, 296): [Rect(33, 278 - 63, 288)]
+04:33:52.350 android good-material hint pieces in Rect(22, 297 - 298, 326): [Rect(33, 305 - 98, 320)]
+04:33:52.352 android good-material send pieces in Rect(36, 364 - 76, 396): [Rect(40, 374 - 71, 385)]
+04:33:53.671 android good-material light contrast 1.0 focused email label: text #1E275C, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:33:53.671 android not judged (no solid stroke): good-material light contrast 1.0 focused email label: text #1E275C, lowest 13.32:1 over #FBF8FF (16 of 143 pixels the text colour, 0 solid)
+04:33:53.673 android good-material light contrast 1.0 focused email hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:33:53.673 android not judged (no solid stroke): good-material light contrast 1.0 focused email hint: text #000000, lowest 19.97:1 over #FBF8FF (75 of 402 pixels the text colour, 0 solid)
+04:33:53.673 android good-material light contrast 1.0 focused field edge: edge #1E275C: 13.32:1 against #FBF8FF, 13.32:1 against #FBF8FF
+04:33:54.487 android good-material light contrast 1.0 focused send send: text #1E275C, lowest 11.01:1 over #E4E3EE (48 of 192 pixels the text colour, 0 solid)
+04:33:54.487 android not judged (no solid stroke): good-material light contrast 1.0 focused send send: text #1E275C, lowest 11.01:1 over #E4E3EE (48 of 192 pixels the text colour, 0 solid)
+04:33:54.498 android night mode put back to no (was no)
+04:33:54.680 android settings after the test: {contrast_level=null, high_text_contrast_enabled=null}
+04:33:55.501 TestRunner: finished: goodMaterialWithKeyboardFocusAtTheHighLevelInLightMode(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## talkBackWalk
-11:10:59.128 TestRunner: started: talkBackWalk(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:10:59.135 TestRunner: finished: talkBackWalk(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:36:31.110 TestRunner: started: talkBackWalk(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:36:31.112 TestRunner: finished: talkBackWalk(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+## theClosedAppWitnessSeesAnOpenExampleAndNoneAfterClosing
+04:33:17.394 TestRunner: started: theClosedAppWitnessSeesAnOpenExampleAndNoneAfterClosing(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:33:19.703 TestRunner: finished: theClosedAppWitnessSeesAnOpenExampleAndNoneAfterClosing(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## theDrawnFrameWitnessRefusesAnUndrawnScreen
-11:09:02.216 TestRunner: started: theDrawnFrameWitnessRefusesAnUndrawnScreen(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:02.218 TestRunner: finished: theDrawnFrameWitnessRefusesAnUndrawnScreen(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:31.238 TestRunner: started: theDrawnFrameWitnessRefusesAnUndrawnScreen(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:31.239 TestRunner: finished: theDrawnFrameWitnessRefusesAnUndrawnScreen(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## theMeasureGivesWcagsRatiosForKnownPairs
-11:09:02.219 TestRunner: started: theMeasureGivesWcagsRatiosForKnownPairs(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:09:02.220 TestRunner: finished: theMeasureGivesWcagsRatiosForKnownPairs(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:31.240 TestRunner: started: theMeasureGivesWcagsRatiosForKnownPairs(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:31.241 TestRunner: finished: theMeasureGivesWcagsRatiosForKnownPairs(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
 ## thePixelAccessorRefusesAPixelOutsideTheCapture
-11:08:42.330 TestRunner: started: thePixelAccessorRefusesAPixelOutsideTheCapture(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
-11:08:42.332 TestRunner: finished: thePixelAccessorRefusesAPixelOutsideTheCapture(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:10.658 TestRunner: started: thePixelAccessorRefusesAPixelOutsideTheCapture(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)
+04:34:10.659 TestRunner: finished: thePixelAccessorRefusesAPixelOutsideTheCapture(dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest)

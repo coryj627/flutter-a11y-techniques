@@ -370,14 +370,19 @@ const before = new WeakMap();
  */
 async function openIn(page, slug, mode, forced = 'none', { contrast = 'no-preference' } = {}) {
   if (!before.has(page)) before.set(page, { ...(await mediaOf(page)), opened: false });
+  // Held here, not looked up again: a test that runs out of time has its
+  // afterEach (restore) run while its body is still awaiting, and restore
+  // takes the page's entry out of the map. A later look-up threw a
+  // TypeError on CI (run 47498989319) after the timeout, which named the
+  // wrong cause; the timeout fails the test either way.
+  const was = before.get(page);
   await page.emulateMedia({ colorScheme: mode, forcedColors: forced, contrast });
   await open(page, WITNESS_SLUG);
-  before.get(page).opened = true;
+  was.opened = true;
   const want = forced === 'active' ? 'on' : 'off';
   await expect.poll(async () => (await readWitness(page, byId(page, WITNESS_FIELD), mode)).state, { message: `the request for more contrast is drawn ${want}` })
     .toBe(want);
   await open(page, slug);
-  before.get(page).opened = true;
   await park(page);
   const m = await mediaOf(page);
   expect(m.scheme, `the colour scheme media query matches ${mode}`).toBe(mode);
@@ -563,6 +568,17 @@ const changedBy = (a, b) => {
 };
 
 // --- Tests --------------------------------------------------------------
+
+// Every test's time budget, 90 s, sized from measurement. On CI's Linux
+// runner, which runs the whole web suite (V01's included) on two workers,
+// V02's tests took up to 2.95 times their time on this Mac (run
+// 47498989319), and V01's states three to four times (V01's spec). The
+// slowest V02 test here takes 13.9 s (good-material's button focused,
+// hovered and held; the held gate's controls 12.5 s, the tree's roles
+// 11.7 s), so 4 times that is 56 s. Four variants of one test that took
+// 24.4 s here ran out of Playwright's default 30 s there; that test is now
+// one a control (below).
+test.describe.configure({ timeout: 90_000 });
 
 test.describe('the measure', () => {
   test('the contrast ratio is WCAG\'s, on known pairs', () => {
@@ -803,12 +819,19 @@ for (const mode of MODES) {
     // pixel while held and back on release. Each text 7:1 or more
     // with them and 4.5:1 or more without; the focused field's edge 3:1 or
     // more. good-cupertino's placeholder with the field focused.
+    //
+    // One test a control. As one test for both controls it took 24.4 s on
+    // this Mac and ran out of Playwright's default 30 s in all four
+    // variants on CI (run 47498989319). Split, the field takes 9.0 s and
+    // the button 13.9 s here (light and dark, with and without forced
+    // colours, 2026-12-05), within the file's budget (above) at CI's
+    // slowest ratio and more.
     for (const forced of ['none', 'active']) {
       const min = forced === 'active' ? 7 : 4.5;
-      test(`good-material: each control's text focused, hovered, and held (forced colours ${forced})`, async ({ page }) => {
-        await openIn(page, 'good-material', mode, forced);
-        const { regions } = await regionsOf(page, 'good-material');
-        for (const [id, texts] of [['email', ['label', 'hint']], ['send', ['send']]]) {
+      for (const [id, texts] of [['email', ['label', 'hint']], ['send', ['send']]]) {
+        test(`good-material ${id}: ${id === 'send' ? 'its text focused, hovered, and held' : 'its texts focused and hovered'} (forced colours ${forced})`, async ({ page }) => {
+          await openIn(page, 'good-material', mode, forced);
+          const { regions } = await regionsOf(page, 'good-material');
           const c = control(page, 'good-material', id);
           const r = await rectOf(c);
           // Focused: DOM focus on the control, and its outline drawn
@@ -882,10 +905,8 @@ for (const mode of MODES) {
             await g.expectReleased();
           }
           await park(page);
-          await page.goto('about:blank');
-          await openIn(page, 'good-material', mode, forced);
-        }
-      });
+        });
+      }
 
       test(`good-cupertino: the placeholder with the field focused (forced colours ${forced})`, async ({ page }) => {
         await openIn(page, 'good-cupertino', mode, forced);

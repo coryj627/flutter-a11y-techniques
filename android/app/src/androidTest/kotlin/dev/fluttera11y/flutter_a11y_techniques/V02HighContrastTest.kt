@@ -47,12 +47,15 @@ package dev.fluttera11y.flutter_a11y_techniques
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.ParcelFileDescriptor
+import android.app.Activity
 import android.app.UiAutomation
 import android.util.Log
 import android.view.InputDevice
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import kotlin.math.roundToInt
 import org.junit.After
@@ -441,12 +444,55 @@ class V02HighContrastTest : TechniqueTest("V02") {
     /** The contrast level now, "0.0" when it is not set. */
     private fun contrast(): String = secure("contrast_level").let { if (it == "null") "0.0" else it }
 
+    /** The app's activities that are not yet destroyed (read on the main thread). */
+    private fun liveActivities(): List<Activity> {
+        var live = emptyList<Activity>()
+        inst.runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            live = Stage.values().filter { it != Stage.DESTROYED }.flatMap { monitor.getActivitiesInStage(it) }
+        }
+        return live
+    }
+
     /**
-     * Sets the contrast level to [level] and waits until it reads so; then
-     * waits 2 s, past the new start the change gives an app that is
-     * running (FL-504), so that the example is opened after it.
+     * Closes the app before the contrast level is changed: finishes each of
+     * its activities and waits until the lifecycle monitor has none left
+     * that is not destroyed (the witness), failing with what is left.
+     *
+     * A change of the level gives a running activity a new start (FL-504).
+     * On CI's emulator that new activity was still drawing its first frame
+     * when the next example's start, or the end of the test, took it down,
+     * and the emulator logged "bad color buffer handle" each time; after
+     * it, screenshots of the app read #000000 across the page for 15 s and
+     * more, in three tests running (about 70 s) in run 47498989319, and in
+     * three earlier runs on this branch, where V12, V13 and V14 failed
+     * after V02 (runs 47385602775 and 47349612444). No other class's batch
+     * logged the error. With no activity running at the change there is no
+     * new start to take down.
+     */
+    private fun closeApp() {
+        inst.runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            Stage.values().filter { it != Stage.DESTROYED }
+                .flatMap { monitor.getActivitiesInStage(it) }
+                .forEach { it.finish() }
+        }
+        waitFor("every activity of the app destroyed before the contrast level changes", 10_000) {
+            val live = liveActivities()
+            if (live.isNotEmpty()) throw AssertionError("still live: $live")
+            true
+        }
+    }
+
+    /**
+     * Sets the contrast level to [level], with the app closed first
+     * (closeApp), and waits until it reads so; then still waits 2 s, the
+     * wait kept from before the app was closed first, past the new start
+     * the change gives an app that is running (FL-504): the app's process,
+     * which the test shares, takes the change too.
      */
     private fun setContrast(level: String) {
+        closeApp()
         shell("settings put secure contrast_level $level")
         // A device on which the level cannot be set (before Android 14 it
         // does not exist) skips the test, with the reason: nothing is
@@ -491,15 +537,26 @@ class V02HighContrastTest : TechniqueTest("V02") {
             failure = t
             throw t
         } finally {
+            // The app is closed before the level is put back, as before any
+            // change of it (closeApp). The settings are put back either way;
+            // a failure to close the app, or to put them back, fails a test
+            // that passed and is added to the failure of one that did not.
+            val problems = mutableListOf<AssertionError>()
+            try { closeApp() } catch (e: AssertionError) { problems += e }
             for ((k, v) in saved) {
                 if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
             }
             val after = saved.keys.associateWith { secure(it) }
             Log.i(TAG, "android settings after the test: $after")
-            if (after != saved) {
-                val e = AssertionError("settings not put back: before $saved, after $after")
+            if (after != saved) problems += AssertionError("settings not put back: before $saved, after $after")
+            if (problems.isNotEmpty()) {
                 val f = failure
-                if (f == null) throw e else f.addSuppressed(e)
+                if (f == null) {
+                    val first = problems.first()
+                    problems.drop(1).forEach { first.addSuppressed(it) }
+                    throw first
+                }
+                problems.forEach { f.addSuppressed(it) }
             }
         }
     }
@@ -1062,6 +1119,19 @@ class V02HighContrastTest : TechniqueTest("V02") {
             assertEquals("${hex(c)} accepted as the ${mode(dark)} page", c, page(filled(c), near, dark))
             assertTrue("${hex(c)} refused as the ${mode(!dark)} page", refused(c, !dark))
         }
+    }
+
+    /**
+     * closeApp's witness, the lifecycle monitor's list, sees an example
+     * that is open, and none once closeApp has returned. Nothing is
+     * changed on the device.
+     */
+    @Test
+    fun theClosedAppWitnessSeesAnOpenExampleAndNoneAfterClosing() {
+        open("good-material")
+        assertTrue("an open example is a live activity", liveActivities().isNotEmpty())
+        closeApp()
+        assertEquals("no live activity after closeApp", emptyList<Activity>(), liveActivities())
     }
 
     /**
