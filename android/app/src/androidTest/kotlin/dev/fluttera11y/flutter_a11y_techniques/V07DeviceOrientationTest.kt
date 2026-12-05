@@ -90,6 +90,100 @@ private fun v07ThrowAfterCleanup(failure: Throwable?, cleanup: List<Throwable>) 
     throw first
 }
 
+/**
+ * What V07's clean-up does to the device: the home key, a shell command, a
+ * wait for a condition, and a pause. The test passes the real device; the
+ * clean-up's control passes a made-up one that fails where it is told to.
+ */
+private interface V07Device {
+    fun home()
+    fun shell(command: String): String
+    fun waitFor(what: String, ok: () -> Boolean)
+    fun sleep(millis: Long)
+}
+
+/** The size and density overrides and the rotation settings read before a test; null where none. */
+private data class V07Found(val size: String?, val density: String?, val auto: String?, val user: String?)
+
+/**
+ * Puts back what was [found], one operation at a time, each its own step
+ * of [v07Cleanup], so each is tried whatever the others did: the home key;
+ * the size; the density; the size and the density read back; a pause, as
+ * a change of size or density can write the window manager's rotation over
+ * settings put just before it; auto-rotate; the user rotation; and each
+ * read back and still so two seconds later. Returns every failure, in
+ * order.
+ */
+private fun v07PutBack(d: V07Device, found: V07Found): List<Throwable> {
+    fun override(what: String): String? =
+        d.shell("wm $what").lines().firstOrNull { it.startsWith("Override") }?.substringAfter(":")?.trim()
+    fun setting(name: String): String? = d.shell("settings get system $name").takeUnless { it == "null" }
+    fun put(name: String, value: String?) {
+        d.shell(if (value == null) "settings delete system $name" else "settings put system $name $value")
+    }
+    fun held(name: String, value: String?) {
+        d.waitFor("$name $value, and still two seconds later") {
+            if (setting(name) != value) return@waitFor false
+            d.sleep(2_000)
+            setting(name) == value
+        }
+    }
+    return v07Cleanup(
+        "the home screen" to { d.home() },
+        "the size put back" to { d.shell(if (found.size == null) "wm size reset" else "wm size ${found.size}") },
+        "the density put back" to { d.shell(if (found.density == null) "wm density reset" else "wm density ${found.density}") },
+        "the size read back" to { d.waitFor("the size override ${found.size}") { override("size") == found.size } },
+        "the density read back" to { d.waitFor("the density override ${found.density}") { override("density") == found.density } },
+        "the pause after the size and density" to { d.sleep(2_000) },
+        "auto-rotate put back" to { put("accelerometer_rotation", found.auto) },
+        "the user rotation put back" to { put("user_rotation", found.user) },
+        "auto-rotate read back" to { held("accelerometer_rotation", found.auto) },
+        "the user rotation read back" to { held("user_rotation", found.user) },
+    )
+}
+
+/**
+ * A made-up device for the clean-up's control: `wm` and the system
+ * settings kept in a map, every call recorded in order, and [failOn] (the
+ * home key, or one exact shell command) throwing each time it is called.
+ * A wait is tried once.
+ */
+private class V07FakeDevice(private val failOn: String?) : V07Device {
+    val calls = mutableListOf<String>()
+    val state = mutableMapOf(
+        "size" to "320x640", "density" to "160", "accelerometer_rotation" to "0", "user_rotation" to "1",
+    )
+
+    override fun home() {
+        calls.add("home")
+        if (failOn == "home") throw AssertionError("the home key failed")
+    }
+
+    override fun shell(command: String): String {
+        calls.add(command)
+        if (command == failOn) throw AssertionError("$command failed")
+        val w = command.split(" ")
+        return when {
+            w[0] == "wm" && w.size == 3 && w[2] == "reset" -> { state.remove(w[1]); "" }
+            w[0] == "wm" && w.size == 3 -> { state[w[1]] = w[2]; "" }
+            w[0] == "wm" && w.size == 2 -> "Physical ${w[1]}: 0" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: "")
+            command.startsWith("settings put system ") -> { state[w[3]] = w[4]; "" }
+            command.startsWith("settings delete system ") -> { state.remove(w[3]); "" }
+            command.startsWith("settings get system ") -> state[w[3]] ?: "null"
+            else -> throw AssertionError("unexpected command $command")
+        }
+    }
+
+    override fun waitFor(what: String, ok: () -> Boolean) {
+        calls.add("wait: $what")
+        if (!ok()) throw AssertionError("timed out waiting for $what")
+    }
+
+    override fun sleep(millis: Long) {
+        calls.add("sleep $millis")
+    }
+}
+
 @RunWith(AndroidJUnit4::class)
 class V07DeviceOrientationTest : TechniqueTest("V07") {
 
@@ -129,6 +223,14 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             Thread.sleep(200)
         }
         throw AssertionError("timed out waiting for $what" + (miss?.let { ": $it" } ?: ""))
+    }
+
+    /** The real device, for [v07PutBack]. */
+    private val realDevice = object : V07Device {
+        override fun home() { device.pressHome() }
+        override fun shell(command: String): String = this@V07DeviceOrientationTest.shell(command)
+        override fun waitFor(what: String, ok: () -> Boolean) = this@V07DeviceOrientationTest.waitFor(what) { ok() }
+        override fun sleep(millis: Long) = Thread.sleep(millis)
     }
 
     /**
@@ -179,27 +281,16 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             failure = t
             throw t
         } finally {
-            // Each step is tried whatever the steps before it did (v07Cleanup):
-            // a size or density that will not go back must not leave the
-            // shared emulator with auto-rotate off. Every failure is kept;
-            // the test's own stays first (v07ThrowAfterCleanup).
-            val cleanup = v07Cleanup(
-                "the home screen" to { device.pressHome() },
-                "the size and density put back" to {
-                    if (size0 == null) shell("wm size reset") else shell("wm size $size0")
-                    if (density0 == null) shell("wm density reset") else shell("wm density $density0")
-                    waitFor("the overrides put back") { override("size") == size0 && override("density") == density0 }
-                    Thread.sleep(2_000)
-                },
-                "the rotation settings put back" to { putRotationSettings(auto0, user0) },
-                "everything read back" to {
-                    waitFor("the screen and the rotation put back") {
-                        override("size") == size0 && override("density") == density0 &&
-                            setting("accelerometer_rotation") == auto0 && setting("user_rotation") == user0
-                    }
-                },
-            )
-            Log.i(V07_TAG, "android put back: size override ${override("size")}, density override ${override("density")}, accelerometer_rotation ${setting("accelerometer_rotation")}, user_rotation ${setting("user_rotation")} (were $size0, $density0, $auto0, $user0); clean-up failures ${cleanup.map { it.message }}")
+            // Each restore and each read back is its own step (v07PutBack):
+            // one that fails does not stop the others, so a size that will
+            // not go back cannot leave the shared emulator with auto-rotate
+            // off. Every failure is kept; the test's own stays first
+            // (v07ThrowAfterCleanup).
+            val cleanup = v07PutBack(realDevice, V07Found(size0, density0, auto0, user0))
+            val now = runCatching {
+                "size override ${override("size")}, density override ${override("density")}, accelerometer_rotation ${setting("accelerometer_rotation")}, user_rotation ${setting("user_rotation")}"
+            }.getOrElse { "not read: ${it.message}" }
+            Log.i(V07_TAG, "android put back: $now (were $size0, $density0, $auto0, $user0); clean-up failures ${cleanup.map { it.message }}")
             v07ThrowAfterCleanup(failure, cleanup)
         }
     }
@@ -484,34 +575,61 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     }
 
     /**
-     * The clean-up's control, with failures injected and no device touched:
-     * the size and density step times out, and the rotation step after it
-     * still runs; every failure is kept, named; the test's own failure
-     * stays the one thrown, with the clean-up's added to it; with no test
-     * failure, the first clean-up failure is thrown with the rest added.
+     * The clean-up's control: the real orchestration ([v07PutBack]) on a
+     * made-up device ([V07FakeDevice]), with no device touched. With
+     * nothing failing, every restore runs in order, every read back holds,
+     * and the device is as found. Then each operation fails in turn (the
+     * home key, the size, the density, auto-rotate and the user rotation,
+     * and each read): every other restore still runs, in the same order;
+     * the failure is kept, named by its step; and a restore that failed is
+     * also caught by its read back. Last, how the failures are thrown: the
+     * test's own stays the one thrown, with the clean-up's added; with none,
+     * the first clean-up failure, with the rest added.
      */
     @Test
-    fun theCleanUpRunsEveryStepWhateverFailsBeforeIt() {
-        val ran = mutableListOf<String>()
-        val failures = v07Cleanup(
-            "the size and density put back" to {
-                ran.add("size and density")
-                throw AssertionError("timed out waiting for the overrides put back")
-            },
-            "the rotation settings put back" to { ran.add("rotation") },
-            "everything read back" to {
-                ran.add("read back")
-                throw AssertionError("timed out waiting for the screen and the rotation put back")
-            },
+    fun theCleanUpTriesEveryRestoreWhateverFailsBeforeIt() {
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val restores = listOf(
+            "home", "wm size reset", "wm density reset",
+            "settings put system accelerometer_rotation 1", "settings put system user_rotation 0",
         )
-        assertEquals("every step ran", listOf("size and density", "rotation", "read back"), ran)
+        fun restoresIn(calls: List<String>) = calls.filter { it in restores }
+
+        val clean = V07FakeDevice(failOn = null)
+        assertEquals("nothing failing: no failure", emptyList<String?>(), v07PutBack(clean, found).map { it.message })
+        assertEquals("nothing failing: every restore, in order", restores, restoresIn(clean.calls))
         assertEquals(
-            listOf(
-                "the size and density put back: timed out waiting for the overrides put back",
-                "everything read back: timed out waiting for the screen and the rotation put back",
-            ),
-            failures.map { it.message },
+            "nothing failing: the device as found",
+            mapOf("accelerometer_rotation" to "1", "user_rotation" to "0"), clean.state.toMap(),
         )
+
+        // Each operation failing in turn: its step, and the read back that
+        // then finds the value not put back, if any.
+        val cases = listOf(
+            "home" to listOf("the home screen"),
+            "wm size reset" to listOf("the size put back", "the size read back"),
+            "wm density reset" to listOf("the density put back", "the density read back"),
+            "settings put system accelerometer_rotation 1" to listOf("auto-rotate put back", "auto-rotate read back"),
+            "settings put system user_rotation 0" to listOf("the user rotation put back", "the user rotation read back"),
+            "wm size" to listOf("the size read back"),
+            "wm density" to listOf("the density read back"),
+            "settings get system accelerometer_rotation" to listOf("auto-rotate read back"),
+            "settings get system user_rotation" to listOf("the user rotation read back"),
+        )
+        for ((failOn, steps) in cases) {
+            val d = V07FakeDevice(failOn)
+            val failures = v07PutBack(d, found)
+            assertEquals("$failOn failing: every restore still tried, in order", restores, restoresIn(d.calls))
+            assertEquals("$failOn failing: the failures kept, each named by its step", steps, failures.map { it.message!!.substringBefore(":") })
+            for ((name, value) in mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")) {
+                if (!failOn.endsWith("$name ${value}")) assertEquals("$failOn failing: $name still put back", value, d.state[name])
+            }
+            if (failOn != "wm size reset") assertFalse("$failOn failing: the size still put back", "size" in d.state)
+            if (failOn != "wm density reset") assertFalse("$failOn failing: the density still put back", "density" in d.state)
+        }
+
+        // How the failures are thrown.
+        val failures = v07PutBack(V07FakeDevice("wm size reset"), found)
         val own = AssertionError("the test's own failure")
         v07ThrowAfterCleanup(own, failures)
         assertEquals("the clean-up's failures added to the test's own", failures, own.suppressed.toList())
@@ -521,7 +639,6 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         } catch (t: Throwable) { t }
         assertSame("the first clean-up failure thrown", failures[0], thrown)
         assertTrue("the second added to it", failures[0].suppressed.contains(failures[1]))
-        assertTrue("no step failed: nothing", v07Cleanup("a step" to {}).isEmpty())
         v07ThrowAfterCleanup(null, emptyList())
     }
 
