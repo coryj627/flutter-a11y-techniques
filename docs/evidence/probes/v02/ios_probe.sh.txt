@@ -1,0 +1,46 @@
+#!/bin/sh
+# V02 probe on iOS, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v02/ios_probe.sh.txt). Run from the worktree root,
+# after `fvm flutter build ios --simulator --debug -t lib/probe.dart` and
+# `xcodebuild build-for-testing` into build/ios_uitest. $1: output folder.
+#
+# Reads the simulator's Increase Contrast and appearance (`xcrun simctl ui`)
+# first. Runs ProbeV02UITests.testFixtures with Increase Contrast disabled,
+# then enabled (set with `xcrun simctl ui booted increase_contrast` and
+# read back). Then testLive, turning Increase Contrast on 6 s into it and
+# off 14 s into it. Puts Increase Contrast and the appearance back and
+# reads them again.
+OUT=$1
+mkdir -p "$OUT"
+DEST="platform=iOS Simulator,name=iPhone 17"
+xcrun simctl list devices booted | grep -i iphone
+BEFORE="increase_contrast=$(xcrun simctl ui booted increase_contrast) appearance=$(xcrun simctl ui booted appearance)"
+echo "== before: $BEFORE"
+ORIG_IC=$(xcrun simctl ui booted increase_contrast)
+ORIG_AP=$(xcrun simctl ui booted appearance)
+run() { # $1 test, $2 hc tag
+  (cd ios && TEST_RUNNER_V02_OUT="$OUT" TEST_RUNNER_V02_IDS="$IDS" TEST_RUNNER_V02_SETS="$SETS" \
+    TEST_RUNNER_V02_HC="$2" xcodebuild test-without-building \
+    -workspace Runner.xcworkspace -scheme Runner -destination "$DEST" \
+    -only-testing:"RunnerUITests/ProbeV02UITests/$1" \
+    -derivedDataPath ../build/ios_uitest 2>&1 | grep -E "V02PROBE|error:|passed|failed" | grep -v "Test Suite")
+}
+for ic in disabled enabled; do
+  xcrun simctl ui booted increase_contrast $ic
+  echo "== increase_contrast set $ic, reads $(xcrun simctl ui booted increase_contrast)"
+  tag=""; [ $ic = enabled ] && tag=h
+  run testFixtures "$tag"
+done
+echo "== live"
+xcrun simctl ui booted increase_contrast disabled
+( sleep 30; xcrun simctl ui booted increase_contrast enabled; echo "== $(date) increase_contrast enabled: $(xcrun simctl ui booted increase_contrast)";
+  sleep 8; xcrun simctl ui booted increase_contrast disabled; echo "== $(date) increase_contrast disabled: $(xcrun simctl ui booted increase_contrast)" ) &
+run testLive ""
+wait
+xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
+xcrun simctl ui booted increase_contrast "$ORIG_IC"
+xcrun simctl ui booted appearance "$ORIG_AP"
+AFTER="increase_contrast=$(xcrun simctl ui booted increase_contrast) appearance=$(xcrun simctl ui booted appearance)"
+echo "== after: $AFTER"
+[ "$BEFORE" = "$AFTER" ] && echo "== same as before: True" || echo "== same as before: False"
+exit 0
