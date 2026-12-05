@@ -188,8 +188,12 @@ has the node, count, and TalkBack helpers. Things learned:
   with 46 classes a run with no failure took 87 (run 47450710055). Shard
   n of 3 takes every third class in name order, from the nth (`SHARD=n
   SHARDS=3 bash ../tool/ci_android_tests.sh --list`, from `android/`,
-  prints a shard's classes). Each shard stops its tests after 60 minutes.
-  The check named `android` passes only when every shard passed.
+  prints a shard's classes). Each shard stops its tests after 60 minutes;
+  run with no shards, the script allows 90. The number of shards is set
+  once, in the `android-plan` job. The check named `android` passes only
+  when every shard passed: `tool/ci_android_gate.py` reads the run
+  attempt's jobs from the API and requires each shard job there once,
+  finished and passed.
 
 **L3 iOS (XCUITest).** Open examples with the `fluttera11y` URL scheme, with
 the three-attempt retry: the test class conforms to `TechniqueUITest`, or to
