@@ -1,0 +1,59 @@
+V01 web tree spec: the text cursor of a focused field, 2026-12-05, Flutter 3.47.5, Chromium (Playwright), 400 by 800 at a device scale factor of 3.
+
+1. The failure on CI
+
+On main after V01 merged, the web job of other techniques' PRs failed three times on one V01 test, good-cupertino's field, in the dark state tests:
+  PR 229, run 47520068298, head 338ec17: "focused by Tab, hovered, and pressed", from shotWithoutCaret via steadyShot via holdPress: "a text cursor stayed drawn for 20644 ms (40 screenshots)".
+  Earlier: the same test "when focused", "20094 ms".
+Every other wait in that run's log took 3 screenshots in about 700 ms, but for good-cupertino's field: 4 to 15 screenshots, up to 7.8 s, in the states focused, focused and hovered, pressed, and FHH. The Material field was never slow there.
+
+2. What Flutter draws (read in the source, widgets/editable_text.dart)
+
+With cursorOpacityAnimates true (CupertinoTextField's default; a Material TextField's follows the platform, read in material/text_field.dart: true on iOS only, false on macOS and Linux, so the Material field's cursor here and on CI does not fade), the cursor's opacity is an animation, restarted from a Timer(Duration.zero) when it completes, whose key frames are 1 from 0 to 0.5 s, fading to 0 at 0.65 s, 0 until 0.85 s, back to 1 at 1 s. It is wholly off only from 0.65 s to 0.8875 s of each cycle (about 240 ms), and its time is the frames' own time stamps. With cursorOpacityAnimates false, a Timer.periodic of 500 ms sets it on and off: off for a whole 500 ms, whatever the frames.
+
+3. What the spec's cursor test sees: the cursor alone
+
+Where the cursor test (caretFree: a column with a run 14 logical pixels or more tall, more than 12 from the region's commonest colour) finds a cursor, in pixels of the screenshot:
+  good-cupertino's field: columns 72 to 77 (2 logical pixels), rows 609 to 674. Its placeholder "Required" is drawn at 75, 621 to 260, 671, so the cursor stands over the R's first columns.
+  good-material's field: columns 96 to 101, rows 657 to 734; "Required" at 100, 674 to 293, 721; the label "Email" rows 609 to 637.
+No selection handle (a mouse draws none), no focus ring (the field draws none for focus on the web), no pressed fill (a field draws nothing for a press): the pixels that change between two screenshots of the focused Cupertino field, over the whole screenshot, are those columns and rows and nothing else (part 5: the mask, those pixels grown by 3, is 69, 606 to 81, 678).
+
+4. Why waiting fails: slow frames skip the cursor's off moments
+
+Sampled with screenshots as fast as they come, 6 s per state, good-cupertino's field focused (dark), here:
+  frames 17 ms apart (this Mac as it is): cursor levels 255, 236, 217, 197, then none; free of the cursor about 200 to 300 ms of each second; 135 of 584 screenshots in 40 s free.
+  every frame slowed by a busy loop of 200 ms (frames 217 ms apart): 0 of 25 screenshots free; the cursor's level still changing from screenshot to screenshot (it blinks).
+  every frame slowed by 300 ms (317 ms apart): 1 of 17 free.
+  slowed by 150 ms: 0 of 5 in 6 s.
+  Chromium on SwiftShader (--use-angle=swiftshader --enable-unsafe-swiftshader), and the CPU throttled 8 times (CDP Emulation.setCPUThrottlingRate): frames still 17 to 33 ms apart; no slow wait.
+Each cycle restarts on a frame, so with frames 200 to 300 ms apart the same few moments of the blink are drawn every second, and the 240 ms wholly off can fall between frames every time. No wait between screenshots, uneven or not, can then find the cursor off: it is never drawn off. The cursor does not stop blinking; what fails is the wait for its off moments, which depends on the runner's frame rate.
+
+The old spec (origin/main 6d01a7f) with every frame slowed while a text input has focus (a copy of the spec with a busy loop in requestAnimationFrame, not committed), good-cupertino dark "when focused", once each:
+  slowed 170 ms: passed, the waits 4 screenshots 6.1 s and 7 screenshots 10.9 s.
+  slowed 200 ms: passed, 9 screenshots 16.1 s, twice.
+  slowed 260 ms: failed, "a text cursor stayed drawn for 20187 ms (9 screenshots)".
+  slowed 300 ms: failed, "a text cursor stayed drawn for 20746 ms (8 screenshots)".
+the failure on CI.
+
+5. The fix: the cursor's blink alone, masked
+
+The fade still changes the cursor's pixels from frame to frame, and every frame rate under one a second draws at least one frame of each cycle in the half second from 0.5 s to 1 s, where the cursor is either fading (drawn, at a lower opacity than at 0 to 0.5 s) or off. So shotWithoutCaret now takes a screenshot with no cursor (as before) or, failing that, a screenshot with the cursor drawn that differs from one of the last three with it drawn only in a rectangle 3 logical pixels wide or less, 14 or more tall, inside the field, over the whole screenshot (blinkOnly). That rectangle grown by a logical pixel is masked: the measures that read a region leave its pixels out, the others throw on reading one, and no cursor may be left drawn in the field once it is masked. A cursor that does not blink, a change anywhere else, wider, or shorter, is not masked; when 20 s are spent, the test fails and says which.
+
+On the page, the focused Cupertino field taken only by its blink (the positive control, `free` false), here:
+  light: mask 69, 606 to 81, 678 (11 screenshots, 3.6 s); "Email" #1B1B21 16.30:1 over #FBF8FF, no column masked; "Required" #6C6C70 5.23:1 over #FFFFFF, 6 columns masked; at rest the same colours and ratios.
+  dark: the same mask (15 screenshots, 4.9 s); "Email" #E4E1E9 14.35:1 over #121318; "Required" #AEAEB2 9.50:1 over #000000, 6 columns masked; at rest the same.
+  every pixel of the field and its texts, but the mask, as at rest.
+
+The new spec with the frames slowed as in part 4, good-cupertino dark "when focused":
+  slowed 260 ms: passed, cursor-free screenshots after 5 and 7 screenshots.
+  slowed 300 ms: passed, twice, each capture masked after 2 screenshots (4.7 to 5.0 s); "Required" #AEAEB2 9.50:1 over #000000, 6 columns masked, as at rest.
+
+6. Runs of the new spec, 2026-12-05, this Mac
+
+  1. As CI runs it (the file on one worker): 146 passed, 12.1 min. 75 waits logged, 21 captures masked. Every "Required" of good-cupertino read the same masked and not: light #6C6C70 5.23:1 over #FFFFFF (6 masked, 2 not), dark #AEAEB2 9.50:1 over #000000 (4 and 4); good-material's never masked.
+  2. Under parallel load, every test of the file at once on 8 workers (--fully-parallel --workers 8): 146 passed, 1.8 min; 17 captures masked; no wait over 3 screenshots.
+  3. Every frame slowed 200 ms while a text input has focus, 2 workers (--fully-parallel): 146 passed, 14.8 min; 34 captures masked, 19 waits logged, the longest 6 screenshots, 11.1 s; good-cupertino's "Required" the same masked and not, light and dark, as in run 1.
+  4. good-cupertino's ten state tests, every frame slowed 300 ms, each twice (--repeat-each 2), 2 workers: 20 passed, 10.2 min; all 88 captures of the field masked, none found free of the cursor; the longest 3 screenshots, 7.8 s.
+  5. Every frame slowed 300 ms, 4 workers: 137 passed, 9 failed. All of good-cupertino's passed (46 captures masked). The 9 are the Material fields' focused captures (good-material's field in five state tests and two press-witness tests, bad-faint-edge focused, light and dark), each "a text cursor stayed drawn for about 20.5 s (8 screenshots), and no two screenshots showed its blink alone: ... it did not blink". The old spec fails the same tests there the same way (good-material pressed and focused and hovered, light and dark: 4 failed, "a text cursor stayed drawn for 20115 to 20423 ms (8 screenshots)"). Measured in that setting, the Material field focused (dark): a setInterval of 50 ms fired every 609 ms, frames came 300 to 317 ms apart, and a screenshot took 2.4 s, so the cursor's 500 ms timer and the screenshots fall into step; with the frames not slowed, 150 screenshots in 10 s showed the same field's cursor 500 ms on and 500 ms off throughout. CI's runner is not there: its screenshots took about 90 ms (3 in about 700 ms, with the waits of 100 and 330 ms between them) to 265 ms (40 in 20.6 s, with the waits), and its Material field was free by the third screenshot every time (run 47520068298). A Material cursor never fades, so its blink cannot be masked (two screenshots with it drawn are the same); the test then fails, and says so, rather than measure it.
+
+Not committed: the copies of the spec used for the slowed runs (a busy loop of PROBE_BUSY ms in requestAnimationFrame while document.activeElement is an input or a textarea) and the sampling probe.
