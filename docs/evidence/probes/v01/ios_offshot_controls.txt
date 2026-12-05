@@ -1,0 +1,20 @@
+V01 iOS, 2026-12-04, iPhone 17 simulator: testPixelReadsOffTheScreenshotFail and testTheStateWitnessesCanFail, first with Shot.contains's horizontal checks removed (contains = y >= 0 && y < height), then as committed.
+
+== horizontal checks removed
+ios/RunnerUITests/V01ColourContrastUITests.swift:383: error: -[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail] : Expected failure 'pixel (-1, 10)' but none recorded
+ios/RunnerUITests/V01ColourContrastUITests.swift:1206: error: -[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail] : XCTAssertEqual failed: ("16777215") is not equal to ("0") - pixel (-1, 10)
+ios/RunnerUITests/V01ColourContrastUITests.swift:383: error: -[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail] : Expected failure 'pixel (180, 10)' but none recorded
+ios/RunnerUITests/V01ColourContrastUITests.swift:1206: error: -[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail] : XCTAssertEqual failed: ("16777215") is not equal to ("0") - pixel (180, 10)
+ios/RunnerUITests/V01ColourContrastUITests.swift:383: error: -[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail] : Expected failure 'pixel (185, 0)' but none recorded
+ios/RunnerUITests/V01ColourContrastUITests.swift:1206: error: -[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail] : XCTAssertEqual failed: ("16777215") is not equal to ("0") - pixel (185, 0)
+Test Case '-[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail]' failed (0.331 seconds).
+Test Case '-[RunnerUITests.V01ColourContrastUITests testTheStateWitnessesCanFail]' passed (0.039 seconds).
+	 Executed 2 tests, with 6 failures (3 unexpected) in 0.371 (0.372) seconds
+	 Executed 2 tests, with 6 failures (3 unexpected) in 0.371 (0.373) seconds
+
+== as committed
+Test Case '-[RunnerUITests.V01ColourContrastUITests testPixelReadsOffTheScreenshotFail]' passed (0.143 seconds).
+Test Case '-[RunnerUITests.V01ColourContrastUITests testTheStateWitnessesCanFail]' passed (0.040 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.183 (0.184) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.183 (0.185) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.183 (0.186) seconds
