@@ -173,3 +173,15 @@ FL-441.
   windows" at 0, 0, 0, 0: another app on the Mac had taken VoiceOver's
   cursor, and the judge failed the walk. Neither is a reading of the
   example; the third recording passed all 16 walks with no retry.
+- `web_caret.txt`: why the web tree spec's wait for a screenshot with no
+  text cursor failed on CI (good-cupertino's field, "a text cursor stayed
+  drawn for 20644 ms (40 screenshots)", run 47520068298), measured on
+  2026-12-05: the cursor still blinks, what is seen is the cursor alone,
+  and Cupertino's fading cursor is wholly off for about 240 ms a second,
+  which frames slowed to 260 ms or more skip every second; the old wait
+  failing the same way here with the frames slowed; the first fix, a mask
+  of the cursor's blink, and why review replaced it (it left pixels
+  unmeasured); Playwright's page clock, tried and dropped (a screenshot
+  under SwiftShader took 26 s); and the fix, the time Flutter's frames
+  are drawn at held and stepped 150 ms at a time to a frame with the
+  cursor off, with the full spec's runs.
