@@ -321,7 +321,8 @@ raw files.
   `executeShellCommand` returns stdout only, and Android 17 reports a
   refused `wm size abc`, `settings put` or `input keyevent` on stderr
   with status 255 and nothing on stdout (the probe of 2026-12-05), so a
-  refused write read as done. The test's shell (`v07RealShell`) starts
+  refused write read as done. The test's shell (`v07Shell` on
+  `V07RealTransport`) starts
   `sh` with `UiAutomation.executeShellCommandRwe` (API 31 and later; CI
   runs API 35), writes the command and `echo v07-status=$?` to its stdin
   (that call splits its argument at spaces, so a quoted `sh -c` cannot
@@ -348,8 +349,8 @@ raw files.
 - **After CI's first Android run (2026-12-05).** The set-up waited for
   `wm` to report the overrides 320x640 and 160. CI's emulator's screen
   is 320 by 640 pixels already (its job's log reads
-  `androidboot.qemu.skin=320x640`), and `wm` asked for a screen's own size or density keeps no
-  override and prints no "Override" line (probed on the local emulator by
+  `androidboot.qemu.skin=320x640`), and `wm` asked for a screen's own
+  size or density keeps no override and prints no "Override" line (probed on the local emulator by
   asking for its own 1080x2424 and 420: status 0, no "Override" line), so
   the wait could never end and every test that turns the screen failed.
   The screen is now witnessed by the size and density in effect
@@ -361,6 +362,32 @@ raw files.
   the clean-up on a made-up device that is 320 by 640 at 160 already, one
   that is not, and one that is in size only, and shows the set-up fails
   on a refused write, a refused read, or a size that did not take.
+- **After review: the shell's deadline.** The shell read stdout to its end
+  before it began to time stderr, so a stalled command held the test with
+  no deadline able to stop it, and in the clean-up kept the later settings
+  from being put back; and a failed write to stdin left both reads open.
+  `v07Shell` now holds one deadline, 5 seconds, over the whole command:
+  starting `sh`, writing to its stdin, and reading stdout and stderr, each
+  on a thread of its own. Whatever happens, all three descriptors are
+  closed, which ends a blocked read, and the threads are waited for before
+  it returns or throws. Past the deadline the shell and what it started
+  are ended, each process's children (`pgrep -P`) before it (`kill -9`);
+  `pkill -9 -P` ended nothing on the local emulator, though `pgrep -P`
+  found the child. A command that timed out, or whose read or write
+  threw, fails, named, with every problem kept, and is its step's failure
+  in the clean-up. The deadline is reasoned from measurement: every shell
+  command of the suite was timed, and the slowest took 55 ms
+  (`wm density reset`) in three local runs; 5 seconds is about a hundred
+  times that, for a slower runner, and half the 10 seconds the test's
+  waits allow. Its control (`theShellEndsWithinItsDeadlineWhateverItsStreamsDo`)
+  runs the shell on made-up streams (`V07FakeTransport`): stdout that
+  never ends, stderr that never ends, a read that throws and a write to
+  stdin that throws each fail within the bound, with every descriptor
+  closed, no reader or writer left, and the shell ended where it timed
+  out. The same four on a command of the clean-up are its step's failure,
+  and every later restore still runs. On the device
+  (`theRealShellEndsACommandThatStalls`), `sleep 37` with a 2-second
+  deadline failed in 2024 ms, and its shell and its `sleep` were gone.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's

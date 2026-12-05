@@ -23,6 +23,14 @@ import android.graphics.Rect
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
+import java.io.ByteArrayOutputStream
+import java.io.Closeable
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.Collections
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -109,42 +117,321 @@ private data class V07Run(val out: String, val err: String, val status: Int?) {
 }
 
 private const val V07_STATUS = "v07-status="
+private const val V07_PID = "v07-pid="
 
 /**
- * A command's run from what `sh` printed: [stdout] ends with the line
- * "v07-status=N" that [v07RealShell] has `sh` print after the command, which
- * is taken off and read as the status; with no such line, the status is
- * null, which no check accepts.
+ * A command's run from what `sh` printed: [stdout] starts with the line
+ * "v07-pid=N" and ends with the line "v07-status=N" that [v07Shell] has
+ * `sh` print before and after the command; both are taken off, and the
+ * second read as the status. With no status line the status is null,
+ * which no check accepts.
  */
 private fun v07Split(stdout: String, stderr: String): V07Run {
-    val lines = stdout.trimEnd().lines()
+    var lines = stdout.trimEnd().lines()
+    if (lines.firstOrNull()?.startsWith(V07_PID) == true) lines = lines.drop(1)
     val status = lines.lastOrNull()?.takeIf { it.startsWith(V07_STATUS) }?.removePrefix(V07_STATUS)?.trim()?.toIntOrNull()
-    val out = if (status == null) stdout else lines.dropLast(1).joinToString("\n")
+    val out = (if (status == null) lines else lines.dropLast(1)).joinToString("\n")
     return V07Run(out, stderr, status)
 }
 
+/** The three descriptors of a started `sh`. */
+private class V07Pipes(val stdout: InputStream, val stdin: OutputStream, val stderr: InputStream) {
+    /** Closes all three, each whatever the others did, and returns what failed. */
+    fun close(): List<Throwable> = listOf<Closeable>(stdin, stdout, stderr).mapNotNull { runCatching { it.close() }.exceptionOrNull() }
+}
+
 /**
- * Runs [command] on the device as the shell user, and returns its stdout,
- * stderr and exit status. UiDevice.executeShellCommand returns stdout only,
- * so a refused write read as success. Here `sh` is started with
- * UiAutomation.executeShellCommandRwe (API 31 and later; CI's emulator is
- * API 35, the local one 37), which hands back stdout, stdin and stderr
- * apart; the command, its own stdin closed, and then `echo v07-status=$?`
- * are written to sh's stdin, because executeShellCommandRwe splits its
- * argument at spaces and does not take a quoted `sh -c '...'`.
+ * What [v07Shell] runs on: starting `sh` with its three descriptors, and
+ * ending a shell and what it started. The test passes the device's
+ * ([V07RealTransport]); the transport's control passes made-up streams
+ * ([V07FakeTransport]).
  */
-private fun v07RealShell(automation: UiAutomation, command: String): V07Run {
-    val (stdout, stdin, stderr) = automation.executeShellCommandRwe("sh")
-    ParcelFileDescriptor.AutoCloseOutputStream(stdin).use {
-        it.write("$command </dev/null\necho $V07_STATUS\$?\n".toByteArray())
+private interface V07Transport {
+    fun open(): V07Pipes
+    fun kill(pid: Int)
+}
+
+/**
+ * How long one shell command may take, from starting `sh` to its last
+ * byte. The slowest shell command of the V07 suite on the local emulator
+ * took 55 ms (`wm density reset`; three runs of 2026-12-05, each command
+ * timed and the slowest logged, [v07Timed]). The deadline is about a
+ * hundred times that, for a slower runner, and half the 10 seconds the
+ * test's waits allow, so a stalled command fails its own step and the wait
+ * or clean-up step after it still has time to run.
+ */
+private const val V07_SHELL_MILLIS = 5_000L
+
+/** How long ending a stalled shell may take. */
+private const val V07_KILL_MILLIS = 3_000L
+
+/** How long the readers and the writer may take to finish once the descriptors are closed. */
+private const val V07_JOIN_MILLIS = 2_000L
+
+/**
+ * Runs [command] through `sh` on [transport] within one deadline,
+ * [limitMillis], over the whole run: starting `sh`, writing to its stdin,
+ * and reading stdout and stderr to their ends, each on a thread of its
+ * own, so that none can hold the caller past the deadline. `sh` is given
+ * `echo v07-pid=$$`, the command with its own stdin closed, and
+ * `echo v07-status=$?`. Whatever happens, all three descriptors are closed,
+ * which ends a blocked read, and the readers and the writer are waited
+ * for, up to [V07_JOIN_MILLIS], before this returns or throws. Past the
+ * deadline the shell and what it started are ended ([V07Transport.kill],
+ * when [killOnTimeout]) and the command fails, named; so it does when a
+ * read or the write throws. Every problem is added to the failure.
+ */
+private fun v07Shell(
+    transport: V07Transport,
+    command: String,
+    limitMillis: Long = V07_SHELL_MILLIS,
+    killOnTimeout: Boolean = true,
+): V07Run {
+    val start = System.nanoTime()
+    fun left() = limitMillis - (System.nanoTime() - start) / 1_000_000
+    val problems = Collections.synchronizedList(mutableListOf<Throwable>())
+    val out = ByteArrayOutputStream()
+    val err = ByteArrayOutputStream()
+    val threads = mutableListOf<Thread>()
+    fun worker(name: String, body: () -> Unit) = Thread({
+        try {
+            body()
+        } catch (t: Throwable) {
+            problems.add(AssertionError("$name: $t", t))
+        }
+    }, "v07-shell-$name").also { it.isDaemon = true; threads.add(it); it.start() }
+    fun await(ts: List<Thread>) {
+        while (left() > 0 && problems.isEmpty()) {
+            // A thread can end between two looks, so one look, and none alive ends the wait.
+            val running = ts.firstOrNull { it.isAlive } ?: break
+            running.join(minOf(left(), 20L).coerceAtLeast(1L))
+        }
     }
-    var err = ""
-    val errReader = Thread { err = ParcelFileDescriptor.AutoCloseInputStream(stderr).use { String(it.readBytes()) } }
-    errReader.start()
-    val out = ParcelFileDescriptor.AutoCloseInputStream(stdout).use { String(it.readBytes()) }
-    errReader.join(30_000)
-    if (errReader.isAlive) throw AssertionError("$command: its stderr was not closed in 30 seconds")
-    return v07Split(out, err)
+
+    // Starting sh, on a thread of its own: should it come back after the
+    // deadline, its descriptors are closed there.
+    val lock = Any()
+    var pipes: V07Pipes? = null
+    var abandoned = false
+    val opener = worker("open") {
+        val p = transport.open()
+        val late = synchronized(lock) { abandoned.also { if (!it) pipes = p } }
+        if (late) p.close()
+    }
+    await(listOf(opener))
+    val p = synchronized(lock) { pipes.also { if (it == null) abandoned = true } }
+
+    var unfinished = emptyList<String>()
+    var early = emptyList<Throwable>()
+    val closing = mutableListOf<Throwable>()
+    try {
+        if (p != null) {
+            worker("stdout") { p.stdout.copyTo(out) }
+            worker("stderr") { p.stderr.copyTo(err) }
+            worker("stdin") { p.stdin.use { it.write("echo $V07_PID\$\$\n$command </dev/null\necho $V07_STATUS\$?\n".toByteArray()) } }
+            await(threads)
+        }
+        unfinished = threads.filter { it.isAlive }.map { it.name }
+        early = problems.toList()
+    } finally {
+        if (p != null) closing += p.close()
+        val end = System.nanoTime() + V07_JOIN_MILLIS * 1_000_000
+        for (t in threads) {
+            if (t === opener && p == null) continue  // still starting sh; it closes what it gets
+            if (t.isAlive) t.interrupt()
+            t.join(((end - System.nanoTime()) / 1_000_000).coerceAtLeast(1L))
+        }
+    }
+    val stdout = String(out.toByteArray())
+    val stderr = String(err.toByteArray())
+    val timedOut = early.isEmpty() && unfinished.isNotEmpty()
+    val pid = stdout.lineSequence().firstOrNull()?.takeIf { it.startsWith(V07_PID) }?.removePrefix(V07_PID)?.trim()?.toIntOrNull()
+    var ended = ""
+    if (timedOut && killOnTimeout) {
+        ended = if (pid == null) {
+            ", no shell to end"
+        } else {
+            runCatching { transport.kill(pid) }.exceptionOrNull()
+                ?.let { closing += AssertionError("ending the shell $pid: ${it.message}", it); ", the shell $pid not ended" }
+                ?: ", the shell $pid ended"
+        }
+    }
+    val alive = threads.filter { it.isAlive && !(it === opener && p == null) }.map { it.name }
+    if (unfinished.isEmpty() && problems.isEmpty() && closing.isEmpty() && alive.isEmpty()) return v07Split(stdout, stderr)
+    val what = if (timedOut) "timed out after $limitMillis ms$ended" else "failed"
+    val failure = AssertionError(
+        "$command: $what (not finished: $unfinished; still running after the close: $alive; " +
+            "stdout so far \"${stdout.trim()}\", stderr so far \"${stderr.trim()}\")",
+    )
+    (problems.toList() + closing).forEach { failure.addSuppressed(it) }
+    throw failure
+}
+
+/**
+ * The device's shell: `sh` started with UiAutomation.executeShellCommandRwe
+ * (API 31 and later; CI's emulator is API 35, the local one 37), which
+ * hands back stdout, stdin and stderr apart. UiDevice.executeShellCommand
+ * returns stdout only, so a refused write read as success; and
+ * executeShellCommandRwe splits its argument at spaces, so the command is
+ * written to sh's stdin rather than passed as a quoted `sh -c '...'`. A
+ * shell is ended with what it started: each process's children found with
+ * `pgrep -P` and ended with `kill -9` before it, in a shell of their own,
+ * bounded too, which must print "ended" and nothing on stderr. (`pkill -9
+ * -P` ended nothing on the local emulator, status 1, where `pgrep -P` found
+ * the child: the probe of 2026-12-05.)
+ */
+private class V07RealTransport(private val automation: UiAutomation) : V07Transport {
+    override fun open(): V07Pipes {
+        val (stdout, stdin, stderr) = automation.executeShellCommandRwe("sh")
+        return V07Pipes(
+            ParcelFileDescriptor.AutoCloseInputStream(stdout),
+            ParcelFileDescriptor.AutoCloseOutputStream(stdin),
+            ParcelFileDescriptor.AutoCloseInputStream(stderr),
+        )
+    }
+
+    override fun kill(pid: Int) {
+        val command = "v07end() { for c in \$(pgrep -P \$1); do v07end \$c; done; kill -9 \$1 2>/dev/null; }; v07end $pid; echo ended"
+        val run = v07Shell(this, command, V07_KILL_MILLIS, killOnTimeout = false)
+        if (run.out.trim() != "ended" || run.err.isNotBlank()) throw AssertionError(run.said(command))
+    }
+}
+
+/** The slowest shell command so far in this test process, for the deadline's measurement. */
+private object V07ShellTimes {
+    var slowest = -1L
+}
+
+/** Notes a shell command's time, and logs it when it is the slowest so far. */
+private fun v07Timed(command: String, millis: Long) {
+    if (millis <= V07ShellTimes.slowest) return
+    V07ShellTimes.slowest = millis
+    Log.i(V07_TAG, "android shell, slowest so far: $millis ms: $command")
+}
+
+/**
+ * A made-up descriptor to read: gives what it is [feed]-ed, as a real one
+ * gives what is there; blocks where nothing is; ends only once [end] is
+ * called. Closing it ends a blocked read with an IOException, as closing a
+ * descriptor does on Android; [failRead] makes every read throw.
+ */
+private class V07Gate : InputStream() {
+    private val bytes = LinkedBlockingQueue<Int>()
+    @Volatile var closed = false
+        private set
+    @Volatile var failRead = false
+
+    fun feed(text: String) = text.toByteArray().forEach { bytes.put(it.toInt() and 0xff) }
+    fun end() = bytes.put(-1)
+
+    private fun next(wait: Boolean): Int? {
+        while (true) {
+            if (closed) throw IOException("closed")
+            if (failRead) throw IOException("the read failed")
+            val b = if (wait) bytes.poll(20, TimeUnit.MILLISECONDS) else bytes.poll()
+            if (b == null) {
+                if (wait) continue else return null
+            }
+            if (b == -1) bytes.put(-1)
+            return b
+        }
+    }
+
+    override fun read(): Int = next(true)!!
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+        if (len == 0) return 0
+        val first = next(true)!!
+        if (first == -1) return -1
+        b[off] = first.toByte()
+        var n = 1
+        while (n < len) {
+            val c = next(false) ?: break
+            if (c == -1) break
+            b[off + n++] = c.toByte()
+        }
+        return n
+    }
+
+    override fun close() {
+        closed = true
+    }
+}
+
+/** A made-up stdin: keeps what is written, hands it on when closed; [throwsOn] makes a write throw. */
+private class V07FakeStdin(private val throwsOn: (String) -> Boolean, private val onClose: (String) -> Unit) : OutputStream() {
+    private val written = ByteArrayOutputStream()
+    @Volatile var closed = false
+        private set
+
+    override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        if (throwsOn(String(b, off, len))) throw IOException("the write failed")
+        written.write(b, off, len)
+    }
+
+    override fun close() {
+        if (closed) return
+        closed = true
+        if (written.size() > 0) onClose(String(written.toByteArray()))
+    }
+}
+
+/** How [V07FakeTransport] fails the command it is told to. */
+private enum class V07Stall { STDOUT_NEVER_ENDS, STDERR_NEVER_ENDS, READ_THROWS, WRITE_THROWS }
+
+/**
+ * A made-up transport for [v07Shell]'s control: each `sh` it starts reads
+ * the script written to its stdin, prints "v07-pid=4242", and answers the
+ * command as [device] does, stdout, stderr and status; but for the command
+ * [stallOn] it fails as [stall] says. Every descriptor it hands out, and
+ * every shell it is asked to end, is kept.
+ */
+private class V07FakeTransport(
+    private val device: V07Device,
+    private val stallOn: String? = null,
+    private val stall: V07Stall = V07Stall.STDOUT_NEVER_ENDS,
+) : V07Transport {
+    val opened = Collections.synchronizedList(mutableListOf<Triple<V07Gate, V07FakeStdin, V07Gate>>())
+    val killed = Collections.synchronizedList(mutableListOf<Int>())
+
+    override fun open(): V07Pipes {
+        val out = V07Gate()
+        val err = V07Gate()
+        val failing = { script: String -> stall == V07Stall.WRITE_THROWS && stallOn != null && script.contains("\n$stallOn </dev/null\n") }
+        val stdin = V07FakeStdin(failing) { script ->
+            val command = script.lines().getOrNull(1)?.removeSuffix(" </dev/null") ?: ""
+            out.feed("${V07_PID}4242\n")
+            if (command == stallOn) {
+                when (stall) {
+                    V07Stall.STDOUT_NEVER_ENDS, V07Stall.WRITE_THROWS -> {}
+                    V07Stall.STDERR_NEVER_ENDS -> { out.feed("$V07_STATUS" + "0\n"); out.end() }
+                    V07Stall.READ_THROWS -> out.failRead = true
+                }
+            } else {
+                val run = device.shell(command)
+                out.feed(run.out + "\n" + V07_STATUS + (run.status?.toString() ?: "") + "\n")
+                out.end()
+                err.feed(run.err)
+                err.end()
+            }
+        }
+        opened.add(Triple(out, stdin, err))
+        return V07Pipes(out, stdin, err)
+    }
+
+    override fun kill(pid: Int) {
+        killed.add(pid)
+    }
+
+    /** Whether every descriptor handed out is closed. */
+    fun allClosed() = synchronized(opened) { opened.all { (o, i, e) -> o.closed && i.closed && e.closed } }
+}
+
+/** [inner], with its shell commands run through [v07Shell] on [transport] within [limitMillis]. */
+private class V07PipeDevice(private val inner: V07Device, val transport: V07Transport, private val limitMillis: Long) : V07Device by inner {
+    override fun shell(command: String): V07Run = v07Shell(transport, command, limitMillis)
 }
 
 /**
@@ -290,7 +577,7 @@ private val V07_SET = mapOf("size" to "320x640", "density" to "160", "accelerome
  * settings kept in a map, from [start], every call recorded in order, and
  * [failOn] (the home key, or one exact shell command) failing each time it
  * is called, as [how] says. A shell command's stdout, stderr and status
- * are kept apart, as [v07RealShell] reports them. The screen's own size
+ * are kept apart, as [v07Shell] reports them. The screen's own size
  * and density are [physical]; as on a real device, `wm` asked for them
  * keeps no override and prints no "Override" line. A wait is tried once.
  */
@@ -352,8 +639,17 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
     // --- The screen's size and rotation -------------------------------------
 
-    /** A shell command's stdout, stderr and status ([v07RealShell]). */
-    private fun shell(command: String): V07Run = v07RealShell(automation, command)
+    private val transport by lazy { V07RealTransport(automation) }
+
+    /** A shell command's stdout, stderr and status, within its deadline ([v07Shell]); its time noted ([v07Timed]). */
+    private fun shell(command: String): V07Run {
+        val start = System.nanoTime()
+        try {
+            return v07Shell(transport, command)
+        } finally {
+            v07Timed(command, (System.nanoTime() - start) / 1_000_000)
+        }
+    }
 
     /** The override `wm` reports for "size" or "density", or null if there is none; the reply checked (v07Override). */
     private fun override(what: String): String? = v07Override(::shell, what)
@@ -955,7 +1251,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     }
 
     /**
-     * The real shell ([v07RealShell]) on this device keeps stdout, stderr
+     * The real shell ([v07Shell] on [V07RealTransport]) on this device keeps stdout, stderr
      * and the status apart, and a write the device refuses fails
      * [v07Write]. The refused write is `wm size abc`, which changes nothing
      * (the probe of 2026-12-05): the size override is read before and must
@@ -973,6 +1269,105 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         Log.i(V07_TAG, "android refused write: ${refused?.message}")
         assertTrue("wm size abc fails v07Write: $refused", refused is AssertionError && refused.message!!.contains("bad size"))
         assertEquals("the size override as read before", size0, override("size"))
+    }
+
+    /**
+     * The shell's transport ([v07Shell]) on made-up streams
+     * ([V07FakeTransport]), with no device touched. A command that ends
+     * gives its stdout, stderr and status, with every descriptor closed.
+     * Then stdout that never ends, stderr that never ends, a read that
+     * throws, and a write to stdin that throws: each fails, named, within
+     * the deadline and the time the readers get once closed; every
+     * descriptor is closed and no reader or writer is left running; a
+     * command that timed out has its shell ended, and a read or write
+     * that threw is kept in the failure. Last, each of them on a command
+     * of the clean-up ([v07PutBack]): it is its step's failure, and every
+     * later restore still runs, in order.
+     */
+    @Test
+    fun theShellEndsWithinItsDeadlineWhateverItsStreamsDo() {
+        fun shellThreads() = Thread.getAllStackTraces().keys.filter { it.isAlive && it.name.startsWith("v07-shell-") }.map { it.name }
+        val limit = 300L
+        val bound = limit + V07_JOIN_MILLIS + 1_000
+
+        val plain = V07FakeTransport(V07FakeDevice(null))
+        assertEquals(V07Run("Physical size: 1080x2424\nOverride size: 320x640", "", 0), v07Shell(plain, "wm size", limit))
+        assertTrue("a command that ends: every descriptor closed", plain.allClosed())
+        assertEquals("a command that ends: no shell ended", emptyList<Int>(), plain.killed.toList())
+        assertEquals("a command that ends: no reader left", emptyList<String>(), shellThreads())
+
+        fun words(stall: V07Stall) = when (stall) {
+            V07Stall.STDOUT_NEVER_ENDS, V07Stall.STDERR_NEVER_ENDS -> "timed out after $limit ms, the shell 4242 ended"
+            V07Stall.READ_THROWS, V07Stall.WRITE_THROWS -> "failed"
+        }
+        for (stall in V07Stall.values()) {
+            val t = V07FakeTransport(V07FakeDevice(null), stallOn = "wm size", stall = stall)
+            val start = System.nanoTime()
+            val thrown = runCatching { v07Shell(t, "wm size", limit) }.exceptionOrNull()
+            val took = (System.nanoTime() - start) / 1_000_000
+            assertTrue("$stall: fails, named: $thrown", thrown is AssertionError && thrown.message!!.startsWith("wm size: ${words(stall)}"))
+            assertTrue("$stall: within $bound ms: $took", took < bound)
+            assertTrue("$stall: every descriptor closed", t.allClosed())
+            assertEquals("$stall: no reader or writer left", emptyList<String>(), shellThreads())
+            val timedOut = stall == V07Stall.STDOUT_NEVER_ENDS || stall == V07Stall.STDERR_NEVER_ENDS
+            assertEquals("$stall: the shell ended only where it timed out", if (timedOut) listOf(4242) else emptyList(), t.killed.toList())
+            val kept = when (stall) {
+                V07Stall.READ_THROWS -> "the read failed"
+                V07Stall.WRITE_THROWS -> "the write failed"
+                else -> null
+            }
+            if (kept != null) assertTrue("$stall: the problem kept", thrown!!.suppressed.any { it.message!!.contains(kept) })
+        }
+
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val restores = listOf(
+            "home", "wm size reset", "wm density reset",
+            "settings put system accelerometer_rotation 1", "settings put system user_rotation 0",
+        )
+        for (stall in V07Stall.values()) {
+            for ((command, steps) in listOf(
+                "wm size reset" to listOf("the size put back", "the size read back"),
+                "settings put system accelerometer_rotation 1" to listOf("auto-rotate put back", "auto-rotate read back"),
+            )) {
+                val inner = V07FakeDevice(null)
+                val t = V07FakeTransport(inner, stallOn = command, stall = stall)
+                val start = System.nanoTime()
+                val failures = v07PutBack(V07PipeDevice(inner, t, limit), found)
+                val took = (System.nanoTime() - start) / 1_000_000
+                assertEquals("$command $stall: its step's failure, and its read back's", steps, failures.map { it.message!!.substringBefore(":") })
+                assertTrue("$command $stall: named: ${failures[0].message}", failures[0].message!!.contains("$command: ${words(stall)}"))
+                assertEquals("$command $stall: every later restore still run, in order", restores - command, inner.calls.filter { it in restores })
+                assertTrue("$command $stall: within $bound ms: $took", took < bound + 1_000)
+                assertTrue("$command $stall: every descriptor closed", t.allClosed())
+                assertEquals("$command $stall: no reader or writer left", emptyList<String>(), shellThreads())
+            }
+        }
+    }
+
+    /**
+     * The real shell on this device ends a command that stalls: `sleep 37`
+     * with a deadline of 2 seconds fails, named, within the deadline, the
+     * time the readers get once closed, and the time ending the shell may
+     * take; no reader or writer is left running; and the shell and its
+     * `sleep` are gone. Nothing on the device is changed.
+     */
+    @Test
+    fun theRealShellEndsACommandThatStalls() {
+        val start = System.nanoTime()
+        val thrown = runCatching { v07Shell(transport, "sleep 37", 2_000) }.exceptionOrNull()
+        val took = (System.nanoTime() - start) / 1_000_000
+        Log.i(V07_TAG, "android stalled command: ${thrown?.message} (took $took ms)")
+        assertTrue("sleep 37 times out: $thrown", thrown is AssertionError && thrown.message!!.startsWith("sleep 37: timed out after 2000 ms, the shell "))
+        assertTrue("within the bound: $took ms", took < 2_000 + V07_JOIN_MILLIS + V07_KILL_MILLIS + 1_000)
+        assertEquals("no reader or writer left", emptyList<String>(), Thread.getAllStackTraces().keys.filter { it.isAlive && it.name.startsWith("v07-shell-") }.map { it.name })
+        val pid = Regex("the shell (\\d+) ended").find(thrown!!.message!!)?.groupValues?.get(1)
+        assertTrue("the shell's pid read and the shell ended: ${thrown.message}", pid != null)
+        waitFor("the shell $pid and its sleep gone") {
+            val sh = shell("kill -0 $pid")
+            val sleep = shell("pgrep -f \"sleep 37\"")
+            Log.i(V07_TAG, "android after the stall: ${sh.said("kill -0 $pid")}; ${sleep.said("pgrep -f sleep 37")}")
+            sh.status != 0 && sleep.status == 1 && sleep.out.isBlank()
+        }
     }
 
     /**
