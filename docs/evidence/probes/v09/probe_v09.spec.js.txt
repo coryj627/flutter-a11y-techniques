@@ -1,0 +1,31 @@
+// V09 probe on the web (throwaway; kept as
+// docs/evidence/probes/v09/probe_v09.spec.js.txt). Loads the probe build
+// three ways: with no motion preference ("load-none"), with
+// `prefers-reduced-motion: reduce` emulated before the page loads
+// ("load-reduce"), and with no preference and then reduce while it runs
+// ("live"). Prints every V09PROBE line the app logs, with the browser, the
+// way, and whether the page's own `matchMedia` matched reduce at that time.
+import { test } from '@playwright/test';
+
+for (const way of ['load-none', 'load-reduce', 'live']) {
+  test(way, async ({ page, browserName }) => {
+    page.on('console', async (m) => {
+      if (!m.text().includes('V09PROBE')) return;
+      console.log(`V09WEB ${browserName} ${way} ${m.text()}`);
+    });
+    await page.emulateMedia({ reducedMotion: way === 'load-reduce' ? 'reduce' : 'no-preference' });
+    await page.goto('/');
+    const mm = () => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+    console.log(`V09WEB ${browserName} ${way} matchMedia-reduce=${await mm()}`);
+    await page.waitForTimeout(22_000);
+    if (way === 'live') {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      console.log(`V09WEB ${browserName} ${way} set reduce, matchMedia-reduce=${await mm()}`);
+      await page.waitForTimeout(22_000);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      console.log(`V09WEB ${browserName} ${way} set no-preference, matchMedia-reduce=${await mm()}`);
+      await page.waitForTimeout(22_000);
+    }
+    await page.screenshot({ path: `../build/v09probe-${browserName}-${way}.png` });
+  });
+}
