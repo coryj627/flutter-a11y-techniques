@@ -505,6 +505,51 @@ const WEB_BANDS = {
 
 const inBand = (m, [lo, hi]) => m >= lo && m <= hi;
 
+/** A measure that failed: no ink in a text's box, no element, a label not read. */
+class MeasureError extends Error {}
+
+/** Whether `v` is a measurement: a finite number above 0. */
+const isMeasured = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+/**
+ * `v`, refused (a MeasureError) unless it is a measurement (isMeasured): a
+ * value that is NaN, infinite, 0 or less, or not a number is a measure that
+ * failed, and every check here is false for NaN, so a control judged on it
+ * would pass.
+ */
+function measured(v, what) {
+  if (!isMeasured(v)) throw new MeasureError(`${what}: not measured (${v})`);
+  return v;
+}
+
+/**
+ * `r`, a reading (reading()), refused unless the description was found
+ * once and both its element's height and its ink were measured: a control
+ * that a witness must fail is judged only on a reading that was made.
+ */
+function measuredReading(r, what) {
+  if (r?.found !== 1) throw new MeasureError(`${what}: the description found ${r?.found} times`);
+  measured(r.description, `${what}: the description's height`);
+  measured(r.width, `${what}: the description's ink width`);
+  return r;
+}
+
+/**
+ * `read()`, a witness, where a reading not yet made (a MeasureError) is
+ * "not yet": for expect.poll's waits only, each followed by the witness
+ * again outside it, which refuses such a reading.
+ */
+function notYet(read) {
+  return async () => {
+    try {
+      return await read();
+    } catch (e) {
+      if (e instanceof MeasureError) return false;
+      throw e;
+    }
+  };
+}
+
 /**
  * Logs every scale of `slug`'s parts in `caps` (captures by root size, 16
  * the base), then asserts each part in its band at `target`, and, the
@@ -512,26 +557,60 @@ const inBand = (m, [lo, hi]) => m >= lo && m <= hi;
  * size; `from` gives another example's captures for a size, { slug, caps },
  * read through `slug`'s own measure) outside it.
  */
-function expectScales(slug, caps, target, neighbours, from = {}) {
+function expectScales(slug, caps, target, neighbours, from = {}, bands = WEB_BANDS, madeUp = false) {
+  const scales = scalesAt(slug, caps, target, neighbours, from);
+  for (const part of Object.keys(scales[target])) {
+    const band = bands[`${slug} ${part}`];
+    const seen = [target, ...neighbours].map((px) => `${scales[px][part]?.toFixed(4)} at ${px}px${from[px] ? ` (${from[px].slug})` : ''}`);
+    // Made-up captures log under another name, kept out of the probe's
+    // scale lines (bands.py.txt reads "V05 web scale").
+    console.log(`V05 web ${madeUp ? 'made-up ' : ''}scale ${slug} ${part}: ${seen.join(', ')}; band at ${target}px ${JSON.stringify(band)}`);
+  }
+  expect(scaleProblems(slug, target, neighbours, scales, bands), `${slug} at ${target}px and its neighbours`).toEqual([]);
+}
+
+/**
+ * Each part's scale of `slug` at `target` and at each of `neighbours`
+ * (`from` gives another example's captures for a size), each against its
+ * capture at 16 px. Throws if a capture is missing or a part's measure
+ * fails (a label that cannot be read, a line that cannot be split): a
+ * measure that failed fails the test.
+ */
+function scalesAt(slug, caps, target, neighbours, from = {}) {
   const scales = {};
   for (const px of [target, ...neighbours]) {
     const c = from[px]?.caps ?? caps;
+    if (!c[16] || !c[px]) throw new MeasureError(`${slug}: no capture at ${px}px`);
     scales[px] = scalesOf(slug, c[16], c[px]);
   }
-  for (const part of Object.keys(scales[target])) {
-    const band = WEB_BANDS[`${slug} ${part}`];
-    const seen = [target, ...neighbours].map((px) => `${scales[px][part]?.toFixed(4)} at ${px}px${from[px] ? ` (${from[px].slug})` : ''}`);
-    console.log(`V05 web scale ${slug} ${part}: ${seen.join(', ')}; band at ${target}px ${JSON.stringify(band)}`);
-  }
-  for (const [part, m] of Object.entries(scales[target])) {
-    const band = WEB_BANDS[`${slug} ${part}`];
-    expect(inBand(m, band), `${slug} ${part} at ${target}px: ${m} in ${JSON.stringify(band)}`).toBe(true);
+  return scales;
+}
+
+/**
+ * What is wrong with `scales` for `slug` at `target` against `bands`: each
+ * part at `target` measured and in its band, and, the negative controls,
+ * each part at each of `neighbours` measured and outside it. A part
+ * missing at a neighbour, or one whose measure failed (NaN, 0 or less,
+ * infinite, not a number), is a problem, never a control passed: inBand
+ * is false for NaN, so a failed measure judged as a neighbour would
+ * otherwise pass. Empty if all hold.
+ */
+function scaleProblems(slug, target, neighbours, scales, bands = WEB_BANDS) {
+  const mine = scales[target];
+  if (!mine || !Object.keys(mine).length) return [`${slug}: no part measured at ${target}px`];
+  const problems = [];
+  for (const [part, m] of Object.entries(mine)) {
+    const band = bands[`${slug} ${part}`];
+    if (!band) { problems.push(`no band for ${slug} ${part} at ${target}px`); continue; }
+    if (!isMeasured(m)) { problems.push(`${slug} ${part} at ${target}px: not measured (${m})`); continue; }
+    if (!inBand(m, band)) problems.push(`${slug} ${part} at ${target}px: ${m} not in ${JSON.stringify(band)}`);
     for (const px of neighbours) {
-      const n = scales[px][part];
-      expect(typeof n, `${slug} ${part}: measured at ${px}px`).toBe('number');
-      expect(inBand(n, band), `${slug} ${part} at ${px}px, judged as ${target}px: ${n} must be outside ${JSON.stringify(band)}`).toBe(false);
+      const n = scales[px]?.[part];
+      if (!isMeasured(n)) { problems.push(`${slug} ${part} at ${px}px, judged as ${target}px: not measured (${n})`); continue; }
+      if (inBand(n, band)) problems.push(`${slug} ${part} at ${px}px, judged as ${target}px: ${n} must be outside ${JSON.stringify(band)}`);
     }
   }
+  return problems;
 }
 
 /** The ink of `locator`'s element now, in a screenshot of the page at `dpr`. */
@@ -542,8 +621,14 @@ async function inkOfElement(page, locator, dpr = DPR) {
   if (!box) throw new RangeError('the element has no box on the screen');
   const s = decodePng(await page.screenshot());
   const px = { left: box.x * dpr, top: box.y * dpr, right: (box.x + box.width) * dpr, bottom: (box.y + box.height) * dpr };
+  // Every element read here is a text: no ink in its box is a measure that
+  // failed, never a text drawn at 0 (a control judged on it would pass).
+  const ink = inkOf(s, px);
+  if (!ink.runs.length) throw new MeasureError(`no ink in the element's box ${JSON.stringify(px)}`);
+  measured(ink.width, 'the ink width of the element');
+  measured(ink.tallest, 'the ink height of the element');
   // The screenshot and the box go with the ink, for whole's controls.
-  return { ...inkOf(s, px), shot: s, box: px };
+  return { ...ink, shot: s, box: px };
 }
 
 // --- The text size -----------------------------------------------------------------
@@ -606,23 +691,30 @@ const SCALE_BAND = 0.05;
  * read back.
  */
 function sizeWitness(r, px, base) {
+  measuredReading(r, `the reading for ${px}px`);
   if (px === 16) return textSizeWitness(r);
-  return r?.rootFont === `${px}px` && r.found === 1 && drawnAt(r, base, px);
+  return r.rootFont === `${px}px` && drawnAt(r, base, px);
 }
 
 /** The scale the description is drawn at in `r`: its ink width less letter spacing, over the same at 16 px. */
 const drawnScale = (r, base) => (r.width - r.spacing) / (base - r.spacing);
 
-/** Whether the description in `r` is drawn at px / 16, within SCALE_BAND. */
+/**
+ * Whether the description in `r` is drawn at px / 16, within SCALE_BAND.
+ * A reading or a base that was not measured is refused (a MeasureError),
+ * not "drawn at another size".
+ */
 function drawnAt(r, base, px) {
   const want = px / 16;
-  return typeof r?.width === 'number' && base > r.spacing && Math.abs(drawnScale(r, base) - want) <= SCALE_BAND * want;
+  measured(base - (r?.spacing ?? NaN), 'the description\'s ink width at 16 px, less its letter spacing');
+  const drawn = measured(drawnScale(r, base), 'the description\'s drawn scale');
+  return Math.abs(drawn - want) <= SCALE_BAND * want;
 }
 
 /** Waits for the witness of `px` on `slug`'s screen; at 16, records the description's ink. */
 async function witness(page, slug, px) {
   const base = px === 16 ? undefined : baseOf(page, slug);
-  await expect.poll(async () => sizeWitness(await reading(page, slug), px, base), { timeout: 8000 }).toBe(true);
+  await expect.poll(notYet(async () => sizeWitness(await reading(page, slug), px, base)), { timeout: 8000 }).toBe(true);
   const r = await reading(page, slug);
   expect(sizeWitness(r, px, base), `the witness of ${px}px held, and holds: ${JSON.stringify(r)}`).toBe(true);
   if (px === 16) BASE.set(page, { ...BASE.get(page), [slug]: r.width });
@@ -755,6 +847,70 @@ test.describe('the measure', () => {
     expect(tileScales({ runs: [10, 10], widths: [100, 200] }, { runs: [20, 20, 20], widths: [200, 250, 150] })).toEqual({ title: 2, subtitle: 2 });
   });
 
+  // No control passes because a measure failed. A valid capture at the
+  // size claimed, with a neighbour's capture whose part cannot be measured
+  // (a button whose label cannot be read), fails the scale check through
+  // the same path as the browser tests (scalesAt, then scaleProblems);
+  // the same neighbour with a readable label passes it (the positive
+  // control). Each value a failed measure could leave (NaN, 0, less than
+  // 0, infinite, null, undefined, not a number) is a problem, at the
+  // neighbour and at the size claimed; and each witness refuses a reading
+  // that was not made, where it would otherwise say "not this size".
+  test('a neighbour whose part cannot be measured fails the scale check, and no witness passes a control on a failed reading', () => {
+    const box = { left: 0, top: 0, right: 30, bottom: 10 };
+    const span = { 1: [4, 25], 8: [4, 25], 2: [2, 27], 7: [2, 27], 3: [1, 28], 4: [1, 28], 5: [1, 28], 6: [1, 28] };
+    const button = (label) => {
+      const s = shotOf(30, 10, (x, y) => {
+        if (label && y >= 3 && y <= 6 && x >= label[0] && x <= label[1]) return 0xffffff;
+        return span[y] && x >= span[y][0] && x <= span[y][1] ? 0x515b92 : 0xfdf8ff;
+      });
+      return { ...inkOf(s, box), shot: s, box };
+    };
+    const whole = button([3, 26]);
+    const narrow = button([9, 20]);
+    const blank = button(null);
+    expect(() => labelInk(blank)).toThrow(RangeError);
+    const bands = { 'good-material button': [0.9, 1.1] };
+    const caps = (neighbour) => ({ 16: { button: whole }, 32: { button: whole }, 28: { button: neighbour } });
+    // The positive control: the label read at both, 24 and 12 wide.
+    expect(scaleProblems('good-material', 32, [28], scalesAt('good-material', caps(narrow), 32, [28]), bands)).toEqual([]);
+    expect(() => expectScales('good-material', caps(narrow), 32, [28], {}, bands, true)).not.toThrow();
+    // The neighbour's label cannot be read: the check fails.
+    expect(() => scalesAt('good-material', caps(blank), 32, [28])).toThrow(RangeError);
+    expect(() => expectScales('good-material', caps(blank), 32, [28], {}, bands, true)).toThrow();
+    // A missing capture fails too.
+    expect(() => scalesAt('good-material', { 16: { button: whole }, 32: { button: whole } }, 32, [28])).toThrow(MeasureError);
+    // Every value a failed measure could leave.
+    for (const bad of [NaN, 0, -0.5, Infinity, -Infinity, null, undefined, '1.0']) {
+      for (const scales of [{ 32: { button: 1 }, 28: { button: bad } }, { 32: { button: bad }, 28: { button: 0.5 } }]) {
+        expect(scaleProblems('good-material', 32, [28], scales, bands), `${bad} in ${JSON.stringify(scales)}`).not.toEqual([]);
+      }
+    }
+    expect(scaleProblems('good-material', 32, [28], { 32: { button: 1 }, 28: {} }, bands), 'missing at the neighbour').not.toEqual([]);
+    expect(scaleProblems('good-material', 32, [28], { 32: { title: 1 }, 28: { title: 0.5 } }, bands), 'no band').not.toEqual([]);
+    expect(scaleProblems('good-material', 32, [28], { 32: {} }, bands), 'nothing at the size claimed').not.toEqual([]);
+    expect(scaleProblems('good-material', 32, [28], { 32: { button: 1 }, 28: { button: 0.5 } }, bands)).toEqual([]);
+    // inBand alone is false for NaN: the reason the measure is checked first.
+    expect(inBand(NaN, [0.9, 1.1])).toBe(false);
+    // The witnesses: a reading not made is refused, where each would say
+    // false, and a control judged on it would pass.
+    const made = { rootFont: '32px', found: 1, description: 48, ink: 40, width: 569, spacing: 39 };
+    expect(sizeWitness(made, 32, 304)).toBe(true);
+    for (const r of [{ ...made, found: 0, description: null, width: undefined }, { ...made, width: 0 }, { ...made, width: NaN },
+      { ...made, description: null }, undefined]) {
+      expect(() => sizeWitness(r, 32, 304), JSON.stringify(r)).toThrow(MeasureError);
+      expect(() => sizeWitness(r && { ...r, rootFont: '16px' }, 16), JSON.stringify(r)).toThrow(MeasureError);
+    }
+    expect(() => sizeWitness(made, 32, 0)).toThrow(MeasureError);
+    expect(() => sizeWitness(made, 32, undefined)).toThrow(MeasureError);
+    expect(() => measuredReading({ ...made, found: 2 }, 'two')).toThrow(MeasureError);
+    // A poll's "not yet" is only a MeasureError; anything else still throws.
+    return Promise.all([
+      expect(notYet(() => sizeWitness({ ...made, width: 0 }, 32, 304))()).resolves.toBe(false),
+      expect(notYet(() => { throw new RangeError('a real fault'); })()).rejects.toThrow(RangeError),
+    ]);
+  });
+
   // Each control is a real capture at another size with the root font's
   // reading held at the size claimed, so only the rendered check can fail
   // it: were that check deleted, the control would pass the witness and
@@ -771,7 +927,7 @@ test.describe('the measure', () => {
       await setRoot(page, px);
       await witness(page, slug, px);
       const r = await reading(page, slug);
-      expect(textSizeWitness({ ...r, rootFont: '16px' }), `${px} px said to be 16: ${JSON.stringify(r)}`).toBe(false);
+      expect(textSizeWitness({ ...measuredReading(r, `${px} px`), rootFont: '16px' }), `${px} px said to be 16: ${JSON.stringify(r)}`).toBe(false);
     }
     // The neighbours of 32 px, each drawn and witnessed at its own size.
     for (const px of [24, 28, 36]) {
@@ -789,7 +945,7 @@ test.describe('the measure', () => {
     }
     // The VoiceOver spec's witness (textSizeWitness) fails at 32 px, also
     // with the root font's reading made 16 px: the line's height alone.
-    expect(textSizeWitness(at32)).toBe(false);
+    expect(textSizeWitness(measuredReading(at32, '32 px'))).toBe(false);
     expect(textSizeWitness({ ...at32, rootFont: '16px' })).toBe(false);
     await setRoot(page, 16);
     await witness(page, slug, 16);
@@ -913,10 +1069,10 @@ test.describe('the VoiceOver recording\'s witness of the default size', () => {
       // witness of 16 px fails, also with the root's reading made 16px.
       await witness(page, slug, 32);
       const at32 = await reading(page, slug);
-      expect(textSizeWitness(at32), JSON.stringify(at32)).toBe(false);
+      expect(textSizeWitness(measuredReading(at32, `${slug} at 32 px`)), JSON.stringify(at32)).toBe(false);
       expect(textSizeWitness({ ...at32, rootFont: '16px' }), JSON.stringify(at32)).toBe(false);
       await setRoot(page, 16);
-      await expect.poll(async () => textSizeWitness(await reading(page, slug)), { timeout: 8000 }).toBe(true);
+      await expect.poll(notYet(async () => textSizeWitness(await reading(page, slug))), { timeout: 8000 }).toBe(true);
     });
   }
 });
@@ -1101,7 +1257,7 @@ test.describe('what each text is drawn at, from the pixels, at 16 px, at 32 px, 
     const bad = (await grown(page, 'bad-tile', ['tile'])).tile;
     expect(bad[1].runs.length, 'title and subtitle, one line each').toBe(2);
     const band = WEB_BANDS['good-cupertino title'];
-    const title = (ink) => ink.widths[0] / bad[0].widths[0];
+    const title = (ink) => measured(ink.widths[0] / bad[0].widths[0], `bad-tile's title in ${JSON.stringify(ink.widths)}`);
     expect(inBand(title(bad[1]), band), `its title drawn at 32 px: ${title(bad[1])} in ${band}`).toBe(true);
     expect(inBand(title(bad[0]), band), 'its title at 16 px is not').toBe(false);
   });
@@ -1171,8 +1327,12 @@ test.describe('200% zoom, as the page sees it', () => {
   // in one line at zoom / 100 times as many pixels, within 5%. Zoom scales
   // letter spacing with the rest, so the width needs no correction. Chrome's
   // zoom steps next to 200% are 175% and 250%, 12.5% and 25% away.
-  const zoomWitness = (r, base, zoom) => r.dpr === zoom / 100 && r.width === Math.round(128000 / zoom)
-    && r.lines === 1 && Math.abs(r.inkWidth / base - zoom / 100) <= 0.05 * (zoom / 100);
+  // A reading whose ink was not measured is refused, not "another zoom".
+  const zoomWitness = (r, base, zoom) => {
+    const drawn = measured(measured(r.inkWidth, 'the description\'s ink width') / measured(base, 'its width at 100%'), 'the zoom drawn');
+    return r.dpr === zoom / 100 && r.width === Math.round(128000 / zoom) && r.lines === 1
+      && Math.abs(drawn - zoom / 100) <= 0.05 * (zoom / 100);
+  };
 
   // Each control is a real capture at a neighbouring zoom with the page's
   // own size held at the zoom claimed, so only the rendered check can fail
@@ -1207,8 +1367,9 @@ test.describe('200% zoom, as the page sees it', () => {
    * pixels, twice within 10%.
    */
   const zoomProblem = (ink, at100) => {
-    const wide = ink.width / at100.width;
-    const high = ink.tallest / at100.tallest;
+    // Unmeasured ink is refused (a MeasureError), not "a problem found".
+    const wide = measured(measured(ink.width, 'the ink width') / measured(at100.width, 'its width at 100%'), 'the width drawn');
+    const high = measured(measured(ink.tallest, 'the ink height') / measured(at100.tallest, 'its height at 100%'), 'the height drawn');
     if (Math.abs(wide - 2) > 0.1) return `${ink.width} wide against ${at100.width}: ${wide.toFixed(3)} times`;
     if (Math.abs(high - 2) > 0.2) return `${ink.tallest} high against ${at100.tallest}: ${high.toFixed(3)} times`;
     if (ink.runs.length !== at100.runs.length) return `${ink.runs.length} lines against ${at100.runs.length}`;
