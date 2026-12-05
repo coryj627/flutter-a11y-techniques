@@ -1,0 +1,261 @@
+== night mode before: Night mode: no
+== device: Android 17, Physical size: 1080x2424, density Physical density: 420
+   night mode set no: Night mode: no
+android light p0: V03 p0 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark p0: V03 p0 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light a1: V03 a1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark a1: V03 a1 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a1 before: V03 a1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live a1 after dark: V03 a1 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a1 back to light: V03 a1 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light a2: V03 a2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark a2: V03 a2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a2 before: V03 a2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live a2 after dark: V03 a2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a2 back to light: V03 a2 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light a3: V03 a3 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark a3: V03 a3 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light a4: V03 a4 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark a4: V03 a4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a4 before: V03 a4 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live a4 after dark: V03 a4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a4 back to light: V03 a4 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light a5: V03 a5 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark a5: V03 a5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a5 before: V03 a5 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live a5 after dark: V03 a5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a5 back to light: V03 a5 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light a6: V03 a6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark a6: V03 a6 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a6 before: V03 a6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live a6 after dark: V03 a6 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live a6 back to light: V03 a6 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light b1: V03 b1 platform=light theme=light cupertino=light
+== tree light b1
+   android.view.View text='' desc='V03 b1 platform=light theme=light cupertino=light' clickable=false
+   android.widget.Button text='' desc='Share' clickable=true
+   night mode set yes: Night mode: yes
+android dark b1: V03 b1 platform=dark theme=dark cupertino=dark
+== tree dark b1
+   android.view.View text='' desc='V03 b1 platform=dark theme=dark cupertino=dark' clickable=false
+   android.widget.Button text='' desc='Share' clickable=true
+   night mode set no: Night mode: no
+android live b1 before: V03 b1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live b1 after dark: V03 b1 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live b1 back to light: V03 b1 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light b2: V03 b2 platform=light theme=light cupertino=light
+== tree light b2
+   android.view.View text='' desc='V03 b2 platform=light theme=light cupertino=light' clickable=false
+   android.widget.Button text='' desc='Share' clickable=true
+   night mode set yes: Night mode: yes
+android dark b2: V03 b2 platform=dark theme=dark cupertino=dark
+== tree dark b2
+   android.view.View text='' desc='V03 b2 platform=dark theme=dark cupertino=dark' clickable=false
+   android.widget.Button text='' desc='Share' clickable=true
+   night mode set no: Night mode: no
+android light b3: V03 b3 platform=light theme=light cupertino=light
+== tree light b3
+   android.view.View text='' desc='V03 b3 platform=light theme=light cupertino=light' clickable=false
+   android.widget.ImageView text='' desc='Upload' clickable=true
+   night mode set yes: Night mode: yes
+android dark b3: V03 b3 platform=dark theme=dark cupertino=dark
+== tree dark b3
+   android.view.View text='' desc='V03 b3 platform=dark theme=dark cupertino=dark' clickable=false
+   android.widget.ImageView text='' desc='Upload' clickable=true
+   night mode set no: Night mode: no
+android live b3 before: V03 b3 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live b3 after dark: V03 b3 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live b3 back to light: V03 b3 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light b4: V03 b4 platform=light theme=light cupertino=light
+== tree light b4
+   android.view.View text='' desc='V03 b4 platform=light theme=light cupertino=light' clickable=false
+   android.widget.Button text='' desc='Upload' clickable=true
+   night mode set yes: Night mode: yes
+android dark b4: V03 b4 platform=dark theme=dark cupertino=dark
+== tree dark b4
+   android.view.View text='' desc='V03 b4 platform=dark theme=dark cupertino=dark' clickable=false
+   android.widget.Button text='' desc='Upload' clickable=true
+   night mode set no: Night mode: no
+android live b4 before: V03 b4 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live b4 after dark: V03 b4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live b4 back to light: V03 b4 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light b5: V03 b5 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark b5: V03 b5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light c1: V03 c1 platform=light theme=light cupertino=light
+== tree light c1
+   android.view.View text='' desc='V03 c1 platform=light theme=light cupertino=light' clickable=false
+   android.view.View text='' desc='Unresolved' clickable=false
+   night mode set yes: Night mode: yes
+android dark c1: V03 c1 platform=dark theme=dark cupertino=dark
+== tree dark c1
+   android.view.View text='' desc='V03 c1 platform=dark theme=dark cupertino=dark' clickable=false
+   android.view.View text='' desc='Unresolved' clickable=false
+   night mode set no: Night mode: no
+android live c1 before: V03 c1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live c1 after dark: V03 c1 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live c1 back to light: V03 c1 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light c2: V03 c2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c2: V03 c2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live c2 before: V03 c2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live c2 after dark: V03 c2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live c2 back to light: V03 c2 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light c3: V03 c3 platform=light theme=light cupertino=light
+== tree light c3
+   android.view.View text='' desc='V03 c3 platform=light theme=light cupertino=light' clickable=false
+   android.view.View text='' desc='Wi-Fi' clickable=false
+   night mode set yes: Night mode: yes
+android dark c3: V03 c3 platform=dark theme=dark cupertino=dark
+== tree dark c3
+   android.view.View text='' desc='V03 c3 platform=dark theme=dark cupertino=dark' clickable=false
+   android.view.View text='' desc='Wi-Fi' clickable=false
+   night mode set no: Night mode: no
+android live c3 before: V03 c3 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live c3 after dark: V03 c3 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live c3 back to light: V03 c3 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light c4: V03 c4 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c4: V03 c4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light c5: V03 c5 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c5: V03 c5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light c6: V03 c6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c6: V03 c6 platform=dark theme=dark cupertino=light
+   night mode set no: Night mode: no
+android light c7: V03 c7 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c7: V03 c7 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light c8: V03 c8 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c8: V03 c8 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light c9: V03 c9 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark c9: V03 c9 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light n1: V03 n1 platform=light theme=light cupertino=light
+== tree light n1
+   android.view.View text='' desc='V03 n1 platform=light theme=light cupertino=light' clickable=false
+   android.view.View text='' desc='Panel text' clickable=false
+   android.widget.Button text='' desc='Go' clickable=true
+   android.view.View text='' desc='Wi-Fi' clickable=false
+   night mode set yes: Night mode: yes
+android dark n1: V03 n1 platform=dark theme=light cupertino=dark
+== tree dark n1
+   android.view.View text='' desc='V03 n1 platform=dark theme=light cupertino=dark' clickable=false
+   android.view.View text='' desc='Panel text' clickable=false
+   android.widget.Button text='' desc='Go' clickable=true
+   android.view.View text='' desc='Wi-Fi' clickable=false
+   night mode set no: Night mode: no
+android live n1 before: V03 n1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live n1 after dark: V03 n1 platform=dark theme=light cupertino=dark
+   night mode set no: Night mode: no
+android live n1 back to light: V03 n1 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light n2: V03 n2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark n2: V03 n2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live n2 before: V03 n2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live n2 after dark: V03 n2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live n2 back to light: V03 n2 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light n3: V03 n3 platform=light theme=dark cupertino=light
+== tree light n3
+   android.view.View text='' desc='V03 n3 platform=light theme=dark cupertino=light' clickable=false
+   android.view.View text='' desc='Panel text' clickable=false
+   android.widget.Button text='' desc='Go' clickable=true
+   android.view.View text='' desc='Wi-Fi' clickable=false
+   night mode set yes: Night mode: yes
+android dark n3: V03 n3 platform=dark theme=dark cupertino=dark
+== tree dark n3
+   android.view.View text='' desc='V03 n3 platform=dark theme=dark cupertino=dark' clickable=false
+   android.view.View text='' desc='Panel text' clickable=false
+   android.widget.Button text='' desc='Go' clickable=true
+   android.view.View text='' desc='Wi-Fi' clickable=false
+   night mode set no: Night mode: no
+android live n3 before: V03 n3 platform=light theme=dark cupertino=light
+   night mode set yes: Night mode: yes
+android live n3 after dark: V03 n3 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live n3 back to light: V03 n3 platform=light theme=dark cupertino=light
+   night mode set no: Night mode: no
+android light n4: V03 n4 platform=light theme=dark cupertino=light
+   night mode set yes: Night mode: yes
+android dark n4: V03 n4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light n5: V03 n5 platform=light theme=dark cupertino=dark
+   night mode set yes: Night mode: yes
+android dark n5: V03 n5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live n5 before: V03 n5 platform=light theme=dark cupertino=dark
+   night mode set yes: Night mode: yes
+android live n5 after dark: V03 n5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live n5 back to light: V03 n5 platform=light theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light n6: V03 n6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark n6: V03 n6 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light n7: V03 n7 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark n7: V03 n7 platform=dark theme=light cupertino=dark
+== night mode after: Night mode: no (before: Night mode: no)

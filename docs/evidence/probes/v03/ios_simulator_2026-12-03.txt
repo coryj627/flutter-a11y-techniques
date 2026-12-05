@@ -1,0 +1,44 @@
+The shared iOS simulator, 2026-12-03 (iPhone 17, iOS 27.2,
+A4589D3E-017C-41A0-8C0C-7886F4765C94), every step under the device lock.
+
+1. `python3 tool/evidence.py V03 --only ios,voiceover-ios`, the iOS layer
+   from about 12:20: every test that sets the appearance dark failed,
+   "the app's page is not dark's #121318 with the appearance set dark"
+   (the page #FBF8FF); the tests without dark passed. voiceover-ios (light
+   mode) passed.
+
+2. 12:37, the Settings witness (settings_witness.sh, below): the
+   appearance read "light", set "dark" and read back "dark"; Settings,
+   launched, was drawn light (its page light grey, its text black). The
+   appearance was put back to "light" and read back "light".
+
+3. 12:49, shut down and booted again (reboot_witness.sh, below): the
+   appearance read "light" after the boot; set "dark", read back "dark";
+   Settings drawn dark (its page black, its text white). Put back to
+   "light", read back "light".
+
+4. The iOS layer run again (the spec, section 7).
+
+The same state as on 2026-11-28 (ios_log.txt, the spec's section 7), ended
+the same way; the cause was not found.
+
+---- settings_witness.sh ----
+DEV=A4589D3E-017C-41A0-8C0C-7886F4765C94
+orig=$(xcrun simctl ui $DEV appearance)
+xcrun simctl ui $DEV appearance dark
+xcrun simctl terminate $DEV com.apple.Preferences
+xcrun simctl launch $DEV com.apple.Preferences
+sleep 4
+xcrun simctl io $DEV screenshot settings_dark.png
+xcrun simctl ui $DEV appearance $orig
+sleep 3
+xcrun simctl io $DEV screenshot settings_restored.png
+xcrun simctl terminate $DEV com.apple.Preferences
+xcrun simctl ui $DEV appearance
+
+---- reboot_witness.sh ----
+the same, after:
+xcrun simctl shutdown $DEV
+xcrun simctl boot $DEV
+xcrun simctl bootstatus $DEV -b
+sleep 10
