@@ -15,25 +15,25 @@ Result: PASS (8 passed (2.1m))
 
 | Example | Spoken, in order |
 | --- | --- |
-| `good-follows-device-walk-1` | heading level 1 Layout that follows the device / Good example for Device orientation. Material. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
+| `good-follows-device-walk-1` | heading level 1 Layout that follows the device / Good example for Device orientation. Material. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button / end of group (complete: the whole screen, every stop in its place; then "end of group", recorded, not judged) |
 | `good-follows-device-walk-1-start` | "" at 30, 147, 70, 187 |
-| `good-follows-device-walk-1-positions` | 94, 153, 326, 181 / 38, 215, 327, 262 / 38, 283, 326, 311 / 38, 335, 135, 429 / 38, 447, 327, 486 / 38, 495, 135, 515 / 38, 523, 154, 555 |
-| `good-follows-device-walk-1-end` | back "Stops added: 0" at 38, 495, 135, 515 / forward "Add a stop button" at 38, 523, 154, 555 |
+| `good-follows-device-walk-1-positions` | 94, 153, 326, 181 / 38, 215, 327, 262 / 38, 283, 326, 311 / 38, 335, 135, 429 / 38, 447, 327, 486 / 38, 495, 135, 515 / 38, 523, 154, 555 / 22, 139, 342, 779 |
+| `good-follows-device-walk-1-end` | back "Add a stop button" at 38, 523, 154, 555 / forward "end of group" at 22, 139, 342, 779 |
 | `good-follows-device-walk-1-unresolved` | none |
-| `bad-locked-portrait-walk-1` | heading level 1 Screen locked to portrait / Bad example for Device orientation. Material. / Defect: When the device turns, the screen does not. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
+| `bad-locked-portrait-walk-1` | heading level 1 Screen locked to portrait / Bad example for Device orientation. Material. / Defect: On Android and iOS, the screen stays in portrait. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button / end of group (complete: the whole screen, every stop in its place; then "end of group", recorded, not judged) |
 | `bad-locked-portrait-walk-1-start` | "" at 30, 147, 70, 187 |
-| `bad-locked-portrait-walk-1-positions` | 94, 153, 326, 181 / 38, 215, 327, 262 / 38, 271, 327, 318 / 38, 339, 326, 367 / 38, 391, 135, 485 / 38, 503, 327, 542 / 38, 551, 135, 571 / 38, 579, 154, 611 |
-| `bad-locked-portrait-walk-1-end` | back "Stops added: 0" at 38, 551, 135, 571 / forward "Add a stop button" at 38, 579, 154, 611 |
+| `bad-locked-portrait-walk-1-positions` | 94, 153, 326, 181 / 38, 215, 327, 262 / 38, 271, 327, 318 / 38, 339, 326, 367 / 38, 391, 135, 485 / 38, 503, 327, 542 / 38, 551, 135, 571 / 38, 579, 154, 611 / 22, 139, 342, 779 |
+| `bad-locked-portrait-walk-1-end` | back "Add a stop button" at 38, 579, 154, 611 / forward "end of group" at 22, 139, 342, 779 |
 | `bad-locked-portrait-walk-1-unresolved` | none |
 | `bad-rotated-walk-1` | heading level 1 Layout turned on its side / Bad example for Device orientation. Material. / Defect: In portrait the content is drawn on its side. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
 | `bad-rotated-walk-1-start` | "" at 30, 147, 70, 187 |
 | `bad-rotated-walk-1-positions` | 94, 153, 326, 181 / 38, 215, 327, 262 / 38, 271, 326, 318 / 38, 339, 326, 367 / 233, 391, 326, 488 / 183, 255, 202, 532 / 155, 255, 174, 352 / 114, 255, 146, 371 |
 | `bad-rotated-walk-1-end` | back "Stops added: 0" at 155, 255, 174, 352 / forward "Add a stop button" at 114, 255, 146, 371 |
 | `bad-rotated-walk-1-unresolved` | none |
-| `bad-portrait-message-walk-1` | heading level 1 Message in landscape / Bad example for Device orientation. Material. / Defect: In landscape a message replaces the content. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
+| `bad-portrait-message-walk-1` | heading level 1 Message in landscape / Bad example for Device orientation. Material. / Defect: In landscape a message replaces the content. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button / end of group (complete: the whole screen, every stop in its place; then "end of group", recorded, not judged) |
 | `bad-portrait-message-walk-1-start` | "" at 30, 147, 70, 187 |
-| `bad-portrait-message-walk-1-positions` | 94, 153, 313, 181 / 38, 215, 327, 262 / 38, 271, 326, 318 / 38, 339, 326, 367 / 38, 391, 135, 485 / 38, 503, 327, 542 / 38, 551, 135, 571 / 38, 579, 154, 611 |
-| `bad-portrait-message-walk-1-end` | back "Stops added: 0" at 38, 551, 135, 571 / forward "Add a stop button" at 38, 579, 154, 611 |
+| `bad-portrait-message-walk-1-positions` | 94, 153, 313, 181 / 38, 215, 327, 262 / 38, 271, 326, 318 / 38, 339, 326, 367 / 38, 391, 135, 485 / 38, 503, 327, 542 / 38, 551, 135, 571 / 38, 579, 154, 611 / 22, 139, 342, 779 |
+| `bad-portrait-message-walk-1-end` | back "Add a stop button" at 38, 579, 154, 611 / forward "end of group" at 22, 139, 342, 779 |
 | `bad-portrait-message-walk-1-unresolved` | none |
 
 ## webkit
@@ -41,14 +41,14 @@ Result: PASS (8 passed (2.1m))
 | Example | Spoken, in order |
 | --- | --- |
 | `good-follows-device-walk-1` | heading level 1 Layout that follows the device / Good example for Device orientation. Material. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
-| `good-follows-device-walk-1-start` | "" at 756, 139, 796, 179 |
-| `good-follows-device-walk-1-positions` | 820, 145, 1052, 173 / 764, 207, 1052, 255 / 764, 275, 1052, 303 / 764, 327, 860, 423 / 764, 439, 1052, 479 / 764, 487, 860, 507 / 764, 515, 880, 547 |
-| `good-follows-device-walk-1-end` | back "Stops added: 0" at 764, 487, 860, 507 / forward "Add a stop button" at 764, 515, 880, 547 |
+| `good-follows-device-walk-1-start` | "" at 756, 112, 796, 152 |
+| `good-follows-device-walk-1-positions` | 820, 118, 1052, 146 / 764, 180, 1052, 228 / 764, 248, 1052, 276 / 764, 300, 860, 396 / 764, 412, 1052, 452 / 764, 460, 860, 480 / 764, 488, 880, 520 |
+| `good-follows-device-walk-1-end` | back "Stops added: 0" at 764, 460, 860, 480 / forward "Add a stop button" at 764, 488, 880, 520 |
 | `good-follows-device-walk-1-unresolved` | none |
-| `bad-locked-portrait-walk-1` | heading level 1 Screen locked to portrait / Bad example for Device orientation. Material. / Defect: When the device turns, the screen does not. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
-| `bad-locked-portrait-walk-1-start` | "" at 756, 86, 796, 126 |
-| `bad-locked-portrait-walk-1-positions` | 820, 92, 1052, 120 / 764, 154, 1052, 202 / 764, 210, 1052, 258 / 764, 278, 1052, 306 / 764, 330, 860, 426 / 764, 442, 1052, 482 / 764, 490, 860, 510 / 764, 518, 880, 550 |
-| `bad-locked-portrait-walk-1-end` | back "Stops added: 0" at 764, 490, 860, 510 / forward "Add a stop button" at 764, 518, 880, 550 |
+| `bad-locked-portrait-walk-1` | heading level 1 Screen locked to portrait / Bad example for Device orientation. Material. / Defect: On Android and iOS, the screen stays in portrait. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
+| `bad-locked-portrait-walk-1-start` | "" at 756, 112, 796, 152 |
+| `bad-locked-portrait-walk-1-positions` | 820, 118, 1052, 146 / 764, 180, 1052, 228 / 764, 236, 1052, 284 / 764, 304, 1052, 332 / 764, 356, 860, 452 / 764, 468, 1052, 508 / 764, 516, 860, 536 / 764, 544, 880, 576 |
+| `bad-locked-portrait-walk-1-end` | back "Stops added: 0" at 764, 516, 860, 536 / forward "Add a stop button" at 764, 544, 880, 576 |
 | `bad-locked-portrait-walk-1-unresolved` | none |
 | `bad-rotated-walk-1` | heading level 1 Layout turned on its side / Bad example for Device orientation. Material. / Defect: In portrait the content is drawn on its side. / heading level 2 Example / Map of the route / Your route has four stops and takes twelve minutes. / Stops added: 0 / Add a stop button (complete: the whole screen, every stop in its place) |
 | `bad-rotated-walk-1-start` | "" at 756, 112, 796, 152 |
