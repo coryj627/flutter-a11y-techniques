@@ -193,6 +193,30 @@ private fun v06WmSnapshot(what: String, output: String): V06Wm {
 }
 
 /**
+ * How a clean-up ends, given the test's [failure] (null if it passed) and
+ * the clean-up's own failures ([cleanup]), called last in a `finally`:
+ * - no clean-up failure: it returns, and the test's failure, if any, goes
+ *   on as it was;
+ * - the test passed: the first clean-up failure is thrown, the rest
+ *   suppressed in it;
+ * - the test failed: the clean-up failures are added to its failure, which
+ *   goes on, so the original is never replaced; but where it is an
+ *   assumption, which JUnit reports as a skip, ignoring what is suppressed
+ *   in it, the clean-up failure is thrown as a failure instead, with the
+ *   assumption and the rest suppressed in it.
+ */
+private fun v06Surface(failure: Throwable?, cleanup: List<Throwable>) {
+    if (cleanup.isEmpty()) return
+    when (failure) {
+        null -> throw cleanup.first().also { e -> cleanup.drop(1).forEach(e::addSuppressed) }
+        is org.junit.internal.AssumptionViolatedException ->
+            throw AssertionError("the clean-up failed after an assumption skipped the test (${failure.message}): ${cleanup.first().message}", cleanup.first())
+                .also { e -> e.addSuppressed(failure); cleanup.drop(1).forEach(e::addSuppressed) }
+        else -> cleanup.forEach(failure::addSuppressed)
+    }
+}
+
+/**
  * Whether the screen is the one the tests claim, 320 by 640 dp at a density
  * of 1.0: `wm`'s effective size and density ([V06Wm.effective]) read 320x640
  * and 160, and the display the device reports is 320 by 640 pixels and 320
@@ -298,10 +322,13 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
      * change, and nothing is put back. The change is asserted to have taken
      * by [taken], on the screen read again until it passes (a reading of
      * nothing never passes); and the overrides read are put back
-     * afterwards, whatever happens ("reset" where there was none), and
-     * asserted to be back, with the effective values they give. Should that
-     * fail after the test failed, it is added to the test's failure, not
-     * lost. Every `wm` command goes through [run], the device's shell but
+     * afterwards, whatever happens ("reset" where there was none), the size
+     * and the density each on its own with its own read-back (so a throw
+     * putting one back still leaves the other put back), and asserted to
+     * be back, with the effective values they give. Every clean-up failure
+     * is collected and surfaced by [v06Surface]: added to the test's
+     * failure, never replacing it, and thrown as a failure where the test
+     * passed or an assumption skipped it. Every `wm` command goes through [run], the device's shell but
      * in the controls, which give it replies and record what ran.
      */
     private fun atScreen(size: String, density: String, taken: (Screen) -> Boolean, run: (String) -> String = ::shell, block: () -> Unit) {
@@ -324,21 +351,28 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
             failure = t
             throw t
         } finally {
-            if (size0 == null) run("wm size reset") else run("wm size $size0")
-            if (density0 == null) run("wm density reset") else run("wm density $density0")
-            val back = try {
-                waitFor("the screen put back to $before") {
-                    val now = screenNow(run)
-                    now.sizeOverride == size0 && now.densityOverride == density0 &&
-                        now.size != null && now.size == before.size && now.density != null && now.density == before.density
+            // The size and the density are put back each on its own, each
+            // with its own read-back, so a throw in one still leaves the
+            // other put back; every clean-up failure is collected.
+            val cleanup = mutableListOf<Throwable>()
+            fun guarded(what: String, step: () -> Unit) {
+                try {
+                    step()
+                } catch (t: Throwable) {
+                    cleanup += AssertionError("putting the screen's $what back failed: $t", t)
                 }
-                null
-            } catch (e: AssertionError) { e }
-            Log.i(TAG, "android screen put back: ${screenNow(run)} (was $before)")
-            if (back != null) {
-                val f = failure
-                if (f == null) throw back else f.addSuppressed(back)
             }
+            fun putBack(what: String, override0: String?, effective0: String?) = guarded(what) {
+                run(if (override0 == null) "wm $what reset" else "wm $what $override0")
+                waitFor("the $what put back to override $override0, reading $effective0") {
+                    val now = wm(what, run)
+                    now.override == override0 && now.effective != null && now.effective == effective0
+                }
+            }
+            putBack("size", size0, before.size)
+            putBack("density", density0, before.density)
+            guarded("reading after the put-back") { Log.i(TAG, "android screen put back: ${screenNow(run)} (was $before)") }
+            v06Surface(failure, cleanup)
         }
     }
 
@@ -704,6 +738,65 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
         assertTrue("physical lines only: the block ran", blockRan)
         assertEquals("physical lines only: set, then put back with reset",
             listOf("wm size 320x640", "wm density 160", "wm size reset", "wm density reset"), ran.filterNot { it in reads })
+    }
+
+    /**
+     * A throw while putting the size back still leaves the density put
+     * back and read back, and the other way round; the test's own failure
+     * is what is thrown, with the clean-up's failure suppressed in it; where
+     * the test passed, the clean-up's failure is thrown; and where an
+     * assumption skipped the test, the clean-up's failure is thrown as a
+     * failure (JUnit would report the assumption as a skip, ignoring what
+     * is suppressed in it), with the assumption suppressed in it. Through
+     * [atScreen]'s shell seam, which throws on the one command and records
+     * every command; the device's settings are not touched.
+     */
+    @Test
+    fun theScreenIsPutBackPartByPartAndTheTestsFailureKept() {
+        val reads = setOf("wm size", "wm density")
+        for (broken in listOf("wm size reset", "wm density reset")) {
+            val other = if (broken == "wm size reset") "wm density reset" else "wm size reset"
+            for (outcome in listOf("failed", "passed", "assumed")) {
+                val what = "$broken throws, the test $outcome"
+                val ran = mutableListOf<String>()
+                val fake = { command: String ->
+                    ran += command
+                    when (command) {
+                        "wm size" -> "Physical size: 320x640"
+                        "wm density" -> "Physical density: 160"
+                        broken -> throw IllegalStateException("injected: $broken")
+                        else -> ""
+                    }
+                }
+                val original: Throwable? = when (outcome) {
+                    "failed" -> AssertionError("the test's own failure")
+                    "assumed" -> org.junit.AssumptionViolatedException("the test's own assumption")
+                    else -> null
+                }
+                val thrown = try {
+                    atScreen("320x640", "160", { true }, fake) { if (original != null) throw original }
+                    null
+                } catch (t: Throwable) { t }
+                Log.i(TAG, "android screen, $what: ran ${ran.filterNot { it in reads }}; thrown $thrown, suppressed ${thrown?.suppressed?.toList()}")
+                val writes = ran.filterNot { it in reads }
+                assertTrue("$what: $other still ran: $writes", other in writes)
+                assertTrue("$what: and was read back after it: $ran", ran.lastIndexOf(other) < ran.size - 1 &&
+                    ran.subList(ran.lastIndexOf(other) + 1, ran.size).contains(if (other == "wm size reset") "wm size" else "wm density"))
+                assertTrue("$what: something was thrown", thrown != null)
+                fun mentionsBroken(t: Throwable) = (t.message ?: "").contains("injected: $broken")
+                when (outcome) {
+                    "failed" -> {
+                        assertTrue("$what: the test's own failure is what is thrown: $thrown", thrown === original)
+                        assertTrue("$what: the clean-up's failure suppressed in it", thrown!!.suppressed.any(::mentionsBroken))
+                    }
+                    "passed" -> assertTrue("$what: the clean-up's failure thrown: $thrown", thrown is AssertionError && mentionsBroken(thrown))
+                    "assumed" -> {
+                        assertTrue("$what: a failure, not a skip: $thrown", thrown is AssertionError && mentionsBroken(thrown))
+                        assertTrue("$what: the assumption suppressed in it", thrown!!.suppressed.any { it === original })
+                    }
+                }
+            }
+        }
     }
 
     /**
