@@ -468,6 +468,7 @@ raw files.
   | The find fails (`pgrep` other than 0 or 1) | The find's command fails, so `v07End` fails and the kill is the step's failure | Device: `theTreeFindPassesUpEveryPgrepFailure` runs the generated function itself, with the real `pgrep` (the shell and its `sleep 43` listed, status 0) and with a stand-in `pgrep` shell function that returns 2 at the root and then at the `sleep` (status 1, and stderr names the pid and the status) |
   | The caller interrupted during a clean-up step (a restore, a read back, a hold), or before the clean-up began | The shell's own exit, as above, throws InterruptedException with the flag set again; the clean-up (`v07Cleanup`) owns it: it notes and clears the flag on entry and after every step, tries a stopped step again (up to 3 tries; every restore can be repeated), and runs every later restore, read back and hold; the interruption comes first among the failures, and the flag is set again only as `v07ThrowAfterCleanup` reports it (thrown, or added to the test's own failure) | `theCleanUpOwnsAnInterrupt`: made-up device interrupted during the first restore of the screen (`wm size reset`), a middle one (auto-rotate), the user rotation's hold, and before the clean-up began: every restore run, every setting as found, the flag clear until reported, then set and the InterruptedException thrown or added |
   | Interrupts that keep coming on one clean-up step | That step fails by name after its 3 tries ("interrupted on each of its 3 tries"); every other step still runs and holds; the interruption is reported as above | `theCleanUpOwnsAnInterrupt`: the density's reset interrupted on every call: tried 3 times, the density's put back and read back fail by name, every other restore run and the rotation settings as found, the flag set as it is reported |
+  | The caller interrupted after the clean-up's last step, the test passing | No shell command follows the clean-up (the log is made from what its read backs found); `v07WithCleanup` notes and clears the flag once the log is written, adds an InterruptedException to the failures, and `v07ThrowAfterCleanup` sets the flag again and throws it, so the test fails with the interruption | `theTestFailsWithAnInterruptAfterItsPutBack`, on the frame every turning test runs in: an interrupt while the log is written after a passing test, and one in the last hold, each fail the test with an InterruptedException, the flag set, the device as found; a failing test interrupted in the clean-up throws its own failure with the interruption added; with no interrupt, no failure, the flag clear, and no command after the last read back |
 
   The first run of the suite with these changes, while the host was busy
   with other builds, failed twice. A made-up command, which takes a few
@@ -528,6 +529,28 @@ raw files.
   added to the test's own failure). The set-up has no undo path of its
   own: whatever stops it, `turnable`'s `finally` runs this clean-up. The
   exit table above has its two rows and their control.
+- **After review: nothing after the clean-up swallows an interrupt.**
+  `turnable` read the size, density and rotation settings again after
+  the clean-up, for its log, inside a `runCatching`: an interrupt during
+  one of those reads became a log line, the flag stayed set, and a test
+  whose clean-up had passed passed. The log now uses what the clean-up's
+  own read backs found (`v07PutBack` keeps them), so no shell command
+  follows the clean-up. The frame every turning test runs in is now
+  `v07WithCleanup`: the set-up and the test, then the clean-up, the log,
+  and a last look at the flag, so an interrupt that arrives after the
+  clean-up's last step fails the test as an interruption too. Every other
+  `runCatching` or `catch` in the file was checked: in `v07Shell`,
+  `v07Cleanup` and `v07Hold` interrupts are owned as described above, and
+  `v07Hold` and `waitFor` catch only AssertionError; `open` retries an
+  example once on AssertionError only; the descriptors' close keeps
+  close failures, not interrupts; `interruptedRun` catches on a caller
+  thread of its own, by design. The controls that took a failure with
+  `runCatching` around a shell command or a check (16 of them, on the
+  device and on made-up streams) now use `v07Thrown`, which throws an
+  InterruptedException on with the flag as left; only the two controls
+  that expect the interruption itself still take it. The TalkBack walk
+  runs inside `turnable`, and the shared `TechniqueTest` has no catch.
+  The exit table above has the row and its control.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's

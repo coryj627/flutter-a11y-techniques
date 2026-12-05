@@ -886,11 +886,23 @@ private fun v07Hold(d: V07Device, name: String, value: String?, since: Long, tim
  * the size; the density; the size and the density read back; auto-rotate;
  * the user rotation; and each held ([v07Hold]), as a change of size or
  * density can write the window manager's rotation over settings put after
- * it, and late. Returns every failure, in order.
+ * it, and late. Returns every failure, in order. What the read backs
+ * found is kept in [seen], for the log, so the log needs no command of its
+ * own.
  */
-private fun v07PutBack(d: V07Device, found: V07Found, hold: V07HoldTimes = V07HoldTimes()): List<Throwable> {
-    fun override(what: String): String? = v07Override(d::shell, what)
+private fun v07PutBack(
+    d: V07Device,
+    found: V07Found,
+    hold: V07HoldTimes = V07HoldTimes(),
+    seen: MutableMap<String, String> = linkedMapOf(),
+): List<Throwable> {
     var changed = d.millis()
+    fun override(what: String): String? = v07Override(d::shell, what).also { seen["$what override"] = "$it" }
+    fun held(name: String, value: String?) {
+        seen[name] = "not held"
+        val reputs = v07Hold(d, name, value, changed, hold)
+        seen[name] = "$value, held" + (if (reputs.isEmpty()) "" else " (put again at ${reputs.joinToString { "$it ms" }})")
+    }
     return v07Cleanup(
         "the home screen" to { if (!d.home()) throw AssertionError("pressHome() returned false") },
         "the size put back" to {
@@ -902,10 +914,56 @@ private fun v07PutBack(d: V07Device, found: V07Found, hold: V07HoldTimes = V07Ho
         "the density read back" to { d.waitFor("the density override ${found.density}") { override("density") == found.density } },
         "auto-rotate put back" to { v07PutSetting(d, "accelerometer_rotation", found.auto) },
         "the user rotation put back" to { v07PutSetting(d, "user_rotation", found.user) },
-        "auto-rotate read back" to { v07Hold(d, "accelerometer_rotation", found.auto, changed, hold) },
-        "the user rotation read back" to { v07Hold(d, "user_rotation", found.user, changed, hold) },
+        "auto-rotate read back" to { held("accelerometer_rotation", found.auto) },
+        "the user rotation read back" to { held("user_rotation", found.user) },
     )
 }
+
+/**
+ * Runs [body] (the set-up and the test) and then, whatever happened, the
+ * clean-up ([v07PutBack]) to what was [found]; logs what the clean-up's own
+ * read backs found, with no command of its own; and reports the clean-up's
+ * failures ([v07ThrowAfterCleanup]), the test's own failure staying the
+ * one thrown. An interrupt that arrives after the clean-up's last step is
+ * reported too: the flag noted and cleared once the log is written, and an
+ * InterruptedException added to the failures, so a test that passed fails
+ * with the interruption, the flag set again.
+ */
+private fun v07WithCleanup(d: V07Device, found: V07Found, hold: V07HoldTimes = V07HoldTimes(), body: () -> Unit) {
+    var failure: Throwable? = null
+    try {
+        body()
+    } catch (t: Throwable) {
+        failure = t
+        throw t
+    } finally {
+        val seen = linkedMapOf<String, String>()
+        val cleanup = v07PutBack(d, found, hold, seen)
+        d.note("put back: $seen (were $found); clean-up failures ${cleanup.map { it.message }}")
+        val late = Thread.interrupted()
+        val all = if (late && cleanup.none { it is InterruptedException }) {
+            listOf(InterruptedException("interrupted after the clean-up's last step")) + cleanup
+        } else {
+            cleanup
+        }
+        v07ThrowAfterCleanup(failure, all)
+    }
+}
+
+/**
+ * What [block] throws, or null; but an InterruptedException is not taken as
+ * the failure asked for: it is thrown on, the caller's flag as the thrower
+ * left it, so an interrupt fails the test as an interruption.
+ */
+private fun v07Thrown(block: () -> Unit): Throwable? =
+    try {
+        block()
+        null
+    } catch (e: InterruptedException) {
+        throw e
+    } catch (t: Throwable) {
+        t
+    }
 
 /**
  * How [V07FakeDevice] fails its one operation: by throwing; the home key by
@@ -1019,6 +1077,10 @@ private class V07FakeDevice(
 
     override fun note(line: String) {
         notes.add(line)
+        if (interruptOn == "note" && interruptTimes > 0) {
+            interruptTimes--
+            Thread.currentThread().interrupt()  // an interrupt that arrives while the log is written
+        }
     }
 }
 
@@ -1106,8 +1168,12 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         val auto0 = setting("accelerometer_rotation")
         val user0 = setting("user_rotation")
         Log.i(V07_TAG, "android before: size override $size0, density override $density0, accelerometer_rotation $auto0, user_rotation $user0, rotation ${device.displayRotation}")
-        var failure: Throwable? = null
-        try {
+        // Each restore and each read back is its own step (v07PutBack): one
+        // that fails does not stop the others, so a size that will not go
+        // back cannot leave the shared emulator with auto-rotate off. Every
+        // failure is kept, an interrupt included; the test's own stays first
+        // (v07WithCleanup).
+        v07WithCleanup(realDevice, V07Found(size0, density0, auto0, user0)) {
             // The size and density first, then the rotation settings, each
             // held (v07Hold): a change of size or density was seen to write
             // the window manager's own earlier rotation over settings put
@@ -1132,21 +1198,6 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             device.waitForIdle()
             Log.i(V07_TAG, "android set: ${screenNow()}")
             block()
-        } catch (t: Throwable) {
-            failure = t
-            throw t
-        } finally {
-            // Each restore and each read back is its own step (v07PutBack):
-            // one that fails does not stop the others, so a size that will
-            // not go back cannot leave the shared emulator with auto-rotate
-            // off. Every failure is kept; the test's own stays first
-            // (v07ThrowAfterCleanup).
-            val cleanup = v07PutBack(realDevice, V07Found(size0, density0, auto0, user0))
-            val now = runCatching {
-                "size override ${override("size")}, density override ${override("density")}, accelerometer_rotation ${setting("accelerometer_rotation")}, user_rotation ${setting("user_rotation")}"
-            }.getOrElse { "not read: ${it.message}" }
-            Log.i(V07_TAG, "android put back: $now (were $size0, $density0, $auto0, $user0); clean-up failures ${cleanup.map { it.message }}")
-            v07ThrowAfterCleanup(failure, cleanup)
         }
     }
 
@@ -1547,19 +1598,19 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             V07Run("Deleted 1 rows", "", 1) to "settings delete system user_rotation",
             V07Run("", "", null) to "input keyevent KEYCODE_TAB",
         )) {
-            val thrown = runCatching { v07Write({ run }, command) }.exceptionOrNull()
+            val thrown = v07Thrown { v07Write({ run }, command) }
             assertTrue("$command with $run fails", thrown is AssertionError)
         }
         // A read: the same status and stderr, and its own stdout.
         assertEquals(null, v07Override({ ok("Physical size: 1080x2424") }, "size"))
         assertEquals("320x640", v07Override({ ok("Physical size: 1080x2424\nOverride size: 320x640") }, "size"))
         for (run in listOf(ok("Error: no display"), V07Run("Physical size: 1080x2424", "a warning", 0), V07Run("Physical size: 1080x2424", "", 255))) {
-            assertTrue("wm size with $run fails", runCatching { v07Override({ run }, "size") }.isFailure)
+            assertTrue("wm size with $run fails", (v07Thrown { v07Override({ run }, "size") } != null))
         }
         assertEquals(null, v07Setting({ ok("null") }, "user_rotation"))
         assertEquals("0", v07Setting({ ok("0") }, "user_rotation"))
         for (run in listOf(ok("Error: no such setting"), V07Run("", "Bad arguments", 255), V07Run("0", "", null))) {
-            assertTrue("settings get with $run fails", runCatching { v07Setting({ run }, "user_rotation") }.isFailure)
+            assertTrue("settings get with $run fails", (v07Thrown { v07Setting({ run }, "user_rotation") } != null))
         }
         // The status line the real shell has sh print, taken off stdout.
         assertEquals(V07Run("Physical size: 1080x2424", "", 0), v07Split("Physical size: 1080x2424\nv07-status=0\n", ""))
@@ -1711,6 +1762,78 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     }
 
     /**
+     * The frame every turning test runs in ([v07WithCleanup], from
+     * [turnable]) on made-up devices, with no device touched. A test that
+     * passes, nothing interrupted: no failure, the flag clear, the device as
+     * found, and the log made from the clean-up's own read backs, with no
+     * command after the last of them. A passing test with an interrupt that
+     * arrives after its put-back, while the log is written: the test fails
+     * with the interruption, the flag set, the device as found. A passing
+     * test with an interrupt during the last read back (the user rotation's
+     * hold): the same. A test that fails, with an interrupt during the
+     * clean-up: the test's own failure is thrown, the interruption added to
+     * it, the flag set, the device as found.
+     */
+    @Test
+    fun theTestFailsWithAnInterruptAfterItsPutBack() {
+        try {
+            testFailsWithAnInterruptAfterItsPutBack()
+        } finally {
+            Thread.interrupted()  // this thread never left interrupted for the next test
+        }
+    }
+
+    private fun testFailsWithAnInterruptAfterItsPutBack() {
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val asFound = mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")
+        fun run(d: V07FakeDevice, body: () -> Unit): Throwable? =
+            try {
+                v07WithCleanup(d, found, body = body)
+                null
+            } catch (t: Throwable) {
+                t
+            }
+        assertFalse("this thread not interrupted to begin with", Thread.interrupted())
+
+        val plain = V07FakeDevice(null)
+        assertEquals("nothing interrupted: no failure", null, run(plain) {})
+        assertFalse("nothing interrupted: the flag clear", Thread.currentThread().isInterrupted)
+        assertEquals("nothing interrupted: as found", asFound, plain.state.toMap())
+        assertEquals(
+            "nothing interrupted: the log from the read backs",
+            "put back: {size override=null, density override=null, accelerometer_rotation=1, held, user_rotation=0, held} (were $found); clean-up failures []",
+            plain.notes.last(),
+        )
+        assertEquals("nothing interrupted: no command after the last read back", "settings get system user_rotation", plain.calls.last())
+
+        val late = V07FakeDevice(null, interruptOn = "note", interruptTimes = 1)
+        val lateThrown = run(late) {}
+        assertTrue(
+            "interrupted after the put-back: the test fails with the interruption: $lateThrown",
+            lateThrown is InterruptedException && lateThrown.message!!.contains("after the clean-up's last step"),
+        )
+        assertTrue("interrupted after the put-back: the flag set", Thread.interrupted())
+        assertEquals("interrupted after the put-back: as found", asFound, late.state.toMap())
+
+        val hold = V07FakeDevice(null, interruptOn = "settings get system user_rotation", interruptTimes = 1)
+        val holdThrown = run(hold) {}
+        assertTrue(
+            "interrupted in the last hold: the test fails with the interruption: $holdThrown",
+            holdThrown is InterruptedException && holdThrown.message!!.startsWith("the clean-up was interrupted"),
+        )
+        assertTrue("interrupted in the last hold: the flag set", Thread.interrupted())
+        assertEquals("interrupted in the last hold: as found", asFound, hold.state.toMap())
+
+        val own = AssertionError("the test's own failure")
+        val both = V07FakeDevice(null, interruptOn = "wm size reset", interruptTimes = 1)
+        val bothThrown = run(both) { throw own }
+        assertTrue("a failing test, interrupted in the clean-up: its own failure thrown: $bothThrown", bothThrown === own)
+        assertTrue("a failing test, interrupted in the clean-up: the interruption added", own.suppressed.singleOrNull() is InterruptedException)
+        assertTrue("a failing test, interrupted in the clean-up: the flag set", Thread.interrupted())
+        assertEquals("a failing test, interrupted in the clean-up: as found", asFound, both.state.toMap())
+    }
+
+    /**
      * The set-up's screen ([v07SetScreen]) on made-up devices, with no
      * device touched. On one whose screen is 320 by 640 at 160 dpi already
      * (CI's emulator's is 320 by 640), `wm` keeps no override: the size and density are
@@ -1751,7 +1874,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         )) {
             for (how in listOf(V07Fail.ERROR_ON_STDERR, V07Fail.STATUS_ONLY, V07Fail.PRINTS_AN_ERROR)) {
                 val d = V07FakeDevice(failOn, how, start = asFound, physical = physical)
-                assertTrue("$failOn $how on ${physical["size"]}: the set-up fails", runCatching { v07SetScreen(d) }.isFailure)
+                assertTrue("$failOn $how on ${physical["size"]}: the set-up fails", (v07Thrown { v07SetScreen(d) } != null))
             }
         }
         // A write that reports success and changes nothing: the screen is
@@ -1760,14 +1883,14 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         val unchanged = object : V07Device by base {
             override fun shell(command: String) = if (command == "wm size $V07_SIZE") V07Run("", "", 0) else base.shell(command)
         }
-        assertTrue("a size that did not take: the set-up fails", runCatching { v07SetScreen(unchanged) }.isFailure)
+        assertTrue("a size that did not take: the set-up fails", (v07Thrown { v07SetScreen(unchanged) } != null))
 
         fun ok(out: String) = V07Run(out, "", 0)
         assertEquals(V07_SIZE, v07Effective({ ok("Physical size: 320x640") }, "size"))
         assertEquals(V07_SIZE, v07Effective({ ok("Physical size: 1080x2424\nOverride size: 320x640") }, "size"))
         assertEquals("1080x2424", v07Effective({ ok("Physical size: 1080x2424") }, "size"))
         for (run in listOf(ok(""), ok("Override size: 320x640"), ok("Physical size:"), V07Run("Physical size: 320x640", "Error", 0), V07Run("Physical size: 320x640", "", 255))) {
-            assertTrue("wm size with $run fails", runCatching { v07Effective({ run }, "size") }.isFailure)
+            assertTrue("wm size with $run fails", (v07Thrown { v07Effective({ run }, "size") } != null))
         }
     }
 
@@ -1786,7 +1909,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         Log.i(V07_TAG, "android real shell: ${missing.said("ls /v07-no-such-path")}")
         assertTrue("a failing command: its status: $missing", missing.status != null && missing.status != 0)
         assertTrue("a failing command: its stderr: $missing", missing.err.isNotBlank())
-        val refused = runCatching { write("wm size abc") }.exceptionOrNull()
+        val refused = v07Thrown { write("wm size abc") }
         Log.i(V07_TAG, "android refused write: ${refused?.message}")
         assertTrue("wm size abc fails v07Write: $refused", refused is AssertionError && refused.message!!.contains("bad size"))
         assertEquals("the size override as read before", size0, override("size"))
@@ -1832,7 +1955,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         for (stall in V07Stall.values()) {
             val t = V07FakeTransport(V07FakeDevice(null), stallOn = "wm size", stall = stall)
             val start = System.nanoTime()
-            val thrown = runCatching { v07Shell(t, "wm size", limit) }.exceptionOrNull()
+            val thrown = v07Thrown { v07Shell(t, "wm size", limit) }
             val took = (System.nanoTime() - start) / 1_000_000
             assertTrue("$stall: fails, named: $thrown", thrown is AssertionError && thrown.message!!.startsWith("wm size: ${words(stall)}"))
             assertTrue("$stall: within $bound ms: $took", took < bound)
@@ -1875,7 +1998,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
         // A kill that fails.
         val killFails = V07FakeTransport(V07FakeDevice(null), stallOn = "wm size", stall = V07Stall.READ_THROWS, killFails = true)
-        val notEnded = runCatching { v07Shell(killFails, "wm size", limit) }.exceptionOrNull()
+        val notEnded = v07Thrown { v07Shell(killFails, "wm size", limit) }
         assertTrue("a failing kill: named: $notEnded", notEnded is AssertionError && notEnded.message!!.startsWith("wm size: failed, the shell 4242 NOT ended"))
         assertTrue("a failing kill: kept", notEnded!!.suppressed.any { it.message!!.contains("ending the shell 4242: still running") })
         assertEquals("a failing kill: no reader or writer left", emptyList<String>(), shellThreads())
@@ -1884,7 +2007,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         val gate = CountDownLatch(1)
         val late = V07FakeTransport(V07FakeDevice(null), openGate = gate)
         val start = System.nanoTime()
-        val blocked = runCatching { v07Shell(late, "wm size", limit) }.exceptionOrNull()
+        val blocked = v07Thrown { v07Shell(late, "wm size", limit) }
         assertTrue("a start that does not return: within $bound ms", (System.nanoTime() - start) / 1_000_000 < bound)
         assertTrue(
             "a start that does not return: named, its thread still running: $blocked",
@@ -1892,7 +2015,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
                 blocked.message!!.contains("still running after the close: [v07-shell-open]"),
         )
         val again = System.nanoTime()
-        val refused = runCatching { v07Shell(late, "wm density", limit) }.exceptionOrNull()
+        val refused = v07Thrown { v07Shell(late, "wm density", limit) }
         assertTrue("a later command: at once", (System.nanoTime() - again) / 1_000_000 < 100)
         assertTrue(
             "a later command: refused with the same cause: $refused",
@@ -1910,7 +2033,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         // v07End on its own, on scripted replies.
         fun ok(out: String) = V07Run(out, "", 0)
         fun endWith(vararg replies: Pair<String, V07Run>) =
-            runCatching { v07End({ c -> replies.first { c.startsWith(it.first) }.second }, 4242, pause = {}) }.exceptionOrNull()
+            v07Thrown { v07End({ c -> replies.first { c.startsWith(it.first) }.second }, 4242, pause = {}) }
         val tree = "v07tree" to ok("4242\n4250")
         val killed = "kill -9" to ok("")
         assertEquals("gone", null, endWith(tree, killed, "ps" to ok("PID STAT")))
@@ -1994,7 +2117,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertTrue("opening: the flag set again", oFlag)
         assertTrue("opening: at once: $oTook ms", oTook < 1_000)
         assertEquals("opening: no shell to end", emptyList<Int>(), opening.killed.toList())
-        val refused = runCatching { v07Shell(opening, "wm density", 5_000) }.exceptionOrNull()
+        val refused = v07Thrown { v07Shell(opening, "wm density", 5_000) }
         assertTrue("opening: registered, the next command refused: $refused", refused?.message?.contains("not run: an earlier start of sh") == true)
         gate.countDown()
         waitForNoShellThreads()
@@ -2038,7 +2161,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
         // A close that throws.
         val closing = V07FakeTransport(V07FakeDevice(null), closeThrows = true)
-        val c = runCatching { v07Shell(closing, "wm size", 1_000) }.exceptionOrNull()
+        val c = v07Thrown { v07Shell(closing, "wm size", 1_000) }
         assertTrue("a close that throws: named: $c", c is AssertionError && c.message!!.startsWith("wm size: failed, the shell 4242 ended"))
         assertTrue("a close that throws: kept", c!!.suppressed.any { it.message!!.contains("the close failed") })
         assertEquals("a close that throws: the shell ended", listOf(4242), closing.killed.toList())
@@ -2116,7 +2239,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     @Test
     fun theRealShellEndsACommandThatStalls() {
         val start = System.nanoTime()
-        val thrown = runCatching { v07Shell(transport, "sleep 37", 2_000) }.exceptionOrNull()
+        val thrown = v07Thrown { v07Shell(transport, "sleep 37", 2_000) }
         val took = (System.nanoTime() - start) / 1_000_000
         Log.i(V07_TAG, "android stalled command: ${thrown?.message} (took $took ms)")
         assertTrue("sleep 37 times out: $thrown", thrown is AssertionError && thrown.message!!.startsWith("sleep 37: timed out after 2000 ms, the shell "))
@@ -2142,7 +2265,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
      */
     @Test
     fun theRealShellEndsACommandWhoseReadFails() {
-        val thrown = runCatching { v07Shell(V07ReadFailsLater(transport), "sleep 39", 10_000) }.exceptionOrNull()
+        val thrown = v07Thrown { v07Shell(V07ReadFailsLater(transport), "sleep 39", 10_000) }
         Log.i(V07_TAG, "android read failed: ${thrown?.message}")
         assertTrue("sleep 39 fails: $thrown", thrown is AssertionError && thrown.message!!.startsWith("sleep 39: failed, the shell "))
         assertTrue("the read's failure kept", thrown!!.suppressed.any { it.message!!.contains("the read failed (made to)") })
