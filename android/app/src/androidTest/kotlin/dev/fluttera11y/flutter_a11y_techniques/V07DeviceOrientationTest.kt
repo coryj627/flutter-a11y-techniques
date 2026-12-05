@@ -54,9 +54,10 @@ private fun v07Card(count: Int = 0) = listOf(
 )
 
 /**
- * Whether the screen is the one claimed: `wm`'s overrides read 320x640 and
- * 160, the display reports [rotation], and its size in pixels is 320 by 640
- * at rotation 0 and 640 by 320 at rotation 1. Only 0 and 1 are claimed.
+ * Whether the screen is the one claimed: the size and density in effect
+ * ([v07Effective]) read 320x640 and 160, the display reports [rotation],
+ * and its size in pixels is 320 by 640 at rotation 0 and 640 by 320 at
+ * rotation 1. Only 0 and 1 are claimed.
  */
 private fun v07ScreenIs(rotation: Int, size: String?, density: String?, displayRotation: Int, px: Pair<Int, Int>) =
     rotation in 0..1 && size == "320x640" && density == "160" && displayRotation == rotation &&
@@ -164,11 +165,49 @@ private fun v07Write(shell: (String) -> V07Run, command: String) {
  * none. It must end with status 0, nothing on stderr, and the "Physical"
  * line, so an error in its place fails instead of reading as "no override".
  */
-private fun v07Override(shell: (String) -> V07Run, what: String): String? {
+private fun v07Override(shell: (String) -> V07Run, what: String): String? = v07Wm(shell, what).second
+
+/**
+ * The size or density in effect: the override `wm` reports, or the
+ * physical one where it reports none. Asked for the size and density the
+ * screen already has, `wm` keeps no override and prints no "Override" line
+ * (the probe of 2026-12-05; CI's emulator's screen is 320 by 640), so
+ * the screen is witnessed by this, not by the override. The read is
+ * checked as [v07Override]'s, so a failed read never passes.
+ */
+private fun v07Effective(shell: (String) -> V07Run, what: String): String {
+    val (physical, override) = v07Wm(shell, what)
+    return override ?: physical
+}
+
+/** `wm size` or `wm density`: the physical value and the override, null where none; checked. */
+private fun v07Wm(shell: (String) -> V07Run, what: String): Pair<String, String?> {
     val run = shell("wm $what")
     val lines = run.out.lines().map { it.trim() }
-    if (!run.clean || lines.none { it.startsWith("Physical $what:") }) throw AssertionError(run.said("wm $what"))
-    return lines.firstOrNull { it.startsWith("Override $what:") }?.substringAfter(":")?.trim()
+    fun value(label: String) = lines.firstOrNull { it.startsWith("$label $what:") }?.substringAfter(":")?.trim()
+    val physical = value("Physical")?.takeIf { it.isNotEmpty() }
+    if (!run.clean || physical == null) throw AssertionError(run.said("wm $what"))
+    return physical to value("Override")
+}
+
+/** The size and density the tests run at; CI's emulator's screen is that size already. */
+private const val V07_SIZE = "320x640"
+private const val V07_DENSITY = "160"
+
+/**
+ * Asks `wm` for 320 by 640 at 160 dpi and waits until both are in effect
+ * ([v07Effective]): on a device whose screen is that already, `wm` keeps no
+ * override, and the size and density are witnessed as the physical ones.
+ */
+private fun v07SetScreen(d: V07Device) {
+    v07Write(d::shell, "wm size $V07_SIZE")
+    v07Write(d::shell, "wm density $V07_DENSITY")
+    d.waitFor("the size $V07_SIZE and density $V07_DENSITY in effect") {
+        val size = v07Effective(d::shell, "size")
+        val density = v07Effective(d::shell, "density")
+        if (size != V07_SIZE || density != V07_DENSITY) throw AssertionError("wm reports size $size and density $density in effect")
+        true
+    }
 }
 
 /**
@@ -251,12 +290,15 @@ private val V07_SET = mapOf("size" to "320x640", "density" to "160", "accelerome
  * settings kept in a map, from [start], every call recorded in order, and
  * [failOn] (the home key, or one exact shell command) failing each time it
  * is called, as [how] says. A shell command's stdout, stderr and status
- * are kept apart, as [v07RealShell] reports them. A wait is tried once.
+ * are kept apart, as [v07RealShell] reports them. The screen's own size
+ * and density are [physical]; as on a real device, `wm` asked for them
+ * keeps no override and prints no "Override" line. A wait is tried once.
  */
 private class V07FakeDevice(
     private val failOn: String?,
     private val how: V07Fail = V07Fail.THROWS,
     start: Map<String, String> = V07_SET,
+    private val physical: Map<String, String> = mapOf("size" to "1080x2424", "density" to "420"),
 ) : V07Device {
     val calls = mutableListOf<String>()
     val state = start.toMutableMap()
@@ -283,8 +325,9 @@ private class V07FakeDevice(
         fun ok(out: String = "") = V07Run(out, "", 0)
         return when {
             w[0] == "wm" && w.size == 3 && w[2] == "reset" -> { state.remove(w[1]); ok() }
+            w[0] == "wm" && w.size == 3 && w[2] == physical[w[1]] -> { state.remove(w[1]); ok() }
             w[0] == "wm" && w.size == 3 -> { state[w[1]] = w[2]; ok() }
-            w[0] == "wm" && w.size == 2 -> ok("Physical ${w[1]}: 0" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: ""))
+            w[0] == "wm" && w.size == 2 -> ok("Physical ${w[1]}: ${physical[w[1]]}" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: ""))
             command.startsWith("settings put system ") -> { state[w[3]] = w[4]; ok() }
             command.startsWith("settings delete system ") -> { state.remove(w[3]); ok("Deleted 1 rows") }
             command.startsWith("settings get system ") -> ok(state[w[3]] ?: "null")
@@ -329,7 +372,9 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
 
     private data class Screen(val size: String?, val density: String?, val rotation: Int, val px: Pair<Int, Int>)
 
-    private fun screenNow() = Screen(override("size"), override("density"), device.displayRotation, device.displayWidth to device.displayHeight)
+    private fun screenNow() = Screen(
+        v07Effective(::shell, "size"), v07Effective(::shell, "density"), device.displayRotation, device.displayWidth to device.displayHeight,
+    )
 
     private fun screenIs(rotation: Int, s: Screen = screenNow()) = v07ScreenIs(rotation, s.size, s.density, s.rotation, s.px)
 
@@ -379,9 +424,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             // back over them (the evidence run of 2026-12-04, where the put
             // back read auto-rotate 0 and user rotation 1 where 1 and 0 had
             // been put).
-            write("wm size 320x640")
-            write("wm density 160")
-            waitFor("the overrides 320x640 and 160") { override("size") == "320x640" && override("density") == "160" }
+            v07SetScreen(realDevice)
             Thread.sleep(2_000)
             putRotationSettings("0", "0")
             waitFor("the screen at 320x640, 160 dpi, rotation 0") {
@@ -579,7 +622,8 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             "rotation 0 claimed, the display at 1" to listOf(0, "320x640", "160", 1, 640 to 320),
             "rotation 1 reported, the size not turned yet" to listOf(1, "320x640", "160", 1, 320 to 640),
             "upside down" to listOf(2, "320x640", "160", 2, 320 to 640),
-            "the emulator's own size" to listOf(0, null, null, 0, 1080 to 2424),
+            "the emulator's own size" to listOf(0, "1080x2424", "420", 0, 1080 to 2424),
+            "nothing read" to listOf(0, null, null, 0, 320 to 640),
             "another density" to listOf(0, "320x640", "320", 0, 320 to 640),
             "another size" to listOf(0, "375x640", "160", 0, 375 to 640),
         )) {
@@ -847,6 +891,67 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertSame("the first clean-up failure thrown", failures[0], thrown)
         assertTrue("the second added to it", failures[0].suppressed.contains(failures[1]))
         v07ThrowAfterCleanup(null, emptyList())
+    }
+
+    /**
+     * The set-up's screen ([v07SetScreen]) on made-up devices, with no
+     * device touched. On one whose screen is 320 by 640 at 160 dpi already
+     * (CI's emulator's is 320 by 640), `wm` keeps no override: the size and density are
+     * witnessed in effect as the physical ones, and the clean-up then puts
+     * back "no override" with no failure, the device as found. On one with
+     * another screen, as the local emulator, they are witnessed as the
+     * overrides. Its neighbours fail: a write refused, a read refused, and
+     * a screen left at another size or density. The read on its own takes
+     * the override where there is one and the physical value where not,
+     * and fails with no "Physical" line, on stderr, or on a status.
+     */
+    @Test
+    fun theSetUpWitnessesTheScreenInEffect() {
+        val asFound = mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val ci = mapOf("size" to V07_SIZE, "density" to V07_DENSITY)
+
+        val onCi = V07FakeDevice(null, start = asFound, physical = ci)
+        v07SetScreen(onCi)
+        assertEquals("CI's screen: no override kept", asFound, onCi.state.toMap())
+        assertEquals("CI's screen: the clean-up has no failure", emptyList<String?>(), v07PutBack(onCi, found).map { it.message })
+        assertEquals("CI's screen: the device as found", asFound, onCi.state.toMap())
+
+        val local = V07FakeDevice(null, start = asFound)
+        v07SetScreen(local)
+        assertEquals("another screen: the overrides", mapOf("size" to V07_SIZE, "density" to V07_DENSITY) + asFound, local.state.toMap())
+        assertEquals("another screen: the clean-up has no failure", emptyList<String?>(), v07PutBack(local, found).map { it.message })
+        assertEquals("another screen: the device as found", asFound, local.state.toMap())
+
+        // CI's screen only in part: its size, another density.
+        val half = V07FakeDevice(null, start = asFound, physical = mapOf("size" to V07_SIZE, "density" to "420"))
+        v07SetScreen(half)
+        assertEquals("CI's size, another density: the density's override alone", mapOf("density" to V07_DENSITY) + asFound, half.state.toMap())
+
+        for ((physical, failOn) in listOf(
+            ci to "wm size $V07_SIZE", ci to "wm density $V07_DENSITY", ci to "wm size", ci to "wm density",
+            mapOf("size" to "1080x2424", "density" to "420") to "wm size $V07_SIZE",
+        )) {
+            for (how in listOf(V07Fail.ERROR_ON_STDERR, V07Fail.STATUS_ONLY, V07Fail.PRINTS_AN_ERROR)) {
+                val d = V07FakeDevice(failOn, how, start = asFound, physical = physical)
+                assertTrue("$failOn $how on ${physical["size"]}: the set-up fails", runCatching { v07SetScreen(d) }.isFailure)
+            }
+        }
+        // A write that reports success and changes nothing: the screen is
+        // left at the emulator's own size, and the set-up fails.
+        val base = V07FakeDevice(null, start = asFound)
+        val unchanged = object : V07Device by base {
+            override fun shell(command: String) = if (command == "wm size $V07_SIZE") V07Run("", "", 0) else base.shell(command)
+        }
+        assertTrue("a size that did not take: the set-up fails", runCatching { v07SetScreen(unchanged) }.isFailure)
+
+        fun ok(out: String) = V07Run(out, "", 0)
+        assertEquals(V07_SIZE, v07Effective({ ok("Physical size: 320x640") }, "size"))
+        assertEquals(V07_SIZE, v07Effective({ ok("Physical size: 1080x2424\nOverride size: 320x640") }, "size"))
+        assertEquals("1080x2424", v07Effective({ ok("Physical size: 1080x2424") }, "size"))
+        for (run in listOf(ok(""), ok("Override size: 320x640"), ok("Physical size:"), V07Run("Physical size: 320x640", "Error", 0), V07Run("Physical size: 320x640", "", 255))) {
+            assertTrue("wm size with $run fails", runCatching { v07Effective({ run }, "size") }.isFailure)
+        }
     }
 
     /**
