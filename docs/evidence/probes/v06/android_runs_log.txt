@@ -1,3 +1,5 @@
+The devices are in use by "V02 android clean-up faults, 320x640" (pid 65970, started 2026-12-05 07:25:39, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-afb57a4e4af7bcc9f). Waiting for it to finish.
+The devices are in use by "V02 android clean-up faults, 320x640" (pid 65970, started 2026-12-05 07:25:39, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-afb57a4e4af7bcc9f). Waiting for it to finish.
 == before
 size: Physical size: 1080x2424 
 density: Physical density: 420 

@@ -174,6 +174,25 @@ private fun v06WmReading(output: String): V06Wm {
 }
 
 /**
+ * The reading of `wm size` or `wm density` ([what]) taken before anything
+ * is changed, which the put-back rests on: valid only with a "Physical"
+ * line (alone, or with an "Override" line). Any other reply is unreadable
+ * and throws IllegalStateException, so nothing is changed: an empty one
+ * (`wm`'s errors go to stderr with status 255, measured on V07, and
+ * `UiDevice.executeShellCommand` returns only stdout, so an error reads as
+ * empty), error text, or a "Physical" line with no value. Taken as no
+ * override, such a reply would have the put-back reset, and lose, an
+ * override that was there.
+ */
+private fun v06WmSnapshot(what: String, output: String): V06Wm {
+    val r = v06WmReading(output)
+    check(r.physical != null) {
+        "wm $what is unreadable (${if (output.isBlank()) "an empty reply" else "\"${output.trim()}\""}): the screen is left as it is"
+    }
+    return r
+}
+
+/**
  * Whether the screen is the one the tests claim, 320 by 640 dp at a density
  * of 1.0: `wm`'s effective size and density ([V06Wm.effective]) read 320x640
  * and 160, and the display the device reports is 320 by 640 pixels and 320
@@ -227,8 +246,8 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
 
     private fun shell(command: String): String = device.executeShellCommand(command).trim()
 
-    /** What `wm` reports for "size" or "density": its physical value and its override. */
-    private fun wm(what: String): V06Wm = v06WmReading(shell("wm $what"))
+    /** What `wm` reports for "size" or "density", through [run]: its physical value and its override. */
+    private fun wm(what: String, run: (String) -> String = ::shell): V06Wm = v06WmReading(run("wm $what"))
 
     /**
      * What the screen reads now: `wm`'s effective size and density (the
@@ -241,10 +260,10 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
         val px: Pair<Int, Int>, val dp: Pair<Int, Int>,
     )
 
-    private fun screenNow(): Screen {
+    private fun screenNow(run: (String) -> String = ::shell): Screen {
         val dp = device.displaySizeDp
-        val size = wm("size")
-        val density = wm("density")
+        val size = wm("size", run)
+        val density = wm("density", run)
         return Screen(size.effective, density.effective, size.override, density.override, device.displayWidth to device.displayHeight, dp.x to dp.y)
     }
 
@@ -270,49 +289,52 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
      * override, and the physical values are the reading).
      */
     private fun narrow(block: () -> Unit) =
-        atScreen("320x640", "160", { screenIs320x640(it.size, it.density, it.px, it.dp) }, block)
+        atScreen("320x640", "160", { screenIs320x640(it.size, it.density, it.px, it.dp) }, block = block)
 
     /**
      * Runs [block] with `wm`'s size and density set to [size] and
-     * [density]. The overrides are read first; the change is asserted to
-     * have taken by [taken], on the screen read again until it passes (a
-     * reading of nothing never passes); and the overrides read are put back
+     * [density]. The size and density are read first, and each must be
+     * readable ([v06WmSnapshot]): if either is not, it throws before any
+     * change, and nothing is put back. The change is asserted to have taken
+     * by [taken], on the screen read again until it passes (a reading of
+     * nothing never passes); and the overrides read are put back
      * afterwards, whatever happens ("reset" where there was none), and
      * asserted to be back, with the effective values they give. Should that
      * fail after the test failed, it is added to the test's failure, not
-     * lost.
+     * lost. Every `wm` command goes through [run], the device's shell but
+     * in the controls, which give it replies and record what ran.
      */
-    private fun atScreen(size: String, density: String, taken: (Screen) -> Boolean, block: () -> Unit) {
-        val before = screenNow()
-        val size0 = before.sizeOverride
-        val density0 = before.densityOverride
+    private fun atScreen(size: String, density: String, taken: (Screen) -> Boolean, run: (String) -> String = ::shell, block: () -> Unit) {
+        val size0 = v06WmSnapshot("size", run("wm size")).override
+        val density0 = v06WmSnapshot("density", run("wm density")).override
+        val before = screenNow(run)
         Log.i(TAG, "android screen before: $before")
         var failure: Throwable? = null
         try {
-            shell("wm size $size")
-            shell("wm density $density")
+            run("wm size $size")
+            run("wm density $density")
             waitFor("the screen at $size, $density dpi") {
-                val now = screenNow()
+                val now = screenNow(run)
                 assertTrue("the screen read $now", taken(now))
                 true
             }
-            Log.i(TAG, "android screen set: ${screenNow()}")
+            Log.i(TAG, "android screen set: ${screenNow(run)}")
             block()
         } catch (t: Throwable) {
             failure = t
             throw t
         } finally {
-            if (size0 == null) shell("wm size reset") else shell("wm size $size0")
-            if (density0 == null) shell("wm density reset") else shell("wm density $density0")
+            if (size0 == null) run("wm size reset") else run("wm size $size0")
+            if (density0 == null) run("wm density reset") else run("wm density $density0")
             val back = try {
                 waitFor("the screen put back to $before") {
-                    val now = screenNow()
+                    val now = screenNow(run)
                     now.sizeOverride == size0 && now.densityOverride == density0 &&
                         now.size != null && now.size == before.size && now.density != null && now.density == before.density
                 }
                 null
             } catch (e: AssertionError) { e }
-            Log.i(TAG, "android screen put back: ${screenNow()} (was $before)")
+            Log.i(TAG, "android screen put back: ${screenNow(run)} (was $before)")
             if (back != null) {
                 val f = failure
                 if (f == null) throw back else f.addSuppressed(back)
@@ -637,6 +659,51 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
         Log.i(TAG, "android screen at its own $size, $density: $seen")
         assertEquals("no size override kept for the screen's own size: $seen", null, seen?.sizeOverride)
         assertEquals("no density override kept for the screen's own density: $seen", null, seen?.densityOverride)
+    }
+
+    /**
+     * An unreadable first reading of the size or the density (an empty
+     * reply, as `wm`'s errors give through the test's shell, or error text)
+     * stops [atScreen] before any change: it throws, saying which, and runs
+     * no write and no reset (which would lose an override that was there),
+     * nor the test's block. The replies are given through [atScreen]'s
+     * shell seam, which records every command; the device's settings are
+     * not touched. The control: a readable reply with only "Physical" lines
+     * goes on to set the screen, run the block, and put back with "reset".
+     */
+    @Test
+    fun theScreenIsLeftAsItIsWhenWmCannotBeReadFirst() {
+        val reads = setOf("wm size", "wm density")
+        data class Case(val what: String, val size: String, val density: String, val unreadable: String)
+        for (c in listOf(
+            Case("an empty size reply", "", "Physical density: 420", "wm size"),
+            Case("an error for the size", "Error: Unknown option", "Physical density: 420", "wm size"),
+            Case("an empty density reply", "Physical size: 1080x2424\nOverride size: 320x640", "", "wm density"),
+            Case("an error for the density", "Physical size: 1080x2424", "Error: Unknown option", "wm density"),
+        )) {
+            val ran = mutableListOf<String>()
+            val fake = { command: String -> ran += command; when (command) { "wm size" -> c.size; "wm density" -> c.density; else -> "" } }
+            var blockRan = false
+            val e = try {
+                atScreen("320x640", "160", { true }, fake) { blockRan = true }
+                null
+            } catch (t: IllegalStateException) { t }
+            Log.i(TAG, "android screen, ${c.what}: ran $ran; ${e?.message}")
+            assertTrue("${c.what}: refused, naming ${c.unreadable}: ${e?.message}", e?.message?.startsWith("${c.unreadable} is unreadable") == true)
+            assertEquals("${c.what}: no write and no reset ran", emptyList<String>(), ran.filterNot { it in reads })
+            assertTrue("${c.what}: the block did not run", !blockRan)
+        }
+        val ran = mutableListOf<String>()
+        val fake = { command: String ->
+            ran += command
+            when (command) { "wm size" -> "Physical size: 320x640"; "wm density" -> "Physical density: 160"; else -> "" }
+        }
+        var blockRan = false
+        atScreen("320x640", "160", { true }, fake) { blockRan = true }
+        Log.i(TAG, "android screen, physical lines only: ran $ran")
+        assertTrue("physical lines only: the block ran", blockRan)
+        assertEquals("physical lines only: set, then put back with reset",
+            listOf("wm size 320x640", "wm density 160", "wm size reset", "wm density reset"), ran.filterNot { it in reads })
     }
 
     /**

@@ -1,5 +1,5 @@
-# V06 Android tests, 320x640_animations_off, 2026-12-05 06:59: gradle exit 0
-BUILD SUCCESSFUL in 56s
+# V06 Android tests, 320x640_animations_off, 2026-12-05 07:30: gradle exit 0
+BUILD SUCCESSFUL in 57s
 ## badExtendedRailThePageIsSqueezedIntoAStrip
 android screen before: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640))
 android screen set: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640))
@@ -67,6 +67,15 @@ android good-wrap: screenshot 320x640, a frame of 2 columns at the right (rows 3
 android screen put back: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640)))
 ## talkBackWalk
 ## theEdgeMeasureFindsInkAtTheEdgeAndRefusesABandOutsideTheScreenshot
+## theScreenIsLeftAsItIsWhenWmCannotBeReadFirst
+android screen, an empty size reply: ran [wm size]; wm size is unreadable (an empty reply): the screen is left as it is
+android screen, an error for the size: ran [wm size]; wm size is unreadable ("Error: Unknown option"): the screen is left as it is
+android screen, an empty density reply: ran [wm size, wm density]; wm density is unreadable (an empty reply): the screen is left as it is
+android screen, an error for the density: ran [wm size, wm density]; wm density is unreadable ("Error: Unknown option"): the screen is left as it is
+android screen before: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen set: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640))
+android screen put back: Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)) (was Screen(size=320x640, density=160, sizeOverride=null, densityOverride=null, px=(320, 640), dp=(320, 640)))
+android screen, physical lines only: ran [wm size, wm density, wm size, wm density, wm size 320x640, wm density 160, wm size, wm density, wm size, wm density, wm size reset, wm density reset, wm size, wm density, wm size, wm density]
 ## theScreenWaitSeesTheScreensOwnSizeWithNoOverrideKept
 android screen before: Screen(size=320x640, density=160, sizeOverride=320x640, densityOverride=160, px=(320, 640), dp=(320, 640))
 android screen set: Screen(size=1080x2424, density=420, sizeOverride=null, densityOverride=null, px=(1080, 2424), dp=(411, 923))
