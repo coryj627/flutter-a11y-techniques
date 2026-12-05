@@ -1,0 +1,49 @@
+// V06 probe in the widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/v06/probe_test.dart.txt). Each fixture of
+// lib/probe.dart at 320 by 640 (device pixel ratio 1), with no text spacing
+// override and with the values 1.4.12 names applied as the web engine
+// reports them for a 16 px root font (line height 1.5, letter spacing
+// 0.12 em = 1.92, word spacing 0.16 em = 2.56, paragraph spacing 2 em = 32),
+// and at 1280 by 800. The probe's own line is printed.
+import 'package:flutter/material.dart';
+import 'package:flutter_a11y_techniques/probe.dart' as probe;
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final id in probe.fixtures.keys) {
+    for (final (name, size, spacing) in [
+      ('320', const Size(320, 640), false),
+      ('320-spacing', const Size(320, 640), true),
+      ('1280', const Size(1280, 800), false),
+    ]) {
+      testWidgets('$id $name', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              lineHeightScaleFactorOverride: spacing ? 1.5 : null,
+              letterSpacingOverride: spacing ? 1.92 : null,
+              wordSpacingOverride: spacing ? 2.56 : null,
+              paragraphSpacingOverride: spacing ? 32 : null,
+            ),
+            child: MaterialApp(
+              home: probe.FixtureScreen(id: id),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final errors = <String>[];
+        Object? e;
+        while ((e = tester.takeException()) != null) {
+          errors.add(e.toString().split('\n').first);
+        }
+        await tester.pump(const Duration(milliseconds: 1600));
+        // ignore: avoid_print
+        print('V06PROBE-WT $id $name exceptions=${errors.length} $errors');
+      });
+    }
+  }
+}

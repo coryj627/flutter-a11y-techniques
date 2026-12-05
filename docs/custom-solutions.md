@@ -103,11 +103,12 @@ example is added without a decision.
 | [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
+| [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
 | [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 156 | 51 | 13 | 92 |
+| All | 161 | 51 | 13 | 97 |
 
 ## C01 Button
 
@@ -558,6 +559,23 @@ defaults, or with its own documented colour parameters; nothing is built.
 | `good-cupertino` | Nothing: `placeholderStyle`, `decoration`, and `pressedOpacity` with colours from `CupertinoColors.systemGrey`'s high-contrast variants | `CupertinoTextField`, `CupertinoButton` | A faint placeholder ([FL-510](flutter-limitations.md#fl-510)), a faint edge ([FL-511](flutter-limitations.md#fl-511)), text faded while pressed ([FL-514](flutter-limitations.md#fl-514)), each filled with the widget's own parameter | R1 to R4, R7: iOS SwiftUI: Contrast, Understanding 1.4.3, Understanding 1.4.11 | not custom |
 | `good-caption` | Nothing: `GridTileBar(backgroundColor:)` | `GridTile`, `GridTileBar` | A caption with no background ([FL-512](flutter-limitations.md#fl-512)) | R1, R5: iOS SwiftUI: Contrast, F83, Understanding 1.4.11 | not custom |
 | `good-selection` | Nothing: `RadioListTile` in a `RadioGroup`, under a `Theme` with `splashFactory: NoSplash.splashFactory` | `RadioListTile` | Text under 4.5:1 while a mouse button is held on the web ([FL-515](flutter-limitations.md#fl-515)), filled with the theme's own parameter | R6, R7: Understanding 1.4.1, Understanding 1.4.3 | not custom |
+
+## V06 Reflow and adaptive layout
+
+Nothing flagged. Each good example lays out through a framework widget that
+takes the width it is given, through its documented parameters, and builds
+no role, state, focus, keys, or announcement. The tags of `good-wrap` are
+text in an outlined `DecoratedBox`, not Material's `Chip`, which is a
+checkbox on the web ([FL-561](flutter-limitations.md#fl-561)): a drawn
+border, not a control.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-wrap` | Nothing: the tags in a `Wrap(spacing:, runSpacing:)` | `Wrap` | none | R1, R2: Understanding 1.4.10, iOS: Responsive Layouts | not custom |
+| `good-expanded` | Nothing: the line in `Expanded` beside the icon in a `Row` | `Row`, `Expanded` | none | R1, R4: Understanding 1.4.10, iOS: Responsive Layouts, Android View: Text Resizing and Reflow | not custom |
+| `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)` | `DataTable`, `SingleChildScrollView` | none | R1, R2: Understanding 1.4.10 (its exception for data tables) | not custom |
+| `good-navigation-by-width` | Nothing: a `LayoutBuilder` chooses a `NavigationBar` below 600 logical pixels and a `NavigationRail` from 600 | `LayoutBuilder`, `NavigationBar`, `NavigationRail` | none | R1, R3: Android Compose: Adaptive Layouts, Flutter docs: Adaptive and responsive design | not custom |
+| `good-text-spacing` | Nothing: a `Text` with no fixed height | `Text` | none | R5, R6: Understanding 1.4.12, Android View: Text Resizing and Reflow | not custom |
 
 ## V09 Reduced motion and animation control
 
