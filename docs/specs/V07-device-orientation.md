@@ -45,12 +45,13 @@ parameters; it is not a custom solution (section 5).
   `SystemChrome.setPreferredOrientations` on to the browser's
   `screen.orientation.lock()` with the first orientation's type, and the
   empty list to `screen.orientation.unlock()` (engine source read,
-  measured in the probe and asserted by the tree spec). In Chromium on a
-  desktop the lock resolves and the viewport still turns; in WebKit the
-  lock's promise neither resolved nor failed in 20 seconds. What a
-  phone's browser does with the lock was not measured: so on the web
-  `bad-locked-portrait`'s defect is shown by the call the page makes,
-  not by a screen that stays put.
+  measured in the probe and asserted by the tree spec). On a desktop
+  browser the lock call is made and has no effect on the viewport:
+  Chromium resolves it and the viewport still turns; WebKit leaves its
+  promise pending (neither resolved nor failed in 20 seconds). A phone's
+  browser was not measured. So on the web `bad-locked-portrait`'s defect
+  is shown by the call the page makes, not by a screen that stays put.
+  The web stays "applies" (the principal's decision, section 8).
 
 ## 3. WCAG 2.2 success criteria
 
@@ -208,7 +209,7 @@ after.
 | L3 iOS | On the iPhone 17 (`turnable`): the witness's controls; each example's elements in portrait; `good-follows-device` turned to landscape left, portrait and landscape right, below and beside, its count kept and its button pressed after; `bad-locked-portrait` the window staying portrait's with the device in landscape, its layout portrait's and its count kept, and turning once Back closes it; `bad-rotated` on its side in portrait, upright in landscape; `bad-portrait-message` the message in landscape, no button, the card back with its count. Keyboard focus is not read on iOS (XCUITest has no reading of it) |
 | L4 TalkBack | TalkBack focus on each part in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`; V07 is in STRICT); mutation tests in `tool/test_talkback.py` (`V07WholeUtterances`), which also judges the committed transcript walk by walk |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V07VoiceOverState); every utterance from the top of the screen to its end (V07Walk, V06's copied): the title, description and defect, then the "Example" heading, then exactly the card's stops, each judged whole; every expected utterance under 64 characters (a test); made-up walks for the judge and the collector |
-| L4 VoiceOver web | V06's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v07_vo_walks.js`, `v07_vo_state.js`), with V07's screens and stops, at a viewport of 320 by 640 read in the page before each walk. Not recorded yet: the principal records |
+| L4 VoiceOver web | V06's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v07_vo_walks.js`, `v07_vo_state.js`), with V07's screens and stops, at a viewport of 320 by 640 read in the page before each walk. Recorded by the principal (docs/evidence/V07/voiceover-web.md: 8 walks, Chromium and WebKit, all passed), and the committed recording judged again by the web tree spec |
 
 A turn is not spoken: the screen-reader layers walk each example in
 portrait, and `good-follows-device` and `bad-portrait-message` also in
@@ -303,15 +304,15 @@ raw files.
   is not there, and waits for the app's window to be portrait's.
 
 The device runs (`python3 tool/evidence.py V07 --only
-android,talkback,ios,voiceover-ios,web`) are reported in the hand-back.
+android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
+web VoiceOver recording passed every walk in both browsers.
 
-**Not done yet.** The web VoiceOver recording (the principal records). A
-real phone of either kind; the web in a phone's browser, where a lock
+**Not done yet.** A real phone of either kind; the web in a phone's browser, where a lock
 may hold; Android's sensor turning the screen (the tests turn it with the
 user rotation, auto-rotate off); landscape upside down and portrait
 upside down.
 
-## 8. What is handed on, and questions for the principal
+## 8. What is handed on, and the principal's decisions
 
 - **V06 Reflow and adaptive layout**: the landscape screen here is 640 by
   320, V06's 320 turned; that every part can be reached and is whole in
@@ -321,14 +322,18 @@ upside down.
   orientations has no overflow and nothing cut (widget tests).
 - **FL-420** is extended with the measurement here (section 7): no new
   entry, and no limitation for V07.
-- **Questions for the principal.**
-  1. The semantics container round the good example's text column is
-     FL-420's documented workaround, and the register calls the example
-     not custom; that is the engineer's judgement, as S11's `good-columns`
-     was judged.
+- **The principal's decisions** (2026-12-04), on the three questions
+  this build asked.
+  1. `Semantics(container: true, explicitChildNodes: true)` round the
+     good example's text column, FL-420's documented fix, is not a
+     custom solution; the register says so.
   2. The framework's own documented example for
-     `setPreferredOrientations` locks a phone to portrait (section 3).
-     It is recorded here; nothing else is done with it.
-  3. On the web the lock's effect is shown by the call alone (section 2).
-     The web stays "applies": the examples' content follows the viewport,
-     and the defect of `bad-locked-portrait` is the call the page makes.
+     `setPreferredOrientations`, which locks a phone to portrait
+     (section 3), is recorded in this spec, and that is enough: nothing
+     more is done with it.
+  3. The web stays "applies". On a desktop browser the lock call is made
+     and has no effect on the viewport (Chromium resolves it; WebKit
+     leaves it pending), and a phone's browser was not measured
+     (section 2). The brief this work began from assumed the engine does
+     not expose a lock on the web; what was measured corrects it
+     (section 7).

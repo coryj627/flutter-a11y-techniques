@@ -25,6 +25,7 @@
 // What is measured, from the page: the elements of each example's parts,
 // their names, roles and rectangles against the viewport; which element has
 // keyboard focus (`document.activeElement`); and the count's text.
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { byId, tabTo } from './support/techniques.js';
 import {
@@ -341,9 +342,10 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
 // second, one lost three from the end, a help message tied to a role),
 // they are drawn on good-follows-device's screen with a made-up content of
 // four stops, MADE_UP, an image and a button among them; the transcript
-// judge's cases use V07's own rows. V06's tests of its committed recording,
-// of its first recording and of its table and tabs are not carried over:
-// no V07 recording has been made, and no V07 screen has a table or tabs.
+// judge's cases use V07's own rows. V06's tests of its first recording and
+// of its table and tabs are not carried over: V07's first recording passed,
+// and no V07 screen has a table or tabs. The committed recording is judged
+// at the end of the transcript tests.
 const MADE_UP = ['Uploaded image', 'report.pdf', 'Refresh button', 'Teal section'];
 const IMAGE_HELP = 'You are currently on an image, inside of web content.';
 const BUTTON_HELP = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
@@ -881,8 +883,8 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
 // (judgeTranscript in web_tests/vo/v07_vo_walks.js): every browser and row
 // once, walks in order, the last complete, each walk with its start,
 // positions and unresolved-reads rows and the last with its end witness
-// row. Made-up transcripts test the judge; no V07 recording has been made,
-// so there is no committed one to judge yet.
+// row. Made-up transcripts test the judge, and the last test judges the
+// committed recording (docs/evidence/V07/voiceover-web.md).
 test.describe('the web VoiceOver transcript is judged again from what it recorded', () => {
   const rows = Object.keys(TRANSCRIPT_ROWS);
   const R = rows[0];
@@ -1161,6 +1163,18 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       const problems = judgeTranscript(text);
       expect(problems.length === 0, `${what}: ${problems.join('; ') || 'no problems'}`).toBe(ok);
     }
+  });
+
+  test('the committed recording (docs/evidence/V07/voiceover-web.md) is right, every browser and row once, with one result line, a pass', () => {
+    // Never skipped: a missing file fails here, with what to do.
+    const file = new URL('../docs/evidence/V07/voiceover-web.md', import.meta.url);
+    expect(fs.existsSync(file),
+      'docs/evidence/V07/voiceover-web.md is missing: the web VoiceOver recording has not been made yet '
+      + '(python3 tool/voiceover_web.py V07, run by the principal only)').toBe(true);
+    const text = fs.readFileSync(file, 'utf8');
+    expect(judgeTranscript(text)).toEqual([]);
+    expect(resultProblems(text)).toEqual([]);
+    expect(text.split('\n').filter((l) => l.startsWith('Result:'))).toHaveLength(1);
   });
 
 });
