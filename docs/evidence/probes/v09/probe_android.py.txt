@@ -1,0 +1,154 @@
+"""V09 probe on Android, under tool/with_devices.py (throwaway; kept as
+docs/evidence/probes/v09/probe_android.py.txt). Run from the worktree root
+after `fvm flutter build apk --debug -t lib/probe.dart`. argv[1]: output
+folder.
+
+Reads the three animation scales first and puts them back at the end,
+reading them again. Then:
+
+1. Cold starts of the probe app with the scales set from the shell, one
+   condition each: all 1 (the baseline), each scale 0 alone, and all three
+   0. Each start waits 24 s (one round) and reads the probe's file.
+2. "live": a start at the baseline; at 20 s all three scales 0, at 44 s
+   back to 1; the file read at 68 s.
+3. The Settings app's own "Remove animations" switch: opened from the
+   accessibility settings, its switch tapped, the three scales read; and
+   tapped back, read again.
+"""
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
+PKG = "dev.fluttera11y.flutter_a11y_techniques"
+SCALES = ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]
+OUT = Path(sys.argv[1])
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def adb(*args, check=True):
+    r = subprocess.run([ADB, *args], capture_output=True, text=True, timeout=120)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"adb {args}: {r.stderr}")
+    return r.stdout.replace("\r", "")
+
+
+def stamp():
+    return time.strftime("%H:%M:%S")
+
+
+def scales():
+    return {k: adb("shell", "settings", "get", "global", k).strip() for k in SCALES}
+
+
+def put(values):
+    for k, v in values.items():
+        if v == "null":
+            adb("shell", "settings", "delete", "global", k)
+        else:
+            adb("shell", "settings", "put", "global", k, v)
+
+
+def read_file():
+    return adb("shell", f"run-as {PKG} sh -c 'cat $(find . -name v09probe.txt | head -1)'", check=False)
+
+
+def clear_file():
+    adb("shell", f"run-as {PKG} sh -c 'find . -name v09probe.txt -exec rm {{}} +'", check=False)
+
+
+def start():
+    adb("shell", "am", "force-stop", PKG)
+    clear_file()
+    adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+
+
+def dump():
+    return adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
+
+
+def find(xml, text):
+    for m in re.finditer(r"<node ([^>]*)>", xml):
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        if a.get("text") == text or a.get("content-desc") == text:
+            b = [int(v) for v in re.findall(r"-?\d+", a.get("bounds", ""))]
+            return a, b
+    return None, None
+
+
+def tap_text(text, scrolls=8):
+    for _ in range(scrolls):
+        a, b = find(dump(), text)
+        if a:
+            adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+            time.sleep(2)
+            return True
+        adb("shell", "input", "swipe", "500", "1600", "500", "700", "300")
+        time.sleep(1)
+    return False
+
+
+def main():
+    log = []
+
+    def say(s):
+        print(s, flush=True)
+        log.append(s)
+
+    say(f"== {stamp()} device: Android {adb('shell', 'getprop', 'ro.build.version.release').strip()}"
+        f" ({adb('shell', 'getprop', 'ro.product.model').strip()})")
+    before = scales()
+    say(f"== scales before: {before}")
+    adb("install", "-r", "build/app/outputs/flutter-apk/app-debug.apk")
+    try:
+        conds = [
+            ("baseline", {"window_animation_scale": "1.0", "transition_animation_scale": "1.0", "animator_duration_scale": "1.0"}),
+            ("animator-0", {"window_animation_scale": "1.0", "transition_animation_scale": "1.0", "animator_duration_scale": "0.0"}),
+            ("transition-0", {"window_animation_scale": "1.0", "transition_animation_scale": "0.0", "animator_duration_scale": "1.0"}),
+            ("window-0", {"window_animation_scale": "0.0", "transition_animation_scale": "1.0", "animator_duration_scale": "1.0"}),
+            ("all-0", {"window_animation_scale": "0.0", "transition_animation_scale": "0.0", "animator_duration_scale": "0.0"}),
+        ]
+        for name, values in conds:
+            put(values)
+            say(f"-- {stamp()} condition {name}: set {values}, read {scales()}")
+            start()
+            time.sleep(24)
+            for line in read_file().splitlines():
+                say(f"[android {name}] {line}")
+        put(conds[0][1])
+        say(f"-- {stamp()} live: start at {scales()}")
+        start()
+        time.sleep(20)
+        put(conds[-1][1])
+        say(f"-- {stamp()} live: all three 0, read {scales()}")
+        time.sleep(24)
+        put(conds[0][1])
+        say(f"-- {stamp()} live: back to 1, read {scales()}")
+        time.sleep(24)
+        for line in read_file().splitlines():
+            say(f"[android live] {line}")
+        adb("shell", "am", "force-stop", PKG)
+        # The Settings app's own switch.
+        put(conds[0][1])
+        say(f"-- {stamp()} settings switch: scales {scales()}")
+        adb("shell", "am", "start", "-a", "android.settings.ACCESSIBILITY_SETTINGS")
+        time.sleep(3)
+        ok = tap_text("Color and motion")
+        say(f"   opened Color and motion: {ok}")
+        a, _ = find(dump(), "Remove animations")
+        say(f"   Remove animations found: {a is not None}")
+        if a and tap_text("Remove animations", scrolls=1):
+            say(f"   after one tap: {scales()}")
+            tap_text("Remove animations", scrolls=1)
+            say(f"   after a second tap: {scales()}")
+        adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    finally:
+        put(before)
+        after = scales()
+        say(f"== scales after: {after}; same as before: {after == before}")
+        (OUT / "android_log.txt").write_text("\n".join(log) + "\n")
+
+
+main()
