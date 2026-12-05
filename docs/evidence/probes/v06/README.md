@@ -102,11 +102,20 @@ scrollable (its axis and its room to scroll).
   had no ink there (0 pixels) and `bad-fixed-width` 16, and every test
   passed. A second run in between, with the frame looked for as one
   colour down the whole screen, found no frame (its shade varies) and is
-  not kept. The kept run is the sweep's (12 tests, 1 skipped: the
+  not kept. The kept run is of 2026-12-05 (15 tests, 1 skipped: the
   TalkBack walk, which the evidence tool runs): each test reads the
   screen back as 320 by 640 pixels and dp at 160 ("android screen set"),
   and the edge measure reads a settled screenshot of 320 by 640 whose
-  page is #FBF8FF.
+  page is #FBF8FF. The screen is read by `wm`'s effective size and
+  density, the override or else the physical value: CI's emulator,
+  already 320x640 at 160, keeps no override when asked for those
+  (Android keeps none for the screen's own values; measured on this
+  emulator, 1080x2424 at 420, with `wm size 1080x2424` and `wm density
+  420`), and the earlier wait, which read only the override lines, timed
+  out there. The control "theScreenWaitSeesTheScreensOwnSizeWithNoOverrideKept"
+  makes that case on any emulator ("android screen at its own
+  1080x2424, 420": no override kept, the wait passed, the overrides put
+  back as found).
 - **Chip on the web** (`chip_web.spec.js.txt`; log `chip_web_log.txt`):
   w1's chips' roles in Chromium and WebKit, and Chromium's accessibility
   tree (FL-561).
