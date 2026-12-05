@@ -147,10 +147,12 @@ class _GoodFollowsDeviceState extends State<GoodFollowsDevice> with RouteState {
 // #endregion
 
 // #region bad-locked-portrait
-/// `good-follows-device`'s card, with the screen locked to portrait while
+/// `good-follows-device`'s card, with a lock to portrait asked for while
 /// the example is open: `SystemChrome.setPreferredOrientations` with
 /// portrait up alone, and the empty list, the platform's default, when it
-/// closes. When the device turns, the screen does not.
+/// closes. On Android and iOS, when the device turns, the screen does not.
+/// On the web the page asks the browser for the lock; on a desktop
+/// browser the view still turns, and a phone's browser was not measured.
 class BadLockedPortrait extends StatefulWidget {
   const BadLockedPortrait({super.key});
 

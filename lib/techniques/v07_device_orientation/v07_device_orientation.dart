@@ -84,7 +84,7 @@ final v07DeviceOrientation = Technique(
       slug: 'bad-locked-portrait',
       title: 'Screen locked to portrait',
       variant: ExampleVariant.material,
-      defect: 'When the device turns, the screen does not.',
+      defect: 'On Android and iOS, the screen stays in portrait.',
       builder: (_) => const BadLockedPortrait(),
     ),
     TechniqueExample.bad(

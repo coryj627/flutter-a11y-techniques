@@ -49,15 +49,17 @@ parameters; it is not a custom solution (section 5).
   browser the lock call is made and has no effect on the viewport:
   Chromium resolves it and the viewport still turns; WebKit leaves its
   promise pending (neither resolved nor failed in 20 seconds). A phone's
-  browser was not measured. So on the web `bad-locked-portrait`'s defect
-  is shown by the call the page makes, not by a screen that stays put.
+  browser was not measured. So on the web `bad-locked-portrait` is not
+  shown to fail: the page asks the browser for the lock, and on a
+  desktop the view still turns. Its F97 failure is Android's and iOS's,
+  where it was measured.
   The web stays "applies" (the principal's decision, section 8).
 
 ## 3. WCAG 2.2 success criteria
 
 | Criterion | Why it applies |
 | --- | --- |
-| [1.3.4 Orientation](https://www.w3.org/TR/WCAG22/#orientation) | Every example is content that can be shown in both orientations; three restrict it to one |
+| [1.3.4 Orientation](https://www.w3.org/TR/WCAG22/#orientation) | Every example is content that can be shown in both orientations; three restrict it to one on Android and iOS, and two on the web, where `bad-locked-portrait` only asks the browser for a lock |
 
 As written: content does not restrict its view and operation to a single
 display orientation, such as portrait or landscape, unless a specific
@@ -148,7 +150,7 @@ picture the framework read the count and the button before the line
 
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
-| `bad-locked-portrait` | `good-follows-device`'s card with `SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])` while it is open, and the empty list when it closes: when the device turns, the screen does not | R1 | 1.3.4 (F97): Android, iOS; on the web the lock is asked of the browser (the call is asserted), and in Chromium on a desktop the viewport still turns |
+| `bad-locked-portrait` | `good-follows-device`'s card with `SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])` while it is open, and the empty list when it closes: on Android and iOS, when the device turns, the screen does not | R1 | 1.3.4 (F97): Android, iOS. On the web the page asks the browser for the lock (the call is asserted), and on a desktop, in Chromium and WebKit, the view still turns, so no failure was measured; a phone's browser was not measured |
 | `bad-rotated` | The landscape layout, 480 wide, turned a quarter with a `RotatedBox` in portrait: the content is drawn on its side | R3 | 1.3.4 (ACT b33eff): Android, iOS, the web |
 | `bad-portrait-message` | In landscape the message replaces the card; the button's keyboard focus is lost on the way, and back in portrait it is not given back | R2, R4 | 1.3.4 (F100): Android, iOS, the web |
 
@@ -209,7 +211,7 @@ after.
 | L3 iOS | On the iPhone 17 (`turnable`): the witness's controls; each example's elements in portrait; `good-follows-device` turned to landscape left, portrait and landscape right, below and beside, its count kept and its button pressed after; `bad-locked-portrait` the window staying portrait's with the device in landscape, its layout portrait's and its count kept, and turning once Back closes it; `bad-rotated` on its side in portrait, upright in landscape; `bad-portrait-message` the message in landscape, no button, the card back with its count. Keyboard focus is not read on iOS (XCUITest has no reading of it) |
 | L4 TalkBack | TalkBack focus on each part in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`; V07 is in STRICT); mutation tests in `tool/test_talkback.py` (`V07WholeUtterances`), which also judges the committed transcript walk by walk |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V07VoiceOverState); every utterance from the top of the screen to its end (V07Walk, V06's copied): the title, description and defect, then the "Example" heading, then exactly the card's stops, each judged whole; every expected utterance under 64 characters (a test); made-up walks for the judge and the collector |
-| L4 VoiceOver web | V06's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v07_vo_walks.js`, `v07_vo_state.js`), with V07's screens and stops, at a viewport of 320 by 640 read in the page before each walk. Recorded by the principal (docs/evidence/V07/voiceover-web.md: 8 walks, Chromium and WebKit, all passed), and the committed recording judged again by the web tree spec |
+| L4 VoiceOver web | V06's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v07_vo_walks.js`, `v07_vo_state.js`), with V07's screens and stops, at a viewport of 320 by 640 read in the page before each walk. Recorded by the principal (docs/evidence/V07/voiceover-web.md: 8 walks, Chromium and WebKit, all passed), and the committed recording judged again by the web tree spec. `bad-locked-portrait`'s defect line changed after review, so that recording no longer matches it and is to be made again by the principal |
 
 A turn is not spoken: the screen-reader layers walk each example in
 portrait, and `good-follows-device` and `bad-portrait-message` also in
@@ -302,10 +304,28 @@ raw files.
   back as put and still do two seconds later; and once an example is
   open it witnesses the display again, turns it back to rotation 0 if it
   is not there, and waits for the app's window to be portrait's.
+- **After review (Codex, PR 231).** The Android clean-up tried the
+  rotation settings only once the size and density were back, so a size
+  or density that would not go back left the shared emulator with
+  auto-rotate off. Each clean-up step is now tried whatever the steps
+  before it did, every failure is kept, and the test's own failure stays
+  the one thrown (`v07Cleanup`, `v07ThrowAfterCleanup`), with a control
+  that injects a timed-out size step and shows the rotation step still
+  runs. iOS already put the orientation back in its own teardown block
+  and VoiceOver in another, each run whatever else failed, and the web
+  VoiceOver fixture already tries its stop and its restore apart, with
+  controls. The web VoiceOver end witness accepted the stop before the
+  last by its words at any position; it now holds, words or help, only
+  at exactly that stop's recorded position, with a positions row as long
+  as the stops, in the collector and the transcript judge, with controls
+  at another stop's position and at 0, 0, 0, 0. The committed recording,
+  replayed through the stricter judge, holds at every recorded position.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
-web VoiceOver recording passed every walk in both browsers.
+web VoiceOver recording passed every walk in both browsers. After review
+`bad-locked-portrait`'s defect line changed, which the web VoiceOver walk
+reads, so the web recording is to be made again.
 
 **Not done yet.** A real phone of either kind; the web in a phone's browser, where a lock
 may hold; Android's sensor turning the screen (the tests turn it with the
@@ -334,6 +354,15 @@ upside down.
   3. The web stays "applies". On a desktop browser the lock call is made
      and has no effect on the viewport (Chromium resolves it; WebKit
      leaves it pending), and a phone's browser was not measured
-     (section 2). The brief this work began from assumed the engine does
+     (section 2).
+  4. After review (Codex, PR 231): the web stays "applies", because
+     nothing 1.3.4 requires is unmet there (the good example follows the
+     viewport, and `bad-rotated` and `bad-portrait-message` fail as
+     measured). `bad-locked-portrait`'s F97 failure is scoped to Android
+     and iOS, where it was measured, in its defect line ("On Android and
+     iOS, the screen stays in portrait.", as V12 scopes a defect to iOS),
+     the technique doc, this spec and the tests; on the web they say what
+     was measured: the page asks for the lock, the view still turns, and
+     a phone's browser was not measured. The brief this work began from assumed the engine does
      not expose a lock on the web; what was measured corrects it
      (section 7).

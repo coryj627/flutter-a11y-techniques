@@ -24,6 +24,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +59,36 @@ private fun v07Card(count: Int = 0) = listOf(
 private fun v07ScreenIs(rotation: Int, size: String?, density: String?, displayRotation: Int, px: Pair<Int, Int>) =
     rotation in 0..1 && size == "320x640" && density == "160" && displayRotation == rotation &&
         px == (if (rotation == 0) 320 to 640 else 640 to 320)
+
+/**
+ * Runs every clean-up step in order, each whatever the steps before it did,
+ * and returns their failures, each named by its step.
+ */
+private fun v07Cleanup(vararg steps: Pair<String, () -> Unit>): List<Throwable> =
+    steps.mapNotNull { (what, step) ->
+        try {
+            step()
+            null
+        } catch (t: Throwable) {
+            AssertionError("$what: ${t.message}", t)
+        }
+    }
+
+/**
+ * After clean-up: with the test's own [failure], each clean-up failure is
+ * added to it, which stays the one thrown; with none, the first clean-up
+ * failure is thrown, the others added to it.
+ */
+private fun v07ThrowAfterCleanup(failure: Throwable?, cleanup: List<Throwable>) {
+    if (cleanup.isEmpty()) return
+    if (failure != null) {
+        cleanup.forEach { failure.addSuppressed(it) }
+        return
+    }
+    val first = cleanup.first()
+    cleanup.drop(1).forEach { first.addSuppressed(it) }
+    throw first
+}
 
 @RunWith(AndroidJUnit4::class)
 class V07DeviceOrientationTest : TechniqueTest("V07") {
@@ -148,24 +179,28 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             failure = t
             throw t
         } finally {
-            device.pressHome()
-            if (size0 == null) shell("wm size reset") else shell("wm size $size0")
-            if (density0 == null) shell("wm density reset") else shell("wm density $density0")
-            val back = try {
-                waitFor("the overrides put back") { override("size") == size0 && override("density") == density0 }
-                Thread.sleep(2_000)
-                putRotationSettings(auto0, user0)
-                waitFor("the screen and the rotation put back") {
-                    override("size") == size0 && override("density") == density0 &&
-                        setting("accelerometer_rotation") == auto0 && setting("user_rotation") == user0
-                }
-                null
-            } catch (e: AssertionError) { e }
-            Log.i(V07_TAG, "android put back: size override ${override("size")}, density override ${override("density")}, accelerometer_rotation ${setting("accelerometer_rotation")}, user_rotation ${setting("user_rotation")} (were $size0, $density0, $auto0, $user0)")
-            if (back != null) {
-                val f = failure
-                if (f == null) throw back else f.addSuppressed(back)
-            }
+            // Each step is tried whatever the steps before it did (v07Cleanup):
+            // a size or density that will not go back must not leave the
+            // shared emulator with auto-rotate off. Every failure is kept;
+            // the test's own stays first (v07ThrowAfterCleanup).
+            val cleanup = v07Cleanup(
+                "the home screen" to { device.pressHome() },
+                "the size and density put back" to {
+                    if (size0 == null) shell("wm size reset") else shell("wm size $size0")
+                    if (density0 == null) shell("wm density reset") else shell("wm density $density0")
+                    waitFor("the overrides put back") { override("size") == size0 && override("density") == density0 }
+                    Thread.sleep(2_000)
+                },
+                "the rotation settings put back" to { putRotationSettings(auto0, user0) },
+                "everything read back" to {
+                    waitFor("the screen and the rotation put back") {
+                        override("size") == size0 && override("density") == density0 &&
+                            setting("accelerometer_rotation") == auto0 && setting("user_rotation") == user0
+                    }
+                },
+            )
+            Log.i(V07_TAG, "android put back: size override ${override("size")}, density override ${override("density")}, accelerometer_rotation ${setting("accelerometer_rotation")}, user_rotation ${setting("user_rotation")} (were $size0, $density0, $auto0, $user0); clean-up failures ${cleanup.map { it.message }}")
+            v07ThrowAfterCleanup(failure, cleanup)
         }
     }
 
@@ -446,6 +481,48 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertEquals("the stops kept", "Stops added: 2", stops(slug))
         assertFalse("the message gone", app().any { it.viewIdResourceName == "v07-$slug-message" })
         assertFalse("the button's keyboard focus lost", nodeNow("v07-$slug-add").isFocused)
+    }
+
+    /**
+     * The clean-up's control, with failures injected and no device touched:
+     * the size and density step times out, and the rotation step after it
+     * still runs; every failure is kept, named; the test's own failure
+     * stays the one thrown, with the clean-up's added to it; with no test
+     * failure, the first clean-up failure is thrown with the rest added.
+     */
+    @Test
+    fun theCleanUpRunsEveryStepWhateverFailsBeforeIt() {
+        val ran = mutableListOf<String>()
+        val failures = v07Cleanup(
+            "the size and density put back" to {
+                ran.add("size and density")
+                throw AssertionError("timed out waiting for the overrides put back")
+            },
+            "the rotation settings put back" to { ran.add("rotation") },
+            "everything read back" to {
+                ran.add("read back")
+                throw AssertionError("timed out waiting for the screen and the rotation put back")
+            },
+        )
+        assertEquals("every step ran", listOf("size and density", "rotation", "read back"), ran)
+        assertEquals(
+            listOf(
+                "the size and density put back: timed out waiting for the overrides put back",
+                "everything read back: timed out waiting for the screen and the rotation put back",
+            ),
+            failures.map { it.message },
+        )
+        val own = AssertionError("the test's own failure")
+        v07ThrowAfterCleanup(own, failures)
+        assertEquals("the clean-up's failures added to the test's own", failures, own.suppressed.toList())
+        val thrown = try {
+            v07ThrowAfterCleanup(null, failures)
+            null
+        } catch (t: Throwable) { t }
+        assertSame("the first clean-up failure thrown", failures[0], thrown)
+        assertTrue("the second added to it", failures[0].suppressed.contains(failures[1]))
+        assertTrue("no step failed: nothing", v07Cleanup("a step" to {}).isEmpty())
+        v07ThrowAfterCleanup(null, emptyList())
     }
 
     /**

@@ -39,7 +39,7 @@ final class V07DeviceOrientationUITests: XCTestCase, TechniqueUITest {
     "good-follows-device": ["Layout that follows the device", "Good example for Device orientation. Material."],
     "bad-locked-portrait": [
       "Screen locked to portrait", "Bad example for Device orientation. Material.",
-      "Defect: When the device turns, the screen does not.",
+      "Defect: On Android and iOS, the screen stays in portrait.",
     ],
     "bad-rotated": [
       "Layout turned on its side", "Bad example for Device orientation. Material.",
