@@ -191,3 +191,7 @@ it.
 | webkit live, 3 | 31 | 38 | 38 | 316 | 315 | 37 | 32 | 88 (2 changed) | 71 |
 | webkit live, 4 | 310 | 315 | 315 | 316 | 316 | 523 | 518 | 438 (25 changed) | 3 |
 
+
+## Web VoiceOver recording that failed (2026-12-04)
+
+`voiceover-web-2026-12-04-fail.md.txt` is the first web VoiceOver recording, kept as it was written: 9 walks passed and 1 failed. In WebKit, `bad-fast-flash`'s end witness read "LogiPluginService has no windows" at 0, 0, 0, 0: another program on the Mac took VoiceOver's cursor during the move back. The judge refused the walk, as it should. The second recording, with nothing changed, passed all 10 walks and is the committed `docs/evidence/V09/voiceover-web.md`.
