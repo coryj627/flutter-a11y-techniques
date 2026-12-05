@@ -1237,6 +1237,10 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       ['"end of group" with the last expected stop missing', withR([...w.slice(0, -1), END_OF_GROUP]), false],
       ['the end row back at another position than the last stop\'s recorded one',
         withR(ended, { witness: { ...witnessOf(ended), back: { phrase: w.at(-1), position: pos(n + 3) } } }), false],
+      ['the end row back at 0, 0, 0, 0',
+        withR(ended, { witness: { ...witnessOf(ended), back: { phrase: w.at(-1), position: '0, 0, 0, 0' } } }), false],
+      ['the end row back at another non-final stop\'s recorded position (the "Example" heading\'s)',
+        withR(ended, { witness: { ...witnessOf(ended), back: { phrase: w.at(-1), position: pos(h) } } }), false],
       ['the end row back reading VoiceOver\'s help instead', withR(ended, {
         witness: { ...witnessOf(ended), back: { phrase: 'You are currently on a group, inside of web content.', position: pos(n - 2) } } }),
       false],
@@ -1325,18 +1329,82 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     expect(judgeTranscript(fs.readFileSync(file, 'utf8'))).toEqual([]);
   });
 
-  test('the committed recording with an end witness moved off its stop\'s recorded position fails', () => {
-    // Codex's review of 9355dca: Chromium's good-pause witness read back
-    // "Delivery van" (words no other stop has) at 0, 0, 0, 0 passed before
-    // the position was required for every stop.
-    const text = fs.readFileSync(new URL('../docs/evidence/V09/voiceover-web.md', import.meta.url), 'utf8');
-    const row = '| `good-pause-walk-1-end` | back "Delivery van" at 318, 311, 1007, 358 / forward "Pause animation button" at 318, 367, 472, 399 |';
-    expect(text.split('\n').filter((l) => l === row)).toHaveLength(1);
-    for (const [what, at] of [['0, 0, 0, 0', '0, 0, 0, 0'], ['the description\'s position', '318, 215, 1007, 239']]) {
-      const moved = text.replace(row, row.replace('at 318, 311, 1007, 358', `at ${at}`));
-      expect(moved, what).not.toBe(text);
-      expect(judgeTranscript(moved).some((p) => p.includes('good-pause') && p.includes('end witness')), what).toBe(true);
+  // Codex's review of 9355dca: a witness whose move back read the right
+  // words at 0, 0, 0, 0 passed before the position was required for every
+  // stop. Nothing here is copied from the recording, so that a recording
+  // made again is tested the same way: every end row of the committed
+  // transcript, inside its browser's section, is read with its walk's own
+  // stops and positions rows; the stop before the last's position and
+  // another earlier stop's are taken from that positions row; the end row is
+  // written again unchanged first (it must be the same line), and then with
+  // only the move back's position changed, each change an end-witness
+  // problem for that browser and example.
+  test('the committed recording with any end witness moved off its stop\'s recorded position fails', () => {
+    const file = new URL('../docs/evidence/V09/voiceover-web.md', import.meta.url);
+    const text = fs.readFileSync(file, 'utf8');
+    expect(judgeTranscript(text), 'the committed recording, unchanged').toEqual([]);
+    const lines = text.split('\n');
+    const END = /^\| `([a-z-]+)-walk-(\d+)-end` \| back "(.*)" at (.*) \/ forward "(.*)" at (.*) \|$/;
+    const POSITIONS = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
+    const WALK = /^\| `([a-z-]+)-walk-(\d+)` \| (.*) \((?:complete|wrong|incomplete): .*\) \|$/;
+    const walkStops = new Map();
+    const walkPositions = new Map();
+    const ends = [];
+    let browser = null;
+    lines.forEach((line, i) => {
+      const section = /^## (\S+)$/.exec(line);
+      if (section) {
+        browser = section[1];
+        return;
+      }
+      if (!BROWSERS.includes(browser)) return;
+      const end = END.exec(line);
+      if (end) {
+        const [, slug, n, back, backAt, forward, forwardAt] = end;
+        ends.push({ i, browser, slug, n, back, backAt, forward, forwardAt });
+        return;
+      }
+      const positions = POSITIONS.exec(line);
+      if (positions) {
+        walkPositions.set(`${browser} ${positions[1]} ${positions[2]}`, positions[3].split(' / '));
+        return;
+      }
+      const walk = WALK.exec(line);
+      if (walk) walkStops.set(`${browser} ${walk[1]} ${walk[2]}`, stopsOf(walk[3]));
+    });
+    expect(ends.length, 'end rows in the committed recording').toBeGreaterThan(0);
+    const shapes = new Set();
+    for (const end of ends) {
+      const key = `${end.browser} ${end.slug} ${end.n}`;
+      const stops = walkStops.get(key);
+      const positions = walkPositions.get(key);
+      expect(stops, `${key}: its walk row`).toBeDefined();
+      expect(positions, `${key}: its positions row`).toHaveLength(stops.length);
+      const k = stops.length;
+      // The two shapes a recording can have: a walk that ends with "end of
+      // group" after its last expected stop, and one whose last stop is the
+      // last expected one, the stop before it in words no other stop has.
+      const shape = end.forward === END_OF_GROUP ? 'a trailing "end of group"' : 'unique words';
+      if (shape === 'unique words') {
+        expect(sharedWords(stops), `${key}: the stop before the last has words of its own`).toBe(false);
+      }
+      shapes.add(shape);
+      expect(end.backAt, `${key}: the move back at the stop before the last's recorded position`).toBe(positions[k - 2]);
+      expect(end.forwardAt, `${key}: the move forward at the last stop's recorded position`).toBe(positions[k - 1]);
+      const rewrite = (backAt) => endRow(end.slug, end.n, {
+        back: { phrase: end.back, position: backAt }, forward: { phrase: end.forward, position: end.forwardAt },
+      });
+      expect(rewrite(end.backAt), `${key}: the end row written again unchanged`).toBe(lines[end.i]);
+      const other = positions.findIndex((p, j) => j < k - 2 && p !== positions[k - 2]);
+      expect(other, `${key}: another non-final stop at a position of its own`).toBeGreaterThanOrEqual(0);
+      for (const [what, at] of [['0, 0, 0, 0', '0, 0, 0, 0'], [`stop ${other + 1}'s recorded position`, positions[other]]]) {
+        const moved = lines.map((l, j) => (j === end.i ? rewrite(at) : l)).join('\n');
+        const problems = judgeTranscript(moved);
+        expect(problems.some((p) => p.startsWith(`${end.browser} ${end.slug}:`) && p.includes('end witness')),
+          `${key} (${shape}), back moved to ${what}: ${problems.join('; ') || 'no problems'}`).toBe(true);
+      }
     }
+    test.info().annotations.push({ type: 'end witness shapes tested', description: [...shapes].join(', ') });
   });
 });
 
