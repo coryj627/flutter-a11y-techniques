@@ -179,5 +179,9 @@ FL-441.
   2026-12-05: the cursor still blinks, what is seen is the cursor alone,
   and Cupertino's fading cursor is wholly off for about 240 ms a second,
   which frames slowed to 260 ms or more skip every second; the old wait
-  failing the same way here with the frames slowed, and the cursor's
-  mask (`blinkOnly`) passing, with the full spec's runs.
+  failing the same way here with the frames slowed; the first fix, a mask
+  of the cursor's blink, and why review replaced it (it left pixels
+  unmeasured); Playwright's page clock, tried and dropped (a screenshot
+  under SwiftShader took 26 s); and the fix, the time Flutter's frames
+  are drawn at held and stepped 150 ms at a time to a frame with the
+  cursor off, with the full spec's runs.
