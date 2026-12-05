@@ -1,0 +1,18 @@
+found before anything: 0
+preset true; reads 1
+run with preset true exit 0
+V09 switch Reduce Motion was 1 before the test
+V09 switch Reduce Motion now 0 after 1 taps
+V09 switch Reduce Motion now 1 after 1 taps
+Test Case '-[RunnerUITests.V09ReducedMotionUITests testEachExampleHasItsElements]' passed (80.796 seconds).
+** TEST SUCCEEDED **
+after run with preset true: 1
+preset false; reads 0
+run with preset false exit 0
+V09 switch Reduce Motion was 0 before the test
+V09 switch Reduce Motion now 0 after 0 taps
+V09 switch Reduce Motion now 0 after 0 taps
+Test Case '-[RunnerUITests.V09ReducedMotionUITests testEachExampleHasItsElements]' passed (75.240 seconds).
+** TEST SUCCEEDED **
+after run with preset false: 0
+restored to found (0): 0

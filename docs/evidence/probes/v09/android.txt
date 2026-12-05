@@ -1,0 +1,120 @@
+== 15:24:57 device: Android 17 (sdk_gphone16k_arm64)
+== scales before: {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': 'null'}
+-- 15:24:58 condition baseline: set {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}, read {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}
+[android baseline] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android baseline] V09PROBE {"t":3026,"kind":"repeating","round":1,"ms":3018,"samples":24,"changes":{"rab":23,"rab-paused":0,"cpi":23,"lpi":23,"cai":22,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":11}
+[android baseline] V09PROBE {"t":3348,"kind":"timed","round":1,"id":"switcher-300","ms":316,"frames":18}
+[android baseline] V09PROBE {"t":4278,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":328,"frames":19}
+[android baseline] V09PROBE {"t":5213,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":328,"frames":19}
+[android baseline] V09PROBE {"t":6150,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":332,"frames":19}
+[android baseline] V09PROBE {"t":7079,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":323,"frames":19}
+[android baseline] V09PROBE {"t":8163,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android baseline] V09PROBE {"t":8164,"kind":"timed","round":1,"id":"route-push","ms":480,"frames":27}
+[android baseline] V09PROBE {"t":9245,"kind":"timed","round":1,"id":"route-pop","ms":476,"frames":28}
+[android baseline] V09PROBE {"t":10884,"kind":"timed","round":1,"id":"ink-tap","ms":726,"changedSamples":19,"backToBefore":true}
+[android baseline] V09PROBE {"t":13490,"kind":"loop","round":1,"endsIn2s":3}
+[android baseline] V09PROBE {"t":13493,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+-- 15:25:23 condition animator-0: set {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '0.0'}, read {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '0.0'}
+[android animator-0] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android animator-0] V09PROBE {"t":3061,"kind":"repeating","round":1,"ms":3053,"samples":24,"changes":{"rab":21,"rab-paused":0,"cpi":23,"lpi":23,"cai":23,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":12}
+[android animator-0] V09PROBE {"t":3378,"kind":"timed","round":1,"id":"switcher-300","ms":315,"frames":19}
+[android animator-0] V09PROBE {"t":4313,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":328,"frames":19}
+[android animator-0] V09PROBE {"t":5244,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":325,"frames":19}
+[android animator-0] V09PROBE {"t":6177,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":327,"frames":19}
+[android animator-0] V09PROBE {"t":7116,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":336,"frames":19}
+[android animator-0] V09PROBE {"t":8197,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android animator-0] V09PROBE {"t":8201,"kind":"timed","round":1,"id":"route-push","ms":482,"frames":28}
+[android animator-0] V09PROBE {"t":9281,"kind":"timed","round":1,"id":"route-pop","ms":477,"frames":28}
+[android animator-0] V09PROBE {"t":10896,"kind":"timed","round":1,"id":"ink-tap","ms":690,"changedSamples":35,"backToBefore":true}
+[android animator-0] V09PROBE {"t":13500,"kind":"loop","round":1,"endsIn2s":3}
+[android animator-0] V09PROBE {"t":13503,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+-- 15:25:48 condition transition-0: set {'window_animation_scale': '1.0', 'transition_animation_scale': '0.0', 'animator_duration_scale': '1.0'}, read {'window_animation_scale': '1.0', 'transition_animation_scale': '0.0', 'animator_duration_scale': '1.0'}
+[android transition-0] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":true,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+[android transition-0] V09PROBE {"t":3038,"kind":"repeating","round":1,"ms":3031,"samples":24,"changes":{"rab":22,"rab-paused":0,"cpi":23,"lpi":23,"cai":23,"cai-off":0,"tickermode-off":0,"gif":0,"still":0},"gifFrames":0}
+[android transition-0] V09PROBE {"t":3079,"kind":"timed","round":1,"id":"switcher-300","ms":36,"frames":1}
+[android transition-0] V09PROBE {"t":3707,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":23,"frames":1}
+[android transition-0] V09PROBE {"t":4342,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":28,"frames":1}
+[android transition-0] V09PROBE {"t":5276,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":327,"frames":19}
+[android transition-0] V09PROBE {"t":6213,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":332,"frames":19}
+[android transition-0] V09PROBE {"t":6857,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android transition-0] V09PROBE {"t":6860,"kind":"timed","round":1,"id":"route-push","ms":42,"frames":2}
+[android transition-0] V09PROBE {"t":7507,"kind":"timed","round":1,"id":"route-pop","ms":44,"frames":2}
+[android transition-0] V09PROBE {"t":12143,"kind":"timed","round":1,"id":"ink-tap","ms":0,"changedSamples":0,"backToBefore":true}
+[android transition-0] V09PROBE {"t":14752,"kind":"loop","round":1,"endsIn2s":59}
+[android transition-0] V09PROBE {"t":14753,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":true,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+-- 15:26:13 condition window-0: set {'window_animation_scale': '0.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}, read {'window_animation_scale': '0.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}
+[android window-0] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android window-0] V09PROBE {"t":3025,"kind":"repeating","round":1,"ms":3021,"samples":24,"changes":{"rab":23,"rab-paused":0,"cpi":23,"lpi":23,"cai":23,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":12}
+[android window-0] V09PROBE {"t":3358,"kind":"timed","round":1,"id":"switcher-300","ms":330,"frames":19}
+[android window-0] V09PROBE {"t":4292,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":332,"frames":19}
+[android window-0] V09PROBE {"t":5225,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":331,"frames":19}
+[android window-0] V09PROBE {"t":6157,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":330,"frames":19}
+[android window-0] V09PROBE {"t":7092,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":330,"frames":19}
+[android window-0] V09PROBE {"t":8175,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android window-0] V09PROBE {"t":8176,"kind":"timed","round":1,"id":"route-push","ms":482,"frames":26}
+[android window-0] V09PROBE {"t":9264,"kind":"timed","round":1,"id":"route-pop","ms":485,"frames":25}
+[android window-0] V09PROBE {"t":10926,"kind":"timed","round":1,"id":"ink-tap","ms":726,"changedSamples":19,"backToBefore":true}
+[android window-0] V09PROBE {"t":13533,"kind":"loop","round":1,"endsIn2s":3}
+[android window-0] V09PROBE {"t":13534,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+-- 15:26:39 condition all-0: set {'window_animation_scale': '0.0', 'transition_animation_scale': '0.0', 'animator_duration_scale': '0.0'}, read {'window_animation_scale': '0.0', 'transition_animation_scale': '0.0', 'animator_duration_scale': '0.0'}
+[android all-0] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":true,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+[android all-0] V09PROBE {"t":3091,"kind":"repeating","round":1,"ms":3084,"samples":25,"changes":{"rab":23,"rab-paused":0,"cpi":24,"lpi":24,"cai":23,"cai-off":0,"tickermode-off":0,"gif":0,"still":0},"gifFrames":0}
+[android all-0] V09PROBE {"t":3110,"kind":"timed","round":1,"id":"switcher-300","ms":16,"frames":1}
+[android all-0] V09PROBE {"t":3742,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":29,"frames":1}
+[android all-0] V09PROBE {"t":4376,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":31,"frames":1}
+[android all-0] V09PROBE {"t":5311,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":329,"frames":19}
+[android all-0] V09PROBE {"t":6243,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":328,"frames":19}
+[android all-0] V09PROBE {"t":6893,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android all-0] V09PROBE {"t":6895,"kind":"timed","round":1,"id":"route-push","ms":49,"frames":2}
+[android all-0] V09PROBE {"t":7543,"kind":"timed","round":1,"id":"route-pop","ms":46,"frames":2}
+[android all-0] V09PROBE {"t":12164,"kind":"timed","round":1,"id":"ink-tap","ms":0,"changedSamples":0,"backToBefore":true}
+[android all-0] V09PROBE {"t":14773,"kind":"loop","round":1,"endsIn2s":59}
+[android all-0] V09PROBE {"t":14775,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":true,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+-- 15:27:04 live: start at {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}
+-- 15:27:25 live: all three 0, read {'window_animation_scale': '0.0', 'transition_animation_scale': '0.0', 'animator_duration_scale': '0.0'}
+-- 15:27:49 live: back to 1, read {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}
+[android live] V09PROBE {"t":0,"kind":"flags","why":"round","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android live] V09PROBE {"t":3083,"kind":"repeating","round":1,"ms":3076,"samples":24,"changes":{"rab":22,"rab-paused":0,"cpi":23,"lpi":23,"cai":23,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":12}
+[android live] V09PROBE {"t":3402,"kind":"timed","round":1,"id":"switcher-300","ms":315,"frames":18}
+[android live] V09PROBE {"t":4335,"kind":"timed","round":1,"id":"implicit-opacity-300","ms":327,"frames":19}
+[android live] V09PROBE {"t":5272,"kind":"timed","round":1,"id":"controller-forward-300-normal","ms":330,"frames":19}
+[android live] V09PROBE {"t":6201,"kind":"timed","round":1,"id":"controller-forward-300-preserve","ms":320,"frames":19}
+[android live] V09PROBE {"t":7136,"kind":"timed","round":1,"id":"pageview-nextpage-300","ms":329,"frames":19}
+[android live] V09PROBE {"t":8219,"kind":"route","round":1,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android live] V09PROBE {"t":8222,"kind":"timed","round":1,"id":"route-push","ms":481,"frames":28}
+[android live] V09PROBE {"t":9321,"kind":"timed","round":1,"id":"route-pop","ms":492,"frames":28}
+[android live] V09PROBE {"t":10988,"kind":"timed","round":1,"id":"ink-tap","ms":722,"changedSamples":19,"backToBefore":true}
+[android live] V09PROBE {"t":13596,"kind":"loop","round":1,"endsIn2s":3}
+[android live] V09PROBE {"t":13597,"kind":"flags","why":"end","round":1,"featureChanges":0,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android live] V09PROBE {"t":18394,"kind":"flags","why":"change","round":1,"featureChanges":1,"mq.disableAnimations":false,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+[android live] V09PROBE {"t":20406,"kind":"flags","why":"round","round":2,"featureChanges":1,"mq.disableAnimations":true,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+[android live] V09PROBE {"t":23591,"kind":"repeating","round":2,"ms":3180,"samples":12,"changes":{"rab":11,"rab-paused":0,"cpi":11,"lpi":11,"cai":11,"cai-off":0,"tickermode-off":0,"gif":0,"still":0},"gifFrames":0}
+[android live] V09PROBE {"t":23618,"kind":"timed","round":2,"id":"switcher-300","ms":22,"frames":1}
+[android live] V09PROBE {"t":24251,"kind":"timed","round":2,"id":"implicit-opacity-300","ms":29,"frames":1}
+[android live] V09PROBE {"t":24884,"kind":"timed","round":2,"id":"controller-forward-300-normal","ms":27,"frames":1}
+[android live] V09PROBE {"t":25819,"kind":"timed","round":2,"id":"controller-forward-300-preserve","ms":330,"frames":19}
+[android live] V09PROBE {"t":26752,"kind":"timed","round":2,"id":"pageview-nextpage-300","ms":328,"frames":19}
+[android live] V09PROBE {"t":27402,"kind":"route","round":2,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android live] V09PROBE {"t":27403,"kind":"timed","round":2,"id":"route-push","ms":45,"frames":2}
+[android live] V09PROBE {"t":28053,"kind":"timed","round":2,"id":"route-pop","ms":44,"frames":2}
+[android live] V09PROBE {"t":29072,"kind":"timed","round":2,"id":"ink-tap","ms":92,"changedSamples":2,"backToBefore":true}
+[android live] V09PROBE {"t":31677,"kind":"loop","round":2,"endsIn2s":59}
+[android live] V09PROBE {"t":31681,"kind":"flags","why":"end","round":2,"featureChanges":1,"mq.disableAnimations":true,"f.disableAnimations":true,"f.reduceMotion":false,"semantics.disableAnimations":true,"platform":"android"}
+[android live] V09PROBE {"t":42531,"kind":"flags","why":"change","round":2,"featureChanges":2,"mq.disableAnimations":true,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android live] V09PROBE {"t":44536,"kind":"flags","why":"round","round":3,"featureChanges":2,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+[android live] V09PROBE {"t":47560,"kind":"repeating","round":3,"ms":3019,"samples":23,"changes":{"rab":22,"rab-paused":0,"cpi":22,"lpi":22,"cai":20,"cai-off":0,"tickermode-off":0,"gif":11,"still":0},"gifFrames":12}
+[android live] V09PROBE {"t":47885,"kind":"timed","round":3,"id":"switcher-300","ms":321,"frames":19}
+[android live] V09PROBE {"t":48819,"kind":"timed","round":3,"id":"implicit-opacity-300","ms":330,"frames":19}
+[android live] V09PROBE {"t":49754,"kind":"timed","round":3,"id":"controller-forward-300-normal","ms":331,"frames":19}
+[android live] V09PROBE {"t":50684,"kind":"timed","round":3,"id":"controller-forward-300-preserve","ms":325,"frames":19}
+[android live] V09PROBE {"t":51619,"kind":"timed","round":3,"id":"pageview-nextpage-300","ms":329,"frames":19}
+[android live] V09PROBE {"t":52701,"kind":"route","round":3,"type":"MaterialPageRoute<void>","transitionDuration":450}
+[android live] V09PROBE {"t":52703,"kind":"timed","round":3,"id":"route-push","ms":480,"frames":28}
+[android live] V09PROBE {"t":53788,"kind":"timed","round":3,"id":"route-pop","ms":478,"frames":28}
+[android live] V09PROBE {"t":55456,"kind":"timed","round":3,"id":"ink-tap","ms":716,"changedSamples":19,"backToBefore":true}
+[android live] V09PROBE {"t":58061,"kind":"loop","round":3,"endsIn2s":3}
+[android live] V09PROBE {"t":58063,"kind":"flags","why":"end","round":3,"featureChanges":2,"mq.disableAnimations":false,"f.disableAnimations":false,"f.reduceMotion":false,"semantics.disableAnimations":false,"platform":"android"}
+-- 15:28:13 settings switch: scales {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': '1.0'}
+   opened Color and motion: False
+   Remove animations found: False
+== scales after: {'window_animation_scale': '1.0', 'transition_animation_scale': '1.0', 'animator_duration_scale': 'null'}; same as before: True
