@@ -102,13 +102,15 @@ FIRST_TEST_SECONDS=${FIRST_TEST_SECONDS:-600}
 # v03-dark-light-themes (run 47411711008, attempt 3) a run with 46 classes,
 # none of them failing, took 90 minutes for its first 44 (123 seconds a
 # class; I08 alone took 7 minutes) and was stopped there. So the classes
-# are now split into shards (above), each with this limit. Dealt into
-# three shards, the 46 classes of the first run add up to 35, 28 and 24
-# minutes, and the 44 of the second to 37, 30 and 24. The limit is 60
+# are now split into shards (above). Dealt into three shards, the 46
+# classes of the first run add up to 35, 28 and 24 minutes, and the 44 of
+# the second to 37, 30 and 24. So with more than one shard the limit is 60
 # minutes: room in the slowest shard for about ten more classes at the
 # slower run's rate. When a shard comes near it, add a shard in the
-# workflow rather than raising it.
-LIMIT_SECONDS=${LIMIT_SECONDS:-3600}
+# workflow rather than raising it. With one shard, which runs every class,
+# it stays 90 minutes. The default is chosen once SHARDS is known, below;
+# a LIMIT_SECONDS that is set is used as it is.
+LIMIT_SECONDS=${LIMIT_SECONDS:-}
 MIN_AVAILABLE_MB=${MIN_AVAILABLE_MB:-600}
 BATCH_CLASSES=${BATCH_CLASSES:-1}
 POLL_SECONDS=${POLL_SECONDS:-10}
@@ -151,6 +153,11 @@ if ! [[ "$SHARD" =~ ^[1-9][0-9]{0,2}$ && "$SHARDS" =~ ^[1-9][0-9]{0,2}$ ]] \
   || [ "$SHARD" -gt "$SHARDS" ]; then
   echo "ci_android_tests: SHARD and SHARDS must be whole numbers from 1 to 999, with SHARD at most SHARDS (SHARD='$SHARD', SHARDS='$SHARDS')" >&2
   exit 1
+fi
+# The time limit (see LIMIT_SECONDS above): 90 minutes for every class in
+# one run, 60 for a shard of several.
+if [ -z "$LIMIT_SECONDS" ]; then
+  if [ "$SHARDS" -eq 1 ]; then LIMIT_SECONDS=5400; else LIMIT_SECONDS=3600; fi
 fi
 
 # The classes of this shard, in CLASSES, from every class, in ALL_CLASSES:
@@ -667,7 +674,7 @@ FAILED=0
 if [ "$SHARDS" -gt 1 ]; then
   say "shard $SHARD of $SHARDS: ${#CLASSES[@]} of the ${#ALL_CLASSES[@]} test classes, class $SHARD in name order and every ${SHARDS} classes after it"
 fi
-say "${#CLASSES[@]} test classes, in batches of $BATCH_CLASSES"
+say "${#CLASSES[@]} test classes, in batches of $BATCH_CLASSES; the tests are stopped after $LIMIT_SECONDS seconds"
 batch=0
 for ((i = 0; i < ${#CLASSES[@]}; i += BATCH_CLASSES)); do
   batch=$((batch + 1))

@@ -183,7 +183,7 @@ class Workspace:
             ["bash", str(SCRIPT), *args],
             cwd=self.android, capture_output=True, text=True, timeout=120,
             env={**{key: value for key, value in os.environ.items()
-                    if key not in ("SHARD", "SHARDS")},
+                    if key not in ("SHARD", "SHARDS", "LIMIT_SECONDS")},
                  "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}",
                  "TEST_DIR": str(self.tests), "DIAG_DIR": str(self.diag),
                  "POLL_SECONDS": "0.5", "SETTLE_SECONDS": "0.5", **env})
@@ -243,6 +243,8 @@ class ClassListTest(unittest.TestCase):
     def test_runs_nothing_when_there_are_no_classes(self):
         result = self.space.run()
         self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(f"no file in {self.space.tests} has a @Test", result.stderr)
         self.assertFalse((self.space.android / "calls").exists())
 
 
@@ -417,6 +419,17 @@ class RunTest(unittest.TestCase):
             self.calls()[-1])
         self.assertIn("sweep: any test outside the 3 classes of all 2 shards", result.stdout)
         self.assertIn("sweep: no test outside the list", result.stdout)
+
+    def test_the_time_limit_is_90_minutes_for_every_class_and_60_for_a_shard(self):
+        self.space.finished(*self.names)
+        for env, limit in (({}, 5400), ({"SHARD": "1", "SHARDS": "1"}, 5400),
+                           ({"SHARD": "2", "SHARDS": "3"}, 3600),
+                           ({"SHARD": "2", "SHARDS": "3", "LIMIT_SECONDS": "4000"}, 4000),
+                           ({"LIMIT_SECONDS": "4000"}, 4000)):
+            with self.subTest(**env):
+                result = self.space.run(**env)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"the tests are stopped after {limit} seconds", result.stdout)
 
     def test_a_shard_fails_only_for_its_own_class_that_never_ran(self):
         self.space.finished("C01ButtonTest")
