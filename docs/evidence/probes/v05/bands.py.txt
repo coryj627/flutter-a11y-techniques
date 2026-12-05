@@ -1,0 +1,64 @@
+# The per-part scale bands of V05's device and browser suites, calibrated
+# from their own captures (kept as docs/evidence/probes/v05/bands.py.txt).
+#
+#   python3 bands.py <log>...
+#
+# Reads every "scale" line the suites log (web: "V05 web scale ...",
+# Android: "android scale ...", iOS: "V05 ios scale ...") from the logs
+# given, each the scales one part was measured at: first at the size judged,
+# then at each neighbouring size. A neighbour measured lower is the one
+# below, higher the one above. For each part, over every log given (both
+# Android screens, say):
+#
+#   lo = halfway between the lowest scale at the size judged and the
+#        highest at the size below;
+#   hi = halfway between the highest at the size judged and the lowest at
+#        the size above; with no size above (Android's 2.0, iOS's largest),
+#        as far above the highest as lo is below the lowest; for
+#        bad-fitted, whose claim is a top edge only, lo is 0.
+#
+# The margin is the nearest any measured scale comes to an edge, as a part
+# of the edge: the size judged from inside, a neighbour from outside.
+import re
+import sys
+
+LINE = re.compile(r"(?:V05 web scale|android scale|V05 ios scale) (\S+) (\S+)(?: by \w+)?: ([^;]+);")
+ITEM = re.compile(r"(-?[\d.]+|nan|NaN) at ([^\s,;]+)")
+
+seen = {}
+for path in sys.argv[1:]:
+    for line in open(path, errors="replace"):
+        m = LINE.search(line)
+        if not m:
+            continue
+        slug, part, items = m.groups()
+        values = [(float(v), at) for v, at in ITEM.findall(items)]
+        target_value, target = values[0]
+        key = (slug, part, target)
+        entry = seen.setdefault(key, {"at": [], "below": [], "above": [], "names": set()})
+        entry["at"].append(target_value)
+        for v, at in values[1:]:
+            entry["names"].add(at)
+            (entry["below"] if v < target_value else entry["above"]).append(v)
+
+print(f"{'part':34} {'judged':>22} {'below':>16} {'above':>16} {'band':>16} {'margin':>7}")
+for (slug, part, target), e in seen.items():
+    t_lo, t_hi = min(e["at"]), max(e["at"])
+    if slug == "bad-fitted":
+        lo = 0.0
+    else:
+        lo = (t_lo + max(e["below"])) / 2 if e["below"] else None
+    if e["above"]:
+        hi = (t_hi + min(e["above"])) / 2
+    else:
+        hi = t_hi + (t_lo - lo)
+    lo = round(lo, 3)
+    hi = round(hi, 3)
+    margins = [hi - v for v in e["at"]] + [v - hi for v in e["above"]]
+    if slug != "bad-fitted":
+        margins += [v - lo for v in e["at"]] + [lo - v for v in e["below"]]
+    rel = min(margins) / hi
+    rng = f"{t_lo:.4f}..{t_hi:.4f} at {target}"
+    below = ",".join(f"{v:.4f}" for v in sorted(set(e["below"])))
+    above = ",".join(f"{v:.4f}" for v in sorted(set(e["above"])))
+    print(f"{slug + ' ' + part:34} {rng:>22} {below:>16} {above:>16} {f'{lo:.3f}..{hi:.3f}':>16} {rel * 100:6.1f}%")

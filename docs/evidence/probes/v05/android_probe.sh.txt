@@ -1,0 +1,98 @@
+#!/bin/sh
+# V05 probe on Android, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v05/android_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build apk --debug -t lib/probe.dart`. $1: output folder
+# for the screenshots and the log.
+#
+# Reads the font scale, the display density and size, the three animation
+# scales and night mode first; sets the font scale to 1.0 and checks it.
+# For each font scale of SCALES (set with `settings put system font_scale`,
+# read back): each fixture of IDS opened by its route (a cold start), 3 s,
+# a screenshot and the probe's V05P lines (logcat, tag flutter). Then live:
+# /f/all opened at 1.0, the font scale set to 2.0 while it runs, 3 s, the
+# lines; back to 1.0, 3 s, the lines. Then the display density: /f/w1 at
+# font scale 2.0 with the density raised by 30% (`wm density`; Settings'
+# "Display size" changes the same density, by steps not measured here), a
+# screenshot and the lines. Everything read first is put back at the end
+# and read again.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+OUT=$1
+mkdir -p "$OUT"
+FONT0=$($ADB shell settings get system font_scale | tr -d '\r')
+DENS0=$($ADB shell wm density | tr -d '\r' | tr '\n' ' ')
+SIZE0=$($ADB shell wm size | tr -d '\r' | tr '\n' ' ')
+NIGHT0=$($ADB shell cmd uimode night | tr -d '\r')
+ANIM0=""
+for a in transition_animation_scale window_animation_scale animator_duration_scale; do
+  ANIM0="$ANIM0 $a=$($ADB shell settings get global $a | tr -d '\r')"
+done
+echo "== before: font_scale=$FONT0; $DENS0; $SIZE0; $NIGHT0;$ANIM0"
+echo "== device: Android $($ADB shell getprop ro.build.version.release | tr -d '\r'), $($ADB shell getprop ro.product.model | tr -d '\r')"
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+font() {
+  $ADB shell settings put system font_scale "$1"
+  echo "   font_scale set $1: $($ADB shell settings get system font_scale | tr -d '\r')"
+}
+open() {
+  $ADB shell am force-stop $PKG
+  $ADB logcat -c
+  $ADB shell am start -W -n $PKG/.MainActivity --es route "/f/$1" >/dev/null
+  sleep 3
+}
+lines() {
+  $ADB logcat -d -s flutter:I | sed -n 's/.*\(V05P .*\)/\1/p' | tr -d '\r'
+}
+font 1.0
+for scale in $SCALES; do
+  font "$scale"
+  for id in $IDS; do
+    open "$id"
+    $ADB exec-out screencap -p > "$OUT/android-$scale-$id.png"
+    echo "== android scale $scale $id at $(date +%H:%M:%S)"
+    lines
+  done
+done
+font 1.0
+open all
+echo "== android live: /f/all opened at 1.0 at $(date +%H:%M:%S)"
+lines
+$ADB logcat -c
+font 2.0
+sleep 3
+echo "== android live: font scale 2.0 while open at $(date +%H:%M:%S)"
+lines
+$ADB logcat -c
+font 1.0
+sleep 3
+echo "== android live: back to 1.0 while open at $(date +%H:%M:%S)"
+lines
+PHYS=$($ADB shell wm density | sed -n 's/Physical density: \([0-9]*\).*/\1/p' | tr -d '\r')
+DENSE=$((PHYS * 13 / 10))
+if [ -n "$PHYS" ]; then
+  font 2.0
+  $ADB shell wm density "$DENSE"
+  echo "   density set: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  open w1
+  $ADB exec-out screencap -p > "$OUT/android-2.0-dense-w1.png"
+  echo "== android font 2.0, density $DENSE, w1 at $(date +%H:%M:%S)"
+  lines
+  $ADB shell wm density reset
+  font 1.0
+fi
+$ADB shell am force-stop $PKG
+# Put back what was read first.
+if [ "$FONT0" = "null" ]; then $ADB shell settings delete system font_scale >/dev/null; else $ADB shell settings put system font_scale "$FONT0"; fi
+case "$DENS0" in *Override*) $ADB shell wm density "$(echo "$DENS0" | sed 's/.*Override density: \([0-9]*\).*/\1/')" ;; *) $ADB shell wm density reset ;; esac
+case "$SIZE0" in *Override*) $ADB shell wm size "$(echo "$SIZE0" | sed 's/.*Override size: \([0-9x]*\).*/\1/')" ;; *) $ADB shell wm size reset ;; esac
+FONT1=$($ADB shell settings get system font_scale | tr -d '\r')
+DENS1=$($ADB shell wm density | tr -d '\r' | tr '\n' ' ')
+SIZE1=$($ADB shell wm size | tr -d '\r' | tr '\n' ' ')
+NIGHT1=$($ADB shell cmd uimode night | tr -d '\r')
+ANIM1=""
+for a in transition_animation_scale window_animation_scale animator_duration_scale; do
+  ANIM1="$ANIM1 $a=$($ADB shell settings get global $a | tr -d '\r')"
+done
+echo "== after: font_scale=$FONT1; $DENS1; $SIZE1; $NIGHT1;$ANIM1"
+[ "$FONT0;$DENS0;$SIZE0;$NIGHT0;$ANIM0" = "$FONT1;$DENS1;$SIZE1;$NIGHT1;$ANIM1" ] && echo "== same as before: True" || echo "== same as before: False"
+exit 0

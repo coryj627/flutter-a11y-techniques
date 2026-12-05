@@ -227,6 +227,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-516](#fl-516) | A `CupertinoSwitch` at its defaults is under 3:1 against the page in light mode, off and on | All | Observed |
 | [FL-517](#fl-517) | `CupertinoColors.secondaryLabel` and `tertiaryLabel` are under 4.5:1 as text on a light page, and Cupertino widgets use them for text by default | All | Observed |
 | [FL-518](#fl-518) | A Material `OutlinedButton` focused by Tab, hovered, and held by a mouse at once draws its three highlights together, and its text falls under 4.5:1 in light mode | Web; widget tests (any platform with a keyboard and a mouse) | Confirmed |
+| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs | All (a 1.4.4 failure on Android and iOS for a bar at its default, and for the navigation bars' labels; on the web 200% zoom enlarges them) | Confirmed |
+| [FL-551](#fl-551) | A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit | All | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
@@ -8051,6 +8053,154 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: any two of the highlights keep the text at
   4.5:1 (4.80:1); the three at once do not, and `InkWell` gives no way to draw fewer
   while all three states hold. Re-check when the pinned version changes.
+- Upstream issue: not searched yet (D25).
+
+## FL-550
+
+**Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted on the SDK alone by the V05
+  widget tests ("FL-550", written to fail when a cap changes, and "FL-550:
+  what lifts a bar's cap at 200%, and what does not"), and measured in the
+  V05 probe (`docs/evidence/probes/v05/`, fixtures m7, m8, m9, m12, c4, o1
+  to o4, and every screen's own `AppBar` title) at the largest font size on
+  the Android 17 emulator (font scale 2.0), on the iOS 27.2 simulator
+  (iPhone 17) at every Larger Text size from extra-extra-extra-large (135%)
+  to the largest accessibility size (312%), at a root font size of 32 px in
+  Playwright's Chromium and WebKit, and in the widget tests at a linear 2.0
+  and 3.12. Source read: `material/app_bar.dart`
+  (`_kMaxTitleTextScaleFactor = 1.34`, "TODO(perc): Add link to Material
+  spec when available"), `material/navigation_bar.dart`
+  (`_kMaxLabelTextScaleFactor = 1.3`; `NavigationDestination.label` is a
+  `String`), `material/bottom_navigation_bar.dart` (`maxScaleFactor: 1.0`,
+  "Do not grow text in bottom navigation bar when we can show a tooltip
+  instead"; `BottomNavigationBarItem.label` is a `String`),
+  `material/banner.dart` (1.5), `cupertino/nav_bar.dart` (`_kMaxScaleFactor
+  = 1.235`, and `MediaQuery.withNoTextScaling` round the bar during a page
+  transition and round a search field's bar). Also set by the framework,
+  source read and not measured: `Slider`'s value indicator (1.3), the date
+  pickers (several caps, 1.3 to 3.0) and the time picker (parts with no
+  scaling), `CircleAvatar` (no scaling), `CupertinoPageScaffold`'s and
+  `CupertinoTabScaffold`'s bars (no scaling), `CupertinoDatePicker` and
+  `CupertinoTimerPicker` (no scaling), and Cupertino's menus. Found in V05.
+- What happens: each widget wraps its text in
+  `MediaQuery.withClampedTextScaling` (or clamps its scaler), so when the
+  user asks for 200% its text is drawn at the cap. Measured at 2.0: an
+  `AppBar` title of 22 drawn at 29.48 (134%) on Android, in Chromium and
+  WebKit and in the widget tests; `NavigationBar` labels of 12 at 15.6;
+  `BottomNavigationBar` labels of 14 at 14; a `MaterialBanner`'s text of 14
+  at 21; a `CupertinoNavigationBar` title of 17 at 21. On iOS the same caps
+  at every size measured: at the largest accessibility size, where a `Text`
+  of 14 is drawn at 43.65 (312%), the `AppBar` title of 22 is drawn at 29.48
+  and a `CupertinoNavigationBar` title of 17 at 21. On Android the cap
+  applies to the platform's own curve, which gives 22 point text 35 at 2.0:
+  the title is drawn at 29.48 where an Android toolbar title of 22 sp would
+  be 35 (Android's converter, read in the V05 Android tree test; no native
+  toolbar was measured).
+- What was tried to lift the cap, and what each measured (the probe's round
+  4: `fl550_probe_test.dart.txt` and `fl550_widget_log.txt` in the widget
+  tests at 402 by 874; fixtures o1 to o4, `fl550_device_log.txt` and
+  `fl550_web_log.txt` on the devices and in the browsers). The page's
+  scaler is read outside the bar (`MediaQuery.textScalerOf` of a context
+  above it), where the bar's clamp does not reach:
+  - **The title as `Text('Parcels', textScaler: <the page's scaler>)`**
+    (`Text.textScaler`, documented): the cap is lifted. `AppBar` title (o1):
+    drawn at 200% in the widget tests, 22 to 35 on Android at 2.0 (the
+    platform's curve, as a `Text` outside the bar), 22 to 42.71 on iOS at
+    accessibility-large (194%), 22 to 44 at a root font of 32 px in
+    Chromium; whole, one line, inside the bar's 56 on each. At iOS's
+    largest size (312%) it is drawn at 68.59, one line and whole, but its
+    line, 87 high, reaches 15.5 above and below the bar's 56; in the widget
+    tests' font at 3.12 it is cut. `CupertinoNavigationBar` middle (o3):
+    200% in the widget tests, 17 to 29 on Android at 2.0, to 33 on iOS at
+    accessibility-large, 34 in Chromium at 32 px, inside the bar's 44; at
+    iOS's largest size, drawn at 53, it is clipped by the bar (44 high
+    where it needs 63; the screenshot shows the letters cut at the bar's
+    foot). `MaterialBanner` content (o4): 200% in the widget tests, 14 to
+    26 on Android, to 27.18 on iOS at accessibility-large, 28 in Chromium;
+    at iOS's largest size, 43.65, whole, the banner growing to 64.
+  - **A `MediaQuery` with the page's data round the title** (o2): the same
+    as o1 on every layer, to the pixel.
+  - **The bars' own parameters**: `AppBar(toolbarHeight: 112)` and
+    `AppBar(titleTextStyle: 22)` keep the title at 134%; with the page's
+    scaler inside, the taller bar holds the title at 200% and cuts it at
+    312% in the widget tests' font. `NavigationBar(labelTextStyle:)` keeps
+    its labels at 130%, `BottomNavigationBar(selectedLabelStyle:)` at 100%
+    (the widget tests).
+  - **The navigation bars' labels**: `NavigationDestination.label` and
+    `BottomNavigationBarItem.label` are `String`s, so no `Text` can be put
+    in, and the clamp is inside the bar: neither of the routes above
+    exists. What the framework gives instead is a tooltip on a long press:
+    `NavigationDestination`'s is its label by default, a
+    `BottomNavigationBarItem`'s only when `tooltip` is given. Measured in
+    the widget tests only: the tooltip is drawn at 200% at 2.0 and 312% at
+    3.12, whole, while the label stays at 130% (or 100%). Not measured on
+    the devices.
+- WCAG: 1.4.4, as written, on Android and iOS, where the platform's text
+  size is the user's means to enlarge text: a title or label left at its
+  cap cannot reach 200%. With the page's scaler in the title, an `AppBar`,
+  a `CupertinoNavigationBar` and a `MaterialBanner` reach 200% whole (the
+  probe, above). A `NavigationBar`'s or `BottomNavigationBar`'s label cannot
+  reach 200% where it is drawn; whether its long-press tooltip at 200% meets
+  1.4.4 is a judgement not made here. On the web 200% browser zoom enlarges
+  every bar with the page (V05 probe, zoom as the page sees it), and 1.4.4
+  asks for one means.
+- Effect in this app: every screen's title is an `AppBar` title
+  (`PageScaffold`, `lib/app/widgets.dart`), drawn at 134% when the platform
+  asks for 200% (the V05 widget test on an example screen, and the probe's
+  own screens on Android, iOS and the web). V05 is a limitation on Android
+  and iOS for the navigation bars' labels, which have no workaround in
+  place; the titles have one, below.
+- Workaround, for an `AppBar` title, a `CupertinoNavigationBar` middle and a
+  `MaterialBanner`'s content: give the bar a `Text` whose `textScaler` is
+  the page's own, read from a context above the bar. Custom solution: not
+  vetted by a real-world example; it reads the scaler past the bar's own
+  clamp, which the framework put there on purpose, and at iOS's largest
+  sizes the title outgrows its bar (cut in a `CupertinoNavigationBar`, past
+  the bar's edges in an `AppBar`). For the navigation bars' labels: none in
+  place; the long-press tooltip is the framework's own alternative (above).
+  iOS offers its large content viewer for bars that do not grow; Flutter has
+  no API for it ([FL-025](#fl-025)).
+- Upstream issue: not searched yet (D25).
+
+## FL-551
+
+**A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit.**
+
+- Status: Confirmed, Flutter 3.47.5: the V05 widget test "FL-551", written
+  to fail when it changes, and the V05 examples' tests on every layer
+  (`bad-tile`); source read: `cupertino/list_tile.dart` wraps the title and
+  the subtitle in a `DefaultTextStyle(maxLines: 1, overflow:
+  TextOverflow.ellipsis)`, and `Text` takes `maxLines ?? the default text
+  style's maxLines`, so `null` keeps the tile's 1. Found in V05.
+- What happens: at a large text size the subtitle "Left with the
+  neighbour at number 12." is cut to one line ending in an ellipsis: in
+  the widget tests at 200%, on the Android 17 emulator at font scale 2.0
+  (the probe, c1; the Android tree test, `bad-tile`), on the iOS 27.2
+  simulator from the Larger Text size accessibility-medium (165%) up, and
+  the title too at the largest accessibility size (the probe, c1; the iOS
+  tree test, `bad-tile`), and in Chromium and WebKit at a root font of 32 px
+  (the probe; the web tree test). With `Text(maxLines: 4)` (the probe, c2)
+  both lines were whole at every size on Android and iOS. The
+  semantics keep the whole text, so a screen reader reads all of it.
+- What the user gets: someone who uses large text, and not a screen reader,
+  sees the start of the line and an ellipsis.
+- WCAG: 1.4.4 on Android and iOS (loss of content at 200%, F69). On the web
+  none as written: at 200% zoom the line fits (the probe, and the web tree
+  test's zoom case).
+- Workaround: give the title and the subtitle a `Text` with its own
+  `maxLines`, enough lines for the largest text size, as `good-cupertino`
+  does (10 and 20, raised from 6 and 10 when the widget tests' wide font
+  put the title at 5 lines of 6 at 312% on a screen 320 wide; at most 2 and
+  3 lines, by their ink, on the devices); a finite number may still cut at a size not
+  measured.
+  The same default, a text cut to one line, is `Chip`'s label (`maxLines:
+  1`, faded) and `Tab`'s text (`softWrap: false`, faded): measured cut on
+  iOS at the largest accessibility size and in the widget tests' wide font,
+  not on Android at 2.0 or on the web at 32 px (the probe, m5 and m10); and
+  Material's helper text ([FL-141](#fl-141)).
+- How to read this entry: a default, documented in no parameter of the
+  tile; it is here because it loses text at large sizes without warning.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->

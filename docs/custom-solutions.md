@@ -103,10 +103,11 @@ example is added without a decision.
 | [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
+| [V05 Text scaling](#v05-text-scaling) | 3 | 0 | 0 | 3 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 154 | 51 | 13 | 90 |
+| All | 157 | 51 | 13 | 93 |
 
 ## C01 Button
 
@@ -557,6 +558,22 @@ defaults, or with its own documented colour parameters; nothing is built.
 | `good-cupertino` | Nothing: `placeholderStyle`, `decoration`, and `pressedOpacity` with colours from `CupertinoColors.systemGrey`'s high-contrast variants | `CupertinoTextField`, `CupertinoButton` | A faint placeholder ([FL-510](flutter-limitations.md#fl-510)), a faint edge ([FL-511](flutter-limitations.md#fl-511)), text faded while pressed ([FL-514](flutter-limitations.md#fl-514)), each filled with the widget's own parameter | R1 to R4, R7: iOS SwiftUI: Contrast, Understanding 1.4.3, Understanding 1.4.11 | not custom |
 | `good-caption` | Nothing: `GridTileBar(backgroundColor:)` | `GridTile`, `GridTileBar` | A caption with no background ([FL-512](flutter-limitations.md#fl-512)) | R1, R5: iOS SwiftUI: Contrast, F83, Understanding 1.4.11 | not custom |
 | `good-selection` | Nothing: `RadioListTile` in a `RadioGroup`, under a `Theme` with `splashFactory: NoSplash.splashFactory` | `RadioListTile` | Text under 4.5:1 while a mouse button is held on the web ([FL-515](flutter-limitations.md#fl-515)), filled with the theme's own parameter | R6, R7: Understanding 1.4.1, Understanding 1.4.3 | not custom |
+## V05 Text scaling
+
+Nothing flagged. Each good example is a framework widget at its defaults,
+or with a documented parameter of its own: each `Text` reads the text
+scaler from `MediaQuery`, as its documentation says it does. Nothing with
+a role, a state, focus, keys, or an announcement is built. The workaround
+[FL-550](flutter-limitations.md#fl-550) records for a bar's title (a `Text`
+given the page's own scaler, read past the bar's clamp) was measured in the
+probe and is not built as an example; built, it would be custom.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `Text` at the theme's styles and a `FilledButton`, in a `Column`, at their defaults | `Text`, `FilledButton` | none | R1, R2, R3: iOS Dynamic Type, Android View Text Resizing and Reflow, Understanding 1.4.4 | not custom |
+| `good-cupertino` | Nothing built: a `CupertinoListTile` whose title and subtitle are `Text`s with their own `maxLines` | `CupertinoListTile` | The tile cuts its title and subtitle to one line by default ([FL-551](flutter-limitations.md#fl-551)); `Text.maxLines` raises the limit | R1, R3: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
+| `good-rich` | Nothing: `Text.rich` with a span of its own size | `Text.rich` | none | R1, R4: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
+
 ## V12 Detecting accessibility settings
 
 Nothing flagged. Each good example reads a setting through the framework's

@@ -1,0 +1,18 @@
+#!/bin/sh
+# V05: reads, under tool/with_devices.py, every device setting V05's probes
+# and tests change (throwaway; kept as
+# docs/evidence/probes/v05/device_state.sh.txt): the emulator's font scale,
+# display size and density, the three animation scales, night mode and
+# accessibility services; the simulator's text size and appearance.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+echo "== $(date +%Y-%m-%dT%H:%M:%S)"
+echo "android font_scale=$($ADB shell settings get system font_scale | tr -d '\r')"
+echo "android $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+echo "android $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+for a in transition_animation_scale window_animation_scale animator_duration_scale; do
+  echo "android $a=$($ADB shell settings get global $a | tr -d '\r')"
+done
+echo "android $($ADB shell cmd uimode night | tr -d '\r')"
+echo "android enabled_accessibility_services=$($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
+echo "ios $(xcrun simctl list devices booted | grep -i iphone | sed 's/^ *//')"
+echo "ios content_size=$(xcrun simctl ui booted content_size) appearance=$(xcrun simctl ui booted appearance)"
