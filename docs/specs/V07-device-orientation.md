@@ -362,32 +362,64 @@ raw files.
   the clean-up on a made-up device that is 320 by 640 at 160 already, one
   that is not, and one that is in size only, and shows the set-up fails
   on a refused write, a refused read, or a size that did not take.
-- **After review: the shell's deadline.** The shell read stdout to its end
-  before it began to time stderr, so a stalled command held the test with
-  no deadline able to stop it, and in the clean-up kept the later settings
-  from being put back; and a failed write to stdin left both reads open.
-  `v07Shell` now holds one deadline, 5 seconds, over the whole command:
-  starting `sh`, writing to its stdin, and reading stdout and stderr, each
-  on a thread of its own. Whatever happens, all three descriptors are
-  closed, which ends a blocked read, and the threads are waited for before
-  it returns or throws. Past the deadline the shell and what it started
-  are ended, each process's children (`pgrep -P`) before it (`kill -9`);
+- **After review: the shell's deadline and its abnormal ends.** The shell
+  read stdout to its end before it began to time stderr, so a stalled
+  command held the test with no deadline able to stop it, and in the
+  clean-up kept the later settings from being put back; and a failed
+  write to stdin left both reads open. `v07Shell` now holds one deadline,
+  5 seconds, over the whole command: starting `sh`, writing to its stdin,
+  and reading stdout and stderr, each on a thread of its own. `sh` is
+  first asked for its pid (`echo v07-pid=$$`), and the command is written
+  only once that line has been read, so the shell running it is known
+  whatever happens to stdout afterwards; with no pid the command is never
+  written. Whatever happens, all three descriptors are closed, which ends
+  a blocked read, and the threads are waited for before it returns or
+  throws. On every end that is not a success (the deadline passed, a read
+  or the write threw, a descriptor would not close, a thread still
+  running) the shell and what it started are ended, since closing the
+  descriptors does not stop a running command, and the command fails,
+  named, with every problem kept; in the clean-up it is its step's
+  failure, and the later steps still run. Ending (`v07End`) finds the
+  shell and every process under it (`pgrep -P`, each process's children;
   `pkill -9 -P` ended nothing on the local emulator, though `pgrep -P`
-  found the child. A command that timed out, or whose read or write
-  threw, fails, named, with every problem kept, and is its step's failure
-  in the clean-up. The deadline is reasoned from measurement: every shell
-  command of the suite was timed, and the slowest took 55 ms
-  (`wm density reset`) in three local runs; 5 seconds is about a hundred
-  times that, for a slower runner, and half the 10 seconds the test's
-  waits allow. Its control (`theShellEndsWithinItsDeadlineWhateverItsStreamsDo`)
-  runs the shell on made-up streams (`V07FakeTransport`): stdout that
-  never ends, stderr that never ends, a read that throws and a write to
-  stdin that throws each fail within the bound, with every descriptor
-  closed, no reader or writer left, and the shell ended where it timed
-  out. The same four on a command of the clean-up are its step's failure,
-  and every later restore still runs. On the device
-  (`theRealShellEndsACommandThatStalls`), `sleep 37` with a 2-second
-  deadline failed in 2024 ms, and its shell and its `sleep` were gone.
+  found the child), sends them `kill -9`, and then reads them again with
+  `ps` until none is running (a zombie counts as gone). So a process that
+  had already exited passes, and one the kill did not end fails, with what
+  `kill` said; a find or a read that fails fails too. The deadline is
+  reasoned from measurement: every shell command of the suite was timed,
+  and the slowest took 56 ms (`wm density reset`) in four local runs; 5
+  seconds is about a hundred times that, for a slower runner, and half
+  the 10 seconds the test's waits allow.
+
+  One thing the test cannot do: cancel a platform call that blocks.
+  Starting `sh` is a call into the system (`executeShellCommandRwe`); if
+  it does not return by the deadline, the command fails, saying that
+  starting `sh` did not return and that its thread is still blocked in the
+  platform call and cannot be cancelled or reclaimed, and the thread is
+  listed among those still running. Should the call return later, its
+  descriptors are closed as they arrive, and that `sh`, given no command,
+  ends at the end of its stdin. Later commands on the same transport (that
+  is, in the same test) fail at once with the same cause rather than each
+  leaving one more blocked thread; the choice is to report one stuck call
+  once, plainly, rather than pile up threads that can never be reclaimed.
+
+  Controls. `theShellEndsWithinItsDeadlineWhateverItsStreamsDo` runs the
+  shell on made-up streams (`V07FakeTransport`): stdout that never ends,
+  stderr that never ends, a read that throws and a write to stdin that
+  throws each fail within the bound, with every descriptor closed, no
+  thread left, and the shell ended; the same four on a command of the
+  clean-up are its step's failure, every later restore still running; a
+  kill that fails is the command's failure, the shell named as not ended;
+  a start of `sh` that does not return is named and refuses the next
+  command at once without starting another, and once it returns, late,
+  its descriptors are closed and the transport works again; and `v07End`
+  is checked on scripted replies (gone, a zombie, already exited, a kill
+  that did not end one, a find that fails or misses the pid, a read after
+  the kill that fails). On the device, `theRealShellEndsACommandThatStalls`
+  runs `sleep 37` with a 2-second deadline, and
+  `theRealShellEndsACommandWhoseReadFails` makes stdout fail a second
+  after sh's pid while `sleep 39` runs; in both the command fails, named,
+  and the shell and its `sleep` are gone.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
