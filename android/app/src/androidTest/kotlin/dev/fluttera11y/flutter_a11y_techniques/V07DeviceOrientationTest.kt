@@ -21,6 +21,7 @@ package dev.fluttera11y.flutter_a11y_techniques
 import android.app.UiAutomation
 import android.graphics.Rect
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import java.io.ByteArrayOutputStream
@@ -656,9 +657,15 @@ private class V07ReadFailsLater(private val real: V07Transport) : V07Transport b
     }
 }
 
-/** [inner], with its shell commands run through [v07Shell] on [transport] within [limitMillis]. */
+/**
+ * [inner], with its shell commands run through [v07Shell] on [transport]
+ * within [limitMillis]; its clock is [inner]'s and the real time since it
+ * was made, so a command that takes real time moves it.
+ */
 private class V07PipeDevice(private val inner: V07Device, val transport: V07Transport, private val limitMillis: Long) : V07Device by inner {
+    private val made = System.nanoTime()
     override fun shell(command: String): V07Run = v07Shell(transport, command, limitMillis)
+    override fun millis() = inner.millis() + (System.nanoTime() - made) / 1_000_000
 }
 
 /**
@@ -739,52 +746,130 @@ private fun v07Setting(shell: (String) -> V07Run, name: String): String? {
 /**
  * What V07's clean-up does to the device: the home key, which reports
  * failure by returning false; a shell command, whose stdout, stderr and
- * status are checked; a wait for a condition; and a pause. The test passes
- * the real device; the clean-up's control passes a made-up one that fails
- * where it is told to.
+ * status are checked; a wait for a condition; a pause; a clock, in
+ * milliseconds; and a line for the log. The test passes the real device;
+ * the clean-up's control passes a made-up one that fails where it is told
+ * to, and whose clock moves only by its pauses.
  */
 private interface V07Device {
     fun home(): Boolean
     fun shell(command: String): V07Run
     fun waitFor(what: String, ok: () -> Boolean)
     fun sleep(millis: Long)
+    fun millis(): Long
+    fun note(line: String)
 }
 
 /** The size and density overrides and the rotation settings read before a test; null where none. */
 private data class V07Found(val size: String?, val density: String?, val auto: String?, val user: String?)
 
+/** How often a rotation setting is read while it is held ([v07Hold]). */
+private const val V07_HOLD_READ_MILLIS = 250L
+
+/**
+ * How long a rotation setting must read the value put, read after read,
+ * from its last put, to count as held ([v07Hold]). After a change of size
+ * or density the window manager writes its own rotation settings over ones
+ * put since, and late: the one late write seen (a clean-up of 2026-12-05,
+ * under load) landed after a put made 2.1 seconds after the reset and
+ * before the read 2 seconds later, so between about 2 and 4.3 seconds
+ * after it; two runs of the suite with the device and then the host
+ * loaded did not bring it about again (spec section 7). The window, from
+ * the last put, made just after the reset, is longer than that, so a late
+ * write lands inside it and is seen.
+ */
+private const val V07_HOLD_STABLE_MILLIS = 6_000L
+
+/** How long holding a rotation setting may take in all, re-puts included. */
+private const val V07_HOLD_BOUND_MILLIS = 20_000L
+
+/**
+ * The times of [v07Hold]: how often it reads, how long the value must hold,
+ * and the bound. Shorter only in a control whose every put takes a second.
+ */
+private data class V07HoldTimes(
+    val readMillis: Long = V07_HOLD_READ_MILLIS,
+    val stableMillis: Long = V07_HOLD_STABLE_MILLIS,
+    val boundMillis: Long = V07_HOLD_BOUND_MILLIS,
+)
+
+/** Puts the system setting [name] to [value], or deletes it where [value] is null; the reply checked ([v07Write]). */
+private fun v07PutSetting(d: V07Device, name: String, value: String?) =
+    v07Write(d::shell, if (value == null) "settings delete system $name" else "settings put system $name $value")
+
+/**
+ * Holds the system setting [name] at [value], once it has been put: reads
+ * it every [V07_HOLD_READ_MILLIS] and requires it to read [value] on every
+ * read for [V07_HOLD_STABLE_MILLIS] ([times]). A read of another value is a later
+ * write over it (the window manager's, after a change of size or density):
+ * the value is put again, the re-put noted with its time since [since]
+ * (when the size or density was changed), and the window starts again. A
+ * read that fails counts as not held, and starts the window again too.
+ * Fails, with the last read and the re-puts, if the value is not held by
+ * [V07_HOLD_BOUND_MILLIS]. Returns the re-puts' times since [since].
+ */
+private fun v07Hold(d: V07Device, name: String, value: String?, since: Long, times: V07HoldTimes = V07HoldTimes()): List<Long> {
+    val start = d.millis()
+    var heldFrom: Long? = null
+    var last = "nothing read"
+    val reputs = mutableListOf<Long>()
+    while (true) {
+        val now = d.millis()
+        val read = try {
+            Result.success(v07Setting(d::shell, name))
+        } catch (e: AssertionError) {
+            Result.failure(e)
+        }
+        if (read.isSuccess && read.getOrNull() == value) {
+            val from = heldFrom ?: now.also { heldFrom = it }
+            if (now - from >= times.stableMillis) return reputs
+        } else {
+            heldFrom = null
+            last = read.exceptionOrNull()?.let { "a read that failed: ${it.message}" } ?: "read ${read.getOrNull()}"
+            if (read.isSuccess) {
+                reputs += now - since
+                d.note("$name read ${read.getOrNull()} where $value was put, ${now - since} ms after the size or density changed: put again")
+                try {
+                    v07PutSetting(d, name, value)
+                } catch (e: AssertionError) {
+                    last += "; putting it again failed: ${e.message}"
+                }
+            }
+        }
+        if (d.millis() - start >= times.boundMillis) {
+            throw AssertionError(
+                "$name not held at $value for ${times.stableMillis} ms within ${times.boundMillis} ms: last $last; " +
+                    "put again at ${reputs.map { "$it ms" }} after the size or density changed",
+            )
+        }
+        d.sleep(times.readMillis)
+    }
+}
+
 /**
  * Puts back what was [found], one operation at a time, each its own step
  * of [v07Cleanup], so each is tried whatever the others did: the home key;
- * the size; the density; the size and the density read back; a pause, as
- * a change of size or density can write the window manager's rotation over
- * settings put just before it; auto-rotate; the user rotation; and each
- * read back and still so two seconds later. Returns every failure, in
- * order.
+ * the size; the density; the size and the density read back; auto-rotate;
+ * the user rotation; and each held ([v07Hold]), as a change of size or
+ * density can write the window manager's rotation over settings put after
+ * it, and late. Returns every failure, in order.
  */
-private fun v07PutBack(d: V07Device, found: V07Found): List<Throwable> {
+private fun v07PutBack(d: V07Device, found: V07Found, hold: V07HoldTimes = V07HoldTimes()): List<Throwable> {
     fun override(what: String): String? = v07Override(d::shell, what)
-    fun setting(name: String): String? = v07Setting(d::shell, name)
-    fun put(name: String, value: String?) =
-        v07Write(d::shell, if (value == null) "settings delete system $name" else "settings put system $name $value")
-    fun held(name: String, value: String?) {
-        d.waitFor("$name $value, and still two seconds later") {
-            if (setting(name) != value) return@waitFor false
-            d.sleep(2_000)
-            setting(name) == value
-        }
-    }
+    var changed = d.millis()
     return v07Cleanup(
         "the home screen" to { if (!d.home()) throw AssertionError("pressHome() returned false") },
-        "the size put back" to { v07Write(d::shell, if (found.size == null) "wm size reset" else "wm size ${found.size}") },
+        "the size put back" to {
+            changed = d.millis()
+            v07Write(d::shell, if (found.size == null) "wm size reset" else "wm size ${found.size}")
+        },
         "the density put back" to { v07Write(d::shell, if (found.density == null) "wm density reset" else "wm density ${found.density}") },
         "the size read back" to { d.waitFor("the size override ${found.size}") { override("size") == found.size } },
         "the density read back" to { d.waitFor("the density override ${found.density}") { override("density") == found.density } },
-        "the pause after the size and density" to { d.sleep(2_000) },
-        "auto-rotate put back" to { put("accelerometer_rotation", found.auto) },
-        "the user rotation put back" to { put("user_rotation", found.user) },
-        "auto-rotate read back" to { held("accelerometer_rotation", found.auto) },
-        "the user rotation read back" to { held("user_rotation", found.user) },
+        "auto-rotate put back" to { v07PutSetting(d, "accelerometer_rotation", found.auto) },
+        "the user rotation put back" to { v07PutSetting(d, "user_rotation", found.user) },
+        "auto-rotate read back" to { v07Hold(d, "accelerometer_rotation", found.auto, changed, hold) },
+        "the user rotation read back" to { v07Hold(d, "user_rotation", found.user, changed, hold) },
     )
 }
 
@@ -807,15 +892,26 @@ private val V07_SET = mapOf("size" to "320x640", "density" to "160", "accelerome
  * are kept apart, as [v07Shell] reports them. The screen's own size
  * and density are [physical]; as on a real device, `wm` asked for them
  * keeps no override and prints no "Override" line. A wait is tried once.
+ * Its clock moves only by its pauses, and its log lines are kept in
+ * [notes]. Where [lateWrite] names a setting, the device writes
+ * [lateValue] over it after a put, as the window manager does late after a
+ * change of size or density: at the first read after each of the first
+ * [lateTimes] puts.
  */
 private class V07FakeDevice(
     private val failOn: String?,
     private val how: V07Fail = V07Fail.THROWS,
     start: Map<String, String> = V07_SET,
     private val physical: Map<String, String> = mapOf("size" to "1080x2424", "density" to "420"),
+    private val lateWrite: String? = null,
+    private val lateValue: String = "0",
+    private var lateTimes: Int = 0,
 ) : V07Device {
     val calls = mutableListOf<String>()
     val state = start.toMutableMap()
+    val notes = mutableListOf<String>()
+    private var clock = 0L
+    private var lateDue = false
 
     override fun home(): Boolean {
         calls.add("home")
@@ -842,9 +938,20 @@ private class V07FakeDevice(
             w[0] == "wm" && w.size == 3 && w[2] == physical[w[1]] -> { state.remove(w[1]); ok() }
             w[0] == "wm" && w.size == 3 -> { state[w[1]] = w[2]; ok() }
             w[0] == "wm" && w.size == 2 -> ok("Physical ${w[1]}: ${physical[w[1]]}" + (state[w[1]]?.let { "\nOverride ${w[1]}: $it" } ?: ""))
-            command.startsWith("settings put system ") -> { state[w[3]] = w[4]; ok() }
+            command.startsWith("settings put system ") -> {
+                state[w[3]] = w[4]
+                if (w[3] == lateWrite && lateTimes > 0) { lateTimes--; lateDue = true }
+                ok()
+            }
             command.startsWith("settings delete system ") -> { state.remove(w[3]); ok("Deleted 1 rows") }
-            command.startsWith("settings get system ") -> ok(state[w[3]] ?: "null")
+            command.startsWith("settings get system ") -> {
+                if (w[3] == lateWrite && lateDue) {
+                    lateDue = false
+                    state[w[3]] = lateValue
+                    calls.add("late write: ${w[3]} $lateValue")
+                }
+                ok(state[w[3]] ?: "null")
+            }
             else -> throw AssertionError("unexpected command $command")
         }
     }
@@ -856,6 +963,13 @@ private class V07FakeDevice(
 
     override fun sleep(millis: Long) {
         calls.add("sleep $millis")
+        clock += millis
+    }
+
+    override fun millis() = clock
+
+    override fun note(line: String) {
+        notes.add(line)
     }
 }
 
@@ -922,6 +1036,10 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         override fun shell(command: String): V07Run = this@V07DeviceOrientationTest.shell(command)
         override fun waitFor(what: String, ok: () -> Boolean) = this@V07DeviceOrientationTest.waitFor(what) { ok() }
         override fun sleep(millis: Long) = Thread.sleep(millis)
+        override fun millis() = SystemClock.elapsedRealtime()
+        override fun note(line: String) {
+            Log.i(V07_TAG, "android $line")
+        }
     }
 
     /**
@@ -941,15 +1059,14 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         Log.i(V07_TAG, "android before: size override $size0, density override $density0, accelerometer_rotation $auto0, user_rotation $user0, rotation ${device.displayRotation}")
         var failure: Throwable? = null
         try {
-            // The size and density first, then the rotation settings: a
-            // change of size or density made just after the settings were
-            // put was seen to write the window manager's own earlier rotation
-            // back over them (the evidence run of 2026-12-04, where the put
-            // back read auto-rotate 0 and user rotation 1 where 1 and 0 had
-            // been put).
+            // The size and density first, then the rotation settings, each
+            // held (v07Hold): a change of size or density was seen to write
+            // the window manager's own earlier rotation over settings put
+            // after it, and late (the evidence run of 2026-12-04, and the
+            // clean-up of 2026-12-05; spec section 7).
+            val changed = SystemClock.elapsedRealtime()
             v07SetScreen(realDevice)
-            Thread.sleep(2_000)
-            putRotationSettings("0", "0")
+            putRotationSettings("0", "0", changed)
             waitFor("the screen at 320x640, 160 dpi, rotation 0") {
                 assertEquals("auto-rotate", "0", setting("accelerometer_rotation"))
                 assertEquals("user rotation", "0", setting("user_rotation"))
@@ -985,18 +1102,15 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
     }
 
     /**
-     * Puts auto-rotate and the user rotation, and waits until both read back
-     * as put and still do two seconds later.
+     * Puts auto-rotate and the user rotation, and holds each at the value put
+     * ([v07Hold]), put again should a late write change it; [changed] is when
+     * the size or density was changed.
      */
-    private fun putRotationSettings(auto: String?, user: String?) {
+    private fun putRotationSettings(auto: String?, user: String?, changed: Long) {
         putSetting("accelerometer_rotation", auto)
         putSetting("user_rotation", user)
-        fun held() = setting("accelerometer_rotation") == auto && setting("user_rotation") == user
-        waitFor("auto-rotate $auto and the user rotation $user") {
-            if (!held()) return@waitFor false
-            Thread.sleep(2_000)
-            held()
-        }
+        v07Hold(realDevice, "accelerometer_rotation", auto, changed)
+        v07Hold(realDevice, "user_rotation", user, changed)
     }
 
     /** Asks for [rotation] through the user rotation and waits for the display to be at it. */
@@ -1288,7 +1402,8 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
             "home", "wm size reset", "wm density reset",
             "settings put system accelerometer_rotation 1", "settings put system user_rotation 0",
         )
-        fun restoresIn(calls: List<String>) = calls.filter { it in restores }
+        // A setting not held is put again (v07Hold), so a restore can repeat: each restore's first time, in order.
+        fun restoresIn(calls: List<String>) = calls.filter { it in restores }.distinct()
 
         val clean = V07FakeDevice(failOn = null)
         assertEquals("nothing failing: no failure", emptyList<String?>(), v07PutBack(clean, found).map { it.message })
@@ -1414,6 +1529,60 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
         assertSame("the first clean-up failure thrown", failures[0], thrown)
         assertTrue("the second added to it", failures[0].suppressed.contains(failures[1]))
         v07ThrowAfterCleanup(null, emptyList())
+    }
+
+    /**
+     * The hold of the rotation settings ([v07Hold], in [v07PutBack]) on
+     * made-up devices whose clock moves only by their pauses, with no
+     * device touched. A late write over auto-rotate, and over the user
+     * rotation, once after the first put: the clean-up puts the value
+     * again, notes when, holds it for the whole window after the re-put,
+     * and ends at the value found, with no failure. A late write after
+     * every put: the read back fails by name, with the last read and every
+     * re-put, within the bound, and the user rotation is still put back and
+     * held. A read that fails is not held: it fails by name, saying so.
+     */
+    @Test
+    fun theRotationSettingsAreHeldPastALateWrite() {
+        val found = V07Found(size = null, density = null, auto = "1", user = "0")
+        val asFound = mapOf("accelerometer_rotation" to "1", "user_rotation" to "0")
+        val reads = (V07_HOLD_STABLE_MILLIS / V07_HOLD_READ_MILLIS + 1).toInt()
+
+        for ((name, late) in listOf("accelerometer_rotation" to "0", "user_rotation" to "1")) {
+            val value = asFound.getValue(name)
+            val put = "settings put system $name $value"
+            val get = "settings get system $name"
+            val once = V07FakeDevice(null, lateWrite = name, lateValue = late, lateTimes = 1)
+            assertEquals("$name written over once: no failure", emptyList<String?>(), v07PutBack(once, found).map { it.message })
+            assertEquals("$name written over once: the device as found", asFound, once.state.toMap())
+            assertEquals("$name written over once: the late write seen", 1, once.calls.count { it == "late write: $name $late" })
+            assertEquals("$name written over once: put again once", 2, once.calls.count { it == put })
+            assertEquals("$name written over once: the re-put noted", 1, once.notes.size)
+            assertTrue(
+                "$name written over once: noted with its time: ${once.notes}",
+                once.notes[0].matches(Regex("$name read $late where $value was put, \\d+ ms after the size or density changed: put again")),
+            )
+            val readsAfter = once.calls.drop(once.calls.lastIndexOf(put) + 1).count { it == get }
+            assertTrue("$name written over once: held for the window after the re-put: $readsAfter reads", readsAfter >= reads)
+
+            val always = V07FakeDevice(null, lateWrite = name, lateValue = late, lateTimes = Int.MAX_VALUE)
+            val failures = v07PutBack(always, found)
+            val step = if (name == "accelerometer_rotation") "auto-rotate read back" else "the user rotation read back"
+            assertEquals("$name written over after every put: its read back fails by name", listOf(step), failures.map { it.message!!.substringBefore(":") })
+            assertTrue(
+                "$name written over after every put: the last read and the re-puts said: ${failures[0].message}",
+                failures[0].message!!.contains("$name not held at $value for $V07_HOLD_STABLE_MILLIS ms within $V07_HOLD_BOUND_MILLIS ms: last read $late; put again at ["),
+            )
+            assertTrue("$name written over after every put: put again until the bound", always.calls.count { it == put } > 10)
+            assertTrue("$name written over after every put: within the bound", always.millis() <= 2 * V07_HOLD_BOUND_MILLIS)
+            for ((other, v) in asFound - name) assertEquals("$name written over after every put: $other still put back and held", v, always.state[other])
+        }
+
+        val unread = V07FakeDevice("settings get system accelerometer_rotation")
+        val failures = v07PutBack(unread, found)
+        assertEquals("a read that fails: not held, by name", listOf("auto-rotate read back"), failures.map { it.message!!.substringBefore(":") })
+        assertTrue("a read that fails: said: ${failures[0].message}", failures[0].message!!.contains("last a read that failed"))
+        assertEquals("a read that fails: nothing put again", 1, unread.calls.count { it == "settings put system accelerometer_rotation 1" })
     }
 
     /**
@@ -1566,7 +1735,8 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
                 val inner = V07FakeDevice(null)
                 val t = V07FakeTransport(inner, stallOn = command, stall = stall)
                 val start = System.nanoTime()
-                val failures = v07PutBack(V07PipeDevice(inner, t, limit), found)
+                // Holding a setting whose every put stalls puts it again, each taking a second: shorter hold times.
+                val failures = v07PutBack(V07PipeDevice(inner, t, limit), found, V07HoldTimes(stableMillis = 500, boundMillis = 1_500))
                 val took = (System.nanoTime() - start) / 1_000_000
                 assertEquals("$command $stall: its step's failure, and its read back's: ${failures.map { it.message }}", steps, failures.map { it.message!!.substringBefore(":") })
                 assertTrue("$command $stall: named: ${failures[0].message}", failures[0].message!!.contains("$command: ${words(stall)}"))
@@ -1574,7 +1744,7 @@ class V07DeviceOrientationTest : TechniqueTest("V07") {
                 assertTrue("$command $stall: within $bound ms: $took", took < bound + 1_000)
                 assertTrue("$command $stall: every descriptor closed", t.allClosed())
                 assertEquals("$command $stall: no reader or writer left", emptyList<String>(), shellThreads())
-                assertEquals("$command $stall: the shell ended", listOf(4242), t.killed.toList())
+                assertTrue("$command $stall: the shell ended: ${t.killed}", t.killed.isNotEmpty() && t.killed.all { it == 4242 })
             }
         }
 
