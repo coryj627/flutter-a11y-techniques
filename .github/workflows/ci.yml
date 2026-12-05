@@ -84,11 +84,45 @@ jobs:
   # L3 on Android: UI Automator against an emulator. The TalkBack walk skips
   # itself because TalkBack is not enabled here; speech runs are local
   # (python3 tool/talkback.py <ID>).
-  android:
+  #
+  # The test classes are split into three shards, each a job with an
+  # emulator of its own. In one job the run outgrew tool/ci_android_tests.sh's
+  # old limit of 90 minutes: with 46 classes a run with no failure took 87
+  # (run 47450710055), and on branch v03-dark-light-themes (run 47411711008,
+  # attempt 3) one was stopped two classes from the end, with no class
+  # failing. Shard n of N takes classes n, n + N, n + 2N ... of the
+  # name-ordered list; see the script.
+  #
+  # The number of shards is set once, in android-plan, and the matrix, the
+  # script and the final android check all take it from there, so they
+  # cannot disagree. To add a shard, raise ANDROID_SHARDS.
+  android-plan:
     runs-on: ubuntu-latest
-    # tool/ci_android_tests.sh stops the tests after 90 minutes; the build
-    # and the emulator's start take about 15 more.
-    timeout-minutes: 115
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          ANDROID_SHARDS: 3
+        run: |
+          echo "count=$ANDROID_SHARDS" >> "$GITHUB_OUTPUT"
+          echo "shards=[$(seq -s, 1 "$ANDROID_SHARDS")]" >> "$GITHUB_OUTPUT"
+
+  android-shard:
+    needs: [android-plan]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.android-plan.outputs.shards) }}
+    # tool/ci_android_tests.sh stops the tests after 60 minutes. The build
+    # and the emulator's start took 5 and 5.5 minutes in runs 47450710055 and
+    # 47411711008, and the old allowance for them was 15; stopping the
+    # tests, the diagnostics (a bugreport alone may take 5) and the uploads
+    # need up to 10 more. Dealt into three shards, those runs' tests would
+    # have taken at most 35 and 37 minutes a shard.
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -129,25 +163,74 @@ jobs:
           target: google_apis
           working-directory: android
           # A test that hangs fails after three minutes with a stack trace.
-          # tool/ci_android_tests.sh runs each test class in a test process
-          # of its own: in one process for every test the emulator's memory
-          # grew until the runner froze, and with four classes a process the
-          # runner still ran low on memory in about one run in six.
-          # It stops the run, saves the state of the runner and the
-          # emulator, and fails if no test starts or finishes for five
-          # minutes, the runner runs low on memory, or the emulator exits.
-          script: bash ../tool/ci_android_tests.sh -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
+          # tool/ci_android_tests.sh runs each test class of this shard in a
+          # test process of its own: in one process for every test the
+          # emulator's memory grew until the runner froze, and with four
+          # classes a process the runner still ran low on memory in about
+          # one run in six. It stops the run, saves the state of the runner
+          # and the emulator, and fails if no test starts or finishes for
+          # five minutes, the runner runs low on memory, the emulator exits,
+          # or the tests run past 60 minutes (the script's limit for one of
+          # several shards; 90 for every class in one run). Its last Gradle
+          # run, in every shard, fails if a test outside all the shards'
+          # classes runs.
+          # The action runs each line of the script with sh -c in
+          # working-directory, so SHARD and SHARDS are set on the line
+          # itself, where the Gradle arguments are given too.
+          script: SHARD=${{ matrix.shard }} SHARDS=${{ needs.android-plan.outputs.count }} bash ../tool/ci_android_tests.sh -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
+      # One name a shard: upload-artifact v4 refuses a name already used in
+      # the run.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-diagnostics
+          name: android-diagnostics-${{ matrix.shard }}
           path: build/android-diagnostics
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: android-test-report
+          name: android-test-report-${{ matrix.shard }}
           path: build/app/reports/androidTests
+
+  # The one check named android, which other tooling and branch protection
+  # look for. It passes only if every shard passed, and runs even when one
+  # failed or was cancelled, so that it fails then rather than being
+  # skipped. The matrix's needs result is not trusted alone: a leg cancelled
+  # before a runner took it has been reported to leave it a success. So
+  # tool/ci_android_gate.py also reads this attempt's jobs from the API and
+  # requires android-shard (1) to (N) there exactly once each, from this
+  # attempt and passed. In an attempt that re-runs failed jobs only, the
+  # attempt's list still has the shards that passed before, with this
+  # attempt's number (run 47411711008, attempts 2 and 3, show it).
+  android:
+    needs: [android-plan, android-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tool/ci_android_gate.py
+          sparse-checkout-cone-mode: false
+      - name: Every Android shard passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.android-shard.result }}
+          SHARDS: ${{ needs.android-plan.outputs.count }}
+          ATTEMPT: ${{ github.run_attempt }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs
+        run: |
+          gh api "$JOBS" --paginate > "$RUNNER_TEMP/jobs.json"
+          status=0
+          python3 tool/ci_android_gate.py "$SHARDS" --attempt "$ATTEMPT" < "$RUNNER_TEMP/jobs.json" || status=1
+          echo "android-shard (needs): $RESULT"
+          if [ "$RESULT" != success ]; then
+            echo "::error::the android-shard matrix's result is $RESULT, not success"
+            status=1
+          fi
+          exit "$status"
 
   # L3 on iOS: XCUITest on a simulator. The VoiceOver test needs Xcode 27 and
   # an iOS 27 simulator; with anything older it compiles to a skip, so speech
