@@ -1,0 +1,560 @@
+// V09 probe (throwaway, not committed; kept as
+// docs/evidence/probes/v09/probe.dart.txt): what Flutter's own animations
+// do when the platform asks for less motion, measured from frames over
+// time on each platform.
+//
+// One screen holds every fixture. Two seconds after the first frame, and
+// two seconds after each call of
+// `WidgetsBindingObserver.didChangeAccessibilityFeatures`, the probe runs a
+// round and writes `V09PROBE {json}` lines to the log and (off the web) to
+// `v09probe.txt` in the app's temporary folder:
+//
+// - `flags`: `MediaQuery.disableAnimationsOf`, the platform's
+//   `AccessibilityFeatures.disableAnimations` and `reduceMotion`, and
+//   `SemanticsBinding.instance.disableAnimations`, which
+//   `AnimationController` reads.
+// - `repeating`: for 3 s, every 100 ms (after a drawn frame), each
+//   repeating fixture's own pixels (its `RepaintBoundary` as an image at a
+//   pixel ratio of 1) hashed; `changes` counts samples unlike the one
+//   before. `still`, a static text, is the control: it must count 0.
+//   `gif` also counts the frames `Image.frameBuilder` was given.
+// - `timed`: each triggered animation, the time from its start to its end,
+//   by its own end signal (an `AnimationStatus.completed`, `onEnd`, or a
+//   future), and the frames drawn meanwhile. `ink`: a tap synthesised on
+//   an `InkWell`, timed by its pixels, sampled after every frame, from the
+//   tap until they stop changing for 300 ms.
+// - `loop`: a controller of 500 ms looped by its own status listener
+//   (forward, then reverse at its end, and so on), never drawn: the number
+//   of ends in 2 s.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show Directory, File, FileMode;
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+final _started = DateTime.now();
+
+void _log(Map<String, Object?> data) {
+  final line =
+      'V09PROBE ${jsonEncode({'t': DateTime.now().difference(_started).inMilliseconds, ...data})}';
+  debugPrint(line);
+  if (!kIsWeb) {
+    try {
+      File(
+        '${Directory.systemTemp.path}/v09probe.txt',
+      ).writeAsStringSync('$line\n', mode: FileMode.append, flush: true);
+    } catch (_) {}
+  }
+}
+
+// A 4 by 4 GIF of two frames, two greys close in luminance (#808080 and
+// #A0A0A0), 250 ms each, looping (make_gif.py.txt).
+final _gif = Uint8List.fromList(const [
+  71, 73, 70, 56, 57, 97, 4, 0, 4, 0, 129, 0, 0, 128, 128, 128, 160, 160, //
+  160, 0, 0, 0, 255, 255, 255, 33, 255, 11, 78, 69, 84, 83, 67, 65, 80, 69,
+  50, 46, 48, 3, 1, 0, 0, 0, 33, 249, 4, 0, 25, 0, 0, 0, 44, 0, 0, 0, 0, 4,
+  0, 4, 0, 0, 2, 13, 4, 65, 16, 4, 65, 16, 4, 65, 16, 4, 65, 16, 5, 0, 33,
+  249, 4, 0, 25, 0, 0, 0, 44, 0, 0, 0, 0, 4, 0, 4, 0, 0, 2, 13, 12, 195, 48,
+  12, 195, 48, 12, 195, 48, 12, 195, 48, 5, 0, 59,
+]);
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      navigatorObservers: [_observer],
+      home: const ProbeScreen(),
+    );
+  }
+}
+
+final _observer = _Observer();
+
+class _Observer extends NavigatorObserver {
+  Route<dynamic>? pushed;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pushed = route;
+  }
+}
+
+class ProbeScreen extends StatefulWidget {
+  const ProbeScreen({super.key});
+
+  @override
+  State<ProbeScreen> createState() => _ProbeScreenState();
+}
+
+const _repeating = [
+  'rab',
+  'rab-paused',
+  'cpi',
+  'lpi',
+  'cai',
+  'cai-off',
+  'tickermode-off',
+  'gif',
+  'still',
+];
+
+class _ProbeScreenState extends State<ProbeScreen>
+    with WidgetsBindingObserver, TickerProviderStateMixin {
+  final _keys = {for (final id in [..._repeating, 'ink']) id: GlobalKey()};
+  final _inkKey = GlobalKey();
+  final _page = PageController();
+  int _gifFrames = 0;
+  bool _switched = false;
+  bool _faded = false;
+  bool _running = false;
+  int _round = 0;
+  int _changes = 0;
+  Completer<void>? _opacityEnd;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => Future<void>.delayed(const Duration(seconds: 2), _queue),
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _page.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    _changes++;
+    _logFlags('change');
+    Future<void>.delayed(const Duration(seconds: 2), _queue);
+  }
+
+  void _logFlags(String why) {
+    if (!mounted) return;
+    final f = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    _log({
+      'kind': 'flags',
+      'why': why,
+      'round': _round,
+      'featureChanges': _changes,
+      'mq.disableAnimations': MediaQuery.disableAnimationsOf(context),
+      'f.disableAnimations': f.disableAnimations,
+      'f.reduceMotion': f.reduceMotion,
+      'semantics.disableAnimations': SemanticsBinding.instance.disableAnimations,
+      'platform': defaultTargetPlatform.name,
+    });
+  }
+
+  bool _pending = false;
+
+  Future<void> _queue() async {
+    if (_running) {
+      _pending = true;
+      return;
+    }
+    _running = true;
+    do {
+      _pending = false;
+      _round++;
+      await _roundOnce();
+    } while (_pending && mounted);
+    _running = false;
+  }
+
+  Future<void> _afterFrame() {
+    final done = Completer<void>();
+    SchedulerBinding.instance.addPostFrameCallback((_) => done.complete());
+    SchedulerBinding.instance.scheduleFrame();
+    return done.future;
+  }
+
+  Future<int> _hash(String id) async {
+    final boundary =
+        _keys[id]!.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = boundary.toImageSync();
+    final data = await image.toByteData();
+    image.dispose();
+    var h = 17;
+    final bytes = data!.buffer.asUint8List();
+    for (var i = 0; i < bytes.length; i++) {
+      h = (h * 31 + bytes[i]) & 0x3fffffff;
+    }
+    return h;
+  }
+
+  Future<void> _roundOnce() async {
+    if (!mounted) return;
+    _logFlags('round');
+    // Repeating fixtures, sampled every 100 ms for 3 s.
+    final last = <String, int>{};
+    final changes = {for (final id in _repeating) id: 0};
+    final gifBefore = _gifFrames;
+    final sw = Stopwatch()..start();
+    var samples = 0;
+    while (sw.elapsedMilliseconds < 3000) {
+      await _afterFrame();
+      for (final id in _repeating) {
+        final h = await _hash(id);
+        if (last.containsKey(id) && last[id] != h) changes[id] = changes[id]! + 1;
+        last[id] = h;
+      }
+      samples++;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    _log({
+      'kind': 'repeating',
+      'round': _round,
+      'ms': sw.elapsedMilliseconds,
+      'samples': samples,
+      'changes': changes,
+      'gifFrames': _gifFrames - gifBefore,
+    });
+    await _timed();
+    await _loop();
+    _logFlags('end');
+  }
+
+  Future<int> _frames(Future<void> Function() body) async {
+    var frames = 0;
+    void tick(Duration _) => frames++;
+    var on = true;
+    void again(Duration t) {
+      if (!on) return;
+      tick(t);
+      SchedulerBinding.instance.addPostFrameCallback(again);
+    }
+
+    SchedulerBinding.instance.addPostFrameCallback(again);
+    await body();
+    on = false;
+    return frames;
+  }
+
+  Future<void> _time(String id, Future<void> Function() body) async {
+    final sw = Stopwatch()..start();
+    final frames = await _frames(body);
+    _log({
+      'kind': 'timed',
+      'round': _round,
+      'id': id,
+      'ms': sw.elapsedMilliseconds,
+      'frames': frames,
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  }
+
+  Future<void> _timed() async {
+    // AnimatedSwitcher, 300 ms: the new child's animation completing.
+    await _time('switcher-300', () {
+      final done = Completer<void>();
+      _switcherDone = done;
+      setState(() => _switched = !_switched);
+      return done.future.timeout(const Duration(seconds: 5));
+    });
+    // AnimatedOpacity, 300 ms: onEnd.
+    await _time('implicit-opacity-300', () {
+      final done = Completer<void>();
+      _opacityEnd = done;
+      setState(() => _faded = !_faded);
+      return done.future.timeout(const Duration(seconds: 5));
+    });
+    // AnimationController.forward, 300 ms, normal and preserve.
+    for (final behavior in AnimationBehavior.values) {
+      final c = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 300),
+        animationBehavior: behavior,
+      );
+      await _time('controller-forward-300-${behavior.name}', () => c.forward());
+      c.dispose();
+    }
+    // PageView.nextPage / previousPage, 300 ms.
+    await _time('pageview-nextpage-300', () {
+      final to = (_page.page ?? 0) < 0.5;
+      return to
+          ? _page.nextPage(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.linear,
+            )
+          : _page.previousPage(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.linear,
+            );
+    });
+    // A MaterialPageRoute pushed and popped: its animation's ends.
+    await _time('route-push', () async {
+      _observer.pushed = null;
+      unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Center(child: Text('Pushed'))),
+          ),
+        ),
+      );
+      await _afterFrame();
+      final route = _observer.pushed! as ModalRoute<void>;
+      final a = route.animation!;
+      if (!a.isCompleted) {
+        final done = Completer<void>();
+        void l(AnimationStatus s) {
+          if (s.isCompleted && !done.isCompleted) done.complete();
+        }
+
+        a.addStatusListener(l);
+        await done.future.timeout(const Duration(seconds: 5));
+        a.removeStatusListener(l);
+      }
+      _log({
+        'kind': 'route',
+        'round': _round,
+        'type': route.runtimeType.toString(),
+        'transitionDuration': route.transitionDuration.inMilliseconds,
+      });
+    });
+    await _time('route-pop', () async {
+      final route = _observer.pushed! as ModalRoute<void>;
+      final a = route.animation!;
+      final done = Completer<void>();
+      void l(AnimationStatus s) {
+        if (s.isDismissed && !done.isCompleted) done.complete();
+      }
+
+      a.addStatusListener(l);
+      Navigator.of(context).pop();
+      await done.future.timeout(const Duration(seconds: 5));
+      a.removeStatusListener(l);
+    });
+    // InkWell: a tap synthesised at its centre; timed by its pixels.
+    await _ink();
+  }
+
+  Completer<void>? _switcherDone;
+
+  Future<void> _ink() async {
+    final box = _inkKey.currentContext!.findRenderObject()! as RenderBox;
+    final centre = box.localToGlobal(box.size.center(Offset.zero));
+    final before = await _hash('ink');
+    final sw = Stopwatch()..start();
+    GestureBinding.instance.handlePointerEvent(
+      PointerDownEvent(position: centre, pointer: 9001),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    GestureBinding.instance.handlePointerEvent(
+      PointerUpEvent(position: centre, pointer: 9001),
+    );
+    var lastChange = 0;
+    var last = before;
+    var changes = 0;
+    while (sw.elapsedMilliseconds < 4000) {
+      await _afterFrame();
+      final h = await _hash('ink');
+      if (h != last) {
+        changes++;
+        lastChange = sw.elapsedMilliseconds;
+        last = h;
+      } else if (sw.elapsedMilliseconds - lastChange > 300 && changes > 0) {
+        break;
+      }
+    }
+    _log({
+      'kind': 'timed',
+      'round': _round,
+      'id': 'ink-tap',
+      'ms': lastChange,
+      'changedSamples': changes,
+      'backToBefore': last == before,
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  }
+
+  Future<void> _loop() async {
+    final c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    var ends = 0;
+    c.addStatusListener((s) {
+      if (s == AnimationStatus.completed) {
+        ends++;
+        c.reverse();
+      } else if (s == AnimationStatus.dismissed) {
+        ends++;
+        c.forward();
+      }
+    });
+    c.forward();
+    await Future<void>.delayed(const Duration(seconds: 2));
+    c.dispose();
+    _log({'kind': 'loop', 'round': _round, 'endsIn2s': ends});
+  }
+
+  Widget _box(String id, Widget child) => Padding(
+    padding: const EdgeInsets.all(4),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RepaintBoundary(
+          key: _keys[id],
+          child: SizedBox(width: 72, height: 40, child: Center(child: child)),
+        ),
+        Text(id, style: const TextStyle(fontSize: 10)),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final grey = Colors.indigo.shade200;
+    return Scaffold(
+      appBar: AppBar(title: const Text('V09 probe')),
+      body: ListView(
+        padding: const EdgeInsets.all(8),
+        children: [
+          Wrap(
+            children: [
+              _box(
+                'rab',
+                RepeatingAnimationBuilder<double>(
+                  animatable: Tween(begin: -24, end: 24),
+                  duration: const Duration(seconds: 1),
+                  repeatMode: RepeatMode.reverse,
+                  builder: (_, x, child) =>
+                      Transform.translate(offset: Offset(x, 0), child: child),
+                  child: Container(width: 12, height: 12, color: grey),
+                ),
+              ),
+              _box(
+                'rab-paused',
+                RepeatingAnimationBuilder<double>(
+                  animatable: Tween(begin: -24, end: 24),
+                  duration: const Duration(seconds: 1),
+                  repeatMode: RepeatMode.reverse,
+                  paused: true,
+                  builder: (_, x, child) =>
+                      Transform.translate(offset: Offset(x, 0), child: child),
+                  child: Container(width: 12, height: 12, color: grey),
+                ),
+              ),
+              _box(
+                'cpi',
+                const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+              _box('lpi', const LinearProgressIndicator()),
+              _box('cai', const CupertinoActivityIndicator()),
+              _box('cai-off', const CupertinoActivityIndicator(animating: false)),
+              _box(
+                'tickermode-off',
+                const TickerMode(
+                  enabled: false,
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+              ),
+              _box(
+                'gif',
+                Image.memory(
+                  _gif,
+                  width: 24,
+                  height: 24,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.none,
+                  frameBuilder: (_, child, frame, _) {
+                    if (frame != null) _gifFrames++;
+                    return child;
+                  },
+                ),
+              ),
+              _box('still', const Text('Still')),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 40,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                if (child.key == ValueKey(_switched)) {
+                  void l(AnimationStatus s) {
+                    if (s.isCompleted) {
+                      animation.removeStatusListener(l);
+                      final d = _switcherDone;
+                      if (d != null && !d.isCompleted) d.complete();
+                    }
+                  }
+
+                  animation.addStatusListener(l);
+                }
+                return FadeTransition(opacity: animation, child: child);
+              },
+              child: Text(
+                _switched ? 'Switched B' : 'Switched A',
+                key: ValueKey(_switched),
+              ),
+            ),
+          ),
+          AnimatedOpacity(
+            opacity: _faded ? 0.4 : 1,
+            duration: const Duration(milliseconds: 300),
+            onEnd: () {
+              final d = _opacityEnd;
+              if (d != null && !d.isCompleted) d.complete();
+            },
+            child: const Text('Implicit opacity'),
+          ),
+          SizedBox(
+            height: 40,
+            child: PageView(
+              controller: _page,
+              children: const [
+                Center(child: Text('Page 1')),
+                Center(child: Text('Page 2')),
+              ],
+            ),
+          ),
+          RepaintBoundary(
+            key: _keys['ink'],
+            child: Material(
+              color: Colors.white,
+              child: InkWell(
+                key: _inkKey,
+                onTap: () {},
+                child: const SizedBox(
+                  width: 160,
+                  height: 48,
+                  child: Center(child: Text('Ink')),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text('Round $_round, changes $_changes'),
+        ],
+      ),
+    );
+  }
+}

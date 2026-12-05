@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V03", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V03", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -2739,6 +2739,140 @@ class V03WholeUtterances(unittest.TestCase):
         got = [(what, self.transcript_problems(t) == []) for what, t, _ in cases]
         self.assertEqual(got, [(what, passes) for what, _, passes in cases])
         self.assertTrue(any("Result: PASS" in p for p in self.transcript_problems(three_incomplete)))
+
+
+class V09WholeUtterances(unittest.TestCase):
+    """V09's strict rows are whole-utterance rows ("== A / B" in said()),
+    written from what TalkBack said in the first walk
+    (docs/evidence/probes/v09/talkback-first-walk.txt). Each mutation a word
+    match would pass must be wrong for every row, alone and in a whole walk:
+    speech said twice, an added role, a wrong word, and each sibling's
+    label. The walk is judged whole (V09 is in STRICT), and the committed
+    transcript must still be right, read walk by walk with V01's reader."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "V09", "talkback-android.md")
+    FIRST_WALK = os.path.join(tb.ROOT, "docs", "evidence", "probes", "v09", "talkback-first-walk.txt")
+
+    # The transcript reader and writer are V01's, which name no V01 row.
+    META, WALK, ROW, CUT = V01WholeUtterances.META, V01WholeUtterances.WALK, V01WholeUtterances.ROW, V01WholeUtterances.CUT
+    walks_of = V01WholeUtterances.walks_of
+    transcript_problems = V01WholeUtterances.transcript_problems
+    committed = V01WholeUtterances.committed
+    transcript = V01WholeUtterances.transcript
+    attempt = V01WholeUtterances.attempt
+    judge = V01WholeUtterances.judge
+    heard = V01WholeUtterances.heard
+
+    def rows(self):
+        return [i for i in tb.EXPECT if i.startswith("v09-")]
+
+    def test_v09_is_judged_whole(self):
+        self.assertIn("V09", tb.STRICT)
+
+    def test_every_row_is_a_whole_utterance_row(self):
+        rows = self.rows()
+        # Each example's moving region, and its button where it has one:
+        # bad-no-pause has none.
+        self.assertEqual(len(rows), 9)
+        self.assertEqual([i for i in rows if tb.is_silent(i)], [])
+        for ident in rows:
+            must, must_not = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+            self.assertEqual(must_not, [], ident)
+
+    def test_the_rows_are_the_first_walk(self):
+        # The rows were written from the first walk's table, not predicted.
+        with open(self.FIRST_WALK) as f:
+            walks, problems = self.walks_of(f.read().split("\n"))
+        self.assertEqual(problems, [])
+        spoken, _, said = walks[1]
+        self.assertEqual(said, "right")
+        self.assertEqual(sorted(spoken), sorted(self.rows()))
+        for ident, fragments in spoken.items():
+            hint = fragments[-1].lower() == tb.USAGE_HINT
+            self.assertEqual(fragments[:-1] if hint else fragments, self.heard(ident), ident)
+
+    def test_the_right_walk_is_right(self):
+        self.assertEqual(self.judge({i: self.heard(i) for i in self.rows()}), ("right", []))
+
+    def test_the_committed_transcript_is_still_right(self):
+        text = self.committed()
+        self.assertEqual(self.transcript_problems(text), [])
+        walks, _ = self.walks_of(text.split("\n"))
+        spoken, _, _ = walks[max(walks)]
+        self.assertEqual(sorted(spoken), sorted(self.rows()))
+        for ident, fragments in spoken.items():
+            self.assertEqual(tb.problems(ident, fragments), [], ident)
+
+    def test_a_table_edited_by_hand_fails(self):
+        text = self.committed()
+        # The row as the deciding (last) walk recorded it, read from the
+        # transcript rather than copied, so that a walk recorded again is
+        # tested the same way.
+        lines = text.split("\n")
+        at = [i for i, line in enumerate(lines) if line.startswith("| `v09-bad-no-pause-track` |")]
+        self.assertTrue(at, "no v09-bad-no-pause-track row in the committed transcript")
+        last = at[-1]
+        row = lines[last]
+        self.assertIn("van", row)
+
+        def edited(new):
+            return "\n".join(lines[:last] + ([] if new is None else [new]) + lines[last + 1:])
+
+        self.assertEqual(edited(row), text)
+        # A row's speech changed: its walk judges wrong.
+        self.assertTrue(self.transcript_problems(edited(row.replace("van", "truck"))))
+        # A row taken out of the deciding walk: incomplete, not right.
+        problems = self.transcript_problems(edited(None))
+        self.assertTrue(any("missing ['v09-bad-no-pause-track']" in p for p in problems), problems)
+        # The result made a failure.
+        self.assertTrue(self.transcript_problems(text.replace("Result: PASS", "Result: FAIL")))
+
+    def test_an_incomplete_walk_then_a_right_one_passes_and_a_wrong_one_does_not(self):
+        right = {i: self.heard(i) for i in self.rows()}
+        short = dict(right)
+        del short["v09-bad-no-pause-track"]
+        self.assertEqual(self.transcript_problems(self.transcript([self.attempt(short), self.attempt(right)])), [])
+        wrong = dict(right)
+        wrong["v09-good-pause-button"] = ["Play animation", "Button"]
+        tries = [self.attempt(wrong), self.attempt(right)]
+        self.assertEqual([t.verdict for t in tries], ["wrong", "right"])
+        self.assertIn("walk 1: an earlier walk judges wrong, not incomplete",
+                      self.transcript_problems(self.transcript(tries)))
+
+    def test_each_mutation_of_each_row_is_wrong(self):
+        labels = {ident: self.heard(ident)[0] for ident in self.rows()}
+        for ident in self.rows():
+            right = self.heard(ident)
+            own = right[0]
+            self.assertEqual(tb.problems(ident, right), [], f"{ident}: right")
+            self.assertEqual(tb.problems(ident, right + [tb.USAGE_HINT]), [],
+                             f"{ident}: right, with the usage hint")
+            first = own.split(" ")[0]
+            cases = {
+                "speech said twice": right + right,
+                "the name said twice": [own] + right,
+                "an added role": right + (["Heading"] if "Button" in right else ["Button"]),
+                "a wrong word": [own.replace(first, first + "s", 1)] + right[1:],
+                "the usage hint twice": right + [tb.USAGE_HINT, tb.USAGE_HINT],
+            }
+            if "Button" in right:
+                # The button's other name, the one it has once pressed.
+                cases["the button's other name"] = [own.replace("Pause", "Play")] + right[1:]
+                cases["no role"] = right[:-1]
+            for other, label in labels.items():
+                if label != own:
+                    cases[f"the sibling label of {other}"] = [label] + right[1:]
+                    cases[f"the sibling label of {other} before its own"] = [label] + right
+                    cases[f"the sibling label of {other} after its own"] = right + [label]
+            for what, fragments in cases.items():
+                self.assertNotEqual(fragments, right, f"{ident}: {what} is a mutation")
+                self.assertTrue(tb.problems(ident, fragments), f"{ident}: {what}: {fragments}")
+                speech = {i: self.heard(i) for i in self.rows()}
+                speech[ident] = fragments
+                verdict, reasons = self.judge(speech)
+                self.assertEqual(verdict, "wrong", f"{ident}: {what}")
+                self.assertTrue(any(r.startswith(f"{ident}:") for r in reasons), reasons)
 
 
 if __name__ == "__main__":
