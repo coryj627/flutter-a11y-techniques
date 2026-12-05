@@ -184,7 +184,7 @@ picture the framework read the count and the button before the line
 | State | Layer | Set by | Witness, other than what is measured | Control that shows the witness can fail |
 | --- | --- | --- | --- | --- |
 | Portrait 320 by 640, landscape 640 by 320 | Widget tests | `tester.view.physicalSize`, a pixel ratio of 1 | The example screen's `MediaQuery` size exactly the size set and its orientation the one claimed (`_screenIs`) | The witness refuses landscape for portrait's size, portrait for landscape's, and a square |
-| Portrait and landscape at 320 by 640 dp | Android | `wm size 320x640`, `wm density 160`, `accelerometer_rotation` 0 and `user_rotation` 0 or 1 from the test's shell; each read first, put back and checked after (`turnable`) | `wm`'s overrides read 320x640 and 160, and the display as UI Automator reads it: its rotation 0 or 1, and its size 320 by 640 or 640 by 320 pixels (`v07ScreenIs`) | The predicate refuses the other orientation's rotation and size, the emulator's own size, another size, another density, upside down (rotation 2), and a rotation reported before the size has turned |
+| Portrait and landscape at 320 by 640 dp | Android | `wm size 320x640`, `wm density 160`, `accelerometer_rotation` 0 and `user_rotation` 0 or 1 from the test's shell; each read first, put back and checked after (`turnable`) | The size and density in effect read 320x640 and 160 (`wm`'s override, or the physical value where `wm` reports none, as on a screen that is 320x640 at 160 already: `v07Effective`), and the display as UI Automator reads it: its rotation 0 or 1, and its size 320 by 640 or 640 by 320 pixels (`v07ScreenIs`) | The predicate refuses the other orientation's rotation and size, the emulator's own size, nothing read, another size, another density, upside down (rotation 2), and a rotation reported before the size has turned |
 | Portrait and landscape on the iPhone 17 | iOS | `XCUIDevice.shared.orientation`, read first and put back and checked after (`turnable`) | The app's window frame, 402 by 874 or 874 by 402 points (`v07WindowIs`) | The predicate refuses the other orientation's frame, an iPhone SE's and a Pro Max's, a square and no window |
 | Portrait 320 by 640, landscape 640 by 320 | Web | Playwright's viewport | `window.innerWidth` and `innerHeight` exactly the size, and the `(orientation: landscape)` media query true exactly when it is wider (`turnedTo`) | The predicate refuses the other orientation, a size turned with the media query not, a square and the default viewport |
 | A lock asked for | Widget tests | the example | The platform channel's `SystemChrome.setPreferredOrientations` messages, recorded by a mock handler | `good-follows-device` sends none |
@@ -345,6 +345,22 @@ raw files.
   as the stops, in the collector and the transcript judge, with controls
   at another stop's position and at 0, 0, 0, 0. The committed recording,
   replayed through the stricter judge, holds at every recorded position.
+- **After CI's first Android run (2026-12-05).** The set-up waited for
+  `wm` to report the overrides 320x640 and 160. CI's emulator's screen
+  is 320 by 640 pixels already (its job's log reads
+  `androidboot.qemu.skin=320x640`), and `wm` asked for a screen's own size or density keeps no
+  override and prints no "Override" line (probed on the local emulator by
+  asking for its own 1080x2424 and 420: status 0, no "Override" line), so
+  the wait could never end and every test that turns the screen failed.
+  The screen is now witnessed by the size and density in effect
+  (`v07Effective`: the override, or the physical value where there is
+  none; a read with no "Physical" line, anything on stderr or another
+  status still fails). The put-back is unchanged: what was found was no
+  override, and `wm size reset` and `wm density reset` put that back.
+  Its control (`theSetUpWitnessesTheScreenInEffect`) runs the set-up and
+  the clean-up on a made-up device that is 320 by 640 at 160 already, one
+  that is not, and one that is in size only, and shows the set-up fails
+  on a refused write, a refused read, or a size that did not take.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
