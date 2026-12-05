@@ -84,11 +84,28 @@ jobs:
   # L3 on Android: UI Automator against an emulator. The TalkBack walk skips
   # itself because TalkBack is not enabled here; speech runs are local
   # (python3 tool/talkback.py <ID>).
-  android:
+  #
+  # The test classes are split into three shards, each a job with an
+  # emulator of its own. In one job the run outgrew tool/ci_android_tests.sh's
+  # old limit of 90 minutes: with 46 classes a run with no failure took 87
+  # (run 47450710055), and on branch v03-dark-light-themes (run 47411711008,
+  # attempt 3) one was stopped two classes from the end, with no class
+  # failing. Shard n of N takes classes n, n + N, n + 2N ... of the
+  # name-ordered list; see the script. To add a shard, add its number to the
+  # matrix: SHARDS is the matrix's size.
+  android-shard:
     runs-on: ubuntu-latest
-    # tool/ci_android_tests.sh stops the tests after 90 minutes; the build
-    # and the emulator's start take about 15 more.
-    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    # tool/ci_android_tests.sh stops the tests after 60 minutes. The build
+    # and the emulator's start took 5 and 5.5 minutes in runs 47450710055 and
+    # 47411711008, and the old allowance for them was 15; stopping the
+    # tests, the diagnostics (a bugreport alone may take 5) and the uploads
+    # need up to 10 more. Dealt into three shards, those runs' tests would
+    # have taken at most 35 and 37 minutes a shard.
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -129,25 +146,48 @@ jobs:
           target: google_apis
           working-directory: android
           # A test that hangs fails after three minutes with a stack trace.
-          # tool/ci_android_tests.sh runs each test class in a test process
-          # of its own: in one process for every test the emulator's memory
-          # grew until the runner froze, and with four classes a process the
-          # runner still ran low on memory in about one run in six.
-          # It stops the run, saves the state of the runner and the
-          # emulator, and fails if no test starts or finishes for five
-          # minutes, the runner runs low on memory, or the emulator exits.
-          script: bash ../tool/ci_android_tests.sh -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
+          # tool/ci_android_tests.sh runs each test class of this shard in a
+          # test process of its own: in one process for every test the
+          # emulator's memory grew until the runner froze, and with four
+          # classes a process the runner still ran low on memory in about
+          # one run in six. It stops the run, saves the state of the runner
+          # and the emulator, and fails if no test starts or finishes for
+          # five minutes, the runner runs low on memory, the emulator exits,
+          # or the tests run past 60 minutes. Its last Gradle run, in every
+          # shard, fails if a test outside all the shards' classes runs.
+          # The action runs each line of the script with sh -c in
+          # working-directory, so SHARD and SHARDS are set on the line
+          # itself, where the Gradle arguments are given too.
+          script: SHARD=${{ matrix.shard }} SHARDS=${{ strategy.job-total }} bash ../tool/ci_android_tests.sh -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
+      # One name a shard: upload-artifact v4 refuses a name already used in
+      # the run.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-diagnostics
+          name: android-diagnostics-${{ matrix.shard }}
           path: build/android-diagnostics
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: android-test-report
+          name: android-test-report-${{ matrix.shard }}
           path: build/app/reports/androidTests
+
+  # The one check named android, which other tooling and branch protection
+  # look for. It passes only if every shard passed, and runs even when one
+  # failed or was cancelled, so that it fails then rather than being
+  # skipped.
+  android:
+    needs: [android-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every Android shard passed
+        env:
+          RESULT: ${{ needs.android-shard.result }}
+        run: |
+          echo "android-shard: $RESULT"
+          [ "$RESULT" = success ]
 
   # L3 on iOS: XCUITest on a simulator. The VoiceOver test needs Xcode 27 and
   # an iOS 27 simulator; with anything older it compiles to a skip, so speech

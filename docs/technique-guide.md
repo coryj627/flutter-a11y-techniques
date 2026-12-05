@@ -177,12 +177,19 @@ has the node, count, and TalkBack helpers. Things learned:
   classes a process it still ran low about one run in six. The script also
   stops the run and fails if no test starts or finishes for five minutes,
   the runner runs low on memory, or the emulator exits, and saves the state
-  of the runner and the emulator in the `android-diagnostics` artifact.
-  It runs every file in the test folder that has a `@Test`, and fails if
-  the test runner's log shows no finished test for one of those classes.
-  A last Gradle run asks the test runner for any test outside those
-  classes and fails if there is one. A new technique's test class needs
-  no entry anywhere.
+  of the runner and the emulator in the `android-diagnostics-<shard>`
+  artifact. It takes every file in the test folder that has a `@Test`,
+  and fails if the test runner's log shows no finished test for one of
+  its shard's classes. A last Gradle run asks the test runner for any test
+  outside all the classes, of every shard, and fails if there is one. A
+  new technique's test class needs no entry anywhere.
+- The classes are split into three shards, three `android-shard` jobs
+  with an emulator each, because one job no longer fitted in 90 minutes:
+  with 46 classes a run with no failure took 87 (run 47450710055). Shard
+  n of 3 takes every third class in name order, from the nth (`SHARD=n
+  SHARDS=3 bash ../tool/ci_android_tests.sh --list`, from `android/`,
+  prints a shard's classes). Each shard stops its tests after 60 minutes.
+  The check named `android` passes only when every shard passed.
 
 **L3 iOS (XCUITest).** Open examples with the `fluttera11y` URL scheme, with
 the three-attempt retry: the test class conforms to `TechniqueUITest`, or to
