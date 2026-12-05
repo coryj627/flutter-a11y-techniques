@@ -211,7 +211,7 @@ after.
 | L3 iOS | On the iPhone 17 (`turnable`): the witness's controls; each example's elements in portrait; `good-follows-device` turned to landscape left, portrait and landscape right, below and beside, its count kept and its button pressed after; `bad-locked-portrait` the window staying portrait's with the device in landscape, its layout portrait's and its count kept, and turning once Back closes it; `bad-rotated` on its side in portrait, upright in landscape; `bad-portrait-message` the message in landscape, no button, the card back with its count. Keyboard focus is not read on iOS (XCUITest has no reading of it) |
 | L4 TalkBack | TalkBack focus on each part in turn, every row a whole utterance (`== A / B`), each walk judged whole (`walk_strictly`; V07 is in STRICT); mutation tests in `tool/test_talkback.py` (`V07WholeUtterances`), which also judges the committed transcript walk by walk |
 | L4 VoiceOver iOS | VoiceOver's state read first and put back after, checked (V07VoiceOverState); every utterance from the top of the screen to its end (V07Walk, V06's copied): the title, description and defect, then the "Example" heading, then exactly the card's stops, each judged whole; every expected utterance under 64 characters (a test); made-up walks for the judge and the collector |
-| L4 VoiceOver web | V06's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v07_vo_walks.js`, `v07_vo_state.js`), with V07's screens and stops, at a viewport of 320 by 640 read in the page before each walk. Recorded by the principal (docs/evidence/V07/voiceover-web.md: 8 walks, Chromium and WebKit, all passed), and the committed recording judged again by the web tree spec. `bad-locked-portrait`'s defect line changed after review, so that recording no longer matches it and is to be made again by the principal |
+| L4 VoiceOver web | V06's walk, judge, collector, retry loop and state fixture, copied (`web_tests/vo/v07_vo_walks.js`, `v07_vo_state.js`), with V07's screens and stops, at a viewport of 320 by 640 read in the page before each walk. Recorded by the principal (docs/evidence/V07/voiceover-web.md: 8 walks, Chromium and WebKit, all passed), and the committed recording judged again by the web tree spec. `bad-locked-portrait`'s defect line changed after review, and the principal recorded the walks again with it (8 walks, all passed) |
 
 A turn is not spoken: the screen-reader layers walk each example in
 portrait, and `good-follows-device` and `bad-portrait-message` also in
@@ -307,11 +307,14 @@ raw files.
 - **After review (Codex, PR 231).** The Android clean-up tried the
   rotation settings only once the size and density were back, so a size
   or density that would not go back left the shared emulator with
-  auto-rotate off. Each clean-up step is now tried whatever the steps
-  before it did, every failure is kept, and the test's own failure stays
-  the one thrown (`v07Cleanup`, `v07ThrowAfterCleanup`), with a control
-  that injects a timed-out size step and shows the rotation step still
-  runs. iOS already put the orientation back in its own teardown block
+  auto-rotate off. Each restore and each read back is now its own step,
+  tried whatever the others did: the home key, the size, the density,
+  auto-rotate and the user rotation, and each read back (`v07PutBack`,
+  on `v07Cleanup`); every failure is kept, and the test's own failure
+  stays the one thrown (`v07ThrowAfterCleanup`). Its control runs the
+  real `v07PutBack` on a made-up device whose shell fails on each
+  operation in turn, and shows every other restore still runs, in order,
+  with each failure kept and named. iOS already put the orientation back in its own teardown block
   and VoiceOver in another, each run whatever else failed, and the web
   VoiceOver fixture already tries its stop and its restore apart, with
   controls. The web VoiceOver end witness accepted the stop before the
@@ -325,7 +328,7 @@ The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
 web VoiceOver recording passed every walk in both browsers. After review
 `bad-locked-portrait`'s defect line changed, which the web VoiceOver walk
-reads, so the web recording is to be made again.
+reads, so the principal recorded the web walks again: all 8 passed.
 
 **Not done yet.** A real phone of either kind; the web in a phone's browser, where a lock
 may hold; Android's sensor turning the screen (the tests turn it with the
