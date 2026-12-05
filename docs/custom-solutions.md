@@ -104,10 +104,11 @@ example is added without a decision.
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V02 High contrast preference](#v02-high-contrast-preference) | 2 | 0 | 1 | 1 |
+| [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 156 | 51 | 14 | 91 |
+| All | 158 | 51 | 14 | 93 |
 
 ## C01 Button
 
@@ -568,6 +569,19 @@ principal's decision of 2026-12-03; the spec, section 5).
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | A `Theme` round the form whose data is chosen by `MediaQuery.highContrastOf`: a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` when the platform asks for more contrast, the app's theme otherwise | `MaterialApp(highContrastTheme:, highContrastDarkTheme:)`, which chooses the theme for a whole app; the catalog's `MaterialApp` is shared and sets neither | none | R1, R2, R3, R4, R5: iOS Increase Contrast, `MediaQueryData.highContrast`, Understanding 1.4.3, Understanding 1.4.6 | borderline: Only documented parameters are used (`MediaQuery.highContrastOf`, whose flag "expects the application to adjust its color palette", `Theme`, `ColorScheme.fromSeed(contrastLevel:)`), and nothing behaves differently; but the choice of theme is what `MaterialApp.highContrastTheme` does for a whole app, made by hand round one example because the shared app has no high-contrast theme. |
 | `good-cupertino` | Nothing: one `CupertinoDynamicColor.withBrightnessAndContrast` for the field's placeholder and edge, through `placeholderStyle` and `decoration`, which Cupertino resolves against the context | `CupertinoDynamicColor`, `CupertinoTextField` | none | R1, R2, R3, R5: iOS Increase Contrast, `CupertinoDynamicColor.highContrastColor`, Understanding 1.4.3, Understanding 1.4.6 | not custom |
+
+## V09 Reduced motion and animation control
+
+Nothing flagged. Each good example is a framework animation stopped
+through its own documented parameter (`RepeatingAnimationBuilder.paused`)
+and a framework button (`OutlinedButton`) that sets it; the request for
+less motion is read as V12's `good-motion` reads it. Nothing with a role,
+a state, focus, keys, or an announcement is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-pause` | Nothing: a `RepeatingAnimationBuilder` whose `paused` is the user's choice, or the platform's request for less motion until the user chooses; an `OutlinedButton` that sets the choice | `RepeatingAnimationBuilder`, `OutlinedButton`, `MediaQuery`, `WidgetsBindingObserver` | A repeating animation does not stop for the request by itself ([FL-590](flutter-limitations.md#fl-590)), and iOS sets only `reduceMotion` ([FL-502](flutter-limitations.md#fl-502)), both filled with the framework's own parameters | R1, R2, R3, R4: Understanding 2.2.2, Android View: Animation Control, iOS SwiftUI: Reduce Motion, Flutter API: AccessibilityFeatures.reduceMotion | not custom |
+| `good-blink` | Nothing: the same, for a light that fades in and out once a second | `RepeatingAnimationBuilder`, `OutlinedButton`, `MediaQuery`, `WidgetsBindingObserver` | As `good-pause` | R1, R2, R3, R4, R5: Understanding 2.2.2, Android View: Animation Control, iOS SwiftUI: Reduce Motion, Flutter API: AccessibilityFeatures.reduceMotion, Understanding 2.3.1 | not custom |
 
 ## V12 Detecting accessibility settings
 
