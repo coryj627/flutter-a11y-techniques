@@ -486,13 +486,16 @@ class V02HighContrastTest : TechniqueTest("V02") {
 
     /**
      * Sets the contrast level to [level], with the app closed first
-     * (closeApp), and waits until it reads so; then still waits 2 s, the
-     * wait kept from before the app was closed first, past the new start
-     * the change gives an app that is running (FL-504): the app's process,
-     * which the test shares, takes the change too.
+     * ([close], closeApp but for the fault-injection tests), and waits
+     * until it reads so; then still waits 2 s, the wait kept from before
+     * the app was closed first, past the new start the change gives an app
+     * that is running (FL-504): the app's process, which the test shares,
+     * takes the change too. If the close throws, whatever it throws, the
+     * level is not written: nothing is left half changed, and the caller's
+     * clean-up (putBack) puts back what was changed before.
      */
-    private fun setContrast(level: String) {
-        closeApp()
+    private fun setContrast(level: String, close: () -> Unit = ::closeApp) {
+        close()
         shell("settings put secure contrast_level $level")
         // A device on which the level cannot be set (before Android 14 it
         // does not exist) skips the test, with the reason: nothing is
@@ -508,6 +511,56 @@ class V02HighContrastTest : TechniqueTest("V02") {
         Thread.sleep(2_000)
     }
 
+    /** The two settings withBaseline sets and puts back. */
+    private val baselineKeys = listOf("contrast_level", "high_text_contrast_enabled")
+
+    /**
+     * withBaseline's clean-up: closes the app ([close], closeApp but for
+     * the fault-injection tests), then puts each setting of [saved] back
+     * (deleted where it was not set) and reads it back, each in its own
+     * guarded step, whatever the close or the other setting did. Every
+     * failure is collected, a close that throws anything included (the
+     * seventh review of pull request 226, Codex: a runtime exception from
+     * runOnMainSync, or an InterruptedException from the close's polling,
+     * left before the settings were put back). An interrupt is cleared
+     * while the settings are put back, so that the shell commands run, and
+     * set again afterwards if one was caught or pending. Returns what the
+     * caller throws: [testFailure], the test's own, with every clean-up
+     * failure added to it; or, after a test that passed, the first clean-up
+     * failure with the rest added; or null when there is none.
+     */
+    private fun putBack(saved: Map<String, String>, testFailure: Throwable?, close: () -> Unit): Throwable? {
+        val problems = mutableListOf<Throwable>()
+        var interrupted = false
+        try {
+            close()
+        } catch (t: Throwable) {
+            if (t is InterruptedException) interrupted = true
+            problems += t
+        }
+        if (Thread.interrupted()) interrupted = true
+        for ((k, v) in saved) {
+            try {
+                if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
+                val now = secure(k)
+                if (now != v) problems += AssertionError("$k not put back: before the test $v, after $now")
+            } catch (t: Throwable) {
+                if (t is InterruptedException || Thread.interrupted()) interrupted = true
+                problems += AssertionError("$k not put back", t)
+            }
+        }
+        val after = saved.keys.associateWith { k -> runCatching { secure(k) }.getOrElse { "unread: $it" } }
+        Log.i(TAG, "android settings after the test: $after")
+        if (interrupted) Thread.currentThread().interrupt()
+        if (testFailure != null) {
+            problems.forEach { testFailure.addSuppressed(it) }
+            return testFailure
+        }
+        val first = problems.firstOrNull() ?: return null
+        problems.drop(1).forEach { first.addSuppressed(it) }
+        return first
+    }
+
     /**
      * Runs [block] from a checked baseline: reads the contrast level and
      * "High contrast text" (high_text_contrast_enabled) first, sets them
@@ -516,7 +569,7 @@ class V02HighContrastTest : TechniqueTest("V02") {
      * failed restore after a failed test is added to its failure.
      */
     private fun withBaseline(block: () -> Unit) {
-        val saved = listOf("contrast_level", "high_text_contrast_enabled").associateWith { secure(it) }
+        val saved = baselineKeys.associateWith { secure(it) }
         Log.i(TAG, "android settings before the test: $saved")
         var failure: Throwable? = null
         try {
@@ -538,26 +591,11 @@ class V02HighContrastTest : TechniqueTest("V02") {
             throw t
         } finally {
             // The app is closed before the level is put back, as before any
-            // change of it (closeApp). The settings are put back either way;
-            // a failure to close the app, or to put them back, fails a test
-            // that passed and is added to the failure of one that did not.
-            val problems = mutableListOf<AssertionError>()
-            try { closeApp() } catch (e: AssertionError) { problems += e }
-            for ((k, v) in saved) {
-                if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
-            }
-            val after = saved.keys.associateWith { secure(it) }
-            Log.i(TAG, "android settings after the test: $after")
-            if (after != saved) problems += AssertionError("settings not put back: before $saved, after $after")
-            if (problems.isNotEmpty()) {
-                val f = failure
-                if (f == null) {
-                    val first = problems.first()
-                    problems.drop(1).forEach { first.addSuppressed(it) }
-                    throw first
-                }
-                problems.forEach { f.addSuppressed(it) }
-            }
+            // change of it (closeApp); each setting is put back whatever the
+            // close did (putBack). A clean-up failure fails a test that
+            // passed and is added to the failure of one that did not.
+            val report = putBack(saved, failure, ::closeApp)
+            if (report != null && report !== failure) throw report
         }
     }
 
@@ -1132,6 +1170,88 @@ class V02HighContrastTest : TechniqueTest("V02") {
         assertTrue("an open example is a live activity", liveActivities().isNotEmpty())
         closeApp()
         assertEquals("no live activity after closeApp", emptyList<Activity>(), liveActivities())
+    }
+
+    /**
+     * putBack's fault-injection control for [fault], a close that throws:
+     * with both settings changed from what was read, putBack puts both
+     * back, read back, and reports the fault, added to the test's own
+     * failure after a failing test and as the failure after a passing one;
+     * after an interrupted close the thread's interrupt is set again.
+     * Whatever happens, the settings read first are put back at the end
+     * through the plain shell, and checked.
+     */
+    private fun cleanUpFault(fault: Throwable) {
+        val saved = baselineKeys.associateWith { secure(it) }
+        Log.i(TAG, "android fault ${fault.javaClass.simpleName}: settings before the test: $saved")
+        var failure: Throwable? = null
+        try {
+            closeApp()
+            fun change() {
+                shell("settings put secure contrast_level 1.0")
+                shell("settings put secure high_text_contrast_enabled 1")
+                assertEquals("changed for the control", mapOf("contrast_level" to "1.0", "high_text_contrast_enabled" to "1"),
+                    baselineKeys.associateWith { secure(it) })
+            }
+            val interrupt = fault is InterruptedException
+            // After a test that failed: its own failure is what is
+            // reported, with the fault added to it.
+            change()
+            val own = AssertionError("the test's own failure")
+            val reported = putBack(saved, own) { throw fault }
+            val interruptedAfter = Thread.interrupted()
+            assertEquals("both settings put back after a failed close", saved, baselineKeys.associateWith { secure(it) })
+            assertTrue("the test's own failure is reported", reported === own)
+            assertTrue("the close's fault is added to it: ${own.suppressed.toList()}", own.suppressed.any { it === fault })
+            assertEquals("the interrupt set again after the close", interrupt, interruptedAfter)
+            // After a test that passed: the fault is the failure.
+            change()
+            val alone = putBack(saved, null) { throw fault }
+            val interruptedAlone = Thread.interrupted()
+            assertEquals("both settings put back after a failed close, the test passing", saved, baselineKeys.associateWith { secure(it) })
+            assertTrue("the close's fault is the failure: $alone", alone === fault)
+            assertEquals("the interrupt set again after the close, the test passing", interrupt, interruptedAlone)
+            // And with a close that works and nothing wrong, nothing is reported.
+            change()
+            assertEquals("nothing reported when nothing failed", null, putBack(saved, null) {})
+            assertEquals("both settings put back", saved, baselineKeys.associateWith { secure(it) })
+        } catch (t: Throwable) {
+            failure = t
+            throw t
+        } finally {
+            Thread.interrupted()
+            for ((k, v) in saved) if (v == "null") shell("settings delete secure $k") else shell("settings put secure $k $v")
+            val after = baselineKeys.associateWith { secure(it) }
+            Log.i(TAG, "android fault ${fault.javaClass.simpleName}: settings after the test: $after")
+            if (after != saved) {
+                val e = AssertionError("settings not put back: before $saved, after $after")
+                val f = failure
+                if (f == null) throw e else f.addSuppressed(e)
+            }
+        }
+    }
+
+    @Test
+    fun theCleanUpPutsBothSettingsBackWhenTheCloseThrows() = cleanUpFault(IllegalStateException("injected: runOnMainSync failed"))
+
+    @Test
+    fun theCleanUpPutsBothSettingsBackWhenTheCloseIsInterrupted() = cleanUpFault(InterruptedException("injected: the close's wait interrupted"))
+
+    /**
+     * A close that fails before a change of the level, by a runtime
+     * exception or an interrupt, leaves the level as it was: setContrast
+     * throws the close's failure and writes nothing. Inside withBaseline,
+     * which puts the settings back.
+     */
+    @Test
+    fun aFailedCloseBeforeALevelChangeLeavesTheLevelAsItWas() = withBaseline {
+        for (fault in listOf(IllegalStateException("injected"), InterruptedException("injected"))) {
+            val before = secure("contrast_level")
+            val thrown = try { setContrast("1.0") { throw fault }; null } catch (t: Throwable) { t }
+            assertTrue("setContrast throws the close's ${fault.javaClass.simpleName}: $thrown", thrown === fault)
+            assertEquals("the level as it was after a failed close", before, secure("contrast_level"))
+            assertTrue("no interrupt left set", !Thread.interrupted())
+        }
     }
 
     /**
