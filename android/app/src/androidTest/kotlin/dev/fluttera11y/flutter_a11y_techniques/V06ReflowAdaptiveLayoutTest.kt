@@ -209,7 +209,8 @@ private fun v06Surface(failure: Throwable?, cleanup: List<Throwable>) {
     if (cleanup.isEmpty()) return
     when (failure) {
         null -> throw cleanup.first().also { e -> cleanup.drop(1).forEach(e::addSuppressed) }
-        is org.junit.internal.AssumptionViolatedException ->
+        // Both named for the reader; the first is a subclass of the second, so either alone matches the same.
+        is org.junit.AssumptionViolatedException, is org.junit.internal.AssumptionViolatedException ->
             throw AssertionError("the clean-up failed after an assumption skipped the test (${failure.message}): ${cleanup.first().message}", cleanup.first())
                 .also { e -> e.addSuppressed(failure); cleanup.drop(1).forEach(e::addSuppressed) }
         else -> cleanup.forEach(failure::addSuppressed)

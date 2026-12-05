@@ -1,0 +1,160 @@
+// V03 probe on the web (throwaway; kept as
+// docs/evidence/probes/v03/probe_web.spec.js.txt, run with
+// probe_web.config.js.txt against `flutter build web -t lib/probe.dart -o
+// build/web_probe`), in Playwright's Chromium and WebKit, 400 by 600 at a
+// scale factor of 3 (round 1 was at 1, where the anti-aliased letters left
+// few pixels of one colour).
+//
+// For every fixture of lib/probe.dart: a screenshot with the page opened
+// under `prefers-color-scheme: light`, one opened under `dark`, and a live
+// change: opened light, the media feature turned dark while the app runs,
+// and back to light, each step's fixture line read from the semantics tree
+// (it names the brightness the app was told). Then the page itself: the
+// `color-scheme` and background the browser computes for the document and
+// the body, the meta tags, and the colour of the page before Flutter's first
+// frame, in each scheme. Then Chromium's accessibility tree for the icon
+// fixtures, light and dark. Writes PNGs to V03_OUT for analyse.py.
+import { test } from '@playwright/test';
+
+const out = process.env.V03_OUT;
+const ids = (process.env.V03_IDS ?? '').split(' ').filter(Boolean);
+const live = new Set((process.env.V03_LIVE ?? '').split(' ').filter(Boolean));
+
+test.describe.configure({ retries: 0 });
+test.use({ viewport: { width: 400, height: 600 }, deviceScaleFactor: 3 });
+
+async function open(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/f/${id}`);
+  await page.locator('flt-semantics').first().waitFor({ state: 'attached', timeout: 20000 });
+  await page.waitForTimeout(1500);
+}
+
+async function line(page) {
+  return (await page.locator('flt-semantics', { hasText: /^V03 / }).first().textContent())?.trim();
+}
+
+test('screenshots', async ({ page, browserName }) => {
+  test.setTimeout(1_800_000);
+  for (const id of ids) {
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await open(page, id);
+      await page.mouse.move(399, 599);
+      await page.screenshot({ path: `${out}/web${browserName}-${scheme}-${id}-rest.png` });
+      console.log(`V03PROBE web ${browserName} ${scheme} ${id}: ${await line(page)}`);
+    }
+    if (!live.has(id)) continue;
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, id);
+    await page.mouse.move(399, 599);
+    await page.screenshot({ path: `${out}/web${browserName}-live-${id}-before.png` });
+    console.log(`V03PROBE web ${browserName} live ${id} before: ${await line(page)}`);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/web${browserName}-live-${id}-dark.png` });
+    console.log(`V03PROBE web ${browserName} live ${id} after dark: ${await line(page)}`);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/web${browserName}-live-${id}-back.png` });
+    console.log(`V03PROBE web ${browserName} live ${id} back to light: ${await line(page)}`);
+  }
+});
+
+test('the page itself', async ({ page, browserName }) => {
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    // Before Flutter's first frame: the document as the browser draws it
+    // with nothing of the app's yet.
+    await page.goto('about:blank');
+    await page.route('**/flutter_bootstrap.js', (route) => route.fulfill({ body: '', contentType: 'text/javascript' }));
+    await page.goto('/#/f/p0');
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/web${browserName}-${scheme}-nobootstrap-rest.png` });
+    const before = await page.evaluate(() => {
+      const px = (el) => {
+        const s = getComputedStyle(el);
+        return { colorScheme: s.colorScheme, background: s.backgroundColor, color: s.color };
+      };
+      return {
+        matches: matchMedia('(prefers-color-scheme: dark)').matches,
+        html: px(document.documentElement),
+        body: px(document.body),
+        metas: [...document.querySelectorAll('meta')].map((m) => `${m.name || m.httpEquiv || m.getAttribute('charset')}=${m.content}`),
+      };
+    });
+    console.log(`V03PROBE web ${browserName} ${scheme} before the app (bootstrap withheld): ${JSON.stringify(before)}`);
+    await page.unroute('**/flutter_bootstrap.js');
+    // With the app running.
+    await open(page, 'p0');
+    const after = await page.evaluate(() => {
+      const px = (el) => {
+        const s = getComputedStyle(el);
+        return { colorScheme: s.colorScheme, background: s.backgroundColor };
+      };
+      const host = document.querySelector('flutter-view') ?? document.querySelector('flt-glass-pane');
+      return {
+        matches: matchMedia('(prefers-color-scheme: dark)').matches,
+        html: px(document.documentElement),
+        body: px(document.body),
+        host: host ? { tag: host.tagName, ...px(host) } : null,
+        metas: [...document.querySelectorAll('meta')].map((m) => `${m.name || m.httpEquiv || m.getAttribute('charset')}=${m.content}`),
+      };
+    });
+    console.log(`V03PROBE web ${browserName} ${scheme} with the app: ${JSON.stringify(after)}`);
+  }
+});
+
+// Round 3: how long the page is white before the app's first frame in dark
+// mode. From the navigation's commit, a screenshot of the page's middle
+// pixel every 50 ms or so, until it is the app's dark page colour.
+test('the page\'s colour from the load to the first frame, dark', async ({ page, browserName }) => {
+  test.skip(process.env.V03_ROUND !== '3', 'round 3 only');
+  const { default: zlib } = await import('node:zlib');
+  const centre = (buffer) => {
+    // A 1 by 1 clip at the page's middle, decoded by hand: PNG, one pixel.
+    let pos = 8, idat = [], ch = 4;
+    while (pos < buffer.length) {
+      const n = buffer.readUInt32BE(pos);
+      const type = buffer.toString('ascii', pos + 4, pos + 8);
+      const body = buffer.subarray(pos + 8, pos + 8 + n);
+      pos += 12 + n;
+      if (type === 'IHDR') ch = { 2: 3, 6: 4 }[body[9]];
+      if (type === 'IDAT') idat.push(body);
+    }
+    const raw = zlib.inflateSync(Buffer.concat(idat));
+    return '#' + [raw[1], raw[2], raw[3]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  };
+  for (let run = 1; run <= 3; run++) {
+    await page.goto('about:blank');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const t0 = Date.now();
+    await page.goto('/#/f/p0', { waitUntil: 'commit' });
+    const seen = [];
+    let colour = '';
+    while (Date.now() - t0 < 15000) {
+      colour = centre(await page.screenshot({ clip: { x: 200, y: 500, width: 1, height: 1 }, scale: 'css' }));
+      seen.push(`${Date.now() - t0}ms ${colour}`);
+      if (colour === '#121318') break;
+      await page.waitForTimeout(50);
+    }
+    console.log(`V03PROBE web ${browserName} dark load ${run}: ${seen.join(', ')}`);
+  }
+});
+
+test('accessibility tree of the icon and panel fixtures', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the tree is read over the DevTools protocol');
+  const cdp = await page.context().newCDPSession(page);
+  for (const id of ['b1', 'b2', 'b3', 'b4', 'c1', 'c3', 'n1', 'n3']) {
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await open(page, id);
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const shown = nodes
+        .filter((n) => !n.ignored && n.role?.value !== 'generic' && n.role?.value !== 'none')
+        .map((n) => `${n.role?.value}:${JSON.stringify(n.name?.value ?? '')}`)
+        .filter((s) => !s.startsWith('RootWebArea') && !s.startsWith('StaticText') && !s.startsWith('InlineTextBox'));
+      console.log(`V03PROBE web tree ${scheme} ${id}: ${shown.join(' | ')}`);
+    }
+  }
+});

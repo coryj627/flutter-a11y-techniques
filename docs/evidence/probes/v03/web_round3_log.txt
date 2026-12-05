@@ -1,0 +1,7 @@
+V03PROBE web chromium dark load 1: 45ms #FFFFFF, 143ms #FFFFFF, 227ms #FFFFFF, 310ms #FFFFFF, 471ms #FFFFFF, 593ms #121318
+V03PROBE web chromium dark load 2: 26ms #FFFFFF, 191ms #121318
+V03PROBE web chromium dark load 3: 24ms #FFFFFF, 174ms #121318
+V03PROBE web webkit dark load 1: 217ms #FFFFFF, 284ms #FFFFFF, 398ms #FFFFFF, 513ms #121318
+V03PROBE web webkit dark load 2: 6ms #FFFFFF, 95ms #FFFFFF, 208ms #121318
+V03PROBE web webkit dark load 3: 5ms #FFFFFF, 100ms #FFFFFF, 202ms #121318
+  2 passed (3.3s)
