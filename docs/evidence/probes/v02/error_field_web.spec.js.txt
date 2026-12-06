@@ -1,0 +1,72 @@
+// V02 probe, round 2 (throwaway; kept as
+// docs/evidence/probes/v02/error_field_web.spec.js.txt, run with
+// error_field_web.config.js.txt against build/web): after the first web
+// VoiceOver recording read the field in error as "Email Required Not valid
+// Not valid edit text", every attribute of each field's input and of the
+// semantics nodes round it, at rest and with DOM focus on the field, in
+// Chromium and WebKit; and Chromium's accessibility node for the input
+// with its name, description and every property, to see where each
+// "Not valid" comes from.
+import { test } from '@playwright/test';
+
+const SLUGS = ['good-material', 'good-cupertino', 'bad-hovered-error'];
+
+test.describe.configure({ retries: 0 });
+
+async function dump(page, slug) {
+  return page.evaluate((id) => {
+    const node = document.querySelector(`[flt-semantics-identifier="${id}"]`);
+    const all = (e) => [...e.attributes].map((a) => `${a.name}=${JSON.stringify(a.value)}`).join(' ');
+    const lines = [];
+    for (let e = node; e && e.tagName !== 'BODY'; e = e.parentElement) {
+      if (e.tagName === 'FLT-SEMANTICS-HOST') break;
+      lines.unshift(`${e === node ? 'node' : 'ancestor'} ${e.tagName.toLowerCase()} ${all(e)}`);
+    }
+    for (const e of node.querySelectorAll('*')) {
+      const own = [...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('');
+      lines.push(`  inside ${e.tagName.toLowerCase()} ${all(e)}${own ? ` text=${JSON.stringify(own)}` : ''}${e.value !== undefined && e.tagName === 'INPUT' ? ` value=${JSON.stringify(e.value)}` : ''}`);
+    }
+    // Every element anywhere whose id an aria- reference on the input names.
+    const input = node.querySelector('input, textarea');
+    for (const a of ['aria-describedby', 'aria-errormessage', 'aria-labelledby', 'aria-details']) {
+      for (const ref of (input?.getAttribute(a) ?? '').split(/\s+/).filter(Boolean)) {
+        const t = document.getElementById(ref);
+        lines.push(`  ${a} -> #${ref}: ${t ? `${t.tagName.toLowerCase()} ${all(t)} text=${JSON.stringify(t.textContent)}` : 'missing'}`);
+      }
+    }
+    // Any other element whose text says "Not valid".
+    for (const e of document.querySelectorAll('flt-semantics, span, div, p, label')) {
+      if (e.children.length === 0 && /Not valid/.test(e.textContent) && !node.contains(e)) {
+        lines.push(`  elsewhere ${e.tagName.toLowerCase()} ${all(e)} text=${JSON.stringify(e.textContent)}`);
+      }
+    }
+    return lines.join('\n    ');
+  }, `v02-${slug}-email`);
+}
+
+async function axNode(page, slug) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Accessibility.enable');
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const lines = nodes.filter((n) => !n.ignored && ['textbox', 'TextField'].includes(n.role?.value))
+    .map((n) => `${n.role?.value} name=${JSON.stringify(n.name?.value)} (${(n.name?.sources ?? []).filter((s) => s.value).map((s) => `${s.type}${s.attribute ? `:${s.attribute}` : ''}=${JSON.stringify(s.value?.value)}${s.superseded ? ' superseded' : ''}`).join('; ')})`
+      + ` description=${JSON.stringify(n.description?.value ?? null)} value=${JSON.stringify(n.value?.value ?? null)}`
+      + ` properties: ${(n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(', ')}`);
+  await cdp.detach();
+  return lines.join('\n    ');
+}
+
+test('every attribute of each field, at rest and focused', async ({ page }, info) => {
+  for (const slug of SLUGS) {
+    await page.goto('about:blank');
+    await page.goto(`/#/t/V02/${slug}`);
+    await page.getByRole('heading', { name: 'Example', exact: true, level: 2 }).waitFor();
+    await page.waitForTimeout(800);
+    console.log(`V02ERROR ${info.project.name} ${slug} at rest:\n    ${await dump(page, slug)}`);
+    if (info.project.name === 'chromium') console.log(`V02AX ${slug} at rest:\n    ${await axNode(page, slug)}`);
+    await page.locator(`[flt-semantics-identifier="v02-${slug}-email"]`).click();
+    await page.waitForTimeout(800);
+    console.log(`V02ERROR ${info.project.name} ${slug} focused:\n    ${await dump(page, slug)}`);
+    if (info.project.name === 'chromium') console.log(`V02AX ${slug} focused:\n    ${await axNode(page, slug)}`);
+  }
+});

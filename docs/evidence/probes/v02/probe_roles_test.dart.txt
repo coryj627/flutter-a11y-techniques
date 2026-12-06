@@ -1,0 +1,50 @@
+// V02 probe (throwaway; kept as docs/evidence/probes/v02/probe_roles_test.dart.txt):
+// the error roles of ColorScheme.fromSeed(indigo) at each contrast level,
+// light and dark, and their ratios against the scheme's surface.
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+double _l(Color c) {
+  double lin(double s) =>
+      s <= 0.04045 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4) * 1.0;
+  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+}
+
+double _ratio(Color a, Color b) {
+  final x = _l(a), y = _l(b);
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+}
+
+String _hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
+void main() {
+  test('error roles by contrast level', () {
+    for (final b in Brightness.values) {
+      for (final level in [0.0, 0.5, 1.0]) {
+        final s = ColorScheme.fromSeed(
+          seedColor: Colors.indigo,
+          brightness: b,
+          contrastLevel: level,
+        );
+        for (final (name, c) in [
+          ('error', s.error),
+          ('onErrorContainer', s.onErrorContainer),
+          ('errorContainer', s.errorContainer),
+          ('onSurface', s.onSurface),
+          ('onSurfaceVariant', s.onSurfaceVariant),
+          ('primary', s.primary),
+          ('outline', s.outline),
+        ]) {
+          // ignore: avoid_print
+          print(
+            'V02LEVEL ${b.name} $level $name ${_hex(c)} '
+            '${_ratio(c, s.surface).toStringAsFixed(2)}:1 on surface ${_hex(s.surface)}',
+          );
+        }
+      }
+    }
+  });
+}
