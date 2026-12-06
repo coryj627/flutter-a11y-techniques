@@ -103,12 +103,14 @@ example is added without a decision.
 | [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
+| [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
 | [V05 Text scaling](#v05-text-scaling) | 3 | 0 | 0 | 3 |
+| [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
 | [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 159 | 51 | 13 | 95 |
+| All | 168 | 51 | 13 | 104 |
 
 ## C01 Button
 
@@ -560,6 +562,20 @@ defaults, or with its own documented colour parameters; nothing is built.
 | `good-caption` | Nothing: `GridTileBar(backgroundColor:)` | `GridTile`, `GridTileBar` | A caption with no background ([FL-512](flutter-limitations.md#fl-512)) | R1, R5: iOS SwiftUI: Contrast, F83, Understanding 1.4.11 | not custom |
 | `good-selection` | Nothing: `RadioListTile` in a `RadioGroup`, under a `Theme` with `splashFactory: NoSplash.splashFactory` | `RadioListTile` | Text under 4.5:1 while a mouse button is held on the web ([FL-515](flutter-limitations.md#fl-515)), filled with the theme's own parameter | R6, R7: Understanding 1.4.1, Understanding 1.4.3 | not custom |
 
+## V03 Dark and light themes
+
+Nothing flagged. Each example's colours come from the theme through the
+framework's documented parameters, or are resolved with the documented
+method; nothing is built, and the widgets keep their own role and
+behaviour.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: two `Text`s, one at the text theme's default and one in `ColorScheme.onSurfaceVariant`, under the app's `MaterialApp(theme:, darkTheme:)` | `Text`, `MaterialApp.darkTheme` | none | R1, R2, R3: Android View Dark Theme, Android Compose Dark and Light Themes, iOS Dark Mode | not custom |
+| `good-cupertino` | Nothing: a `CupertinoListTile`, and a `Text` in `CupertinoColors.label.resolveFrom(context)` | `CupertinoListTile`, `CupertinoDynamicColor.resolveFrom` | none | R1, R2, R4: iOS Dark Mode | not custom |
+| `good-tinted-image` | Nothing: `Image.memory(color:, colorBlendMode: BlendMode.srcIn)` with the scheme's `onSurface` | `Image.color` | none | R2, R5: iOS Dark Mode, Understanding 1.4.11 | not custom |
+| `good-section-theme` | Nothing: a `Theme` whose `ThemeData` takes its `brightness` from `Theme.brightnessOf(context)` | `Theme`, `ThemeData.brightness` | A section's theme of another brightness does not reach its Cupertino widgets ([FL-530](flutter-limitations.md#fl-530)), avoided by keeping the app's brightness | R1, R2, R6: Android View Dark Theme, Flutter's `Theme` documentation | not custom |
+
 ## V05 Text scaling
 
 Nothing flagged. Each good example is a framework widget at its defaults,
@@ -575,6 +591,23 @@ probe and is not built as an example; built, it would be custom.
 | `good-material` | Nothing: `Text` at the theme's styles and a `FilledButton`, in a `Column`, at their defaults | `Text`, `FilledButton` | none | R1, R2, R3: iOS Dynamic Type, Android View Text Resizing and Reflow, Understanding 1.4.4 | not custom |
 | `good-cupertino` | Nothing built: a `CupertinoListTile` whose title and subtitle are `Text`s with their own `maxLines` | `CupertinoListTile` | The tile cuts its title and subtitle to one line by default ([FL-551](flutter-limitations.md#fl-551)); `Text.maxLines` raises the limit | R1, R3: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
 | `good-rich` | Nothing: `Text.rich` with a span of its own size | `Text.rich` | none | R1, R4: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
+
+## V06 Reflow and adaptive layout
+
+Nothing flagged. Each good example lays out through a framework widget that
+takes the width it is given, through its documented parameters, and builds
+no role, state, focus, keys, or announcement. The tags of `good-wrap` are
+text in an outlined `DecoratedBox`, not Material's `Chip`, which is a
+checkbox on the web ([FL-561](flutter-limitations.md#fl-561)): a drawn
+border, not a control.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-wrap` | Nothing: the tags in a `Wrap(spacing:, runSpacing:)` | `Wrap` | none | R1, R2: Understanding 1.4.10, iOS: Responsive Layouts | not custom |
+| `good-expanded` | Nothing: the line in `Expanded` beside the icon in a `Row` | `Row`, `Expanded` | none | R1, R4: Understanding 1.4.10, iOS: Responsive Layouts, Android View: Text Resizing and Reflow | not custom |
+| `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)` | `DataTable`, `SingleChildScrollView` | none | R1, R2: Understanding 1.4.10 (its exception for data tables) | not custom |
+| `good-navigation-by-width` | Nothing: a `LayoutBuilder` chooses a `NavigationBar` below 600 logical pixels and a `NavigationRail` from 600 | `LayoutBuilder`, `NavigationBar`, `NavigationRail` | none | R1, R3: Android Compose: Adaptive Layouts, Flutter docs: Adaptive and responsive design | not custom |
+| `good-text-spacing` | Nothing: a `Text` with no fixed height | `Text` | none | R5, R6: Understanding 1.4.12, Android View: Text Resizing and Reflow | not custom |
 
 ## V09 Reduced motion and animation control
 

@@ -1,0 +1,93 @@
+// V06 probe on the web (throwaway; kept as
+// docs/evidence/probes/v06/probe_web.spec.js.txt, run with
+// probe_web.config.js.txt against `flutter build web -t lib/probe.dart -o
+// build/web_probe`), in Playwright's Chromium and WebKit.
+//
+// For every fixture of lib/probe.dart, in four ways: 320 by 640 CSS pixels
+// at a scale factor of 2 ("narrow"); 320 by 256 at 4 ("zoom400": what a
+// 1280 by 1024 window at 400% gives a page, a CSS viewport of 320 by 256
+// and a device pixel ratio of 4; Playwright sets the viewport and the
+// scale factor, it does not drive the browser's own zoom); 1280 by 800 at
+// 1 ("wide"); and narrow with WCAG 1.4.12's text spacing as a style sheet
+// in the page, added before the app's script runs ("spacing-load") and
+// added while the app runs ("spacing-live"). Logs the probe's own line
+// (the app's render tree), the document's scroll width against its client
+// width, and every text-bearing semantics element whose right edge is past
+// the viewport's. Screenshots go to V06_OUT.
+import { test } from '@playwright/test';
+
+const out = process.env.V06_OUT;
+const ids = (process.env.V06_IDS ?? '').split(' ').filter(Boolean);
+
+// The text spacing of WCAG 1.4.12, as the usual bookmarklet sets it.
+const SPACING =
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; ' +
+  'word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+
+test.describe.configure({ retries: 0 });
+
+const WAYS = [
+  { name: 'narrow', viewport: { width: 320, height: 640 }, dsf: 2 },
+  { name: 'zoom400', viewport: { width: 320, height: 256 }, dsf: 4 },
+  { name: 'wide', viewport: { width: 1280, height: 800 }, dsf: 1 },
+  { name: 'spacing-load', viewport: { width: 320, height: 640 }, dsf: 2, spacing: 'load' },
+  { name: 'spacing-live', viewport: { width: 320, height: 640 }, dsf: 2, spacing: 'live' },
+];
+
+for (const way of WAYS) {
+  test.describe(way.name, () => {
+    test.use({ viewport: way.viewport, deviceScaleFactor: way.dsf });
+    test(`fixtures ${way.name}`, async ({ page, browserName }) => {
+      test.setTimeout(1_800_000);
+      let lines = [];
+      page.on('console', (m) => {
+        const t = m.text();
+        if (t.startsWith('V06PROBE ')) lines.push(t);
+      });
+      if (way.spacing === 'load') {
+        await page.addInitScript((css) => {
+          document.addEventListener('DOMContentLoaded', () => {
+            const s = document.createElement('style');
+            s.id = 'v06-spacing';
+            s.textContent = css;
+            document.head.append(s);
+          });
+        }, SPACING);
+      }
+      for (const id of ids) {
+        lines = [];
+        await page.goto('about:blank');
+        await page.goto(`/#/f/${id}`);
+        await page.locator('flt-semantics').first().waitFor({ state: 'attached', timeout: 20000 });
+        await page.waitForTimeout(2500);
+        if (way.spacing === 'live') {
+          await page.addStyleTag({ content: SPACING });
+          await page.waitForTimeout(2500);
+        }
+        const doc = await page.evaluate(() => {
+          const d = document.documentElement;
+          const vw = window.innerWidth;
+          const past = [];
+          for (const el of document.querySelectorAll('flt-semantics')) {
+            const text = (el.getAttribute('aria-label') || el.textContent || '').trim();
+            if (!text || el.children.length > 0 && !el.getAttribute('aria-label')) continue;
+            const r = el.getBoundingClientRect();
+            if (r.right > vw + 0.5) past.push(`${text.slice(0, 20)}@${Math.round(r.left)}-${Math.round(r.right)}`);
+          }
+          return {
+            innerWidth: vw,
+            dpr: window.devicePixelRatio,
+            scrollWidth: d.scrollWidth,
+            clientWidth: d.clientWidth,
+            bodyScrollWidth: document.body.scrollWidth,
+            semanticsPastRight: past,
+          };
+        });
+        await page.screenshot({ path: `${out}/web-${browserName}-${way.name}-${id}.png` });
+        const last = lines.at(-1) ?? 'V06PROBE none';
+        console.log(`[${browserName} ${way.name}] ${last}`);
+        console.log(`V06DOC ${browserName} ${way.name} ${id} ${JSON.stringify(doc)}`);
+      }
+    });
+  });
+}

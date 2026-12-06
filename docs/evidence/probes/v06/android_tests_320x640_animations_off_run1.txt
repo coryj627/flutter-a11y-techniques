@@ -1,0 +1,70 @@
+# V06 Android tests, 320x640_animations_off, 2026-12-04 07:36: gradle exit 1
+dev.fluttera11y.flutter_a11y_techniques.V06ReflowAdaptiveLayoutTest > goodExpandedTheLineWrapsOnTheScreen[Pixel_10a(AVD) - 17] [31mFAILED [0m
+dev.fluttera11y.flutter_a11y_techniques.V06ReflowAdaptiveLayoutTest > goodWrapEveryTagOnTheScreenInMoreThanOneRow[Pixel_10a(AVD) - 17] [31mFAILED [0m
+Execute dev.fluttera11y.flutter_a11y_techniques.V06ReflowAdaptiveLayoutTest.goodExpandedTheLineWrapsOnTheScreen: FAILED
+Execute dev.fluttera11y.flutter_a11y_techniques.V06ReflowAdaptiveLayoutTest.goodWrapEveryTagOnTheScreenInMoreThanOneRow: FAILED
+> Task :app:connectedDebugAndroidTest FAILED
+BUILD FAILED in 55s
+## badExtendedRailThePageIsSqueezedIntoAStrip
+android screen before: size override 320x640, density override 160, 320x640
+android bad-extended-rail rail Rect(16, 312 - 272, 444), page Rect(284, 304 - 304, 544)
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## badFixedWidthTheLineIsCutOffAtTheEdge
+android screen before: size override 320x640, density override 160, 320x640
+android bad-fixed-width line Rect(52, 304 - 320, 324) on a screen 320 wide
+android bad-fixed-width: screenshot 320x640; ink at the right edge over Rect(52, 304 - 320, 324): 40 pixels unlike the page #FBF8FF; edge colours #E4EEC4 x18, #A7D326 x18, #D4DDB4 x1, #A5D124 x1
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## badScrollRowTheTagsScrollSideways
+android screen before: size override 320x640, density override 160, 320x640
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## everyExampleHasItsNodes
+android screen before: size override 320x640, density override 160, 320x640
+android good-wrap tag-1: android.view.View "Vegan" Rect(16, 248 - 80, 280)
+android good-wrap tag-2: android.view.View "No nuts" Rect(88, 248 - 163, 280)
+android good-wrap tag-3: android.view.View "Organic" Rect(171, 248 - 245, 280)
+android good-wrap tag-4: android.view.View "Low salt" Rect(16, 288 - 94, 320)
+android good-wrap tag-5: android.view.View "Low fat" Rect(102, 288 - 175, 320)
+android bad-scroll-row tag-1: android.view.View "Vegan" Rect(16, 304 - 80, 336)
+android bad-scroll-row tag-2: android.view.View "No nuts" Rect(88, 304 - 163, 336)
+android bad-scroll-row tag-3: android.view.View "Organic" Rect(171, 304 - 245, 336)
+android bad-scroll-row tag-4: android.view.View "Low salt" Rect(253, 304 - 304, 336)
+android bad-scroll-row tag-5: android.view.View "Low fat" Rect(232, 304 - 304, 336)
+android good-expanded line: android.view.View "Your order ships on Monday and arrives in three days." Rect(52, 248 - 304, 288)
+android bad-fixed-width line: android.view.View "Your order ships on Monday and arrives in three days." Rect(52, 304 - 320, 324)
+android good-scrolling-table h1: android.view.View "Item" Rect(40, 266 - 69, 286)
+android good-scrolling-table h2: android.view.View "Qty" Rect(140, 266 - 162, 286)
+android good-scrolling-table h3: android.view.View "Price" Rect(218, 266 - 251, 286)
+android good-scrolling-table h4: android.view.View "Total" Rect(248, 266 - 280, 286)
+android good-scrolling-table r1c1: android.view.View "Apples" Rect(16, 318 - 26, 338)
+android good-scrolling-table r1c2: android.view.View "3" Rect(95, 318 - 103, 338)
+android good-scrolling-table r1c3: android.view.View "0.50" Rect(164, 318 - 192, 338)
+android good-scrolling-table r1c4: android.view.View "1.50" Rect(252, 318 - 280, 338)
+android good-scrolling-table r2c1: android.view.View "Pears" Rect(16, 366 - 19, 386)
+android good-scrolling-table r2c2: android.view.View "2" Rect(95, 366 - 103, 386)
+android good-scrolling-table r2c3: android.view.View "0.75" Rect(164, 366 - 192, 386)
+android good-scrolling-table r2c4: android.view.View "1.50" Rect(252, 366 - 280, 386)
+android good-navigation-by-width page: android.view.View "Home: your recent orders and the items you saved." Rect(16, 248 - 304, 288)
+android bad-extended-rail page: android.view.View "Home: your recent orders and the items you saved." Rect(284, 304 - 304, 544)
+android good-text-spacing paragraph: android.view.View "Delivery is free on orders over 20 pounds. Orders placed by noon ship today." Rect(16, 248 - 304, 288)
+android bad-fixed-height paragraph: android.view.View "Delivery is free on orders over 20 pounds. Orders placed by noon ship today." Rect(16, 304 - 304, 345)
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## goodExpandedTheLineWrapsOnTheScreen
+android screen before: size override 320x640, density override 160, 320x640
+android good-expanded: screenshot 320x640; ink at the right edge over Rect(52, 248 - 304, 288): 80 pixels unlike the page #FBF8FF; edge colours #E4EEC4 x40, #A7D326 x40
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## goodNavigationByWidthABarUnderThePageAndEachDestinationSelectsItsPage
+android screen before: size override 320x640, density override 160, 320x640
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## goodScrollingTableOnlyTheTableScrollsSideways
+android screen before: size override 320x640, density override 160, 320x640
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## goodWrapEveryTagOnTheScreenInMoreThanOneRow
+android screen before: size override 320x640, density override 160, 320x640
+android good-wrap: screenshot 320x640; ink at the right edge over Rect(0, 248 - 320, 320): 144 pixels unlike the page #FBF8FF; edge colours #E4EEC4 x72, #A7D326 x72
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)
+## talkBackWalk
+## theEdgeMeasureFindsInkAtTheEdgeAndRefusesABandOutsideTheScreenshot
+## theTextSpacingParagraphsAreWholeAtThePlatformsSpacing
+android screen before: size override 320x640, density override 160, 320x640
+android good-text-spacing Rect(16, 248 - 304, 288), bad-fixed-height Rect(16, 304 - 304, 345)
+android screen put back: size override 320x640, density override 160 (were 320x640, 160)

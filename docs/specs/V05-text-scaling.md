@@ -792,7 +792,13 @@ digit. **The widget tests**: each
   not on the Android emulator at 2.0 or in the browsers at 32 px at the
   widths measured; and the text spacing overrides (V12's spec, section 7),
   which 1.4.12 asks for. V05 measured text size at the widths named, and
-  claims nothing about a 320 CSS pixel reflow.
+  claims nothing about a 320 CSS pixel reflow. V06 is built: its good
+  examples pass the 200% text test at 320 by 640 (its spec, section 6),
+  and the text spacing gaps are its
+  [FL-560](../flutter-limitations.md#fl-560) (space after paragraphs) and
+  [FL-562](../flutter-limitations.md#fl-562) (letter and word spacing on
+  the web). FL-562 is the user's spacing; the letter spacing in section 6
+  here is a style's own, which the text scale leaves alone.
 - **Wave 8, navigation**: the bars of FL-550 (`AppBar`, `NavigationBar`,
   `BottomNavigationBar`, `TabBar`, `CupertinoNavigationBar`,
   `CupertinoTabBar`), each its technique's. In the probe a
