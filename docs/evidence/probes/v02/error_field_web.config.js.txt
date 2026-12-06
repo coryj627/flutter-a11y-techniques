@@ -1,0 +1,20 @@
+// Throwaway: runs probe_v02_error.spec.js against build/web. Kept as
+// docs/evidence/probes/v02/error_field_web.config.js.txt.
+import { defineConfig, devices } from '@playwright/test';
+import { webServer } from './support/ports.js';
+
+const port = Number(process.env.V02_PROBE_PORT ?? 29944);
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: /probe_v02_error\.spec\.js$/,
+  reporter: 'list',
+  timeout: 600_000,
+  workers: 1,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
+  webServer: webServer('build/web', port),
+});

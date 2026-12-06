@@ -1,0 +1,4 @@
+V06CHIP chromium elements with a role: ["group \"V06 w1Example\" aria-checked=null","checkbox \"Vegan\" aria-checked=false","checkbox \"Gluten free\" aria-checked=false","checkbox \"Nut free\" aria-checked=false","checkbox \"Organic\" aria-checked=false","checkbox \"Low sugar\" aria-checked=false"]
+V06CHIP chromium accessibility tree checkboxes: ["checkbox \"Vegan\" checked=false","checkbox \"Gluten free\" checked=false","checkbox \"Nut free\" checked=false","checkbox \"Organic\" checked=false","checkbox \"Low sugar\" checked=false"]
+V06CHIP webkit elements with a role: ["group \"V06 w1Example\" aria-checked=null","checkbox \"Vegan\" aria-checked=false","checkbox \"Gluten free\" aria-checked=false","checkbox \"Nut free\" aria-checked=false","checkbox \"Organic\" aria-checked=false","checkbox \"Low sugar\" aria-checked=false"]
+  2 passed (8.2s)

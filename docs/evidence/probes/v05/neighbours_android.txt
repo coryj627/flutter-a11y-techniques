@@ -1,0 +1,187 @@
+V05 Android: each example part captured at the target font scale (2.0) and at its neighbours.
+
+Source: V05TextScalingTest (android_runs.sh.txt under tool/with_devices.py), on the
+emulator's own screen (1080x2424 at 2.625) and at 320x640 at 1.0 with the animation
+scales 0; the device's size, density and scales read first, put back and read back in
+the same locked command ("restored: same as before" both times).
+
+Run 1 and 2: the calibration run (17:35 and 17:39), from which ANDROID_BANDS was set.
+Its bad-clamped test ran out of memory at the emulator's own size (each capture then
+held its whole screenshot); each capture now keeps its text's box alone.
+Run 3 and 4: the final run (17:46 and 17:49), every test passed (15 of 15, 1 skipped,
+talkBackWalk, which tool/talkback.py runs) on both screens: every neighbouring-scale
+control and every line-removal and half-clip control in the same run.
+
+The calibration at the end is over all four runs; ANDROID_BANDS keeps runs 1 and 2's
+bands (bad-clamped's differ from it by at most 0.015 at an edge), and the spec, section 6,
+"Each part's band", gives each committed band's margin over all four runs.
+
+Scale of a part = the part's ink widths added up, over the same at 1.0. Neighbours:
+1.8 for the good examples (Android has no step above 2.0); bad-clamped's own capture at
+1.15 and good-material's at 1.5 for the clamp at 1.3; good-rich's at 1.15 for bad-fitted.
+Raw lines: "runs" are each line's ink height in px and "widths" each line's ink width
+in px, top to bottom, at each font scale.
+
+== Run 1 (android_cal1_native.txt): scales and bands ==
+android scale bad-fitted arrival: 1.0685714285714285 at 2.0, 1.1028571428571428 at 1.15 (another example); the platform's 1.75 for 16 sp; band at 2.0 (0.0, 1.11)
+android scale good-cupertino title: 1.7406143344709897 at 2.0, 1.6006825938566553 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.64, 1.76)
+android scale good-cupertino subtitle: 2.0416666666666665 at 2.0, 1.8645833333333333 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.9, 2.1)
+android scale good-material title: 1.7375415282392026 at 2.0, 1.611295681063123 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.68, 1.8)
+android scale good-material detail: 1.7825396825396826 at 2.0, 1.6777777777777778 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-material count: 1.8255813953488371 at 2.0, 1.7151162790697674 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-material button: 1.8415841584158417 at 2.0, 1.7326732673267327 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-rich Arrives: 1.8275862068965518 at 2.0, 1.7155172413793103 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-rich Tuesday: 1.5765765765765767 at 2.0, 1.436936936936937 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.5, 1.66)
+
+== Run 1 (android_cal1_native.txt): raw captures, per part and size ==
+android bad-clamped title: runs [32], widths [301] at 1.0; runs [36], widths [340] at 1.15; runs [43], widths [390] at 2.0
+android bad-clamped detail: runs [36], widths [630] at 1.0; runs [42], widths [733] at 1.15; runs [48], widths [811] at 2.0
+android bad-clamped button: runs [126], widths [331] at 1.0; runs [126], widths [355] at 1.15; runs [126], widths [373] at 2.0
+android bad-clamped count: runs [28], widths [172] at 1.0; runs [32], widths [201] at 1.15; runs [36], widths [222] at 2.0
+android bad-fitted arrival: runs [56], widths [350] at 1.0; runs [57], widths [374] at 2.0
+android good-rich arrival: runs [56], widths [350] at 1.0; runs [59], widths [386] at 1.15
+android good-material detail: runs [36], widths [630] at 1.0; runs [68, 53], widths [783, 340] at 2.0
+android bad-fixed-height detail: runs [36], widths [630] at 1.0; runs [35], widths [783] at 2.0
+android good-material detail: runs [36], widths [630] at 1.0; runs [68, 53], widths [783, 340] at 2.0
+android bad-one-line detail: runs [36], widths [630] at 1.0; runs [68], widths [982] at 2.0
+android good-cupertino tile: runs [34, 30], widths [293, 480] at 1.0; runs [58, 62, 48], widths [510, 681, 299] at 2.0
+android bad-tile tile: runs [34, 30], widths [293, 480] at 1.0; runs [58, 62], widths [510, 890] at 2.0
+android good-cupertino tile: runs [34, 30], widths [293, 480] at 1.0; runs [54, 57], widths [469, 895] at 1.8; runs [58, 62, 48], widths [510, 681, 299] at 2.0
+android good-material title: runs [32], widths [301] at 1.0; runs [53], widths [485] at 1.8; runs [57], widths [523] at 2.0
+android good-material detail: runs [36], widths [630] at 1.0; runs [63, 48], widths [977, 80] at 1.8; runs [68, 53], widths [783, 340] at 2.0
+android good-material button: runs [126], widths [331] at 1.0; runs [126], widths [434] at 1.8; runs [126], widths [450] at 2.0
+android good-material count: runs [28], widths [172] at 1.0; runs [50], widths [295] at 1.8; runs [53], widths [314] at 2.0
+android good-rich arrival: runs [56], widths [350] at 1.0; runs [81], widths [539] at 1.8; runs [90], widths [585] at 2.0
+
+== Run 2 (android_cal1_320.txt): scales and bands ==
+android scale bad-clamped title: 1.2956521739130435 at 2.0, 1.1304347826086956 at 1.15, 1.434782608695652 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.22, 1.37)
+android scale bad-clamped detail: 1.2583333333333333 at 2.0, 1.1666666666666667 at 1.15, 1.5125 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.22, 1.37)
+android scale bad-clamped count: 1.2878787878787878 at 2.0, 1.1666666666666667 at 1.15, 1.5303030303030303 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.22, 1.37)
+android scale bad-clamped button: 1.2987012987012987 at 2.0, 1.1688311688311688 at 1.15, 1.5584415584415585 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.22, 1.37)
+android scale bad-fitted arrival: 1.0671641791044777 at 2.0, 1.1044776119402986 at 1.15 (another example); the platform's 1.75 for 16 sp; band at 2.0 (0.0, 1.11)
+android scale good-cupertino title: 1.7410714285714286 at 2.0, 1.5982142857142858 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.64, 1.76)
+android scale good-cupertino subtitle: 2.0437158469945356 at 2.0, 1.830601092896175 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.9, 2.1)
+android scale good-material title: 1.7304347826086957 at 2.0, 1.608695652173913 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.68, 1.8)
+android scale good-material detail: 1.7875 at 2.0, 1.6791666666666667 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-material count: 1.803030303030303 at 2.0, 1.696969696969697 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-material button: 1.844155844155844 at 2.0, 1.7272727272727273 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-rich Arrives: 1.8181818181818181 at 2.0, 1.7045454545454546 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.75, 1.9)
+android scale good-rich Tuesday: 1.576470588235294 at 2.0, 1.4352941176470588 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.5, 1.66)
+
+== Run 2 (android_cal1_320.txt): raw captures, per part and size ==
+android bad-clamped title: runs [12], widths [115] at 1.0; runs [14], widths [130] at 1.15; runs [15], widths [149] at 2.0
+android bad-clamped detail: runs [14], widths [240] at 1.0; runs [16], widths [280] at 1.15; runs [18, 13], widths [280, 22] at 2.0
+android bad-clamped button: runs [48], widths [126] at 1.0; runs [48], widths [135] at 1.15; runs [48], widths [142] at 2.0
+android bad-clamped count: runs [11], widths [66] at 1.0; runs [12], widths [77] at 1.15; runs [14], widths [85] at 2.0
+android good-material title: runs [12], widths [115] at 1.0; runs [18], widths [165] at 1.5
+android good-material detail: runs [14], widths [240] at 1.0; runs [22, 16], widths [253, 110] at 1.5
+android good-material button: runs [48], widths [126] at 1.0; runs [48], widths [156] at 1.5
+android good-material count: runs [11], widths [66] at 1.0; runs [16], widths [101] at 1.5
+android bad-fitted arrival: runs [22], widths [134] at 1.0; runs [22], widths [143] at 2.0
+android good-rich arrival: runs [22], widths [134] at 1.0; runs [23], widths [148] at 1.15
+android good-material detail: runs [14], widths [240] at 1.0; runs [25, 19], widths [269, 160] at 2.0
+android bad-fixed-height detail: runs [14], widths [240] at 1.0; runs [13], widths [269] at 2.0
+android good-material detail: runs [14], widths [240] at 1.0; runs [25, 19], widths [269, 160] at 2.0
+android bad-one-line detail: runs [14], widths [240] at 1.0; runs [25], widths [277] at 2.0
+android good-cupertino tile: runs [12, 13], widths [112, 183] at 1.0; runs [22, 23, 18], widths [195, 234, 140] at 2.0
+android bad-tile tile: runs [12, 13], widths [112, 183] at 1.0; runs [22, 23], widths [195, 248] at 2.0
+android good-cupertino tile: runs [12, 13], widths [112, 183] at 1.0; runs [21, 22, 16], widths [179, 233, 102] at 1.8; runs [22, 23, 18], widths [195, 234, 140] at 2.0
+android good-material title: runs [12], widths [115] at 1.0; runs [19], widths [185] at 1.8; runs [21], widths [199] at 2.0
+android good-material detail: runs [14], widths [240] at 1.0; runs [23, 18], widths [281, 122] at 1.8; runs [25, 19], widths [269, 160] at 2.0
+android good-material button: runs [48], widths [126] at 1.0; runs [48], widths [165] at 1.8; runs [48], widths [172] at 2.0
+android good-material count: runs [11], widths [66] at 1.0; runs [18], widths [112] at 1.8; runs [19], widths [119] at 2.0
+android good-rich arrival: runs [22], widths [134] at 1.0; runs [29], widths [205] at 1.8; runs [33], widths [222] at 2.0
+
+== Run 3 (android_tests_native.txt): scales and bands ==
+android scale bad-clamped title: 1.2956810631229236 at 2.0, 1.1295681063122924 at 1.15, 1.4318936877076411 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.213, 1.365)
+android scale bad-clamped detail: 1.2873015873015874 at 2.0, 1.1634920634920636 at 1.15, 1.5492063492063493 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.212, 1.385)
+android scale bad-clamped count: 1.2906976744186047 at 2.0, 1.1686046511627908 at 1.15, 1.552325581395349 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.227, 1.409)
+android scale bad-clamped button: 1.2920792079207921 at 2.0, 1.1633663366336633 at 1.15, 1.5643564356435644 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.234, 1.429)
+android scale bad-fitted arrival: 1.0685714285714285 at 2.0, 1.1028571428571428 at 1.15 (another example); the platform's 1.75 for 16 sp; band at 2.0 (0.0, 1.086)
+android scale good-cupertino title: 1.7406143344709897 at 2.0, 1.6006825938566553 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.671, 1.811)
+android scale good-cupertino subtitle: 2.0416666666666665 at 2.0, 1.8645833333333333 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.953, 2.132)
+android scale good-material title: 1.7375415282392026 at 2.0, 1.611295681063123 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.671, 1.797)
+android scale good-material detail: 1.7825396825396826 at 2.0, 1.6777777777777778 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.731, 1.839)
+android scale good-material count: 1.8255813953488371 at 2.0, 1.7151162790697674 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.759, 1.87)
+android scale good-material button: 1.8415841584158417 at 2.0, 1.7326732673267327 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.787, 1.899)
+android scale good-rich Arrives: 1.8275862068965518 at 2.0, 1.7155172413793103 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.767, 1.879)
+android scale good-rich Tuesday: 1.5765765765765767 at 2.0, 1.436936936936937 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.507, 1.646)
+
+== Run 3 (android_tests_native.txt): raw captures, per part and size ==
+android bad-clamped title: runs [32], widths [301] at 1.0; runs [36], widths [340] at 1.15; runs [43], widths [390] at 2.0
+android bad-clamped detail: runs [36], widths [630] at 1.0; runs [42], widths [733] at 1.15; runs [48], widths [811] at 2.0
+android bad-clamped button: runs [126], widths [331] at 1.0; runs [126], widths [355] at 1.15; runs [126], widths [373] at 2.0
+android bad-clamped count: runs [28], widths [172] at 1.0; runs [32], widths [201] at 1.15; runs [36], widths [222] at 2.0
+android good-material title: runs [32], widths [301] at 1.0; runs [47], widths [431] at 1.5
+android good-material detail: runs [36], widths [630] at 1.0; runs [57], widths [976] at 1.5
+android good-material button: runs [126], widths [331] at 1.0; runs [126], widths [411] at 1.5
+android good-material count: runs [28], widths [172] at 1.0; runs [44], widths [267] at 1.5
+android bad-fitted arrival: runs [56], widths [350] at 1.0; runs [57], widths [374] at 2.0
+android good-rich arrival: runs [56], widths [350] at 1.0; runs [59], widths [386] at 1.15
+android good-material detail: runs [36], widths [630] at 1.0; runs [68, 53], widths [783, 340] at 2.0
+android bad-fixed-height detail: runs [36], widths [630] at 1.0; runs [35], widths [783] at 2.0
+android good-material detail: runs [36], widths [630] at 1.0; runs [68, 53], widths [783, 340] at 2.0
+android bad-one-line detail: runs [36], widths [630] at 1.0; runs [68], widths [982] at 2.0
+android good-cupertino tile: runs [34, 30], widths [293, 480] at 1.0; runs [58, 62, 48], widths [510, 681, 299] at 2.0
+android bad-tile tile: runs [34, 30], widths [293, 480] at 1.0; runs [58, 62], widths [510, 890] at 2.0
+android good-cupertino tile: runs [34, 30], widths [293, 480] at 1.0; runs [54, 57], widths [469, 895] at 1.8; runs [58, 62, 48], widths [510, 681, 299] at 2.0
+android good-material title: runs [32], widths [301] at 1.0; runs [53], widths [485] at 1.8; runs [57], widths [523] at 2.0
+android good-material detail: runs [36], widths [630] at 1.0; runs [63, 48], widths [977, 80] at 1.8; runs [68, 53], widths [783, 340] at 2.0
+android good-material button: runs [126], widths [331] at 1.0; runs [126], widths [434] at 1.8; runs [126], widths [450] at 2.0
+android good-material count: runs [28], widths [172] at 1.0; runs [50], widths [295] at 1.8; runs [53], widths [314] at 2.0
+android good-rich arrival: runs [56], widths [350] at 1.0; runs [81], widths [539] at 1.8; runs [90], widths [585] at 2.0
+
+== Run 4 (android_tests_320x640_animations_off.txt): scales and bands ==
+android scale bad-clamped title: 1.2956521739130435 at 2.0, 1.1304347826086956 at 1.15, 1.434782608695652 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.213, 1.365)
+android scale bad-clamped detail: 1.2583333333333333 at 2.0, 1.1666666666666667 at 1.15, 1.5125 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.212, 1.385)
+android scale bad-clamped count: 1.2878787878787878 at 2.0, 1.1666666666666667 at 1.15, 1.5303030303030303 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.227, 1.409)
+android scale bad-clamped button: 1.2987012987012987 at 2.0, 1.1688311688311688 at 1.15, 1.5584415584415585 at 1.5 (another example); the platform's 1.75 for 16 sp; band at 2.0 (1.234, 1.429)
+android scale bad-fitted arrival: 1.0671641791044777 at 2.0, 1.1044776119402986 at 1.15 (another example); the platform's 1.75 for 16 sp; band at 2.0 (0.0, 1.086)
+android scale good-cupertino title: 1.7410714285714286 at 2.0, 1.5982142857142858 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.671, 1.811)
+android scale good-cupertino subtitle: 2.0437158469945356 at 2.0, 1.830601092896175 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.953, 2.132)
+android scale good-material title: 1.7304347826086957 at 2.0, 1.608695652173913 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.671, 1.797)
+android scale good-material detail: 1.7875 at 2.0, 1.6791666666666667 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.731, 1.839)
+android scale good-material count: 1.803030303030303 at 2.0, 1.696969696969697 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.759, 1.87)
+android scale good-material button: 1.844155844155844 at 2.0, 1.7272727272727273 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.787, 1.899)
+android scale good-rich Arrives: 1.8181818181818181 at 2.0, 1.7045454545454546 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.767, 1.879)
+android scale good-rich Tuesday: 1.576470588235294 at 2.0, 1.4352941176470588 at 1.8; the platform's 1.75 for 16 sp; band at 2.0 (1.507, 1.646)
+
+== Run 4 (android_tests_320x640_animations_off.txt): raw captures, per part and size ==
+android bad-clamped title: runs [12], widths [115] at 1.0; runs [14], widths [130] at 1.15; runs [15], widths [149] at 2.0
+android bad-clamped detail: runs [14], widths [240] at 1.0; runs [16], widths [280] at 1.15; runs [18, 13], widths [280, 22] at 2.0
+android bad-clamped button: runs [48], widths [126] at 1.0; runs [48], widths [135] at 1.15; runs [48], widths [142] at 2.0
+android bad-clamped count: runs [11], widths [66] at 1.0; runs [12], widths [77] at 1.15; runs [14], widths [85] at 2.0
+android good-material title: runs [12], widths [115] at 1.0; runs [18], widths [165] at 1.5
+android good-material detail: runs [14], widths [240] at 1.0; runs [22, 16], widths [253, 110] at 1.5
+android good-material button: runs [48], widths [126] at 1.0; runs [48], widths [156] at 1.5
+android good-material count: runs [11], widths [66] at 1.0; runs [16], widths [101] at 1.5
+android bad-fitted arrival: runs [22], widths [134] at 1.0; runs [22], widths [143] at 2.0
+android good-rich arrival: runs [22], widths [134] at 1.0; runs [23], widths [148] at 1.15
+android good-material detail: runs [14], widths [240] at 1.0; runs [25, 19], widths [269, 160] at 2.0
+android bad-fixed-height detail: runs [14], widths [240] at 1.0; runs [13], widths [269] at 2.0
+android good-material detail: runs [14], widths [240] at 1.0; runs [25, 19], widths [269, 160] at 2.0
+android bad-one-line detail: runs [14], widths [240] at 1.0; runs [25], widths [277] at 2.0
+android good-cupertino tile: runs [12, 13], widths [112, 183] at 1.0; runs [22, 23, 18], widths [195, 234, 140] at 2.0
+android bad-tile tile: runs [12, 13], widths [112, 183] at 1.0; runs [22, 23], widths [195, 248] at 2.0
+android good-cupertino tile: runs [12, 13], widths [112, 183] at 1.0; runs [21, 22, 16], widths [179, 233, 102] at 1.8; runs [22, 23, 18], widths [195, 234, 140] at 2.0
+android good-material title: runs [12], widths [115] at 1.0; runs [19], widths [185] at 1.8; runs [21], widths [199] at 2.0
+android good-material detail: runs [14], widths [240] at 1.0; runs [23, 18], widths [281, 122] at 1.8; runs [25, 19], widths [269, 160] at 2.0
+android good-material button: runs [48], widths [126] at 1.0; runs [48], widths [165] at 1.8; runs [48], widths [172] at 2.0
+android good-material count: runs [11], widths [66] at 1.0; runs [18], widths [112] at 1.8; runs [19], widths [119] at 2.0
+android good-rich arrival: runs [22], widths [134] at 1.0; runs [29], widths [205] at 1.8; runs [33], widths [222] at 2.0
+
+== Calibration over every run above (python3 bands.py.txt <logs>) ==
+part                                               judged            below            above             band  margin
+bad-fitted arrival                  1.0672..1.0686 at 2.0                     1.1029,1.1045     0.000..1.086    1.6%
+good-cupertino title                1.7406..1.7411 at 2.0    1.5982,1.6007                      1.671..1.811    3.8%
+good-cupertino subtitle             2.0417..2.0437 at 2.0    1.8306,1.8646                      1.953..2.132    4.1%
+good-material title                 1.7304..1.7375 at 2.0    1.6087,1.6113                      1.671..1.797    3.3%
+good-material detail                1.7825..1.7875 at 2.0    1.6778,1.6792                      1.731..1.839    2.8%
+good-material count                 1.8030..1.8256 at 2.0    1.6970,1.7151                      1.759..1.870    2.3%
+good-material button                1.8416..1.8442 at 2.0    1.7273,1.7327                      1.787..1.899    2.9%
+good-rich Arrives                   1.8182..1.8276 at 2.0    1.7045,1.7155                      1.767..1.879    2.7%
+good-rich Tuesday                   1.5765..1.5766 at 2.0    1.4353,1.4369                      1.507..1.646    4.2%
+bad-clamped title                   1.2957..1.2957 at 2.0    1.1296,1.1304    1.4319,1.4348     1.213..1.364    5.0%
+bad-clamped detail                  1.2583..1.2873 at 2.0    1.1635,1.1667    1.5125,1.5492     1.212..1.400    3.2%
+bad-clamped count                   1.2879..1.2907 at 2.0    1.1667,1.1686    1.5303,1.5523     1.228..1.411    4.2%
+bad-clamped button                  1.2921..1.2987 at 2.0    1.1634,1.1688    1.5584,1.5644     1.230..1.429    4.3%
