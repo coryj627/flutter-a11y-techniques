@@ -394,8 +394,9 @@ jobs:
           python3 ../tool/ci_ios_tests.py classes "$UI/tests.json" \
             --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} > "$UI/classes.txt"
           cat "$UI/classes.txt"
-      # Then the check that every test of this shard's classes ran, and no
-      # other test, from the run's own results.
+      # Then the check, from the run's own results, that every test of this
+      # shard's classes ran and no other test did, and that every class
+      # executed at least one test rather than skipping them all.
       - name: UI tests
         working-directory: ios
         run: |
