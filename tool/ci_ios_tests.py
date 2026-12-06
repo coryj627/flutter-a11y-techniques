@@ -33,7 +33,16 @@ test, which compiles to a skip before Xcode 27. No class skipped every
 test on CI (run 47659190388, Xcode 26.6: at most 13 of V01's 22), so no
 class is allowed to.
 
-Both fail on an enumeration with errors (xcodebuild exits 0 when it could
+    xcrun simctl list devices available -j \
+      | python3 tool/ci_ios_tests.py simulator SDK_VERSION
+prints the id of the simulator every xcodebuild call of a shard uses: an
+iPhone on the newest iOS that this Xcode's simulator SDK (SDK_VERSION, from
+`xcrun --sdk iphonesimulator --show-sdk-version`) can run, the first by
+name. An image can have simulators for several iOS versions, some newer
+than its Xcode, and a name alone means "that name on the newest iOS",
+which may not exist. Enumerating the tests needs a concrete simulator.
+
+classes and check fail on an enumeration with errors (xcodebuild exits 0 when it could
 not list the tests, for example on a destination that is not a concrete
 device) or with anything but single tests of RunnerUITests in it, on a bad
 shard, and on a shard with no class. Exit code 0 if all is well, 1 if not.
@@ -161,9 +170,36 @@ def check_run(tests, results, picked):
             f"failed), {len(mine - executed)} skipped or with no result"], problems
 
 
-def main(argv=None):
+def pick_simulator(devices, sdk):
+    """(udid, name, version) of an iPhone on the newest iOS runtime not
+    newer than `sdk`, from `simctl list devices available -j`."""
+    match = re.fullmatch(r"(\d+)\.(\d+)(?:\.\d+)?", sdk.strip())
+    if not match:
+        raise Problem(f"'{sdk}' is not a simulator SDK version")
+    limit = (int(match.group(1)), int(match.group(2)))
+    if not isinstance(devices, dict) or not isinstance(devices.get("devices"), dict):
+        raise Problem("simctl's list has no devices")
+    best = None
+    for runtime, listed in devices["devices"].items():
+        found = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", runtime)
+        if not found or not isinstance(listed, list):
+            continue
+        version = (int(found.group(1)), int(found.group(2)))
+        phones = sorted((d.get("name", ""), d.get("udid", "")) for d in listed
+                        if str(d.get("name", "")).startswith("iPhone")
+                        and d.get("isAvailable", True) and d.get("udid"))
+        if version <= limit and phones and (best is None or version > best[2]):
+            best = (phones[0][1], phones[0][0], version)
+    if best is None:
+        raise Problem(f"no iPhone simulator for an iOS that SDK {sdk.strip()} can run")
+    return best
+
+
+def main(argv=None, stdin=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
+    simulator = sub.add_parser("simulator")
+    simulator.add_argument("sdk", help="the simulator SDK's version, such as 26.5")
     for name in ("classes", "check"):
         command = sub.add_parser(name)
         command.add_argument("tests", help="xcodebuild's test enumeration, as JSON")
@@ -172,6 +208,20 @@ def main(argv=None):
         command.add_argument("--shard", default="1")
         command.add_argument("--shards", default="1")
     args = parser.parse_args(argv)
+    if args.command == "simulator":
+        try:
+            try:
+                devices = json.loads((stdin or sys.stdin).read())
+            except ValueError as error:
+                raise Problem(f"simctl's list is not JSON: {error}")
+            udid, name, version = pick_simulator(devices, args.sdk)
+        except Problem as error:
+            print(f"::error::ci_ios_tests: {error}", file=sys.stderr)
+            return 1
+        print(f"ci_ios_tests: using simulator {name}, iOS {version[0]}.{version[1]}, {udid}",
+              file=sys.stderr)
+        print(udid)
+        return 0
     try:
         if not (SHARD_NUMBER.fullmatch(args.shard) and SHARD_NUMBER.fullmatch(args.shards)
                 and int(args.shard) <= int(args.shards)):

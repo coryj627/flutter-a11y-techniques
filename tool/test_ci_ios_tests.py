@@ -313,5 +313,58 @@ class CheckTest(Base):
         self.assertEqual(code, 1)
 
 
+def runtime(major, minor):
+    return f"com.apple.CoreSimulator.SimRuntime.iOS-{major}-{minor}"
+
+
+def device(name, udid, available=True):
+    return {"name": name, "udid": udid, "isAvailable": available, "state": "Shutdown"}
+
+
+class SimulatorTest(Base):
+    def pick(self, devices, sdk="26.5"):
+        result = subprocess.run([sys.executable, str(SCRIPT), "simulator", sdk],
+                                input=devices if isinstance(devices, str) else json.dumps(devices),
+                                capture_output=True, text=True, timeout=30)
+        return result.returncode, result.stdout.strip(), result.stderr
+
+    def test_takes_an_iphone_on_the_newest_ios_the_sdk_can_run(self):
+        devices = {"devices": {
+            runtime(18, 6): [device("iPhone 16", "A")],
+            runtime(26, 5): [device("iPhone 17 Pro", "B"), device("iPhone 17", "C"),
+                             device("iPad Air", "D")],
+            runtime(27, 0): [device("iPhone 18", "E")],
+            "com.apple.CoreSimulator.SimRuntime.watchOS-26-0": [device("Apple Watch", "F")]}}
+        code, udid, err = self.pick(devices, "26.5")
+        self.assertEqual((code, udid), (0, "C"), err)
+        self.assertIn("using simulator iPhone 17, iOS 26.5, C", err)
+        self.assertEqual(self.pick(devices, "27.2")[1], "E")
+        self.assertEqual(self.pick(devices, "26.4")[1], "A")
+
+    def test_passes_over_a_runtime_with_no_iphone_and_unavailable_ones(self):
+        devices = {"devices": {
+            runtime(26, 0): [device("iPhone 17", "A")],
+            runtime(26, 5): [device("iPad Pro", "B"), device("iPhone 17", "C", available=False)]}}
+        self.assertEqual(self.pick(devices)[:2], (0, "A"))
+
+    def test_fails_when_no_iphone_can_run(self):
+        for devices in ({"devices": {runtime(27, 0): [device("iPhone 18", "A")]}},
+                        {"devices": {}}):
+            with self.subTest(devices=devices):
+                code, udid, err = self.pick(devices)
+                self.assertEqual((code, udid), (1, ""))
+                self.assertIn("no iPhone simulator for an iOS that SDK 26.5 can run", err)
+
+    def test_fails_on_input_it_cannot_use(self):
+        for devices, sdk, message in (("{not json", "26.5", "is not JSON"),
+                                      ({"runtimes": []}, "26.5", "has no devices"),
+                                      ({"devices": {}}, "", "is not a simulator SDK version"),
+                                      ({"devices": {}}, "iOS 26", "is not a simulator SDK version")):
+            with self.subTest(devices=devices, sdk=sdk):
+                code, udid, err = self.pick(devices, sdk)
+                self.assertEqual((code, udid), (1, ""))
+                self.assertIn(message, err)
+
+
 if __name__ == "__main__":
     unittest.main()
