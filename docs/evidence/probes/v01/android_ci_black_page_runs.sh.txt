@@ -1,0 +1,54 @@
+#!/bin/sh
+# Shard 3's classes around V01 (S16 V01 V05 V09 V14), each its own Gradle
+# run as CI's watchdog runs them, at CI's 320 by 640 at 160 dpi with the
+# animation scales at 0. Run from the worktree root. The size, density and
+# scales are read first, put back, and checked. Logs go to $LOGS.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+LOGS=$1
+RES=build/app/outputs/androidTest-results/connected/debug
+mkdir -p "$LOGS"
+state() {
+  echo "size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+  echo "density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    echo "$k: $($ADB shell settings get global $k | tr -d '\r')"
+  done
+  echo "night: $($ADB shell cmd uimode night | tr -d '\r')"
+}
+run() { # class
+  rm -rf "$RES"
+  (cd android && ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+    app:connectedDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.$1 \
+    -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000) > "$LOGS/$1.log" 2>&1
+  rc=$?
+  for f in "$RES"/*/logcat-*.txt; do cp "$f" "$LOGS/" 2>/dev/null; done
+  echo "$1: gradle exit $rc; $(grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)" "$LOGS/$1.log" | tr '\n' ' ')"
+  return $rc
+}
+echo "== before"; state > "$LOGS/before.txt"; cat "$LOGS/before.txt"
+W=$($ADB shell settings get global window_animation_scale | tr -d '\r')
+T=$($ADB shell settings get global transition_animation_scale | tr -d '\r')
+A=$($ADB shell settings get global animator_duration_scale | tr -d '\r')
+$ADB shell wm size 320x640
+$ADB shell wm density 160
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+  $ADB shell settings put global $k 0
+done
+echo "== set"; state
+fails=0
+for c in S16LanguagePagePartsTest V01ColourContrastTest V05TextScalingTest V09ReducedMotionTest V14FocusIndicatorsTest; do
+  run $c || fails=$((fails + 1))
+done
+$ADB shell wm size reset
+$ADB shell wm density reset
+put() { # key value-read
+  if [ "$2" = null ]; then $ADB shell settings delete global $1 >/dev/null; else $ADB shell settings put global $1 "$2"; fi
+}
+put window_animation_scale "$W"
+put transition_animation_scale "$T"
+put animator_duration_scale "$A"
+echo "== after"; state > "$LOGS/after.txt"; cat "$LOGS/after.txt"
+if cmp -s "$LOGS/before.txt" "$LOGS/after.txt"; then echo "restored: same as before"; else echo "NOT RESTORED"; fi
+echo "classes failed: $fails"
+exit $fails
