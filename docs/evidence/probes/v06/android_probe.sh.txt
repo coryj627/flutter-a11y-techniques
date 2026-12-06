@@ -1,0 +1,77 @@
+#!/bin/sh
+# V06 probe on Android, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v06/android_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build apk --debug -t lib/probe.dart`. $1: output folder.
+#
+# Reads the screen size, density, font scale and the three animation scales
+# first. Then, at the emulator's own size and at CI's 320 by 640 at 160 dpi:
+# for each fixture of lib/probe.dart (IDS), opens it by its route (a cold
+# start), waits 4 s, takes a screenshot, a UI Automator dump of the app's
+# nodes (class, text, description, bounds, and whether a node runs past the
+# screen's right edge), and reads the probe's own line from its file. Puts
+# the size and density back at the end and reads every value again.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+OUT=$1
+mkdir -p "$OUT"
+state() {
+  echo "   size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+  echo "   density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  echo "   font_scale: $($ADB shell settings get system font_scale | tr -d '\r')"
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    echo "   $k: $($ADB shell settings get global $k | tr -d '\r')"
+  done
+  echo "   night: $($ADB shell cmd uimode night | tr -d '\r')"
+  echo "   accessibility services: $($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
+}
+echo "== device: Android $($ADB shell getprop ro.build.version.release | tr -d '\r') $(date -u +%FT%TZ)"
+echo "== state before"
+state
+SIZE0=$($ADB shell wm size | grep Override | sed 's/.*: //' | tr -d '\r')
+DENS0=$($ADB shell wm density | grep Override | sed 's/.*: //' | tr -d '\r')
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+dump() {
+  W=$1
+  $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | python3 -c '
+import re, sys
+w = int(sys.argv[1])
+for m in re.finditer(r"<node ([^>]*)>", sys.stdin.read()):
+    a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", m.group(1)))
+    if a.get("package") != "dev.fluttera11y.flutter_a11y_techniques":
+        continue
+    if not (a.get("text") or a.get("content-desc")):
+        continue
+    b = [int(v) for v in re.findall(r"-?\d+", a.get("bounds", ""))]
+    past = " PAST-RIGHT" if b and b[2] >= w else ""
+    print("   node %s text=%r desc=%r bounds=%s scrollable=%s%s" % (
+        a.get("class"), a.get("text"), a.get("content-desc"), a.get("bounds"),
+        a.get("scrollable"), past))
+' "$W"
+}
+run() {
+  label=$1
+  W=$($ADB shell wm size | tail -1 | sed 's/.*: //' | cut -dx -f1 | tr -d '\r')
+  echo "== $label (screen width $W px)"
+  for id in $IDS; do
+    $ADB shell am force-stop $PKG
+    $ADB shell "run-as $PKG sh -c 'find . -name v06probe.txt -exec rm {} +'" 2>/dev/null
+    $ADB shell am start -W -n $PKG/.MainActivity --es route "/f/$id" >/dev/null
+    sleep 4
+    $ADB exec-out screencap -p > "$OUT/android-$label-$id.png"
+    echo "-- android $label $id $(date -u +%T)"
+    $ADB shell "run-as $PKG sh -c 'cat \$(find . -name v06probe.txt | head -1)'" | tail -1 | sed "s/^V06PROBE /[android $label] V06PROBE /"
+    dump "$W"
+  done
+  $ADB shell am force-stop $PKG
+}
+run native
+$ADB shell wm size 320x640
+$ADB shell wm density 160
+sleep 3
+run 320x640
+if [ -n "$SIZE0" ]; then $ADB shell wm size "$SIZE0"; else $ADB shell wm size reset; fi
+if [ -n "$DENS0" ]; then $ADB shell wm density "$DENS0"; else $ADB shell wm density reset; fi
+sleep 3
+echo "== state after"
+state
+exit 0

@@ -1,0 +1,411 @@
+== before: android font_scale=1.0; ios content_size large, appearance light
+   font_scale set 1.0: 1.0
+== android scale 1.0 o1 at 09:58:45
+V05P o1 ---- 2026-12-04T09:58:41.612092
+V05P o1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o1 screen 411.43x923.43 dpr=2.63
+V05P o1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o1"
+V05P o1 o1 fixture 357.43x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=165.10 "Parcels"
+V05P o1 o1 box bar 357.43x56.00 top=151.10
+V05P o1 ---- 2026-12-04T09:58:41.622492
+V05P o1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o1 screen 411.43x923.43 dpr=2.63
+V05P o1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o1"
+V05P o1 o1 fixture 357.43x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=165.10 "Parcels"
+V05P o1 o1 box bar 357.43x56.00 top=151.10
+== android scale 1.0 o2 at 09:58:49
+V05P o2 ---- 2026-12-04T09:58:45.797396
+V05P o2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o2 screen 411.43x923.43 dpr=2.63
+V05P o2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o2"
+V05P o2 o2 fixture 357.43x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=165.10 "Parcels"
+V05P o2 o2 box bar 357.43x56.00 top=151.10
+V05P o2 ---- 2026-12-04T09:58:45.811126
+V05P o2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o2 screen 411.43x923.43 dpr=2.63
+V05P o2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o2"
+V05P o2 o2 fixture 357.43x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=165.10 "Parcels"
+V05P o2 o2 box bar 357.43x56.00 top=151.10
+== android scale 1.0 o3 at 09:58:53
+V05P o3 ---- 2026-12-04T09:58:49.956491
+V05P o3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o3 screen 411.43x923.43 dpr=2.63
+V05P o3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o3"
+V05P o3 o3 fixture 357.43x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=163.10 "Parcels"
+V05P o3 o3 box bar 357.43x44.00 top=151.10
+V05P o3 ---- 2026-12-04T09:58:49.967433
+V05P o3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o3 screen 411.43x923.43 dpr=2.63
+V05P o3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o3"
+V05P o3 o3 fixture 357.43x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=163.10 "Parcels"
+V05P o3 o3 box bar 357.43x44.00 top=151.10
+== android scale 1.0 o4 at 09:58:58
+V05P o4 ---- 2026-12-04T09:58:54.580135
+V05P o4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o4 screen 411.43x923.43 dpr=2.63
+V05P o4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o4"
+V05P o4 o4 fixture 357.43x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=261.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=304.43 transform=1.00 seen=14.00 top=169.10 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=18.69x20.00 needs=20.00 lines=1 exceeded=false cut=false right=353.77 transform=1.00 seen=14.00 top=169.10 "OK"
+V05P o4 o4 box bar 357.43x54.00 top=151.10
+V05P o4 ---- 2026-12-04T09:58:54.600754
+V05P o4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o4 screen 411.43x923.43 dpr=2.63
+V05P o4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=88.05x28.00 needs=28.00 lines=1 exceeded=false cut=false right=104.05 transform=1.00 seen=22.00 top=68.10 "Probe o4"
+V05P o4 o4 fixture 357.43x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=261.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=304.43 transform=1.00 seen=14.00 top=169.10 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=18.69x20.00 needs=20.00 lines=1 exceeded=false cut=false right=353.77 transform=1.00 seen=14.00 top=169.10 "OK"
+V05P o4 o4 box bar 357.43x54.00 top=151.10
+   font_scale set 2.0: 2.0
+== android scale 2.0 o1 at 09:59:03
+V05P o1 ---- 2026-12-04T09:58:59.444493
+V05P o1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o1 screen 411.43x923.43 dpr=2.63
+V05P o1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o1"
+V05P o1 o1 fixture 357.43x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=35.00 ratio=1.59 box=115.92x44.00 needs=44.00 lines=1 exceeded=false cut=false right=158.92 transform=1.00 seen=35.00 top=157.10 "Parcels"
+V05P o1 o1 box bar 357.43x56.00 top=151.10
+V05P o1 ---- 2026-12-04T09:58:59.463623
+V05P o1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o1 screen 411.43x923.43 dpr=2.63
+V05P o1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o1"
+V05P o1 o1 fixture 357.43x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=35.00 ratio=1.59 box=115.92x44.00 needs=44.00 lines=1 exceeded=false cut=false right=158.92 transform=1.00 seen=35.00 top=157.10 "Parcels"
+V05P o1 o1 box bar 357.43x56.00 top=151.10
+== android scale 2.0 o2 at 09:59:08
+V05P o2 ---- 2026-12-04T09:59:04.197530
+V05P o2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o2 screen 411.43x923.43 dpr=2.63
+V05P o2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o2"
+V05P o2 o2 fixture 357.43x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=35.00 ratio=1.59 box=115.92x44.00 needs=44.00 lines=1 exceeded=false cut=false right=158.92 transform=1.00 seen=35.00 top=157.10 "Parcels"
+V05P o2 o2 box bar 357.43x56.00 top=151.10
+V05P o2 ---- 2026-12-04T09:59:04.218118
+V05P o2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o2 screen 411.43x923.43 dpr=2.63
+V05P o2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o2"
+V05P o2 o2 fixture 357.43x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=35.00 ratio=1.59 box=115.92x44.00 needs=44.00 lines=1 exceeded=false cut=false right=158.92 transform=1.00 seen=35.00 top=157.10 "Parcels"
+V05P o2 o2 box bar 357.43x56.00 top=151.10
+== android scale 2.0 o3 at 09:59:13
+V05P o3 ---- 2026-12-04T09:59:08.888296
+V05P o3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o3 screen 411.43x923.43 dpr=2.63
+V05P o3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o3"
+V05P o3 o3 fixture 357.43x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=29.00 ratio=1.71 box=94.50x34.00 needs=34.00 lines=1 exceeded=false cut=false right=252.96 transform=1.00 seen=29.00 top=156.10 "Parcels"
+V05P o3 o3 box bar 357.43x44.00 top=151.10
+V05P o3 ---- 2026-12-04T09:59:08.905465
+V05P o3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o3 screen 411.43x923.43 dpr=2.63
+V05P o3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o3"
+V05P o3 o3 fixture 357.43x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=29.00 ratio=1.71 box=94.50x34.00 needs=34.00 lines=1 exceeded=false cut=false right=252.96 transform=1.00 seen=29.00 top=156.10 "Parcels"
+V05P o3 o3 box bar 357.43x44.00 top=151.10
+== android scale 2.0 o4 at 09:59:17
+V05P o4 ---- 2026-12-04T09:59:13.599188
+V05P o4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o4 screen 411.43x923.43 dpr=2.63
+V05P o4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o4"
+V05P o4 o4 fixture 357.43x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=26.00 ratio=1.86 box=261.43x37.00 needs=37.00 lines=1 exceeded=false cut=false right=304.43 transform=1.00 seen=26.00 top=160.60 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=27.94x30.00 needs=30.00 lines=1 exceeded=false cut=false right=358.40 transform=1.00 seen=21.00 top=164.10 "OK"
+V05P o4 o4 box bar 357.43x54.00 top=151.10
+V05P o4 ---- 2026-12-04T09:59:13.616448
+V05P o4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P o4 screen 411.43x923.43 dpr=2.63
+V05P o4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=117.95x37.00 needs=37.00 lines=1 exceeded=false cut=false right=133.95 transform=1.00 seen=29.48 top=63.60 "Probe o4"
+V05P o4 o4 fixture 357.43x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=26.00 ratio=1.86 box=261.43x37.00 needs=37.00 lines=1 exceeded=false cut=false right=304.43 transform=1.00 seen=26.00 top=160.60 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=27.94x30.00 needs=30.00 lines=1 exceeded=false cut=false right=358.40 transform=1.00 seen=21.00 top=164.10 "OK"
+V05P o4 o4 box bar 357.43x54.00 top=151.10
+   content_size set large: large at 09:59:18
+== ios size large
+V05P o1 ---- 2026-12-04T09:59:20.856743
+V05P o1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o1 screen 402.00x874.00 dpr=3.00
+V05P o1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=79.70x28.00 needs=28.00 lines=1 exceeded=false cut=false right=240.85 transform=1.00 seen=22.00 top=76.00 "Probe o1"
+V05P o1 o1 fixture 348.00x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=173.00 "Parcels"
+V05P o1 o1 box bar 348.00x56.00 top=159.00
+V05P o1 ---- 2026-12-04T09:59:20.862297
+V05P o1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o1 screen 402.00x874.00 dpr=3.00
+V05P o1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=79.70x28.00 needs=28.00 lines=1 exceeded=false cut=false right=240.85 transform=1.00 seen=22.00 top=76.00 "Probe o1"
+V05P o1 o1 fixture 348.00x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=173.00 "Parcels"
+V05P o1 o1 box bar 348.00x56.00 top=159.00
+V05P o2 ---- 2026-12-04T09:59:23.881242
+V05P o2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o2 screen 402.00x874.00 dpr=3.00
+V05P o2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=82.39x28.00 needs=28.00 lines=1 exceeded=false cut=false right=242.20 transform=1.00 seen=22.00 top=76.00 "Probe o2"
+V05P o2 o2 fixture 348.00x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=173.00 "Parcels"
+V05P o2 o2 box bar 348.00x56.00 top=159.00
+V05P o2 ---- 2026-12-04T09:59:23.884943
+V05P o2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o2 screen 402.00x874.00 dpr=3.00
+V05P o2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=82.39x28.00 needs=28.00 lines=1 exceeded=false cut=false right=242.20 transform=1.00 seen=22.00 top=76.00 "Probe o2"
+V05P o2 o2 fixture 348.00x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=173.00 "Parcels"
+V05P o2 o2 box bar 348.00x56.00 top=159.00
+V05P o3 ---- 2026-12-04T09:59:26.859111
+V05P o3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o3 screen 402.00x874.00 dpr=3.00
+V05P o3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=83.28x28.00 needs=28.00 lines=1 exceeded=false cut=false right=242.64 transform=1.00 seen=22.00 top=76.00 "Probe o3"
+V05P o3 o3 fixture 348.00x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=17.00 ratio=1.00 box=58.74x20.00 needs=20.00 lines=1 exceeded=false cut=false right=230.37 transform=1.00 seen=17.00 top=171.00 "Parcels"
+V05P o3 o3 box bar 348.00x44.00 top=159.00
+V05P o3 ---- 2026-12-04T09:59:26.862580
+V05P o3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o3 screen 402.00x874.00 dpr=3.00
+V05P o3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=83.28x28.00 needs=28.00 lines=1 exceeded=false cut=false right=242.64 transform=1.00 seen=22.00 top=76.00 "Probe o3"
+V05P o3 o3 fixture 348.00x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=17.00 ratio=1.00 box=58.74x20.00 needs=20.00 lines=1 exceeded=false cut=false right=230.37 transform=1.00 seen=17.00 top=171.00 "Parcels"
+V05P o3 o3 box bar 348.00x44.00 top=159.00
+V05P o4 ---- 2026-12-04T09:59:29.859279
+V05P o4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o4 screen 402.00x874.00 dpr=3.00
+V05P o4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=83.56x28.00 needs=28.00 lines=1 exceeded=false cut=false right=242.78 transform=1.00 seen=22.00 top=76.00 "Probe o4"
+V05P o4 o4 fixture 348.00x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=252.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=14.00 top=177.00 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=20.53x20.00 needs=20.00 lines=1 exceeded=false cut=false right=345.26 transform=1.00 seen=14.00 top=177.00 "OK"
+V05P o4 o4 box bar 348.00x54.00 top=159.00
+V05P o4 ---- 2026-12-04T09:59:29.862515
+V05P o4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P o4 screen 402.00x874.00 dpr=3.00
+V05P o4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=83.56x28.00 needs=28.00 lines=1 exceeded=false cut=false right=242.78 transform=1.00 seen=22.00 top=76.00 "Probe o4"
+V05P o4 o4 fixture 348.00x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=252.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=14.00 top=177.00 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=20.53x20.00 needs=20.00 lines=1 exceeded=false cut=false right=345.26 transform=1.00 seen=14.00 top=177.00 "OK"
+V05P o4 o4 box bar 348.00x54.00 top=159.00
+V05P all ---- 2026-12-04T09:59:32.861166
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 402.00x874.00 dpr=3.00
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=78.61x28.00 needs=28.00 lines=1 exceeded=false cut=false right=240.31 transform=1.00 seen=22.00 top=76.00 "Probe all"
+V05P all o1 fixture 348.00x56.00
+V05P all o1 para 0 where=o1 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=173.00 "Parcels"
+V05P all o1 box bar 348.00x56.00 top=159.00
+V05P all o2 fixture 348.00x56.00
+V05P all o2 para 0 where=o2 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=277.00 "Parcels"
+V05P all o2 box bar 348.00x56.00 top=263.00
+V05P all o3 fixture 348.00x44.00
+V05P all o3 para 0 where=o3 font=17.00 drawn=17.00 ratio=1.00 box=58.74x20.00 needs=20.00 lines=1 exceeded=false cut=false right=230.37 transform=1.00 seen=17.00 top=379.00 "Parcels"
+V05P all o3 box bar 348.00x44.00 top=367.00
+V05P all o4 fixture 348.00x54.00
+V05P all o4 para 0 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=252.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=14.00 top=477.00 "Delivered"
+V05P all o4 para 1 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=20.53x20.00 needs=20.00 lines=1 exceeded=false cut=false right=345.26 transform=1.00 seen=14.00 top=477.00 "OK"
+V05P all o4 box bar 348.00x54.00 top=459.00
+V05P all ---- 2026-12-04T09:59:32.867504
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 402.00x874.00 dpr=3.00
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=78.61x28.00 needs=28.00 lines=1 exceeded=false cut=false right=240.31 transform=1.00 seen=22.00 top=76.00 "Probe all"
+V05P all o1 fixture 348.00x56.00
+V05P all o1 para 0 where=o1 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=173.00 "Parcels"
+V05P all o1 box bar 348.00x56.00 top=159.00
+V05P all o2 fixture 348.00x56.00
+V05P all o2 para 0 where=o2 font=22.00 drawn=22.00 ratio=1.00 box=66.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=234.02 transform=1.00 seen=22.00 top=277.00 "Parcels"
+V05P all o2 box bar 348.00x56.00 top=263.00
+V05P all o3 fixture 348.00x44.00
+V05P all o3 para 0 where=o3 font=17.00 drawn=17.00 ratio=1.00 box=58.74x20.00 needs=20.00 lines=1 exceeded=false cut=false right=230.37 transform=1.00 seen=17.00 top=379.00 "Parcels"
+V05P all o3 box bar 348.00x44.00 top=367.00
+V05P all o4 fixture 348.00x54.00
+V05P all o4 para 0 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=252.00x20.00 needs=20.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=14.00 top=477.00 "Delivered"
+V05P all o4 para 1 where=o4 font=14.00 drawn=14.00 ratio=1.00 box=20.53x20.00 needs=20.00 lines=1 exceeded=false cut=false right=345.26 transform=1.00 seen=14.00 top=477.00 "OK"
+V05P all o4 box bar 348.00x54.00 top=459.00
+   content_size set accessibility-large: accessibility-large at 09:59:52
+== ios size accessibility-large
+V05P o1 ---- 2026-12-04T09:59:55.196548
+V05P o1 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o1 screen 402.00x874.00 dpr=3.00
+V05P o1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=106.79x37.00 needs=37.00 lines=1 exceeded=false cut=false right=254.40 transform=1.00 seen=29.48 top=71.50 "Probe o1"
+V05P o1 o1 fixture 348.00x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=160.00 "Parcels"
+V05P o1 o1 box bar 348.00x56.00 top=159.00
+V05P o1 ---- 2026-12-04T09:59:55.203698
+V05P o1 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o1 screen 402.00x874.00 dpr=3.00
+V05P o1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=106.79x37.00 needs=37.00 lines=1 exceeded=false cut=false right=254.40 transform=1.00 seen=29.48 top=71.50 "Probe o1"
+V05P o1 o1 fixture 348.00x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=160.00 "Parcels"
+V05P o1 o1 box bar 348.00x56.00 top=159.00
+V05P o2 ---- 2026-12-04T09:59:58.212686
+V05P o2 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o2 screen 402.00x874.00 dpr=3.00
+V05P o2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=110.41x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.20 transform=1.00 seen=29.48 top=71.50 "Probe o2"
+V05P o2 o2 fixture 348.00x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=160.00 "Parcels"
+V05P o2 o2 box bar 348.00x56.00 top=159.00
+V05P o2 ---- 2026-12-04T09:59:58.217183
+V05P o2 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o2 screen 402.00x874.00 dpr=3.00
+V05P o2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=110.41x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.20 transform=1.00 seen=29.48 top=71.50 "Probe o2"
+V05P o2 o2 fixture 348.00x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=160.00 "Parcels"
+V05P o2 o2 box bar 348.00x56.00 top=159.00
+V05P o3 ---- 2026-12-04T10:00:01.210059
+V05P o3 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o3 screen 402.00x874.00 dpr=3.00
+V05P o3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.80 transform=1.00 seen=29.48 top=71.50 "Probe o3"
+V05P o3 o3 fixture 348.00x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=33.00 ratio=1.94 box=116.73x39.00 needs=39.00 lines=1 exceeded=false cut=false right=259.37 transform=1.00 seen=33.00 top=161.50 "Parcels"
+V05P o3 o3 box bar 348.00x44.00 top=159.00
+V05P o3 ---- 2026-12-04T10:00:01.211697
+V05P o3 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o3 screen 402.00x874.00 dpr=3.00
+V05P o3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.80 transform=1.00 seen=29.48 top=71.50 "Probe o3"
+V05P o3 o3 fixture 348.00x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=33.00 ratio=1.94 box=116.73x39.00 needs=39.00 lines=1 exceeded=false cut=false right=259.37 transform=1.00 seen=33.00 top=161.50 "Parcels"
+V05P o3 o3 box bar 348.00x44.00 top=159.00
+V05P o4 ---- 2026-12-04T10:00:04.212237
+V05P o4 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o4 screen 402.00x874.00 dpr=3.00
+V05P o4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.99 transform=1.00 seen=29.48 top=71.50 "Probe o4"
+V05P o4 o4 fixture 348.00x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=27.18 ratio=1.94 box=252.00x39.00 needs=39.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=27.18 top=167.50 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=172.00 "OK"
+V05P o4 o4 box bar 348.00x54.00 top=159.00
+V05P o4 ---- 2026-12-04T10:00:04.216540
+V05P o4 scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P o4 screen 402.00x874.00 dpr=3.00
+V05P o4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.99 transform=1.00 seen=29.48 top=71.50 "Probe o4"
+V05P o4 o4 fixture 348.00x54.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=27.18 ratio=1.94 box=252.00x39.00 needs=39.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=27.18 top=167.50 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=172.00 "OK"
+V05P o4 o4 box bar 348.00x54.00 top=159.00
+V05P all ---- 2026-12-04T10:00:07.213016
+V05P all scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P all screen 402.00x874.00 dpr=3.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=105.34x37.00 needs=37.00 lines=1 exceeded=false cut=false right=253.67 transform=1.00 seen=29.48 top=71.50 "Probe all"
+V05P all o1 fixture 348.00x56.00
+V05P all o1 para 0 where=o1 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=160.00 "Parcels"
+V05P all o1 box bar 348.00x56.00 top=159.00
+V05P all o2 fixture 348.00x56.00
+V05P all o2 para 0 where=o2 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=264.00 "Parcels"
+V05P all o2 box bar 348.00x56.00 top=263.00
+V05P all o3 fixture 348.00x44.00
+V05P all o3 para 0 where=o3 font=17.00 drawn=33.00 ratio=1.94 box=116.73x39.00 needs=39.00 lines=1 exceeded=false cut=false right=259.37 transform=1.00 seen=33.00 top=369.50 "Parcels"
+V05P all o3 box bar 348.00x44.00 top=367.00
+V05P all o4 fixture 348.00x54.00
+V05P all o4 para 0 where=o4 font=14.00 drawn=27.18 ratio=1.94 box=252.00x39.00 needs=39.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=27.18 top=467.50 "Delivered"
+V05P all o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=472.00 "OK"
+V05P all o4 box bar 348.00x54.00 top=459.00
+V05P all ---- 2026-12-04T10:00:07.217528
+V05P all scaler factor=1.94 s12=23.29 s14=27.18 s17=33.00 s22=42.71 s24=46.59 s100=194.12
+V05P all screen 402.00x874.00 dpr=3.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=105.34x37.00 needs=37.00 lines=1 exceeded=false cut=false right=253.67 transform=1.00 seen=29.48 top=71.50 "Probe all"
+V05P all o1 fixture 348.00x56.00
+V05P all o1 para 0 where=o1 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=160.00 "Parcels"
+V05P all o1 box bar 348.00x56.00 top=159.00
+V05P all o2 fixture 348.00x56.00
+V05P all o2 para 0 where=o2 font=22.00 drawn=42.71 ratio=1.94 box=128.20x54.00 needs=54.00 lines=1 exceeded=false cut=false right=265.10 transform=1.00 seen=42.71 top=264.00 "Parcels"
+V05P all o2 box bar 348.00x56.00 top=263.00
+V05P all o3 fixture 348.00x44.00
+V05P all o3 para 0 where=o3 font=17.00 drawn=33.00 ratio=1.94 box=116.73x39.00 needs=39.00 lines=1 exceeded=false cut=false right=259.37 transform=1.00 seen=33.00 top=369.50 "Parcels"
+V05P all o3 box bar 348.00x44.00 top=367.00
+V05P all o4 fixture 348.00x54.00
+V05P all o4 para 0 where=o4 font=14.00 drawn=27.18 ratio=1.94 box=252.00x39.00 needs=39.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=27.18 top=467.50 "Delivered"
+V05P all o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=472.00 "OK"
+V05P all o4 box bar 348.00x54.00 top=459.00
+   content_size set accessibility-extra-extra-extra-large: accessibility-extra-extra-extra-large at 10:00:28
+== ios size accessibility-extra-extra-extra-large
+V05P o1 ---- 2026-12-04T10:00:30.825378
+V05P o1 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o1 screen 402.00x874.00 dpr=3.00
+V05P o1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=106.79x37.00 needs=37.00 lines=1 exceeded=false cut=false right=254.40 transform=1.00 seen=29.48 top=71.50 "Probe o1"
+V05P o1 o1 fixture 348.00x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=143.50 "Parcels"
+V05P o1 o1 box bar 348.00x56.00 top=159.00
+V05P o1 ---- 2026-12-04T10:00:30.833757
+V05P o1 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o1 screen 402.00x874.00 dpr=3.00
+V05P o1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=106.79x37.00 needs=37.00 lines=1 exceeded=false cut=false right=254.40 transform=1.00 seen=29.48 top=71.50 "Probe o1"
+V05P o1 o1 fixture 348.00x56.00
+V05P o1 o1 para 0 where=o1 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=143.50 "Parcels"
+V05P o1 o1 box bar 348.00x56.00 top=159.00
+V05P o2 ---- 2026-12-04T10:00:33.829482
+V05P o2 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o2 screen 402.00x874.00 dpr=3.00
+V05P o2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=110.41x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.20 transform=1.00 seen=29.48 top=71.50 "Probe o2"
+V05P o2 o2 fixture 348.00x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=143.50 "Parcels"
+V05P o2 o2 box bar 348.00x56.00 top=159.00
+V05P o2 ---- 2026-12-04T10:00:33.831963
+V05P o2 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o2 screen 402.00x874.00 dpr=3.00
+V05P o2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=110.41x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.20 transform=1.00 seen=29.48 top=71.50 "Probe o2"
+V05P o2 o2 fixture 348.00x56.00
+V05P o2 o2 para 0 where=o2 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=143.50 "Parcels"
+V05P o2 o2 box bar 348.00x56.00 top=159.00
+V05P o3 ---- 2026-12-04T10:00:36.827253
+V05P o3 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o3 screen 402.00x874.00 dpr=3.00
+V05P o3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.80 transform=1.00 seen=29.48 top=71.50 "Probe o3"
+V05P o3 o3 fixture 348.00x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=53.00 ratio=3.12 box=189.22x44.00 needs=63.00 lines=1 exceeded=false cut=true right=295.61 transform=1.00 seen=53.00 top=159.00 "Parcels"
+V05P o3 o3 box bar 348.00x44.00 top=159.00
+V05P o3 ---- 2026-12-04T10:00:36.830765
+V05P o3 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o3 screen 402.00x874.00 dpr=3.00
+V05P o3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.80 transform=1.00 seen=29.48 top=71.50 "Probe o3"
+V05P o3 o3 fixture 348.00x44.00
+V05P o3 o3 para 0 where=o3 font=17.00 drawn=53.00 ratio=3.12 box=189.22x44.00 needs=63.00 lines=1 exceeded=false cut=true right=295.61 transform=1.00 seen=53.00 top=159.00 "Parcels"
+V05P o3 o3 box bar 348.00x44.00 top=159.00
+V05P o4 ---- 2026-12-04T10:00:39.828357
+V05P o4 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o4 screen 402.00x874.00 dpr=3.00
+V05P o4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.99 transform=1.00 seen=29.48 top=71.50 "Probe o4"
+V05P o4 o4 fixture 348.00x64.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=43.65 ratio=3.12 box=252.00x62.00 needs=62.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=43.65 top=161.00 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=177.00 "OK"
+V05P o4 o4 box bar 348.00x64.00 top=159.00
+V05P o4 ---- 2026-12-04T10:00:39.832526
+V05P o4 scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P o4 screen 402.00x874.00 dpr=3.00
+V05P o4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=111.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=256.99 transform=1.00 seen=29.48 top=71.50 "Probe o4"
+V05P o4 o4 fixture 348.00x64.00
+V05P o4 o4 para 0 where=o4 font=14.00 drawn=43.65 ratio=3.12 box=252.00x62.00 needs=62.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=43.65 top=161.00 "Delivered"
+V05P o4 o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=177.00 "OK"
+V05P o4 o4 box bar 348.00x64.00 top=159.00
+V05P all ---- 2026-12-04T10:00:42.827164
+V05P all scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P all screen 402.00x874.00 dpr=3.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=105.34x37.00 needs=37.00 lines=1 exceeded=false cut=false right=253.67 transform=1.00 seen=29.48 top=71.50 "Probe all"
+V05P all o1 fixture 348.00x56.00
+V05P all o1 para 0 where=o1 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=143.50 "Parcels"
+V05P all o1 box bar 348.00x56.00 top=159.00
+V05P all o2 fixture 348.00x56.00
+V05P all o2 para 0 where=o2 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=247.50 "Parcels"
+V05P all o2 box bar 348.00x56.00 top=263.00
+V05P all o3 fixture 348.00x44.00
+V05P all o3 para 0 where=o3 font=17.00 drawn=53.00 ratio=3.12 box=189.22x44.00 needs=63.00 lines=1 exceeded=false cut=true right=295.61 transform=1.00 seen=53.00 top=367.00 "Parcels"
+V05P all o3 box bar 348.00x44.00 top=367.00
+V05P all o4 fixture 348.00x64.00
+V05P all o4 para 0 where=o4 font=14.00 drawn=43.65 ratio=3.12 box=252.00x62.00 needs=62.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=43.65 top=461.00 "Delivered"
+V05P all o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=477.00 "OK"
+V05P all o4 box bar 348.00x64.00 top=459.00
+V05P all ---- 2026-12-04T10:00:42.831651
+V05P all scaler factor=3.12 s12=37.41 s14=43.65 s17=53.00 s22=68.59 s24=74.82 s100=311.76
+V05P all screen 402.00x874.00 dpr=3.00
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=105.34x37.00 needs=37.00 lines=1 exceeded=false cut=false right=253.67 transform=1.00 seen=29.48 top=71.50 "Probe all"
+V05P all o1 fixture 348.00x56.00
+V05P all o1 para 0 where=o1 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=143.50 "Parcels"
+V05P all o1 box bar 348.00x56.00 top=159.00
+V05P all o2 fixture 348.00x56.00
+V05P all o2 para 0 where=o2 font=22.00 drawn=68.59 ratio=3.12 box=205.90x87.00 needs=87.00 lines=1 exceeded=false cut=false right=303.95 transform=1.00 seen=68.59 top=247.50 "Parcels"
+V05P all o2 box bar 348.00x56.00 top=263.00
+V05P all o3 fixture 348.00x44.00
+V05P all o3 para 0 where=o3 font=17.00 drawn=53.00 ratio=3.12 box=189.22x44.00 needs=63.00 lines=1 exceeded=false cut=true right=295.61 transform=1.00 seen=53.00 top=367.00 "Parcels"
+V05P all o3 box bar 348.00x44.00 top=367.00
+V05P all o4 fixture 348.00x64.00
+V05P all o4 para 0 where=o4 font=14.00 drawn=43.65 ratio=3.12 box=252.00x62.00 needs=62.00 lines=1 exceeded=false cut=false right=295.00 transform=1.00 seen=43.65 top=461.00 "Delivered"
+V05P all o4 para 1 where=o4 font=14.00 drawn=21.00 ratio=1.50 box=30.69x30.00 needs=30.00 lines=1 exceeded=false cut=false right=350.35 transform=1.00 seen=21.00 top=477.00 "OK"
+V05P all o4 box bar 348.00x64.00 top=459.00
+== after: android font_scale=1.0; ios content_size large, appearance light
+== same as before: True
