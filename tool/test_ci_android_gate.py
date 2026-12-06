@@ -51,14 +51,14 @@ class GateTest(unittest.TestCase):
     def assert_fails(self, result, *messages):
         code, out, err = result
         self.assertEqual(code, 1, out + err)
-        self.assertIn("not every one of the 3 Android shards passed", out)
+        self.assertIn("not every one of the 3 android-shard jobs passed", out)
         for message in messages:
             self.assertIn(f"::error::{message}", out)
 
     def test_passes_when_every_shard_passed(self):
         code, out, err = self.jobs(shard(1), shard(2), shard(3))
         self.assertEqual(code, 0, out + err)
-        self.assertIn("all 3 Android shards passed", out)
+        self.assertIn("all 3 android-shard jobs passed", out)
         self.assertNotIn("::error::", out)
 
     def test_fails_when_a_shard_is_missing(self):
@@ -147,6 +147,39 @@ class GateTest(unittest.TestCase):
                 code, out, err = self.gate(text, "3")
                 self.assertEqual(code, 2)
                 self.assertIn("cannot read the jobs", err)
+
+    # The iOS shards: the same check for another matrix job's name.
+
+    def test_checks_the_shards_of_the_job_it_is_given(self):
+        ios = [job(f"ios-shard ({n})") for n in (1, 2, 3, 4)]
+        text = json.dumps(page(*others(), shard(1, conclusion="failure"), *ios))
+        code, out, err = self.gate(text, "4", "--job", "ios-shard")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("all 4 ios-shard jobs passed", out)
+        self.assertNotIn("android-shard", out)
+
+    def test_fails_for_a_cancelled_or_missing_shard_of_the_job_it_is_given(self):
+        ios = [job("ios-shard (1)"), job("ios-shard (2)", conclusion="cancelled"),
+               job("ios-shard (4)")]
+        text = json.dumps(page(*others(), shard(1), shard(2), shard(3), *ios))
+        code, out, err = self.gate(text, "4", "--job", "ios-shard")
+        self.assertEqual(code, 1)
+        self.assertIn("::error::ios-shard (2): cancelled", out)
+        self.assertIn("::error::ios-shard (3): missing from this attempt's jobs", out)
+        self.assertIn("not every one of the 4 ios-shard jobs passed", out)
+
+    def test_a_job_name_that_starts_like_another_is_not_its_shard(self):
+        text = json.dumps(page(job("ios-shard (1)"), job("ios-shard-extra (2)"),
+                               job("ios-shards (1)")))
+        code, out, err = self.gate(text, "1", "--job", "ios-shard")
+        self.assertEqual(code, 0, out + err)
+
+    def test_refuses_a_job_name_it_cannot_use(self):
+        for name in ("", "iOS shard", "ios-shard (1)", "a.*"):
+            with self.subTest(name=name):
+                code, out, err = self.gate(json.dumps(page(shard(1))), "1", "--job", name)
+                self.assertEqual(code, 2)
+                self.assertIn(f"not '{name}'", err)
 
     def test_runs_from_the_command_line(self):
         text = json.dumps(page(*others(), shard(1), shard(2, conclusion="cancelled"), shard(3)))
