@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""V05 probe analyser (throwaway; kept as docs/evidence/probes/v05/analyse.py.txt).
+
+Usage: python3 analyse.py <log> [<screenshot folder>]
+
+1. From a probe log (the V05P lines of lib/probe.dart, with the scripts'
+   "== <platform> <step> <id> at <time>" headers), a table per step: for
+   each fixture, each paragraph's font size, the size it is drawn at
+   (`drawn`, through the paragraph's own text scaler, times any scaling
+   transform above it, `seen`), the ratio to the font size, its line count,
+   whether it hit its line limit (`exceeded`) and whether it is shorter than
+   its text needs (`cut`); each icon's size; each named box; each overflow.
+   Taken from the last block of lines the fixture's route wrote in the step.
+2. With a screenshot folder: for each PNG, the fixture's frame (the
+   magenta #FF00FF line, exactly), and inside it, 8 logical pixels in from
+   the line (the probe's padding), the ink: every pixel more than 40 from
+   the page colour (the commonest colour inside the frame) in some channel.
+   Printed: the frame's inside in pixels, the ink's bounding box, and the
+   ink's row runs (rows with ink, joined across gaps of at most 2 rows),
+   each with its height: a text drawn as N lines shows N runs, and a run's
+   height is a line's ink, ascender to descender, in pixels.
+"""
+import os
+import re
+import struct
+import sys
+import zlib
+from collections import Counter, OrderedDict
+
+
+def read_image(path):
+    """The pixels of a PNG, by way of macOS's `sips` to an uncompressed BMP
+    (much faster to read here than decoding the PNG in Python)."""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "x.bmp")
+        subprocess.run(["sips", "-s", "format", "bmp", path, "--out", out],
+                       check=True, capture_output=True)
+        with open(out, "rb") as f:
+            data = f.read()
+    offset = struct.unpack("<I", data[10:14])[0]
+    width, height = struct.unpack("<ii", data[18:26])
+    bpp = struct.unpack("<H", data[28:30])[0]
+    channels = bpp // 8
+    stride = (width * channels + 3) & ~3
+    top_down = height < 0
+    height = abs(height)
+    rows = []
+    for r in range(height):
+        y = r if top_down else height - 1 - r
+        base = offset + y * stride
+        line = data[base:base + width * channels]
+        rows.append([(line[x + 2], line[x + 1], line[x]) for x in range(0, width * channels, channels)])
+    return width, height, rows
+
+
+def read_png(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", path
+    pos, idat, width = 8, b"", None
+    while pos < len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + length]
+        if kind == b"IHDR":
+            width, height, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", body)
+            assert depth == 8 and interlace == 0, (path, depth, interlace)
+            channels = {2: 3, 6: 4}[ctype]
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + length
+    raw = zlib.decompress(idat)
+    stride = width * channels
+    rows, prev, i = [], bytearray(stride), 0
+    for _ in range(height):
+        f = raw[i]
+        line = bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        for x in range(stride):
+            a = line[x - channels] if x >= channels else 0
+            b = prev[x]
+            c = prev[x - channels] if x >= channels else 0
+            if f == 1:
+                line[x] = (line[x] + a) & 255
+            elif f == 2:
+                line[x] = (line[x] + b) & 255
+            elif f == 3:
+                line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append([(line[x], line[x + 1], line[x + 2]) for x in range(0, stride, channels)])
+        prev = line
+    return width, height, rows
+
+
+def frame(rows):
+    """The bounding box of the exactly magenta pixels, or None."""
+    xs, ys = [], []
+    for y, row in enumerate(rows):
+        for x, p in enumerate(row):
+            if p == (255, 0, 255):
+                xs.append(x)
+                ys.append(y)
+    if not xs:
+        return None
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def ink(rows, box, inset):
+    left, top, right, bottom = box
+    l, t, r, b = left + inset, top + inset, right - inset, bottom - inset
+    page = Counter(rows[y][x] for y in range(t, b + 1, 2) for x in range(l, r + 1, 2)).most_common(1)[0][0]
+    on = []
+    for y in range(t, b + 1):
+        row = rows[y]
+        on.append([x for x in range(l, r + 1) if max(abs(row[x][k] - page[k]) for k in range(3)) > 40])
+    ys = [t + i for i, xs in enumerate(on) if xs]
+    if not ys:
+        return page, None, []
+    xs = [x for v in on for x in v]
+    runs, start, last = [], ys[0], ys[0]
+    for y in ys[1:]:
+        if y - last > 3:
+            runs.append((start, last))
+            start = y
+        last = y
+    runs.append((start, last))
+    return page, (min(xs), min(ys), max(xs), max(ys)), runs
+
+
+def screenshots(folder, scale_of):
+    print("== pixels (frame inside, ink box, ink row runs)")
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".png"):
+            continue
+        w, h, rows = read_image(os.path.join(folder, name))
+        box = frame(rows)
+        if box is None:
+            print(f"{name}: no frame")
+            continue
+        inset = round(3 * scale_of(name)) + 1
+        page, inkbox, runs = ink(rows, box, inset)
+        heights = [b - a + 1 for a, b in runs]
+        print(f"{name}: screenshot {w}x{h}; frame {box[2] - box[0] + 1}x{box[3] - box[1] + 1} at "
+              f"{box[0]},{box[1]}; page #{page[0]:02X}{page[1]:02X}{page[2]:02X}; ink "
+              f"{'none' if inkbox is None else f'{inkbox[2] - inkbox[0] + 1}x{inkbox[3] - inkbox[1] + 1}'}; "
+              f"{len(runs)} row runs, heights {heights}")
+
+
+HEADER = re.compile(r"^== (.*?)(?: at \d\d:\d\d:\d\d.*)?$")
+
+
+def table(log):
+    steps = OrderedDict()
+    step = None
+    for line in open(log, encoding="utf-8", errors="replace"):
+        line = line.rstrip("\n")
+        m = HEADER.match(line)
+        if m and line.startswith("== "):
+            step = m.group(1)
+            steps.setdefault(step, OrderedDict())
+            continue
+        i = line.find("V05P ")
+        if i < 0 or step is None:
+            continue
+        body = line[i + 5:]
+        route, _, rest = body.partition(" ")
+        if rest.startswith("----"):
+            steps[step][route] = []
+            continue
+        steps[step].setdefault(route, []).append(rest)
+    for step, routes in steps.items():
+        if not routes:
+            continue
+        print(f"== {step}")
+        for route, lines in routes.items():
+            for l in lines:
+                l = re.sub(r" box=\S+ needs=\S+", "", l)
+                l = re.sub(r" right=\S+ transform=\S+", "", l)
+                l = re.sub(r" top=\S+", "", l)
+                print(f"   {route}: {l}")
+
+
+def main():
+    table(sys.argv[1])
+    if len(sys.argv) > 2:
+        def scale_of(name):
+            if name.startswith("android"):
+                return float(os.environ.get("V05_DENSITY", "2.625"))
+            if name.startswith("ios"):
+                return 3.0
+            return 2.0 if "zoom100" not in name else 1.0
+        screenshots(sys.argv[2], scale_of)
+
+
+if __name__ == "__main__":
+    main()

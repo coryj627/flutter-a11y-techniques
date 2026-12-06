@@ -104,12 +104,13 @@ example is added without a decision.
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
+| [V05 Text scaling](#v05-text-scaling) | 3 | 0 | 0 | 3 |
 | [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
 | [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 165 | 51 | 13 | 101 |
+| All | 168 | 51 | 13 | 104 |
 
 ## C01 Button
 
@@ -574,6 +575,22 @@ behaviour.
 | `good-cupertino` | Nothing: a `CupertinoListTile`, and a `Text` in `CupertinoColors.label.resolveFrom(context)` | `CupertinoListTile`, `CupertinoDynamicColor.resolveFrom` | none | R1, R2, R4: iOS Dark Mode | not custom |
 | `good-tinted-image` | Nothing: `Image.memory(color:, colorBlendMode: BlendMode.srcIn)` with the scheme's `onSurface` | `Image.color` | none | R2, R5: iOS Dark Mode, Understanding 1.4.11 | not custom |
 | `good-section-theme` | Nothing: a `Theme` whose `ThemeData` takes its `brightness` from `Theme.brightnessOf(context)` | `Theme`, `ThemeData.brightness` | A section's theme of another brightness does not reach its Cupertino widgets ([FL-530](flutter-limitations.md#fl-530)), avoided by keeping the app's brightness | R1, R2, R6: Android View Dark Theme, Flutter's `Theme` documentation | not custom |
+
+## V05 Text scaling
+
+Nothing flagged. Each good example is a framework widget at its defaults,
+or with a documented parameter of its own: each `Text` reads the text
+scaler from `MediaQuery`, as its documentation says it does. Nothing with
+a role, a state, focus, keys, or an announcement is built. The workaround
+[FL-550](flutter-limitations.md#fl-550) records for a bar's title (a `Text`
+given the page's own scaler, read past the bar's clamp) was measured in the
+probe and is not built as an example; built, it would be custom.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `Text` at the theme's styles and a `FilledButton`, in a `Column`, at their defaults | `Text`, `FilledButton` | none | R1, R2, R3: iOS Dynamic Type, Android View Text Resizing and Reflow, Understanding 1.4.4 | not custom |
+| `good-cupertino` | Nothing built: a `CupertinoListTile` whose title and subtitle are `Text`s with their own `maxLines` | `CupertinoListTile` | The tile cuts its title and subtitle to one line by default ([FL-551](flutter-limitations.md#fl-551)); `Text.maxLines` raises the limit | R1, R3: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
+| `good-rich` | Nothing: `Text.rich` with a span of its own size | `Text.rich` | none | R1, R4: iOS Dynamic Type, Android View Text Resizing and Reflow | not custom |
 
 ## V06 Reflow and adaptive layout
 
