@@ -28,13 +28,17 @@ def tests_of(classes, per_class=2):
     return [(c, f"test{n}()") for c in classes for n in range(per_class)]
 
 
-def results(tests, bundle="RunnerUITests", outcome="Passed"):
-    """xcresulttool's test results for a run of `tests`."""
+def results(tests, bundle="RunnerUITests", outcome="Passed", outcomes=None):
+    """xcresulttool's test results for a run of `tests`, each with result
+    `outcome` unless `outcomes` gives one for its (class, test) pair: one
+    result, or a list of them for a test that ran more than once."""
     suites = {}
     for c, t in tests:
-        suites.setdefault(c, []).append(
-            {"name": t, "nodeIdentifier": f"{c}/{t}", "nodeType": "Test Case",
-             "result": outcome})
+        given = (outcomes or {}).get((c, t), outcome)
+        for result in given if isinstance(given, list) else [given]:
+            suites.setdefault(c, []).append(
+                {"name": t, "nodeIdentifier": f"{c}/{t}", "nodeType": "Test Case",
+                 "result": result})
     return {"devices": [], "testPlanConfigurations": [], "testNodes": [{
         "name": "Runner", "nodeType": "Test Plan", "result": outcome, "children": [{
             "name": bundle, "nodeType": "UI test bundle", "result": outcome, "children": [
@@ -205,11 +209,59 @@ class CheckTest(Base):
             "--shard", shard, "--shards", shards)
 
     def test_passes_when_every_test_of_the_shard_ran(self):
-        for outcome in ("Passed", "Failed", "Skipped", "Expected Failure"):
+        for outcome in ("Passed", "Failed", "Expected Failure"):
             with self.subTest(outcome=outcome):
                 code, out, err = self.check(results(self.mine, outcome=outcome))
                 self.assertEqual(code, 0, out + err)
-                self.assertIn("6 of the shard's 6 tests ran, in 2 classes", out)
+                self.assertIn("6 of the shard's 6 tests ran, in 2 classes: 6 executed", out)
+
+    # A skipped test is in the results, but checked nothing.
+
+    def test_fails_when_every_test_of_the_shard_was_skipped(self):
+        code, out, err = self.check(results(self.mine, outcome="Skipped"))
+        self.assertEqual(code, 1)
+        self.assertIn("0 executed (0 of them failed), 6 skipped or with no result", out)
+        self.assertIn("::error::ci_ios_tests: every test was skipped or has no result, so nothing "
+                      f"was checked, in {self.names[1]}, {self.names[3]}", out)
+        self.assertNotIn("did not run", out)
+
+    def test_fails_when_every_test_of_one_class_was_skipped(self):
+        skipped = {pair: "Skipped" for pair in self.mine if pair[0] == self.names[3]}
+        code, out, err = self.check(results(self.mine, outcomes=skipped))
+        self.assertEqual(code, 1)
+        self.assertIn("every test was skipped or has no result, so nothing was checked, in "
+                      f"{self.names[3]}", out)
+        self.assertNotIn(self.names[1] + ",", out.split("every test was skipped")[1])
+
+    def test_a_skipped_test_in_a_class_that_ran_others_is_allowed(self):
+        # As most classes' VoiceOver test is, before Xcode 27.
+        skipped = {(c, "test2()"): "Skipped" for c in (self.names[1], self.names[3])}
+        code, out, err = self.check(results(self.mine, outcomes=skipped))
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("4 executed (0 of them failed), 2 skipped or with no result", out)
+
+    def test_a_failed_test_counts_as_run_not_missing(self):
+        failed = {(self.names[1], "test0()"): "Failed",
+                  (self.names[3], "test0()"): "Failed", (self.names[3], "test1()"): "Skipped",
+                  (self.names[3], "test2()"): "Skipped"}
+        code, out, err = self.check(results(self.mine, outcomes=failed))
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("6 of the shard's 6 tests ran, in 2 classes: 4 executed "
+                      "(2 of them failed), 2 skipped or with no result", out)
+        self.assertNotIn("did not run", out)
+
+    def test_a_test_with_no_result_is_not_executed(self):
+        unknown = {pair: "unknown" for pair in self.mine if pair[0] == self.names[1]}
+        code, out, err = self.check(results(self.mine, outcomes=unknown))
+        self.assertEqual(code, 1)
+        self.assertIn("3 executed (0 of them failed), 3 skipped or with no result", out)
+        self.assertIn(f"so nothing was checked, in {self.names[1]}", out)
+
+    def test_a_test_skipped_once_and_then_run_counts_as_executed(self):
+        retried = {pair: ["Skipped", "Passed"] for pair in self.mine}
+        code, out, err = self.check(results(self.mine, outcome="Skipped", outcomes=retried))
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("6 executed", out)
 
     def test_fails_when_a_test_of_the_shard_did_not_run(self):
         code, out, err = self.check(results(self.mine[1:]))
