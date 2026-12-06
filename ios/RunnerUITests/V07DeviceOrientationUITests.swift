@@ -367,7 +367,7 @@ final class V07DeviceOrientationUITests: XCTestCase, TechniqueUITest {
   }
 }
 
-/// V07's VoiceOver walk: V06's V06Walk (branch v06-reflow-adaptive-layout),
+/// V07's VoiceOver walk: V06's V06Walk (V06ReflowAdaptiveLayoutUITests.swift),
 /// itself V03's V03Walk and S16's S16Walk, copied whole, with V07's judge,
 /// which judges every utterance whole (every expected one is under 64
 /// characters: testExpectedUtterancesAreUnder64Characters), and V07's

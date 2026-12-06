@@ -1,6 +1,6 @@
 // How web_tests/vo/v07_device_orientation_vo.spec.js keeps the Mac's
 // VoiceOver as it found it. V07's own file, a copy of V06's v06_vo_state.js
-// (branch v06-reflow-adaptive-layout, pull request 229), itself V03's
+// (pull request 229, on main), itself V03's
 // v03_vo_state.js with V02's quit and restore; no other technique imports
 // it.
 //
