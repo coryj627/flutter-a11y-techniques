@@ -375,10 +375,43 @@ jobs:
           xcodebuild -version
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
           UDID=$(xcrun simctl list devices available -j | python3 ../tool/ci_ios_tests.py simulator "$SDK")
+          echo "SIMULATOR=$UDID" >> "$GITHUB_ENV"
           echo "DESTINATION=platform=iOS Simulator,id=$UDID" >> "$GITHUB_ENV"
           xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner \
             -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath "$UI/derived"
+      # The simulator is booted and set up here, the same way in every
+      # shard, so that no test depends on what an earlier class in the same
+      # job did or on when a background job of the simulator's own runs:
+      # - The keyboard's slide-to-type tip, shown the first time the
+      #   keyboard comes up on a new simulator, is marked as shown. While it
+      #   shows, its two lines are part of the app's screen, and a test that
+      #   reads the screen's text finds them (F06, run 47688305949).
+      # - Spotlight's knowledge updater is turned off. About 40 minutes
+      #   after boot it made text embeddings of the simulator's calendar
+      #   items for several minutes, which slowed the app and every element
+      #   query (to 3 to 10 seconds) until V05's reads of the screen timed
+      #   out (same run). No test uses Spotlight.
+      # Each change is read back, so a simulator that ignores one fails here.
+      - name: Prepare the simulator
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcrun simctl spawn "$SIMULATOR" defaults write com.apple.keyboard.preferences \
+            DidShowContinuousPathIntroduction -bool true
+          tip=$(xcrun simctl spawn "$SIMULATOR" defaults read com.apple.keyboard.preferences \
+            DidShowContinuousPathIntroduction)
+          [ "$tip" = 1 ] || { echo "::error::the keyboard tip is not marked as shown ($tip)"; exit 1; }
+          updater="user/$(id -u)/com.apple.spotlightknowledged.updater"
+          xcrun simctl spawn "$SIMULATOR" launchctl disable "$updater"
+          xcrun simctl spawn "$SIMULATOR" launchctl bootout "$updater" || true
+          if ! xcrun simctl spawn "$SIMULATOR" launchctl print-disabled "user/$(id -u)" \
+              | grep -q '"com.apple.spotlightknowledged.updater" => disabled'; then
+            echo "::error::Spotlight's knowledge updater is not disabled"; exit 1
+          fi
+          if xcrun simctl spawn "$SIMULATOR" launchctl print "$updater" > /dev/null 2>&1; then
+            echo "::error::Spotlight's knowledge updater is still loaded"; exit 1
+          fi
+          echo "The keyboard tip is marked as shown; Spotlight's knowledge updater is off."
       # The class list is xcodebuild's own enumeration of the tests that
       # -only-testing:RunnerUITests would run, so a helper or base class with
       # no test is never listed, and a new test class needs no entry. Every
