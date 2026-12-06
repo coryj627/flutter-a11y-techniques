@@ -469,6 +469,7 @@ raw files.
   | The caller interrupted during a clean-up step (a restore, a read back, a hold), or before the clean-up began | The shell's own exit, as above, throws InterruptedException with the flag set again; the clean-up (`v07Cleanup`) owns it: it notes and clears the flag on entry and after every step, tries a stopped step again (up to 3 tries; every restore can be repeated), and runs every later restore, read back and hold; the interruption comes first among the failures, and the flag is set again only as `v07ThrowAfterCleanup` reports it (thrown, or added to the test's own failure) | `theCleanUpOwnsAnInterrupt`: made-up device interrupted during the first restore of the screen (`wm size reset`), a middle one (auto-rotate), the user rotation's hold, and before the clean-up began: every restore run, every setting as found, the flag clear until reported, then set and the InterruptedException thrown or added |
   | Interrupts that keep coming on one clean-up step | That step fails by name after its 3 tries ("interrupted on each of its 3 tries"); every other step still runs and holds; the interruption is reported as above | `theCleanUpOwnsAnInterrupt`: the density's reset interrupted on every call: tried 3 times, the density's put back and read back fail by name, every other restore run and the rotation settings as found, the flag set as it is reported |
   | The caller interrupted after the clean-up's last step, the test passing | No shell command follows the clean-up (the log is made from what its read backs found); `v07WithCleanup` notes and clears the flag once the log is written, adds an InterruptedException to the failures, and `v07ThrowAfterCleanup` sets the flag again and throws it, so the test fails with the interruption | `theTestFailsWithAnInterruptAfterItsPutBack`, on the frame every turning test runs in: an interrupt while the log is written after a passing test, and one in the last hold, each fail the test with an InterruptedException, the flag set, the device as found; a failing test interrupted in the clean-up throws its own failure with the interruption added; with no interrupt, no failure, the flag clear, and no command after the last read back |
+  | The test stopped by an assumption (TalkBack found off by the shared walk's second check, inside `turnable`) and the clean-up failed or was interrupted | JUnit reports an assumption as a skip whatever is added to it, so `v07ThrowAfterCleanup` throws the clean-up's first failure (the interruption, if there was one, the flag set) with the assumption added to it; with a clean clean-up the assumption is thrown and stays a skip | `anAssumptionWithAFailedCleanUpIsAFailure`: in `v07WithCleanup` on a made-up device, a skipped body then a failed restore (the restore's failure thrown, the assumption added), an interruption (the InterruptedException thrown, the flag set) and a clean clean-up (the assumption itself), both JUnit assumption classes; and JUnit's own classification of each through `ParentRunner.runLeaf` under a `JUnitCore` of its own: failed, failed, skipped |
 
   The first run of the suite with these changes, while the host was busy
   with other builds, failed twice. A made-up command, which takes a few
@@ -551,6 +552,22 @@ raw files.
   that expect the interruption itself still take it. The TalkBack walk
   runs inside `turnable`, and the shared `TechniqueTest` has no catch.
   The exit table above has the row and its control.
+- **After review: an assumption does not hide a failed clean-up.** The
+  shared TalkBack walk checks TalkBack again once it runs, inside
+  `turnable`, after the screen has been set. Should that assumption not
+  hold, `v07ThrowAfterCleanup` added the clean-up's failures or
+  interruption to it and threw it, and JUnit reports an assumption as a
+  skip whatever is added to it, so a restore that failed could leave the
+  shared emulator changed with nothing failing. Where the test's own
+  failure is an assumption (`org.junit.AssumptionViolatedException` or
+  `org.junit.internal.AssumptionViolatedException`) and the clean-up
+  failed or was interrupted, the clean-up's first failure is now thrown,
+  the assumption added to it (an interruption still sets the flag); with
+  a clean clean-up the assumption is thrown and stays a skip. V07's own
+  TalkBack walk already checks TalkBack before `turnable` changes any
+  setting, so this is reached only if TalkBack is turned off between the
+  two checks. The exit table above has the row and its control, which
+  also runs each case through JUnit itself.
 
 The device runs (`python3 tool/evidence.py V07 --only
 android,talkback,ios,voiceover-ios,web`) all passed, and the principal's
