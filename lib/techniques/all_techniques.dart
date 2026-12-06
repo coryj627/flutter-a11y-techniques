@@ -44,6 +44,7 @@ import 's17_text_direction_rtl/s17_text_direction_rtl.dart';
 import 's22_semantics_identifiers/s22_semantics_identifiers.dart';
 import 'v01_colour_contrast/v01_colour_contrast.dart';
 import 'v03_dark_light_themes/v03_dark_light_themes.dart';
+import 'v06_reflow_adaptive_layout/v06_reflow_adaptive_layout.dart';
 import 'v09_reduced_motion/v09_reduced_motion.dart';
 import 'v12_accessibility_settings/v12_accessibility_settings.dart';
 import 'v13_touch_target_size/v13_touch_target_size.dart';
@@ -95,6 +96,7 @@ final List<Technique> allTechniques = [
   s22SemanticsIdentifiers,
   v01ColourContrast,
   v03DarkLightThemes,
+  v06ReflowAdaptiveLayout,
   v09ReducedMotion,
   v12AccessibilitySettings,
   v13TouchTargetSize,
