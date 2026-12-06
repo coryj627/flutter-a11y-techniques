@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""V09 probe: builds the README's tables from the raw logs.
+
+Run from docs/evidence/probes/v09 as `python3 summarise.py.txt`. Reads
+android.txt, ios.txt and web.txt; one row for each probe round (a round
+runs 2 s after start and after each change the app was told of), keyed by
+the run's tag and the round number. Prints Markdown.
+"""
+import json
+import re
+
+LINE = re.compile(r"^(?:\[(?P<tag>[^\]]+)\] |V09WEB (?P<web>\S+ \S+) )V09PROBE (?P<json>\{.*\})$")
+REPEATING = ["rab", "rab-paused", "cpi", "lpi", "cai", "cai-off", "tickermode-off", "gif", "still"]
+TIMED = [
+    "switcher-300",
+    "implicit-opacity-300",
+    "controller-forward-300-normal",
+    "controller-forward-300-preserve",
+    "pageview-nextpage-300",
+    "route-push",
+    "route-pop",
+    "ink-tap",
+]
+
+
+def rows(path):
+    found = {}
+    order = []
+    for raw in open(path, encoding="utf-8"):
+        m = LINE.match(raw.strip())
+        if not m:
+            continue
+        tag = m.group("tag") or m.group("web")
+        d = json.loads(m.group("json"))
+        key = (tag, d.get("round"))
+        if key not in found:
+            found[key] = {}
+            order.append(key)
+        r = found[key]
+        kind = d["kind"]
+        if kind == "flags" and d["why"] in ("round", "end"):
+            r.setdefault("flags", {})[d["why"]] = (
+                d["mq.disableAnimations"],
+                d["f.disableAnimations"],
+                d["f.reduceMotion"],
+                d["semantics.disableAnimations"],
+            )
+            r["told"] = d["featureChanges"]
+        elif kind == "repeating":
+            r["repeating"] = d["changes"]
+            r["samples"] = d["samples"]
+        elif kind == "timed":
+            r[d["id"]] = d["ms"] if d["id"] != "ink-tap" else (d["ms"], d["changedSamples"])
+        elif kind == "loop":
+            r["loop"] = d["endsIn2s"]
+    return [(k, found[k]) for k in order if "repeating" in found[k]]
+
+
+def flag(v):
+    return "".join("1" if x else "0" for x in v)
+
+
+def table(name, path):
+    print(f"### {name}\n")
+    print("| Run, round | told | flags (mq.dA f.dA f.rM sem.dA) | samples | " + " | ".join(REPEATING) + " |")
+    print("| --- | --- | --- | --- | " + " | ".join("---" for _ in REPEATING) + " |")
+    got = rows(path)
+    for (tag, rnd), r in got:
+        f = r.get("flags", {})
+        fl = flag(f["round"]) if "round" in f else "?"
+        if "end" in f and f["end"] != f.get("round"):
+            fl += f" then {flag(f['end'])}"
+        if "end" not in f:
+            fl += " (no end line)"
+        print(
+            f"| {tag}, {rnd} | {r.get('told')} | {fl} | {r['samples']} | "
+            + " | ".join(str(r["repeating"].get(k, "")) for k in REPEATING)
+            + f" |"
+        )
+    print()
+    print("| Run, round | " + " | ".join(TIMED) + " | loop ends in 2 s |")
+    print("| --- | " + " | ".join("---" for _ in TIMED) + " | --- |")
+    for (tag, rnd), r in got:
+        cells = []
+        for k in TIMED:
+            v = r.get(k, "")
+            cells.append(f"{v[0]} ({v[1]} changed)" if isinstance(v, tuple) else str(v))
+        print(f"| {tag}, {rnd} | " + " | ".join(cells) + f" | {r.get('loop', '')} |")
+    print()
+
+
+if __name__ == "__main__":
+    table("Android 17 emulator (android.txt)", "android.txt")
+    table("iOS 27.2 simulator, iPhone 17 (ios.txt)", "ios.txt")
+    table("Web, Chromium and WebKit (web.txt)", "web.txt")

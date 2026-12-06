@@ -13,23 +13,10 @@ env:
   # Keep in step with .fvmrc.
   FLUTTER_VERSION: 3.47.5
 
-# Every job runs on a Namespace runner (namespace.so), not a GitHub-hosted
-# one, through a runner profile of this repository's own:
-#   fa11y-linux    4 vCPU,  8 GB, Ubuntu 26.04   analysis and web tests
-#   fa11y-android  8 vCPU, 16 GB, Ubuntu 26.04   the Android emulator
-#   fa11y-ios      6 vCPU, 14 GB, macOS Tahoe    the iOS simulator
-# The hosted Linux runner left the emulator about 2 GB of memory, and device
-# tests failed on timing there.
-#
-# The profiles have Namespace's Restricted access level: a job gets no
-# access to the Namespace workspace. Keep it that way, and do not use a
-# direct nscloud-* machine label here: this repository is public, a pull
-# request's code runs in these jobs, and a direct label runs with the
-# workspace's default access.
 jobs:
   # L1: analysis and widget tests, for the app and the Widgetbook.
   analyze-test:
-    runs-on: namespace-profile-fa11y-linux
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -51,7 +38,7 @@ jobs:
 
   # L3 on web: the browser accessibility tree, for the app and the Widgetbook.
   web:
-    runs-on: namespace-profile-fa11y-linux
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -97,31 +84,96 @@ jobs:
   # L3 on Android: UI Automator against an emulator. The TalkBack walk skips
   # itself because TalkBack is not enabled here; speech runs are local
   # (python3 tool/talkback.py <ID>).
-  android:
-    runs-on: namespace-profile-fa11y-android
-    timeout-minutes: 45
+  #
+  # The test classes are split into three shards, each a job with an
+  # emulator of its own. In one job the run outgrew tool/ci_android_tests.sh's
+  # old limit of 90 minutes: with 46 classes a run with no failure took 87
+  # (run 47450710055), and on branch v03-dark-light-themes (run 47411711008,
+  # attempt 3) one was stopped two classes from the end, with no class
+  # failing. Shard n of N takes classes n, n + N, n + 2N ... of the
+  # name-ordered list; see the script.
+  #
+  # The number of shards is set once, in android-plan, and the matrix, the
+  # script and the final android check all take it from there, so they
+  # cannot disagree. To add a shard, raise ANDROID_SHARDS.
+  android-plan:
+    runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          ANDROID_SHARDS: 3
+        run: |
+          echo "count=$ANDROID_SHARDS" >> "$GITHUB_OUTPUT"
+          echo "shards=[$(seq -s, 1 "$ANDROID_SHARDS")]" >> "$GITHUB_OUTPUT"
+
+  android-shard:
+    needs: [android-plan]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.android-plan.outputs.shards) }}
+    # tool/ci_android_tests.sh stops the tests after 60 minutes. The build
+    # and the emulator's start took 5 and 5.5 minutes in runs 47450710055 and
+    # 47411711008, and the old allowance for them was 15; stopping the
+    # tests, the diagnostics (a bugreport alone may take 5) and the uploads
+    # need up to 10 more. Dealt into three shards, those runs' tests would
+    # have taken at most 35 and 37 minutes a shard.
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
+      # Gradle's downloaded dependencies are kept between runs. Without the
+      # cache every shard of every branch fetched them afresh, and Maven
+      # Central answered some with "429 Too Many Requests", failing the
+      # build before a test ran (run 47498989319 and others, 2026-12-05).
+      # The key is a hash of the files that decide the dependencies, so a
+      # change in any of them makes a new cache: the Gradle build files and
+      # properties, the wrapper's version, pubspec.lock for the plugins, and
+      # this workflow for FLUTTER_VERSION (the Flutter SDK brings its own
+      # Gradle build logic and engine artifacts, and pubspec.lock records
+      # Flutter only as 0.0.0).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/app/*.gradle*
+            android/gradle.properties
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
+            .github/workflows/ci.yml
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
+      # The runner has 16 GB. android/gradle.properties gives Gradle 8 GB
+      # of heap, for building on a developer's machine; here the emulator
+      # needs the room. When a run was stopped for low memory (run
+      # 44578213569, attempt 2) the emulator held 8.0 GB, Gradle's daemon
+      # 5.0 GB, and two Kotlin compiler daemons 1.7 GB. The file in Gradle's
+      # user home is read after the project's and replaces its values.
+      - name: Give Gradle less memory on the runner
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m
+          kotlin.compiler.execution.strategy=in-process
+          EOF
       # android/gradlew is not committed (Flutter's default .gitignore); a
       # Flutter build generates it and warms the Gradle cache.
       - run: flutter build apk --debug
       - name: Enable KVM
-        # The emulator needs /dev/kvm, readable and writable by the runner's
-        # user. Fails here, with a clear message, if the machine has none.
         run: |
-          test -e /dev/kvm || { echo "::error::this runner has no /dev/kvm"; exit 1; }
-          sudo chmod a+rw /dev/kvm
-          ls -l /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -129,31 +181,122 @@ jobs:
           target: google_apis
           working-directory: android
           # A test that hangs fails after three minutes with a stack trace.
-          # tool/ci_android_tests.sh runs the test classes four at a time,
-          # each batch in a test process of its own: in one process for
-          # every test the emulator's memory grew until the runner froze.
-          # It stops the run, saves the state of the runner and the
-          # emulator, and fails if no test starts or finishes for five
-          # minutes, the runner runs low on memory, or the emulator exits.
-          script: bash ../tool/ci_android_tests.sh -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
+          # tool/ci_android_tests.sh runs each test class of this shard in a
+          # test process of its own: in one process for every test the
+          # emulator's memory grew until the runner froze, and with four
+          # classes a process the runner still ran low on memory in about
+          # one run in six. It stops the run, saves the state of the runner
+          # and the emulator, and fails if no test starts or finishes for
+          # five minutes, the runner runs low on memory, the emulator exits,
+          # or the tests run past 60 minutes (the script's limit for one of
+          # several shards; 90 for every class in one run). Its last Gradle
+          # run, in every shard, fails if a test outside all the shards'
+          # classes runs.
+          # The action runs each line of the script with sh -c in
+          # working-directory, so SHARD and SHARDS are set on the line
+          # itself, where the Gradle arguments are given too.
+          script: SHARD=${{ matrix.shard }} SHARDS=${{ needs.android-plan.outputs.count }} bash ../tool/ci_android_tests.sh -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
+      # One name a shard: upload-artifact v4 refuses a name already used in
+      # the run.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-diagnostics
+          name: android-diagnostics-${{ matrix.shard }}
           path: build/android-diagnostics
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: android-test-report
+          name: android-test-report-${{ matrix.shard }}
           path: build/app/reports/androidTests
+
+  # The one check named android, which other tooling and branch protection
+  # look for. It passes only if every shard passed, and runs even when one
+  # failed or was cancelled, so that it fails then rather than being
+  # skipped. The matrix's needs result is not trusted alone: a leg cancelled
+  # before a runner took it has been reported to leave it a success. So
+  # tool/ci_android_gate.py also reads this attempt's jobs from the API and
+  # requires android-shard (1) to (N) there exactly once each, from this
+  # attempt and passed. In an attempt that re-runs failed jobs only, the
+  # attempt's list still has the shards that passed before, with this
+  # attempt's number (run 47411711008, attempts 2 and 3, show it).
+  android:
+    needs: [android-plan, android-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tool/ci_android_gate.py
+          sparse-checkout-cone-mode: false
+      - name: Every Android shard passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.android-shard.result }}
+          SHARDS: ${{ needs.android-plan.outputs.count }}
+          ATTEMPT: ${{ github.run_attempt }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs
+        run: |
+          gh api "$JOBS" --paginate > "$RUNNER_TEMP/jobs.json"
+          status=0
+          python3 tool/ci_android_gate.py "$SHARDS" --attempt "$ATTEMPT" < "$RUNNER_TEMP/jobs.json" || status=1
+          echo "android-shard (needs): $RESULT"
+          if [ "$RESULT" != success ]; then
+            echo "::error::the android-shard matrix's result is $RESULT, not success"
+            status=1
+          fi
+          exit "$status"
 
   # L3 on iOS: XCUITest on a simulator. The VoiceOver test needs Xcode 27 and
   # an iOS 27 simulator; with anything older it compiles to a skip, so speech
   # is only checked locally (python3 tool/voiceover_ios.py <ID>) until the hosted image
   # has them.
-  ios:
-    runs-on: namespace-profile-fa11y-ios
+  #
+  # The test classes are split into four shards, each a job with a
+  # simulator of its own. In one job the tests took 3 hours 46 minutes
+  # (13,549 seconds for 562 tests in 51 classes, on V07's last commit, run
+  # 47659190388) and the job 3 hours 57. Shard n of N takes classes n,
+  # n + N, n + 2N ... of the name-ordered list, as the Android shards do.
+  # That run's class times, dealt into four shards, add up to 61, 58, 51 and
+  # 57 minutes; into three, the slowest would be 87. GitHub runs at most
+  # five macOS jobs at once here, and five shards would take them all, so
+  # four.
+  #
+  # The number of shards is set once, in ios-plan, and the matrix, the
+  # class list and the final ios check all take it from there. To add a
+  # shard, raise IOS_SHARDS.
+  ios-plan:
+    runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          IOS_SHARDS: 4
+        run: |
+          echo "count=$IOS_SHARDS" >> "$GITHUB_OUTPUT"
+          echo "shards=[$(seq -s, 1 "$IOS_SHARDS")]" >> "$GITHUB_OUTPUT"
+
+  ios-shard:
+    needs: [ios-plan]
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.ios-plan.outputs.shards) }}
+    # The slowest shard's tests took 61 minutes in run 47659190388. Before
+    # them come the runner's set-up and Flutter (about 3 minutes), the
+    # Flutter build (about 2), and the UI test build, which took 8 minutes
+    # before the first test in that run. 120 leaves about 45 minutes for a
+    # slower runner; with no time limit the job could hold a macOS runner
+    # for GitHub's six hours.
+    timeout-minutes: 120
+    env:
+      UI: ${{ github.workspace }}/build/ios_ui
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -163,35 +306,95 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build ios --simulator --debug
+      # The app and the UI tests are built once, then listed and run
+      # without building. Every xcodebuild call uses the same simulator.
+      - name: Build the UI tests
+        working-directory: ios
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -o 'iPhone [^(]*' | sed 's/ *$//')
+          echo "Using simulator: $DEVICE"
+          echo "DESTINATION=platform=iOS Simulator,name=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "platform=iOS Simulator,name=$DEVICE" \
+            -derivedDataPath "$UI/derived"
+      # The class list is xcodebuild's own enumeration of the tests that
+      # -only-testing:RunnerUITests would run, so a helper or base class with
+      # no test is never listed, and a new test class needs no entry. Every
+      # shard deals out the same list, so each class is in exactly one
+      # shard (tool/ci_ios_tests.py; its tests check the split).
+      - name: List this shard's test classes
+        working-directory: ios
+        run: |
+          xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
+            -only-testing:RunnerUITests -enumerate-tests -test-enumeration-format json \
+            -test-enumeration-style flat -test-enumeration-output-path "$UI/tests.json"
+          python3 ../tool/ci_ios_tests.py classes "$UI/tests.json" \
+            --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} > "$UI/classes.txt"
+          cat "$UI/classes.txt"
+      # Then the check that every test of this shard's classes ran, and no
+      # other test, from the run's own results.
       - name: UI tests
         working-directory: ios
         run: |
-          # The image has simulators for several iOS versions. Take an
-          # iPhone on the newest one this Xcode's SDK can run, by its id: a
-          # name alone means "that name on the latest iOS", which may not
-          # exist.
-          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, re, sys
-          sdk = tuple(int(n) for n in sys.argv[1].split("."))
-          best = None
-          for runtime, devices in json.load(sys.stdin)["devices"].items():
-              m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", runtime)
-              if not m:
-                  continue
-              version = (int(m.group(1)), int(m.group(2)))
-              if version > sdk[:2]:
-                  continue
-              phones = sorted(d["name"] for d in devices if d["name"].startswith("iPhone"))
-              if phones and (best is None or version > best[0]):
-                  name = phones[0]
-                  best = (version, next(d["udid"] for d in devices if d["name"] == name), name)
-          if best is None:
-              sys.exit("no iPhone simulator for an iOS this SDK can run")
-          print(best[1])
-          print("Using simulator: %s, iOS %d.%d" % (best[2], *best[0]), file=sys.stderr)
-          ' "$SDK")
-          xcodebuild -version
-          xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            -only-testing:RunnerUITests
+          set -o pipefail
+          only=()
+          while IFS= read -r class; do only+=("-only-testing:RunnerUITests/$class"); done < "$UI/classes.txt"
+          status=0
+          xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
+            -resultBundlePath "$UI/tests.xcresult" "${only[@]}" 2>&1 | tee "$UI/xcodebuild.log" || status=1
+          if xcrun xcresulttool get test-results tests --path "$UI/tests.xcresult" > "$UI/results.json"; then
+            python3 ../tool/ci_ios_tests.py check "$UI/tests.json" "$UI/results.json" \
+              --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} || status=1
+          else
+            echo "::error::could not read the test results, so nothing shows every test of this shard ran"
+            status=1
+          fi
+          exit "$status"
+      # One name a shard: upload-artifact v4 refuses a name already used in
+      # the run.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-test-results-${{ matrix.shard }}
+          path: |
+            build/ios_ui/tests.xcresult
+            build/ios_ui/xcodebuild.log
+            build/ios_ui/tests.json
+            build/ios_ui/results.json
+          retention-days: 14
+
+  # The one check named ios, as the android check is for its shards: it
+  # passes only if every shard passed, by the matrix's needs result and by
+  # each ios-shard job in this attempt's jobs from the API
+  # (tool/ci_android_gate.py --job ios-shard).
+  ios:
+    needs: [ios-plan, ios-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tool/ci_android_gate.py
+          sparse-checkout-cone-mode: false
+      - name: Every iOS shard passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.ios-shard.result }}
+          SHARDS: ${{ needs.ios-plan.outputs.count }}
+          ATTEMPT: ${{ github.run_attempt }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs
+        run: |
+          gh api "$JOBS" --paginate > "$RUNNER_TEMP/jobs.json"
+          status=0
+          python3 tool/ci_android_gate.py "$SHARDS" --attempt "$ATTEMPT" --job ios-shard < "$RUNNER_TEMP/jobs.json" || status=1
+          echo "ios-shard (needs): $RESULT"
+          if [ "$RESULT" != success ]; then
+            echo "::error::the ios-shard matrix's result is $RESULT, not success"
+            status=1
+          fi
+          exit "$status"

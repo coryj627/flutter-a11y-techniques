@@ -1,0 +1,39 @@
+#!/bin/sh
+# V07 probe, Android diagnosis (throwaway; kept as
+# docs/evidence/probes/v07/android_diag.sh.txt): why the app did not turn
+# for the first fixtures of the first run. Reads the settings first and puts
+# them back. Cold-starts n1 three times, the first time straight after the
+# home screen is shown; each time reads the display's rotation and what the
+# window manager and the activity manager hold for the app's orientation,
+# sets user_rotation 1, waits, reads again, and sets it back to 0.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+echo "== $(date -u +%FT%TZ) before: acc=$($ADB shell settings get system accelerometer_rotation | tr -d '\r') user=$($ADB shell settings get system user_rotation | tr -d '\r') size=$($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+ACC0=$($ADB shell settings get system accelerometer_rotation | tr -d '\r')
+ROT0=$($ADB shell settings get system user_rotation | tr -d '\r')
+read_all() {
+  echo "   display: $($ADB shell dumpsys window displays | grep -o -E 'mCurrentRotation=[^ ]+|cur=[0-9]+x[0-9]+' | tr -d '\r' | tr '\n' ' ')"
+  echo "   wm: $($ADB shell dumpsys window | grep -o -E 'mLastOrientation=[^ ]+|mUserRotationMode=[^ ]+|mUserRotation=[^ ]+|mIgnoreOrientationRequest=[^ ]+|mFixedToUserRotation=[^ ]+' | sort -u | tr -d '\r' | tr '\n' ' ')"
+  $ADB shell dumpsys activity activities | tr -d '\r' | grep -E "ActivityRecord\{.*($PKG|launcher)|mOrientation=|requestedOrientation|screenOrientation|mVisibleRequested=true" | head -12 | sed 's/^/   am: /'
+}
+$ADB shell settings put system accelerometer_rotation 0
+$ADB shell settings put system user_rotation 0
+for attempt in 1 2 3; do
+  $ADB shell am force-stop $PKG
+  if [ $attempt = 1 ]; then $ADB shell input keyevent 3; sleep 3; fi
+  $ADB shell am start -W -n $PKG/.MainActivity --es route "/f/n1" >/dev/null
+  sleep 6
+  echo "-- attempt $attempt started $(date -u +%T)"
+  read_all
+  $ADB shell settings put system user_rotation 1
+  sleep 5
+  echo "-- attempt $attempt user_rotation 1 $(date -u +%T)"
+  read_all
+  $ADB shell settings put system user_rotation 0
+  sleep 4
+done
+$ADB shell am force-stop $PKG
+$ADB shell settings put system user_rotation "$ROT0"
+$ADB shell settings put system accelerometer_rotation "$ACC0"
+sleep 2
+echo "== $(date -u +%FT%TZ) after: acc=$($ADB shell settings get system accelerometer_rotation | tr -d '\r') user=$($ADB shell settings get system user_rotation | tr -d '\r') size=$($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"

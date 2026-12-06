@@ -1,0 +1,73 @@
+#!/bin/sh
+# V05 probe round 4, for FL-550 (throwaway; kept as
+# docs/evidence/probes/v05/fl550_probe.sh.txt): does a Text given the page's
+# own scaler, or a MediaQuery with the page's data, inside a bar lift the
+# bar's cap (fixtures o1 to o4 of probe.dart.txt)? One locked command, run
+# from the worktree root after
+#   fvm flutter build apk --debug -t lib/probe.dart --dart-define=V05_ONLY=o1,o2,o3,o4
+#   fvm flutter build ios --simulator --debug -t lib/probe.dart \
+#     --dart-define=V05_START=/cycle --dart-define=V05_ONLY=o1,o2,o3,o4
+# $1: output folder.
+#
+# Android: the font scale read, then for 1.0 and 2.0 set and read back, each
+# fixture opened afresh by its route, 3 s, a screenshot and the lines.
+# iOS: the text size read, then for large, accessibility-large and the
+# largest accessibility size set and read back, the app started afresh on
+# /cycle (o1 to o4 for 3 s each, then /f/all), 25 s, a screenshot every
+# 3 s, the app's v05p.txt copied out. Both settings are put back to what was
+# read, and read again, on every exit (an EXIT trap), inside this one
+# command.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+BUNDLE=dev.fluttera11y.flutterA11yTechniques
+OUT=$1
+mkdir -p "$OUT"
+FONT0=$($ADB shell settings get system font_scale | tr -d '\r')
+SIZE0=$(xcrun simctl ui booted content_size)
+LOOK0=$(xcrun simctl ui booted appearance)
+echo "== before: android font_scale=$FONT0; ios content_size $SIZE0, appearance $LOOK0"
+restore() {
+  $ADB shell am force-stop $PKG
+  if [ "$FONT0" = "null" ]; then $ADB shell settings delete system font_scale >/dev/null; else $ADB shell settings put system font_scale "$FONT0"; fi
+  xcrun simctl terminate booted $BUNDLE 2>/dev/null
+  xcrun simctl ui booted content_size "$SIZE0"
+  FONT1=$($ADB shell settings get system font_scale | tr -d '\r')
+  SIZE1=$(xcrun simctl ui booted content_size)
+  LOOK1=$(xcrun simctl ui booted appearance)
+  echo "== after: android font_scale=$FONT1; ios content_size $SIZE1, appearance $LOOK1"
+  [ "$FONT0;$SIZE0;$LOOK0" = "$FONT1;$SIZE1;$LOOK1" ] && echo "== same as before: True" || echo "== same as before: False"
+}
+trap restore EXIT
+trap 'exit 1' INT TERM HUP
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+for scale in 1.0 2.0; do
+  $ADB shell settings put system font_scale "$scale"
+  echo "   font_scale set $scale: $($ADB shell settings get system font_scale | tr -d '\r')"
+  for id in o1 o2 o3 o4; do
+    $ADB shell am force-stop $PKG
+    $ADB logcat -c
+    $ADB shell am start -W -n $PKG/.MainActivity --es route "/f/$id" >/dev/null
+    sleep 3
+    $ADB exec-out screencap -p > "$OUT/android-$scale-$id.png"
+    echo "== android scale $scale $id at $(date +%H:%M:%S)"
+    $ADB logcat -d -s flutter:I | sed -n 's/.*\(V05P .*\)/\1/p' | tr -d '\r'
+  done
+done
+xcrun simctl install booted build/ios/iphonesimulator/Runner.app || exit 1
+data() { xcrun simctl get_app_container booted $BUNDLE data; }
+for s in large accessibility-large accessibility-extra-extra-extra-large; do
+  xcrun simctl ui booted content_size "$s"
+  echo "   content_size set $s: $(xcrun simctl ui booted content_size) at $(date +%H:%M:%S)"
+  xcrun simctl terminate booted $BUNDLE 2>/dev/null
+  rm -f "$(data)/tmp/v05p.txt"
+  xcrun simctl launch booted $BUNDLE >/dev/null 2>&1
+  i=0
+  while [ $i -lt 8 ]; do
+    sleep 3
+    xcrun simctl io booted screenshot "$OUT/ios-$s-step$i.png" >/dev/null 2>&1
+    i=$((i + 1))
+  done
+  echo "== ios size $s"
+  cat "$(data)/tmp/v05p.txt"
+done
+exit 0

@@ -1,0 +1,25 @@
+# V06 iOS tests, the evidence run of 2026-12-04 09:29 (iPhone 17 simulator, 402 points): the tests' own V06 ios lines, and each failure.
+	 Executed 22 tests, with 4 failures (0 unexpected) in 121.271 (121.292) seconds
+	 Executed 22 tests, with 4 failures (0 unexpected) in 121.271 (121.297) seconds
+	 Executed 22 tests, with 4 failures (0 unexpected) in 121.271 (121.298) seconds
+/Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac47cb21e0811229b/ios/RunnerUITests/V06ReflowAdaptiveLayoutUITests.swift:151: error: -[RunnerUITests.V06ReflowAdaptiveLayoutUITests testEachExampleHasItsElements] : XCTAssertEqual failed: ("[1 "Home\nTab 1 of 3" , 48 "Search\nTab 2 of 3" , 48 "Profile\nTab 3 of 3" , 48 "Home: your recent orders and the items you saved." v06-bad-extended-rail-page]") is not equal to ("[9 "Home\nTab 1 of 3" , 9 "Search\nTab 2 of 3" , 9 "Profile\nTab 3 of 3" , 48 "Home: your recent orders and the items you saved." v06-bad-extended-rail-page]") - bad-extended-rail
+/Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac47cb21e0811229b/ios/RunnerUITests/V06ReflowAdaptiveLayoutUITests.swift:261: error: -[RunnerUITests.V06ReflowAdaptiveLayoutUITests testBadScrollRowTheTagsScrollSideways] : XCTAssertGreaterThan failed: ("386.0") is not greater than ("402.0") - the last tag is past the screen's edge before the row is scrolled: (348.8486328125, 314.0, 37.1513671875, 32.0)
+/Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac47cb21e0811229b/ios/RunnerUITests/V06ReflowAdaptiveLayoutUITests.swift:437: error: -[RunnerUITests.V06ReflowAdaptiveLayoutUITests testTheJudgeTiesAWalkToItsScreen] : XCTAssertGreaterThanOrEqual failed: ("58") is less than ("64")
+/Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac47cb21e0811229b/ios/RunnerUITests/V06ReflowAdaptiveLayoutUITests.swift:442: error: -[RunnerUITests.V06ReflowAdaptiveLayoutUITests testTheJudgeTiesAWalkToItsScreen] : XCTAssertFalse failed - 63 characters
+V06 ios bad-extended-rail rail (16.0, 322.0, 256.0, 132.0), page (284.0, 314.0, 102.0, 80.0), width 402.0
+V06 ios bad-fixed-width line (52.0, 290.0, 350.0, 20.0), width 402.0
+V06 ios good-text-spacing (16.0, 258.0, 370.0, 40.0), bad-fixed-height (16.0, 314.0, 370.0, 41.0)
+V06 ios ink at the right edge over (16.0, 258.0, 324.8486328125, 72.0): 0 pixels
+V06 ios ink at the right edge over (52.0, 258.0, 334.0, 40.0): 0 pixels
+V06 ios ink at the right edge over (52.0, 290.0, 350.0, 20.0): 29 pixels
+V06 ios judged by its first 64 characters: "Delivery is free on orders over 20 pounds. Orders placed by noon ship today."
+V06 ios tree bad-extended-rail: [1 "Home\nTab 1 of 3" , 48 "Search\nTab 2 of 3" , 48 "Profile\nTab 3 of 3" , 48 "Home: your recent orders and the items you saved." v06-bad-extended-rail-page]
+V06 ios tree bad-fixed-height: [48 "Delivery is free on orders over 20 pounds. Orders placed by noon ship today." v06-bad-fixed-height-paragraph]
+V06 ios tree bad-fixed-width: [48 "Your order ships on Monday and arrives in three days." v06-bad-fixed-width-line]
+V06 ios tree bad-scroll-row: [48 "Vegan" v06-bad-scroll-row-tag-1, 48 "No nuts" v06-bad-scroll-row-tag-2, 48 "Organic" v06-bad-scroll-row-tag-3, 48 "Low salt" v06-bad-scroll-row-tag-4, 48 "Low fat" v06-bad-scroll-row-tag-5]
+V06 ios tree good-expanded: [48 "Your order ships on Monday and arrives in three days." v06-good-expanded-line]
+V06 ios tree good-navigation-by-width: [48 "Home: your recent orders and the items you saved." v06-good-navigation-by-width-page, 9 "Home\nTab 1 of 3" , 9 "Search\nTab 2 of 3" , 9 "Profile\nTab 3 of 3" ]
+V06 ios tree good-scrolling-table: [48 "Item" v06-good-scrolling-table-h1, 48 "Qty" v06-good-scrolling-table-h2, 48 "Price" v06-good-scrolling-table-h3, 48 "Total" v06-good-scrolling-table-h4, 48 "Apples" v06-good-scrolling-table-r1c1, 48 "3" v06-good-scrolling-table-r1c2, 48 "0.50" v06-good-scrolling-table-r1c3, 48 "1.50" v06-good-scrolling-table-r1c4, 48 "Pears" v06-good-scrolling-table-r2c1, 48 "2" v06-good-scrolling-table-r2c2, 48 "0.75" v06-good-scrolling-table-r2c3, 48 "1.50" v06-good-scrolling-table-r2c4]
+V06 ios tree good-text-spacing: [48 "Delivery is free on orders over 20 pounds. Orders placed by noon ship today." v06-good-text-spacing-paragraph]
+V06 ios tree good-wrap: [48 "Vegan" v06-good-wrap-tag-1, 48 "No nuts" v06-good-wrap-tag-2, 48 "Organic" v06-good-wrap-tag-3, 48 "Low salt" v06-good-wrap-tag-4, 48 "Low fat" v06-good-wrap-tag-5]
+V06 ios window width: 402.0

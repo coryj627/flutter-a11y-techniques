@@ -1,0 +1,12 @@
+V09IOS switch "Reduce Motion" = 0
+V09IOS switch "Auto-Play Animated Images" = 1
+V09IOS switch "Auto-Play Video Previews" = 1
+V09IOS switch "Auto-Play Message Effects" = 1
+V09IOS switch "Prefer Non-Blinking Cursor" = 0
+V09IOS switch "" = 0
+V09IOS switch "" = 1
+V09IOS switch "" = 1
+V09IOS switch "" = 1
+V09IOS switch "" = 0
+V09IOS text "Motion"
+Test Case '-[RunnerUITests.ProbeV09UITests testV09ReadMotionPage]' passed (11.321 seconds).

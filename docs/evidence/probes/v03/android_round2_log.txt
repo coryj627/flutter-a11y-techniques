@@ -1,0 +1,71 @@
+== night mode before: Night mode: yes
+== device: Android 17, Physical size: 1080x2424, density Physical density: 420
+   night mode set no: Night mode: no
+android light b6: V03 b6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark b6: V03 b6 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live b6 before: V03 b6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live b6 after dark: V03 b6 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live b6 back to light: V03 b6 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light b7: V03 b7 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark b7: V03 b7 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android light m1: V03 m1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark m1: V03 m1 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m1 before: V03 m1 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live m1 after dark: V03 m1 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m1 back to light: V03 m1 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light m2: V03 m2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark m2: V03 m2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m2 before: V03 m2 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live m2 after dark: V03 m2 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m2 back to light: V03 m2 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light m3: V03 m3 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark m3: V03 m3 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m3 before: V03 m3 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live m3 after dark: V03 m3 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m3 back to light: V03 m3 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light m4: V03 m4 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark m4: V03 m4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m4 before: V03 m4 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live m4 after dark: V03 m4 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m4 back to light: V03 m4 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light m5: V03 m5 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark m5: V03 m5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m5 before: V03 m5 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android live m5 after dark: V03 m5 platform=dark theme=dark cupertino=dark
+   night mode set no: Night mode: no
+android live m5 back to light: V03 m5 platform=light theme=light cupertino=light
+   night mode set no: Night mode: no
+android light m6: V03 m6 platform=light theme=light cupertino=light
+   night mode set yes: Night mode: yes
+android dark m6: V03 m6 platform=dark theme=dark cupertino=dark
+== night mode after: Night mode: yes (before: Night mode: yes)

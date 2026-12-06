@@ -1,0 +1,146 @@
+    iPhone 17 (261C3598-4E19-49C3-8FDE-8244FD6C677E) (Booted) 
+== before: increase_contrast=disabled appearance=light
+== increase_contrast set disabled, reads disabled
+V02PROBE appearance before: 1
+V02PROBE ios-a_l-t1 V02 a t1 sys hc=false dark=false
+V02PROBE ios-a_l-t3 V02 a t3 sys hc=false dark=false
+V02PROBE ios-a_l-m2 V02 a m2 sys hc=false dark=false
+V02PROBE ios-a_l-m6 V02 a m6 sys hc=false dark=false
+V02PROBE ios-a_l-c4s V02 a c4s sys hc=false dark=false
+V02PROBE ios-a_l-c5 V02 a c5 sys hc=false dark=false
+V02PROBE ios-a_l-c12 V02 a c12 sys hc=false dark=false
+V02PROBE ios-a_l-k2 V02 a k2 sys hc=false dark=false
+V02PROBE ios-a_l-e1 V02 a e1 sys hc=false dark=false
+V02PROBE ios-a_l-e2 V02 a e2 sys hc=false dark=false
+V02PROBE ios-s_l-t1 V02 s t1 sys hc=false dark=false
+V02PROBE ios-s_l-t3 V02 s t3 sys hc=false dark=false
+V02PROBE ios-s_l-m2 V02 s m2 sys hc=false dark=false
+V02PROBE ios-s_l-m6 V02 s m6 sys hc=false dark=false
+V02PROBE ios-s_l-c4s V02 s c4s sys hc=false dark=false
+V02PROBE ios-s_l-c5 V02 s c5 sys hc=false dark=false
+V02PROBE ios-s_l-c12 V02 s c12 sys hc=false dark=false
+V02PROBE ios-s_l-k2 V02 s k2 sys hc=false dark=false
+V02PROBE ios-s_l-e1 V02 s e1 sys hc=false dark=false
+V02PROBE ios-s_l-e2 V02 s e2 sys hc=false dark=false
+V02PROBE ios-r_l-m2 V02 r m2 sys hc=false dark=false
+V02PROBE ios-a_d-t1 V02 a t1 sys hc=false dark=false
+V02PROBE ios-a_d-t3 V02 a t3 sys hc=false dark=false
+V02PROBE ios-a_d-m2 V02 a m2 sys hc=false dark=false
+V02PROBE ios-a_d-m6 V02 a m6 sys hc=false dark=false
+V02PROBE ios-a_d-c4s V02 a c4s sys hc=false dark=false
+V02PROBE ios-a_d-c5 V02 a c5 sys hc=false dark=false
+V02PROBE ios-a_d-c12 V02 a c12 sys hc=false dark=false
+V02PROBE ios-a_d-k2 V02 a k2 sys hc=false dark=false
+V02PROBE ios-a_d-e1 V02 a e1 sys hc=false dark=false
+V02PROBE ios-a_d-e2 V02 a e2 sys hc=false dark=false
+V02PROBE ios-s_d-t1 V02 s t1 sys hc=false dark=false
+V02PROBE ios-s_d-t3 V02 s t3 sys hc=false dark=false
+V02PROBE ios-s_d-m2 V02 s m2 sys hc=false dark=false
+V02PROBE ios-s_d-m6 V02 s m6 sys hc=false dark=false
+V02PROBE ios-s_d-c4s V02 s c4s sys hc=false dark=false
+V02PROBE ios-s_d-c5 V02 s c5 sys hc=false dark=false
+V02PROBE ios-s_d-c12 V02 s c12 sys hc=false dark=false
+V02PROBE ios-s_d-k2 V02 s k2 sys hc=false dark=false
+V02PROBE ios-s_d-e1 V02 s e1 sys hc=false dark=false
+V02PROBE ios-s_d-e2 V02 s e2 sys hc=false dark=false
+V02PROBE ios-r_d-m2 V02 r m2 sys hc=false dark=false
+V02PROBE appearance after: 1
+Test Case '-[RunnerUITests.ProbeV02UITests testFixtures]' passed (326.864 seconds).
+== increase_contrast set enabled, reads enabled
+V02PROBE appearance before: 1
+V02PROBE ios-a_lh-t1 V02 a t1 sys hc=true dark=false
+V02PROBE ios-a_lh-t3 V02 a t3 sys hc=true dark=false
+V02PROBE ios-a_lh-m2 V02 a m2 sys hc=true dark=false
+V02PROBE ios-a_lh-m6 V02 a m6 sys hc=true dark=false
+V02PROBE ios-a_lh-c4s V02 a c4s sys hc=true dark=false
+V02PROBE ios-a_lh-c5 V02 a c5 sys hc=true dark=false
+V02PROBE ios-a_lh-c12 V02 a c12 sys hc=true dark=false
+V02PROBE ios-a_lh-k2 V02 a k2 sys hc=true dark=false
+V02PROBE ios-a_lh-e1 V02 a e1 sys hc=true dark=false
+V02PROBE ios-a_lh-e2 V02 a e2 sys hc=true dark=false
+V02PROBE ios-s_lh-t1 V02 s t1 sys hc=true dark=false
+V02PROBE ios-s_lh-t3 V02 s t3 sys hc=true dark=false
+V02PROBE ios-s_lh-m2 V02 s m2 sys hc=true dark=false
+V02PROBE ios-s_lh-m6 V02 s m6 sys hc=true dark=false
+V02PROBE ios-s_lh-c4s V02 s c4s sys hc=true dark=false
+V02PROBE ios-s_lh-c5 V02 s c5 sys hc=true dark=false
+V02PROBE ios-s_lh-c12 V02 s c12 sys hc=true dark=false
+V02PROBE ios-s_lh-k2 V02 s k2 sys hc=true dark=false
+V02PROBE ios-s_lh-e1 V02 s e1 sys hc=true dark=false
+V02PROBE ios-s_lh-e2 V02 s e2 sys hc=true dark=false
+V02PROBE ios-r_lh-m2 V02 r m2 sys hc=true dark=false
+V02PROBE ios-a_dh-t1 V02 a t1 sys hc=true dark=false
+V02PROBE ios-a_dh-t3 V02 a t3 sys hc=true dark=false
+V02PROBE ios-a_dh-m2 V02 a m2 sys hc=true dark=false
+V02PROBE ios-a_dh-m6 V02 a m6 sys hc=true dark=false
+V02PROBE ios-a_dh-c4s V02 a c4s sys hc=true dark=false
+V02PROBE ios-a_dh-c5 V02 a c5 sys hc=true dark=false
+V02PROBE ios-a_dh-c12 V02 a c12 sys hc=true dark=false
+V02PROBE ios-a_dh-k2 V02 a k2 sys hc=true dark=false
+V02PROBE ios-a_dh-e1 V02 a e1 sys hc=true dark=false
+V02PROBE ios-a_dh-e2 V02 a e2 sys hc=true dark=false
+V02PROBE ios-s_dh-t1 V02 s t1 sys hc=true dark=false
+V02PROBE ios-s_dh-t3 V02 s t3 sys hc=true dark=false
+V02PROBE ios-s_dh-m2 V02 s m2 sys hc=true dark=false
+V02PROBE ios-s_dh-m6 V02 s m6 sys hc=true dark=false
+V02PROBE ios-s_dh-c4s V02 s c4s sys hc=true dark=false
+V02PROBE ios-s_dh-c5 V02 s c5 sys hc=true dark=false
+V02PROBE ios-s_dh-c12 V02 s c12 sys hc=true dark=false
+V02PROBE ios-s_dh-k2 V02 s k2 sys hc=true dark=false
+V02PROBE ios-s_dh-e1 V02 s e1 sys hc=true dark=false
+V02PROBE ios-s_dh-e2 V02 s e2 sys hc=true dark=false
+V02PROBE ios-r_dh-m2 V02 r m2 sys hc=true dark=false
+V02PROBE appearance after: 1
+Test Case '-[RunnerUITests.ProbeV02UITests testFixtures]' passed (329.716 seconds).
+== live
+== Sat Nov 28 12:10:19 EST 2026 increase_contrast enabled: enabled
+== Sat Nov 28 12:10:27 EST 2026 increase_contrast disabled: disabled
+V02PROBE live start V02 r m2 sys hc=false dark=false
+V02PROBE live 1s 2026-11-28 17:10:02 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 2s 2026-11-28 17:10:03 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 3s 2026-11-28 17:10:04 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 4s 2026-11-28 17:10:05 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 5s 2026-11-28 17:10:06 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 6s 2026-11-28 17:10:07 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 7s 2026-11-28 17:10:08 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 8s 2026-11-28 17:10:09 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 9s 2026-11-28 17:10:10 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 10s 2026-11-28 17:10:11 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 11s 2026-11-28 17:10:12 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 12s 2026-11-28 17:10:13 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 13s 2026-11-28 17:10:14 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 14s 2026-11-28 17:10:15 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 15s 2026-11-28 17:10:16 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 16s 2026-11-28 17:10:17 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 17s 2026-11-28 17:10:18 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 18s 2026-11-28 17:10:19 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 19s 2026-11-28 17:10:20 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 20s 2026-11-28 17:10:21 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 21s 2026-11-28 17:10:22 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 22s 2026-11-28 17:10:23 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 23s 2026-11-28 17:10:24 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 24s 2026-11-28 17:10:25 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 25s 2026-11-28 17:10:26 +0000 V02 r m2 sys hc=true dark=false
+V02PROBE live 26s 2026-11-28 17:10:27 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 27s 2026-11-28 17:10:28 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 28s 2026-11-28 17:10:29 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 29s 2026-11-28 17:10:30 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 30s 2026-11-28 17:10:31 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 31s 2026-11-28 17:10:32 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 32s 2026-11-28 17:10:33 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 33s 2026-11-28 17:10:34 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 34s 2026-11-28 17:10:35 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 35s 2026-11-28 17:10:36 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 36s 2026-11-28 17:10:37 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 37s 2026-11-28 17:10:39 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 38s 2026-11-28 17:10:40 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 39s 2026-11-28 17:10:41 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 40s 2026-11-28 17:10:42 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 41s 2026-11-28 17:10:43 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 42s 2026-11-28 17:10:44 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 43s 2026-11-28 17:10:45 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 44s 2026-11-28 17:10:46 +0000 V02 r m2 sys hc=false dark=false
+V02PROBE live 45s 2026-11-28 17:10:47 +0000 V02 r m2 sys hc=false dark=false
+Test Case '-[RunnerUITests.ProbeV02UITests testLive]' passed (53.842 seconds).
+== after: increase_contrast=disabled appearance=light
+== same as before: True

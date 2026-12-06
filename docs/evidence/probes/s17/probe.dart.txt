@@ -1,0 +1,305 @@
+// S17 probe (throwaway, not committed; kept as
+// docs/evidence/probes/s17/probe.dart.txt): what a right-to-left layout
+// gives assistive technology, by how the direction is set, and how a
+// left-to-right fragment inside right-to-left text is shown and read. One
+// fixture per route, `/o1` ... `/b7`; `/` only names them, so that a deep
+// link, which builds `/` under the fixture, builds no fixture but its own.
+// `/lang` is an English screen with a button that opens `/o1`, to see the
+// language the platform is given before and after an Arabic
+// `Localizations.override` has been shown.
+//
+// Each fixture sits between a "Before <id>" text and an "After <id>" text
+// (English, outside the fixture). Order fixtures (o*) hold three steps,
+// "١ اختر", "٢ ادفع", "٣ استلم" (1 choose, 2 pay, 3 collect), meant to be
+// read in that order, which in a right-to-left layout is right to left, and
+// two buttons, "السابق" (previous) at the start and "التالي" (next) at the
+// end. The "After" line counts the presses. Bidi fixtures (b*) hold one
+// line of Arabic with a phone number or a product code in it.
+//
+// Needs flutter_localizations (an SDK package) for an Arabic locale.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key, this.locale});
+
+  final Locale? locale;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      locale: locale,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        final Widget page = fixtures.containsKey(name)
+            ? FixtureScreen(ids: [name])
+            : name == 'lang'
+            ? const LangScreen()
+            : Scaffold(
+                body: Text('S17 probe: ${fixtures.keys.join(' ')} lang'),
+              );
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => page,
+        );
+      },
+    );
+  }
+}
+
+typedef Build = Widget Function(String id, void Function(String) press);
+
+const steps = ['١ اختر', '٢ ادفع', '٣ استلم'];
+const previous = 'السابق';
+const next = 'التالي';
+
+/// An Arabic locale for [child], as an app in Arabic would have it.
+Widget arabic(Widget child) => Builder(
+  builder: (context) => Localizations.override(
+    context: context,
+    locale: const Locale('ar'),
+    delegates: GlobalMaterialLocalizations.delegates,
+    child: child,
+  ),
+);
+
+Widget stepsRow({TextDirection? fixed}) => Row(
+  textDirection: fixed,
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [for (final s in steps) Text(s)],
+);
+
+Widget buttonsRow(void Function(String) press, {TextDirection? fixed}) => Row(
+  textDirection: fixed,
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    TextButton(onPressed: () => press('prev'), child: const Text(previous)),
+    TextButton(onPressed: () => press('next'), child: const Text(next)),
+  ],
+);
+
+Widget orderContent(void Function(String) press, {TextDirection? fixed}) =>
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        stepsRow(fixed: fixed),
+        buttonsRow(press, fixed: fixed),
+      ],
+    );
+
+/// The steps placed in a Stack, a third of the width apart, by [place].
+Widget stacked(
+  Widget Function(double offset, Widget child) place,
+  void Function(String) press,
+) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  spacing: 12,
+  children: [
+    SizedBox(
+      height: 28,
+      child: LayoutBuilder(
+        builder: (context, c) => Stack(
+          children: [
+            for (var i = 0; i < 3; i++)
+              place(c.maxWidth * i / 3, Text(steps[i])),
+          ],
+        ),
+      ),
+    ),
+    buttonsRow(press),
+  ],
+);
+
+const phone = '+1 555 0100';
+const help = 'للمساعدة اتصل على';
+const code = '12-AB';
+const codeLead = 'رمز المنتج';
+
+final Map<String, (String, Build)> fixtures = {
+  'o1': (
+    'Arabic locale (Localizations.override): a Row of three steps and a Row of two TextButtons',
+    (id, press) => arabic(orderContent(press)),
+  ),
+  'o2': (
+    'o1 with Directionality(rtl) only, the locale left English',
+    (id, press) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: orderContent(press),
+    ),
+  ),
+  'o3': (
+    'o1 with each Row given textDirection: ltr (a direction fixed on the row)',
+    (id, press) => arabic(orderContent(press, fixed: TextDirection.ltr)),
+  ),
+  'o4': (
+    'Arabic locale, the steps in a Stack placed with Positioned(left:) (fixed sides)',
+    (id, press) => arabic(
+      stacked((x, child) => Positioned(left: x, top: 0, child: child), press),
+    ),
+  ),
+  'o5': (
+    'o4 with PositionedDirectional(start:)',
+    (id, press) => arabic(
+      stacked(
+        (x, child) => PositionedDirectional(start: x, top: 0, child: child),
+        press,
+      ),
+    ),
+  ),
+  'o6': (
+    'o2 with Semantics(container: true, explicitChildNodes: true, textDirection: rtl) round it',
+    (id, press) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        textDirection: TextDirection.rtl,
+        child: orderContent(press),
+      ),
+    ),
+  ),
+  'o7': (
+    'Arabic locale, the steps given EdgeInsets.only(left: 24) and Alignment.centerLeft (visual only)',
+    (id, press) => arabic(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final s in steps)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 24),
+                child: Text(s),
+              ),
+            ),
+          buttonsRow(press),
+        ],
+      ),
+    ),
+  ),
+  'b1': (
+    'Arabic locale: a phone number in Arabic text, no isolation',
+    (id, press) => arabic(const Text('$help $phone')),
+  ),
+  'b2': (
+    'b1 with the number between U+2066 LRI and U+2069 PDI',
+    (id, press) => arabic(const Text('$help ⁦$phone⁩')),
+  ),
+  'b3': (
+    'b1 with the number between U+202A LRE and U+202C PDF',
+    (id, press) => arabic(const Text('$help ‪$phone‬')),
+  ),
+  'b4': (
+    'Arabic locale: the text and the number as two Texts in a Wrap, the number Text(textDirection: ltr)',
+    (id, press) => arabic(
+      const Wrap(
+        spacing: 4,
+        children: [
+          Text(help),
+          Text(phone, textDirection: TextDirection.ltr),
+        ],
+      ),
+    ),
+  ),
+  'b5': (
+    'b4 inside MergeSemantics',
+    (id, press) => arabic(
+      const MergeSemantics(
+        child: Wrap(
+          spacing: 4,
+          children: [
+            Text(help),
+            Text(phone, textDirection: TextDirection.ltr),
+          ],
+        ),
+      ),
+    ),
+  ),
+  'b6': (
+    'Arabic locale: a product code that starts with digits, no isolation',
+    (id, press) => arabic(const Text('$codeLead $code')),
+  ),
+  'b7': (
+    'b6 with the code between U+2066 LRI and U+2069 PDI',
+    (id, press) => arabic(const Text('$codeLead ⁦$code⁩')),
+  ),
+};
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.ids});
+
+  final List<String> ids;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureScreenState();
+}
+
+class _FixtureScreenState extends State<FixtureScreen> {
+  final presses = <String, List<String>>{};
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.ids.length == 1 ? widget.ids.single : 'S17 probe'),
+      ),
+      body: FocusTraversalGroup(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              for (final id in widget.ids) ...[
+                Text('Before $id'),
+                fixtures[id]!.$2(id, (part) {
+                  debugPrint('S17PROBE PRESS $id $part');
+                  setState(() => (presses[id] ??= []).add(part));
+                }),
+                Semantics(
+                  identifier: '$id-after',
+                  child: Text(
+                    'After $id: ${(presses[id] ?? const []).join(',')}',
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LangScreen extends StatelessWidget {
+  const LangScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('lang')),
+      body: Column(
+        children: [
+          Semantics(
+            identifier: 'lang-text',
+            child: const Text('Language check'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pushNamed('/o1'),
+            child: const Text('Open o1'),
+          ),
+        ],
+      ),
+    );
+  }
+}

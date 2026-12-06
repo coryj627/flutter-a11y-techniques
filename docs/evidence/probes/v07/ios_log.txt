@@ -1,0 +1,460 @@
+== 2026-12-04T21:09:22Z devices before
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/080B5CD8-114B-47FC-8D93-3FD52C683A95
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/080B5CD8-114B-47FC-8D93-3FD52C683A95
+== 2026-12-04T21:09:22Z fixture n1 (id file: n1)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:09:27Z orientation before: 0
+V07IOS 2026-12-04T21:09:41Z n1 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:09:45Z n1 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:09:45Z n1 portrait Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:09:45Z n1 portrait Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:09:45Z n1 portrait Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:09:45Z n1 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:09:45Z n1 portrait line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:09:50Z n1 turned device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:09:51Z n1 turned Map: exists=true frame=(93.0, 172.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:09:51Z n1 turned Add a stop: exists=true frame=(93.0, 340.0, 121.22414143880209, 42.0)
+V07IOS 2026-12-04T21:09:51Z n1 turned Example: exists=true frame=(93.0, 120.0, 688.0, 28.0)
+V07IOS 2026-12-04T21:09:51Z n1 turned Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:09:51Z n1 turned line: exists=true frame=(93.0, 284.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:09:56Z n1 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:09:56Z n1 back Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:09:56Z n1 back Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:09:56Z n1 back Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:09:56Z n1 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:09:56Z n1 back line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:10:07Z n1 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:10:07Z n1 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:10:07Z n1 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:10:07Z n1 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:10:07Z n1 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:10:07Z n1 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:10:10Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (43.496 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/865328DC-512C-4185-A1C9-E360DA3A986F
+== 2026-12-04T21:10:11Z fixture m1 (id file: m1)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:10:15Z orientation before: 0
+V07IOS 2026-12-04T21:10:30Z m1 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:10:33Z m1 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:10:33Z m1 portrait Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:10:33Z m1 portrait Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:10:33Z m1 portrait Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:10:34Z m1 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:10:34Z m1 portrait line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:10:39Z m1 turned device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:10:39Z m1 turned Map: exists=true frame=(93.0, 172.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:10:39Z m1 turned Add a stop: exists=true frame=(205.0, 228.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:10:39Z m1 turned Example: exists=true frame=(93.0, 120.0, 688.0, 28.0)
+V07IOS 2026-12-04T21:10:39Z m1 turned Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:10:39Z m1 turned line: exists=true frame=(205.0, 172.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:10:45Z m1 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:10:45Z m1 back Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:10:45Z m1 back Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:10:45Z m1 back Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:10:45Z m1 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:10:45Z m1 back line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:10:55Z m1 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:10:55Z m1 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:10:56Z m1 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:10:56Z m1 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:10:56Z m1 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:10:56Z m1 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:10:59Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (43.487 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/0BEF6B45-F973-4D32-A553-222036E4BD72
+== 2026-12-04T21:10:59Z fixture m2 (id file: m2)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:11:04Z orientation before: 0
+V07IOS 2026-12-04T21:11:18Z m2 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:11:22Z m2 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:11:22Z m2 portrait Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:11:22Z m2 portrait Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:11:22Z m2 portrait Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:11:22Z m2 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:11:22Z m2 portrait line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:11:27Z m2 turned device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:11:27Z m2 turned Map: exists=true frame=(93.0, 172.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:11:28Z m2 turned Add a stop: exists=true frame=(93.0, 340.0, 121.22414143880209, 42.0)
+V07IOS 2026-12-04T21:11:28Z m2 turned Example: exists=true frame=(93.0, 120.0, 688.0, 28.0)
+V07IOS 2026-12-04T21:11:28Z m2 turned Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:11:28Z m2 turned line: exists=true frame=(93.0, 284.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:11:33Z m2 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:11:33Z m2 back Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:11:33Z m2 back Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:11:33Z m2 back Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:11:33Z m2 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:11:33Z m2 back line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:11:44Z m2 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:11:44Z m2 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:11:44Z m2 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:11:44Z m2 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:11:44Z m2 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:11:44Z m2 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:11:47Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (43.485 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/02DF469C-5750-4C8E-A0ED-B740EAB31612
+== 2026-12-04T21:11:48Z fixture l1 (id file: l1)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:11:52Z orientation before: 0
+V07IOS 2026-12-04T21:12:07Z l1 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:12:10Z l1 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:12:10Z l1 portrait Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:12:10Z l1 portrait Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:12:10Z l1 portrait Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:12:10Z l1 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:12:10Z l1 portrait line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:12:16Z l1 turned device=3 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:12:16Z l1 turned Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:12:16Z l1 turned Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:12:16Z l1 turned Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:12:16Z l1 turned Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:12:16Z l1 turned line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:12:21Z l1 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:12:21Z l1 back Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:12:21Z l1 back Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:12:21Z l1 back Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:12:21Z l1 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:12:21Z l1 back line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:12:31Z l1 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:12:31Z l1 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:12:31Z l1 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:12:31Z l1 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:12:31Z l1 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:12:31Z l1 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:12:35Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (42.449 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/9EB76657-8CF5-49C3-8311-9979017B9CE5
+== 2026-12-04T21:12:35Z fixture l2 (id file: l2)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:12:39Z orientation before: 0
+V07IOS 2026-12-04T21:12:54Z l2 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:12:57Z l2 portrait device=1 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:12:57Z l2 portrait Map: exists=true frame=(93.0, 113.5, 96.0, 96.0)
+V07IOS 2026-12-04T21:12:58Z l2 portrait Add a stop: exists=true frame=(93.0, 281.5, 121.22414143880209, 48.0)
+V07IOS 2026-12-04T21:12:58Z l2 portrait Example: exists=true frame=(93.0, 61.5, 688.0, 28.0)
+V07IOS 2026-12-04T21:12:58Z l2 portrait Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:12:58Z l2 portrait line: exists=true frame=(93.0, 225.5, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:13:03Z l2 turned device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:13:03Z l2 turned Map: exists=true frame=(93.0, 113.5, 96.0, 96.0)
+V07IOS 2026-12-04T21:13:03Z l2 turned Add a stop: exists=true frame=(93.0, 281.5, 121.22414143880209, 48.0)
+V07IOS 2026-12-04T21:13:03Z l2 turned Example: exists=true frame=(93.0, 61.5, 688.0, 28.0)
+V07IOS 2026-12-04T21:13:03Z l2 turned Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:13:03Z l2 turned line: exists=true frame=(93.0, 225.5, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:13:08Z l2 back device=1 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:13:08Z l2 back Map: exists=true frame=(93.0, 113.5, 96.0, 96.0)
+V07IOS 2026-12-04T21:13:08Z l2 back Add a stop: exists=true frame=(93.0, 281.5, 121.22414143880209, 48.0)
+V07IOS 2026-12-04T21:13:08Z l2 back Example: exists=true frame=(93.0, 61.5, 688.0, 28.0)
+V07IOS 2026-12-04T21:13:08Z l2 back Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:13:08Z l2 back line: exists=true frame=(93.0, 225.5, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:13:19Z l2 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:13:19Z l2 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:13:19Z l2 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:13:19Z l2 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:13:19Z l2 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:13:19Z l2 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:13:22Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (42.385 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/7B72CD2C-79F5-4CFE-A902-A9C348D4A46C
+== 2026-12-04T21:13:22Z fixture r1 (id file: r1)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:13:27Z orientation before: 0
+V07IOS 2026-12-04T21:13:41Z r1 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:13:45Z r1 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:13:45Z r1 portrait Map: exists=true frame=(290.0, 118.0, 96.0, 82.0)
+V07IOS 2026-12-04T21:13:45Z r1 portrait Add a stop: exists=true frame=(282.0, 216.0, 48.0, 121.22414143880206)
+V07IOS 2026-12-04T21:13:45Z r1 portrait Example: exists=true frame=(0.0, 0.0, 0.0, 0.0)
+V07IOS 2026-12-04T21:13:45Z r1 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:13:45Z r1 portrait line: exists=true frame=(366.0, 216.0, 20.0, 353.630859375) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:13:50Z r1 turned device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:13:50Z r1 turned Map: exists=true frame=(93.0, 56.0, 96.0, 82.0)
+V07IOS 2026-12-04T21:13:50Z r1 turned Add a stop: exists=true frame=(205.0, 98.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:13:50Z r1 turned Example: exists=true frame=(0.0, 0.0, 0.0, 0.0)
+V07IOS 2026-12-04T21:13:50Z r1 turned Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:13:50Z r1 turned line: exists=true frame=(205.0, 56.0, 353.630859375, 6.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:13:56Z r1 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:13:56Z r1 back Map: exists=true frame=(290.0, 118.0, 96.0, 82.0)
+V07IOS 2026-12-04T21:13:56Z r1 back Add a stop: exists=true frame=(282.0, 216.0, 48.0, 121.22414143880206)
+V07IOS 2026-12-04T21:13:56Z r1 back Example: exists=true frame=(0.0, 0.0, 0.0, 0.0)
+V07IOS 2026-12-04T21:13:56Z r1 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:13:56Z r1 back line: exists=true frame=(366.0, 216.0, 20.0, 353.630859375) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:14:07Z r1 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:14:07Z r1 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:14:07Z r1 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:14:07Z r1 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:14:07Z r1 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:14:07Z r1 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:14:10Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (43.227 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/5C36CE61-9EAB-441B-AE99-51C320A423F1
+== 2026-12-04T21:14:10Z fixture t1 (id file: t1)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:14:15Z orientation before: 0
+V07IOS 2026-12-04T21:14:29Z t1 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:14:33Z t1 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:14:33Z t1 portrait Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:14:33Z t1 portrait Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:14:33Z t1 portrait Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:14:33Z t1 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:14:33Z t1 portrait line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:14:38Z t1 turned device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:14:38Z t1 turned Map: exists=false frame=-
+V07IOS 2026-12-04T21:14:38Z t1 turned Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:14:38Z t1 turned Example: exists=true frame=(93.0, 120.0, 688.0, 28.0)
+V07IOS 2026-12-04T21:14:39Z t1 turned Back: exists=true frame=(66.0, 4.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:14:39Z t1 turned line: exists=true frame=(93.0, 172.0, 688.0, 20.0) label=Turn your device to portrait to see your route.
+V07IOS 2026-12-04T21:14:44Z t1 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:14:44Z t1 back Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:14:44Z t1 back Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:14:44Z t1 back Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:14:44Z t1 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:14:44Z t1 back line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:14:55Z t1 closed device=3 window=(0.0, 0.0, 874.0, 402.0)
+V07IOS 2026-12-04T21:14:55Z t1 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:14:55Z t1 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:14:55Z t1 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:14:55Z t1 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:14:55Z t1 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:14:58Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (43.151 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/A8877D56-B4E8-4BDD-9FC9-B15E374A1A70
+== 2026-12-04T21:14:58Z fixture a1 (id file: a1)
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' started.
+V07IOS 2026-12-04T21:15:03Z orientation before: 0
+V07IOS 2026-12-04T21:15:17Z a1 tabs sent: 2, button focused: true
+V07IOS 2026-12-04T21:15:21Z a1 portrait device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:15:21Z a1 portrait Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:15:21Z a1 portrait Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:15:21Z a1 portrait Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:15:21Z a1 portrait Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:15:21Z a1 portrait line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:15:26Z a1 turned device=3 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:15:26Z a1 turned Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:15:26Z a1 turned Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:15:26Z a1 turned Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:15:26Z a1 turned Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:15:26Z a1 turned line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:15:31Z a1 back device=1 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:15:31Z a1 back Map: exists=true frame=(16.0, 234.0, 96.0, 96.0)
+V07IOS 2026-12-04T21:15:31Z a1 back Add a stop: exists=true frame=(16.0, 402.0, 121.22414143880206, 48.0)
+V07IOS 2026-12-04T21:15:31Z a1 back Example: exists=true frame=(16.0, 182.0, 370.0, 28.0)
+V07IOS 2026-12-04T21:15:31Z a1 back Back: exists=true frame=(4.0, 66.0, 48.0, 48.0)
+V07IOS 2026-12-04T21:15:31Z a1 back line: exists=true frame=(16.0, 346.0, 353.630859375, 20.0) label=Your route has four stops and takes twelve minutes.
+V07IOS 2026-12-04T21:15:42Z a1 closed device=3 window=(0.0, 0.0, 402.0, 874.0)
+V07IOS 2026-12-04T21:15:42Z a1 closed Map: exists=false frame=-
+V07IOS 2026-12-04T21:15:42Z a1 closed Add a stop: exists=false frame=-
+V07IOS 2026-12-04T21:15:42Z a1 closed Example: exists=false frame=-
+V07IOS 2026-12-04T21:15:42Z a1 closed Back: exists=false frame=-
+V07IOS 2026-12-04T21:15:42Z a1 closed line: exists=false frame=- label=-
+V07IOS 2026-12-04T21:15:45Z orientation after: 0
+Test Case '-[RunnerUITests.V07ProbeUITests testProbe]' passed (42.196 seconds).
+** TEST EXECUTE SUCCEEDED **
+== container: ~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/E3B00DEF-A10C-48B6-A9BF-D73F38D018CD
+== probe lines (~/Library/Developer/CoreSimulator/Devices/A4589D3E-017C-41A0-8C0C-7886F4765C94/data/Containers/Data/Application/E3B00DEF-A10C-48B6-A9BF-D73F38D018CD/tmp/v07probe.txt)
+V07PROBE {"fixture":"n1","time":"2026-12-04T21:09:32.069005Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,374.0,119.9,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 0","rect":[16.0,374.0,119.9,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe n1","heading":true,"rect":[161.3,76.0,240.7,104.0]}]}
+V07PROBE {"fixture":"n1","time":"2026-12-04T21:09:42.018117Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe n1","heading":true,"rect":[161.3,76.0,240.7,104.0]}]}
+V07PROBE {"fixture":"n1","time":"2026-12-04T21:09:47.331008Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,262.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[93.0,312.0,196.6,332.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[117.0,354.0,190.2,374.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0]},{"label":"Stops added: 2","rect":[93.0,312.0,196.6,332.0]},{"label":"Add a stop","button":true,"rect":[93.0,340.0,214.2,382.0]},{"label":"Line 1 after the example.","rect":[93.0,408.0,781.0,432.0]},{"label":"Line 2 after the example.","rect":[93.0,440.0,781.0,464.0]},{"label":"Line 3 after the example.","rect":[93.0,472.0,781.0,496.0]},{"label":"Line 4 after the example.","rect":[93.0,504.0,781.0,528.0]},{"label":"Line 5 after the example.","rect":[93.0,536.0,781.0,560.0]},{"label":"Line 6 after the example.","rect":[93.0,568.0,781.0,592.0]},{"label":"Focus: add-a-stop","rect":[93.0,600.0,781.0,624.0]},{"label":"Probe n1","heading":true,"rect":[397.3,14.0,476.7,42.0]}]}
+V07PROBE {"fixture":"n1","time":"2026-12-04T21:09:52.899372Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe n1","heading":true,"rect":[161.3,76.0,240.7,104.0]}]}
+V07PROBE {"fixture":"n1","time":"2026-12-04T21:09:58.481983Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,262.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[93.0,312.0,196.6,332.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[117.0,354.0,190.2,374.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture n1.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0]},{"label":"Stops added: 2","rect":[93.0,312.0,196.6,332.0]},{"label":"Add a stop","button":true,"rect":[93.0,340.0,214.2,382.0]},{"label":"Line 1 after the example.","rect":[93.0,408.0,781.0,432.0]},{"label":"Line 2 after the example.","rect":[93.0,440.0,781.0,464.0]},{"label":"Line 3 after the example.","rect":[93.0,472.0,781.0,496.0]},{"label":"Line 4 after the example.","rect":[93.0,504.0,781.0,528.0]},{"label":"Line 5 after the example.","rect":[93.0,536.0,781.0,560.0]},{"label":"Line 6 after the example.","rect":[93.0,568.0,781.0,592.0]},{"label":"Focus: add-a-stop","rect":[93.0,600.0,781.0,624.0]},{"label":"Probe n1","heading":true,"rect":[397.3,14.0,476.7,42.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"m1","time":"2026-12-04T21:10:20.521068Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,374.0,119.9,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 0","rect":[16.0,374.0,119.9,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe m1","heading":true,"rect":[158.3,76.0,243.7,104.0]}]}
+V07PROBE {"fixture":"m1","time":"2026-12-04T21:10:30.502034Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe m1","heading":true,"rect":[158.3,76.0,243.7,104.0]}]}
+V07PROBE {"fixture":"m1","time":"2026-12-04T21:10:35.819602Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,150.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[205.0,172.0,558.6,192.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[205.0,200.0,308.6,220.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[229.0,242.0,302.2,262.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[205.0,172.0,558.6,192.0]},{"label":"Stops added: 2","rect":[205.0,200.0,308.6,220.0]},{"label":"Add a stop","button":true,"rect":[205.0,228.0,326.2,276.0]},{"label":"Line 1 after the example.","rect":[93.0,296.0,781.0,320.0]},{"label":"Line 2 after the example.","rect":[93.0,328.0,781.0,352.0]},{"label":"Line 3 after the example.","rect":[93.0,360.0,781.0,382.0]},{"label":"Line 4 after the example.","rect":[93.0,392.0,781.0,416.0]},{"label":"Line 5 after the example.","rect":[93.0,424.0,781.0,448.0]},{"label":"Line 6 after the example.","rect":[93.0,456.0,781.0,480.0]},{"label":"Focus: add-a-stop","rect":[93.0,488.0,781.0,512.0]},{"label":"Probe m1","heading":true,"rect":[394.3,14.0,479.7,42.0]}]}
+V07PROBE {"fixture":"m1","time":"2026-12-04T21:10:41.383045Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe m1","heading":true,"rect":[158.3,76.0,243.7,104.0]}]}
+V07PROBE {"fixture":"m1","time":"2026-12-04T21:10:46.983341Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,150.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[205.0,172.0,558.6,192.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[205.0,200.0,308.6,220.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[229.0,242.0,302.2,262.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m1.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[205.0,172.0,558.6,192.0]},{"label":"Stops added: 2","rect":[205.0,200.0,308.6,220.0]},{"label":"Add a stop","button":true,"rect":[205.0,228.0,326.2,276.0]},{"label":"Line 1 after the example.","rect":[93.0,296.0,781.0,320.0]},{"label":"Line 2 after the example.","rect":[93.0,328.0,781.0,352.0]},{"label":"Line 3 after the example.","rect":[93.0,360.0,781.0,382.0]},{"label":"Line 4 after the example.","rect":[93.0,392.0,781.0,416.0]},{"label":"Line 5 after the example.","rect":[93.0,424.0,781.0,448.0]},{"label":"Line 6 after the example.","rect":[93.0,456.0,781.0,480.0]},{"label":"Focus: add-a-stop","rect":[93.0,488.0,781.0,512.0]},{"label":"Probe m1","heading":true,"rect":[394.3,14.0,479.7,42.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"m2","time":"2026-12-04T21:11:09.018946Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":"portrait","count":0,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,374.0,119.9,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 0","rect":[16.0,374.0,119.9,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe m2","heading":true,"rect":[156.6,76.0,245.4,104.0]}]}
+V07PROBE {"fixture":"m2","time":"2026-12-04T21:11:19.001442Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe m2","heading":true,"rect":[156.6,76.0,245.4,104.0]}]}
+V07PROBE {"fixture":"m2","time":"2026-12-04T21:11:24.314796Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[0.0,262.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[93.0,312.0,196.6,332.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[117.0,354.0,190.2,374.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0]},{"label":"Stops added: 2","rect":[93.0,312.0,196.6,332.0]},{"label":"Add a stop","button":true,"rect":[93.0,340.0,214.2,382.0]},{"label":"Line 1 after the example.","rect":[93.0,408.0,781.0,432.0]},{"label":"Line 2 after the example.","rect":[93.0,440.0,781.0,464.0]},{"label":"Line 3 after the example.","rect":[93.0,472.0,781.0,496.0]},{"label":"Line 4 after the example.","rect":[93.0,504.0,781.0,528.0]},{"label":"Line 5 after the example.","rect":[93.0,536.0,781.0,560.0]},{"label":"Line 6 after the example.","rect":[93.0,568.0,781.0,592.0]},{"label":"Focus: add-a-stop","rect":[93.0,600.0,781.0,624.0]},{"label":"Probe m2","heading":true,"rect":[392.6,14.0,481.4,42.0]}]}
+V07PROBE {"fixture":"m2","time":"2026-12-04T21:11:29.914186Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe m2","heading":true,"rect":[156.6,76.0,245.4,104.0]}]}
+V07PROBE {"fixture":"m2","time":"2026-12-04T21:11:35.549479Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":"portrait","count":2,"focus":"add-a-stop","scroll":[0.0,262.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[93.0,312.0,196.6,332.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[117.0,354.0,190.2,374.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture m2.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0]},{"label":"Stops added: 2","rect":[93.0,312.0,196.6,332.0]},{"label":"Add a stop","button":true,"rect":[93.0,340.0,214.2,382.0]},{"label":"Line 1 after the example.","rect":[93.0,408.0,781.0,432.0]},{"label":"Line 2 after the example.","rect":[93.0,440.0,781.0,464.0]},{"label":"Line 3 after the example.","rect":[93.0,472.0,781.0,496.0]},{"label":"Line 4 after the example.","rect":[93.0,504.0,781.0,528.0]},{"label":"Line 5 after the example.","rect":[93.0,536.0,781.0,560.0]},{"label":"Line 6 after the example.","rect":[93.0,568.0,781.0,592.0]},{"label":"Focus: add-a-stop","rect":[93.0,600.0,781.0,624.0]},{"label":"Probe m2","heading":true,"rect":[392.6,14.0,481.4,42.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"l1","time":"2026-12-04T21:11:57.419218Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,374.0,119.9,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 0","rect":[16.0,374.0,119.9,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe l1","heading":true,"rect":[164.6,76.0,237.4,104.0]}]}
+V07PROBE {"fixture":"l1","time":"2026-12-04T21:12:07.403081Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe l1","heading":true,"rect":[164.6,76.0,237.4,104.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"l2","time":"2026-12-04T21:12:44.651913Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":0,"focus":"other","scroll":[0.0,262.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,172.0,189.0,268.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[93.0,312.0,196.9,332.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[117.0,354.0,190.2,374.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l2.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Map","id":"probe-picture","rect":[93.0,172.0,189.0,268.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[93.0,284.0,446.6,304.0]},{"label":"Stops added: 0","rect":[93.0,312.0,196.9,332.0]},{"label":"Add a stop","button":true,"rect":[93.0,340.0,214.2,382.0]},{"label":"Line 1 after the example.","rect":[93.0,408.0,781.0,432.0]},{"label":"Line 2 after the example.","rect":[93.0,440.0,781.0,464.0]},{"label":"Line 3 after the example.","rect":[93.0,472.0,781.0,496.0]},{"label":"Line 4 after the example.","rect":[93.0,504.0,781.0,528.0]},{"label":"Line 5 after the example.","rect":[93.0,536.0,781.0,560.0]},{"label":"Line 6 after the example.","rect":[93.0,568.0,781.0,592.0]},{"label":"Focus: other","rect":[93.0,600.0,781.0,624.0]},{"label":"Probe l2","heading":true,"rect":[399.2,14.0,474.8,42.0]}]}
+V07PROBE {"fixture":"l2","time":"2026-12-04T21:12:54.569919Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[54.2,262.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,117.8,189.0,213.8],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[93.0,229.8,446.6,249.8],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[93.0,257.8,196.6,277.8],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[117.0,299.8,190.2,319.8],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture l2.","rect":[93.0,56.0,781.0,59.5]},{"label":"Example","heading":true,"rect":[93.0,79.5,781.0,107.5]},{"label":"Map","id":"probe-picture","rect":[93.0,131.5,189.0,227.5]},{"label":"Your route has four stops and takes twelve minutes.","rect":[93.0,243.5,446.6,263.5]},{"label":"Stops added: 2","rect":[93.0,271.5,196.6,291.5]},{"label":"Add a stop","button":true,"rect":[93.0,299.5,214.2,347.5]},{"label":"Line 1 after the example.","rect":[93.0,367.5,781.0,382.0]},{"label":"Line 2 after the example.","rect":[93.0,399.5,781.0,423.5]},{"label":"Line 3 after the example.","rect":[93.0,431.5,781.0,455.5]},{"label":"Line 4 after the example.","rect":[93.0,463.5,781.0,487.5]},{"label":"Line 5 after the example.","rect":[93.0,495.5,781.0,519.5]},{"label":"Line 6 after the example.","rect":[93.0,527.5,781.0,551.5]},{"label":"Focus: add-a-stop","rect":[93.0,559.5,781.0,583.5]},{"label":"Probe l2","heading":true,"rect":[399.2,14.0,474.8,42.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"r1","time":"2026-12-04T21:13:31.686530Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,130.0],"overflows":[],"paragraphs":[{"text":"","rect":[290.0,234.0,386.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[366.0,346.0,386.0,699.6],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[338.0,346.0,358.0,449.9],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[296.0,370.0,316.0,443.2],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture r1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[290.0,234.0,386.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[366.0,346.0,386.0,699.6]},{"label":"Stops added: 0","rect":[338.0,346.0,358.0,449.9]},{"label":"Add a stop","button":true,"rect":[282.0,346.0,330.0,467.2]},{"label":"Line 1 after the example.","rect":[16.0,734.0,386.0,758.0]},{"label":"Line 2 after the example.","rect":[16.0,766.0,386.0,790.0]},{"label":"Line 3 after the example.","rect":[16.0,798.0,386.0,822.0]},{"label":"Line 4 after the example.","rect":[16.0,830.0,386.0,840.0]},{"label":"Line 5 after the example.","rect":[16.0,862.0,386.0,886.0]},{"label":"Line 6 after the example.","rect":[16.0,894.0,386.0,918.0]},{"label":"Focus: other","rect":[16.0,926.0,386.0,950.0]},{"label":"Probe r1","heading":true,"rect":[163.4,76.0,238.6,104.0]}]}
+V07PROBE {"fixture":"r1","time":"2026-12-04T21:13:41.638880Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[52.2,130.0],"overflows":[],"paragraphs":[{"text":"","rect":[290.0,181.8,386.0,277.8],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[366.0,293.8,386.0,647.5],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[338.0,293.8,358.0,397.4],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[296.0,317.8,316.0,391.1],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture r1.","rect":[16.0,85.8,386.0,109.8]},{"label":"Example","heading":true,"rect":[16.0,129.8,386.0,157.8]},{"label":"Map","id":"probe-picture","rect":[290.0,181.8,386.0,277.8]},{"label":"Your route has four stops and takes twelve minutes.","rect":[366.0,293.8,386.0,647.5]},{"label":"Stops added: 2","rect":[338.0,293.8,358.0,397.4]},{"label":"Add a stop","button":true,"rect":[282.0,293.8,330.0,415.1]},{"label":"Line 1 after the example.","rect":[16.0,681.8,386.0,705.8]},{"label":"Line 2 after the example.","rect":[16.0,713.8,386.0,737.8]},{"label":"Line 3 after the example.","rect":[16.0,745.8,386.0,769.8]},{"label":"Line 4 after the example.","rect":[16.0,777.8,386.0,801.8]},{"label":"Line 5 after the example.","rect":[16.0,809.8,386.0,833.8]},{"label":"Line 6 after the example.","rect":[16.0,841.8,386.0,865.8]},{"label":"Focus: add-a-stop","rect":[16.0,873.8,386.0,897.8]},{"label":"Probe r1","heading":true,"rect":[163.4,76.0,238.6,104.0]}]}
+V07PROBE {"fixture":"r1","time":"2026-12-04T21:13:46.950624Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[130.0,150.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,42.0,189.0,138.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[205.0,42.0,558.6,62.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[205.0,70.0,308.6,90.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[229.0,112.0,302.2,132.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture r1.","rect":[93.0,-54.0,781.0,-30.0]},{"label":"Example","heading":true,"rect":[93.0,-10.0,781.0,18.0]},{"label":"Map","id":"probe-picture","rect":[93.0,56.0,189.0,138.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[205.0,56.0,558.6,62.0]},{"label":"Stops added: 2","rect":[205.0,70.0,308.6,90.0]},{"label":"Add a stop","button":true,"rect":[205.0,98.0,326.2,146.0]},{"label":"Line 1 after the example.","rect":[93.0,166.0,781.0,190.0]},{"label":"Line 2 after the example.","rect":[93.0,198.0,781.0,222.0]},{"label":"Line 3 after the example.","rect":[93.0,230.0,781.0,254.0]},{"label":"Line 4 after the example.","rect":[93.0,262.0,781.0,286.0]},{"label":"Line 5 after the example.","rect":[93.0,294.0,781.0,318.0]},{"label":"Line 6 after the example.","rect":[93.0,326.0,781.0,350.0]},{"label":"Focus: add-a-stop","rect":[93.0,358.0,781.0,382.0]},{"label":"Probe r1","heading":true,"rect":[399.4,14.0,474.6,42.0]}]}
+V07PROBE {"fixture":"r1","time":"2026-12-04T21:13:52.516812Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[130.0,130.0],"overflows":[],"paragraphs":[{"text":"","rect":[290.0,104.0,386.0,200.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[366.0,216.0,386.0,569.6],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[338.0,216.0,358.0,319.6],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[296.0,240.0,316.0,313.2],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture r1.","rect":[16.0,8.0,386.0,32.0]},{"label":"Example","heading":true,"rect":[16.0,52.0,386.0,80.0]},{"label":"Map","id":"probe-picture","rect":[290.0,118.0,386.0,200.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[366.0,216.0,386.0,569.6]},{"label":"Stops added: 2","rect":[338.0,216.0,358.0,319.6]},{"label":"Add a stop","button":true,"rect":[282.0,216.0,330.0,337.2]},{"label":"Line 1 after the example.","rect":[16.0,604.0,386.0,628.0]},{"label":"Line 2 after the example.","rect":[16.0,636.0,386.0,660.0]},{"label":"Line 3 after the example.","rect":[16.0,668.0,386.0,692.0]},{"label":"Line 4 after the example.","rect":[16.0,700.0,386.0,724.0]},{"label":"Line 5 after the example.","rect":[16.0,732.0,386.0,756.0]},{"label":"Line 6 after the example.","rect":[16.0,764.0,386.0,788.0]},{"label":"Focus: add-a-stop","rect":[16.0,796.0,386.0,820.0]},{"label":"Probe r1","heading":true,"rect":[163.4,76.0,238.6,104.0]}]}
+V07PROBE {"fixture":"r1","time":"2026-12-04T21:13:58.083665Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"add-a-stop","scroll":[130.0,150.0],"overflows":[],"paragraphs":[{"text":"","rect":[93.0,42.0,189.0,138.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[205.0,42.0,558.6,62.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[205.0,70.0,308.6,90.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[229.0,112.0,302.2,132.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture r1.","rect":[93.0,-54.0,781.0,-30.0]},{"label":"Example","heading":true,"rect":[93.0,-10.0,781.0,18.0]},{"label":"Map","id":"probe-picture","rect":[93.0,56.0,189.0,138.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[205.0,56.0,558.6,62.0]},{"label":"Stops added: 2","rect":[205.0,70.0,308.6,90.0]},{"label":"Add a stop","button":true,"rect":[205.0,98.0,326.2,146.0]},{"label":"Line 1 after the example.","rect":[93.0,166.0,781.0,190.0]},{"label":"Line 2 after the example.","rect":[93.0,198.0,781.0,222.0]},{"label":"Line 3 after the example.","rect":[93.0,230.0,781.0,254.0]},{"label":"Line 4 after the example.","rect":[93.0,262.0,781.0,286.0]},{"label":"Line 5 after the example.","rect":[93.0,294.0,781.0,318.0]},{"label":"Line 6 after the example.","rect":[93.0,326.0,781.0,350.0]},{"label":"Focus: add-a-stop","rect":[93.0,358.0,781.0,382.0]},{"label":"Probe r1","heading":true,"rect":[399.4,14.0,474.6,42.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"t1","time":"2026-12-04T21:14:20.007795Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,374.0,119.9,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture t1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 0","rect":[16.0,374.0,119.9,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe t1","heading":true,"rect":[163.5,76.0,238.5,104.0]}]}
+V07PROBE {"fixture":"t1","time":"2026-12-04T21:14:29.936664Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture t1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe t1","heading":true,"rect":[163.5,76.0,238.5,104.0]}]}
+V07PROBE {"fixture":"t1","time":"2026-12-04T21:14:35.257064Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"other","scroll":[0.0,66.0],"overflows":[],"paragraphs":[{"text":"Turn your device to portrait to see your route.","rect":[93.0,172.0,781.0,192.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture t1.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Turn your device to portrait to see your route.","rect":[93.0,172.0,781.0,192.0]},{"label":"Line 1 after the example.","rect":[93.0,212.0,781.0,236.0]},{"label":"Line 2 after the example.","rect":[93.0,244.0,781.0,268.0]},{"label":"Line 3 after the example.","rect":[93.0,276.0,781.0,300.0]},{"label":"Line 4 after the example.","rect":[93.0,308.0,781.0,332.0]},{"label":"Line 5 after the example.","rect":[93.0,340.0,781.0,364.0]},{"label":"Line 6 after the example.","rect":[93.0,372.0,781.0,382.0]},{"label":"Focus: other","rect":[93.0,404.0,781.0,428.0]},{"label":"Probe t1","heading":true,"rect":[399.5,14.0,474.5,42.0]}]}
+V07PROBE {"fixture":"t1","time":"2026-12-04T21:14:40.801098Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture t1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe t1","heading":true,"rect":[163.5,76.0,238.5,104.0]}]}
+V07PROBE {"fixture":"t1","time":"2026-12-04T21:14:46.384259Z","size":[874.0,402.0],"dpr":3.0,"orientation":"landscape","builder":null,"count":2,"focus":"other","scroll":[0.0,66.0],"overflows":[],"paragraphs":[{"text":"Turn your device to portrait to see your route.","rect":[93.0,172.0,781.0,192.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture t1.","rect":[93.0,76.0,781.0,100.0]},{"label":"Example","heading":true,"rect":[93.0,120.0,781.0,148.0]},{"label":"Turn your device to portrait to see your route.","rect":[93.0,172.0,781.0,192.0]},{"label":"Line 1 after the example.","rect":[93.0,212.0,781.0,236.0]},{"label":"Line 2 after the example.","rect":[93.0,244.0,781.0,268.0]},{"label":"Line 3 after the example.","rect":[93.0,276.0,781.0,300.0]},{"label":"Line 4 after the example.","rect":[93.0,308.0,781.0,332.0]},{"label":"Line 5 after the example.","rect":[93.0,340.0,781.0,364.0]},{"label":"Line 6 after the example.","rect":[93.0,372.0,781.0,382.0]},{"label":"Focus: other","rect":[93.0,404.0,781.0,428.0]},{"label":"Probe t1","heading":true,"rect":[399.5,14.0,474.5,42.0]}]}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"home","size":[874.0,402.0],"orientation":"landscape"}
+V07PROBE {"fixture":"a1","time":"2026-12-04T21:15:07.870860Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":0,"focus":"other","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 0","rect":[16.0,374.0,119.9,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture a1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 0","rect":[16.0,374.0,119.9,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: other","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe a1","heading":true,"rect":[161.6,76.0,240.4,104.0]}]}
+V07PROBE {"fixture":"a1","time":"2026-12-04T21:15:17.803177Z","size":[402.0,874.0],"dpr":3.0,"orientation":"portrait","builder":null,"count":2,"focus":"add-a-stop","scroll":[0.0,0.0],"overflows":[],"paragraphs":[{"text":"","rect":[16.0,234.0,112.0,330.0],"cut":false,"pastRight":false},{"text":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0],"cut":false,"pastRight":false},{"text":"Stops added: 2","rect":[16.0,374.0,119.6,394.0],"cut":false,"pastRight":false},{"text":"Add a stop","rect":[40.0,416.0,113.2,436.0],"cut":false,"pastRight":false}],"nodes":[{"label":"Fixture a1.","rect":[16.0,138.0,386.0,162.0]},{"label":"Example","heading":true,"rect":[16.0,182.0,386.0,210.0]},{"label":"Map","id":"probe-picture","rect":[16.0,234.0,112.0,330.0]},{"label":"Your route has four stops and takes twelve minutes.","rect":[16.0,346.0,369.6,366.0]},{"label":"Stops added: 2","rect":[16.0,374.0,119.6,394.0]},{"label":"Add a stop","button":true,"rect":[16.0,402.0,137.2,450.0]},{"label":"Line 1 after the example.","rect":[16.0,470.0,386.0,494.0]},{"label":"Line 2 after the example.","rect":[16.0,502.0,386.0,526.0]},{"label":"Line 3 after the example.","rect":[16.0,534.0,386.0,558.0]},{"label":"Line 4 after the example.","rect":[16.0,566.0,386.0,590.0]},{"label":"Line 5 after the example.","rect":[16.0,598.0,386.0,622.0]},{"label":"Line 6 after the example.","rect":[16.0,630.0,386.0,654.0]},{"label":"Focus: add-a-stop","rect":[16.0,662.0,386.0,686.0]},{"label":"Probe a1","heading":true,"rect":[161.6,76.0,240.4,104.0]}]}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+V07PROBE {"fixture":"home","size":[402.0,874.0],"orientation":"portrait"}
+== 2026-12-04T21:15:45Z devices after
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 

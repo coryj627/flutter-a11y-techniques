@@ -1,0 +1,29 @@
+Physical size: 1080x2424
+Override size: 320x640
+Physical density: 420
+Override density: 160
+> Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :app:dexBuilderDebugAndroidTest UP-TO-DATE
+> Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDebugAndroidTest UP-TO-DATE
+> Task :app:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :app:packageDebugAndroidTest UP-TO-DATE
+Pixel_10a(AVD) - 17 Tests 1/8 completed. (0 skipped) (0 failed)
+> Task :app:connectedDebugAndroidTest
+Pixel_10a(AVD) - 17 Tests 2/8 completed. (0 skipped) (0 failed)
+Pixel_10a(AVD) - 17 Tests 3/8 completed. (0 skipped) (0 failed)
+Pixel_10a(AVD) - 17 Tests 4/8 completed. (0 skipped) (0 failed)
+dev.fluttera11y.flutter_a11y_techniques.S17TextDirectionRtlTest > tabGoesRightToLeftInEveryPagerAndShiftTabGoesBack[Pixel_10a(AVD) - 17] FAILED 
+	java.lang.AssertionError: nodes with focus: [, s17-bad-directionality-only-next] expected:<1> but was:<2>
+Pixel_10a(AVD) - 17 Tests 5/8 completed. (0 skipped) (1 failed)
+dev.fluttera11y.flutter_a11y_techniques.S17TextDirectionRtlTest > talkBackWalk[Pixel_10a(AVD) - 17] SKIPPED 
+Pixel_10a(AVD) - 17 Tests 9/8 completed. (1 skipped) (1 failed)
+Tests on Pixel_10a(AVD) - 17 failed: There was 1 failure(s).
+Execute dev.fluttera11y.flutter_a11y_techniques.S17TextDirectionRtlTest.tabGoesRightToLeftInEveryPagerAndShiftTabGoesBack: FAILED
+java.lang.AssertionError: java.lang.AssertionError: nodes with focus: [, s17-bad-directionality-only-next] expected:<1> but was:<2>
+java.lang.AssertionError: nodes with focus: [, s17-bad-directionality-only-next] expected:<1> but was:<2>
+> Task :app:connectedDebugAndroidTest FAILED
+BUILD FAILED in 2m 21s
+Physical size: 1080x2424
+Physical density: 420

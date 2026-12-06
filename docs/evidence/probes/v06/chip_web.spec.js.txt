@@ -1,0 +1,23 @@
+// Throwaway (kept as docs/evidence/probes/v06/chip_web.spec.js.txt): the
+// probe's w1 fixture, five plain Chip(label: Text(...)) with no action, in
+// Playwright's Chromium and WebKit at 320 by 640: each element with a role,
+// and Chromium's accessibility tree's checkboxes. Run with
+// probe_web.config.js.txt, its testMatch changed to this file.
+import { test } from '@playwright/test';
+
+test('the chips of fixture w1', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/#/f/w1');
+  await page.locator('flt-semantics').first().waitFor({ state: 'attached' });
+  await page.waitForTimeout(2500);
+  const els = await page.evaluate(() => [...document.querySelectorAll('flt-semantics[role]')]
+    .map((e) => `${e.getAttribute('role')} "${e.getAttribute('aria-label') ?? e.textContent}" aria-checked=${e.getAttribute('aria-checked')}`));
+  console.log(`V06CHIP ${browserName} elements with a role: ${JSON.stringify(els)}`);
+  if (browserName === 'chromium') {
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const boxes = nodes.filter((n) => n.role?.value === 'checkbox')
+      .map((n) => `${n.role.value} "${n.name?.value}" checked=${(n.properties ?? []).find((p) => p.name === 'checked')?.value.value}`);
+    console.log(`V06CHIP chromium accessibility tree checkboxes: ${JSON.stringify(boxes)}`);
+  }
+});
