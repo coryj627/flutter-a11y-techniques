@@ -81,6 +81,19 @@
 //   any other, fails. Nothing is skipped: the emulator draws dark when its
 //   configuration is night, so a page that does not follow is the app's
 //   fault.
+// - Each change of night mode, and the put-back, is made with the app
+//   closed (closeApp: every activity finished, the lifecycle monitor the
+//   witness), and the home app, which the change creates again, is then
+//   waited on until it is the active window and idle (homeSettled). On
+//   CI's emulator, the app finished just after a change, as that new
+//   launcher stopped, left every later screenshot black and input lost, for
+//   the rest of the run (docs/evidence/probes/v01/android_ci_black_page.txt).
+//   Before an example opens the device must be awake and unlocked
+//   (screenReady: woken or the keyguard dismissed if needed, and logged);
+//   once it is open, a screenshot must show one of the two page colours at
+//   the screen's left edge within 10 s (appDrawn, drawnVerdict), or the
+//   test fails there with the colour read and the screen's state. Which of
+//   the two it must be is still modeVerdict's.
 // - Keyboard focus comes from a keyboard the test registers with the
 //   shell's `uinput` tool, as V14 does (V01Keyboard, below): keys from the
 //   virtual keyboard do not turn Flutter's focus highlights on (FL-433). It
@@ -116,7 +129,8 @@
 //   does nothing must also be back to its pixels at rest after the lift.
 //   The decisions are tested on made-up readings
 //   (thePressWitnessDecidesOnMadeUpReadings, theModeWitnessDecidesOnMadeUpReadings,
-//   theCheckboxWitnessDecidesOnMadeUpReadings, theStateWitnessesDecideOnMadeUpReadings).
+//   theCheckboxWitnessDecidesOnMadeUpReadings, theStateWitnessesDecideOnMadeUpReadings,
+//   theDrawnWitnessDecidesOnMadeUpReadings).
 // - The TalkBack walk is made in light mode, set and put back as above.
 // - Not measured: hover (the emulator has no mouse pointer the tests can
 //   drive), and a press on the Cupertino field (the widget tests do not
@@ -128,9 +142,13 @@
 //   that each bad-colour-only tile's corner is the page's colour.
 package dev.fluttera11y.flutter_a11y_techniques
 
+import android.app.Activity
+import android.app.KeyguardManager
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.os.SystemClock
 import android.app.UiAutomation
 import android.util.Log
@@ -139,8 +157,11 @@ import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.TimeoutException
 import kotlin.math.roundToInt
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -570,6 +591,32 @@ private fun modeTook(dark: Boolean, setting: String, system: Boolean?): String? 
 }
 
 /**
+ * The verdict on whether a screenshot shows the app's page at all: null
+ * when [edge], the commonest colour of the 8 dp at the screen's left edge
+ * (the example's padding), is the light or the dark page colour within 2 in
+ * each channel, otherwise why not, with the colour read. Which of the two
+ * it must be is modeVerdict's, read later by page(); this is the witness,
+ * just after an example opens, that what the screenshots read is the app.
+ * On CI's emulator a black screen (#000000) followed the app being finished
+ * as the launcher, recreated by a change of night mode, stopped
+ * (docs/evidence/probes/v01/android_ci_black_page.txt).
+ */
+private fun drawnVerdict(edge: Int): String? {
+    if (diff(edge, LIGHT_PAGE) <= 2 || diff(edge, DARK_PAGE) <= 2) return null
+    val black = if ((edge and 0xFFFFFF) == 0) ": the screenshot is black where the app's page should be" else ""
+    return "the screen's left edge is ${hex(edge)}, neither the light page colour ${hex(LIGHT_PAGE)} nor the " +
+        "dark ${hex(DARK_PAGE)}$black"
+}
+
+/**
+ * The home app's package from `cmd package resolve-activity --brief` for
+ * the home intent, whose last line is the activity as package/class; null
+ * when there is no such line.
+ */
+private fun homeIn(resolved: String): String? =
+    resolved.lines().map { it.trim() }.lastOrNull { it.isNotEmpty() }?.takeIf { "/" in it }?.substringBefore("/")
+
+/**
  * The control with keyboard focus, from the nodes that have it, each as its
  * resource name and its name: "none" when there is none, "back" for the
  * Back button, the identifier's last part for one of [slug]'s controls,
@@ -760,11 +807,139 @@ class V01ColourContrastTest : TechniqueTest("V01") {
     /**
      * Opens [slug] and scrolls to its end. With [keys], the keyboard is
      * registered first, so that the screen is measured with it in place.
+     * The screen must be awake and unlocked first (screenReady), and the
+     * app's page must be on the screenshots once it is open (appDrawn).
      */
     private fun open(slug: String, keys: Boolean = false) {
         if (keys && keyboard == null) keyboard = V01Keyboard(automation) { device.executeShellCommand("dumpsys input") }
+        screenReady()
         openExample(slug, By.desc(TITLES.getValue(slug)), settleMillis = 500)
+        appDrawn(slug)
         scrollToEnd()
+    }
+
+    private val power = inst.targetContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+    private val keyguard = inst.targetContext.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+
+    /**
+     * What the screen is, for a failure's message: whether the device is
+     * awake and its keyguard locked, the package of the window with input
+     * focus, and each window's title and type.
+     */
+    private fun screenState(): String {
+        val windows = try {
+            automation.windows.joinToString { "${it.title} (type ${it.type}${if (it.isFocused) ", focused" else ""})" }
+        } catch (e: RuntimeException) {
+            "unread: $e"
+        }
+        return "awake ${power.isInteractive}, keyguard locked ${keyguard.isKeyguardLocked}, " +
+            "active window ${automation.rootInActiveWindow?.packageName}, windows: $windows"
+    }
+
+    /**
+     * Wakes the device and dismisses its keyguard if either is needed, then
+     * waits up to 10 s until it is awake and unlocked, failing with the
+     * screen's state otherwise. Either one is logged, so that a run that
+     * needed it shows it.
+     */
+    private fun screenReady() {
+        if (!power.isInteractive) {
+            Log.w(TAG, "android the device was asleep before an example opened: waking it")
+            shell("input keyevent KEYCODE_WAKEUP")
+        }
+        if (keyguard.isKeyguardLocked) {
+            Log.w(TAG, "android the keyguard was locked before an example opened: dismissing it")
+            shell("wm dismiss-keyguard")
+        }
+        try {
+            waitFor("the device awake and unlocked", 10_000) { power.isInteractive && !keyguard.isKeyguardLocked }
+        } catch (e: AssertionError) {
+            throw AssertionError("${e.message}: ${screenState()}", e)
+        }
+    }
+
+    /**
+     * The witness that the screenshots show the app once [slug] has opened:
+     * the commonest colour of the 8 dp at the screen's left edge, less the
+     * system's bars, is one of the page colours (drawnVerdict). Screenshots
+     * are read for up to 10 s, until one is; otherwise it fails with the
+     * colour last read and the screen's state. Which page colour it must be
+     * is page()'s, later: one of the right mode's is not asked here.
+     */
+    private fun appDrawn(slug: String) {
+        val h = device.displayHeight
+        val strip = Rect(0, h / 25, dp(8), h - h / 25)
+        val end = SystemClock.uptimeMillis() + 10_000
+        var verdict: String?
+        do {
+            verdict = drawnVerdict(commonest(V01Shot(bitmap()), strip))
+            if (verdict == null) return
+            Thread.sleep(200)
+        } while (SystemClock.uptimeMillis() < end)
+        throw AssertionError("$slug opened, but no screenshot in 10 s shows the app's page: $verdict; ${screenState()}")
+    }
+
+    /** The app's activities that are not yet destroyed (read on the main thread). */
+    private fun liveActivities(): List<Activity> {
+        var live = emptyList<Activity>()
+        inst.runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            live = Stage.values().filter { it != Stage.DESTROYED }.flatMap { monitor.getActivitiesInStage(it) }
+        }
+        return live
+    }
+
+    /**
+     * Closes the app before night mode is changed: finishes each of its
+     * activities and waits until the lifecycle monitor has none left that
+     * is not destroyed (the witness), failing with what is left.
+     *
+     * A change of night mode creates the launcher again behind the app. On
+     * CI's emulator, when the app was finished (at the end of a test, just
+     * after the mode was put back) as that new launcher stopped, the system
+     * logged "Set visible without transition" for the launcher, and from
+     * then on every screenshot of the app read #000000 and input did not
+     * reach it, through the rest of V01 and the classes after it (runs
+     * 47658547361 and 47688305949;
+     * docs/evidence/probes/v01/android_ci_black_page.txt). With the app
+     * closed, the launcher is created again in front, and nothing of the
+     * app is finished afterwards.
+     */
+    private fun closeApp() {
+        inst.runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            Stage.values().filter { it != Stage.DESTROYED }
+                .flatMap { monitor.getActivitiesInStage(it) }
+                .forEach { it.finish() }
+        }
+        waitFor("every activity of the app destroyed before night mode changes", 10_000) {
+            val live = liveActivities()
+            if (live.isNotEmpty()) throw AssertionError("still live: $live")
+            true
+        }
+    }
+
+    /**
+     * Waits, once night mode has changed with the app closed, for the home
+     * app (the launcher, created again by the change) to be the active
+     * window and then idle, so that nothing of the change is still under
+     * way when an example next opens. [what] names the change.
+     */
+    private fun homeSettled(what: String) {
+        val resolved = shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+        val home = homeIn(resolved) ?: throw AssertionError("no home app resolved after $what: $resolved")
+        try {
+            waitFor("the home app $home the active window after $what", 10_000) {
+                automation.rootInActiveWindow?.packageName?.toString() == home
+            }
+        } catch (e: AssertionError) {
+            throw AssertionError("${e.message}: ${screenState()}", e)
+        }
+        try {
+            automation.waitForIdle(1_000, 10_000)
+        } catch (e: TimeoutException) {
+            throw AssertionError("the home app $home not idle 10 s after $what: ${screenState()}", e)
+        }
     }
 
     /**
@@ -818,10 +993,24 @@ class V01ColourContrastTest : TechniqueTest("V01") {
 
     /**
      * Sets night mode to [value] ("yes" or "no") and waits for the setting
-     * to read back and the system's own configuration to follow it.
+     * to read back and the system's own configuration to follow it. Where
+     * the setting is to change, the app is closed first (closeApp) and the
+     * home app waited on after (homeSettled); where it already reads
+     * [value], nothing changes and nothing is closed.
      */
     private fun setNight(value: String) {
-        shell("cmd uimode night $value")
+        if (nightMode() != value) {
+            closeApp()
+            shell("cmd uimode night $value")
+            tookNight(value)
+            homeSettled("night mode set to $value")
+        } else {
+            tookNight(value)
+        }
+    }
+
+    /** Waits for night mode to read back [value] and the system's configuration to follow it. */
+    private fun tookNight(value: String) {
         var seen: String? = ""
         try {
             waitFor("night mode $value, the system's configuration ${nightName(value == "yes")}") {
@@ -836,10 +1025,13 @@ class V01ColourContrastTest : TechniqueTest("V01") {
     /**
      * Runs [block] once for each night mode setting of [values], in order,
      * set by the device's own setting. The setting is read first; each
-     * change is asserted to have taken before anything is read; the value
-     * read is put back afterwards, whatever happens, and asserted to be
-     * back. Should that fail after the test failed, it is added to the
-     * test's failure, not lost.
+     * change is made with the app closed and asserted to have taken before
+     * anything is read (setNight); the value read is put back afterwards,
+     * whatever happens, with the app closed first, and asserted to be back,
+     * and the home app is then waited on (homeSettled). Should any of that
+     * fail after the test failed, it is added to the test's failure, not
+     * lost; should more than one part of it fail, the first is thrown with
+     * the others added to it.
      */
     private fun inNight(values: List<String>, block: (String) -> Unit) {
         val original = nightMode()
@@ -855,12 +1047,22 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             failure = t
             throw t
         } finally {
+            val problems = mutableListOf<Throwable>()
+            try { closeApp() } catch (e: AssertionError) { problems += e }
+            val change = nightMode() != original
             shell("cmd uimode night $original")
-            val back = try { waitFor("night mode back to $original") { nightMode() == original }; null } catch (e: AssertionError) { e }
+            try { waitFor("night mode back to $original") { nightMode() == original } } catch (e: AssertionError) { problems += e }
             Log.i(TAG, "android night mode put back to ${nightMode()} (was $original)")
-            if (back != null) {
-                val f = failure
-                if (f == null) throw back else f.addSuppressed(back)
+            if (change) {
+                try { homeSettled("night mode put back to $original") } catch (e: AssertionError) { problems += e }
+            }
+            val f = failure
+            if (f != null) {
+                problems.forEach { f.addSuppressed(it) }
+            } else if (problems.isNotEmpty()) {
+                val first = problems.first()
+                problems.drop(1).forEach { first.addSuppressed(it) }
+                throw first
             }
         }
     }
@@ -1457,6 +1659,57 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         assertEquals(false, nightIn("config: en-rUS-ldltr-sw411dp-w411dp-h890dp-normal-long-notround-port-notnight-420dpi-finger-v36"))
         assertEquals(null, nightIn("config: en-rUS-ldltr-sw411dp-port-420dpi"))
         assertEquals(null, nightIn("Night mode: yes"))
+    }
+
+    /**
+     * The witness that a screenshot shows the app's page (drawnVerdict) on
+     * made-up readings: either page colour, within 2 in each channel,
+     * passes; black (as on CI), white, and a colour 3 off a page colour
+     * fail, each with the colour read. And the home app's package read from
+     * resolve-activity (homeIn).
+     */
+    @Test
+    fun theDrawnWitnessDecidesOnMadeUpReadings() {
+        assertEquals(null, drawnVerdict(LIGHT_PAGE))
+        assertEquals(null, drawnVerdict(DARK_PAGE))
+        assertEquals(null, drawnVerdict(DARK_PAGE + 0x020202))
+        assertEquals(null, drawnVerdict(0xFF000000.toInt() or LIGHT_PAGE))
+        val cases = mapOf(
+            "black" to (0x000000 to drawnVerdict(0x000000)),
+            "opaque black" to (0x000000 to drawnVerdict(0xFF000000.toInt())),
+            "white" to (0xFFFFFF to drawnVerdict(0xFFFFFF)),
+            "3 off the light page" to (LIGHT_PAGE - 3 to drawnVerdict(LIGHT_PAGE - 3)),
+            "3 off the dark page" to (DARK_PAGE + 0x030000 to drawnVerdict(DARK_PAGE + 0x030000)),
+        )
+        for ((what, case) in cases) {
+            val (colour, verdict) = case
+            assertTrue("$what must fail", verdict != null)
+            assertTrue("$what: $verdict", verdict!!.contains(hex(colour)) && verdict.contains("neither"))
+        }
+        assertTrue(cases.getValue("black").second!!.contains("black"))
+        assertTrue(!cases.getValue("white").second!!.contains("black"))
+
+        assertEquals("com.google.android.apps.nexuslauncher", homeIn(
+            "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false\n" +
+                "com.google.android.apps.nexuslauncher/.NexusLauncherActivity\n"))
+        assertEquals("com.android.launcher3", homeIn("com.android.launcher3/.Launcher"))
+        assertEquals(null, homeIn("No activity found"))
+        assertEquals(null, homeIn(""))
+    }
+
+    /**
+     * closeApp's witness (the lifecycle monitor) sees an open example as a
+     * live activity and none once the app is closed; and an example opened
+     * after the close is drawn (appDrawn, in open).
+     */
+    @Test
+    fun theClosedAppWitnessSeesAnOpenExampleAndNoneAfterClosing() {
+        open("good-material")
+        assertTrue("an open example is a live activity", liveActivities().isNotEmpty())
+        closeApp()
+        assertEquals("no live activity after closeApp", emptyList<Activity>(), liveActivities())
+        open("good-material")
+        assertTrue("the example opened again is a live activity", liveActivities().isNotEmpty())
     }
 
     /**
