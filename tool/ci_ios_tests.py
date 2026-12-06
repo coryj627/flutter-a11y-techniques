@@ -22,7 +22,16 @@ new class moves only the classes after it.
 checks the shard's run, where RESULTS is
 `xcrun xcresulttool get test-results tests --path RUN.xcresult`: every
 test of the shard's classes must be in it (passed, failed or skipped), and
-no other test. Whether the tests passed is xcodebuild's to say.
+no other test. Each of the shard's classes must also have at least one test
+that executed (passed, failed or an expected failure), not one that was
+skipped or has the result "unknown": XCTest can skip a test before its
+body runs, in setUpWithError too, so a class whose every test skipped has
+checked nothing, though xcodebuild passes. A failed test counts as run;
+whether the tests passed is xcodebuild's to say. Skips of some of a
+class's tests are allowed: every class has at least one, its VoiceOver
+test, which compiles to a skip before Xcode 27. No class skipped every
+test on CI (run 47659190388, Xcode 26.6: at most 13 of V01's 22), so no
+class is allowed to.
 
 Both fail on an enumeration with errors (xcodebuild exits 0 when it could
 not list the tests, for example on a destination that is not a concrete
@@ -78,10 +87,16 @@ def shard_of(classes, shard, shards):
     return picked
 
 
+# The results xcresulttool gives a test whose body ran. The others are
+# "Skipped" and "unknown".
+EXECUTED = ("Passed", "Failed", "Expected Failure")
+
+
 def ran_tests(results):
-    """The tests in xcresulttool's test results, as (class, test) pairs,
+    """The tests in xcresulttool's test results, as a dict from (class,
+    test) to the list of their results ("Passed", "Failed", "Skipped" ...),
     and those outside RunnerUITests, by name."""
-    ran, elsewhere = set(), []
+    ran, elsewhere = {}, []
 
     def walk(node, bundle):
         kind = node.get("nodeType")
@@ -91,7 +106,7 @@ def ran_tests(results):
             identifier = str(node.get("nodeIdentifier", ""))
             parts = identifier.split("/")
             if bundle == TARGET and len(parts) == 2:
-                ran.add(tuple(parts))
+                ran.setdefault(tuple(parts), []).append(str(node.get("result", "")))
             else:
                 elsewhere.append(f"{bundle}/{identifier}")
         for child in node.get("children", []):
@@ -113,7 +128,13 @@ def listing(pairs, limit=20):
 def check_run(tests, results, picked):
     """Lines saying how the run did, and the problems with it."""
     expected = {pair for pair in tests if pair[0] in picked}
-    ran, elsewhere = ran_tests(results)
+    outcomes, elsewhere = ran_tests(results)
+    ran = set(outcomes)
+    # A test that ran more than once (a retry) counts as executed if any of
+    # its runs was.
+    executed = {pair for pair, results in outcomes.items()
+                if any(result in EXECUTED for result in results)}
+    failed = {pair for pair, results in outcomes.items() if "Failed" in results}
     problems = []
     missing = expected - ran
     if missing:
@@ -128,8 +149,16 @@ def check_run(tests, results, picked):
     no_test = sorted(c for c in picked if not any(pair[0] == c for pair in ran))
     if no_test:
         problems.append("no test ran in " + ", ".join(no_test))
-    return [f"{len(ran & expected)} of the shard's {len(expected)} tests ran, "
-            f"in {len(picked)} classes"], problems
+    all_skipped = sorted(c for c in picked if c not in no_test
+                         and not any(pair[0] == c for pair in executed))
+    if all_skipped:
+        problems.append("every test was skipped or has no result, so nothing was "
+                        "checked, in "
+                        + ", ".join(all_skipped))
+    mine = ran & expected
+    return [f"{len(mine)} of the shard's {len(expected)} tests ran, in {len(picked)} "
+            f"classes: {len(mine & executed)} executed ({len(mine & failed)} of them "
+            f"failed), {len(mine - executed)} skipped or with no result"], problems
 
 
 def main(argv=None):
