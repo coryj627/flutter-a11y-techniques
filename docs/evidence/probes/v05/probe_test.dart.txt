@@ -1,0 +1,45 @@
+// V05 probe in the widget tests (throwaway; kept as
+// docs/evidence/probes/v05/probe_test.dart.txt). Every fixture of
+// lib/probe.dart on one screen of 360 logical pixels wide, at a linear text
+// scale of 1, 1.5, 2 and 3.12 (iOS's largest accessibility size gave
+// scale(100) 311.8 in V12's probe), opened at that scale; then 1 changed to
+// 2 while open. The probe's own V05P lines are the output.
+import 'package:flutter/material.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<void> _settleAndLog(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 700));
+}
+
+void main() {
+  for (final scale in [1.0, 1.5, 2.0, 3.12]) {
+    testWidgets('all fixtures at $scale', (tester) async {
+      debugPrint('V05P TEST opened at $scale');
+      tester.view.physicalSize = const Size(360, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      logOverflows();
+      await tester.pumpWidget(const ProbeApp());
+      await _settleAndLog(tester);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets('all fixtures, 1 then 2 while open', (tester) async {
+    debugPrint('V05P TEST opened at 1.0, changed to 2.0');
+    tester.view.physicalSize = const Size(360, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    logOverflows();
+    await tester.pumpWidget(const ProbeApp());
+    await _settleAndLog(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await _settleAndLog(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

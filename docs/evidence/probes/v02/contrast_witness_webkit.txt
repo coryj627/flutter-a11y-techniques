@@ -1,0 +1,7 @@
+# V02's contrast witness in Playwright's WebKit, read locally on 2026-12-04 by the tree spec's
+# test as it stood at ee60ecc (WebKit is not installed on CI, so that test now runs in Chromium
+# only, and the VoiceOver gate reads the witness "on" in its own browser before every walk).
+V02 web contrast witness webkit light forced=none: darkest #46464F (1392 by 128 device pixels, 178176 read), read off
+V02 web contrast witness webkit light forced=active: darkest #000000 (1392 by 128 device pixels, 178176 read), read on
+V02 web contrast witness webkit dark forced=none: lightest #C7C5D0 (1392 by 128 device pixels, 178176 read), read off
+V02 web contrast witness webkit dark forced=active: lightest #FFFFFF (1392 by 128 device pixels, 178176 read), read on

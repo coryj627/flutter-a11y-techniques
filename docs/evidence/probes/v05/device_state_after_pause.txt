@@ -1,0 +1,12 @@
+The devices are in use by "V01 device state check" (pid 61816, started 2026-12-03 21:22:57, in /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-ac4a4550bcc42523e). Waiting for it to finish.
+== 2026-12-03T21:23:00
+android font_scale=1.0
+android Physical size: 1080x2424 
+android Physical density: 420 
+android transition_animation_scale=1.0
+android window_animation_scale=1.0
+android animator_duration_scale=null
+android Night mode: no
+android enabled_accessibility_services=null
+ios iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+ios content_size=large appearance=light

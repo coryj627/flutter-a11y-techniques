@@ -1,0 +1,754 @@
+// V05 probe (throwaway; kept as docs/evidence/probes/v05/probe.dart.txt).
+//
+// What Flutter's widgets do with the user's text size. Route /f/<id> shows
+// one fixture under the catalog app's MaterialApp theme, framed by a magenta
+// (#FF00FF) line 3 logical pixels wide with 8 logical pixels of the page
+// inside it. Route /f/all shows every fixture, one under the other.
+//
+// After every frame in which the text scaler, the size of the screen or the
+// layout changed, and once 600 ms after the first frame, the probe logs one
+// line per measured thing, prefixed "V05P", from the render tree:
+//
+//   V05P <id> scaler factor=<textScaleFactor> s12= s14= s17= s22= s24= s100=
+//     the screen's own MediaQuery.textScalerOf: what each font size is
+//     scaled to, and the (deprecated) factor the platform reports.
+//   V05P <id> para <n> where=<fixture|bar> font=<fontSize> drawn=<scaled>
+//     ratio=<drawn/font> box=<w>x<h> needs=<h> lines=<n> exceeded=<bool>
+//     cut=<bool> right=<x> "<first 30 characters>"
+//     a RenderParagraph: its root style's font size, that size through the
+//     paragraph's own text scaler, its laid-out size, the height its text
+//     needs at its width with no line limit, its line count, whether it hit
+//     maxLines, whether it is shorter than its text needs (cut by maxLines
+//     or clipped by its box), and its right edge on the screen.
+//   V05P <id> icon <n> size=<w>x<h>    an Icon's paragraph (icon fonts)
+//   V05P <id> box <name> <w>x<h>       a named box (a button, a bar)
+//   V05P <id> overflow <first line>     a layout overflow FlutterError
+//   V05P <id> screen <w>x<h> dpr=<r>
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart' show SemanticsBinding;
+
+const _s = 'Left with the neighbour at number 12.';
+
+class Fixture {
+  const Fixture(this.id, this.what, this.build);
+  final String id;
+  final String what;
+  final WidgetBuilder build;
+}
+
+final _boxKeys = <String, GlobalKey>{};
+GlobalKey _boxKey(String fixture, String name) =>
+    _boxKeys.putIfAbsent('$fixture/$name', () => GlobalKey(debugLabel: name));
+
+Widget _named(String fixture, String name, Widget child) =>
+    KeyedSubtree(key: _boxKey(fixture, name), child: child);
+
+final fixtures = <Fixture>[
+  Fixture('w1', 'Text, default style', (_) => const Text(_s)),
+  Fixture(
+    'w2',
+    'Text maxLines 1, ellipsis',
+    (_) => const Text(_s, maxLines: 1, overflow: TextOverflow.ellipsis),
+  ),
+  Fixture(
+    'w3',
+    'Text in SizedBox(height: 20)',
+    (_) => const SizedBox(height: 20, child: Text(_s)),
+  ),
+  Fixture(
+    'w4',
+    'FittedBox(scaleDown) in SizedBox(200 x 20)',
+    (_) => const Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        width: 200,
+        height: 20,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text('Left at number 12.'),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'w5',
+    'MediaQuery.withClampedTextScaling(max 1.3)',
+    (_) => MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: const Text(_s),
+    ),
+  ),
+  Fixture(
+    'w6',
+    'Text(textScaler: TextScaler.noScaling)',
+    (_) => const Text(_s, textScaler: TextScaler.noScaling),
+  ),
+  Fixture(
+    'w7',
+    'Text(textScaleFactor: 1.0), deprecated',
+    // ignore: deprecated_member_use
+    (_) => const Text(_s, textScaleFactor: 1.0),
+  ),
+  Fixture(
+    'w8',
+    'Text.rich, 14 and 22 bold',
+    (_) => const Text.rich(
+      TextSpan(
+        text: 'Total: ',
+        children: [
+          TextSpan(
+            text: '£24.00',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'w9',
+    'Text, TextStyle(fontSize: 14)',
+    (_) => const Text(_s, style: TextStyle(fontSize: 14)),
+  ),
+  Fixture('w10', 'Icon alone, 24', (_) => const Icon(Icons.local_shipping)),
+  Fixture(
+    'w11',
+    'Icon(applyTextScaling: true)',
+    (_) => const Icon(Icons.local_shipping, applyTextScaling: true),
+  ),
+  Fixture(
+    'w12',
+    'Row of two Texts, no Flexible',
+    (_) => const Row(
+      children: [
+        Text('Status: '),
+        Text('Delivered to the neighbour'),
+      ],
+    ),
+  ),
+  Fixture(
+    'w13',
+    'MediaQuery.withNoTextScaling',
+    (_) => MediaQuery.withNoTextScaling(child: const Text(_s)),
+  ),
+  Fixture(
+    'w14',
+    'Text in Container(height: 48), centred',
+    (_) => Container(
+      height: 48,
+      alignment: Alignment.centerLeft,
+      color: const Color(0xFFE8E8F0),
+      child: const Text(_s),
+    ),
+  ),
+  Fixture(
+    'm1',
+    'ListTile title, subtitle, leading Icon',
+    (_) => const ListTile(
+      leading: Icon(Icons.local_shipping),
+      title: Text('Parcel delivered'),
+      subtitle: Text(_s),
+    ),
+  ),
+  Fixture(
+    'm2',
+    'FilledButton',
+    (c) => Align(
+      alignment: Alignment.centerLeft,
+      child: _named(
+        'm2',
+        'button',
+        FilledButton(onPressed: () {}, child: const Text('Track parcel')),
+      ),
+    ),
+  ),
+  Fixture(
+    'm3',
+    'FilledButton in SizedBox(height: 36)',
+    (c) => Align(
+      alignment: Alignment.centerLeft,
+      child: _named(
+        'm3',
+        'button',
+        SizedBox(
+          height: 36,
+          child: FilledButton(
+            onPressed: () {},
+            child: const Text('Track parcel'),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'm4',
+    'FilledButton fixedSize 160 x 40',
+    (c) => Align(
+      alignment: Alignment.centerLeft,
+      child: _named(
+        'm4',
+        'button',
+        FilledButton(
+          style: FilledButton.styleFrom(fixedSize: const Size(160, 40)),
+          onPressed: () {},
+          child: const Text('Track parcel'),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'm5',
+    'Chip',
+    (c) => Align(
+      alignment: Alignment.centerLeft,
+      child: _named('m5', 'chip', const Chip(label: Text('Delivered today'))),
+    ),
+  ),
+  Fixture(
+    'm6',
+    'TextField with label and helper',
+    (_) => const TextField(
+      decoration: InputDecoration(
+        labelText: 'Postcode',
+        helperText: _s,
+        border: OutlineInputBorder(),
+      ),
+    ),
+  ),
+  Fixture(
+    'm7',
+    'NavigationBar, two destinations',
+    (c) => _named(
+      'm7',
+      'bar',
+      NavigationBar(
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.inbox), label: 'Parcels'),
+          NavigationDestination(icon: Icon(Icons.person), label: 'Account'),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'm8',
+    'BottomNavigationBar, two items',
+    (c) => _named(
+      'm8',
+      'bar',
+      BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.inbox), label: 'Parcels'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Account'),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'm9',
+    'MaterialBanner',
+    (c) => MaterialBanner(
+      content: const Text(_s),
+      actions: [TextButton(onPressed: () {}, child: const Text('Dismiss'))],
+    ),
+  ),
+  Fixture(
+    'm10',
+    'TabBar, two tabs',
+    (c) => const DefaultTabController(
+      length: 2,
+      child: TabBar(
+        tabs: [
+          Tab(text: 'Parcels'),
+          Tab(text: 'Account'),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'm11',
+    'IconButton with tooltip',
+    (c) => Align(
+      alignment: Alignment.centerLeft,
+      child: _named(
+        'm11',
+        'button',
+        IconButton(
+          icon: const Icon(Icons.share),
+          tooltip: 'Share',
+          onPressed: () {},
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'm12',
+    'AppBar(title:) as a widget',
+    (c) => _named(
+      'm12',
+      'bar',
+      AppBar(
+        title: const Text('Parcels'),
+        automaticallyImplyLeading: false,
+        primary: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'm13',
+    'Card with Text',
+    (c) => const Card(
+      child: Padding(padding: EdgeInsets.all(12), child: Text(_s)),
+    ),
+  ),
+  Fixture(
+    'c1',
+    'CupertinoListTile title, subtitle',
+    (_) => const CupertinoListTile(
+      title: Text('Parcel delivered'),
+      subtitle: Text(_s),
+    ),
+  ),
+  Fixture(
+    'c2',
+    'CupertinoListTile, Text maxLines 4',
+    (_) => const CupertinoListTile(
+      title: Text('Parcel delivered', maxLines: 4),
+      subtitle: Text(_s, maxLines: 4),
+    ),
+  ),
+  Fixture(
+    'c3',
+    'CupertinoButton.filled',
+    (c) => Align(
+      alignment: Alignment.centerLeft,
+      child: _named(
+        'c3',
+        'button',
+        CupertinoButton.filled(
+          onPressed: () {},
+          child: const Text('Track parcel'),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'c4',
+    'CupertinoNavigationBar(middle:)',
+    (c) => _named(
+      'c4',
+      'bar',
+      const CupertinoNavigationBar(
+        middle: Text('Parcels'),
+        automaticallyImplyLeading: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'c5',
+    'CupertinoTabBar, two items',
+    (c) => _named(
+      'c5',
+      'bar',
+      CupertinoTabBar(
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.cube_box),
+            label: 'Parcels',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
+            label: 'Account',
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'c6',
+    'CupertinoTextField with placeholder',
+    (_) => const CupertinoTextField(placeholder: 'Postcode'),
+  ),
+  Fixture(
+    'c7',
+    'CupertinoSlidingSegmentedControl',
+    (c) => CupertinoSlidingSegmentedControl<int>(
+      groupValue: 0,
+      onValueChanged: (_) {},
+      children: const {0: Text('Parcels'), 1: Text('Account')},
+    ),
+  ),
+  Fixture(
+    'c8',
+    'CupertinoListSection.insetGrouped with a tile',
+    (_) => CupertinoListSection.insetGrouped(
+      header: const Text('Delivery'),
+      children: const [CupertinoListTile(title: Text('Parcel delivered'))],
+    ),
+  ),
+  Fixture(
+    'c9',
+    'Text in CupertinoTheme textStyle',
+    (c) => Text(_s, style: CupertinoTheme.of(c).textTheme.textStyle),
+  ),
+  // Round 4 (2026-12-04), for FL-550: what lifts a bar's cap. `c` is the
+  // fixture's context, outside the bar, so it holds the page's own scaler.
+  Fixture(
+    'o1',
+    'AppBar title: Text(textScaler: the page\'s)',
+    (c) => _named(
+      'o1',
+      'bar',
+      AppBar(
+        title: Text('Parcels', textScaler: MediaQuery.textScalerOf(c)),
+        automaticallyImplyLeading: false,
+        primary: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'o2',
+    'AppBar title: MediaQuery(the page\'s data) round the Text',
+    (c) => _named(
+      'o2',
+      'bar',
+      AppBar(
+        title: MediaQuery(data: MediaQuery.of(c), child: const Text('Parcels')),
+        automaticallyImplyLeading: false,
+        primary: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'o3',
+    'CupertinoNavigationBar middle: Text(textScaler: the page\'s)',
+    (c) => _named(
+      'o3',
+      'bar',
+      CupertinoNavigationBar(
+        middle: Text('Parcels', textScaler: MediaQuery.textScalerOf(c)),
+        automaticallyImplyLeading: false,
+      ),
+    ),
+  ),
+  Fixture(
+    'o4',
+    'MaterialBanner content: Text(textScaler: the page\'s)',
+    (c) => _named(
+      'o4',
+      'bar',
+      MaterialBanner(
+        content: Text('Delivered', textScaler: MediaQuery.textScalerOf(c)),
+        actions: [TextButton(onPressed: () {}, child: const Text('OK'))],
+      ),
+    ),
+  ),
+];
+
+/// Round 4: `--dart-define=V05_ONLY=o1,o2` shows only those fixtures, on
+/// /cycle and /f/all; empty shows them all.
+const _only = String.fromEnvironment('V05_ONLY');
+List<Fixture> get _fixtures => _only.isEmpty
+    ? fixtures
+    : fixtures.where((f) => _only.split(',').contains(f.id)).toList();
+
+/// Prints [line], and off the web also appends it to v05p.txt in the app's
+/// temporary folder: on iOS a `print` reached neither the launch console
+/// nor the unified log in rounds 1 and 2, so round 3 reads the file from
+/// the app's container (`simctl get_app_container ... data`).
+void _emit(String line) {
+  debugPrint(line);
+  if (kIsWeb) return;
+  try {
+    File(
+      '${Directory.systemTemp.path}/v05p.txt',
+    ).writeAsStringSync('$line\n', mode: FileMode.append, flush: true);
+  } catch (_) {}
+}
+
+/// The route the app starts on off the web: `--dart-define=V05_START=...`.
+const _start = String.fromEnvironment('V05_START', defaultValue: '/f/all');
+
+/// Route /cycle: each fixture in turn for 3 s, then /f/all, which stays.
+class CycleScreen extends StatefulWidget {
+  const CycleScreen({super.key});
+
+  @override
+  State<CycleScreen> createState() => _CycleScreenState();
+}
+
+class _CycleScreenState extends State<CycleScreen> {
+  int _i = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 3), (t) {
+      if (_i >= _fixtures.length) {
+        t.cancel();
+        return;
+      }
+      setState(() => _i++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = _i < _fixtures.length ? _fixtures[_i].id : 'all';
+    return ProbeScreen(key: ValueKey(id), id: id);
+  }
+}
+
+/// Logs a layout overflow as a V05P line and passes every other error on.
+void logOverflows() {
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final text = details.exceptionAsString().split('\n').first;
+    if (text.contains('overflowed')) {
+      debugPrint('V05P ${_current ?? '?'} overflow $text');
+    } else {
+      previous?.call(details);
+    }
+  };
+}
+
+void main() {
+  logOverflows();
+  runApp(const ProbeApp());
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+}
+
+String? _current;
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key, this.initialRoute});
+
+  final String? initialRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      initialRoute: initialRoute ?? (kIsWeb ? null : _start),
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+      ),
+      onGenerateRoute: _route,
+      // Only the route asked for, not one per segment of its path.
+      onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    );
+  }
+}
+
+Route<void> _route(RouteSettings settings) {
+  final name = settings.name ?? '/';
+  if (name == '/cycle') {
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => const CycleScreen(),
+    );
+  }
+  final id = name.startsWith('/f/') ? name.substring(3) : 'all';
+  return MaterialPageRoute<void>(
+    settings: settings,
+    builder: (_) => ProbeScreen(id: id),
+  );
+}
+
+class ProbeScreen extends StatefulWidget {
+  const ProbeScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  State<ProbeScreen> createState() => _ProbeScreenState();
+}
+
+class _ProbeScreenState extends State<ProbeScreen> {
+  final _fixtureKeys = <String, GlobalKey>{};
+  final _barKey = GlobalKey(debugLabel: 'appbar');
+  String _last = '';
+  Timer? _timer;
+  Timer? _first;
+
+  List<Fixture> get _shown => widget.id == 'all'
+      ? _fixtures
+      : fixtures.where((f) => f.id == widget.id).toList();
+
+  @override
+  void initState() {
+    super.initState();
+    _current = widget.id;
+    _timer = Timer.periodic(const Duration(milliseconds: 600), (_) {
+      _log(force: false);
+    });
+    _first = Timer(const Duration(milliseconds: 600), () => _log(force: true));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _first?.cancel();
+    super.dispose();
+  }
+
+  String _f(double v) => v.toStringAsFixed(2);
+
+  void _log({required bool force}) {
+    if (!mounted) return;
+    final lines = <String>[];
+    final mq = MediaQuery.of(context);
+    final scaler = mq.textScaler;
+    // ignore: deprecated_member_use
+    final factor = mq.textScaleFactor;
+    lines.add(
+      'scaler factor=${_f(factor)} s12=${_f(scaler.scale(12))} '
+      's14=${_f(scaler.scale(14))} s17=${_f(scaler.scale(17))} '
+      's22=${_f(scaler.scale(22))} s24=${_f(scaler.scale(24))} '
+      's100=${_f(scaler.scale(100))}',
+    );
+    lines.add(
+      'screen ${_f(mq.size.width)}x${_f(mq.size.height)} '
+      'dpr=${_f(mq.devicePixelRatio)}',
+    );
+    void measure(String where, RenderObject root) {
+      var n = 0;
+      void visit(RenderObject o) {
+        if (o is RenderParagraph) {
+          final text = o.text.toPlainText();
+          final style = o.text.style;
+          final family = style?.fontFamily ?? '';
+          if (family.contains('Icons') || family.contains('CupertinoIcons')) {
+            lines.add(
+              'icon $n where=$where size=${_f(o.size.width)}x'
+              '${_f(o.size.height)}',
+            );
+          } else {
+            final font = style?.fontSize ?? 14;
+            final drawn = o.textScaler.scale(font);
+            final painter = TextPainter(
+              text: o.text,
+              textDirection: o.textDirection,
+              textScaler: o.textScaler,
+              textAlign: o.textAlign,
+            )..layout(maxWidth: o.size.width);
+            final needs = painter.height;
+            final metrics = painter.computeLineMetrics().length;
+            painter.dispose();
+            final right = o.localToGlobal(Offset(o.size.width, 0)).dx;
+            final cut = o.size.height < needs - 0.5 || o.didExceedMaxLines;
+            final shown = text.length > 30 ? text.substring(0, 30) : text;
+            // The paragraph's box as drawn on the screen, after any scaling
+            // transform above it (a FittedBox): the drawn font size is
+            // multiplied by the same factor.
+            final onScreen = MatrixUtils.transformRect(
+              o.getTransformTo(null),
+              Offset.zero & o.size,
+            );
+            final shrink = o.size.height == 0
+                ? 1.0
+                : onScreen.height / o.size.height;
+            lines.add(
+              'para $n where=$where font=${_f(font)} drawn=${_f(drawn)} '
+              'ratio=${_f(drawn / font)} box=${_f(o.size.width)}x'
+              '${_f(o.size.height)} needs=${_f(needs)} lines=$metrics '
+              'exceeded=${o.didExceedMaxLines} cut=$cut right=${_f(right)} '
+              'transform=${_f(shrink)} seen=${_f(drawn * shrink)} '
+              'top=${_f(onScreen.top)} "$shown"',
+            );
+          }
+          n++;
+        }
+        o.visitChildren(visit);
+      }
+
+      visit(root);
+    }
+
+    final bar = _barKey.currentContext?.findRenderObject();
+    if (bar != null) measure('bar', bar);
+    for (final f in _shown) {
+      final o = _fixtureKeys[f.id]?.currentContext?.findRenderObject();
+      if (o == null) continue;
+      final box = o as RenderBox;
+      lines.add(
+        '${f.id} fixture ${_f(box.size.width)}x${_f(box.size.height)}',
+      );
+      final before = lines.length;
+      measure(f.id, o);
+      for (var i = before; i < lines.length; i++) {
+        lines[i] = '${f.id} ${lines[i]}';
+      }
+      for (final e in _boxKeys.entries) {
+        if (!e.key.startsWith('${f.id}/')) continue;
+        final r = e.value.currentContext?.findRenderObject() as RenderBox?;
+        if (r == null) continue;
+        // Round 4 adds the box's top on the screen, to say whether a text
+        // lies inside its bar.
+        lines.add(
+          '${f.id} box ${e.key.split('/').last} '
+          '${_f(r.size.width)}x${_f(r.size.height)} '
+          'top=${_f(r.localToGlobal(Offset.zero).dy)}',
+        );
+      }
+    }
+    final all = lines.join('\n');
+    if (!force && all == _last) return;
+    _last = all;
+    _emit('V05P ${widget.id} ---- ${DateTime.now().toIso8601String()}');
+    for (final l in lines) {
+      _emit('V05P ${widget.id} $l');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = _shown;
+    return Scaffold(
+      appBar: AppBar(
+        title: KeyedSubtree(
+          key: _barKey,
+          child: Text('Probe ${widget.id}'),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final f in shown) ...[
+                Text('${f.id}: ${f.what}',
+                    style: const TextStyle(fontSize: 10),
+                    textScaler: TextScaler.noScaling),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: const Color(0xFFFF00FF), width: 3),
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: KeyedSubtree(
+                    key: _fixtureKeys.putIfAbsent(f.id, () => GlobalKey()),
+                    child: Builder(builder: f.build),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

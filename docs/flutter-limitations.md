@@ -227,8 +227,20 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-516](#fl-516) | A `CupertinoSwitch` at its defaults is under 3:1 against the page in light mode, off and on | All | Observed |
 | [FL-517](#fl-517) | `CupertinoColors.secondaryLabel` and `tertiaryLabel` are under 4.5:1 as text on a light page, and Cupertino widgets use them for text by default | All | Observed |
 | [FL-518](#fl-518) | A Material `OutlinedButton` focused by Tab, hovered, and held by a mouse at once draws its three highlights together, and its text falls under 4.5:1 in light mode | Web; widget tests (any platform with a keyboard and a mouse) | Confirmed |
+| [FL-520](#fl-520) | On Android the contrast level reaches the app only as on or off: the medium level is told as high contrast | Android | Observed |
+| [FL-521](#fl-521) | On the web, forced colours change nothing Flutter draws, and `ThemeData(useSystemColors: true)`, the one way to the user's colours, reads them once | Web (Chromium, WebKit) | Observed |
+| [FL-522](#fl-522) | A hovered `TextField` in error draws its label and its edge in `onErrorContainer` on the page; in a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` that is about 1:1 | All with a pointer (measured in widget tests and Chromium) | Confirmed |
+| [FL-523](#fl-523) | A `CupertinoCheckbox`'s default fill does not take `systemBlue`'s high-contrast colour when the platform asks for more contrast | All (widget test only) | Observed |
+| [FL-524](#fl-524) | A Material 3 `OutlinedButton` focused from the keyboard, hovered and pressed draws its focus, hover and press highlights together: its default text is about 4.2:1 on the result, with no splash | All with a keyboard and a pointer (measured in widget tests and Chromium) | Confirmed |
 | [FL-530](#fl-530) | A nested `Theme` gives its Cupertino widgets the Cupertino theme above it: in a section of another brightness, Cupertino text is drawn for the app's, and `cupertinoOverrideTheme` does not change that | All | Confirmed |
 | [FL-531](#fl-531) | On the web, the template's page has no `color-scheme` and no background: in dark mode it is white until the app's first frame | Web | Observed |
+| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs | All (a 1.4.4 failure on Android and iOS for a bar at its default, and for the navigation bars' labels; on the web 200% zoom enlarges them) | Confirmed |
+| [FL-551](#fl-551) | A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit | All | Confirmed |
+| [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
+| [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
+| [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
+| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them | Android, iOS | Confirmed (source read; observed) |
+| [FL-564](#fl-564) | On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn | Web | Confirmed (source read; reproduced in Chromium on macOS with 2 pixels of room added; observed on CI's Linux Chromium, 2 pixels) |
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
@@ -8052,7 +8064,7 @@ yet), **Fixed in x.y** (verified on that version).
   V01's web tree spec in Chromium (the state "focused by Tab, hovered, and
   pressed", at 2 s and 4 s held). Not measured on Android or iOS: neither
   layer drives a mouse. V02 found the same state on its own Send button
-  (FL-524, V02's, pending merge). Read in the source:
+  ([FL-524](#fl-524), the same colours). Read in the source:
   `material/ink_well.dart` draws a separate highlight for focus, hover,
   and press, each in the `overlayColor` resolved for that state alone,
   and keeps all three while all three states hold; `FocusManager` keeps
@@ -8091,6 +8103,209 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: any two of the highlights keep the text at
   4.5:1 (4.80:1); the three at once do not, and `InkWell` gives no way to draw fewer
   while all three states hold. Re-check when the pinned version changes.
+- Upstream issue: not searched yet (D25).
+
+## FL-520
+
+**On Android the contrast level reaches the app only as on or off: the medium level is told as high contrast.**
+
+- Status: Observed, Flutter 3.47.5, Android 17 emulator: V02's probe
+  (`docs/evidence/probes/v02/android_probe.txt`), and the pinned Android
+  engine's source read (`io/flutter/view/AccessibilityBridge.java`,
+  `setHighContrastFlag`: "Any enhancement above standard is considered
+  high contrast", `uiContrast > 0.0f`; its own comment says Android
+  supports a range from -1.0 to 1.0, "not just a boolean state"). V02's
+  tests (`V02HighContrastTest`, on the same emulator, 2026-12-03,
+  `docs/evidence/probes/v02/android_tests_native.txt`) set the standard
+  and high levels only: at 1.0 the good examples drew the same colours as
+  the probe's medium level did (#2B2C34 and #1E275C, above). No test in
+  the repository sets the medium level. Found in V02.
+- WCAG: none of its own; it serves 1.4.3 and 1.4.6 where an app answers
+  the request (V02).
+- What happens: Android 14 and later offer standard, medium, and high
+  contrast (the secure setting `contrast_level`, 0.0, 0.5, and 1.0).
+  `MediaQueryData.highContrast` is a bool. In the probe
+  (`android_probe.txt`), the level set to 0.5 before the app started:
+  the app was told `highContrast` true, and the probe app's own
+  `MaterialApp` drew its `highContrastTheme` (the scheme of
+  `contrastLevel: 1.0`), the same colours as at 1.0 (#2B2C34, 13.20:1, and
+  #1E275C, 13.32:1, against #FBF8FF; `devices_analysis.txt`).
+- Effect: an app cannot give a user who asked for medium contrast
+  anything but its one high-contrast presentation; `MaterialApp` has no
+  theme for a medium level, and `ColorScheme.fromSeed(contrastLevel: 0.5)`
+  has no flag to be chosen by.
+- Reproduce: `docs/evidence/probes/v02/android_probe.sh.txt`, its medium
+  level step.
+- Workaround: none within the SDK. Flutter has not added the contrast
+  level to `AccessibilityFeatures` or `MediaQueryData`.
+- Upstream issue: not searched yet (D25).
+
+## FL-521
+
+**On the web, forced colours change nothing Flutter draws, and `ThemeData(useSystemColors: true)`, the one way to the user's colours, reads them once.**
+
+- Status: Observed, Flutter 3.47.5, Playwright's Chromium and WebKit with
+  forced colours emulated (`emulateMedia({ forcedColors: 'active' })`):
+  V02's probe (`docs/evidence/probes/v02/web.txt`, from
+  `probe_web.spec.js.txt`); the web engine's source read
+  (`MediaQueryManager` sets `highContrast` from `(forced-colors: active)`;
+  `SystemColorPaletteDetector` reads each CSS system colour from a
+  probe element's computed style when a palette is first asked for;
+  `SystemColor.light` and `dark` are static finals). No test in the
+  repository asserts the system colours. Found in V02.
+- WCAG: none of its own; it serves 1.4.3 and 1.4.6 where an app answers
+  the request (V02). Forced colours are a user agent's presentation, which
+  WCAG's documents do not ask an author to honour.
+- What happens:
+  - Forced colours set `highContrast`, in both browsers, while the page
+    is open (V12's [FL-501](#fl-501)), and the app's own colours are drawn: the
+    browser does not recolour Flutter's canvas. In the probe's theme set
+    `a`, which has no high-contrast theme, every Material fixture analysed
+    (m1, m2, m6, m14, m19, m21, and c2, a `CupertinoButton.filled` whose
+    colour is the Material theme's) drew the same colours with forced
+    colours as without them, in Chromium and WebKit
+    (`web_summary.txt`); the Cupertino fixtures whose colours are
+    `CupertinoDynamicColor`s took their high-contrast variants.
+  - `ThemeData(useSystemColors: true)` overrides the colour scheme's
+    `secondary`, `onSecondary`, `surface` and `onSurface`, the text theme's
+    colours, and the buttons' with the system colours (source read,
+    `material/theme_data.dart`, `_overrideWithSystemColors`). The values
+    are read once, when a palette is first asked for. In Chromium, a page
+    that had read them before forced colours were turned on kept the
+    values from before (Canvas #FFFFFF, AccentColor #0075FF), while the
+    page's own CSS then computed the forced palette (Canvas, ButtonFace and
+    AccentColor #FFFFFF in light; #000000 in dark); a page that first read
+    them with forced colours on had the forced palette.
+  - In Chromium's emulated forced palette, AccentColor and AccentColorText
+    were the same colour (#FFFFFF and #FFFFFF in light, #000000 and
+    #000000 in dark), so `secondary` and `onSecondary` from them are 1:1
+    (computed from the read values; no widget drawing them was measured).
+  - In WebKit the CSS system colours did not change under emulated forced
+    colours at all (the page's own computed styles, `web.txt`); whether
+    real Safari with a system contrast setting behaves otherwise was not
+    measured.
+- Effect: a user with a forced-colours contrast theme gets the app's
+  colours, not their own; an app that takes them with `useSystemColors`
+  gets the palette that was in force when it first asked, which may be the
+  one from before the user turned contrast on.
+- Reproduce: `docs/evidence/probes/v02/probe_web.spec.js.txt`, the
+  "system colours" test.
+- Workaround: none within the SDK for a palette that changes while the app
+  runs. Not measured: a real Windows contrast theme.
+- Upstream issue: not searched yet (D25).
+
+## FL-522
+
+**A hovered `TextField` in error draws its label and its edge in `onErrorContainer` on the page; in a scheme from `ColorScheme.fromSeed(contrastLevel: 1.0)` that is about 1:1.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by V02 `bad-hovered-error`
+  in the widget tests and in Chromium (Playwright's build), light and
+  dark, written to fail when the hovered label or edge reaches 1.5:1. Not
+  measured on Android or iOS, where the tests have no pointer. Read in the
+  source: `material/input_decorator.dart`, `_InputDecoratorDefaultsM3`
+  (`labelStyle`, `floatingLabelStyle`, `outlineBorder`,
+  `activeIndicatorBorder`, `suffixIconColor`: `onErrorContainer` when in
+  error and hovered, not focused).
+- What happens: an outlined `TextField` with `errorText`, hovered by a
+  mouse, in the theme of `ColorScheme.fromSeed(seedColor: Colors.indigo,
+  contrastLevel: 1.0)`: its floating label and its edge are #FFFFFF on the
+  page #FBF8FF, 1.05:1, in light mode, and #220001 on #121318, 1.06:1, in
+  dark. At rest they are `error`, 13.32:1 and 16.28:1. The same scheme at
+  `contrastLevel: 0.5` gives `onErrorContainer` #FFFFFF (light) and
+  #000000 (dark), 1.05:1 and 1.13:1 against its surface (the colours
+  computed by `ColorScheme.fromSeed`, read in a widget test, not drawn;
+  `docs/evidence/probes/v02/roles_by_level.txt`). At the standard level the
+  hovered label is #93000A, 8.90:1, and #FFDAD6, 14.36:1 (V02's widget
+  tests and Chromium).
+- WCAG: 1.4.3 Contrast (Minimum), for the label, and 1.4.11 Non-text
+  Contrast, for the edge that shows where the field is, while hovered,
+  with the scheme of more contrast.
+- Effect: an app that answers the request for more contrast with the
+  documented `contrastLevel` loses a field's label and edge while a
+  pointer is over a field in error.
+- Workaround, in the SDK: not tried. `InputDecoration.labelStyle`,
+  `floatingLabelStyle` and the borders take a `WidgetStateProperty`, so a
+  hovered style can be given by hand; or the scheme's `onErrorContainer`
+  replaced. Both are the author's own choice of colour for a framework
+  default. V02's `good-material` shows no error.
+- How to read this entry: Flutter's defaults draw a role meant for text on
+  `errorContainer` straight on the page; Flutter has not given the hovered
+  error state a colour for the page yet.
+- Upstream issue: not searched yet (D25).
+
+## FL-523
+
+**A `CupertinoCheckbox`'s default fill does not take `systemBlue`'s high-contrast colour when the platform asks for more contrast.**
+
+- Status: Observed, Flutter 3.47.5: V02's probe in the widget tests
+  (fixture c9, `docs/evidence/probes/v02/flutter_summary.txt`), with the
+  request set as a `MediaQuery` override; not measured on a device. Read
+  in the source: `cupertino/checkbox.dart`, `_kDefaultFillColor`, a
+  `CupertinoDynamicColor.withBrightness` whose light colour is
+  `CupertinoColors.activeBlue`: the high-contrast colour of a
+  `withBrightness` colour is its normal one, so `activeBlue`'s own
+  high-contrast variant is never chosen.
+- What happens: the analyser found the checked box's fill #007AFF on the
+  light page with and without the request, 3.82:1, and #3264D7 on the dark
+  page, 3.48:1, both times; `systemBlue`'s high-contrast colour, #0040DD,
+  was not drawn. A `CupertinoSwitch`, a `CupertinoListTile` and the
+  placeholder of a `CupertinoTextField`, measured in the same probe, do
+  change.
+- WCAG: none: the fill is 3:1 or more against the page either way
+  (1.4.11). The entry records a widget that does not answer the request.
+- Workaround, in the SDK: `CupertinoCheckbox.activeColor` (or
+  `fillColor`) with `CupertinoColors.activeBlue`; not tried.
+- Upstream issue: not searched yet (D25).
+
+## FL-524
+
+**A Material 3 `OutlinedButton` focused from the keyboard, hovered and pressed draws its focus, hover and press highlights together: its default text is about 4.2:1 on the result, with no splash.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by V02 `good-material` in
+  the widget tests and in Chromium (Playwright's build), written to fail
+  when the held text reaches 4.5:1 or drops to 4.0:1. Found in V02's
+  fourth review, when the held button's witness was made to start from
+  the button focused and hovered. Not measured on Android or iOS, where
+  the tests have no pointer. Read in the source:
+  `material/ink_well.dart`, `_InkResponseState`, which keeps one
+  highlight for each of pressed, hover and focus and paints every one
+  that is active, each in `overlayColor` resolved for its own state;
+  `_OutlinedButtonDefaultsM3.overlayColor`, primary at 0.1 pressed, 0.08
+  hovered and 0.1 focused.
+- What happens: `good-material`'s "Send", an `OutlinedButton` in the
+  theme of `ColorScheme.fromSeed(seedColor: Colors.indigo)` at the
+  standard level with the ink splash off (`NoSplash.splashFactory`, as
+  V01's [FL-515](#fl-515) advises), light mode, text `primary` #515B92 on the page
+  #FBF8FF:
+  - focused by Tab, then hovered by a mouse: on #DDDDEC (Chromium) or
+    #DEDDEC (widget tests), 4.79:1 and 4.80:1;
+  - then a mouse button held 2 s: on #CECFE3 or #D0D0E3, 4.19:1 and
+    4.24:1;
+  - held with no Tab first (the press itself moving DOM focus to it), as
+    V02 measured before this review: on #DDDDEC, 4.79:1, the same colour
+    as focus and hover together, two highlights (whether a focus
+    highlight was drawn then was not measured).
+  In dark mode held, 6.00:1. With the request
+  (`contrastLevel: 1.0`), 7.96:1 in light and 7.57:1 and 7.52:1 in dark.
+- WCAG: 1.4.3 Contrast (Minimum), for the button's text while it is held
+  after keyboard focus, without the request, in light mode.
+- Effect: a keyboard user who focuses the button and then presses it
+  with a mouse sees its text under 4.5:1 while the button is held. The
+  state lasts as long as the press.
+- Workaround, in the SDK: `ButtonStyle.overlayColor`, which takes a
+  `WidgetStateProperty`, so the pressed, hovered and focused overlays
+  can be given by hand, lighter, so that together they keep 4.5:1; that
+  is the author's own choice of colour for a framework default. Measured
+  by V01 on the same button in the same scheme ([FL-518](#fl-518): at
+  half of each default, 5.07:1 light and 8.24:1 dark, in its widget
+  tests); not measured on V02's button, which keeps the defaults.
+- How to read this entry: each highlight alone keeps the text over
+  4.5:1, and two of them (focus and hover) still do; Flutter paints all
+  three together. This is the gap [FL-518](#fl-518) records on V01's
+  `good-material` button, found again by V02 on its own; the colours and
+  ratios agree (4.24:1 in the widget tests, 4.19:1 in Chromium, 4.80:1
+  for any two, 6.00:1 dark). V01's [FL-515](#fl-515) is the splash drawn
+  over the pressed highlight; this one is there with no splash at all.
 - Upstream issue: not searched yet (D25).
 
 ## FL-530
@@ -8184,6 +8399,342 @@ yet), **Fixed in x.y** (verified on that version).
   in the source); not measured.
 - How to read this entry: this is the app template's page, not the engine;
   Flutter's template has not given its page a colour scheme yet.
+- Upstream issue: not searched yet (D25).
+
+## FL-550
+
+**Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted on the SDK alone by the V05
+  widget tests ("FL-550", written to fail when a cap changes, and "FL-550:
+  what lifts a bar's cap at 200%, and what does not"), and measured in the
+  V05 probe (`docs/evidence/probes/v05/`, fixtures m7, m8, m9, m12, c4, o1
+  to o4, and every screen's own `AppBar` title) at the largest font size on
+  the Android 17 emulator (font scale 2.0), on the iOS 27.2 simulator
+  (iPhone 17) at every Larger Text size from extra-extra-extra-large (135%)
+  to the largest accessibility size (312%), at a root font size of 32 px in
+  Playwright's Chromium and WebKit, and in the widget tests at a linear 2.0
+  and 3.12. Source read: `material/app_bar.dart`
+  (`_kMaxTitleTextScaleFactor = 1.34`, "TODO(perc): Add link to Material
+  spec when available"), `material/navigation_bar.dart`
+  (`_kMaxLabelTextScaleFactor = 1.3`; `NavigationDestination.label` is a
+  `String`), `material/bottom_navigation_bar.dart` (`maxScaleFactor: 1.0`,
+  "Do not grow text in bottom navigation bar when we can show a tooltip
+  instead"; `BottomNavigationBarItem.label` is a `String`),
+  `material/banner.dart` (1.5), `cupertino/nav_bar.dart` (`_kMaxScaleFactor
+  = 1.235`, and `MediaQuery.withNoTextScaling` round the bar during a page
+  transition and round a search field's bar). Also set by the framework,
+  source read and not measured: `Slider`'s value indicator (1.3), the date
+  pickers (several caps, 1.3 to 3.0) and the time picker (parts with no
+  scaling), `CircleAvatar` (no scaling), `CupertinoPageScaffold`'s and
+  `CupertinoTabScaffold`'s bars (no scaling), `CupertinoDatePicker` and
+  `CupertinoTimerPicker` (no scaling), and Cupertino's menus. Found in V05.
+- What happens: each widget wraps its text in
+  `MediaQuery.withClampedTextScaling` (or clamps its scaler), so when the
+  user asks for 200% its text is drawn at the cap. Measured at 2.0: an
+  `AppBar` title of 22 drawn at 29.48 (134%) on Android, in Chromium and
+  WebKit and in the widget tests; `NavigationBar` labels of 12 at 15.6;
+  `BottomNavigationBar` labels of 14 at 14; a `MaterialBanner`'s text of 14
+  at 21; a `CupertinoNavigationBar` title of 17 at 21. On iOS the same caps
+  at every size measured: at the largest accessibility size, where a `Text`
+  of 14 is drawn at 43.65 (312%), the `AppBar` title of 22 is drawn at 29.48
+  and a `CupertinoNavigationBar` title of 17 at 21. On Android the cap
+  applies to the platform's own curve, which gives 22 point text 35 at 2.0:
+  the title is drawn at 29.48 where an Android toolbar title of 22 sp would
+  be 35 (Android's converter, read in the V05 Android tree test; no native
+  toolbar was measured).
+- What was tried to lift the cap, and what each measured (the probe's round
+  4: `fl550_probe_test.dart.txt` and `fl550_widget_log.txt` in the widget
+  tests at 402 by 874; fixtures o1 to o4, `fl550_device_log.txt` and
+  `fl550_web_log.txt` on the devices and in the browsers). The page's
+  scaler is read outside the bar (`MediaQuery.textScalerOf` of a context
+  above it), where the bar's clamp does not reach:
+  - **The title as `Text('Parcels', textScaler: <the page's scaler>)`**
+    (`Text.textScaler`, documented): the cap is lifted. `AppBar` title (o1):
+    drawn at 200% in the widget tests, 22 to 35 on Android at 2.0 (the
+    platform's curve, as a `Text` outside the bar), 22 to 42.71 on iOS at
+    accessibility-large (194%), 22 to 44 at a root font of 32 px in
+    Chromium; whole, one line, inside the bar's 56 on each. At iOS's
+    largest size (312%) it is drawn at 68.59, one line and whole, but its
+    line, 87 high, reaches 15.5 above and below the bar's 56; in the widget
+    tests' font at 3.12 it is cut. `CupertinoNavigationBar` middle (o3):
+    200% in the widget tests, 17 to 29 on Android at 2.0, to 33 on iOS at
+    accessibility-large, 34 in Chromium at 32 px, inside the bar's 44; at
+    iOS's largest size, drawn at 53, it is clipped by the bar (44 high
+    where it needs 63; the screenshot shows the letters cut at the bar's
+    foot). `MaterialBanner` content (o4): 200% in the widget tests, 14 to
+    26 on Android, to 27.18 on iOS at accessibility-large, 28 in Chromium;
+    at iOS's largest size, 43.65, whole, the banner growing to 64.
+  - **A `MediaQuery` with the page's data round the title** (o2): the same
+    as o1 on every layer, to the pixel.
+  - **The bars' own parameters**: `AppBar(toolbarHeight: 112)` and
+    `AppBar(titleTextStyle: 22)` keep the title at 134%; with the page's
+    scaler inside, the taller bar holds the title at 200% and cuts it at
+    312% in the widget tests' font. `NavigationBar(labelTextStyle:)` keeps
+    its labels at 130%, `BottomNavigationBar(selectedLabelStyle:)` at 100%
+    (the widget tests).
+  - **The navigation bars' labels**: `NavigationDestination.label` and
+    `BottomNavigationBarItem.label` are `String`s, so no `Text` can be put
+    in, and the clamp is inside the bar: neither of the routes above
+    exists. What the framework gives instead is a tooltip on a long press:
+    `NavigationDestination`'s is its label by default, a
+    `BottomNavigationBarItem`'s only when `tooltip` is given. Measured in
+    the widget tests only: the tooltip is drawn at 200% at 2.0 and 312% at
+    3.12, whole, while the label stays at 130% (or 100%). Not measured on
+    the devices.
+- WCAG: 1.4.4, as written, on Android and iOS, where the platform's text
+  size is the user's means to enlarge text: a title or label left at its
+  cap cannot reach 200%. With the page's scaler in the title, an `AppBar`,
+  a `CupertinoNavigationBar` and a `MaterialBanner` reach 200% whole (the
+  probe, above). A `NavigationBar`'s or `BottomNavigationBar`'s label cannot
+  reach 200% where it is drawn; whether its long-press tooltip at 200% meets
+  1.4.4 is a judgement not made here. On the web 200% browser zoom enlarges
+  every bar with the page (V05 probe, zoom as the page sees it), and 1.4.4
+  asks for one means.
+- Effect in this app: every screen's title is an `AppBar` title
+  (`PageScaffold`, `lib/app/widgets.dart`), drawn at 134% when the platform
+  asks for 200% (the V05 widget test on an example screen, and the probe's
+  own screens on Android, iOS and the web). V05 is a limitation on Android
+  and iOS for the navigation bars' labels, which have no workaround in
+  place; the titles have one, below.
+- Workaround, for an `AppBar` title, a `CupertinoNavigationBar` middle and a
+  `MaterialBanner`'s content: give the bar a `Text` whose `textScaler` is
+  the page's own, read from a context above the bar. Custom solution: not
+  vetted by a real-world example; it reads the scaler past the bar's own
+  clamp, which the framework put there on purpose, and at iOS's largest
+  sizes the title outgrows its bar (cut in a `CupertinoNavigationBar`, past
+  the bar's edges in an `AppBar`). For the navigation bars' labels: none in
+  place; the long-press tooltip is the framework's own alternative (above).
+  iOS offers its large content viewer for bars that do not grow; Flutter has
+  no API for it ([FL-025](#fl-025)).
+- Upstream issue: not searched yet (D25).
+
+## FL-551
+
+**A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit.**
+
+- Status: Confirmed, Flutter 3.47.5: the V05 widget test "FL-551", written
+  to fail when it changes, and the V05 examples' tests on every layer
+  (`bad-tile`); source read: `cupertino/list_tile.dart` wraps the title and
+  the subtitle in a `DefaultTextStyle(maxLines: 1, overflow:
+  TextOverflow.ellipsis)`, and `Text` takes `maxLines ?? the default text
+  style's maxLines`, so `null` keeps the tile's 1. Found in V05.
+- What happens: at a large text size the subtitle "Left with the
+  neighbour at number 12." is cut to one line ending in an ellipsis: in
+  the widget tests at 200%, on the Android 17 emulator at font scale 2.0
+  (the probe, c1; the Android tree test, `bad-tile`), on the iOS 27.2
+  simulator from the Larger Text size accessibility-medium (165%) up, and
+  the title too at the largest accessibility size (the probe, c1; the iOS
+  tree test, `bad-tile`), and in Chromium and WebKit at a root font of 32 px
+  (the probe; the web tree test). With `Text(maxLines: 4)` (the probe, c2)
+  both lines were whole at every size on Android and iOS. The
+  semantics keep the whole text, so a screen reader reads all of it.
+- What the user gets: someone who uses large text, and not a screen reader,
+  sees the start of the line and an ellipsis.
+- WCAG: 1.4.4 on Android and iOS (loss of content at 200%, F69). On the web
+  none as written: at 200% zoom the line fits (the probe, and the web tree
+  test's zoom case).
+- Workaround: give the title and the subtitle a `Text` with its own
+  `maxLines`, enough lines for the largest text size, as `good-cupertino`
+  does (10 and 20, raised from 6 and 10 when the widget tests' wide font
+  put the title at 5 lines of 6 at 312% on a screen 320 wide; at most 2 and
+  3 lines, by their ink, on the devices); a finite number may still cut at a size not
+  measured.
+  The same default, a text cut to one line, is `Chip`'s label (`maxLines:
+  1`, faded) and `Tab`'s text (`softWrap: false`, faded): measured cut on
+  iOS at the largest accessibility size and in the widget tests' wide font,
+  not on Android at 2.0 or on the web at 32 px (the probe, m5 and m10); and
+  Material's helper text ([FL-141](#fl-141)).
+- How to read this entry: a default, documented in no parameter of the
+  tile; it is here because it loses text at large sizes without warning.
+- Upstream issue: not searched yet (D25).
+
+## FL-560
+
+**The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph.**
+
+- Status: Confirmed. Flutter 3.47.5. The web engine (read in the pinned
+  web SDK, `platform_dispatcher.dart`, `_addTypographySettingsObserver`)
+  reads the `margin-bottom` a style sheet gives its hidden measurement
+  paragraph and reports it as `paragraphSpacingOverride`; `Text.build`
+  (`widgets/text.dart`, read) applies the line height, letter and word
+  spacing overrides and has, in place of the fourth, the comment "TODO
+  ... Investigate ways the framework can automatically apply
+  MediaQueryData.paragraphSpacingOverride to its own text components".
+  Found in V06.
+- WCAG: 1.4.12 Text Spacing, whose intent is that a user can override an
+  author's text spacing; spacing after paragraphs is one of its four
+  values.
+- What happens: with `p { margin-bottom: 2em !important; }` in the page
+  (the usual 1.4.12 style sheet's paragraph rule), Chromium computed 32
+  pixels for the measurement paragraph and the app's `MediaQuery` had
+  `paragraphSpacingOverride` 32, before the app ran and when the sheet
+  was added while it ran (the V06 probe, `docs/evidence/probes/v06/`,
+  Chromium and WebKit); the paragraph of `good-text-spacing` and the page
+  round it were exactly as tall as with no sheet (the web tree spec,
+  "FL-560"), and in the widget tests a paragraph laid out with the
+  override at 32 and at none was the same height. Android and iOS never
+  set the override (V12: null on both).
+- Effect: a user whose tool adds space after paragraphs gets none in a
+  Flutter web app; paragraphs stay as close as the app drew them. Nothing
+  is lost, so no content fails 1.4.12 by it, but the spacing the
+  criterion is there to let a user set is not shown.
+- Reproduce: `web_tests/v06_reflow_adaptive_layout.spec.js`, "FL-560";
+  `test/techniques/v06_reflow_adaptive_layout_test.dart`, "paragraph
+  spacing reaches MediaQuery and no Text applies it".
+- Workaround: none that the framework's widgets give. An app could read
+  `MediaQuery.maybeParagraphSpacingOverrideOf` and add the space itself
+  after each paragraph; that would be a mechanism of the app's own, and is
+  not built or measured here.
+- Upstream issue: not searched yet (D25).
+
+## FL-561
+
+**On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action.**
+
+- Status: Confirmed (source read); Observed in Chromium's accessibility
+  tree. Flutter 3.47.5. `RawChip`'s build (`material/chip.dart`, read)
+  wraps the chip in `Semantics(selected: kIsWeb ? null : widget.selected,
+  checked: kIsWeb ? widget.selected : null)`, with the comment that
+  `aria-checked` "makes more sense than aria-current for a selected chip"
+  on the web; a `Chip`'s `selected` is false, so on the web it has a
+  checked state of false. Found in V06, while building its tags.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: five plain `Chip(label: Text(...))`s, with no
+  `onPressed`, `onSelected` or `onDeleted` (the V06 probe's fixture w1),
+  were each an element with `role="checkbox"` and `aria-checked="false"`
+  named by its label, in Playwright's Chromium and WebKit at 320 by 640,
+  and Chromium's accessibility tree had five checkboxes, not checked
+  (`docs/evidence/probes/v06/chip_web_log.txt`, with its spec,
+  `chip_web.spec.js.txt`). Android and iOS were not looked at: on them
+  the chip has the selected flag instead (source read).
+- Effect: a screen reader on the web reads a tag that is only text as a
+  checkbox that is not checked, which a user may try to check.
+- Reproduce: open a `Chip(label: Text('Vegan'))` in a web build and read
+  its element's role.
+- Workaround: for a tag that is only text, text in a box of its own
+  (`good-wrap`'s tags), as V06 does; this does not fix a chip.
+- Upstream issue: not searched yet (D25).
+
+## FL-562
+
+**On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more.**
+
+- Status: Confirmed. Flutter 3.47.5, Chromium (Playwright 1.65.0). The web
+  engine (read in the pinned web SDK, `platform_dispatcher.dart`) reads the
+  `letter-spacing` and `word-spacing` the browser computes for its hidden
+  measurement paragraph, whose font is the page's root size, 16 pixels, as
+  pixels, and reports them as `letterSpacingOverride` and
+  `wordSpacingOverride`; `Text` applies each as a number of logical
+  pixels to every text it draws. Found in V06.
+- WCAG: 1.4.12 Text Spacing (letter spacing at least 0.12 times the font
+  size, word spacing at least 0.16 times).
+- What happens: with `letter-spacing: 0.12em` and `word-spacing: 0.16em`
+  for every element, the app was told 1.92 and 2.56 (the V06 probe and the
+  web tree spec). The screen's title, a 22-pixel heading of 20 characters
+  and two spaces, "Paragraph that grows", was 209.83 pixels wide with no
+  sheet and 253.34 with it, 43.52 wider: exactly 20 times 1.92 and 2 times
+  2.56, where 0.12 and 0.16 of 22 pixels would have made it 59.84 wider
+  (the web tree spec, "FL-562", 1280 by 800). The body text, 14 pixels, is
+  given 1.92 a letter where 0.12 em is 1.68. The line height, a number with
+  no unit, is applied as a multiple of each text's own size.
+- Effect: a user who sets letter and word spacing in em, as the criterion
+  and its bookmarklets do, gets about 0.087 em on a 22-pixel title and
+  0.137 em on 14-pixel body text; a heading's spacing is less than the
+  user asked for.
+- Reproduce: `web_tests/v06_reflow_adaptive_layout.spec.js`, "FL-562".
+- Workaround: none within the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-563
+
+**On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them.**
+
+- Status: Confirmed (source read; observed on Android and iOS). Flutter
+  3.47.5. `NavigationRail` (`material/navigation_rail.dart`, read) wraps
+  each destination in `Semantics(container: true, selected: ...)` around
+  an `InkResponse` with an `onTap`: a tap action and no button flag.
+  `NavigationBar` (`material/navigation_bar.dart`) wraps each of its
+  destinations in `Semantics(enabled: ..., button: true)`. On the web the
+  engine gives any element with a tap action the button role, so there
+  the rail's destinations are buttons. Found in V06.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: with three destinations, "Home", "Search" and "Profile":
+  - Android 17 (the V06 probe, `docs/evidence/probes/v06/android_log.txt`):
+    a rail's destinations are `android.view.View`, extended (n2) or with
+    labels (n4); a bar's (n1, n3) `android.widget.Button`. TalkBack read
+    `bad-extended-rail`'s "selected. / Home Tab 1 of 3 / Double-tap to
+    activate", and the bar's in `good-navigation-by-width` "selected. /
+    Home Tab 1 of 3 / Button / Double-tap to activate"
+    (`docs/evidence/V06/talkback-android.md`).
+  - iOS 27.2, iPhone 17 simulator: XCUITest gave the extended rail's
+    selected destination as an "other" element and the two others as
+    static text; the bar's three as buttons (V06's iOS tree test).
+    VoiceOver read "selected Home Tab 1 of 3", where the bar's is
+    "selected Home Tab 1 of 3 Button"
+    (`docs/evidence/V06/voiceover-ios.md`).
+  - Web (Chromium and WebKit): the rail's destinations are buttons named
+    "Home Tab 1 of 3" (V06's web tree spec). VoiceOver read them "Home Tab
+    1 of 3 current item button", "Search Tab 2 of 3 button" (V06's first
+    web recording, 2026-12-04): a button role, the selected one's state
+    as `aria-current` (FL-201's mechanism), which for a navigation
+    destination says which is current. The bar's are tabs: "Home
+    selected tab, 1 of 3". So the web has no gap here.
+- Effect: a TalkBack or VoiceOver user hears a rail's destinations as
+  text with a tab position and no role; only TalkBack's usage hint, or
+  VoiceOver's lack of one, says each can be activated. A `NavigationBar`
+  shows the same destinations as buttons. V06's `good-navigation-by-width`
+  shows a rail from 600 wide, so on a tablet its destinations have this
+  gap.
+- Reproduce: a `NavigationRail` with destinations, on Android with
+  TalkBack or on iOS with VoiceOver; or V06's `bad-extended-rail`.
+- Workaround: none within the framework's widget; the destinations are
+  built inside the rail, out of the app's reach.
+- Upstream issue: not searched yet (D25).
+
+## FL-564
+
+**On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn.**
+
+- Status: Confirmed (source read; reproduced; observed). Flutter 3.47.5.
+  The web engine's scrollable role (`engine/semantics/scrollable.dart`
+  in the pinned web SDK, read), after each semantics update: when the
+  framework's `scrollPosition` differs from the element's own scroll
+  position (`scrollLeft` for a sideways view), it sets
+  `element.scrollTop = scrollPosition`, for a sideways view as for a
+  vertical one. For a sideways view it then takes no vertical
+  adjustment (`verticalScrollAdjustment = 0`), so whatever `scrollTop`
+  the browser keeps moves the view's children up. The browser clamps
+  `scrollTop` to the element's vertical room (`scrollHeight` less
+  `clientHeight`): none, nothing moves. Found in V06.
+- WCAG: none failed: the parts are still reachable and named; their
+  bounds are off by the room.
+- What happens: V06's `bad-scroll-row`, its tags in a sideways
+  `SingleChildScrollView`, scrolled with the mouse wheel:
+  - Chromium on macOS (Playwright 1.65.0): the view's element has no
+    vertical room (`scrollHeight` 32, `clientHeight` 32); its
+    `scrollTop` stays 0 and its `scrollLeft` 0, and nothing is lifted.
+    With an element 2 pixels taller than the view added inside it, the
+    same scroll left `scrollLeft` at 0 and set `scrollTop` to 2, and
+    every tag's element rose 2 pixels; the "Example" heading, outside
+    the view, did not move (V06's web tree spec, "FL-564: given vertical
+    room ...").
+  - Chromium on CI's Linux runner (ubuntu-latest): after the same
+    scroll, every tag's element was 2 pixels higher than before, at 320
+    by 640 and at 320 by 256 at a pixel ratio of 4, and the heading had
+    not moved (the spec's log lines). The view's element had 2 pixels of
+    vertical room of its own before the scroll, with `scrollTop` 0, and
+    `scrollTop` 2 after, `scrollLeft` 0 throughout (logged). What in the
+    element's content is 2 pixels taller than it on Linux was not traced;
+    the spec's FL-564 test adds room only where the view has less than 2.
+- Effect: a screen reader's focus outline, and anything that reads the
+  parts' bounds, sits up to the room above the drawn part. 2 pixels on
+  CI's Linux Chromium.
+- Reproduce: a sideways `SingleChildScrollView` whose semantics element
+  has vertical room, in a web build, scrolled sideways; or V06's web
+  tree spec.
+- Workaround: none within the framework's widget; the engine writes
+  the element's scroll position.
 - Upstream issue: not searched yet (D25).
 
 ## FL-590

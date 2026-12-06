@@ -1,0 +1,124 @@
+// V02 probe on the web (throwaway; kept as
+// docs/evidence/probes/v02/probe_web.spec.js.txt, run with
+// probe_web.config.js.txt against `flutter build web -t lib/probe.dart -o
+// build/web_probe`). In Playwright's Chromium and WebKit:
+//
+// 1. What the engine reads as the system colours (`SystemColor`, fixture
+//    sc), with forced colours off and on, when they are turned on after the
+//    page has read them and when the page starts with them on; and what the
+//    browser's own CSS system colours are in each case.
+// 2. Each fixture of V02_IDS in the theme sets of V02_SETS, opened in mode
+//    `sys` (the app is told what the browser says), with
+//    `prefers-color-scheme` light and dark and `forced-colors` none and
+//    active: the title line (what the app was told) and a screenshot for
+//    the analyser.
+// 3. `prefers-contrast: more` alone, and the probe app's own MaterialApp
+//    (`/r/m2`) with forced colours on.
+import { test } from '@playwright/test';
+
+const out = process.env.V02_OUT;
+const ids = (process.env.V02_IDS ?? '').split(' ').filter(Boolean);
+const sets = (process.env.V02_SETS ?? 'a s y').split(' ').filter(Boolean);
+
+test.describe.configure({ retries: 0 });
+test.use({ viewport: { width: 400, height: 600 } });
+
+async function open(page, route) {
+  await page.goto('about:blank');
+  await page.goto(`/#${route}`);
+  await page.locator('flt-semantics').first().waitFor({ state: 'attached', timeout: 20000 });
+  await page.waitForTimeout(1200);
+}
+
+async function texts(page, prefix) {
+  return page.evaluate((p) => [...document.querySelectorAll('flt-semantics')]
+    .map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim())
+    .filter((t) => t.startsWith(p)), prefix);
+}
+
+async function line(page) {
+  const t = await texts(page, 'V02 ');
+  return t.join(' | ');
+}
+
+/** The browser's own CSS system colours, as a page element computes them. */
+async function cssSystemColours(page) {
+  return page.evaluate(() => {
+    const names = ['Canvas', 'CanvasText', 'ButtonFace', 'ButtonText', 'ButtonBorder', 'AccentColor',
+      'AccentColorText', 'Field', 'FieldText', 'Highlight', 'GrayText', 'LinkText'];
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const res = [];
+    for (const n of names) {
+      const d = document.createElement('div');
+      d.style.backgroundColor = n;
+      host.appendChild(d);
+      res.push(`${n}=${CSS.supports('color', n) ? getComputedStyle(d).backgroundColor : 'unsupported'}`);
+    }
+    const media = ['(forced-colors: active)', '(prefers-contrast: more)', '(prefers-color-scheme: dark)']
+      .map((q) => `${q}=${matchMedia(q).matches}`);
+    host.remove();
+    return `${res.join(' ')} ${media.join(' ')}`;
+  });
+}
+
+test('system colours', async ({ page }, info) => {
+  const b = info.project.name;
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme, forcedColors: 'none' });
+    await open(page, '/f/y/sc/sys');
+    console.log(`V02WEB ${b} ${scheme} sc forced=none, from the start: ${(await texts(page, 'SC ')).join(' || ')}`);
+    console.log(`V02WEB ${b} ${scheme} css forced=none: ${await cssSystemColours(page)}`);
+    await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' });
+    await page.waitForTimeout(1500);
+    console.log(`V02WEB ${b} ${scheme} sc forced=active, turned on after: ${(await texts(page, 'SC ')).join(' || ')} line: ${await line(page)}`);
+    console.log(`V02WEB ${b} ${scheme} css forced=active: ${await cssSystemColours(page)}`);
+    await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' });
+    await open(page, '/f/y/sc/sys');
+    console.log(`V02WEB ${b} ${scheme} sc forced=active, from the start: ${(await texts(page, 'SC ')).join(' || ')} line: ${await line(page)}`);
+  }
+});
+
+test('fixtures', async ({ page }, info) => {
+  test.setTimeout(1_800_000);
+  const b = info.project.name;
+  for (const set of sets) {
+    for (const id of ids) {
+      for (const scheme of ['light', 'dark']) {
+        for (const forced of ['none', 'active']) {
+          await page.emulateMedia({ colorScheme: scheme, forcedColors: forced });
+          await open(page, `/f/${set}/${id}/sys`);
+          await page.mouse.move(399, 599);
+          const tag = `${b}-${set}_${scheme[0]}${forced === 'active' ? 'h' : ''}-${id}`;
+          console.log(`V02WEB ${tag} ${await line(page)}`);
+          await page.screenshot({ path: `${out}/${tag}-rest.png` });
+        }
+      }
+    }
+  }
+});
+
+test('prefers-contrast and the app\'s own themes', async ({ page }, info) => {
+  const b = info.project.name;
+  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none', contrast: 'more' });
+  await open(page, '/f/s/m2/sys');
+  console.log(`V02WEB ${b} prefers-contrast more: ${await line(page)} ${await cssSystemColours(page)}`);
+  await page.screenshot({ path: `${out}/${b}-s_lc-m2-rest.png` });
+  for (const scheme of ['light', 'dark']) {
+    for (const forced of ['none', 'active']) {
+      await page.emulateMedia({ colorScheme: scheme, forcedColors: forced, contrast: 'no-preference' });
+      await open(page, '/r/m2');
+      const tag = `${b}-r_${scheme[0]}${forced === 'active' ? 'h' : ''}-m2`;
+      console.log(`V02WEB ${tag} ${await line(page)}`);
+      await page.screenshot({ path: `${out}/${tag}-rest.png` });
+    }
+  }
+  // Turned on while the page is open.
+  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
+  await open(page, '/r/m2');
+  console.log(`V02WEB ${b} live before: ${await line(page)}`);
+  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' });
+  await page.waitForTimeout(1500);
+  console.log(`V02WEB ${b} live after forced on: ${await line(page)}`);
+  await page.screenshot({ path: `${out}/${b}-r_lhlive-m2-rest.png` });
+});

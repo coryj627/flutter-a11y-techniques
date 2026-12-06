@@ -125,10 +125,28 @@ jobs:
     timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
+      # Gradle's downloaded dependencies are kept between runs. Without the
+      # cache every shard of every branch fetched them afresh, and Maven
+      # Central answered some with "429 Too Many Requests", failing the
+      # build before a test ran (run 47498989319 and others, 2026-12-05).
+      # The key is a hash of the files that decide the dependencies, so a
+      # change in any of them makes a new cache: the Gradle build files and
+      # properties, the wrapper's version, pubspec.lock for the plugins, and
+      # this workflow for FLUTTER_VERSION (the Flutter SDK brings its own
+      # Gradle build logic and engine artifacts, and pubspec.lock records
+      # Flutter only as 0.0.0).
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/app/*.gradle*
+            android/gradle.properties
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
+            .github/workflows/ci.yml
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

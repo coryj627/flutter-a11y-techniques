@@ -1,0 +1,584 @@
+== chromium set a c12
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set a c2
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== chromium set a c4s
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== chromium set a c5
+   l   page #FBF8FF: #FFFFFF 1.05, #E6E6E6 1.19, #E2DFE6 1.25, #C5C5C7 1.64
+   lh  page #FBF8FF: #FFFFFF 1.05, #E6E6E6 1.19, #E2DFE6 1.25, #B6B6B8 1.93  [changed from l]
+   d   page #121318: #000000 1.13, #2A2B2F 1.31, #191919 1.06, #464649 1.97
+   dh  page #121318: #000000 1.13, #2A2B2F 1.31, #191919 1.06, #58585C 2.62  [changed from d]
+== chromium set a c8
+   l   page #FBF8FF: #FFFFFF 1.05, #34C759 2.11, #33C257 2.22
+   lh  page #FBF8FF: #FFFFFF 1.05, #248A3D 4.18, #23873C 4.34  [changed from l]
+   d   page #121318: #FFFFFF 18.55, #30D158 9.18, #2FCE57 8.91
+   dh  page #121318: #FFFFFF 18.55, #30DB5B 10.08, #2FD85A 9.80  [changed from d]
+== chromium set a e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== chromium set a e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== chromium set a k2
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== chromium set a k6
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set a m1
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== chromium set a m14
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== chromium set a m19
+   l   page #FBF8FF: #515B92 6.12, #FFFFFF 1.05
+   lh  page #FBF8FF: #515B92 6.12, #FFFFFF 1.05  [same as l]
+   d   page #121318: #BAC3FF 10.90, #222C61 1.41
+   dh  page #121318: #BAC3FF 10.90, #222C61 1.41  [same as d]
+== chromium set a m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #767680 4.27  [same as l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #90909A 5.87  [same as d]
+== chromium set a m21
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set a m6
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #767680 4.27  [same as l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #90909A 5.87  [same as d]
+== chromium set a t1
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318: #E4E1E9 14.35  [same as d]
+== chromium set a t2
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set a t3
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set a t4
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set r m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #2B2C34 13.20  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #F0EFFA 16.28  [changed from d]
+   lhlive page #FBF8FF: #2B2C34 13.20
+== chromium set s c12
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set s c2
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== chromium set s c4s
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== chromium set s c5
+   l   page #FBF8FF: #FFFFFF 1.05, #E6E6E6 1.19, #E2DFE6 1.25, #C5C5C7 1.64
+   lh  page #FBF8FF: #FFFFFF 1.05, #E6E6E6 1.19, #E2DFE6 1.25, #B6B6B8 1.93  [changed from l]
+   d   page #121318: #000000 1.13, #2A2B2F 1.31, #191919 1.06, #464649 1.97
+   dh  page #121318: #000000 1.13, #2A2B2F 1.31, #191919 1.06, #58585C 2.62  [changed from d]
+== chromium set s c8
+   l   page #FBF8FF: #FFFFFF 1.05, #34C759 2.11, #33C257 2.22
+   lh  page #FBF8FF: #FFFFFF 1.05, #248A3D 4.18, #23873C 4.34  [changed from l]
+   d   page #121318: #FFFFFF 18.55, #30D158 9.18, #2FCE57 8.91
+   dh  page #121318: #FFFFFF 18.55, #30DB5B 10.08, #2FD85A 9.80  [changed from d]
+== chromium set s e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== chromium set s e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== chromium set s k2
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== chromium set s k6
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set s m1
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== chromium set s m14
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== chromium set s m19
+   l   page #FBF8FF: #515B92 6.12, #FFFFFF 1.05
+   lh  page #FBF8FF: #1E275C 13.32, #FFFFFF 1.05  [changed from l]
+   d   page #121318: #BAC3FF 10.90, #222C61 1.41
+   dh  page #121318: #EFEEFF 16.20, #000000 1.13  [changed from d]
+== chromium set s m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #2B2C34 13.20  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #F0EFFA 16.28  [changed from d]
+   lc  page #FBF8FF: #767680 4.27
+== chromium set s m21
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set s m6
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #2B2C34 13.20  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #F0EFFA 16.28  [changed from d]
+== chromium set s t1
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318:   [changed from d]
+== chromium set s t2
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set s t3
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set s t4
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set y c12
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set y c2
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== chromium set y c4s
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== chromium set y c5
+   l   page #FBF8FF: #FFFFFF 1.05, #E6E6E6 1.19, #E2DFE6 1.25, #C5C5C7 1.64
+   lh  page #FBF8FF: #FFFFFF 1.05, #E6E6E6 1.19, #E2DFE6 1.25, #B6B6B8 1.93  [changed from l]
+   d   page #121318: #000000 1.13, #2A2B2F 1.31, #191919 1.06, #464649 1.97
+   dh  page #121318: #000000 1.13, #2A2B2F 1.31, #191919 1.06, #58585C 2.62  [changed from d]
+== chromium set y c8
+   l   page #FBF8FF: #FFFFFF 1.05, #34C759 2.11, #33C257 2.22
+   lh  page #FBF8FF: #FFFFFF 1.05, #248A3D 4.18, #23873C 4.34  [changed from l]
+   d   page #121318: #FFFFFF 18.55, #30D158 9.18, #2FCE57 8.91
+   dh  page #121318: #FFFFFF 18.55, #30DB5B 10.08, #2FD85A 9.80  [changed from d]
+== chromium set y e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== chromium set y e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== chromium set y k2
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== chromium set y k6
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set y m1
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #FFFFFF 1.05, #000000 19.97  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #000000 1.13, #FFFFFF 18.55  [changed from d]
+== chromium set y m14
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== chromium set y m19
+   l   page #FBF8FF: #515B92 6.12, #FFFFFF 1.05
+   lh  page #FBF8FF: #515B92 6.12, #FFFFFF 1.05  [same as l]
+   d   page #121318: #BAC3FF 10.90, #222C61 1.41
+   dh  page #121318: #BAC3FF 10.90, #222C61 1.41  [same as d]
+== chromium set y m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #FFFFFF 1.05, #000000 19.97  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #000000 1.13, #FFFFFF 18.55  [changed from d]
+== chromium set y m21
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set y m6
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #767680 4.27  [same as l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #90909A 5.87  [same as d]
+== chromium set y t1
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318:   [changed from d]
+== chromium set y t2
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set y t3
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== chromium set y t4
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== webkit set a c12
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #7A797F 4.10  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== webkit set a c2
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set a c4s
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== webkit set a c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #E5E5E5 1.20, #E2DFE6 1.25
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #E5E5E5 1.20, #E2DFE6 1.25  [changed from l]
+   d   page #121318: #000000 1.13, #464649 1.97, #1A1A1A 1.07, #2A2B2F 1.31
+   dh  page #121318: #000000 1.13, #58585C 2.62, #2A2B2F 1.31, #1A1A1A 1.07  [changed from d]
+== webkit set a c8
+   l   page #FBF8FF: #FFFFFF 1.05, #34C759 2.11, #33C257 2.22
+   lh  page #FBF8FF: #FFFFFF 1.05, #248A3D 4.18, #23873C 4.34  [changed from l]
+   d   page #121318: #FFFFFF 18.55, #30D158 9.18, #2FCC56 8.74
+   dh  page #121318: #FFFFFF 18.55, #30DB5B 10.08, #2FD85A 9.80  [changed from d]
+== webkit set a e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== webkit set a e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== webkit set a k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #7A797F 4.10  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== webkit set a k6
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== webkit set a m1
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set a m14
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set a m19
+   l   page #FBF8FF: #515B92 6.12, #FFFFFF 1.05
+   lh  page #FBF8FF: #515B92 6.12, #FFFFFF 1.05  [same as l]
+   d   page #121318: #BAC3FF 10.90, #222C61 1.41
+   dh  page #121318: #BAC3FF 10.90, #222C61 1.41  [same as d]
+== webkit set a m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #767680 4.27  [same as l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #90909A 5.87  [same as d]
+== webkit set a m21
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== webkit set a m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #767680 4.27, #46464F 8.88  [same as l]
+   d   page #121318: #90909A 5.87, #C7C5D0 10.89
+   dh  page #121318: #90909A 5.87, #C7C5D0 10.89  [same as d]
+== webkit set a t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #1B1B21 16.30  [same as l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318: #E4E1E9 14.35  [same as d]
+== webkit set a t2
+   l   page #FBF8FF: #46464F 8.88
+   lh  page #FBF8FF: #46464F 8.88  [same as l]
+   d   page #121318: #C7C5D0 10.89
+   dh  page #121318: #C7C5D0 10.89  [same as d]
+== webkit set a t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set a t4
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #767680 4.27  [same as l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #90909A 5.87  [same as d]
+== webkit set r m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #2B2C34 13.20  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #F0EFFA 16.28  [changed from d]
+   lhlive page #FBF8FF: #2B2C34 13.20
+== webkit set s c12
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #7A797F 4.10  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== webkit set s c2
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== webkit set s c4s
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== webkit set s c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #E5E5E5 1.20, #E2DFE6 1.25
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #E5E5E5 1.20, #E2DFE6 1.25  [changed from l]
+   d   page #121318: #000000 1.13, #464649 1.97, #1A1A1A 1.07, #2A2B2F 1.31
+   dh  page #121318: #000000 1.13, #58585C 2.62, #2A2B2F 1.31, #1A1A1A 1.07  [changed from d]
+== webkit set s c8
+   l   page #FBF8FF: #FFFFFF 1.05, #34C759 2.11, #33C257 2.22
+   lh  page #FBF8FF: #FFFFFF 1.05, #248A3D 4.18, #23873C 4.34  [changed from l]
+   d   page #121318: #FFFFFF 18.55, #30D158 9.18, #2FCC56 8.74
+   dh  page #121318: #FFFFFF 18.55, #30DB5B 10.08, #2FD85A 9.80  [changed from d]
+== webkit set s e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== webkit set s e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== webkit set s k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #7A797F 4.10  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== webkit set s k6
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== webkit set s m1
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== webkit set s m14
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== webkit set s m19
+   l   page #FBF8FF: #515B92 6.12, #FFFFFF 1.05
+   lh  page #FBF8FF: #1E275C 13.32, #FFFFFF 1.05  [changed from l]
+   d   page #121318: #BAC3FF 10.90, #222C61 1.41
+   dh  page #121318: #EFEEFF 16.20, #000000 1.13  [changed from d]
+== webkit set s m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #2B2C34 13.20  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #F0EFFA 16.28  [changed from d]
+   lc  page #FBF8FF: #767680 4.27
+== webkit set s m21
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== webkit set s m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #2B2C34 13.20, #000000 19.97  [changed from l]
+   d   page #121318: #90909A 5.87, #C7C5D0 10.89
+   dh  page #121318: #F0EFFA 16.28, #FFFFFF 18.55  [changed from d]
+== webkit set s t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #000000 19.97  [changed from l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318: #FFFFFF 18.55  [changed from d]
+== webkit set s t2
+   l   page #FBF8FF: #46464F 8.88
+   lh  page #FBF8FF: #000000 19.97  [changed from l]
+   d   page #121318: #C7C5D0 10.89
+   dh  page #121318: #FFFFFF 18.55  [changed from d]
+== webkit set s t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #1E275C 13.32  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #EFEEFF 16.20  [changed from d]
+== webkit set s t4
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #2B2C34 13.20  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #F0EFFA 16.28  [changed from d]
+== webkit set y c12
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #7A797F 4.10  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== webkit set y c2
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set y c4s
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== webkit set y c5
+   l   page #FBF8FF: #FFFFFF 1.05, #C5C5C7 1.64, #E5E5E5 1.20, #E2DFE6 1.25
+   lh  page #FBF8FF: #FFFFFF 1.05, #B6B6B8 1.93, #E5E5E5 1.20, #E2DFE6 1.25  [changed from l]
+   d   page #121318: #000000 1.13, #464649 1.97, #1A1A1A 1.07, #2A2B2F 1.31
+   dh  page #121318: #000000 1.13, #58585C 2.62, #2A2B2F 1.31, #1A1A1A 1.07  [changed from d]
+== webkit set y c8
+   l   page #FBF8FF: #FFFFFF 1.05, #34C759 2.11, #33C257 2.22
+   lh  page #FBF8FF: #FFFFFF 1.05, #248A3D 4.18, #23873C 4.34  [changed from l]
+   d   page #121318: #FFFFFF 18.55, #30D158 9.18, #2FCC56 8.74
+   dh  page #121318: #FFFFFF 18.55, #30DB5B 10.08, #2FD85A 9.80  [changed from d]
+== webkit set y e1
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #3C3C43 10.41  [changed from l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #EBEBF5 15.67  [changed from d]
+== webkit set y e2
+   l   page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97
+   lh  page #FBF8FF: #FFFFFF 1.05, #6C6C70 4.97  [same as l]
+   d   page #121318: #000000 1.13, #AEAEB2 8.39
+   dh  page #121318: #000000 1.13, #AEAEB2 8.39  [same as d]
+== webkit set y k2
+   l   page #FBF8FF: #88878E 3.38
+   lh  page #FBF8FF: #7A797F 4.10  [changed from l]
+   d   page #121318: #94959D 6.22
+   dh  page #121318: #A5A5AE 7.59  [changed from d]
+== webkit set y k6
+   l   page #FBF8FF: #007AFF 3.82
+   lh  page #FBF8FF: #0040DD 7.19  [changed from l]
+   d   page #121318: #0A84FF 5.09
+   dh  page #121318: #409CFF 6.55  [changed from d]
+== webkit set y m1
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #C0C0C0 1.73, #FFFFFF 1.05  [changed from l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #4D4D51 2.20, #FFFFFF 18.55  [changed from d]
+== webkit set y m14
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set y m19
+   l   page #FBF8FF: #515B92 6.12, #FFFFFF 1.05
+   lh  page #FBF8FF: #515B92 6.12, #FFFFFF 1.05  [same as l]
+   d   page #121318: #BAC3FF 10.90, #222C61 1.41
+   dh  page #121318: #BAC3FF 10.90, #222C61 1.41  [same as d]
+== webkit set y m2
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #C0C0C0 1.73, #FFFFFF 1.05  [changed from l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #4D4D51 2.20, #FFFFFF 18.55  [changed from d]
+== webkit set y m21
+   l   page #FBF8FF: 
+   lh  page #FBF8FF:   [same as l]
+   d   page #121318: 
+   dh  page #121318:   [same as d]
+== webkit set y m6
+   l   page #FBF8FF: #767680 4.27, #46464F 8.88
+   lh  page #FBF8FF: #767680 4.27, #262627 14.38  [changed from l]
+   d   page #121318: #90909A 5.87, #C7C5D0 10.89
+   dh  page #121318: #90909A 5.87, #DBDBDC 13.41  [changed from d]
+== webkit set y t1
+   l   page #FBF8FF: #1B1B21 16.30
+   lh  page #FBF8FF: #000000 19.97  [changed from l]
+   d   page #121318: #E4E1E9 14.35
+   dh  page #121318: #FFFFFF 18.55  [changed from d]
+== webkit set y t2
+   l   page #FBF8FF: #46464F 8.88
+   lh  page #FBF8FF: #46464F 8.88  [same as l]
+   d   page #121318: #C7C5D0 10.89
+   dh  page #121318: #C7C5D0 10.89  [same as d]
+== webkit set y t3
+   l   page #FBF8FF: #515B92 6.12
+   lh  page #FBF8FF: #515B92 6.12  [same as l]
+   d   page #121318: #BAC3FF 10.90
+   dh  page #121318: #BAC3FF 10.90  [same as d]
+== webkit set y t4
+   l   page #FBF8FF: #767680 4.27
+   lh  page #FBF8FF: #767680 4.27  [same as l]
+   d   page #121318: #90909A 5.87
+   dh  page #121318: #90909A 5.87  [same as d]

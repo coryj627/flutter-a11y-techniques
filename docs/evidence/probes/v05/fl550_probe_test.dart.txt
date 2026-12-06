@@ -1,0 +1,196 @@
+// V05 probe for FL-550 (throwaway; kept as
+// docs/evidence/probes/v05/fl550_probe_test.dart.txt): what lifts a bar's
+// cap on its text, if anything. For each bar and each attempt, at a linear
+// 2.0 and 3.12: the size the text is drawn at (its scaler times any
+// transform), whether it is cut (line limit, or shorter than its text
+// needs), whether it lies inside the bar's own box, and any overflow.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Rect _rectOf(RenderBox b) =>
+    MatrixUtils.transformRect(b.getTransformTo(null), Offset.zero & b.size);
+
+double _seen(RenderParagraph p) {
+  final font = p.text.style?.fontSize ?? 14;
+  return p.textScaler.scale(font) / font * (_rectOf(p).height / p.size.height);
+}
+
+double _needs(RenderParagraph p) {
+  final painter = TextPainter(
+    text: p.text,
+    textDirection: p.textDirection,
+    textScaler: p.textScaler,
+  )..layout(maxWidth: p.size.width);
+  final h = painter.height;
+  painter.dispose();
+  return h;
+}
+
+/// The page's own scaler, read outside the bar, for the attempts that pass
+/// it in.
+TextScaler outer = TextScaler.noScaling;
+MediaQueryData outerData = const MediaQueryData();
+
+Widget overrideText(String s) => Text(s, textScaler: outer);
+Widget overrideMedia(String s) =>
+    MediaQuery(data: outerData, child: Text(s));
+
+void main() {
+  tooltips();
+  final bars = <String, (Type, Widget Function(Widget Function(String) t))>{
+    'AppBar title': (AppBar, (t) => AppBar(title: t('Parcels'))),
+    'AppBar toolbarHeight 112': (
+      AppBar,
+      (t) => AppBar(toolbarHeight: 112, title: t('Parcels')),
+    ),
+    'AppBar titleTextStyle 22': (
+      AppBar,
+      (t) => AppBar(
+        titleTextStyle: const TextStyle(fontSize: 22, color: Colors.black),
+        title: t('Parcels'),
+      ),
+    ),
+    'CupertinoNavigationBar middle': (
+      CupertinoNavigationBar,
+      (t) => CupertinoNavigationBar(
+        automaticallyImplyLeading: false,
+        middle: t('Parcels'),
+      ),
+    ),
+    'MaterialBanner content': (
+      MaterialBanner,
+      (t) => MaterialBanner(
+        content: t('Parcels'),
+        actions: [TextButton(onPressed: () {}, child: const Text('OK'))],
+      ),
+    ),
+    'NavigationBar (label is a String)': (
+      NavigationBar,
+      (t) => NavigationBar(
+        labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.inbox), label: 'Parcels'),
+          NavigationDestination(icon: Icon(Icons.person), label: 'Account'),
+        ],
+      ),
+    ),
+    'BottomNavigationBar (label is a String)': (
+      BottomNavigationBar,
+      (t) => BottomNavigationBar(
+        selectedLabelStyle: const TextStyle(fontSize: 14),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.inbox), label: 'Parcels'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Account'),
+        ],
+      ),
+    ),
+  };
+  final attempts = <String, Widget Function(String)>{
+    'plain Text': (s) => Text(s),
+    'Text(textScaler: the page\'s)': overrideText,
+    'MediaQuery(the page\'s data) round the Text': overrideMedia,
+  };
+  for (final scale in [2.0, 3.12]) {
+    for (final MapEntry(key: name, value: (type, build)) in bars.entries) {
+      for (final MapEntry(key: how, value: t) in attempts.entries) {
+        testWidgets('$scale | $name | $how', (tester) async {
+          tester.view.physicalSize = const Size(402, 874);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          final errors = <String>[];
+          final old = FlutterError.onError;
+          FlutterError.onError = (d) => errors.add(d.exceptionAsString().split('\n').first);
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Builder(
+                builder: (context) {
+                  outer = MediaQuery.textScalerOf(context);
+                  outerData = MediaQuery.of(context);
+                  return Scaffold(body: Column(children: [build(t)]));
+                },
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          FlutterError.onError = old;
+          final p = tester.renderObject<RenderParagraph>(
+            find
+                .descendant(of: find.text('Parcels'), matching: find.byType(RichText))
+                .first,
+          );
+          final bar = tester.renderObject<RenderBox>(find.byType(type).first);
+          final r = _rectOf(p);
+          final b = _rectOf(bar);
+          final inside = b.inflate(0.5).contains(r.topLeft) && b.inflate(0.5).contains(r.bottomRight);
+          final cut = p.didExceedMaxLines || p.size.height < _needs(p) - 0.5;
+          // ignore: avoid_print
+          print('FL550P scale=$scale | $name | $how | drawn=${_seen(p).toStringAsFixed(2)} '
+              'cut=$cut text=${r.top.toStringAsFixed(1)}..${r.bottom.toStringAsFixed(1)} '
+              'bar=${b.top.toStringAsFixed(1)}..${b.bottom.toStringAsFixed(1)} inside=$inside '
+              'errors=${errors.isEmpty ? 'none' : errors.join('; ')}');
+        });
+      }
+    }
+  }
+}
+
+// Round 4b: the navigation bars' labels are Strings, so no Text can be put
+// in; their long-press tooltip shows the label. At what size?
+void tooltips() {
+  for (final scale in [2.0, 3.12]) {
+    for (final MapEntry(key: name, value: bar) in <String, Widget>{
+      'NavigationBar (tooltip defaults to the label)': NavigationBar(
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.inbox), label: 'Parcels'),
+          NavigationDestination(icon: Icon(Icons.person), label: 'Account'),
+        ],
+      ),
+      'BottomNavigationBar (tooltip: the label)': BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.inbox),
+            label: 'Parcels',
+            tooltip: 'Parcels',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Account',
+            tooltip: 'Account',
+          ),
+        ],
+      ),
+    }.entries) {
+      testWidgets('tooltip $scale | $name', (tester) async {
+        tester.view.physicalSize = const Size(402, 874);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await tester.pumpWidget(
+          MaterialApp(home: Scaffold(body: const SizedBox(), bottomNavigationBar: bar)),
+        );
+        await tester.pumpAndSettle();
+        final label = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text('Parcels'), matching: find.byType(RichText)).first,
+        );
+        await tester.longPress(find.byIcon(Icons.inbox));
+        await tester.pump(const Duration(milliseconds: 500));
+        final all = tester
+            .renderObjectList<RenderParagraph>(find.byType(RichText))
+            .where((p) => p.text.toPlainText() == 'Parcels')
+            .toList();
+        final tip = all.firstWhere((p) => !identical(p, label), orElse: () => label);
+        final r = _rectOf(tip);
+        final cut = tip.didExceedMaxLines || tip.size.height < _needs(tip) - 0.5;
+        // ignore: avoid_print
+        print('FL550T scale=$scale | $name | label drawn=${_seen(label).toStringAsFixed(2)} '
+            '| tooltip found=${!identical(tip, label)} drawn=${_seen(tip).toStringAsFixed(2)} '
+            'font=${tip.text.style?.fontSize} cut=$cut at ${r.top.toStringAsFixed(1)}..${r.bottom.toStringAsFixed(1)}');
+      });
+    }
+  }
+}
