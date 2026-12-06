@@ -1,0 +1,154 @@
+// V02 probe, widget tests (throwaway; kept as
+// docs/evidence/probes/v02/probe_test.dart.txt). Renders fixtures of
+// lib/probe.dart at a device pixel ratio of 3 in the four modes (light,
+// dark, light with high contrast, dark with high contrast), for each theme
+// set the fixture depends on, and writes each capture as a PNG for the
+// analyser; prints each theme set's colour roles.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final out = Platform.environment['V02_OUT'] ?? '/tmp/v02probe';
+
+String hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}'
+    '${c.a < 1 ? ' a=${c.a.toStringAsFixed(3)}' : ''}';
+
+Future<void> capture(WidgetTester tester, String name) async {
+  final view = tester.binding.renderViews.first;
+  final layer = view.debugLayer! as OffsetLayer;
+  final ui.Image image = await layer.toImage(
+    Offset.zero & tester.view.physicalSize,
+  );
+  final bytes = await tester.runAsync(
+    () => image.toByteData(format: ui.ImageByteFormat.png),
+  );
+  File('$out/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+  image.dispose();
+}
+
+/// Fixtures drawn from the Material theme: every theme set.
+const materialIds = [
+  't1', 't2', 't3', 't4', 't5', 't8', 'm1', 'm2', 'm3', 'm5', 'm6', 'm10',
+  'm11', 'm13', 'm14', 'm16', 'm18', 'm19', 'm21', 'm24', 'm28', 'm29', 'c1',
+  'c2',
+];
+
+/// Fixtures whose colours are Cupertino's own: set a only.
+const cupertinoIds = [
+  'k1', 'k2', 'k3', 'k4', 'k6', 'k7', 'k8', 'k9', 'c3s', 'c4s', 'c5', 'c7',
+  'c8', 'c9', 'c11', 'c12', 'c13', 'c17', 'e1', 'e2',
+];
+
+const modes = ['l', 'd', 'lh', 'dh'];
+
+void main() {
+  Directory(out).createSync(recursive: true);
+
+  testWidgets('colour scheme roles', (tester) async {
+    for (final set in ['a', 's', 'n', 'm']) {
+      for (final b in Brightness.values) {
+        final s = themeFor(set, b, true).colorScheme;
+        final roles = {
+          'surface': s.surface,
+          'onSurface': s.onSurface,
+          'onSurfaceVariant': s.onSurfaceVariant,
+          'primary': s.primary,
+          'onPrimary': s.onPrimary,
+          'primaryContainer': s.primaryContainer,
+          'onPrimaryContainer': s.onPrimaryContainer,
+          'secondaryContainer': s.secondaryContainer,
+          'onSecondaryContainer': s.onSecondaryContainer,
+          'outline': s.outline,
+          'outlineVariant': s.outlineVariant,
+          'error': s.error,
+          'onError': s.onError,
+          'surfaceContainerHighest': s.surfaceContainerHighest,
+        };
+        for (final e in roles.entries) {
+          // ignore: avoid_print
+          print('V02ROLE $set ${b.name} ${e.key} ${hex(e.value)}');
+        }
+      }
+    }
+    final cupertino = {
+      'label': CupertinoColors.label,
+      'secondaryLabel': CupertinoColors.secondaryLabel,
+      'tertiaryLabel': CupertinoColors.tertiaryLabel,
+      'placeholderText': CupertinoColors.placeholderText,
+      'systemBlue': CupertinoColors.systemBlue,
+      'systemGrey': CupertinoColors.systemGrey,
+      'systemIndigo': CupertinoColors.systemIndigo,
+      'systemRed': CupertinoColors.systemRed,
+      'secondarySystemFill': CupertinoColors.secondarySystemFill,
+      'systemGreen': CupertinoColors.systemGreen,
+    };
+    for (final e in cupertino.entries) {
+      final c = e.value;
+      // ignore: avoid_print
+      print(
+        'V02ROLE cupertino ${e.key} light ${hex(c.color)} '
+        'dark ${hex(c.darkColor)} lightHC ${hex(c.highContrastColor)} '
+        'darkHC ${hex(c.darkHighContrastColor)}',
+      );
+    }
+  });
+
+  Future<void> shoot(WidgetTester tester, String set, String id) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ProbeApp());
+    for (final mode in modes) {
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.pushReplacementNamed('/f/$set/$id/$mode');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('V02 $set $id $mode'), findsOneWidget);
+      await capture(tester, 'flutter-${set}_$mode-$id-rest');
+    }
+  }
+
+  for (final set in ['a', 's', 'n', 'm']) {
+    for (final id in materialIds) {
+      testWidgets('fixture $set $id', (tester) => shoot(tester, set, id));
+    }
+  }
+  for (final id in cupertinoIds) {
+    testWidgets('fixture a $id', (tester) => shoot(tester, 'a', id));
+  }
+
+  testWidgets('MaterialApp chooses its high contrast themes', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    for (final (dark, hc) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(highContrast: hc);
+      await tester.pumpWidget(const ProbeApp());
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.pushReplacementNamed('/r/m2');
+      await tester.pumpAndSettle();
+      final line = find.textContaining('V02 r m2');
+      // ignore: avoid_print
+      print('V02APP ${tester.widget<Text>(line).data}');
+      await capture(
+        tester,
+        'flutter-r_${dark ? 'd' : 'l'}${hc ? 'h' : ''}-m2-rest',
+      );
+    }
+    tester.platformDispatcher.clearAllTestValues();
+  });
+}

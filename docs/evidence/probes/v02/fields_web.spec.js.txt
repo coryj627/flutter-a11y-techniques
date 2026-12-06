@@ -1,0 +1,48 @@
+// V02 probe (throwaway; kept as docs/evidence/probes/v02/fields_web.spec.js.txt,
+// run with fields_web.config.js.txt against build/web): what each V02
+// example's elements carry, at rest and with DOM focus on the field, with
+// forced colours off and on, in Chromium and WebKit; and Chromium's
+// accessibility tree for them. For predicting nothing: the web VoiceOver
+// walk records what is said.
+import { test } from '@playwright/test';
+
+const SLUGS = ['good-material', 'good-cupertino', 'bad-ignores-preference', 'bad-hovered-error', 'bad-no-contrast-variant'];
+
+test.describe.configure({ retries: 0 });
+
+async function dump(page) {
+  return page.evaluate(() => [...document.querySelectorAll('flt-semantics, input, textarea')]
+    .filter((e) => e.getAttribute('flt-semantics-identifier') || e.tagName !== 'FLT-SEMANTICS' || e.getAttribute('role') || e.getAttribute('aria-label'))
+    .map((e) => {
+      const attrs = ['role', 'aria-label', 'placeholder', 'flt-semantics-identifier', 'aria-invalid', 'aria-describedby', 'aria-current']
+        .map((a) => (e.hasAttribute(a) ? `${a}=${JSON.stringify(e.getAttribute(a))}` : null)).filter(Boolean).join(' ');
+      const text = e.tagName === 'FLT-SEMANTICS' && !e.children.length ? JSON.stringify(e.textContent) : '';
+      return `${e.tagName.toLowerCase()} ${attrs} ${text}`.trim();
+    }).join('\n    '));
+}
+
+for (const forced of ['none', 'active']) {
+  test(`elements, forced colours ${forced}`, async ({ page }, info) => {
+    await page.emulateMedia({ forcedColors: forced });
+    for (const slug of SLUGS) {
+      await page.goto('about:blank');
+      await page.goto(`/#/t/V02/${slug}`);
+      await page.getByRole('heading', { name: 'Example', exact: true, level: 2 }).waitFor();
+      await page.waitForTimeout(800);
+      console.log(`V02FIELDS ${info.project.name} forced=${forced} ${slug} at rest:\n    ${await dump(page)}`);
+      const field = page.locator(`[flt-semantics-identifier="v02-${slug}-email"]`);
+      await field.click();
+      await page.waitForTimeout(800);
+      console.log(`V02FIELDS ${info.project.name} forced=${forced} ${slug} focused:\n    ${await dump(page)}`);
+      if (info.project.name === 'chromium' && forced === 'none') {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Accessibility.enable');
+        const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+        const lines = nodes.filter((n) => !n.ignored && n.name?.value && !['StaticText', 'InlineTextBox', 'RootWebArea'].includes(n.role?.value))
+          .map((n) => `${n.role?.value} "${n.name?.value}"`);
+        console.log(`V02TREE ${slug} focused:\n    ${lines.join('\n    ')}`);
+        await cdp.detach();
+      }
+    }
+  });
+}

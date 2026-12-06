@@ -1,0 +1,97 @@
+== device: Android 17, Physical size: 1080x2424, density Physical density: 420
+== before: contrast_level=null high_text_contrast=null night=Night mode: yes
+== contrast 0.0 night no: contrast_level=0.0 high_text_contrast=null night=Night mode: no
+android-a_l-t1 V02 a t1 sys hc=false dark=false
+android-a_l-t3 V02 a t3 sys hc=false dark=false
+android-a_l-m2 V02 a m2 sys hc=false dark=false
+android-a_l-m6 V02 a m6 sys hc=false dark=false
+android-a_l-c4s V02 a c4s sys hc=false dark=false
+android-a_l-c5 V02 a c5 sys hc=false dark=false
+android-a_l-c12 V02 a c12 sys hc=false dark=false
+android-a_l-k2 V02 a k2 sys hc=false dark=false
+android-a_l-e1 V02 a e1 sys hc=false dark=false
+android-a_l-e2 V02 a e2 sys hc=false dark=false
+android-s_l-t1 V02 s t1 sys hc=false dark=false
+android-s_l-t3 V02 s t3 sys hc=false dark=false
+android-s_l-m2 V02 s m2 sys hc=false dark=false
+android-s_l-m6 V02 s m6 sys hc=false dark=false
+android-s_l-c4s V02 s c4s sys hc=false dark=false
+android-s_l-c5 V02 s c5 sys hc=false dark=false
+android-s_l-c12 V02 s c12 sys hc=false dark=false
+android-s_l-k2 V02 s k2 sys hc=false dark=false
+android-s_l-e1 V02 s e1 sys hc=false dark=false
+android-s_l-e2 V02 s e2 sys hc=false dark=false
+== contrast 0.0 night yes: contrast_level=0.0 high_text_contrast=null night=Night mode: yes
+android-a_d-t1 V02 a t1 sys hc=false dark=true
+android-a_d-t3 V02 a t3 sys hc=false dark=true
+android-a_d-m2 V02 a m2 sys hc=false dark=true
+android-a_d-m6 V02 a m6 sys hc=false dark=true
+android-a_d-c4s V02 a c4s sys hc=false dark=true
+android-a_d-c5 V02 a c5 sys hc=false dark=true
+android-a_d-c12 V02 a c12 sys hc=false dark=true
+android-a_d-k2 V02 a k2 sys hc=false dark=true
+android-a_d-e1 V02 a e1 sys hc=false dark=true
+android-a_d-e2 V02 a e2 sys hc=false dark=true
+android-s_d-t1 V02 s t1 sys hc=false dark=true
+android-s_d-t3 V02 s t3 sys hc=false dark=true
+android-s_d-m2 V02 s m2 sys hc=false dark=true
+android-s_d-m6 V02 s m6 sys hc=false dark=true
+android-s_d-c4s V02 s c4s sys hc=false dark=true
+android-s_d-c5 V02 s c5 sys hc=false dark=true
+android-s_d-c12 V02 s c12 sys hc=false dark=true
+android-s_d-k2 V02 s k2 sys hc=false dark=true
+android-s_d-e1 V02 s e1 sys hc=false dark=true
+android-s_d-e2 V02 s e2 sys hc=false dark=true
+== contrast 1.0 night no: contrast_level=1.0 high_text_contrast=null night=Night mode: no
+android-a_lh-t1 V02 a t1 sys hc=true dark=false
+android-a_lh-t3 V02 a t3 sys hc=true dark=false
+android-a_lh-m2 V02 a m2 sys hc=true dark=false
+android-a_lh-m6 V02 a m6 sys hc=true dark=false
+android-a_lh-c4s V02 a c4s sys hc=true dark=false
+android-a_lh-c5 V02 a c5 sys hc=true dark=false
+android-a_lh-c12 V02 a c12 sys hc=true dark=false
+android-a_lh-k2 V02 a k2 sys hc=true dark=false
+android-a_lh-e1 V02 a e1 sys hc=true dark=false
+android-a_lh-e2 V02 a e2 sys hc=true dark=false
+android-s_lh-t1 V02 s t1 sys hc=true dark=false
+android-s_lh-t3 V02 s t3 sys hc=true dark=false
+android-s_lh-m2 V02 s m2 sys hc=true dark=false
+android-s_lh-m6 V02 s m6 sys hc=true dark=false
+android-s_lh-c4s V02 s c4s sys hc=true dark=false
+android-s_lh-c5 V02 s c5 sys hc=true dark=false
+android-s_lh-c12 V02 s c12 sys hc=true dark=false
+android-s_lh-k2 V02 s k2 sys hc=true dark=false
+android-s_lh-e1 V02 s e1 sys hc=true dark=false
+android-s_lh-e2 V02 s e2 sys hc=true dark=false
+== contrast 1.0 night yes: contrast_level=1.0 high_text_contrast=null night=Night mode: yes
+android-a_dh-t1 V02 a t1 sys hc=true dark=true
+android-a_dh-t3 V02 a t3 sys hc=true dark=true
+android-a_dh-m2 V02 a m2 sys hc=true dark=true
+android-a_dh-m6 V02 a m6 sys hc=true dark=true
+android-a_dh-c4s V02 a c4s sys hc=true dark=true
+android-a_dh-c5 V02 a c5 sys hc=true dark=true
+android-a_dh-c12 V02 a c12 sys hc=true dark=true
+android-a_dh-k2 V02 a k2 sys hc=true dark=true
+android-a_dh-e1 V02 a e1 sys hc=true dark=true
+android-a_dh-e2 V02 a e2 sys hc=true dark=true
+android-s_dh-t1 V02 s t1 sys hc=true dark=true
+android-s_dh-t3 V02 s t3 sys hc=true dark=true
+android-s_dh-m2 V02 s m2 sys hc=true dark=true
+android-s_dh-m6 V02 s m6 sys hc=true dark=true
+android-s_dh-c4s V02 s c4s sys hc=true dark=true
+android-s_dh-c5 V02 s c5 sys hc=true dark=true
+android-s_dh-c12 V02 s c12 sys hc=true dark=true
+android-s_dh-k2 V02 s k2 sys hc=true dark=true
+android-s_dh-e1 V02 s e1 sys hc=true dark=true
+android-s_dh-e2 V02 s e2 sys hc=true dark=true
+== the app's own MaterialApp, the contrast level changed while it is open
+open at 0.0: V02 r m2 sys hc=false dark=false pid=32571
+set 1.0 at 11:58:07: contrast_level=1.0 high_text_contrast=null night=Night mode: no
+4 s later: V02 r m2 sys hc=true dark=false pid=32571
+back to 0.0, 4 s later: V02 r m2 sys hc=false dark=false pid=32571
+== the medium level, 0.5, before the app starts
+set 0.5: contrast_level=0.5 high_text_contrast=null night=Night mode: no
+at 0.5: V02 r m2 sys hc=true dark=false
+at 0.5, set s: V02 s m2 sys hc=true dark=false
+== after: contrast_level=null high_text_contrast=null night=Night mode: yes
+== same as before: True
