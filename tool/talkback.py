@@ -10,6 +10,7 @@ writes the transcript to docs/evidence/<ID>/talkback-android.md.
 
 Usage: python3 tool/talkback.py <ID>     for example: python3 tool/talkback.py C01
 """
+import collections
 import datetime
 import os
 import re
@@ -351,7 +352,7 @@ SPEECH_TAG = "talkback: SpeechControllerImpl: "
 INCOMPLETE = "[speech capture was cut off]"
 
 
-def parse_speech(log):
+def parse_speech(log, cut=None, closed=None):
     """What TalkBack spoke while each identified node had focus.
 
     A spoken text with a line break in it (a merged node such as "Delivered",
@@ -361,6 +362,16 @@ def parse_speech(log):
     fragment that is cut off by a marker, by another fragment, or by any
     other log line is never credited to an element; INCOMPLETE is recorded
     for the element that had focus, so its speech fails its checks.
+
+    If `cut` is a dict, the lines captured of each cut-off fragment, joined
+    as above, are added to cut[element]: whole lines of what was said, since
+    logcat splits a fragment where its text has a line break. Only
+    walk_strictly uses them; the speech returned is the same either way.
+
+    If `closed` is a set, each element whose capture was ended by a marker
+    (the next FOCUS, or END) is added to it: an element missing from it was
+    still being captured when the log ended. Only walk_strictly uses it, for
+    silent rows (SILENT); the speech returned is the same either way.
     """
     spoken, current, open_fragment = {}, None, None
 
@@ -368,12 +379,16 @@ def parse_speech(log):
         nonlocal open_fragment
         if open_fragment is not None and current:
             spoken[current].append(INCOMPLETE)
+            if cut is not None:
+                cut.setdefault(current, []).append(" ".join(open_fragment))
         open_fragment = None
 
     for line in log.splitlines():
         marker = re.search(r"[A-Z]\d\dTB\s*: (FOCUS|END) (\S+)", line)
         if marker:
             drop()
+            if current and closed is not None:
+                closed.add(current)
             current = marker.group(2) if marker.group(1) == "FOCUS" else None
             if current:
                 spoken[current] = []
@@ -413,7 +428,29 @@ def said(fragments, phrase):
     "Close button" does not count as the role, "Bluetooth on" does not count
     as the state "on", and "not checked" does not count as "checked". A role
     word is a sentence of its own; a state word is a sentence or a part of
-    one between commas, since TalkBack says "Off, Repeat" as well as "off."."""
+    one between commas, since TalkBack says "Off, Repeat" as well as "off.".
+
+    Two forms, which a technique opts into, judge whole utterances, where a
+    name found inside another would be a wrong pass (S06: "Orders" inside
+    "Open orders"):
+
+    - "== A / B / C": the row's utterances are exactly A, B, C, in that
+      order, each compared whole (trimmed, case ignored; an empty part is
+      an utterance of nothing but white space, as a pane title of one
+      space is spoken; runs of white space count as one). TalkBack's
+      usage hint, "Double-tap to activate", may come once at the end, as
+      it does after a control; anything else more, less, or in another
+      order is wrong, a second hint included.
+    - "^= A": the row's first utterance is exactly A.
+    """
+    if phrase.startswith("=="):
+        want = row_slots(phrase)[:-1]
+        got = [utterance_text(f) for f in fragments]
+        if len(got) == len(want) + 1 and got[-1] == USAGE_HINT:
+            got.pop()
+        return got == want
+    if phrase.startswith("^="):
+        return bool(fragments) and utterance_text(fragments[0]) == utterance_text(phrase[2:])
     word = phrase.lower()
     if word in ("button", "disabled", "heading", "edit box", "switch",
                 "check box", "slider", "image"):
@@ -486,6 +523,250 @@ def walk_until_heard(walk_once=None):
     return spoken, retried
 
 
+# Techniques whose TalkBack walk is judged whole (walk_strictly), not row by
+# row across walks (walk_until_heard). Every other technique keeps
+# walk_until_heard.
+STRICT = {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"}
+
+# A row of a strict technique that must be silent declares it with this as
+# its only required phrase: (["(must be silent)"], []). judge_walk then
+# requires the row to have been captured from its start marker to the next
+# marker with nothing spoken at all, and the row after it in the walk, its
+# liveness control, to be right; any speech in it is a wrong reading. Only
+# walk_strictly knows it: walk_until_heard would look for the phrase.
+SILENT = "(must be silent)"
+
+
+def is_silent(ident):
+    """Whether `ident` is declared silent (SILENT)."""
+    return ident in EXPECT and list(EXPECT[ident][0]) == [SILENT]
+
+# One walk of walk_strictly: the speech per element, the verdict ("right",
+# "wrong", or "incomplete"), what made it so, and the captured lines of each
+# cut-off fragment per element (parse_speech's `cut`).
+Try = collections.namedtuple("Try", ["spoken", "verdict", "reasons", "cut"], defaults=[{}])
+
+
+def forbidden(ident, fragments):
+    """The phrases that must not be spoken for `ident` that `fragments`
+    hold, as problems() words them."""
+    if ident not in EXPECT:
+        return []
+    fragments = [f.lower() for f in fragments]
+    joined = " | ".join(fragments)
+    return [f'{ident}: did not expect "{phrase}" in "{joined}"'
+            for phrase in EXPECT[ident][1] if unwanted(fragments, phrase)]
+
+
+USAGE_HINT = "double-tap to activate"
+
+
+def utterance_text(text):
+    """An utterance as the whole-utterance forms compare it: runs of white
+    space made one space (logcat splits a fragment at its line breaks, and
+    parse_speech joins the lines with a space), trimmed, case ignored."""
+    return " ".join(text.split()).lower()
+
+
+def row_slots(phrase):
+    """The utterances an "== A / B / C" row allows, by place: A, B, C, and
+    after them TalkBack's usage hint, once, or nothing."""
+    return [utterance_text(p) for p in phrase[2:].split("/")] + [USAGE_HINT]
+
+
+def whole_wrong(ident, fragments, captured=()):
+    """For a row whose capture was cut off: what it already shows to be
+    wrong against the whole-utterance forms of said() ("== A / B" and
+    "^= A"), as problems() words it. Only rows that use those forms are
+    judged; every other row gives nothing.
+
+    `fragments` is the row as parse_speech gives it, INCOMPLETE in the
+    place of each utterance that was cut off; `captured` is what was
+    captured of each of those, in order (parse_speech's `cut` for the
+    row), or nothing when it is not known. Each utterance is judged in its
+    own place, the n-th utterance against the n-th that the row allows:
+
+    - one captured whole must be the utterance allowed there;
+    - one cut off must have, as what was captured of it, the start of the
+      utterance allowed there: no ending can turn "Details" into "Orders".
+      What was captured is compared trimmed, with runs of white space made
+      one, case ignored; an empty capture proves nothing;
+    - an utterance of any kind beyond the last place the row allows (its
+      utterances, then the usage hint once) is wrong, cut off or not.
+
+    For "^= A" only the first utterance is judged, the same way. A row
+    that is short of its utterances is not judged here: what is missing
+    may be the cut-off part, and the row stays incomplete. Anything not
+    shown wrong leaves the row incomplete, to be walked again."""
+    if ident not in EXPECT:
+        return []
+    captured = list(captured)
+    texts, k = [], 0
+    for f in fragments:
+        if f == INCOMPLETE:
+            texts.append(("cut", utterance_text(captured[k]) if k < len(captured) else ""))
+            k += 1
+        else:
+            texts.append(("whole", utterance_text(f)))
+    shown = " | ".join(t if kind == "whole" else f"{t}<cut off>" for kind, t in texts)
+
+    def fits(kind, text, allowed):
+        return text == allowed if kind == "whole" else allowed.startswith(text)
+
+    found = []
+    for phrase in EXPECT[ident][0]:
+        if phrase.startswith("=="):
+            slots = row_slots(phrase)
+            for i, (kind, text) in enumerate(texts):
+                if i >= len(slots):
+                    found.append(f'{ident}: expected "{phrase}" in "{shown}": '
+                                 f"utterance {i + 1} is more than the row may hold")
+                    break
+                if not fits(kind, text, slots[i]):
+                    what = "captured whole" if kind == "whole" else "cut off"
+                    found.append(f'{ident}: expected "{phrase}" in "{shown}": utterance {i + 1}, '
+                                 f'"{text}", {what}, cannot be "{slots[i]}"')
+                    break
+        elif phrase.startswith("^=") and texts:
+            kind, text = texts[0]
+            if not fits(kind, text, utterance_text(phrase[2:])):
+                found.append(f'{ident}: expected "{phrase}" in "{shown}": the first utterance, '
+                             f'"{text}", cannot be it')
+    return found
+
+
+def judge_walk(spoken, expected, cut=None, closed=None):
+    """The verdict on one whole walk: (verdict, reasons).
+
+    "incomplete" only for a capture that is shown to be short: an expected
+    element that was never focused, one for which nothing was spoken, or one
+    whose speech capture was cut off with nothing wrong in what was
+    captured. An element whose capture was cut off is checked for the
+    phrases it must not say in every fragment captured whole and in the
+    captured lines of the cut-off one (`cut`, from parse_speech): those
+    lines are whole lines of what was said, so a forbidden phrase in them
+    was said, and the reading is wrong. A required phrase it lacks may be in
+    the lost part, so that alone makes it incomplete. A row that uses the
+    whole-utterance forms of said() is also judged on what it captured
+    (whole_wrong), each utterance in its place: one captured whole that is
+    wrong, extra, or out of place, or a cut-off one whose captured start
+    cannot begin the utterance allowed there, is a wrong reading.
+    Anything else that
+    fails its checks is a wrong reading, and a wrong reading anywhere makes
+    the walk "wrong", even when other elements of it are incomplete.
+
+    A row declared silent (SILENT) is judged apart. Anything spoken in it,
+    a cut-off fragment included, is a wrong reading. It is right only when
+    its capture was ended by a marker (`closed`, from parse_speech) and the
+    row logged after it, its liveness control, is an expected row that is
+    not silent and is right by the rules above; otherwise it is incomplete.
+    A walk with no silent rows is judged as before, `closed` unused.
+    """
+    cut = cut or {}
+    closed = closed if closed is not None else set()
+    order = list(spoken)
+    gaps, wrong = [], []
+    for ident in expected:
+        fragments = spoken.get(ident)
+        if fragments is None:
+            gaps.append(f"{ident}: never focused")
+        elif is_silent(ident):
+            heard = [f for f in fragments if f != INCOMPLETE] + cut.get(ident, [])
+            if fragments:
+                text = " | ".join(heard) or INCOMPLETE
+                wrong.append(f'{ident}: expected silence, heard "{text}"')
+                continue
+            if ident not in closed:
+                gaps.append(f"{ident}: the capture was not ended by a marker")
+                continue
+            after = order[order.index(ident) + 1] if order.index(ident) + 1 < len(order) else None
+            if after is None or after not in expected or is_silent(after):
+                gaps.append(f"{ident}: no liveness control after it")
+                continue
+            control = spoken[after]
+            if not control or INCOMPLETE in control or problems(after, control):
+                # A wrong control is reported as its own row.
+                gaps.append(f"{ident}: its liveness control, {after}, is not right")
+        elif not fragments:
+            gaps.append(f"{ident}: nothing was spoken")
+        elif INCOMPLETE in fragments:
+            heard = [f for f in fragments if f != INCOMPLETE] + cut.get(ident, [])
+            # The whole-utterance forms are checked on what was captured
+            # whole (whole_wrong): a wrong title captured whole is not
+            # walked again away.
+            said_wrong = forbidden(ident, heard) + whole_wrong(ident, fragments, cut.get(ident, []))
+            if said_wrong:
+                wrong += said_wrong
+            else:
+                gaps.append(f"{ident}: speech capture was cut off")
+        else:
+            wrong += problems(ident, fragments)
+    if wrong:
+        return "wrong", wrong
+    if gaps:
+        return "incomplete", gaps
+    return "right", []
+
+
+def walk_strictly(prefix, walk_once=None):
+    """Walks the examples of the technique whose identifiers start with
+    `prefix`, judging each walk whole (judge_walk).
+
+    A walk with a wrong reading fails for good: no further walk is made.
+    Only an incomplete walk is walked again, up to MAX_WALKS walks, and the
+    walk that decides is judged on its own: no element's speech is taken
+    from another walk. Returns every walk made, in order (Try), so that the
+    transcript lists each one.
+    """
+    walk_once = walk_once or walk
+    expected = [ident for ident in EXPECT if ident.startswith(prefix)]
+    tries = []
+    for attempt in range(MAX_WALKS):
+        run, log = walk_once()
+        if run.returncode != 0:
+            print(run.stdout[-3000:])
+            sys.exit("instrumented walk failed")
+        cut, closed = {}, set()
+        spoken = parse_speech(log, cut, closed)
+        verdict, reasons = judge_walk(spoken, expected, cut, closed)
+        tries.append(Try(spoken, verdict, reasons, cut))
+        if verdict != "incomplete":
+            break
+    return tries
+
+
+def strict_report(tries):
+    """The failures and the transcript lines after the metadata for the walks
+    of walk_strictly: the result, each walk's verdict, the table of the walk
+    that decided, and the table of every earlier walk."""
+    last = tries[-1]
+    failures = [] if last.verdict == "right" else last.reasons
+    out = ["", f"Result: {'FAIL' if failures else 'PASS'}", ""]
+    out.append(f"Walks: {len(tries)}. Each walk is judged whole: a wrong reading fails for good, "
+               "and only a walk shown to be incomplete (an element never focused, silent, or "
+               "cut off in the log) is walked again.")
+    out.append("")
+    out += [f"- Walk {n}: {t.verdict}" + (f" ({'; '.join(t.reasons)})" if t.reasons else "")
+            for n, t in enumerate(tries, 1)]
+
+    def table(walk):
+        rows = ["| Element | Spoken |", "| --- | --- |"]
+        for ident, fragments in walk.spoken.items():
+            text = ' / '.join(fragments) or '(nothing)'
+            if walk.cut.get(ident):
+                text += " (captured of the cut-off speech: " + " / ".join(
+                    f'"{c}"' for c in walk.cut[ident]) + ")"
+            rows.append(f"| `{ident}` | {text} |")
+        return rows
+
+    out += ["", f"## Walk {len(tries)} ({last.verdict})", ""] + table(last)
+    for n, t in enumerate(tries[:-1], 1):
+        out += ["", f"## Walk {n} ({t.verdict})", ""] + table(t)
+    if failures:
+        out += ["", "## Failures", ""] + [f"- {f}" for f in failures]
+    return failures, out
+
+
 DEFAULT_METHOD = "ACTION_ACCESSIBILITY_FOCUS on each node; speech read from TalkBack's verbose log"
 METHODS = {tid: r.talkback_method for tid, r in REGISTRATIONS.items() if r.talkback_method}
 
@@ -523,16 +804,23 @@ def main():
     if not stop_android_tests():
         sys.exit(UNCONFIRMED_EMULATOR)
     exit_on_termination_signals()
+    strict = technique in STRICT
     try:
-        spoken, retried = run_with_talkback(walk_until_heard)
+        if strict:
+            tries = run_with_talkback(lambda: walk_strictly(prefix))
+        else:
+            spoken, retried = run_with_talkback(walk_until_heard)
     except AdbError as error:
         sys.exit(str(error))
 
-    if not any(spoken.values()):
+    if strict:
+        if not any(any(t.spoken.values()) for t in tries):
+            sys.exit("No speech captured. Is TalkBack's log output level VERBOSE?")
+    elif not any(spoken.values()):
         sys.exit("No speech captured. Is TalkBack's log output level VERBOSE?")
 
     failures = []
-    for ident in EXPECT:
+    for ident in EXPECT if not strict else ():
         if not ident.startswith(prefix):
             continue
         if ident not in spoken:
@@ -553,6 +841,10 @@ def main():
     out = [f"# {title}: TalkBack transcript (Android)", "",
            f"Generated by `python3 tool/talkback.py {technique}`. Do not edit by hand.", ""]
     out += [f"- {k}: {v}" for k, v in meta.items()]
+    if strict:
+        failures, body = strict_report(tries)
+        write_transcript(technique, out + body)
+        sys.exit(1 if failures else 0)
     out += ["", f"Result: {'FAIL' if failures else 'PASS'}"]
     if retried:
         out += ["", "Elements whose speech failed its checks on a walk and were walked again: "
@@ -562,12 +854,18 @@ def main():
         out.append(f"| `{ident}` | {' / '.join(fragments) or '(nothing)'} |")
     if failures:
         out += ["", "## Failures", ""] + [f"- {f}" for f in failures]
+    write_transcript(technique, out)
+    sys.exit(1 if failures else 0)
+
+
+def write_transcript(technique, out):
+    """Writes the transcript lines `out` to the technique's
+    docs/evidence/<ID>/talkback-android.md and prints them."""
     os.makedirs(os.path.join(ROOT, "docs", "evidence", technique), exist_ok=True)
     path = os.path.join(ROOT, "docs", "evidence", technique, "talkback-android.md")
     with open(path, "w") as f:
         f.write("\n".join(out) + "\n")
     print("\n".join(out))
-    sys.exit(1 if failures else 0)
 
 
 if __name__ == "__main__":

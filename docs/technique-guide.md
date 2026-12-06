@@ -87,6 +87,19 @@ pushing. S01 failed CI here: the tests had passed against a stale build.
   written.
 - **Good examples use SDK APIs only**, and every mechanism traces to a source
   in the spec.
+- **Do not invent a mechanism or a solution.** Flutter's own widget for the
+  pattern comes first; where it falls short, that is a Flutter limitation,
+  recorded in [flutter-limitations.md](flutter-limitations.md), not a reason
+  to build one. A control or a mechanism put together by hand that is kept
+  all the same is a custom solution: give its `TechniqueExample.good` a
+  `customSolution:`, one sentence on what is hand-built and why, which shows
+  the label in the app and the Widgetbook, and enter it in
+  [custom-solutions.md](custom-solutions.md). Its technique doc then needs a
+  "Custom solutions" section near the top and the label on the example's
+  row, and its spec a "Custom solutions" section with the register's table;
+  call it what was built and measured, never the recommended way. Every good
+  example has a row in the register, custom or not, and `flutter test`
+  fails until it does.
 - **A bad example has one defect**, stated as what the user experiences, and
   every layer that can see the defect asserts it. Write those assertions so
   they fail if a Flutter upgrade fixes the defect.
@@ -156,19 +169,31 @@ has the node, count, and TalkBack helpers. Things learned:
   accessibility action leaves a field's hint in place.
 - `connectedDebugAndroidTest` uninstalls the app when it finishes.
 - Espresso cannot see Flutter content.
-- On CI, `tool/ci_android_tests.sh` runs the test classes four at a time,
-  one Gradle run per batch, so each batch has a test process of its own.
+- On CI, `tool/ci_android_tests.sh` runs the test classes one at a time,
+  one Gradle run each, so each class has a test process of its own.
   Every example a test opens leaves about 55 MB of graphics memory in the
   emulator until the test process ends; with every test in one process the
-  runner's 16 GB ran out near test 90 and the runner froze. The script also
+  runner's 16 GB ran out near test 90 and the runner froze, and with four
+  classes a process it still ran low about one run in six. The script also
   stops the run and fails if no test starts or finishes for five minutes,
   the runner runs low on memory, or the emulator exits, and saves the state
-  of the runner and the emulator in the `android-diagnostics` artifact.
-  It runs every file in the test folder that has a `@Test`, and fails if
-  the test runner's log shows no finished test for one of those classes.
-  A last Gradle run asks the test runner for any test outside those
-  classes and fails if there is one. A new technique's test class needs
-  no entry anywhere.
+  of the runner and the emulator in the `android-diagnostics-<shard>`
+  artifact. It takes every file in the test folder that has a `@Test`,
+  and fails if the test runner's log shows no finished test for one of
+  its shard's classes. A last Gradle run asks the test runner for any test
+  outside all the classes, of every shard, and fails if there is one. A
+  new technique's test class needs no entry anywhere.
+- The classes are split into three shards, three `android-shard` jobs
+  with an emulator each, because one job no longer fitted in 90 minutes:
+  with 46 classes a run with no failure took 87 (run 47450710055). Shard
+  n of 3 takes every third class in name order, from the nth (`SHARD=n
+  SHARDS=3 bash ../tool/ci_android_tests.sh --list`, from `android/`,
+  prints a shard's classes). Each shard stops its tests after 60 minutes;
+  run with no shards, the script allows 90. The number of shards is set
+  once, in the `android-plan` job. The check named `android` passes only
+  when every shard passed: `tool/ci_android_gate.py` reads the run
+  attempt's jobs from the API and requires each shard job there once,
+  finished and passed.
 
 **L3 iOS (XCUITest).** Open examples with the `fluttera11y` URL scheme, with
 the three-attempt retry: the test class conforms to `TechniqueUITest`, or to

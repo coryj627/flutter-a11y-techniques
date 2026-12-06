@@ -1,0 +1,77 @@
+# V03 web tree spec, run 2026-12-03 after the web measure took its colours from solid parts only (no device): its V03 log lines and the result
+V03 web good-material "Your files are backed up." light: text #1B1B21, lowest 16.30:1 over #FBF8FF (1488 solid of 4731 pixels the text colour)
+V03 web good-material "Last backup: today" light: text #46464F, lowest 8.88:1 over #FBF8FF (1119 solid of 3817 pixels the text colour)
+V03 web bad-hard-coded status light: text #212122, lowest 15.30:1 over #FBF8FF (1488 solid of 4731 pixels the text colour)
+V03 web bad-hard-coded time light: text #46464F, lowest 8.88:1 over #FBF8FF (1119 solid of 3817 pixels the text colour)
+V03 web good-cupertino tile light: text #000000, lowest 19.97:1 over #FBF8FF (609 solid of 1447 pixels the text colour)
+V03 web good-cupertino line light: text #000000, lowest 19.97:1 over #FBF8FF (1187 solid of 3944 pixels the text colour)
+V03 web bad-unresolved line light: text #000000, lowest 19.97:1 over #FBF8FF (1187 solid of 3944 pixels the text colour)
+V03 web bad-unresolved tile light: text #000000, lowest 19.97:1 over #FBF8FF (609 solid of 1447 pixels the text colour)
+V03 web good-tinted-image picture light: picture #1B1B21, 16.30:1 over #FBF8FF (1075 solid of 1920 pixels the picture colour)
+V03 web bad-image picture light: picture #000000, 19.97:1 over #FBF8FF (1075 solid of 1920 pixels the picture colour)
+V03 web good-section-theme section light: #F4FBF8
+V03 web good-section-theme text light: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web good-section-theme tile light: text #000000, lowest 20.00:1 over #F4FBF8 (609 solid of 1447 pixels the text colour)
+V03 web bad-forced-light section light: #F4FBF8
+V03 web bad-forced-light text light: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web bad-half-theme tile light: text #000000, lowest 20.00:1 over #F4FBF8 (609 solid of 1491 pixels the text colour)
+V03 web bad-half-theme text light: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web good-material "Your files are backed up." dark: text #E4E1E9, lowest 14.35:1 over #121318 (1506 solid of 5049 pixels the text colour)
+V03 web good-material "Last backup: today" dark: text #C7C5D0, lowest 10.89:1 over #121318 (1119 solid of 3996 pixels the text colour)
+V03 web bad-hard-coded status dark: text #020303, lowest 1.11:1 over #121318 (1488 solid of 3368 pixels the text colour)
+V03 web bad-hard-coded time dark: text #C7C5D0, lowest 10.89:1 over #121318 (1119 solid of 3996 pixels the text colour)
+V03 web good-cupertino tile dark: text #FFFFFF, lowest 18.55:1 over #121318 (612 solid of 1494 pixels the text colour)
+V03 web good-cupertino line dark: text #FFFFFF, lowest 18.55:1 over #121318 (1206 solid of 4133 pixels the text colour)
+V03 web bad-unresolved line dark: text #000000, lowest 1.13:1 over #121318 (1187 solid of 2970 pixels the text colour)
+V03 web bad-unresolved tile dark: text #FFFFFF, lowest 18.55:1 over #121318 (612 solid of 1494 pixels the text colour)
+V03 web good-tinted-image picture dark: picture #E4E1E9, 14.35:1 over #121318 (1075 solid of 1920 pixels the picture colour)
+V03 web bad-image picture dark: picture #000000, 1.13:1 over #121318 (1075 solid of 1572 pixels the picture colour)
+V03 web good-section-theme section dark: #0E1513
+V03 web good-section-theme text dark: text #DDE4E1, lowest 14.32:1 over #0E1513 (762 solid of 2535 pixels the text colour)
+V03 web good-section-theme tile dark: text #FFFFFF, lowest 18.50:1 over #0E1513 (612 solid of 1494 pixels the text colour)
+V03 web bad-forced-light section dark: #F4FBF8
+V03 web bad-forced-light text dark: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web bad-half-theme tile dark: text #FFFFFF, lowest 1.05:1 over #F4FBF8 (701 solid of 1458 pixels the text colour)
+V03 web bad-half-theme text dark: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web good-material "Your files are backed up." turned dark: text #E4E1E9, lowest 14.35:1 over #121318 (1506 solid of 5049 pixels the text colour)
+V03 web good-material "Last backup: today" turned dark: text #C7C5D0, lowest 10.89:1 over #121318 (1119 solid of 3996 pixels the text colour)
+V03 web bad-hard-coded status turned dark: text #020303, lowest 1.11:1 over #121318 (1488 solid of 3368 pixels the text colour)
+V03 web bad-hard-coded time turned dark: text #C7C5D0, lowest 10.89:1 over #121318 (1119 solid of 3996 pixels the text colour)
+V03 web good-cupertino tile turned dark: text #FFFFFF, lowest 18.55:1 over #121318 (612 solid of 1494 pixels the text colour)
+V03 web good-cupertino line turned dark: text #FFFFFF, lowest 18.55:1 over #121318 (1206 solid of 4133 pixels the text colour)
+V03 web bad-unresolved line turned dark: text #000000, lowest 1.13:1 over #121318 (1187 solid of 2970 pixels the text colour)
+V03 web bad-unresolved tile turned dark: text #FFFFFF, lowest 18.55:1 over #121318 (612 solid of 1494 pixels the text colour)
+V03 web good-tinted-image picture turned dark: picture #E4E1E9, 14.35:1 over #121318 (1075 solid of 1920 pixels the picture colour)
+V03 web bad-image picture turned dark: picture #000000, 1.13:1 over #121318 (1075 solid of 1572 pixels the picture colour)
+V03 web good-section-theme section turned dark: #0E1513
+V03 web good-section-theme text turned dark: text #DDE4E1, lowest 14.32:1 over #0E1513 (762 solid of 2535 pixels the text colour)
+V03 web good-section-theme tile turned dark: text #FFFFFF, lowest 18.50:1 over #0E1513 (612 solid of 1494 pixels the text colour)
+V03 web bad-forced-light section turned dark: #F4FBF8
+V03 web bad-forced-light text turned dark: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web bad-half-theme tile turned dark: text #FFFFFF, lowest 1.05:1 over #F4FBF8 (701 solid of 1458 pixels the text colour)
+V03 web bad-half-theme text turned dark: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web good-material "Your files are backed up." turned back to light: text #1B1B21, lowest 16.30:1 over #FBF8FF (1488 solid of 4731 pixels the text colour)
+V03 web good-material "Last backup: today" turned back to light: text #46464F, lowest 8.88:1 over #FBF8FF (1119 solid of 3817 pixels the text colour)
+V03 web bad-hard-coded status turned back to light: text #212122, lowest 15.30:1 over #FBF8FF (1488 solid of 4731 pixels the text colour)
+V03 web bad-hard-coded time turned back to light: text #46464F, lowest 8.88:1 over #FBF8FF (1119 solid of 3817 pixels the text colour)
+V03 web good-cupertino tile turned back to light: text #000000, lowest 19.97:1 over #FBF8FF (609 solid of 1447 pixels the text colour)
+V03 web good-cupertino line turned back to light: text #000000, lowest 19.97:1 over #FBF8FF (1187 solid of 3944 pixels the text colour)
+V03 web bad-unresolved line turned back to light: text #000000, lowest 19.97:1 over #FBF8FF (1187 solid of 3944 pixels the text colour)
+V03 web bad-unresolved tile turned back to light: text #000000, lowest 19.97:1 over #FBF8FF (609 solid of 1447 pixels the text colour)
+V03 web good-tinted-image picture turned back to light: picture #1B1B21, 16.30:1 over #FBF8FF (1075 solid of 1920 pixels the picture colour)
+V03 web bad-image picture turned back to light: picture #000000, 19.97:1 over #FBF8FF (1075 solid of 1920 pixels the picture colour)
+V03 web good-section-theme section turned back to light: #F4FBF8
+V03 web good-section-theme text turned back to light: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web good-section-theme tile turned back to light: text #000000, lowest 20.00:1 over #F4FBF8 (609 solid of 1447 pixels the text colour)
+V03 web bad-forced-light section turned back to light: #F4FBF8
+V03 web bad-forced-light text turned back to light: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+V03 web bad-half-theme tile turned back to light: text #000000, lowest 20.00:1 over #F4FBF8 (609 solid of 1491 pixels the text colour)
+V03 web bad-half-theme text turned back to light: text #161D1C, lowest 16.31:1 over #F4FBF8 (749 solid of 2386 pixels the text colour)
+[84/94] v03_dark_light_themes.spec.js:1390:3 › the web VoiceOver fixture puts the Mac's VoiceOver back as it found it, and fails if it cannot › found off, a walk that passed: off again, no error
+[87/94] v03_dark_light_themes.spec.js:1412:3 › the web VoiceOver fixture puts the Mac's VoiceOver back as it found it, and fails if it cannot › a failed walk: VoiceOver still put back, and the walk's error reported
+[88/94] v03_dark_light_themes.spec.js:1418:3 › the web VoiceOver fixture puts the Mac's VoiceOver back as it found it, and fails if it cannot › a failed stop fails the test, even with VoiceOver then put back
+[90/94] v03_dark_light_themes.spec.js:1431:3 › the web VoiceOver fixture puts the Mac's VoiceOver back as it found it, and fails if it cannot › a failed restore fails the test: found on and not restarted, or found off and not quit
+[91/94] v03_dark_light_themes.spec.js:1438:3 › the web VoiceOver fixture puts the Mac's VoiceOver back as it found it, and fails if it cannot › a failed walk and a failed stop and restore are all reported
+[92/94] v03_dark_light_themes.spec.js:1444:3 › the web VoiceOver fixture puts the Mac's VoiceOver back as it found it, and fails if it cannot › a failed start is reported, and VoiceOver is still read and left as found
+  1 failed
+  93 passed (2.5m)

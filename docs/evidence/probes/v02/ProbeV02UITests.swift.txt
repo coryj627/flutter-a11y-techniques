@@ -1,0 +1,77 @@
+// V02 probe on iOS (throwaway, not committed; kept as
+// docs/evidence/probes/v02/ProbeV02UITests.swift.txt). Run by
+// ios_probe.sh.txt, which sets Increase Contrast with `xcrun simctl ui`
+// before each run and passes V02_HC ("h" when it is on). For each
+// appearance (XCUIDevice.appearance, light then dark) and each fixture of
+// V02_IDS in each theme set of V02_SETS: opens it in mode `sys`, waits for
+// its title line, logs it (what the app was told), and writes a
+// screenshot. Puts the appearance back to light at the end.
+import XCTest
+
+final class ProbeV02UITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func open(_ route: String) -> XCUIElement? {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y://\(route)")!)
+      let t = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'V02 '")).firstMatch
+      if t.waitForExistence(timeout: 30) {
+        sleep(2)
+        return t
+      }
+    }
+    return nil
+  }
+
+  func shot(_ path: String) {
+    try! XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: path))
+  }
+
+  func testFixtures() throws {
+    let env = ProcessInfo.processInfo.environment
+    let out = env["V02_OUT"]!
+    try FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+    let ids = env["V02_IDS"]!.split(separator: " ").map(String.init)
+    let sets = env["V02_SETS"]!.split(separator: " ").map(String.init)
+    let hc = env["V02_HC"] ?? ""
+    let before = XCUIDevice.shared.appearance
+    print("V02PROBE appearance before: \(before.rawValue)")
+    defer {
+      XCUIDevice.shared.appearance = .light
+      print("V02PROBE appearance after: \(XCUIDevice.shared.appearance.rawValue)")
+    }
+    for (mode, appearance) in [("l", XCUIDevice.Appearance.light), ("d", .dark)] {
+      XCUIDevice.shared.appearance = appearance
+      sleep(2)
+      for set in sets {
+        for id in ids {
+          let tag = "ios-\(set)_\(mode)\(hc)-\(id)"
+          guard let title = open("/f/\(set)/\(id)/sys") else {
+            print("V02PROBE \(tag): did not open")
+            continue
+          }
+          print("V02PROBE \(tag) \(title.label)")
+          shot("\(out)/\(tag)-rest.png")
+        }
+      }
+      let tag = "ios-r_\(mode)\(hc)-m2"
+      if let title = open("/r/m2") {
+        print("V02PROBE \(tag) \(title.label)")
+        shot("\(out)/\(tag)-rest.png")
+      }
+    }
+  }
+
+  /// The probe app's own MaterialApp, Increase Contrast changed by the
+  /// script while it is open: logs the title line every second for 45 s.
+  func testLive() throws {
+    guard let title = open("/r/m2") else { return XCTFail("did not open") }
+    print("V02PROBE live start \(title.label)")
+    for i in 1...45 {
+      sleep(1)
+      let t = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'V02 '")).firstMatch
+      print("V02PROBE live \(i)s \(Date()) \(t.label)")
+    }
+  }
+}

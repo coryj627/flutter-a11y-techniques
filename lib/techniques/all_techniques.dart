@@ -2,43 +2,109 @@
 // lib/techniques/. Do not edit: run dart run tool/technique_list.dart.
 import '../catalog/technique.dart';
 import 'c01_button/c01_button.dart';
+import 'c02_toggle_button/c02_toggle_button.dart';
+import 'c03_stand_alone_link/c03_stand_alone_link.dart';
+import 'c04_links_inline_with_text/c04_links_inline_with_text.dart';
+import 'c05_accordion/c05_accordion.dart';
+import 'c06_disclosure/c06_disclosure.dart';
+import 'c12_tooltip/c12_tooltip.dart';
+import 'c13_snackbar/c13_snackbar.dart';
+import 'c18_card/c18_card.dart';
+import 'c26_progress_indicator/c26_progress_indicator.dart';
 import 'f01_text_fields/f01_text_fields.dart';
 import 'f02_input_instructions/f02_input_instructions.dart';
+import 'f03_keyboard_types/f03_keyboard_types.dart';
+import 'f06_error_identification/f06_error_identification.dart';
 import 'f07_checkbox/f07_checkbox.dart';
 import 'f08_radio_group/f08_radio_group.dart';
 import 'f09_switch/f09_switch.dart';
 import 'f10_slider/f10_slider.dart';
 import 'i01_focusable_controls/i01_focusable_controls.dart';
+import 'i02_focus_order/i02_focus_order.dart';
+import 'i03_focus_management/i03_focus_management.dart';
+import 'i04_keyboard_actions/i04_keyboard_actions.dart';
+import 'i08_dismiss_and_escape/i08_dismiss_and_escape.dart';
 import 'i12_announcements/i12_announcements.dart';
 import 's01_accessible_names/s01_accessible_names.dart';
 import 's02_informative_images/s02_informative_images.dart';
 import 's03_decorative_images/s03_decorative_images.dart';
 import 's04_functional_images/s04_functional_images.dart';
 import 's05_headings/s05_headings.dart';
+import 's06_screen_titles/s06_screen_titles.dart';
+import 's08_list_semantics/s08_list_semantics.dart';
+import 's09_content_grouping/s09_content_grouping.dart';
+import 's10_content_group_replacement/s10_content_group_replacement.dart';
+import 's11_reading_traversal_order/s11_reading_traversal_order.dart';
+import 's12_hiding_content/s12_hiding_content.dart';
 import 's13_roles_and_traits/s13_roles_and_traits.dart';
 import 's14_values_and_state_descriptions/s14_values_and_state_descriptions.dart';
 import 's15_hints/s15_hints.dart';
+import 's16_language_page_parts/s16_language_page_parts.dart';
+import 's17_text_direction_rtl/s17_text_direction_rtl.dart';
 import 's22_semantics_identifiers/s22_semantics_identifiers.dart';
+import 'v01_colour_contrast/v01_colour_contrast.dart';
+import 'v02_high_contrast/v02_high_contrast.dart';
+import 'v03_dark_light_themes/v03_dark_light_themes.dart';
+import 'v05_text_scaling/v05_text_scaling.dart';
+import 'v06_reflow_adaptive_layout/v06_reflow_adaptive_layout.dart';
+import 'v07_device_orientation/v07_device_orientation.dart';
+import 'v09_reduced_motion/v09_reduced_motion.dart';
+import 'v12_accessibility_settings/v12_accessibility_settings.dart';
+import 'v13_touch_target_size/v13_touch_target_size.dart';
+import 'v14_focus_indicators/v14_focus_indicators.dart';
 
 /// Every technique in the catalog, one per folder in lib/techniques/.
 /// The app and the Widgetbook show them in catalog order.
 final List<Technique> allTechniques = [
   c01Button,
+  c02ToggleButton,
+  c03StandAloneLink,
+  c04LinksInlineWithText,
+  c05Accordion,
+  c06Disclosure,
+  c12Tooltip,
+  c13Snackbar,
+  c18Card,
+  c26ProgressIndicator,
   f01TextFields,
   f02InputInstructions,
+  f03KeyboardTypes,
+  f06ErrorIdentification,
   f07Checkbox,
   f08RadioGroup,
   f09Switch,
   f10Slider,
   i01FocusableControls,
+  i02FocusOrder,
+  i03FocusManagement,
+  i04KeyboardActions,
+  i08DismissAndEscape,
   i12Announcements,
   s01AccessibleNames,
   s02InformativeImages,
   s03DecorativeImages,
   s04FunctionalImages,
   s05Headings,
+  s06ScreenTitles,
+  s08ListSemantics,
+  s09ContentGrouping,
+  s10ContentGroupReplacement,
+  s11ReadingTraversalOrder,
+  s12HidingContent,
   s13RolesAndTraits,
   s14ValuesAndStateDescriptions,
   s15Hints,
+  s16LanguagePageParts,
+  s17TextDirectionRtl,
   s22SemanticsIdentifiers,
+  v01ColourContrast,
+  v02HighContrast,
+  v03DarkLightThemes,
+  v05TextScaling,
+  v06ReflowAdaptiveLayout,
+  v07DeviceOrientation,
+  v09ReducedMotion,
+  v12AccessibilitySettings,
+  v13TouchTargetSize,
+  v14FocusIndicators,
 ];

@@ -1,0 +1,77 @@
+== device: Android 17 2026-12-04T00:19:59Z
+== state before
+   size: Physical size: 1080x2424 
+   density: Physical density: 420 
+   font_scale: 1.0
+   window_animation_scale: 1.0
+   transition_animation_scale: 1.0
+   animator_duration_scale: null
+   night: Night mode: no
+   accessibility services: null
+== native (screen width 1080 px)
+-- android native w1 00:20:05
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe w1' bounds=[42,179][284,252] scrollable=false
+   node android.view.View text='' desc='V06 w1' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.view.View text='' desc='Vegan' bounds=[42,594][236,720] scrollable=false
+   node android.view.View text='' desc='Gluten free' bounds=[257,594][531,720] scrollable=false
+   node android.view.View text='' desc='Nut free' bounds=[552,594][776,720] scrollable=false
+   node android.view.View text='' desc='Organic' bounds=[797,594][1016,720] scrollable=false
+   node android.view.View text='' desc='Low sugar' bounds=[42,741][304,867] scrollable=false
+-- android native w2 00:20:12
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe w2' bounds=[42,179][284,252] scrollable=false
+   node android.view.View text='' desc='V06 w2' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.view.View text='' desc='Vegan' bounds=[42,594][236,720] scrollable=false
+   node android.view.View text='' desc='Gluten free' bounds=[257,594][531,720] scrollable=false
+   node android.view.View text='' desc='Nut free' bounds=[552,594][776,720] scrollable=false
+   node android.view.View text='' desc='Organic' bounds=[797,594][1016,720] scrollable=false
+   node android.view.View text='' desc='Low sugar' bounds=[1037,594][1080,720] scrollable=false PAST-RIGHT
+-- android native w3 00:20:19
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe w3' bounds=[42,179][284,252] scrollable=false
+   node android.view.View text='' desc='V06 w3' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.view.View text='' desc='Vegan' bounds=[42,594][236,720] scrollable=false
+   node android.view.View text='' desc='Gluten free' bounds=[257,594][531,720] scrollable=false
+   node android.view.View text='' desc='Nut free' bounds=[552,594][776,720] scrollable=false
+   node android.view.View text='' desc='Organic' bounds=[797,594][1016,720] scrollable=false
+   node android.view.View text='' desc='Low sugar' bounds=[1037,594][1038,720] scrollable=false
+-- android native f1 00:20:26
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe f1' bounds=[42,179][260,252] scrollable=false
+   node android.view.View text='' desc='V06 f1' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.view.View text='' desc='Your order ships from the warehouse on Monday and arrives in three days.' bounds=[137,594][1038,699] scrollable=false
+-- android native f3 00:20:33
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe f3' bounds=[42,179][260,252] scrollable=false
+   node android.view.View text='' desc='V06 f3' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.view.View text='' desc='Your order ships from the warehouse on Monday and arrives in three days.' bounds=[137,594][1080,699] scrollable=false PAST-RIGHT
+-- android native f4 00:20:40
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe f4' bounds=[42,179][260,252] scrollable=false
+   node android.view.View text='' desc='V06 f4' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.view.View text='' desc='Your order ships from the warehouse on Monday and arrives in three days.' bounds=[137,599][1080,651] scrollable=false PAST-RIGHT
+-- android native o1 00:20:47
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe o1' bounds=[42,179][273,252] scrollable=false
+   node android.view.View text='' desc='V06 o1' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.widget.Button text='' desc='Save draft' bounds=[42,594][337,720] scrollable=false
+   node android.widget.Button text='' desc='Preview' bounds=[358,594][616,720] scrollable=false
+   node android.widget.Button text='' desc='Publish' bounds=[637,594][888,720] scrollable=false
+-- android native o2 00:20:54
+cat: cache/v06probe.txt: No such file or directory
+   node android.view.View text='' desc='Probe o2' bounds=[42,179][273,252] scrollable=false
+   node android.view.View text='' desc='V06 o2' bounds=[42,342][1038,405] scrollable=false
+   node android.view.View text='' desc='Example' bounds=[42,457][1038,531] scrollable=false
+   node android.widget.Button text='' desc='Save draft' bounds=[42,594][337,720] scrollable=false
+   node android.widget.Button text='' desc='Preview' bounds=[358,594][616,720] scrollable=false
+   node android.widget.Button text='' desc='Publish' bounds=[637,594][888,720] scrollable=false
+-- android native t1 00:21:01
+cat: cache/v06probe.txt: No such file or directory

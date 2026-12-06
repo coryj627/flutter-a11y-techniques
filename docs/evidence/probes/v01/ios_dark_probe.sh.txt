@@ -1,0 +1,19 @@
+#!/bin/sh
+# V01: does the booted simulator draw the app dark when its appearance is
+# set from the host with simctl? Reads the appearance, sets dark, opens the
+# app on good-material, takes a screenshot, prints the page pixel; then puts
+# the appearance back to what it read and checks it.
+OUT=$1
+mkdir -p "$OUT"
+before=$(xcrun simctl ui booted appearance)
+echo "before: $before"
+xcrun simctl ui booted appearance dark
+echo "set: $(xcrun simctl ui booted appearance)"
+xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
+xcrun simctl launch booted dev.fluttera11y.flutterA11yTechniques >/dev/null
+sleep 6
+xcrun simctl io booted screenshot "$OUT/dark.png" >/dev/null 2>&1
+xcrun simctl spawn booted defaults read -g AppleInterfaceStyle 2>&1 | head -1
+xcrun simctl ui booted appearance "$before"
+xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
+echo "after: $(xcrun simctl ui booted appearance)"

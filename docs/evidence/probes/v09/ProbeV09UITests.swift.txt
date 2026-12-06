@@ -1,0 +1,76 @@
+// V09 probe on iOS (throwaway, not committed; kept as
+// docs/evidence/probes/v09/ProbeV09UITests.swift.txt). Driven by
+// ios_probe.sh: reads the simulator's Settings > Accessibility > Motion page
+// (every switch and its value), and sets one switch named by the
+// environment (TEST_RUNNER_V09_SWITCH, TEST_RUNNER_V09_ON), tapping until
+// it reads so (at most four taps, V12's way), then brings the probe app
+// back to the front if it was running.
+import XCTest
+
+final class ProbeV09UITests: XCTestCase {
+  let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+  let probe = XCUIApplication(bundleIdentifier: "dev.fluttera11y.flutterA11yTechniques")
+
+  private func openMotion() -> Bool {
+    settings.terminate()
+    settings.launch()
+    for item in ["Accessibility", "Motion"] {
+      let cell = settings.descendants(matching: .any).matching(
+        NSPredicate(format: "label == %@ AND (elementType == %d OR elementType == %d)",
+                    item, XCUIElement.ElementType.cell.rawValue, XCUIElement.ElementType.button.rawValue)
+      ).firstMatch
+      var tries = 0
+      while !(cell.exists && cell.isHittable) && tries < 10 {
+        settings.swipeUp()
+        tries += 1
+      }
+      guard cell.exists else { return false }
+      cell.tap()
+      usleep(800_000)
+    }
+    return true
+  }
+
+  private func settingSwitch(_ name: String) -> XCUIElement {
+    let sw = settings.switches[name]
+    var tries = 0
+    while !(sw.exists && sw.isHittable) && tries < 10 {
+      settings.swipeUp()
+      tries += 1
+    }
+    return sw
+  }
+
+  func testV09ReadMotionPage() {
+    XCTAssertTrue(openMotion(), "Motion page")
+    for sw in settings.switches.allElementsBoundByIndex {
+      print("V09IOS switch \"\(sw.label)\" = \(sw.value as? String ?? "?")")
+    }
+    for t in settings.staticTexts.allElementsBoundByIndex {
+      print("V09IOS text \"\(t.label)\"")
+    }
+    settings.terminate()
+  }
+
+  func testV09SetSwitch() {
+    let env = ProcessInfo.processInfo.environment
+    guard let name = env["V09_SWITCH"], let on = env["V09_ON"] else {
+      XCTFail("V09_SWITCH and V09_ON not set")
+      return
+    }
+    let wasRunning = probe.state == .runningForeground || probe.state == .runningBackground
+    XCTAssertTrue(openMotion(), "Motion page")
+    let want = on == "1" ? "1" : "0"
+    var tries = 0
+    while (settingSwitch(name).value as? String) != want && tries < 4 {
+      settingSwitch(name).coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+      usleep(2_500_000)
+      tries += 1
+    }
+    let now = settingSwitch(name).value as? String
+    print("V09IOS set \"\(name)\" want \(want) now \(now ?? "?") after \(tries) taps; probe was running \(wasRunning)")
+    XCTAssertEqual(now, want)
+    settings.terminate()
+    if wasRunning { probe.activate() }
+  }
+}

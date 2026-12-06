@@ -1,0 +1,11 @@
+# V06 TalkBack walk, evidence run of 2026-12-04 09:28 (the second such failure; the first, at 06:40, the same): the walk stopped at its first example, "example good-wrap did not open". From the walk's logcat: the test's V06 lines, the task moves, and TalkBack's screen-state lines naming the active window.
+12-04 09:28:22.209  2353  2386 I TestRunner: started: talkBackWalk(dev.fluttera11y.flutter_a11y_techniques.V06ReflowAdaptiveLayoutTest)
+12-04 09:28:22.237  2353  2386 I V06     : android screen before: size override null, density override null, 1080x2424
+12-04 09:28:22.503  1440  1440 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=527 effectiveUid=10300 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10008000 cmp=dev.fluttera11y.flutter_a11y_techniques/.MainActivity } baseActivity=ComponentInfo{dev.fluttera11y.flutte
+12-04 09:28:22.504  1440  1440 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=526 effectiveUid=10175 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x18800020 cmp=com.google.android.marvin.talkback/com.google.android.accessibility.talkback.permission.PermissionRequest
+12-04 09:28:22.527  1440  1440 D TopTaskTracker: handleTaskMovedToFront: TaskInfo{userId=0 taskId=527 effectiveUid=10300 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10008000 cmp=dev.fluttera11y.flutter_a11y_techniques/.MainActivity } baseActivity=ComponentInfo{dev.fluttera11y.flutte
+12-04 09:28:23.613   857   857 D talkback: FocusProcessor-ScreenStateChange: Screen state changed : Duration=1284, From: activeWindow= AccessibilityWindowInfo[title=Allow Android Accessibility Suite to send you notifications?, displayId=0, id=5690, taskId=526, type=TYPE_APPLICATION, layer=0, region=
+12-04 09:28:23.626   857   857 D talkback: FocusProcessor-ScreenStateChange: Screen state changed with result=SUCCESS
+12-04 09:28:42.671  2353  2386 I V06     : android screen put back: size override null, density override null (were null, null)
+12-04 09:28:42.671  2353  2386 E TestRunner: failed: talkBackWalk(dev.fluttera11y.flutter_a11y_techniques.V06ReflowAdaptiveLayoutTest)
+12-04 09:28:42.671  2353  2386 E TestRunner: java.lang.AssertionError: example good-wrap did not open

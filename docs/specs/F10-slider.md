@@ -79,6 +79,24 @@ Every example ends with a count of changes. The volume sliders start at
 | `good-custom` | Widgets | A slider drawn by hand | `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` around a drawn track that answers a tap and a drag, inside `FocusableActionDetector` with the APG keys | R1 to R5 |
 | `good-value-text` | Material | A rating from 0 to 10 read as "4 out of 10" | `Slider(semanticFormatterCallback:)`; the visible value in `ExcludeSemantics` | R3 |
 
+### Custom solutions
+
+**Custom solution: not vetted by a real-world example.** `good-material`,
+`good-cupertino`, `good-custom` and `good-value-text` are custom solutions.
+Each is tested here in isolation, with screen-reader transcripts, but has
+not been built into a real app and tested in a user journey. Do not treat
+them as vetted techniques.
+
+The table is this technique's part of the register of custom solutions,
+[custom-solutions.md](../custom-solutions.md).
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Home and End keys, from a `CallbackShortcuts` round the `Slider` | `Slider` | No Home or End keys ([FL-122](../flutter-limitations.md#fl-122)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
+| `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](../flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](../flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
+| `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
+| `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](../flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
 ### Bad
 
 | Slug | Defect | Violates | Fails |
@@ -100,7 +118,7 @@ example nor a bad one with one defect. It is in the probe.
 | --- | --- |
 | L1 widget tests | Every slider: one node with the slider flag, its label, value, increased and decreased values, and the increase and decrease actions, which move it a step. Keyboard: Tab reaches it, the four arrows, Home, and End, and focus stays. Good: a tap on the track sets it (`good-cupertino`: the track does not, the buttons do), a drag moves it, guidelines in light and dark, 200% text. Bad: no label; the indicator number in the label, changing; a percentage beside "4 out of 10"; no focus and keys that do nothing; a tap that does nothing and a drag that works. The SDK's own sliders: a `CupertinoSlider` takes no focus (FL-120) and ignores a tap on its track (FL-121), a `Slider` has no Home or End (FL-122), and a disabled slider has no adjust actions (FL-124) |
 | L3 web | Every slider: one `role="slider"`, the label on the element around it and none on the slider (FL-028), `aria-valuetext`, the stand-in range 0 to 2 (FL-125), and a change through the input. Keyboard: Tab, the arrows, Home, and End. Pointer: a click on the track, the step buttons. The empty element over the page on the Material screens and not the others, what a hit test finds there, and that Back still works by mouse and by a click event (FL-029). The input disabled straight after a mouse move, a change then lost, and the input enabled again after (FL-127). Bad: as L1, and on the web `bad-no-keyboard` is reached by the browser's own Tab order and Home and End move one step |
-| L3 Android | Every slider: one `SeekBar`, its description (value, then name), no `RangeInfo`, and the scroll actions, which move it a step and show the new value at once (FL-038). Pointer: a tap on the track, the step buttons, `good-cupertino`'s track ignoring a tap, `bad-drag-only` moving only by a swipe. The keyboard is not checked here |
+| L3 Android | Every slider: one `SeekBar`, its description (value, then name), no `RangeInfo`, and the scroll actions, which move it a step and show the new value (FL-038). Pointer: a tap on the track, the step buttons, `good-cupertino`'s track ignoring a tap, `bad-drag-only` moving only by a swipe. The keyboard is not checked here |
 | L3 iOS | Every slider: type Other, label, value, enabled. Pointer: as Android. Bad: an empty label and the text as static text; the label changing with the value; a percentage |
 | L4 TalkBack | Each slider on arrival, and again after an increase; the step button; the text beside `bad-unlabelled` |
 | L4 VoiceOver iOS | Every utterance between the "Example" heading and the change count |

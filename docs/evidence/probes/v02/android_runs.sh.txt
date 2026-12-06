@@ -1,0 +1,66 @@
+#!/bin/sh
+# V02's Android suite under the device lock (throwaway; kept as
+# docs/evidence/probes/v02/android_runs.sh.txt; V01's android_runs.sh.txt,
+# with V02's names), run from the worktree root: with "native" as $1, once
+# at the emulator's own size; then at CI's 320 by 640 at 160 dpi with the
+# three animation scales at 0, as CI's runner sets them. Each run's
+# measures, the test's "V02" log lines and the test runner's start and
+# finish lines with their times, are copied from the logcat files Gradle
+# keeps into docs/evidence/probes/v02/. The size, the density, the scales,
+# the contrast settings and night mode are read first, put back to what
+# was read, and checked.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+OUT=docs/evidence/probes/v02
+RES=build/app/outputs/androidTest-results/connected/debug
+state() {
+  echo "size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+  echo "density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    echo "$k: $($ADB shell settings get global $k | tr -d '\r')"
+  done
+  echo "contrast_level: $($ADB shell settings get secure contrast_level | tr -d '\r')"
+  echo "high_text_contrast_enabled: $($ADB shell settings get secure high_text_contrast_enabled | tr -d '\r')"
+  echo "night: $($ADB shell cmd uimode night | tr -d '\r')"
+}
+run() { # name
+  rm -rf "$RES"
+  (cd android && ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+    app:connectedDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.V02HighContrastTest \
+    -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000) > "build/v02-$1.log" 2>&1
+  rc=$?
+  {
+    echo "# V02 Android tests, $1, $(date '+%Y-%m-%d %H:%M'): gradle exit $rc"
+    grep -E "tests completed|FAILED|BUILD (SUCCESSFUL|FAILED)" "build/v02-$1.log"
+    for f in "$RES"/*/logcat-*.txt; do
+      echo "## $(basename "$f" .txt | sed 's/.*V02HighContrastTest-//')"
+      grep -E " V02 *: |TestRunner: (started|finished|failed)" "$f" | cut -c7-18,33- | sed "s/ V02 *: / /"
+    done
+  } > "$OUT/android_tests_$1.txt"
+  echo "$1: gradle exit $rc"
+  return $rc
+}
+echo "== before"; state > build/v02-before.txt; cat build/v02-before.txt
+W=$($ADB shell settings get global window_animation_scale | tr -d '\r')
+T=$($ADB shell settings get global transition_animation_scale | tr -d '\r')
+A=$($ADB shell settings get global animator_duration_scale | tr -d '\r')
+r1=0
+if [ "$1" = native ]; then run native; r1=$?; fi
+$ADB shell wm size 320x640
+$ADB shell wm density 160
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+  $ADB shell settings put global $k 0
+done
+echo "== set"; state
+run 320x640_animations_off; r2=$?
+$ADB shell wm size reset
+$ADB shell wm density reset
+put() { # key value-read
+  if [ "$2" = null ]; then $ADB shell settings delete global $1 >/dev/null; else $ADB shell settings put global $1 "$2"; fi
+}
+put window_animation_scale "$W"
+put transition_animation_scale "$T"
+put animator_duration_scale "$A"
+echo "== after"; state > build/v02-after.txt; cat build/v02-after.txt
+if cmp -s build/v02-before.txt build/v02-after.txt; then echo "restored: same as before"; else echo "NOT RESTORED"; fi
+exit $((r1 + r2))

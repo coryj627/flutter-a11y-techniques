@@ -1,0 +1,92 @@
+== 2026-12-04T20:28:47Z before: acc=1 user=0 size=Physical size: 1080x2424 
+-- attempt 1 started 20:28:58
+   display: cur=2424x1080 mCurrentRotation=ROTATION_90 
+   wm: mFixedToUserRotation=false mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, mUserRotationMode=USER_ROTATION_LOCKED mUserRotationMode=null, 
+   am:     topResumedActivity=ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:     * Hist  #0: ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+   am:       mLastPausedActivity: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:       * Hist  #1: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:         requestedOrientation=SCREEN_ORIENTATION_NOSENSOR
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:     Resumed: ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:   ResumedActivity: ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:   deepestLastOrientationSource=ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+-- attempt 1 user_rotation 1 20:29:03
+   display: cur=2424x1080 mCurrentRotation=ROTATION_90 
+   wm: mFixedToUserRotation=false mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, mUserRotationMode=USER_ROTATION_LOCKED mUserRotationMode=null, 
+   am:     topResumedActivity=ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:     * Hist  #0: ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+   am:       mLastPausedActivity: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:       * Hist  #1: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:         requestedOrientation=SCREEN_ORIENTATION_NOSENSOR
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:     Resumed: ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:   ResumedActivity: ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+   am:   deepestLastOrientationSource=ActivityRecord{155251909 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t748}
+-- attempt 2 started 20:29:14
+   display: cur=1080x2424 mCurrentRotation=ROTATION_0 
+   wm: mFixedToUserRotation=false mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, mUserRotationMode=USER_ROTATION_LOCKED mUserRotationMode=null, 
+   am:     topResumedActivity=ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:     * Hist  #0: ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+   am:       mLastPausedActivity: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:       * Hist  #1: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:         requestedOrientation=SCREEN_ORIENTATION_NOSENSOR
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:     Resumed: ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:   ResumedActivity: ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:   deepestLastOrientationSource=ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+-- attempt 2 user_rotation 1 20:29:19
+   display: cur=2424x1080 mCurrentRotation=ROTATION_90 
+   wm: mFixedToUserRotation=false mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, mUserRotationMode=USER_ROTATION_LOCKED mUserRotationMode=null, 
+   am:     topResumedActivity=ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:     * Hist  #0: ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+   am:       mLastPausedActivity: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:       * Hist  #1: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:         requestedOrientation=SCREEN_ORIENTATION_NOSENSOR
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:     Resumed: ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:   ResumedActivity: ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+   am:   deepestLastOrientationSource=ActivityRecord{10776278 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t749}
+-- attempt 3 started 20:29:30
+   display: cur=1080x2424 mCurrentRotation=ROTATION_0 
+   wm: mFixedToUserRotation=false mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mLastOrientation=-1 mUserRotation=ROTATION_0 mUserRotation=null, mUserRotationMode=USER_ROTATION_LOCKED mUserRotationMode=null, 
+   am:     topResumedActivity=ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:     * Hist  #0: ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+   am:       mLastPausedActivity: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:       * Hist  #1: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:         requestedOrientation=SCREEN_ORIENTATION_NOSENSOR
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:     Resumed: ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:   ResumedActivity: ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:   deepestLastOrientationSource=ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+-- attempt 3 user_rotation 1 20:29:35
+   display: cur=2424x1080 mCurrentRotation=ROTATION_90 
+   wm: mFixedToUserRotation=false mFixedToUserRotation=null, mIgnoreOrientationRequest=null, mLastOrientation=-1 mUserRotation=ROTATION_90 mUserRotation=null, mUserRotationMode=USER_ROTATION_LOCKED mUserRotationMode=null, 
+   am:     topResumedActivity=ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:     * Hist  #0: ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+   am:       mLastPausedActivity: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:       * Hist  #1: ActivityRecord{214329882 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t3}
+   am:         requestedOrientation=SCREEN_ORIENTATION_NOSENSOR
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:       requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+   am:     Resumed: ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:   ResumedActivity: ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+   am:   deepestLastOrientationSource=ActivityRecord{16236196 u0 dev.fluttera11y.flutter_a11y_techniques/.MainActivity t750}
+== 2026-12-04T20:29:41Z after: acc=1 user=0 size=Physical size: 1080x2424 

@@ -1,0 +1,521 @@
+// V02 probe (throwaway, not committed; kept as
+// docs/evidence/probes/v02/probe.dart.txt): what colours Flutter's own
+// widgets draw when the platform asks for more contrast, Material and
+// Cupertino, light and dark, under each way an app can answer.
+//
+// Route `/f/<set>/<id>/<mode>` shows one fixture.
+//
+// <mode> is `sys` (the platform's own brightness and high-contrast flag,
+// as the app is told them), or one of `l`, `d`, `lh`, `dh`, which set them
+// in a `MediaQuery` round the screen (light, dark, light with high
+// contrast, dark with high contrast), for the widget tests and the
+// browser, where every combination is drawn in one run.
+//
+// <set> is the theme the screen is drawn in, as an app's `MaterialApp`
+// would choose it from the flags:
+//   a  the catalog app's: `theme` and `darkTheme` from the indigo seed, no
+//      high-contrast theme, so high contrast changes nothing Material
+//   s  `highContrastTheme` and `highContrastDarkTheme` from
+//      `ColorScheme.fromSeed(seedColor: indigo, contrastLevel: 1.0)`
+//   n  the same with `contrastLevel: 0.5` (the guideline's "medium")
+//   m  `ColorScheme.highContrastLight()` and `highContrastDark()`, the
+//      Material 2 schemes
+//   y  `ThemeData(colorSchemeSeed: indigo, useSystemColors: true)` as the
+//      high-contrast themes (system colours: supported on the web only)
+// The screen puts the chosen `Theme` and the `CupertinoTheme` Material
+// derives from it (`MaterialBasedCupertinoThemeData`) round the fixture,
+// as `MaterialApp` does for its own theme. Fixture ids ending in `s` put a
+// default `CupertinoThemeData(brightness:)` round it instead, whose
+// primary colour is `systemBlue`.
+//
+// Route `/r/<id>` shows the fixture under the probe app's own
+// `MaterialApp`, whose `highContrastTheme` and `highContrastDarkTheme` are
+// set `s`, with nothing round it: the platform's flags choose the theme as
+// they would in an app.
+//
+// The fixture sits in a box, 16 logical pixels of the page round it,
+// framed by a magenta (#FF00FF) line 3 logical pixels wide, so that the
+// analyser can find it in any screenshot. Above it a line names the
+// fixture and what the screen was told: "V02 <set> <id> <mode> hc=<bool>
+// dark=<bool>".
+import 'dart:ui' show SystemColor, SystemColorPalette;
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const _seed = Colors.indigo;
+
+ThemeData appTheme(Brightness b) =>
+    ThemeData(colorSchemeSeed: _seed, brightness: b);
+
+/// The theme an app with theme set [set] draws in, for brightness [b] and
+/// the high-contrast flag [hc].
+ThemeData themeFor(String set, Brightness b, bool hc) {
+  if (!hc) return appTheme(b);
+  return switch (set) {
+    's' => ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: _seed,
+        brightness: b,
+        contrastLevel: 1.0,
+      ),
+    ),
+    'n' => ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: _seed,
+        brightness: b,
+        contrastLevel: 0.5,
+      ),
+    ),
+    'm' => ThemeData(
+      colorScheme: b == Brightness.dark
+          ? const ColorScheme.highContrastDark()
+          : const ColorScheme.highContrastLight(),
+    ),
+    'y' => ThemeData(colorSchemeSeed: _seed, brightness: b, useSystemColors: true),
+    _ => appTheme(b),
+  };
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
+      highContrastTheme: themeFor('s', Brightness.light, true),
+      highContrastDarkTheme: themeFor('s', Brightness.dark, true),
+      initialRoute: '/f/a/t1/sys',
+      onGenerateRoute: (settings) {
+        final parts = (settings.name ?? '').split('/')
+          ..removeWhere((p) => p.isEmpty);
+        Widget screen = const Scaffold(body: Center(child: Text('probe')));
+        if (parts.length == 4 && parts[0] == 'f') {
+          screen = SetScreen(set: parts[1], id: parts[2], mode: parts[3]);
+        } else if (parts.length == 2 && parts[0] == 'r') {
+          screen = Builder(
+            builder: (context) => FixtureScreen(
+              id: parts[1],
+              line:
+                  'V02 r ${parts[1]} sys hc=${MediaQuery.highContrastOf(context)} '
+                  'dark=${MediaQuery.platformBrightnessOf(context) == Brightness.dark}',
+            ),
+          );
+        }
+        return PageRouteBuilder<void>(
+          settings: settings,
+          pageBuilder: (_, _, _) => screen,
+        );
+      },
+    );
+  }
+}
+
+/// A fixture in theme set [set], with the flags of [mode].
+class SetScreen extends StatelessWidget {
+  const SetScreen({
+    super.key,
+    required this.set,
+    required this.id,
+    required this.mode,
+  });
+
+  final String set;
+  final String id;
+  final String mode;
+
+  @override
+  Widget build(BuildContext context) {
+    var data = MediaQuery.of(context);
+    if (mode != 'sys') {
+      data = data.copyWith(
+        platformBrightness: mode.startsWith('d')
+            ? Brightness.dark
+            : Brightness.light,
+        highContrast: mode.endsWith('h'),
+      );
+    }
+    final dark = data.platformBrightness == Brightness.dark;
+    final hc = data.highContrast;
+    final theme = themeFor(set, dark ? Brightness.dark : Brightness.light, hc);
+    return MediaQuery(
+      data: data,
+      child: CupertinoTheme(
+        data: MaterialBasedCupertinoThemeData(materialTheme: theme),
+        child: Theme(
+          data: theme,
+          child: FixtureScreen(
+            id: id,
+            dark: dark,
+            line: 'V02 $set $id $mode hc=$hc dark=$dark',
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatelessWidget {
+  const FixtureScreen({
+    super.key,
+    required this.id,
+    required this.line,
+    this.dark,
+  });
+
+  final String id;
+  final String line;
+  final bool? dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final build = fixtures[id];
+    Widget fixture = build == null
+        ? Text('no fixture $id')
+        : Builder(builder: (c) => build.$2(c));
+    if (id.endsWith('s')) {
+      final isDark =
+          dark ?? MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+      fixture = CupertinoTheme(
+        data: CupertinoThemeData(
+          brightness: isDark ? Brightness.dark : Brightness.light,
+        ),
+        child: fixture,
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(line),
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFFFF00FF), width: 3),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(width: 280, child: fixture),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _col(List<Widget> c) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: c,
+);
+
+void _noop() {}
+
+Widget _text(BuildContext c, Color Function(ColorScheme s) role) => Text(
+  'Opening hours',
+  style: TextStyle(color: role(Theme.of(c).colorScheme)),
+);
+
+Widget _cupertinoText(BuildContext c, CupertinoDynamicColor colour) => Text(
+  'Opening hours',
+  style: TextStyle(color: CupertinoDynamicColor.resolve(colour, c)),
+);
+
+/// A colour of the author's with a high-contrast variant: the candidate
+/// for the good Cupertino example.
+const authorGrey = CupertinoDynamicColor.withBrightnessAndContrast(
+  color: Color(0xFF6C6C70),
+  darkColor: Color(0xFFAEAEB2),
+  highContrastColor: Color(0xFF3C3C43),
+  darkHighContrastColor: Color(0xFFEBEBF5),
+);
+
+/// The same, light and dark only: the candidate bad example.
+const authorGreyNoContrast = CupertinoDynamicColor.withBrightness(
+  color: Color(0xFF6C6C70),
+  darkColor: Color(0xFFAEAEB2),
+);
+
+Widget _authorField(CupertinoDynamicColor grey) => CupertinoTextField(
+  placeholder: 'Required',
+  placeholderStyle: TextStyle(color: grey),
+  decoration: BoxDecoration(
+    color: CupertinoColors.systemBackground,
+    border: Border.fromBorderSide(BorderSide(color: grey)),
+    borderRadius: const BorderRadius.all(Radius.circular(5)),
+  ),
+);
+
+/// id: (description, builder).
+final fixtures = <String, (String, Widget Function(BuildContext))>{
+  // Text in the theme's colour roles.
+  't1': ('Text, default style', (_) => const Text('Opening hours')),
+  't2': ('Text, onSurfaceVariant', (c) => _text(c, (s) => s.onSurfaceVariant)),
+  't3': ('Text, primary', (c) => _text(c, (s) => s.primary)),
+  't4': ('Text, outline', (c) => _text(c, (s) => s.outline)),
+  't5': ('Text, error', (c) => _text(c, (s) => s.error)),
+  't8': ('Text, outlineVariant', (c) => _text(c, (s) => s.outlineVariant)),
+  // Material controls.
+  'm1': (
+    'FilledButton',
+    (_) => const FilledButton(onPressed: _noop, child: Text('Save')),
+  ),
+  'm2': (
+    'OutlinedButton',
+    (_) => const OutlinedButton(onPressed: _noop, child: Text('Save')),
+  ),
+  'm3': (
+    'TextButton',
+    (_) => const TextButton(onPressed: _noop, child: Text('Save')),
+  ),
+  'm5': (
+    'FilledButton.tonal',
+    (_) => const FilledButton.tonal(onPressed: _noop, child: Text('Save')),
+  ),
+  'm6': (
+    'TextField, OutlineInputBorder, labelText and hintText, label floating',
+    (_) => const TextField(
+      decoration: InputDecoration(
+        labelText: 'Email',
+        hintText: 'Required',
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        border: OutlineInputBorder(),
+      ),
+    ),
+  ),
+  'm10': (
+    'TextField, OutlineInputBorder, errorText',
+    (_) => const TextField(
+      decoration: InputDecoration(
+        labelText: 'Email',
+        errorText: 'Enter an email address',
+        border: OutlineInputBorder(),
+      ),
+    ),
+  ),
+  'm11': (
+    'TextField, OutlineInputBorder, disabled',
+    (_) => const TextField(
+      enabled: false,
+      decoration: InputDecoration(
+        labelText: 'Email',
+        border: OutlineInputBorder(),
+      ),
+    ),
+  ),
+  'm13': (
+    'Checkbox, not checked',
+    (_) => Checkbox(value: false, onChanged: (_) {}),
+  ),
+  'm14': ('Checkbox, checked', (_) => Checkbox(value: true, onChanged: (_) {})),
+  'm16': (
+    'Radio, not selected and selected, in a RadioGroup',
+    (_) => RadioGroup<int>(
+      groupValue: 2,
+      onChanged: (_) {},
+      child: const Row(children: [Radio(value: 1), Radio(value: 2)]),
+    ),
+  ),
+  'm18': ('Switch, off', (_) => Switch(value: false, onChanged: (_) {})),
+  'm19': ('Switch, on', (_) => Switch(value: true, onChanged: (_) {})),
+  'm21': (
+    'ListTile, selected (first) and not',
+    (_) => _col([
+      ListTile(title: const Text('Inbox'), selected: true, onTap: _noop),
+      ListTile(title: const Text('Archive'), onTap: _noop),
+    ]),
+  ),
+  'm24': (
+    'SegmentedButton, first selected',
+    (_) => SegmentedButton<int>(
+      segments: const [
+        ButtonSegment(value: 1, label: Text('Day')),
+        ButtonSegment(value: 2, label: Text('Week')),
+      ],
+      selected: const {1},
+      onSelectionChanged: (_) {},
+    ),
+  ),
+  'm28': (
+    'Divider between two texts',
+    (_) => _col(const [Text('Opening hours'), Divider(), Text('Prices')]),
+  ),
+  'm29': (
+    'Card.outlined with text',
+    (_) => const Card.outlined(
+      child: Padding(padding: EdgeInsets.all(16), child: Text('Prices')),
+    ),
+  ),
+  // Cupertino text colours, resolved against the context.
+  'k1': (
+    'Text, CupertinoColors.label',
+    (c) => _cupertinoText(c, CupertinoColors.label),
+  ),
+  'k2': (
+    'Text, CupertinoColors.secondaryLabel',
+    (c) => _cupertinoText(c, CupertinoColors.secondaryLabel),
+  ),
+  'k3': (
+    'Text, CupertinoColors.tertiaryLabel',
+    (c) => _cupertinoText(c, CupertinoColors.tertiaryLabel),
+  ),
+  'k4': (
+    'Text, CupertinoColors.placeholderText',
+    (c) => _cupertinoText(c, CupertinoColors.placeholderText),
+  ),
+  'k6': (
+    'Text, CupertinoColors.systemBlue',
+    (c) => _cupertinoText(c, CupertinoColors.systemBlue),
+  ),
+  'k7': (
+    'Text, CupertinoColors.systemGrey',
+    (c) => _cupertinoText(c, CupertinoColors.systemGrey),
+  ),
+  'k8': (
+    'Text, CupertinoColors.systemIndigo',
+    (c) => _cupertinoText(c, CupertinoColors.systemIndigo),
+  ),
+  'k9': (
+    'Text, CupertinoColors.systemRed',
+    (c) => _cupertinoText(c, CupertinoColors.systemRed),
+  ),
+  // Cupertino controls, under the theme Material derives.
+  'c1': (
+    'CupertinoButton',
+    (_) => const CupertinoButton(onPressed: _noop, child: Text('Save')),
+  ),
+  'c2': (
+    'CupertinoButton.filled',
+    (_) => const CupertinoButton.filled(onPressed: _noop, child: Text('Save')),
+  ),
+  'c3s': (
+    'CupertinoButton, default CupertinoThemeData',
+    (_) => const CupertinoButton(onPressed: _noop, child: Text('Save')),
+  ),
+  'c4s': (
+    'CupertinoButton.filled, default CupertinoThemeData',
+    (_) => const CupertinoButton.filled(onPressed: _noop, child: Text('Save')),
+  ),
+  'c5': (
+    'CupertinoTextField, placeholder, empty',
+    (_) => const CupertinoTextField(placeholder: 'name@example.com'),
+  ),
+  'c7': (
+    'CupertinoSwitch, off',
+    (_) => CupertinoSwitch(value: false, onChanged: (_) {}),
+  ),
+  'c8': (
+    'CupertinoSwitch, on',
+    (_) => CupertinoSwitch(value: true, onChanged: (_) {}),
+  ),
+  'c9': (
+    'CupertinoCheckbox, not checked and checked',
+    (_) => Row(
+      children: [
+        CupertinoCheckbox(value: false, onChanged: (_) {}),
+        CupertinoCheckbox(value: true, onChanged: (_) {}),
+      ],
+    ),
+  ),
+  'c11': (
+    'CupertinoSegmentedControl, first selected',
+    (_) => CupertinoSegmentedControl<int>(
+      groupValue: 1,
+      onValueChanged: (_) {},
+      children: const {1: Text('Day'), 2: Text('Week')},
+    ),
+  ),
+  'c12': (
+    'CupertinoListTile, title, subtitle, additionalInfo',
+    (_) => const CupertinoListTile(
+      title: Text('Wi-Fi'),
+      subtitle: Text('Home network'),
+      additionalInfo: Text('On'),
+    ),
+  ),
+  'c13': (
+    'CupertinoListSection.insetGrouped, header and a tile',
+    (_) => CupertinoListSection.insetGrouped(
+      header: const Text('Network'),
+      children: const [CupertinoListTile(title: Text('Wi-Fi'))],
+    ),
+  ),
+  'c17': (
+    'CupertinoSearchTextField, default placeholder',
+    (_) => const CupertinoSearchTextField(),
+  ),
+  // The platform's system colours, as the engine read them.
+  'sc': (
+    'SystemColor values, light and dark palettes',
+    (_) => const SystemColors(),
+  ),
+  // Candidates for the examples.
+  'e1': (
+    'CupertinoTextField, placeholder and edge in an author colour with a '
+        'high-contrast variant (CupertinoDynamicColor.withBrightnessAndContrast)',
+    (_) => _authorField(authorGrey),
+  ),
+  'e2': (
+    'CupertinoTextField, placeholder and edge in an author colour with no '
+        'high-contrast variant (CupertinoDynamicColor.withBrightness)',
+    (_) => _authorField(authorGreyNoContrast),
+  ),
+};
+
+/// Lists `SystemColor.platformProvidesSystemColors` and the values of the
+/// system colours `ThemeData(useSystemColors: true)` reads, in each palette.
+class SystemColors extends StatelessWidget {
+  const SystemColors({super.key});
+
+  static String _hex(Color? c) => c == null
+      ? 'null'
+      : '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
+  static String _palette(String name, SystemColorPalette p) =>
+      'SC $name canvas=${_hex(p.canvas.value)} '
+      'canvasText=${_hex(p.canvasText.value)} '
+      'buttonFace=${_hex(p.buttonFace.value)} '
+      'buttonText=${_hex(p.buttonText.value)} '
+      'buttonBorder=${_hex(p.buttonBorder.value)} '
+      'accent=${_hex(p.accentColor.value)} '
+      'accentText=${_hex(p.accentColorText.value)} '
+      'field=${_hex(p.field.value)} fieldText=${_hex(p.fieldText.value)} '
+      'highlight=${_hex(p.highlight.value)} '
+      'grayText=${_hex(p.grayText.value)} linkText=${_hex(p.linkText.value)}';
+
+  @override
+  Widget build(BuildContext context) {
+    MediaQuery.of(context);
+    if (!SystemColor.platformProvidesSystemColors) {
+      return const Text('SC provides=false');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('SC provides=true'),
+        Text(
+          _palette('light', SystemColor.light),
+          style: const TextStyle(fontSize: 8),
+        ),
+        Text(
+          _palette('dark', SystemColor.dark),
+          style: const TextStyle(fontSize: 8),
+        ),
+      ],
+    );
+  }
+}

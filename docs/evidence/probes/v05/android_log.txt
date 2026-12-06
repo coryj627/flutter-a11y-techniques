@@ -1,0 +1,2060 @@
+== before: font_scale=1.0; Physical density: 420 ; Physical size: 1080x2424 ; Night mode: no; transition_animation_scale=1.0 window_animation_scale=1.0 animator_duration_scale=null
+== device: Android 17, sdk_gphone16k_arm64
+   font_scale set 1.0: 1.0
+   font_scale set 1.0: 1.0
+== android scale 1.0 w1 at 19:12:17
+V05P w1 ---- 2026-12-03T19:12:13.814709
+V05P w1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w1 screen 411.43x923.43 dpr=2.63
+V05P w1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w1"
+V05P w1 w1 fixture 357.43x20.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w1 ---- 2026-12-03T19:12:13.816916
+V05P w1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w1 screen 411.43x923.43 dpr=2.63
+V05P w1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w1"
+V05P w1 w1 fixture 357.43x20.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w2 at 19:12:21
+V05P w2 ---- 2026-12-03T19:12:17.998501
+V05P w2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w2 screen 411.43x923.43 dpr=2.63
+V05P w2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w2"
+V05P w2 w2 fixture 357.43x20.00
+V05P w2 w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w2 ---- 2026-12-03T19:12:18.001076
+V05P w2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w2 screen 411.43x923.43 dpr=2.63
+V05P w2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w2"
+V05P w2 w2 fixture 357.43x20.00
+V05P w2 w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w3 at 19:12:25
+V05P w3 ---- 2026-12-03T19:12:22.150677
+V05P w3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w3 screen 411.43x923.43 dpr=2.63
+V05P w3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w3"
+V05P w3 w3 fixture 357.43x20.00
+V05P w3 w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w3 ---- 2026-12-03T19:12:22.153102
+V05P w3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w3 screen 411.43x923.43 dpr=2.63
+V05P w3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w3"
+V05P w3 w3 fixture 357.43x20.00
+V05P w3 w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w4 at 19:12:30
+V05P w4 ---- 2026-12-03T19:12:26.445642
+V05P w4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w4 screen 411.43x923.43 dpr=2.63
+V05P w4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w4"
+V05P w4 w4 fixture 357.43x20.00
+V05P w4 w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=118.71x20.00 needs=20.00 lines=1 exceeded=false cut=false right=145.71 transform=1.00 seen=14.00 top=151.10 "Left at number 12."
+V05P w4 ---- 2026-12-03T19:12:26.449248
+V05P w4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w4 screen 411.43x923.43 dpr=2.63
+V05P w4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w4"
+V05P w4 w4 fixture 357.43x20.00
+V05P w4 w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=118.71x20.00 needs=20.00 lines=1 exceeded=false cut=false right=145.71 transform=1.00 seen=14.00 top=151.10 "Left at number 12."
+== android scale 1.0 w5 at 19:12:34
+V05P w5 ---- 2026-12-03T19:12:30.650612
+V05P w5 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w5 screen 411.43x923.43 dpr=2.63
+V05P w5 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w5"
+V05P w5 w5 fixture 357.43x20.00
+V05P w5 w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w5 ---- 2026-12-03T19:12:30.653395
+V05P w5 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w5 screen 411.43x923.43 dpr=2.63
+V05P w5 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w5"
+V05P w5 w5 fixture 357.43x20.00
+V05P w5 w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w6 at 19:12:38
+V05P w6 ---- 2026-12-03T19:12:34.835474
+V05P w6 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w6 screen 411.43x923.43 dpr=2.63
+V05P w6 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w6"
+V05P w6 w6 fixture 357.43x20.00
+V05P w6 w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w6 ---- 2026-12-03T19:12:34.837446
+V05P w6 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w6 screen 411.43x923.43 dpr=2.63
+V05P w6 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w6"
+V05P w6 w6 fixture 357.43x20.00
+V05P w6 w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w7 at 19:12:42
+V05P w7 ---- 2026-12-03T19:12:38.956744
+V05P w7 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w7 screen 411.43x923.43 dpr=2.63
+V05P w7 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w7"
+V05P w7 w7 fixture 357.43x20.00
+V05P w7 w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w7 ---- 2026-12-03T19:12:38.959114
+V05P w7 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w7 screen 411.43x923.43 dpr=2.63
+V05P w7 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w7"
+V05P w7 w7 fixture 357.43x20.00
+V05P w7 w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w8 at 19:12:46
+V05P w8 ---- 2026-12-03T19:12:43.044193
+V05P w8 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w8 screen 411.43x923.43 dpr=2.63
+V05P w8 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w8"
+V05P w8 w8 fixture 357.43x31.00
+V05P w8 w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=357.43x31.00 needs=31.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Total: £24.00"
+V05P w8 ---- 2026-12-03T19:12:43.046233
+V05P w8 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w8 screen 411.43x923.43 dpr=2.63
+V05P w8 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w8"
+V05P w8 w8 fixture 357.43x31.00
+V05P w8 w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=357.43x31.00 needs=31.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Total: £24.00"
+== android scale 1.0 w9 at 19:12:50
+V05P w9 ---- 2026-12-03T19:12:47.164704
+V05P w9 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w9 screen 411.43x923.43 dpr=2.63
+V05P w9 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w9"
+V05P w9 w9 fixture 357.43x20.00
+V05P w9 w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w9 ---- 2026-12-03T19:12:47.167573
+V05P w9 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w9 screen 411.43x923.43 dpr=2.63
+V05P w9 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=92.04x28.00 needs=28.00 lines=1 exceeded=false cut=false right=108.04 transform=1.00 seen=22.00 top=68.10 "Probe w9"
+V05P w9 w9 fixture 357.43x20.00
+V05P w9 w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w10 at 19:12:54
+V05P w10 ---- 2026-12-03T19:12:51.262737
+V05P w10 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w10 screen 411.43x923.43 dpr=2.63
+V05P w10 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w10"
+V05P w10 w10 fixture 357.43x24.00
+V05P w10 w10 icon 0 where=w10 size=24.00x24.00
+V05P w10 ---- 2026-12-03T19:12:51.266167
+V05P w10 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w10 screen 411.43x923.43 dpr=2.63
+V05P w10 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w10"
+V05P w10 w10 fixture 357.43x24.00
+V05P w10 w10 icon 0 where=w10 size=24.00x24.00
+== android scale 1.0 w11 at 19:12:59
+V05P w11 ---- 2026-12-03T19:12:55.399595
+V05P w11 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w11 screen 411.43x923.43 dpr=2.63
+V05P w11 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w11"
+V05P w11 w11 fixture 357.43x24.00
+V05P w11 w11 icon 0 where=w11 size=24.00x24.00
+V05P w11 ---- 2026-12-03T19:12:55.402168
+V05P w11 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w11 screen 411.43x923.43 dpr=2.63
+V05P w11 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w11"
+V05P w11 w11 fixture 357.43x24.00
+V05P w11 w11 icon 0 where=w11 size=24.00x24.00
+== android scale 1.0 w12 at 19:13:03
+V05P w12 ---- 2026-12-03T19:12:59.708566
+V05P w12 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w12 screen 411.43x923.43 dpr=2.63
+V05P w12 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w12"
+V05P w12 w12 fixture 357.43x20.00
+V05P w12 w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=48.89x20.00 needs=20.00 lines=1 exceeded=false cut=false right=75.89 transform=1.00 seen=14.00 top=151.10 "Status: "
+V05P w12 w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=168.97x20.00 needs=20.00 lines=1 exceeded=false cut=false right=244.86 transform=1.00 seen=14.00 top=151.10 "Delivered to the neighbour"
+V05P w12 ---- 2026-12-03T19:12:59.712050
+V05P w12 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w12 screen 411.43x923.43 dpr=2.63
+V05P w12 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w12"
+V05P w12 w12 fixture 357.43x20.00
+V05P w12 w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=48.89x20.00 needs=20.00 lines=1 exceeded=false cut=false right=75.89 transform=1.00 seen=14.00 top=151.10 "Status: "
+V05P w12 w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=168.97x20.00 needs=20.00 lines=1 exceeded=false cut=false right=244.86 transform=1.00 seen=14.00 top=151.10 "Delivered to the neighbour"
+== android scale 1.0 w13 at 19:13:07
+V05P w13 ---- 2026-12-03T19:13:03.922241
+V05P w13 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w13 screen 411.43x923.43 dpr=2.63
+V05P w13 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w13"
+V05P w13 w13 fixture 357.43x20.00
+V05P w13 w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w13 ---- 2026-12-03T19:13:03.925292
+V05P w13 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w13 screen 411.43x923.43 dpr=2.63
+V05P w13 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w13"
+V05P w13 w13 fixture 357.43x20.00
+V05P w13 w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.0 w14 at 19:13:11
+V05P w14 ---- 2026-12-03T19:13:08.027601
+V05P w14 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w14 screen 411.43x923.43 dpr=2.63
+V05P w14 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w14"
+V05P w14 w14 fixture 357.43x48.00
+V05P w14 w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=242.25x20.00 needs=20.00 lines=1 exceeded=false cut=false right=269.25 transform=1.00 seen=14.00 top=165.10 "Left with the neighbour at num"
+V05P w14 ---- 2026-12-03T19:13:08.030423
+V05P w14 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P w14 screen 411.43x923.43 dpr=2.63
+V05P w14 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=104.40x28.00 needs=28.00 lines=1 exceeded=false cut=false right=120.40 transform=1.00 seen=22.00 top=68.10 "Probe w14"
+V05P w14 w14 fixture 357.43x48.00
+V05P w14 w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=242.25x20.00 needs=20.00 lines=1 exceeded=false cut=false right=269.25 transform=1.00 seen=14.00 top=165.10 "Left with the neighbour at num"
+== android scale 1.0 m1 at 19:13:15
+V05P m1 ---- 2026-12-03T19:13:12.155319
+V05P m1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m1 screen 411.43x923.43 dpr=2.63
+V05P m1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m1"
+V05P m1 m1 fixture 357.43x72.00
+V05P m1 m1 icon 0 where=m1 size=24.00x24.00
+V05P m1 m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=277.43x24.00 needs=24.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=16.00 top=164.96 "Parcel delivered"
+V05P m1 m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=277.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=14.00 top=188.96 "Left with the neighbour at num"
+V05P m1 ---- 2026-12-03T19:13:12.158607
+V05P m1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m1 screen 411.43x923.43 dpr=2.63
+V05P m1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m1"
+V05P m1 m1 fixture 357.43x72.00
+V05P m1 m1 icon 0 where=m1 size=24.00x24.00
+V05P m1 m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=277.43x24.00 needs=24.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=16.00 top=164.96 "Parcel delivered"
+V05P m1 m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=277.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=14.00 top=188.96 "Left with the neighbour at num"
+== android scale 1.0 m2 at 19:13:19
+V05P m2 ---- 2026-12-03T19:13:16.263984
+V05P m2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m2 screen 411.43x923.43 dpr=2.63
+V05P m2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m2"
+V05P m2 m2 fixture 357.43x48.00
+V05P m2 m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=165.10 "Track parcel"
+V05P m2 m2 box button 126.19x48.00
+V05P m2 ---- 2026-12-03T19:13:16.266442
+V05P m2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m2 screen 411.43x923.43 dpr=2.63
+V05P m2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m2"
+V05P m2 m2 fixture 357.43x48.00
+V05P m2 m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=165.10 "Track parcel"
+V05P m2 m2 box button 126.19x48.00
+== android scale 1.0 m3 at 19:13:24
+V05P m3 ---- 2026-12-03T19:13:20.397619
+V05P m3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m3 screen 411.43x923.43 dpr=2.63
+V05P m3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m3"
+V05P m3 m3 fixture 357.43x36.00
+V05P m3 m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=159.10 "Track parcel"
+V05P m3 m3 box button 126.19x36.00
+V05P m3 ---- 2026-12-03T19:13:20.400124
+V05P m3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m3 screen 411.43x923.43 dpr=2.63
+V05P m3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m3"
+V05P m3 m3 fixture 357.43x36.00
+V05P m3 m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=159.10 "Track parcel"
+V05P m3 m3 box button 126.19x36.00
+== android scale 1.0 m4 at 19:13:28
+V05P m4 ---- 2026-12-03T19:13:24.522607
+V05P m4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m4 screen 411.43x923.43 dpr=2.63
+V05P m4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m4"
+V05P m4 m4 fixture 357.43x48.00
+V05P m4 m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=146.09 transform=1.00 seen=14.00 top=165.10 "Track parcel"
+V05P m4 m4 box button 160.00x48.00
+V05P m4 ---- 2026-12-03T19:13:24.525464
+V05P m4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m4 screen 411.43x923.43 dpr=2.63
+V05P m4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m4"
+V05P m4 m4 fixture 357.43x48.00
+V05P m4 m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=146.09 transform=1.00 seen=14.00 top=165.10 "Track parcel"
+V05P m4 m4 box button 160.00x48.00
+== android scale 1.0 m5 at 19:13:32
+V05P m5 ---- 2026-12-03T19:13:28.664649
+V05P m5 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m5 screen 411.43x923.43 dpr=2.63
+V05P m5 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m5"
+V05P m5 m5 fixture 357.43x48.00
+V05P m5 m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=97.95x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.95 transform=1.00 seen=14.00 top=165.10 "Delivered today"
+V05P m5 m5 box chip 131.95x48.00
+V05P m5 ---- 2026-12-03T19:13:28.667775
+V05P m5 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m5 screen 411.43x923.43 dpr=2.63
+V05P m5 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m5"
+V05P m5 m5 fixture 357.43x48.00
+V05P m5 m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=97.95x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.95 transform=1.00 seen=14.00 top=165.10 "Delivered today"
+V05P m5 m5 box chip 131.95x48.00
+== android scale 1.0 m6 at 19:13:36
+V05P m6 ---- 2026-12-03T19:13:32.848206
+V05P m6 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m6 screen 411.43x923.43 dpr=2.63
+V05P m6 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m6"
+V05P m6 m6 fixture 357.43x76.00
+V05P m6 m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=71.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=114.62 transform=1.00 seen=16.00 top=171.10 "Postcode"
+V05P m6 m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=214.51x16.00 needs=16.00 lines=1 exceeded=false cut=false right=257.51 transform=1.00 seen=12.00 top=211.10 "Left with the neighbour at num"
+V05P m6 ---- 2026-12-03T19:13:32.851037
+V05P m6 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m6 screen 411.43x923.43 dpr=2.63
+V05P m6 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m6"
+V05P m6 m6 fixture 357.43x76.00
+V05P m6 m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=71.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=114.62 transform=1.00 seen=16.00 top=171.10 "Postcode"
+V05P m6 m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=214.51x16.00 needs=16.00 lines=1 exceeded=false cut=false right=257.51 transform=1.00 seen=12.00 top=211.10 "Left with the neighbour at num"
+== android scale 1.0 m7 at 19:13:40
+V05P m7 ---- 2026-12-03T19:13:37.064927
+V05P m7 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m7 screen 411.43x923.43 dpr=2.63
+V05P m7 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m7"
+V05P m7 m7 fixture 357.43x80.00
+V05P m7 m7 icon 0 where=m7 size=24.00x24.00
+V05P m7 m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=43.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=138.17 transform=1.00 seen=12.00 top=201.10 "Parcels"
+V05P m7 m7 icon 2 where=m7 size=24.00x24.00
+V05P m7 m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=48.14x16.00 needs=16.00 lines=1 exceeded=false cut=false right=319.14 transform=1.00 seen=12.00 top=201.10 "Account"
+V05P m7 m7 box bar 357.43x80.00
+V05P m7 ---- 2026-12-03T19:13:37.067889
+V05P m7 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m7 screen 411.43x923.43 dpr=2.63
+V05P m7 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m7"
+V05P m7 m7 fixture 357.43x80.00
+V05P m7 m7 icon 0 where=m7 size=24.00x24.00
+V05P m7 m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=43.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=138.17 transform=1.00 seen=12.00 top=201.10 "Parcels"
+V05P m7 m7 icon 2 where=m7 size=24.00x24.00
+V05P m7 m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=48.14x16.00 needs=16.00 lines=1 exceeded=false cut=false right=319.14 transform=1.00 seen=12.00 top=201.10 "Account"
+V05P m7 m7 box bar 357.43x80.00
+== android scale 1.0 m8 at 19:13:44
+V05P m8 ---- 2026-12-03T19:13:41.251914
+V05P m8 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m8 screen 411.43x923.43 dpr=2.63
+V05P m8 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m8"
+V05P m8 m8 fixture 357.43x58.00
+V05P m8 m8 icon 0 where=m8 size=24.00x24.00
+V05P m8 m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=182.10 "Parcels"
+V05P m8 m8 icon 2 where=m8 size=24.00x24.00
+V05P m8 m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=184.95 "Account"
+V05P m8 m8 box bar 357.43x58.00
+V05P m8 ---- 2026-12-03T19:13:41.254227
+V05P m8 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m8 screen 411.43x923.43 dpr=2.63
+V05P m8 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m8"
+V05P m8 m8 fixture 357.43x58.00
+V05P m8 m8 icon 0 where=m8 size=24.00x24.00
+V05P m8 m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=182.10 "Parcels"
+V05P m8 m8 icon 2 where=m8 size=24.00x24.00
+V05P m8 m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=184.95 "Account"
+V05P m8 m8 box bar 357.43x58.00
+== android scale 1.0 m9 at 19:13:49
+V05P m9 ---- 2026-12-03T19:13:45.397646
+V05P m9 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m9 screen 411.43x923.43 dpr=2.63
+V05P m9 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m9"
+V05P m9 m9 fixture 357.43x54.00
+V05P m9 m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=250.64x20.00 needs=20.00 lines=1 exceeded=false cut=false right=293.64 transform=1.00 seen=14.00 top=169.10 "Left with the neighbour at num"
+V05P m9 m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=50.79x20.00 needs=20.00 lines=1 exceeded=false cut=false right=364.43 transform=1.00 seen=14.00 top=169.10 "Dismiss"
+V05P m9 ---- 2026-12-03T19:13:45.400161
+V05P m9 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m9 screen 411.43x923.43 dpr=2.63
+V05P m9 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=94.80x28.00 needs=28.00 lines=1 exceeded=false cut=false right=110.80 transform=1.00 seen=22.00 top=68.10 "Probe m9"
+V05P m9 m9 fixture 357.43x54.00
+V05P m9 m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=250.64x20.00 needs=20.00 lines=1 exceeded=false cut=false right=293.64 transform=1.00 seen=14.00 top=169.10 "Left with the neighbour at num"
+V05P m9 m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=50.79x20.00 needs=20.00 lines=1 exceeded=false cut=false right=364.43 transform=1.00 seen=14.00 top=169.10 "Dismiss"
+== android scale 1.0 m10 at 19:13:53
+V05P m10 ---- 2026-12-03T19:13:49.525777
+V05P m10 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m10 screen 411.43x923.43 dpr=2.63
+V05P m10 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m10"
+V05P m10 m10 fixture 357.43x48.00
+V05P m10 m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=47.51x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.11 transform=1.00 seen=14.00 top=164.10 "Parcels"
+V05P m10 m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=52.78x20.00 needs=20.00 lines=1 exceeded=false cut=false right=321.46 transform=1.00 seen=14.00 top=164.10 "Account"
+V05P m10 ---- 2026-12-03T19:13:49.529614
+V05P m10 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m10 screen 411.43x923.43 dpr=2.63
+V05P m10 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m10"
+V05P m10 m10 fixture 357.43x48.00
+V05P m10 m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=47.51x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.11 transform=1.00 seen=14.00 top=164.10 "Parcels"
+V05P m10 m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=52.78x20.00 needs=20.00 lines=1 exceeded=false cut=false right=321.46 transform=1.00 seen=14.00 top=164.10 "Account"
+== android scale 1.0 m11 at 19:13:57
+V05P m11 ---- 2026-12-03T19:13:53.671151
+V05P m11 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m11 screen 411.43x923.43 dpr=2.63
+V05P m11 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m11"
+V05P m11 m11 fixture 357.43x48.00
+V05P m11 m11 icon 0 where=m11 size=24.00x24.00
+V05P m11 m11 box button 48.00x48.00
+V05P m11 ---- 2026-12-03T19:13:53.674096
+V05P m11 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m11 screen 411.43x923.43 dpr=2.63
+V05P m11 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m11"
+V05P m11 m11 fixture 357.43x48.00
+V05P m11 m11 icon 0 where=m11 size=24.00x24.00
+V05P m11 m11 box button 48.00x48.00
+== android scale 1.0 m12 at 19:14:01
+V05P m12 ---- 2026-12-03T19:13:57.809739
+V05P m12 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m12 screen 411.43x923.43 dpr=2.63
+V05P m12 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m12"
+V05P m12 m12 fixture 357.43x56.00
+V05P m12 m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=165.10 "Parcels"
+V05P m12 m12 box bar 357.43x56.00
+V05P m12 ---- 2026-12-03T19:13:57.812636
+V05P m12 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m12 screen 411.43x923.43 dpr=2.63
+V05P m12 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m12"
+V05P m12 m12 fixture 357.43x56.00
+V05P m12 m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=165.10 "Parcels"
+V05P m12 m12 box bar 357.43x56.00
+== android scale 1.0 m13 at 19:14:05
+V05P m13 ---- 2026-12-03T19:14:01.935732
+V05P m13 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m13 screen 411.43x923.43 dpr=2.63
+V05P m13 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m13"
+V05P m13 m13 fixture 357.43x52.00
+V05P m13 m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=325.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=368.43 transform=1.00 seen=14.00 top=167.10 "Left with the neighbour at num"
+V05P m13 ---- 2026-12-03T19:14:01.937680
+V05P m13 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P m13 screen 411.43x923.43 dpr=2.63
+V05P m13 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=107.16x28.00 needs=28.00 lines=1 exceeded=false cut=false right=123.16 transform=1.00 seen=22.00 top=68.10 "Probe m13"
+V05P m13 m13 fixture 357.43x52.00
+V05P m13 m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=325.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=368.43 transform=1.00 seen=14.00 top=167.10 "Left with the neighbour at num"
+== android scale 1.0 c1 at 19:14:09
+V05P c1 ---- 2026-12-03T19:14:06.111046
+V05P c1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c1 screen 411.43x923.43 dpr=2.63
+V05P c1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c1"
+V05P c1 c1 fixture 357.43x48.00
+V05P c1 c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=156.60 "Parcel delivered"
+V05P c1 c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=179.60 "Left with the neighbour at num"
+V05P c1 ---- 2026-12-03T19:14:06.114267
+V05P c1 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c1 screen 411.43x923.43 dpr=2.63
+V05P c1 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c1"
+V05P c1 c1 fixture 357.43x48.00
+V05P c1 c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=156.60 "Parcel delivered"
+V05P c1 c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=179.60 "Left with the neighbour at num"
+== android scale 1.0 c2 at 19:14:13
+V05P c2 ---- 2026-12-03T19:14:10.205737
+V05P c2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c2 screen 411.43x923.43 dpr=2.63
+V05P c2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c2"
+V05P c2 c2 fixture 357.43x48.00
+V05P c2 c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=156.60 "Parcel delivered"
+V05P c2 c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=179.60 "Left with the neighbour at num"
+V05P c2 ---- 2026-12-03T19:14:10.209773
+V05P c2 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c2 screen 411.43x923.43 dpr=2.63
+V05P c2 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c2"
+V05P c2 c2 fixture 357.43x48.00
+V05P c2 c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=156.60 "Parcel delivered"
+V05P c2 c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=179.60 "Left with the neighbour at num"
+== android scale 1.0 c3 at 19:14:17
+V05P c3 ---- 2026-12-03T19:14:14.328444
+V05P c3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c3 screen 411.43x923.43 dpr=2.63
+V05P c3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c3"
+V05P c3 c3 fixture 357.43x52.00
+V05P c3 c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=87.45x20.00 needs=20.00 lines=1 exceeded=false cut=false right=134.45 transform=1.00 seen=17.00 top=167.10 "Track parcel"
+V05P c3 c3 box button 127.45x52.00
+V05P c3 ---- 2026-12-03T19:14:14.330352
+V05P c3 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c3 screen 411.43x923.43 dpr=2.63
+V05P c3 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c3"
+V05P c3 c3 fixture 357.43x52.00
+V05P c3 c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=87.45x20.00 needs=20.00 lines=1 exceeded=false cut=false right=134.45 transform=1.00 seen=17.00 top=167.10 "Track parcel"
+V05P c3 c3 box button 127.45x52.00
+== android scale 1.0 c4 at 19:14:22
+V05P c4 ---- 2026-12-03T19:14:18.484221
+V05P c4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c4 screen 411.43x923.43 dpr=2.63
+V05P c4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c4"
+V05P c4 c4 fixture 357.43x44.00
+V05P c4 c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=163.10 "Parcels"
+V05P c4 c4 box bar 357.43x44.00
+V05P c4 ---- 2026-12-03T19:14:18.487401
+V05P c4 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c4 screen 411.43x923.43 dpr=2.63
+V05P c4 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c4"
+V05P c4 c4 fixture 357.43x44.00
+V05P c4 c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=163.10 "Parcels"
+V05P c4 c4 box bar 357.43x44.00
+== android scale 1.0 c5 at 19:14:26
+V05P c5 ---- 2026-12-03T19:14:22.633593
+V05P c5 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c5 screen 411.43x923.43 dpr=2.63
+V05P c5 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c5"
+V05P c5 c5 fixture 357.43x50.00
+V05P c5 c5 icon 0 where=c5 size=25.49x30.00
+V05P c5 c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=31.75x12.00 needs=12.00 lines=1 exceeded=false cut=false right=132.23 transform=1.00 seen=10.00 top=185.10 "Parcels"
+V05P c5 c5 icon 2 where=c5 size=21.91x30.00
+V05P c5 c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=35.52x12.00 needs=12.00 lines=1 exceeded=false cut=false right=312.83 transform=1.00 seen=10.00 top=185.10 "Account"
+V05P c5 c5 box bar 357.43x50.00
+V05P c5 ---- 2026-12-03T19:14:22.635803
+V05P c5 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c5 screen 411.43x923.43 dpr=2.63
+V05P c5 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c5"
+V05P c5 c5 fixture 357.43x50.00
+V05P c5 c5 icon 0 where=c5 size=25.49x30.00
+V05P c5 c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=31.75x12.00 needs=12.00 lines=1 exceeded=false cut=false right=132.23 transform=1.00 seen=10.00 top=185.10 "Parcels"
+V05P c5 c5 icon 2 where=c5 size=21.91x30.00
+V05P c5 c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=35.52x12.00 needs=12.00 lines=1 exceeded=false cut=false right=312.83 transform=1.00 seen=10.00 top=185.10 "Account"
+V05P c5 c5 box bar 357.43x50.00
+== android scale 1.0 c6 at 19:14:30
+V05P c6 ---- 2026-12-03T19:14:26.811197
+V05P c6 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c6 screen 411.43x923.43 dpr=2.63
+V05P c6 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c6"
+V05P c6 c6 fixture 357.43x34.00
+V05P c6 c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=343.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=17.00 top=158.10 "Postcode"
+V05P c6 ---- 2026-12-03T19:14:26.814071
+V05P c6 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c6 screen 411.43x923.43 dpr=2.63
+V05P c6 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c6"
+V05P c6 c6 fixture 357.43x34.00
+V05P c6 c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=343.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=17.00 top=158.10 "Postcode"
+== android scale 1.0 c7 at 19:14:34
+V05P c7 ---- 2026-12-03T19:14:30.937218
+V05P c7 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c7 screen 411.43x923.43 dpr=2.63
+V05P c7 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c7"
+V05P c7 c7 fixture 357.43x32.00
+V05P c7 c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=157.60 "Parcels"
+V05P c7 c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=157.60 "Parcels"
+V05P c7 c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.11x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.88 transform=1.00 seen=13.00 top=157.60 "Account"
+V05P c7 c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.23x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.93 transform=1.00 seen=13.00 top=157.60 "Account"
+V05P c7 ---- 2026-12-03T19:14:30.938899
+V05P c7 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c7 screen 411.43x923.43 dpr=2.63
+V05P c7 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c7"
+V05P c7 c7 fixture 357.43x32.00
+V05P c7 c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=157.60 "Parcels"
+V05P c7 c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=157.60 "Parcels"
+V05P c7 c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.11x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.88 transform=1.00 seen=13.00 top=157.60 "Account"
+V05P c7 c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.23x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.93 transform=1.00 seen=13.00 top=157.60 "Account"
+== android scale 1.0 c8 at 19:14:38
+V05P c8 ---- 2026-12-03T19:14:35.090862
+V05P c8 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c8 screen 411.43x923.43 dpr=2.63
+V05P c8 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c8"
+V05P c8 c8 fixture 357.43x99.00
+V05P c8 c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=69.47x23.00 needs=23.00 lines=1 exceeded=false cut=false right=116.47 transform=1.00 seen=20.00 top=167.10 "Delivery"
+V05P c8 c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=180.40 transform=1.00 seen=17.00 top=208.10 "Parcel delivered"
+V05P c8 ---- 2026-12-03T19:14:35.093296
+V05P c8 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c8 screen 411.43x923.43 dpr=2.63
+V05P c8 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c8"
+V05P c8 c8 fixture 357.43x99.00
+V05P c8 c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=69.47x23.00 needs=23.00 lines=1 exceeded=false cut=false right=116.47 transform=1.00 seen=20.00 top=167.10 "Delivery"
+V05P c8 c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=180.40 transform=1.00 seen=17.00 top=208.10 "Parcel delivered"
+== android scale 1.0 c9 at 19:14:42
+V05P c9 ---- 2026-12-03T19:14:39.232688
+V05P c9 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c9 screen 411.43x923.43 dpr=2.63
+V05P c9 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c9"
+V05P c9 c9 fixture 357.43x20.00
+V05P c9 c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=17.00 top=151.10 "Left with the neighbour at num"
+V05P c9 ---- 2026-12-03T19:14:39.235470
+V05P c9 scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P c9 screen 411.43x923.43 dpr=2.63
+V05P c9 para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=87.02x28.00 needs=28.00 lines=1 exceeded=false cut=false right=103.02 transform=1.00 seen=22.00 top=68.10 "Probe c9"
+V05P c9 c9 fixture 357.43x20.00
+V05P c9 c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=17.00 top=151.10 "Left with the neighbour at num"
+   font_scale set 1.5: 1.5
+== android scale 1.5 w1 at 19:14:47
+V05P w1 ---- 2026-12-03T19:14:43.412971
+V05P w1 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w1 screen 411.43x923.43 dpr=2.63
+V05P w1 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w1"
+V05P w1 w1 fixture 357.43x62.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=22.00 ratio=1.57 box=357.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+V05P w1 ---- 2026-12-03T19:14:43.416596
+V05P w1 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w1 screen 411.43x923.43 dpr=2.63
+V05P w1 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w1"
+V05P w1 w1 fixture 357.43x62.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=22.00 ratio=1.57 box=357.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w2 at 19:14:51
+V05P w2 ---- 2026-12-03T19:14:47.521428
+V05P w2 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w2 screen 411.43x923.43 dpr=2.63
+V05P w2 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w2"
+V05P w2 w2 fixture 357.43x31.00
+V05P w2 w2 para 0 where=w2 font=14.00 drawn=22.00 ratio=1.57 box=357.43x31.00 needs=62.00 lines=2 exceeded=true cut=true right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+V05P w2 ---- 2026-12-03T19:14:47.523963
+V05P w2 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w2 screen 411.43x923.43 dpr=2.63
+V05P w2 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w2"
+V05P w2 w2 fixture 357.43x31.00
+V05P w2 w2 para 0 where=w2 font=14.00 drawn=22.00 ratio=1.57 box=357.43x31.00 needs=62.00 lines=2 exceeded=true cut=true right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w3 at 19:14:55
+V05P w3 ---- 2026-12-03T19:14:51.632577
+V05P w3 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w3 screen 411.43x923.43 dpr=2.63
+V05P w3 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w3"
+V05P w3 w3 fixture 357.43x20.00
+V05P w3 w3 para 0 where=w3 font=14.00 drawn=22.00 ratio=1.57 box=357.43x20.00 needs=62.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+V05P w3 ---- 2026-12-03T19:14:51.634562
+V05P w3 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w3 screen 411.43x923.43 dpr=2.63
+V05P w3 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w3"
+V05P w3 w3 fixture 357.43x20.00
+V05P w3 w3 para 0 where=w3 font=14.00 drawn=22.00 ratio=1.57 box=357.43x20.00 needs=62.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w4 at 19:14:59
+V05P w4 ---- 2026-12-03T19:14:55.801800
+V05P w4 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w4 screen 411.43x923.43 dpr=2.63
+V05P w4 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w4"
+V05P w4 w4 fixture 357.43x20.00
+V05P w4 w4 para 0 where=w4 font=14.00 drawn=22.00 ratio=1.57 box=183.97x31.00 needs=31.00 lines=1 exceeded=false cut=false right=145.69 transform=0.65 seen=14.19 top=151.10 "Left at number 12."
+V05P w4 ---- 2026-12-03T19:14:55.803843
+V05P w4 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w4 screen 411.43x923.43 dpr=2.63
+V05P w4 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w4"
+V05P w4 w4 fixture 357.43x20.00
+V05P w4 w4 para 0 where=w4 font=14.00 drawn=22.00 ratio=1.57 box=183.97x31.00 needs=31.00 lines=1 exceeded=false cut=false right=145.69 transform=0.65 seen=14.19 top=151.10 "Left at number 12."
+== android scale 1.5 w5 at 19:15:03
+V05P w5 ---- 2026-12-03T19:14:59.936832
+V05P w5 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w5 screen 411.43x923.43 dpr=2.63
+V05P w5 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w5"
+V05P w5 w5 fixture 357.43x26.00
+V05P w5 w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=357.43x26.00 needs=26.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=18.20 top=151.10 "Left with the neighbour at num"
+V05P w5 ---- 2026-12-03T19:14:59.938828
+V05P w5 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w5 screen 411.43x923.43 dpr=2.63
+V05P w5 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w5"
+V05P w5 w5 fixture 357.43x26.00
+V05P w5 w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=357.43x26.00 needs=26.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=18.20 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w6 at 19:15:07
+V05P w6 ---- 2026-12-03T19:15:04.051455
+V05P w6 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w6 screen 411.43x923.43 dpr=2.63
+V05P w6 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w6"
+V05P w6 w6 fixture 357.43x20.00
+V05P w6 w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w6 ---- 2026-12-03T19:15:04.054150
+V05P w6 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w6 screen 411.43x923.43 dpr=2.63
+V05P w6 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w6"
+V05P w6 w6 fixture 357.43x20.00
+V05P w6 w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w7 at 19:15:11
+V05P w7 ---- 2026-12-03T19:15:08.175810
+V05P w7 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w7 screen 411.43x923.43 dpr=2.63
+V05P w7 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w7"
+V05P w7 w7 fixture 357.43x20.00
+V05P w7 w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w7 ---- 2026-12-03T19:15:08.178909
+V05P w7 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w7 screen 411.43x923.43 dpr=2.63
+V05P w7 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w7"
+V05P w7 w7 fixture 357.43x20.00
+V05P w7 w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w8 at 19:15:15
+V05P w8 ---- 2026-12-03T19:15:12.288378
+V05P w8 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w8 screen 411.43x923.43 dpr=2.63
+V05P w8 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w8"
+V05P w8 w8 fixture 357.43x39.00
+V05P w8 w8 para 0 where=w8 font=14.00 drawn=22.00 ratio=1.57 box=357.43x39.00 needs=39.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=22.00 top=151.10 "Total: £24.00"
+V05P w8 ---- 2026-12-03T19:15:12.290545
+V05P w8 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w8 screen 411.43x923.43 dpr=2.63
+V05P w8 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w8"
+V05P w8 w8 fixture 357.43x39.00
+V05P w8 w8 para 0 where=w8 font=14.00 drawn=22.00 ratio=1.57 box=357.43x39.00 needs=39.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=22.00 top=151.10 "Total: £24.00"
+== android scale 1.5 w9 at 19:15:20
+V05P w9 ---- 2026-12-03T19:15:16.421808
+V05P w9 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w9 screen 411.43x923.43 dpr=2.63
+V05P w9 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w9"
+V05P w9 w9 fixture 357.43x62.00
+V05P w9 w9 para 0 where=w9 font=14.00 drawn=22.00 ratio=1.57 box=357.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+V05P w9 ---- 2026-12-03T19:15:16.425127
+V05P w9 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w9 screen 411.43x923.43 dpr=2.63
+V05P w9 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=112.96x34.00 needs=34.00 lines=1 exceeded=false cut=false right=128.96 transform=1.00 seen=27.00 top=65.10 "Probe w9"
+V05P w9 w9 fixture 357.43x62.00
+V05P w9 w9 para 0 where=w9 font=14.00 drawn=22.00 ratio=1.57 box=357.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w10 at 19:15:24
+V05P w10 ---- 2026-12-03T19:15:20.513820
+V05P w10 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w10 screen 411.43x923.43 dpr=2.63
+V05P w10 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w10"
+V05P w10 w10 fixture 357.43x24.00
+V05P w10 w10 icon 0 where=w10 size=24.00x24.00
+V05P w10 ---- 2026-12-03T19:15:20.515911
+V05P w10 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w10 screen 411.43x923.43 dpr=2.63
+V05P w10 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w10"
+V05P w10 w10 fixture 357.43x24.00
+V05P w10 w10 icon 0 where=w10 size=24.00x24.00
+== android scale 1.5 w11 at 19:15:28
+V05P w11 ---- 2026-12-03T19:15:24.618061
+V05P w11 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w11 screen 411.43x923.43 dpr=2.63
+V05P w11 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w11"
+V05P w11 w11 fixture 357.43x28.00
+V05P w11 w11 icon 0 where=w11 size=28.00x28.00
+V05P w11 ---- 2026-12-03T19:15:24.620764
+V05P w11 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w11 screen 411.43x923.43 dpr=2.63
+V05P w11 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w11"
+V05P w11 w11 fixture 357.43x28.00
+V05P w11 w11 icon 0 where=w11 size=28.00x28.00
+== android scale 1.5 w12 at 19:15:32
+V05P w12 ---- 2026-12-03T19:15:28.693649
+V05P w12 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w12 screen 411.43x923.43 dpr=2.63
+V05P w12 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w12"
+V05P w12 w12 fixture 357.43x31.00
+V05P w12 w12 para 0 where=w12 font=14.00 drawn=22.00 ratio=1.57 box=75.69x31.00 needs=31.00 lines=1 exceeded=false cut=false right=102.69 transform=1.00 seen=22.00 top=151.10 "Status: "
+V05P w12 w12 para 1 where=w12 font=14.00 drawn=22.00 ratio=1.57 box=261.81x31.00 needs=31.00 lines=1 exceeded=false cut=false right=364.50 transform=1.00 seen=22.00 top=151.10 "Delivered to the neighbour"
+V05P w12 ---- 2026-12-03T19:15:28.696186
+V05P w12 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w12 screen 411.43x923.43 dpr=2.63
+V05P w12 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w12"
+V05P w12 w12 fixture 357.43x31.00
+V05P w12 w12 para 0 where=w12 font=14.00 drawn=22.00 ratio=1.57 box=75.69x31.00 needs=31.00 lines=1 exceeded=false cut=false right=102.69 transform=1.00 seen=22.00 top=151.10 "Status: "
+V05P w12 w12 para 1 where=w12 font=14.00 drawn=22.00 ratio=1.57 box=261.81x31.00 needs=31.00 lines=1 exceeded=false cut=false right=364.50 transform=1.00 seen=22.00 top=151.10 "Delivered to the neighbour"
+== android scale 1.5 w13 at 19:15:36
+V05P w13 ---- 2026-12-03T19:15:32.819807
+V05P w13 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w13 screen 411.43x923.43 dpr=2.63
+V05P w13 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w13"
+V05P w13 w13 fixture 357.43x20.00
+V05P w13 w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w13 ---- 2026-12-03T19:15:32.822279
+V05P w13 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w13 screen 411.43x923.43 dpr=2.63
+V05P w13 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w13"
+V05P w13 w13 fixture 357.43x20.00
+V05P w13 w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 w14 at 19:15:40
+V05P w14 ---- 2026-12-03T19:15:36.935662
+V05P w14 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w14 screen 411.43x923.43 dpr=2.63
+V05P w14 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w14"
+V05P w14 w14 fixture 357.43x48.00
+V05P w14 w14 para 0 where=w14 font=14.00 drawn=22.00 ratio=1.57 box=357.43x48.00 needs=62.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+V05P w14 ---- 2026-12-03T19:15:36.938921
+V05P w14 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P w14 screen 411.43x923.43 dpr=2.63
+V05P w14 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=128.13x34.00 needs=34.00 lines=1 exceeded=false cut=false right=144.13 transform=1.00 seen=27.00 top=65.10 "Probe w14"
+V05P w14 w14 fixture 357.43x48.00
+V05P w14 w14 para 0 where=w14 font=14.00 drawn=22.00 ratio=1.57 box=357.43x48.00 needs=62.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=22.00 top=151.10 "Left with the neighbour at num"
+== android scale 1.5 m1 at 19:15:44
+V05P m1 ---- 2026-12-03T19:15:41.079352
+V05P m1 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m1 screen 411.43x923.43 dpr=2.63
+V05P m1 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m1"
+V05P m1 m1 fixture 357.43x113.00
+V05P m1 m1 icon 0 where=m1 size=24.00x24.00
+V05P m1 m1 para 1 where=m1 font=16.00 drawn=23.00 ratio=1.44 box=277.43x35.00 needs=35.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=23.00 top=159.10 "Parcel delivered"
+V05P m1 m1 para 2 where=m1 font=14.00 drawn=22.00 ratio=1.57 box=277.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=360.43 transform=1.00 seen=22.00 top=194.10 "Left with the neighbour at num"
+V05P m1 ---- 2026-12-03T19:15:41.081597
+V05P m1 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m1 screen 411.43x923.43 dpr=2.63
+V05P m1 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m1"
+V05P m1 m1 fixture 357.43x113.00
+V05P m1 m1 icon 0 where=m1 size=24.00x24.00
+V05P m1 m1 para 1 where=m1 font=16.00 drawn=23.00 ratio=1.44 box=277.43x35.00 needs=35.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=23.00 top=159.10 "Parcel delivered"
+V05P m1 m1 para 2 where=m1 font=14.00 drawn=22.00 ratio=1.57 box=277.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=360.43 transform=1.00 seen=22.00 top=194.10 "Left with the neighbour at num"
+== android scale 1.5 m2 at 19:15:48
+V05P m2 ---- 2026-12-03T19:15:45.198276
+V05P m2 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m2 screen 411.43x923.43 dpr=2.63
+V05P m2 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m2"
+V05P m2 m2 fixture 357.43x48.00
+V05P m2 m2 para 0 where=m2 font=14.00 drawn=22.00 ratio=1.57 box=122.18x31.00 needs=31.00 lines=1 exceeded=false cut=false right=166.33 transform=1.00 seen=22.00 top=159.60 "Track parcel"
+V05P m2 m2 box button 156.47x48.00
+V05P m2 ---- 2026-12-03T19:15:45.200674
+V05P m2 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m2 screen 411.43x923.43 dpr=2.63
+V05P m2 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m2"
+V05P m2 m2 fixture 357.43x48.00
+V05P m2 m2 para 0 where=m2 font=14.00 drawn=22.00 ratio=1.57 box=122.18x31.00 needs=31.00 lines=1 exceeded=false cut=false right=166.33 transform=1.00 seen=22.00 top=159.60 "Track parcel"
+V05P m2 m2 box button 156.47x48.00
+== android scale 1.5 m3 at 19:15:53
+V05P m3 ---- 2026-12-03T19:15:49.414510
+V05P m3 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m3 screen 411.43x923.43 dpr=2.63
+V05P m3 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m3"
+V05P m3 m3 fixture 357.43x36.00
+V05P m3 m3 para 0 where=m3 font=14.00 drawn=22.00 ratio=1.57 box=122.18x31.00 needs=31.00 lines=1 exceeded=false cut=false right=166.33 transform=1.00 seen=22.00 top=153.60 "Track parcel"
+V05P m3 m3 box button 156.47x36.00
+V05P m3 ---- 2026-12-03T19:15:49.417508
+V05P m3 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m3 screen 411.43x923.43 dpr=2.63
+V05P m3 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m3"
+V05P m3 m3 fixture 357.43x36.00
+V05P m3 m3 para 0 where=m3 font=14.00 drawn=22.00 ratio=1.57 box=122.18x31.00 needs=31.00 lines=1 exceeded=false cut=false right=166.33 transform=1.00 seen=22.00 top=153.60 "Track parcel"
+V05P m3 m3 box button 156.47x36.00
+== android scale 1.5 m4 at 19:15:57
+V05P m4 ---- 2026-12-03T19:15:53.540498
+V05P m4 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m4 screen 411.43x923.43 dpr=2.63
+V05P m4 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m4"
+V05P m4 m4 fixture 357.43x48.00
+V05P m4 m4 para 0 where=m4 font=14.00 drawn=22.00 ratio=1.57 box=122.18x31.00 needs=31.00 lines=1 exceeded=false cut=false right=168.09 transform=1.00 seen=22.00 top=159.60 "Track parcel"
+V05P m4 m4 box button 160.00x48.00
+V05P m4 ---- 2026-12-03T19:15:53.542883
+V05P m4 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m4 screen 411.43x923.43 dpr=2.63
+V05P m4 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m4"
+V05P m4 m4 fixture 357.43x48.00
+V05P m4 m4 para 0 where=m4 font=14.00 drawn=22.00 ratio=1.57 box=122.18x31.00 needs=31.00 lines=1 exceeded=false cut=false right=168.09 transform=1.00 seen=22.00 top=159.60 "Track parcel"
+V05P m4 m4 box button 160.00x48.00
+== android scale 1.5 m5 at 19:16:01
+V05P m5 ---- 2026-12-03T19:15:57.732752
+V05P m5 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m5 screen 411.43x923.43 dpr=2.63
+V05P m5 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m5"
+V05P m5 m5 fixture 357.43x49.00
+V05P m5 m5 para 0 where=m5 font=14.00 drawn=22.00 ratio=1.57 box=153.07x31.00 needs=31.00 lines=1 exceeded=false cut=false right=194.78 transform=1.00 seen=22.00 top=160.10 "Delivered today"
+V05P m5 m5 box chip 182.49x49.00
+V05P m5 ---- 2026-12-03T19:15:57.734954
+V05P m5 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m5 screen 411.43x923.43 dpr=2.63
+V05P m5 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m5"
+V05P m5 m5 fixture 357.43x49.00
+V05P m5 m5 para 0 where=m5 font=14.00 drawn=22.00 ratio=1.57 box=153.07x31.00 needs=31.00 lines=1 exceeded=false cut=false right=194.78 transform=1.00 seen=22.00 top=160.10 "Delivered today"
+V05P m5 m5 box chip 182.49x49.00
+== android scale 1.5 m6 at 19:16:05
+V05P m6 ---- 2026-12-03T19:16:01.881542
+V05P m6 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m6 screen 411.43x923.43 dpr=2.63
+V05P m6 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m6"
+V05P m6 m6 fixture 357.43x95.00
+V05P m6 m6 para 0 where=m6 font=16.00 drawn=23.00 ratio=1.44 box=101.20x23.00 needs=23.00 lines=1 exceeded=false cut=false right=144.20 transform=1.00 seen=23.00 top=173.10 "Postcode"
+V05P m6 m6 para 1 where=m6 font=12.00 drawn=18.00 ratio=1.50 box=314.37x24.00 needs=24.00 lines=1 exceeded=false cut=false right=357.37 transform=1.00 seen=18.00 top=222.10 "Left with the neighbour at num"
+V05P m6 ---- 2026-12-03T19:16:01.884498
+V05P m6 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m6 screen 411.43x923.43 dpr=2.63
+V05P m6 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m6"
+V05P m6 m6 fixture 357.43x95.00
+V05P m6 m6 para 0 where=m6 font=16.00 drawn=23.00 ratio=1.44 box=101.20x23.00 needs=23.00 lines=1 exceeded=false cut=false right=144.20 transform=1.00 seen=23.00 top=173.10 "Postcode"
+V05P m6 m6 para 1 where=m6 font=12.00 drawn=18.00 ratio=1.50 box=314.37x24.00 needs=24.00 lines=1 exceeded=false cut=false right=357.37 transform=1.00 seen=18.00 top=222.10 "Left with the neighbour at num"
+== android scale 1.5 m7 at 19:16:09
+V05P m7 ---- 2026-12-03T19:16:06.062858
+V05P m7 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m7 screen 411.43x923.43 dpr=2.63
+V05P m7 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m7"
+V05P m7 m7 fixture 357.43x80.00
+V05P m7 m7 icon 0 where=m7 size=24.00x24.00
+V05P m7 m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=55.63x21.00 needs=21.00 lines=1 exceeded=false cut=false right=144.17 transform=1.00 seen=15.60 top=198.60 "Parcels"
+V05P m7 m7 icon 2 where=m7 size=24.00x24.00
+V05P m7 m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=61.51x21.00 needs=21.00 lines=1 exceeded=false cut=false right=325.83 transform=1.00 seen=15.60 top=198.60 "Account"
+V05P m7 m7 box bar 357.43x80.00
+V05P m7 ---- 2026-12-03T19:16:06.066274
+V05P m7 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m7 screen 411.43x923.43 dpr=2.63
+V05P m7 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m7"
+V05P m7 m7 fixture 357.43x80.00
+V05P m7 m7 icon 0 where=m7 size=24.00x24.00
+V05P m7 m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=55.63x21.00 needs=21.00 lines=1 exceeded=false cut=false right=144.17 transform=1.00 seen=15.60 top=198.60 "Parcels"
+V05P m7 m7 icon 2 where=m7 size=24.00x24.00
+V05P m7 m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=61.51x21.00 needs=21.00 lines=1 exceeded=false cut=false right=325.83 transform=1.00 seen=15.60 top=198.60 "Account"
+V05P m7 m7 box bar 357.43x80.00
+== android scale 1.5 m8 at 19:16:13
+V05P m8 ---- 2026-12-03T19:16:10.216459
+V05P m8 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m8 screen 411.43x923.43 dpr=2.63
+V05P m8 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m8"
+V05P m8 m8 fixture 357.43x58.00
+V05P m8 m8 icon 0 where=m8 size=24.00x24.00
+V05P m8 m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=182.10 "Parcels"
+V05P m8 m8 icon 2 where=m8 size=24.00x24.00
+V05P m8 m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=184.95 "Account"
+V05P m8 m8 box bar 357.43x58.00
+V05P m8 ---- 2026-12-03T19:16:10.219965
+V05P m8 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m8 screen 411.43x923.43 dpr=2.63
+V05P m8 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m8"
+V05P m8 m8 fixture 357.43x58.00
+V05P m8 m8 icon 0 where=m8 size=24.00x24.00
+V05P m8 m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=182.10 "Parcels"
+V05P m8 m8 icon 2 where=m8 size=24.00x24.00
+V05P m8 m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=184.95 "Account"
+V05P m8 m8 box bar 357.43x58.00
+== android scale 1.5 m9 at 19:16:17
+V05P m9 ---- 2026-12-03T19:16:14.363009
+V05P m9 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m9 screen 411.43x923.43 dpr=2.63
+V05P m9 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m9"
+V05P m9 m9 fixture 357.43x62.00
+V05P m9 m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=229.60x60.00 needs=60.00 lines=2 exceeded=false cut=false right=272.60 transform=1.00 seen=21.00 top=153.10 "Left with the neighbour at num"
+V05P m9 m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=75.83x30.00 needs=30.00 lines=1 exceeded=false cut=false right=366.43 transform=1.00 seen=21.00 top=168.10 "Dismiss"
+V05P m9 ---- 2026-12-03T19:16:14.365274
+V05P m9 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m9 screen 411.43x923.43 dpr=2.63
+V05P m9 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=116.35x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.35 transform=1.00 seen=27.00 top=65.10 "Probe m9"
+V05P m9 m9 fixture 357.43x62.00
+V05P m9 m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=229.60x60.00 needs=60.00 lines=2 exceeded=false cut=false right=272.60 transform=1.00 seen=21.00 top=153.10 "Left with the neighbour at num"
+V05P m9 m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=75.83x30.00 needs=30.00 lines=1 exceeded=false cut=false right=366.43 transform=1.00 seen=21.00 top=168.10 "Dismiss"
+== android scale 1.5 m10 at 19:16:22
+V05P m10 ---- 2026-12-03T19:16:18.483645
+V05P m10 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m10 screen 411.43x923.43 dpr=2.63
+V05P m10 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m10"
+V05P m10 m10 fixture 357.43x48.00
+V05P m10 m10 para 0 where=m10 font=14.00 drawn=22.00 ratio=1.57 box=74.25x31.00 needs=31.00 lines=1 exceeded=false cut=false right=153.48 transform=1.00 seen=22.00 top=158.60 "Parcels"
+V05P m10 m10 para 1 where=m10 font=14.00 drawn=22.00 ratio=1.57 box=82.54x31.00 needs=31.00 lines=1 exceeded=false cut=false right=336.34 transform=1.00 seen=22.00 top=158.60 "Account"
+V05P m10 ---- 2026-12-03T19:16:18.486042
+V05P m10 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m10 screen 411.43x923.43 dpr=2.63
+V05P m10 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m10"
+V05P m10 m10 fixture 357.43x48.00
+V05P m10 m10 para 0 where=m10 font=14.00 drawn=22.00 ratio=1.57 box=74.25x31.00 needs=31.00 lines=1 exceeded=false cut=false right=153.48 transform=1.00 seen=22.00 top=158.60 "Parcels"
+V05P m10 m10 para 1 where=m10 font=14.00 drawn=22.00 ratio=1.57 box=82.54x31.00 needs=31.00 lines=1 exceeded=false cut=false right=336.34 transform=1.00 seen=22.00 top=158.60 "Account"
+== android scale 1.5 m11 at 19:16:26
+V05P m11 ---- 2026-12-03T19:16:22.729701
+V05P m11 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m11 screen 411.43x923.43 dpr=2.63
+V05P m11 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m11"
+V05P m11 m11 fixture 357.43x48.00
+V05P m11 m11 icon 0 where=m11 size=24.00x24.00
+V05P m11 m11 box button 48.00x48.00
+V05P m11 ---- 2026-12-03T19:16:22.732211
+V05P m11 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m11 screen 411.43x923.43 dpr=2.63
+V05P m11 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m11"
+V05P m11 m11 fixture 357.43x48.00
+V05P m11 m11 icon 0 where=m11 size=24.00x24.00
+V05P m11 m11 box button 48.00x48.00
+== android scale 1.5 m12 at 19:16:30
+V05P m12 ---- 2026-12-03T19:16:27.007962
+V05P m12 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m12 screen 411.43x923.43 dpr=2.63
+V05P m12 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m12"
+V05P m12 m12 fixture 357.43x56.00
+V05P m12 m12 para 0 where=m12 font=22.00 drawn=27.00 ratio=1.23 box=89.42x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.42 transform=1.00 seen=27.00 top=162.10 "Parcels"
+V05P m12 m12 box bar 357.43x56.00
+V05P m12 ---- 2026-12-03T19:16:27.012386
+V05P m12 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m12 screen 411.43x923.43 dpr=2.63
+V05P m12 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m12"
+V05P m12 m12 fixture 357.43x56.00
+V05P m12 m12 para 0 where=m12 font=22.00 drawn=27.00 ratio=1.23 box=89.42x34.00 needs=34.00 lines=1 exceeded=false cut=false right=132.42 transform=1.00 seen=27.00 top=162.10 "Parcels"
+V05P m12 m12 box bar 357.43x56.00
+== android scale 1.5 m13 at 19:16:34
+V05P m13 ---- 2026-12-03T19:16:31.313287
+V05P m13 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m13 screen 411.43x923.43 dpr=2.63
+V05P m13 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m13"
+V05P m13 m13 fixture 357.43x94.00
+V05P m13 m13 para 0 where=m13 font=14.00 drawn=22.00 ratio=1.57 box=325.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=368.43 transform=1.00 seen=22.00 top=167.10 "Left with the neighbour at num"
+V05P m13 ---- 2026-12-03T19:16:31.316703
+V05P m13 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P m13 screen 411.43x923.43 dpr=2.63
+V05P m13 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=131.52x34.00 needs=34.00 lines=1 exceeded=false cut=false right=147.52 transform=1.00 seen=27.00 top=65.10 "Probe m13"
+V05P m13 m13 fixture 357.43x94.00
+V05P m13 m13 para 0 where=m13 font=14.00 drawn=22.00 ratio=1.57 box=325.43x62.00 needs=62.00 lines=2 exceeded=false cut=false right=368.43 transform=1.00 seen=22.00 top=167.10 "Left with the neighbour at num"
+== android scale 1.5 c1 at 19:16:39
+V05P c1 ---- 2026-12-03T19:16:35.506726
+V05P c1 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c1 screen 411.43x923.43 dpr=2.63
+V05P c1 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c1"
+V05P c1 c1 fixture 357.43x52.00
+V05P c1 c1 para 0 where=c1 font=17.00 drawn=23.50 ratio=1.38 box=159.27x28.00 needs=28.00 lines=1 exceeded=false cut=false right=206.27 transform=1.00 seen=23.50 top=151.10 "Parcel delivered"
+V05P c1 c1 para 1 where=c1 font=12.00 drawn=18.00 ratio=1.50 box=284.40x21.00 needs=21.00 lines=1 exceeded=false cut=false right=331.40 transform=1.00 seen=18.00 top=182.10 "Left with the neighbour at num"
+V05P c1 ---- 2026-12-03T19:16:35.509206
+V05P c1 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c1 screen 411.43x923.43 dpr=2.63
+V05P c1 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c1"
+V05P c1 c1 fixture 357.43x52.00
+V05P c1 c1 para 0 where=c1 font=17.00 drawn=23.50 ratio=1.38 box=159.27x28.00 needs=28.00 lines=1 exceeded=false cut=false right=206.27 transform=1.00 seen=23.50 top=151.10 "Parcel delivered"
+V05P c1 c1 para 1 where=c1 font=12.00 drawn=18.00 ratio=1.50 box=284.40x21.00 needs=21.00 lines=1 exceeded=false cut=false right=331.40 transform=1.00 seen=18.00 top=182.10 "Left with the neighbour at num"
+== android scale 1.5 c2 at 19:16:43
+V05P c2 ---- 2026-12-03T19:16:39.756494
+V05P c2 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c2 screen 411.43x923.43 dpr=2.63
+V05P c2 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c2"
+V05P c2 c2 fixture 357.43x52.00
+V05P c2 c2 para 0 where=c2 font=17.00 drawn=23.50 ratio=1.38 box=159.27x28.00 needs=28.00 lines=1 exceeded=false cut=false right=206.27 transform=1.00 seen=23.50 top=151.10 "Parcel delivered"
+V05P c2 c2 para 1 where=c2 font=12.00 drawn=18.00 ratio=1.50 box=284.40x21.00 needs=21.00 lines=1 exceeded=false cut=false right=331.40 transform=1.00 seen=18.00 top=182.10 "Left with the neighbour at num"
+V05P c2 ---- 2026-12-03T19:16:39.759784
+V05P c2 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c2 screen 411.43x923.43 dpr=2.63
+V05P c2 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c2"
+V05P c2 c2 fixture 357.43x52.00
+V05P c2 c2 para 0 where=c2 font=17.00 drawn=23.50 ratio=1.38 box=159.27x28.00 needs=28.00 lines=1 exceeded=false cut=false right=206.27 transform=1.00 seen=23.50 top=151.10 "Parcel delivered"
+V05P c2 c2 para 1 where=c2 font=12.00 drawn=18.00 ratio=1.50 box=284.40x21.00 needs=21.00 lines=1 exceeded=false cut=false right=331.40 transform=1.00 seen=18.00 top=182.10 "Left with the neighbour at num"
+== android scale 1.5 c3 at 19:16:47
+V05P c3 ---- 2026-12-03T19:16:43.982683
+V05P c3 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c3 screen 411.43x923.43 dpr=2.63
+V05P c3 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c3"
+V05P c3 c3 fixture 357.43x60.00
+V05P c3 c3 para 0 where=c3 font=17.00 drawn=23.50 ratio=1.38 box=122.77x28.00 needs=28.00 lines=1 exceeded=false cut=false right=169.77 transform=1.00 seen=23.50 top=167.10 "Track parcel"
+V05P c3 c3 box button 162.77x60.00
+V05P c3 ---- 2026-12-03T19:16:43.985386
+V05P c3 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c3 screen 411.43x923.43 dpr=2.63
+V05P c3 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c3"
+V05P c3 c3 fixture 357.43x60.00
+V05P c3 c3 para 0 where=c3 font=17.00 drawn=23.50 ratio=1.38 box=122.77x28.00 needs=28.00 lines=1 exceeded=false cut=false right=169.77 transform=1.00 seen=23.50 top=167.10 "Track parcel"
+V05P c3 c3 box button 162.77x60.00
+== android scale 1.5 c4 at 19:16:51
+V05P c4 ---- 2026-12-03T19:16:48.101421
+V05P c4 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c4 screen 411.43x923.43 dpr=2.63
+V05P c4 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c4"
+V05P c4 c4 fixture 357.43x44.00
+V05P c4 c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=67.58x25.00 needs=25.00 lines=1 exceeded=false cut=false right=239.51 transform=1.00 seen=21.00 top=160.60 "Parcels"
+V05P c4 c4 box bar 357.43x44.00
+V05P c4 ---- 2026-12-03T19:16:48.104192
+V05P c4 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c4 screen 411.43x923.43 dpr=2.63
+V05P c4 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c4"
+V05P c4 c4 fixture 357.43x44.00
+V05P c4 c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=67.58x25.00 needs=25.00 lines=1 exceeded=false cut=false right=239.51 transform=1.00 seen=21.00 top=160.60 "Parcels"
+V05P c4 c4 box bar 357.43x44.00
+== android scale 1.5 c5 at 19:16:55
+V05P c5 ---- 2026-12-03T19:16:52.332103
+V05P c5 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c5 screen 411.43x923.43 dpr=2.63
+V05P c5 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c5"
+V05P c5 c5 fixture 357.43x50.00
+V05P c5 c5 icon 0 where=c5 size=25.49x28.00
+V05P c5 c5 para 1 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=48.47x18.00 needs=18.00 lines=1 exceeded=false cut=false right=140.59 transform=1.00 seen=15.00 top=179.10 "Parcels"
+V05P c5 c5 icon 2 where=c5 size=21.91x28.00
+V05P c5 c5 para 3 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=54.12x18.00 needs=18.00 lines=1 exceeded=false cut=false right=322.13 transform=1.00 seen=15.00 top=179.10 "Account"
+V05P c5 c5 box bar 357.43x50.00
+V05P c5 ---- 2026-12-03T19:16:52.335325
+V05P c5 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c5 screen 411.43x923.43 dpr=2.63
+V05P c5 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c5"
+V05P c5 c5 fixture 357.43x50.00
+V05P c5 c5 icon 0 where=c5 size=25.49x28.00
+V05P c5 c5 para 1 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=48.47x18.00 needs=18.00 lines=1 exceeded=false cut=false right=140.59 transform=1.00 seen=15.00 top=179.10 "Parcels"
+V05P c5 c5 icon 2 where=c5 size=21.91x28.00
+V05P c5 c5 para 3 where=c5 font=10.00 drawn=15.00 ratio=1.50 box=54.12x18.00 needs=18.00 lines=1 exceeded=false cut=false right=322.13 transform=1.00 seen=15.00 top=179.10 "Account"
+V05P c5 c5 box bar 357.43x50.00
+== android scale 1.5 c6 at 19:17:00
+V05P c6 ---- 2026-12-03T19:16:56.493553
+V05P c6 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c6 screen 411.43x923.43 dpr=2.63
+V05P c6 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c6"
+V05P c6 c6 fixture 357.43x42.00
+V05P c6 c6 para 0 where=c6 font=17.00 drawn=23.50 ratio=1.38 box=343.43x28.00 needs=28.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=23.50 top=158.10 "Postcode"
+V05P c6 ---- 2026-12-03T19:16:56.496895
+V05P c6 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c6 screen 411.43x923.43 dpr=2.63
+V05P c6 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c6"
+V05P c6 c6 fixture 357.43x42.00
+V05P c6 c6 para 0 where=c6 font=17.00 drawn=23.50 ratio=1.38 box=343.43x28.00 needs=28.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=23.50 top=158.10 "Postcode"
+== android scale 1.5 c7 at 19:17:04
+V05P c7 ---- 2026-12-03T19:17:00.672851
+V05P c7 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c7 screen 411.43x923.43 dpr=2.63
+V05P c7 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c7"
+V05P c7 c7 fixture 357.43x33.00
+V05P c7 c7 para 0 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=68.90x29.00 needs=29.00 lines=1 exceeded=false cut=false right=152.06 transform=1.00 seen=20.00 top=153.10 "Parcels"
+V05P c7 c7 para 1 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=68.90x29.00 needs=29.00 lines=1 exceeded=false cut=false right=152.06 transform=1.00 seen=20.00 top=153.10 "Parcels"
+V05P c7 c7 para 2 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=76.15x29.00 needs=29.00 lines=1 exceeded=false cut=false right=331.90 transform=1.00 seen=20.00 top=153.10 "Account"
+V05P c7 c7 para 3 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=76.33x29.00 needs=29.00 lines=1 exceeded=false cut=false right=331.99 transform=1.00 seen=20.00 top=153.10 "Account"
+V05P c7 ---- 2026-12-03T19:17:00.674092
+V05P c7 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c7 screen 411.43x923.43 dpr=2.63
+V05P c7 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c7"
+V05P c7 c7 fixture 357.43x33.00
+V05P c7 c7 para 0 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=68.90x29.00 needs=29.00 lines=1 exceeded=false cut=false right=152.06 transform=1.00 seen=20.00 top=153.10 "Parcels"
+V05P c7 c7 para 1 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=68.90x29.00 needs=29.00 lines=1 exceeded=false cut=false right=152.06 transform=1.00 seen=20.00 top=153.10 "Parcels"
+V05P c7 c7 para 2 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=76.15x29.00 needs=29.00 lines=1 exceeded=false cut=false right=331.90 transform=1.00 seen=20.00 top=153.10 "Account"
+V05P c7 c7 para 3 where=c7 font=13.00 drawn=20.00 ratio=1.54 box=76.33x29.00 needs=29.00 lines=1 exceeded=false cut=false right=331.99 transform=1.00 seen=20.00 top=153.10 "Account"
+== android scale 1.5 c8 at 19:17:08
+V05P c8 ---- 2026-12-03T19:17:04.882484
+V05P c8 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c8 screen 411.43x923.43 dpr=2.63
+V05P c8 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c8"
+V05P c8 c8 fixture 357.43x106.00
+V05P c8 c8 para 0 where=c8 font=20.00 drawn=26.00 ratio=1.30 box=91.30x30.00 needs=30.00 lines=1 exceeded=false cut=false right=138.30 transform=1.00 seen=26.00 top=167.10 "Delivery"
+V05P c8 c8 para 1 where=c8 font=17.00 drawn=23.50 ratio=1.38 box=159.27x28.00 needs=28.00 lines=1 exceeded=false cut=false right=226.27 transform=1.00 seen=23.50 top=211.10 "Parcel delivered"
+V05P c8 ---- 2026-12-03T19:17:04.893889
+V05P c8 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c8 screen 411.43x923.43 dpr=2.63
+V05P c8 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c8"
+V05P c8 c8 fixture 357.43x106.00
+V05P c8 c8 para 0 where=c8 font=20.00 drawn=26.00 ratio=1.30 box=91.30x30.00 needs=30.00 lines=1 exceeded=false cut=false right=138.30 transform=1.00 seen=26.00 top=167.10 "Delivery"
+V05P c8 c8 para 1 where=c8 font=17.00 drawn=23.50 ratio=1.38 box=159.27x28.00 needs=28.00 lines=1 exceeded=false cut=false right=226.27 transform=1.00 seen=23.50 top=211.10 "Parcel delivered"
+== android scale 1.5 c9 at 19:17:12
+V05P c9 ---- 2026-12-03T19:17:08.990858
+V05P c9 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c9 screen 411.43x923.43 dpr=2.63
+V05P c9 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c9"
+V05P c9 c9 fixture 357.43x56.00
+V05P c9 c9 para 0 where=c9 font=17.00 drawn=23.50 ratio=1.38 box=357.43x56.00 needs=56.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=23.50 top=151.10 "Left with the neighbour at num"
+V05P c9 ---- 2026-12-03T19:17:08.993318
+V05P c9 scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+V05P c9 screen 411.43x923.43 dpr=2.63
+V05P c9 para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 box=106.80x34.00 needs=34.00 lines=1 exceeded=false cut=false right=122.80 transform=1.00 seen=27.00 top=65.10 "Probe c9"
+V05P c9 c9 fixture 357.43x56.00
+V05P c9 c9 para 0 where=c9 font=17.00 drawn=23.50 ratio=1.38 box=357.43x56.00 needs=56.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=23.50 top=151.10 "Left with the neighbour at num"
+   font_scale set 2.0: 2.0
+== android scale 2.0 w1 at 19:17:16
+V05P w1 ---- 2026-12-03T19:17:13.162679
+V05P w1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w1 screen 411.43x923.43 dpr=2.63
+V05P w1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w1"
+V05P w1 w1 fixture 357.43x74.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 box=357.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+V05P w1 ---- 2026-12-03T19:17:13.165620
+V05P w1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w1 screen 411.43x923.43 dpr=2.63
+V05P w1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w1"
+V05P w1 w1 fixture 357.43x74.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 box=357.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w2 at 19:17:20
+V05P w2 ---- 2026-12-03T19:17:17.252308
+V05P w2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w2 screen 411.43x923.43 dpr=2.63
+V05P w2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w2"
+V05P w2 w2 fixture 357.43x37.00
+V05P w2 w2 para 0 where=w2 font=14.00 drawn=26.00 ratio=1.86 box=357.43x37.00 needs=74.00 lines=2 exceeded=true cut=true right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+V05P w2 ---- 2026-12-03T19:17:17.254293
+V05P w2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w2 screen 411.43x923.43 dpr=2.63
+V05P w2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w2"
+V05P w2 w2 fixture 357.43x37.00
+V05P w2 w2 para 0 where=w2 font=14.00 drawn=26.00 ratio=1.86 box=357.43x37.00 needs=74.00 lines=2 exceeded=true cut=true right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w3 at 19:17:24
+V05P w3 ---- 2026-12-03T19:17:21.362454
+V05P w3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w3 screen 411.43x923.43 dpr=2.63
+V05P w3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w3"
+V05P w3 w3 fixture 357.43x20.00
+V05P w3 w3 para 0 where=w3 font=14.00 drawn=26.00 ratio=1.86 box=357.43x20.00 needs=74.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+V05P w3 ---- 2026-12-03T19:17:21.365184
+V05P w3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w3 screen 411.43x923.43 dpr=2.63
+V05P w3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w3"
+V05P w3 w3 fixture 357.43x20.00
+V05P w3 w3 para 0 where=w3 font=14.00 drawn=26.00 ratio=1.86 box=357.43x20.00 needs=74.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w4 at 19:17:29
+V05P w4 ---- 2026-12-03T19:17:25.437601
+V05P w4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w4 screen 411.43x923.43 dpr=2.63
+V05P w4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w4"
+V05P w4 w4 fixture 357.43x20.00
+V05P w4 w4 para 0 where=w4 font=14.00 drawn=26.00 ratio=1.86 box=216.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=144.08 transform=0.54 seen=14.05 top=151.10 "Left at number 12."
+V05P w4 ---- 2026-12-03T19:17:25.439781
+V05P w4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w4 screen 411.43x923.43 dpr=2.63
+V05P w4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w4"
+V05P w4 w4 fixture 357.43x20.00
+V05P w4 w4 para 0 where=w4 font=14.00 drawn=26.00 ratio=1.86 box=216.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=144.08 transform=0.54 seen=14.05 top=151.10 "Left at number 12."
+== android scale 2.0 w5 at 19:17:33
+V05P w5 ---- 2026-12-03T19:17:29.551360
+V05P w5 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w5 screen 411.43x923.43 dpr=2.63
+V05P w5 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w5"
+V05P w5 w5 fixture 357.43x26.00
+V05P w5 w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=357.43x26.00 needs=26.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=18.20 top=151.10 "Left with the neighbour at num"
+V05P w5 ---- 2026-12-03T19:17:29.553406
+V05P w5 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w5 screen 411.43x923.43 dpr=2.63
+V05P w5 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w5"
+V05P w5 w5 fixture 357.43x26.00
+V05P w5 w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=357.43x26.00 needs=26.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=18.20 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w6 at 19:17:37
+V05P w6 ---- 2026-12-03T19:17:33.750603
+V05P w6 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w6 screen 411.43x923.43 dpr=2.63
+V05P w6 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w6"
+V05P w6 w6 fixture 357.43x20.00
+V05P w6 w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w6 ---- 2026-12-03T19:17:33.753540
+V05P w6 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w6 screen 411.43x923.43 dpr=2.63
+V05P w6 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w6"
+V05P w6 w6 fixture 357.43x20.00
+V05P w6 w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w7 at 19:17:41
+V05P w7 ---- 2026-12-03T19:17:37.879625
+V05P w7 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w7 screen 411.43x923.43 dpr=2.63
+V05P w7 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w7"
+V05P w7 w7 fixture 357.43x20.00
+V05P w7 w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w7 ---- 2026-12-03T19:17:37.883866
+V05P w7 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w7 screen 411.43x923.43 dpr=2.63
+V05P w7 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w7"
+V05P w7 w7 fixture 357.43x20.00
+V05P w7 w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w8 at 19:17:45
+V05P w8 ---- 2026-12-03T19:17:42.047167
+V05P w8 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w8 screen 411.43x923.43 dpr=2.63
+V05P w8 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w8"
+V05P w8 w8 fixture 357.43x50.00
+V05P w8 w8 para 0 where=w8 font=14.00 drawn=26.00 ratio=1.86 box=357.43x50.00 needs=50.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Total: £24.00"
+V05P w8 ---- 2026-12-03T19:17:42.050048
+V05P w8 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w8 screen 411.43x923.43 dpr=2.63
+V05P w8 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w8"
+V05P w8 w8 fixture 357.43x50.00
+V05P w8 w8 para 0 where=w8 font=14.00 drawn=26.00 ratio=1.86 box=357.43x50.00 needs=50.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Total: £24.00"
+== android scale 2.0 w9 at 19:17:49
+V05P w9 ---- 2026-12-03T19:17:46.177421
+V05P w9 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w9 screen 411.43x923.43 dpr=2.63
+V05P w9 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w9"
+V05P w9 w9 fixture 357.43x74.00
+V05P w9 w9 para 0 where=w9 font=14.00 drawn=26.00 ratio=1.86 box=357.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+V05P w9 ---- 2026-12-03T19:17:46.186496
+V05P w9 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w9 screen 411.43x923.43 dpr=2.63
+V05P w9 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=63.60 "Probe w9"
+V05P w9 w9 fixture 357.43x74.00
+V05P w9 w9 para 0 where=w9 font=14.00 drawn=26.00 ratio=1.86 box=357.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w10 at 19:17:53
+V05P w10 ---- 2026-12-03T19:17:50.295504
+V05P w10 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w10 screen 411.43x923.43 dpr=2.63
+V05P w10 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w10"
+V05P w10 w10 fixture 357.43x24.00
+V05P w10 w10 icon 0 where=w10 size=24.00x24.00
+V05P w10 ---- 2026-12-03T19:17:50.298711
+V05P w10 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w10 screen 411.43x923.43 dpr=2.63
+V05P w10 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w10"
+V05P w10 w10 fixture 357.43x24.00
+V05P w10 w10 icon 0 where=w10 size=24.00x24.00
+== android scale 2.0 w11 at 19:17:58
+V05P w11 ---- 2026-12-03T19:17:54.423047
+V05P w11 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w11 screen 411.43x923.43 dpr=2.63
+V05P w11 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w11"
+V05P w11 w11 fixture 357.43x36.00
+V05P w11 w11 icon 0 where=w11 size=36.00x36.00
+V05P w11 ---- 2026-12-03T19:17:54.425844
+V05P w11 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w11 screen 411.43x923.43 dpr=2.63
+V05P w11 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w11"
+V05P w11 w11 fixture 357.43x36.00
+V05P w11 w11 icon 0 where=w11 size=36.00x36.00
+== android scale 2.0 w12 at 19:18:02
+V05P w12 overflow A RenderFlex overflowed by 40 pixels on the right.
+V05P w12 ---- 2026-12-03T19:17:58.515519
+V05P w12 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w12 screen 411.43x923.43 dpr=2.63
+V05P w12 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w12"
+V05P w12 w12 fixture 357.43x37.00
+V05P w12 w12 para 0 where=w12 font=14.00 drawn=26.00 ratio=1.86 box=89.09x37.00 needs=37.00 lines=1 exceeded=false cut=false right=116.09 transform=1.00 seen=26.00 top=151.10 "Status: "
+V05P w12 w12 para 1 where=w12 font=14.00 drawn=26.00 ratio=1.86 box=308.23x37.00 needs=37.00 lines=1 exceeded=false cut=false right=424.32 transform=1.00 seen=26.00 top=151.10 "Delivered to the neighbour"
+V05P w12 ---- 2026-12-03T19:17:58.517246
+V05P w12 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w12 screen 411.43x923.43 dpr=2.63
+V05P w12 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w12"
+V05P w12 w12 fixture 357.43x37.00
+V05P w12 w12 para 0 where=w12 font=14.00 drawn=26.00 ratio=1.86 box=89.09x37.00 needs=37.00 lines=1 exceeded=false cut=false right=116.09 transform=1.00 seen=26.00 top=151.10 "Status: "
+V05P w12 w12 para 1 where=w12 font=14.00 drawn=26.00 ratio=1.86 box=308.23x37.00 needs=37.00 lines=1 exceeded=false cut=false right=424.32 transform=1.00 seen=26.00 top=151.10 "Delivered to the neighbour"
+== android scale 2.0 w13 at 19:18:06
+V05P w13 ---- 2026-12-03T19:18:02.608667
+V05P w13 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w13 screen 411.43x923.43 dpr=2.63
+V05P w13 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w13"
+V05P w13 w13 fixture 357.43x20.00
+V05P w13 w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P w13 ---- 2026-12-03T19:18:02.610962
+V05P w13 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w13 screen 411.43x923.43 dpr=2.63
+V05P w13 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w13"
+V05P w13 w13 fixture 357.43x20.00
+V05P w13 w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 w14 at 19:18:10
+V05P w14 ---- 2026-12-03T19:18:06.736520
+V05P w14 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w14 screen 411.43x923.43 dpr=2.63
+V05P w14 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w14"
+V05P w14 w14 fixture 357.43x48.00
+V05P w14 w14 para 0 where=w14 font=14.00 drawn=26.00 ratio=1.86 box=357.43x48.00 needs=74.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+V05P w14 ---- 2026-12-03T19:18:06.738839
+V05P w14 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w14 screen 411.43x923.43 dpr=2.63
+V05P w14 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=139.85x37.00 needs=37.00 lines=1 exceeded=false cut=false right=155.85 transform=1.00 seen=29.48 top=63.60 "Probe w14"
+V05P w14 w14 fixture 357.43x48.00
+V05P w14 w14 para 0 where=w14 font=14.00 drawn=26.00 ratio=1.86 box=357.43x48.00 needs=74.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+== android scale 2.0 m1 at 19:18:14
+V05P m1 ---- 2026-12-03T19:18:10.846488
+V05P m1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m1 screen 411.43x923.43 dpr=2.63
+V05P m1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m1"
+V05P m1 m1 fixture 357.43x132.00
+V05P m1 m1 icon 0 where=m1 size=24.00x24.00
+V05P m1 m1 para 1 where=m1 font=16.00 drawn=28.00 ratio=1.75 box=277.43x42.00 needs=42.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=28.00 top=159.10 "Parcel delivered"
+V05P m1 m1 para 2 where=m1 font=14.00 drawn=26.00 ratio=1.86 box=277.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=360.43 transform=1.00 seen=26.00 top=201.10 "Left with the neighbour at num"
+V05P m1 ---- 2026-12-03T19:18:10.848959
+V05P m1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m1 screen 411.43x923.43 dpr=2.63
+V05P m1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m1"
+V05P m1 m1 fixture 357.43x132.00
+V05P m1 m1 icon 0 where=m1 size=24.00x24.00
+V05P m1 m1 para 1 where=m1 font=16.00 drawn=28.00 ratio=1.75 box=277.43x42.00 needs=42.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=28.00 top=159.10 "Parcel delivered"
+V05P m1 m1 para 2 where=m1 font=14.00 drawn=26.00 ratio=1.86 box=277.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=360.43 transform=1.00 seen=26.00 top=201.10 "Left with the neighbour at num"
+== android scale 2.0 m2 at 19:18:18
+V05P m2 ---- 2026-12-03T19:18:14.958807
+V05P m2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m2 screen 411.43x923.43 dpr=2.63
+V05P m2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m2"
+V05P m2 m2 fixture 357.43x48.00
+V05P m2 m2 para 0 where=m2 font=14.00 drawn=26.00 ratio=1.86 box=144.18x37.00 needs=37.00 lines=1 exceeded=false cut=false right=184.89 transform=1.00 seen=26.00 top=156.60 "Track parcel"
+V05P m2 m2 box button 171.61x48.00
+V05P m2 ---- 2026-12-03T19:18:14.961884
+V05P m2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m2 screen 411.43x923.43 dpr=2.63
+V05P m2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m2"
+V05P m2 m2 fixture 357.43x48.00
+V05P m2 m2 para 0 where=m2 font=14.00 drawn=26.00 ratio=1.86 box=144.18x37.00 needs=37.00 lines=1 exceeded=false cut=false right=184.89 transform=1.00 seen=26.00 top=156.60 "Track parcel"
+V05P m2 m2 box button 171.61x48.00
+== android scale 2.0 m3 at 19:18:22
+V05P m3 ---- 2026-12-03T19:18:19.086387
+V05P m3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m3 screen 411.43x923.43 dpr=2.63
+V05P m3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m3"
+V05P m3 m3 fixture 357.43x36.00
+V05P m3 m3 para 0 where=m3 font=14.00 drawn=26.00 ratio=1.86 box=144.18x36.00 needs=37.00 lines=1 exceeded=false cut=true right=184.89 transform=1.00 seen=26.00 top=151.10 "Track parcel"
+V05P m3 m3 box button 171.61x36.00
+V05P m3 ---- 2026-12-03T19:18:19.090457
+V05P m3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m3 screen 411.43x923.43 dpr=2.63
+V05P m3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m3"
+V05P m3 m3 fixture 357.43x36.00
+V05P m3 m3 para 0 where=m3 font=14.00 drawn=26.00 ratio=1.86 box=144.18x36.00 needs=37.00 lines=1 exceeded=false cut=true right=184.89 transform=1.00 seen=26.00 top=151.10 "Track parcel"
+V05P m3 m3 box button 171.61x36.00
+== android scale 2.0 m4 at 19:18:26
+V05P m4 ---- 2026-12-03T19:18:23.197051
+V05P m4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m4 screen 411.43x923.43 dpr=2.63
+V05P m4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m4"
+V05P m4 m4 fixture 357.43x48.00
+V05P m4 m4 para 0 where=m4 font=14.00 drawn=26.00 ratio=1.86 box=132.57x40.00 needs=74.00 lines=2 exceeded=false cut=true right=173.29 transform=1.00 seen=26.00 top=155.10 "Track parcel"
+V05P m4 m4 box button 160.00x48.00
+V05P m4 ---- 2026-12-03T19:18:23.199052
+V05P m4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m4 screen 411.43x923.43 dpr=2.63
+V05P m4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m4"
+V05P m4 m4 fixture 357.43x48.00
+V05P m4 m4 para 0 where=m4 font=14.00 drawn=26.00 ratio=1.86 box=132.57x40.00 needs=74.00 lines=2 exceeded=false cut=true right=173.29 transform=1.00 seen=26.00 top=155.10 "Track parcel"
+V05P m4 m4 box button 160.00x48.00
+== android scale 2.0 m5 at 19:18:30
+V05P m5 ---- 2026-12-03T19:18:27.306174
+V05P m5 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m5 screen 411.43x923.43 dpr=2.63
+V05P m5 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m5"
+V05P m5 m5 fixture 357.43x55.00
+V05P m5 m5 para 0 where=m5 font=14.00 drawn=26.00 ratio=1.86 box=180.62x37.00 needs=37.00 lines=1 exceeded=false cut=false right=221.19 transform=1.00 seen=26.00 top=160.10 "Delivered today"
+V05P m5 m5 box chip 207.77x55.00
+V05P m5 ---- 2026-12-03T19:18:27.309207
+V05P m5 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m5 screen 411.43x923.43 dpr=2.63
+V05P m5 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m5"
+V05P m5 m5 fixture 357.43x55.00
+V05P m5 m5 para 0 where=m5 font=14.00 drawn=26.00 ratio=1.86 box=180.62x37.00 needs=37.00 lines=1 exceeded=false cut=false right=221.19 transform=1.00 seen=26.00 top=160.10 "Delivered today"
+V05P m5 m5 box chip 207.77x55.00
+== android scale 2.0 m6 at 19:18:35
+V05P m6 ---- 2026-12-03T19:18:31.454028
+V05P m6 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m6 screen 411.43x923.43 dpr=2.63
+V05P m6 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m6"
+V05P m6 m6 fixture 357.43x110.00
+V05P m6 m6 para 0 where=m6 font=16.00 drawn=28.00 ratio=1.75 box=122.33x28.00 needs=28.00 lines=1 exceeded=false cut=false right=165.33 transform=1.00 seen=28.00 top=174.10 "Postcode"
+V05P m6 m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 box=325.43x32.00 needs=64.00 lines=2 exceeded=true cut=true right=368.43 transform=1.00 seen=24.00 top=229.10 "Left with the neighbour at num"
+V05P m6 ---- 2026-12-03T19:18:31.456485
+V05P m6 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m6 screen 411.43x923.43 dpr=2.63
+V05P m6 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m6"
+V05P m6 m6 fixture 357.43x110.00
+V05P m6 m6 para 0 where=m6 font=16.00 drawn=28.00 ratio=1.75 box=122.33x28.00 needs=28.00 lines=1 exceeded=false cut=false right=165.33 transform=1.00 seen=28.00 top=174.10 "Postcode"
+V05P m6 m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 box=325.43x32.00 needs=64.00 lines=2 exceeded=true cut=true right=368.43 transform=1.00 seen=24.00 top=229.10 "Left with the neighbour at num"
+== android scale 2.0 m7 at 19:18:39
+V05P m7 ---- 2026-12-03T19:18:35.628296
+V05P m7 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m7 screen 411.43x923.43 dpr=2.63
+V05P m7 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m7"
+V05P m7 m7 fixture 357.43x80.00
+V05P m7 m7 icon 0 where=m7 size=24.00x24.00
+V05P m7 m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=55.63x21.00 needs=21.00 lines=1 exceeded=false cut=false right=144.17 transform=1.00 seen=15.60 top=198.60 "Parcels"
+V05P m7 m7 icon 2 where=m7 size=24.00x24.00
+V05P m7 m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=61.51x21.00 needs=21.00 lines=1 exceeded=false cut=false right=325.83 transform=1.00 seen=15.60 top=198.60 "Account"
+V05P m7 m7 box bar 357.43x80.00
+V05P m7 ---- 2026-12-03T19:18:35.631471
+V05P m7 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m7 screen 411.43x923.43 dpr=2.63
+V05P m7 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m7"
+V05P m7 m7 fixture 357.43x80.00
+V05P m7 m7 icon 0 where=m7 size=24.00x24.00
+V05P m7 m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=55.63x21.00 needs=21.00 lines=1 exceeded=false cut=false right=144.17 transform=1.00 seen=15.60 top=198.60 "Parcels"
+V05P m7 m7 icon 2 where=m7 size=24.00x24.00
+V05P m7 m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=61.51x21.00 needs=21.00 lines=1 exceeded=false cut=false right=325.83 transform=1.00 seen=15.60 top=198.60 "Account"
+V05P m7 m7 box bar 357.43x80.00
+== android scale 2.0 m8 at 19:18:43
+V05P m8 ---- 2026-12-03T19:18:39.814965
+V05P m8 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m8 screen 411.43x923.43 dpr=2.63
+V05P m8 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m8"
+V05P m8 m8 fixture 357.43x58.00
+V05P m8 m8 icon 0 where=m8 size=24.00x24.00
+V05P m8 m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=182.10 "Parcels"
+V05P m8 m8 icon 2 where=m8 size=24.00x24.00
+V05P m8 m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=184.95 "Account"
+V05P m8 m8 box bar 357.43x58.00
+V05P m8 ---- 2026-12-03T19:18:39.817932
+V05P m8 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m8 screen 411.43x923.43 dpr=2.63
+V05P m8 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m8"
+V05P m8 m8 fixture 357.43x58.00
+V05P m8 m8 icon 0 where=m8 size=24.00x24.00
+V05P m8 m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=182.10 "Parcels"
+V05P m8 m8 icon 2 where=m8 size=24.00x24.00
+V05P m8 m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=184.95 "Account"
+V05P m8 m8 box bar 357.43x58.00
+== android scale 2.0 m9 at 19:18:47
+V05P m9 ---- 2026-12-03T19:18:43.969736
+V05P m9 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m9 screen 411.43x923.43 dpr=2.63
+V05P m9 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m9"
+V05P m9 m9 fixture 357.43x62.00
+V05P m9 m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=229.60x60.00 needs=60.00 lines=2 exceeded=false cut=false right=272.60 transform=1.00 seen=21.00 top=153.10 "Left with the neighbour at num"
+V05P m9 m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=75.83x30.00 needs=30.00 lines=1 exceeded=false cut=false right=366.43 transform=1.00 seen=21.00 top=168.10 "Dismiss"
+V05P m9 ---- 2026-12-03T19:18:43.973154
+V05P m9 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m9 screen 411.43x923.43 dpr=2.63
+V05P m9 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=126.98x37.00 needs=37.00 lines=1 exceeded=false cut=false right=142.98 transform=1.00 seen=29.48 top=63.60 "Probe m9"
+V05P m9 m9 fixture 357.43x62.00
+V05P m9 m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=229.60x60.00 needs=60.00 lines=2 exceeded=false cut=false right=272.60 transform=1.00 seen=21.00 top=153.10 "Left with the neighbour at num"
+V05P m9 m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=75.83x30.00 needs=30.00 lines=1 exceeded=false cut=false right=366.43 transform=1.00 seen=21.00 top=168.10 "Dismiss"
+== android scale 2.0 m10 at 19:18:51
+V05P m10 ---- 2026-12-03T19:18:48.110970
+V05P m10 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m10 screen 411.43x923.43 dpr=2.63
+V05P m10 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m10"
+V05P m10 m10 fixture 357.43x48.00
+V05P m10 m10 para 0 where=m10 font=14.00 drawn=26.00 ratio=1.86 box=87.62x37.00 needs=37.00 lines=1 exceeded=false cut=false right=160.17 transform=1.00 seen=26.00 top=155.60 "Parcels"
+V05P m10 m10 para 1 where=m10 font=14.00 drawn=26.00 ratio=1.86 box=97.43x37.00 needs=37.00 lines=1 exceeded=false cut=false right=343.78 transform=1.00 seen=26.00 top=155.60 "Account"
+V05P m10 ---- 2026-12-03T19:18:48.113252
+V05P m10 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m10 screen 411.43x923.43 dpr=2.63
+V05P m10 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m10"
+V05P m10 m10 fixture 357.43x48.00
+V05P m10 m10 para 0 where=m10 font=14.00 drawn=26.00 ratio=1.86 box=87.62x37.00 needs=37.00 lines=1 exceeded=false cut=false right=160.17 transform=1.00 seen=26.00 top=155.60 "Parcels"
+V05P m10 m10 para 1 where=m10 font=14.00 drawn=26.00 ratio=1.86 box=97.43x37.00 needs=37.00 lines=1 exceeded=false cut=false right=343.78 transform=1.00 seen=26.00 top=155.60 "Account"
+== android scale 2.0 m11 at 19:18:55
+V05P m11 ---- 2026-12-03T19:18:52.240389
+V05P m11 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m11 screen 411.43x923.43 dpr=2.63
+V05P m11 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m11"
+V05P m11 m11 fixture 357.43x48.00
+V05P m11 m11 icon 0 where=m11 size=24.00x24.00
+V05P m11 m11 box button 48.00x48.00
+V05P m11 ---- 2026-12-03T19:18:52.243446
+V05P m11 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m11 screen 411.43x923.43 dpr=2.63
+V05P m11 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m11"
+V05P m11 m11 fixture 357.43x48.00
+V05P m11 m11 icon 0 where=m11 size=24.00x24.00
+V05P m11 m11 box button 48.00x48.00
+== android scale 2.0 m12 at 19:19:00
+V05P m12 ---- 2026-12-03T19:18:56.365994
+V05P m12 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m12 screen 411.43x923.43 dpr=2.63
+V05P m12 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m12"
+V05P m12 m12 fixture 357.43x56.00
+V05P m12 m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=97.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=140.60 transform=1.00 seen=29.48 top=160.60 "Parcels"
+V05P m12 m12 box bar 357.43x56.00
+V05P m12 ---- 2026-12-03T19:18:56.368412
+V05P m12 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m12 screen 411.43x923.43 dpr=2.63
+V05P m12 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m12"
+V05P m12 m12 fixture 357.43x56.00
+V05P m12 m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=97.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=140.60 transform=1.00 seen=29.48 top=160.60 "Parcels"
+V05P m12 m12 box bar 357.43x56.00
+== android scale 2.0 m13 at 19:19:04
+V05P m13 ---- 2026-12-03T19:19:00.557174
+V05P m13 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m13 screen 411.43x923.43 dpr=2.63
+V05P m13 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m13"
+V05P m13 m13 fixture 357.43x106.00
+V05P m13 m13 para 0 where=m13 font=14.00 drawn=26.00 ratio=1.86 box=325.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=368.43 transform=1.00 seen=26.00 top=167.10 "Left with the neighbour at num"
+V05P m13 ---- 2026-12-03T19:19:00.560666
+V05P m13 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P m13 screen 411.43x923.43 dpr=2.63
+V05P m13 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=143.54x37.00 needs=37.00 lines=1 exceeded=false cut=false right=159.54 transform=1.00 seen=29.48 top=63.60 "Probe m13"
+V05P m13 m13 fixture 357.43x106.00
+V05P m13 m13 para 0 where=m13 font=14.00 drawn=26.00 ratio=1.86 box=325.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=368.43 transform=1.00 seen=26.00 top=167.10 "Left with the neighbour at num"
+== android scale 2.0 c1 at 19:19:08
+V05P c1 ---- 2026-12-03T19:19:04.788707
+V05P c1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c1 screen 411.43x923.43 dpr=2.63
+V05P c1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c1"
+V05P c1 c1 fixture 357.43x65.00
+V05P c1 c1 para 0 where=c1 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=245.08 transform=1.00 seen=29.00 top=151.10 "Parcel delivered"
+V05P c1 c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 box=323.43x28.00 needs=56.00 lines=2 exceeded=true cut=true right=370.43 transform=1.00 seen=24.00 top=188.10 "Left with the neighbour at num"
+V05P c1 ---- 2026-12-03T19:19:04.792157
+V05P c1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c1 screen 411.43x923.43 dpr=2.63
+V05P c1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c1"
+V05P c1 c1 fixture 357.43x65.00
+V05P c1 c1 para 0 where=c1 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=245.08 transform=1.00 seen=29.00 top=151.10 "Parcel delivered"
+V05P c1 c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 box=323.43x28.00 needs=56.00 lines=2 exceeded=true cut=true right=370.43 transform=1.00 seen=24.00 top=188.10 "Left with the neighbour at num"
+== android scale 2.0 c2 at 19:19:12
+V05P c2 ---- 2026-12-03T19:19:08.928602
+V05P c2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c2 screen 411.43x923.43 dpr=2.63
+V05P c2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c2"
+V05P c2 c2 fixture 357.43x93.00
+V05P c2 c2 para 0 where=c2 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=245.08 transform=1.00 seen=29.00 top=151.10 "Parcel delivered"
+V05P c2 c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 box=323.43x56.00 needs=56.00 lines=2 exceeded=false cut=false right=370.43 transform=1.00 seen=24.00 top=188.10 "Left with the neighbour at num"
+V05P c2 ---- 2026-12-03T19:19:08.931322
+V05P c2 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c2 screen 411.43x923.43 dpr=2.63
+V05P c2 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c2"
+V05P c2 c2 fixture 357.43x93.00
+V05P c2 c2 para 0 where=c2 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=245.08 transform=1.00 seen=29.00 top=151.10 "Parcel delivered"
+V05P c2 c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 box=323.43x56.00 needs=56.00 lines=2 exceeded=false cut=false right=370.43 transform=1.00 seen=24.00 top=188.10 "Left with the neighbour at num"
+== android scale 2.0 c3 at 19:19:16
+V05P c3 ---- 2026-12-03T19:19:13.150384
+V05P c3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c3 screen 411.43x923.43 dpr=2.63
+V05P c3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c3"
+V05P c3 c3 fixture 357.43x66.00
+V05P c3 c3 para 0 where=c3 font=17.00 drawn=29.00 ratio=1.71 box=152.65x34.00 needs=34.00 lines=1 exceeded=false cut=false right=199.65 transform=1.00 seen=29.00 top=167.10 "Track parcel"
+V05P c3 c3 box button 192.65x66.00
+V05P c3 ---- 2026-12-03T19:19:13.153175
+V05P c3 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c3 screen 411.43x923.43 dpr=2.63
+V05P c3 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c3"
+V05P c3 c3 fixture 357.43x66.00
+V05P c3 c3 para 0 where=c3 font=17.00 drawn=29.00 ratio=1.71 box=152.65x34.00 needs=34.00 lines=1 exceeded=false cut=false right=199.65 transform=1.00 seen=29.00 top=167.10 "Track parcel"
+V05P c3 c3 box button 192.65x66.00
+== android scale 2.0 c4 at 19:19:21
+V05P c4 ---- 2026-12-03T19:19:17.500138
+V05P c4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c4 screen 411.43x923.43 dpr=2.63
+V05P c4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c4"
+V05P c4 c4 fixture 357.43x44.00
+V05P c4 c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=67.58x25.00 needs=25.00 lines=1 exceeded=false cut=false right=239.51 transform=1.00 seen=21.00 top=160.60 "Parcels"
+V05P c4 c4 box bar 357.43x44.00
+V05P c4 ---- 2026-12-03T19:19:17.502967
+V05P c4 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c4 screen 411.43x923.43 dpr=2.63
+V05P c4 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c4"
+V05P c4 c4 fixture 357.43x44.00
+V05P c4 c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=67.58x25.00 needs=25.00 lines=1 exceeded=false cut=false right=239.51 transform=1.00 seen=21.00 top=160.60 "Parcels"
+V05P c4 c4 box bar 357.43x44.00
+== android scale 2.0 c5 at 19:19:25
+V05P c5 ---- 2026-12-03T19:19:21.649056
+V05P c5 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c5 screen 411.43x923.43 dpr=2.63
+V05P c5 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c5"
+V05P c5 c5 fixture 357.43x50.00
+V05P c5 c5 icon 0 where=c5 size=25.49x23.00
+V05P c5 c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=65.19x23.00 needs=23.00 lines=1 exceeded=false cut=false right=148.95 transform=1.00 seen=20.00 top=174.10 "Parcels"
+V05P c5 c5 icon 2 where=c5 size=21.91x23.00
+V05P c5 c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=72.72x23.00 needs=23.00 lines=1 exceeded=false cut=false right=331.43 transform=1.00 seen=20.00 top=174.10 "Account"
+V05P c5 c5 box bar 357.43x50.00
+V05P c5 ---- 2026-12-03T19:19:21.651611
+V05P c5 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c5 screen 411.43x923.43 dpr=2.63
+V05P c5 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c5"
+V05P c5 c5 fixture 357.43x50.00
+V05P c5 c5 icon 0 where=c5 size=25.49x23.00
+V05P c5 c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=65.19x23.00 needs=23.00 lines=1 exceeded=false cut=false right=148.95 transform=1.00 seen=20.00 top=174.10 "Parcels"
+V05P c5 c5 icon 2 where=c5 size=21.91x23.00
+V05P c5 c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=72.72x23.00 needs=23.00 lines=1 exceeded=false cut=false right=331.43 transform=1.00 seen=20.00 top=174.10 "Account"
+V05P c5 c5 box bar 357.43x50.00
+== android scale 2.0 c6 at 19:19:29
+V05P c6 ---- 2026-12-03T19:19:25.917125
+V05P c6 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c6 screen 411.43x923.43 dpr=2.63
+V05P c6 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c6"
+V05P c6 c6 fixture 357.43x48.00
+V05P c6 c6 para 0 where=c6 font=17.00 drawn=29.00 ratio=1.71 box=343.43x34.00 needs=34.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=29.00 top=158.10 "Postcode"
+V05P c6 ---- 2026-12-03T19:19:25.919814
+V05P c6 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c6 screen 411.43x923.43 dpr=2.63
+V05P c6 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c6"
+V05P c6 c6 fixture 357.43x48.00
+V05P c6 c6 para 0 where=c6 font=17.00 drawn=29.00 ratio=1.71 box=343.43x34.00 needs=34.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=29.00 top=158.10 "Postcode"
+== android scale 2.0 c7 at 19:19:33
+V05P c7 ---- 2026-12-03T19:19:30.054928
+V05P c7 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c7 screen 411.43x923.43 dpr=2.63
+V05P c7 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c7"
+V05P c7 c7 fixture 357.43x40.00
+V05P c7 c7 para 0 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=85.69x36.00 needs=36.00 lines=1 exceeded=false cut=false right=160.45 transform=1.00 seen=25.00 top=153.10 "Parcels"
+V05P c7 c7 para 1 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=85.69x36.00 needs=36.00 lines=1 exceeded=false cut=false right=160.45 transform=1.00 seen=25.00 top=153.10 "Parcels"
+V05P c7 c7 para 2 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=94.76x36.00 needs=36.00 lines=1 exceeded=false cut=false right=341.20 transform=1.00 seen=25.00 top=153.10 "Account"
+V05P c7 c7 para 3 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=94.98x36.00 needs=36.00 lines=1 exceeded=false cut=false right=341.31 transform=1.00 seen=25.00 top=153.10 "Account"
+V05P c7 ---- 2026-12-03T19:19:30.058281
+V05P c7 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c7 screen 411.43x923.43 dpr=2.63
+V05P c7 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c7"
+V05P c7 c7 fixture 357.43x40.00
+V05P c7 c7 para 0 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=85.69x36.00 needs=36.00 lines=1 exceeded=false cut=false right=160.45 transform=1.00 seen=25.00 top=153.10 "Parcels"
+V05P c7 c7 para 1 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=85.69x36.00 needs=36.00 lines=1 exceeded=false cut=false right=160.45 transform=1.00 seen=25.00 top=153.10 "Parcels"
+V05P c7 c7 para 2 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=94.76x36.00 needs=36.00 lines=1 exceeded=false cut=false right=341.20 transform=1.00 seen=25.00 top=153.10 "Account"
+V05P c7 c7 para 3 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=94.98x36.00 needs=36.00 lines=1 exceeded=false cut=false right=341.31 transform=1.00 seen=25.00 top=153.10 "Account"
+== android scale 2.0 c8 at 19:19:37
+V05P c8 ---- 2026-12-03T19:19:34.251177
+V05P c8 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c8 screen 411.43x923.43 dpr=2.63
+V05P c8 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c8"
+V05P c8 c8 fixture 357.43x116.00
+V05P c8 c8 para 0 where=c8 font=20.00 drawn=34.00 ratio=1.70 box=120.40x40.00 needs=40.00 lines=1 exceeded=false cut=false right=167.40 transform=1.00 seen=34.00 top=167.10 "Delivery"
+V05P c8 c8 para 1 where=c8 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=265.08 transform=1.00 seen=29.00 top=218.10 "Parcel delivered"
+V05P c8 ---- 2026-12-03T19:19:34.253390
+V05P c8 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c8 screen 411.43x923.43 dpr=2.63
+V05P c8 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c8"
+V05P c8 c8 fixture 357.43x116.00
+V05P c8 c8 para 0 where=c8 font=20.00 drawn=34.00 ratio=1.70 box=120.40x40.00 needs=40.00 lines=1 exceeded=false cut=false right=167.40 transform=1.00 seen=34.00 top=167.10 "Delivery"
+V05P c8 c8 para 1 where=c8 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=265.08 transform=1.00 seen=29.00 top=218.10 "Parcel delivered"
+== android scale 2.0 c9 at 19:19:42
+V05P c9 ---- 2026-12-03T19:19:38.416688
+V05P c9 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c9 screen 411.43x923.43 dpr=2.63
+V05P c9 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c9"
+V05P c9 c9 fixture 357.43x68.00
+V05P c9 c9 para 0 where=c9 font=17.00 drawn=29.00 ratio=1.71 box=357.43x68.00 needs=68.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=29.00 top=151.10 "Left with the neighbour at num"
+V05P c9 ---- 2026-12-03T19:19:38.419674
+V05P c9 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P c9 screen 411.43x923.43 dpr=2.63
+V05P c9 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=116.57x37.00 needs=37.00 lines=1 exceeded=false cut=false right=132.57 transform=1.00 seen=29.48 top=63.60 "Probe c9"
+V05P c9 c9 fixture 357.43x68.00
+V05P c9 c9 para 0 where=c9 font=17.00 drawn=29.00 ratio=1.71 box=357.43x68.00 needs=68.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=29.00 top=151.10 "Left with the neighbour at num"
+   font_scale set 1.0: 1.0
+== android live: /f/all opened at 1.0 at 19:19:46
+V05P all ---- 2026-12-03T19:19:42.612826
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 411.43x923.43 dpr=2.63
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=85.81x28.00 needs=28.00 lines=1 exceeded=false cut=false right=101.81 transform=1.00 seen=22.00 top=68.10 "Probe all"
+V05P all w1 fixture 357.43x20.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P all w2 fixture 357.43x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=219.10 "Left with the neighbour at num"
+V05P all w3 fixture 357.43x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=287.10 "Left with the neighbour at num"
+V05P all w4 fixture 357.43x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=118.71x20.00 needs=20.00 lines=1 exceeded=false cut=false right=145.71 transform=1.00 seen=14.00 top=355.10 "Left at number 12."
+V05P all w5 fixture 357.43x20.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=423.10 "Left with the neighbour at num"
+V05P all w6 fixture 357.43x20.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=491.10 "Left with the neighbour at num"
+V05P all w7 fixture 357.43x20.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=559.10 "Left with the neighbour at num"
+V05P all w8 fixture 357.43x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=357.43x31.00 needs=31.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=627.10 "Total: £24.00"
+V05P all w9 fixture 357.43x20.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=706.10 "Left with the neighbour at num"
+V05P all w10 fixture 357.43x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 357.43x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 357.43x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=48.89x20.00 needs=20.00 lines=1 exceeded=false cut=false right=75.89 transform=1.00 seen=14.00 top=918.10 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=168.97x20.00 needs=20.00 lines=1 exceeded=false cut=false right=244.86 transform=1.00 seen=14.00 top=918.10 "Delivered to the neighbour"
+V05P all w13 fixture 357.43x20.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=986.10 "Left with the neighbour at num"
+V05P all w14 fixture 357.43x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=242.25x20.00 needs=20.00 lines=1 exceeded=false cut=false right=269.25 transform=1.00 seen=14.00 top=1068.10 "Left with the neighbour at num"
+V05P all m1 fixture 357.43x72.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=277.43x24.00 needs=24.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=16.00 top=1163.96 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=277.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=14.00 top=1187.96 "Left with the neighbour at num"
+V05P all m2 fixture 357.43x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=1284.10 "Track parcel"
+V05P all m2 box button 126.19x48.00
+V05P all m3 fixture 357.43x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=1374.10 "Track parcel"
+V05P all m3 box button 126.19x36.00
+V05P all m4 fixture 357.43x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=146.09 transform=1.00 seen=14.00 top=1464.10 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 357.43x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=97.95x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.95 transform=1.00 seen=14.00 top=1560.10 "Delivered today"
+V05P all m5 box chip 131.95x48.00
+V05P all m6 fixture 357.43x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=71.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=114.62 transform=1.00 seen=16.00 top=1662.10 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=214.51x16.00 needs=16.00 lines=1 exceeded=false cut=false right=257.51 transform=1.00 seen=12.00 top=1702.10 "Left with the neighbour at num"
+V05P all m7 fixture 357.43x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=43.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=138.17 transform=1.00 seen=12.00 top=1816.10 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=48.14x16.00 needs=16.00 lines=1 exceeded=false cut=false right=319.14 transform=1.00 seen=12.00 top=1816.10 "Account"
+V05P all m7 box bar 357.43x80.00
+V05P all m8 fixture 357.43x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=1925.10 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=1927.95 "Account"
+V05P all m8 box bar 357.43x58.00
+V05P all m9 fixture 357.43x54.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=250.64x20.00 needs=20.00 lines=1 exceeded=false cut=false right=293.64 transform=1.00 seen=14.00 top=2018.10 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=50.79x20.00 needs=20.00 lines=1 exceeded=false cut=false right=364.43 transform=1.00 seen=14.00 top=2018.10 "Dismiss"
+V05P all m10 fixture 357.43x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=47.51x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.11 transform=1.00 seen=14.00 top=2115.10 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=52.78x20.00 needs=20.00 lines=1 exceeded=false cut=false right=321.46 transform=1.00 seen=14.00 top=2115.10 "Account"
+V05P all m11 fixture 357.43x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 357.43x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=2308.10 "Parcels"
+V05P all m12 box bar 357.43x56.00
+V05P all m13 fixture 357.43x52.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=325.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=368.43 transform=1.00 seen=14.00 top=2414.10 "Left with the neighbour at num"
+V05P all c1 fixture 357.43x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=2503.60 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=2526.60 "Left with the neighbour at num"
+V05P all c2 fixture 357.43x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=2599.60 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=2622.60 "Left with the neighbour at num"
+V05P all c3 fixture 357.43x52.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=87.45x20.00 needs=20.00 lines=1 exceeded=false cut=false right=134.45 transform=1.00 seen=17.00 top=2706.10 "Track parcel"
+V05P all c3 box button 127.45x52.00
+V05P all c4 fixture 357.43x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=2802.10 "Parcels"
+V05P all c4 box bar 357.43x44.00
+V05P all c5 fixture 357.43x50.00
+V05P all c5 icon 0 where=c5 size=25.49x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=31.75x12.00 needs=12.00 lines=1 exceeded=false cut=false right=132.23 transform=1.00 seen=10.00 top=2916.10 "Parcels"
+V05P all c5 icon 2 where=c5 size=21.91x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=35.52x12.00 needs=12.00 lines=1 exceeded=false cut=false right=312.83 transform=1.00 seen=10.00 top=2916.10 "Account"
+V05P all c5 box bar 357.43x50.00
+V05P all c6 fixture 357.43x34.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=343.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=17.00 top=2987.10 "Postcode"
+V05P all c7 fixture 357.43x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=3068.60 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=3068.60 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.11x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.88 transform=1.00 seen=13.00 top=3068.60 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.23x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.93 transform=1.00 seen=13.00 top=3068.60 "Account"
+V05P all c8 fixture 357.43x99.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=69.47x23.00 needs=23.00 lines=1 exceeded=false cut=false right=116.47 transform=1.00 seen=20.00 top=3158.10 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=180.40 transform=1.00 seen=17.00 top=3199.10 "Parcel delivered"
+V05P all c9 fixture 357.43x20.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=17.00 top=3289.10 "Left with the neighbour at num"
+V05P all ---- 2026-12-03T19:19:42.618048
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 411.43x923.43 dpr=2.63
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=85.81x28.00 needs=28.00 lines=1 exceeded=false cut=false right=101.81 transform=1.00 seen=22.00 top=68.10 "Probe all"
+V05P all w1 fixture 357.43x20.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P all w2 fixture 357.43x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=219.10 "Left with the neighbour at num"
+V05P all w3 fixture 357.43x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=287.10 "Left with the neighbour at num"
+V05P all w4 fixture 357.43x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=118.71x20.00 needs=20.00 lines=1 exceeded=false cut=false right=145.71 transform=1.00 seen=14.00 top=355.10 "Left at number 12."
+V05P all w5 fixture 357.43x20.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=423.10 "Left with the neighbour at num"
+V05P all w6 fixture 357.43x20.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=491.10 "Left with the neighbour at num"
+V05P all w7 fixture 357.43x20.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=559.10 "Left with the neighbour at num"
+V05P all w8 fixture 357.43x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=357.43x31.00 needs=31.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=627.10 "Total: £24.00"
+V05P all w9 fixture 357.43x20.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=706.10 "Left with the neighbour at num"
+V05P all w10 fixture 357.43x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 357.43x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 357.43x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=48.89x20.00 needs=20.00 lines=1 exceeded=false cut=false right=75.89 transform=1.00 seen=14.00 top=918.10 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=168.97x20.00 needs=20.00 lines=1 exceeded=false cut=false right=244.86 transform=1.00 seen=14.00 top=918.10 "Delivered to the neighbour"
+V05P all w13 fixture 357.43x20.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=986.10 "Left with the neighbour at num"
+V05P all w14 fixture 357.43x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=242.25x20.00 needs=20.00 lines=1 exceeded=false cut=false right=269.25 transform=1.00 seen=14.00 top=1068.10 "Left with the neighbour at num"
+V05P all m1 fixture 357.43x72.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=277.43x24.00 needs=24.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=16.00 top=1163.96 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=277.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=14.00 top=1187.96 "Left with the neighbour at num"
+V05P all m2 fixture 357.43x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=1284.10 "Track parcel"
+V05P all m2 box button 126.19x48.00
+V05P all m3 fixture 357.43x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=1374.10 "Track parcel"
+V05P all m3 box button 126.19x36.00
+V05P all m4 fixture 357.43x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=146.09 transform=1.00 seen=14.00 top=1464.10 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 357.43x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=97.95x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.95 transform=1.00 seen=14.00 top=1560.10 "Delivered today"
+V05P all m5 box chip 131.95x48.00
+V05P all m6 fixture 357.43x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=71.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=114.62 transform=1.00 seen=16.00 top=1662.10 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=214.51x16.00 needs=16.00 lines=1 exceeded=false cut=false right=257.51 transform=1.00 seen=12.00 top=1702.10 "Left with the neighbour at num"
+V05P all m7 fixture 357.43x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=43.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=138.17 transform=1.00 seen=12.00 top=1816.10 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=48.14x16.00 needs=16.00 lines=1 exceeded=false cut=false right=319.14 transform=1.00 seen=12.00 top=1816.10 "Account"
+V05P all m7 box bar 357.43x80.00
+V05P all m8 fixture 357.43x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=1925.10 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=1927.95 "Account"
+V05P all m8 box bar 357.43x58.00
+V05P all m9 fixture 357.43x54.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=250.64x20.00 needs=20.00 lines=1 exceeded=false cut=false right=293.64 transform=1.00 seen=14.00 top=2018.10 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=50.79x20.00 needs=20.00 lines=1 exceeded=false cut=false right=364.43 transform=1.00 seen=14.00 top=2018.10 "Dismiss"
+V05P all m10 fixture 357.43x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=47.51x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.11 transform=1.00 seen=14.00 top=2115.10 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=52.78x20.00 needs=20.00 lines=1 exceeded=false cut=false right=321.46 transform=1.00 seen=14.00 top=2115.10 "Account"
+V05P all m11 fixture 357.43x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 357.43x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=2308.10 "Parcels"
+V05P all m12 box bar 357.43x56.00
+V05P all m13 fixture 357.43x52.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=325.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=368.43 transform=1.00 seen=14.00 top=2414.10 "Left with the neighbour at num"
+V05P all c1 fixture 357.43x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=2503.60 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=2526.60 "Left with the neighbour at num"
+V05P all c2 fixture 357.43x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=2599.60 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=2622.60 "Left with the neighbour at num"
+V05P all c3 fixture 357.43x52.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=87.45x20.00 needs=20.00 lines=1 exceeded=false cut=false right=134.45 transform=1.00 seen=17.00 top=2706.10 "Track parcel"
+V05P all c3 box button 127.45x52.00
+V05P all c4 fixture 357.43x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=2802.10 "Parcels"
+V05P all c4 box bar 357.43x44.00
+V05P all c5 fixture 357.43x50.00
+V05P all c5 icon 0 where=c5 size=25.49x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=31.75x12.00 needs=12.00 lines=1 exceeded=false cut=false right=132.23 transform=1.00 seen=10.00 top=2916.10 "Parcels"
+V05P all c5 icon 2 where=c5 size=21.91x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=35.52x12.00 needs=12.00 lines=1 exceeded=false cut=false right=312.83 transform=1.00 seen=10.00 top=2916.10 "Account"
+V05P all c5 box bar 357.43x50.00
+V05P all c6 fixture 357.43x34.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=343.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=17.00 top=2987.10 "Postcode"
+V05P all c7 fixture 357.43x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=3068.60 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=3068.60 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.11x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.88 transform=1.00 seen=13.00 top=3068.60 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.23x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.93 transform=1.00 seen=13.00 top=3068.60 "Account"
+V05P all c8 fixture 357.43x99.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=69.47x23.00 needs=23.00 lines=1 exceeded=false cut=false right=116.47 transform=1.00 seen=20.00 top=3158.10 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=180.40 transform=1.00 seen=17.00 top=3199.10 "Parcel delivered"
+V05P all c9 fixture 357.43x20.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=17.00 top=3289.10 "Left with the neighbour at num"
+   font_scale set 2.0: 2.0
+== android live: font scale 2.0 while open at 19:19:49
+V05P all overflow A RenderFlex overflowed by 40 pixels on the right.
+V05P all ---- 2026-12-03T19:19:46.204039
+V05P all scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P all screen 411.43x923.43 dpr=2.63
+V05P all para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=114.94x37.00 needs=37.00 lines=1 exceeded=false cut=false right=130.94 transform=1.00 seen=29.48 top=63.60 "Probe all"
+V05P all w1 fixture 357.43x74.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 box=357.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=151.10 "Left with the neighbour at num"
+V05P all w2 fixture 357.43x37.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=26.00 ratio=1.86 box=357.43x37.00 needs=74.00 lines=2 exceeded=true cut=true right=384.43 transform=1.00 seen=26.00 top=273.10 "Left with the neighbour at num"
+V05P all w3 fixture 357.43x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=26.00 ratio=1.86 box=357.43x20.00 needs=74.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=26.00 top=358.10 "Left with the neighbour at num"
+V05P all w4 fixture 357.43x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=26.00 ratio=1.86 box=216.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=144.08 transform=0.54 seen=14.05 top=426.10 "Left at number 12."
+V05P all w5 fixture 357.43x26.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 box=357.43x26.00 needs=26.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=18.20 top=494.10 "Left with the neighbour at num"
+V05P all w6 fixture 357.43x20.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=568.10 "Left with the neighbour at num"
+V05P all w7 fixture 357.43x20.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=636.10 "Left with the neighbour at num"
+V05P all w8 fixture 357.43x50.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=26.00 ratio=1.86 box=357.43x50.00 needs=50.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=704.10 "Total: £24.00"
+V05P all w9 fixture 357.43x74.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=26.00 ratio=1.86 box=357.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=26.00 top=802.10 "Left with the neighbour at num"
+V05P all w10 fixture 357.43x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 357.43x36.00
+V05P all w11 icon 0 where=w11 size=36.00x36.00
+V05P all w12 fixture 357.43x37.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=26.00 ratio=1.86 box=89.09x37.00 needs=37.00 lines=1 exceeded=false cut=false right=116.09 transform=1.00 seen=26.00 top=1080.10 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=26.00 ratio=1.86 box=308.23x37.00 needs=37.00 lines=1 exceeded=false cut=false right=424.32 transform=1.00 seen=26.00 top=1080.10 "Delivered to the neighbour"
+V05P all w13 fixture 357.43x20.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=1165.10 "Left with the neighbour at num"
+V05P all w14 fixture 357.43x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=26.00 ratio=1.86 box=357.43x48.00 needs=74.00 lines=2 exceeded=false cut=true right=384.43 transform=1.00 seen=26.00 top=1233.10 "Left with the neighbour at num"
+V05P all m1 fixture 357.43x132.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=28.00 ratio=1.75 box=277.43x42.00 needs=42.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=28.00 top=1337.10 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=26.00 ratio=1.86 box=277.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=360.43 transform=1.00 seen=26.00 top=1379.10 "Left with the neighbour at num"
+V05P all m2 fixture 357.43x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=26.00 ratio=1.86 box=144.18x37.00 needs=37.00 lines=1 exceeded=false cut=false right=184.89 transform=1.00 seen=26.00 top=1514.60 "Track parcel"
+V05P all m2 box button 171.61x48.00
+V05P all m3 fixture 357.43x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=26.00 ratio=1.86 box=144.18x36.00 needs=37.00 lines=1 exceeded=false cut=true right=184.89 transform=1.00 seen=26.00 top=1605.10 "Track parcel"
+V05P all m3 box button 171.61x36.00
+V05P all m4 fixture 357.43x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=26.00 ratio=1.86 box=132.57x40.00 needs=74.00 lines=2 exceeded=false cut=true right=173.29 transform=1.00 seen=26.00 top=1693.10 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 357.43x55.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=26.00 ratio=1.86 box=180.62x37.00 needs=37.00 lines=1 exceeded=false cut=false right=221.19 transform=1.00 seen=26.00 top=1794.10 "Delivered today"
+V05P all m5 box chip 207.77x55.00
+V05P all m6 fixture 357.43x110.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=28.00 ratio=1.75 box=122.33x28.00 needs=28.00 lines=1 exceeded=false cut=false right=165.33 transform=1.00 seen=28.00 top=1911.10 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 box=325.43x32.00 needs=64.00 lines=2 exceeded=true cut=true right=368.43 transform=1.00 seen=24.00 top=1966.10 "Left with the neighbour at num"
+V05P all m7 fixture 357.43x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=55.63x21.00 needs=21.00 lines=1 exceeded=false cut=false right=144.17 transform=1.00 seen=15.60 top=2093.60 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 box=61.51x21.00 needs=21.00 lines=1 exceeded=false cut=false right=325.83 transform=1.00 seen=15.60 top=2093.60 "Account"
+V05P all m7 box bar 357.43x80.00
+V05P all m8 fixture 357.43x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=2205.10 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=2207.95 "Account"
+V05P all m8 box bar 357.43x58.00
+V05P all m9 fixture 357.43x62.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=229.60x60.00 needs=60.00 lines=2 exceeded=false cut=false right=272.60 transform=1.00 seen=21.00 top=2282.10 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 box=75.83x30.00 needs=30.00 lines=1 exceeded=false cut=false right=366.43 transform=1.00 seen=21.00 top=2297.10 "Dismiss"
+V05P all m10 fixture 357.43x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=26.00 ratio=1.86 box=87.62x37.00 needs=37.00 lines=1 exceeded=false cut=false right=160.17 transform=1.00 seen=26.00 top=2394.60 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=26.00 ratio=1.86 box=97.43x37.00 needs=37.00 lines=1 exceeded=false cut=false right=343.78 transform=1.00 seen=26.00 top=2394.60 "Account"
+V05P all m11 fixture 357.43x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 357.43x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 box=97.60x37.00 needs=37.00 lines=1 exceeded=false cut=false right=140.60 transform=1.00 seen=29.48 top=2591.60 "Parcels"
+V05P all m12 box bar 357.43x56.00
+V05P all m13 fixture 357.43x106.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=26.00 ratio=1.86 box=325.43x74.00 needs=74.00 lines=2 exceeded=false cut=false right=368.43 transform=1.00 seen=26.00 top=2702.10 "Left with the neighbour at num"
+V05P all c1 fixture 357.43x65.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=245.08 transform=1.00 seen=29.00 top=2840.10 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 box=323.43x28.00 needs=56.00 lines=2 exceeded=true cut=true right=370.43 transform=1.00 seen=24.00 top=2877.10 "Left with the neighbour at num"
+V05P all c2 fixture 357.43x93.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=245.08 transform=1.00 seen=29.00 top=2953.10 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 box=323.43x56.00 needs=56.00 lines=2 exceeded=false cut=false right=370.43 transform=1.00 seen=24.00 top=2990.10 "Left with the neighbour at num"
+V05P all c3 fixture 357.43x66.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=29.00 ratio=1.71 box=152.65x34.00 needs=34.00 lines=1 exceeded=false cut=false right=199.65 transform=1.00 seen=29.00 top=3110.10 "Track parcel"
+V05P all c3 box button 192.65x66.00
+V05P all c4 fixture 357.43x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 box=67.58x25.00 needs=25.00 lines=1 exceeded=false cut=false right=239.51 transform=1.00 seen=21.00 top=3217.60 "Parcels"
+V05P all c4 box bar 357.43x44.00
+V05P all c5 fixture 357.43x50.00
+V05P all c5 icon 0 where=c5 size=25.49x23.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=65.19x23.00 needs=23.00 lines=1 exceeded=false cut=false right=148.95 transform=1.00 seen=20.00 top=3323.10 "Parcels"
+V05P all c5 icon 2 where=c5 size=21.91x23.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 box=72.72x23.00 needs=23.00 lines=1 exceeded=false cut=false right=331.43 transform=1.00 seen=20.00 top=3323.10 "Account"
+V05P all c5 box bar 357.43x50.00
+V05P all c6 fixture 357.43x48.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=29.00 ratio=1.71 box=343.43x34.00 needs=34.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=29.00 top=3405.10 "Postcode"
+V05P all c7 fixture 357.43x40.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=85.69x36.00 needs=36.00 lines=1 exceeded=false cut=false right=160.45 transform=1.00 seen=25.00 top=3496.10 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=85.69x36.00 needs=36.00 lines=1 exceeded=false cut=false right=160.45 transform=1.00 seen=25.00 top=3496.10 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=94.76x36.00 needs=36.00 lines=1 exceeded=false cut=false right=341.20 transform=1.00 seen=25.00 top=3496.10 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=25.00 ratio=1.92 box=94.98x36.00 needs=36.00 lines=1 exceeded=false cut=false right=341.31 transform=1.00 seen=25.00 top=3496.10 "Account"
+V05P all c8 fixture 357.43x116.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=34.00 ratio=1.70 box=120.40x40.00 needs=40.00 lines=1 exceeded=false cut=false right=167.40 transform=1.00 seen=34.00 top=3598.10 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=29.00 ratio=1.71 box=198.08x34.00 needs=34.00 lines=1 exceeded=false cut=false right=265.08 transform=1.00 seen=29.00 top=3649.10 "Parcel delivered"
+V05P all c9 fixture 357.43x68.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=29.00 ratio=1.71 box=357.43x68.00 needs=68.00 lines=2 exceeded=false cut=false right=384.43 transform=1.00 seen=29.00 top=3746.10 "Left with the neighbour at num"
+   font_scale set 1.0: 1.0
+== android live: back to 1.0 while open at 19:19:52
+V05P all ---- 2026-12-03T19:19:49.204119
+V05P all scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+V05P all screen 411.43x923.43 dpr=2.63
+V05P all para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 box=85.81x28.00 needs=28.00 lines=1 exceeded=false cut=false right=101.81 transform=1.00 seen=22.00 top=68.10 "Probe all"
+V05P all w1 fixture 357.43x20.00
+V05P all w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=151.10 "Left with the neighbour at num"
+V05P all w2 fixture 357.43x20.00
+V05P all w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=219.10 "Left with the neighbour at num"
+V05P all w3 fixture 357.43x20.00
+V05P all w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=287.10 "Left with the neighbour at num"
+V05P all w4 fixture 357.43x20.00
+V05P all w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 box=118.71x20.00 needs=20.00 lines=1 exceeded=false cut=false right=145.71 transform=1.00 seen=14.00 top=355.10 "Left at number 12."
+V05P all w5 fixture 357.43x20.00
+V05P all w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=423.10 "Left with the neighbour at num"
+V05P all w6 fixture 357.43x20.00
+V05P all w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=491.10 "Left with the neighbour at num"
+V05P all w7 fixture 357.43x20.00
+V05P all w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=559.10 "Left with the neighbour at num"
+V05P all w8 fixture 357.43x31.00
+V05P all w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 box=357.43x31.00 needs=31.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=627.10 "Total: £24.00"
+V05P all w9 fixture 357.43x20.00
+V05P all w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=706.10 "Left with the neighbour at num"
+V05P all w10 fixture 357.43x24.00
+V05P all w10 icon 0 where=w10 size=24.00x24.00
+V05P all w11 fixture 357.43x24.00
+V05P all w11 icon 0 where=w11 size=24.00x24.00
+V05P all w12 fixture 357.43x20.00
+V05P all w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=48.89x20.00 needs=20.00 lines=1 exceeded=false cut=false right=75.89 transform=1.00 seen=14.00 top=918.10 "Status: "
+V05P all w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 box=168.97x20.00 needs=20.00 lines=1 exceeded=false cut=false right=244.86 transform=1.00 seen=14.00 top=918.10 "Delivered to the neighbour"
+V05P all w13 fixture 357.43x20.00
+V05P all w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=14.00 top=986.10 "Left with the neighbour at num"
+V05P all w14 fixture 357.43x48.00
+V05P all w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 box=242.25x20.00 needs=20.00 lines=1 exceeded=false cut=false right=269.25 transform=1.00 seen=14.00 top=1068.10 "Left with the neighbour at num"
+V05P all m1 fixture 357.43x72.00
+V05P all m1 icon 0 where=m1 size=24.00x24.00
+V05P all m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 box=277.43x24.00 needs=24.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=16.00 top=1163.96 "Parcel delivered"
+V05P all m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 box=277.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=360.43 transform=1.00 seen=14.00 top=1187.96 "Left with the neighbour at num"
+V05P all m2 fixture 357.43x48.00
+V05P all m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=1284.10 "Track parcel"
+V05P all m2 box button 126.19x48.00
+V05P all m3 fixture 357.43x36.00
+V05P all m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=129.19 transform=1.00 seen=14.00 top=1374.10 "Track parcel"
+V05P all m3 box button 126.19x36.00
+V05P all m4 fixture 357.43x48.00
+V05P all m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 box=78.19x20.00 needs=20.00 lines=1 exceeded=false cut=false right=146.09 transform=1.00 seen=14.00 top=1464.10 "Track parcel"
+V05P all m4 box button 160.00x48.00
+V05P all m5 fixture 357.43x48.00
+V05P all m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 box=97.95x20.00 needs=20.00 lines=1 exceeded=false cut=false right=141.95 transform=1.00 seen=14.00 top=1560.10 "Delivered today"
+V05P all m5 box chip 131.95x48.00
+V05P all m6 fixture 357.43x76.00
+V05P all m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 box=71.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=114.62 transform=1.00 seen=16.00 top=1662.10 "Postcode"
+V05P all m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 box=214.51x16.00 needs=16.00 lines=1 exceeded=false cut=false right=257.51 transform=1.00 seen=12.00 top=1702.10 "Left with the neighbour at num"
+V05P all m7 fixture 357.43x80.00
+V05P all m7 icon 0 where=m7 size=24.00x24.00
+V05P all m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=43.62x16.00 needs=16.00 lines=1 exceeded=false cut=false right=138.17 transform=1.00 seen=12.00 top=1816.10 "Parcels"
+V05P all m7 icon 2 where=m7 size=24.00x24.00
+V05P all m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 box=48.14x16.00 needs=16.00 lines=1 exceeded=false cut=false right=319.14 transform=1.00 seen=12.00 top=1816.10 "Account"
+V05P all m7 box bar 357.43x80.00
+V05P all m8 fixture 357.43x58.00
+V05P all m8 icon 0 where=m8 size=24.00x24.00
+V05P all m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=48.12x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.42 transform=1.00 seen=14.00 top=1925.10 "Parcels"
+V05P all m8 icon 2 where=m8 size=24.00x24.00
+V05P all m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 box=53.55x20.00 needs=20.00 lines=1 exceeded=false cut=false right=318.02 transform=0.86 seen=12.00 top=1927.95 "Account"
+V05P all m8 box bar 357.43x58.00
+V05P all m9 fixture 357.43x54.00
+V05P all m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=250.64x20.00 needs=20.00 lines=1 exceeded=false cut=false right=293.64 transform=1.00 seen=14.00 top=2018.10 "Left with the neighbour at num"
+V05P all m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 box=50.79x20.00 needs=20.00 lines=1 exceeded=false cut=false right=364.43 transform=1.00 seen=14.00 top=2018.10 "Dismiss"
+V05P all m10 fixture 357.43x48.00
+V05P all m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=47.51x20.00 needs=20.00 lines=1 exceeded=false cut=false right=140.11 transform=1.00 seen=14.00 top=2115.10 "Parcels"
+V05P all m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 box=52.78x20.00 needs=20.00 lines=1 exceeded=false cut=false right=321.46 transform=1.00 seen=14.00 top=2115.10 "Account"
+V05P all m11 fixture 357.43x48.00
+V05P all m11 icon 0 where=m11 size=24.00x24.00
+V05P all m11 box button 48.00x48.00
+V05P all m12 fixture 357.43x56.00
+V05P all m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 box=72.86x28.00 needs=28.00 lines=1 exceeded=false cut=false right=115.86 transform=1.00 seen=22.00 top=2308.10 "Parcels"
+V05P all m12 box bar 357.43x56.00
+V05P all m13 fixture 357.43x52.00
+V05P all m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 box=325.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=368.43 transform=1.00 seen=14.00 top=2414.10 "Left with the neighbour at num"
+V05P all c1 fixture 357.43x48.00
+V05P all c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=2503.60 "Parcel delivered"
+V05P all c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=2526.60 "Left with the neighbour at num"
+V05P all c2 fixture 357.43x48.00
+V05P all c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=160.40 transform=1.00 seen=17.00 top=2599.60 "Parcel delivered"
+V05P all c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 box=184.54x14.00 needs=14.00 lines=1 exceeded=false cut=false right=231.54 transform=1.00 seen=12.00 top=2622.60 "Left with the neighbour at num"
+V05P all c3 fixture 357.43x52.00
+V05P all c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 box=87.45x20.00 needs=20.00 lines=1 exceeded=false cut=false right=134.45 transform=1.00 seen=17.00 top=2706.10 "Track parcel"
+V05P all c3 box button 127.45x52.00
+V05P all c4 fixture 357.43x44.00
+V05P all c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 box=54.21x20.00 needs=20.00 lines=1 exceeded=false cut=false right=232.82 transform=1.00 seen=17.00 top=2802.10 "Parcels"
+V05P all c4 box bar 357.43x44.00
+V05P all c5 fixture 357.43x50.00
+V05P all c5 icon 0 where=c5 size=25.49x30.00
+V05P all c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=31.75x12.00 needs=12.00 lines=1 exceeded=false cut=false right=132.23 transform=1.00 seen=10.00 top=2916.10 "Parcels"
+V05P all c5 icon 2 where=c5 size=21.91x30.00
+V05P all c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 box=35.52x12.00 needs=12.00 lines=1 exceeded=false cut=false right=312.83 transform=1.00 seen=10.00 top=2916.10 "Account"
+V05P all c5 box bar 357.43x50.00
+V05P all c6 fixture 357.43x34.00
+V05P all c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 box=343.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=377.43 transform=1.00 seen=17.00 top=2987.10 "Postcode"
+V05P all c7 fixture 357.43x32.00
+V05P all c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=3068.60 "Parcels"
+V05P all c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=45.40x19.00 needs=19.00 lines=1 exceeded=false cut=false right=140.31 transform=1.00 seen=13.00 top=3068.60 "Parcels"
+V05P all c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.11x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.88 transform=1.00 seen=13.00 top=3068.60 "Account"
+V05P all c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 box=50.23x19.00 needs=19.00 lines=1 exceeded=false cut=false right=318.93 transform=1.00 seen=13.00 top=3068.60 "Account"
+V05P all c8 fixture 357.43x99.00
+V05P all c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 box=69.47x23.00 needs=23.00 lines=1 exceeded=false cut=false right=116.47 transform=1.00 seen=20.00 top=3158.10 "Delivery"
+V05P all c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 box=113.40x20.00 needs=20.00 lines=1 exceeded=false cut=false right=180.40 transform=1.00 seen=17.00 top=3199.10 "Parcel delivered"
+V05P all c9 fixture 357.43x20.00
+V05P all c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 box=357.43x20.00 needs=20.00 lines=1 exceeded=false cut=false right=384.43 transform=1.00 seen=17.00 top=3289.10 "Left with the neighbour at num"
+   font_scale set 2.0: 2.0
+   density set: Physical density: 420 Override density: 546 
+== android font 2.0, density 546, w1 at 19:19:57
+V05P w1 ---- 2026-12-03T19:19:53.574988
+V05P w1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w1 screen 316.48x710.33 dpr=3.41
+V05P w1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=61.37 "Probe w1"
+V05P w1 w1 fixture 262.48x111.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 box=262.48x111.00 needs=111.00 lines=3 exceeded=false cut=false right=289.48 transform=1.00 seen=26.00 top=148.87 "Left with the neighbour at num"
+V05P w1 ---- 2026-12-03T19:19:53.579903
+V05P w1 scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+V05P w1 screen 316.48x710.33 dpr=3.41
+V05P w1 para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 box=123.29x37.00 needs=37.00 lines=1 exceeded=false cut=false right=139.29 transform=1.00 seen=29.48 top=61.37 "Probe w1"
+V05P w1 w1 fixture 262.48x111.00
+V05P w1 w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 box=262.48x111.00 needs=111.00 lines=3 exceeded=false cut=false right=289.48 transform=1.00 seen=26.00 top=148.87 "Left with the neighbour at num"
+   font_scale set 1.0: 1.0
+== after: font_scale=1.0; Physical density: 420 ; Physical size: 1080x2424 ; Night mode: no; transition_animation_scale=1.0 window_animation_scale=1.0 animator_duration_scale=null
+== same as before: True

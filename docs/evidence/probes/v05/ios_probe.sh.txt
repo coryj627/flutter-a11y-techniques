@@ -1,0 +1,84 @@
+#!/bin/sh
+# V05 probe on iOS, round 3, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v05/ios_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build ios --simulator --debug -t lib/probe.dart
+# --dart-define=V05_START=/cycle`. $1: output folder.
+#
+# Rounds 1 and 2 (ios_round1_log.txt, ios_round2_log.txt) opened each
+# fixture with `simctl openurl fluttera11y:///f/<id>`: on this simulator that
+# shows the system's "Open in ...?" dialog and the app never navigated (a
+# round 1 screenshot), and the app's `print` reached neither
+# `simctl launch --console-pty` (round 1) nor the unified log (round 2). Round
+# 2 was stopped by hand while the text size was accessibility-medium, and
+# its script, which had no trap, did not put it back: it stayed so from
+# about 21:45:56 on 2026-12-03. A restore queued as a separate locked
+# command never ran: another technique's iOS run took the lock in that
+# state and hung, and the principal stopped every run, restarted the
+# simulator and set the text size back to large (read back: large, light).
+# Since then the restore is inside the same locked command as the change.
+#
+# Round 3: the probe app, built to start on /cycle, shows each fixture in
+# turn for 3 s and then /f/all, and appends its V05P lines to v05p.txt in
+# its temporary folder, read from the app's container. Reads the text size
+# (`simctl ui content_size`) and appearance first; for each size of SIZES:
+# set and read back, the file removed, the app started afresh, 125 s for the
+# cycle, a screenshot every 3 s (named by its step: the fixture's id is in
+# its own label at the top of each screenshot), the file copied out. Then
+# live: large, the app started afresh, 125 s, the size set to the largest
+# accessibility size while /f/all is open, 5 s, back to large, 5 s, the
+# file copied out. The size read first is put back and read again on every
+# exit, the end or a stop (an EXIT trap), inside the one locked command.
+BUNDLE=dev.fluttera11y.flutterA11yTechniques
+OUT=$1
+mkdir -p "$OUT"
+xcrun simctl list devices booted | grep -i iphone
+SIZE0=$(xcrun simctl ui booted content_size)
+LOOK0=$(xcrun simctl ui booted appearance)
+echo "== before: content_size $SIZE0; appearance $LOOK0"
+restore() {
+  xcrun simctl terminate booted $BUNDLE 2>/dev/null
+  xcrun simctl ui booted content_size "$SIZE0"
+  SIZE1=$(xcrun simctl ui booted content_size)
+  LOOK1=$(xcrun simctl ui booted appearance)
+  echo "== after: content_size $SIZE1; appearance $LOOK1"
+  [ "$SIZE0;$LOOK0" = "$SIZE1;$LOOK1" ] && echo "== same as before: True" || echo "== same as before: False"
+}
+trap restore EXIT
+trap 'exit 1' INT TERM HUP
+xcrun simctl install booted build/ios/iphonesimulator/Runner.app || exit 1
+size() {
+  xcrun simctl ui booted content_size "$1"
+  echo "   content_size set $1: $(xcrun simctl ui booted content_size) at $(date +%H:%M:%S)"
+}
+data() { xcrun simctl get_app_container booted $BUNDLE data; }
+start() {
+  xcrun simctl terminate booted $BUNDLE 2>/dev/null
+  rm -f "$(data)/tmp/v05p.txt"
+  xcrun simctl launch booted $BUNDLE >/dev/null 2>&1
+  echo "   started at $(date +%H:%M:%S)"
+}
+for s in $SIZES; do
+  size "$s"
+  start
+  i=0
+  while [ $i -lt 40 ]; do
+    sleep 1.5
+    xcrun simctl io booted screenshot "$OUT/ios-$s-step$i.png" >/dev/null 2>&1
+    sleep 1.5
+    i=$((i + 1))
+  done
+  cp "$(data)/tmp/v05p.txt" "$OUT/ios-$s.txt"
+  echo "== ios size $s: $(grep -c V05P "$OUT/ios-$s.txt") lines"
+done
+size large
+start
+sleep 125
+echo "== ios live: accessibility-extra-extra-extra-large while /f/all is open"
+size accessibility-extra-extra-extra-large
+sleep 5
+echo "== ios live: back to large"
+size large
+sleep 5
+cp "$(data)/tmp/v05p.txt" "$OUT/ios-live.txt"
+echo "== ios live: $(grep -c V05P "$OUT/ios-live.txt") lines"
+exit 0

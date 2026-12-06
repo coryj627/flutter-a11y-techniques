@@ -1,0 +1,64 @@
+#!/bin/sh
+# V09's Android suite under the device lock (throwaway; kept as
+# docs/evidence/probes/v09/android_320x640.sh.txt, V06's android_runs.sh
+# adapted), run from the worktree root with
+# `python3 tool/with_devices.py --label "V09 android 320x640" -- sh <this>`:
+# once, at CI's 320 by 640 at 160 dpi with the three animation scales at 0,
+# as CI's runner sets them. The tests set their own baseline (1.0) and put
+# back the 0 they found. The run's measures, the test's "V09TEST" log
+# lines, are copied from the logcat files Gradle keeps into
+# docs/evidence/probes/v09/android_320x640.txt. The size, the density, night
+# mode and the scales are read first, put back to what was read, and checked.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+OUT=docs/evidence/probes/v09
+RES=build/app/outputs/androidTest-results/connected/debug
+state() {
+  echo "size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+  echo "density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  echo "night: $($ADB shell cmd uimode night | tr -d '\r')"
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    echo "$k: $($ADB shell settings get global $k | tr -d '\r')"
+  done
+}
+echo "== before"; state > build/v09-before.txt; cat build/v09-before.txt
+$ADB shell pm list packages dev.fluttera11y | tr -d '\r' > build/v09-packages-before.txt
+echo "packages: $(tr '\n' ' ' < build/v09-packages-before.txt)"
+W=$($ADB shell settings get global window_animation_scale | tr -d '\r')
+T=$($ADB shell settings get global transition_animation_scale | tr -d '\r')
+A=$($ADB shell settings get global animator_duration_scale | tr -d '\r')
+$ADB shell wm size 320x640
+$ADB shell wm density 160
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+  $ADB shell settings put global $k 0
+done
+echo "== set"; state
+rm -rf "$RES"
+(cd android && ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+  app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.V09ReducedMotionTest \
+  -Pandroid.testInstrumentationRunnerArguments.timeout_msec=600000) > build/v09-320x640.log 2>&1
+rc=$?
+{
+  echo "# V09 Android tests, 320x640 at 160 dpi, the animation scales 0 before the run, $(date '+%Y-%m-%d %H:%M'): gradle exit $rc"
+  grep -E "tests completed|FAILED|BUILD (SUCCESSFUL|FAILED)|AssertionError" build/v09-320x640.log
+  for f in "$RES"/*/logcat-*.txt; do
+    echo "## $(basename "$f" .txt | sed 's/.*V09ReducedMotionTest-//')"
+    grep -E " V09TEST *: " "$f" | sed 's/^.* V09TEST *: //'
+  done
+} > "$OUT/android_320x640.txt"
+$ADB shell wm size reset
+$ADB shell wm density reset
+put() { # key value-read
+  if [ "$2" = null ]; then $ADB shell settings delete global $1 >/dev/null; else $ADB shell settings put global $1 "$2"; fi
+}
+put window_animation_scale "$W"
+put transition_animation_scale "$T"
+put animator_duration_scale "$A"
+echo "== after"; state > build/v09-after.txt; cat build/v09-after.txt
+for p in dev.fluttera11y.flutter_a11y_techniques dev.fluttera11y.flutter_a11y_techniques.test; do
+  grep -qx "package:$p" build/v09-packages-before.txt || $ADB uninstall $p >/dev/null
+done
+echo "packages: $($ADB shell pm list packages dev.fluttera11y | tr -d '\r' | tr '\n' ' ')"
+if cmp -s build/v09-before.txt build/v09-after.txt; then echo "restored: same as before"; else echo "NOT RESTORED"; fi
+echo "gradle exit $rc"
+exit $rc

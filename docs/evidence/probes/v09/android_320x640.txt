@@ -1,0 +1,60 @@
+# V09 Android tests, 320x640 at 160 dpi, the animation scales 0 before the run, 2026-12-04 16:09: gradle exit 0
+BUILD SUCCESSFUL in 3m 38s
+## badNoPauseStillMovesAfterFiveSeconds
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android bad-no-pause over 2047 ms: 10 screenshots of Rect(16, 304 - 304, 352), 10 different, 9 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## eachButtonPausesAndPlaysItsMotion
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android good-pause over 2053 ms: 10 screenshots of Rect(16, 248 - 304, 296), 7 different, 8 changes
+android good-pause over 5546 ms: 27 screenshots of Rect(16, 248 - 304, 296), 1 different, 0 changes
+android good-pause over 2039 ms: 10 screenshots of Rect(16, 248 - 304, 296), 10 different, 9 changes
+android good-blink over 2056 ms: 10 screenshots of Rect(16, 248 - 304, 272), 10 different, 9 changes
+android good-blink over 5696 ms: 28 screenshots of Rect(16, 248 - 304, 272), 1 different, 0 changes
+android good-blink over 2033 ms: 10 screenshots of Rect(16, 248 - 304, 272), 9 different, 9 changes
+android bad-ignores-setting over 2045 ms: 10 screenshots of Rect(16, 304 - 304, 352), 9 different, 9 changes
+android bad-ignores-setting over 5708 ms: 28 screenshots of Rect(16, 304 - 304, 352), 1 different, 0 changes
+android bad-ignores-setting over 2033 ms: 10 screenshots of Rect(16, 304 - 304, 352), 10 different, 9 changes
+android bad-fast-flash over 2033 ms: 10 screenshots of Rect(16, 304 - 304, 328), 6 different, 8 changes
+android bad-fast-flash over 5682 ms: 28 screenshots of Rect(16, 304 - 304, 328), 1 different, 0 changes
+android bad-fast-flash over 2035 ms: 10 screenshots of Rect(16, 304 - 304, 328), 6 different, 8 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## everyExampleHasItsNodes
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## everyExampleMovesAtTheBaseline
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android good-pause over 2044 ms: 10 screenshots of Rect(16, 248 - 304, 296), 10 different, 9 changes
+android good-blink over 2043 ms: 10 screenshots of Rect(16, 248 - 304, 272), 8 different, 9 changes
+android bad-no-pause over 2047 ms: 10 screenshots of Rect(16, 304 - 304, 352), 8 different, 8 changes
+android bad-ignores-setting over 2040 ms: 10 screenshots of Rect(16, 304 - 304, 352), 9 different, 9 changes
+android bad-fast-flash over 2038 ms: 10 screenshots of Rect(16, 304 - 304, 328), 6 different, 8 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## removeAnimationsBeforeTheExampleOpens
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android good-pause over 5506 ms: 27 screenshots of Rect(16, 248 - 304, 296), 1 different, 0 changes
+android good-blink over 5699 ms: 28 screenshots of Rect(16, 248 - 304, 272), 1 different, 0 changes
+android bad-no-pause over 5507 ms: 27 screenshots of Rect(16, 304 - 304, 352), 1 different, 0 changes
+android bad-fast-flash over 5674 ms: 28 screenshots of Rect(16, 304 - 304, 328), 1 different, 0 changes
+android bad-ignores-setting over 2031 ms: 10 screenshots of Rect(16, 304 - 304, 352), 10 different, 9 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## removeAnimationsWhileTheExampleIsOpen
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android good-pause over 2043 ms: 10 screenshots of Rect(16, 248 - 304, 296), 10 different, 9 changes
+android good-pause over 5591 ms: 27 screenshots of Rect(16, 248 - 304, 296), 1 different, 0 changes
+android good-pause over 2035 ms: 10 screenshots of Rect(16, 248 - 304, 296), 10 different, 9 changes
+android bad-ignores-setting over 2039 ms: 10 screenshots of Rect(16, 304 - 304, 352), 10 different, 9 changes
+android bad-ignores-setting over 2042 ms: 10 screenshots of Rect(16, 304 - 304, 352), 10 different, 9 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## talkBackWalk
+## theAnimatorDurationScaleAloneLeavesTheVanMoving
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android good-pause over 2061 ms: 10 screenshots of Rect(16, 248 - 304, 296), 10 different, 9 changes
+android good-pause over 5549 ms: 27 screenshots of Rect(16, 248 - 304, 296), 1 different, 0 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## theButtonPlaysTheMotionWhenRemoveAnimationsIsOn
+android settings before: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}, night no
+android good-pause over 5516 ms: 27 screenshots of Rect(16, 248 - 304, 296), 1 different, 0 changes
+android good-pause over 2035 ms: 10 screenshots of Rect(16, 248 - 304, 296), 10 different, 9 changes
+android settings put back: {transition_animation_scale=0, window_animation_scale=0, animator_duration_scale=0}
+## theMotionMeasureSeesMotionAndRefusesARegionOutsideTheScreenshot
