@@ -1,0 +1,478 @@
+// V07 probe (throwaway, not committed; kept as
+// docs/evidence/probes/v07/probe.dart.txt): what Flutter does when the device
+// turns, with and without an orientation lock, and what a layout chosen by
+// orientation gives.
+//
+// Route `/f/<id>` (the web's address, Android's `route` extra), or on iOS the
+// environment variable PROBE_ID (XCUIApplication.launchEnvironment) or the
+// file `v07probe_id.txt` in the app's temporary folder, opens a home screen
+// and pushes one fixture over it, inside the catalog app's own
+// `PageScaffold`, under an "Example" heading and in a `Padding` of 16, as an
+// example screen has it. One and a half seconds after the first frame, and
+// again whenever the screen's metrics change, the probe writes one line,
+// `V07PROBE {json}`, to the log (and, off the web, appended to
+// `v07probe.txt` in the app's temporary folder):
+//
+// - the fixture, the screen's logical size and pixel ratio, the orientation
+//   `MediaQuery.orientationOf` gives, and the one the fixture's
+//   `OrientationBuilder` was given, if it has one;
+// - the count of the fixture's button (state), the widget with keyboard
+//   focus, and the page's scroll offset and extent;
+// - every layout overflow the framework reported, by its message's first
+//   line;
+// - every paragraph under the fixture: its text, its global rectangle, and
+//   whether its box is shorter than its laid-out lines or past the screen;
+// - every semantics node under the screen with a label: label, flags and its
+//   rectangle in the screen's logical pixels.
+import 'dart:convert';
+import 'dart:io' show Directory, File, FileMode, Platform;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+
+import 'app/widgets.dart';
+
+final _overflows = <String>[];
+
+String _startId() {
+  if (!kIsWeb) {
+    final env = Platform.environment['PROBE_ID'];
+    if (env != null && env.isNotEmpty) return env;
+    final file = File('${Directory.systemTemp.path}/v07probe_id.txt');
+    if (file.existsSync()) {
+      final id = file.readAsStringSync().trim();
+      if (id.isNotEmpty) return id;
+    }
+  }
+  final name = ui.PlatformDispatcher.instance.defaultRouteName;
+  final parts = name.split('/')..removeWhere((p) => p.isEmpty);
+  return parts.length >= 2 && parts[0] == 'f' ? parts[1] : 'm1';
+}
+
+void _write(String line) {
+  debugPrint('V07PROBE $line');
+  if (!kIsWeb) {
+    File('${Directory.systemTemp.path}/v07probe.txt')
+        .writeAsStringSync('V07PROBE $line\n', mode: FileMode.append);
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    _overflows.add(details.exceptionAsString().split('\n').first);
+    previous?.call(details);
+  };
+  final start = _startId();
+  // a1: the whole app locked to portrait before it runs, as the
+  // setPreferredOrientations documentation's example does.
+  if (start == 'a1') {
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
+  runApp(ProbeApp(start: start));
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key, required this.start});
+
+  final String start;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      initialRoute: '/f/$start',
+      onGenerateInitialRoutes: (name) => [
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: '/'),
+          builder: (_) => const HomeScreen(),
+        ),
+        _route(name),
+      ],
+      onGenerateRoute: (s) => _route(s.name ?? '/f/m1'),
+    );
+  }
+
+  Route<void> _route(String name) {
+    final parts = name.split('/')..removeWhere((p) => p.isEmpty);
+    final id = parts.length >= 2 && parts[0] == 'f' ? parts[1] : 'm1';
+    return MaterialPageRoute<void>(
+      settings: RouteSettings(name: '/f/$id'),
+      builder: (_) => FixtureScreen(id: id),
+    );
+  }
+}
+
+/// The screen under every fixture, so that Back has somewhere to go.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() =>
+      Future<void>.delayed(const Duration(milliseconds: 1500), () {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        final mq = MediaQuery.of(context);
+        _write(
+          jsonEncode({
+            'fixture': 'home',
+            'size': [mq.size.width, mq.size.height],
+            'orientation': MediaQuery.orientationOf(context).name,
+          }),
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    return const PageScaffold(
+      title: 'Probe home',
+      children: [BodyText('The screen under the fixture.')],
+    );
+  }
+}
+
+/// What the probe reads of the last `OrientationBuilder` built.
+String? _builderOrientation;
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureScreenState();
+}
+
+class _FixtureScreenState extends State<FixtureScreen>
+    with WidgetsBindingObserver {
+  final _key = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _builderOrientation = null;
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _later());
+    // A line also when the count or the keyboard focus changes, so that a
+    // script can read them before the turn.
+    probeCount.addListener(_later);
+    FocusManager.instance.addListener(_later);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    probeCount.removeListener(_later);
+    FocusManager.instance.removeListener(_later);
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() => _later();
+
+  int _pending = 0;
+
+  // One line per burst of changes: the last change's, 1.5 s after it.
+  void _later() {
+    final mine = ++_pending;
+    Future<void>.delayed(const Duration(milliseconds: 1500), () {
+      if (mine == _pending) _report();
+    });
+  }
+
+  void _report() {
+    if (!mounted) return;
+    final mq = MediaQuery.of(context);
+    final root = _key.currentContext?.findRenderObject();
+    final paragraphs = <Map<String, Object?>>[];
+    void visit(RenderObject o) {
+      if (o is RenderParagraph && o.hasSize && o.attached) {
+        final r = MatrixUtils.transformRect(
+          o.getTransformTo(null),
+          Offset.zero & o.size,
+        );
+        final lines = o.computeMinIntrinsicHeight(o.size.width);
+        paragraphs.add({
+          'text': o.text.toPlainText(),
+          'rect': [r.left, r.top, r.right, r.bottom].map(_round).toList(),
+          'cut': o.didExceedMaxLines || o.size.height + 0.5 < lines,
+          'pastRight': r.right > mq.size.width + 0.5,
+        });
+      }
+      o.visitChildren(visit);
+    }
+
+    if (root != null) visit(root);
+    final scroll = Scrollable.maybeOf(_key.currentContext ?? context);
+    final focus = FocusManager.instance.primaryFocus;
+    final nodes = <Map<String, Object?>>[];
+    final owner = RendererBinding.instance.renderViews.first.owner;
+    final rootNode = owner?.semanticsOwner?.rootSemanticsNode;
+    void walk(SemanticsNode n, Matrix4 parent) {
+      final t = parent.clone();
+      if (n.transform != null) t.multiply(n.transform!);
+      final r = MatrixUtils.transformRect(t, n.rect);
+      final d = n.getSemanticsData();
+      final label = d.label.replaceAll('\n', ' ');
+      if (label.isNotEmpty || d.identifier.isNotEmpty) {
+        nodes.add({
+          'label': label,
+          if (d.identifier.isNotEmpty) 'id': d.identifier,
+          if (d.flagsCollection.isButton) 'button': true,
+          if (d.flagsCollection.isHeader) 'heading': true,
+          // Logical pixels: the root's transform scales by the pixel ratio.
+          'rect': [
+            r.left / mq.devicePixelRatio,
+            r.top / mq.devicePixelRatio,
+            r.right / mq.devicePixelRatio,
+            r.bottom / mq.devicePixelRatio,
+          ].map(_round).toList(),
+        });
+      }
+      n.visitChildren((c) {
+        walk(c, t);
+        return true;
+      });
+    }
+
+    if (rootNode != null) walk(rootNode, Matrix4.identity());
+    _write(
+      jsonEncode({
+        'fixture': widget.id,
+        'time': DateTime.now().toUtc().toIso8601String(),
+        'size': [mq.size.width, mq.size.height].map(_round).toList(),
+        'dpr': mq.devicePixelRatio,
+        'orientation': MediaQuery.orientationOf(context).name,
+        'builder': _builderOrientation,
+        'count': probeCount.value,
+        'focus': probeButtonFocus.hasPrimaryFocus
+            ? 'add-a-stop'
+            : focus == null
+            ? null
+            : 'other'.toString(),
+        'scroll': scroll == null
+            ? null
+            : [
+                scroll.position.pixels,
+                scroll.position.maxScrollExtent,
+              ].map(_round).toList(),
+        'overflows': List.of(_overflows),
+        'paragraphs': paragraphs,
+        'nodes': nodes,
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageScaffold(
+      title: 'Probe ${widget.id}',
+      children: [
+        BodyText('Fixture ${widget.id}.'),
+        const SectionHeading('Example'),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: KeyedSubtree(key: _key, child: _fixture(widget.id)),
+        ),
+        // Room below, so that the page scrolls in landscape and its offset
+        // can be read across a turn.
+        for (var i = 1; i <= 6; i++) BodyText('Line $i after the example.'),
+        // Which node has keyboard focus, for the iOS probe test to read.
+        ListenableBuilder(
+          listenable: FocusManager.instance,
+          builder: (_, _) => BodyText(
+            'Focus: ${probeButtonFocus.hasPrimaryFocus ? 'add-a-stop' : 'other'}',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+double _round(num v) => (v * 10).round() / 10;
+
+/// The count of the fixture's button, kept outside the widget so that the
+/// probe reads it whatever was rebuilt.
+final probeCount = ValueNotifier<int>(0);
+
+/// The content every fixture shows: a picture, a line, and a button that
+/// counts.
+class Content extends StatelessWidget {
+  const Content({super.key, this.direction = Axis.vertical});
+
+  final Axis direction;
+
+  @override
+  Widget build(BuildContext context) {
+    final picture = Semantics(
+      identifier: 'probe-picture',
+      child: const Icon(Icons.map_outlined, size: 96, semanticLabel: 'Map'),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('Your route has four stops and takes twelve minutes.'),
+        const SizedBox(height: 8),
+        ValueListenableBuilder<int>(
+          valueListenable: probeCount,
+          builder: (_, n, _) => Text('Stops added: $n'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton(
+          focusNode: probeButtonFocus,
+          onPressed: () => probeCount.value++,
+          child: const Text('Add a stop'),
+        ),
+      ],
+    );
+    return Flex(
+      direction: direction,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        picture,
+        const SizedBox(width: 16, height: 16),
+        if (direction == Axis.horizontal) Expanded(child: text) else text,
+      ],
+    );
+  }
+}
+
+final probeButtonFocus = FocusNode(debugLabel: 'add-a-stop');
+
+Widget _fixture(String id) => switch (id) {
+  // m1: the layout chosen by MediaQuery.orientationOf: beside in landscape.
+  'm1' => Builder(
+    builder: (context) => Content(
+      direction: MediaQuery.orientationOf(context) == Orientation.landscape
+          ? Axis.horizontal
+          : Axis.vertical,
+    ),
+  ),
+  // m2: the layout chosen by an OrientationBuilder inside the page's
+  // scroll view.
+  'm2' => OrientationBuilder(
+    builder: (context, o) {
+      _builderOrientation = o.name;
+      return Content(
+        direction: o == Orientation.landscape ? Axis.horizontal : Axis.vertical,
+      );
+    },
+  ),
+  // m3: an OrientationBuilder given a height of 200.
+  'm3' => SizedBox(
+    height: 200,
+    child: OrientationBuilder(
+      builder: (context, o) {
+        _builderOrientation = o.name;
+        return SingleChildScrollView(
+          child: Content(
+            direction: o == Orientation.landscape
+                ? Axis.horizontal
+                : Axis.vertical,
+          ),
+        );
+      },
+    ),
+  ),
+  // n1: no orientation code at all, the content stacked.
+  'n1' => const Content(),
+  // a1: n1's content, the app locked to portrait in main().
+  'a1' => const Content(),
+  // l1: locked to portrait while the screen is open, put back on leaving.
+  'l1' => const Locked(orientations: [DeviceOrientation.portraitUp]),
+  // l2: locked to landscape while the screen is open.
+  'l2' => const Locked(
+    orientations: [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ],
+  ),
+  // r1: the landscape layout, 480 wide, turned a quarter with a RotatedBox
+  // in portrait, so that it is always drawn landscape.
+  'r1' => Builder(
+    builder: (context) {
+      final portrait =
+          MediaQuery.orientationOf(context) == Orientation.portrait;
+      return RotatedBox(
+        quarterTurns: portrait ? 1 : 0,
+        child: SizedBox(
+          width: portrait ? 480 : null,
+          child: const Content(direction: Axis.horizontal),
+        ),
+      );
+    },
+  ),
+  // t1: in landscape the content is replaced by a message.
+  't1' => Builder(
+    builder: (context) =>
+        MediaQuery.orientationOf(context) == Orientation.landscape
+        ? const Text('Turn your device to portrait to see your route.')
+        : const Content(),
+  ),
+  // h1: the content in a box a third of the screen's height, laid out for a
+  // tall screen.
+  'h1' => Builder(
+    builder: (context) => SizedBox(
+      height: MediaQuery.sizeOf(context).height / 3,
+      child: const ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          maxHeight: double.infinity,
+          child: Content(),
+        ),
+      ),
+    ),
+  ),
+  _ => Text('No fixture $id'),
+};
+
+/// The content, with `SystemChrome.setPreferredOrientations` set while the
+/// screen is open and set back to the empty list (the platform's default)
+/// when it closes.
+class Locked extends StatefulWidget {
+  const Locked({super.key, required this.orientations});
+
+  final List<DeviceOrientation> orientations;
+
+  @override
+  State<Locked> createState() => _LockedState();
+}
+
+class _LockedState extends State<Locked> {
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setPreferredOrientations(widget.orientations);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setPreferredOrientations(const []);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Content();
+}

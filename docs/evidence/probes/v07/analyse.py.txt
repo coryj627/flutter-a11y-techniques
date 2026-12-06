@@ -1,0 +1,68 @@
+"""V07 probe analyser (kept as docs/evidence/probes/v07/analyse.py.txt).
+
+Reads a probe log and prints one row per V07PROBE line, with the marker
+lines ("==", "--") that came before it: the fixture, the screen's size and
+the orientation MediaQuery gave, the OrientationBuilder's, the count, the
+focused widget, the page's scroll offset and extent, the layout errors, the
+paragraphs cut or past the screen, and where the picture, the line and the
+button were (their semantics rectangles), each as left,top,right,bottom.
+
+Usage: python3 analyse.py LOG
+"""
+
+import json
+import re
+import sys
+
+
+def rect_of(nodes, pred):
+    for n in nodes:
+        if pred(n):
+            return ",".join("%g" % v for v in n["rect"])
+    return "-"
+
+
+def main(path):
+    for raw in open(path, encoding="utf-8", errors="replace"):
+        line = raw.rstrip("\n")
+        if re.search(r"(^|\] )(==|--) ", line) and "V07PROBE" not in line:
+            print(line)
+            continue
+        m = re.search(r"^(.*?)V07PROBE (\{.*\})\s*$", line)
+        if not m:
+            continue
+        prefix = m.group(1).strip()
+        d = json.loads(m.group(2))
+        if d.get("fixture") == "home":
+            print("%s home size=%s orientation=%s" % (
+                prefix, "x".join("%g" % v for v in d["size"]), d["orientation"]))
+            continue
+        nodes = d.get("nodes", [])
+        cut = [p["text"][:20] for p in d.get("paragraphs", []) if p["cut"]]
+        past = [p["text"][:20] for p in d.get("paragraphs", []) if p["pastRight"]]
+        print(
+            "%s %s size=%s dpr=%s orientation=%s builder=%s count=%s focus=%s "
+            "scroll=%s overflows=%d cut=%s past=%s map=%s line=%s button=%s"
+            % (
+                prefix,
+                d["fixture"],
+                "x".join("%g" % v for v in d["size"]),
+                d.get("dpr"),
+                d["orientation"],
+                d.get("builder"),
+                d.get("count"),
+                d.get("focus"),
+                d.get("scroll"),
+                len(d.get("overflows", [])),
+                cut or "-",
+                past or "-",
+                rect_of(nodes, lambda n: n["label"] == "Map"),
+                rect_of(nodes, lambda n: n["label"].startswith("Your route")
+                        or n["label"].startswith("Turn your")),
+                rect_of(nodes, lambda n: n["label"] == "Add a stop"),
+            )
+        )
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
