@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""V05 probe table builder (throwaway; kept as docs/evidence/probes/v05/table.py.txt).
+
+Usage: python3 table.py <column label>=<log>@<step pattern> ...
+
+For each column, the log's V05P lines (as analyse.py reads them) of the step
+whose header matches the pattern with "{id}" put for each fixture (or, for a
+pattern with no "{id}", the one step holding every fixture: /f/all), and for
+each fixture a cell: each text paragraph as its drawn size over its font size
+("seen", after any scaling transform), with "cut" if it is shorter than its
+text needs or hit its line limit; an icon as its size. Prints a Markdown table,
+fixtures down, columns across.
+"""
+import re
+import sys
+from collections import OrderedDict
+
+HEADER = re.compile(r"^== (.*?)(?: at \d\d:\d\d:\d\d.*| at \d{4}-.*)?$")
+PARA = re.compile(r"para \d+ where=(\S+) font=(\S+) drawn=\S+ ratio=\S+ box=\S+ needs=\S+ lines=(\d+) "
+                  r"exceeded=(\S+) cut=(\S+) right=\S+ transform=\S+ seen=(\S+)")
+ICON = re.compile(r"icon \d+ where=(\S+) size=(\S+)")
+
+
+def steps(path):
+    out = OrderedDict()
+    step = None
+    for line in open(path, encoding="utf-8", errors="replace"):
+        line = line.rstrip("\n")
+        m = HEADER.match(line)
+        if line.startswith("== ") and m:
+            step = m.group(1)
+            out.setdefault(step, OrderedDict())
+            continue
+        i = line.find("V05P ")
+        if i < 0:
+            continue
+        if line[i:].startswith("V05P TEST "):
+            # The widget tests' probe names each test this way.
+            step = line[i + len("V05P TEST "):]
+            out.setdefault(step, OrderedDict())
+            continue
+        if step is None:
+            step = "(start)"
+            out.setdefault(step, OrderedDict())
+        route, _, rest = line[i + 5:].partition(" ")
+        if rest.startswith("----"):
+            out[step][route] = []
+        else:
+            out[step].setdefault(route, []).append(rest)
+    return out
+
+
+def cell(lines, fixture):
+    parts = []
+    for l in lines:
+        m = PARA.search(l)
+        if m and m.group(1) == fixture:
+            seen = float(m.group(6)) / float(m.group(2))
+            cut = m.group(4) == "true" or m.group(5) == "true"
+            parts.append(f"{seen:.2f}{' cut' if cut else ''}")
+        m = ICON.search(l)
+        if m and m.group(1) == fixture:
+            parts.append(f"icon {m.group(2).replace('.00', '')}")
+    return "; ".join(parts) or "-"
+
+
+def main():
+    columns = []
+    for arg in sys.argv[1:]:
+        label, _, rest = arg.partition("=")
+        path, _, pattern = rest.partition("@")
+        columns.append((label, steps(path), pattern))
+    fixtures = ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11", "w12", "w13", "w14",
+                "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13",
+                "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+    print("| Fixture | " + " | ".join(c[0] for c in columns) + " |")
+    print("| --- |" + " --- |" * len(columns))
+    for f in fixtures:
+        row = []
+        for _, st, pattern in columns:
+            if "{id}" in pattern:
+                key = pattern.replace("{id}", f)
+                lines = [l for s, routes in st.items() if s == key for r, ls in routes.items() for l in ls]
+            else:
+                lines = [l for s, routes in st.items() if s == pattern for l in routes.get("all", [])]
+                lines = [l[len(f) + 1:] if l.startswith(f + " ") else l for l in lines]
+            row.append(cell(lines, f))
+        print(f"| {f} | " + " | ".join(row) + " |")
+
+
+if __name__ == "__main__":
+    main()

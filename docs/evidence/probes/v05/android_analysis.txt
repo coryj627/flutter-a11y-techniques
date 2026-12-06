@@ -1,0 +1,1184 @@
+== android scale 1.0 w1
+   w1: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w1: screen 411.43x923.43 dpr=2.63
+   w1: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w1"
+   w1: w1 fixture 357.43x20.00
+   w1: w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w2
+   w2: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w2: screen 411.43x923.43 dpr=2.63
+   w2: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w2"
+   w2: w2 fixture 357.43x20.00
+   w2: w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w3
+   w3: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w3: screen 411.43x923.43 dpr=2.63
+   w3: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w3"
+   w3: w3 fixture 357.43x20.00
+   w3: w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w4
+   w4: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w4: screen 411.43x923.43 dpr=2.63
+   w4: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w4"
+   w4: w4 fixture 357.43x20.00
+   w4: w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left at number 12."
+== android scale 1.0 w5
+   w5: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w5: screen 411.43x923.43 dpr=2.63
+   w5: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w5"
+   w5: w5 fixture 357.43x20.00
+   w5: w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w6
+   w6: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w6: screen 411.43x923.43 dpr=2.63
+   w6: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w6"
+   w6: w6 fixture 357.43x20.00
+   w6: w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w7
+   w7: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w7: screen 411.43x923.43 dpr=2.63
+   w7: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w7"
+   w7: w7 fixture 357.43x20.00
+   w7: w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w8
+   w8: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w8: screen 411.43x923.43 dpr=2.63
+   w8: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w8"
+   w8: w8 fixture 357.43x31.00
+   w8: w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Total: £24.00"
+== android scale 1.0 w9
+   w9: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w9: screen 411.43x923.43 dpr=2.63
+   w9: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w9"
+   w9: w9 fixture 357.43x20.00
+   w9: w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w10
+   w10: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w10: screen 411.43x923.43 dpr=2.63
+   w10: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w10"
+   w10: w10 fixture 357.43x24.00
+   w10: w10 icon 0 where=w10 size=24.00x24.00
+== android scale 1.0 w11
+   w11: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w11: screen 411.43x923.43 dpr=2.63
+   w11: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w11"
+   w11: w11 fixture 357.43x24.00
+   w11: w11 icon 0 where=w11 size=24.00x24.00
+== android scale 1.0 w12
+   w12: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w12: screen 411.43x923.43 dpr=2.63
+   w12: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w12"
+   w12: w12 fixture 357.43x20.00
+   w12: w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Status: "
+   w12: w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Delivered to the neighbour"
+== android scale 1.0 w13
+   w13: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w13: screen 411.43x923.43 dpr=2.63
+   w13: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w13"
+   w13: w13 fixture 357.43x20.00
+   w13: w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 w14
+   w14: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   w14: screen 411.43x923.43 dpr=2.63
+   w14: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe w14"
+   w14: w14 fixture 357.43x48.00
+   w14: w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 m1
+   m1: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m1: screen 411.43x923.43 dpr=2.63
+   m1: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m1"
+   m1: m1 fixture 357.43x72.00
+   m1: m1 icon 0 where=m1 size=24.00x24.00
+   m1: m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 lines=1 exceeded=false cut=false seen=16.00 "Parcel delivered"
+   m1: m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 m2
+   m2: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m2: screen 411.43x923.43 dpr=2.63
+   m2: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m2"
+   m2: m2 fixture 357.43x48.00
+   m2: m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   m2: m2 box button 126.19x48.00
+== android scale 1.0 m3
+   m3: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m3: screen 411.43x923.43 dpr=2.63
+   m3: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m3"
+   m3: m3 fixture 357.43x36.00
+   m3: m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   m3: m3 box button 126.19x36.00
+== android scale 1.0 m4
+   m4: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m4: screen 411.43x923.43 dpr=2.63
+   m4: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m4"
+   m4: m4 fixture 357.43x48.00
+   m4: m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   m4: m4 box button 160.00x48.00
+== android scale 1.0 m5
+   m5: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m5: screen 411.43x923.43 dpr=2.63
+   m5: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m5"
+   m5: m5 fixture 357.43x48.00
+   m5: m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Delivered today"
+   m5: m5 box chip 131.95x48.00
+== android scale 1.0 m6
+   m6: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m6: screen 411.43x923.43 dpr=2.63
+   m6: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m6"
+   m6: m6 fixture 357.43x76.00
+   m6: m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 lines=1 exceeded=false cut=false seen=16.00 "Postcode"
+   m6: m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+== android scale 1.0 m7
+   m7: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m7: screen 411.43x923.43 dpr=2.63
+   m7: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m7"
+   m7: m7 fixture 357.43x80.00
+   m7: m7 icon 0 where=m7 size=24.00x24.00
+   m7: m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Parcels"
+   m7: m7 icon 2 where=m7 size=24.00x24.00
+   m7: m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   m7: m7 box bar 357.43x80.00
+== android scale 1.0 m8
+   m8: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m8: screen 411.43x923.43 dpr=2.63
+   m8: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m8"
+   m8: m8 fixture 357.43x58.00
+   m8: m8 icon 0 where=m8 size=24.00x24.00
+   m8: m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   m8: m8 icon 2 where=m8 size=24.00x24.00
+   m8: m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   m8: m8 box bar 357.43x58.00
+== android scale 1.0 m9
+   m9: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m9: screen 411.43x923.43 dpr=2.63
+   m9: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m9"
+   m9: m9 fixture 357.43x54.00
+   m9: m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   m9: m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Dismiss"
+== android scale 1.0 m10
+   m10: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m10: screen 411.43x923.43 dpr=2.63
+   m10: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m10"
+   m10: m10 fixture 357.43x48.00
+   m10: m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   m10: m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Account"
+== android scale 1.0 m11
+   m11: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m11: screen 411.43x923.43 dpr=2.63
+   m11: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m11"
+   m11: m11 fixture 357.43x48.00
+   m11: m11 icon 0 where=m11 size=24.00x24.00
+   m11: m11 box button 48.00x48.00
+== android scale 1.0 m12
+   m12: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m12: screen 411.43x923.43 dpr=2.63
+   m12: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m12"
+   m12: m12 fixture 357.43x56.00
+   m12: m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Parcels"
+   m12: m12 box bar 357.43x56.00
+== android scale 1.0 m13
+   m13: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   m13: screen 411.43x923.43 dpr=2.63
+   m13: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe m13"
+   m13: m13 fixture 357.43x52.00
+   m13: m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.0 c1
+   c1: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c1: screen 411.43x923.43 dpr=2.63
+   c1: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c1"
+   c1: c1 fixture 357.43x48.00
+   c1: c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   c1: c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+== android scale 1.0 c2
+   c2: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c2: screen 411.43x923.43 dpr=2.63
+   c2: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c2"
+   c2: c2 fixture 357.43x48.00
+   c2: c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   c2: c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+== android scale 1.0 c3
+   c3: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c3: screen 411.43x923.43 dpr=2.63
+   c3: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c3"
+   c3: c3 fixture 357.43x52.00
+   c3: c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Track parcel"
+   c3: c3 box button 127.45x52.00
+== android scale 1.0 c4
+   c4: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c4: screen 411.43x923.43 dpr=2.63
+   c4: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c4"
+   c4: c4 fixture 357.43x44.00
+   c4: c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcels"
+   c4: c4 box bar 357.43x44.00
+== android scale 1.0 c5
+   c5: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c5: screen 411.43x923.43 dpr=2.63
+   c5: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c5"
+   c5: c5 fixture 357.43x50.00
+   c5: c5 icon 0 where=c5 size=25.49x30.00
+   c5: c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 lines=1 exceeded=false cut=false seen=10.00 "Parcels"
+   c5: c5 icon 2 where=c5 size=21.91x30.00
+   c5: c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 lines=1 exceeded=false cut=false seen=10.00 "Account"
+   c5: c5 box bar 357.43x50.00
+== android scale 1.0 c6
+   c6: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c6: screen 411.43x923.43 dpr=2.63
+   c6: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c6"
+   c6: c6 fixture 357.43x34.00
+   c6: c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Postcode"
+== android scale 1.0 c7
+   c7: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c7: screen 411.43x923.43 dpr=2.63
+   c7: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c7"
+   c7: c7 fixture 357.43x32.00
+   c7: c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Parcels"
+   c7: c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Parcels"
+   c7: c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Account"
+   c7: c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Account"
+== android scale 1.0 c8
+   c8: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c8: screen 411.43x923.43 dpr=2.63
+   c8: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c8"
+   c8: c8 fixture 357.43x99.00
+   c8: c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 lines=1 exceeded=false cut=false seen=20.00 "Delivery"
+   c8: c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+== android scale 1.0 c9
+   c9: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   c9: screen 411.43x923.43 dpr=2.63
+   c9: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe c9"
+   c9: c9 fixture 357.43x20.00
+   c9: c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Left with the neighbour at num"
+== android scale 1.5 w1
+   w1: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w1: screen 411.43x923.43 dpr=2.63
+   w1: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w1"
+   w1: w1 fixture 357.43x62.00
+   w1: w1 para 0 where=w1 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=false cut=false seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 w2
+   w2: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w2: screen 411.43x923.43 dpr=2.63
+   w2: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w2"
+   w2: w2 fixture 357.43x31.00
+   w2: w2 para 0 where=w2 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=true cut=true seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 w3
+   w3: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w3: screen 411.43x923.43 dpr=2.63
+   w3: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w3"
+   w3: w3 fixture 357.43x20.00
+   w3: w3 para 0 where=w3 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=false cut=true seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 w4
+   w4: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w4: screen 411.43x923.43 dpr=2.63
+   w4: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w4"
+   w4: w4 fixture 357.43x20.00
+   w4: w4 para 0 where=w4 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=14.19 "Left at number 12."
+== android scale 1.5 w5
+   w5: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w5: screen 411.43x923.43 dpr=2.63
+   w5: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w5"
+   w5: w5 fixture 357.43x26.00
+   w5: w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 lines=1 exceeded=false cut=false seen=18.20 "Left with the neighbour at num"
+== android scale 1.5 w6
+   w6: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w6: screen 411.43x923.43 dpr=2.63
+   w6: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w6"
+   w6: w6 fixture 357.43x20.00
+   w6: w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.5 w7
+   w7: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w7: screen 411.43x923.43 dpr=2.63
+   w7: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w7"
+   w7: w7 fixture 357.43x20.00
+   w7: w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.5 w8
+   w8: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w8: screen 411.43x923.43 dpr=2.63
+   w8: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w8"
+   w8: w8 fixture 357.43x39.00
+   w8: w8 para 0 where=w8 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Total: £24.00"
+== android scale 1.5 w9
+   w9: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w9: screen 411.43x923.43 dpr=2.63
+   w9: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w9"
+   w9: w9 fixture 357.43x62.00
+   w9: w9 para 0 where=w9 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=false cut=false seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 w10
+   w10: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w10: screen 411.43x923.43 dpr=2.63
+   w10: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w10"
+   w10: w10 fixture 357.43x24.00
+   w10: w10 icon 0 where=w10 size=24.00x24.00
+== android scale 1.5 w11
+   w11: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w11: screen 411.43x923.43 dpr=2.63
+   w11: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w11"
+   w11: w11 fixture 357.43x28.00
+   w11: w11 icon 0 where=w11 size=28.00x28.00
+== android scale 1.5 w12
+   w12: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w12: screen 411.43x923.43 dpr=2.63
+   w12: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w12"
+   w12: w12 fixture 357.43x31.00
+   w12: w12 para 0 where=w12 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Status: "
+   w12: w12 para 1 where=w12 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Delivered to the neighbour"
+== android scale 1.5 w13
+   w13: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w13: screen 411.43x923.43 dpr=2.63
+   w13: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w13"
+   w13: w13 fixture 357.43x20.00
+   w13: w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 1.5 w14
+   w14: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   w14: screen 411.43x923.43 dpr=2.63
+   w14: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe w14"
+   w14: w14 fixture 357.43x48.00
+   w14: w14 para 0 where=w14 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=false cut=true seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 m1
+   m1: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m1: screen 411.43x923.43 dpr=2.63
+   m1: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m1"
+   m1: m1 fixture 357.43x113.00
+   m1: m1 icon 0 where=m1 size=24.00x24.00
+   m1: m1 para 1 where=m1 font=16.00 drawn=23.00 ratio=1.44 lines=1 exceeded=false cut=false seen=23.00 "Parcel delivered"
+   m1: m1 para 2 where=m1 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=false cut=false seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 m2
+   m2: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m2: screen 411.43x923.43 dpr=2.63
+   m2: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m2"
+   m2: m2 fixture 357.43x48.00
+   m2: m2 para 0 where=m2 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Track parcel"
+   m2: m2 box button 156.47x48.00
+== android scale 1.5 m3
+   m3: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m3: screen 411.43x923.43 dpr=2.63
+   m3: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m3"
+   m3: m3 fixture 357.43x36.00
+   m3: m3 para 0 where=m3 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Track parcel"
+   m3: m3 box button 156.47x36.00
+== android scale 1.5 m4
+   m4: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m4: screen 411.43x923.43 dpr=2.63
+   m4: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m4"
+   m4: m4 fixture 357.43x48.00
+   m4: m4 para 0 where=m4 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Track parcel"
+   m4: m4 box button 160.00x48.00
+== android scale 1.5 m5
+   m5: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m5: screen 411.43x923.43 dpr=2.63
+   m5: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m5"
+   m5: m5 fixture 357.43x49.00
+   m5: m5 para 0 where=m5 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Delivered today"
+   m5: m5 box chip 182.49x49.00
+== android scale 1.5 m6
+   m6: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m6: screen 411.43x923.43 dpr=2.63
+   m6: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m6"
+   m6: m6 fixture 357.43x95.00
+   m6: m6 para 0 where=m6 font=16.00 drawn=23.00 ratio=1.44 lines=1 exceeded=false cut=false seen=23.00 "Postcode"
+   m6: m6 para 1 where=m6 font=12.00 drawn=18.00 ratio=1.50 lines=1 exceeded=false cut=false seen=18.00 "Left with the neighbour at num"
+== android scale 1.5 m7
+   m7: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m7: screen 411.43x923.43 dpr=2.63
+   m7: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m7"
+   m7: m7 fixture 357.43x80.00
+   m7: m7 icon 0 where=m7 size=24.00x24.00
+   m7: m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 lines=1 exceeded=false cut=false seen=15.60 "Parcels"
+   m7: m7 icon 2 where=m7 size=24.00x24.00
+   m7: m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 lines=1 exceeded=false cut=false seen=15.60 "Account"
+   m7: m7 box bar 357.43x80.00
+== android scale 1.5 m8
+   m8: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m8: screen 411.43x923.43 dpr=2.63
+   m8: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m8"
+   m8: m8 fixture 357.43x58.00
+   m8: m8 icon 0 where=m8 size=24.00x24.00
+   m8: m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   m8: m8 icon 2 where=m8 size=24.00x24.00
+   m8: m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   m8: m8 box bar 357.43x58.00
+== android scale 1.5 m9
+   m9: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m9: screen 411.43x923.43 dpr=2.63
+   m9: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m9"
+   m9: m9 fixture 357.43x62.00
+   m9: m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 lines=2 exceeded=false cut=false seen=21.00 "Left with the neighbour at num"
+   m9: m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 lines=1 exceeded=false cut=false seen=21.00 "Dismiss"
+== android scale 1.5 m10
+   m10: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m10: screen 411.43x923.43 dpr=2.63
+   m10: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m10"
+   m10: m10 fixture 357.43x48.00
+   m10: m10 para 0 where=m10 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Parcels"
+   m10: m10 para 1 where=m10 font=14.00 drawn=22.00 ratio=1.57 lines=1 exceeded=false cut=false seen=22.00 "Account"
+== android scale 1.5 m11
+   m11: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m11: screen 411.43x923.43 dpr=2.63
+   m11: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m11"
+   m11: m11 fixture 357.43x48.00
+   m11: m11 icon 0 where=m11 size=24.00x24.00
+   m11: m11 box button 48.00x48.00
+== android scale 1.5 m12
+   m12: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m12: screen 411.43x923.43 dpr=2.63
+   m12: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m12"
+   m12: m12 fixture 357.43x56.00
+   m12: m12 para 0 where=m12 font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Parcels"
+   m12: m12 box bar 357.43x56.00
+== android scale 1.5 m13
+   m13: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   m13: screen 411.43x923.43 dpr=2.63
+   m13: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe m13"
+   m13: m13 fixture 357.43x94.00
+   m13: m13 para 0 where=m13 font=14.00 drawn=22.00 ratio=1.57 lines=2 exceeded=false cut=false seen=22.00 "Left with the neighbour at num"
+== android scale 1.5 c1
+   c1: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c1: screen 411.43x923.43 dpr=2.63
+   c1: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c1"
+   c1: c1 fixture 357.43x52.00
+   c1: c1 para 0 where=c1 font=17.00 drawn=23.50 ratio=1.38 lines=1 exceeded=false cut=false seen=23.50 "Parcel delivered"
+   c1: c1 para 1 where=c1 font=12.00 drawn=18.00 ratio=1.50 lines=1 exceeded=false cut=false seen=18.00 "Left with the neighbour at num"
+== android scale 1.5 c2
+   c2: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c2: screen 411.43x923.43 dpr=2.63
+   c2: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c2"
+   c2: c2 fixture 357.43x52.00
+   c2: c2 para 0 where=c2 font=17.00 drawn=23.50 ratio=1.38 lines=1 exceeded=false cut=false seen=23.50 "Parcel delivered"
+   c2: c2 para 1 where=c2 font=12.00 drawn=18.00 ratio=1.50 lines=1 exceeded=false cut=false seen=18.00 "Left with the neighbour at num"
+== android scale 1.5 c3
+   c3: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c3: screen 411.43x923.43 dpr=2.63
+   c3: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c3"
+   c3: c3 fixture 357.43x60.00
+   c3: c3 para 0 where=c3 font=17.00 drawn=23.50 ratio=1.38 lines=1 exceeded=false cut=false seen=23.50 "Track parcel"
+   c3: c3 box button 162.77x60.00
+== android scale 1.5 c4
+   c4: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c4: screen 411.43x923.43 dpr=2.63
+   c4: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c4"
+   c4: c4 fixture 357.43x44.00
+   c4: c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 lines=1 exceeded=false cut=false seen=21.00 "Parcels"
+   c4: c4 box bar 357.43x44.00
+== android scale 1.5 c5
+   c5: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c5: screen 411.43x923.43 dpr=2.63
+   c5: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c5"
+   c5: c5 fixture 357.43x50.00
+   c5: c5 icon 0 where=c5 size=25.49x28.00
+   c5: c5 para 1 where=c5 font=10.00 drawn=15.00 ratio=1.50 lines=1 exceeded=false cut=false seen=15.00 "Parcels"
+   c5: c5 icon 2 where=c5 size=21.91x28.00
+   c5: c5 para 3 where=c5 font=10.00 drawn=15.00 ratio=1.50 lines=1 exceeded=false cut=false seen=15.00 "Account"
+   c5: c5 box bar 357.43x50.00
+== android scale 1.5 c6
+   c6: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c6: screen 411.43x923.43 dpr=2.63
+   c6: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c6"
+   c6: c6 fixture 357.43x42.00
+   c6: c6 para 0 where=c6 font=17.00 drawn=23.50 ratio=1.38 lines=1 exceeded=false cut=false seen=23.50 "Postcode"
+== android scale 1.5 c7
+   c7: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c7: screen 411.43x923.43 dpr=2.63
+   c7: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c7"
+   c7: c7 fixture 357.43x33.00
+   c7: c7 para 0 where=c7 font=13.00 drawn=20.00 ratio=1.54 lines=1 exceeded=false cut=false seen=20.00 "Parcels"
+   c7: c7 para 1 where=c7 font=13.00 drawn=20.00 ratio=1.54 lines=1 exceeded=false cut=false seen=20.00 "Parcels"
+   c7: c7 para 2 where=c7 font=13.00 drawn=20.00 ratio=1.54 lines=1 exceeded=false cut=false seen=20.00 "Account"
+   c7: c7 para 3 where=c7 font=13.00 drawn=20.00 ratio=1.54 lines=1 exceeded=false cut=false seen=20.00 "Account"
+== android scale 1.5 c8
+   c8: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c8: screen 411.43x923.43 dpr=2.63
+   c8: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c8"
+   c8: c8 fixture 357.43x106.00
+   c8: c8 para 0 where=c8 font=20.00 drawn=26.00 ratio=1.30 lines=1 exceeded=false cut=false seen=26.00 "Delivery"
+   c8: c8 para 1 where=c8 font=17.00 drawn=23.50 ratio=1.38 lines=1 exceeded=false cut=false seen=23.50 "Parcel delivered"
+== android scale 1.5 c9
+   c9: scaler factor=1.50 s12=18.00 s14=22.00 s17=23.50 s22=27.00 s24=28.00 s100=100.00
+   c9: screen 411.43x923.43 dpr=2.63
+   c9: para 0 where=bar font=22.00 drawn=27.00 ratio=1.23 lines=1 exceeded=false cut=false seen=27.00 "Probe c9"
+   c9: c9 fixture 357.43x56.00
+   c9: c9 para 0 where=c9 font=17.00 drawn=23.50 ratio=1.38 lines=2 exceeded=false cut=false seen=23.50 "Left with the neighbour at num"
+== android scale 2.0 w1
+   w1: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w1: screen 411.43x923.43 dpr=2.63
+   w1: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w1"
+   w1: w1 fixture 357.43x74.00
+   w1: w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 w2
+   w2: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w2: screen 411.43x923.43 dpr=2.63
+   w2: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w2"
+   w2: w2 fixture 357.43x37.00
+   w2: w2 para 0 where=w2 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=true cut=true seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 w3
+   w3: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w3: screen 411.43x923.43 dpr=2.63
+   w3: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w3"
+   w3: w3 fixture 357.43x20.00
+   w3: w3 para 0 where=w3 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=true seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 w4
+   w4: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w4: screen 411.43x923.43 dpr=2.63
+   w4: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w4"
+   w4: w4 fixture 357.43x20.00
+   w4: w4 para 0 where=w4 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=14.05 "Left at number 12."
+== android scale 2.0 w5
+   w5: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w5: screen 411.43x923.43 dpr=2.63
+   w5: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w5"
+   w5: w5 fixture 357.43x26.00
+   w5: w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 lines=1 exceeded=false cut=false seen=18.20 "Left with the neighbour at num"
+== android scale 2.0 w6
+   w6: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w6: screen 411.43x923.43 dpr=2.63
+   w6: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w6"
+   w6: w6 fixture 357.43x20.00
+   w6: w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 2.0 w7
+   w7: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w7: screen 411.43x923.43 dpr=2.63
+   w7: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w7"
+   w7: w7 fixture 357.43x20.00
+   w7: w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 2.0 w8
+   w8: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w8: screen 411.43x923.43 dpr=2.63
+   w8: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w8"
+   w8: w8 fixture 357.43x50.00
+   w8: w8 para 0 where=w8 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Total: £24.00"
+== android scale 2.0 w9
+   w9: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w9: screen 411.43x923.43 dpr=2.63
+   w9: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w9"
+   w9: w9 fixture 357.43x74.00
+   w9: w9 para 0 where=w9 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 w10
+   w10: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w10: screen 411.43x923.43 dpr=2.63
+   w10: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w10"
+   w10: w10 fixture 357.43x24.00
+   w10: w10 icon 0 where=w10 size=24.00x24.00
+== android scale 2.0 w11
+   w11: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w11: screen 411.43x923.43 dpr=2.63
+   w11: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w11"
+   w11: w11 fixture 357.43x36.00
+   w11: w11 icon 0 where=w11 size=36.00x36.00
+== android scale 2.0 w12
+   w12: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w12: screen 411.43x923.43 dpr=2.63
+   w12: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w12"
+   w12: w12 fixture 357.43x37.00
+   w12: w12 para 0 where=w12 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Status: "
+   w12: w12 para 1 where=w12 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Delivered to the neighbour"
+== android scale 2.0 w13
+   w13: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w13: screen 411.43x923.43 dpr=2.63
+   w13: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w13"
+   w13: w13 fixture 357.43x20.00
+   w13: w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+== android scale 2.0 w14
+   w14: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w14: screen 411.43x923.43 dpr=2.63
+   w14: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w14"
+   w14: w14 fixture 357.43x48.00
+   w14: w14 para 0 where=w14 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=true seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 m1
+   m1: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m1: screen 411.43x923.43 dpr=2.63
+   m1: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m1"
+   m1: m1 fixture 357.43x132.00
+   m1: m1 icon 0 where=m1 size=24.00x24.00
+   m1: m1 para 1 where=m1 font=16.00 drawn=28.00 ratio=1.75 lines=1 exceeded=false cut=false seen=28.00 "Parcel delivered"
+   m1: m1 para 2 where=m1 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 m2
+   m2: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m2: screen 411.43x923.43 dpr=2.63
+   m2: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m2"
+   m2: m2 fixture 357.43x48.00
+   m2: m2 para 0 where=m2 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Track parcel"
+   m2: m2 box button 171.61x48.00
+== android scale 2.0 m3
+   m3: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m3: screen 411.43x923.43 dpr=2.63
+   m3: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m3"
+   m3: m3 fixture 357.43x36.00
+   m3: m3 para 0 where=m3 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=true seen=26.00 "Track parcel"
+   m3: m3 box button 171.61x36.00
+== android scale 2.0 m4
+   m4: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m4: screen 411.43x923.43 dpr=2.63
+   m4: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m4"
+   m4: m4 fixture 357.43x48.00
+   m4: m4 para 0 where=m4 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=true seen=26.00 "Track parcel"
+   m4: m4 box button 160.00x48.00
+== android scale 2.0 m5
+   m5: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m5: screen 411.43x923.43 dpr=2.63
+   m5: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m5"
+   m5: m5 fixture 357.43x55.00
+   m5: m5 para 0 where=m5 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Delivered today"
+   m5: m5 box chip 207.77x55.00
+== android scale 2.0 m6
+   m6: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m6: screen 411.43x923.43 dpr=2.63
+   m6: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m6"
+   m6: m6 fixture 357.43x110.00
+   m6: m6 para 0 where=m6 font=16.00 drawn=28.00 ratio=1.75 lines=1 exceeded=false cut=false seen=28.00 "Postcode"
+   m6: m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 lines=2 exceeded=true cut=true seen=24.00 "Left with the neighbour at num"
+== android scale 2.0 m7
+   m7: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m7: screen 411.43x923.43 dpr=2.63
+   m7: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m7"
+   m7: m7 fixture 357.43x80.00
+   m7: m7 icon 0 where=m7 size=24.00x24.00
+   m7: m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 lines=1 exceeded=false cut=false seen=15.60 "Parcels"
+   m7: m7 icon 2 where=m7 size=24.00x24.00
+   m7: m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 lines=1 exceeded=false cut=false seen=15.60 "Account"
+   m7: m7 box bar 357.43x80.00
+== android scale 2.0 m8
+   m8: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m8: screen 411.43x923.43 dpr=2.63
+   m8: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m8"
+   m8: m8 fixture 357.43x58.00
+   m8: m8 icon 0 where=m8 size=24.00x24.00
+   m8: m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   m8: m8 icon 2 where=m8 size=24.00x24.00
+   m8: m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   m8: m8 box bar 357.43x58.00
+== android scale 2.0 m9
+   m9: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m9: screen 411.43x923.43 dpr=2.63
+   m9: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m9"
+   m9: m9 fixture 357.43x62.00
+   m9: m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 lines=2 exceeded=false cut=false seen=21.00 "Left with the neighbour at num"
+   m9: m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 lines=1 exceeded=false cut=false seen=21.00 "Dismiss"
+== android scale 2.0 m10
+   m10: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m10: screen 411.43x923.43 dpr=2.63
+   m10: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m10"
+   m10: m10 fixture 357.43x48.00
+   m10: m10 para 0 where=m10 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Parcels"
+   m10: m10 para 1 where=m10 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Account"
+== android scale 2.0 m11
+   m11: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m11: screen 411.43x923.43 dpr=2.63
+   m11: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m11"
+   m11: m11 fixture 357.43x48.00
+   m11: m11 icon 0 where=m11 size=24.00x24.00
+   m11: m11 box button 48.00x48.00
+== android scale 2.0 m12
+   m12: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m12: screen 411.43x923.43 dpr=2.63
+   m12: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m12"
+   m12: m12 fixture 357.43x56.00
+   m12: m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Parcels"
+   m12: m12 box bar 357.43x56.00
+== android scale 2.0 m13
+   m13: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   m13: screen 411.43x923.43 dpr=2.63
+   m13: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe m13"
+   m13: m13 fixture 357.43x106.00
+   m13: m13 para 0 where=m13 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+== android scale 2.0 c1
+   c1: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c1: screen 411.43x923.43 dpr=2.63
+   c1: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c1"
+   c1: c1 fixture 357.43x65.00
+   c1: c1 para 0 where=c1 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Parcel delivered"
+   c1: c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 lines=2 exceeded=true cut=true seen=24.00 "Left with the neighbour at num"
+== android scale 2.0 c2
+   c2: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c2: screen 411.43x923.43 dpr=2.63
+   c2: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c2"
+   c2: c2 fixture 357.43x93.00
+   c2: c2 para 0 where=c2 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Parcel delivered"
+   c2: c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 lines=2 exceeded=false cut=false seen=24.00 "Left with the neighbour at num"
+== android scale 2.0 c3
+   c3: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c3: screen 411.43x923.43 dpr=2.63
+   c3: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c3"
+   c3: c3 fixture 357.43x66.00
+   c3: c3 para 0 where=c3 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Track parcel"
+   c3: c3 box button 192.65x66.00
+== android scale 2.0 c4
+   c4: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c4: screen 411.43x923.43 dpr=2.63
+   c4: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c4"
+   c4: c4 fixture 357.43x44.00
+   c4: c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 lines=1 exceeded=false cut=false seen=21.00 "Parcels"
+   c4: c4 box bar 357.43x44.00
+== android scale 2.0 c5
+   c5: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c5: screen 411.43x923.43 dpr=2.63
+   c5: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c5"
+   c5: c5 fixture 357.43x50.00
+   c5: c5 icon 0 where=c5 size=25.49x23.00
+   c5: c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 lines=1 exceeded=false cut=false seen=20.00 "Parcels"
+   c5: c5 icon 2 where=c5 size=21.91x23.00
+   c5: c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 lines=1 exceeded=false cut=false seen=20.00 "Account"
+   c5: c5 box bar 357.43x50.00
+== android scale 2.0 c6
+   c6: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c6: screen 411.43x923.43 dpr=2.63
+   c6: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c6"
+   c6: c6 fixture 357.43x48.00
+   c6: c6 para 0 where=c6 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Postcode"
+== android scale 2.0 c7
+   c7: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c7: screen 411.43x923.43 dpr=2.63
+   c7: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c7"
+   c7: c7 fixture 357.43x40.00
+   c7: c7 para 0 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Parcels"
+   c7: c7 para 1 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Parcels"
+   c7: c7 para 2 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Account"
+   c7: c7 para 3 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Account"
+== android scale 2.0 c8
+   c8: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c8: screen 411.43x923.43 dpr=2.63
+   c8: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c8"
+   c8: c8 fixture 357.43x116.00
+   c8: c8 para 0 where=c8 font=20.00 drawn=34.00 ratio=1.70 lines=1 exceeded=false cut=false seen=34.00 "Delivery"
+   c8: c8 para 1 where=c8 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Parcel delivered"
+== android scale 2.0 c9
+   c9: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   c9: screen 411.43x923.43 dpr=2.63
+   c9: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe c9"
+   c9: c9 fixture 357.43x68.00
+   c9: c9 para 0 where=c9 font=17.00 drawn=29.00 ratio=1.71 lines=2 exceeded=false cut=false seen=29.00 "Left with the neighbour at num"
+== android live: /f/all opened at 1.0
+   all: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   all: screen 411.43x923.43 dpr=2.63
+   all: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe all"
+   all: w1 fixture 357.43x20.00
+   all: w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w2 fixture 357.43x20.00
+   all: w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w3 fixture 357.43x20.00
+   all: w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w4 fixture 357.43x20.00
+   all: w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left at number 12."
+   all: w5 fixture 357.43x20.00
+   all: w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w6 fixture 357.43x20.00
+   all: w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w7 fixture 357.43x20.00
+   all: w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w8 fixture 357.43x31.00
+   all: w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Total: £24.00"
+   all: w9 fixture 357.43x20.00
+   all: w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w10 fixture 357.43x24.00
+   all: w10 icon 0 where=w10 size=24.00x24.00
+   all: w11 fixture 357.43x24.00
+   all: w11 icon 0 where=w11 size=24.00x24.00
+   all: w12 fixture 357.43x20.00
+   all: w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Status: "
+   all: w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Delivered to the neighbour"
+   all: w13 fixture 357.43x20.00
+   all: w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w14 fixture 357.43x48.00
+   all: w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: m1 fixture 357.43x72.00
+   all: m1 icon 0 where=m1 size=24.00x24.00
+   all: m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 lines=1 exceeded=false cut=false seen=16.00 "Parcel delivered"
+   all: m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: m2 fixture 357.43x48.00
+   all: m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   all: m2 box button 126.19x48.00
+   all: m3 fixture 357.43x36.00
+   all: m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   all: m3 box button 126.19x36.00
+   all: m4 fixture 357.43x48.00
+   all: m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   all: m4 box button 160.00x48.00
+   all: m5 fixture 357.43x48.00
+   all: m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Delivered today"
+   all: m5 box chip 131.95x48.00
+   all: m6 fixture 357.43x76.00
+   all: m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 lines=1 exceeded=false cut=false seen=16.00 "Postcode"
+   all: m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+   all: m7 fixture 357.43x80.00
+   all: m7 icon 0 where=m7 size=24.00x24.00
+   all: m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Parcels"
+   all: m7 icon 2 where=m7 size=24.00x24.00
+   all: m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   all: m7 box bar 357.43x80.00
+   all: m8 fixture 357.43x58.00
+   all: m8 icon 0 where=m8 size=24.00x24.00
+   all: m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   all: m8 icon 2 where=m8 size=24.00x24.00
+   all: m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   all: m8 box bar 357.43x58.00
+   all: m9 fixture 357.43x54.00
+   all: m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Dismiss"
+   all: m10 fixture 357.43x48.00
+   all: m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   all: m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Account"
+   all: m11 fixture 357.43x48.00
+   all: m11 icon 0 where=m11 size=24.00x24.00
+   all: m11 box button 48.00x48.00
+   all: m12 fixture 357.43x56.00
+   all: m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Parcels"
+   all: m12 box bar 357.43x56.00
+   all: m13 fixture 357.43x52.00
+   all: m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: c1 fixture 357.43x48.00
+   all: c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   all: c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+   all: c2 fixture 357.43x48.00
+   all: c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   all: c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+   all: c3 fixture 357.43x52.00
+   all: c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Track parcel"
+   all: c3 box button 127.45x52.00
+   all: c4 fixture 357.43x44.00
+   all: c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcels"
+   all: c4 box bar 357.43x44.00
+   all: c5 fixture 357.43x50.00
+   all: c5 icon 0 where=c5 size=25.49x30.00
+   all: c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 lines=1 exceeded=false cut=false seen=10.00 "Parcels"
+   all: c5 icon 2 where=c5 size=21.91x30.00
+   all: c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 lines=1 exceeded=false cut=false seen=10.00 "Account"
+   all: c5 box bar 357.43x50.00
+   all: c6 fixture 357.43x34.00
+   all: c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Postcode"
+   all: c7 fixture 357.43x32.00
+   all: c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Parcels"
+   all: c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Parcels"
+   all: c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Account"
+   all: c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Account"
+   all: c8 fixture 357.43x99.00
+   all: c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 lines=1 exceeded=false cut=false seen=20.00 "Delivery"
+   all: c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   all: c9 fixture 357.43x20.00
+   all: c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Left with the neighbour at num"
+== android live: font scale 2.0 while open
+   all: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   all: screen 411.43x923.43 dpr=2.63
+   all: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe all"
+   all: w1 fixture 357.43x74.00
+   all: w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+   all: w2 fixture 357.43x37.00
+   all: w2 para 0 where=w2 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=true cut=true seen=26.00 "Left with the neighbour at num"
+   all: w3 fixture 357.43x20.00
+   all: w3 para 0 where=w3 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=true seen=26.00 "Left with the neighbour at num"
+   all: w4 fixture 357.43x20.00
+   all: w4 para 0 where=w4 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=14.05 "Left at number 12."
+   all: w5 fixture 357.43x26.00
+   all: w5 para 0 where=w5 font=14.00 drawn=18.20 ratio=1.30 lines=1 exceeded=false cut=false seen=18.20 "Left with the neighbour at num"
+   all: w6 fixture 357.43x20.00
+   all: w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w7 fixture 357.43x20.00
+   all: w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w8 fixture 357.43x50.00
+   all: w8 para 0 where=w8 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Total: £24.00"
+   all: w9 fixture 357.43x74.00
+   all: w9 para 0 where=w9 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+   all: w10 fixture 357.43x24.00
+   all: w10 icon 0 where=w10 size=24.00x24.00
+   all: w11 fixture 357.43x36.00
+   all: w11 icon 0 where=w11 size=36.00x36.00
+   all: w12 fixture 357.43x37.00
+   all: w12 para 0 where=w12 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Status: "
+   all: w12 para 1 where=w12 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Delivered to the neighbour"
+   all: w13 fixture 357.43x20.00
+   all: w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w14 fixture 357.43x48.00
+   all: w14 para 0 where=w14 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=true seen=26.00 "Left with the neighbour at num"
+   all: m1 fixture 357.43x132.00
+   all: m1 icon 0 where=m1 size=24.00x24.00
+   all: m1 para 1 where=m1 font=16.00 drawn=28.00 ratio=1.75 lines=1 exceeded=false cut=false seen=28.00 "Parcel delivered"
+   all: m1 para 2 where=m1 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+   all: m2 fixture 357.43x48.00
+   all: m2 para 0 where=m2 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Track parcel"
+   all: m2 box button 171.61x48.00
+   all: m3 fixture 357.43x36.00
+   all: m3 para 0 where=m3 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=true seen=26.00 "Track parcel"
+   all: m3 box button 171.61x36.00
+   all: m4 fixture 357.43x48.00
+   all: m4 para 0 where=m4 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=true seen=26.00 "Track parcel"
+   all: m4 box button 160.00x48.00
+   all: m5 fixture 357.43x55.00
+   all: m5 para 0 where=m5 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Delivered today"
+   all: m5 box chip 207.77x55.00
+   all: m6 fixture 357.43x110.00
+   all: m6 para 0 where=m6 font=16.00 drawn=28.00 ratio=1.75 lines=1 exceeded=false cut=false seen=28.00 "Postcode"
+   all: m6 para 1 where=m6 font=12.00 drawn=24.00 ratio=2.00 lines=2 exceeded=true cut=true seen=24.00 "Left with the neighbour at num"
+   all: m7 fixture 357.43x80.00
+   all: m7 icon 0 where=m7 size=24.00x24.00
+   all: m7 para 1 where=m7 font=12.00 drawn=15.60 ratio=1.30 lines=1 exceeded=false cut=false seen=15.60 "Parcels"
+   all: m7 icon 2 where=m7 size=24.00x24.00
+   all: m7 para 3 where=m7 font=12.00 drawn=15.60 ratio=1.30 lines=1 exceeded=false cut=false seen=15.60 "Account"
+   all: m7 box bar 357.43x80.00
+   all: m8 fixture 357.43x58.00
+   all: m8 icon 0 where=m8 size=24.00x24.00
+   all: m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   all: m8 icon 2 where=m8 size=24.00x24.00
+   all: m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   all: m8 box bar 357.43x58.00
+   all: m9 fixture 357.43x62.00
+   all: m9 para 0 where=m9 font=14.00 drawn=21.00 ratio=1.50 lines=2 exceeded=false cut=false seen=21.00 "Left with the neighbour at num"
+   all: m9 para 1 where=m9 font=14.00 drawn=21.00 ratio=1.50 lines=1 exceeded=false cut=false seen=21.00 "Dismiss"
+   all: m10 fixture 357.43x48.00
+   all: m10 para 0 where=m10 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Parcels"
+   all: m10 para 1 where=m10 font=14.00 drawn=26.00 ratio=1.86 lines=1 exceeded=false cut=false seen=26.00 "Account"
+   all: m11 fixture 357.43x48.00
+   all: m11 icon 0 where=m11 size=24.00x24.00
+   all: m11 box button 48.00x48.00
+   all: m12 fixture 357.43x56.00
+   all: m12 para 0 where=m12 font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Parcels"
+   all: m12 box bar 357.43x56.00
+   all: m13 fixture 357.43x106.00
+   all: m13 para 0 where=m13 font=14.00 drawn=26.00 ratio=1.86 lines=2 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+   all: c1 fixture 357.43x65.00
+   all: c1 para 0 where=c1 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Parcel delivered"
+   all: c1 para 1 where=c1 font=12.00 drawn=24.00 ratio=2.00 lines=2 exceeded=true cut=true seen=24.00 "Left with the neighbour at num"
+   all: c2 fixture 357.43x93.00
+   all: c2 para 0 where=c2 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Parcel delivered"
+   all: c2 para 1 where=c2 font=12.00 drawn=24.00 ratio=2.00 lines=2 exceeded=false cut=false seen=24.00 "Left with the neighbour at num"
+   all: c3 fixture 357.43x66.00
+   all: c3 para 0 where=c3 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Track parcel"
+   all: c3 box button 192.65x66.00
+   all: c4 fixture 357.43x44.00
+   all: c4 para 0 where=c4 font=17.00 drawn=21.00 ratio=1.24 lines=1 exceeded=false cut=false seen=21.00 "Parcels"
+   all: c4 box bar 357.43x44.00
+   all: c5 fixture 357.43x50.00
+   all: c5 icon 0 where=c5 size=25.49x23.00
+   all: c5 para 1 where=c5 font=10.00 drawn=20.00 ratio=2.00 lines=1 exceeded=false cut=false seen=20.00 "Parcels"
+   all: c5 icon 2 where=c5 size=21.91x23.00
+   all: c5 para 3 where=c5 font=10.00 drawn=20.00 ratio=2.00 lines=1 exceeded=false cut=false seen=20.00 "Account"
+   all: c5 box bar 357.43x50.00
+   all: c6 fixture 357.43x48.00
+   all: c6 para 0 where=c6 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Postcode"
+   all: c7 fixture 357.43x40.00
+   all: c7 para 0 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Parcels"
+   all: c7 para 1 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Parcels"
+   all: c7 para 2 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Account"
+   all: c7 para 3 where=c7 font=13.00 drawn=25.00 ratio=1.92 lines=1 exceeded=false cut=false seen=25.00 "Account"
+   all: c8 fixture 357.43x116.00
+   all: c8 para 0 where=c8 font=20.00 drawn=34.00 ratio=1.70 lines=1 exceeded=false cut=false seen=34.00 "Delivery"
+   all: c8 para 1 where=c8 font=17.00 drawn=29.00 ratio=1.71 lines=1 exceeded=false cut=false seen=29.00 "Parcel delivered"
+   all: c9 fixture 357.43x68.00
+   all: c9 para 0 where=c9 font=17.00 drawn=29.00 ratio=1.71 lines=2 exceeded=false cut=false seen=29.00 "Left with the neighbour at num"
+== android live: back to 1.0 while open
+   all: scaler factor=1.00 s12=12.00 s14=14.00 s17=17.00 s22=22.00 s24=24.00 s100=100.00
+   all: screen 411.43x923.43 dpr=2.63
+   all: para 0 where=bar font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Probe all"
+   all: w1 fixture 357.43x20.00
+   all: w1 para 0 where=w1 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w2 fixture 357.43x20.00
+   all: w2 para 0 where=w2 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w3 fixture 357.43x20.00
+   all: w3 para 0 where=w3 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w4 fixture 357.43x20.00
+   all: w4 para 0 where=w4 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left at number 12."
+   all: w5 fixture 357.43x20.00
+   all: w5 para 0 where=w5 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w6 fixture 357.43x20.00
+   all: w6 para 0 where=w6 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w7 fixture 357.43x20.00
+   all: w7 para 0 where=w7 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w8 fixture 357.43x31.00
+   all: w8 para 0 where=w8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Total: £24.00"
+   all: w9 fixture 357.43x20.00
+   all: w9 para 0 where=w9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w10 fixture 357.43x24.00
+   all: w10 icon 0 where=w10 size=24.00x24.00
+   all: w11 fixture 357.43x24.00
+   all: w11 icon 0 where=w11 size=24.00x24.00
+   all: w12 fixture 357.43x20.00
+   all: w12 para 0 where=w12 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Status: "
+   all: w12 para 1 where=w12 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Delivered to the neighbour"
+   all: w13 fixture 357.43x20.00
+   all: w13 para 0 where=w13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: w14 fixture 357.43x48.00
+   all: w14 para 0 where=w14 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: m1 fixture 357.43x72.00
+   all: m1 icon 0 where=m1 size=24.00x24.00
+   all: m1 para 1 where=m1 font=16.00 drawn=16.00 ratio=1.00 lines=1 exceeded=false cut=false seen=16.00 "Parcel delivered"
+   all: m1 para 2 where=m1 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: m2 fixture 357.43x48.00
+   all: m2 para 0 where=m2 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   all: m2 box button 126.19x48.00
+   all: m3 fixture 357.43x36.00
+   all: m3 para 0 where=m3 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   all: m3 box button 126.19x36.00
+   all: m4 fixture 357.43x48.00
+   all: m4 para 0 where=m4 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Track parcel"
+   all: m4 box button 160.00x48.00
+   all: m5 fixture 357.43x48.00
+   all: m5 para 0 where=m5 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Delivered today"
+   all: m5 box chip 131.95x48.00
+   all: m6 fixture 357.43x76.00
+   all: m6 para 0 where=m6 font=16.00 drawn=16.00 ratio=1.00 lines=1 exceeded=false cut=false seen=16.00 "Postcode"
+   all: m6 para 1 where=m6 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+   all: m7 fixture 357.43x80.00
+   all: m7 icon 0 where=m7 size=24.00x24.00
+   all: m7 para 1 where=m7 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Parcels"
+   all: m7 icon 2 where=m7 size=24.00x24.00
+   all: m7 para 3 where=m7 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   all: m7 box bar 357.43x80.00
+   all: m8 fixture 357.43x58.00
+   all: m8 icon 0 where=m8 size=24.00x24.00
+   all: m8 para 1 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   all: m8 icon 2 where=m8 size=24.00x24.00
+   all: m8 para 3 where=m8 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Account"
+   all: m8 box bar 357.43x58.00
+   all: m9 fixture 357.43x54.00
+   all: m9 para 0 where=m9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: m9 para 1 where=m9 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Dismiss"
+   all: m10 fixture 357.43x48.00
+   all: m10 para 0 where=m10 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Parcels"
+   all: m10 para 1 where=m10 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Account"
+   all: m11 fixture 357.43x48.00
+   all: m11 icon 0 where=m11 size=24.00x24.00
+   all: m11 box button 48.00x48.00
+   all: m12 fixture 357.43x56.00
+   all: m12 para 0 where=m12 font=22.00 drawn=22.00 ratio=1.00 lines=1 exceeded=false cut=false seen=22.00 "Parcels"
+   all: m12 box bar 357.43x56.00
+   all: m13 fixture 357.43x52.00
+   all: m13 para 0 where=m13 font=14.00 drawn=14.00 ratio=1.00 lines=1 exceeded=false cut=false seen=14.00 "Left with the neighbour at num"
+   all: c1 fixture 357.43x48.00
+   all: c1 para 0 where=c1 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   all: c1 para 1 where=c1 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+   all: c2 fixture 357.43x48.00
+   all: c2 para 0 where=c2 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   all: c2 para 1 where=c2 font=12.00 drawn=12.00 ratio=1.00 lines=1 exceeded=false cut=false seen=12.00 "Left with the neighbour at num"
+   all: c3 fixture 357.43x52.00
+   all: c3 para 0 where=c3 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Track parcel"
+   all: c3 box button 127.45x52.00
+   all: c4 fixture 357.43x44.00
+   all: c4 para 0 where=c4 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcels"
+   all: c4 box bar 357.43x44.00
+   all: c5 fixture 357.43x50.00
+   all: c5 icon 0 where=c5 size=25.49x30.00
+   all: c5 para 1 where=c5 font=10.00 drawn=10.00 ratio=1.00 lines=1 exceeded=false cut=false seen=10.00 "Parcels"
+   all: c5 icon 2 where=c5 size=21.91x30.00
+   all: c5 para 3 where=c5 font=10.00 drawn=10.00 ratio=1.00 lines=1 exceeded=false cut=false seen=10.00 "Account"
+   all: c5 box bar 357.43x50.00
+   all: c6 fixture 357.43x34.00
+   all: c6 para 0 where=c6 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Postcode"
+   all: c7 fixture 357.43x32.00
+   all: c7 para 0 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Parcels"
+   all: c7 para 1 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Parcels"
+   all: c7 para 2 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Account"
+   all: c7 para 3 where=c7 font=13.00 drawn=13.00 ratio=1.00 lines=1 exceeded=false cut=false seen=13.00 "Account"
+   all: c8 fixture 357.43x99.00
+   all: c8 para 0 where=c8 font=20.00 drawn=20.00 ratio=1.00 lines=1 exceeded=false cut=false seen=20.00 "Delivery"
+   all: c8 para 1 where=c8 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Parcel delivered"
+   all: c9 fixture 357.43x20.00
+   all: c9 para 0 where=c9 font=17.00 drawn=17.00 ratio=1.00 lines=1 exceeded=false cut=false seen=17.00 "Left with the neighbour at num"
+== android font 2.0, density 546, w1
+   w1: scaler factor=2.00 s12=24.00 s14=26.00 s17=29.00 s22=35.00 s24=36.00 s100=100.00
+   w1: screen 316.48x710.33 dpr=3.41
+   w1: para 0 where=bar font=22.00 drawn=29.48 ratio=1.34 lines=1 exceeded=false cut=false seen=29.48 "Probe w1"
+   w1: w1 fixture 262.48x111.00
+   w1: w1 para 0 where=w1 font=14.00 drawn=26.00 ratio=1.86 lines=3 exceeded=false cut=false seen=26.00 "Left with the neighbour at num"
+== pixels (frame inside, ink box, ink row runs)
+android-1.0-c1.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 481x87; 2 row runs, heights [34, 30]
+android-1.0-c2.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 481x87; 2 row runs, heights [34, 30]
+android-1.0-c3.png: screenshot 1080x2424; frame 996x194 at 42,368; page #FBF8FF; ink 334x136; 1 row runs, heights [136]
+android-1.0-c4.png: screenshot 1080x2424; frame 996x173 at 42,368; page #F9F9F9; ink 139x33; 1 row runs, heights [33]
+android-1.0-c5.png: screenshot 1080x2424; frame 996x188 at 42,368; page #F9F9F9; ink 556x106; 2 row runs, heights [73, 19]
+android-1.0-c6.png: screenshot 1080x2424; frame 996x147 at 42,368; page #FFFFFF; ink 940x90; 1 row runs, heights [90]
+android-1.0-c7.png: screenshot 1080x2424; frame 996x142 at 42,368; page #FBF8FF; ink 761x55; 1 row runs, heights [55]
+android-1.0-c8.png: screenshot 1080x2424; frame 996x317 at 42,368; page #F2F2F7; ink 345x138; 2 row runs, heights [51, 34]
+android-1.0-c9.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 697x43; 1 row runs, heights [43]
+android-1.0-m1.png: screenshot 1080x2424; frame 996x247 at 42,368; page #FBF8FF; ink 736x97; 1 row runs, heights [97]
+android-1.0-m10.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 938x80; 2 row runs, heights [27, 8]
+android-1.0-m11.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 48x53; 1 row runs, heights [53]
+android-1.0-m12.png: screenshot 1080x2424; frame 996x205 at 42,368; page #FBF8FF; ink 183x44; 1 row runs, heights [44]
+android-1.0-m13.png: screenshot 1080x2424; frame 996x194 at 42,368; page #F5F2FA; ink 890x74; 2 row runs, heights [36, 7]
+android-1.0-m2.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 331x105; 1 row runs, heights [105]
+android-1.0-m3.png: screenshot 1080x2424; frame 996x152 at 42,368; page #FBF8FF; ink 331x94; 1 row runs, heights [94]
+android-1.0-m4.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 420x105; 1 row runs, heights [105]
+android-1.0-m5.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 346x100; 1 row runs, heights [100]
+android-1.0-m6.png: screenshot 1080x2424; frame 996x257 at 42,368; page #FBF8FF; ink 938x195; 2 row runs, heights [147, 30]
+android-1.0-m7.png: screenshot 1080x2424; frame 996x268 at 42,368; page #EFEDF4; ink 585x107; 2 row runs, heights [47, 23]
+android-1.0-m8.png: screenshot 1080x2424; frame 996x210 at 42,368; page #FBF8FF; ink 926x142; 3 row runs, heights [47, 30, 16]
+android-1.0-m9.png: screenshot 1080x2424; frame 996x199 at 42,368; page #F5F2FA; ink 938x83; 2 row runs, heights [36, 2]
+android-1.0-w1.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w10.png: screenshot 1080x2424; frame 996x121 at 42,368; page #FBF8FF; ink 58x43; 1 row runs, heights [43]
+android-1.0-w11.png: screenshot 1080x2424; frame 996x121 at 42,368; page #FBF8FF; ink 58x43; 1 row runs, heights [43]
+android-1.0-w12.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 569x36; 1 row runs, heights [36]
+android-1.0-w13.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w14.png: screenshot 1080x2424; frame 996x184 at 42,368; page #E8E8F0; ink 630x36; 1 row runs, heights [36]
+android-1.0-w2.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w3.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w4.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 305x28; 1 row runs, heights [28]
+android-1.0-w5.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w6.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w7.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.0-w8.png: screenshot 1080x2424; frame 996x139 at 42,368; page #FBF8FF; ink 288x43; 1 row runs, heights [43]
+android-1.0-w9.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.5-c1.png: screenshot 1080x2424; frame 996x194 at 42,368; page #FBF8FF; ink 740x126; 2 row runs, heights [47, 48]
+android-1.5-c2.png: screenshot 1080x2424; frame 996x194 at 42,368; page #FBF8FF; ink 740x126; 2 row runs, heights [47, 48]
+android-1.5-c3.png: screenshot 1080x2424; frame 996x215 at 42,368; page #FBF8FF; ink 427x157; 1 row runs, heights [157]
+android-1.5-c4.png: screenshot 1080x2424; frame 996x173 at 42,368; page #F9F9F9; ink 173x42; 1 row runs, heights [42]
+android-1.5-c5.png: screenshot 1080x2424; frame 996x188 at 42,368; page #F9F9F9; ink 601x108; 2 row runs, heights [73, 29]
+android-1.5-c6.png: screenshot 1080x2424; frame 996x168 at 42,368; page #FFFFFF; ink 940x111; 1 row runs, heights [111]
+android-1.5-c7.png: screenshot 1080x2424; frame 996x144 at 42,368; page #FBF8FF; ink 795x65; 1 row runs, heights [65]
+android-1.5-c8.png: screenshot 1080x2424; frame 996x336 at 42,368; page #F2F2F7; ink 463x162; 2 row runs, heights [66, 47]
+android-1.5-c9.png: screenshot 1080x2424; frame 996x205 at 42,368; page #FBF8FF; ink 886x122; 2 row runs, heights [60, 46]
+android-1.5-m1.png: screenshot 1080x2424; frame 996x354 at 42,368; page #FBF8FF; ink 773x215; 3 row runs, heights [47, 60, 44]
+android-1.5-m10.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 938x89; 2 row runs, heights [44, 8]
+android-1.5-m11.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 48x53; 1 row runs, heights [53]
+android-1.5-m12.png: screenshot 1080x2424; frame 996x205 at 42,368; page #FBF8FF; ink 225x54; 1 row runs, heights [54]
+android-1.5-m13.png: screenshot 1080x2424; frame 996x304 at 42,368; page #F5F2FA; ink 898x179; 3 row runs, heights [57, 44, 10]
+android-1.5-m2.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 411x105; 1 row runs, heights [105]
+android-1.5-m3.png: screenshot 1080x2424; frame 996x152 at 42,368; page #FBF8FF; ink 411x94; 1 row runs, heights [94]
+android-1.5-m4.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 420x105; 1 row runs, heights [105]
+android-1.5-m5.png: screenshot 1080x2424; frame 996x186 at 42,368; page #FBF8FF; ink 479x128; 1 row runs, heights [128]
+android-1.5-m6.png: screenshot 1080x2424; frame 996x307 at 42,368; page #FBF8FF; ink 938x244; 2 row runs, heights [176, 48]
+android-1.5-m7.png: screenshot 1080x2424; frame 996x268 at 42,368; page #EFEDF4; ink 618x118; 2 row runs, heights [47, 30]
+android-1.5-m8.png: screenshot 1080x2424; frame 996x210 at 42,368; page #FBF8FF; ink 926x142; 3 row runs, heights [47, 30, 16]
+android-1.5-m9.png: screenshot 1080x2424; frame 996x220 at 42,368; page #F5F2FA; ink 938x142; 2 row runs, heights [122, 2]
+android-1.5-w1.png: screenshot 1080x2424; frame 996x220 at 42,368; page #FBF8FF; ink 882x126; 2 row runs, heights [57, 43]
+android-1.5-w10.png: screenshot 1080x2424; frame 996x121 at 42,368; page #FBF8FF; ink 58x43; 1 row runs, heights [43]
+android-1.5-w11.png: screenshot 1080x2424; frame 996x131 at 42,368; page #FBF8FF; ink 68x50; 1 row runs, heights [50]
+android-1.5-w12.png: screenshot 1080x2424; frame 996x139 at 42,368; page #FBF8FF; ink 883x56; 1 row runs, heights [56]
+android-1.5-w13.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.5-w14.png: screenshot 1080x2424; frame 996x184 at 42,368; page #E8E8F0; ink 882x110; 2 row runs, heights [57, 27]
+android-1.5-w2.png: screenshot 1080x2424; frame 996x139 at 42,368; page #FBF8FF; ink 918x57; 1 row runs, heights [57]
+android-1.5-w3.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 882x36; 1 row runs, heights [36]
+android-1.5-w4.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 305x28; 1 row runs, heights [28]
+android-1.5-w5.png: screenshot 1080x2424; frame 996x126 at 42,368; page #FBF8FF; ink 811x48; 1 row runs, heights [48]
+android-1.5-w6.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.5-w7.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-1.5-w8.png: screenshot 1080x2424; frame 996x160 at 42,368; page #FBF8FF; ink 387x52; 1 row runs, heights [52]
+android-1.5-w9.png: screenshot 1080x2424; frame 996x220 at 42,368; page #FBF8FF; ink 882x126; 2 row runs, heights [57, 43]
+android-2.0-c1.png: screenshot 1080x2424; frame 996x228 at 42,368; page #FBF8FF; ink 802x155; 2 row runs, heights [58, 62]
+android-2.0-c2.png: screenshot 1080x2424; frame 996x302 at 42,368; page #FBF8FF; ink 682x215; 3 row runs, heights [58, 62, 48]
+android-2.0-c3.png: screenshot 1080x2424; frame 996x231 at 42,368; page #FBF8FF; ink 506x173; 1 row runs, heights [173]
+android-2.0-c4.png: screenshot 1080x2424; frame 996x173 at 42,368; page #F9F9F9; ink 173x42; 1 row runs, heights [42]
+android-2.0-c5.png: screenshot 1080x2424; frame 996x188 at 42,368; page #F9F9F9; ink 646x109; 1 row runs, heights [109]
+android-2.0-c6.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FFFFFF; ink 940x127; 1 row runs, heights [127]
+android-2.0-c7.png: screenshot 1080x2424; frame 996x163 at 42,368; page #FBF8FF; ink 819x80; 1 row runs, heights [80]
+android-2.0-c8.png: screenshot 1080x2424; frame 996x362 at 42,368; page #F2F2F7; ink 563x188; 2 row runs, heights [86, 58]
+android-2.0-c9.png: screenshot 1080x2424; frame 996x236 at 42,368; page #FBF8FF; ink 830x148; 2 row runs, heights [74, 58]
+android-2.0-dense-w1.png: screenshot 1080x2424; frame 970x454 at 55,470; page #FBF8FF; ink 952x436; 1 row runs, heights [436]
+android-2.0-m1.png: screenshot 1080x2424; frame 996x404 at 42,368; page #FBF8FF; ink 815x254; 3 row runs, heights [57, 67, 53]
+android-2.0-m10.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 938x96; 2 row runs, heights [53, 8]
+android-2.0-m11.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 48x53; 1 row runs, heights [53]
+android-2.0-m12.png: screenshot 1080x2424; frame 996x205 at 42,368; page #FBF8FF; ink 247x60; 1 row runs, heights [60]
+android-2.0-m13.png: screenshot 1080x2424; frame 996x336 at 42,368; page #F5F2FA; ink 892x208; 3 row runs, heights [68, 53, 7]
+android-2.0-m2.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 450x105; 1 row runs, heights [105]
+android-2.0-m3.png: screenshot 1080x2424; frame 996x152 at 42,368; page #FBF8FF; ink 450x94; 1 row runs, heights [94]
+android-2.0-m4.png: screenshot 1080x2424; frame 996x184 at 42,368; page #FBF8FF; ink 420x105; 1 row runs, heights [105]
+android-2.0-m5.png: screenshot 1080x2424; frame 996x202 at 42,368; page #FBF8FF; ink 545x144; 1 row runs, heights [144]
+android-2.0-m6.png: screenshot 1080x2424; frame 996x346 at 42,368; page #FBF8FF; ink 938x281; 2 row runs, heights [194, 62]
+android-2.0-m7.png: screenshot 1080x2424; frame 996x268 at 42,368; page #EFEDF4; ink 618x118; 2 row runs, heights [47, 30]
+android-2.0-m8.png: screenshot 1080x2424; frame 996x210 at 42,368; page #FBF8FF; ink 926x142; 3 row runs, heights [47, 30, 16]
+android-2.0-m9.png: screenshot 1080x2424; frame 996x220 at 42,368; page #F5F2FA; ink 938x142; 2 row runs, heights [122, 2]
+android-2.0-w1.png: screenshot 1080x2424; frame 996x252 at 42,368; page #FBF8FF; ink 784x151; 2 row runs, heights [68, 53]
+android-2.0-w10.png: screenshot 1080x2424; frame 996x121 at 42,368; page #FBF8FF; ink 58x43; 1 row runs, heights [43]
+android-2.0-w11.png: screenshot 1080x2424; frame 996x152 at 42,368; page #FBF8FF; ink 88x64; 1 row runs, heights [64]
+android-2.0-w12.png: screenshot 1080x2424; frame 996x155 at 42,368; page #FBF8FF; ink 955x136; 2 row runs, heights [3, 128]
+android-2.0-w13.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-2.0-w14.png: screenshot 1080x2424; frame 996x184 at 42,368; page #E8E8F0; ink 783x108; 2 row runs, heights [68, 10]
+android-2.0-w2.png: screenshot 1080x2424; frame 996x155 at 42,368; page #FBF8FF; ink 921x68; 1 row runs, heights [68]
+android-2.0-w3.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 783x34; 1 row runs, heights [34]
+android-2.0-w4.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 301x28; 1 row runs, heights [28]
+android-2.0-w5.png: screenshot 1080x2424; frame 996x126 at 42,368; page #FBF8FF; ink 811x48; 1 row runs, heights [48]
+android-2.0-w6.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-2.0-w7.png: screenshot 1080x2424; frame 996x110 at 42,368; page #FBF8FF; ink 630x36; 1 row runs, heights [36]
+android-2.0-w8.png: screenshot 1080x2424; frame 996x189 at 42,368; page #FBF8FF; ink 480x68; 1 row runs, heights [68]
+android-2.0-w9.png: screenshot 1080x2424; frame 996x252 at 42,368; page #FBF8FF; ink 784x151; 2 row runs, heights [68, 53]

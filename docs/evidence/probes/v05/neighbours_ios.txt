@@ -1,0 +1,150 @@
+V05 iOS: each example part captured at the size claimed and at its neighbours.
+
+Source: V05TextScalingUITests (python3 tool/evidence.py V05 --only ios, under the device
+lock), each size set by UIKit's launch argument with the app started afresh (no device
+setting changed). Run 1: the calibration run (26 tests, 0 failures, with provisional
+bands), from which the bands in V05TextScalingUITests.bands were set. Run 2: the final
+run with those bands (26 tests, 0 failures): every neighbouring-scale control and every
+line-removal and half-clip control in the same run. Both runs measured the same scales,
+to the last digit.
+
+Scale of a part: at Accessibility Large and the largest size, its tallest line's ink
+height over the same at Large ("by height": not moved by where the screen wraps a line);
+for bad-clamped and bad-fitted, below the accessibility sizes, its ink widths added up
+over the same at Large ("by width"). Neighbours: Accessibility Medium and Accessibility
+XL for Accessibility Large; Accessibility XXL for the largest (there is no size above);
+bad-clamped's own capture at XXL and good-material's at XXXL for the clamp at 1.3;
+good-rich's at Extra Large for bad-fitted. UIKit's body scale for each size is the
+preferred body font's point size over 17, logged beside each scale.
+Raw lines: "runs" are each line's ink height in px and "widths" each line's ink width in
+px, top to bottom, at each size (3 px a point).
+
+== Run 1 (ios_cal1_full.log): scales and bands ==
+V05 ios scale bad-clamped button by width: 1.2955465587044535 at accessibilityLarge, 1.2348178137651822 at extraExtraLarge, 1.3481781376518218 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.27...1.33
+V05 ios scale bad-clamped count by width: 1.2890995260663507 at accessibilityLarge, 1.2227488151658767 at extraExtraLarge, 1.3412322274881516 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.27...1.33
+V05 ios scale bad-clamped detail by width: 1.288713910761155 at accessibilityLarge, 1.2257217847769029 at extraExtraLarge, 1.3398950131233596 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.27...1.33
+V05 ios scale bad-clamped title by width: 1.2953929539295392 at accessibilityLarge, 1.2330623306233062 at extraExtraLarge, 1.3468834688346885 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.27...1.33
+V05 ios scale bad-fitted arrival by width: 1.0068649885583525 at accessibilityLarge, 1.1144164759725401 at extraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 0.0...1.06
+V05 ios scale good-material button by height: 3.076923076923077 at largest, 2.7435897435897436 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-material count by height: 3.09375 at largest, 2.75 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-material detail by height: 3.128205128205128 at largest, 2.7948717948717947 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-material title by height: 3.108108108108108 at largest, 2.7837837837837838 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-cupertino subtitle by height: 3.088235294117647 at largest, 2.7058823529411766 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-cupertino title by height: 3.1025641025641026 at largest, 2.7435897435897436 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-rich Arrives by height: 3.09375 at largest, 2.75 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-rich Tuesday by height: 3.096774193548387 at largest, 2.7580645161290325 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.94...3.3
+V05 ios scale good-material button by height: 1.9230769230769231 at accessibilityLarge, 1.6153846153846154 at accessibilityMedium, 2.3333333333333335 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-material count by height: 1.9375 at accessibilityLarge, 1.625 at accessibilityMedium, 2.34375 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-material detail by height: 1.9487179487179487 at accessibilityLarge, 1.6666666666666667 at accessibilityMedium, 2.3846153846153846 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-material title by height: 1.945945945945946 at accessibilityLarge, 1.6486486486486487 at accessibilityMedium, 2.3513513513513513 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-cupertino subtitle by height: 1.911764705882353 at accessibilityLarge, 1.6176470588235294 at accessibilityMedium, 2.323529411764706 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-cupertino title by height: 1.9230769230769231 at accessibilityLarge, 1.641025641025641 at accessibilityMedium, 2.3333333333333335 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-rich Arrives by height: 1.9375 at accessibilityLarge, 1.65625 at accessibilityMedium, 2.34375 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+V05 ios scale good-rich Tuesday by height: 1.9193548387096775 at accessibilityLarge, 1.6451612903225807 at accessibilityMedium, 2.3548387096774195 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.8...2.15
+
+== Run 1 (ios_cal1_full.log): raw captures, per part and size ==
+V05 ios bad-clamped title: runs [37], widths [369] at large; runs [46], widths [455] at extraExtraLarge; runs [48], widths [478] at accessibilityLarge
+V05 ios bad-clamped detail: runs [39], widths [762] at large; runs [49], widths [934] at extraExtraLarge; runs [51], widths [982] at accessibilityLarge
+V05 ios bad-clamped button: runs [144], widths [397] at large; runs [144], widths [439] at extraExtraLarge; runs [144], widths [450] at accessibilityLarge
+V05 ios bad-clamped count: runs [32], widths [211] at large; runs [39], widths [258] at extraExtraLarge; runs [41], widths [272] at accessibilityLarge
+V05 ios good-material title: runs [37], widths [369] at large; runs [50], widths [497] at extraExtraExtraLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [54], widths [1021] at extraExtraExtraLarge
+V05 ios good-material button: runs [144], widths [397] at large; runs [144], widths [460] at extraExtraExtraLarge
+V05 ios good-material count: runs [32], widths [211] at large; runs [43], widths [283] at extraExtraExtraLarge
+V05 ios bad-fitted arrival: runs [62], widths [437] at large; runs [63], widths [440] at accessibilityLarge
+V05 ios good-rich arrival: runs [62], widths [437] at large; runs [69], widths [487] at extraLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [76, 61], widths [998, 421] at accessibilityLarge
+V05 ios bad-fixed-height detail: runs [39], widths [762] at large; runs [34], widths [998] at accessibilityLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [76, 61], widths [998, 421] at accessibilityLarge
+V05 ios bad-one-line detail: runs [39], widths [762] at large; runs [76], widths [1085] at accessibilityLarge
+V05 ios good-cupertino tile: runs [39, 34], widths [357, 585] at large; runs [75, 65, 52], widths [710, 808, 343] at accessibilityLarge
+V05 ios bad-tile tile: runs [39, 34], widths [357, 585] at large; runs [75, 65], widths [710, 958] at accessibilityLarge
+V05 ios good-material title: runs [37], widths [369] at large; runs [103], widths [1008] at accessibilityExtraExtraLarge; runs [113, 115], widths [426, 649] at largest
+V05 ios good-material detail: runs [39], widths [762] at large; runs [88, 109, 87], widths [677, 687, 596] at accessibilityExtraExtraLarge; runs [99, 122, 98], widths [763, 773, 671] at largest
+V05 ios good-material button: runs [144], widths [397] at large; runs [165], widths [737] at accessibilityExtraExtraLarge; runs [186], widths [816] at largest
+V05 ios good-material count: runs [32], widths [211] at large; runs [88], widths [570] at accessibilityExtraExtraLarge; runs [99], widths [643] at largest
+V05 ios good-cupertino tile: runs [39, 34], widths [357, 585] at large; runs [106, 107, 75, 92, 72], widths [381, 582, 558, 948, 117] at accessibilityExtraExtraLarge; runs [119, 121, 85, 105, 84], widths [430, 657, 631, 642, 558] at largest
+V05 ios good-rich arrival: runs [62], widths [437] at large; runs [88, 171], widths [379, 763] at accessibilityExtraExtraLarge; runs [99, 192], widths [427, 859] at largest
+V05 ios good-material title: runs [37], widths [369] at large; runs [61], widths [604] at accessibilityMedium; runs [87], widths [859] at accessibilityExtraLarge; runs [72], widths [710] at accessibilityLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [65, 52], widths [850, 358] at accessibilityMedium; runs [93, 74], widths [1088, 632] at accessibilityExtraLarge; runs [76, 61], widths [998, 421] at accessibilityLarge
+V05 ios good-material button: runs [144], widths [397] at large; runs [144], widths [512] at accessibilityMedium; runs [144], widths [649] at accessibilityExtraLarge; runs [144], widths [564] at accessibilityLarge
+V05 ios good-material count: runs [32], widths [211] at large; runs [52], widths [343] at accessibilityMedium; runs [75], widths [486] at accessibilityExtraLarge; runs [62], widths [403] at accessibilityLarge
+V05 ios good-cupertino tile: runs [39, 34], widths [357, 585] at large; runs [64, 55], widths [600, 992] at accessibilityMedium; runs [91, 79, 63], widths [865, 986, 418] at accessibilityExtraLarge; runs [75, 65, 52], widths [710, 808, 343] at accessibilityLarge
+V05 ios good-rich arrival: runs [62], widths [437] at large; runs [102], widths [713] at accessibilityMedium; runs [146], widths [1014] at accessibilityExtraLarge; runs [119], widths [839] at accessibilityLarge
+
+== Run 2 (ios_final_full.log): scales and bands ==
+V05 ios scale bad-clamped button by width: 1.2955465587044535 at accessibilityLarge, 1.2348178137651822 at extraExtraLarge, 1.3481781376518218 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.265...1.322
+V05 ios scale bad-clamped count by width: 1.2890995260663507 at accessibilityLarge, 1.2227488151658767 at extraExtraLarge, 1.3412322274881516 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.256...1.315
+V05 ios scale bad-clamped detail by width: 1.288713910761155 at accessibilityLarge, 1.2257217847769029 at extraExtraLarge, 1.3398950131233596 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.257...1.314
+V05 ios scale bad-clamped title by width: 1.2953929539295392 at accessibilityLarge, 1.2330623306233062 at extraExtraLarge, 1.3468834688346885 at extraExtraExtraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 1.264...1.321
+V05 ios scale bad-fitted arrival by width: 1.0068649885583525 at accessibilityLarge, 1.1144164759725401 at extraLarge (another example); UIKit's 1.9411764705882353; band at accessibilityLarge 0.0...1.061
+V05 ios scale good-material button by height: 3.076923076923077 at largest, 2.7435897435897436 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.91...3.244
+V05 ios scale good-material count by height: 3.09375 at largest, 2.75 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.922...3.266
+V05 ios scale good-material detail by height: 3.128205128205128 at largest, 2.7948717948717947 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.962...3.295
+V05 ios scale good-material title by height: 3.108108108108108 at largest, 2.7837837837837838 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.946...3.27
+V05 ios scale good-cupertino subtitle by height: 3.088235294117647 at largest, 2.7058823529411766 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.897...3.279
+V05 ios scale good-cupertino title by height: 3.1025641025641026 at largest, 2.7435897435897436 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.923...3.282
+V05 ios scale good-rich Arrives by height: 3.09375 at largest, 2.75 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.922...3.266
+V05 ios scale good-rich Tuesday by height: 3.096774193548387 at largest, 2.7580645161290325 at accessibilityExtraExtraLarge; UIKit's 3.1176470588235294; band at largest 2.927...3.266
+V05 ios scale good-material button by height: 1.9230769230769231 at accessibilityLarge, 1.6153846153846154 at accessibilityMedium, 2.3333333333333335 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.769...2.128
+V05 ios scale good-material count by height: 1.9375 at accessibilityLarge, 1.625 at accessibilityMedium, 2.34375 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.781...2.141
+V05 ios scale good-material detail by height: 1.9487179487179487 at accessibilityLarge, 1.6666666666666667 at accessibilityMedium, 2.3846153846153846 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.808...2.167
+V05 ios scale good-material title by height: 1.945945945945946 at accessibilityLarge, 1.6486486486486487 at accessibilityMedium, 2.3513513513513513 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.797...2.149
+V05 ios scale good-cupertino subtitle by height: 1.911764705882353 at accessibilityLarge, 1.6176470588235294 at accessibilityMedium, 2.323529411764706 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.765...2.118
+V05 ios scale good-cupertino title by height: 1.9230769230769231 at accessibilityLarge, 1.641025641025641 at accessibilityMedium, 2.3333333333333335 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.782...2.128
+V05 ios scale good-rich Arrives by height: 1.9375 at accessibilityLarge, 1.65625 at accessibilityMedium, 2.34375 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.797...2.141
+V05 ios scale good-rich Tuesday by height: 1.9193548387096775 at accessibilityLarge, 1.6451612903225807 at accessibilityMedium, 2.3548387096774195 at accessibilityExtraLarge; UIKit's 1.9411764705882353; band at accessibilityLarge 1.782...2.137
+
+== Run 2 (ios_final_full.log): raw captures, per part and size ==
+V05 ios bad-clamped title: runs [37], widths [369] at large; runs [46], widths [455] at extraExtraLarge; runs [48], widths [478] at accessibilityLarge
+V05 ios bad-clamped detail: runs [39], widths [762] at large; runs [49], widths [934] at extraExtraLarge; runs [51], widths [982] at accessibilityLarge
+V05 ios bad-clamped button: runs [144], widths [397] at large; runs [144], widths [439] at extraExtraLarge; runs [144], widths [450] at accessibilityLarge
+V05 ios bad-clamped count: runs [32], widths [211] at large; runs [39], widths [258] at extraExtraLarge; runs [41], widths [272] at accessibilityLarge
+V05 ios good-material title: runs [37], widths [369] at large; runs [50], widths [497] at extraExtraExtraLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [54], widths [1021] at extraExtraExtraLarge
+V05 ios good-material button: runs [144], widths [397] at large; runs [144], widths [460] at extraExtraExtraLarge
+V05 ios good-material count: runs [32], widths [211] at large; runs [43], widths [283] at extraExtraExtraLarge
+V05 ios bad-fitted arrival: runs [62], widths [437] at large; runs [63], widths [440] at accessibilityLarge
+V05 ios good-rich arrival: runs [62], widths [437] at large; runs [69], widths [487] at extraLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [76, 61], widths [998, 421] at accessibilityLarge
+V05 ios bad-fixed-height detail: runs [39], widths [762] at large; runs [34], widths [998] at accessibilityLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [76, 61], widths [998, 421] at accessibilityLarge
+V05 ios bad-one-line detail: runs [39], widths [762] at large; runs [76], widths [1085] at accessibilityLarge
+V05 ios good-cupertino tile: runs [39, 34], widths [357, 585] at large; runs [75, 65, 52], widths [710, 808, 343] at accessibilityLarge
+V05 ios bad-tile tile: runs [39, 34], widths [357, 585] at large; runs [75, 65], widths [710, 958] at accessibilityLarge
+V05 ios good-material title: runs [37], widths [369] at large; runs [103], widths [1008] at accessibilityExtraExtraLarge; runs [113, 115], widths [426, 649] at largest
+V05 ios good-material detail: runs [39], widths [762] at large; runs [88, 109, 87], widths [677, 687, 596] at accessibilityExtraExtraLarge; runs [99, 122, 98], widths [763, 773, 671] at largest
+V05 ios good-material button: runs [144], widths [397] at large; runs [165], widths [737] at accessibilityExtraExtraLarge; runs [186], widths [816] at largest
+V05 ios good-material count: runs [32], widths [211] at large; runs [88], widths [570] at accessibilityExtraExtraLarge; runs [99], widths [643] at largest
+V05 ios good-cupertino tile: runs [39, 34], widths [357, 585] at large; runs [106, 107, 75, 92, 72], widths [381, 582, 558, 948, 117] at accessibilityExtraExtraLarge; runs [119, 121, 85, 105, 84], widths [430, 657, 631, 642, 558] at largest
+V05 ios good-rich arrival: runs [62], widths [437] at large; runs [88, 171], widths [379, 763] at accessibilityExtraExtraLarge; runs [99, 192], widths [427, 859] at largest
+V05 ios good-material title: runs [37], widths [369] at large; runs [61], widths [604] at accessibilityMedium; runs [87], widths [859] at accessibilityExtraLarge; runs [72], widths [710] at accessibilityLarge
+V05 ios good-material detail: runs [39], widths [762] at large; runs [65, 52], widths [850, 358] at accessibilityMedium; runs [93, 74], widths [1088, 632] at accessibilityExtraLarge; runs [76, 61], widths [998, 421] at accessibilityLarge
+V05 ios good-material button: runs [144], widths [397] at large; runs [144], widths [512] at accessibilityMedium; runs [144], widths [649] at accessibilityExtraLarge; runs [144], widths [564] at accessibilityLarge
+V05 ios good-material count: runs [32], widths [211] at large; runs [52], widths [343] at accessibilityMedium; runs [75], widths [486] at accessibilityExtraLarge; runs [62], widths [403] at accessibilityLarge
+V05 ios good-cupertino tile: runs [39, 34], widths [357, 585] at large; runs [64, 55], widths [600, 992] at accessibilityMedium; runs [91, 79, 63], widths [865, 986, 418] at accessibilityExtraLarge; runs [75, 65, 52], widths [710, 808, 343] at accessibilityLarge
+V05 ios good-rich arrival: runs [62], widths [437] at large; runs [102], widths [713] at accessibilityMedium; runs [146], widths [1014] at accessibilityExtraLarge; runs [119], widths [839] at accessibilityLarge
+
+== Calibration over every run above (python3 bands.py.txt <logs>) ==
+part                                               judged            below            above             band  margin
+bad-clamped button                 1.2955..1.2955 at accessibilityLarge           1.2348           1.3482     1.265..1.322    2.0%
+bad-clamped count                  1.2891..1.2891 at accessibilityLarge           1.2227           1.3412     1.256..1.315    2.0%
+bad-clamped detail                 1.2887..1.2887 at accessibilityLarge           1.2257           1.3399     1.257..1.314    1.9%
+bad-clamped title                  1.2954..1.2954 at accessibilityLarge           1.2331           1.3469     1.264..1.321    1.9%
+bad-fitted arrival                 1.0069..1.0069 at accessibilityLarge                            1.1144     0.000..1.061    5.0%
+good-material button               3.0769..3.0769 at largest           2.7436                      2.910..3.244    5.1%
+good-material count                3.0938..3.0938 at largest           2.7500                      2.922..3.266    5.3%
+good-material detail               3.1282..3.1282 at largest           2.7949                      2.962..3.295    5.0%
+good-material title                3.1081..3.1081 at largest           2.7838                      2.946..3.270    5.0%
+good-cupertino subtitle            3.0882..3.0882 at largest           2.7059                      2.897..3.279    5.8%
+good-cupertino title               3.1026..3.1026 at largest           2.7436                      2.923..3.282    5.5%
+good-rich Arrives                  3.0938..3.0938 at largest           2.7500                      2.922..3.266    5.3%
+good-rich Tuesday                  3.0968..3.0968 at largest           2.7581                      2.927..3.266    5.2%
+good-material button               1.9231..1.9231 at accessibilityLarge           1.6154           2.3333     1.769..2.128    7.2%
+good-material count                1.9375..1.9375 at accessibilityLarge           1.6250           2.3438     1.781..2.141    7.3%
+good-material detail               1.9487..1.9487 at accessibilityLarge           1.6667           2.3846     1.808..2.167    6.5%
+good-material title                1.9459..1.9459 at accessibilityLarge           1.6486           2.3514     1.797..2.149    6.9%
+good-cupertino subtitle            1.9118..1.9118 at accessibilityLarge           1.6176           2.3235     1.765..2.118    6.9%
+good-cupertino title               1.9231..1.9231 at accessibilityLarge           1.6410           2.3333     1.782..2.128    6.6%
+good-rich Arrives                  1.9375..1.9375 at accessibilityLarge           1.6562           2.3438     1.797..2.141    6.6%
+good-rich Tuesday                  1.9194..1.9194 at accessibilityLarge           1.6452           2.3548     1.782..2.137    6.4%
