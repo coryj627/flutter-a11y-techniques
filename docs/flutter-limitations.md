@@ -6476,6 +6476,24 @@ yet), **Fixed in x.y** (verified on that version).
     element, so Chromium's accessibility tree had it in the left column;
     what VoiceOver on the web reads there was not measured. Not used by any
     example.
+- Measured again in V07 Device orientation (2026-12-04), where the
+  layout that changes is a turn of the screen
+  (`docs/specs/V07-device-orientation.md`, section 7):
+  - A card laid out as a `Flex`: in portrait a picture above a column of
+    a line, a count and a button; in landscape the column beside the
+    picture, a 96-point icon taller than the column. With no semantics
+    container, in landscape the framework read the picture, then the
+    count and the button, then the line: the line's top is level with
+    the picture's, the count and the button below it, and the sort read
+    the column out of its order. In portrait, one part under another, the
+    order was the column's. So the same widgets are read in different
+    orders before and after a turn.
+  - `Semantics(container: true, explicitChildNodes: true)` round the
+    column read it in order in both orientations. V07 `good-follows-device`
+    uses it. Asserted on the SDK alone by V07's widget test "FL-420: a
+    column beside a taller picture", two-sided (out of order without the
+    container, in order with it), and in landscape by V07's tests of the
+    card's nodes and its screen-reader walks.
 - How to read this entry: this is how Flutter's default policy is
   documented to work, not a defect in it. It is logged because it differs
   from the platforms Flutter runs on, and because nothing ties the two

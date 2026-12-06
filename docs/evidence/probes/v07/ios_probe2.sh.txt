@@ -1,0 +1,33 @@
+#!/bin/sh
+# V07 probe on iOS, second run, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v07/ios_probe2.sh.txt). The first run (ios_probe.sh)
+# set PROBE_ID with XCUIApplication.launchEnvironment, and the probe's own
+# lines show that it never reached Dart's Platform.environment: every fixture
+# ran as m1. This run writes the fixture's id to the probe's other source, the
+# file v07probe_id.txt in the app's temporary folder, before each fixture, and
+# runs V07ProbeUITests once per fixture. Uses the build ios_probe.sh used.
+# $1: output folder; IDS: the fixtures.
+BUNDLE=dev.fluttera11y.flutterA11yTechniques
+OUT=$1
+mkdir -p "$OUT"
+echo "== $(date -u +%FT%TZ) devices before"
+xcrun simctl list devices | grep -E "Booted"
+C=$(xcrun simctl get_app_container booted $BUNDLE data 2>/dev/null)
+echo "== container: $C"
+[ -n "$C" ] || { echo "no app container"; exit 1; }
+rm -f "$C/tmp/v07probe.txt" "$C/tmp/v07probe_id.txt"
+for ID in $IDS; do
+  echo "$ID" > "$C/tmp/v07probe_id.txt"
+  echo "== $(date -u +%FT%TZ) fixture $ID (id file: $(cat "$C/tmp/v07probe_id.txt"))"
+  (cd ios && TEST_RUNNER_V07_IDS="$ID" TEST_RUNNER_V07_OUT="$OUT" xcodebuild test-without-building \
+    -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
+    -destination "platform=iOS Simulator,name=iPhone 17" \
+    -only-testing:RunnerUITests/V07ProbeUITests \
+    -derivedDataPath ../build/ios_uitest 2>&1 | grep -E "V07IOS|Test Case|error|\*\* ")
+done
+rm -f "$C/tmp/v07probe_id.txt"
+echo "== probe lines ($C/tmp/v07probe.txt)"
+cat "$C/tmp/v07probe.txt" 2>/dev/null
+echo "== $(date -u +%FT%TZ) devices after"
+xcrun simctl list devices | grep -E "Booted"
+exit 0
