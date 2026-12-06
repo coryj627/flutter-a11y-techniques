@@ -173,7 +173,9 @@ picture the framework read the count and the button before the line
   as `bad-locked-portrait` the other way round.
 - **A content cut in landscape** (probe h1): the card in a box a third of
   the screen's height clipped the line and the button in landscape. It is
-  a fixed height, V06's `bad-fixed-height` defect, not orientation's.
+  a fixed height that cuts content, which V06's R4 rules out, not
+  orientation's. V06's `bad-fixed-height` shows that defect cut by
+  1.4.12's text spacing on the web, not by a turn.
 - **A lock in the manifest or Info.plist**: outside Dart, and the app's
   own files are shared; not changed (section 4).
 
@@ -584,8 +586,10 @@ upside down.
 
 - **V06 Reflow and adaptive layout**: the landscape screen here is 640 by
   320, V06's 320 turned; that every part can be reached and is whole in
-  it is asserted on the web here. A fixed height that cuts content in
-  landscape (probe h1) is V06's `bad-fixed-height` defect.
+  it is asserted on the web here, and V06 leaves landscape to V07 (its
+  opening and section 7). A fixed height that cuts content in landscape
+  (probe h1) is the defect V06's R4 rules out; V06's `bad-fixed-height`
+  shows it with 1.4.12's text spacing on the web, not with a turn.
 - **V05 Text scaling**: the good example at 200% text in both
   orientations has no overflow and nothing cut (widget tests).
 - **FL-420** is extended with the measurement here (section 7): no new

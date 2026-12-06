@@ -337,9 +337,9 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
 // The judge, the collector, the retry loop and the transcript judge are
 // S12's (web_tests/vo/s12_vo_walks.js on main), and so are the tests below,
 // carried over from web_tests/s12_hiding_content.spec.js to V03's screens
-// (web_tests/v03_dark_light_themes.spec.js, branch v03-dark-light-themes),
-// from there to V06's (web_tests/v06_reflow_adaptive_layout.spec.js, branch
-// v06-reflow-adaptive-layout), and from there, copied, to V07's. Where
+// (web_tests/v03_dark_light_themes.spec.js), from there to V06's
+// (web_tests/v06_reflow_adaptive_layout.spec.js), and from there, copied,
+// to V07's. Where
 // S12's cases need a longer list with roles (a stop inserted after the
 // second, one lost three from the end, a help message tied to a role),
 // they are drawn on good-follows-device's screen with a made-up content of
