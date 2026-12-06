@@ -1,0 +1,69 @@
+V05 web: each example part captured at the target root size (32 px) and at its neighbours.
+
+Source: the full V05 Playwright run (npx playwright test web_tests/v05_text_scaling.spec.js,
+72 passed), the run in which every neighbouring-scale control and every line-removal and
+half-clip control passed together.
+
+Scale of a part = the part's ink widths added up, over the same at the 16 px root.
+Neighbours: 28 and 36 px for the good examples; bad-clamped's own capture at 20 px (the
+step below 1.3) and good-material at 24 px (1.5, the step above); good-rich at 20 px for
+bad-fitted. A neighbour's scale judged against the target's band must fail.
+Raw lines: "runs" are each line's ink height in px and "widths" each line's ink width in
+px, top to bottom, at each root size.
+
+== Run 1 (web_full1.txt): scales and bands ==
+V05 web scale good-material title: 1.9822 at 32px, 1.7378 at 28px, 2.2267 at 36px; band at 32px [1.86,2.104]
+V05 web scale good-material detail: 1.9167 at 32px, 1.6833 at 28px, 2.1521 at 36px; band at 32px [1.8,2.034]
+V05 web scale good-material count: 1.9695 at 32px, 1.7252 at 28px, 2.2061 at 36px; band at 32px [1.847,2.088]
+V05 web scale good-material button: 1.9739 at 32px, 1.7255 at 28px, 2.2157 at 36px; band at 32px [1.85,2.095]
+V05 web scale good-cupertino title: 2.0493 at 32px, 1.7892 at 28px, 2.3094 at 36px; band at 32px [1.919,2.179]
+V05 web scale good-cupertino subtitle: 2.0383 at 32px, 1.7760 at 28px, 2.3033 at 36px; band at 32px [1.907,2.171]
+V05 web scale good-rich Arrives: 1.9659 at 32px, 1.7273 at 28px, 2.2045 at 36px; band at 32px [1.847,2.085]
+V05 web scale good-rich Tuesday: 1.9820 at 32px, 1.7365 at 28px, 2.2275 at 36px; band at 32px [1.859,2.105]
+V05 web scale bad-clamped title: 1.2978 at 32px, 1.2489 at 20px, 1.4933 at 24px (good-material); band at 32px [1.273,1.396]
+V05 web scale bad-clamped detail: 1.2854 at 32px, 1.2396 at 20px, 1.4792 at 24px (good-material); band at 32px [1.263,1.382]
+V05 web scale bad-clamped count: 1.2901 at 32px, 1.2443 at 20px, 1.4809 at 24px (good-material); band at 32px [1.267,1.385]
+V05 web scale bad-clamped button: 1.2876 at 32px, 1.2418 at 20px, 1.4837 at 24px (good-material); band at 32px [1.265,1.386]
+V05 web scale bad-fitted arrival: 1.0038 at 32px, 1.2424 at 20px (good-rich); band at 32px [0,1.123]
+
+== Run 1 (web_full1.txt): raw captures, per part and size ==
+V05 web good-material title: runs 23 widths 225 at 16px; runs 43 widths 391 at 28px; runs 56 widths 501 at 36px; runs 50 widths 446 at 32px
+V05 web good-material detail: runs 27 widths 480 at 16px; runs 47,36 widths 563,245 at 28px; runs 61,49 widths 720,313 at 36px; runs 53,43 widths 641,279 at 32px
+V05 web good-material button: runs 64 widths 251 at 16px; runs 70 widths 329 at 28px; runs 90 widths 387 at 36px; runs 80 widths 355 at 32px
+V05 web good-material count: runs 21 widths 131 at 16px; runs 36 widths 226 at 28px; runs 49 widths 289 at 36px; runs 43 widths 258 at 32px
+V05 web good-cupertino tile: runs 25,23 widths 223,366 at 16px; runs 46,41,30 widths 399,600,50 at 28px; runs 58,52,41 widths 515,586,257 at 36px; runs 53,47,36 widths 457,519,227 at 32px
+V05 web good-rich arrival: runs 44 widths 264 at 16px; runs 78 widths 457 at 28px; runs 99 widths 586 at 36px; runs 88 widths 522 at 32px
+V05 web bad-clamped title: runs 23 widths 225 at 16px; runs 31 widths 281 at 20px; runs 32 widths 292 at 32px
+V05 web bad-clamped detail: runs 27 widths 480 at 16px; runs 34 widths 595 at 20px; runs 36 widths 617 at 32px
+V05 web bad-clamped button: runs 64 widths 251 at 16px; runs 64 widths 277 at 20px; runs 64 widths 282 at 32px
+V05 web bad-clamped count: runs 21 widths 131 at 16px; runs 27 widths 163 at 20px; runs 28 widths 169 at 32px
+V05 web good-material title: runs 23 widths 225 at 16px; runs 36 widths 336 at 24px
+V05 web good-material detail: runs 27 widths 480 at 16px; runs 41 widths 710 at 24px
+V05 web good-material button: runs 64 widths 251 at 16px; runs 64 widths 303 at 24px
+V05 web good-material count: runs 21 widths 131 at 16px; runs 32 widths 194 at 24px
+V05 web bad-fitted arrival: runs 44 widths 264 at 16px; runs 44 widths 265 at 32px
+V05 web good-rich arrival: runs 44 widths 264 at 16px; runs 56 widths 328 at 20px
+V05 web good-material detail: runs 27 widths 480 at 16px; runs 53,43 widths 641,279 at 32px
+V05 web bad-one-line detail: runs 27 widths 480 at 16px; runs 53 widths 723 at 32px
+V05 web good-material detail: runs 27 widths 480 at 16px; runs 53,43 widths 641,279 at 32px
+V05 web bad-fixed-height detail: runs 27 widths 480 at 16px; runs 22 widths 641 at 32px
+V05 web good-cupertino tile: runs 25,23 widths 223,366 at 16px; runs 53,47,36 widths 457,519,227 at 32px
+V05 web bad-tile tile: runs 25,23 widths 223,366 at 16px; runs 53,47 widths 457,652 at 32px
+V05 web good-material detail: runs 27 widths 480 at 16px; runs 47,36 widths 563,245 at 28px; runs 53,43 widths 641,279 at 32px
+V05 web bad-clamped detail: runs 27 widths 480 at 16px
+
+== Calibration over every run above (python3 bands.py.txt <logs>) ==
+part                                               judged            below            above             band  margin
+good-material title                1.9822..1.9822 at 32px           1.7378           2.2267     1.860..2.104    5.8%
+good-material detail               1.9167..1.9167 at 32px           1.6833           2.1521     1.800..2.034    5.7%
+good-material count                1.9695..1.9695 at 32px           1.7252           2.2061     1.847..2.088    5.7%
+good-material button               1.9739..1.9739 at 32px           1.7255           2.2157     1.850..2.095    5.8%
+good-cupertino title               2.0493..2.0493 at 32px           1.7892           2.3094     1.919..2.179    6.0%
+good-cupertino subtitle            2.0383..2.0383 at 32px           1.7760           2.3033     1.907..2.171    6.0%
+good-rich Arrives                  1.9659..1.9659 at 32px           1.7273           2.2045     1.847..2.085    5.7%
+good-rich Tuesday                  1.9820..1.9820 at 32px           1.7365           2.2275     1.859..2.105    5.8%
+bad-clamped title                  1.2978..1.2978 at 32px           1.2489           1.4933     1.273..1.396    1.7%
+bad-clamped detail                 1.2854..1.2854 at 32px           1.2396           1.4792     1.263..1.382    1.6%
+bad-clamped count                  1.2901..1.2901 at 32px           1.2443           1.4809     1.267..1.385    1.6%
+bad-clamped button                 1.2876..1.2876 at 32px           1.2418           1.4837     1.265..1.386    1.6%
+bad-fitted arrival                 1.0038..1.0038 at 32px                            1.2424     0.000..1.123   10.6%
