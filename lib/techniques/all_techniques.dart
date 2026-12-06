@@ -47,6 +47,7 @@ import 'v02_high_contrast/v02_high_contrast.dart';
 import 'v03_dark_light_themes/v03_dark_light_themes.dart';
 import 'v05_text_scaling/v05_text_scaling.dart';
 import 'v06_reflow_adaptive_layout/v06_reflow_adaptive_layout.dart';
+import 'v07_device_orientation/v07_device_orientation.dart';
 import 'v09_reduced_motion/v09_reduced_motion.dart';
 import 'v12_accessibility_settings/v12_accessibility_settings.dart';
 import 'v13_touch_target_size/v13_touch_target_size.dart';
@@ -101,6 +102,7 @@ final List<Technique> allTechniques = [
   v03DarkLightThemes,
   v05TextScaling,
   v06ReflowAdaptiveLayout,
+  v07DeviceOrientation,
   v09ReducedMotion,
   v12AccessibilitySettings,
   v13TouchTargetSize,

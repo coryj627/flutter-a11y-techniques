@@ -1,0 +1,142 @@
+#!/bin/sh
+# V07 probe on Android, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/v07/android_probe.sh.txt). Run from the worktree root
+# after `fvm flutter build apk --debug -t lib/probe.dart`. $1: output folder;
+# IDS: the fixtures; LABEL: a name for this run.
+#
+# Reads first: the screen size and density, the auto-rotate setting
+# (accelerometer_rotation), the user rotation, the three animation scales,
+# the accessibility services. Sets auto-rotate off, the user rotation to 0
+# (portrait) and the screen to 320 by 640 pixels at 160 dpi (CI's). Then for
+# each fixture: opens it by its route over the probe's home screen (a cold
+# start), presses its "Add a stop" button twice (input tap, at the centre of
+# its node), sends Tab until the probe says the button has keyboard focus,
+# scrolls the page a little; reads the probe's line, the display's rotation
+# and a UI Automator dump, and takes a screenshot ("portrait"); turns the
+# device (user_rotation 1) and reads again ("turned"); turns it back (0)
+# ("back"); turns it again (1) and presses Back, so that the fixture's
+# screen closes, and reads the home screen's line and the rotation
+# ("closed"). Puts every setting back as it was read and reads them all
+# again.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+OUT=$1
+LABEL=${LABEL:-run}
+mkdir -p "$OUT"
+state() {
+  echo "   size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
+  echo "   density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+  echo "   accelerometer_rotation: $($ADB shell settings get system accelerometer_rotation | tr -d '\r')"
+  echo "   user_rotation: $($ADB shell settings get system user_rotation | tr -d '\r')"
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+    echo "   $k: $($ADB shell settings get global $k | tr -d '\r')"
+  done
+  echo "   accessibility services: $($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')"
+}
+rotation() {
+  echo "   display: $($ADB shell dumpsys window displays | grep -o -E 'mCurrentRotation=[^ ]+|cur=[0-9]+x[0-9]+' | tr -d '\r' | tr '\n' ' ')"
+  echo "   wm: $($ADB shell dumpsys window | grep -o -E 'mLastOrientation=[^ ]+|mUserRotation=[^ ]+' | sort -u | tr -d '\r' | tr '\n' ' ')"
+  echo "   app: $($ADB shell dumpsys activity activities | tr -d '\r' | grep -A3 "Hist .*$PKG" | grep -o 'requestedOrientation=[A-Z_]*' | head -1)"
+}
+probe_line() {
+  $ADB shell "run-as $PKG sh -c 'cat \$(find . -name v07probe.txt | head -1)'" 2>/dev/null | tail -1 | tr -d '\r' | sed "s/^V07PROBE /[android $LABEL $id $1] V07PROBE /"
+}
+node_centre() {
+  $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | python3 -c '
+import re, sys
+for m in re.finditer(r"<node ([^>]*)>", sys.stdin.read()):
+    a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", m.group(1)))
+    if sys.argv[1] in (a.get("text"), a.get("content-desc")):
+        b = [int(v) for v in re.findall(r"-?\d+", a["bounds"])]
+        print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
+        break
+' "$1"
+}
+dump() {
+  $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | python3 -c '
+import re, sys
+for m in re.finditer(r"<node ([^>]*)>", sys.stdin.read()):
+    a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", m.group(1)))
+    if a.get("package") != "dev.fluttera11y.flutter_a11y_techniques":
+        continue
+    if not (a.get("text") or a.get("content-desc") or a.get("resource-id")):
+        continue
+    print("   node %s text=%r desc=%r id=%r bounds=%s focused=%s" % (
+        a.get("class"), a.get("text"), a.get("content-desc"),
+        a.get("resource-id"), a.get("bounds"), a.get("focused")))
+'
+}
+look() {
+  echo "-- android $LABEL $id $1 $(date -u +%T)"
+  rotation
+  probe_line "$1"
+  dump
+  $ADB exec-out screencap -p > "$OUT/android-$LABEL-$id-$1.png"
+}
+echo "== device: Android $($ADB shell getprop ro.build.version.release | tr -d '\r') $(date -u +%FT%TZ)"
+echo "== state before"
+state
+SIZE0=$($ADB shell wm size | grep Override | sed 's/.*: //' | tr -d '\r')
+DENS0=$($ADB shell wm density | grep Override | sed 's/.*: //' | tr -d '\r')
+ACC0=$($ADB shell settings get system accelerometer_rotation | tr -d '\r')
+ROT0=$($ADB shell settings get system user_rotation | tr -d '\r')
+$ADB install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null || exit 1
+$ADB shell settings put system accelerometer_rotation 0
+$ADB shell settings put system user_rotation 0
+$ADB shell wm size 320x640
+$ADB shell wm density 160
+sleep 3
+echo "== set: auto-rotate off, user rotation 0, 320x640 at 160"
+state
+wait_rotation() {
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    $ADB shell dumpsys window displays | grep -q "mCurrentRotation=$1" && return 0
+    sleep 1
+  done
+  echo "   (display not at $1 after 10 s)"
+}
+for id in $IDS; do
+  $ADB shell settings put system user_rotation 0
+  wait_rotation ROTATION_0
+  $ADB shell am force-stop $PKG
+  $ADB shell "run-as $PKG sh -c 'find . -name v07probe.txt -exec rm {} +'" 2>/dev/null
+  $ADB shell am start -W -n $PKG/.MainActivity --es route "/f/$id" >/dev/null
+  sleep 5
+  XY=$(node_centre "Add a stop")
+  if [ -n "$XY" ]; then
+    $ADB shell input tap $XY
+    sleep 1
+    $ADB shell input tap $XY
+    for i in 1 2 3 4 5 6 7 8; do
+      $ADB shell input keyevent 61
+      sleep 2
+      probe_line tab | grep -q '"focus":"add-a-stop"' && break
+    done
+  fi
+  $ADB shell input swipe 160 560 160 520 400
+  sleep 3
+  look portrait
+  $ADB shell settings put system user_rotation 1
+  sleep 5
+  look turned
+  $ADB shell settings put system user_rotation 0
+  sleep 5
+  look back
+  $ADB shell settings put system user_rotation 1
+  sleep 5
+  $ADB shell input keyevent 4
+  sleep 5
+  echo "-- android $LABEL $id closed $(date -u +%T)"
+  rotation
+  $ADB shell "run-as $PKG sh -c 'cat \$(find . -name v07probe.txt | head -1)'" 2>/dev/null | grep '"fixture":"home"' | tail -1 | tr -d '\r' | sed "s/^V07PROBE /[android $LABEL $id closed] V07PROBE /"
+  $ADB exec-out screencap -p > "$OUT/android-$LABEL-$id-closed.png"
+done
+$ADB shell am force-stop $PKG
+$ADB shell settings put system user_rotation "$ROT0"
+$ADB shell settings put system accelerometer_rotation "$ACC0"
+if [ -n "$SIZE0" ]; then $ADB shell wm size "$SIZE0"; else $ADB shell wm size reset; fi
+if [ -n "$DENS0" ]; then $ADB shell wm density "$DENS0"; else $ADB shell wm density reset; fi
+sleep 3
+echo "== state after"
+state
+exit 0

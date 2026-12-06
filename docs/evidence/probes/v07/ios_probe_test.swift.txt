@@ -1,0 +1,90 @@
+// V07 probe on iOS (throwaway, not committed; kept as
+// docs/evidence/probes/v07/ios_probe_test.swift.txt). Run with
+// `xcodebuild test -only-testing:RunnerUITests/V07ProbeUITests` against a
+// build of lib/probe.dart, under the device lock. For each fixture (the
+// environment variable V07_IDS of the test runner): launches the probe with
+// PROBE_ID, presses "Add a stop" twice, sends Tab until the button is
+// focused (read from the probe's own line, which the script reads after; the
+// test sends at most four), scrolls the page a little; logs the window's and
+// the main elements' frames ("portrait"); turns the simulator with
+// XCUIDevice.shared.orientation to landscape left ("turned") and back
+// ("back"); turns it again and presses Back ("closed"). The orientation is
+// read before and put back after, and read back.
+import XCTest
+
+final class V07ProbeUITests: XCTestCase {
+  private let app = XCUIApplication()
+
+  private func log(_ s: String) {
+    print("V07IOS \(ISO8601DateFormatter().string(from: Date())) \(s)")
+  }
+
+  private func frames(_ id: String, _ step: String) {
+    let w = app.windows.firstMatch.frame
+    log("\(id) \(step) device=\(XCUIDevice.shared.orientation.rawValue) window=\(w)")
+    for label in ["Map", "Add a stop", "Example", "Back"] {
+      let e = app.descendants(matching: .any).matching(
+        NSPredicate(format: "label == %@", label)
+      ).firstMatch
+      log("\(id) \(step) \(label): exists=\(e.exists) frame=\(e.exists ? "\(e.frame)" : "-")")
+    }
+    let lines = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Your route", "Turn your")
+    ).firstMatch
+    log("\(id) \(step) line: exists=\(lines.exists) frame=\(lines.exists ? "\(lines.frame)" : "-") label=\(lines.exists ? lines.label : "-")")
+    if let out = ProcessInfo.processInfo.environment["V07_OUT"] {
+      let png = XCUIScreen.main.screenshot().pngRepresentation
+      try? png.write(to: URL(fileURLWithPath: "\(out)/ios-\(id)-\(step).png"))
+    }
+  }
+
+  func testProbe() throws {
+    let ids = (ProcessInfo.processInfo.environment["V07_IDS"] ?? "n1").split(separator: " ")
+    let before = XCUIDevice.shared.orientation
+    log("orientation before: \(before.rawValue)")
+    defer {
+      XCUIDevice.shared.orientation = before
+      sleep(2)
+      log("orientation after: \(XCUIDevice.shared.orientation.rawValue)")
+    }
+    for id in ids.map(String.init) {
+      XCUIDevice.shared.orientation = .portrait
+      app.terminate()
+      app.launchEnvironment["PROBE_ID"] = id
+      app.launch()
+      sleep(5)
+      let button = app.buttons["Add a stop"]
+      if button.waitForExistence(timeout: 10) {
+        button.tap()
+        sleep(1)
+        button.tap()
+        let focused = app.descendants(matching: .any).matching(
+          NSPredicate(format: "label == %@", "Focus: add-a-stop")
+        ).firstMatch
+        var tabs = 0
+        while !focused.exists && tabs < 8 {
+          app.typeKey(XCUIKeyboardKey.tab, modifierFlags: [])
+          tabs += 1
+          sleep(1)
+        }
+        log("\(id) tabs sent: \(tabs), button focused: \(focused.exists)")
+      }
+      app.swipeUp(velocity: .slow)
+      sleep(3)
+      frames(id, "portrait")
+      XCUIDevice.shared.orientation = .landscapeLeft
+      sleep(5)
+      frames(id, "turned")
+      XCUIDevice.shared.orientation = .portrait
+      sleep(5)
+      frames(id, "back")
+      XCUIDevice.shared.orientation = .landscapeLeft
+      sleep(5)
+      let back = app.buttons["Back"]
+      if back.exists { back.tap() } else { log("\(id) no Back button") }
+      sleep(5)
+      frames(id, "closed")
+    }
+    app.terminate()
+  }
+}

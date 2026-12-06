@@ -107,11 +107,12 @@ example is added without a decision.
 | [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
 | [V05 Text scaling](#v05-text-scaling) | 3 | 0 | 0 | 3 |
 | [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
+| [V07 Device orientation](#v07-device-orientation) | 1 | 0 | 0 | 1 |
 | [V09 Reduced motion and animation control](#v09-reduced-motion-and-animation-control) | 2 | 0 | 0 | 2 |
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 170 | 51 | 14 | 105 |
+| All | 171 | 51 | 14 | 106 |
 
 ## C01 Button
 
@@ -619,6 +620,18 @@ border, not a control.
 | `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)` | `DataTable`, `SingleChildScrollView` | none | R1, R2: Understanding 1.4.10 (its exception for data tables) | not custom |
 | `good-navigation-by-width` | Nothing: a `LayoutBuilder` chooses a `NavigationBar` below 600 logical pixels and a `NavigationRail` from 600 | `LayoutBuilder`, `NavigationBar`, `NavigationRail` | none | R1, R3: Android Compose: Adaptive Layouts, Flutter docs: Adaptive and responsive design | not custom |
 | `good-text-spacing` | Nothing: a `Text` with no fixed height | `Text` | none | R5, R6: Understanding 1.4.12, Android View: Text Resizing and Reflow | not custom |
+
+## V07 Device orientation
+
+Nothing flagged. The good example sets no orientation, and lays its card
+out with a `Flex` whose direction `MediaQuery.orientationOf` chooses; the
+semantics container round its text column is FL-420's documented
+workaround, `Semantics` through its documented parameters. Nothing with a
+role, a state, focus, keys, or an announcement is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-follows-device` | Nothing: no `SystemChrome.setPreferredOrientations`; a `Flex` whose `direction` is chosen by `MediaQuery.orientationOf`, the text column in `Semantics(container: true, explicitChildNodes: true)` | `MediaQuery`, `Flex`, `Semantics.container` | Beside a taller picture the framework reads the column's later parts before its first ([FL-420](flutter-limitations.md#fl-420)), filled by the semantics container, as S11 `good-columns` has it | R1 to R5: iOS SwiftUI: Device Orientation, Android View: Device Orientation, Understanding 1.3.4, F97, F100, ACT b33eff | not custom |
 
 ## V09 Reduced motion and animation control
 
