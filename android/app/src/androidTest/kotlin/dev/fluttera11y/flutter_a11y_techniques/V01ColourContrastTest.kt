@@ -86,10 +86,11 @@
 //   witness), and the home app, which the change creates again, is then
 //   waited on until it is the active window and idle (homeSettled). The
 //   put-back (putNightBack) runs each step guarded, so that a close that
-//   throws or is interrupted still leaves the mode put back, keeps the
-//   test's own failure, reports a failed clean-up after an assumption as a
-//   failure, and sets an interrupt again afterwards
-//   (anInterruptedCloseStillPutsNightModeBack). On
+//   throws or is interrupted, or a read of the mode before the put-back
+//   that fails, still leaves the mode put back; it keeps the test's own
+//   failure, reports a failed clean-up after an assumption as a failure,
+//   and sets an interrupt again afterwards
+//   (anInterruptedCloseStillPutsNightModeBack, aFailedReadStillPutsNightModeBack). On
 //   CI's emulator, the app finished just after a change, as that new
 //   launcher stopped, left every later screenshot black and input lost, for
 //   the rest of the run (docs/evidence/probes/v01/android_ci_black_page.txt).
@@ -1072,17 +1073,22 @@ class V01ColourContrastTest : TechniqueTest("V01") {
 
     /**
      * inNight's clean-up: closes the app ([close], closeApp but for the
-     * interrupted-close test), puts night mode back to [original] and
-     * waits for it to read back, and, where that changed the mode, waits
-     * on the home app (homeSettled): each step guarded, so that whatever
-     * one throws (an InterruptedException from the close's wait included),
-     * the next still runs and the mode is still put back. Every failure is
-     * collected. An interrupt pending at the start, or met in a step, is
+     * interrupted-close test); reads night mode now ([read], nightMode but
+     * for the failed-read test), to know whether the put-back changes it;
+     * puts it back to [original] and waits for it to read back; and, where
+     * that changed the mode or the read failed, waits on the home app
+     * (homeSettled). Each step is guarded, so that whatever one throws (an
+     * InterruptedException from the close's wait, a read that fails)
+     * the next still runs and the mode is always put back. Every failure
+     * is collected. An interrupt pending at the start, or met in a step, is
      * cleared so that the shell commands and the waits run, and set again
      * at the end. Returns what the test ends with, from [testFailure] (the
      * test's own, null if it passed) and the problems, by cleanUpReport.
      */
-    private fun putNightBack(original: String, testFailure: Throwable?, close: () -> Unit = { closeApp() }): Throwable? {
+    private fun putNightBack(
+        original: String, testFailure: Throwable?,
+        close: () -> Unit = { closeApp() }, read: () -> String = { nightMode() },
+    ): Throwable? {
         val problems = mutableListOf<Throwable>()
         var interrupted = Thread.interrupted()
         fun step(what: String, body: () -> Unit) {
@@ -1095,9 +1101,10 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             if (Thread.interrupted()) interrupted = true
         }
         step("closing the app") { close() }
+        // A read that fails counts as a change: the home app is waited on.
         var change = true
+        step("reading night mode before putting it back") { change = read() != original }
         step("putting night mode back to $original") {
-            change = nightMode() != original
             shell("cmd uimode night $original")
             waitFor("night mode back to $original") { nightMode() == original }
         }
@@ -1818,7 +1825,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             // the interrupt added to it.
             setNight(other)
             val own = AssertionError("the test's own failure")
-            val reported = putNightBack(original, own) { interruptedClose() }
+            val reported = putNightBack(original, own, close = { interruptedClose() })
             val interruptedAfter = Thread.interrupted()
             assertEquals("night mode put back after an interrupted close", original, nightMode())
             assertTrue("the test's own failure is reported", reported === own)
@@ -1827,7 +1834,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             assertTrue("the interrupt set again after the clean-up", interruptedAfter)
             // After a test that passed: the interrupt is the failure.
             setNight(other)
-            val alone = putNightBack(original, null) { interruptedClose() }
+            val alone = putNightBack(original, null, close = { interruptedClose() })
             val interruptedAlone = Thread.interrupted()
             assertEquals("night mode put back after an interrupted close, the test passing", original, nightMode())
             assertTrue("the interrupt is the failure: $alone", alone is InterruptedException)
@@ -1836,7 +1843,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             // the assumption as its cause.
             setNight(other)
             val assumption = AssumptionViolatedException("a made-up assumption")
-            val skipped = putNightBack(original, assumption) { interruptedClose() }
+            val skipped = putNightBack(original, assumption, close = { interruptedClose() })
             val interruptedSkipped = Thread.interrupted()
             assertEquals("night mode put back after an interrupted close, the test skipped", original, nightMode())
             assertTrue("a failure, not a skip: $skipped", skipped is AssertionError && skipped.cause === assumption)
@@ -1846,6 +1853,43 @@ class V01ColourContrastTest : TechniqueTest("V01") {
             setNight(other)
             assertEquals("nothing reported when nothing failed", null, putNightBack(original, null))
             assertEquals("night mode put back", original, nightMode())
+            assertTrue("no interrupt", !Thread.interrupted())
+        }
+    }
+
+    /**
+     * putNightBack's control for a read of night mode that fails before the
+     * put-back (an IOException, as UiDevice.executeShellCommand can throw),
+     * the put-back itself working: with night mode changed from what was
+     * read, the mode is still put back and reads back, and the read's
+     * failure is reported, naming the step, with the IOException as its
+     * cause (added to the test's own failure after a failing test; the
+     * failure after a passing one). Whatever happens, the mode read first
+     * is put back at the end (withNightPutBack).
+     */
+    @Test
+    fun aFailedReadStillPutsNightModeBack() {
+        val original = nightMode()
+        assertTrue("night mode is one the test can put back: $original", original in listOf("yes", "no", "auto"))
+        val other = if (original == "yes") "no" else "yes"
+        val made: () -> String = { throw java.io.IOException("a made-up failed read of night mode") }
+        fun readFailure(t: Throwable) = t is AssertionError && t.cause is java.io.IOException &&
+            t.message.orEmpty().contains("reading night mode")
+        withNightPutBack(original) {
+            // After a test that failed: its own failure is reported, with
+            // the read's failure added to it.
+            setNight(other)
+            val own = AssertionError("the test's own failure")
+            val reported = putNightBack(original, own, read = made)
+            assertEquals("night mode put back after a failed read", original, nightMode())
+            assertTrue("the test's own failure is reported", reported === own)
+            assertTrue("the read's failure is added to it: ${own.suppressed.toList()}", own.suppressed.any(::readFailure))
+            assertTrue("no other problem: ${own.suppressed.toList()}", own.suppressed.size == 1)
+            // After a test that passed: the read's failure is the failure.
+            setNight(other)
+            val alone = putNightBack(original, null, read = made)
+            assertEquals("night mode put back after a failed read, the test passing", original, nightMode())
+            assertTrue("the read's failure is the failure: $alone", alone != null && readFailure(alone))
             assertTrue("no interrupt", !Thread.interrupted())
         }
     }
