@@ -221,6 +221,40 @@ clean-up, with the EXIT trap off:
   visible without transition"; no page read #000000. Everything put
   back, exit 0.
 
+After the third review (Codex): /bin/sh runs a trap only once its
+foreground command ends, and tool/with_devices.py, told to stop, sends
+TERM to its command alone, waits GRACE (300 s) for it to end, and then
+kills the command's process group (read in the tool, run_group and
+end_group). With Gradle in the foreground, a stalled Gradle kept the
+put-back from running before that kill. The script now runs each Gradle
+run as a background child and waits on it with `wait`, which a trapped
+signal interrupts; on a signal the clean-up stops the child and every
+process under it (TERM, then KILL to any left 10 s later), force-stops
+the test package and the app on the device, and then puts the settings
+back. Each case below ran through the real with_devices.py, nested under
+the run's own lock, sent TERM as a stopped run is; GRACE was set to 40 s
+for the first two (with_devices imported and its GRACE set, then main);
+a stand-in for Gradle ignored INT and TERM, as did its child, a sleep:
+
+- The script as it was (70e8a24, Gradle in the foreground), the stand-in
+  for Gradle: TERM at 0 s, the wrapper ended at 41 s, having killed the
+  group at GRACE; the clean-up never ran: the device was left at 320 by
+  640, 160 dpi, the three scales 0 (the finding, reproduced). Those were
+  then put back by hand.
+- The script now, the same stand-in: TERM at 0 s; the clean-up sent TERM
+  to the stand-in and its sleep, KILL 10 s later, force-stopped the test
+  package and the app, and put everything back; the wrapper ended at
+  11 s; the state after the same as before; nothing of the stand-in left.
+- The script now, real Gradle, GRACE as it is: TERM 20 s after the app's
+  process appeared on the device (Gradle had logged "Starting 23 tests"):
+  Gradle's processes stopped on TERM within 1 s, the app's and the test
+  package's processes were gone from the device, everything was put back,
+  and the wrapper ended 1 s after the TERM.
+- V01 alone at 320 by 640 through the script now, to the end: 24 tests
+  passed, only the TalkBack walk skipped; all 36 changes of night mode
+  with no activity of the app live; no "Set visible without transition";
+  no page read #000000; everything put back, exit 0.
+
 ## On CI after the change
 
 Pull request 237's run 47710915569 at bb349ca (the change before the
