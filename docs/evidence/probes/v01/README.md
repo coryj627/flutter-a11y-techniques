@@ -196,7 +196,9 @@ FL-441.
   of night mode, the home app waited on after it, the screen awake and
   unlocked before an example opens, and the drawn witness after); and
   the local runs of shard 3's classes from S16 to V14 at 320 by 640
-  (`android_ci_black_page_runs.sh.txt`, which puts back every setting it
-  read, from a trap, and fails if any differs after); the review's
-  guarded put-back of night mode and its interrupted-close test; and the
+  (`android_ci_black_page_runs.sh.txt`, which reads one checked snapshot
+  of every setting before changing any, puts each back from a trap that
+  a signal cannot stop part-way, and fails if any differs after); the
+  reviews' guarded put-back of night mode and its interrupted-close and
+  failed-read tests; and the
   one green shard 3 on CI after the change.

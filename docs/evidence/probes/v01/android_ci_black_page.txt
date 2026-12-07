@@ -106,17 +106,22 @@ here (the only local emulator is Android 17, which has no API 35 image).
   setting already has closes nothing (the TalkBack walk's light mode, when
   the device is already light).
 - The put-back at the end of a test (putNightBack, after the review of
-  pull request 237, Codex) runs the close, the put-back and its read-back,
+  pull request 237, Codex) runs the close, the read of the mode now (to
+  know whether the put-back changes it), the put-back and its read-back,
   and the wait on the home app each in its own guarded step, catching
   anything thrown, so that a close that throws or is interrupted in its
-  wait for the activities to be destroyed still leaves night mode put
-  back. An interrupt pending or met is cleared for the clean-up and set
-  again after it. What the test ends with is as V02's (cleanUpReport):
+  wait for the activities to be destroyed, or a read that fails, still
+  leaves night mode put back; a failed read counts as a change, so the
+  home app is waited on. An interrupt pending or met is cleared for the
+  clean-up and set again after it. What the test ends with is as V02's (cleanUpReport):
   its own failure with the clean-up's added to it; after a pass, the
   clean-up's failure; after an assumption, a failure with the assumption
   as its cause, not a skip. anInterruptedCloseStillPutsNightModeBack
   holds closeApp's wait open, interrupts it from another thread, and
   checks all three, with the mode read back and the interrupt set again.
+  aFailedReadStillPutsNightModeBack makes the read throw an IOException
+  with the put-back working, and checks the mode put back and read back
+  and the read's failure reported, after a failing and a passing test.
 - Before an example opens, the device must be awake with no keyguard
   (screenReady): it is woken, or the keyguard dismissed, if either is
   needed, logged, and then waited on for 10 s, failing with the screen's
@@ -167,8 +172,8 @@ before the change either, so the run shows the change working and the
 witnesses passing on a drawn screen, not the black state cured; that is
 for CI's shard 3.
 
-After the review of pull request 237 (Codex), the same day and the same
-way, with the replay script as it is now (overrides, scales and night
+After the first review of pull request 237 (Codex), the same day and the
+same way, with the replay script at 4cf33be (overrides, scales and night
 mode read before anything is changed; a trap on EXIT, INT and TERM
 putting each back and reading them all again; a non-zero exit if a
 put-back failed or the state differs):
@@ -187,6 +192,34 @@ put-back failed or the state differs):
   31 changes of night mode in the logcat (the new test's included) was
   made with no activity of the app live; no "Set visible without
   transition"; no page read #000000. Everything put back, exit 0.
+
+After the second review (Codex), with the replay script as it is now: one
+snapshot read before anything is changed, each read's adb failure kept
+(not tr's status) and each value checked (an override of digits, a scale
+a number or null, night mode yes, no or auto), the script stopping with
+nothing changed unless the whole snapshot is good, and before.txt
+written from that snapshot; INT and TERM ignored through the whole
+clean-up, with the EXIT trap off:
+
+- A fake adb (logging every call, passing the rest to the real one) that
+  failed the size read, the density read, or the night mode read, or gave
+  empty output with success for animator_duration_scale: each time the
+  script named the value, said nothing was changed, and exited 2; the
+  fake's log had no call that changes anything, and the device read the
+  same after.
+- A copy whose class loop is a 3 s sleep and whose clean-up sleeps 2 s
+  after each of its six restores, sent TERM, TERM, INT, TERM, INT at 2 s
+  intervals while it ran: each signal landed between two restores (the
+  copy logged the time of each), every restore ran, the state after was
+  the same as before, and the device read the same after. (A background
+  job of a non-interactive shell starts with INT ignored, so here the
+  TERMs are what the test rests on.)
+- V01 alone at 320 by 640: 24 tests passed, only the TalkBack walk
+  skipped, with anInterruptedCloseStillPutsNightModeBack and
+  aFailedReadStillPutsNightModeBack among them. All 36 changes of night
+  mode in the logcat were made with no activity of the app live; no "Set
+  visible without transition"; no page read #000000. Everything put
+  back, exit 0.
 
 ## On CI after the change
 
