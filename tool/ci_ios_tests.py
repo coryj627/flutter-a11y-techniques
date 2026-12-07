@@ -42,6 +42,12 @@ name. An image can have simulators for several iOS versions, some newer
 than its Xcode, and a name alone means "that name on the newest iOS",
 which may not exist. Enumerating the tests needs a concrete simulator.
 
+    ls -d /Applications/Xcode_*.app \
+      | python3 tool/ci_ios_tests.py xcode MAJOR --want VERSION
+prints the path of the newest released Xcode MAJOR on the image (no beta
+or release candidate), and warns if it is older than VERSION, the Xcode
+the hosted runner has. It fails if the image has no released Xcode MAJOR.
+
 classes and check fail on an enumeration with errors (xcodebuild exits 0 when it could
 not list the tests, for example on a destination that is not a concrete
 device) or with anything but single tests of RunnerUITests in it, on a bad
@@ -195,11 +201,49 @@ def pick_simulator(devices, sdk):
     return best
 
 
+XCODE_APP = re.compile(r"Xcode_(\d+)((?:\.\d+){0,2})\.app")
+
+
+def version_of(text):
+    """(major, minor, patch) of a version such as 26.6 or 26.1.1."""
+    if not re.fullmatch(r"\d+(\.\d+){0,2}", text.strip()):
+        raise Problem(f"'{text}' is not a version")
+    parts = [int(p) for p in text.strip().split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def dotted(version):
+    """26.6 for (26, 6, 0), 26.1.1 for (26, 1, 1)."""
+    return ".".join(str(v) for v in (version[:2] if version[2] == 0 else version))
+
+
+def pick_xcode(paths, major):
+    """(path, version) of the newest released Xcode `major` among `paths`,
+    the image's /Applications/Xcode_*.app. A beta or release candidate
+    (Xcode_26.4-Beta.app, Xcode_26.1_beta.app) has more after its number,
+    and is never picked."""
+    best = None
+    for path in (p.strip().rstrip("/") for p in paths):
+        found = XCODE_APP.fullmatch(path.rsplit("/", 1)[-1])
+        if not found or int(found.group(1)) != major:
+            continue
+        version = version_of(found.group(1) + found.group(2))
+        if best is None or version > best[1]:
+            best = (path, version)
+    if best is None:
+        raise Problem(f"no released Xcode {major} among: {', '.join(p.strip() for p in paths) or 'none'}")
+    return best
+
+
 def main(argv=None, stdin=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     simulator = sub.add_parser("simulator")
     simulator.add_argument("sdk", help="the simulator SDK's version, such as 26.5")
+    xcode = sub.add_parser("xcode")
+    xcode.add_argument("major", type=int, help="the Xcode major version, such as 26")
+    xcode.add_argument("--want", required=True,
+                       help="the Xcode the hosted runner has, such as 26.6; an older pick is warned of")
     for name in ("classes", "check"):
         command = sub.add_parser(name)
         command.add_argument("tests", help="xcodebuild's test enumeration, as JSON")
@@ -221,6 +265,20 @@ def main(argv=None, stdin=None):
         print(f"ci_ios_tests: using simulator {name}, iOS {version[0]}.{version[1]}, {udid}",
               file=sys.stderr)
         print(udid)
+        return 0
+    if args.command == "xcode":
+        try:
+            want = version_of(args.want)
+            path, version = pick_xcode((stdin or sys.stdin).read().splitlines(), args.major)
+        except Problem as error:
+            print(f"::error::ci_ios_tests: {error}", file=sys.stderr)
+            return 1
+        print(f"ci_ios_tests: using Xcode {dotted(version)}, {path}", file=sys.stderr)
+        if version < want:
+            print(f"::warning::ci_ios_tests: this image's newest Xcode {args.major} is "
+                  f"{dotted(version)}, older than the {dotted(want)} the hosted runner has",
+                  file=sys.stderr)
+        print(path)
         return 0
     try:
         if not (SHARD_NUMBER.fullmatch(args.shard) and SHARD_NUMBER.fullmatch(args.shards)
