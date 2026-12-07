@@ -1,20 +1,82 @@
 #!/bin/sh
 # Shard 3's classes around V01 (S16 V01 V05 V09 V14), each its own Gradle
 # run as CI's watchdog runs them, at CI's 320 by 640 at 160 dpi with the
-# animation scales at 0. Run from the worktree root. The size, density and
-# scales are read first, put back, and checked. Logs go to $LOGS.
+# animation scales at 0. Run from the worktree root under the device lock:
+#   python3 tool/with_devices.py --label "..." -- sh <this file> <log folder>
+# Before anything is changed, the size and density overrides (none, or the
+# override read), the three animation scales (null where not set) and night
+# mode are read. A trap on EXIT, INT and TERM puts each back as read (an
+# override set again, or reset where there was none; a scale put, or
+# deleted where it was null; night mode set) and reads them all again: the
+# script exits non-zero if a put-back failed or the state read after
+# differs from the state read before, or if a class failed.
 ADB=$HOME/Library/Android/sdk/platform-tools/adb
-LOGS=$1
+LOGS=${1:?usage: sh android_ci_black_page_runs.sh.txt <log folder>}
 RES=build/app/outputs/androidTest-results/connected/debug
-mkdir -p "$LOGS"
-state() {
-  echo "size: $($ADB shell wm size | tr -d '\r' | tr '\n' ' ')"
-  echo "density: $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
-  for k in window_animation_scale transition_animation_scale animator_duration_scale; do
-    echo "$k: $($ADB shell settings get global $k | tr -d '\r')"
-  done
-  echo "night: $($ADB shell cmd uimode night | tr -d '\r')"
+KEYS="window_animation_scale transition_animation_scale animator_duration_scale"
+mkdir -p "$LOGS" || exit 2
+
+sh_() { $ADB shell "$@" | tr -d '\r'; }
+override() { # size|density: the override read, or "none"
+  v=$(sh_ wm "$1" | sed -n 's/^Override [a-z]*: *//p')
+  echo "${v:-none}"
 }
+night() { sh_ cmd uimode night | sed 's/^Night mode: *//'; }
+state() {
+  echo "size override: $(override size)"
+  echo "density override: $(override density)"
+  for k in $KEYS; do echo "$k: $(sh_ settings get global $k)"; done
+  echo "night: $(night)"
+}
+
+# Read before anything is changed.
+state > "$LOGS/before.txt" || { echo "could not read the device's state"; exit 2; }
+SIZE=$(override size)
+DENSITY=$(override density)
+NIGHT=$(night)
+W=$(sh_ settings get global window_animation_scale)
+T=$(sh_ settings get global transition_animation_scale)
+A=$(sh_ settings get global animator_duration_scale)
+echo "== before"; cat "$LOGS/before.txt"
+case "$NIGHT" in yes|no|auto) ;; *) echo "night mode unreadable: $NIGHT"; exit 2;; esac
+
+fails=0
+restored=
+restore() {
+  [ -n "$restored" ] && return
+  restored=1
+  bad=0
+  if [ "$SIZE" = none ]; then $ADB shell wm size reset || bad=1; else $ADB shell wm size "$SIZE" || bad=1; fi
+  if [ "$DENSITY" = none ]; then $ADB shell wm density reset || bad=1; else $ADB shell wm density "$DENSITY" || bad=1; fi
+  put() { # key value-read
+    if [ "$2" = null ]; then $ADB shell settings delete global "$1" >/dev/null; else $ADB shell settings put global "$1" "$2"; fi
+  }
+  put window_animation_scale "$W" || bad=1
+  put transition_animation_scale "$T" || bad=1
+  put animator_duration_scale "$A" || bad=1
+  $ADB shell cmd uimode night "$NIGHT" >/dev/null || bad=1
+  state > "$LOGS/after.txt" || bad=1
+  echo "== after"; cat "$LOGS/after.txt"
+  if [ $bad -ne 0 ]; then echo "NOT RESTORED: a put-back failed"; return 1; fi
+  if ! cmp -s "$LOGS/before.txt" "$LOGS/after.txt"; then echo "NOT RESTORED: the state after differs"; return 1; fi
+  echo "restored: same as before"
+}
+finish() {
+  rc=$?
+  trap - EXIT INT TERM
+  restore || rc=3
+  echo "classes failed: $fails"
+  exit $rc
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+$ADB shell wm size 320x640 || exit 2
+$ADB shell wm density 160 || exit 2
+for k in $KEYS; do $ADB shell settings put global $k 0 || exit 2; done
+echo "== set"; state
+
 run() { # class
   rm -rf "$RES"
   (cd android && ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
@@ -22,33 +84,11 @@ run() { # class
     -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.$1 \
     -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000) > "$LOGS/$1.log" 2>&1
   rc=$?
-  for f in "$RES"/*/logcat-*.txt; do cp "$f" "$LOGS/" 2>/dev/null; done
+  for f in "$RES"/*/logcat-*.txt; do [ -f "$f" ] && cp "$f" "$LOGS/"; done
   echo "$1: gradle exit $rc; $(grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)" "$LOGS/$1.log" | tr '\n' ' ')"
   return $rc
 }
-echo "== before"; state > "$LOGS/before.txt"; cat "$LOGS/before.txt"
-W=$($ADB shell settings get global window_animation_scale | tr -d '\r')
-T=$($ADB shell settings get global transition_animation_scale | tr -d '\r')
-A=$($ADB shell settings get global animator_duration_scale | tr -d '\r')
-$ADB shell wm size 320x640
-$ADB shell wm density 160
-for k in window_animation_scale transition_animation_scale animator_duration_scale; do
-  $ADB shell settings put global $k 0
-done
-echo "== set"; state
-fails=0
-for c in S16LanguagePagePartsTest V01ColourContrastTest V05TextScalingTest V09ReducedMotionTest V14FocusIndicatorsTest; do
+for c in ${CLASSES:-S16LanguagePagePartsTest V01ColourContrastTest V05TextScalingTest V09ReducedMotionTest V14FocusIndicatorsTest}; do
   run $c || fails=$((fails + 1))
 done
-$ADB shell wm size reset
-$ADB shell wm density reset
-put() { # key value-read
-  if [ "$2" = null ]; then $ADB shell settings delete global $1 >/dev/null; else $ADB shell settings put global $1 "$2"; fi
-}
-put window_animation_scale "$W"
-put transition_animation_scale "$T"
-put animator_duration_scale "$A"
-echo "== after"; state > "$LOGS/after.txt"; cat "$LOGS/after.txt"
-if cmp -s "$LOGS/before.txt" "$LOGS/after.txt"; then echo "restored: same as before"; else echo "NOT RESTORED"; fi
-echo "classes failed: $fails"
-exit $fails
+[ $fails -eq 0 ]

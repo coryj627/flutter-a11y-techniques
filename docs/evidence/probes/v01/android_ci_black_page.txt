@@ -105,6 +105,18 @@ here (the only local emulator is Android 17, which has no API 35 image).
   nothing of the app is finished afterwards. A change to the value the
   setting already has closes nothing (the TalkBack walk's light mode, when
   the device is already light).
+- The put-back at the end of a test (putNightBack, after the review of
+  pull request 237, Codex) runs the close, the put-back and its read-back,
+  and the wait on the home app each in its own guarded step, catching
+  anything thrown, so that a close that throws or is interrupted in its
+  wait for the activities to be destroyed still leaves night mode put
+  back. An interrupt pending or met is cleared for the clean-up and set
+  again after it. What the test ends with is as V02's (cleanUpReport):
+  its own failure with the clean-up's added to it; after a pass, the
+  clean-up's failure; after an assumption, a failure with the assumption
+  as its cause, not a skip. anInterruptedCloseStillPutsNightModeBack
+  holds closeApp's wait open, interrupts it from another thread, and
+  checks all three, with the mode read back and the interrupt set again.
 - Before an example opens, the device must be awake with no keyguard
   (screenReady): it is woken, or the keyguard dismissed, if either is
   needed, logged, and then waited on for 10 s, failing with the screen's
@@ -129,9 +141,12 @@ here (the only local emulator is Android 17, which has no API 35 image).
 2026-12-06, under the device lock, on the only local emulator (Pixel_10a,
 Android 17), at 320 by 640 at 160 dpi with the three animation scales at
 0: shard 3's classes from S16 to V14 in CI's order, S16, V01, V05, V09,
-V14, each its own Gradle run (android_ci_black_page_runs.sh.txt). The
-size, density, scales and night mode were read first, put back, and the
-same after. Every class passed; in each, only the TalkBack walk was
+V14, each its own Gradle run (the first version of
+android_ci_black_page_runs.sh.txt, which reset the size and density at
+the end rather than putting back an override read, and had no trap; the
+device had none). The size, density, scales and night mode were read
+first, put back, and the same after. Every class passed; in each, only
+the TalkBack walk was
 skipped (TalkBack off, as on CI):
 
 | Class | Tests | Skipped |
@@ -151,6 +166,38 @@ visible without transition". This emulator never showed the black page
 before the change either, so the run shows the change working and the
 witnesses passing on a drawn screen, not the black state cured; that is
 for CI's shard 3.
+
+After the review of pull request 237 (Codex), the same day and the same
+way, with the replay script as it is now (overrides, scales and night
+mode read before anything is changed; a trap on EXIT, INT and TERM
+putting each back and reading them all again; a non-zero exit if a
+put-back failed or the state differs):
+
+- No classes (CLASSES=" "): everything put back, the state after the same
+  as before, exit 0.
+- A copy whose class loop is a 60 s sleep, sent TERM 20 s in, after the
+  overrides were set: the trap put everything back, the state after the
+  same as before.
+- A size and density override already set (720x1600, 320) before the
+  script: put back to 720x1600 and 320, not reset; the overrides were then
+  reset by hand, as the device had none.
+- V01 alone at 320 by 640 (CLASSES=V01ColourContrastTest): 23 tests
+  passed, only the TalkBack walk skipped, with
+  anInterruptedCloseStillPutsNightModeBack among them. Every one of the
+  31 changes of night mode in the logcat (the new test's included) was
+  made with no activity of the app live; no "Set visible without
+  transition"; no page read #000000. Everything put back, exit 0.
+
+## On CI after the change
+
+Pull request 237's run 47710915569 at bb349ca (the change before the
+review's clean-up fixes): android-shard (3), job 146276161581, ran S16,
+V01, V05, V09, V14 as batches 13 to 17, the same order as the failing
+runs, and passed; V01 finished 22 tests, only the TalkBack walk skipped,
+and all three Android shards passed. That is one run: the break was a
+race that passed on its own in V07's run and in attempt 1 of 47688305949,
+so one green shard shows the change does no harm there, not that the
+race cannot recur. It is not reproduced or verified on API 35 locally.
 
 ## Other classes that change night mode with the app open
 

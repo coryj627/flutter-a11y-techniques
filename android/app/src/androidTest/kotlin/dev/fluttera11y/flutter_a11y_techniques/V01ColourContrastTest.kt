@@ -84,7 +84,12 @@
 // - Each change of night mode, and the put-back, is made with the app
 //   closed (closeApp: every activity finished, the lifecycle monitor the
 //   witness), and the home app, which the change creates again, is then
-//   waited on until it is the active window and idle (homeSettled). On
+//   waited on until it is the active window and idle (homeSettled). The
+//   put-back (putNightBack) runs each step guarded, so that a close that
+//   throws or is interrupted still leaves the mode put back, keeps the
+//   test's own failure, reports a failed clean-up after an assumption as a
+//   failure, and sets an interrupt again afterwards
+//   (anInterruptedCloseStillPutsNightModeBack). On
 //   CI's emulator, the app finished just after a change, as that new
 //   launcher stopped, left every later screenshot black and input lost, for
 //   the rest of the run (docs/evidence/probes/v01/android_ci_black_page.txt).
@@ -164,6 +169,8 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeoutException
 import kotlin.math.roundToInt
 import org.junit.After
+import org.junit.AssumptionViolatedException
+import org.junit.internal.AssumptionViolatedException as JUnitAssumption
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -903,9 +910,10 @@ class V01ColourContrastTest : TechniqueTest("V01") {
      * 47658547361 and 47688305949;
      * docs/evidence/probes/v01/android_ci_black_page.txt). With the app
      * closed, the launcher is created again in front, and nothing of the
-     * app is finished afterwards.
+     * app is finished afterwards. [live] is the witness, liveActivities
+     * but for the interrupted-close test, which holds the wait open.
      */
-    private fun closeApp() {
+    private fun closeApp(live: () -> List<Any> = { liveActivities() }) {
         inst.runOnMainSync {
             val monitor = ActivityLifecycleMonitorRegistry.getInstance()
             Stage.values().filter { it != Stage.DESTROYED }
@@ -913,7 +921,7 @@ class V01ColourContrastTest : TechniqueTest("V01") {
                 .forEach { it.finish() }
         }
         waitFor("every activity of the app destroyed before night mode changes", 10_000) {
-            val live = liveActivities()
+            val live = live()
             if (live.isNotEmpty()) throw AssertionError("still live: $live")
             true
         }
@@ -1028,43 +1036,102 @@ class V01ColourContrastTest : TechniqueTest("V01") {
      * change is made with the app closed and asserted to have taken before
      * anything is read (setNight); the value read is put back afterwards,
      * whatever happens, with the app closed first, and asserted to be back,
-     * and the home app is then waited on (homeSettled). Should any of that
-     * fail after the test failed, it is added to the test's failure, not
-     * lost; should more than one part of it fail, the first is thrown with
-     * the others added to it.
+     * and the home app is then waited on (putNightBack). What the test ends
+     * with is cleanUpReport's.
      */
     private fun inNight(values: List<String>, block: (String) -> Unit) {
         val original = nightMode()
         assertTrue("night mode is one the test can put back: $original", original in listOf("yes", "no", "auto"))
-        var failure: Throwable? = null
-        try {
+        withNightPutBack(original) {
             for (value in values) {
                 setNight(value)
                 assertEquals("night mode took", value, nightMode())
                 block(value)
             }
+        }
+    }
+
+    /**
+     * Runs [body], then, however it ended, puts night mode back to
+     * [original] (putNightBack) with the body's failure. Throws what that
+     * returns when it is not the body's own failure; the body's failure is
+     * thrown as it is otherwise.
+     */
+    private fun withNightPutBack(original: String, body: () -> Unit) {
+        var failure: Throwable? = null
+        try {
+            body()
         } catch (t: Throwable) {
             failure = t
             throw t
         } finally {
-            val problems = mutableListOf<Throwable>()
-            try { closeApp() } catch (e: AssertionError) { problems += e }
-            val change = nightMode() != original
-            shell("cmd uimode night $original")
-            try { waitFor("night mode back to $original") { nightMode() == original } } catch (e: AssertionError) { problems += e }
-            Log.i(TAG, "android night mode put back to ${nightMode()} (was $original)")
-            if (change) {
-                try { homeSettled("night mode put back to $original") } catch (e: AssertionError) { problems += e }
-            }
-            val f = failure
-            if (f != null) {
-                problems.forEach { f.addSuppressed(it) }
-            } else if (problems.isNotEmpty()) {
-                val first = problems.first()
-                problems.drop(1).forEach { first.addSuppressed(it) }
-                throw first
-            }
+            val report = putNightBack(original, failure)
+            if (report != null && report !== failure) throw report
         }
+    }
+
+    /**
+     * inNight's clean-up: closes the app ([close], closeApp but for the
+     * interrupted-close test), puts night mode back to [original] and
+     * waits for it to read back, and, where that changed the mode, waits
+     * on the home app (homeSettled): each step guarded, so that whatever
+     * one throws (an InterruptedException from the close's wait included),
+     * the next still runs and the mode is still put back. Every failure is
+     * collected. An interrupt pending at the start, or met in a step, is
+     * cleared so that the shell commands and the waits run, and set again
+     * at the end. Returns what the test ends with, from [testFailure] (the
+     * test's own, null if it passed) and the problems, by cleanUpReport.
+     */
+    private fun putNightBack(original: String, testFailure: Throwable?, close: () -> Unit = { closeApp() }): Throwable? {
+        val problems = mutableListOf<Throwable>()
+        var interrupted = Thread.interrupted()
+        fun step(what: String, body: () -> Unit) {
+            try {
+                body()
+            } catch (t: Throwable) {
+                if (t is InterruptedException) interrupted = true
+                problems += if (t is AssertionError || t is InterruptedException) t else AssertionError("$what: $t", t)
+            }
+            if (Thread.interrupted()) interrupted = true
+        }
+        step("closing the app") { close() }
+        var change = true
+        step("putting night mode back to $original") {
+            change = nightMode() != original
+            shell("cmd uimode night $original")
+            waitFor("night mode back to $original") { nightMode() == original }
+        }
+        Log.i(TAG, "android night mode put back to ${runCatching { nightMode() }.getOrElse { "unread: $it" }} (was $original)")
+        if (change) step("waiting on the home app") { homeSettled("night mode put back to $original") }
+        if (interrupted) Thread.currentThread().interrupt()
+        return cleanUpReport(testFailure, problems)
+    }
+
+    /**
+     * What a test ends with, from its own failure [testFailure] (null if
+     * it passed) and its clean-up's [problems], as V02's: with no problem,
+     * the test's own end. After a test that failed, its failure, with
+     * every problem added to it. After a test that passed, the first
+     * problem, with the rest added to it. After a test that stopped on an
+     * assumption, which JUnit 4 reports as skipped without looking at what
+     * was added to it, an AssertionError with the assumption as its cause
+     * and every problem added: a failure.
+     */
+    private fun cleanUpReport(testFailure: Throwable?, problems: List<Throwable>): Throwable? {
+        if (problems.isEmpty()) return testFailure
+        if (testFailure is JUnitAssumption) {
+            val e = AssertionError("the clean-up failed after the test stopped on an assumption " +
+                "(${testFailure.message}): ${problems.first().message}", testFailure)
+            problems.forEach { e.addSuppressed(it) }
+            return e
+        }
+        if (testFailure != null) {
+            problems.forEach { testFailure.addSuppressed(it) }
+            return testFailure
+        }
+        val first = problems.first()
+        problems.drop(1).forEach { first.addSuppressed(it) }
+        return first
     }
 
     /** Runs [block] in light mode, then in dark mode ([inNight]). */
@@ -1710,6 +1777,76 @@ class V01ColourContrastTest : TechniqueTest("V01") {
         assertEquals("no live activity after closeApp", emptyList<Activity>(), liveActivities())
         open("good-material")
         assertTrue("the example opened again is a live activity", liveActivities().isNotEmpty())
+    }
+
+    /**
+     * putNightBack's control for a close interrupted in its wait for the
+     * activities to be destroyed: closeApp with a witness that always has
+     * an activity live, so its wait runs, and another thread interrupting
+     * this one 500 ms in. With night mode changed from what was read, the
+     * mode is still put back and read back, the InterruptedException is
+     * reported (added to the test's own failure after a failing test; the
+     * failure after a passing one; a failure, not a skip, after an
+     * assumption), and the thread's interrupt is set again. A close that
+     * works with nothing wrong reports nothing. Whatever happens, the mode
+     * read first is put back at the end (withNightPutBack).
+     */
+    @Test
+    fun anInterruptedCloseStillPutsNightModeBack() {
+        val original = nightMode()
+        assertTrue("night mode is one the test can put back: $original", original in listOf("yes", "no", "auto"))
+        val other = if (original == "yes") "no" else "yes"
+        val me = Thread.currentThread()
+        /** closeApp, its wait held open and interrupted from another thread. */
+        fun interruptedClose() {
+            val interrupter = Thread { SystemClock.sleep(500); me.interrupt() }
+            interrupter.start()
+            try {
+                closeApp { listOf("an activity that stays live") }
+            } finally {
+                // The interrupt is cleared while the interrupter is waited
+                // for, and set again as it was.
+                var was = Thread.interrupted()
+                while (interrupter.isAlive) SystemClock.sleep(50)
+                if (Thread.interrupted()) was = true
+                if (was) me.interrupt()
+            }
+        }
+        withNightPutBack(original) {
+            // After a test that failed: its own failure is reported, with
+            // the interrupt added to it.
+            setNight(other)
+            val own = AssertionError("the test's own failure")
+            val reported = putNightBack(original, own) { interruptedClose() }
+            val interruptedAfter = Thread.interrupted()
+            assertEquals("night mode put back after an interrupted close", original, nightMode())
+            assertTrue("the test's own failure is reported", reported === own)
+            assertTrue("the interrupt is added to it: ${own.suppressed.toList()}",
+                own.suppressed.any { it is InterruptedException })
+            assertTrue("the interrupt set again after the clean-up", interruptedAfter)
+            // After a test that passed: the interrupt is the failure.
+            setNight(other)
+            val alone = putNightBack(original, null) { interruptedClose() }
+            val interruptedAlone = Thread.interrupted()
+            assertEquals("night mode put back after an interrupted close, the test passing", original, nightMode())
+            assertTrue("the interrupt is the failure: $alone", alone is InterruptedException)
+            assertTrue("the interrupt set again, the test passing", interruptedAlone)
+            // After a test that stopped on an assumption: a failure, with
+            // the assumption as its cause.
+            setNight(other)
+            val assumption = AssumptionViolatedException("a made-up assumption")
+            val skipped = putNightBack(original, assumption) { interruptedClose() }
+            val interruptedSkipped = Thread.interrupted()
+            assertEquals("night mode put back after an interrupted close, the test skipped", original, nightMode())
+            assertTrue("a failure, not a skip: $skipped", skipped is AssertionError && skipped.cause === assumption)
+            assertTrue("the interrupt is added to it", skipped!!.suppressed.any { it is InterruptedException })
+            assertTrue("the interrupt set again, the test skipped", interruptedSkipped)
+            // A close that works, nothing wrong: nothing reported.
+            setNight(other)
+            assertEquals("nothing reported when nothing failed", null, putNightBack(original, null))
+            assertEquals("night mode put back", original, nightMode())
+            assertTrue("no interrupt", !Thread.interrupted())
+        }
     }
 
     /**
