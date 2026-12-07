@@ -1119,7 +1119,8 @@ class V01ColourContrastTest : TechniqueTest("V01") {
      */
     private fun cleanUpReport(testFailure: Throwable?, problems: List<Throwable>): Throwable? {
         if (problems.isEmpty()) return testFailure
-        if (testFailure is JUnitAssumption) {
+        // The public AssumptionViolatedException is a subclass of the internal one; both are named for the reader.
+        if (testFailure is JUnitAssumption || testFailure is AssumptionViolatedException) {
             val e = AssertionError("the clean-up failed after the test stopped on an assumption " +
                 "(${testFailure.message}): ${problems.first().message}", testFailure)
             problems.forEach { e.addSuppressed(it) }
