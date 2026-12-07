@@ -17,7 +17,21 @@
 # part-way; then a second snapshot is read the same way, written to
 # after.txt, and compared. The script exits non-zero if a put-back failed,
 # the second snapshot could not be read or differs, or a class failed.
+#
+# Each class's Gradle run is a background child that the script waits on
+# with `wait`, which a trapped signal interrupts: /bin/sh runs a trap only
+# once a foreground command ends, and tool/with_devices.py, told to stop,
+# sends TERM to this script alone and kills its process group 300 s later
+# (GRACE), so a stalled foreground Gradle would keep the put-back from
+# running before that. On a signal, the clean-up first stops the run: TERM
+# to the Gradle child and every process under it, KILL to any left 10 s
+# later, then `am force-stop` of the test package and the app on the
+# device, so that no instrumentation is still changing settings; then it
+# puts the settings back. GRADLE (default ./gradlew, run in android/)
+# replaces Gradle for the stalled-child test.
 ADB=${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}
+GRADLE=${GRADLE:-./gradlew}
+APP=dev.fluttera11y.flutter_a11y_techniques
 LOGS=${1:?usage: sh android_ci_black_page_runs.sh.txt <log folder>}
 RES=build/app/outputs/androidTest-results/connected/debug
 mkdir -p "$LOGS" || exit 2
@@ -100,12 +114,40 @@ restore() {
   if ! cmp -s "$LOGS/before.txt" "$LOGS/after.txt"; then echo "NOT RESTORED: the state after differs"; return 1; fi
   echo "restored: same as before"
 }
+CHILD=
+tree() { # the pid and every process under it
+  echo "$1"
+  for c in $(pgrep -P "$1"); do tree "$c"; done
+}
+alive() { for p in "$@"; do kill -0 "$p" 2>/dev/null && return 0; done; return 1; }
+# Stops the Gradle child, if one is running, and every process under it, and
+# then the test package and the app on the device.
+stop_child() {
+  [ -n "$CHILD" ] || return 0
+  if kill -0 "$CHILD" 2>/dev/null; then
+    pids=$(tree "$CHILD" | tr '\n' ' ')
+    echo "stopping the test run at $(date +%s): TERM to $pids"
+    kill -TERM $pids 2>/dev/null
+    i=0
+    while [ $i -lt 20 ] && alive $pids; do sleep 0.5; i=$((i + 1)); done
+    if alive $pids; then
+      echo "still running 10 s later: KILL to $pids"
+      kill -KILL $pids 2>/dev/null
+    fi
+    wait "$CHILD" 2>/dev/null
+    alive $pids && { echo "the test run did not stop: $pids"; CHILD=; return 1; }
+    echo "the test run stopped at $(date +%s)"
+  fi
+  CHILD=
+  "$ADB" shell am force-stop "$APP.test" && "$ADB" shell am force-stop "$APP"
+}
 finish() {
   rc=$?
   # Through the whole clean-up, INT and TERM are ignored (and so are they
-  # in the adb commands it runs), and the EXIT trap is off.
+  # in the commands it runs), and the EXIT trap is off.
   trap '' INT TERM
   trap - EXIT
+  stop_child || rc=3
   restore || rc=3
   echo "classes failed: $fails"
   exit $rc
@@ -123,11 +165,14 @@ echo "== set"; snapshot >/dev/null && show
 
 run() { # class
   rm -rf "$RES"
-  (cd android && ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+  (cd android && exec $GRADLE --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
     app:connectedDebugAndroidTest \
     -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.$1 \
-    -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000) > "$LOGS/$1.log" 2>&1
+    -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000) > "$LOGS/$1.log" 2>&1 &
+  CHILD=$!
+  wait "$CHILD"
   rc=$?
+  CHILD=
   for f in "$RES"/*/logcat-*.txt; do [ -f "$f" ] && cp "$f" "$LOGS/"; done
   echo "$1: gradle exit $rc; $(grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)" "$LOGS/$1.log" | tr '\n' ' ')"
   return $rc
