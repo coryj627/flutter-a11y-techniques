@@ -254,8 +254,49 @@ jobs:
   # an iOS 27 simulator; with anything older it compiles to a skip, so speech
   # is only checked locally (python3 tool/voiceover_ios.py <ID>) until the hosted image
   # has them.
-  ios:
+  #
+  # The test classes are split into four shards, each a job with a
+  # simulator of its own. In one job the tests took 3 hours 46 minutes
+  # (13,549 seconds for 562 tests in 51 classes, on V07's last commit, run
+  # 47659190388) and the job 3 hours 57. Shard n of N takes classes n,
+  # n + N, n + 2N ... of the name-ordered list, as the Android shards do.
+  # That run's class times, dealt into four shards, add up to 61, 58, 51 and
+  # 57 minutes; into three, the slowest would be 87. GitHub runs at most
+  # five macOS jobs at once here, and five shards would take them all, so
+  # four.
+  #
+  # The number of shards is set once, in ios-plan, and the matrix, the
+  # class list and the final ios check all take it from there. To add a
+  # shard, raise IOS_SHARDS.
+  ios-plan:
+    runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          IOS_SHARDS: 4
+        run: |
+          echo "count=$IOS_SHARDS" >> "$GITHUB_OUTPUT"
+          echo "shards=[$(seq -s, 1 "$IOS_SHARDS")]" >> "$GITHUB_OUTPUT"
+
+  ios-shard:
+    needs: [ios-plan]
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.ios-plan.outputs.shards) }}
+    # The slowest shard's tests took 61 minutes in run 47659190388. Before
+    # them come the runner's set-up and Flutter (about 3 minutes), the
+    # Flutter build (about 2), and the UI test build, which took 8 minutes
+    # before the first test in that run. 120 leaves about 45 minutes for a
+    # slower runner; with no time limit the job could hold a macOS runner
+    # for GitHub's six hours.
+    timeout-minutes: 120
+    env:
+      UI: ${{ github.workspace }}/build/ios_ui
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -265,11 +306,134 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build ios --simulator --debug
+      # The app and the UI tests are built once, then listed and run
+      # without building. Every xcodebuild call uses the same simulator, by
+      # its id: an iPhone on the newest iOS this Xcode's SDK can run. The
+      # image has simulators for several iOS versions, and a name alone
+      # means "that name on the newest iOS", which may not exist.
+      - name: Build the UI tests
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          UDID=$(xcrun simctl list devices available -j | python3 ../tool/ci_ios_tests.py simulator "$SDK")
+          echo "SIMULATOR=$UDID" >> "$GITHUB_ENV"
+          echo "DESTINATION=platform=iOS Simulator,id=$UDID" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$UI/derived"
+      # The simulator is booted and set up here, the same way in every
+      # shard, so that no test depends on what an earlier class in the same
+      # job did or on when a background job of the simulator's own runs:
+      # - The keyboard's slide-to-type tip, shown the first time the
+      #   keyboard comes up on a new simulator, is marked as shown. While it
+      #   shows, its two lines are part of the app's screen, and a test that
+      #   reads the screen's text finds them (F06, run 47688305949).
+      # - Spotlight's knowledge updater is turned off. About 40 minutes
+      #   after boot it made text embeddings of the simulator's calendar
+      #   items for several minutes, which slowed the app and every element
+      #   query (to 3 to 10 seconds) until V05's reads of the screen timed
+      #   out (same run). No test uses Spotlight.
+      # Each change is read back, so a simulator that ignores one fails here.
+      - name: Prepare the simulator
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcrun simctl spawn "$SIMULATOR" defaults write com.apple.keyboard.preferences \
+            DidShowContinuousPathIntroduction -bool true
+          tip=$(xcrun simctl spawn "$SIMULATOR" defaults read com.apple.keyboard.preferences \
+            DidShowContinuousPathIntroduction)
+          [ "$tip" = 1 ] || { echo "::error::the keyboard tip is not marked as shown ($tip)"; exit 1; }
+          updater="user/$(id -u)/com.apple.spotlightknowledged.updater"
+          xcrun simctl spawn "$SIMULATOR" launchctl disable "$updater"
+          xcrun simctl spawn "$SIMULATOR" launchctl bootout "$updater" || true
+          if ! xcrun simctl spawn "$SIMULATOR" launchctl print-disabled "user/$(id -u)" \
+              | grep -q '"com.apple.spotlightknowledged.updater" => disabled'; then
+            echo "::error::Spotlight's knowledge updater is not disabled"; exit 1
+          fi
+          if xcrun simctl spawn "$SIMULATOR" launchctl print "$updater" > /dev/null 2>&1; then
+            echo "::error::Spotlight's knowledge updater is still loaded"; exit 1
+          fi
+          echo "The keyboard tip is marked as shown; Spotlight's knowledge updater is off."
+      # The class list is xcodebuild's own enumeration of the tests that
+      # -only-testing:RunnerUITests would run, so a helper or base class with
+      # no test is never listed, and a new test class needs no entry. Every
+      # shard deals out the same list, so each class is in exactly one
+      # shard (tool/ci_ios_tests.py; its tests check the split).
+      - name: List this shard's test classes
+        working-directory: ios
+        run: |
+          xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
+            -only-testing:RunnerUITests -enumerate-tests -test-enumeration-format json \
+            -test-enumeration-style flat -test-enumeration-output-path "$UI/tests.json"
+          python3 ../tool/ci_ios_tests.py classes "$UI/tests.json" \
+            --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} > "$UI/classes.txt"
+          cat "$UI/classes.txt"
+      # Then the check, from the run's own results, that every test of this
+      # shard's classes ran and no other test did, and that every class
+      # executed at least one test rather than skipping them all.
       - name: UI tests
         working-directory: ios
         run: |
-          DEVICE=$(xcrun simctl list devices available | grep -m1 -o 'iPhone [^(]*' | sed 's/ *$//')
-          echo "Using simulator: $DEVICE"
-          xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
-            -destination "platform=iOS Simulator,name=$DEVICE" \
-            -only-testing:RunnerUITests
+          set -o pipefail
+          only=()
+          while IFS= read -r class; do only+=("-only-testing:RunnerUITests/$class"); done < "$UI/classes.txt"
+          status=0
+          xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
+            -resultBundlePath "$UI/tests.xcresult" "${only[@]}" 2>&1 | tee "$UI/xcodebuild.log" || status=1
+          if xcrun xcresulttool get test-results tests --path "$UI/tests.xcresult" > "$UI/results.json"; then
+            python3 ../tool/ci_ios_tests.py check "$UI/tests.json" "$UI/results.json" \
+              --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} || status=1
+          else
+            echo "::error::could not read the test results, so nothing shows every test of this shard ran"
+            status=1
+          fi
+          exit "$status"
+      # One name a shard: upload-artifact v4 refuses a name already used in
+      # the run.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-test-results-${{ matrix.shard }}
+          path: |
+            build/ios_ui/tests.xcresult
+            build/ios_ui/xcodebuild.log
+            build/ios_ui/tests.json
+            build/ios_ui/results.json
+          retention-days: 14
+
+  # The one check named ios, as the android check is for its shards: it
+  # passes only if every shard passed, by the matrix's needs result and by
+  # each ios-shard job in this attempt's jobs from the API
+  # (tool/ci_android_gate.py --job ios-shard).
+  ios:
+    needs: [ios-plan, ios-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tool/ci_android_gate.py
+          sparse-checkout-cone-mode: false
+      - name: Every iOS shard passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.ios-shard.result }}
+          SHARDS: ${{ needs.ios-plan.outputs.count }}
+          ATTEMPT: ${{ github.run_attempt }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs
+        run: |
+          gh api "$JOBS" --paginate > "$RUNNER_TEMP/jobs.json"
+          status=0
+          python3 tool/ci_android_gate.py "$SHARDS" --attempt "$ATTEMPT" --job ios-shard < "$RUNNER_TEMP/jobs.json" || status=1
+          echo "ios-shard (needs): $RESULT"
+          if [ "$RESULT" != success ]; then
+            echo "::error::the ios-shard matrix's result is $RESULT, not success"
+            status=1
+          fi
+          exit "$status"
