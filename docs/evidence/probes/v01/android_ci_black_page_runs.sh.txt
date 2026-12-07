@@ -1,0 +1,183 @@
+#!/bin/sh
+# Shard 3's classes around V01 (S16 V01 V05 V09 V14), each its own Gradle
+# run as CI's watchdog runs them, at CI's 320 by 640 at 160 dpi with the
+# animation scales at 0. Run from the worktree root under the device lock:
+#   python3 tool/with_devices.py --label "..." -- sh <this file> <log folder>
+# CLASSES (space-separated test class names) runs others in place of these.
+#
+# Before anything is changed, one snapshot is read: the size and density
+# overrides (none, or the override read), the three animation scales (null
+# where not set) and night mode. Every read must succeed (an adb failure is
+# a failure, never empty output) and every value must be valid; otherwise
+# the script stops with nothing changed. before.txt is written from that
+# snapshot. A trap on EXIT, INT and TERM then puts each value back as read
+# (an override set again, or reset where there was none; a scale put, or
+# deleted where it was null; night mode set), with INT and TERM ignored from
+# the start of the clean-up to its end, so that a signal then cannot stop it
+# part-way; then a second snapshot is read the same way, written to
+# after.txt, and compared. The script exits non-zero if a put-back failed,
+# the second snapshot could not be read or differs, or a class failed.
+#
+# Each class's Gradle run is a background child that the script waits on
+# with `wait`, which a trapped signal interrupts: /bin/sh runs a trap only
+# once a foreground command ends, and tool/with_devices.py, told to stop,
+# sends TERM to this script alone and kills its process group 300 s later
+# (GRACE), so a stalled foreground Gradle would keep the put-back from
+# running before that. On a signal, the clean-up first stops the run: TERM
+# to the Gradle child and every process under it, KILL to any left 10 s
+# later, then `am force-stop` of the test package and the app on the
+# device, so that no instrumentation is still changing settings; then it
+# puts the settings back. GRADLE (default ./gradlew, run in android/)
+# replaces Gradle for the stalled-child test.
+ADB=${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}
+GRADLE=${GRADLE:-./gradlew}
+APP=dev.fluttera11y.flutter_a11y_techniques
+LOGS=${1:?usage: sh android_ci_black_page_runs.sh.txt <log folder>}
+RES=build/app/outputs/androidTest-results/connected/debug
+mkdir -p "$LOGS" || exit 2
+
+# adb shell's output with the carriage returns taken out; adb's own exit
+# status, not tr's.
+sh_() {
+  out=$("$ADB" shell "$@") || return 1
+  printf '%s\n' "$out" | tr -d '\r'
+}
+override() { # size|density: the override, or "none"; fails unless the physical value is read
+  out=$(sh_ wm "$1") || return 1
+  case "$out" in *"Physical $1: "[0-9]*) ;; *) return 1;; esac
+  v=$(printf '%s\n' "$out" | sed -n "s/^Override $1: *//p")
+  case "$v" in
+    "") echo none;;
+    *[!0-9x]*) return 1;;
+    *) echo "$v";;
+  esac
+}
+scale() { # a global animation scale: a number, or null where not set
+  v=$(sh_ settings get global "$1") || return 1
+  case "$v" in
+    null) echo null;;
+    ""|*[!0-9.]*) return 1;;
+    *) echo "$v";;
+  esac
+}
+night() { # yes, no or auto
+  out=$(sh_ cmd uimode night) || return 1
+  case "$out" in
+    "Night mode: yes"|"Night mode: no"|"Night mode: auto") echo "${out#Night mode: }";;
+    *) return 1;;
+  esac
+}
+# Reads the whole snapshot into SIZE DENSITY W T A NIGHT; fails, naming the
+# value, if any read fails or is not valid.
+snapshot() {
+  SIZE=$(override size) || { echo "size override unread"; return 1; }
+  DENSITY=$(override density) || { echo "density override unread"; return 1; }
+  W=$(scale window_animation_scale) || { echo "window_animation_scale unread"; return 1; }
+  T=$(scale transition_animation_scale) || { echo "transition_animation_scale unread"; return 1; }
+  A=$(scale animator_duration_scale) || { echo "animator_duration_scale unread"; return 1; }
+  NIGHT=$(night) || { echo "night mode unread"; return 1; }
+}
+show() {
+  echo "size override: $SIZE"
+  echo "density override: $DENSITY"
+  echo "window_animation_scale: $W"
+  echo "transition_animation_scale: $T"
+  echo "animator_duration_scale: $A"
+  echo "night: $NIGHT"
+}
+
+# The snapshot, before anything is changed.
+if ! snapshot; then echo "the device's state could not be read whole: nothing changed"; exit 2; fi
+show > "$LOGS/before.txt" || exit 2
+SIZE0=$SIZE; DENSITY0=$DENSITY; W0=$W; T0=$T; A0=$A; NIGHT0=$NIGHT
+echo "== before"; cat "$LOGS/before.txt"
+
+fails=0
+put_scale() { # key value-read
+  if [ "$2" = null ]; then "$ADB" shell settings delete global "$1" >/dev/null; else "$ADB" shell settings put global "$1" "$2"; fi
+}
+restore() {
+  bad=0
+  if [ "$SIZE0" = none ]; then "$ADB" shell wm size reset; else "$ADB" shell wm size "$SIZE0"; fi || bad=1
+  if [ "$DENSITY0" = none ]; then "$ADB" shell wm density reset; else "$ADB" shell wm density "$DENSITY0"; fi || bad=1
+  put_scale window_animation_scale "$W0" || bad=1
+  put_scale transition_animation_scale "$T0" || bad=1
+  put_scale animator_duration_scale "$A0" || bad=1
+  "$ADB" shell cmd uimode night "$NIGHT0" >/dev/null || bad=1
+  if ! snapshot > "$LOGS/after-read.txt"; then
+    echo "NOT RESTORED: the state after could not be read: $(cat "$LOGS/after-read.txt")"
+    return 1
+  fi
+  show > "$LOGS/after.txt"
+  echo "== after"; cat "$LOGS/after.txt"
+  if [ $bad -ne 0 ]; then echo "NOT RESTORED: a put-back failed"; return 1; fi
+  if ! cmp -s "$LOGS/before.txt" "$LOGS/after.txt"; then echo "NOT RESTORED: the state after differs"; return 1; fi
+  echo "restored: same as before"
+}
+CHILD=
+tree() { # the pid and every process under it
+  echo "$1"
+  for c in $(pgrep -P "$1"); do tree "$c"; done
+}
+alive() { for p in "$@"; do kill -0 "$p" 2>/dev/null && return 0; done; return 1; }
+# Stops the Gradle child, if one is running, and every process under it, and
+# then the test package and the app on the device.
+stop_child() {
+  [ -n "$CHILD" ] || return 0
+  if kill -0 "$CHILD" 2>/dev/null; then
+    pids=$(tree "$CHILD" | tr '\n' ' ')
+    echo "stopping the test run at $(date +%s): TERM to $pids"
+    kill -TERM $pids 2>/dev/null
+    i=0
+    while [ $i -lt 20 ] && alive $pids; do sleep 0.5; i=$((i + 1)); done
+    if alive $pids; then
+      echo "still running 10 s later: KILL to $pids"
+      kill -KILL $pids 2>/dev/null
+    fi
+    wait "$CHILD" 2>/dev/null
+    alive $pids && { echo "the test run did not stop: $pids"; CHILD=; return 1; }
+    echo "the test run stopped at $(date +%s)"
+  fi
+  CHILD=
+  "$ADB" shell am force-stop "$APP.test" && "$ADB" shell am force-stop "$APP"
+}
+finish() {
+  rc=$?
+  # Through the whole clean-up, INT and TERM are ignored (and so are they
+  # in the commands it runs), and the EXIT trap is off.
+  trap '' INT TERM
+  trap - EXIT
+  stop_child || rc=3
+  restore || rc=3
+  echo "classes failed: $fails"
+  exit $rc
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+"$ADB" shell wm size 320x640 || exit 2
+"$ADB" shell wm density 160 || exit 2
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do
+  "$ADB" shell settings put global $k 0 || exit 2
+done
+echo "== set"; snapshot >/dev/null && show
+
+run() { # class
+  rm -rf "$RES"
+  (cd android && exec $GRADLE --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+    app:connectedDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=dev.fluttera11y.flutter_a11y_techniques.$1 \
+    -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000) > "$LOGS/$1.log" 2>&1 &
+  CHILD=$!
+  wait "$CHILD"
+  rc=$?
+  CHILD=
+  for f in "$RES"/*/logcat-*.txt; do [ -f "$f" ] && cp "$f" "$LOGS/"; done
+  echo "$1: gradle exit $rc; $(grep -E "tests completed|BUILD (SUCCESSFUL|FAILED)" "$LOGS/$1.log" | tr '\n' ' ')"
+  return $rc
+}
+for c in ${CLASSES:-S16LanguagePagePartsTest V01ColourContrastTest V05TextScalingTest V09ReducedMotionTest V14FocusIndicatorsTest}; do
+  run $c || fails=$((fails + 1))
+done
+[ $fails -eq 0 ]

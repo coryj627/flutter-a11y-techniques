@@ -1,0 +1,273 @@
+# V01 on CI's Android emulator: a black page after night mode was put back with the app open
+
+Read from the CI logs (GitHub Actions job logs, and the logcat and saved
+state in the android-diagnostics-3 artifacts), 2026-12-06. CI's emulator:
+API 35, google_apis, x86_64, gfxstream with swiftshader, 320 by 640 at
+160 dpi. V01 runs in android-shard (3), each class its own Gradle run
+(tool/ci_android_tests.sh).
+
+## The failures
+
+| Run, job | Shard 3's batches from S16 | What failed |
+| --- | --- | --- |
+| 47658547361 (main, V02's merge), job 146110875277 | 13 S16, 14 V01, 15 V05, 16 V12 | V01: nine tests read the page #000000; everyExampleHasItsNodes timed out, the tap on Day in good-selection changing nothing. V05: all 11 tests ("timed out waiting for the description to settle"). V12: badReadOnceKeepsItsReadingWhenTheScreenGoesDark ("light screen") |
+| 47688305949 (PR 236), attempt 2, job 146254696701 | 13 S16, 14 V01, 15 V05, 16 V09, 17 V14 | V01: three tests read the page #000000. V05: all 11 tests, as above. V09: seven tests ("no frame with the light page #FBF8FF ... last read #000000"). V14: six tests ("Tab did not reach back; focus is on none", and an example that did not open) |
+
+V01's message each time: "light mode: the page is neither the light page
+colour #FBF8FF nor the dark #121318: night mode reads back "no", the
+system's configuration is notnight, the page is #000000". The setting and
+the system's configuration were right; the screenshots were black where
+the app's page should be, and input did not reach the app (the tap on
+Day; Tab in V14). Once it began it lasted to the end of the shard, 5 to 9
+minutes, across new app processes and other classes. Attempt 1 of run
+47688305949 passed V01 (it failed F10 and V14 for their own reasons), and
+V07's PR run 47659190388 passed V01 in shard 3 with the same order of
+classes around it.
+
+## Not the screen off, the keyguard, a slow first frame, or V02's error
+
+- The display was on: the window manager logged "Display{#0 state=ON
+  size=320x640 ROTATION_0}" after each break (run 1 at 14:30:58, 14:31:03
+  and 14:31:04; run 2 at 21:53:44 and 21:53:48), and no other state.
+  Neither logcat has a sleep, a dream, or the keyguard shown.
+- Not slow: each example after the break was reported "Displayed" and
+  "Fully drawn" about 2.6 s after it started (run 1, the first after the
+  break: 14:29:56.491, +2s615ms), and the screenshots stayed black for 10 s
+  and more after that.
+- Not V02's emulator error: neither job log has "bad color buffer handle"
+  (docs/evidence/probes/v02/android_ci_black_frames.txt), and V02 does not
+  run in shard 3.
+- Not a class before V01: V01's own first tests read their page colours
+  right (#FBF8FF and #121318) in both runs, three and seven tests in.
+- The saved state of V01's failed batch (batch-14-failed/device-screen.png,
+  both runs) shows the home screen, the launcher and its wallpaper: it is
+  taken after the batch, with the app closed, so it does not show the
+  failing moment.
+
+## What came just before it
+
+Each V01 test that reads colours runs in light mode, then dark mode, set
+by `cmd uimode night`, and put the setting back to "no" at the end with
+the example still open; the test then ended and the runner finished the
+app's activity ("MonitoringInstr: Finishing activity"). Night mode does
+not relaunch the app's activity (it handles `uiMode` itself,
+AndroidManifest.xml `configChanges`), but it does create the launcher
+(NexusLauncherActivity) again, behind the app, which then stops.
+
+The put-back of each test, from the logcat (ms after `cmd uimode night
+no`):
+
+| Run | Test | launcher created | launcher stopped | app finished | |
+| --- | --- | --- | --- | --- | --- |
+| 1 | goodMaterialEveryTextAndEdge... | +346 | +400 | +1017 | |
+| 1 | goodCaptionIs45To1... | +221 | +297 | +460 | |
+| 1 | goodSelectionEachTitleWhilePressed | +322 | +455 | +505 | Set visible without transition +540 |
+| 2 | goodMaterialEveryTextAndEdge... | +280 | +331 | +978 | |
+| 2 | goodCaptionIs45To1... | +260 | +323 | +454 | |
+| 2 | goodSelectionEachTitleWhilePressed | +251 | +315 | +488 | |
+| 2 | badCaptionIsUnder45To1... | +228 | +295 | +426 | |
+| 2 | goodMaterialEachTextWhilePressed... | +310 | (none logged) | +433 | |
+| 2 | goodCupertinoTheButtonsTextWhilePressed | +232 | +325 | +427 | |
+| 2 | goodCupertinoEveryTextAndTheFieldsEdge... | +202 | +322 | +974 | |
+| 2 | badFaintEdgeIsUnder3To1... | +341 | +972 | +1000 | Set visible without transition +1023 |
+
+The break followed the one put-back in each run where the app was
+finished within 50 ms of the new launcher stopping (50 ms and 28 ms); in
+every put-back that passed, the finish came 100 ms or more after the stop.
+At that moment the system logged, once in each logcat and nowhere else:
+
+    run 1, 12-06 14:29:53.532 E TransitionController: Set visible without transition ActivityRecord{4c59323 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} playing=false caller=com.android.server.wm.TaskFragment.resu...
+    run 2, 12-06 21:53:40.516 E TransitionController: Set visible without transition ActivityRecord{d28cb21 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} playing=true caller=com.android.server.wm.TaskFragment.resum...
+    run 2, 12-06 21:53:40.531 E TransitionController: DisplayArea became visible outside of a transition: DefaultTaskDisplayArea@238351662
+
+The next test's first screenshot read the page #000000 (run 1:
+badCaptionIsUnder45To1..., run 2: badColourOnlyTheChosenTitle...), and
+every later one did. The change from light to dark in the middle of each
+test, with the app open too, never broke: there the dark example started
+110 to 260 ms after the change (its start clearing the light one), before
+the new launcher was created, and nothing of the app was finished as the
+launcher stopped.
+
+So the black page is the system's: the launcher made visible outside a
+transition as the app's last activity was finished, after which the
+screenshots of the app's window read black and input did not reach it.
+Why it lasts is the system's, and was not found; it cannot be reproduced
+here (the only local emulator is Android 17, which has no API 35 image).
+
+## The change (V01ColourContrastTest.kt)
+
+- Each change of night mode, and the put-back at the end of a test, is
+  made with the app closed (closeApp, as V02 does for the contrast level:
+  each activity finished, then the lifecycle monitor must list none that
+  is not destroyed). After the change the home app, created again by it,
+  must be the active window and then idle (homeSettled) before anything
+  else happens. With the app closed, the launcher is created in front and
+  nothing of the app is finished afterwards. A change to the value the
+  setting already has closes nothing (the TalkBack walk's light mode, when
+  the device is already light).
+- The put-back at the end of a test (putNightBack, after the review of
+  pull request 237, Codex) runs the close, the read of the mode now (to
+  know whether the put-back changes it), the put-back and its read-back,
+  and the wait on the home app each in its own guarded step, catching
+  anything thrown, so that a close that throws or is interrupted in its
+  wait for the activities to be destroyed, or a read that fails, still
+  leaves night mode put back; a failed read counts as a change, so the
+  home app is waited on. An interrupt pending or met is cleared for the
+  clean-up and set again after it. What the test ends with is as V02's (cleanUpReport):
+  its own failure with the clean-up's added to it; after a pass, the
+  clean-up's failure; after an assumption, a failure with the assumption
+  as its cause, not a skip. anInterruptedCloseStillPutsNightModeBack
+  holds closeApp's wait open, interrupts it from another thread, and
+  checks all three, with the mode read back and the interrupt set again.
+  aFailedReadStillPutsNightModeBack makes the read throw an IOException
+  with the put-back working, and checks the mode put back and read back
+  and the read's failure reported, after a failing and a passing test.
+- Before an example opens, the device must be awake with no keyguard
+  (screenReady): it is woken, or the keyguard dismissed, if either is
+  needed, logged, and then waited on for 10 s, failing with the screen's
+  state.
+- Once an example is open, a screenshot must show the light or the dark
+  page colour at the screen's left edge within 10 s (appDrawn,
+  drawnVerdict), or the test fails there with the colour read and the
+  screen's state: awake, keyguard, the active window's package, and each
+  window. Which page colour it must be is still page()'s, with the
+  setting and the system's configuration (modeVerdict), so a wrong mode
+  fails as before; this witness only says whether the screenshots show the
+  app at all, and a black page now fails as that, by name, not as a
+  contrast reading.
+- theDrawnWitnessDecidesOnMadeUpReadings: either page colour passes;
+  black, white, and 3 off a page colour fail, each with the colour.
+  theClosedAppWitnessSeesAnOpenExampleAndNoneAfterClosing: closeApp's
+  witness sees an open example and none after the close, and an example
+  opens and is drawn after it.
+
+## Run locally
+
+2026-12-06, under the device lock, on the only local emulator (Pixel_10a,
+Android 17), at 320 by 640 at 160 dpi with the three animation scales at
+0: shard 3's classes from S16 to V14 in CI's order, S16, V01, V05, V09,
+V14, each its own Gradle run (the first version of
+android_ci_black_page_runs.sh.txt, which reset the size and density at
+the end rather than putting back an override read, and had no trap; the
+device had none). The size, density, scales and night mode were read
+first, put back, and the same after. Every class passed; in each, only
+the TalkBack walk was
+skipped (TalkBack off, as on CI):
+
+| Class | Tests | Skipped |
+| --- | --- | --- |
+| S16LanguagePagePartsTest | 12 | 1 |
+| V01ColourContrastTest | 22 | 1 |
+| V05TextScalingTest | 17 | 1 |
+| V09ReducedMotionTest | 11 | 1 |
+| V14FocusIndicatorsTest | 12 | 1 |
+
+In V01's logcat, each of its 22 changes of night mode (11 tests, to dark
+and back) was made with no activity of the app live (the lifecycle
+monitor's last state for each MainActivity was DESTROYED) and was
+followed by the home app's lookup and wait; every light page read #FBF8FF
+and every dark one #121318 (11 each); no logcat of the run has "Set
+visible without transition". This emulator never showed the black page
+before the change either, so the run shows the change working and the
+witnesses passing on a drawn screen, not the black state cured; that is
+for CI's shard 3.
+
+After the first review of pull request 237 (Codex), the same day and the
+same way, with the replay script at 4cf33be (overrides, scales and night
+mode read before anything is changed; a trap on EXIT, INT and TERM
+putting each back and reading them all again; a non-zero exit if a
+put-back failed or the state differs):
+
+- No classes (CLASSES=" "): everything put back, the state after the same
+  as before, exit 0.
+- A copy whose class loop is a 60 s sleep, sent TERM 20 s in, after the
+  overrides were set: the trap put everything back, the state after the
+  same as before.
+- A size and density override already set (720x1600, 320) before the
+  script: put back to 720x1600 and 320, not reset; the overrides were then
+  reset by hand, as the device had none.
+- V01 alone at 320 by 640 (CLASSES=V01ColourContrastTest): 23 tests
+  passed, only the TalkBack walk skipped, with
+  anInterruptedCloseStillPutsNightModeBack among them. Every one of the
+  31 changes of night mode in the logcat (the new test's included) was
+  made with no activity of the app live; no "Set visible without
+  transition"; no page read #000000. Everything put back, exit 0.
+
+After the second review (Codex), with the replay script as it is now: one
+snapshot read before anything is changed, each read's adb failure kept
+(not tr's status) and each value checked (an override of digits, a scale
+a number or null, night mode yes, no or auto), the script stopping with
+nothing changed unless the whole snapshot is good, and before.txt
+written from that snapshot; INT and TERM ignored through the whole
+clean-up, with the EXIT trap off:
+
+- A fake adb (logging every call, passing the rest to the real one) that
+  failed the size read, the density read, or the night mode read, or gave
+  empty output with success for animator_duration_scale: each time the
+  script named the value, said nothing was changed, and exited 2; the
+  fake's log had no call that changes anything, and the device read the
+  same after.
+- A copy whose class loop is a 3 s sleep and whose clean-up sleeps 2 s
+  after each of its six restores, sent TERM, TERM, INT, TERM, INT at 2 s
+  intervals while it ran: each signal landed between two restores (the
+  copy logged the time of each), every restore ran, the state after was
+  the same as before, and the device read the same after. (A background
+  job of a non-interactive shell starts with INT ignored, so here the
+  TERMs are what the test rests on.)
+- V01 alone at 320 by 640: 24 tests passed, only the TalkBack walk
+  skipped, with anInterruptedCloseStillPutsNightModeBack and
+  aFailedReadStillPutsNightModeBack among them. All 36 changes of night
+  mode in the logcat were made with no activity of the app live; no "Set
+  visible without transition"; no page read #000000. Everything put
+  back, exit 0.
+
+After the third review (Codex): /bin/sh runs a trap only once its
+foreground command ends, and tool/with_devices.py, told to stop, sends
+TERM to its command alone, waits GRACE (300 s) for it to end, and then
+kills the command's process group (read in the tool, run_group and
+end_group). With Gradle in the foreground, a stalled Gradle kept the
+put-back from running before that kill. The script now runs each Gradle
+run as a background child and waits on it with `wait`, which a trapped
+signal interrupts; on a signal the clean-up stops the child and every
+process under it (TERM, then KILL to any left 10 s later), force-stops
+the test package and the app on the device, and then puts the settings
+back. Each case below ran through the real with_devices.py, nested under
+the run's own lock, sent TERM as a stopped run is; GRACE was set to 40 s
+for the first two (with_devices imported and its GRACE set, then main);
+a stand-in for Gradle ignored INT and TERM, as did its child, a sleep:
+
+- The script as it was (70e8a24, Gradle in the foreground), the stand-in
+  for Gradle: TERM at 0 s, the wrapper ended at 41 s, having killed the
+  group at GRACE; the clean-up never ran: the device was left at 320 by
+  640, 160 dpi, the three scales 0 (the finding, reproduced). Those were
+  then put back by hand.
+- The script now, the same stand-in: TERM at 0 s; the clean-up sent TERM
+  to the stand-in and its sleep, KILL 10 s later, force-stopped the test
+  package and the app, and put everything back; the wrapper ended at
+  11 s; the state after the same as before; nothing of the stand-in left.
+- The script now, real Gradle, GRACE as it is: TERM 20 s after the app's
+  process appeared on the device (Gradle had logged "Starting 23 tests"):
+  Gradle's processes stopped on TERM within 1 s, the app's and the test
+  package's processes were gone from the device, everything was put back,
+  and the wrapper ended 1 s after the TERM.
+- V01 alone at 320 by 640 through the script now, to the end: 24 tests
+  passed, only the TalkBack walk skipped; all 36 changes of night mode
+  with no activity of the app live; no "Set visible without transition";
+  no page read #000000; everything put back, exit 0.
+
+## On CI after the change
+
+Pull request 237's run 47710915569 at bb349ca (the change before the
+review's clean-up fixes): android-shard (3), job 146276161581, ran S16,
+V01, V05, V09, V14 as batches 13 to 17, the same order as the failing
+runs, and passed; V01 finished 22 tests, only the TalkBack walk skipped,
+and all three Android shards passed. That is one run: the break was a
+race that passed on its own in V07's run and in attempt 1 of 47688305949,
+so one green shard shows the change does no harm there, not that the
+race cannot recur. It is not reproduced or verified on API 35 locally.
+
+## Other classes that change night mode with the app open
+
+V03 (DarkLightThemes) and V12 (AccessibilitySettings) also run `cmd uimode
+night` from the test; they were not changed here. Neither broke in these
+runs (V12's one failure in run 1 came after V01's break).
