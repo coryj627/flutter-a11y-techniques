@@ -361,6 +361,24 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+      # Xcode is chosen here, before anything builds: the newest released
+      # Xcode 26 on the image, never a beta and never Xcode 27, whose
+      # compiler turns on the VoiceOver tests (#if compiler(>=6.4)) that
+      # Xcode 26 skips. The hosted image's default, and so its newest Xcode
+      # 26, was 26.6 (iOS 26.5 simulator) in run 47659190388. The
+      # fa11y-ios profile's image, "tahoe", has Xcode 26.0 to 26.3 and
+      # defaults to 26.1.1, whose compiler gave up on an expression that
+      # 26.6 compiles (V14, run 47722273109), so there this picks 26.3 and
+      # warns that it is older. Namespace's "tahoe-slim" image has Xcode
+      # 26.6 and the iOS 26.5 simulator, as hosted; moving the profile to
+      # it is a Namespace setting, not this file's. The step fails if the
+      # image has no released Xcode 26.
+      - name: Select Xcode
+        run: |
+          set -o pipefail
+          XCODE=$(ls -d /Applications/Xcode_*.app | python3 tool/ci_ios_tests.py xcode 26 --want 26.6)
+          sudo xcode-select --switch "$XCODE/Contents/Developer"
+          xcodebuild -version
       - run: flutter pub get
       - run: flutter build ios --simulator --debug
       # The app and the UI tests are built once, then listed and run
