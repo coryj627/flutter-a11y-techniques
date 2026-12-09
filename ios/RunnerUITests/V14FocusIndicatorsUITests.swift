@@ -396,8 +396,13 @@ final class V14FocusIndicatorsUITests: XCTestCase, TechniqueUITest {
             let a = Int(colourOf(ends[0])), z = Int(colourOf(ends[1]))
             let n = length - 1
             c = 0
+            // In named parts: Xcode 26.1's compiler gave up on it as one
+            // expression.
             for sh in [16, 8, 0] {
-              c |= UInt32((((a >> sh) & 255) * (n - along) + ((z >> sh) & 255) * along + n / 2) / n) << sh
+              let from: Int = (a >> sh) & 255
+              let to: Int = (z >> sh) & 255
+              let mixed: Int = (from * (n - along) + to * along + n / 2) / n
+              c |= UInt32(mixed) << sh
             }
           } else {
             c = colourOf(layer["colour"] ?? layer["fill"])
