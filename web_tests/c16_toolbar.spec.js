@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
   SCREEN, buttonsIn, heardOf, isHint, isNotification, judgeBack, judgeStart, judgeWalk, mixedNotification,
-  abortedRecord, judgeMove, newPhrases, readsButton, records, speech, startRecord, status,
+  abortedRecord, backWalkStep, isBackFromCopy, judgeMove, newPhrases, readsButton, records, speech, startRecord, status,
 } from './vo/c16_vo_walks.js';
 
 const { open } = technique('C16', { ready: (page, slug) => byId(page, `c16-${slug}-pressed`) });
@@ -379,6 +379,31 @@ test.describe('the VoiceOver judge of one move', () => {
     expect(status(judgeWalk('bad-no-keyboard', [['Print, button'], [mixed], ['Copy, button']]))).toBe('incomplete-notification');
     // The positive control, with no notification.
     expect(status(judgeWalk('bad-no-keyboard', [['Pressed: none'], ['Print, button'], ['Share, button'], ['Copy, button']]))).toBe('right');
+  });
+});
+
+// Codex, round 7 of C16: the runner stops the walk back only on a clean
+// Copy, never on a capture that merely mentions Copy.
+test.describe('where the walk back in bad-no-keyboard stops', () => {
+  const copyNote = `Copy. ${NOTE.replace(/ group To open/, ' Copy button group To open')}`;
+  test('only a clean Copy ends it', () => {
+    expect(backWalkStep('bad-no-keyboard', [])).toBe('more');
+    expect(backWalkStep('bad-no-keyboard', [['Print, button'], ['Share, button']])).toBe('more');
+    expect(backWalkStep('bad-no-keyboard', [['Print, button'], ['Share, button'], ['Copy, button']])).toBe('done');
+    expect(judgeMove('bad-no-keyboard', 2, [copyNote], [['Print, button'], ['Share, button']]).notification).toBe(true);
+    expect(backWalkStep('bad-no-keyboard', [['Print, button'], ['Share, button'], [copyNote]])).toBe('uncertain');
+    expect(status(judgeWalk('bad-no-keyboard', [['Print, button'], ['Share, button'], [copyNote], ['Copy, button']])))
+      .toBe('incomplete-notification');
+    expect(backWalkStep('bad-no-keyboard', [['Print, button'], ['Share, button'], [copyNote], ['Copy, button']])).toBe('done');
+    expect(backWalkStep('bad-no-keyboard', [['Print, button'], [copyNote]])).toBe('more');
+  });
+  test('after a spoiled move that may be on Copy, the title alone is the move back', () => {
+    const moves = [['Print, button'], ['Share, button'], [copyNote]];
+    expect(isBackFromCopy('bad-no-keyboard', moves, ['Shopping list'])).toBe(true);
+    expect(isBackFromCopy('bad-no-keyboard', moves, ['Copy, button'])).toBe(false);
+    expect(isBackFromCopy('bad-no-keyboard', moves, ['Shopping list', 'Copy, button'])).toBe(false);
+    expect(isBackFromCopy('bad-no-keyboard', moves, [copyNote])).toBe(false);
+    expect(isBackFromCopy('bad-no-keyboard', [['Print, button'], ['Share, button']], ['Shopping list'])).toBe(false);
   });
 });
 

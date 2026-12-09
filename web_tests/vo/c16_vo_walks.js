@@ -318,6 +318,34 @@ export function backPositions(slug, prior) {
 }
 
 /**
+ * Where the walk back from Save in bad-no-keyboard stands after `moves`,
+ * for the spec's decision to move again (Codex, round 7 of C16): 'done'
+ * once a clean Copy has been read, so that the walk is surely on Copy;
+ * 'uncertain' where a spoiled move may or may not have reached Copy; and
+ * 'more' while Copy is still ahead. The walk never stops on a capture
+ * that merely mentions Copy, a notification's text included.
+ */
+export function backWalkStep(slug, moves) {
+  const at = backPositions(slug, moves);
+  if (at.size === 1 && at.has(3)) return 'done';
+  return at.has(3) ? 'uncertain' : 'more';
+}
+
+/**
+ * Whether `phrases`, captured on a move back where the walk is
+ * 'uncertain' (backWalkStep), is the move back from Copy rather than a
+ * move to Copy: a spoiled move had reached Copy, and VoiceOver went on to
+ * what comes before the buttons, the note's title, read clean and alone.
+ * Then the spec takes it as the back move; any other capture is a move,
+ * judged as one.
+ */
+export function isBackFromCopy(slug, moves, phrases) {
+  if (backWalkStep(slug, moves) !== 'uncertain' || mixedNotification(phrases)) return false;
+  const heard = heardOf(phrases);
+  return heard.length > 0 && heard.every((p) => isOneOf(p, [BEFORE]));
+}
+
+/**
  * Judges VoiceOver's moves. `moves` holds one array per move, the phrases
  * that move caused, kept apart. Each move is judged alone (judgeMove), and
  * a wrong verdict from any move that no notification spoiled makes the

@@ -14,7 +14,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
 import {
-  KEYBOARD, abortedRecord, backRecord, buttonsIn, judgeBack, judgeMove, judgeStart, judgeWalk, movesRecord, newPhrases,
+  KEYBOARD, abortedRecord, backRecord, backWalkStep, isBackFromCopy, judgeBack, judgeMove, judgeStart, judgeWalk, movesRecord, newPhrases,
   startRecord,
 } from './c16_vo_walks.js';
 
@@ -90,12 +90,25 @@ for (const slug of all) {
       if (judged.verdict === 'wrong' && !judged.notification) print(movesRecord(browserName, slug, moves, judged));
       return move;
     };
+    // Back from Save in bad-no-keyboard: the walk stops only once a clean
+    // Copy has been read (backWalkStep). Where a notification spoiled a
+    // move that may have reached Copy, the next capture is either Copy or,
+    // if the spoiled move was on Copy, the move back from it, the note's
+    // title (isBackFromCopy); a walk that cannot settle ends incomplete
+    // (Codex, round 7 of C16).
+    let back = null;
     if (keyboard) {
       for (let i = 0; i < 3; i++) await capture(() => voiceOver.next());
     } else {
-      for (let i = 0; i < 8; i++) {
-        const move = await capture(() => voiceOver.previous());
-        if (move.some((p) => buttonsIn(p).includes('Copy'))) break;
+      for (let i = 0; i < 8 && backWalkStep(slug, moves) !== 'done'; i++) {
+        const phrases = await heardAfter(page, () => voiceOver.previous(), 1500);
+        if (isBackFromCopy(slug, moves, phrases)) {
+          back = phrases;
+          break;
+        }
+        const judged = judgeMove(slug, moves.length, phrases, moves);
+        moves.push(phrases);
+        if (judged.verdict === 'wrong' && !judged.notification) print(movesRecord(browserName, slug, moves, judged));
       }
     }
     const walk = judgeWalk(slug, moves);
@@ -104,7 +117,7 @@ for (const slug of all) {
       await heardAfter(page, () => control(page, slug, 'copy').focus(), 2000);
       await waitUntilQuiet(page, 2000, 10000);
     }
-    const back = await heardAfter(page, () => voiceOver.previous(), 1500);
+    back ??= await heardAfter(page, () => voiceOver.previous(), 1500);
     const onBack = judgeBack(slug, back);
     print(backRecord(browserName, slug, back, onBack));
     current.done = true;
