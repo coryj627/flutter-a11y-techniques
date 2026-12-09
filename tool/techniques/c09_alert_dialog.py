@@ -39,8 +39,13 @@ TALKBACK_EXPECT = {
     **{f"c09-{slug}-cancel": (["== Cancel / Button"], []) for slug in _ALL},
     **{f"c09-{slug}-delete": (["== Delete / Button"], []) for slug in _ALL},
     # TalkBack's Back gesture closes every alert, as Cancel, and TalkBack's
-    # focus goes back to Delete photos, which it reads.
-    **{f"c09-{slug}-back": (["Delete photos", "Button"], ["Cancel", _TITLE]) for slug in _ALL},
+    # focus goes back to Delete photos, which it reads after the screen's
+    # title. good-material's title has the word "Cancel" in it, so the
+    # alert's button is forbidden as its two utterances, "Cancel | Button".
+    **{
+        f"c09-{slug}-back": (["Delete photos", "Button"], ["Cancel | Button", _TITLE])
+        for slug in _ALL
+    },
 }
 
 TALKBACK_METHOD = (
