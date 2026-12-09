@@ -1031,7 +1031,11 @@ class C10WholeUtterances(unittest.TestCase):
         expected = [i for i in tb.EXPECT if i.startswith("c10-")]
         self.assertEqual(sorted(rows), sorted(expected))
         for ident in expected:
-            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+            if tb.is_silent(ident):
+                # bad-persistent's opening: nothing at all.
+                self.assertEqual(rows[ident], [], ident)
+            else:
+                self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
 
     def test_good_material_is_named_by_its_pane_alone(self):
         row = "c10-good-material-opened"
@@ -1065,9 +1069,12 @@ class C10WholeUtterances(unittest.TestCase):
     def test_a_wrong_opening_makes_the_walk_wrong(self):
         rows = self.transcript()
         expected = [i for i in tb.EXPECT if i.startswith("c10-")]
-        self.assertEqual(tb.judge_walk(rows, expected)[0], "right")
+        # The silent row's capture was ended by the next marker, as in the
+        # recorded walk, so it is judged, not counted as short.
+        closed = {"c10-bad-persistent-opened"}
+        self.assertEqual(tb.judge_walk(rows, expected, closed=closed)[0], "right")
         rows["c10-bad-unnamed-opened"] = [self.TITLE, "Dismiss", "Button"]
-        verdict, reasons = tb.judge_walk(rows, expected)
+        verdict, reasons = tb.judge_walk(rows, expected, closed=closed)
         self.assertEqual(verdict, "wrong")
         self.assertTrue(any(r.startswith("c10-bad-unnamed-opened:") for r in reasons), reasons)
 

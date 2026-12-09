@@ -485,7 +485,10 @@ class C10BottomSheetTest : TechniqueTest("C10") {
             Thread.sleep(SPEECH_MILLIS)
             val opened = talkBackOver(STEADY_MILLIS)
             Log.i("C10FOCUS", "$slug | when the sheet opens: $opened")
-            for (part in listOf("distance", "length")) {
+            // By length first: good-cupertino's TalkBack goes to By distance
+            // by itself as the sheet opens, and a node that has TalkBack's
+            // focus says nothing when focus is put on it again.
+            for (part in listOf("length", "distance")) {
                 val id = "c10-$slug-$part"
                 Log.i(talkBackTag, "FOCUS $id")
                 talkBackFocus(id) { nodeInAnyWindow(id) }
