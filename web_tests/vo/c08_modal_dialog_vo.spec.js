@@ -11,7 +11,7 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
-import { judgeOpening } from './c08_vo_walks.js';
+import { judgeOpening, judgeWalk } from './c08_vo_walks.js';
 
 const ALL = ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay'];
 // The examples whose dialog Escape closes when it is pressed as soon as the
@@ -96,15 +96,20 @@ for (const slug of ALL) {
     console.log(`C08VO ${browserName} ${slug} | opened: ${opened.join(' / ') || '(nothing new)'} [shown: ${isShown}] | moves: ${moves.join(' / ') || '(nothing new)'} | Escape: ${escaped.join(' / ') || '(nothing new)'} [shown: ${stillShown}${after ? `; ${after.count}; focus on ${after.focus}` : ''}]`);
     expect(isShown, `${slug}: VoiceOver's activation shows the dialog`).toBe(true);
     expect(opened.length, `${slug}: VoiceOver said something when the dialog opened`).toBeGreaterThan(0);
-    const heard = [...opened, ...moves].join(' / ');
-    // The screen behind is not read while the dialog is open.
-    expect(heard, `${slug}: VoiceOver read the screen behind the dialog`).not.toMatch(/Edit trip/);
-    // The dialog's name, from what was said as it opened only, each phrase
-    // judged alone (c08_vo_walks.js): named in good-material and
-    // bad-focus-left-behind, and not named in bad-unnamed or bad-overlay.
+    // Judged in c08_vo_walks.js, each phrase alone. The opening: something
+    // from inside the dialog, nothing of the screen behind it, and the
+    // dialog's name, named in good-material and bad-focus-left-behind and
+    // not named in bad-unnamed or bad-overlay. The walk: the moves say
+    // something, nothing of the screen behind is read (in no example,
+    // bad-focus-left-behind included: the screen is out of the page's tree
+    // there too, and its defect is Flutter's keyboard focus, not
+    // VoiceOver's cursor), and the title as a heading, the message, Cancel
+    // and Copy link are all read.
     const opening = judgeOpening(slug, opened);
-    console.log(`C08VO ${browserName} ${slug} | opening: ${opening.verdict}, ${opening.reason}`);
+    const walk = judgeWalk(opened, moves);
+    console.log(`C08VO ${browserName} ${slug} | opening: ${opening.verdict}, ${opening.reason} | walk: ${walk.verdict}, ${walk.reason}`);
     expect(opening.verdict, `${slug}: ${opening.reason}`).toBe('right');
+    expect(walk.verdict, `${slug}: ${walk.reason}`).toBe('right');
     if (ESCAPE_CLOSES.includes(slug)) {
       expect(after.ok, `${slug}: Escape closed the dialog, count 1, focus on Share trip: ${JSON.stringify(after)}`).toBe(true);
     } else {

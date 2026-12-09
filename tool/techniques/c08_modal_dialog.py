@@ -14,32 +14,38 @@ _TITLE = "Share Ridge loop"
 _MESSAGE = "Anyone with the link can see the route and the campsites."
 
 # tool/talkback.py: marker -> (phrases that must be spoken, phrases that
-# must not be). "Button" and "Heading" are matched as whole sentences, so a
-# name cannot supply them.
+# must not be). Every row but `back` is a whole-utterance form ("== A / B"
+# in tool/talkback.py's said()): the row's utterances exactly, in order,
+# with TalkBack's usage hint allowed once at the end. A word match would let
+# extra speech pass: the title is both the dialog's name and its heading,
+# so "Share Ridge loop" found anywhere proves nothing about which of the
+# two was spoken.
 TALKBACK_EXPECT = {
     # The button that opens the dialog.
-    **{f"c08-{slug}-open": (["Share trip", "Button"], []) for slug in _ALL},
-    # What TalkBack says as the dialog opens: the dialog's name, its pane
-    # title, where the dialog names its route; nothing of the screen behind.
-    # Where nothing names it, TalkBack goes to the title and reads it as
-    # the heading it is, not as the dialog's name (the pane title is blank
-    # in bad-unnamed, and the screen's own in bad-overlay).
-    "c08-good-material-opened": ([_TITLE], ["Edit trip"]),
-    "c08-bad-focus-left-behind-opened": ([_TITLE], ["Edit trip"]),
-    "c08-bad-unnamed-opened": ([_TITLE, "Heading"], ["Edit trip"]),
-    "c08-bad-overlay-opened": ([_TITLE, "Heading"], ["Edit trip"]),
+    **{f"c08-{slug}-open": (["== Share trip / Button"], []) for slug in _ALL},
+    # What TalkBack says as the dialog opens. First the pane title of the
+    # app's root view, which is the route's name: the title, said alone,
+    # with no "Heading", where the dialog names its route; an utterance of
+    # one space in bad-unnamed, whose route has no name; and none in
+    # bad-overlay, which is no route and leaves the screen's pane title as
+    # it was. Then where TalkBack went by itself: the message in the named
+    # examples, and the title, read as the heading it is, in the others.
+    "c08-good-material-opened": ([f"== {_TITLE} / {_MESSAGE}"], ["Edit trip"]),
+    "c08-bad-focus-left-behind-opened": ([f"== {_TITLE} / {_MESSAGE}"], ["Edit trip"]),
+    "c08-bad-unnamed-opened": ([f"==  / {_TITLE} / Heading"], ["Edit trip"]),
+    "c08-bad-overlay-opened": ([f"== {_TITLE} / Heading"], ["Edit trip"]),
     # The dialog's parts, the same in every example: the title a heading.
-    **{f"c08-{slug}-title": ([_TITLE, "Heading"], []) for slug in _ALL},
-    **{f"c08-{slug}-message": ([_MESSAGE], ["Heading"]) for slug in _ALL},
-    **{f"c08-{slug}-cancel": (["Cancel", "Button"], []) for slug in _ALL},
-    **{f"c08-{slug}-copy": (["Copy link", "Button"], []) for slug in _ALL},
+    **{f"c08-{slug}-title": ([f"== {_TITLE} / Heading"], []) for slug in _ALL},
+    **{f"c08-{slug}-message": ([f"== {_MESSAGE}"], []) for slug in _ALL},
+    **{f"c08-{slug}-cancel": (["== Cancel / Button"], []) for slug in _ALL},
+    **{f"c08-{slug}-copy": (["== Copy link / Button"], []) for slug in _ALL},
     # TalkBack's Back gesture closes a route's dialog, and TalkBack's focus
     # goes back to Share trip, which it reads.
     **{f"c08-{slug}-back": (["Share trip", "Button"], ["Copy link", "Cancel"]) for slug in _ROUTES},
     # bad-overlay is closed with its Cancel button (Back would leave the
     # screen). The defect: nothing sends TalkBack back to Share trip; it
     # went to the app bar's Back.
-    "c08-bad-overlay-closed": (["Back", "Button"], ["Share trip", "Copy link"]),
+    "c08-bad-overlay-closed": (["== Back / Button"], ["Share trip", "Copy link"]),
 }
 
 TALKBACK_METHOD = (
@@ -77,5 +83,10 @@ VOICEOVER_WEB_METHOD = (
     "two examples whose defect is Escape; the phrases after it are read, with whether the "
     "dialog closed. The dialog's name is judged from the phrases said as it opened, before any "
     "move, each phrase alone and with the title's reading as a heading taken out: named by its "
-    "title in good-material and bad-focus-left-behind, and not named in bad-unnamed or bad-overlay"
+    "title in good-material and bad-focus-left-behind, and not named in bad-unnamed or "
+    "bad-overlay; and at least one of those phrases must come from inside the dialog. Over the "
+    "opening and the moves, the moves must say something, the title as a heading, the message, "
+    "Cancel and Copy link must all be read, and nothing of the screen behind (Share trip, Edit "
+    "trip) in any example: it is out of the page's tree while the dialog is open, in "
+    "bad-focus-left-behind too, whose defect is Flutter's keyboard focus, not VoiceOver's cursor"
 )
