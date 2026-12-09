@@ -16,20 +16,43 @@ final c10BottomSheet = Technique(
       'close it, its drag handle is a button that closes it, and focus goes '
       'back to the control that opened it when it closes.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(),
-    AppPlatform.ios: PlatformStatus.applies(),
+    AppPlatform.android: PlatformStatus.limitation(
+      'No bottom sheet gives itself a dialog role or a name from its title '
+      '(FL-740): showModalBottomSheet names its route "Dialog", which '
+      'TalkBack says as the pane title when it opens, and '
+      'showCupertinoModalPopup scopes no route, so TalkBack says nothing. '
+      'The good examples add Semantics(role: dialog, scopesRoute, '
+      'explicitChildNodes, namesRoute, label:) round the content, the '
+      'project\'s own fill, which made the pane title the sheet\'s title on '
+      'Android 17 (measured in the widget tests, the Android test, and '
+      'TalkBack). There is no workaround with the sheets\' own parameters.',
+    ),
+    AppPlatform.ios: PlatformStatus.limitation(
+      'No bottom sheet gives itself a dialog role or a name from its title '
+      '(FL-740): the Material sheet\'s route has no name on iOS, and the '
+      'Cupertino popup scopes no route. iOS has no dialog role, and '
+      'VoiceOver says nothing like one: it goes to the sheet\'s first '
+      'element as it opens. The good examples add the same Semantics round '
+      'the content as on Android, the project\'s own fill, which names the '
+      'route by the title (widget tests) and gives XCUITest an element '
+      'labelled by it (iOS 27.2 simulator); VoiceOver did not read that '
+      'element. There is no workaround with the sheets\' own parameters.',
+    ),
     AppPlatform.web: PlatformStatus.limitation(
-      'In Chromium, while a tooltip still counts as open after a mouse '
-      'hover, Flutter takes Escape for the tooltip before the app\'s '
-      'default Escape shortcut reaches the sheet (limitation FL-484), so '
-      'Escape, the sheet\'s standard way out, can do nothing. Measured for '
-      'C08\'s dialog, which is closed by the same shortcut: with the mouse '
-      'resting on the example screen\'s Back, the first Escape within about '
-      '100 ms of opening the dialog from the keyboard left it open in 20 of '
-      '20 runs, and with the mouse off the app bar closed it in 10 of 10. '
+      'No bottom sheet gives itself a dialog role or a name from its title '
+      '(FL-740): Chromium\'s tree has no dialog, only an element with no '
+      'role named "Dialog" or nothing, and the browser\'s focus stays on '
+      'flutter-view as the sheet opens (FL-741). The good examples add the '
+      'same Semantics round the content, the project\'s own fill, which gave '
+      'a modal dialog named by the title and moved the browser\'s focus to '
+      'the title (measured in Chromium). And while a tooltip still counts as '
+      'open after a mouse hover, Flutter takes Escape for the tooltip before '
+      'the app\'s default Escape shortcut reaches the sheet (FL-484), so '
+      'Escape, the sheet\'s standard way out, can do nothing: measured for '
+      'C08\'s dialog, which is closed by the same shortcut, 20 of 20 runs. '
       'The keyboard is not trapped: a second Escape, or Tab to a button of '
-      'the sheet and Enter, closes it. No workaround is built into the '
-      'example.',
+      'the sheet and Enter, closes it. There is no workaround with the '
+      'sheets\' own parameters.',
     ),
   },
   wcag: const [
@@ -72,6 +95,12 @@ final c10BottomSheet = Technique(
       slug: 'good-material',
       title: 'A Material bottom sheet named by its title',
       variant: ExampleVariant.material,
+      customSolution:
+          'A Semantics built by hand round the sheet\'s content, with the '
+          'dialog role, scopesRoute, explicitChildNodes, namesRoute and the '
+          'title as its label, gives it the role and the name '
+          'showModalBottomSheet does not (FL-740), and on the web moves the '
+          'browser\'s focus into it (FL-741).',
       builder: (_) => const GoodMaterial(),
     ),
     TechniqueExample.good(
@@ -79,10 +108,13 @@ final c10BottomSheet = Technique(
       title: 'A Cupertino popup named by its title',
       variant: ExampleVariant.cupertino,
       customSolution:
-          'An Actions built by hand round each CupertinoButton so that Enter '
-          'works on the web (FL-002); the popup is showCupertinoModalPopup, '
-          'given the dialog role and its title as its name as '
-          'good-material\'s sheet is (FL-740).',
+          'A Semantics built by hand round the popup\'s content, with the '
+          'dialog role, scopesRoute, explicitChildNodes, namesRoute and the '
+          'title as its label, gives it the role, the route and the name '
+          'showCupertinoModalPopup does not (FL-740), and on the web moves '
+          'the browser\'s focus into it (FL-741); and an Actions built by '
+          'hand round each CupertinoButton so that Enter works on the web '
+          '(FL-002).',
       builder: (_) => const GoodCupertino(),
     ),
     TechniqueExample.bad(

@@ -68,7 +68,7 @@ example is added without a decision.
 | [C05 Accordion](#c05-accordion) | 3 | 3 | 0 | 0 |
 | [C06 Disclosure](#c06-disclosure) | 1 | 0 | 0 | 1 |
 | [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
-| [C10 Bottom sheet](#c10-bottom-sheet) | 2 | 1 | 1 | 0 |
+| [C10 Bottom sheet](#c10-bottom-sheet) | 2 | 2 | 0 | 0 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
@@ -189,12 +189,12 @@ Flagged: none.
 
 ## C10 Bottom sheet
 
-Flagged: `good-cupertino`.
+Flagged: `good-material`, `good-cupertino`.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-material` | One `Semantics` round the sheet's content, `role: SemanticsRole.dialog` with `scopesRoute`, `explicitChildNodes`, `namesRoute` and the title as its `label`: the `Semantics` that `AlertDialog` puts round its own content, with the role added; the title made a level-2 heading with `Semantics(container: true, headingLevel: 2)` | `showModalBottomSheet` | The sheet has no dialog role and is named "Dialog" or nothing, not by its title ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, Android Compose ModalBottomSheet layouts, 4.1.2, 2.4.3 | borderline: The properties are documented and used as `AlertDialog` uses them, and the sheet keeps its own route, focus, keys and dismissal; but the dialog role is given with `Semantics(role:)`, a role no Flutter sheet has. |
-| `good-cupertino` | An `Actions` for `ButtonActivateIntent` round each `CupertinoButton`, so that Enter works on the web; the `Semantics` of `good-material` round the popup's content | `showCupertinoModalPopup` | Enter on the web ([FL-002](flutter-limitations.md#fl-002)); the popup scopes no route, has no dialog role and no name ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, APG Button, 4.1.2, 2.4.3 | custom |
+| `good-material` | One `Semantics` round the sheet's content, `role: SemanticsRole.dialog` with `scopesRoute`, `explicitChildNodes`, `namesRoute` and the title as its `label`, after the `Semantics` that `AlertDialog` puts round its own content, with the role added | `showModalBottomSheet` | The sheet has no dialog role and is named "Dialog" or nothing, not by its title ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, Android Compose ModalBottomSheet layouts, 4.1.2, 2.4.3 | custom |
+| `good-cupertino` | The `Semantics` of `good-material` round the popup's content, and an `Actions` for `ButtonActivateIntent` round each `CupertinoButton`, so that Enter works on the web | `showCupertinoModalPopup` | The popup scopes no route, has no dialog role and no name ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)); Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, APG Button, 4.1.2, 2.4.3 | custom |
 
 ## C12 Tooltip
 

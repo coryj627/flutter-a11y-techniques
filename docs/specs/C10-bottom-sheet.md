@@ -32,32 +32,56 @@ focus goes back to the control that opened it.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies | Applies | Limitation ([FL-484](../flutter-limitations.md#fl-484)) |
+| Limitation: no bottom sheet gives itself a dialog role or a name from its title; `showModalBottomSheet`'s route is named "Dialog", which TalkBack says as the pane title, and `showCupertinoModalPopup` scopes no route ([FL-740](../flutter-limitations.md#fl-740)) | Limitation: no bottom sheet gives itself a dialog role or a name from its title; the Material sheet's route has no name, and the Cupertino popup scopes no route ([FL-740](../flutter-limitations.md#fl-740)); iOS has no dialog role | Limitation: no bottom sheet is a dialog or is named by its title ([FL-740](../flutter-limitations.md#fl-740)); the browser's focus is not moved into it ([FL-741](../flutter-limitations.md#fl-741)); a tooltip still counted as open can take Escape first ([FL-484](../flutter-limitations.md#fl-484)) |
 
 The good examples use `showModalBottomSheet` with its drag handle and
-`showCupertinoModalPopup`. Neither gives the sheet a dialog role, and
-neither names it by its title: the Material sheet's route is named
-"Dialog" on Android, and nothing on iOS, and the Cupertino popup scopes
-no route at all ([FL-740](../flutter-limitations.md#fl-740)). On the web
-neither moves the browser's focus into the sheet
-([FL-741](../flutter-limitations.md#fl-741)). Both examples fill this
-with one `Semantics` round the sheet's content: `role:
-SemanticsRole.dialog`, `scopesRoute`, `explicitChildNodes`, `namesRoute`
-and the title as its `label`, the `Semantics` that `AlertDialog` puts
-round its own content, with the role added. It is listed as borderline in
-the [register](../custom-solutions.md#c10-bottom-sheet) (section 5).
+`showCupertinoModalPopup`. Through their own documented parameters the
+sheets' routes make them modal: they take the screen behind out of the
+semantics tree, put keyboard focus in the sheet and keep Tab in it, close
+on Escape, Back and a tap on the barrier, and give focus back to the
+control that opened them (R4 for the keyboard, R5, R6, R7). What they
+leave unmet, on every platform, is the sheet's role and name (R1, R2),
+and on the web the move of the browser's focus into it (R4 for a screen
+reader). Both examples fill that by hand, with one `Semantics` round the
+sheet's content: `role: SemanticsRole.dialog`, `scopesRoute`,
+`explicitChildNodes`, `namesRoute` and the title as its `label`, after
+the `Semantics` that `AlertDialog` puts round its own content, with the
+role added. So both good examples are custom solutions (section 5), and
+a hand-built fill does not make a platform apply. Each platform is a
+limitation:
 
-On the web C10 is a limitation, as C08 and I08 are, because of
-[FL-484](../flutter-limitations.md#fl-484): the sheets close on Escape
-through the same default Escape shortcut as C08's dialog, and while a
-tooltip still counts as open Flutter takes Escape for the tooltip first.
-Not measured again here; C08 measured it for its dialog (the first
-Escape after opening from the keyboard, with the mouse resting on the
-example screen's Back, left the dialog open in 20 of 20 runs). The
-keyboard is not trapped: a second Escape, or Tab to a button of the sheet
-and Enter, closes it. No workaround is built into the examples; the tests
-move the mouse off the app bar before they open a sheet from the
-keyboard, so that this does not decide them.
+- R1 and R2, on every platform: no sheet gives itself a dialog role or a
+  name from its title (FL-740). `showModalBottomSheet`'s route is named
+  with the localized "Dialog" on Android, Fuchsia, Linux and Windows, and
+  with nothing on iOS and macOS; `showCupertinoModalPopup` adds no route
+  node at all. With the fill, the route's name is the title on Android,
+  which TalkBack says as the sheet opens (measured in the widget tests,
+  the Android test, and TalkBack on Android 17); on iOS the route is
+  named by the title in the widget tests and XCUITest sees an element
+  labelled by it (iOS 27.2 simulator), but iOS has no dialog role and
+  VoiceOver reads no name as the sheet opens: it goes to the sheet's
+  first element, the drag handle or the title, with or without the fill;
+  on the web Chromium's tree has a modal `dialog` named by the title
+  (measured in Chromium, as a Mac and as Linux).
+- R4, on the web: the browser's focus, which a screen reader follows,
+  stays on `flutter-view` when a sheet opens (FL-741). With the fill it
+  went to the title (measured in Chromium). On Android and iOS TalkBack
+  and VoiceOver go into the sheet by themselves.
+- R6, on the web: while a tooltip still counts as open, Flutter takes
+  Escape for the tooltip before the app's default Escape shortcut reaches
+  the sheet ([FL-484](../flutter-limitations.md#fl-484)), as in C08 and
+  I08. Not measured again here; C08 measured it for its dialog, which is
+  closed by the same shortcut (the first Escape after opening from the
+  keyboard, with the mouse resting on the example screen's Back, left the
+  dialog open in 20 of 20 runs). The keyboard is not trapped: a second
+  Escape, or Tab to a button of the sheet and Enter, closes it. No
+  workaround is built into the examples; the tests move the mouse off the
+  app bar before they open a sheet from the keyboard, so that this does
+  not decide them.
+
+`good-cupertino` also has an `Actions` round each `CupertinoButton`, so
+that Enter presses it on the web
+([FL-002](../flutter-limitations.md#fl-002)).
 
 Also on the web, Tab leaves the sheet for the browser between rounds of
 its buttons ([FL-703](../flutter-limitations.md#fl-703), measured again
@@ -152,18 +176,19 @@ Not built:
 
 ### Custom solutions
 
-**Custom solution: not vetted by a real-world example.** `good-cupertino` is
-a custom solution. It is tested here in isolation, with screen-reader
-transcripts, but has not been built into a real app and tested in a user
-journey. Do not treat it as a vetted technique.
+**Custom solution: not vetted by a real-world example.** `good-material`
+and `good-cupertino` are custom solutions. They are tested here in
+isolation, with screen-reader transcripts, but have not been built into a
+real app and tested in a user journey. Do not treat them as vetted
+techniques.
 
 The table is this technique's part of the register of custom solutions,
 [custom-solutions.md](../custom-solutions.md).
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-material` | One `Semantics` round the sheet's content, `role: SemanticsRole.dialog` with `scopesRoute`, `explicitChildNodes`, `namesRoute` and the title as its `label`: the `Semantics` that `AlertDialog` puts round its own content, with the role added; the title made a level-2 heading with `Semantics(container: true, headingLevel: 2)` | `showModalBottomSheet` | The sheet has no dialog role and is named "Dialog" or nothing, not by its title ([FL-740](../flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](../flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, Android Compose ModalBottomSheet layouts, 4.1.2, 2.4.3 | borderline: The properties are documented and used as `AlertDialog` uses them, and the sheet keeps its own route, focus, keys and dismissal; but the dialog role is given with `Semantics(role:)`, a role no Flutter sheet has. |
-| `good-cupertino` | An `Actions` for `ButtonActivateIntent` round each `CupertinoButton`, so that Enter works on the web; the `Semantics` of `good-material` round the popup's content | `showCupertinoModalPopup` | Enter on the web ([FL-002](../flutter-limitations.md#fl-002)); the popup scopes no route, has no dialog role and no name ([FL-740](../flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](../flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, APG Button, 4.1.2, 2.4.3 | custom |
+| `good-material` | One `Semantics` round the sheet's content, `role: SemanticsRole.dialog` with `scopesRoute`, `explicitChildNodes`, `namesRoute` and the title as its `label`, after the `Semantics` that `AlertDialog` puts round its own content, with the role added | `showModalBottomSheet` | The sheet has no dialog role and is named "Dialog" or nothing, not by its title ([FL-740](../flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](../flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, Android Compose ModalBottomSheet layouts, 4.1.2, 2.4.3 | custom |
+| `good-cupertino` | The `Semantics` of `good-material` round the popup's content, and an `Actions` for `ButtonActivateIntent` round each `CupertinoButton`, so that Enter works on the web | `showCupertinoModalPopup` | The popup scopes no route, has no dialog role and no name ([FL-740](../flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](../flutter-limitations.md#fl-741)); Enter on the web ([FL-002](../flutter-limitations.md#fl-002)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, APG Button, 4.1.2, 2.4.3 | custom |
 
 ## 6. Assertions by layer
 
@@ -175,6 +200,19 @@ open): the line "Pressed: ..." says which button Space pressed. Each check
 that a key does nothing sends it alone, reads the sheet and the stop again
 a second later, and closes the sheet in the same test. The sheet is
 identified by its two buttons, the example's screen by its count.
+
+Every platform is a limitation (section 2), and the layers assert both
+sides of it: the gap, in `bad-unnamed` (the sheet as `showModalBottomSheet`
+gives it) and in the widget tests' "SDK on its own" cases, each written to
+fail if Flutter starts naming the sheet by its title or giving it a dialog
+role; and what the project's fill does in the good examples, which is
+what the custom solutions are tested for, not something the SDK gives.
+The fill is verified on these layers only: the role and the name in the
+widget tests (as Android and as iOS), the web tree and the Android tree;
+the pane title spoken by TalkBack; the element labelled by the title on
+iOS by XCUITest (VoiceOver on iOS reads no name for any sheet); the
+browser's focus on the title in Chromium. The web VoiceOver layer, which
+would hear the named dialog, is not recorded yet.
 
 | Layer | What is asserted |
 | --- | --- |
@@ -295,9 +333,8 @@ sheet; touch users drag the handle down.
 ## 8. What is handed on
 
 - **The owner**: whether to adopt the local `Shortcuts` FL-484 measured in
-  I08, which would make the web status applies; C10's web status follows
-  C08's and I08's until then (section 2). Whether `good-material`'s
-  `Semantics(role:)` is custom: listed as borderline in the register.
+  I08. It would not change C10's web status, which FL-740 and FL-741
+  keep a limitation (section 2).
 - **C09 Alert and confirmation dialog**: `CupertinoActionSheet`, which
   this spec leaves to it (section 5).
 - **I08 Dismiss and escape**: `showCupertinoSheet`, which Escape does not
