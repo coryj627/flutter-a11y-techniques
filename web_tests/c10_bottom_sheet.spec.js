@@ -512,6 +512,10 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
     ['good-material', 'Change order before a hint', opened, [handle, ...moves, `Change order button. To click this button, press Control-Option-Space.`], 'wrong'],
     ['good-material', 'a hint\'s button lent to a label', opened, [handle, H, 'By distance. To click this button, press Control-Option-Space.', 'By length button'], 'wrong'],
     ['good-material', 'a macOS notification is left out', opened, [handle, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N."], 'right'],
+    // The title's heading is its own, at level 2 (Codex, round 2).
+    ['good-cupertino', 'another element\'s heading beside the title', [`${TITLE} dialog with 4 items heading level 2 By distance`], moves, 'wrong'],
+    ['bad-unnamed', 'the title at the wrong level', [], [handle, `heading level 3 ${TITLE}`, ...moves], 'wrong'],
+    ['bad-unnamed', 'the title read as a heading after it', [], [handle, `${TITLE}, heading level 2`, ...moves], 'right'],
     ['bad-persistent', 'the screen behind, then the sheet', ['Change order button'], ['Filter button', 'Closed: 0', 'Pressed: none', handle, H, ...moves], 'right'],
     ['bad-persistent', 'the sheet alone, as if it were modal', [], [handle, H, ...moves], 'wrong'],
     ['bad-persistent', 'the screen behind and part of the sheet', ['Change order button'], ['Filter button', handle, H], 'wrong'],

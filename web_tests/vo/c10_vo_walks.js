@@ -163,7 +163,9 @@ const button = (name) => (raw) => {
  */
 export function partsFor(slug) {
   return {
-    title: (raw) => { const p = speech(raw); return p.includes(TITLE) && /\bheading\b/i.test(p); },
+    // The title's own heading announcement, in either order (HEADING), not
+    // the title beside another element's heading (Codex, review round 2).
+    title: (raw) => new RegExp(HEADING.source, 'i').test(speech(raw)),
     distance: button('By distance'),
     length: button('By length'),
     ...(HANDLED.includes(slug) ? { handle: button('Dismiss') } : {}),
