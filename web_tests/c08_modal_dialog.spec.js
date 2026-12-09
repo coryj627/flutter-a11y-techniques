@@ -10,7 +10,8 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  NAMED, PARTS, SCREEN, announcesDialog, dialogForm, fromDialog, judgeOpening, judgeWalk, namesDialog, newPhrases,
+  GROUP, NAMED, PARTS, SCREEN, announcesDialog, dialogForm, fromDialog, isHint, judgeOpening, judgeWalk, namesDialog,
+  newPhrases,
   partsOnly, readsBehind, records, withoutHeading,
 } from './vo/c08_vo_walks.js';
 
@@ -438,6 +439,65 @@ test.describe('the VoiceOver judge of the walk through the dialog', () => {
   ];
   for (const [what, o, m, verdict] of cases) {
     test(`${what} is ${verdict}`, () => {
+      expect(judgeWalk(o, m).verdict).toBe(verdict);
+    });
+  }
+});
+
+// The phrases of the second recording (Chromium, 2026-12-09), with
+// VoiceOver's own hints after the speech: a hint is not a name, and does
+// not count as coming from inside the dialog; bad-overlay's group is passed
+// over whole by VO-Right until the walk interacts with it.
+test.describe('the VoiceOver judges on the second recording', () => {
+  const H = `heading level 2 ${TITLE}`;
+  const named = `${TITLE} dialog with 4 items ${H}`;
+  const unnamed = `${TITLE} and 3 more items dialog ${H}`;
+  const hint = {
+    dialog: 'You are currently on a heading level 2, inside of a dialog. To exit this group, press Control-Option-Shift-Up Arrow.',
+    web: 'You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.',
+    group: 'You are currently on a group, inside of web content. To interact with items in this group, press Control-Option-Shift-Down Arrow. To exit this web area, press Control-Option-Shift-Up Arrow.',
+  };
+  const group = `${TITLE} Cancel Copy link`;
+  const moves = [MESSAGE, 'Cancel button', 'Copy link button'];
+
+  test('a hint is told apart from speech', () => {
+    for (const h of Object.values(hint)) {
+      expect(isHint(h), h).toBe(true);
+      expect(dialogForm(h), h).toBeNull();
+      expect(fromDialog(h), h).toBe(false);
+      expect(readsBehind(h), h).toBe(false);
+    }
+    expect(isHint('To click this button, press Control-Option-Space.')).toBe(true);
+    for (const p of [named, unnamed, group, MESSAGE, 'Cancel button']) expect(isHint(p), p).toBe(false);
+    expect(GROUP).toEqual(['bad-overlay']);
+  });
+
+  const openings = [
+    ['good-material', [named, hint.dialog], 'right'],
+    ['bad-focus-left-behind', [named, hint.dialog], 'right'],
+    ['bad-unnamed', [unnamed, hint.web], 'right'],
+    ['bad-overlay', [group, hint.group], 'right'],
+    ['good-material', [hint.dialog], 'wrong'], // a hint alone is no name
+    ['good-material', [unnamed, hint.dialog], 'wrong'],
+    ['bad-unnamed', [hint.dialog], 'wrong'],
+    ['bad-unnamed', [named, hint.web], 'wrong'],
+    ['bad-overlay', [hint.group], 'wrong'],
+    ['bad-overlay', [unnamed, hint.group], 'wrong'],
+  ];
+  for (const [slug, phrases, verdict] of openings) {
+    test(`opening, ${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {
+      expect(judgeOpening(slug, phrases).verdict).toBe(verdict);
+    });
+  }
+
+  const walks = [
+    ['a route, its moves', [named, hint.dialog], moves, 'right'],
+    ['bad-overlay, VO-Right over the group without interacting', [group, hint.group], [`${TITLE} and 3 more items group`], 'wrong'],
+    ['bad-overlay, after interacting with the group', [group, hint.group], [H, ...moves], 'right'],
+    ['hints only', [named, hint.dialog], [hint.dialog, hint.web], 'wrong'],
+  ];
+  for (const [what, o, m, verdict] of walks) {
+    test(`walk, ${what}: ${verdict}`, () => {
       expect(judgeWalk(o, m).verdict).toBe(verdict);
     });
   }

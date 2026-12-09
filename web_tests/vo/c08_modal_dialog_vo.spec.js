@@ -11,7 +11,7 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
-import { judgeOpening, judgeWalk, newPhrases, records } from './c08_vo_walks.js';
+import { GROUP, judgeOpening, judgeWalk, newPhrases, records } from './c08_vo_walks.js';
 
 const ALL = ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay'];
 // The examples whose dialog Escape closes when it is pressed as soon as the
@@ -86,8 +86,14 @@ for (const slug of ALL) {
     // focus in the dialog. In the others, after the moves.
     const escape = () => heardAfter(page, () => voiceOver.press('Escape'), 3000);
     let escaped = ESCAPE_CLOSES.includes(slug) ? null : await escape();
-    // VoiceOver's own moves from where it went: six, recorded.
+    // VoiceOver's own moves from where it went: six, recorded. bad-overlay
+    // has no dialog role, and VoiceOver offers its contents as a group, which
+    // VO-Right passes over whole ("Share Ridge loop and 3 more items group",
+    // first recording); its hint says to interact with the group to reach
+    // the items, so the walk does that first (VO-Shift-Down), as a VoiceOver
+    // user told so would, and what it says is part of the moves.
     const moves = [];
+    if (GROUP.includes(slug)) moves.push(...(await heardAfter(page, () => voiceOver.interact(), 1500)));
     for (let i = 0; i < 6; i++) {
       moves.push(...(await heardAfter(page, () => voiceOver.next(), 1500)));
     }
