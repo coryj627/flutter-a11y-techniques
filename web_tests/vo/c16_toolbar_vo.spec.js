@@ -14,7 +14,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
 import {
-  KEYBOARD, abortedRecord, backRecord, buttonsIn, judgeBack, judgeStart, judgeWalk, movesRecord, newPhrases,
+  KEYBOARD, abortedRecord, backRecord, buttonsIn, judgeBack, judgeMove, judgeStart, judgeWalk, movesRecord, newPhrases,
   startRecord,
 } from './c16_vo_walks.js';
 
@@ -78,13 +78,23 @@ for (const slug of all) {
     const onStart = judgeStart(slug, start);
     print(startRecord(browserName, slug, start, onStart));
     await waitUntilQuiet(page, 2000, 10000);
+    // Each move is judged as soon as it is captured: a wrong one is printed
+    // at once, as a moves row judged wrong, before the next capture can
+    // fail; the full moves row below replaces it in the transcript's table,
+    // and the tool counts a wrong from either (Codex, round 4 of C16).
     const moves = [];
+    const capture = async (step) => {
+      const move = await heardAfter(page, step, 1500);
+      const judged = judgeMove(slug, moves.length, move, moves);
+      moves.push(move);
+      if (judged.verdict === 'wrong' && !judged.notification) print(movesRecord(browserName, slug, moves, judged));
+      return move;
+    };
     if (keyboard) {
-      for (let i = 0; i < 3; i++) moves.push(await heardAfter(page, () => voiceOver.next(), 1500));
+      for (let i = 0; i < 3; i++) await capture(() => voiceOver.next());
     } else {
       for (let i = 0; i < 8; i++) {
-        const move = await heardAfter(page, () => voiceOver.previous(), 1500);
-        moves.push(move);
+        const move = await capture(() => voiceOver.previous());
         if (move.some((p) => buttonsIn(p).includes('Copy'))) break;
       }
     }
