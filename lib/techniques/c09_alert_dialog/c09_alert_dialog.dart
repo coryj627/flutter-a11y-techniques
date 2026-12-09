@@ -20,9 +20,10 @@ final c09AlertDialog = Technique(
     AppPlatform.web: PlatformStatus.limitation(
       'Three gaps on the web. AlertDialog\'s semanticLabel, the title, '
       'names a node inside the alert, not the alert: the alert dialog '
-      'element has no name, and VoiceOver on macOS announced the inner node '
-      'as a group named by the title, not as an alert dialog (limitation '
-      'FL-721). An alert dialog cannot be both named and described: the '
+      'element has no accessible name. VoiceOver on macOS names the alert '
+      'from its content and then reads the inner node again, as a group '
+      'named by the title; a screen reader that goes by the accessible name '
+      'alone gets none (limitation FL-721). An alert dialog cannot be both named and described: the '
       'engine gives the alert dialog element its description only when the '
       'alert does not name itself, so the message, which an alert dialog '
       'should have as its description, is not one (limitation FL-720); it '

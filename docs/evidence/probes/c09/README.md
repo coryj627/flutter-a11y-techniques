@@ -49,6 +49,7 @@ and "aN Delete", which close it with `cancel` and `delete`.
 | `android-tree.txt` | The Android 17 emulator (`ProbeC09Test.kt.txt`, `android_probe.py.txt`): the app's window with the alert open, every node with its class, description, pane title, heading, focus and actions; then the keys: six Tabs, Escape, Back where Escape did not close it, and the same opened from the keyboard |
 | `android-talkback.md`, `android-talkback-markers.txt` | The same emulator with TalkBack: what TalkBack said when the alert opened from a double tap (the click action), on its title, and after Back, by marker; where TalkBack's focus was after each |
 | `web_tree.txt` | Added after the first web VoiceOver recording (2026-12-09), for FL-721: Chromium's whole tree and Playwright's aria snapshot for the app's alerts, as a Mac and as Linux (`probe_web_tree.spec.js.txt`, `p09d.config.js.txt`): `good-material` as first recorded (`Semantics(namesRoute:, label:)` round `AlertDialog(semanticLabel:)`); every example as now built, `good-material` and `bad-focus-on-delete` with `semanticLabel` alone; and FL-721's workaround, a named `Dialog(semanticsRole:)`, as `good-material` was built for a while (commit d8ddd60) |
+| `web_name.txt` | Added after the second web VoiceOver recording (2026-12-09), for FL-721: Chromium's computed name for the app's alert element and the name sources it reports through CDP, with its children, for `good-material`, `bad-focus-on-delete` and `bad-unnamed` as a Mac (`probe_web_name.spec.js.txt`): the alert's name is empty, with no `aria-labelledby`, `aria-label` or `title`, and its only child in the first two is the generic named by `aria-label` |
 | `ios.txt` | The iOS 27.2 simulator, iPhone 17 (`ProbeC09UITests.swift.txt`, `ios_probe.sh.txt`): `testTree`, the elements with the alert open and whether "Behind" is there; `testKeys`, six Tabs, Command+period, and the same opened from the keyboard; `testVoiceOver`, what VoiceOver says when the alert opens from a double tap, then moves forward and back |
 
 ## What it showed
@@ -81,9 +82,11 @@ FL-440, FL-480, FL-484, FL-700 and FL-703, in the
 - On the web every `AlertDialog` named by its title, round it or with
   `semanticLabel` alone, kept its own route-naming node inside the alert
   as a named element with no role (`generic "a3 Title"`; `a2` to `a5`,
-  `a7`, `a12`, `a13`), which VoiceOver on macOS announced as a group in
-  place of the alert in the first C09 recording; with `semanticLabel`
-  alone the alert had no name. The named
+  `a7`, `a12`, `a13`). With `semanticLabel` alone, as C09 builds it, the
+  alert had no accessible name (`web_name.txt`); VoiceOver on macOS, in
+  the second C09 recording, named it from its content, "Delete 3 photos?
+  alert dialog", and then read the inner node as a group as well. In the
+  first, with the outer name too, it announced only the group. The named
   `Dialog(semanticsRole: SemanticsRole.alertDialog)` (`a14`) had no such
   node: FL-721's workaround, not built (`web_tree.txt`; FL-721).
 - `barrierDismissible: false` (`a12`) and `showCupertinoDialog` (`a9`):

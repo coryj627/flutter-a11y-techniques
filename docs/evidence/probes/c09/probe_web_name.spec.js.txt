@@ -1,0 +1,34 @@
+// Throwaway, kept for FL-721: Chromium's computed name for the alert
+// element and its children, with the name sources CDP reports, for
+// good-material, bad-focus-on-delete and bad-unnamed, as a Mac. Copied into
+// web_tests as c09_probe3.spec.js and run with p09d.config.js.txt, its
+// testMatch changed to c09_probe3, against `flutter build web` at d99788d;
+// its output is web_name.txt.
+import { test, expect } from '@playwright/test';
+
+for (const slug of ['good-material', 'bad-focus-on-delete', 'bad-unnamed']) {
+  test(`name ${slug}`, async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }));
+    await page.goto(`/#/t/C09/${slug}`, { waitUntil: 'load' });
+    const open = page.locator(`[flt-semantics-identifier="c09-${slug}-open"]`);
+    await expect(open).toBeVisible();
+    await open.click();
+    await page.waitForTimeout(1500);
+    const client = await page.context().newCDPSession(page);
+    const { nodes } = await client.send('Accessibility.getFullAXTree');
+    const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+    const alert = nodes.find((n) => n.role?.value === 'alertdialog');
+    const sources = (n) => (n.name?.sources ?? [])
+      .map((s) => `${s.type}${s.attribute ? `:${s.attribute}` : ''}=${JSON.stringify(s.value?.value ?? s.attributeValue?.value ?? null)}${s.superseded ? ' (superseded)' : ''}`)
+      .join(', ');
+    const kids = (n) => (n.childIds ?? []).map((id) => byId.get(id)).filter((c) => c && !c.ignored);
+    const lines = [`P09NAME ${slug}`, `alertdialog name=${JSON.stringify(alert.name?.value ?? '')} sources: ${sources(alert)}`];
+    for (const c of kids(alert)) {
+      lines.push(`  child ${c.role?.value} name=${JSON.stringify(c.name?.value ?? '')} sources: ${sources(c)}`);
+      for (const g of kids(c)) lines.push(`    child ${g.role?.value} name=${JSON.stringify(g.name?.value ?? '')}`);
+    }
+    lines.push(`alert's unignored children: ${kids(alert).length}`);
+    await client.detach();
+    console.log(lines.join('\n'));
+  });
+}

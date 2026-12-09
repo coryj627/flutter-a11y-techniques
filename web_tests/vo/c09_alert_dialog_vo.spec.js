@@ -106,8 +106,8 @@ for (const slug of ALL) {
     const stillShown = await shown(page, slug);
     // Judged in c09_vo_walks.js, each phrase alone. The opening: something
     // from inside the alert and nothing of the screen behind; in
-    // good-material and bad-focus-on-delete the measured group and no
-    // dialog (FL-721); the role (an alert dialog, a dialog in
+    // good-material and bad-focus-on-delete the measured opening, the
+    // alert named from its content and then its inner group (FL-721); the role (an alert dialog, a dialog in
     // bad-dialog-role); the name (the title in bad-dialog-role, none in
     // bad-unnamed, not the title in bad-cupertino); and the focused button
     // (Cancel, Delete in bad-focus-on-delete, none in bad-cupertino). The
