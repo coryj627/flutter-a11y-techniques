@@ -61,12 +61,12 @@ export const isHint = (phrase) => speech(phrase) === '';
 // taken out of a phrase and any speech around it is still judged (as C11's
 // judge; Codex, review round 1 of C10).
 const HINT_SENTENCES = [
-  // Where the cursor is, in its exact shape: the role VoiceOver names (one
-  // word, or a heading's level), and where it is ("inside of web content"),
+  // Where the cursor is, in its exact shape: the role VoiceOver names (its
+  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|text field|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
@@ -82,6 +82,22 @@ const HINT_SENTENCES = [
  * notification's hint into another's (Codex, review rounds 4 to 6 of C09).
  */
 export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu)[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
+  ) ?? null;
+}
+const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
 
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but judged, with the
@@ -251,6 +267,7 @@ export const readsBehind = (raw) => { const p = speech(raw); return p !== '' && 
  *   dialog; the screen behind is still there, and may be read.
  */
 export function judgeOpening(slug, raw) {
+  { const mixed = mixedNotification(raw); if (mixed) return mixedVerdict(mixed); }
   const opened = heardOf(raw);
   const announcing = opened.filter(announcesDialog);
   if (slug === PERSISTENT) {
@@ -300,6 +317,7 @@ export function judgeOpening(slug, raw) {
  *   written so that it fails if the sheet becomes modal.
  */
 export function judgeWalk(slug, rawOpened, rawMoves) {
+  { const mixed = mixedNotification(rawOpened, rawMoves); if (mixed) return mixedVerdict(mixed); }
   const opened = heardOf(rawOpened);
   const moves = heardOf(rawMoves);
   if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the sheet said nothing' };

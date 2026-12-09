@@ -451,6 +451,11 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
     });
   }
 
+  test('a multi-word cursor role lends no role', () => {
+    const parts = partsFor('good-material');
+    expect(parts.distance('By distance. You are currently on a radio button, inside of web content.')).toBe(false);
+    expect(parts.handle('Dismiss. You are currently on a toggle button')).toBe(false);
+  });
   test('page speech between two notifications is judged', () => {
     const n = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
     expect(judgeOpening('good-material', [named, `${n} Change order button. ${n}`]).verdict).toBe('wrong');
