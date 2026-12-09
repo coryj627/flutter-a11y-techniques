@@ -379,6 +379,12 @@ test.describe('the VoiceOver judge of the moves through the popover', () => {
     ['good-material', [C], [[T, 'collapsed'], [H]], 'wrong'],
     ['good-material', [C], [[T], [H, 'Difficulty, collapsed, button']], 'wrong'],
     ['bad-no-state', [C], [[T], [H, 'expanded']], 'wrong'],
+    // A move back to Difficulty, alone or merged with a part, in its open
+    // state or with none (Codex, round 3).
+    ['good-material', [C], [[T, 'Difficulty, expanded, button'], [H, 'Difficulty, expanded, button']], 'wrong'],
+    ['good-material', [C], [[`${T} Difficulty, expanded, button`], [`${H}, Difficulty, expanded, button`]], 'wrong'],
+    ['bad-no-state', [C], [[T], [H, 'Difficulty, button']], 'wrong'],
+    ['bad-tab-skips', ['expanded'], [[H, 'Difficulty, expanded, button'], [T]], 'wrong'],
   ];
   for (const [slug, opened, moves, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(moves)}: ${verdict}`, () => {
