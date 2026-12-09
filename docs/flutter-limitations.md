@@ -245,6 +245,10 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
+| [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
+| [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
+| [FL-702](#fl-702) | On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog | Web | Observed |
+| [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
 | [FL-775](#fl-775) | No widget says that its button opens a menu: no `aria-haspopup` on the web, no `canOpenPopup` on Android, nothing on iOS | All | Confirmed |
 | [FL-776](#fl-776) | `MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons | All | Confirmed |
 | [FL-777](#fl-777) | `PopupMenuButton`'s button leaves the tree while its menu is open, so its expanded state is never true | Android, Web | Confirmed |
@@ -6959,6 +6963,20 @@ yet), **Fixed in x.y** (verified on that version).
   `barrierDismissible: true` (fixture `e4`) Escape closed it in the widget
   test and on the web, so the dialog can be left, though still not
   answered.
+- Added in C08 (2026-12-09): measured on the iOS 27.2 simulator in the
+  C08 probe (`docs/evidence/probes/c08/`, `ios.txt`, fixtures `d11`,
+  `d12`, `d15`): with `showCupertinoDialog`'s defaults (`d11`), and with
+  `showAdaptiveDialog` and `AlertDialog.adaptive` on iOS, which show a
+  `CupertinoAlertDialog` (`d15`), six Tabs left keyboard focus on the
+  dialog's route and Command+period, which arrives as Escape, did not
+  close it. So the trap on iOS is now measured on the simulator, not only
+  read in the source: no key reached an action and no key closed the
+  dialog. With `barrierDismissible: true` (`d12`) Command+period closed
+  it. In Chromium the same three behaved the same, Tab going back and
+  forth between the page's body and `flutter-view` (`web.txt`). The
+  dialog's node has the `alertDialog` role and is named "Alert" on every
+  platform, never by its title ([FL-700](#fl-700)). Alert dialogs are
+  C09's.
 - Effect: a keyboard or switch user who opens a Cupertino alert can
   neither answer it nor, unless the dialog can be dismissed some other
   way, get out of it.
@@ -7343,6 +7361,14 @@ yet), **Fixed in x.y** (verified on that version).
     spec, section 7), so I08's iOS Escape checks run on iOS 27 only.
     Whether this is XCUITest's or iOS's was not found. Whether a hardware
     keyboard's Escape key reaches the app was not tried.
+- Added in C08 (2026-12-09): an `AlertDialog` shown with
+  `barrierDismissible: false` (`docs/evidence/probes/c08/`, fixture
+  `d16`): Escape did nothing in the widget test as Android and as iOS, in
+  Chromium, and on the iOS 27.2 simulator (Command+period), and Tab went
+  round its two buttons on all three, which close it; so the dialog can be
+  left, by its buttons, though not by Escape. Every C08 example's dialog
+  can be dismissed, and its tests assert Escape closing it where keyboard
+  focus is in it.
 - Effect: a sheet or dialog made not dismissible, so that a stray tap
   does not close it, is closed by Back and by a screen reader's gesture
   but not by Escape. If it has no button that closes it, a keyboard user
@@ -7653,6 +7679,20 @@ yet), **Fixed in x.y** (verified on that version).
   I08's web tests move the mouse off the app bar and wait until no
   tooltip is shown before they open a good example in the positive
   controls, so that this does not decide them.
+- C08 (2026-12-09): measured with a dialog, in a probe only
+  (`docs/evidence/probes/c08/web_hover.txt`,
+  `probe_web_hover.spec.js.txt`; release build, unthrottled, Flutter
+  seeing Linux, 10 runs each). In `good-material` (`showDialog` with a
+  `Dialog`), with the mouse resting on the example screen's Back for a
+  second, then Tab to Share trip, Enter, and Escape as soon as the dialog
+  was on the page (75 to 97 ms after Enter), the first Escape left the
+  dialog open in 20 of 20 runs. The keyboard was not trapped: a second
+  Escape, about two seconds after the first, closed it in 10 of 10, and
+  Tab to Cancel and Enter closed it in 10 of 10. The control, the mouse at
+  the bottom of the page instead, closed it on the first Escape in 10 of
+  10 (98 to 135 ms). C08's web status is a limitation for it, as I08's
+  is; its web tests move the mouse off the app bar before they open a
+  dialog, so that this does not decide them.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
 - Upstream issue: not searched yet (D25).
@@ -8869,6 +8909,153 @@ yet), **Fixed in x.y** (verified on that version).
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
+
+## FL-700
+
+**On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none.**
+
+- Status: Confirmed for `Dialog`, Flutter 3.47.5: the C08 widget test
+  "FL-700: AlertDialog names its route on a node inside the dialog's, and
+  Dialog names none", and the C08 web tests of
+  `bad-unnamed` (Chromium's tree has a `dialog` with an empty name and no
+  description) and of `good-material` (named only once
+  `Semantics(namesRoute: true, label:)` is on the dialog's own node).
+  Observed for `AlertDialog` and `SimpleDialog`, in the C08 probe
+  (`docs/evidence/probes/c08/`, `web.txt`, fixtures `d1`, `d2`, `d5`,
+  `d6`, `d16`, `d18`, `d19`, `d22`), in Chromium with `navigator.platform`
+  as a Mac and as Linux. Engine source read:
+  `lib/_engine/engine/semantics/route.dart` in the web SDK, where a node
+  with the dialog or alert dialog role sets `aria-label` from its own
+  label only when it names a route itself; a node inside it that names
+  the route without scoping one is pointed to with `aria-describedby`,
+  not `aria-labelledby`; and a node inside it that both scopes and names
+  a route, as `AlertDialog`'s and `SimpleDialog`'s does, is a route of
+  its own, an element with no role, which takes the label. Found in C08.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens:
+  - `Dialog` gives its node the dialog role (`semanticsRole`) and nothing
+    names it: the element is `role="dialog"` with `aria-modal="true"` and
+    no name, whatever its content (`d3`, `d4`, `d14`, `d17`).
+  - `AlertDialog` and `SimpleDialog` put their name on a node of their own
+    inside the dialog's, which names the route: "Alert" or "Dialog" on
+    Android, Fuchsia, Linux and Windows, `semanticLabel` when it is given,
+    nothing on iOS and macOS (the widget test as each). On the web that
+    node is not the dialog's: Chromium had `alertdialog ""` or
+    `dialog ""` for every one, with the title, where there was one, as
+    the description (`d1`, `d2`, `d6`, `d16`, `d18`), and no description
+    when `semanticLabel` was given (`d5`, `d19`, `d22`).
+  - `CupertinoAlertDialog` is named "Alert" on every platform (`d11`,
+    `d12`, `d15`): a name, but not its title.
+  - On Android and iOS the route's name is what the screen reader gets
+    (Android's pane title; see C08's spec, section 7, for what TalkBack
+    and VoiceOver said).
+- Effect: a screen reader on the web says "dialog" when one opens and not
+  which; the user has to read on to find out.
+- Workaround, in the SDK: `Semantics(namesRoute: true, label: title)`
+  straight round the `Dialog`, in the same `Semantics` as anything else
+  given to the dialog (a second `Semantics` between them splits the name
+  from the role; C08's spec, section 7). C08 `good-material` does; Chromium
+  then has `dialog "Share Ridge loop"`, and so did `AlertDialog` and
+  `SimpleDialog` wrapped the same way (`d21`, `d23`, `d24`). Its cost on
+  iOS: a node with a label is an element there, so the dialog's node is
+  one, and VoiceOver reads the title twice, as the dialog's element when
+  the dialog opens ("Share Ridge loop") and as the heading one move later
+  ("Share Ridge loop, Heading"); the same in the probe (`d20`, `d21`,
+  `d23`, `d24`, `ios.txt`). Giving the title `namesRoute` instead names
+  the route on Android and iOS, and VoiceOver reads the title once, but
+  on the web the title becomes the dialog's description, not its name
+  (`d25`).
+- How to read this entry: `Dialog` has no parameter for a name, and
+  `semanticLabel` is documented as the label "used by accessibility
+  frameworks to announce screen transitions", which it is on Android; it
+  is the web that does not use it for the dialog's name.
+- Upstream issue: not searched yet (D25).
+
+## FL-701
+
+**A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost.**
+
+- Status: Confirmed for the merge, Flutter 3.47.5: the C08 widget test
+  "FL-701: a Dialog's plain text is merged into its node". Observed for
+  the rest, in the C08 probe (`docs/evidence/probes/c08/`, fixtures `d3`,
+  `d7`, `d8`): in the widget test as Android and as iOS
+  (`flutter_test.txt`), in Chromium (`web.txt`), where the text was in no
+  element, and on the iOS simulator (`ios.txt`), where it was one
+  element. Framework source
+  read: `Dialog` gives its `Semantics(role: dialog)` no `container`, and
+  plain `Text` adds its label to the nearest node that keeps its own.
+  Found in C08.
+- WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
+- What happens: in a `Dialog` whose title and message are plain `Text`,
+  the dialog's own node gets the label "Title Message" and no node holds
+  either (`d3`). On iOS that is one element, read as one. On the web the
+  dialog element takes no label from its own node unless it names a route
+  (FL-700), so the title and message are in no element and Chromium's
+  tree has neither (`d3`). With `namesRoute` on the title alone, the
+  whole text becomes the dialog's name, `dialog "Title Message"` (`d7`);
+  with a name given round the dialog, the name and the text are one
+  label, and the text is again in no element of its own (`d8`).
+  `AlertDialog` and `SimpleDialog` keep their title and content in nodes
+  of their own.
+- Effect: on the web the dialog's text cannot be read at all, by a screen
+  reader or by moving through the page; elsewhere it cannot be read piece
+  by piece, and the title is no heading.
+- Workaround, in the SDK: `Semantics(container: true)` round each piece of
+  text, and `headingLevel` on the title's, as C08 `good-material` does.
+- Upstream issue: not searched yet (D25).
+
+## FL-702
+
+**On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog.**
+
+- Status: Observed, Flutter 3.47.5, in Chromium, in the C08 build
+  (`docs/evidence/probes/c08/web_default_focus.txt`, with the spec that
+  measured it): the same dialog with its title and message both in a
+  `SingleChildScrollView` left DOM focus on `flutter-view` after Enter on
+  the button that opened it; with the title outside the scroll view, as
+  `AlertDialog` lays it out, DOM focus went to the title. Engine source
+  read: `lib/_engine/engine/semantics/route.dart`, where a route that no
+  node asks focus for gives it to the first node in traversal order that
+  can take it as a route's default (a heading, or text); a scroll view's
+  node does not, and the nodes inside it are not looked at. Found in C08.
+- WCAG: 2.4.3 Focus Order.
+- What happens: the dialog opens, Flutter's keyboard focus is in it, and
+  Tab reaches its buttons; but the browser's focus, which a screen reader
+  follows, is not in the dialog until then.
+- Effect: a screen reader on the web does not move into the dialog when
+  it opens: it says what it says for the page, and the user has to find
+  the dialog.
+- Workaround, in the SDK: keep the title outside the scroll view and
+  scroll only the content, as `AlertDialog` does; C08 `good-material`
+  does.
+- Upstream issue: not searched yet (D25).
+
+## FL-703
+
+**`showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser.**
+
+- Status: Observed, Flutter 3.47.5, in the C08 probe
+  (`docs/evidence/probes/c08/`, `web.txt`, fixture `d9`), in Chromium with
+  `navigator.platform` as a Mac and as Linux: Tab went Cancel, OK, the
+  page's body, `flutter-view`, Cancel, OK. `RawDialogRoute` with
+  `traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop` (`d10`), the
+  route `showGeneralDialog` builds, kept Tab in its two buttons. Framework
+  source read: `showGeneralDialog` builds a `RawDialogRoute` and passes no
+  `traversalEdgeBehavior`, so the route takes the `Navigator`'s, which on
+  the web is `parentScope`; `showDialog` passes `closedLoop`. Found in C08,
+  as I03 measured for the other routes that are not `showDialog`.
+- WCAG: 2.4.3 Focus Order.
+- What happens: past the last control of a dialog shown with
+  `showGeneralDialog`, Tab goes to the browser's own controls and back
+  into the dialog. On Android and iOS it went round the dialog's controls
+  (the widget test as each, and the iOS simulator, `ios.txt`).
+- Effect: on the web a keyboard user leaves a modal dialog for the
+  browser, which a modal dialog should not let happen (APG: Dialog
+  (Modal)).
+- Workaround, in the SDK: show it with `Navigator.push` and a
+  `RawDialogRoute` that sets `traversalEdgeBehavior`, or with
+  `showDialog`, which does.
+- Upstream issue: not searched yet (D25).
 
 ## FL-775
 

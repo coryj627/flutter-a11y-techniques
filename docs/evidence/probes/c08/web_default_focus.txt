@@ -1,0 +1,50 @@
+C08 probe: where DOM focus is over three seconds after each example's dialog
+opens on the web (web_default_focus.spec.js.txt), in the release build of the
+app, Playwright's Chromium on macOS, Flutter 3.47.5. Each line lists the
+distinct elements that had DOM focus, in order: tag, the test identifier of
+the nearest element with one, and the start of its text. "click": the dialog
+opened with a click on Share trip; "keys": Tab to Share trip and Enter.
+
+1. First version of the examples: the dialog's whole content (title, message
+   and buttons) in a SingleChildScrollView.
+
+TMP good-material click: FLT-SEMANTICS#c08-good-material-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP good-material keys: FLT-SEMANTICS#c08-good-material-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-unnamed click: FLT-SEMANTICS#c08-bad-unnamed-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-unnamed keys: FLT-SEMANTICS#c08-bad-unnamed-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-focus-left-behind click: FLT-SEMANTICS#c08-bad-focus-left-behind-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-focus-left-behind keys: FLT-SEMANTICS#c08-bad-focus-left-behind-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-overlay click: FLT-SEMANTICS#c08-bad-overlay-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-overlay keys: FLUTTER-VIEW#:Share Ridge loopAnyo
+
+2. The same, with the scroll view replaced by a Padding (no scroll view at
+   all; at 200% text on a 320 by 640 phone this overflowed by 352 pixels in
+   the widget test, so it was not kept).
+
+TMP good-material click: FLT-SEMANTICS#c08-good-material-open:Share trip | H2#c08-good-material-title:Share Ridge loop
+TMP good-material keys: FLT-SEMANTICS#c08-good-material-open:Share trip | H2#c08-good-material-title:Share Ridge loop
+TMP bad-unnamed click: FLT-SEMANTICS#c08-bad-unnamed-open:Share trip | H2#c08-bad-unnamed-title:Share Ridge loop
+TMP bad-unnamed keys: FLT-SEMANTICS#c08-bad-unnamed-open:Share trip | H2#c08-bad-unnamed-title:Share Ridge loop
+TMP bad-focus-left-behind click: FLT-SEMANTICS#c08-bad-focus-left-behind-open:Share trip | H2#c08-bad-focus-left-behind-title:Share Ridge loop
+TMP bad-focus-left-behind keys: FLT-SEMANTICS#c08-bad-focus-left-behind-open:Share trip | H2#c08-bad-focus-left-behind-title:Share Ridge loop
+TMP bad-overlay click: FLT-SEMANTICS#c08-bad-overlay-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-overlay keys: FLT-SEMANTICS#c08-bad-overlay-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+
+3. The version kept: the title outside the scroll view, only the message in
+   a Flexible SingleChildScrollView, the buttons below it (the layout
+   AlertDialog has). The same as 2.
+
+TMP good-material click: FLT-SEMANTICS#c08-good-material-open:Share trip | H2#c08-good-material-title:Share Ridge loop
+TMP good-material keys: FLT-SEMANTICS#c08-good-material-open:Share trip | H2#c08-good-material-title:Share Ridge loop
+TMP bad-unnamed click: FLT-SEMANTICS#c08-bad-unnamed-open:Share trip | H2#c08-bad-unnamed-title:Share Ridge loop
+TMP bad-unnamed keys: FLT-SEMANTICS#c08-bad-unnamed-open:Share trip | H2#c08-bad-unnamed-title:Share Ridge loop
+TMP bad-focus-left-behind click: FLT-SEMANTICS#c08-bad-focus-left-behind-open:Share trip | H2#c08-bad-focus-left-behind-title:Share Ridge loop
+TMP bad-focus-left-behind keys: FLT-SEMANTICS#c08-bad-focus-left-behind-open:Share trip | H2#c08-bad-focus-left-behind-title:Share Ridge loop
+TMP bad-overlay click: FLT-SEMANTICS#c08-bad-overlay-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+TMP bad-overlay keys: FLT-SEMANTICS#c08-bad-overlay-open:Share trip | FLUTTER-VIEW#:Share Ridge loopAnyo
+
+Engine source read (flutter_web_sdk/lib/_engine/engine/semantics/route.dart):
+when a route is pushed and no node asks for focus, the engine visits the
+route's nodes in traversal order and focuses the first whose role takes
+focus as the route's default (a heading focuses its text). Why a scroll view
+around the title stops this was not found; it is recorded as FL-702.
