@@ -451,6 +451,12 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
     });
   }
 
+  test('page speech after a notification is judged', () => {
+    const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
+    expect(judgeOpening('good-material', [named, note]).verdict).toBe('right');
+    expect(judgeOpening('good-material', [named, `${note} ${unnamed}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [named, `${note} Change order button`]).verdict).toBe('wrong');
+  });
   test('an unnamed announcement beside a named one is wrong, in either order', () => {
     expect(judgeOpening('good-material', [named, unnamed]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [unnamed, named]).verdict).toBe('wrong');
@@ -512,6 +518,7 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
     ['good-material', 'Change order before a hint', opened, [handle, ...moves, `Change order button. To click this button, press Control-Option-Space.`], 'wrong'],
     ['good-material', 'a hint\'s button lent to a label', opened, [handle, H, 'By distance. To click this button, press Control-Option-Space.', 'By length button'], 'wrong'],
     ['good-material', 'a macOS notification is left out', opened, [handle, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N."], 'right'],
+    ['good-material', 'the screen read after a notification', opened, [handle, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N. Change order button"], 'wrong'],
     // The title's heading is its own, at level 2 (Codex, round 2).
     ['good-cupertino', 'another element\'s heading beside the title', [`${TITLE} dialog with 4 items heading level 2 By distance`], moves, 'wrong'],
     ['bad-unnamed', 'the title at the wrong level', [], [handle, `heading level 3 ${TITLE}`, ...moves], 'wrong'],

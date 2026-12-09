@@ -68,9 +68,13 @@ const HINT_SENTENCES = [
 /**
  * A macOS notification read aloud during the recording ("... group To open
  * the notifications menu, press Control-Option-N."): not the page's speech,
- * left out whole.
+ * left out whole, but only when it ends the phrase.
  */
-export const isNotification = (phrase) => /\bTo open the notifications menu, press Control-Option-N\b/.test(phrase);
+export const isNotification = (phrase) => /\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+// The notification hint anywhere else in a phrase: page speech may be
+// bundled with it, so such a phrase is not dropped but judged, with the
+// hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
 
 /** The page's speech in `phrase`: its hint sentences taken out, '' for a hint alone or a notification. */
 export function speech(phrase) {
