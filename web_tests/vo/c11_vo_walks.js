@@ -217,7 +217,9 @@ export const walkOrder = (slug) => (FOCUS_MOVES.includes(slug) ? ['text', 'headi
  * - there must be as many moves as walkOrder has parts, and each must have
  *   said something;
  * - no phrase of a move may read the screen around the popover
- *   (readsScreen), or say "collapsed" (any state in bad-no-state);
+ *   (readsScreen), or Difficulty, alone or merged with a part (a move back
+ *   to the trigger is not a move through the popover), or say "collapsed"
+ *   (any state in bad-no-state);
  * - the n-th move must read the n-th part of walkOrder, in a phrase of its
  *   own kind (PARTS: the heading as a level-3 heading), and nothing else
  *   of the popover: a move that reads another part (a stuck or reversed
@@ -235,6 +237,8 @@ export function judgeWalk(slug, opened, moves) {
     if (heard.length === 0) return wrong(`move ${n} said nothing`);
     const behind = heard.find(readsScreen);
     if (behind) return wrong(`move ${n} read the screen around the popover: "${behind}"`);
+    const trigger = heard.find((p) => /\bDifficulty\b/.test(p));
+    if (trigger) return wrong(`move ${n} read Difficulty, which is outside the popover: "${trigger}"`);
     const contradiction = stateProblem(heard, state);
     if (contradiction) return wrong(`move ${n}: ${contradiction}`);
     const merged = heard.find((p) => partsIn(p).length > 1);
