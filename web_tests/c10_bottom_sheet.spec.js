@@ -451,6 +451,11 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
     });
   }
 
+  test('page speech between two notifications is judged', () => {
+    const n = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
+    expect(judgeOpening('good-material', [named, `${n} Change order button. ${n}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [named, `${n} ${unnamed}. ${n}`]).verdict).toBe('wrong');
+  });
   test('an unterminated cursor hint lends no role', () => {
     const parts = partsFor('good-material');
     expect(parts.distance('By distance. You are currently on a button')).toBe(false);
