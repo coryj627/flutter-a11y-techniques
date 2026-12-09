@@ -291,23 +291,57 @@ void main() {
       }, variant: _platforms);
     }
 
-    // Left from the first button leaves the toolbar: DirectionalFocusIntent
-    // looks for the nearest control to the left anywhere on the screen,
-    // not in the toolbar (FL-792). The stop it lands on depends on the
-    // layout; what matters is that it is not a toolbar button. Written to
-    // fail when the arrow keys are kept in the toolbar.
-    for (final slug in ['good-material', 'good-widgets']) {
-      testWidgets('$slug: Left from the first button goes out of the '
-          'toolbar', (tester) async {
-        final handle = tester.ensureSemantics();
-        await _open(tester, slug);
-        await _keys(tester, slug, LogicalKeyboardKey.tab, 2);
-        expect(_stop(tester, slug), 'copy');
-        final [stop] = await _keys(tester, slug, LogicalKeyboardKey.arrowLeft);
-        expect(stop, isIn(['back', 'save']));
-        handle.dispose();
-      }, variant: _platforms);
-    }
+    // good-material: Left from the first button leaves the toolbar.
+    // DirectionalFocusIntent looks for the nearest control to the left in
+    // the focus scope, here the screen's, not in the toolbar (FL-792). The
+    // stop it lands on depends on the layout; it is not a toolbar button.
+    testWidgets('good-material: Left from the first button goes out of the '
+        'toolbar', (tester) async {
+      const slug = 'good-material';
+      final handle = tester.ensureSemantics();
+      await _open(tester, slug);
+      await _keys(tester, slug, LogicalKeyboardKey.tab, 2);
+      expect(_stop(tester, slug), 'copy');
+      final [stop] = await _keys(tester, slug, LogicalKeyboardKey.arrowLeft);
+      expect(stop, isIn(['back', 'save']));
+      handle.dispose();
+    }, variant: _platforms);
+
+    // good-widgets: its FocusScope's node stops the arrow keys at the ends
+    // (directionalTraversalEdgeBehavior: stop) and lets Tab and Shift+Tab
+    // leave (traversalEdgeBehavior: parentScope). Written to fail when an
+    // arrow key leaves the toolbar or wraps, or when Tab is kept in it.
+    testWidgets('good-widgets: the arrow keys stop at both ends, and Tab and '
+        'Shift+Tab leave the toolbar', (tester) async {
+      const slug = 'good-widgets';
+      final handle = tester.ensureSemantics();
+      await _open(tester, slug);
+      expect(await _keys(tester, slug, LogicalKeyboardKey.tab, 2), [
+        'back',
+        'copy',
+      ]);
+      for (final key in [
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowDown,
+      ]) {
+        expect(await _keys(tester, slug, key, 2), [
+          'copy',
+          'copy',
+        ], reason: '$key');
+      }
+      expect(await _keys(tester, slug, LogicalKeyboardKey.arrowRight, 3), [
+        'share',
+        'print',
+        'print',
+      ]);
+      expect(await _keys(tester, slug, LogicalKeyboardKey.tab), ['save']);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      final back = await _keys(tester, slug, LogicalKeyboardKey.tab, 4);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(back, ['print', 'share', 'copy', 'back']);
+      handle.dispose();
+    }, variant: _platforms);
 
     // The defect: no button of the toolbar takes keyboard focus. Tab goes
     // from Back to Save and round again, and the arrow keys never reach the

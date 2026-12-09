@@ -48,8 +48,9 @@ The owner decided the statuses on 2026-12-09, after the probe (section 7):
   is no workaround for either. In an `AppBar` the arrow keys do nothing,
   since the web's default shortcuts map them to scrolling; `good-widgets`
   maps them to `DirectionalFocusIntent` with `Shortcuts`, a custom
-  solution. At a toolbar's ends they leave it
-  ([FL-792](../flutter-limitations.md#fl-792)).
+  solution. At the ends of an `AppBar`'s actions they leave the toolbar
+  ([FL-792](../flutter-limitations.md#fl-792)); `good-widgets` keeps them
+  in its group with a `FocusScope`'s documented edge behaviours.
 
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
 web. Screen readers: TalkBack, VoiceOver on iOS, VoiceOver on macOS in
@@ -99,7 +100,7 @@ in how the toolbar is built.
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
 | `good-material` | Material | An `AppBar` whose actions are named icon buttons | `AppBar(primary: false, automaticallyImplyLeading: false, excludeHeaderSemantics: true, title: Text('Note actions'), actions:)` with three `IconButton`s named by `tooltip`. The title is the toolbar's visible label, kept from being a heading and from naming the screen | R3 (R1, R2, R4 web: limitation; R5: limitation) |
-| `good-widgets` | Widgets layer | A named group of icon buttons, with the arrow keys | `Semantics(container: true, explicitChildNodes: true, label: 'Note actions')` round a `Shortcuts` that maps Left and Right to `DirectionalFocusIntent`, round a `FocusTraversalGroup` of the same three `IconButton`s | R2 (as a group), R3, R4 (arrow keys) |
+| `good-widgets` | Widgets layer | A named group of icon buttons, with the arrow keys | `Semantics(container: true, explicitChildNodes: true, label: 'Note actions')` round a `Shortcuts` that maps Left and Right to `DirectionalFocusIntent`, round a `FocusScope` whose node has `directionalTraversalEdgeBehavior: stop` and `traversalEdgeBehavior: parentScope`, round a `FocusTraversalGroup` of the same three `IconButton`s | R2 (as a group), R3, R4 (arrow keys, kept in the group) |
 
 ### Custom solutions
 
@@ -114,7 +115,7 @@ The table is this technique's part of the register of custom solutions,
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: an `AppBar` with `primary: false`, `automaticallyImplyLeading: false` and `excludeHeaderSemantics: true`, its title the toolbar's visible label and its `actions` three `IconButton`s named by their `tooltip` | `AppBar` | none filled: the toolbar role ([FL-790](../flutter-limitations.md#fl-790)), one Tab stop and the arrow keys on the web ([FL-791](../flutter-limitations.md#fl-791)), and the large content viewer on iOS ([FL-025](../flutter-limitations.md#fl-025)) are left as limitations | R1, R2, R3, R5: iOS: Toolbars, APG Toolbar, MDN toolbar role, Flutter's AppBar and IconButton documentation, 4.1.2, 2.1.1 | not custom |
-| `good-widgets` | A group of three `IconButton`s put together by hand: `Semantics(container: true, explicitChildNodes: true, label:)` for the group and its name, a `FocusTraversalGroup`, and `Shortcuts` that map the Left and Right arrow keys to `DirectionalFocusIntent` | None: Flutter has no toolbar widget for the body of a screen; `AppBar` is a screen's bar | The toolbar's name on the web, as a group ([FL-790](../flutter-limitations.md#fl-790)); the arrow keys on the web, which scroll by default ([FL-791](../flutter-limitations.md#fl-791)); the role and one Tab stop are not filled | R1, R2, R3, R4: APG Toolbar, MDN toolbar role, Flutter's DirectionalFocusIntent and FocusTraversalGroup documentation, 4.1.2, 2.1.1 | custom |
+| `good-widgets` | A group of three `IconButton`s put together by hand: `Semantics(container: true, explicitChildNodes: true, label:)` for the group and its name, a `FocusScope` whose node stops the arrow keys at the ends and lets Tab leave (`directionalTraversalEdgeBehavior: stop`, `traversalEdgeBehavior: parentScope`), a `FocusTraversalGroup`, and `Shortcuts` that map the Left and Right arrow keys to `DirectionalFocusIntent` | None: Flutter has no toolbar widget for the body of a screen; `AppBar` is a screen's bar | The toolbar's name on the web, as a group ([FL-790](../flutter-limitations.md#fl-790)); the arrow keys on the web, which scroll by default ([FL-791](../flutter-limitations.md#fl-791)), and the arrow keys leaving at the ends ([FL-792](../flutter-limitations.md#fl-792)); the role and one Tab stop are not filled | R1, R2, R3, R4: APG Toolbar, MDN toolbar role, Flutter's DirectionalFocusIntent and FocusTraversalGroup documentation, 4.1.2, 2.1.1 | custom |
 
 Why `good-material` is not custom: `AppBar` is Flutter's toolbar widget
 (its `toolbarHeight`, `NavigationToolbar`), and every part is one of its
@@ -154,10 +155,10 @@ Not built, and why:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark and 200% text at 320 by 640 for the good examples; each button a button, pressed by a tap and by the semantics tap; the good examples' buttons named by their tooltip; `good-material`'s title plain text, no heading, naming no route; `good-widgets`' group one node named "Note actions", no role, with the three buttons as its own children; `bad-unnamed`'s Print a button with no label, tooltip, value or hint; Tab reaches Copy, Share, Print, Save; the arrow keys move between the buttons and Enter and Space press them; Left from Copy leaves the toolbar (FL-792); `bad-no-keyboard` never takes focus. Run as Android and as iOS |
-| L3 web | Each button's role and name (`bad-unnamed`'s Print with none) and a click on each; no element with the toolbar role in any example (FL-790); `good-widgets`' group named "Note actions" holding the three buttons; `good-material`'s title a text before the buttons, naming nothing; Tab stops on each button (FL-791); Enter and Space; the arrow keys in `good-widgets`, and Left leaving it (FL-792); no arrow keys in the `AppBar` examples (FL-791); `bad-no-keyboard`'s Tab past the toolbar, no tabindex on its buttons; and the VoiceOver judge on made-up phrases |
-| L3 Android | Each button's class, name and click; the toolbar's name a node before Copy, no button and no heading; Tab through the buttons; the arrow keys and Enter and Space; Left from Copy leaving the toolbar; `bad-no-keyboard` never taking focus, with a click as the positive control |
-| L3 iOS | Each button's type and label (`bad-unnamed`'s Print empty) and a tap; the toolbar's name an element in the named examples; Tab and the arrow keys, each stop named by what Space presses; `bad-no-keyboard`'s Tab past the toolbar, with a tap as the positive control |
+| L1 widget tests | Guidelines in light and dark and 200% text at 320 by 640 for the good examples; each button a button, pressed by a tap and by the semantics tap; the good examples' buttons named by their tooltip; `good-material`'s title plain text, no heading, naming no route; `good-widgets`' group one node named "Note actions", no role, with the three buttons as its own children; `bad-unnamed`'s Print a button with no label, tooltip, value or hint; Tab reaches Copy, Share, Print, Save; the arrow keys move between the buttons and Enter and Space press them; Left from Copy leaves `good-material`'s toolbar (FL-792), and in `good-widgets` the arrow keys stop at both ends while Tab and Shift+Tab leave; `bad-no-keyboard` never takes focus. Run as Android and as iOS |
+| L3 web | Each button's role and name (`bad-unnamed`'s Print with none) and a click on each; no element with the toolbar role in any example (FL-790); `good-widgets`' group named "Note actions" holding the three buttons; `good-material`'s title a text before the buttons, naming nothing; Tab stops on each button (FL-791); Enter and Space; the arrow keys in `good-widgets`, stopping at both ends, with Tab and Shift+Tab leaving it (FL-792); no arrow keys in the `AppBar` examples (FL-791); `bad-no-keyboard`'s Tab past the toolbar, no tabindex on its buttons; and the VoiceOver judge on made-up phrases |
+| L3 Android | Each button's class, name and click; the toolbar's name a node before Copy, no button and no heading; Tab through the buttons; the arrow keys and Enter and Space; Left from Copy leaving `good-material`'s toolbar; in `good-widgets` the arrow keys stopping at both ends, and Tab and Shift+Tab leaving; `bad-no-keyboard` never taking focus, with a click as the positive control |
+| L3 iOS | Each button's type and label (`bad-unnamed`'s Print empty) and a tap; the toolbar's name an element in the named examples; Tab and the arrow keys, and in `good-widgets` the arrow keys stopping at both ends and Tab and Shift+Tab leaving, each stop named by what Space presses; `bad-no-keyboard`'s Tab past the toolbar, with a tap as the positive control |
 | L4 TalkBack | The toolbar's name alone, each named `IconButton` as "<name>. Button" and each of `bad-no-keyboard`'s as "<name> / Button", whole utterances; `bad-unnamed`'s Print as "Button" alone |
 | L4 VoiceOver iOS | On Copy, three moves forward (Share, Print, then the note's text) and one back from Copy (the toolbar's name, or the note's title in `bad-no-keyboard`); no utterance says "toolbar" |
 | L4 VoiceOver web | Where the walk starts (Copy, or Save in `bad-no-keyboard`), the moves through the buttons and past them, and the move back from Copy, each move judged alone (`web_tests/vo/c16_vo_walks.js`) |
@@ -210,15 +211,22 @@ Android and iOS by default, in every example with focusable buttons, and
 Enter and Space pressed them. On the web they did nothing to focus in the
 `AppBar` examples, and moved in `good-widgets`, through its `Shortcuts`.
 
-At the ends the keys go to the nearest control on the screen (FL-792):
-Left from Copy left the toolbar for Back on the web and in the widget
-test (`good-widgets`), and for Save on the Android emulator
-(`good-material`); in `good-widgets` on the emulator it stayed on Copy,
-as nothing there is wholly to Copy's left. The emulator gave the same at
-its own size and at CI's 320 by 640, density 160. Right from Print stayed on
-Print everywhere. The Android test was first written to expect
-`good-widgets` to leave, as the widget test did, and was changed to what
-the emulator does.
+At the ends of an `AppBar`'s actions the keys go to the nearest control
+in the screen's focus scope (FL-792): Left from Copy in `good-material`
+went to Save in the widget test and on the Android emulator, at its own
+size and at CI's 320 by 640, density 160.
+
+`good-widgets` was first built with a `FocusTraversalGroup` alone, and
+Left from Copy left it for Back in the widget test and on the web, and
+stayed on Copy on the emulator. Codex's round 1 review pointed to
+`FocusScopeNode`'s `directionalTraversalEdgeBehavior`, which the first
+FL-792 had missed. With a `FocusScope` round the group, its node made
+with `directionalTraversalEdgeBehavior: stop` and `traversalEdgeBehavior:
+parentScope`, the arrow keys stop on Copy and on Print, and Tab from
+Print goes to Save and Shift+Tab from Save goes Print, Share, Copy, Back,
+in the widget tests (as Android and as iOS), on the web, on the Android
+emulator and in the iOS simulator. FL-792 was narrowed to the `AppBar`
+and to groups with no scope of their own.
 
 `bad-no-keyboard`: no button took focus on any platform; Tab went from
 Back to Save, and a tap or click still pressed the buttons.
@@ -248,6 +256,6 @@ the web spec; the recording is the principal's.
 - The web VoiceOver recording, which the principal makes:
   `python3 tool/voiceover_web.py C16`.
 - The single Tab stop and the toolbar role on the web wait for Flutter
-  (FL-790, FL-791); the arrow keys leaving a toolbar at its ends for a
-  documented way to keep them in a group (FL-792).
+  (FL-790, FL-791); the arrow keys leaving an `AppBar`'s actions at their
+  ends for a parameter of `AppBar` that scopes them (FL-792).
 - The large content viewer on iOS waits for Flutter (FL-025).

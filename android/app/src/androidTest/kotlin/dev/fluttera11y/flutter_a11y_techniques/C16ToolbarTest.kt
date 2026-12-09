@@ -13,7 +13,11 @@
 // TechniqueTest holds).
 package dev.fluttera11y.flutter_a11y_techniques
 
+import android.os.SystemClock
 import android.util.Log
+import android.view.InputDevice
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -88,6 +92,20 @@ class C16ToolbarTest : TechniqueTest("C16") {
         if (node.name() == "Back") return "back"
         val id = node.viewIdResourceName.orEmpty()
         return if (id.startsWith("c16-$slug-")) id.removePrefix("c16-$slug-") else "other: $id ${node.name()}"
+    }
+
+    /** Shift+Tab from the emulator's keyboard, as C06's and I02's tests send it. */
+    private fun shiftTab() {
+        val t = SystemClock.uptimeMillis()
+        val shift = KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        fun event(time: Long, action: Int, code: Int, meta: Int) = KeyEvent(
+            time, time, action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0,
+            InputDevice.SOURCE_KEYBOARD)
+        inst.sendKeySync(event(t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, shift))
+        inst.sendKeySync(event(t + 10, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB, shift))
+        inst.sendKeySync(event(t + 20, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TAB, shift))
+        inst.sendKeySync(event(t + 30, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0))
+        Thread.sleep(700)
     }
 
     private fun walk(slug: String, n: Int, press: () -> Unit): List<String> =
@@ -184,25 +202,32 @@ class C16ToolbarTest : TechniqueTest("C16") {
         }
     }
 
-    // Left from the first button: DirectionalFocusIntent looks for the
-    // nearest control to the left anywhere on the screen, not only in the
-    // toolbar (FL-792). In good-material's app bar it leaves the toolbar.
-    // In good-widgets, on this device, nothing on the screen is wholly to
-    // Copy's left, and focus stays on Copy; the widget test, on a wider
-    // screen, saw it go to Back. Either way it never wraps to Print.
+    // good-material: Left from the first button leaves the toolbar.
+    // DirectionalFocusIntent looks for the nearest control to the left in
+    // the screen's focus scope, not only in the toolbar (FL-792).
     @Test
-    fun leftFromTheFirstButtonLeavesTheToolbarOrStays() {
-        val expected = mapOf(
-            "good-material" to listOf("back", "save"),
-            "good-widgets" to listOf("back", "save", "copy"),
-        )
-        for ((slug, allowed) in expected) {
-            openForKeys(slug)
-            assertTrue("$slug: Tab reaches Copy", tabTo(slug, "copy"))
-            val after = walk(slug, 1) { key("DPAD_LEFT") }.single()
-            Log.i("C16TREE", "$slug | Left from Copy: $after")
-            assertTrue("$slug: Left from Copy went to $after", after in allowed)
-        }
+    fun leftFromTheFirstButtonLeavesTheAppBarsToolbar() {
+        val slug = "good-material"
+        openForKeys(slug)
+        assertTrue("$slug: Tab reaches Copy", tabTo(slug, "copy"))
+        val after = walk(slug, 1) { key("DPAD_LEFT") }.single()
+        Log.i("C16TREE", "$slug | Left from Copy: $after")
+        assertTrue("$slug: Left from Copy went to $after", after in listOf("back", "save"))
+    }
+
+    // good-widgets: its FocusScope's node stops the arrow keys at both ends
+    // (directionalTraversalEdgeBehavior: stop) and lets Tab and Shift+Tab
+    // leave (traversalEdgeBehavior: parentScope). Written to fail when an
+    // arrow key leaves the toolbar or wraps, or when Tab is kept in it.
+    @Test
+    fun theArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt() {
+        val slug = "good-widgets"
+        openForKeys(slug)
+        assertTrue("$slug: Tab reaches Copy", tabTo(slug, "copy"))
+        assertEquals("Left from Copy", listOf("copy", "copy"), walk(slug, 2) { key("DPAD_LEFT") })
+        assertEquals("Right to Print and on", listOf("share", "print", "print"), walk(slug, 3) { key("DPAD_RIGHT") })
+        assertEquals("Tab from Print", listOf("save"), walk(slug, 1) { key("TAB") })
+        assertEquals("Shift+Tab from Save", listOf("print", "share", "copy", "back"), walk(slug, 4) { shiftTab() })
     }
 
     // The defect: no button of the toolbar takes keyboard focus. Tab goes

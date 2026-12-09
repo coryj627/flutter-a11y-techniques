@@ -166,14 +166,20 @@ test.describe('the keyboard (2.1.1)', () => {
   }
 
   // good-widgets maps the arrow keys to DirectionalFocusIntent: they move
-  // between the buttons. Right on Print stays there; Left on Copy leaves
-  // the toolbar, for Back (FL-792).
-  test('good-widgets: the arrow keys move between the buttons, and Left leaves the toolbar from Copy', async ({ page }) => {
+  // between the buttons. Its FocusScope's node stops them at both ends
+  // (directionalTraversalEdgeBehavior: stop) and lets Tab and Shift+Tab
+  // leave (traversalEdgeBehavior: parentScope). Written to fail when an
+  // arrow key leaves the toolbar or wraps, or when Tab is kept in it.
+  test('good-widgets: the arrow keys move between the buttons and stop at both ends, and Tab and Shift+Tab leave', async ({ page }) => {
     const slug = 'good-widgets';
     await openForKeys(page, slug);
     expect(await keys(page, slug, 'Tab', 2)).toEqual(['back', 'copy']);
+    expect(await keys(page, slug, 'ArrowLeft', 2)).toEqual(['copy', 'copy']);
     expect(await keys(page, slug, 'ArrowRight', 3)).toEqual(['share', 'print', 'print']);
-    expect(await keys(page, slug, 'ArrowLeft', 3)).toEqual(['share', 'copy', 'back']);
+    expect(await keys(page, slug, 'ArrowLeft', 3)).toEqual(['share', 'copy', 'copy']);
+    expect(await keys(page, slug, 'ArrowRight', 2)).toEqual(['share', 'print']);
+    expect(await keys(page, slug, 'Tab')).toEqual(['save']);
+    expect(await keys(page, slug, 'Shift+Tab', 4)).toEqual(['print', 'share', 'copy', 'back']);
   });
 
   // The AppBar's actions have no arrow keys on the web: the web's default
@@ -251,6 +257,15 @@ test.describe('the VoiceOver judge where the walk starts', () => {
     ['bad-no-keyboard', ['Save, button'], 'right'],
     ['bad-no-keyboard', ['Copy, button'], 'wrong'],
     ['bad-no-keyboard', ['Save'], 'wrong'],
+    // Codex, round 1 of C16: another element's role and name lent to Copy,
+    // and extra speech or a compound role with the button.
+    ['good-material', ['Copy. Back, button'], 'wrong'],
+    ['good-material', ['Copy, button, Back, button'], 'wrong'],
+    ['good-material', ['Copy, button. Shopping list'], 'wrong'],
+    ['good-material', ['Copy, pop up button'], 'wrong'],
+    ['good-material', ['Copy, button', 'Eggs, bread, apples.'], 'wrong'],
+    ['bad-no-keyboard', ['Save. Copy, button'], 'wrong'],
+    ['bad-no-keyboard', ['Save, button, Back'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(phrases)}: ${verdict}`, () => {
@@ -296,6 +311,17 @@ test.describe('the VoiceOver judge of the moves', () => {
     ['bad-no-keyboard', [['Pressed: none'], ['Print, button'], ['Share, button'], ['Copy, button'], ['Shopping list']], 'wrong'],
     ['bad-no-keyboard', [['Pressed: none'], ['Print'], ['Share, button'], ['Copy, button']], 'wrong'],
     ['bad-no-keyboard', [['Example, heading level 2'], ['Print, button'], ['Share, button'], ['Copy, button']], 'wrong'],
+    // Codex, round 1 of C16: another element read as the unnamed Print,
+    // a borrowed role, and unrelated speech with the note's text.
+    ['bad-unnamed', [['Share, button'], ['Shopping list, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['bad-unnamed', [['Share, button'], ['Note, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['bad-unnamed', [['Share, button'], ['button, Shopping list'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Share. Back, button'], ['Print, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, menu button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, button'], ['Eggs, bread, apples.', 'Shopping list']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, button'], ['Eggs, bread, apples. Milk']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, button'], ['Eggs, bread, apples.', 'Note actions']], 'wrong'],
+    ['bad-no-keyboard', [['Pressed: none', 'Shopping list'], ['Print, button'], ['Share, button'], ['Copy, button']], 'wrong'],
   ];
   for (const [slug, moves, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(moves)}: ${verdict}`, () => {
@@ -319,6 +345,15 @@ test.describe('the VoiceOver judge of the move back from Copy', () => {
     ['good-material', ['Back, button'], 'wrong'],
     ['bad-no-keyboard', ['Note actions'], 'wrong'],
     ['bad-no-keyboard', ['Copy, button'], 'wrong'],
+    // Codex, round 1 of C16: the name with the note's text after it, and
+    // other speech with the name or the title.
+    ['good-material', ['Note actions', 'Eggs, bread, apples.'], 'wrong'],
+    ['good-material', ['Note actions. Eggs, bread, apples.'], 'wrong'],
+    ['good-material', ['Note actions, group'], 'wrong'],
+    ['good-material', ['Note actions, heading level 2'], 'wrong'],
+    ['good-widgets', ['Note actions, group', 'Shopping list'], 'wrong'],
+    ['bad-no-keyboard', ['Shopping list', 'Eggs, bread, apples.'], 'wrong'],
+    ['bad-no-keyboard', ['Shopping list, heading level 2'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(phrases)}: ${verdict}`, () => {
@@ -335,6 +370,10 @@ test.describe('the VoiceOver judge\'s parts', () => {
     expect(readsButton('button', null)).toBe(true);
     expect(readsButton('Print, button', null)).toBe(false);
     expect(readsButton(`Copy. ${CLICK}`, 'Copy')).toBe(false);
+    expect(readsButton('Copy. Back, button', 'Copy')).toBe(false);
+    expect(readsButton('Shopping list, button', null)).toBe(false);
+    expect(readsButton('button. Shopping list', null)).toBe(false);
+    expect(readsButton(`button. ${CLICK}`, null)).toBe(true);
     expect(buttonsIn('Copy, Share and Print')).toEqual(['Copy', 'Share', 'Print']);
   });
 });
