@@ -382,6 +382,40 @@ test.describe('the VoiceOver judge of one move', () => {
   });
 });
 
+// After round 7 of C16: a capture of nothing but a whole notification is
+// spoiled, as a mixed one is; truly empty speech stays wrong; a whole
+// notification beside real speech, in a phrase of its own, is separated
+// cleanly by isNotification and the move is judged by the real speech.
+test.describe('a move that heard only a notification', () => {
+  test('is spoiled, not said nothing', () => {
+    const judged = judgeMove('good-material', 0, [NOTE]);
+    expect(isNotification(NOTE)).toBe(true);
+    expect(judged.notification).toBe(true);
+    expect(status(judged)).toBe('incomplete-notification');
+    expect(status(judgeMove('good-material', 0, [NOTE, NOTE]))).toBe('incomplete-notification');
+    expect(status(judgeWalk('good-material', [['Share, button'], [NOTE], ['Eggs, bread, apples.']]))).toBe('incomplete-notification');
+    expect(status(judgeStart('good-material', [NOTE]))).toBe('incomplete-notification');
+    expect(status(judgeBack('good-material', [NOTE]))).toBe('incomplete-notification');
+  });
+  test('an empty move stays wrong', () => {
+    const judged = judgeMove('good-material', 0, []);
+    expect(judged.notification).toBeFalsy();
+    expect(status(judged)).toBe('wrong');
+    expect(judged.reason).toBe('move 1 said nothing');
+  });
+  test('a whole notification beside real speech is judged by the speech', () => {
+    expect(judgeMove('good-material', 0, ['Share, button'])).toMatchObject({ verdict: 'right' });
+    expect(judgeMove('good-material', 0, [NOTE, 'Share, button'])).toMatchObject({ verdict: 'right' });
+    expect(status(judgeMove('good-material', 0, [NOTE, 'Print, button']))).toBe('wrong');
+  });
+  test('it widens where the walk back may be, as a mixed one does', () => {
+    const moves = [['Print, button'], ['Share, button'], [NOTE]];
+    expect(backWalkStep('bad-no-keyboard', moves)).toBe('uncertain');
+    expect(isBackFromCopy('bad-no-keyboard', moves, ['Shopping list'])).toBe(true);
+    expect(backWalkStep('bad-no-keyboard', [...moves, ['Copy, button']])).toBe('done');
+  });
+});
+
 // Codex, round 7 of C16: the runner stops the walk back only on a clean
 // Copy, never on a capture that merely mentions Copy.
 test.describe('where the walk back in bad-no-keyboard stops', () => {

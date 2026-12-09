@@ -389,6 +389,40 @@ class C16RecordsThroughTheTool(unittest.TestCase):
             self.assertTrue(result(text).startswith("Result: PASS"), stayed)
             self.assertEqual(status, 0, stayed)
 
+    NOTE = ("Claude, Project architecture and open issues, Should C16's web status be a "
+            "limitation? group To open the notifications menu, press Control-Option-N.")
+
+    def moves_then_right(self, first):
+        """A first attempt whose moves were `first`, judged and printed as the
+        spec prints them, then a passing retry, through C16's judge."""
+        return c16_records(
+            f"const first = {json.dumps(first)};\n"
+            "first.forEach((m, i) => { const j = w.judgeMove('good-material', i, m, first.slice(0, i));\n"
+            "  if (j.verdict === 'wrong' && !j.notification)\n"
+            "    console.log(withAttempt(w.movesRecord('chromium', 'good-material', first.slice(0, i + 1), j), 0)); });\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'good-material', first, "
+            "w.judgeWalk('good-material', first)), 0));\n"
+            "const ok = [['Share, button'], ['Print, button'], ['Eggs, bread, apples.']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'good-material', ok, "
+            "w.judgeWalk('good-material', ok)), 1));\n")
+
+    def test_a_move_that_heard_only_a_notification_is_retried(self):
+        # After round 7 of C16: a whole notification alone spoils the move,
+        # as a mixed one does, and a passing retry rescues the run.
+        lines = self.moves_then_right([["Share, button"], [self.NOTE], ["Eggs, bread, apples."]])
+        self.assertEqual(len(lines), 2)
+        self.assertIn("good-material-moves [verdict incomplete-notification] [attempt 1]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        self.assertEqual(status, 0)
+
+    def test_an_empty_move_is_still_wrong(self):
+        lines = self.moves_then_right([["Share, button"], [], ["Eggs, bread, apples."]])
+        self.assertIn("good-material-moves [verdict wrong] [attempt 1]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertNotEqual(status, 0)
+
     def test_a_wrong_move_is_printed_before_the_next_capture(self):
         # The spec's order, through C16's judgeMove: the early row for a
         # wrong move 1, then the next capture fails (aborted), then a retry.
