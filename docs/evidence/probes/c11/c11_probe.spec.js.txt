@@ -1,0 +1,182 @@
+// C11 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/c11/c11_probe.spec.js.txt with c11probe.config.js.txt).
+// For each fixture of lib/probe.dart, in Chromium: the elements of the
+// button and the popover, closed and open (every attribute), Chromium's
+// accessibility tree for them, and where DOM focus and Flutter's keyboard
+// focus are after each key from the button; a click outside; the browser's
+// Back with the popover open. Copied from C14's probe spec.
+import { test } from '@playwright/test';
+
+const ids = ['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11'];
+
+function log(...a) {
+  console.log('C11WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  for (const k of Object.keys(printed)) delete printed[k];
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-focus`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    return `${e.tagName.toLowerCase()}${e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : ''} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+
+const printed = {};
+
+function listen(page) {
+  page.on('console', (m) => {
+    const match = /C11PROBE (p\d\d) (open|focus|guide): (.*)$/.exec(m.text());
+    if (match) printed[`${match[1]}-${match[2]}`] = match[3];
+  });
+}
+
+const shown = async (page, id) =>
+  page.evaluate(
+    (id) =>
+      [...document.querySelectorAll('flt-semantics')].some(
+        (e) =>
+          (e.textContent ?? '').includes(`${id} Moderate`) ||
+          (e.getAttribute('aria-label') ?? '').includes(`${id} Moderate`),
+      ),
+    id,
+  );
+
+const state = async (page, id) =>
+  `DOM: ${await active(page)} | open: ${printed[`${id}-open`] ?? '-'} | focus: ${printed[`${id}-focus`] ?? '-'} | guide: ${printed[`${id}-guide`] ?? '0'} | content in tree: ${await shown(page, id)}`;
+
+const elements = (page, id) =>
+  page.evaluate((id) => {
+    const out = [];
+    for (const e of document.querySelectorAll('flt-semantics, h1, h2, h3, h4, h5, h6')) {
+      const own = [...e.childNodes]
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.textContent)
+        .join('')
+        .trim();
+      const label = e.getAttribute('aria-label') ?? '';
+      const t = `${own} ${label} ${e.tagName.startsWith('H') ? e.textContent : ''}`;
+      const role = e.getAttribute('role') ?? '';
+      const mine =
+        (t.includes(`${id} `) &&
+          !/open:|focus:|guide:|Before|After|MenuAnchor|Popup|Cupertino|Overlay|Tooltip|showDialog|RawMenu|p02 with|p10 with/.test(t)) ||
+        /menu|dialog|heading/.test(role) ||
+        e.hasAttribute('aria-expanded') ||
+        e.hasAttribute('aria-haspopup');
+      if (!mine) continue;
+      const attrs = [...e.attributes]
+        .filter((a) => !['style'].includes(a.name))
+        .map((a) => `${a.name}=${a.value}`)
+        .join(' ');
+      out.push(`<${e.tagName.toLowerCase()} ${attrs}> own text "${own}"`);
+    }
+    return out;
+  }, id);
+
+async function axTree(page, id) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const out = [];
+  for (const n of nodes) {
+    const name = n.name?.value ?? '';
+    const role = n.role?.value ?? '';
+    if (n.ignored) continue;
+    if (!(name.includes(`${id} `) || /menu|dialog|heading/i.test(role))) continue;
+    if (/open:|focus:|guide:|Before|After/.test(name)) continue;
+    const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+    out.push(`${role} "${name}" ${props}`);
+  }
+  await client.detach();
+  return out;
+}
+
+async function focusButton(page, id) {
+  await page.mouse.click(5, 300);
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(150);
+    if ((await active(page)).includes(`Before ${id}`)) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      return true;
+    }
+  }
+  return false;
+}
+
+const steps = {
+  Enter: ['Enter'],
+  Space: [' '],
+  'Enter, Tab': ['Enter', 'Tab'],
+  'Enter, Tab, Tab': ['Enter', 'Tab', 'Tab'],
+  'Enter, Shift+Tab': ['Enter', 'Shift+Tab'],
+  'Enter, Escape': ['Enter', 'Escape'],
+  'Enter, Tab, Escape': ['Enter', 'Tab', 'Escape'],
+  'Enter, Enter (in)': ['Enter', 'Enter'],
+};
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    listen(page);
+    await page.setViewportSize({ width: 800, height: 900 });
+    await fresh(page, id);
+    for (const e of await elements(page, id)) log(id, 'closed', e);
+    for (const e of await axTree(page, id)) log(id, 'closed ax', e);
+    const about = page
+      .locator('flt-semantics')
+      .filter({ hasText: new RegExp(`^${id} About$`) })
+      .first();
+    if (await about.count()) {
+      await about.click().catch((e) => log(id, 'click failed', e.message.split('\n')[0]));
+      await page.waitForTimeout(700);
+      log(id, 'click', await state(page, id));
+      for (const e of await elements(page, id)) log(id, 'open by click', e);
+      for (const e of await axTree(page, id)) log(id, 'open by click ax', e);
+      await page.mouse.click(700, 250);
+      await page.waitForTimeout(700);
+      log(id, 'click outside', await state(page, id));
+    } else {
+      log(id, 'no About element');
+    }
+    for (const [name, keys] of Object.entries(steps)) {
+      await fresh(page, id);
+      if (!(await focusButton(page, id))) {
+        log(id, name, 'could not Tab to the button:', await state(page, id));
+        continue;
+      }
+      if (name === 'Enter') log(id, 'on the button:', await state(page, id));
+      const after = [];
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(500);
+        after.push(`${k}: ${await state(page, id)}`);
+      }
+      log(id, name, '->', after.join('  //  '));
+      if (name === 'Enter') {
+        for (const e of await elements(page, id)) log(id, 'open by Enter', e);
+        for (const e of await axTree(page, id)) log(id, 'open by Enter ax', e);
+      }
+    }
+    await fresh(page, id);
+    if (await focusButton(page, id)) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      await page.goBack();
+      await page.waitForTimeout(1200);
+      const still = await byId(page, `${id}-focus`).count();
+      log(
+        id,
+        'Enter, browser Back ->',
+        still ? `screen still there: ${await state(page, id)}` : `screen gone, URL ${page.url()}`,
+      );
+    }
+  });
+}

@@ -69,6 +69,7 @@ example is added without a decision.
 | [C06 Disclosure](#c06-disclosure) | 1 | 0 | 0 | 1 |
 | [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
 | [C10 Bottom sheet](#c10-bottom-sheet) | 2 | 2 | 0 | 0 |
+| [C11 Popover](#c11-popover) | 2 | 2 | 0 | 0 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
@@ -195,6 +196,15 @@ Flagged: `good-material`, `good-cupertino`.
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | One `Semantics` round the sheet's content, `role: SemanticsRole.dialog` with `scopesRoute`, `explicitChildNodes`, `namesRoute` and the title as its `label`, after the `Semantics` that `AlertDialog` puts round its own content, with the role added | `showModalBottomSheet` | The sheet has no dialog role and is named "Dialog" or nothing, not by its title ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, Android Compose ModalBottomSheet layouts, 4.1.2, 2.4.3 | custom |
 | `good-cupertino` | The `Semantics` of `good-material` round the popup's content, and an `Actions` for `ButtonActivateIntent` round each `CupertinoButton`, so that Enter works on the web | `showCupertinoModalPopup` | The popup scopes no route, has no dialog role and no name ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)); Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, APG Button, 4.1.2, 2.4.3 | custom |
+
+## C11 Popover
+
+Flagged: `good-material`, `good-widgets`.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | On a `MenuAnchor`: the button's expanded state (and on iOS its value), a `PopScope` for Back, `Semantics(onDismiss:)` on the popover, and on iOS a `FocusSemanticEvent` into the popover and back | None: Flutter has no popover; `MenuAnchor` is a menu's anchor | No anchor exposes the button's state (C14's probe), closes on Back ([FL-481](flutter-limitations.md#fl-481)), has the dismiss action, or moves VoiceOver ([FL-184](flutter-limitations.md#fl-184)) | R1, R2, R3, R4, R5: iOS: Popovers, MDN: Using the Popover API, HTML: the popover attribute, HTML: close requests | custom |
+| `good-widgets` | On a `RawMenuAnchor`: the placing, in its overlay builder; the rest as `good-material` | None: Flutter has no popover; `RawMenuAnchor` is the widgets layer's anchor for menus and other overlays | As `good-material` | R1, R2, R3, R4, R5: iOS: Popovers, MDN: Using the Popover API, HTML: the popover attribute, HTML: close requests | custom |
 
 ## C12 Tooltip
 

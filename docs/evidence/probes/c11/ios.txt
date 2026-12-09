@@ -1,0 +1,192 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+2026-12-09 07:55:33.213 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p01 closed: type=9 label="p01 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 93.80985514322917, 48.0)
+C11PROBE p01 after tap: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11PROBE p01 open by tap: type=9 label="p01 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 93.80985514322917, 48.0)
+C11PROBE p01 open by tap: type=48 label="p01 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.0, 258.0, 125.228515625, 26.0)
+C11PROBE p01 open by tap: type=48 label="p01 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.0, 292.0, 230.7080078125, 20.0)
+C11PROBE p01 open by tap: type=9 label="p01 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 320.0, 124.16335042317706, 48.0)
+2026-12-09 07:55:43.042 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p02 closed: type=9 label="p02 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 95.72620646158855, 48.0)
+C11PROBE p02 after tap: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 open by tap: type=9 label="p02 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 95.72620646158855, 48.0)
+C11PROBE p02 open by tap: type=48 label="p02 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.0, 258.0, 127.5927734375, 26.0)
+C11PROBE p02 open by tap: type=48 label="p02 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.0, 292.0, 232.6630859375, 20.0)
+C11PROBE p02 open by tap: type=9 label="p02 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 320.0, 126.07969156901044, 48.0)
+2026-12-09 07:55:52.309 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p03 closed: type=9 label="p03 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.03153483072917, 48.0)
+C11PROBE p03 after tap: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11PROBE p03 open by tap: type=9 label="p03 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.03153483072917, 48.0)
+C11PROBE p03 open by tap: type=48 label="p03 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.0, 254.0, 127.9267578125, 26.0)
+C11PROBE p03 open by tap: type=48 label="p03 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.0, 288.0, 232.9912109375, 20.0)
+C11PROBE p03 open by tap: type=9 label="p03 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 316.0, 126.38503011067706, 48.0)
+2026-12-09 07:56:01.599 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p04 closed: type=9 label="p04 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 121.15228271484375, 52.0)
+C11PROBE p04 after tap: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 open by tap: type=9 label="p04 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 121.15228271484375, 52.0)
+C11PROBE p04 open by tap: type=48 label="p04 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.010950724283855, 261.9969075520833, 128.3548583984375, 25.994140625)
+C11PROBE p04 open by tap: type=48 label="p04 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.010950724283855, 295.9892578125, 225.94905598958334, 39.990987141927064)
+C11PROBE p04 open by tap: type=9 label="p04 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.010950724283855, 343.9784342447917, 153.9193115234375, 51.98828125)
+2026-12-09 07:56:10.921 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p05 closed: type=9 label="p05 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 95.95747884114583, 48.0)
+C11PROBE p05 after tap: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 open by tap: type=9 label="p05 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 95.95747884114583, 48.0)
+C11PROBE p05 open by tap: type=48 label="p05 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.0, 250.0, 127.95751953125, 26.0)
+C11PROBE p05 open by tap: type=48 label="p05 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.0, 284.0, 232.8681640625, 20.0)
+C11PROBE p05 open by tap: type=9 label="p05 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 312.0, 126.31097412109375, 48.0)
+2026-12-09 07:56:20.221 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p06 closed: type=48 label="p06 About\np06 Difficulty\np06 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.0244140625, 44.0)
+C11PROBE p06 after tap: p06 open: no | p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) | p06 guide: 0 | shown=true
+C11PROBE p06 open by tap: type=48 label="p06 About\np06 Difficulty\np06 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.0244140625, 44.0)
+2026-12-09 07:56:29.355 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p07 closed: type=48 label="p07 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 94.8076171875, 44.0)
+C11PROBE p07 after tap: (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true
+C11PROBE p07 open by tap: type=48 label="Dismiss menu" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+C11PROBE p07 open by tap: type=48 label="p07 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.0, 210.0, 126.546875, 26.0)
+C11PROBE p07 open by tap: type=48 label="p07 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.0, 244.0, 231.9111328125, 20.0)
+C11PROBE p07 open by tap: type=9 label="p07 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 272.0, 125.30722045898438, 48.0)
+2026-12-09 07:56:38.653 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p08 closed: type=9 label="p08 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.2913106282552, 48.0)
+C11PROBE p08 after tap: (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true
+C11PROBE p08 open by tap: type=48 label="Dismiss" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+C11PROBE p08 open by tap: type=1 label="p08 Difficulty\np08 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(0.0, 62.0, 402.0, 778.0)
+C11PROBE p08 open by tap: type=9 label="p08 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 378.0, 126.64480590820312, 48.0)
+2026-12-09 07:56:47.655 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p09 closed: type=9 label="p09 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.22522989908855, 48.0)
+C11PROBE p09 after tap: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 open by tap: type=9 label="p09 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 96.22522989908855, 48.0)
+C11PROBE p09 open by tap: type=48 label="p09 Difficulty" value=Optional() id= selected=false enabled=true frame=(28.0, 258.0, 128.322265625, 26.0)
+C11PROBE p09 open by tap: type=48 label="p09 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(28.0, 292.0, 233.1279296875, 20.0)
+C11PROBE p09 open by tap: type=9 label="p09 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 320.0, 126.57871500651044, 48.0)
+2026-12-09 07:56:56.996 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p10 closed: type=9 label="p10 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 93.46805826822917, 48.0)
+C11PROBE p10 after tap: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 open by tap: type=9 label="p10 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 93.46805826822917, 48.0)
+C11PROBE p10 open by tap: type=1 label="p10 Difficulty\np10 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(16.0, 242.0, 260.0, 134.0)
+C11PROBE p10 open by tap: type=9 label="p10 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 316.0, 123.82155354817706, 48.0)
+2026-12-09 07:57:06.257 xcodebuild[85970:23043030] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p11 closed: type=9 label="p11 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 91.11192830403645, 48.0)
+C11PROBE p11 after tap: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 open by tap: type=9 label="p11 About" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 91.11192830403645, 48.0)
+C11PROBE p11 open by tap: type=1 label="p11 Difficulty" value=Optional() id= selected=false enabled=true frame=(16.0, 242.0, 260.0, 134.0)
+C11PROBE p11 open by tap: type=1 label="p11 Difficulty\np11 Moderate, 300 m of climbing." value=Optional() id= selected=false enabled=true frame=(16.0, 242.0, 260.0, 134.0)
+C11PROBE p11 open by tap: type=9 label="p11 Trail guide" value=Optional() id= selected=false enabled=true frame=(28.0, 316.0, 121.46542358398438, 48.0)
+Test Case '-[RunnerUITests.ProbeC11UITests testTree]' passed (101.781 seconds).
+== testKeys
+2026-12-09 07:57:18.669 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p01 Enter -> "\n": p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+2026-12-09 07:57:29.730 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p01 Enter, Tab, Tab -> "\n": p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  "\t": p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true  //  "\t": p01 open: yes | p01 focus: FocusNode | p01 guide: 0 | shown=true
+2026-12-09 07:57:42.727 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p01 Enter, Escape (Cmd+.) -> "\n": p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Cmd+".": p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+2026-12-09 07:57:54.592 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p01 Enter, Tab, Escape (Cmd+.) -> "\n": p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  "\t": p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true  //  Cmd+".": p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+2026-12-09 07:58:07.589 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p02 Enter -> "\n": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+2026-12-09 07:58:18.256 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p02 Enter, Tab, Tab -> "\n": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  "\t": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  "\t": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+2026-12-09 07:58:31.251 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p02 Enter, Escape (Cmd+.) -> "\n": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Cmd+".": p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+2026-12-09 07:58:43.024 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p02 Enter, Tab, Escape (Cmd+.) -> "\n": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  "\t": p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Cmd+".": p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+2026-12-09 07:58:56.024 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p03 Enter -> "\n": p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+2026-12-09 07:59:06.776 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p03 Enter, Tab, Tab -> "\n": p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  "\t": p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true  //  "\t": p03 open: yes | p03 focus: After p03 | p03 guide: 0 | shown=true
+2026-12-09 07:59:19.724 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p03 Enter, Escape (Cmd+.) -> "\n": p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Cmd+".": p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+2026-12-09 07:59:31.523 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p03 Enter, Tab, Escape (Cmd+.) -> "\n": p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  "\t": p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true  //  Cmd+".": p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+2026-12-09 07:59:44.624 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p04 Enter -> "\n": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+2026-12-09 07:59:55.357 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p04 Enter, Tab, Tab -> "\n": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  "\t": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  "\t": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+2026-12-09 08:00:08.423 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p04 Enter, Escape (Cmd+.) -> "\n": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Cmd+".": p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+2026-12-09 08:00:20.358 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p04 Enter, Tab, Escape (Cmd+.) -> "\n": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  "\t": p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Cmd+".": p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+2026-12-09 08:00:33.390 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p05 Enter -> "\n": p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+2026-12-09 08:00:44.164 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p05 Enter, Tab, Tab -> "\n": p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  "\t": p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true  //  "\t": p05 open: yes | p05 focus: After p05 | p05 guide: 0 | shown=true
+2026-12-09 08:00:57.158 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p05 Enter, Escape (Cmd+.) -> "\n": p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Cmd+".": p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+2026-12-09 08:01:09.090 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p05 Enter, Tab, Escape (Cmd+.) -> "\n": p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  "\t": p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true  //  Cmd+".": p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+2026-12-09 08:01:22.143 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p07 Enter -> "\n": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true
+2026-12-09 08:01:32.859 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p07 Enter, Tab, Tab -> "\n": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true  //  "\t": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true  //  "\t": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true
+2026-12-09 08:01:45.776 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p07 Enter, Escape (Cmd+.) -> "\n": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true  //  Cmd+".": p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+2026-12-09 08:01:57.591 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p07 Enter, Tab, Escape (Cmd+.) -> "\n": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true  //  "\t": (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true  //  Cmd+".": p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+2026-12-09 08:02:10.458 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p08 Enter -> "\n": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true
+2026-12-09 08:02:21.108 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p08 Enter, Tab, Tab -> "\n": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true  //  "\t": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true  //  "\t": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true
+2026-12-09 08:02:33.959 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p08 Enter, Escape (Cmd+.) -> "\n": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true  //  Cmd+".": p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+2026-12-09 08:02:45.811 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p08 Enter, Tab, Escape (Cmd+.) -> "\n": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true  //  "\t": (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true  //  Cmd+".": p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+2026-12-09 08:02:58.654 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p09 Enter -> "\n": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+2026-12-09 08:03:09.359 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p09 Enter, Tab, Tab -> "\n": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  "\t": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  "\t": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+2026-12-09 08:03:22.425 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p09 Enter, Escape (Cmd+.) -> "\n": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Cmd+".": p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+2026-12-09 08:03:34.455 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p09 Enter, Tab, Escape (Cmd+.) -> "\n": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  "\t": p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Cmd+".": p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+2026-12-09 08:03:47.357 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p10 Enter -> "\n": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+2026-12-09 08:03:58.058 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p10 Enter, Tab, Tab -> "\n": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  "\t": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  "\t": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+2026-12-09 08:04:10.957 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p10 Enter, Escape (Cmd+.) -> "\n": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Cmd+".": p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+2026-12-09 08:04:22.927 xcodebuild[88884:23053849] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE p10 Enter, Tab, Escape (Cmd+.) -> "\n": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  "\t": p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Cmd+".": p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+Test Case '-[RunnerUITests.ProbeC11UITests testKeys]' passed (436.704 seconds).
+== testVoiceOver
+2026-12-09 08:04:39.223 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p01 cursor on the button, closed: p01 About Button
+C11PROBE VO p01 speech after a double tap at the button, 5 s: p01 About Button | p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11PROBE VO p01 moves forward from there: p01 Difficulty / p01 Moderate, 300 m of climbing. / p01 Trail guide Button / After p01 Button / p01 open: yes / p01 focus: p01 About
+2026-12-09 08:05:07.501 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p02 cursor on the button, closed: p02 About Button
+C11PROBE VO p02 speech after a double tap at the button, 5 s: p02 About Button | p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE VO p02 moves forward from there: p02 Difficulty / p02 Moderate, 300 m of climbing. / p02 Trail guide Button / After p02 Button / p02 open: yes / p02 focus: p02 Trail guide
+2026-12-09 08:05:35.625 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p03 cursor on the button, closed: p03 About Button
+C11PROBE VO p03 speech after a double tap at the button, 5 s: p03 About Button | p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11PROBE VO p03 moves forward from there: p03 Difficulty / p03 Moderate, 300 m of climbing. / p03 Trail guide Button / After p03 Button / p03 open: yes / p03 focus: p03 About
+2026-12-09 08:06:03.402 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p04 cursor on the button, closed: p04 About Button
+C11PROBE VO p04 speech after a double tap at the button, 5 s: p04 About Button | p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE VO p04 moves forward from there: p04 Difficulty / p04 Moderate, 300 m of climbing. / p04 Trail guide Button / After p04 Button / p04 open: yes / p04 focus: p04 Trail guide
+2026-12-09 08:06:31.812 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p05 cursor on the button, closed: p05 About Button
+C11PROBE VO p05 speech after a double tap at the button, 5 s: p05 About Button | p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE VO p05 moves forward from there: p05 Difficulty / p05 Moderate, 300 m of climbing. / p05 Trail guide Button / After p05 Button / p05 open: yes / p05 focus: p05 Trail guide
+2026-12-09 08:07:00.856 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p07 cursor on the button, closed: p07 About
+C11PROBE VO p07 speech after a double tap at the button, 5 s: p07 About / p07 Difficulty | (no p07-open) | (no p07-focus) | (no p07-guide) | shown=true
+C11PROBE VO p07 moves forward from there: p07 Moderate, 300 m of climbing. / p07 Trail guide Button / Dismiss menu / Dismiss menu / Dismiss menu / Dismiss menu
+2026-12-09 08:07:34.259 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p08 cursor on the button, closed: p08 About Button
+C11PROBE VO p08 speech after a double tap at the button, 5 s: p08 About Button / p08 Difficulty p08 Moderate, 300 m of climbing. | (no p08-open) | (no p08-focus) | (no p08-guide) | shown=true
+C11PROBE VO p08 moves forward from there: p08 Trail guide Button / Dismiss / Dismiss / Dismiss / Dismiss / Dismiss
+2026-12-09 08:08:09.259 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p09 cursor on the button, closed: p09 About Button
+C11PROBE VO p09 speech after a double tap at the button, 5 s: p09 About Button | p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE VO p09 moves forward from there: p09 Difficulty / p09 Moderate, 300 m of climbing. / p09 Trail guide Button / After p09 Button / p09 open: yes / p09 focus: p09 Trail guide
+2026-12-09 08:08:36.957 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p10 cursor on the button, closed: p10 About Button
+C11PROBE VO p10 speech after a double tap at the button, 5 s: p10 About Button | p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE VO p10 moves forward from there: p10 Difficulty p10 Moderate, 300 m of climbing. / p10 Trail guide Button / After p10 Button / p10 open: yes / p10 focus: p10 Trail guide / p10 guide: 0
+2026-12-09 08:09:04.727 xcodebuild[92335:23079271] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C11PROBE VO p11 cursor on the button, closed: p11 About Button
+C11PROBE VO p11 speech after a double tap at the button, 5 s: p11 About Button | p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE VO p11 moves forward from there: p11 Difficulty p11 Moderate, 300 m of climbing. / p11 Trail guide Button / After p11 Button / p11 open: yes / p11 focus: p11 Trail guide / p11 guide: 0
+Test Case '-[RunnerUITests.ProbeC11UITests testVoiceOver]' passed (297.607 seconds).
+exit 0
