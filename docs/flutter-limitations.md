@@ -8956,9 +8956,10 @@ yet), **Fixed in x.y** (verified on that version).
   `docs/evidence/probes/c09/`, `a10`).
 - Added in C09 (2026-12-09): named by its title with `semanticLabel`,
   `AlertDialog` keeps the name on its own node inside the alert on the
-  web, with or without the workaround below, so the alert element has no
-  accessible name, and VoiceOver on macOS reads that node as a group as
-  well: [FL-721](#fl-721).
+  web, with or without the workaround below, and VoiceOver on macOS reads
+  that node as a group as well. With `semanticLabel` alone the alert
+  element itself has no accessible name; the workaround below names it
+  (`web_tree.txt`, form 1): [FL-721](#fl-721).
 - Effect: a screen reader on the web says "dialog" when one opens and not
   which; the user has to read on to find out.
 - Workaround, in the SDK: `Semantics(namesRoute: true, label: title)`
