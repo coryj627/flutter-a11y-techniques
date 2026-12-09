@@ -11,7 +11,7 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
-import { ALL, judgeOpening, judgeWalk, newPhrases, offersGroup, records } from './c10_vo_walks.js';
+import { ALL, HANDLED, NAMED, judgeOpening, judgeWalk, newPhrases, offersGroup, records } from './c10_vo_walks.js';
 
 // The examples whose sheet Escape closes (the tree spec,
 // web_tests/c10_bottom_sheet.spec.js).
@@ -95,6 +95,14 @@ for (const slug of ALL) {
     if (offersGroup(opened)) {
       moves.push(...(await heardAfter(page, () => voiceOver.interact(), 1500)));
       interacted = true;
+    }
+    // Where VoiceOver lands on the title inside a named sheet with the drag
+    // handle, the handle is above it: two moves back (VO-Left) first, as a
+    // VoiceOver user reading the whole sheet would, and the moves on read
+    // the title again (the first recording landed on the title and the
+    // moves on never reached the handle).
+    if (NAMED.includes(slug) && HANDLED.includes(slug)) {
+      for (let i = 0; i < 2; i++) moves.push(...(await heardAfter(page, () => voiceOver.previous(), 1500)));
     }
     for (let i = 0; i < 8; i++) {
       const heard = await heardAfter(page, () => voiceOver.next(), 1500);
