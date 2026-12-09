@@ -67,6 +67,7 @@ example is added without a decision.
 | [C04 Links inline with text](#c04-links-inline-with-text) | 3 | 3 | 0 | 0 |
 | [C05 Accordion](#c05-accordion) | 3 | 3 | 0 | 0 |
 | [C06 Disclosure](#c06-disclosure) | 1 | 0 | 0 | 1 |
+| [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
@@ -176,6 +177,14 @@ Flagged: none.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: `ExpansionTile(internalAddSemanticForOnTap: true)`, a documented parameter its documentation calls "a temporary flag", with a `Text` title and its own panel | `ExpansionTile` | The button role on Android and iOS ([FL-264](flutter-limitations.md#fl-264)), filled with the widget's own parameter; the missing expanded state is not filled, and is a limitation on all three platforms | R1, R2, R3, R4: APG Disclosure, MDN `summary`, Flutter's ExpansionTile documentation, 4.1.2 | not custom |
+
+## C08 Modal dialog
+
+Flagged: none.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `showDialog` with a Material `Dialog`; the title given as the dialog's name with `Semantics(namesRoute: true, label:)` on the dialog, the title made a level-2 heading with `Semantics(container: true, headingLevel: 2)`, and the message kept a node of its own with `Semantics(container: true)` | `showDialog`, `Dialog` | No parameter of a Material dialog names it on the web ([FL-700](flutter-limitations.md#fl-700)), filled with the documented property, as S06's `good-cupertino` names its route with `namesRoute`; the title is no heading and the text merges into the dialog's node ([FL-701](flutter-limitations.md#fl-701)), filled with `headingLevel` and `container` | R1, R2, R3, R4, R5, R6, R7: APG Dialog (Modal), HTML `dialog`, MDN dialog role, accessibilityViewIsModal, Flutter's showDialog and Dialog documentation, 4.1.2, 2.4.3, 2.1.2 | not custom |
 
 ## C12 Tooltip
 

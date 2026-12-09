@@ -1,0 +1,238 @@
+// L3 for C08 Modal dialog on web: what Chromium's accessibility tree says
+// of each example's dialog (its role, its name, its heading, and whether
+// the screen behind it is there), where Tab and Shift+Tab go while it is
+// open, what Escape does, and where focus goes when it closes. Keyboard
+// focus is read from document.activeElement after every key; every check
+// that a key did nothing presses it alone, reads the dialog and the stop
+// again a second later, and closes the dialog in the same test.
+// Spec: docs/specs/C08-modal-dialog.md. Runs against the release build in
+// build/web.
+import { test, expect } from '@playwright/test';
+import { byId, tabTo, technique } from './support/techniques.js';
+
+const { open, expectCount } = technique('C08', { countLabel: 'Closed' });
+
+const TITLE = 'Share Ridge loop';
+const MESSAGE = 'Anyone with the link can see the route and the campsites.';
+const ALL = ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay'];
+
+// Flutter's web engine takes the platform from navigator.platform, and
+// some of what a dialog says depends on it (FL-700); every check of the
+// tree runs with both values, set before the app loads.
+const PLATFORMS = { mac: 'MacIntel', linux: 'Linux x86_64' };
+
+// slug -> the dialog element Chromium's tree has for it: its role and its
+// name, or null for none.
+const DIALOG = {
+  'good-material': { role: 'dialog', name: TITLE },
+  'bad-unnamed': { role: 'dialog', name: '' },
+  'bad-focus-left-behind': { role: 'dialog', name: TITLE },
+  'bad-overlay': null,
+};
+
+const control = (page, slug, part) => byId(page, `c08-${slug}-${part}`);
+
+/** Whether the dialog is shown: its two buttons are on the page. */
+const shown = async (page, slug) =>
+  (await control(page, slug, 'cancel').count()) === 1 && (await control(page, slug, 'copy').count()) === 1;
+
+/**
+ * Names the element that has DOM focus: a part of the example ('open',
+ * 'edit', 'title', 'cancel', 'copy'), 'outside' when focus is on no element
+ * of the page's content (the body, or the Flutter view itself), or a
+ * description of anything else.
+ */
+const stop = (page, slug) => page.evaluate((prefix) => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+  const owner = e.closest('[flt-semantics-identifier]');
+  const id = owner?.getAttribute('flt-semantics-identifier');
+  if (id && id.startsWith(prefix)) return id.slice(prefix.length);
+  return `other: ${e.tagName} ${e.getAttribute('role') ?? ''} ${e.textContent.trim().slice(0, 30)}`;
+}, `c08-${slug}-`);
+
+async function press(page, key) {
+  await page.keyboard.press(key);
+  // Flutter moves DOM focus on the next frame; a route takes longer.
+  await page.waitForTimeout(400);
+}
+
+/** Presses `key` `n` times and names the stop after each. */
+async function tabs(page, slug, n, key = 'Tab') {
+  const stops = [];
+  for (let i = 0; i < n; i++) {
+    await press(page, key);
+    stops.push(await stop(page, slug));
+  }
+  return stops;
+}
+
+/**
+ * What Chromium's accessibility tree has while the dialog is open: every
+ * element with a dialog or alertdialog role (role, name, description), the
+ * headings (name, level), the buttons by name, and the static text.
+ */
+async function tree(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  await cdp.detach();
+  const live = nodes.filter((n) => !n.ignored);
+  const prop = (n, name) => n.properties?.find((p) => p.name === name)?.value?.value;
+  return {
+    dialogs: live.filter((n) => ['dialog', 'alertdialog'].includes(n.role?.value)).map((n) => ({
+      role: n.role.value, name: n.name?.value ?? '', description: n.description?.value ?? '',
+      modal: prop(n, 'modal') === true,
+    })),
+    headings: live.filter((n) => n.role?.value === 'heading').map((n) => ({
+      name: n.name?.value ?? '', level: prop(n, 'level'),
+    })),
+    buttons: live.filter((n) => n.role?.value === 'button').map((n) => n.name?.value ?? ''),
+    text: live.filter((n) => n.role?.value === 'StaticText').map((n) => n.name?.value ?? ''),
+  };
+}
+
+/** Opens the example with navigator.platform set to `platform`. */
+async function openAs(page, slug, platform) {
+  await page.addInitScript((value) => {
+    Object.defineProperty(Navigator.prototype, 'platform', { get: () => value });
+  }, platform);
+  await open(page, slug);
+  expect(await page.evaluate(() => navigator.platform)).toBe(platform);
+}
+
+/**
+ * Opens the example, moves the mouse off the app bar (a tooltip shown by
+ * the mouse can take Escape, FL-484), tabs to Share trip and presses Enter.
+ */
+async function showByKeyboard(page, slug) {
+  await open(page, slug);
+  const size = page.viewportSize();
+  await page.mouse.move(size.width / 2, size.height - 2);
+  expect(await tabTo(page, control(page, slug, 'open')), `${slug}: Tab reaches Share trip`).toBe(true);
+  await press(page, 'Enter');
+  await expect.poll(() => shown(page, slug), { message: `${slug}: Enter shows the dialog` }).toBe(true);
+}
+
+/**
+ * Expects the dialog closed on the example's screen: its buttons gone, the
+ * count at `closed`, and DOM focus back on Share trip. Waits up to five
+ * seconds for it.
+ */
+async function expectClosed(page, slug, closed, how) {
+  await expect(control(page, slug, 'cancel'), `${slug}: after ${how}`).toHaveCount(0);
+  await expectCount(page, slug, closed);
+  await expect.poll(() => stop(page, slug), { message: `${slug}: focus after ${how}` }).toBe('open');
+}
+
+for (const slug of ALL) {
+  for (const [platformName, platform] of Object.entries(PLATFORMS)) {
+    test(`${slug} as ${platformName}: the dialog's role, name and heading, and nothing of the screen behind it`, async ({ page }) => {
+      await openAs(page, slug, platform);
+      const before = await tree(page);
+      // The positive control: the screen's buttons are in the tree before.
+      expect(before.buttons).toEqual(expect.arrayContaining(['Share trip', 'Edit trip']));
+      await control(page, slug, 'open').click();
+      await expect.poll(() => shown(page, slug)).toBe(true);
+      await page.waitForTimeout(500);
+      const t = await tree(page);
+      console.log(`C08WEB ${slug} ${platformName} | dialogs: ${JSON.stringify(t.dialogs)} | headings: ${JSON.stringify(t.headings)} | buttons: ${t.buttons.join(', ')}`);
+      const dialog = DIALOG[slug];
+      if (dialog) {
+        expect(t.dialogs).toEqual([{ ...dialog, description: '', modal: true }]);
+      } else {
+        expect(t.dialogs).toEqual([]);
+      }
+      // S05 R5: the title is a level-2 heading in every example.
+      expect(t.headings).toContainEqual({ name: TITLE, level: 2 });
+      expect(t.text).toContain(MESSAGE);
+      expect(t.buttons).toEqual(expect.arrayContaining(['Cancel', 'Copy link']));
+      // The screen behind is out of the tree.
+      expect(t.buttons).not.toContain('Share trip');
+      expect(t.buttons).not.toContain('Edit trip');
+      expect(t.text).not.toContain('Ridge loop');
+      await control(page, slug, 'cancel').click();
+      await expect(control(page, slug, 'cancel')).toHaveCount(0);
+      expect((await tree(page)).buttons).toEqual(expect.arrayContaining(['Share trip', 'Edit trip']));
+    });
+  }
+}
+
+// The good example and bad-unnamed: Enter puts DOM focus in the dialog,
+// on its title (the engine focuses the route's first element that takes
+// focus, route.dart); Tab and Shift+Tab go round its two buttons; Escape
+// closes it and focus goes back to Share trip.
+for (const slug of ['good-material', 'bad-unnamed']) {
+  test(`${slug}: focus goes into the dialog, Tab and Shift+Tab stay in it, Escape closes it`, async ({ page }) => {
+    await showByKeyboard(page, slug);
+    const first = await stop(page, slug);
+    const forward = await tabs(page, slug, 4);
+    const back = await tabs(page, slug, 4, 'Shift+Tab');
+    console.log(`C08WEB ${slug} keys | after Enter: ${first} | Tab: ${forward.join(' > ')} | Shift+Tab: ${back.join(' > ')}`);
+    expect(first).toBe('title');
+    expect(forward).toEqual(['cancel', 'copy', 'cancel', 'copy']);
+    expect(back).toEqual(['cancel', 'copy', 'cancel', 'copy']);
+    await press(page, 'Escape');
+    await expectClosed(page, slug, 1, 'Escape');
+  });
+
+  test(`${slug}: Enter on Cancel closes the dialog and focus goes back to Share trip`, async ({ page }) => {
+    await showByKeyboard(page, slug);
+    expect(await tabs(page, slug, 1)).toEqual(['cancel']);
+    await press(page, 'Enter');
+    await expectClosed(page, slug, 1, 'Enter on Cancel');
+  });
+
+  test(`${slug}: a click on Cancel closes the dialog and focus goes back to Share trip`, async ({ page }) => {
+    await open(page, slug);
+    await control(page, slug, 'open').click();
+    await expect.poll(() => shown(page, slug)).toBe(true);
+    await control(page, slug, 'cancel').click();
+    await expectClosed(page, slug, 1, 'a click on Cancel');
+  });
+}
+
+// The defects of bad-focus-left-behind and bad-overlay on the web: Escape
+// pressed as soon as the dialog is open does nothing, a second later the
+// dialog is still there. Then, in the same test, the positive control:
+// Cancel closes it.
+for (const slug of ['bad-focus-left-behind', 'bad-overlay']) {
+  test(`${slug}: Escape at once does nothing`, async ({ page }) => {
+    await showByKeyboard(page, slug);
+    const first = await stop(page, slug);
+    await press(page, 'Escape');
+    await page.waitForTimeout(1000);
+    const after = await stop(page, slug);
+    console.log(`C08WEB ${slug} keys | after Enter: ${first} | after Escape: ${after}, shown: ${await shown(page, slug)}`);
+    expect(await shown(page, slug), `${slug}: Escape closed the dialog`).toBe(true);
+    await control(page, slug, 'cancel').click();
+    await expect(control(page, slug, 'cancel')).toHaveCount(0);
+    await expectCount(page, slug, 1);
+  });
+
+  test(`${slug}: the first stop after opening, and where Tab goes`, async ({ page }) => {
+    await showByKeyboard(page, slug);
+    const first = await stop(page, slug);
+    const forward = await tabs(page, slug, 8);
+    console.log(`C08WEB ${slug} tabs | after Enter: ${first} | Tab: ${forward.join(' > ')}`);
+    if (slug === 'bad-focus-left-behind') {
+      // The engine puts DOM focus on the dialog's title (route.dart), but
+      // Flutter's focus stays on Share trip: the first Tab moves Flutter's
+      // focus to Edit trip, behind the dialog, which has no element, and
+      // DOM focus does not move; the next goes into the dialog.
+      expect(first).toBe('title');
+      expect(forward).toEqual(['title', 'cancel', 'copy', 'cancel', 'copy', 'cancel', 'copy', 'cancel']);
+    } else {
+      // No route: DOM focus is on no element of the dialog when it opens,
+      // and Tab leaves the dialog's buttons again: a stop that repeats is a
+      // Tab that moved Flutter's focus to a control behind the barrier,
+      // which has no element, and 'outside' is focus on no element at all.
+      expect(first).toBe('outside');
+      expect(forward[0]).toBe('outside');
+      expect(forward).toEqual(expect.arrayContaining(['cancel', 'copy']));
+      const left = forward.slice(forward.indexOf('copy') + 1);
+      expect(left.length > 0 && left.every((s) => s === 'copy' || s === 'outside'),
+        `Tab after Copy link: ${left.join(' > ')}`).toBe(true);
+      expect(left).toContain('outside');
+    }
+  });
+}

@@ -1,0 +1,175 @@
+// C08 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c08/ProbeC08Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). The probe app shows "KF: ..." (what has
+// Flutter's keyboard focus) and "Log: ..." in a status bar that no barrier
+// hides; this reads them from the tree.
+//
+// tree(): for each fixture, opened with the click action: every window's
+// type and title, every node of the app's window (class, name, text, pane
+// title, heading, focus), and whether "Behind" is still in the tree.
+// keys(): Tab six times, Escape, and Back if Escape left it open, read from
+// the status bar; then opened from the keyboard and closed with Escape (or
+// Back), and where keyboard focus is after. talkBack(): what TalkBack says
+// when each dialog opens from its button, on its title, and after
+// TalkBack's Back gesture.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeC08Test : TechniqueTest("C08") {
+    private val tag = "C08PROBE"
+    private val ids = (1..25).map { "d$it" }
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch() {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.name() == "Behind" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("probe did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, out)
+        return out
+    }
+
+    private fun byName(name: String): AccessibilityNodeInfo? =
+        appNodes().firstOrNull { it.name() == name || it.text?.toString() == name }
+
+    private fun status(prefix: String): String =
+        appNodes().firstOrNull { it.name().startsWith(prefix) }?.name() ?: "(no $prefix)"
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_DISMISS -> "dismiss"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                else -> ""
+            }
+        }.split(",").filter { it.isNotEmpty() }.joinToString(",")
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "pane=\"${q(n.paneTitle)}\" heading=${n.isHeading} focused=${n.isFocused} dismissable=${n.isDismissable} " +
+            "$r [$actions]"
+    }
+
+    private fun shown(id: String) = byName("$id Cancel") != null || byName("$id body") != null ||
+        appNodes().any { it.name().contains("$id body") }
+
+    private fun open(id: String) {
+        val b = byName("open $id") ?: throw AssertionError("no open $id")
+        b.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(1_500)
+    }
+
+    @Test
+    fun tree() {
+        log("device: ${device.displayWidth}x${device.displayHeight}")
+        for (id in ids) {
+            launch()
+            open(id)
+            for (w in automation.windows) log("$id window type=${w.type} title=\"${w.title}\" active=${w.isActive} focused=${w.isFocused}")
+            for (n in appNodes()) {
+                if (n.name().isEmpty() && n.text.isNullOrEmpty() && n.paneTitle.isNullOrEmpty() && !n.isHeading) continue
+                log("$id node ${describe(n)}")
+            }
+            log("$id Behind in tree: ${byName("Behind") != null}; shown=${shown(id)}")
+        }
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(700)
+    }
+
+    @Test
+    fun keys() {
+        for (id in ids) {
+            launch()
+            open(id)
+            val stops = (0 until 6).map { key("TAB"); status("KF:") }
+            log("$id tab stops: ${stops.joinToString(" > ")}")
+            key("ESCAPE")
+            log("$id Escape: shown=${shown(id)} ${status("KF:")} | ${status("Log:")}")
+            if (shown(id)) {
+                key("BACK")
+                log("$id Back: shown=${shown(id)} ${status("KF:")} | ${status("Log:")}")
+            }
+            // From the keyboard.
+            launch()
+            var reached = false
+            for (i in 0 until 30) {
+                key("TAB")
+                if (status("KF:") == "KF: node:open $id") { reached = true; break }
+            }
+            if (!reached) { log("$id keyboard: never reached open $id (${status("KF:")})"); continue }
+            key("ENTER")
+            Thread.sleep(800)
+            log("$id Enter: shown=${shown(id)} ${status("KF:")}")
+            key("ESCAPE")
+            if (shown(id)) {
+                log("$id keyboard Escape left it open; Back")
+                key("BACK")
+            }
+            log("$id after keyboard close: shown=${shown(id)} ${status("KF:")}")
+            key("TAB")
+            log("$id next Tab: ${status("KF:")}")
+        }
+    }
+
+    private val spoken = listOf("d1", "d2", "d3", "d5", "d6", "d7", "d9", "d11", "d13", "d14", "d15", "d16", "d19", "d20", "d21", "d22", "d23", "d24", "d25")
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in spoken) {
+            launch()
+            Thread.sleep(6_000)
+            talkBackFocus("open $id") { byName("open $id")!! }
+            Thread.sleep(3_000)
+            Log.i("C08TB", "FOCUS c08-$id-opened")
+            byName("open $id")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            Thread.sleep(7_000)
+            val focused = appNodes().firstOrNull { it.isAccessibilityFocused }
+            log("$id TalkBack focus after open: ${focused?.let { describe(it) } ?: "(none)"}")
+            val title = appNodes().firstOrNull { it.name().startsWith("$id Title") || it.text?.toString() == "$id Title" }
+            if (title != null) {
+                Log.i("C08TB", "FOCUS c08-$id-title")
+                talkBackFocus("$id title") { appNodes().first { it.name().startsWith("$id Title") || it.text?.toString() == "$id Title" } }
+                Thread.sleep(3_000)
+            }
+            Log.i("C08TB", "FOCUS c08-$id-back")
+            automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+            Thread.sleep(7_000)
+            val after = appNodes().firstOrNull { it.isAccessibilityFocused }
+            log("$id TalkBack focus after Back: ${after?.let { describe(it) } ?: "(none)"}; shown=${shown(id)}")
+            Log.i("C08TB", "END $id")
+        }
+    }
+}

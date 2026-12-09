@@ -1,0 +1,227 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+C08PROBE d1 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d1 Title" id=kf | type=48 label="Log: d1 opened" id=log | type=48 label="d1 Title" id= | type=9 label="d1 Cancel" id= | type=9 label="d1 OK" id= | type=48 label="d1 body" id=
+C08PROBE d1 Behind there: false
+C08PROBE d2 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d2 Title" id=kf | type=48 label="Log: d2 opened" id=log | type=48 label="d2 Title" id= | type=48 label="d2 Cancel" id= | type=48 label="d2 OK" id=
+C08PROBE d2 Behind there: false
+C08PROBE d3 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d3 Title" id=kf | type=48 label="Log: d3 opened" id=log | type=1 label="d3 Title\nd3 body" id= | type=9 label="d3 Cancel" id= | type=9 label="d3 OK" id=
+C08PROBE d3 Behind there: false
+C08PROBE d4 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d4 Title" id=kf | type=48 label="Log: d4 opened" id=log | type=1 label="d4 Title\nd4 body" id= | type=9 label="d4 Cancel" id= | type=9 label="d4 OK" id=
+C08PROBE d4 Behind there: false
+C08PROBE d5 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d5 Label" id=kf | type=48 label="Log: d5 opened" id=log | type=1 label="d5 Label" id= | type=48 label="d5 Title" id= | type=9 label="d5 Cancel" id= | type=9 label="d5 OK" id= | type=48 label="d5 body" id=
+C08PROBE d5 Behind there: false
+C08PROBE d6 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d6 Title" id=kf | type=48 label="Log: d6 opened" id=log | type=1 label="d6 Title" id= | type=9 label="d6 Cancel" id= | type=9 label="d6 OK" id= | type=48 label="d6 body" id=
+C08PROBE d6 Behind there: false
+C08PROBE d7 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d7 Title" id=kf | type=48 label="Log: d7 opened" id=log | type=1 label="d7 Title\nd7 body" id= | type=9 label="d7 Cancel" id= | type=9 label="d7 OK" id=
+C08PROBE d7 Behind there: false
+C08PROBE d8 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d8 Name" id=kf | type=48 label="Log: d8 opened" id=log | type=1 label="d8 Name\nd8 Title\nd8 body" id= | type=9 label="d8 Cancel" id= | type=9 label="d8 OK" id=
+C08PROBE d8 Behind there: false
+C08PROBE d9 elements: type=48 label="d9 Dismiss" id= | type=48 label="KF: scope:d9 Title" id=kf | type=48 label="Log: d9 opened" id=log | type=1 label="d9 Title\nd9 body" id= | type=9 label="d9 Cancel" id= | type=9 label="d9 OK" id=
+C08PROBE d9 Behind there: false
+C08PROBE d10 elements: type=48 label="d10 Dismiss" id= | type=48 label="KF: scope:d10 Title" id=kf | type=48 label="Log: d10 opened" id=log | type=1 label="d10 Title\nd10 body" id= | type=9 label="d10 Cancel" id= | type=9 label="d10 OK" id=
+C08PROBE d10 Behind there: false
+C08PROBE d11 elements: type=48 label="Log: d11 opened" id=log | type=1 label="Alert" id= | type=48 label="d11 Title" id= | type=48 label="d11 body" id= | type=9 label="d11 Cancel" id= | type=9 label="d11 OK" id=
+C08PROBE d11 Behind there: false
+C08PROBE d12 elements: type=48 label="Dismiss" id= | type=48 label="Log: d12 opened" id=log | type=1 label="Alert" id= | type=48 label="d12 Title" id= | type=48 label="d12 body" id= | type=9 label="d12 Cancel" id= | type=9 label="d12 OK" id=
+C08PROBE d12 Behind there: false
+C08PROBE d13 elements: type=48 label="d13 Title" id= | type=48 label="d13 body" id= | type=9 label="d13 Cancel" id= | type=9 label="d13 OK" id= | type=48 label="Log: d13 opened" id=log
+C08PROBE d13 Behind there: false
+C08PROBE d14 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d14 body" id=kf | type=48 label="Log: d14 opened" id=log | type=1 label="d14 body" id= | type=9 label="d14 Cancel" id= | type=9 label="d14 OK" id= | type=9 label="d14 Close" id= | type=48 label="d14 Title" id=
+C08PROBE d14 Behind there: false
+C08PROBE d15 elements: type=48 label="Log: d15 opened" id=log | type=1 label="Alert" id= | type=48 label="d15 Title" id= | type=48 label="d15 body" id= | type=9 label="d15 Cancel" id= | type=9 label="d15 OK" id=
+C08PROBE d15 Behind there: false
+C08PROBE d16 elements: type=48 label="KF: scope:d16 Title" id=kf | type=48 label="Log: d16 opened" id=log | type=48 label="d16 Title" id= | type=9 label="d16 Cancel" id= | type=9 label="d16 OK" id= | type=48 label="d16 body" id=
+C08PROBE d16 Behind there: false
+C08PROBE d17 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d17 Title" id=kf | type=48 label="Log: d17 opened" id=log | type=1 label="d17 Title\nd17 body" id= | type=9 label="d17 Cancel" id= | type=9 label="d17 OK" id=
+C08PROBE d17 Behind there: false
+C08PROBE d18 elements: type=48 label="Dismiss" id= | type=48 label="Log: d18 opened" id=log | type=48 label="d18 Title" id= | type=9 label="d18 Cancel" id= | type=9 label="d18 OK" id= | type=48 label="d18 body" id=
+C08PROBE d18 Behind there: false
+C08PROBE d19 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d19 Title" id=kf | type=48 label="Log: d19 opened" id=log | type=1 label="d19 Title" id= | type=1 label="d19 Title" id= | type=48 label="d19 Cancel" id= | type=48 label="d19 OK" id=
+C08PROBE d19 Behind there: false
+C08PROBE d20 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d20 Title" id=kf | type=48 label="Log: d20 opened" id=log | type=1 label="d20 Title" id= | type=1 label="d20 Title" id= | type=48 label="d20 body" id= | type=9 label="d20 Cancel" id= | type=9 label="d20 OK" id=
+C08PROBE d20 Behind there: false
+C08PROBE d21 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d21 Title" id=kf | type=48 label="Log: d21 opened" id=log | type=1 label="d21 Title" id= | type=1 label="d21 Title" id= | type=1 label="d21 Title" id= | type=48 label="d21 Cancel" id= | type=48 label="d21 OK" id=
+C08PROBE d21 Behind there: false
+C08PROBE d22 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d22 Title" id=kf | type=48 label="Log: d22 opened" id=log | type=1 label="d22 Title" id= | type=1 label="d22 Title" id= | type=9 label="d22 Cancel" id= | type=9 label="d22 OK" id= | type=48 label="d22 body" id=
+C08PROBE d22 Behind there: false
+C08PROBE d23 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d23 Title" id=kf | type=48 label="Log: d23 opened" id=log | type=1 label="d23 Title" id= | type=1 label="d23 Title" id= | type=1 label="d23 Title" id= | type=9 label="d23 Cancel" id= | type=9 label="d23 OK" id= | type=48 label="d23 body" id=
+C08PROBE d23 Behind there: false
+C08PROBE d24 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d24 Title" id=kf | type=48 label="Log: d24 opened" id=log | type=1 label="d24 Title" id= | type=1 label="d24 Title" id= | type=9 label="d24 Cancel" id= | type=9 label="d24 OK" id= | type=48 label="d24 body" id=
+C08PROBE d24 Behind there: false
+C08PROBE d25 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:d25 Title" id=kf | type=48 label="Log: d25 opened" id=log | type=1 label="d25 Title" id= | type=48 label="d25 body" id= | type=9 label="d25 Cancel" id= | type=9 label="d25 OK" id=
+C08PROBE d25 Behind there: false
+Test Case '-[RunnerUITests.ProbeC08UITests testTree]' passed (225.502 seconds).
+== testKeys
+C08PROBE d1 tab stops: KF: node:d1 Cancel > KF: node:d1 OK > KF: node:d1 Cancel > KF: node:d1 OK > KF: node:d1 Cancel > KF: node:d1 OK
+C08PROBE d1 Command+period: shown=false KF: scope:Behind
+C08PROBE d1 Return: shown=false KF: node:open d1
+C08PROBE d1 after Tab and Command+period: shown=false KF: node:open d2
+C08PROBE d1 next Tab: KF: node:open d3
+C08PROBE d2 tab stops: KF: node:d2 Cancel > KF: node:d2 OK > KF: node:d2 Cancel > KF: node:d2 OK > KF: node:d2 Cancel > KF: node:d2 OK
+C08PROBE d2 Command+period: shown=false KF: scope:Behind
+C08PROBE d2 Return: shown=false KF: node:open d2
+C08PROBE d2 after Tab and Command+period: shown=false KF: node:open d3
+C08PROBE d2 next Tab: KF: node:open d4
+C08PROBE d3 tab stops: KF: node:d3 Cancel > KF: node:d3 OK > KF: node:d3 Cancel > KF: node:d3 OK > KF: node:d3 Cancel > KF: node:d3 OK
+C08PROBE d3 Command+period: shown=false KF: scope:Behind
+C08PROBE d3 Return: shown=false KF: node:open d3
+C08PROBE d3 after Tab and Command+period: shown=false KF: node:open d4
+C08PROBE d3 next Tab: KF: node:open d5
+C08PROBE d4 tab stops: KF: node:d4 Cancel > KF: node:d4 OK > KF: node:d4 Cancel > KF: node:d4 OK > KF: node:d4 Cancel > KF: node:d4 OK
+C08PROBE d4 Command+period: shown=false KF: scope:Behind
+C08PROBE d4 Return: shown=false KF: node:open d4
+C08PROBE d4 after Tab and Command+period: shown=false KF: node:open d5
+C08PROBE d4 next Tab: KF: node:open d6
+C08PROBE d5 tab stops: KF: node:d5 Cancel > KF: node:d5 OK > KF: node:d5 Cancel > KF: node:d5 OK > KF: node:d5 Cancel > KF: node:d5 OK
+C08PROBE d5 Command+period: shown=false KF: scope:Behind
+C08PROBE d5 Return: shown=false KF: node:open d5
+C08PROBE d5 after Tab and Command+period: shown=false KF: node:open d6
+C08PROBE d5 next Tab: KF: node:open d7
+C08PROBE d6 tab stops: KF: node:d6 Cancel > KF: node:d6 OK > KF: node:d6 Cancel > KF: node:d6 OK > KF: node:d6 Cancel > KF: node:d6 OK
+C08PROBE d6 Command+period: shown=false KF: scope:Behind
+C08PROBE d6 Return: shown=false KF: node:open d6
+C08PROBE d6 after Tab and Command+period: shown=false KF: node:open d7
+C08PROBE d6 next Tab: KF: node:open d8
+C08PROBE d7 tab stops: KF: node:d7 Cancel > KF: node:d7 OK > KF: node:d7 Cancel > KF: node:d7 OK > KF: node:d7 Cancel > KF: node:d7 OK
+C08PROBE d7 Command+period: shown=false KF: scope:Behind
+C08PROBE d7 Return: shown=false KF: node:open d7
+C08PROBE d7 after Tab and Command+period: shown=false KF: node:open d8
+C08PROBE d7 next Tab: KF: node:open d9
+C08PROBE d8 tab stops: KF: node:d8 Cancel > KF: node:d8 OK > KF: node:d8 Cancel > KF: node:d8 OK > KF: node:d8 Cancel > KF: node:d8 OK
+C08PROBE d8 Command+period: shown=false KF: scope:Behind
+C08PROBE d8 Return: shown=false KF: node:open d8
+C08PROBE d8 after Tab and Command+period: shown=false KF: node:open d9
+C08PROBE d8 next Tab: KF: node:open d10
+C08PROBE d9 tab stops: KF: node:d9 Cancel > KF: node:d9 OK > KF: node:d9 Cancel > KF: node:d9 OK > KF: node:d9 Cancel > KF: node:d9 OK
+C08PROBE d9 Command+period: shown=false KF: scope:Behind
+C08PROBE d9 Return: shown=false KF: node:open d9
+C08PROBE d9 after Tab and Command+period: shown=false KF: node:open d10
+C08PROBE d9 next Tab: KF: node:open d11
+C08PROBE d10 tab stops: KF: node:d10 Cancel > KF: node:d10 OK > KF: node:d10 Cancel > KF: node:d10 OK > KF: node:d10 Cancel > KF: node:d10 OK
+C08PROBE d10 Command+period: shown=false KF: scope:Behind
+C08PROBE d10 Return: shown=false KF: node:open d10
+C08PROBE d10 after Tab and Command+period: shown=false KF: node:open d11
+C08PROBE d10 next Tab: KF: node:open d12
+C08PROBE d11 tab stops: KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert
+C08PROBE d11 Command+period: shown=true KF: scope:Alert
+C08PROBE d11 Return: shown=false KF: node:open d11
+C08PROBE d11 after Tab and Command+period: shown=false KF: node:open d12
+C08PROBE d11 next Tab: KF: node:open d13
+C08PROBE d12 tab stops: KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert
+C08PROBE d12 Command+period: shown=false KF: scope:Behind
+C08PROBE d12 Return: shown=false KF: node:open d12
+C08PROBE d12 after Tab and Command+period: shown=false KF: node:open d13
+C08PROBE d12 next Tab: KF: node:open d14
+C08PROBE d13 tab stops: KF: node:Behind > KF: node:open d1 > KF: node:open d2 > KF: node:open d3 > KF: node:open d4 > KF: node:open d5
+C08PROBE d13 Command+period: shown=true KF: node:open d5
+C08PROBE d13 Return: shown=false KF: node:open d13
+C08PROBE d13 after Tab and Command+period: shown=false KF: node:open d14
+C08PROBE d13 next Tab: KF: node:open d15
+C08PROBE d14 tab stops: KF: node:? > KF: node:d14 Cancel > KF: node:d14 OK > KF: node:? > KF: node:d14 Cancel > KF: node:d14 OK
+C08PROBE d14 Command+period: shown=true KF: node:d14 OK
+C08PROBE d14 Return: shown=false KF: node:open d14
+C08PROBE d14 after Tab and Command+period: shown=false KF: node:open d15
+C08PROBE d14 next Tab: KF: node:open d16
+C08PROBE d15 tab stops: KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert
+C08PROBE d15 Command+period: shown=true KF: scope:Alert
+C08PROBE d15 Return: shown=false KF: node:open d15
+C08PROBE d15 after Tab and Command+period: shown=false KF: node:open d16
+C08PROBE d15 next Tab: KF: node:open d17
+C08PROBE d16 tab stops: KF: node:d16 Cancel > KF: node:d16 OK > KF: node:d16 Cancel > KF: node:d16 OK > KF: node:d16 Cancel > KF: node:d16 OK
+C08PROBE d16 Command+period: shown=true KF: node:d16 OK
+C08PROBE d16 Return: shown=false KF: node:open d16
+C08PROBE d16 after Tab and Command+period: shown=false KF: node:open d17
+C08PROBE d16 next Tab: KF: node:open d18
+C08PROBE d17 tab stops: KF: node:d17 Cancel > KF: node:d17 OK > KF: node:d17 Cancel > KF: node:d17 OK > KF: node:d17 Cancel > KF: node:d17 OK
+C08PROBE d17 Command+period: shown=false KF: scope:Behind
+C08PROBE d17 Return: shown=false KF: node:open d17
+C08PROBE d17 after Tab and Command+period: shown=false KF: node:open d18
+C08PROBE d17 next Tab: KF: node:open d19
+C08PROBE d18 tab stops: KF: node:Behind > KF: node:open d1 > KF: node:open d2 > KF: node:open d3 > KF: node:open d4 > KF: node:open d5
+C08PROBE d18 Command+period: shown=true KF: node:open d5
+C08PROBE d18 Return: shown=false KF: node:open d18
+C08PROBE d18 after Tab and Command+period: shown=false KF: node:open d19
+C08PROBE d18 next Tab: KF: node:open d20
+C08PROBE d19 tab stops: KF: node:d19 Cancel > KF: node:d19 OK > KF: node:d19 Cancel > KF: node:d19 OK > KF: node:d19 Cancel > KF: node:d19 OK
+C08PROBE d19 Command+period: shown=false KF: scope:Behind
+C08PROBE d19 Return: shown=false KF: node:open d19
+C08PROBE d19 after Tab and Command+period: shown=false KF: node:open d20
+C08PROBE d19 next Tab: KF: node:open d21
+C08PROBE d20 tab stops: KF: node:d20 Cancel > KF: node:d20 OK > KF: node:d20 Cancel > KF: node:d20 OK > KF: node:d20 Cancel > KF: node:d20 OK
+C08PROBE d20 Command+period: shown=false KF: scope:Behind
+C08PROBE d20 Return: shown=false KF: node:open d20
+C08PROBE d20 after Tab and Command+period: shown=false KF: node:open d21
+C08PROBE d20 next Tab: KF: node:open d22
+C08PROBE d21 tab stops: KF: node:d21 Cancel > KF: node:d21 OK > KF: node:d21 Cancel > KF: node:d21 OK > KF: node:d21 Cancel > KF: node:d21 OK
+C08PROBE d21 Command+period: shown=false KF: scope:Behind
+C08PROBE d21 Return: shown=false KF: node:open d21
+C08PROBE d21 after Tab and Command+period: shown=false KF: node:open d22
+C08PROBE d21 next Tab: KF: node:open d23
+C08PROBE d22 tab stops: KF: node:d22 Cancel > KF: node:d22 OK > KF: node:d22 Cancel > KF: node:d22 OK > KF: node:d22 Cancel > KF: node:d22 OK
+C08PROBE d22 Command+period: shown=false KF: scope:Behind
+C08PROBE d22 Return: shown=false KF: node:open d22
+C08PROBE d22 after Tab and Command+period: shown=false KF: node:open d23
+C08PROBE d22 next Tab: KF: node:open d24
+C08PROBE d23 tab stops: KF: node:d23 Cancel > KF: node:d23 OK > KF: node:d23 Cancel > KF: node:d23 OK > KF: node:d23 Cancel > KF: node:d23 OK
+C08PROBE d23 Command+period: shown=false KF: scope:Behind
+C08PROBE d23 Return: shown=false KF: node:open d23
+C08PROBE d23 after Tab and Command+period: shown=false KF: node:open d24
+C08PROBE d23 next Tab: KF: node:open d25
+C08PROBE d24 tab stops: KF: node:d24 Cancel > KF: node:d24 OK > KF: node:d24 Cancel > KF: node:d24 OK > KF: node:d24 Cancel > KF: node:d24 OK
+C08PROBE d24 Command+period: shown=false KF: scope:Behind
+C08PROBE d24 Return: shown=false KF: node:open d24
+C08PROBE d24 after Tab and Command+period: shown=false KF: node:open d25
+C08PROBE d24 next Tab: KF: node:After
+C08PROBE d25 tab stops: KF: node:d25 Cancel > KF: node:d25 OK > KF: node:d25 Cancel > KF: node:d25 OK > KF: node:d25 Cancel > KF: node:d25 OK
+C08PROBE d25 Command+period: shown=false KF: scope:Behind
+C08PROBE d25 Return: shown=false KF: node:open d25
+C08PROBE d25 after Tab and Command+period: shown=false KF: node:After
+C08PROBE d25 next Tab: KF: node:Behind
+Test Case '-[RunnerUITests.ProbeC08UITests testKeys]' passed (1098.334 seconds).
+== testVoiceOver
+C08PROBE VO d1 cursor before: open d1 Button | speech after a double tap, 6 s: open d1 Button / d1 Title
+C08PROBE VO d1 moves forward: d1 body / d1 Cancel Button / d1 OK Button / Dismiss / KF: scope:d1 Title / Log: d1 opened / Log: d1 opened
+C08PROBE VO d1 moves back from there: KF: scope:d1 Title / Dismiss / d1 OK Button / d1 Cancel Button / d1 body / d1 Title / d1 Title / d1 Title / d1 Title
+C08PROBE VO d2 cursor before: open d2 Button | speech after a double tap, 6 s: open d2 Button / d2 Title
+C08PROBE VO d2 moves forward: d2 Cancel / d2 OK / Dismiss / KF: scope:d2 Title / Log: d2 opened / Log: d2 opened / Log: d2 opened
+C08PROBE VO d2 moves back from there: KF: scope:d2 Title / Dismiss / d2 OK / d2 Cancel / d2 Title / d2 Title / d2 Title / d2 Title / d2 Title
+C08PROBE VO d3 cursor before: open d3 Button | speech after a double tap, 6 s: open d3 Button / d3 Title d3 body
+C08PROBE VO d3 moves forward: d3 Cancel Button / d3 OK Button / Dismiss / KF: scope:d3 Title / Log: d3 opened / Log: d3 opened / Log: d3 opened
+C08PROBE VO d3 moves back from there: KF: scope:d3 Title / Dismiss / d3 OK Button / d3 Cancel Button / d3 Title d3 body / d3 Title d3 body / d3 Title d3 body / d3 Title d3 body / d3 Title d3 body
+C08PROBE VO d5 cursor before: open d5 Button | speech after a double tap, 6 s: open d5 Button / d5 Title
+C08PROBE VO d5 moves forward: d5 body / d5 Cancel Button / d5 OK Button / Dismiss / KF: scope:d5 Label / Log: d5 opened / Log: d5 opened
+C08PROBE VO d5 moves back from there: KF: scope:d5 Label / Dismiss / d5 OK Button / d5 Cancel Button / d5 body / d5 Title / d5 Title / d5 Title / d5 Title
+C08PROBE VO d6 cursor before: open d6 Button | speech after a double tap, 6 s: open d6 Button / d6 Title Heading
+C08PROBE VO d6 moves forward: d6 body / d6 Cancel Button / d6 OK Button / Dismiss / KF: scope:d6 Title / Log: d6 opened / Log: d6 opened
+C08PROBE VO d6 moves back from there: KF: scope:d6 Title / Dismiss / d6 OK Button / d6 Cancel Button / d6 body / d6 Title Heading / d6 Title Heading / d6 Title Heading / d6 Title Heading
+C08PROBE VO d11 cursor before: open d11 Button | speech after a double tap, 6 s: open d11 Button / d11 Title
+C08PROBE VO d11 moves forward: d11 body / d11 Cancel Button / d11 OK Button / KF: scope:Alert / Log: d11 opened / Log: d11 opened / Log: d11 opened
+C08PROBE VO d11 moves back from there: KF: scope:Alert / d11 OK Button / d11 Cancel Button / d11 body / d11 Title / d11 Title / d11 Title / d11 Title / d11 Title
+C08PROBE VO d13 cursor before: open d13 Button | speech after a double tap, 6 s: open d13 Button / d13 Title
+C08PROBE VO d13 moves forward: d13 body / d13 Cancel Button / d13 OK Button / KF: scope:Behind / Log: d13 opened / Log: d13 opened / Log: d13 opened
+C08PROBE VO d13 moves back from there: KF: scope:Behind / d13 OK Button / d13 Cancel Button / d13 body / d13 Title / d13 Title / d13 Title / d13 Title / d13 Title
+C08PROBE VO d14 cursor before: open d14 Button | speech after a double tap, 6 s: open d14 Button / d14 body
+C08PROBE VO d14 moves forward: d14 Close Button / d14 Title / d14 Cancel Button / d14 OK Button / Dismiss / KF: scope:d14 body / Log: d14 opened
+C08PROBE VO d14 moves back from there: KF: scope:d14 body / Dismiss / d14 OK Button / d14 Cancel Button / d14 Title / d14 Close Button / d14 body / d14 body / d14 body
+C08PROBE VO d19 cursor before: open d19 Button | speech after a double tap, 6 s: open d19 Button / d19 Title Heading
+C08PROBE VO d19 moves forward: d19 Cancel / d19 OK / Dismiss / KF: scope:d19 Title / Log: d19 opened / Log: d19 opened / Log: d19 opened
+C08PROBE VO d19 moves back from there: KF: scope:d19 Title / Dismiss / d19 OK / d19 Cancel / d19 Title Heading / d19 Title Heading / d19 Title Heading / d19 Title Heading / d19 Title Heading
+C08PROBE VO d20 cursor before: open d20 Button | speech after a double tap, 6 s: open d20 Button / d20 Title
+C08PROBE VO d20 moves forward: d20 Title Heading / d20 body / d20 Cancel Button / d20 OK Button / Dismiss / KF: scope:d20 Title / Log: d20 opened
+C08PROBE VO d20 moves back from there: KF: scope:d20 Title / Dismiss / d20 OK Button / d20 Cancel Button / d20 body / d20 Title Heading / d20 Title / d20 Title / d20 Title
+C08PROBE VO d21 cursor before: open d21 Button | speech after a double tap, 6 s: open d21 Button / d21 Title
+C08PROBE VO d21 moves forward: d21 Title Heading / d21 Cancel / d21 OK / Dismiss / KF: scope:d21 Title / Log: d21 opened / Log: d21 opened
+C08PROBE VO d21 moves back from there: KF: scope:d21 Title / Dismiss / d21 OK / d21 Cancel / d21 Title Heading / d21 Title / d21 Title / d21 Title / d21 Title
+C08PROBE VO d22 cursor before: open d22 Button | speech after a double tap, 6 s: open d22 Button / d22 Title Heading
+C08PROBE VO d22 moves forward: d22 body / d22 Cancel Button / d22 OK Button / Dismiss / KF: scope:d22 Title / Log: d22 opened / Log: d22 opened
+C08PROBE VO d22 moves back from there: KF: scope:d22 Title / Dismiss / d22 OK Button / d22 Cancel Button / d22 body / d22 Title Heading / d22 Title Heading / d22 Title Heading / d22 Title Heading
+C08PROBE VO d23 cursor before: open d23 Button | speech after a double tap, 6 s: open d23 Button / d23 Title
+C08PROBE VO d23 moves forward: d23 Title Heading / d23 body / d23 Cancel Button / d23 OK Button / Dismiss / KF: scope:d23 Title / Log: d23 opened
+C08PROBE VO d23 moves back from there: KF: scope:d23 Title / Dismiss / d23 OK Button / d23 Cancel Button / d23 body / d23 Title Heading / d23 Title / d23 Title / d23 Title
+C08PROBE VO d24 cursor before: open d24 Button | speech after a double tap, 6 s: open d24 Button / d24 Title
+C08PROBE VO d24 moves forward: d24 Title Heading / d24 body / d24 Cancel Button / d24 OK Button / Dismiss / KF: scope:d24 Title / Log: d24 opened
+C08PROBE VO d24 moves back from there: KF: scope:d24 Title / Dismiss / d24 OK Button / d24 Cancel Button / d24 body / d24 Title Heading / d24 Title / d24 Title / d24 Title
+C08PROBE VO d25 cursor before: open d25 Button | speech after a double tap, 6 s: open d25 Button / d25 Title Heading
+C08PROBE VO d25 moves forward: d25 body / d25 Cancel Button / d25 OK Button / Dismiss / KF: scope:d25 Title / Log: d25 opened / Log: d25 opened
+C08PROBE VO d25 moves back from there: KF: scope:d25 Title / Dismiss / d25 OK Button / d25 Cancel Button / d25 body / d25 Title Heading / d25 Title Heading / d25 Title Heading / d25 Title Heading
+Test Case '-[RunnerUITests.ProbeC08UITests testVoiceOver]' passed (613.391 seconds).
