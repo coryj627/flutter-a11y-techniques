@@ -156,7 +156,7 @@ title.
 | L3 iOS | Sort a button named "Sort" (static text "Sort, Show menu" in `bad-popup-child`) with no value; when open, a PopupMenuButton's items buttons and the page gone, an anchor's items static text; Enter and Down choose Date; two Tabs and Space choose Size; Escape (Command+period, iOS 27 and later) closes; in `bad-no-autofocus` Space after Enter closes the menu (focus on Sort), and after Up chooses nothing |
 | L4 TalkBack | Whole utterances (`== A / B`), judged whole (`STRICT`): Sort closed ("Sort / Button"; "collapsed. Sort. Button"; "collapsed. / Sort / Show menu"); activated ("Name" in `good-anchor`; "Popup menu / Name"; one space in `good-cupertino`; silence in `bad-no-autofocus`), where TalkBack's focus ends being read; Date and Size; an anchor's Sort with the menu open, and Size again; the Back gesture: a PopupMenuButton's menu closes, TalkBack says "collapsed" and the screen's title, and never "expanded"; where its focus goes next varied between walks, so that row is not judged whole (FL-777); an anchor's screen is left |
 | L4 VoiceOver iOS | Sort, then a double tap: a PopupMenuButton's menu takes VoiceOver to "Name Button", and on to Date, Size and the barrier; an anchor's leaves it on Sort, and moves forward read Name, Date and Size with no role |
-| L4 VoiceOver web | Judged in `web_tests/vo/c14_vo_walks.js`, each phrase alone, VoiceOver's hints left out, the screen told apart by a list of its texts: on Sort, its name and role, "collapsed" on a PopupMenuButton's, nothing that says pop-up; VoiceOver's activation opens the menu, DOM focus on Name, on no element, or on Sort, and VoiceOver reads Name as a button, the menu, or (in `bad-no-autofocus`) nothing of it; two moves, each judged alone, read one item each with its role (VO-Right in an anchor's menu, Tab in a PopupMenuButton's); Escape closes with focus on Sort, and VoiceOver reads Sort. Recording pending (left to the principal) |
+| L4 VoiceOver web | Judged in `web_tests/vo/c14_vo_walks.js`, each phrase alone, VoiceOver's hints left out, the screen told apart by a list of its texts: on Sort, its name and role, "collapsed" on a PopupMenuButton's, nothing that says pop-up; VoiceOver's activation opens the menu, DOM focus on Name, on no element, or on Sort, and VoiceOver reads Name as a button, the menu, or (in `bad-no-autofocus`) nothing of it; two moves, each judged alone, read one item each with its role (VO-Right in an anchor's menu, Tab in a PopupMenuButton's); Escape closes with focus on Sort, and VoiceOver reads Sort. Recorded: [transcript](../evidence/C14/voiceover-web.md), in Chromium |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -183,8 +183,7 @@ for each cause.
 - **Back**: an anchor's menu is not a route, so Back leaves the screen
   with it open (FL-481); a PopupMenuButton's closes.
 
-**Not done yet.** The web VoiceOver recording (the spec and its judge are
-written and unit-tested); Android before 16; a real Android keyboard;
+**Not done yet.** Android before 16; a real Android keyboard;
 Switch Access and Switch Control; VoiceOver in WebKit; right-to-left.
 
 ## 8. What is handed on
