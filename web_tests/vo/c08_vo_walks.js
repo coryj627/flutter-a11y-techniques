@@ -37,12 +37,45 @@ export function namesDialog(phrase) {
   return rest.includes(TITLE) && /\bdialog\b/i.test(rest);
 }
 
+export const MESSAGE = 'Anyone with the link can see the route and the campsites.';
+
+/**
+ * The dialog's parts, each as a test of one phrase: the title read as its
+ * heading, the message (its full stop aside), and the two buttons, each
+ * read with its role in the same phrase.
+ */
+export const PARTS = {
+  title: (p) => p.includes(TITLE) && /\bheading\b/i.test(p),
+  message: (p) => p.includes(MESSAGE.replace(/\.$/, '')),
+  cancel: (p) => /\bCancel\b/.test(p) && /\bbutton\b/i.test(p),
+  copy: (p) => /\bCopy link\b/.test(p) && /\bbutton\b/i.test(p),
+};
+
+/** Whether `phrase` reads a part of the dialog. */
+export const fromDialog = (phrase) => Object.values(PARTS).some((is) => is(phrase)) || namesDialog(phrase);
+
+/**
+ * The screen behind the dialog, which VoiceOver must not read while it is
+ * open, in any example. While a dialog is open the screen behind it is out
+ * of the page's tree in all four (the tree spec,
+ * web_tests/c08_modal_dialog.spec.js, checks Share trip and Edit trip are
+ * gone in each). That includes `bad-focus-left-behind`: its defect is that
+ * Flutter's keyboard focus stays on Share trip, which a keyboard user meets
+ * on the next Tab or Space; VoiceOver's cursor cannot stay on an element
+ * that is no longer in the page, so it is not expected to read Share trip
+ * there either.
+ */
+export const BEHIND = /\bShare trip\b|\bEdit trip\b/;
+
 /**
  * Judges the announcement as `slug`'s dialog opens: `opened`, the phrases
  * VoiceOver was given after its activation and before any move. Returns
  * `{ verdict, reason }`, the verdict "right" or "wrong":
  *
- * - something must have been said;
+ * - something must have been said, and at least one phrase must come from
+ *   inside the dialog (a phrase naming it, or reading one of its parts), so
+ *   that a stray phrase, such as a usage hint, cannot pass for it;
+ * - no phrase may read the screen behind (BEHIND);
  * - in the named examples, one phrase must name the dialog by its title;
  * - in the others, no phrase may: `bad-unnamed`'s dialog has no name, and
  *   `bad-overlay` has no dialog. Written so that it fails if Flutter starts
@@ -50,6 +83,11 @@ export function namesDialog(phrase) {
  */
 export function judgeOpening(slug, opened) {
   if (opened.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the dialog opened' };
+  const behind = opened.find((p) => BEHIND.test(p));
+  if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read as it opened: "${behind}"` };
+  if (!opened.some(fromDialog)) {
+    return { verdict: 'wrong', reason: `nothing said as it opened came from the dialog: ${opened.join(' / ')}` };
+  }
   const naming = opened.filter(namesDialog);
   if (NAMED.includes(slug)) {
     return naming.length > 0
@@ -59,4 +97,29 @@ export function judgeOpening(slug, opened) {
   return naming.length === 0
     ? { verdict: 'right', reason: 'no phrase named a dialog by the title' }
     : { verdict: 'wrong', reason: `a phrase named the dialog, which has no name: "${naming[0]}"` };
+}
+
+/**
+ * Judges VoiceOver's walk through the open dialog: `opened`, as above, and
+ * `moves`, the phrases heard after VoiceOver's own moves forward. Returns
+ * `{ verdict, reason }`, the verdict "right" or "wrong":
+ *
+ * - the moves must have said something;
+ * - no phrase, as it opened or after a move, may read the screen behind
+ *   (BEHIND);
+ * - between them the opening and the moves must read every part of the
+ *   dialog, each in a phrase of its own kind: the title as a heading, the
+ *   message, Cancel and Copy link, each with its role. The opening counts,
+ *   since VoiceOver may land on the title as the dialog opens and not read
+ *   it again on the way forward.
+ */
+export function judgeWalk(opened, moves) {
+  if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the dialog said nothing' };
+  const all = [...opened, ...moves];
+  const behind = all.find((p) => BEHIND.test(p));
+  if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read: "${behind}"` };
+  const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
+  return missing.length === 0
+    ? { verdict: 'right', reason: 'the title as a heading, the message, Cancel and Copy link were read' }
+    : { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
 }

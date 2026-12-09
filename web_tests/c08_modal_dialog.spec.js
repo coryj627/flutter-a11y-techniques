@@ -9,7 +9,9 @@
 // build/web.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
-import { NAMED, judgeOpening, namesDialog, withoutHeading } from './vo/c08_vo_walks.js';
+import {
+  BEHIND, NAMED, PARTS, fromDialog, judgeOpening, judgeWalk, namesDialog, withoutHeading,
+} from './vo/c08_vo_walks.js';
 
 const { open, expectCount } = technique('C08', { countLabel: 'Closed' });
 
@@ -276,10 +278,58 @@ test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
     ['bad-unnamed', [], 'wrong'],
     ['bad-overlay', [H], 'right'],
     ['bad-overlay', [`${TITLE} dialog`], 'wrong'],
+    // Speech that does not come from inside the dialog (Codex, round 2).
+    ['bad-unnamed', ['Share trip Button'], 'wrong'],
+    ['bad-unnamed', ['You are currently on a button. To click this button, press Control-Option-Space.'], 'wrong'],
+    ['bad-unnamed', ['web dialog'], 'wrong'],
+    ['bad-overlay', ['Share trip Button', H], 'wrong'],
+    ['good-material', [`${TITLE} web dialog`, 'Share trip Button'], 'wrong'],
+    ['bad-focus-left-behind', ['Share trip Button', `${TITLE} web dialog`], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {
       expect(judgeOpening(slug, phrases).verdict).toBe(verdict);
+    });
+  }
+});
+
+// How the web VoiceOver spec judges the walk through the open dialog
+// (judgeWalk in vo/c08_vo_walks.js), on made-up phrases: the moves must say
+// something, every part of the dialog must be read, and nothing of the
+// screen behind it, in any example.
+test.describe('the VoiceOver judge of the walk through the dialog', () => {
+  const H = `heading level 2 ${TITLE}`;
+  const opened = [`${TITLE} web dialog`, H];
+  const moves = [MESSAGE, 'Cancel, button', 'Copy link, button'];
+
+  test('the parts are told apart', () => {
+    expect(PARTS.title(H)).toBe(true);
+    expect(PARTS.title(TITLE)).toBe(false);
+    expect(PARTS.message(MESSAGE.replace(/\.$/, ''))).toBe(true);
+    expect(PARTS.cancel('Cancel')).toBe(false);
+    expect(PARTS.copy('Copy link, button')).toBe(true);
+    expect(fromDialog('Share trip, button')).toBe(false);
+    expect(BEHIND.test('Edit trip, button')).toBe(true);
+  });
+
+  const cases = [
+    // [what, opened, moves, verdict]
+    ['the whole dialog', opened, moves, 'right'],
+    ['the title read on the way, not as it opened', [`${TITLE} web dialog`], [H, ...moves], 'right'],
+    ['with usage hints between', opened, [MESSAGE, 'Cancel, button', 'To click this button, press Control-Option-Space.', 'Copy link, button'], 'right'],
+    ['an empty walk', opened, [], 'wrong'],
+    ['a walk that never reaches Cancel and Copy link', opened, [MESSAGE, MESSAGE], 'wrong'],
+    ['a walk that never reaches Copy link', opened, [MESSAGE, 'Cancel, button'], 'wrong'],
+    ['a walk without the message', opened, ['Cancel, button', 'Copy link, button'], 'wrong'],
+    ['a walk without the title as a heading', [`${TITLE} web dialog`], moves, 'wrong'],
+    ['buttons without their role', opened, [MESSAGE, 'Cancel', 'Copy link'], 'wrong'],
+    ['Share trip read on the way', opened, [...moves, 'Share trip, button'], 'wrong'],
+    ['Edit trip read on the way', opened, [...moves, 'Edit trip, button'], 'wrong'],
+    ['Share trip read as it opened', ['Share trip, button', H], moves, 'wrong'],
+  ];
+  for (const [what, o, m, verdict] of cases) {
+    test(`${what} is ${verdict}`, () => {
+      expect(judgeWalk(o, m).verdict).toBe(verdict);
     });
   }
 });
