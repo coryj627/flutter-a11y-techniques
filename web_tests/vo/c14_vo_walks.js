@@ -378,7 +378,15 @@ export function judgeReturn(slug, escaped, { focus, control }) {
     if (heard.length === 0) return wrong('nothing was said after Escape: no return to Sort was announced');
     let start = 0;
     if (POPUPS.includes(slug)) while (start < heard.length && isOneOf(heard[start], [BARRIER_FORM])) start++;
-    const problem = sortProblem(slug, heard.slice(start));
+    // Leaving the popup's barrier, VoiceOver can end its first phrase on
+    // Sort with " group", the container it left (as C10's return to Change
+    // order): one trailing " group", on that phrase only, after the barrier
+    // only, and only on Sort's own whole form (the third recording).
+    const back = heard.slice(start);
+    if (start > 0 && back.length > 0 && back[0].endsWith(' group') && sortForm(slug).test(back[0].slice(0, -' group'.length))) {
+      back[0] = back[0].slice(0, -' group'.length);
+    }
+    const problem = sortProblem(slug, back);
     if (problem) return wrong(problem === 'Sort was not read' ? `the return to Sort was not announced: ${said(heard)}` : problem);
     return right(`back on Sort${POPUPS.includes(slug) ? ', collapsed' : ''}${start ? ', after the barrier' : ''}`);
   }
