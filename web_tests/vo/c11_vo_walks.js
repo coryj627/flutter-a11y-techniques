@@ -58,6 +58,21 @@ const HINT_SENTENCES = [
  */
 export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu)[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
 
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N/.test(p) && !isNotification(p),
+  ) ?? null;
+}
+const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
+
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but judged, with the
 // hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
@@ -181,6 +196,7 @@ export function stateProblem(phrases, state) {
  * has a state.
  */
 export function judgeButton(slug, phrases) {
+  { const mixed = mixedNotification(phrases); if (mixed) return mixedVerdict(mixed); }
   const heard = heardOf(phrases);
   if (heard.length === 0) return wrong('nothing was said on Difficulty');
   const other = heard.find((p) => readsScreen(p) || fromPopover(p));
@@ -210,6 +226,7 @@ export function judgeButton(slug, phrases) {
  *   expanded, or "expanded" alone.
  */
 export function judgeOpening(slug, opened) {
+  { const mixed = mixedNotification(opened); if (mixed) return mixedVerdict(mixed); }
   const heard = heardOf(opened);
   if (heard.length === 0) return wrong('nothing was said as the popover opened');
   const behind = heard.find(readsScreen);
@@ -271,6 +288,7 @@ export const walkOrder = (slug) => (FOCUS_MOVES.includes(slug) ? ['text', 'headi
  *   walk) or a phrase that reads two parts at once (merged) is wrong.
  */
 export function judgeWalk(slug, opened, moves) {
+  { const mixed = mixedNotification(opened, moves); if (mixed) return mixedVerdict(mixed); }
   const order = walkOrder(slug);
   if (moves.length !== order.length) {
     return wrong(`${moves.length} moves were made, not ${order.length}`);
@@ -309,6 +327,7 @@ export function judgeWalk(slug, opened, moves) {
  *   "collapsed" alone, the change announced, is the return too.
  */
 export function judgeReturn(slug, escaped) {
+  { const mixed = mixedNotification(escaped); if (mixed) return mixedVerdict(mixed); }
   const heard = heardOf(escaped);
   if (heard.length === 0) return wrong('nothing was said after Escape: no return to Difficulty was announced');
   const inside = heard.find(fromPopover);
