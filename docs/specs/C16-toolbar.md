@@ -54,7 +54,7 @@ The owner decided the statuses on 2026-12-09, after the probe (section 7):
 
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
 web. Screen readers: TalkBack, VoiceOver on iOS, VoiceOver on macOS in
-Chromium (its spec is written; the recording is the principal's).
+Chromium ([transcript](../evidence/C16/voiceover-web.md)).
 
 ## 3. WCAG 2.2 success criteria
 
@@ -247,9 +247,11 @@ then "Share Button", "Print Button" ("Button" in `bad-unnamed`), then the
 note's text; back from Copy, "Note actions", or the note's title,
 "Shopping list", in `bad-no-keyboard`. No utterance said "toolbar".
 
-VoiceOver on the web: the spec is written
-(`web_tests/vo/c16_toolbar_vo.spec.js`), and its judge is unit-tested in
-the web spec; the recording is the principal's.
+VoiceOver on the web: `web_tests/vo/c16_toolbar_vo.spec.js`, its judge
+unit-tested in the web spec; recorded in
+`docs/evidence/C16/voiceover-web.md` (the second recording: the first
+showed the judge's expected forms were not VoiceOver's, and the judge
+was moved to the measured ones).
 
 ## 8. What is handed on
 

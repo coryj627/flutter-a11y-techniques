@@ -9047,7 +9047,10 @@ yet), **Fixed in x.y** (verified on that version).
     toolbar; `role:` takes only the values of `SemanticsRole`.
   - No element of any C16 example has `role="toolbar"`, so a screen
     reader on the web never says "toolbar", and its commands that list
-    or move between toolbars find none.
+    or move between toolbars find none. VoiceOver on macOS in Chromium
+    said "Note actions group" for `good-widgets`' named group, and
+    nothing of a toolbar in any example
+    (`docs/evidence/C16/voiceover-web.md`).
   - Android and iOS have no toolbar role for an app to set either (an
     Android View's `Toolbar` is a class name TalkBack does not speak, and
     iOS has no toolbar trait), and the C16 TalkBack and VoiceOver
