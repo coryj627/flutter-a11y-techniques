@@ -1,0 +1,590 @@
+npm notice run npx
+npm notice run 'playwright' test -c p08c.config.js
+
+Running 36 tests using 1 worker
+
+C08PROBE web MacIntel d1
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-34(d1 Title)
+click: AX alertdialog name="" desc="d1 Title" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d1 Title} | KF: scope:d1 Title
+Tab x8: flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK} > flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK} > flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK} > flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d1} | KF: node:open d1
+Enter: focus span{role=,label=,text=d1 Title} | KF: scope:d1 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d1} | KF: node:open d1
+next Tab: flt-semantics{role=button,label=,text=open d2}
+click Cancel: focus flt-semantics{role=button,label=,text=open d1} | KF: node:open d1
+  ✓   1 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d1 (11.5s)
+C08PROBE web MacIntel d2
+click: DOM dialog aria-modal=true aria-label=null describedby=flt-semantic-node-34(d2 Title)
+click: AX dialog name="" desc="d2 Title" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d2 Title} | KF: scope:d2 Title
+Tab x8: flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK} > flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK} > flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK} > flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d2} | KF: node:open d2
+Enter: focus span{role=,label=,text=d2 Title} | KF: scope:d2 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d2} | KF: node:open d2
+next Tab: flt-semantics{role=button,label=,text=open d3}
+click Cancel: focus flt-semantics{role=button,label=,text=open d2} | KF: node:open d2
+  ✓   2 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d2 (11.5s)
+C08PROBE web MacIntel d3
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d3 Cancel} | KF: scope:d3 Title
+Tab x8: flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK} > flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK} > flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK} > flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d3} | KF: node:open d3
+Enter: focus flt-semantics{role=button,label=,text=d3 Cancel} | KF: scope:d3 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d3} | KF: node:open d3
+next Tab: flt-semantics{role=button,label=,text=open d4}
+click Cancel: focus flt-semantics{role=button,label=,text=open d3} | KF: node:open d3
+  ✓   3 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d3 (11.6s)
+C08PROBE web MacIntel d4
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d4 Cancel} | KF: scope:d4 Title
+Tab x8: flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK} > flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK} > flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK} > flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d4} | KF: node:open d4
+Enter: focus flt-semantics{role=button,label=,text=d4 Cancel} | KF: scope:d4 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d4} | KF: node:open d4
+next Tab: flt-semantics{role=button,label=,text=open d5}
+click Cancel: focus flt-semantics{role=button,label=,text=open d4} | KF: node:open d4
+  ✓   4 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d4 (11.5s)
+C08PROBE web MacIntel d5
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d5 Title} | KF: scope:d5 Label
+Tab x8: flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK} > flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK} > flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK} > flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d5} | KF: node:open d5
+Enter: focus span{role=,label=,text=d5 Title} | KF: scope:d5 Label
+after keyboard close: focus flt-semantics{role=button,label=,text=open d5} | KF: node:open d5
+next Tab: flt-semantics{role=button,label=,text=open d6}
+click Cancel: focus flt-semantics{role=button,label=,text=open d5} | KF: node:open d5
+  ✓   5 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d5 (11.4s)
+C08PROBE web MacIntel d6
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-34(d6 Title)
+click: AX alertdialog name="" desc="d6 Title" modal ; heading level 2 name="d6 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d6 Title} | KF: scope:d6 Title
+Tab x8: flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK} > flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK} > flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK} > flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d6} | KF: node:open d6
+Enter: focus h2{role=,label=,text=d6 Title} | KF: scope:d6 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d6} | KF: node:open d6
+next Tab: flt-semantics{role=button,label=,text=open d7}
+click Cancel: focus flt-semantics{role=button,label=,text=open d6} | KF: node:open d6
+  ✓   6 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d6 (11.5s)
+C08PROBE web MacIntel d7
+click: DOM dialog aria-modal=true aria-label=d7 Title
+d7 body describedby=null(null)
+click: AX dialog name="d7 Title d7 body" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d7 Cancel} | KF: scope:d7 Title
+Tab x8: flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK} > flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK} > flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK} > flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d7} | KF: node:open d7
+Enter: focus flt-semantics{role=button,label=,text=d7 Cancel} | KF: scope:d7 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d7} | KF: node:open d7
+next Tab: flt-semantics{role=button,label=,text=open d8}
+click Cancel: focus flt-semantics{role=button,label=,text=open d7} | KF: node:open d7
+  ✓   7 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d7 (11.3s)
+C08PROBE web MacIntel d8
+click: DOM dialog aria-modal=true aria-label=d8 Name
+d8 Title
+d8 body describedby=null(null)
+click: AX dialog name="d8 Name d8 Title d8 body" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d8 Cancel} | KF: scope:d8 Name
+Tab x8: flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK} > flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK} > flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK} > flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d8} | KF: node:open d8
+Enter: focus flt-semantics{role=button,label=,text=d8 Cancel} | KF: scope:d8 Name
+after keyboard close: focus flt-semantics{role=button,label=,text=open d8} | KF: node:open d8
+next Tab: flt-semantics{role=button,label=,text=open d9}
+click Cancel: focus flt-semantics{role=button,label=,text=open d8} | KF: node:open d8
+  ✓   8 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d8 (11.4s)
+C08PROBE web MacIntel d9
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d9 Cancel} | KF: scope:d9 Title
+Tab x8: flt-semantics{role=button,label=,text=d9 Cancel} > flt-semantics{role=button,label=,text=d9 OK} > body > flutter-view > flt-semantics{role=button,label=,text=d9 Cancel} > flt-semantics{role=button,label=,text=d9 OK} > body > flutter-view
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d9} | KF: node:open d9
+Enter: focus flt-semantics{role=button,label=,text=d9 Cancel} | KF: scope:d9 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d9} | KF: node:open d9
+next Tab: flt-semantics{role=button,label=,text=open d10}
+click Cancel: focus flt-semantics{role=button,label=,text=open d9} | KF: node:open d9
+  ✓   9 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d9 (11.4s)
+C08PROBE web MacIntel d10
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d10 Cancel} | KF: scope:d10 Title
+Tab x8: flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK} > flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK} > flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK} > flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d10} | KF: node:open d10
+Enter: focus flt-semantics{role=button,label=,text=d10 Cancel} | KF: scope:d10 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d10} | KF: node:open d10
+next Tab: flt-semantics{role=button,label=,text=open d11}
+click Cancel: focus flt-semantics{role=button,label=,text=open d10} | KF: node:open d10
+  ✓  10 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d10 (11.4s)
+C08PROBE web MacIntel d11
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) | focus flutter-view | KF: scope:Alert
+Enter: focus flutter-view | KF: scope:Alert
+Escape did not close: alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flutter-view | KF: scope:Alert
+next Tab: body
+click Cancel: focus flt-semantics{role=button,label=,text=open d11} | KF: node:open d11
+  ✓  11 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d11 (12.2s)
+C08PROBE web MacIntel d12
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d12} | KF: node:open d12
+Enter: focus flutter-view | KF: scope:Alert
+after keyboard close: focus flt-semantics{role=button,label=,text=open d12} | KF: node:open d12
+next Tab: flt-semantics{role=button,label=,text=open d13}
+click Cancel: focus flt-semantics{role=button,label=,text=open d12} | KF: node:open d12
+  ✓  12 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d12 (11.4s)
+C08PROBE web MacIntel d13
+click: DOM no dialog element
+click: AX  | Behind in AX tree: false
+click: focus flutter-view | KF: node:open d13
+Tab x8: flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flt-semantics{role=button,label=,text=d13 Cancel} > flt-semantics{role=button,label=,text=d13 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=d13 OK} | KF: node:d13 OK
+Enter: focus flutter-view | KF: node:open d13
+Escape did not close: no dialog element
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open d13} | KF: node:open d13
+next Tab: flt-semantics{role=button,label=,text=open d14}
+click Cancel: focus flt-semantics{role=button,label=,text=open d13} | KF: node:open d13
+  ✓  13 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d13 (12.2s)
+C08PROBE web MacIntel d14
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal ; heading level 2 name="d14 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d14 Close} | KF: scope:d14 body
+Tab x8: flt-semantics{role=button,label=,text=d14 Close} > flt-semantics{role=button,label=,text=d14 Cancel} > flt-semantics{role=button,label=,text=d14 OK} > flt-semantics{role=button,label=,text=d14 Close} > flt-semantics{role=button,label=,text=d14 Cancel} > flt-semantics{role=button,label=,text=d14 OK} > flt-semantics{role=button,label=,text=d14 Close} > flt-semantics{role=button,label=,text=d14 Cancel}
+Escape: dialog dialog aria-modal=true aria-label=null describedby=null(null) | focus flt-semantics{role=button,label=,text=d14 Cancel} | KF: node:d14 Cancel
+Enter: focus flt-semantics{role=button,label=,text=d14 Close} | KF: scope:d14 body
+after keyboard close: focus flt-semantics{role=button,label=,text=open d14} | KF: node:open d14
+next Tab: flt-semantics{role=button,label=,text=open d15}
+click Cancel: focus flt-semantics{role=button,label=,text=open d14} | KF: node:open d14
+  ✓  14 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d14 (11.4s)
+C08PROBE web MacIntel d15
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) | focus flutter-view | KF: scope:Alert
+Enter: focus flutter-view | KF: scope:Alert
+Escape did not close: alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flutter-view | KF: scope:Alert
+next Tab: body
+click Cancel: focus flt-semantics{role=button,label=,text=open d15} | KF: node:open d15
+  ✓  15 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d15 (12.2s)
+C08PROBE web MacIntel d16
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-33(d16 Title)
+click: AX alertdialog name="" desc="d16 Title" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d16 Title} | KF: scope:d16 Title
+Tab x8: flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK} > flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK} > flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK} > flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK}
+Escape: dialog alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-33(d16 Title) | focus flt-semantics{role=button,label=,text=d16 OK} | KF: node:d16 OK
+Enter: focus span{role=,label=,text=d16 Title} | KF: scope:d16 Title
+Escape did not close: alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-33(d16 Title)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open d16} | KF: node:open d16
+next Tab: flt-semantics{role=button,label=,text=open d17}
+click Cancel: focus flt-semantics{role=button,label=,text=open d16} | KF: node:open d16
+  ✓  16 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d16 (12.2s)
+C08PROBE web MacIntel d17
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal ; heading level 2 name="d17 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d17 Title} | KF: scope:d17 Title
+Tab x8: flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK} > flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK} > flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK} > flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d17} | KF: node:open d17
+Enter: focus h2{role=,label=,text=d17 Title} | KF: scope:d17 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d17} | KF: node:open d17
+next Tab: flt-semantics{role=button,label=,text=open d18}
+click Cancel: focus flt-semantics{role=button,label=,text=open d17} | KF: node:open d17
+  ✓  17 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d17 (11.5s)
+C08PROBE web MacIntel d18
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-34(d18 Title)
+click: AX alertdialog name="" desc="d18 Title" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d18 Title} | KF: node:open d18
+Tab x8: span{role=,label=,text=d18 Title} > flt-semantics{role=button,label=,text=d18 Cancel} > flt-semantics{role=button,label=,text=d18 OK} > flt-semantics{role=button,label=,text=d18 Cancel} > flt-semantics{role=button,label=,text=d18 OK} > flt-semantics{role=button,label=,text=d18 Cancel} > flt-semantics{role=button,label=,text=d18 OK} > flt-semantics{role=button,label=,text=d18 Cancel}
+Escape: dialog no dialog element | focus h2{role=,label=,text=C08 probe} | KF: scope:Behind
+Enter: focus span{role=,label=,text=d18 Title} | KF: node:open d18
+Escape did not close: alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-34(d18 Title)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open d18} | KF: node:open d18
+next Tab: flt-semantics{role=button,label=,text=After}
+click Cancel: focus flt-semantics{role=button,label=,text=open d18} | KF: node:open d18
+  ✓  18 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d18 (12.4s)
+C08PROBE web Linux x86_64 d1
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d1 Title} | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK} > flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK} > flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK} > flt-semantics{role=button,label=,text=d1 Cancel} > flt-semantics{role=button,label=,text=d1 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d1} | KF: node:open d1
+Enter: focus span{role=,label=,text=d1 Title} | KF: scope:Alert
+after keyboard close: focus flt-semantics{role=button,label=,text=open d1} | KF: node:open d1
+next Tab: flt-semantics{role=button,label=,text=open d2}
+click Cancel: focus flt-semantics{role=button,label=,text=open d1} | KF: node:open d1
+  ✓  19 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d1 (11.5s)
+C08PROBE web Linux x86_64 d2
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d2 Title} | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK} > flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK} > flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK} > flt-semantics{role=button,label=,text=d2 Cancel} > flt-semantics{role=button,label=,text=d2 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d2} | KF: node:open d2
+Enter: focus span{role=,label=,text=d2 Title} | KF: scope:Dialog
+after keyboard close: focus flt-semantics{role=button,label=,text=open d2} | KF: node:open d2
+next Tab: flt-semantics{role=button,label=,text=open d3}
+click Cancel: focus flt-semantics{role=button,label=,text=open d2} | KF: node:open d2
+  ✓  20 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d2 (11.5s)
+C08PROBE web Linux x86_64 d3
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d3 Cancel} | KF: scope:d3 Title
+Tab x8: flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK} > flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK} > flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK} > flt-semantics{role=button,label=,text=d3 Cancel} > flt-semantics{role=button,label=,text=d3 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d3} | KF: node:open d3
+Enter: focus flt-semantics{role=button,label=,text=d3 Cancel} | KF: scope:d3 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d3} | KF: node:open d3
+next Tab: flt-semantics{role=button,label=,text=open d4}
+click Cancel: focus flt-semantics{role=button,label=,text=open d3} | KF: node:open d3
+  ✓  21 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d3 (11.5s)
+C08PROBE web Linux x86_64 d4
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d4 Cancel} | KF: scope:d4 Title
+Tab x8: flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK} > flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK} > flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK} > flt-semantics{role=button,label=,text=d4 Cancel} > flt-semantics{role=button,label=,text=d4 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d4} | KF: node:open d4
+Enter: focus flt-semantics{role=button,label=,text=d4 Cancel} | KF: scope:d4 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d4} | KF: node:open d4
+next Tab: flt-semantics{role=button,label=,text=open d5}
+click Cancel: focus flt-semantics{role=button,label=,text=open d4} | KF: node:open d4
+  ✓  22 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d4 (11.3s)
+C08PROBE web Linux x86_64 d5
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d5 Title} | KF: scope:d5 Label
+Tab x8: flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK} > flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK} > flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK} > flt-semantics{role=button,label=,text=d5 Cancel} > flt-semantics{role=button,label=,text=d5 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d5} | KF: node:open d5
+Enter: focus span{role=,label=,text=d5 Title} | KF: scope:d5 Label
+after keyboard close: focus flt-semantics{role=button,label=,text=open d5} | KF: node:open d5
+next Tab: flt-semantics{role=button,label=,text=open d6}
+click Cancel: focus flt-semantics{role=button,label=,text=open d5} | KF: node:open d5
+  ✓  23 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d5 (11.4s)
+C08PROBE web Linux x86_64 d6
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal ; heading level 2 name="d6 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d6 Title} | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK} > flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK} > flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK} > flt-semantics{role=button,label=,text=d6 Cancel} > flt-semantics{role=button,label=,text=d6 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d6} | KF: node:open d6
+Enter: focus h2{role=,label=,text=d6 Title} | KF: scope:Alert
+after keyboard close: focus flt-semantics{role=button,label=,text=open d6} | KF: node:open d6
+next Tab: flt-semantics{role=button,label=,text=open d7}
+click Cancel: focus flt-semantics{role=button,label=,text=open d6} | KF: node:open d6
+  ✓  24 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d6 (11.4s)
+C08PROBE web Linux x86_64 d7
+click: DOM dialog aria-modal=true aria-label=d7 Title
+d7 body describedby=null(null)
+click: AX dialog name="d7 Title d7 body" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d7 Cancel} | KF: scope:d7 Title
+Tab x8: flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK} > flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK} > flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK} > flt-semantics{role=button,label=,text=d7 Cancel} > flt-semantics{role=button,label=,text=d7 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d7} | KF: node:open d7
+Enter: focus flt-semantics{role=button,label=,text=d7 Cancel} | KF: scope:d7 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d7} | KF: node:open d7
+next Tab: flt-semantics{role=button,label=,text=open d8}
+click Cancel: focus flt-semantics{role=button,label=,text=open d7} | KF: node:open d7
+  ✓  25 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d7 (11.4s)
+C08PROBE web Linux x86_64 d8
+click: DOM dialog aria-modal=true aria-label=d8 Name
+d8 Title
+d8 body describedby=null(null)
+click: AX dialog name="d8 Name d8 Title d8 body" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d8 Cancel} | KF: scope:d8 Name
+Tab x8: flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK} > flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK} > flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK} > flt-semantics{role=button,label=,text=d8 Cancel} > flt-semantics{role=button,label=,text=d8 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d8} | KF: node:open d8
+Enter: focus flt-semantics{role=button,label=,text=d8 Cancel} | KF: scope:d8 Name
+after keyboard close: focus flt-semantics{role=button,label=,text=open d8} | KF: node:open d8
+next Tab: flt-semantics{role=button,label=,text=open d9}
+click Cancel: focus flt-semantics{role=button,label=,text=open d8} | KF: node:open d8
+  ✓  26 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d8 (11.7s)
+C08PROBE web Linux x86_64 d9
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d9 Cancel} | KF: scope:d9 Title
+Tab x8: flt-semantics{role=button,label=,text=d9 Cancel} > flt-semantics{role=button,label=,text=d9 OK} > body > flutter-view > flt-semantics{role=button,label=,text=d9 Cancel} > flt-semantics{role=button,label=,text=d9 OK} > body > flutter-view
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d9} | KF: node:open d9
+Enter: focus flt-semantics{role=button,label=,text=d9 Cancel} | KF: scope:d9 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d9} | KF: node:open d9
+next Tab: flt-semantics{role=button,label=,text=open d10}
+click Cancel: focus flt-semantics{role=button,label=,text=open d9} | KF: node:open d9
+  ✓  27 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d9 (11.7s)
+C08PROBE web Linux x86_64 d10
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d10 Cancel} | KF: scope:d10 Title
+Tab x8: flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK} > flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK} > flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK} > flt-semantics{role=button,label=,text=d10 Cancel} > flt-semantics{role=button,label=,text=d10 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d10} | KF: node:open d10
+Enter: focus flt-semantics{role=button,label=,text=d10 Cancel} | KF: scope:d10 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d10} | KF: node:open d10
+next Tab: flt-semantics{role=button,label=,text=open d11}
+click Cancel: focus flt-semantics{role=button,label=,text=open d10} | KF: node:open d10
+  ✓  28 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d10 (11.5s)
+C08PROBE web Linux x86_64 d11
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) | focus flutter-view | KF: scope:Alert
+Enter: focus flutter-view | KF: scope:Alert
+Escape did not close: alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flutter-view | KF: scope:Alert
+next Tab: body
+click Cancel: focus flt-semantics{role=button,label=,text=open d11} | KF: node:open d11
+  ✓  29 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d11 (12.6s)
+C08PROBE web Linux x86_64 d12
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null)
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d12} | KF: node:open d12
+Enter: focus flutter-view | KF: scope:Alert
+after keyboard close: focus flt-semantics{role=button,label=,text=open d12} | KF: node:open d12
+next Tab: flt-semantics{role=button,label=,text=open d13}
+click Cancel: focus flt-semantics{role=button,label=,text=open d12} | KF: node:open d12
+  ✓  30 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d12 (11.4s)
+C08PROBE web Linux x86_64 d13
+click: DOM no dialog element
+click: AX  | Behind in AX tree: false
+click: focus flutter-view | KF: node:open d13
+Tab x8: flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flt-semantics{role=button,label=,text=d13 Cancel} > flt-semantics{role=button,label=,text=d13 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=d13 OK} | KF: node:d13 OK
+Enter: focus flutter-view | KF: node:open d13
+Escape did not close: no dialog element
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open d13} | KF: node:open d13
+next Tab: flt-semantics{role=button,label=,text=open d14}
+click Cancel: focus flt-semantics{role=button,label=,text=open d13} | KF: node:open d13
+  ✓  31 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d13 (12.3s)
+C08PROBE web Linux x86_64 d14
+click: DOM dialog aria-modal=true aria-label=null describedby=flt-semantic-node-38(d14 Title)
+click: AX dialog name="" desc="d14 Title" modal ; heading level 2 name="d14 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=d14 Close} | KF: scope:d14 body
+Tab x8: flt-semantics{role=button,label=,text=d14 Close} > flt-semantics{role=button,label=,text=d14 Cancel} > flt-semantics{role=button,label=,text=d14 OK} > flt-semantics{role=button,label=,text=d14 Close} > flt-semantics{role=button,label=,text=d14 Cancel} > flt-semantics{role=button,label=,text=d14 OK} > flt-semantics{role=button,label=,text=d14 Close} > flt-semantics{role=button,label=,text=d14 Cancel}
+Escape: dialog dialog aria-modal=true aria-label=null describedby=flt-semantic-node-38(d14 Title) | focus flt-semantics{role=button,label=,text=d14 Cancel} | KF: node:d14 Cancel
+Enter: focus flt-semantics{role=button,label=,text=d14 Close} | KF: scope:d14 body
+after keyboard close: focus flt-semantics{role=button,label=,text=open d14} | KF: node:open d14
+next Tab: flt-semantics{role=button,label=,text=open d15}
+click Cancel: focus flt-semantics{role=button,label=,text=open d14} | KF: node:open d14
+  ✓  32 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d14 (11.6s)
+C08PROBE web Linux x86_64 d15
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d15 Title} | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=d15 Cancel} > flt-semantics{role=button,label=,text=d15 OK} > flt-semantics{role=button,label=,text=d15 Cancel} > flt-semantics{role=button,label=,text=d15 OK} > flt-semantics{role=button,label=,text=d15 Cancel} > flt-semantics{role=button,label=,text=d15 OK} > flt-semantics{role=button,label=,text=d15 Cancel} > flt-semantics{role=button,label=,text=d15 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d15} | KF: node:open d15
+Enter: focus span{role=,label=,text=d15 Title} | KF: scope:Alert
+after keyboard close: focus flt-semantics{role=button,label=,text=open d15} | KF: node:open d15
+next Tab: flt-semantics{role=button,label=,text=open d16}
+click Cancel: focus flt-semantics{role=button,label=,text=open d15} | KF: node:open d15
+  ✓  33 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d15 (11.3s)
+C08PROBE web Linux x86_64 d16
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d16 Title} | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK} > flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK} > flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK} > flt-semantics{role=button,label=,text=d16 Cancel} > flt-semantics{role=button,label=,text=d16 OK}
+Escape: dialog alertdialog aria-modal=true aria-label=null describedby=null(null) | focus flt-semantics{role=button,label=,text=d16 OK} | KF: node:d16 OK
+Enter: focus span{role=,label=,text=d16 Title} | KF: scope:Alert
+Escape did not close: alertdialog aria-modal=true aria-label=null describedby=null(null)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open d16} | KF: node:open d16
+next Tab: flt-semantics{role=button,label=,text=open d17}
+click Cancel: focus flt-semantics{role=button,label=,text=open d16} | KF: node:open d16
+  ✓  34 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d16 (12.2s)
+C08PROBE web Linux x86_64 d17
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal ; heading level 2 name="d17 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d17 Title} | KF: scope:d17 Title
+Tab x8: flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK} > flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK} > flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK} > flt-semantics{role=button,label=,text=d17 Cancel} > flt-semantics{role=button,label=,text=d17 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d17} | KF: node:open d17
+Enter: focus h2{role=,label=,text=d17 Title} | KF: scope:d17 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d17} | KF: node:open d17
+next Tab: flt-semantics{role=button,label=,text=open d18}
+click Cancel: focus flt-semantics{role=button,label=,text=open d17} | KF: node:open d17
+  ✓  35 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d17 (11.4s)
+C08PROBE web Linux x86_64 d18
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=d18 Title} | KF: node:open d18
+Tab x8: span{role=,label=,text=d18 Title} > flt-semantics{role=button,label=,text=d18 Cancel} > flt-semantics{role=button,label=,text=d18 OK} > flt-semantics{role=button,label=,text=d18 Cancel} > flt-semantics{role=button,label=,text=d18 OK} > flt-semantics{role=button,label=,text=d18 Cancel} > flt-semantics{role=button,label=,text=d18 OK} > flt-semantics{role=button,label=,text=d18 Cancel}
+Escape: dialog no dialog element | focus h2{role=,label=,text=C08 probe} | KF: scope:Behind
+Enter: focus span{role=,label=,text=d18 Title} | KF: node:open d18
+Escape did not close: alertdialog aria-modal=true aria-label=null describedby=null(null)
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open d18} | KF: node:open d18
+next Tab: flt-semantics{role=button,label=,text=After}
+click Cancel: focus flt-semantics{role=button,label=,text=open d18} | KF: node:open d18
+  ✓  36 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d18 (12.3s)
+
+  Slow test file: c08_probe.spec.js (7.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  36 passed (7.0m)
+npm notice run npx
+npm notice run 'playwright' test -c p08c.config.js -g d19|d2[0-5]
+
+Running 14 tests using 1 worker
+
+C08PROBE web MacIntel d19
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal ; heading level 2 name="d19 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d19 Title} | KF: scope:d19 Title
+Tab x8: flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK} > flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK} > flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK} > flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d19} | KF: node:open d19
+Enter: focus h2{role=,label=,text=d19 Title} | KF: scope:d19 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d19} | KF: node:open d19
+next Tab: flt-semantics{role=button,label=,text=open d20}
+click Cancel: focus flt-semantics{role=button,label=,text=open d19} | KF: node:open d19
+  ✓   1 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d19 (11.4s)
+C08PROBE web MacIntel d20
+click: DOM dialog aria-modal=true aria-label=d20 Title describedby=null(null)
+click: AX dialog name="d20 Title" desc="" modal ; heading level 2 name="d20 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d20 Title} | KF: scope:d20 Title
+Tab x8: flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK} > flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK} > flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK} > flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d20} | KF: node:open d20
+Enter: focus h2{role=,label=,text=d20 Title} | KF: scope:d20 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d20} | KF: node:open d20
+next Tab: flt-semantics{role=button,label=,text=open d21}
+click Cancel: focus flt-semantics{role=button,label=,text=open d20} | KF: node:open d20
+  ✓   2 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d20 (11.5s)
+C08PROBE web MacIntel d21
+click: DOM dialog aria-modal=true aria-label=d21 Title describedby=null(null)
+click: AX dialog name="d21 Title" desc="" modal ; heading level 2 name="d21 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d21 Title} | KF: scope:d21 Title
+Tab x8: flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK} > flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK} > flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK} > flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d21} | KF: node:open d21
+Enter: focus h2{role=,label=,text=d21 Title} | KF: scope:d21 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d21} | KF: node:open d21
+next Tab: flt-semantics{role=button,label=,text=open d22}
+click Cancel: focus flt-semantics{role=button,label=,text=open d21} | KF: node:open d21
+  ✓   3 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d21 (11.3s)
+C08PROBE web MacIntel d22
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal ; heading level 2 name="d22 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d22 Title} | KF: scope:d22 Title
+Tab x8: flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK} > flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK} > flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK} > flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d22} | KF: node:open d22
+Enter: focus h2{role=,label=,text=d22 Title} | KF: scope:d22 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d22} | KF: node:open d22
+next Tab: flt-semantics{role=button,label=,text=open d23}
+click Cancel: focus flt-semantics{role=button,label=,text=open d22} | KF: node:open d22
+  ✓   4 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d22 (11.3s)
+C08PROBE web MacIntel d23
+click: DOM alertdialog aria-modal=true aria-label=d23 Title describedby=null(null)
+click: AX alertdialog name="d23 Title" desc="" modal ; heading level 2 name="d23 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d23 Title} | KF: scope:d23 Title
+Tab x8: flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK} > flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK} > flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK} > flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d23} | KF: node:open d23
+Enter: focus h2{role=,label=,text=d23 Title} | KF: scope:d23 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d23} | KF: node:open d23
+next Tab: flt-semantics{role=button,label=,text=open d24}
+click Cancel: focus flt-semantics{role=button,label=,text=open d23} | KF: node:open d23
+  ✓   5 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d23 (11.3s)
+C08PROBE web MacIntel d24
+click: DOM alertdialog aria-modal=true aria-label=d24 Title describedby=null(null)
+click: AX alertdialog name="d24 Title" desc="" modal ; heading level 2 name="d24 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d24 Title} | KF: scope:d24 Title
+Tab x8: flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK} > flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK} > flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK} > flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d24} | KF: node:open d24
+Enter: focus h2{role=,label=,text=d24 Title} | KF: scope:d24 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d24} | KF: node:open d24
+next Tab: flt-semantics{role=button,label=,text=open d25}
+click Cancel: focus flt-semantics{role=button,label=,text=open d24} | KF: node:open d24
+  ✓   6 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d24 (11.4s)
+C08PROBE web MacIntel d25
+click: DOM dialog aria-modal=true aria-label=null describedby=flt-semantic-node-41(d25 Title)
+click: AX dialog name="" desc="d25 Title" modal ; heading level 2 name="d25 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d25 Title} | KF: scope:d25 Title
+Tab x8: flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK} > flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK} > flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK} > flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d25} | KF: node:open d25
+Enter: focus h2{role=,label=,text=d25 Title} | KF: scope:d25 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d25} | KF: node:open d25
+next Tab: flt-semantics{role=button,label=,text=After}
+click Cancel: focus flt-semantics{role=button,label=,text=open d25} | KF: node:open d25
+  ✓   7 c08_probe.spec.js:66:5 › C08PROBE web MacIntel d25 (11.3s)
+C08PROBE web Linux x86_64 d19
+click: DOM dialog aria-modal=true aria-label=null describedby=null(null)
+click: AX dialog name="" desc="" modal ; heading level 2 name="d19 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d19 Title} | KF: scope:d19 Title
+Tab x8: flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK} > flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK} > flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK} > flt-semantics{role=button,label=,text=d19 Cancel} > flt-semantics{role=button,label=,text=d19 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d19} | KF: node:open d19
+Enter: focus h2{role=,label=,text=d19 Title} | KF: scope:d19 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d19} | KF: node:open d19
+next Tab: flt-semantics{role=button,label=,text=open d20}
+click Cancel: focus flt-semantics{role=button,label=,text=open d19} | KF: node:open d19
+  ✓   8 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d19 (11.4s)
+C08PROBE web Linux x86_64 d20
+click: DOM dialog aria-modal=true aria-label=d20 Title describedby=null(null)
+click: AX dialog name="d20 Title" desc="" modal ; heading level 2 name="d20 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d20 Title} | KF: scope:d20 Title
+Tab x8: flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK} > flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK} > flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK} > flt-semantics{role=button,label=,text=d20 Cancel} > flt-semantics{role=button,label=,text=d20 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d20} | KF: node:open d20
+Enter: focus h2{role=,label=,text=d20 Title} | KF: scope:d20 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d20} | KF: node:open d20
+next Tab: flt-semantics{role=button,label=,text=open d21}
+click Cancel: focus flt-semantics{role=button,label=,text=open d20} | KF: node:open d20
+  ✓   9 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d20 (11.4s)
+C08PROBE web Linux x86_64 d21
+click: DOM dialog aria-modal=true aria-label=d21 Title describedby=null(null)
+click: AX dialog name="d21 Title" desc="" modal ; heading level 2 name="d21 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d21 Title} | KF: scope:d21 Title
+Tab x8: flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK} > flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK} > flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK} > flt-semantics{role=button,label=,text=d21 Cancel} > flt-semantics{role=button,label=,text=d21 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d21} | KF: node:open d21
+Enter: focus h2{role=,label=,text=d21 Title} | KF: scope:d21 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d21} | KF: node:open d21
+next Tab: flt-semantics{role=button,label=,text=open d22}
+click Cancel: focus flt-semantics{role=button,label=,text=open d21} | KF: node:open d21
+  ✓  10 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d21 (11.3s)
+C08PROBE web Linux x86_64 d22
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null)
+click: AX alertdialog name="" desc="" modal ; heading level 2 name="d22 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d22 Title} | KF: scope:d22 Title
+Tab x8: flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK} > flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK} > flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK} > flt-semantics{role=button,label=,text=d22 Cancel} > flt-semantics{role=button,label=,text=d22 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d22} | KF: node:open d22
+Enter: focus h2{role=,label=,text=d22 Title} | KF: scope:d22 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d22} | KF: node:open d22
+next Tab: flt-semantics{role=button,label=,text=open d23}
+click Cancel: focus flt-semantics{role=button,label=,text=open d22} | KF: node:open d22
+  ✓  11 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d22 (11.4s)
+C08PROBE web Linux x86_64 d23
+click: DOM alertdialog aria-modal=true aria-label=d23 Title describedby=null(null)
+click: AX alertdialog name="d23 Title" desc="" modal ; heading level 2 name="d23 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d23 Title} | KF: scope:d23 Title
+Tab x8: flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK} > flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK} > flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK} > flt-semantics{role=button,label=,text=d23 Cancel} > flt-semantics{role=button,label=,text=d23 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d23} | KF: node:open d23
+Enter: focus h2{role=,label=,text=d23 Title} | KF: scope:d23 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d23} | KF: node:open d23
+next Tab: flt-semantics{role=button,label=,text=open d24}
+click Cancel: focus flt-semantics{role=button,label=,text=open d23} | KF: node:open d23
+  ✓  12 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d23 (11.3s)
+C08PROBE web Linux x86_64 d24
+click: DOM alertdialog aria-modal=true aria-label=d24 Title describedby=null(null)
+click: AX alertdialog name="d24 Title" desc="" modal ; heading level 2 name="d24 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d24 Title} | KF: scope:d24 Title
+Tab x8: flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK} > flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK} > flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK} > flt-semantics{role=button,label=,text=d24 Cancel} > flt-semantics{role=button,label=,text=d24 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d24} | KF: node:open d24
+Enter: focus h2{role=,label=,text=d24 Title} | KF: scope:d24 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d24} | KF: node:open d24
+next Tab: flt-semantics{role=button,label=,text=open d25}
+click Cancel: focus flt-semantics{role=button,label=,text=open d24} | KF: node:open d24
+  ✓  13 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d24 (11.3s)
+C08PROBE web Linux x86_64 d25
+click: DOM dialog aria-modal=true aria-label=null describedby=flt-semantic-node-41(d25 Title)
+click: AX dialog name="" desc="d25 Title" modal ; heading level 2 name="d25 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=d25 Title} | KF: scope:d25 Title
+Tab x8: flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK} > flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK} > flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK} > flt-semantics{role=button,label=,text=d25 Cancel} > flt-semantics{role=button,label=,text=d25 OK}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open d25} | KF: node:open d25
+Enter: focus h2{role=,label=,text=d25 Title} | KF: scope:d25 Title
+after keyboard close: focus flt-semantics{role=button,label=,text=open d25} | KF: node:open d25
+next Tab: flt-semantics{role=button,label=,text=After}
+click Cancel: focus flt-semantics{role=button,label=,text=open d25} | KF: node:open d25
+  ✓  14 c08_probe.spec.js:66:5 › C08PROBE web Linux x86_64 d25 (11.3s)
+
+  14 passed (2.7m)

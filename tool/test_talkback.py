@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -932,6 +932,78 @@ class S06WholeUtterances(unittest.TestCase):
         self.assertFalse(tb.said(["open orders"], "== Orders"))
         self.assertFalse(tb.said(["open orders", "orders"], "^= Orders"))
         self.assertTrue(tb.said(["orders", "open orders"], "^= Orders"))
+
+
+class C08WholeUtterances(unittest.TestCase):
+    """C08's rows are whole-utterance forms ("== A / B" in said()): the
+    dialog's title is both its name, spoken as the pane title, and its
+    heading, so a word match let a pane title that Flutter newly announced
+    pass in bad-unnamed (Codex, review round 2 of C08). The cases are that
+    false pass and its kin, and the committed transcript, which must still
+    be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "C08", "talkback-android.md")
+    TITLE = "Share Ridge loop"
+    MESSAGE = "Anyone with the link can see the route and the campsites."
+    HINT = "Double-tap to activate"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(c08-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c08-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_a_named_pane_in_bad_unnamed_is_wrong(self):
+        # Codex's case: a pane title Flutter newly announces, before the
+        # heading, where the route has no name.
+        row = "c08-bad-unnamed-opened"
+        self.assertEqual(tb.problems(row, [" ", self.TITLE, "Heading"]), [])
+        self.assertTrue(tb.problems(row, [self.TITLE, self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, [" ", self.TITLE, "Heading", self.TITLE]))
+        self.assertTrue(tb.problems(row, [self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, ["Dialog", self.TITLE, "Heading"]))
+
+    def test_good_material_is_named_by_its_pane_alone(self):
+        # The positive control: the title said alone, as the pane title,
+        # then the message where TalkBack went.
+        row = "c08-good-material-opened"
+        self.assertEqual(tb.problems(row, [self.TITLE, self.MESSAGE]), [])
+        # The title only as the heading is no name.
+        self.assertTrue(tb.problems(row, [self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, [" ", self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, [self.MESSAGE]))
+        self.assertTrue(tb.problems(row, [self.TITLE, self.MESSAGE, "Edit trip", "Button"]))
+
+    def test_the_overlay_has_no_pane_announcement(self):
+        row = "c08-bad-overlay-opened"
+        self.assertEqual(tb.problems(row, [self.TITLE, "Heading"]), [])
+        self.assertTrue(tb.problems(row, [self.TITLE, self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, [" ", self.TITLE, "Heading"]))
+
+    def test_the_parts_are_whole_utterances(self):
+        self.assertEqual(tb.problems("c08-good-material-cancel", ["Cancel", "Button", self.HINT]), [])
+        self.assertTrue(tb.problems("c08-good-material-cancel", ["Cancel", "Button", "Copy link"]))
+        self.assertTrue(tb.problems("c08-good-material-title", [self.TITLE]))
+        self.assertTrue(tb.problems("c08-good-material-message", [self.MESSAGE, "Heading"]))
+
+    def test_a_wrong_opening_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c08-")]
+        self.assertEqual(tb.judge_walk(rows, expected)[0], "right")
+        rows["c08-bad-unnamed-opened"] = [self.TITLE, self.TITLE, "Heading"]
+        verdict, reasons = tb.judge_walk(rows, expected)
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("c08-bad-unnamed-opened:") for r in reasons), reasons)
 
 
 class S16WholeUtterances(unittest.TestCase):
