@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C11", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -3993,6 +3993,90 @@ class V09WholeUtterances(unittest.TestCase):
                 self.assertEqual(verdict, "wrong", f"{ident}: {what}")
                 self.assertTrue(any(r.startswith(f"{ident}:") for r in reasons), reasons)
 
+class C11WholeUtterances(unittest.TestCase):
+    """C11's rows are whole-utterance forms ("== A / B" in said()), as
+    C08's are: a word match let extra speech pass, and credited Close's
+    speech, said after Difficulty, to Difficulty's row (Codex, review round
+    1 of C11). The cases are speech merged from two rows, extra speech,
+    speech in another order, and a contradictory state; each must fail.
+    The committed transcript must still be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "C11", "talkback-android.md")
+    HINT = "Double-tap to activate"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(c11-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_c11_is_strict(self):
+        self.assertIn("C11", tb.STRICT)
+
+    def test_every_row_is_a_whole_utterance_form(self):
+        rows = [i for i in tb.EXPECT if i.startswith("c11-")]
+        self.assertEqual(len(rows), 5 * 8)
+        for ident in rows:
+            must, _ = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c11-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+        self.assertEqual(tb.judge_walk(rows, expected)[0], "right")
+
+    def test_merged_speech_is_wrong(self):
+        # Close's speech, from the refocus before Back, credited to the
+        # `open` row: what the first round's walk logged.
+        row = "c11-good-material-open"
+        self.assertEqual(tb.problems(row, ["fully expanded.", "Difficulty", "Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["fully expanded.", "Difficulty", "Button", "Close", "Button", self.HINT]))
+        # Difficulty's usage hint at the start of the next row.
+        self.assertTrue(tb.problems("c11-good-material-opened", [self.HINT, "Close", "Button", self.HINT]))
+
+    def test_extra_speech_is_wrong(self):
+        self.assertTrue(tb.problems("c11-good-material-heading", ["Moderate", "Heading", "300 m of climbing."]))
+        self.assertTrue(tb.problems("c11-good-material-text", ["300 m of climbing.", "Heading"]))
+        self.assertTrue(tb.problems("c11-good-material-close", ["Close", "Button", self.HINT, self.HINT]))
+        self.assertTrue(tb.problems("c11-good-material-back", ["collapsed", "collapsed.", "Difficulty", "Button", "Moderate"]))
+        self.assertTrue(tb.problems("c11-good-material-opened", ["fully expanded", "Close", "Button", "Moderate", "Heading"]))
+        self.assertTrue(tb.problems("c11-bad-tab-skips-opened", ["fully expanded", "Close", "Button"]))
+
+    def test_reordered_speech_is_wrong(self):
+        self.assertTrue(tb.problems("c11-good-material-closed", ["Difficulty", "collapsed.", "Button"]))
+        self.assertTrue(tb.problems("c11-good-material-heading", ["Heading", "Moderate"]))
+        self.assertTrue(tb.problems("c11-bad-back-leaves-back", ["Back", "Button", "Popover"]))
+        self.assertTrue(tb.problems("c11-good-material-opened", ["Close", "Button", "fully expanded"]))
+        self.assertTrue(tb.problems("c11-good-material-back", ["collapsed.", "Difficulty", "Button", "collapsed"]))
+
+    def test_a_contradictory_state_is_wrong(self):
+        self.assertTrue(tb.problems("c11-good-material-closed", ["fully expanded.", "Difficulty", "Button"]))
+        self.assertTrue(tb.problems("c11-good-material-open", ["collapsed.", "Difficulty", "Button"]))
+        self.assertTrue(tb.problems("c11-good-widgets-back", ["fully expanded", "fully expanded.", "Difficulty", "Button"]))
+        self.assertTrue(tb.problems("c11-good-widgets-opened", ["collapsed", "Close", "Button"]))
+        # The change of state announced, but the old state read on focus.
+        self.assertTrue(tb.problems("c11-good-widgets-back", ["collapsed", "fully expanded.", "Difficulty", "Button"]))
+        self.assertTrue(tb.problems("c11-bad-tab-skips-opened", ["collapsed"]))
+        # A state where the button has none, and none where it has one.
+        self.assertTrue(tb.problems("c11-bad-no-state-open", ["fully expanded.", "Difficulty", "Button"]))
+        self.assertTrue(tb.problems("c11-good-material-open", ["Difficulty", "Button"]))
+        # "expanded" inside "fully expanded" is no match for a word test here.
+        self.assertTrue(tb.problems("c11-bad-tab-skips-opened", ["expanded"]))
+
+    def test_a_wrong_row_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c11-")]
+        rows["c11-good-widgets-open"] = rows["c11-good-widgets-open"][:3] + ["Close", "Button"]
+        verdict, reasons = tb.judge_walk(rows, expected)
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("c11-good-widgets-open:") for r in reasons), reasons)
 
 if __name__ == "__main__":
     unittest.main()
