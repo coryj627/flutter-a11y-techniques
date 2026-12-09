@@ -308,7 +308,7 @@ test('good-material: a click on the drag handle closes the sheet', async ({ page
 // (SCREEN in vo/c10_vo_walks.js) are the screen's own: each is in
 // Chromium's tree before the sheet opens, so that a change to the screen
 // is caught here, and none is once a modal sheet is open.
-for (const slug of ['good-material', 'bad-unnamed']) {
+for (const slug of ['good-material', 'good-cupertino', 'bad-unnamed']) {
   test(`${slug}: the judge's texts of the screen behind are the screen's`, async ({ page }) => {
     await open(page, slug);
     const read = async () => {
@@ -319,7 +319,9 @@ for (const slug of ['good-material', 'bad-unnamed']) {
     const titles = SCREEN.filter((re) => /^\\bA (Material|Cupertino|choice)/.test(re.source));
     for (const re of SCREEN) {
       if (titles.includes(re)) continue;
-      if (re.source.includes('Defect') && slug === 'good-material') continue;
+      if (re.source.includes('Defect') && slug.startsWith('good')) continue;
+      // The custom-solution note is on the good examples' screens only.
+      if (/Custom solution|Why it is flagged/.test(re.source) && !slug.startsWith('good')) continue;
       expect(before.some((p) => re.test(p)), `${slug}: ${re} on the screen: ${before.join(' / ')}`).toBe(true);
     }
     expect(titles).toHaveLength(5);
@@ -459,6 +461,7 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
   const opened = [`${TITLE} dialog with 4 items ${H}`];
   const moves = ['By distance button', 'By length button'];
   const handle = 'Dismiss button';
+  const NOTE = 'Custom solution: not vetted by a real-world example. It is tested here in isolation. Why it is flagged: the sheet is named by hand.';
 
   test('the parts are told apart', () => {
     const material = partsFor('good-material');
@@ -491,6 +494,17 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
     ['bad-not-dismissible', 'the trail list read on the way', opened, [handle, ...moves, 'Ridge camp trails'], 'wrong'],
     ['good-material', 'hints only', opened, ['You are currently on a button, inside of a dialog.', 'To click this button, press Control-Option-Space.'], 'wrong'],
     // bad-persistent: its defect, the screen behind read on the way.
+    // A merged reading reaches no button but the one whose role it carries,
+    // and a role is not borrowed from another control (Codex, round 1).
+    ['good-material', 'three labels merged in one move', opened, [H, 'Dismiss By distance By length button'], 'wrong'],
+    ['good-cupertino', 'By distance read as text beside By length\'s role', opened, ['By distance text, By length button'], 'wrong'],
+    // The custom-solution note behind a good example's sheet.
+    ['good-material', 'the custom-solution note read on the way', opened, [handle, ...moves, NOTE], 'wrong'],
+    ['good-cupertino', 'the custom-solution note read on the way', opened, [...moves, NOTE], 'wrong'],
+    // Speech before a hint in the same phrase is judged (as C11's judge).
+    ['good-material', 'Change order before a hint', opened, [handle, ...moves, `Change order button. To click this button, press Control-Option-Space.`], 'wrong'],
+    ['good-material', 'a hint\'s button lent to a label', opened, [handle, H, 'By distance. To click this button, press Control-Option-Space.', 'By length button'], 'wrong'],
+    ['good-material', 'a macOS notification is left out', opened, [handle, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N."], 'right'],
     ['bad-persistent', 'the screen behind, then the sheet', ['Change order button'], ['Filter button', 'Closed: 0', 'Pressed: none', handle, H, ...moves], 'right'],
     ['bad-persistent', 'the sheet alone, as if it were modal', [], [handle, H, ...moves], 'wrong'],
     ['bad-persistent', 'the screen behind and part of the sheet', ['Change order button'], ['Filter button', handle, H], 'wrong'],

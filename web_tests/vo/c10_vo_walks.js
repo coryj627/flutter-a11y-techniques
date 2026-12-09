@@ -55,7 +55,33 @@ const DIALOG = /\b(?:web )?dialog\b/gi;
  * level 2, inside of a" (C08's second recording), and it does not count as
  * coming from inside the sheet or from the screen behind it.
  */
-export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+export const isHint = (phrase) => speech(phrase) === '';
+
+// VoiceOver's hint sentences, each matched whole, so that only the hint is
+// taken out of a phrase and any speech around it is still judged (as C11's
+// judge; Codex, review round 1 of C10).
+const HINT_SENTENCES = [
+  /You are currently (?:on|in)\b[^.]*\.?/g,
+  /\bTo [^.,]+, press Control-Option[^.]*\.?/g,
+];
+
+/**
+ * A macOS notification read aloud during the recording ("... group To open
+ * the notifications menu, press Control-Option-N."): not the page's speech,
+ * left out whole.
+ */
+export const isNotification = (phrase) => /\bTo open the notifications menu, press Control-Option-N\b/.test(phrase);
+
+/** The page's speech in `phrase`: its hint sentences taken out, '' for a hint alone or a notification. */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 /**
  * Whether VoiceOver says it is on a group whose items a VO-Right passes over
@@ -79,8 +105,8 @@ const SUMMARY = /\band \d+ more items?$/i;
  * for a bare "dialog".
  */
 export function dialogForm(phrase) {
-  if (isHint(phrase)) return null;
-  const rest = withoutHeading(phrase);
+  const rest = withoutHeading(speech(phrase));
+  if (rest === '') return null;
   // The last "dialog" is the role: a Material sheet's route is named
   // "Dialog" where Flutter sees Linux (FL-740), "Dialog dialog with 4 items".
   const m = [...rest.matchAll(DIALOG)].pop();
@@ -104,13 +130,29 @@ export const announcesDialog = (phrase) => dialogForm(phrase) !== null;
  * title, its two buttons, the drag handle's "Dismiss" and the scrim's
  * "Scrim"), as VoiceOver reads a group of them.
  */
-export function partsOnly(phrase) {
+export function partsOnly(raw) {
+  const phrase = speech(raw);
   let rest = phrase;
   for (const text of [TITLE, 'By distance', 'By length', 'Dismiss', 'Scrim']) rest = rest.split(text).join(' ');
   return rest !== phrase && rest.replace(/[\s,.]/g, '') === '';
 }
 
-const button = (name) => (p) => new RegExp(`\\b${name}\\b`).test(p) && /\bbutton\b/i.test(p);
+/** The sheet's own labels: its title, its buttons, the handle and the scrim. */
+const LABELS = [TITLE, 'By distance', 'By length', 'Dismiss', 'Scrim'];
+
+/**
+ * A test of one phrase for the button `name`: the label followed by its own
+ * role ("By distance button", "By distance, button"), and no other label of
+ * the sheet in the phrase, so that a merged reading ("Dismiss By distance
+ * By length button") or a role borrowed from another control ("By distance
+ * text, By length button") reaches no button but its own (Codex, review
+ * round 1 of C10).
+ */
+const button = (name) => (raw) => {
+  const p = speech(raw);
+  if (!new RegExp(`(?:^|[,.]\\s*)${escape(name)},? button\\b`, 'i').test(p)) return false;
+  return !LABELS.some((other) => other !== name && p.includes(other));
+};
 
 /**
  * The sheet's parts in `slug`, each as a test of one phrase: the title read
@@ -121,7 +163,7 @@ const button = (name) => (p) => new RegExp(`\\b${name}\\b`).test(p) && /\bbutton
  */
 export function partsFor(slug) {
   return {
-    title: (p) => p.includes(TITLE) && /\bheading\b/i.test(p),
+    title: (raw) => { const p = speech(raw); return p.includes(TITLE) && /\bheading\b/i.test(p); },
     distance: button('By distance'),
     length: button('By length'),
     ...(HANDLED.includes(slug) ? { handle: button('Dismiss') } : {}),
@@ -164,10 +206,14 @@ export const SCREEN = [
   /\bFilter\b/,
   /\bClosed: \d/,
   /\bPressed: /,
+  // The custom-solution note on the good examples' screens
+  // (CustomSolutionNote in lib/app/widgets.dart).
+  /\bCustom solution\b/i,
+  /\bWhy it is flagged\b/,
 ];
 
 /** Whether `phrase` reads the screen behind the sheet (SCREEN). */
-export const readsBehind = (phrase) => !isHint(phrase) && SCREEN.some((re) => re.test(phrase));
+export const readsBehind = (raw) => { const p = speech(raw); return p !== '' && SCREEN.some((re) => re.test(p)); };
 
 /**
  * Judges the announcement as `slug`'s sheet opens: `opened`, the phrases
@@ -187,7 +233,8 @@ export const readsBehind = (phrase) => !isHint(phrase) && SCREEN.some((re) => re
  * - in `bad-persistent`, which is not modal, no phrase may announce a
  *   dialog; the screen behind is still there, and may be read.
  */
-export function judgeOpening(slug, opened) {
+export function judgeOpening(slug, raw) {
+  const opened = heardOf(raw);
   const announcing = opened.filter(announcesDialog);
   if (slug === PERSISTENT) {
     return announcing.length === 0
@@ -230,7 +277,9 @@ export function judgeOpening(slug, opened) {
  * - in `bad-persistent` a phrase must read the screen behind: its defect,
  *   written so that it fails if the sheet becomes modal.
  */
-export function judgeWalk(slug, opened, moves) {
+export function judgeWalk(slug, rawOpened, rawMoves) {
+  const opened = heardOf(rawOpened);
+  const moves = heardOf(rawMoves);
   if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the sheet said nothing' };
   const all = [...opened, ...moves];
   const behind = all.find(readsBehind);
