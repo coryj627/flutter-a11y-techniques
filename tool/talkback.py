@@ -442,7 +442,14 @@ def said(fragments, phrase):
       it does after a control; anything else more, less, or in another
       order is wrong, a second hint included.
     - "^= A": the row's first utterance is exactly A.
+
+    The "==" form may give alternatives, "== A / B || == C / D": the row
+    is right when its utterances are exactly any one of them, for a step
+    whose speech was seen to vary between walks, each alternative a whole
+    sequence that was measured (C14's Back rows).
     """
+    if is_alternatives(phrase):
+        return any(said(fragments, alt) for alt in alternatives(phrase))
     if phrase.startswith("=="):
         want = row_slots(phrase)[:-1]
         got = [utterance_text(f) for f in fragments]
@@ -568,6 +575,22 @@ def utterance_text(text):
     return " ".join(text.split()).lower()
 
 
+def is_alternatives(phrase):
+    """Whether `phrase` is "== A / B || == C / D", whole-utterance rows of
+    which any one may be the row (said())."""
+    return phrase.startswith("==") and "||" in phrase
+
+
+def alternatives(phrase):
+    """The whole-utterance rows of "== A / B || == C / D", each an "=="
+    phrase of its own. Every part must be one."""
+    parts = [p.strip() for p in phrase.split("||")]
+    for p in parts:
+        if not p.startswith("=="):
+            raise ValueError(f'every alternative of "{phrase}" must start with "==": "{p}"')
+    return parts
+
+
 def row_slots(phrase):
     """The utterances an "== A / B / C" row allows, by place: A, B, C, and
     after them TalkBack's usage hint, once, or nothing."""
@@ -613,20 +636,30 @@ def whole_wrong(ident, fragments, captured=()):
     def fits(kind, text, allowed):
         return text == allowed if kind == "whole" else allowed.startswith(text)
 
+    def slots_wrong(phrase):
+        """Why the row cannot be the "==" row `phrase`, or None."""
+        slots = row_slots(phrase)
+        for i, (kind, text) in enumerate(texts):
+            if i >= len(slots):
+                return f"utterance {i + 1} is more than the row may hold"
+            if not fits(kind, text, slots[i]):
+                what = "captured whole" if kind == "whole" else "cut off"
+                return f'utterance {i + 1}, "{text}", {what}, cannot be "{slots[i]}"'
+        return None
+
     found = []
     for phrase in EXPECT[ident][0]:
-        if phrase.startswith("=="):
-            slots = row_slots(phrase)
-            for i, (kind, text) in enumerate(texts):
-                if i >= len(slots):
-                    found.append(f'{ident}: expected "{phrase}" in "{shown}": '
-                                 f"utterance {i + 1} is more than the row may hold")
-                    break
-                if not fits(kind, text, slots[i]):
-                    what = "captured whole" if kind == "whole" else "cut off"
-                    found.append(f'{ident}: expected "{phrase}" in "{shown}": utterance {i + 1}, '
-                                 f'"{text}", {what}, cannot be "{slots[i]}"')
-                    break
+        if is_alternatives(phrase):
+            # Wrong only when every alternative is shown wrong: one that
+            # the capture still fits leaves the row incomplete.
+            reasons = [slots_wrong(alt) for alt in alternatives(phrase)]
+            if all(reasons):
+                found.append(f'{ident}: expected "{phrase}" in "{shown}": '
+                             + "; ".join(f"alternative {n}: {r}" for n, r in enumerate(reasons, 1)))
+        elif phrase.startswith("=="):
+            reason = slots_wrong(phrase)
+            if reason:
+                found.append(f'{ident}: expected "{phrase}" in "{shown}": {reason}')
         elif phrase.startswith("^=") and texts:
             kind, text = texts[0]
             if not fits(kind, text, utterance_text(phrase[2:])):

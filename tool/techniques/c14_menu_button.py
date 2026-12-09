@@ -59,13 +59,20 @@ TALKBACK_EXPECT = {
     # Size again, the place the Back gesture is made from.
     **{f"c14-{slug}-again": ([_item(slug, "Size")], []) for slug in _ANCHORS},
     # TalkBack's Back gesture. A PopupMenuButton's menu closes, TalkBack
-    # says "collapsed" and the screen's title, and never "expanded". Where
-    # its focus goes next varied between walks (the app bar's Back or
-    # Sort, FL-777), so these two rows hold only what every walk said, not
-    # the whole utterance. An anchor's screen is left for the technique's,
-    # whose title TalkBack says (FL-481).
-    "c14-good-popup-back": (["collapsed", "PopupMenuButton with an icon"], ["expanded"]),
-    "c14-bad-popup-child-back": (["collapsed", "PopupMenuButton with a child"], ["expanded"]),
+    # says "collapsed" and the screen's title, then where its focus
+    # settles. In good-popup that varied between walks (FL-777), so its row
+    # is either of the two whole sequences measured ("||", tool/talkback.py):
+    # focus on the app bar's Back, after a stray "Name", or back on Sort.
+    # bad-popup-child's ended on Sort in every walk. The Android test
+    # asserts where focus settled. An anchor's screen is left for the
+    # technique's, whose title TalkBack says (FL-481).
+    "c14-good-popup-back": (
+        ["== Name / collapsed / PopupMenuButton with an icon / Back / Button"
+         " || == collapsed / PopupMenuButton with an icon / collapsed. Sort. Button"
+         " / collapsed. Sort. Button"], []),
+    "c14-bad-popup-child-back": (
+        ["== collapsed / PopupMenuButton with a child / collapsed. / Sort / Show menu"
+         " / collapsed. / Sort / Show menu"], []),
     **{f"c14-{slug}-back": (["== Menu and menu button / Back / Button"], []) for slug in _ANCHORS},
 }
 
