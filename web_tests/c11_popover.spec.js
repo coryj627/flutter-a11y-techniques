@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
-  SCREEN, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, readsScreen, records,
+  SCREEN, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, readsScreen, records, stateProblem,
 } from './vo/c11_vo_walks.js';
 
 const { open, expectCount } = technique('C11', { countLabel: 'Closed' });
@@ -341,29 +341,86 @@ test.describe('the VoiceOver judge of what is said as the popover opens', () => 
 });
 
 test.describe('the VoiceOver judge of the moves through the popover', () => {
+  const T = VO_TEXT_PHRASE;
+  const H = VO_HEADING_PHRASE;
+  const C = VO_CLOSE_PHRASE;
+  const ALL_PARTS = [C, H, T];
+  // `moves` holds one array per move, each move's phrases kept apart.
   const cases = [
     // The positive controls: back from Close, and on from Difficulty.
-    ['good-material', [VO_CLOSE_PHRASE], [VO_TEXT_PHRASE, VO_HEADING_PHRASE], 'right'],
-    ['bad-tab-skips', ['expanded'], [VO_HEADING_PHRASE, VO_TEXT_PHRASE], 'right'],
-    // The empty walk.
-    ['good-material', [VO_CLOSE_PHRASE], [], 'wrong'],
-    ['good-material', [VO_CLOSE_PHRASE], [HINT], 'wrong'],
-    // A part never read; the heading without its level.
-    ['good-material', [VO_CLOSE_PHRASE], [VO_TEXT_PHRASE], 'wrong'],
-    ['good-material', [VO_CLOSE_PHRASE], [VO_TEXT_PHRASE, 'Moderate'], 'wrong'],
-    ['good-material', ['Difficulty, expanded, button'], [VO_TEXT_PHRASE, VO_HEADING_PHRASE], 'wrong'],
-    ['bad-tab-skips', ['expanded'], [VO_HEADING_PHRASE], 'wrong'],
-    // Unrelated speech: off the popover, onto the screen.
-    ['good-material', [VO_CLOSE_PHRASE], [VO_TEXT_PHRASE, VO_HEADING_PHRASE, 'Directions, button'], 'wrong'],
-    ['bad-tab-skips', ['expanded'], ['Ridge loop', VO_HEADING_PHRASE, VO_TEXT_PHRASE], 'wrong'],
-    // Stale speech: Difficulty read collapsed with the popover open.
-    ['good-material', [VO_CLOSE_PHRASE], [VO_TEXT_PHRASE, VO_HEADING_PHRASE, 'Difficulty, collapsed, button'], 'wrong'],
+    ['good-material', [C], [[T], [H]], 'right'],
+    ['good-widgets', [C], [[T, HINT], [H]], 'right'],
+    ['bad-no-state', [C], [[T], [H]], 'right'],
+    ['bad-tab-skips', ['expanded'], [[H], [T]], 'right'],
+    // The empty walk, and a move that said nothing.
+    ['good-material', [C], [], 'wrong'],
+    ['good-material', [C], [[], []], 'wrong'],
+    ['good-material', [C], [[HINT], [H]], 'wrong'],
+    ['good-material', [C], [[T]], 'wrong'],
+    // The opening is credited only with where VoiceOver landed: an opening
+    // that read every part does not make up for stuck moves (Codex, round 2).
+    ['good-material', ALL_PARTS, [[C], [C]], 'wrong'],
+    ['good-material', ALL_PARTS, [[T], [C]], 'wrong'],
+    ['bad-tab-skips', ['expanded', H, T], [['Difficulty, expanded, button'], ['Difficulty, expanded, button']], 'wrong'],
+    // A reversed walk.
+    ['good-material', [C], [[H], [T]], 'wrong'],
+    ['bad-tab-skips', ['expanded'], [[T], [H]], 'wrong'],
+    // The heading and the text merged in one phrase, or in one move.
+    ['good-material', [C], [[`${T} ${H}`], [H]], 'wrong'],
+    ['good-material', [C], [[T, H], [H]], 'wrong'],
+    ['bad-tab-skips', ['expanded'], [[`${H}, ${T}`], [T]], 'wrong'],
+    // The heading without its level.
+    ['good-material', [C], [[T], ['Moderate']], 'wrong'],
+    // Off the popover, onto the screen.
+    ['good-material', [C], [[T], [H, 'Directions, button']], 'wrong'],
+    ['bad-tab-skips', ['expanded'], [['Ridge loop'], [T]], 'wrong'],
+    // A state that contradicts the open popover, alone or on Difficulty,
+    // next to the right speech; any state in bad-no-state.
+    ['good-material', [C], [[T, 'collapsed'], [H]], 'wrong'],
+    ['good-material', [C], [[T], [H, 'Difficulty, collapsed, button']], 'wrong'],
+    ['bad-no-state', [C], [[T], [H, 'expanded']], 'wrong'],
   ];
   for (const [slug, opened, moves, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(moves)}: ${verdict}`, () => {
       expect(judgeWalk(slug, opened, moves).verdict).toBe(verdict);
     });
   }
+});
+
+// A correct state next to a contradictory one, in every judge: each phrase
+// is checked for a state word, not only those that name Difficulty (Codex,
+// round 2).
+test.describe('the VoiceOver judges refuse a contradictory state said alone', () => {
+  test('on Difficulty', () => {
+    expect(judgeButton('good-material', ['Difficulty, collapsed, button', 'expanded']).verdict).toBe('wrong');
+    expect(judgeButton('bad-no-state', ['Difficulty, button', 'collapsed']).verdict).toBe('wrong');
+  });
+
+  test('as the popover opens', () => {
+    expect(judgeOpening('bad-tab-skips', ['expanded', 'collapsed']).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', ['Difficulty, expanded, button', 'collapsed', VO_CLOSE_PHRASE]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-no-state', [VO_CLOSE_PHRASE, 'expanded']).verdict).toBe('wrong');
+  });
+
+  test('after Escape', () => {
+    expect(judgeReturn('good-material', ['Difficulty, collapsed, button', 'expanded']).verdict).toBe('wrong');
+    expect(judgeReturn('bad-tab-skips', ['collapsed', 'expanded']).verdict).toBe('wrong');
+    expect(judgeReturn('bad-no-state', ['Difficulty, button', 'expanded']).verdict).toBe('wrong');
+    expect(judgeReturn('bad-no-state', ['Difficulty, button', 'collapsed']).verdict).toBe('wrong');
+  });
+
+  test('the positive controls', () => {
+    expect(judgeButton('good-material', ['Difficulty, collapsed, button']).verdict).toBe('right');
+    expect(judgeOpening('bad-tab-skips', ['expanded']).verdict).toBe('right');
+    expect(judgeReturn('good-material', ['Difficulty, collapsed, button', 'collapsed']).verdict).toBe('right');
+    expect(judgeReturn('bad-no-state', ['Difficulty, button']).verdict).toBe('right');
+  });
+
+  test('a hint is not a state', () => {
+    expect(stateProblem(['You are currently on a button. It is collapsed.'], 'expanded')).toBeNull();
+    expect(stateProblem(['expanded'], 'collapsed')).not.toBeNull();
+    expect(stateProblem(['fully expanded'], null)).not.toBeNull();
+  });
 });
 
 test.describe('the VoiceOver judge of the return after Escape', () => {
@@ -423,7 +480,7 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
   const lines = records('chromium', 'good-material', {
     button: ['A'], onButton: { verdict: 'right', reason: 'b' },
     opened: ['C'], isShown: true, focus: 'close', expanded: 'true', opening: { verdict: 'right', reason: 'd' },
-    moves: [], walk: { verdict: 'wrong', reason: 'e' },
+    moves: [['M1', 'M2'], []], walk: { verdict: 'wrong', reason: 'e' },
     escaped: ['F', 'G'], after: { ok: true, count: 'Closed: 1', focus: 'open' }, back: { verdict: 'right', reason: 'h' },
   });
 
@@ -439,7 +496,7 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
     expect(lines).toEqual([
       'C11VO chromium good-material-button | A (right: b)',
       'C11VO chromium good-material-opened | C [shown: true; focus on close; aria-expanded true] (right: d)',
-      'C11VO chromium good-material-moves | (nothing new) (wrong: e)',
+      'C11VO chromium good-material-moves | move 1: M1 / M2; move 2: (nothing new) (wrong: e)',
       'C11VO chromium good-material-escape | F / G [closed; Closed: 1; focus on open] (right: h)',
     ]);
   });

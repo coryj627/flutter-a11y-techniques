@@ -82,6 +82,23 @@ void main() {
     expect(TechniqueFolder('c01_button', '').variable, 'c01Button');
   });
 
+  test('the README status names a technique whose web VoiceOver transcript '
+      'is pending', () {
+    final done = [
+      TechniqueFolder('c01_button', 'Button'),
+      TechniqueFolder('c02_toggle', 'Toggle'),
+    ];
+    expect(readmeStatus(done, 9), isNot(contains('pending')));
+    final status = readmeStatus([
+      ...done,
+      TechniqueFolder('c11_popover', 'Popover', webVoiceOverPending: true),
+    ], 9);
+    expect(
+      status,
+      contains('The web VoiceOver transcript is pending for C11;'),
+    );
+  });
+
   test('the README list ends with "and" and a full stop', () {
     final list = readmeList([
       TechniqueFolder('c01_button', 'Button'),
