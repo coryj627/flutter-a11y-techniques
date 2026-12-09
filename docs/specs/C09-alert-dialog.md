@@ -36,13 +36,17 @@ control that opened it.
 | --- | --- | --- |
 | Applies | Applies | Limitation ([FL-720](../flutter-limitations.md#fl-720), [FL-484](../flutter-limitations.md#fl-484)) |
 
-The good example is Material's `AlertDialog`, shown with `showDialog`,
-with three documented properties set: `semanticLabel`, the title, which
-names the alert's route on Android; `Semantics(namesRoute: true, label:)`
-round it, which names the alert on the web
+The good example is Material's `Dialog`, shown with `showDialog`, with
+three documented properties set: `semanticsRole:
+SemanticsRole.alertDialog`, the alert dialog role, as `AlertDialog` gives
+it; `Semantics(namesRoute: true, label:)` round it, which names the
+alert's route on Android and iOS and the alert on the web
 ([FL-700](../flutter-limitations.md#fl-700), C08's mechanism); and
 `autofocus: true` on Cancel, which puts keyboard focus on Cancel when it
 opens. Its title is made a level-2 heading with `Semantics(headingLevel:)`.
+Not `AlertDialog` itself: named by its title on every platform, it has a
+second, named node of its own inside the alert, which VoiceOver on macOS
+announced as a group in place of the alert dialog (FL-700, section 7).
 None of this is built (section 5, custom solutions).
 
 On the web C09 is a limitation for two reasons:
@@ -103,7 +107,7 @@ C02 and C03 log such defects, "Fails: none as written").
 
 Flutter references for the mechanisms used:
 
-- [`showDialog`](https://api.flutter.dev/flutter/material/showDialog.html) (`barrierDismissible`), [`AlertDialog`](https://api.flutter.dev/flutter/material/AlertDialog-class.html) (`semanticLabel`; role `SemanticsRole.alertDialog`), [`Dialog`](https://api.flutter.dev/flutter/material/Dialog-class.html) (`semanticsRole`, for `bad-dialog-role`)
+- [`showDialog`](https://api.flutter.dev/flutter/material/showDialog.html) (`barrierDismissible`), [`Dialog`](https://api.flutter.dev/flutter/material/Dialog-class.html) (`semanticsRole`: `SemanticsRole.alertDialog` for `good-material` and `bad-focus-on-delete`, its default for `bad-dialog-role`), [`AlertDialog`](https://api.flutter.dev/flutter/material/AlertDialog-class.html) (`semanticLabel`; role `SemanticsRole.alertDialog`; for `bad-unnamed`)
 - [`SemanticsProperties.namesRoute`](https://api.flutter.dev/flutter/semantics/SemanticsProperties/namesRoute.html), `Semantics.headingLevel`
 - `TextButton.autofocus`
 - [`showCupertinoDialog`](https://api.flutter.dev/flutter/cupertino/showCupertinoDialog.html) and [`CupertinoAlertDialog`](https://api.flutter.dev/flutter/cupertino/CupertinoAlertDialog-class.html), for `bad-cupertino`
@@ -124,7 +128,7 @@ alert.
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | A Material alert named by its title, with focus on Cancel | `showDialog` with an `AlertDialog`, as C08's `showDialog` route (screen behind out of the tree, Tab kept in, Escape and Back, focus back to Delete photos); `AlertDialog` gives its node the alert dialog role; `semanticLabel` set to the title names its route on Android; `Semantics(namesRoute: true, label:)` round it, in the same `Semantics` as its identifier, names it on the web (FL-700); the title is `Semantics(headingLevel: 2)`; `TextButton(autofocus: true)` on Cancel; the barrier left dismissible, so that Escape answers it as Cancel | R1, R2, R4 to R8 |
+| `good-material` | Material | A Material alert named by its title, with focus on Cancel | `showDialog` with a `Dialog`, as C08's `showDialog` route (screen behind out of the tree, Tab kept in, Escape and Back, focus back to Delete photos); `semanticsRole: SemanticsRole.alertDialog` gives its node the alert dialog role, as `AlertDialog` does; `Semantics(namesRoute: true, label:)` round it, in the same `Semantics` as its identifier, names its route on Android and iOS and the alert on the web, and is the only node that names the route (FL-700); its parts laid out as `AlertDialog` lays them out; the title is `Semantics(headingLevel: 2)`; `TextButton(autofocus: true)` on Cancel; the barrier left dismissible, so that Escape answers it as Cancel | R1, R2, R4 to R8 |
 
 R3, the message as the alert's description, is not met on the web
 ([FL-720](../flutter-limitations.md#fl-720)); Android and iOS have no
@@ -160,9 +164,9 @@ Not built:
 
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
-| `bad-unnamed` | `good-material` without the name: `AlertDialog`'s defaults name its route "Alert" on Android and nothing on iOS, and on the web the alert has no name (FL-700); with `navigator.platform` as a Mac the title is its description. The positive control in every layer: the title is there, as the heading it is in every example | R2 | 4.1.2 |
+| `bad-unnamed` | The same alert as `AlertDialog` with its defaults, no name round it: name its route "Alert" on Android and nothing on iOS, and on the web the alert has no name (FL-700); with `navigator.platform` as a Mac the title is its description. The positive control in every layer: the title is there, as the heading it is in every example | R2 | 4.1.2 |
 | `bad-focus-on-delete` | `good-material` with `autofocus` on Delete, not Cancel: the first Enter or Space deletes the photos | R5 | none as written |
-| `bad-dialog-role` | The same alert built on `Dialog`, which gives its node the dialog role: named by its title, with focus on Cancel, but a dialog, not an alert dialog, on the web. Android and iOS have no role to tell the two apart (section 7), so the defect is the web's | R1 | 4.1.2 (web) |
+| `bad-dialog-role` | `good-material` with `Dialog`'s default role, the dialog role: named by its title, with focus on Cancel, but a dialog, not an alert dialog, on the web. Android and iOS have no role to tell the two apart (section 7), so the defect is the web's | R1 | 4.1.2 (web) |
 | `bad-cupertino` | `showCupertinoDialog` with a `CupertinoAlertDialog`, as they come: named "Alert" on every platform (FL-700); keyboard focus on the alert's route, and Tab finds no button; Enter, Space and Escape do nothing ([FL-440](../flutter-limitations.md#fl-440), [FL-480](../flutter-limitations.md#fl-480)). On iOS and the web the keyboard cannot leave it; on Android the keyboard's Back can, which nothing says | R2, R5, R6, R7 | 2.1.1, 2.1.2, 4.1.2 |
 
 ## 6. Assertions by layer
@@ -223,11 +227,24 @@ VoiceOver.
   `a7`, `a12` to `a14`: the title). On the web the alert's element takes
   no name from it: `alertdialog ""` (`a1`, `a13`).
 - **What names it on the web** is C08's mechanism:
-  `Semantics(namesRoute: true, label:)` straight round the `AlertDialog`
+  `Semantics(namesRoute: true, label:)` straight round the dialog
   (`a2` to `a5`, `a7`, `a12`, `a14`), and Chromium had
-  `alertdialog "a2 Title"`. With `semanticLabel` set to the title as well,
-  the route is named by the title on Android too, where the outer name
-  alone left "Alert" (C08's `d24`).
+  `alertdialog "a2 Title"`. Round an `AlertDialog`, `semanticLabel` set
+  to the title as well names the route by the title on Android, where the
+  outer name alone left "Alert" (C08's `d24`).
+- **But `AlertDialog`'s own node stays.** Named that way (`a2` to `a5`,
+  `a7`, `a12`), and with `semanticLabel` alone (`a13`), `AlertDialog`
+  keeps its node that names the route inside the alert, and on the web
+  that node is a named element with no role, `generic "a3 Title"`, round
+  everything in the alert. In the first web VoiceOver recording of C09,
+  built that way, VoiceOver said "Cancel button Delete 3 photos? group"
+  as the alert opened, never "alert dialog" (FL-700). `Dialog` with
+  `semanticsRole: SemanticsRole.alertDialog`, what `AlertDialog` builds
+  inside, named the same way (`a14`), has one node that names the route:
+  Chromium had `alertdialog "a14 Title"` with no named element inside, the
+  Android pane title was the title, and VoiceOver on iOS read it as the
+  other named alerts. C09 builds `good-material` and
+  `bad-focus-on-delete` so (`docs/evidence/probes/c09/web_tree.txt`).
 - **No description with a name**
   ([FL-720](../flutter-limitations.md#fl-720)). Named by its title, the
   alert had no description in Chromium, whatever was tried: the message

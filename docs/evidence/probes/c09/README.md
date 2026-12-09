@@ -48,6 +48,7 @@ and "aN Delete", which close it with `cancel` and `delete`.
 | `web_hover.txt` | FL-484 in C09, on the release build (`probe_web_hover.spec.js.txt`, C08's probe on C09 `good-material`), as Linux, 10 runs each. With the mouse resting on Back for a second, Tab to Delete photos, Enter, and Escape as soon as Cancel is on the page (75 to 97 ms after Enter): the first Escape left the alert open in 20 of 20; a second Escape closed it in 10 of 10, and Enter, on Cancel, closed it as Cancel in 10 of 10. The control, the mouse at the bottom of the page: the first Escape closed it in 10 of 10 (104 to 118 ms) |
 | `android-tree.txt` | The Android 17 emulator (`ProbeC09Test.kt.txt`, `android_probe.py.txt`): the app's window with the alert open, every node with its class, description, pane title, heading, focus and actions; then the keys: six Tabs, Escape, Back where Escape did not close it, and the same opened from the keyboard |
 | `android-talkback.md`, `android-talkback-markers.txt` | The same emulator with TalkBack: what TalkBack said when the alert opened from a double tap (the click action), on its title, and after Back, by marker; where TalkBack's focus was after each |
+| `web_tree.txt` | Added after the first web VoiceOver recording (2026-12-09): Chromium's whole tree and Playwright's aria snapshot for the app's alerts, as a Mac and as Linux (`probe_web_tree.spec.js.txt`, `p09d.config.js.txt`): `good-material` as first built (`Semantics(namesRoute:, label:)` round `AlertDialog(semanticLabel:)`), with `semanticLabel` alone, and every example as now built, on `Dialog(semanticsRole:)` |
 | `ios.txt` | The iOS 27.2 simulator, iPhone 17 (`ProbeC09UITests.swift.txt`, `ios_probe.sh.txt`): `testTree`, the elements with the alert open and whether "Behind" is there; `testKeys`, six Tabs, Command+period, and the same opened from the keyboard; `testVoiceOver`, what VoiceOver says when the alert opens from a double tap, then moves forward and back |
 
 ## What it showed
@@ -77,6 +78,13 @@ FL-440, FL-480, FL-484, FL-700 and FL-703, in the
   there either. Three elements had the title as their label in the named
   `AlertDialog` fixtures (`a2` to `a5`, `a7`, `a12`), two in `a8`, `a13`
   and `a14`.
+- On the web every `AlertDialog` named by its title, round it or with
+  `semanticLabel` alone, kept its own route-naming node inside the alert
+  as a named element with no role (`generic "a3 Title"`; `a2` to `a5`,
+  `a7`, `a12`, `a13`), which VoiceOver on macOS announced as a group in
+  place of the alert in the first C09 recording; the named
+  `Dialog(semanticsRole: SemanticsRole.alertDialog)` (`a14`) had none,
+  and is what C09 builds (`web_tree.txt`; FL-700).
 - `barrierDismissible: false` (`a12`) and `showCupertinoDialog` (`a9`):
   Escape did nothing; Back closed them on Android. The Cupertino alert's
   buttons took no focus anywhere.

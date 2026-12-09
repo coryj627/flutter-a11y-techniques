@@ -265,7 +265,9 @@ const wrong = (reason) => ({ verdict: 'wrong', reason });
  * - the focus: the button keyboard focus is put on is read, with its role,
  *   in good-material, bad-unnamed and bad-dialog-role (Cancel) and in
  *   bad-focus-on-delete (Delete), and the other one is not. bad-cupertino
- *   puts focus on no button.
+ *   puts focus on no button, and neither is read; what VoiceOver reads
+ *   there may be "empty group" alone, the element with DOM focus, which
+ *   is no element of the alert (FL-440): the defect, measured.
  */
 export function judgeOpening(slug, opened) {
   { const mixed = mixedNotification(opened); if (mixed) return mixedVerdict(mixed); }
@@ -273,7 +275,17 @@ export function judgeOpening(slug, opened) {
   if (said.length === 0) return wrong('nothing was said as the alert opened');
   const behind = said.find(readsBehind);
   if (behind) return wrong(`the screen behind the alert was read as it opened: "${behind}"`);
-  if (!said.some(fromDialog)) return wrong(`nothing said as it opened came from the alert: ${said.join(' / ')}`);
+  if (!said.some(fromDialog)) {
+    // bad-cupertino's defect, as the first recording measured it: keyboard
+    // focus goes to no element of the alert, and in Chromium DOM focus is
+    // on flutter-view, which VoiceOver reads as "empty group" (FL-440;
+    // docs/evidence/probes/c09/web_tree.txt). Only that phrase is taken as
+    // it, in bad-cupertino alone; anything else read instead is wrong.
+    if (slug === 'bad-cupertino' && said.every((p) => /^empty group$/i.test(p))) {
+      return right(`read no element of the alert as it opened, where focus is on none: ${said.join(' / ')}`);
+    }
+    return wrong(`nothing said as it opened came from the alert: ${said.join(' / ')}`);
+  }
   const forms = said.map(dialogForm).filter(Boolean);
   const bundled = said.find((p) => dialogForm(p)?.extra);
   if (bundled) return wrong(`more than one announcement in one phrase: "${bundled}"`);
@@ -303,6 +315,11 @@ export function judgeOpening(slug, opened) {
     const other = first === 'Cancel' ? 'Delete' : 'Cancel';
     if (!said.some((p) => readsButton(p, first))) return wrong(`${first} was not read as it opened: ${said.join(' / ')}`);
     if (said.some((p) => readsButton(p, other))) return wrong(`${other} was read as it opened: ${said.join(' / ')}`);
+  } else {
+    // bad-cupertino puts focus on no button: neither is read as it opens.
+    // Written to fail when a Cupertino action takes focus (FL-440).
+    const read = ['Cancel', 'Delete'].find((b) => said.some((p) => readsButton(p, b)));
+    if (read) return wrong(`${read} was read as it opened, where focus is on no button: ${said.join(' / ')}`);
   }
   return right(`${forms.length ? 'announced' : 'read'}${first ? `, on ${first}` : ''}: ${said.join(' / ')}`);
 }

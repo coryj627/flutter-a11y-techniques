@@ -19,6 +19,10 @@ import { ALL, judgeOpening, judgeWalk, newPhrases, records } from './c09_vo_walk
 // web_tests/c09_alert_dialog.spec.js); not bad-cupertino's (FL-440).
 const ESCAPE_CLOSES = ['good-material', 'bad-unnamed', 'bad-focus-on-delete', 'bad-dialog-role'];
 
+// The moves back (VO-Left) before the walk forward, where two are not
+// enough to reach the title: focus starts one button further on.
+const BACK = { 'bad-focus-on-delete': 3 };
+
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c09-${slug}-${part}"]`);
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
@@ -89,10 +93,13 @@ for (const slug of ALL) {
     // the alert is open, before any move. In the others, after the moves.
     const escape = () => heardAfter(page, () => voiceOver.press('Escape'), 3000);
     let escaped = ESCAPE_CLOSES.includes(slug) ? null : await escape();
-    // VoiceOver's own moves through the alert: two back, to reach the title
-    // and the message before the focused button, then six forward.
+    // VoiceOver's own moves through the alert: back far enough to reach the
+    // title above the focused button (two from Cancel: the message, the
+    // title; three from Delete in bad-focus-on-delete, whose first
+    // recording stopped on the message after two), as C10 moves back in
+    // its sheets, then six forward.
     const moves = [];
-    for (let i = 0; i < 2; i++) moves.push(...(await heardAfter(page, () => voiceOver.previous(), 1500)));
+    for (let i = 0; i < (BACK[slug] ?? 2); i++) moves.push(...(await heardAfter(page, () => voiceOver.previous(), 1500)));
     for (let i = 0; i < 6; i++) moves.push(...(await heardAfter(page, () => voiceOver.next(), 1500)));
     if (escaped === null) escaped = await escape();
     const after = ESCAPE_CLOSES.includes(slug) ? await closed(page, slug) : null;

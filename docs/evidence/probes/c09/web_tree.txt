@@ -1,0 +1,236 @@
+# C09 web: Chromium's tree for each example's open alert (2026-12-09)
+#
+# From web_tests/c09_probe2.spec.js (kept as probe_web_tree.spec.js.txt),
+# against the app's release build, navigator.platform as a Mac (MacIntel)
+# and as Linux. CDP's full tree (StaticText left out), then Playwright's
+# aria snapshot. Three forms of good-material:
+#
+# 1. As the first web VoiceOver recording had it: Semantics(namesRoute:
+#    true, label: title) round AlertDialog(semanticLabel: title).
+# 2. AlertDialog(semanticLabel: title) alone, only the test identifier
+#    round it (measured at the coordinator's request; not kept).
+# 3. As C09 now builds it: Semantics(namesRoute: true, label: title)
+#    round Dialog(semanticsRole: SemanticsRole.alertDialog); with every
+#    other example as it now is.
+
+## 1. Outer Semantics round AlertDialog(semanticLabel:) (MacIntel)
+P09TREE MacIntel good-material
+focus: flt-semantics role=button label=null id=c09-good-material-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=Delete 3 photos? describedby=null id=c09-good-material-dialog
+RootWebArea "A Material alert named by its title, focus on Cancel - Flutter A11Y Techniques" [focused]
+  alertdialog "Delete 3 photos?"
+    generic "Delete 3 photos?"
+      heading "Delete 3 photos?"
+      button "Cancel" [focused]
+      button "Delete"
+  button "Dismiss"
+ARIA:
+- alertdialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - text: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+- button "Dismiss"
+
+## 2. AlertDialog(semanticLabel:) alone
+P09TREE MacIntel good-material
+focus: flt-semantics role=button label=null id=c09-good-material-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=null describedby=null id=c09-good-material-dialog
+RootWebArea "A Material alert named by its title, focus on Cancel - Flutter A11Y Techniques" [focused]
+  alertdialog ""
+    generic "Delete 3 photos?"
+      heading "Delete 3 photos?"
+      button "Cancel" [focused]
+      button "Delete"
+  button "Dismiss"
+ARIA:
+- alertdialog:
+  - heading "Delete 3 photos?" [level=2]
+  - text: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+- button "Dismiss"
+P09TREE Linux x86_64 good-material
+focus: flt-semantics role=button label=null id=c09-good-material-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=null describedby=null id=c09-good-material-dialog
+RootWebArea "A Material alert named by its title, focus on Cancel - Flutter A11Y Techniques" [focused]
+  alertdialog ""
+    generic "Delete 3 photos?"
+      heading "Delete 3 photos?"
+      button "Cancel" [focused]
+      button "Delete"
+ARIA:
+- alertdialog:
+  - heading "Delete 3 photos?" [level=2]
+  - text: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+
+## 3. Now: every example, MacIntel
+P09TREE MacIntel good-material
+focus: flt-semantics role=button label=null id=c09-good-material-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=Delete 3 photos? describedby=null id=c09-good-material-dialog ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "A Material alert named by its title, focus on Cancel - Flutter A11Y Techniques" [focused]
+  alertdialog "Delete 3 photos?"
+    heading "Delete 3 photos?"
+    group ""
+    button "Cancel" [focused]
+    button "Delete"
+  button "Dismiss"
+ARIA:
+- alertdialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - group: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+- button "Dismiss"
+P09TREE MacIntel bad-unnamed
+focus: flt-semantics role=button label=null id=c09-bad-unnamed-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=null describedby=flt-semantic-node-23 id=c09-bad-unnamed-dialog
+RootWebArea "A Material alert with its own name - Flutter A11Y Techniques" [focused]
+  alertdialog "" desc="Delete 3 photos?"
+    heading "Delete 3 photos?"
+    button "Cancel" [focused]
+    button "Delete"
+  button "Dismiss"
+ARIA:
+- alertdialog:
+  - heading "Delete 3 photos?" [level=2]
+  - text: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+- button "Dismiss"
+P09TREE MacIntel bad-focus-on-delete
+focus: flt-semantics role=button label=null id=c09-bad-focus-on-delete-delete text=Delete
+DOM: flt-semantics role=alertdialog aria-label=Delete 3 photos? describedby=null id=c09-bad-focus-on-delete-dialog ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "A Material alert with focus on Delete - Flutter A11Y Techniques" [focused]
+  alertdialog "Delete 3 photos?"
+    heading "Delete 3 photos?"
+    group ""
+    button "Cancel"
+    button "Delete" [focused]
+  button "Dismiss"
+ARIA:
+- alertdialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - group: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+- button "Dismiss"
+P09TREE MacIntel bad-dialog-role
+focus: flt-semantics role=button label=null id=c09-bad-dialog-role-cancel text=Cancel
+DOM: flt-semantics role=dialog aria-label=Delete 3 photos? describedby=null id=c09-bad-dialog-role-dialog ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "An alert shown as a plain dialog - Flutter A11Y Techniques" [focused]
+  dialog "Delete 3 photos?"
+    heading "Delete 3 photos?"
+    group ""
+    button "Cancel" [focused]
+    button "Delete"
+  button "Dismiss"
+ARIA:
+- dialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - group: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+- button "Dismiss"
+P09TREE MacIntel bad-cupertino
+focus: flutter-view role=null label=null id=undefined text=Delete 3 photos?They will be removed fro
+DOM: flt-semantics role=alertdialog aria-label=Alert describedby=null id=null ; flt-semantics role=group aria-label=null describedby=null id=null ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "A Cupertino alert - Flutter A11Y Techniques" [focused]
+  generic "Alert" [focused]
+    alertdialog "Alert"
+      group ""
+        heading "Delete 3 photos?"
+      group ""
+        button "Cancel"
+        button "Delete"
+ARIA:
+- alertdialog "Alert":
+  - group:
+    - heading "Delete 3 photos?" [level=2]
+    - text: They will be removed from Ridge loop and cannot be restored.
+  - group:
+    - button "Cancel"
+    - button "Delete"
+
+## 3. Now: every example, Linux
+P09TREE Linux x86_64 good-material
+focus: flt-semantics role=button label=null id=c09-good-material-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=Delete 3 photos? describedby=null id=c09-good-material-dialog ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "A Material alert named by its title, focus on Cancel - Flutter A11Y Techniques" [focused]
+  alertdialog "Delete 3 photos?"
+    heading "Delete 3 photos?"
+    group ""
+    button "Cancel" [focused]
+    button "Delete"
+ARIA:
+- alertdialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - group: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+P09TREE Linux x86_64 bad-unnamed
+focus: flt-semantics role=button label=null id=c09-bad-unnamed-cancel text=Cancel
+DOM: flt-semantics role=alertdialog aria-label=null describedby=null id=c09-bad-unnamed-dialog
+RootWebArea "A Material alert with its own name - Flutter A11Y Techniques" [focused]
+  alertdialog ""
+    generic "Alert"
+      heading "Delete 3 photos?"
+      button "Cancel" [focused]
+      button "Delete"
+ARIA:
+- alertdialog:
+  - heading "Delete 3 photos?" [level=2]
+  - text: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+P09TREE Linux x86_64 bad-focus-on-delete
+focus: flt-semantics role=button label=null id=c09-bad-focus-on-delete-delete text=Delete
+DOM: flt-semantics role=alertdialog aria-label=Delete 3 photos? describedby=null id=c09-bad-focus-on-delete-dialog ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "A Material alert with focus on Delete - Flutter A11Y Techniques" [focused]
+  alertdialog "Delete 3 photos?"
+    heading "Delete 3 photos?"
+    group ""
+    button "Cancel"
+    button "Delete" [focused]
+ARIA:
+- alertdialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - group: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+P09TREE Linux x86_64 bad-dialog-role
+focus: flt-semantics role=button label=null id=c09-bad-dialog-role-cancel text=Cancel
+DOM: flt-semantics role=dialog aria-label=Delete 3 photos? describedby=null id=c09-bad-dialog-role-dialog ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "An alert shown as a plain dialog - Flutter A11Y Techniques" [focused]
+  dialog "Delete 3 photos?"
+    heading "Delete 3 photos?"
+    group ""
+    button "Cancel" [focused]
+    button "Delete"
+ARIA:
+- dialog "Delete 3 photos?":
+  - heading "Delete 3 photos?" [level=2]
+  - group: They will be removed from Ridge loop and cannot be restored.
+  - button "Cancel"
+  - button "Delete"
+P09TREE Linux x86_64 bad-cupertino
+focus: flutter-view role=null label=null id=undefined text=Delete 3 photos?They will be removed fro
+DOM: flt-semantics role=alertdialog aria-label=Alert describedby=null id=null ; flt-semantics role=group aria-label=null describedby=null id=null ; flt-semantics role=group aria-label=null describedby=null id=null
+RootWebArea "A Cupertino alert - Flutter A11Y Techniques" [focused]
+  generic "Alert" [focused]
+    alertdialog "Alert"
+      group ""
+        heading "Delete 3 photos?"
+      group ""
+        button "Cancel"
+        button "Delete"
+ARIA:
+- alertdialog "Alert":
+  - group:
+    - heading "Delete 3 photos?" [level=2]
+    - text: They will be removed from Ridge loop and cannot be restored.
+  - group:
+    - button "Cancel"
+    - button "Delete"
