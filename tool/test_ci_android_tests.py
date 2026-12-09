@@ -116,7 +116,16 @@ class Workspace:
                 [[ $line == *"$1"* ]] || echo "$line"
               done
             }}
+            echo "$*" >> "{root}/adb-calls"
             case "$*" in
+              "reboot")
+                [ -e "{root}/reboot-fails" ] && exit 1
+                [ -e "{root}/reboot-ignored" ] && exit 0
+                # A restart clears the device's log and gives a new boot id.
+                : > "{root}/marks"; : > "{log}"
+                echo "boot-$(date +%s%N)" > "{root}/boot-id" ;;
+              "shell cat /proc/sys/kernel/random/boot_id") cat "{root}/boot-id" 2>/dev/null || echo boot-0 ;;
+              "shell getprop sys.boot_completed") cat "{root}/booted" 2>/dev/null || echo 1 ;;
               "logcat -c") {clear} ;;
               "logcat -G"*|"logcat -d -b"*) exit 0 ;;
               "logcat -d"*TestRunner:I*)
@@ -457,6 +466,172 @@ class RunTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("batch 1 failed: Gradle exit code 3", result.stdout)
         self.assertEqual(len(self.batches()), 3)
+
+    # A batch that fails because the app's window had no input focus: its
+    # first run logs that failure, any later run the time `then` and a
+    # finished test, then exits `again`.
+    def failure(self, name, message, test="opens", pid=4037):
+        log = self.space.runner_log
+        return "; ".join(
+            f'echo "{BATCH_TIME}  {pid}  4051 E TestRunner: {line}" >> "{log}"'
+            for line in (f"failed: {test}({PKG}.{name})", "----- begin exception -----",
+                         f"java.lang.AssertionError: {message}", "----- end exception -----"))
+
+    def lose_focus(self, name, again=0, then="11-17 21:26:00.000", other="", ran=True):
+        return f'''
+            case "$*" in *class=*{name}*)
+              n=$(($(cat "{self.space.root}/runs-{name}" 2>/dev/null || echo 0) + 1))
+              echo "$n" > "{self.space.root}/runs-{name}"
+              if [ "$n" -eq 1 ]; then
+                {self.failure(name, "NO_WINDOW_FOCUS: example x opened")}
+                {other}
+                echo "{BATCH_TIME}  4037  4051 I TestRunner: run finished: 2 tests, {1 + bool(other)} failed, 0 ignored" >> "{self.space.runner_log}"
+                exit 1
+              fi
+              {"" if not ran else f'echo "{then}  4037  4051 I TestRunner: finished: opens({PKG}.{name})" >> "{self.space.runner_log}"; echo "{then}  4037  4051 I TestRunner: run finished: 1 tests, {1 if again else 0} failed, 0 ignored" >> "{self.space.runner_log}"'}
+              exit {again} ;;
+            esac
+            '''
+
+    def adb_calls(self):
+        return (self.space.root / "adb-calls").read_text().splitlines()
+
+    def test_a_batch_that_lost_window_focus_passes_when_run_again_after_a_restart(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        result = self.space.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("restarting the emulator (restart 1 of at most 2)", result.stdout)
+        self.assertIn("batch 1 passed when run again on the restarted emulator", result.stdout)
+        self.assertEqual(self.adb_calls().count("reboot"), 1)
+        self.assertEqual([call.split()[1] for call in self.batches()],
+                         [f"-Pandroid.testInstrumentationRunnerArguments.class={PKG}.{name}"
+                          for name in ["C01ButtonTest", "C01ButtonTest", "F01FieldsTest", "S01NamesTest"]])
+        self.assertIn("sweep: no test outside the list", result.stdout)
+        # The run's start is marked again in the restarted emulator's log.
+        self.assertEqual(sum("run_start" in call for call in self.adb_calls()), 2)
+
+    def test_a_focus_failure_whose_message_the_reader_left_out_is_read_from_the_device(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        self.space.adb(reader='read_lines "NO_WINDOW_FOCUS" ""')
+        result = self.space.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("batch 1 passed when run again on the restarted emulator", result.stdout)
+
+    def test_the_device_is_read_for_the_failed_batchs_own_test_process(self):
+        # Batch 1 fails in another way in process 4040; batch 2 loses focus
+        # in process 4037, and the reader leaves out its message. Only
+        # batch 2's process may decide whether batch 2 is run again.
+        self.space.finished("S01NamesTest")
+        other = (self.failure("C01ButtonTest", "Tab reached Back", pid=4040)
+                 + f'; echo "{BATCH_TIME}  4040  4051 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored" >> "{self.space.runner_log}"')
+        self.space.gradle(f'case "$*" in *class=*C01ButtonTest*) {other}; exit 3 ;; esac\n'
+                          + self.lose_focus("F01FieldsTest") + "exit 0")
+        self.space.adb(reader='read_lines "NO_WINDOW_FOCUS" ""')
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("batch 2 passed when run again on the restarted emulator", result.stdout)
+        self.assertNotIn("batch 1 passed", result.stdout)
+        self.assertEqual(self.adb_calls().count("reboot"), 1)
+
+    def test_a_second_run_whose_finish_the_reader_left_out_is_taken_from_the_device(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        self.space.adb(reader='read_lines "run finished: 1 tests, 0 failed" ""')
+        result = self.space.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("checking the device's log", result.stdout)
+        self.assertIn("batch 1 passed when run again on the restarted emulator", result.stdout)
+
+    def test_a_second_run_that_gradle_passes_but_that_ran_no_test_fails(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest", ran=False) + "exit 0")
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("does not show that run finishing every class with no failure", result.stdout)
+        self.assertNotIn("batch 1 passed when run again", result.stdout)
+
+    def test_a_batch_that_lost_window_focus_and_fails_again_fails_the_run(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest", again=1) + "exit 0")
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("batch 1 failed again on the restarted emulator", result.stdout)
+        self.assertEqual(self.adb_calls().count("reboot"), 1)
+
+    def test_a_batch_that_failed_for_another_reason_is_not_run_again(self):
+        self.space.finished(*self.names)
+        self.space.gradle('case "$*" in *class=*C01ButtonTest*) exit 3 ;; esac; exit 0')
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("reboot", self.adb_calls())
+        self.assertEqual(len(self.batches()), 3)
+
+    def test_the_emulator_is_restarted_at_most_max_restarts_times(self):
+        self.space.finished("S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest")
+                          + self.lose_focus("F01FieldsTest", then="11-17 21:27:00.000") + "exit 0")
+        result = self.space.run(MAX_RESTARTS="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("batch 1 passed when run again", result.stdout)
+        self.assertIn("the emulator has been restarted 1 times already, so the batch is not run again",
+                      result.stdout)
+        self.assertEqual(self.adb_calls().count("reboot"), 1)
+
+    def test_the_emulator_is_not_restarted_when_the_devices_log_is_not_whole(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        # The device's log has the test runner's lines, but not the run's start.
+        self.space.adb(dump=f'cat "{self.space.runner_log}"')
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("not restarting the emulator", result.stdout)
+        self.assertNotIn("reboot", self.adb_calls())
+
+    def test_a_batch_that_also_failed_another_way_is_not_run_again(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus(
+            "C01ButtonTest", other=self.failure("C01ButtonTest", "Tab reached Back", test="tabs")) + "exit 0")
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("reboot", self.adb_calls())
+        self.assertEqual(len(self.batches()), 3)
+
+    def test_a_batch_whose_count_of_failures_is_larger_is_not_run_again(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        # The run counts two failures, and only one is in the log.
+        self.space.gradle(self.lose_focus("C01ButtonTest", other=":") + "exit 0")
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("reboot", self.adb_calls())
+
+    def test_a_reboot_that_adb_refuses_is_not_taken_for_a_restart(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        (self.space.root / "reboot-fails").write_text("")
+        result = self.space.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("adb reboot failed, so the emulator was not restarted", result.stdout)
+        self.assertEqual(len(self.batches()), 3)
+
+    def test_a_reboot_that_never_happens_is_not_taken_for_a_restart(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        (self.space.root / "reboot-ignored").write_text("")
+        result = self.space.run(BOOT_SECONDS="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("did not restart within 1 seconds: its boot id has not changed", result.stdout)
+        self.assertEqual(len(self.batches()), 3)
+
+    def test_a_restarted_emulator_that_never_finishes_starting_fails_the_batch(self):
+        self.space.finished("F01FieldsTest", "S01NamesTest")
+        self.space.gradle(self.lose_focus("C01ButtonTest") + "exit 0")
+        (self.space.root / "booted").write_text("0\n")
+        result = self.space.run(BOOT_SECONDS="1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("did not finish starting within 1 seconds", result.stdout)
+        self.assertIn("the emulator could not be restarted", result.stdout)
 
     def test_fails_when_the_sweep_finds_a_test_the_list_missed(self):
         self.space.finished(*self.names)
