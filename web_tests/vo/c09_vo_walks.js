@@ -63,16 +63,23 @@ export const isHint = (phrase) => speech(phrase) === '';
 // taken out of a phrase and any speech around it is still judged (Codex,
 // review round 1 of C09; as C11's judge).
 const HINT_SENTENCES = [
-  /You are currently (?:on|in)\b[^.]*\.?/g,
-  /\bTo [^.,]+, press Control-Option[^.]*\.?/g,
+  // Where the cursor is, up to its full stop; without one the phrase is
+  // left whole and judged, which can fail a check but never pass one.
+  /You are currently (?:on|in) [^.]*?\./g,
+  // How to act, up to the exact key command, so that speech after a
+  // command with no full stop is kept (Codex, review round 5 of C09).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
 ];
 
 /**
- * A macOS notification read aloud during the recording ("... group To open
- * the notifications menu, press Control-Option-N."): not the page's speech,
- * left out whole.
+ * A macOS notification from Claude, the one app that notifies while a
+ * recording runs, as VoiceOver reads it: "Claude, <title>, <text> group To
+ * open the notifications menu, press Control-Option-N." Not the page's
+ * speech: left out whole, but only in that shape, from the app's name to
+ * the hint. Page speech before or after it leaves the phrase to be judged,
+ * its hint sentence alone taken out (Codex, review rounds 4 and 5 of C09).
  */
-export const isNotification = (phrase) => /\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+export const isNotification = (phrase) => /^Claude, [^]*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
 
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but kept whole and

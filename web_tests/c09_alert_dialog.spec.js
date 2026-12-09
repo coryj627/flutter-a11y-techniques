@@ -285,6 +285,17 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
   // a named one is wrong, in either order (Codex, round 1).
+  test('page speech before a notification, or after a hint with no full stop, is judged', () => {
+    const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
+    const ok = `Cancel button ${named()}`;
+    expect(judgeOpening('good-material', [ok, `Delete photos button. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, `Delete button. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, `${named('dialog')}. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, `${note.replace(/\.$/, '')} Delete photos button`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, `${note.replace(/\.$/, '')} Delete button`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, 'To click this button, press Control-Option-Space Delete button']).verdict).toBe('wrong');
+    expect(judgeWalk([ok], [`${'heading level 2 '}${TITLE}`, MESSAGE, 'Cancel button', 'Delete button', `Delete photos button. ${note}`]).verdict).toBe('wrong');
+  });
   test('a notification is left out only when it ends the phrase', () => {
     const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
     const ok = `Cancel button ${named()}`;
