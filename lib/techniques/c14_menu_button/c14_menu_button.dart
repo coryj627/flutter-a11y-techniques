@@ -12,9 +12,13 @@ final c14MenuButton = Technique(
       'menu is open; Enter and Space open the menu on its first item, the '
       'arrow keys move between its items, Escape closes it, and focus goes '
       'back to the button after Escape and after a choice. Flutter\'s menus '
-      'meet the keyboard part with the right parameters, but none says that '
-      'its button opens a menu, and none gives the button, the menu, and '
-      'its items all their roles and states on any platform.',
+      'meet only part of the keyboard pattern, and which part depends on the '
+      'widget and the platform: PopupMenuButton opens on no item, and on the '
+      'web its arrow keys do nothing; Home and End work only in '
+      'CupertinoMenuAnchor, whose button Enter does not open on the web; and '
+      'Tab stays in every menu. None says that its button opens a menu, and '
+      'none gives the button, the menu, and its items all their roles and '
+      'states on any platform.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
       'No widget says its button opens a menu (FL-775). MenuAnchor and '

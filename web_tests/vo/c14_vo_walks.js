@@ -151,7 +151,12 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
 // menu items (FL-776). Not yet heard: C14's web recording is to come, and
 // may show forms to add.
 
-const PLACE = '(?: \\d+ of \\d+)?';
+/**
+ * An item's place, as VoiceOver may say it after the role ("2 of 3"):
+ * optional, but when said it must be the item's own, its index in ITEMS
+ * plus one, out of ITEMS.length.
+ */
+const place = (name) => `(?: ${ITEMS.indexOf(name) + 1} of ${ITEMS.length})?`;
 
 /** Sort's name: bad-popup-child's has its tooltip, "Show menu", with it. */
 const SORT_NAME = (slug) => (slug === 'bad-popup-child' ? '(?:Show menu Sort|Sort Show menu)' : 'Sort');
@@ -160,10 +165,14 @@ const SORT_NAME = (slug) => (slug === 'bad-popup-child' ? '(?:Show menu Sort|Sor
 export const sortForm = (slug) => new RegExp(`^${SORT_NAME(slug)}${POPUPS.includes(slug) ? ' collapsed' : ''} button$`);
 
 /** An item, `name`: a menu item in a PopupMenuButton's menu, a button in an anchor's (FL-776). */
-export const itemForm = (slug, name) => new RegExp(POPUPS.includes(slug) ? `^${name} menu item${PLACE}$` : `^${name} button$`);
+export const itemForm = (slug, name) => new RegExp(POPUPS.includes(slug) ? `^${name} menu item${place(name)}$` : `^${name} button$`);
 
-/** A PopupMenuButton's menu announced as such: "menu", its label before it, its count after it. */
-export const MENU_FORM = /^(?:Popup menu )?menu(?: with \d+ items?| \d+ items?)?$/;
+/**
+ * A PopupMenuButton's menu announced as such: "menu", its label before it,
+ * and its count after it, optional, but when said the menu's own,
+ * ITEMS.length.
+ */
+export const MENU_FORM = new RegExp(`^(?:Popup menu )?menu(?: with ${ITEMS.length} items| ${ITEMS.length} items)?$`);
 
 /** Share, the control the capture check after Escape puts VoiceOver on. */
 export const SHARE_FORM = /^Share button$/;
