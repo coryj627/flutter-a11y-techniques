@@ -1,0 +1,63 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-09 05:31:45.556 20441 20441 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:31:45.559 20441 20441 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:31:57.151 20441 20441 I flutter : C14PROBE m01 open: yes
+m01 click: true
+12-09 05:31:57.152 20441 20441 I flutter : C14PROBE m01 focus: m01 Sort
+m01 after click: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none; a11y focus on:  | android.widget.Button | desc="m01 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(42, 478 - 259, 604) [clra11y,click]
+12-09 05:32:13.225 20441 20441 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m01 after Back: (no node m01-open) | (no node m01-focus) | (no node m01-chosen); a11y focus on:  | android.widget.Button | desc="m01 MenuAnchor, TextButton, childFocusNode" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 05:32:17.540 20441 20441 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:32:17.542 20441 20441 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:32:28.739 20441 20441 I flutter : C14PROBE m03 open: yes
+m03 click: true
+12-09 05:32:28.772 20441 20441 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+m03 after click: (no node m03-open) | (no node m03-focus) | (no node m03-chosen); a11y focus on:  | android.view.MenuItem | desc="m03 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 499 - 336, 625) [clra11y,click]
+m03 the button is not in the tree while the menu is open
+12-09 05:32:41.794 20441 20441 I flutter : C14PROBE m03 open: no (canceled)
+12-09 05:32:41.794 20441 20441 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+m03 after Back: m03 open: no (canceled) | m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03) | m03 chosen: none; a11y focus on:  | android.widget.Button | desc="Back" text="" tooltip="Back" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(11, 153 - 137, 279) [clra11y,click]
+12-09 05:32:46.112 20441 20441 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:32:46.114 20441 20441 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:32:57.312 20441 20441 I flutter : C14PROBE m04 open: yes
+m04 click: true
+12-09 05:32:57.353 20441 20441 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+m04 after click: (no node m04-open) | (no node m04-focus) | (no node m04-chosen); a11y focus on:  | android.view.MenuItem | desc="m04 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 499 - 336, 625) [clra11y,click]
+m04 the button is not in the tree while the menu is open
+12-09 05:33:10.366 20441 20441 I flutter : C14PROBE m04 open: no (canceled)
+12-09 05:33:10.367 20441 20441 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+m04 after Back: m04 open: no (canceled) | m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04) | m04 chosen: none; a11y focus on:  | android.view.View | desc="m04 Sort" text="" tooltip="Show menu" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 261, 594) [clra11y,click]
+12-09 05:33:14.700 20441 20441 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:33:14.702 20441 20441 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:33:25.926 20441 20441 I flutter : C14PROBE m05 open: yes
+m05 click: true
+12-09 05:33:25.929 20441 20441 I flutter : C14PROBE m05 focus: Menu Scope
+m05 after click: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none; a11y focus on:  | android.widget.Button | desc="m05 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 322, 615) [clra11y,click]
+12-09 05:33:41.991 20441 20441 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m05 after Back: (no node m05-open) | (no node m05-focus) | (no node m05-chosen); a11y focus on:  | android.widget.Button | desc="m01 MenuAnchor, TextButton, childFocusNode" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 05:33:46.303 20441 20441 I flutter : C14PROBE m10 focus: Root Focus Scope
+12-09 05:33:46.305 20441 20441 I flutter : C14PROBE m10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m10)
+12-09 05:33:57.515 20441 20441 I flutter : C14PROBE m10 open: yes
+m10 click: true
+12-09 05:33:57.517 20441 20441 I flutter : C14PROBE m10 focus: m10 Sort
+m10 after click: m10 open: yes | m10 focus: m10 Sort | m10 chosen: none; a11y focus on:  | android.widget.Button | desc="m10 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(42, 478 - 259, 604) [clra11y,click]
+12-09 05:34:13.579 20441 20441 I flutter : C14PROBE m10 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m10 after Back: (no node m10-open) | (no node m10-focus) | (no node m10-chosen); a11y focus on:  | android.widget.Button | desc="m01 MenuAnchor, TextButton, childFocusNode" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 05:34:17.873 20441 20441 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:34:17.875 20441 20441 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:34:29.104 20441 20441 I flutter : C14PROBE m11 open: yes
+m11 click: true
+12-09 05:34:29.106 20441 20441 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:34:29.157 20441 20441 I flutter : C14PROBE m11 focus: m11 Name
+m11 after click: m11 open: yes | m11 focus: m11 Name | m11 chosen: none; a11y focus on:  | android.view.View | desc="m11 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(42, 625 - 288, 751) [clra11y,click]
+12-09 05:34:45.153 20441 20441 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m11 after Back: (no node m11-open) | (no node m11-focus) | (no node m11-chosen); a11y focus on:  | android.widget.Button | desc="m01 MenuAnchor, TextButton, childFocusNode" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 05:34:49.457 20441 20441 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:34:49.460 20441 20441 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:35:00.651 20441 20441 I flutter : C14PROBE m12 open: yes
+m12 click: true
+12-09 05:35:00.653 20441 20441 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:35:00.690 20441 20441 I flutter : C14PROBE m12 focus: m12 Name
+m12 after click: m12 open: yes | m12 focus: m12 Name | m12 chosen: none; a11y focus on:  | android.widget.Button | desc="m12 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 322, 615) [clra11y,click]
+12-09 05:35:16.727 20441 20441 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m12 after Back: (no node m12-open) | (no node m12-focus) | (no node m12-chosen); a11y focus on:  | android.widget.Button | desc="m01 MenuAnchor, TextButton, childFocusNode" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]

@@ -1,0 +1,326 @@
+// C14 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c14/probe.dart.txt): what Flutter's menus and menu
+// buttons give assistive technology, and what the keyboard does with them.
+// One fixture per route, `/m01` to `/m10`; `/` lists them all.
+//
+// Each fixture is a Scaffold with a button "Before mNN", the menu's button
+// (named "mNN Sort" where it has a name of its own), a button "After mNN",
+// then three lines the tests read: "mNN chosen: …" (the item last chosen),
+// "mNN open: …" (from the widget's own open and close callbacks, where it has
+// them), and "mNN focus: …" (what has Flutter's keyboard focus, updated on
+// every change). The items are "mNN Name", "mNN Date" and "mNN Size".
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const items = ['Name', 'Date', 'Size'];
+
+typedef Build = Widget Function(_FixtureState s);
+
+final Map<String, (String, Build)> fixtures = {
+  'm01': ('MenuAnchor, TextButton, childFocusNode', (s) => s.menuAnchor()),
+  'm02': (
+    'MenuAnchor, TextButton, no childFocusNode',
+    (s) => s.menuAnchor(focus: false),
+  ),
+  'm03': ('PopupMenuButton with an icon', (s) => s.popup(icon: true)),
+  'm04': ('PopupMenuButton with a child', (s) => s.popup(icon: false)),
+  'm05': ('CupertinoMenuAnchor, CupertinoButton', (s) => s.cupertino()),
+  'm06': ('MenuAnchor with a SubmenuButton', (s) => s.menuAnchor(sub: true)),
+  'm07': ('CupertinoContextMenu', (s) => s.contextMenu()),
+  'm08': ('DropdownMenu', (s) => s.dropdownMenu()),
+  'm09': ('MenuBar', (s) => s.menuBar()),
+  'm10': (
+    'MenuAnchor, button in Semantics(expanded:)',
+    (s) => s.menuAnchor(expanded: true),
+  ),
+  'm11': (
+    'MenuAnchor, first item autofocus',
+    (s) => s.menuAnchor(autofocus: true),
+  ),
+  'm12': (
+    'CupertinoMenuAnchor, first item autofocus',
+    (s) => s.cupertino(autofocus: true),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => fixtures.containsKey(name)
+              ? FixtureScreen(id: name)
+              : const HomeScreen(),
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('C14 probe home')),
+      body: ListView(
+        children: [
+          for (final MapEntry(key: id, value: (title, _)) in fixtures.entries)
+            ListTile(
+              title: Text('$id $title'),
+              onTap: () => Navigator.pushNamed(context, '/$id'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  String chosen = 'none';
+  String open = 'no';
+  String focus = '-';
+  final FocusNode buttonFocus = FocusNode(debugLabel: 'menu button');
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    buttonFocus.dispose();
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    var text = node?.debugLabel ?? node.runtimeType.toString();
+    final ctx = node?.context;
+    if (ctx != null) {
+      String? found;
+      void visit(Element e) {
+        if (found != null) return;
+        final w = e.widget;
+        if (w is Text) found = w.data;
+        if (w is Icon) found = 'icon ${w.icon?.codePoint}';
+        e.visitChildren(visit);
+      }
+
+      (ctx as Element).visitChildren(visit);
+      text = found ?? text;
+      if (node is FocusScopeNode) text = 'scope ${node.debugLabel} ($text)';
+    }
+    if (mounted) setState(() => focus = text);
+    debugPrint('C14PROBE $id focus: $text');
+  }
+
+  void choose(String item) {
+    setState(() => chosen = item);
+    debugPrint('C14PROBE $id chosen: $item');
+  }
+
+  void setOpen(String v) {
+    if (!mounted) return;
+    setState(() => open = v);
+    debugPrint('C14PROBE $id open: $v');
+  }
+
+  List<Widget> menuItems({bool autofocus = false}) => [
+    for (final i in items)
+      MenuItemButton(
+        autofocus: autofocus && i == items.first,
+        onPressed: () => choose(i),
+        child: Text('$id $i'),
+      ),
+  ];
+
+  Widget menuAnchor({
+    bool focus = true,
+    bool sub = false,
+    bool expanded = false,
+    bool autofocus = false,
+  }) {
+    return MenuAnchor(
+      childFocusNode: focus ? buttonFocus : null,
+      onOpen: () => setOpen('yes'),
+      onClose: () => setOpen('no'),
+      menuChildren: [
+        ...menuItems(autofocus: autofocus),
+        if (sub)
+          SubmenuButton(
+            menuChildren: [
+              MenuItemButton(
+                onPressed: () => choose('Colour'),
+                child: Text('$id Colour'),
+              ),
+              MenuItemButton(
+                onPressed: () => choose('Kind'),
+                child: Text('$id Kind'),
+              ),
+            ],
+            child: Text('$id More'),
+          ),
+      ],
+      builder: (context, controller, child) {
+        Widget button = TextButton(
+          focusNode: focus ? buttonFocus : null,
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+          child: Text('$id Sort'),
+        );
+        if (expanded) {
+          button = Semantics(expanded: controller.isOpen, child: button);
+        }
+        return button;
+      },
+    );
+  }
+
+  Widget popup({required bool icon}) {
+    return PopupMenuButton<String>(
+      onOpened: () => setOpen('yes'),
+      onCanceled: () => setOpen('no (canceled)'),
+      onSelected: (v) {
+        setOpen('no (selected)');
+        choose(v);
+      },
+      tooltip: icon ? '$id Sort' : null,
+      itemBuilder: (_) => [
+        for (final i in items) PopupMenuItem(value: i, child: Text('$id $i')),
+      ],
+      icon: icon ? const Icon(Icons.sort) : null,
+      child: icon
+          ? null
+          : Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text('$id Sort'),
+            ),
+    );
+  }
+
+  Widget cupertino({bool autofocus = false}) {
+    return CupertinoMenuAnchor(
+      childFocusNode: buttonFocus,
+      onOpen: () => setOpen('yes'),
+      onClose: () => setOpen('no'),
+      menuChildren: [
+        for (final i in items)
+          CupertinoMenuItem(
+            autofocus: autofocus && i == items.first,
+            onPressed: () => choose(i),
+            child: Text('$id $i'),
+          ),
+      ],
+      builder: (context, controller, child) => CupertinoButton(
+        focusNode: buttonFocus,
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        child: Text('$id Sort'),
+      ),
+    );
+  }
+
+  Widget contextMenu() {
+    return SizedBox(
+      width: 160,
+      height: 60,
+      child: CupertinoContextMenu(
+        actions: [
+          for (final i in items)
+            CupertinoContextMenuAction(
+              onPressed: () {
+                choose(i);
+                Navigator.pop(context);
+              },
+              child: Text('$id $i'),
+            ),
+        ],
+        child: Container(
+          color: Colors.indigo.shade100,
+          alignment: Alignment.center,
+          child: Text('$id Photo'),
+        ),
+      ),
+    );
+  }
+
+  Widget dropdownMenu() {
+    return DropdownMenu<String>(
+      label: Text('$id Sort'),
+      onSelected: (v) => choose(v ?? 'null'),
+      dropdownMenuEntries: [
+        for (final i in items) DropdownMenuEntry(value: i, label: '$id $i'),
+      ],
+    );
+  }
+
+  Widget menuBar() {
+    return MenuBar(
+      children: [
+        SubmenuButton(
+          onOpen: () => setOpen('yes'),
+          onClose: () => setOpen('no'),
+          menuChildren: menuItems(),
+          child: Text('$id Sort'),
+        ),
+      ],
+    );
+  }
+
+  Widget _id(String suffix, Widget child) => MergeSemantics(
+    child: Semantics(identifier: '$id-$suffix', child: child),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, build) = fixtures[id]!;
+    return Scaffold(
+      appBar: AppBar(title: Text('$id $title')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            TextButton(onPressed: () {}, child: Text('Before $id')),
+            build(this),
+            // Room for the menu, so that the next control is not the nearest
+            // one below the button for the arrow keys.
+            const SizedBox(height: 260),
+            TextButton(onPressed: () {}, child: Text('After $id')),
+            _id('chosen', Text('$id chosen: $chosen')),
+            _id('open', Text('$id open: $open')),
+            _id('focus', Text('$id focus: $focus')),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,217 @@
+// C14 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/c14/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures as Android and as iOS, and prints one line per reading, prefixed
+// C14FT: the nodes of the button and the menu, closed and open, and where
+// keyboard focus is and whether the menu is open after each key.
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('C14FT $s');
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isButton) 'button',
+    if (f.isExpanded != Tristate.none) 'expanded=${f.isExpanded.name}',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.scopesRoute) 'scopesRoute',
+    if (f.namesRoute) 'namesRoute',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+    if (f.isTextField) 'textField',
+  ].join(',');
+}
+
+String actions(SemanticsData d) => [
+  for (final a in SemanticsAction.values)
+    if (d.hasAction(a)) a.name,
+].join(',');
+
+List<SemanticsNode> nodes(WidgetTester tester) {
+  final out = <SemanticsNode>[];
+  void visit(SemanticsNode n) {
+    out.add(n);
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  return '#${n.id} role=${d.role.name} label="${d.label}" '
+      'tooltip="${d.tooltip}" value="${d.value}" hint="${d.hint}" '
+      '[${flags(d)}] {${actions(d)}} '
+      'controls=${d.controlsNodes} id="${d.identifier}"';
+}
+
+/// Every node whose label, tooltip or role says it belongs to the menu.
+void dumpMenu(WidgetTester tester, String id, String when) {
+  for (final n in nodes(tester)) {
+    final d = n.getSemanticsData();
+    final mine =
+        (d.label.contains('$id ') && !d.label.contains(' chosen') &&
+            !d.label.contains(' open:') && !d.label.contains(' focus:') &&
+            !d.label.contains('Before') && !d.label.contains('After') &&
+            !d.label.startsWith('$id MenuAnchor') &&
+            !d.label.startsWith('$id Popup') &&
+            !d.label.startsWith('$id Cupertino') &&
+            !d.label.startsWith('$id Dropdown') &&
+            !d.label.startsWith('$id MenuBar')) ||
+        d.tooltip.contains('$id ') ||
+        d.role != SemanticsRole.none ||
+        d.flagsCollection.isExpanded != Tristate.none;
+    if (mine) log('$id $when node: ${describe(n)}');
+  }
+}
+
+String line(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  if (f.evaluate().isEmpty) return '$what: (no line)';
+  return (f.evaluate().first.widget as Text).data!;
+}
+
+String state(WidgetTester tester, String id) =>
+    '${line(tester, id, 'open')} | ${line(tester, id, 'focus')} | '
+    '${line(tester, id, 'chosen')}';
+
+Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+  await tester.sendKeyEvent(k);
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+Future<void> open(WidgetTester tester, String id) async {
+  tester.binding.platformDispatcher.defaultRouteNameTestValue = '/$id';
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpAndSettle();
+  await tester.pumpWidget(const ProbeApp());
+  await tester.pumpAndSettle();
+}
+
+/// Tab from the start of the screen until keyboard focus is on the menu's
+/// button: the stop after "Before mNN".
+Future<bool> focusButton(WidgetTester tester, String id) async {
+  for (var i = 0; i < 8; i++) {
+    await key(tester, LogicalKeyboardKey.tab);
+    if (line(tester, id, 'focus').endsWith('Before $id')) {
+      await key(tester, LogicalKeyboardKey.tab);
+      return true;
+    }
+  }
+  return false;
+}
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    final p = platform.name;
+    for (final id in fixtures.keys) {
+      testWidgets('$p $id', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final semantics = tester.ensureSemantics();
+        try {
+          await open(tester, id);
+          dumpMenu(tester, id, '$p closed');
+
+          // A tap on the button.
+          final sort = find.text('$id Sort');
+          if (sort.evaluate().isNotEmpty) {
+            await tester.tap(sort.first);
+            await tester.pumpAndSettle();
+            log('$id $p tap: ${state(tester, id)}');
+            dumpMenu(tester, id, '$p open by tap');
+          }
+
+          final steps = <String, List<LogicalKeyboardKey>>{
+            'Enter': [LogicalKeyboardKey.enter],
+            'Space': [LogicalKeyboardKey.space],
+            'Down (closed)': [LogicalKeyboardKey.arrowDown],
+            'Up (closed)': [LogicalKeyboardKey.arrowUp],
+            'Enter, Down': [LogicalKeyboardKey.enter, LogicalKeyboardKey.arrowDown],
+            'Enter, Down, Down': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.arrowDown,
+            ],
+            'Enter, Down x4 (wrap?)': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.arrowDown,
+            ],
+            'Enter, Up': [LogicalKeyboardKey.enter, LogicalKeyboardKey.arrowUp],
+            'Enter, End': [LogicalKeyboardKey.enter, LogicalKeyboardKey.end],
+            'Enter, Escape': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.escape,
+            ],
+            'Enter, Down, Escape': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.escape,
+            ],
+            'Enter, Down, Enter (choose)': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.enter,
+            ],
+            'Enter, Down, Space (choose)': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.space,
+            ],
+            'Enter, Tab': [LogicalKeyboardKey.enter, LogicalKeyboardKey.tab],
+            'Enter, Down, Tab': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+              LogicalKeyboardKey.tab,
+            ],
+          };
+          var first = true;
+          for (final MapEntry(key: name, value: keys) in steps.entries) {
+            await open(tester, id);
+            if (!await focusButton(tester, id)) {
+              log('$id $p $name: could not Tab to the button '
+                  '(${state(tester, id)})');
+              continue;
+            }
+            if (first) {
+              log('$id $p on the button: ${state(tester, id)}');
+              first = false;
+            }
+            final after = <String>[];
+            for (final k in keys) {
+              await key(tester, k);
+              after.add('${k.keyLabel}: ${state(tester, id)}');
+            }
+            log('$id $p $name -> ${after.join('  //  ')}');
+            if (name == 'Enter') dumpMenu(tester, id, '$p open by Enter');
+          }
+          // popRoute (Back) with the menu open by Enter.
+          await open(tester, id);
+          if (await focusButton(tester, id)) {
+            await key(tester, LogicalKeyboardKey.enter);
+            await tester.binding.handlePopRoute();
+            await tester.pumpAndSettle();
+            log('$id $p Enter, popRoute -> screen ${find.text('$id Sort').evaluate().isNotEmpty || find.textContaining('$id focus').evaluate().isNotEmpty ? 'still there' : 'gone'}: ${state(tester, id)} '
+                '| items shown: ${find.text('$id Name').evaluate().length}');
+          }
+        } finally {
+          semantics.dispose();
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+  }
+}
