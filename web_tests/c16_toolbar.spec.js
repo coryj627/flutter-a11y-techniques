@@ -1,0 +1,410 @@
+// L3 for C16 Toolbar on web: what Chromium's accessibility tree says of
+// each example's toolbar (no toolbar role anywhere, its name, its buttons'
+// roles and names), where Tab and the arrow keys go, and what Enter, Space
+// and a click press. Keyboard focus is read from document.activeElement
+// after every key. Then the web VoiceOver judge (vo/c16_vo_walks.js), on
+// made-up phrases.
+// Spec: docs/specs/C16-toolbar.md. Runs against the release build in
+// build/web.
+import { test, expect } from '@playwright/test';
+import { byId, technique } from './support/techniques.js';
+import {
+  SCREEN, buttonsIn, heardOf, isHint, isNotification, judgeBack, judgeStart, judgeWalk, mixedNotification,
+  newPhrases, readsButton, records, speech,
+} from './vo/c16_vo_walks.js';
+
+const { open } = technique('C16', { ready: (page, slug) => byId(page, `c16-${slug}-pressed`) });
+
+const ALL = ['good-material', 'good-widgets', 'bad-unnamed', 'bad-no-keyboard'];
+const KEYBOARD = ['good-material', 'good-widgets', 'bad-unnamed'];
+const BUTTONS = [['copy', 'Copy'], ['share', 'Share'], ['print', 'Print']];
+
+const control = (page, slug, part) => byId(page, `c16-${slug}-${part}`);
+
+/**
+ * Names the element that has DOM focus: 'back' for the app bar's Back, a
+ * part of the example ('copy', 'share', 'print', 'save'), 'outside' when
+ * focus is on no element of the page's content, or a description of
+ * anything else.
+ */
+const stop = (page, slug) => page.evaluate((prefix) => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+  const owner = e.closest('[flt-semantics-identifier]');
+  const id = owner?.getAttribute('flt-semantics-identifier');
+  if (id && id.startsWith(prefix)) return id.slice(prefix.length);
+  if (e.getAttribute('role') === 'button' && e.textContent.trim() === 'Back') return 'back';
+  return `other: ${e.tagName} ${e.getAttribute('role') ?? ''} ${e.textContent.trim().slice(0, 30)}`;
+}, `c16-${slug}-`);
+
+/** Presses `key` `n` times and names the stop after each. */
+async function keys(page, slug, key, n = 1) {
+  const stops = [];
+  for (let i = 0; i < n; i++) {
+    await page.keyboard.press(key);
+    // Flutter moves DOM focus on the next frame.
+    await page.waitForTimeout(300);
+    stops.push(await stop(page, slug));
+  }
+  return stops;
+}
+
+const pressedLine = async (page, slug) => (await control(page, slug, 'pressed').textContent()).trim();
+
+/** Opens the example and waits for Flutter to attach its keyboard handling. */
+async function openForKeys(page, slug) {
+  await open(page, slug);
+  await page.waitForTimeout(600);
+}
+
+/**
+ * Chromium's accessibility tree, the nodes that are not ignored, in order:
+ * role and name. With the ids of each node's children, to read a group's
+ * buttons.
+ */
+async function tree(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  await cdp.detach();
+  return nodes.filter((n) => !n.ignored).map((n) => ({
+    id: n.nodeId, role: n.role?.value ?? '', name: n.name?.value ?? '', children: n.childIds ?? [],
+  }));
+}
+
+test.describe('every example', () => {
+  for (const slug of ALL) {
+    test(`${slug}: its buttons are buttons, and a click presses each`, async ({ page }) => {
+      await open(page, slug);
+      expect(await pressedLine(page, slug)).toBe('Pressed: none');
+      for (const [part, name] of BUTTONS) {
+        const button = control(page, slug, part);
+        await expect(button).toHaveAttribute('role', 'button');
+        // The defect of bad-unnamed: Print has no name. Written to fail
+        // when it gets one.
+        await expect(button).toHaveAccessibleName(slug === 'bad-unnamed' && part === 'print' ? '' : name);
+        await button.click();
+      }
+      await expect(control(page, slug, 'pressed')).toHaveText('Pressed: Copy, Share, Print');
+    });
+
+    // FL-790: Flutter has no toolbar role. No element of any example is a
+    // toolbar. Written to fail when one is.
+    test(`${slug}: no element has the toolbar role`, async ({ page }) => {
+      await open(page, slug);
+      const nodes = await tree(page);
+      // The positive control: the tree was read, with the buttons in it.
+      expect(nodes.filter((n) => n.role === 'button').map((n) => n.name)).toEqual(expect.arrayContaining(['Copy', 'Share']));
+      expect(nodes.filter((n) => n.role === 'toolbar')).toEqual([]);
+      expect(await page.locator('[role=toolbar]').count()).toBe(0);
+    });
+  }
+});
+
+test.describe('the toolbar\'s name', () => {
+  // good-widgets: the named Semantics container is a group, not a toolbar
+  // (FL-790), named "Note actions", with the three buttons in it.
+  test('good-widgets: a group named "Note actions" holds the three buttons', async ({ page }) => {
+    await open(page, 'good-widgets');
+    const group = control(page, 'good-widgets', 'toolbar');
+    await expect(group).toHaveAttribute('role', 'group');
+    await expect(group).toHaveAccessibleName('Note actions');
+    const nodes = await tree(page);
+    const byNode = new Map(nodes.map((n) => [n.id, n]));
+    const groups = nodes.filter((n) => n.role === 'group' && n.name === 'Note actions');
+    expect(groups).toHaveLength(1);
+    const inside = [];
+    const visit = (id) => {
+      const n = byNode.get(id);
+      if (!n) return;
+      if (n.role === 'button') inside.push(n.name);
+      n.children.forEach(visit);
+    };
+    groups[0].children.forEach(visit);
+    expect(inside).toEqual(['Copy', 'Share', 'Print']);
+  });
+
+  // good-material and bad-unnamed: the AppBar is no container on the web.
+  // Its title is a text before the buttons; nothing is named by it.
+  for (const slug of ['good-material', 'bad-unnamed']) {
+    test(`${slug}: the title is a text before the buttons, and names nothing`, async ({ page }) => {
+      await open(page, slug);
+      const nodes = await tree(page);
+      expect(nodes.filter((n) => n.name === 'Note actions' && !['StaticText', 'InlineTextBox'].includes(n.role))).toEqual([]);
+      expect(nodes.filter((n) => n.role === 'StaticText' && n.name === 'Note actions')).toHaveLength(1);
+      expect(nodes.filter((n) => n.role === 'group' && n.name !== '')).toEqual([]);
+      // Before Copy in the page's order, which the screen reader reads in.
+      const before = await page.evaluate((copyId) => {
+        const title = [...document.querySelectorAll('flt-semantics')].find(
+          (e) => e.textContent.trim() === 'Note actions' && !e.querySelector('flt-semantics'),
+        );
+        const copy = document.querySelector(`[flt-semantics-identifier="${copyId}"]`);
+        if (!title || !copy) return 'missing';
+        return Boolean(title.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }, `c16-${slug}-copy`);
+      expect(before).toBe(true);
+    });
+  }
+});
+
+test.describe('the keyboard (2.1.1)', () => {
+  // FL-791: every button is a Tab stop of its own. Written to fail when the
+  // toolbar is one stop.
+  for (const slug of KEYBOARD) {
+    test(`${slug}: Tab stops on Back, each button, then Save`, async ({ page }) => {
+      await openForKeys(page, slug);
+      expect(await keys(page, slug, 'Tab', 5)).toEqual(['back', 'copy', 'share', 'print', 'save']);
+    });
+
+    test(`${slug}: Enter and Space press the button with focus`, async ({ page }) => {
+      await openForKeys(page, slug);
+      expect(await keys(page, slug, 'Tab', 2)).toEqual(['back', 'copy']);
+      await page.keyboard.press('Enter');
+      expect(await keys(page, slug, 'Tab', 2)).toEqual(['share', 'print']);
+      await page.keyboard.press('Space');
+      await expect(control(page, slug, 'pressed')).toHaveText('Pressed: Copy, Print');
+    });
+  }
+
+  // good-widgets maps the arrow keys to DirectionalFocusIntent: they move
+  // between the buttons. Right on Print stays there; Left on Copy leaves
+  // the toolbar, for Back (FL-792).
+  test('good-widgets: the arrow keys move between the buttons, and Left leaves the toolbar from Copy', async ({ page }) => {
+    const slug = 'good-widgets';
+    await openForKeys(page, slug);
+    expect(await keys(page, slug, 'Tab', 2)).toEqual(['back', 'copy']);
+    expect(await keys(page, slug, 'ArrowRight', 3)).toEqual(['share', 'print', 'print']);
+    expect(await keys(page, slug, 'ArrowLeft', 3)).toEqual(['share', 'copy', 'back']);
+  });
+
+  // The AppBar's actions have no arrow keys on the web: the web's default
+  // shortcuts map them to scrolling (FL-791). Written to fail when they
+  // move focus.
+  for (const slug of ['good-material', 'bad-unnamed']) {
+    test(`${slug}: the arrow keys do not move focus`, async ({ page }) => {
+      await openForKeys(page, slug);
+      expect(await keys(page, slug, 'Tab', 3)).toEqual(['back', 'copy', 'share']);
+      expect(await keys(page, slug, 'ArrowRight', 2)).toEqual(['share', 'share']);
+      expect(await keys(page, slug, 'ArrowLeft', 2)).toEqual(['share', 'share']);
+      // The positive control: Tab still moves.
+      expect(await keys(page, slug, 'Tab')).toEqual(['print']);
+    });
+  }
+
+  // The defect: no button of bad-no-keyboard takes focus. Tab goes from
+  // Back to Save, and no button has a tabindex. Written to fail when one
+  // does.
+  test('bad-no-keyboard: Tab goes from Back to Save, past the toolbar', async ({ page }) => {
+    const slug = 'bad-no-keyboard';
+    await openForKeys(page, slug);
+    expect(await keys(page, slug, 'Tab', 2)).toEqual(['back', 'save']);
+    for (const [part] of BUTTONS) {
+      expect(await control(page, slug, part).getAttribute('tabindex'), part).toBeNull();
+    }
+    const stops = [...await keys(page, slug, 'ArrowLeft', 2), ...await keys(page, slug, 'ArrowUp', 2)];
+    expect(stops.filter((s) => BUTTONS.some(([part]) => part === s))).toEqual([]);
+    await expect(control(page, slug, 'pressed')).toHaveText('Pressed: none');
+  });
+});
+
+// The texts the VoiceOver judge counts as the screen around the note
+// (SCREEN in vo/c16_vo_walks.js) are the screen's own: each is on an
+// example screen, and none matches the toolbar's or the note's texts.
+test.describe('the VoiceOver judge\'s texts of the screen are the screen\'s', () => {
+  test('every text of the list is on an example screen', async ({ page }) => {
+    const texts = [];
+    for (const slug of ALL) {
+      await open(page, slug);
+      texts.push((await tree(page)).map((n) => n.name).join(' \n '));
+    }
+    for (const re of SCREEN) {
+      if (/heading level/.test(re.source)) continue;
+      expect(texts.some((t) => re.test(t)), String(re)).toBe(true);
+    }
+  });
+
+  test('the toolbar\'s and the note\'s texts are not the screen\'s', () => {
+    for (const text of ['Copy button', 'Share button', 'Print button', 'Note actions', 'Shopping list', 'Eggs, bread, apples.', 'Pressed: none']) {
+      expect(SCREEN.some((re) => re.test(text)), text).toBe(false);
+    }
+  });
+});
+
+// How the web VoiceOver spec judges what VoiceOver says
+// (vo/c16_vo_walks.js), on made-up phrases: each judge must refuse merged,
+// stale, contradictory and unrelated speech and a walk that said nothing,
+// and take the right speech, its positive control.
+const HINT = 'You are currently on a button, inside of web content.';
+const CLICK = 'To click this button, press Control-Option-Space.';
+const NOTE = "Claude, Project architecture and open issues, Should C16's web status be a limitation? group To open the notifications menu, press Control-Option-N.";
+
+test.describe('the VoiceOver judge where the walk starts', () => {
+  const cases = [
+    ['good-material', ['Copy, button'], 'right'],
+    ['good-material', ['Copy, button', HINT], 'right'],
+    ['good-widgets', ['Note actions, group', 'Copy, button'], 'wrong'],
+    ['good-material', [], 'wrong'],
+    ['good-material', [HINT], 'wrong'],
+    ['good-material', ['Copy'], 'wrong'],
+    ['good-material', ['Copy, Share, button'], 'wrong'],
+    ['good-material', ['Copy, button, toolbar'], 'wrong'],
+    ['good-material', ['Copy, dimmed, button'], 'wrong'],
+    ['bad-no-keyboard', ['Save, button'], 'right'],
+    ['bad-no-keyboard', ['Copy, button'], 'wrong'],
+    ['bad-no-keyboard', ['Save'], 'wrong'],
+  ];
+  for (const [slug, phrases, verdict] of cases) {
+    test(`${slug}, ${JSON.stringify(phrases)}: ${verdict}`, () => {
+      expect(judgeStart(slug, phrases).verdict).toBe(verdict);
+    });
+  }
+});
+
+test.describe('the VoiceOver judge of the moves', () => {
+  const forward = [['Share, button'], ['Print, button'], ['Eggs, bread, apples.']];
+  const cases = [
+    ['good-material', forward, 'right'],
+    ['good-widgets', [['Share, button', HINT], ['Print, button', CLICK], ['Eggs, bread, apples.', 'Pressed: none']], 'right'],
+    ['bad-unnamed', [['Share, button'], ['button'], ['Eggs, bread, apples.']], 'right'],
+    // The defect's absence: Print named in bad-unnamed.
+    ['bad-unnamed', forward, 'wrong'],
+    // A nameless button where Print must be named.
+    ['good-material', [['Share, button'], ['button'], ['Eggs, bread, apples.']], 'wrong'],
+    // Stuck, reversed, merged, short, long, silent.
+    ['good-material', [['Share, button'], ['Share, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Print, button'], ['Share, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Share, button Print, button'], ['Print, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, button']], 'wrong'],
+    ['good-material', [...forward, ['Pressed: none']], 'wrong'],
+    ['good-material', [['Share, button'], [], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [['Share, button'], [HINT], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-material', [], 'wrong'],
+    // The role from another phrase never makes a button.
+    ['good-material', [['Share', 'button'], ['Print, button'], ['Eggs, bread, apples.']], 'wrong'],
+    // Past the toolbar must be the note's text, not a button or the screen.
+    ['good-material', [['Share, button'], ['Print, button'], ['Save, button']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, button'], ['Back, button']], 'wrong'],
+    ['good-material', [['Share, button'], ['Print, button'], ['Copy, button']], 'wrong'],
+    // A contradiction in any phrase.
+    ['good-widgets', [['Share, button', 'toolbar'], ['Print, button'], ['Eggs, bread, apples.']], 'wrong'],
+    ['good-widgets', [['Share, button'], ['Print, dimmed, button'], ['Eggs, bread, apples.']], 'wrong'],
+    // Back from Save in bad-no-keyboard.
+    ['bad-no-keyboard', [['Pressed: none'], ['Eggs, bread, apples.'], ['Print, button'], ['Share, button'], ['Copy, button']], 'right'],
+    ['bad-no-keyboard', [['Print, button'], ['Share, button'], ['Copy, button']], 'right'],
+    ['bad-no-keyboard', [['Pressed: none'], ['Share, button'], ['Print, button'], ['Copy, button']], 'wrong'],
+    ['bad-no-keyboard', [['Pressed: none'], ['Print, button'], ['Copy, button']], 'wrong'],
+    ['bad-no-keyboard', [['Pressed: none'], ['Print, button'], ['Share, button']], 'wrong'],
+    ['bad-no-keyboard', [['Pressed: none'], ['Print, button'], ['Share, button'], ['Copy, button'], ['Shopping list']], 'wrong'],
+    ['bad-no-keyboard', [['Pressed: none'], ['Print'], ['Share, button'], ['Copy, button']], 'wrong'],
+    ['bad-no-keyboard', [['Example, heading level 2'], ['Print, button'], ['Share, button'], ['Copy, button']], 'wrong'],
+  ];
+  for (const [slug, moves, verdict] of cases) {
+    test(`${slug}, ${JSON.stringify(moves)}: ${verdict}`, () => {
+      expect(judgeWalk(slug, moves).verdict).toBe(verdict);
+    });
+  }
+});
+
+test.describe('the VoiceOver judge of the move back from Copy', () => {
+  const cases = [
+    ['good-material', ['Note actions'], 'right'],
+    ['good-widgets', ['Note actions, group'], 'right'],
+    ['bad-unnamed', ['Note actions', HINT], 'right'],
+    ['bad-no-keyboard', ['Shopping list'], 'right'],
+    ['good-material', [], 'wrong'],
+    ['good-material', [HINT], 'wrong'],
+    ['good-material', ['Shopping list'], 'wrong'],
+    ['good-material', ['Copy, button'], 'wrong'],
+    ['good-material', ['Note actions', 'Copy, button'], 'wrong'],
+    ['good-widgets', ['Note actions, toolbar'], 'wrong'],
+    ['good-material', ['Back, button'], 'wrong'],
+    ['bad-no-keyboard', ['Note actions'], 'wrong'],
+    ['bad-no-keyboard', ['Copy, button'], 'wrong'],
+  ];
+  for (const [slug, phrases, verdict] of cases) {
+    test(`${slug}, ${JSON.stringify(phrases)}: ${verdict}`, () => {
+      expect(judgeBack(slug, phrases).verdict).toBe(verdict);
+    });
+  }
+});
+
+test.describe('the VoiceOver judge\'s parts', () => {
+  test('a button is read by its name and its role in one phrase', () => {
+    expect(readsButton('Copy, button', 'Copy')).toBe(true);
+    expect(readsButton('Copy', 'Copy')).toBe(false);
+    expect(readsButton('Copy, Share, button', 'Copy')).toBe(false);
+    expect(readsButton('button', null)).toBe(true);
+    expect(readsButton('Print, button', null)).toBe(false);
+    expect(readsButton(`Copy. ${CLICK}`, 'Copy')).toBe(false);
+    expect(buttonsIn('Copy, Share and Print')).toEqual(['Copy', 'Share', 'Print']);
+  });
+});
+
+// As C11's: only VoiceOver's hint sentences are taken out, never whole
+// phrases; a macOS notification alone is left out, and one read with page
+// speech is refused.
+test.describe('the VoiceOver judges take out only the hint sentences', () => {
+  test('speech keeps what is around a hint, and drops hints alone and notifications', () => {
+    expect(speech(`Copy, button. ${CLICK}`)).toBe('Copy, button.');
+    expect(speech(HINT)).toBe('');
+    expect(speech('You are currently in a group. To exit this group, press Control-Option-Shift-Up Arrow.')).toBe('');
+    expect(speech(NOTE)).toBe('');
+    expect(isHint(HINT)).toBe(true);
+    expect(isHint('Copy, button')).toBe(false);
+    expect(isNotification(NOTE)).toBe(true);
+    expect(heardOf([HINT, 'Copy, button', NOTE])).toEqual(['Copy, button']);
+  });
+  test('a notification read with page speech is found', () => {
+    expect(mixedNotification([NOTE], ['Copy, button'])).toBeNull();
+    expect(mixedNotification(['Copy, button', `Share, button. ${NOTE}`])).toBe(`Share, button. ${NOTE}`);
+    expect(mixedNotification([['Claude, Review complete, Share button group']])).not.toBeNull();
+  });
+  const cases = [
+    ["start: a hint's button is not Copy's role", () => judgeStart('good-material', [`Copy. ${CLICK}`]), 'wrong'],
+    ['start: Copy with a radio button cursor hint', () => judgeStart('good-material', ['Copy. You are currently on a radio button, inside of web content.']), 'wrong'],
+    ['start: Copy with a cursor hint and no full stop', () => judgeStart('good-material', ['Copy. You are currently on a button']), 'wrong'],
+    ['start: Copy with its hint in the same phrase', () => judgeStart('good-material', [`Copy, button. ${CLICK}`]), 'right'],
+    ['start: a notification is left out', () => judgeStart('good-material', ['Copy, button', NOTE]), 'right'],
+    ['start: a role from a bundled notification', () => judgeStart('good-material', ['Copy. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['start: a notification without its hint', () => judgeStart('good-material', ['Claude, Review complete, Copy button group']), 'wrong'],
+    ['walk: the right speech with hints after it', () => judgeWalk('good-material', [[`Share, button. ${CLICK}`], ['Print, button', HINT], ['Eggs, bread, apples.']]), 'right'],
+    ['walk: the screen before a hint', () => judgeWalk('good-material', [['Share, button'], ['Print, button'], [`Save, button. ${CLICK}`]]), 'wrong'],
+    ['walk: a contradiction after a hint with no full stop', () => judgeWalk('good-material', [['Share, button'], ['Print, button'], ['To click this button, press Control-Option-Space toolbar']]), 'wrong'],
+    ['walk: the screen between two notifications', () => judgeWalk('good-material', [['Share, button'], ['Print, button'], [`${NOTE} Back button. ${NOTE}`]]), 'wrong'],
+    ['walk: the screen after a notification', () => judgeWalk('good-material', [['Share, button'], ['Print, button'], [`${NOTE} Save button`]]), 'wrong'],
+    ['back: a role from a hint is no button', () => judgeBack('good-material', [`Note actions. ${CLICK}`]), 'right'],
+    ['back: a button before a hint', () => judgeBack('good-material', ['Note actions', `Copy, button. ${CLICK}`]), 'wrong'],
+    ['back: a name from a bundled notification', () => judgeBack('good-material', ['Claude, Note actions group To open the notifications menu, press Control-Option-N. Shopping list']), 'wrong'],
+  ];
+  for (const [name, judge, verdict] of cases) {
+    test(`${name}: ${verdict}`, () => {
+      expect(judge().verdict).toBe(verdict);
+    });
+  }
+});
+
+test.describe('the VoiceOver capture keeps speech that returns to the phrase before the action', () => {
+  const before = 'Copy, button';
+  test('a return to the before-action phrase after other speech is kept', () => {
+    expect(newPhrases(before, [before, 'Share, button', 'Share, button', before])).toEqual(['Share, button', before]);
+  });
+  test('the before-action phrase left unchanged is dropped', () => {
+    expect(newPhrases(before, [before, before])).toEqual([]);
+    expect(newPhrases(before, [before, '', 'Share, button', ''])).toEqual(['Share, button']);
+    expect(judgeWalk('good-material', [newPhrases(before, [before]), [], []]).verdict).toBe('wrong');
+  });
+});
+
+test.describe('the VoiceOver records keep the speech next to the verdicts', () => {
+  const lines = records('chromium', 'good-material', {
+    start: ['A'], onStart: { verdict: 'right', reason: 'b' },
+    moves: [['M1', 'M2'], []], walk: { verdict: 'wrong', reason: 'c' },
+    back: ['D'], onBack: { verdict: 'right', reason: 'e' },
+  });
+  test('one record per row, each with its own key, in the form tool/voiceover_web.py reads', () => {
+    expect(lines).toEqual([
+      'C16VO chromium good-material-start | A (right: b)',
+      'C16VO chromium good-material-moves | move 1: M1 / M2; move 2: (nothing new) (wrong: c)',
+      'C16VO chromium good-material-back | D (right: e)',
+    ]);
+  });
+});

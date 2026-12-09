@@ -1,0 +1,340 @@
+// How web_tests/vo/c16_toolbar_vo.spec.js judges what VoiceOver says in
+// each example: on the place the walk starts, on each of VoiceOver's moves
+// through the toolbar's buttons and past them, and on the move back to what
+// comes before the buttons. Kept apart from the spec, with no VoiceOver and
+// no browser, so that web_tests/c16_toolbar.spec.js can test it on made-up
+// phrases in CI, as C08's c08_vo_walks.js and C11's c11_vo_walks.js are.
+//
+// Each move is judged alone, and each phrase of a move alone, never the
+// phrases joined, so a name in one phrase and a role in another cannot pass
+// for a button. The forms are VoiceOver's in Chromium as C08's and C11's
+// recordings heard them ("<name>, button", "heading level <n>, <name>").
+// The helpers that take VoiceOver's hints and macOS notifications out
+// (HINT_SENTENCES, isNotification, mixedNotification, speech, heardOf,
+// isHint, newPhrases) are copied from C11's c11_vo_walks.js unchanged.
+
+const ALL = ['good-material', 'good-widgets', 'bad-unnamed', 'bad-no-keyboard'];
+
+/**
+ * The examples whose buttons take DOM focus: the walk starts on Copy, by
+ * focus, and goes forward. In bad-no-keyboard no button can take focus, so
+ * the walk starts on Save and goes back, to Copy and one past it.
+ */
+export const KEYBOARD = ALL.filter((s) => s !== 'bad-no-keyboard');
+
+/** The examples whose toolbar has a name, a text before its buttons. */
+export const NAMED = ALL.filter((s) => s !== 'bad-no-keyboard');
+
+export const TOOLBAR = 'Note actions';
+export const BUTTONS = ['Copy', 'Share', 'Print'];
+
+/** The note's texts after the toolbar, which the move past it reads. */
+export const AFTER = [/\bEggs, bread, apples\b/, /\bPressed: none\b/];
+
+/** The note's title, before the toolbar. */
+export const BEFORE = /\bShopping list\b/;
+
+const BUTTON = /\bbutton\b/i;
+
+/**
+ * Words that contradict what the page has: Flutter has no toolbar role
+ * (FL-790), so "toolbar" said for any of it is speech this page cannot
+ * cause; and the buttons are plain, enabled buttons, never dimmed or
+ * toggles. Looked for in every phrase of every capture.
+ */
+const CONTRADICTIONS = [
+  [/\btool ?bar\b/i, 'a toolbar was announced, where the page has no toolbar role'],
+  [/\bdimmed\b/i, 'a button was said to be dimmed'],
+  [/\bunavailable\b/i, 'a button was said to be unavailable'],
+  [/\btoggle button\b/i, 'a toggle button was announced'],
+];
+
+/**
+ * VoiceOver's own hints, which it reads after a pause on an element: where
+ * the cursor is ("You are currently on a button, inside of web content.",
+ * "You are currently in a group."), and how to act on it ("To click this
+ * button, press Control-Option-Space."). Each is matched as a whole
+ * sentence, so that only the hint is removed from a phrase and any speech
+ * before or after it in the same phrase is still judged (Codex, round 4).
+ */
+const HINT_SENTENCES = [
+  // Where the cursor is, in its exact shape: the role VoiceOver names (its
+  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
+  // with or without its full stop. Bounded, so that page speech after a hint
+  // with no full stop is kept, and the hint's role word never lends a role
+  // to it (Codex, review round 5 of C09, and the C11 check after it).
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  // How to act, up to the exact key command, so that speech after a
+  // command with no full stop is kept (Codex, review round 5 of C09).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+];
+
+/**
+ * A macOS notification from Claude, the one app that notifies while a
+ * recording runs, as VoiceOver reads it: "Claude, <title>, <text> group To
+ * open the notifications menu, press Control-Option-N." Not the page's
+ * speech: left out whole, but only in that shape, from the app's name to
+ * the hint. Page speech before or after it leaves the phrase to be judged,
+ * its hint sentence alone taken out, and the match never crosses one
+ * notification's hint or sender into another's (Codex, review rounds 4 to 6 of C09).
+ */
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
+  ) ?? null;
+}
+const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
+
+// The notification hint anywhere else in a phrase: page speech may be
+// bundled with it, so such a phrase is not dropped but judged, with the
+// hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
+
+/**
+ * The page's speech in `phrase`: the phrase with VoiceOver's hint sentences
+ * taken out and trimmed, or '' for a hint alone or a notification.
+ */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
+
+/**
+ * Whether `phrase` is nothing but VoiceOver's hints (or a notification):
+ * its "button" never counts as a button's role.
+ */
+export const isHint = (phrase) => speech(phrase) === '';
+
+/**
+ * The toolbar's buttons `phrase` names, in the order of BUTTONS. A phrase
+ * that names two is two buttons read as one.
+ */
+export const buttonsIn = (raw) => BUTTONS.filter((b) => new RegExp(`\\b${b}\\b`).test(speech(raw)));
+
+/**
+ * Whether `phrase` reads the button `name` as a button: its name and the
+ * role, and no other button of the toolbar. With `name` null, a button with
+ * no name: the role, and no name of the toolbar's at all (bad-unnamed's
+ * Print).
+ */
+export function readsButton(raw, name) {
+  const p = speech(raw);
+  if (p === '' || !BUTTON.test(p)) return false;
+  const named = buttonsIn(p);
+  if (name === null) return named.length === 0 && !p.includes(TOOLBAR);
+  return named.length === 1 && named[0] === name;
+}
+
+/** Whether `phrase` reads the toolbar's name. */
+export const readsName = (raw) => speech(raw).includes(TOOLBAR);
+
+/** Whether `phrase` reads a text of the note after the toolbar. */
+export const readsAfter = (raw) => AFTER.some((re) => re.test(speech(raw)));
+
+/**
+ * The texts of the example screen other than the note: the app bar's Back
+ * and its title, a level-1 heading, the example's title (the titles in
+ * lib/techniques/c16_toolbar/c16_toolbar.dart), the line that says whether
+ * it is a good or a bad example, the custom-solution note, a bad example's
+ * defect, and the "Example" heading. "Save" is the note's button after the
+ * text, which no move here reaches.
+ */
+export const SCREEN = [
+  /\bBack\b/,
+  /\bheading level 1\b/i,
+  /\bAn AppBar whose actions are named icon buttons\b/,
+  /\bA named group of icon buttons\b/,
+  /\bAn icon button with no name\b/,
+  /\bIcons that the keyboard cannot reach\b/,
+  /\b(?:Good|Bad) example for Toolbar\b/i,
+  /\bCustom solution\b/i,
+  /\bDefect\b/,
+  /\bExample\b/,
+  /\bSave\b/,
+];
+
+/** Whether `phrase` reads the screen around the note (SCREEN). */
+export const readsScreen = (raw) => { const p = speech(raw); return p !== '' && SCREEN.some((re) => re.test(p)); };
+
+const said = (phrases) => phrases.join(' / ');
+const wrong = (reason) => ({ verdict: 'wrong', reason });
+const right = (reason) => ({ verdict: 'right', reason });
+
+/** The first contradiction (CONTRADICTIONS) in any phrase of `lists`, or null. */
+export function contradiction(...lists) {
+  for (const p of heardOf(lists.flat(Infinity))) {
+    for (const [re, why] of CONTRADICTIONS) if (re.test(p)) return `${why}: "${p}"`;
+  }
+  return null;
+}
+
+/** What the n-th button is read as: its name, or null for bad-unnamed's Print. */
+const nameOf = (slug, button) => (slug === 'bad-unnamed' && button === 'Print' ? null : button);
+
+/**
+ * Judges what VoiceOver says where the walk starts: Copy, given DOM focus,
+ * in the examples whose buttons take it (KEYBOARD), read as a button and
+ * nothing else; Save, in bad-no-keyboard, read as a button.
+ */
+export function judgeStart(slug, phrases) {
+  { const mixed = mixedNotification(phrases); if (mixed) return mixedVerdict(mixed); }
+  const heard = heardOf(phrases);
+  if (heard.length === 0) return wrong('nothing was said where the walk starts');
+  const c = contradiction(heard);
+  if (c) return wrong(c);
+  if (KEYBOARD.includes(slug)) {
+    const other = heard.find((p) => !readsButton(p, 'Copy'));
+    if (other) return wrong(`something other than Copy was read: "${other}"`);
+    return right('Copy, a button');
+  }
+  const other = heard.find((p) => !(/\bSave\b/.test(speech(p)) && BUTTON.test(speech(p)) && buttonsIn(p).length === 0));
+  if (other) return wrong(`something other than Save was read: "${other}"`);
+  return right('Save, a button');
+}
+
+/**
+ * The parts the moves must read, one a move, in order: forward from Copy,
+ * Share, Print and then a text of the note after the toolbar, where the
+ * buttons take focus (KEYBOARD); back from Save in bad-no-keyboard, the
+ * note's texts (any number of moves, each of them a text after the
+ * toolbar), then Print, Share and Copy.
+ */
+export const walkOrder = (slug) => (KEYBOARD.includes(slug) ? ['Share', 'Print', 'after'] : ['Print', 'Share', 'Copy']);
+
+/**
+ * Judges VoiceOver's moves. `moves` holds one array per move, the phrases
+ * that move caused, kept apart. Each move is judged alone:
+ *
+ * - every move must have said something, and no phrase of any move may say
+ *   a contradiction (CONTRADICTIONS) or read the screen around the note
+ *   (SCREEN);
+ * - a phrase that names two of the toolbar's buttons is wrong (merged);
+ * - forward (KEYBOARD): exactly three moves; the first reads Share as a
+ *   button, the second Print as a button (in bad-unnamed, a button with no
+ *   name: the role and none of the toolbar's names), and the third a text
+ *   of the note after the toolbar and no button; no move reads Copy (a
+ *   stuck or reversed walk) or a button other than its own;
+ * - back (bad-no-keyboard): the moves before Print may read only the
+ *   note's texts after the toolbar; then one move each for Print, Share and
+ *   Copy, as buttons, and the walk ends on Copy: a move after it, or a
+ *   button read out of order, is wrong.
+ */
+export function judgeWalk(slug, moves) {
+  { const mixed = mixedNotification(moves); if (mixed) return mixedVerdict(mixed); }
+  if (moves.length === 0) return wrong('no moves were made');
+  for (const [i, move] of moves.entries()) {
+    const heard = heardOf(move);
+    const n = i + 1;
+    if (heard.length === 0) return wrong(`move ${n} said nothing`);
+    const c = contradiction(heard);
+    if (c) return wrong(`move ${n}: ${c}`);
+    const behind = heard.find(readsScreen);
+    if (behind) return wrong(`move ${n} read the screen around the note: "${behind}"`);
+    const merged = heard.find((p) => buttonsIn(p).length > 1);
+    if (merged) return wrong(`move ${n} read ${buttonsIn(merged).join(' and ')} in one phrase: "${merged}"`);
+  }
+  if (KEYBOARD.includes(slug)) {
+    if (moves.length !== 3) return wrong(`${moves.length} moves were made, not 3`);
+    for (const [i, want] of ['Share', 'Print'].entries()) {
+      const heard = heardOf(moves[i]);
+      const name = nameOf(slug, want);
+      const other = heard.find((p) => !readsButton(p, name));
+      if (other) return wrong(`move ${i + 1} read something other than ${name ?? 'a button with no name'}: "${other}"`);
+    }
+    const last = heardOf(moves[2]);
+    const button = last.find((p) => buttonsIn(p).length > 0 || BUTTON.test(p));
+    if (button) return wrong(`move 3 read a button, not past the toolbar: "${button}"`);
+    if (!last.some(readsAfter)) return wrong(`move 3 did not read the note after the toolbar: ${said(last)}`);
+    return right(`Share, ${nameOf(slug, 'Print') ? 'Print' : 'a button with no name'}, then the note after the toolbar, one a move`);
+  }
+  // Back from Save in bad-no-keyboard.
+  let at = 0;
+  while (at < moves.length && heardOf(moves[at]).every((p) => readsAfter(p) && buttonsIn(p).length === 0 && !BUTTON.test(p))) at++;
+  const rest = moves.slice(at);
+  if (rest.length !== 3) return wrong(`${rest.length} moves after the note's texts, not 3 (Print, Share, Copy)`);
+  for (const [i, want] of ['Print', 'Share', 'Copy'].entries()) {
+    const heard = heardOf(rest[i]);
+    const other = heard.find((p) => !readsButton(p, want));
+    if (other) return wrong(`move ${at + i + 1} read something other than ${want}: "${other}"`);
+  }
+  return right('the note, then Print, Share and Copy as buttons, one a move');
+}
+
+/**
+ * Judges the move back from Copy (`back`), to what comes before the
+ * buttons: the toolbar's name in the named examples (NAMED), read with no
+ * button and no role of a button; the note's title in bad-no-keyboard,
+ * which has no name. In either, nothing of the toolbar's buttons.
+ */
+export function judgeBack(slug, back) {
+  { const mixed = mixedNotification(back); if (mixed) return mixedVerdict(mixed); }
+  const heard = heardOf(back);
+  if (heard.length === 0) return wrong('the move back from Copy said nothing');
+  const c = contradiction(heard);
+  if (c) return wrong(c);
+  const button = heard.find((p) => buttonsIn(p).length > 0 || BUTTON.test(p));
+  if (button) return wrong(`the move back from Copy read a button: "${button}"`);
+  const behind = heard.find(readsScreen);
+  if (behind) return wrong(`the move back from Copy read the screen around the note: "${behind}"`);
+  if (NAMED.includes(slug)) {
+    return heard.some(readsName)
+      ? right(`the toolbar's name, ${TOOLBAR}`)
+      : wrong(`the toolbar's name was not read: ${said(heard)}`);
+  }
+  const name = heard.find(readsName);
+  if (name) return wrong(`a name was read where the toolbar has none: "${name}"`);
+  return heard.some((p) => BEFORE.test(speech(p)))
+    ? right('the note\'s title, the toolbar having no name')
+    : wrong(`the note's title was not read: ${said(heard)}`);
+}
+
+/**
+ * The phrases an action caused, from `observations`, the successive reads of
+ * VoiceOver's last phrase after the action, given `before`, the read just
+ * before it. Only speech left unchanged from before the action is dropped:
+ * once something else has been heard, a return to the before-action phrase
+ * is new speech and is kept. A read equal to the one just before it is the
+ * same speech still showing, and is dropped; an empty read changes nothing.
+ * As C08's and C11's.
+ */
+export function newPhrases(before, observations) {
+  const out = [];
+  let last = before;
+  for (const now of observations) {
+    if (!now) continue;
+    if (now !== last) out.push(now);
+    last = now;
+  }
+  return out;
+}
+
+/**
+ * The log records of one example's VoiceOver run, one per row of the
+ * transcript, each with a key of its own (`<slug>-start`, `<slug>-moves`,
+ * `<slug>-back`): tool/voiceover_web.py keeps the last record per browser
+ * and key. Each holds what was heard and the verdict after it; the moves'
+ * record keeps each move's phrases apart.
+ */
+export function records(browser, slug, { start, onStart, moves, walk, back, onBack }) {
+  const s = (phrases) => phrases.join(' / ') || '(nothing new)';
+  return [
+    `C16VO ${browser} ${slug}-start | ${s(start)} (${onStart.verdict}: ${onStart.reason})`,
+    `C16VO ${browser} ${slug}-moves | ${moves.map((m, i) => `move ${i + 1}: ${s(m)}`).join('; ') || '(no moves)'} (${walk.verdict}: ${walk.reason})`,
+    `C16VO ${browser} ${slug}-back | ${s(back)} (${onBack.verdict}: ${onBack.reason})`,
+  ];
+}

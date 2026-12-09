@@ -10,6 +10,7 @@ import 'c06_disclosure/c06_disclosure.dart';
 import 'c08_modal_dialog/c08_modal_dialog.dart';
 import 'c12_tooltip/c12_tooltip.dart';
 import 'c13_snackbar/c13_snackbar.dart';
+import 'c16_toolbar/c16_toolbar.dart';
 import 'c18_card/c18_card.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
 import 'f01_text_fields/f01_text_fields.dart';
@@ -66,6 +67,7 @@ final List<Technique> allTechniques = [
   c08ModalDialog,
   c12Tooltip,
   c13Snackbar,
+  c16Toolbar,
   c18Card,
   c26ProgressIndicator,
   f01TextFields,

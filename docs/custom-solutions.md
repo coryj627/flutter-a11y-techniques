@@ -70,6 +70,7 @@ example is added without a decision.
 | [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
+| [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
 | [C26 Progress indicator](#c26-progress-indicator) | 1 | 0 | 0 | 1 |
 | [F01 Text fields and labels](#f01-text-fields-and-labels) | 3 | 0 | 0 | 3 |
@@ -113,7 +114,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 171 | 51 | 14 | 106 |
+| All | 173 | 52 | 14 | 107 |
 
 ## C01 Button
 
@@ -205,6 +206,15 @@ Nothing flagged.
 | `good-action` | Nothing: `ScaffoldMessenger.clearSnackBars` and `showSnackBar` with a `SnackBarAction` (which makes it stay, by `persist`'s default) and `showCloseIcon`; Undo's result on a line of the page in `Semantics(liveRegion: true)`, the documented property, as its documentation describes; an Undo used after the example has gone changes nothing; the action's focus colours through its own `textColor` and `backgroundColor`, and a focus outline on the page's button through its `style` | `SnackBar` | A faint focus tint on the action and the page's button ([FL-430](flutter-limitations.md#fl-430)), filled with their own parameters; the close icon's is not filled ([FL-294](flutter-limitations.md#fl-294)); a SnackBar shown from the action is hidden with a screen reader on ([FL-296](flutter-limitations.md#fl-296)), not worked round | R1, R2, R4: Understanding 4.1.3, APG Alert, Android Compose Popup messages, Understanding 2.2.1, 2.1.1 | not custom |
 | `good-message` | Nothing: `ScaffoldMessenger.clearSnackBars` and `showSnackBar` with a message only, and the same news in a line of the page | `SnackBar` | none | R1, R3: Understanding 4.1.3, APG Alert, Understanding 2.2.1 | not custom |
 | `good-banner` | Nothing: `ScaffoldMessenger.clearMaterialBanners` and `showMaterialBanner`; going online on a line of the page in `Semantics(liveRegion: true)`; a Go online used after the example has gone hides its own banner only (`hideCurrentMaterialBanner`); a focus outline on its `TextButton` and the page's button through their `style` | `MaterialBanner` | A faint focus tint on a `TextButton` ([FL-430](flutter-limitations.md#fl-430)), filled with its `style` | R1, R2, R4: Understanding 4.1.3, APG Alert, Android Compose Popup messages, Understanding 2.2.1, 2.1.1 | not custom |
+
+## C16 Toolbar
+
+Flagged: `good-widgets`.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: an `AppBar` with `primary: false`, `automaticallyImplyLeading: false` and `excludeHeaderSemantics: true`, its title the toolbar's visible label and its `actions` three `IconButton`s named by their `tooltip` | `AppBar` | none filled: the toolbar role ([FL-790](flutter-limitations.md#fl-790)), one Tab stop and the arrow keys on the web ([FL-791](flutter-limitations.md#fl-791)), and the large content viewer on iOS ([FL-025](flutter-limitations.md#fl-025)) are left as limitations | R1, R2, R3, R5: iOS: Toolbars, APG Toolbar, MDN toolbar role, Flutter's AppBar and IconButton documentation, 4.1.2, 2.1.1 | not custom |
+| `good-widgets` | A group of three `IconButton`s put together by hand: `Semantics(container: true, explicitChildNodes: true, label:)` for the group and its name, a `FocusTraversalGroup`, and `Shortcuts` that map the Left and Right arrow keys to `DirectionalFocusIntent` | None: Flutter has no toolbar widget for the body of a screen; `AppBar` is a screen's bar | The toolbar's name on the web, as a group ([FL-790](flutter-limitations.md#fl-790)); the arrow keys on the web, which scroll by default ([FL-791](flutter-limitations.md#fl-791)); the role and one Tab stop are not filled | R1, R2, R3, R4: APG Toolbar, MDN toolbar role, Flutter's DirectionalFocusIntent and FocusTraversalGroup documentation, 4.1.2, 2.1.1 | custom |
 
 ## C18 Card
 
