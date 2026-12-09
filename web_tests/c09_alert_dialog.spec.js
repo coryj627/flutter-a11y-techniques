@@ -294,6 +294,11 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, 'Cancel button', `Claude, C09 review, Delete button group To open the notifications menu, press Control-Option-N. ${MESSAGE}`]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [`Claude, C09 review, Cancel button group To open the notifications menu, press Control-Option-N. ${named()}`]).verdict).toBe('wrong');
   });
+  test('a notification read without its hint is refused (Codex, round 8)', () => {
+    const ok = `Cancel button ${named()}`;
+    expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Claude, C09 review, Delete button group']).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', ['Claude, C09 review, Cancel button group', named()]).verdict).toBe('wrong');
+  });
   test('a multi-word cursor role lends no role', () => {
     expect(judgeOpening('good-material', [`Cancel. You are currently on a radio button, inside of web content. ${named()}`]).verdict).toBe('wrong');
     expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a pop up button']).verdict).toBe('wrong');
