@@ -499,6 +499,15 @@ class C14MenuButtonTest : TechniqueTest("C14") {
             val last = talkBackOver(STEADY_MILLIS)
             Log.i(talkBackTag, "END $slug")
             Log.i("C14FOCUS", "$slug | after Back: $last")
+            // Where TalkBack's focus settles, which the Back row's speech is
+            // judged with (tool/techniques/c14_menu_button.py): Sort, or the
+            // app bar's Back, the two places walks were seen to end, for a
+            // PopupMenuButton's; the technique screen's Back for an anchor's.
+            // Never an item of the closed menu.
+            val settled = last.lastOrNull()
+            val places = if (slug in POPUPS) listOf(opener, "Back") else listOf("Back")
+            check(settled in places, "$slug: TalkBack's focus after Back settled on $settled ($last), not one of $places")
+            check(last.none { it.removePrefix("c14-$slug-") in ITEMS }, "$slug: TalkBack's focus was on an item after Back: $last")
             if (slug in ANCHORS) {
                 check(nodesOf(automation.rootInActiveWindow).any(::isTechniqueScreen),
                     "$slug: Back did not leave for the technique's screen")

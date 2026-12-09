@@ -4,17 +4,12 @@
 // no VoiceOver and no browser, so that web_tests/c14_menu_button.spec.js
 // can test it on made-up phrases in CI, as C11's c11_vo_walks.js is.
 //
-// Each phrase is judged alone, never the phrases joined, so a name in one
-// phrase and a role in another cannot pass for an item. The forms below are
-// VoiceOver's in Chromium as C08's, I08's and C11's recordings heard them
-// ("<name>, button", a state word after the name); "<name>, menu item" is
-// how VoiceOver reads role=menuitem.
-//
-// What is judged is what the examples give, which is the limitation
-// (docs/specs/C14-menu-button.md): no example's Sort says that it opens a
-// menu (FL-775), so "pop-up" or "menu" on Sort is wrong, and a test fails
-// when Flutter gives it; the items of MenuAnchor and CupertinoMenuAnchor
-// are buttons, not menu items (FL-776).
+// Each phrase is judged alone and whole: it must be one of the forms of the
+// element it must be (sortForm, itemForm, MENU_FORM), so a name in one
+// phrase and a role in another, or a role borrowed from another element,
+// cannot pass. VoiceOver's hints and macOS notifications are handled by
+// exact copies of C11's helpers (HINT_SENTENCES to isHint), and every judge
+// refuses a capture that mixes a notification with page speech first.
 
 export const ALL = ['good-anchor', 'good-popup', 'good-cupertino', 'bad-no-autofocus', 'bad-popup-child'];
 
@@ -28,28 +23,62 @@ export const ITEMS = ['Name', 'Date', 'Size'];
 
 const EXPANDED = /\bexpanded\b/i;
 const COLLAPSED = /\bcollapsed\b/i;
-const BUTTON = /\bbutton\b/i;
-const MENU_ITEM = /\bmenu ?item\b/i;
 /** What VoiceOver says for aria-haspopup: "pop-up button", "menu pop-up". */
 const POPUP = /\bpop-?up\b/i;
 
+// From here to isHint: copied whole from web_tests/vo/c11_vo_walks.js
+// (origin/c11-popover); keep the two the same.
+
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
- * the cursor is ("You are currently on a button, inside of web content."),
- * and how to act on it ("To click this button, press Control-Option-Space.").
- * Each is matched as a whole sentence, so that only the hint is removed
- * from a phrase and any speech before or after it is still judged.
+ * the cursor is ("You are currently on a button, inside of web content.",
+ * "You are currently in a group."), and how to act on it ("To click this
+ * button, press Control-Option-Space."). Each is matched as a whole
+ * sentence, so that only the hint is removed from a phrase and any speech
+ * before or after it in the same phrase is still judged (Codex, round 4).
  */
 const HINT_SENTENCES = [
-  /You are currently (?:on|in)\b[^.]*\.?/g,
-  /\bTo [^.,]+, press Control-Option[^.]*\.?/g,
+  // Where the cursor is, in its exact shape: the role VoiceOver names (its
+  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
+  // with or without its full stop. Bounded, so that page speech after a hint
+  // with no full stop is kept, and the hint's role word never lends a role
+  // to it (Codex, review round 5 of C09, and the C11 check after it).
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  // How to act, up to the exact key command, so that speech after a
+  // command with no full stop is kept (Codex, review round 5 of C09).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
 ];
 
 /**
- * A macOS notification read aloud while the recording runs: it is not the
- * page's speech, so the whole phrase is left out.
+ * A macOS notification from Claude, the one app that notifies while a
+ * recording runs, as VoiceOver reads it: "Claude, <title>, <text> group To
+ * open the notifications menu, press Control-Option-N." Not the page's
+ * speech: left out whole, but only in that shape, from the app's name to
+ * the hint. Page speech before or after it leaves the phrase to be judged,
+ * its hint sentence alone taken out, and the match never crosses one
+ * notification's hint or sender into another's (Codex, review rounds 4 to 6 of C09).
  */
-export const isNotification = (phrase) => /\bTo open the notifications menu, press Control-Option-N\b/.test(phrase);
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
+  ) ?? null;
+}
+const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
+
+// The notification hint anywhere else in a phrase: page speech may be
+// bundled with it, so such a phrase is not dropped but judged, with the
+// hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
 
 /**
  * The page's speech in `phrase`: the phrase with VoiceOver's hint sentences
@@ -66,13 +95,20 @@ export function speech(phrase) {
 export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 /**
+ * Whether `phrase` is nothing but VoiceOver's hints (or a notification):
+ * its "button" never counts as Difficulty's or Close's role.
+ */
+export const isHint = (phrase) => speech(phrase) === '';
+
+/**
  * The texts of the example screen around the menu, other than Sort, which
  * is judged on its own: the app bar's Back button, a level-1 heading, the
  * examples' titles (lib/techniques/c14_menu_button/c14_menu_button.dart),
  * the line that says whether it is a good or a bad example, a bad
  * example's defect, the "Example" heading, and the card's own texts
  * (_Photos in lib/techniques/c14_menu_button/examples.dart): "Trip photos",
- * the status line, and Share.
+ * the status line, and Share. Used for the reasons the judges give; what
+ * they accept is only the forms below.
  */
 export const SCREEN = [
   /\bBack\b/,
@@ -97,128 +133,99 @@ export const readsScreen = (raw) => { const p = speech(raw); return p !== '' && 
 export const itemsIn = (raw) => { const p = speech(raw); return ITEMS.filter((i) => new RegExp(`\\b${i}\\b`).test(p)); };
 
 /**
- * Whether `phrase` reads the item `name` with the role the example gives
- * it: "menu item" in a PopupMenuButton's menu, "button" in an anchor's,
- * which gives no menu item role (FL-776).
+ * The page's speech in `phrase` as one announcement to compare whole: its
+ * hints taken out (speech), commas and full stops as spaces, white space
+ * as one space. VoiceOver's last phrase comes with or without commas.
  */
-export function item(raw, slug, name) {
-  const p = speech(raw);
-  if (!new RegExp(`\\b${name}\\b`).test(p) || itemsIn(p).length !== 1) return false;
-  return POPUPS.includes(slug) ? MENU_ITEM.test(p) : BUTTON.test(p) && !MENU_ITEM.test(p);
-}
+export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Sort's state before activation and after Escape: "collapsed" for a PopupMenuButton, none for an anchor. */
-const closedState = (slug) => (POPUPS.includes(slug) ? 'collapsed' : null);
+// The whole announcements each element may be read as, in VoiceOver's form
+// in Chromium: the name, the state if any, then the role ("Shipping
+// collapsed button" in C26's recording, "Share trip button" in C08's), and
+// for a menu item its place if VoiceOver gives it ("1 of 3"). A phrase is
+// accepted only if it is one of the forms for the element it must be, so a
+// role is always the named element's own, and a phrase that reads anything
+// more, or two elements at once, is refused. These are what the examples
+// give, the limitation (docs/specs/C14-menu-button.md): Sort never says
+// that it opens a menu (FL-775), and an anchor's items are buttons, not
+// menu items (FL-776). Not yet heard: C14's web recording is to come, and
+// may show forms to add.
 
-/** Sort's name: bad-popup-child's has "Show menu", its tooltip, with it. */
-const sortName = (slug) => (slug === 'bad-popup-child' ? /\bShow menu\b.*\bSort\b|\bSort\b.*\bShow menu\b/ : /\bSort\b/);
+const PLACE = '(?: \\d+ of \\d+)?';
 
-/**
- * Whether `phrase` reads Sort as a button, in `state`: 'collapsed', or
- * null (no state word: an anchor's button has none, FL-776); never as a
- * pop-up (FL-775).
- */
-export function sort(raw, slug, state) {
-  const p = speech(raw);
-  if (p === '' || !sortName(slug).test(p) || !BUTTON.test(p) || POPUP.test(p)) return false;
-  if (itemsIn(p).length > 0) return false;
-  const e = EXPANDED.test(p);
-  const c = COLLAPSED.test(p);
-  if (state === 'collapsed') return c && !e;
-  return !e && !c;
-}
+/** Sort's name: bad-popup-child's has its tooltip, "Show menu", with it. */
+const SORT_NAME = (slug) => (slug === 'bad-popup-child' ? '(?:Show menu Sort|Sort Show menu)' : 'Sort');
 
-/**
- * The first of `phrases`, its hints left out, that says a state that is
- * not `state`, with why, or null. Every phrase is looked at, since
- * VoiceOver announces a change of state with the word alone. Where the
- * button has no state (`state` null), either word is wrong; with the menu
- * open, Sort is out of the page (a PopupMenuButton's, FL-777) or has no
- * state (an anchor's), so either word is wrong there too.
- */
-export function stateProblem(phrases, state) {
-  for (const p of heardOf(phrases)) {
-    const e = EXPANDED.test(p);
-    const c = COLLAPSED.test(p);
-    if (state === null && (e || c)) return `a state was said where there is none: "${p}"`;
-    if (state === 'collapsed' && e) return `"expanded" was said with the menu closed: "${p}"`;
-  }
-  return null;
-}
+/** Sort closed: "collapsed" for a PopupMenuButton's, no state for an anchor's (FL-776). */
+export const sortForm = (slug) => new RegExp(`^${SORT_NAME(slug)}${POPUPS.includes(slug) ? ' collapsed' : ''} button$`);
 
-/** Whether `phrase` says that Sort opens a menu, which no example's does (FL-775). */
-const saysPopup = (raw) => POPUP.test(speech(raw));
+/** An item, `name`: a menu item in a PopupMenuButton's menu, a button in an anchor's (FL-776). */
+export const itemForm = (slug, name) => new RegExp(POPUPS.includes(slug) ? `^${name} menu item${PLACE}$` : `^${name} button$`);
+
+/** A PopupMenuButton's menu announced as such: "menu", its label before it, its count after it. */
+export const MENU_FORM = /^(?:Popup menu )?menu(?: with \d+ items?| \d+ items?)?$/;
+
+/** Share, the control the capture check after Escape puts VoiceOver on. */
+export const SHARE_FORM = /^Share button$/;
+
+/** Whether `raw` is one of `forms`, compared whole. */
+const isOneOf = (raw, forms) => { const a = announcement(raw); return forms.some((re) => re.test(a)); };
 
 const said = (phrases) => phrases.join(' / ');
 const wrong = (reason) => ({ verdict: 'wrong', reason });
 const right = (reason) => ({ verdict: 'right', reason });
 
+/** Why `phrase`, which is none of the forms wanted, is wrong. */
+function why(phrase, what) {
+  if (POPUP.test(phrase)) return `Sort was said to open a menu, which no widget gives (FL-775): "${phrase}"`;
+  if (EXPANDED.test(phrase) || COLLAPSED.test(phrase)) return `a state was said that ${what} does not have: "${phrase}"`;
+  if (itemsIn(phrase).length > 1) return `${itemsIn(phrase).join(' and ')} were read in one phrase: "${phrase}"`;
+  if (readsScreen(phrase)) return `the screen around the menu was read: "${phrase}"`;
+  return `"${phrase}" is not ${what}, read whole`;
+}
+
+/** The first of `heard` that is none of `forms`, or undefined. */
+const firstOther = (heard, forms) => heard.find((p) => !isOneOf(p, forms));
+
 /**
  * Judges what VoiceOver says when its cursor is put on Sort, before it is
- * activated: something said, nothing of the screen around it or of the
- * menu, no state word but "collapsed" for a PopupMenuButton (none for an
- * anchor), nothing that says it opens a menu, and Sort read as a button.
+ * activated: something said, and every phrase Sort read whole as a button,
+ * "collapsed" for a PopupMenuButton's, no state for an anchor's.
  */
 export function judgeButton(slug, phrases) {
+  { const mixed = mixedNotification(phrases); if (mixed) return mixedVerdict(mixed); }
   const heard = heardOf(phrases);
   if (heard.length === 0) return wrong('nothing was said on Sort');
-  const other = heard.find((p) => readsScreen(p) || itemsIn(p).length > 0);
-  if (other) return wrong(`something other than Sort was read: "${other}"`);
-  const popup = heard.find(saysPopup);
-  if (popup) return wrong(`Sort was said to open a menu, which no widget gives (FL-775): "${popup}"`);
-  const state = closedState(slug);
-  const contradiction = stateProblem(heard, state);
-  if (contradiction) return wrong(contradiction);
-  const off = heard.find((p) => /\bSort\b/.test(p) && !sort(p, slug, state));
-  if (off) return wrong(`Sort was not read as a button${state ? `, ${state}` : ' with no state'}: "${off}"`);
-  return heard.some((p) => sort(p, slug, state))
-    ? right(`Sort, a button${state ? `, ${state}` : ', with no state'}`)
-    : wrong(`Sort was never read: ${said(heard)}`);
+  const other = firstOther(heard, [sortForm(slug)]);
+  if (other) return wrong(why(other, 'Sort as a button'));
+  return right(`Sort, a button${POPUPS.includes(slug) ? ', collapsed' : ', with no state'}`);
 }
 
 /**
  * Judges what VoiceOver says as the menu opens, after its activation of
- * Sort and before any move:
+ * Sort and before any move. Every phrase must be one of the forms of where
+ * DOM focus goes:
  *
- * - nothing of the screen around the menu, and no state word: an anchor's
- *   Sort has none, and a PopupMenuButton's has left the page (FL-777);
- * - where DOM focus moves to the first item (AUTOFOCUS), something must
- *   have been said, and Name read as a button, and no other item;
- * - in a PopupMenuButton's menu DOM focus is on no item (FL-780):
- *   something must have been said, of the menu ("menu", or an item as a
- *   menu item), and no item but Name;
- * - in bad-no-autofocus, DOM focus stays on Sort (FL-778): no item may be
- *   read. What is said, if anything, can only be Sort again: VoiceOver is
- *   not told that a menu opened, which is the defect, and silence is what
- *   it is measured to give. The spec's own checks show that the menu did
- *   open, and the moves that it can be reached.
+ * - the first item (AUTOFOCUS): Name read as a button, at least once;
+ * - a PopupMenuButton's menu, where DOM focus is on no item (FL-780): the
+ *   menu announced as a menu, or Name read as a menu item, at least one;
+ * - bad-no-autofocus, where DOM focus stays on Sort (FL-778): Sort read as
+ *   a button, or nothing. VoiceOver is not told that a menu opened, which
+ *   is the defect; the spec's own checks show that the menu did open.
  */
 export function judgeOpening(slug, opened) {
+  { const mixed = mixedNotification(opened); if (mixed) return mixedVerdict(mixed); }
   const heard = heardOf(opened);
-  const behind = heard.find(readsScreen);
-  if (behind) return wrong(`the screen around the menu was read as it opened: "${behind}"`);
-  const contradiction = stateProblem(heard, null);
-  if (contradiction) return wrong(contradiction);
   if (slug === 'bad-no-autofocus') {
-    const inside = heard.find((p) => itemsIn(p).length > 0);
-    if (inside) return wrong(`an item was read, where focus stays on Sort: "${inside}"`);
-    const other = heard.find((p) => !sort(p, slug, null));
-    if (other) return wrong(`something other than Sort was read: "${other}"`);
+    const other = firstOther(heard, [sortForm(slug)]);
+    if (other) return wrong(why(other, 'Sort as a button, where focus stays on it'));
     return right(heard.length ? 'Sort again; nothing of the menu' : 'nothing: no item was read');
   }
   if (heard.length === 0) return wrong('nothing was said as the menu opened');
-  const stray = heard.find((p) => itemsIn(p).some((i) => i !== 'Name'));
-  if (stray) return wrong(`an item other than the first was read as the menu opened: "${stray}"`);
-  const stale = heard.find((p) => /\bSort\b/.test(p));
-  if (stale) return wrong(`Sort was read as the menu opened: "${stale}"`);
-  if (AUTOFOCUS.includes(slug)) {
-    return heard.some((p) => item(p, slug, 'Name'))
-      ? right('Name was read as a button')
-      : wrong(`Name was not read as a button: ${said(heard)}`);
-  }
-  return heard.some((p) => /\bmenu\b/i.test(p) || item(p, slug, 'Name'))
-    ? right('the menu was read')
-    : wrong(`nothing of the menu was read: ${said(heard)}`);
+  const forms = AUTOFOCUS.includes(slug) ? [itemForm(slug, 'Name')] : [MENU_FORM, itemForm(slug, 'Name')];
+  const other = firstOther(heard, forms);
+  if (other) return wrong(why(other, AUTOFOCUS.includes(slug) ? 'Name as a button' : 'the menu, or Name as a menu item'));
+  return right(AUTOFOCUS.includes(slug) ? 'Name was read as a button' : 'the menu was read');
 }
 
 /**
@@ -232,71 +239,62 @@ export const walkOrder = (slug) => (AUTOFOCUS.includes(slug) ? ['Date', 'Size'] 
 
 /**
  * Judges the moves through the open menu. `moves` holds one array per
- * move, the phrases that move caused, kept apart; each is judged alone:
- *
- * - there must be as many moves as walkOrder has items, and each must have
- *   said something;
- * - no phrase may read the screen around the menu, or Sort, or say a state;
- * - the n-th move must read the n-th item of walkOrder with the example's
- *   role (item), and no other item: a stuck, reversed or merged walk is
- *   wrong.
+ * move, the phrases that move caused, kept apart. There must be as many
+ * moves as walkOrder has items; each must say something, and every phrase
+ * of the n-th move must be the n-th item of walkOrder read whole in the
+ * example's role (itemForm): a stuck, reversed, merged or borrowed-role
+ * reading, or anything else said, is wrong.
  */
 export function judgeWalk(slug, moves) {
+  { const mixed = mixedNotification(moves); if (mixed) return mixedVerdict(mixed); }
   const order = walkOrder(slug);
   if (moves.length !== order.length) return wrong(`${moves.length} moves were made, not ${order.length}`);
+  const role = POPUPS.includes(slug) ? 'menu item' : 'button';
   for (const [i, move] of moves.entries()) {
     const heard = heardOf(move);
     const n = i + 1;
     if (heard.length === 0) return wrong(`move ${n} said nothing`);
-    const behind = heard.find(readsScreen);
-    if (behind) return wrong(`move ${n} read the screen around the menu: "${behind}"`);
-    const trigger = heard.find((p) => /\bSort\b/.test(p));
-    if (trigger) return wrong(`move ${n} read Sort, which is outside the menu: "${trigger}"`);
-    const contradiction = stateProblem(heard, null);
-    if (contradiction) return wrong(`move ${n}: ${contradiction}`);
-    const merged = heard.find((p) => itemsIn(p).length > 1);
-    if (merged) return wrong(`move ${n} read ${itemsIn(merged).join(' and ')} in one phrase: "${merged}"`);
-    const want = order[i];
-    const other = heard.find((p) => itemsIn(p).some((x) => x !== want));
-    if (other) return wrong(`move ${n} read ${itemsIn(other)[0]}, not ${want}: "${other}"`);
-    if (!heard.some((p) => item(p, slug, want))) {
-      return wrong(`move ${n} did not read ${want} as a ${POPUPS.includes(slug) ? 'menu item' : 'button'}: ${said(heard)}`);
-    }
+    const other = firstOther(heard, [itemForm(slug, order[i])]);
+    if (other) return wrong(`move ${n}: ${why(other, `${order[i]} as a ${role}`)}`);
   }
   return right(`read, one a move: ${order.join(', then ')}`);
 }
 
 /**
- * Judges what VoiceOver says after Escape: the return to Sort must be
- * announced, and nothing else read: nothing of the menu, which is gone,
- * nothing of the screen around it, no state but "collapsed" for a
- * PopupMenuButton (none for an anchor), and Sort read as a button.
+ * Judges what VoiceOver says after Escape (`escaped`), with where DOM
+ * focus was once the menu closed (`focus`, as the spec's focusOn reads it)
+ * and what VoiceOver said when its cursor was then put on Share
+ * (`control`), a later action that must give fresh speech, so that a
+ * capture that stopped cannot pass for silence.
  *
- * In bad-no-autofocus the moves have put VoiceOver, and DOM focus with it,
- * on an item that keyboard focus never reached: Escape from there closes
- * the menu, as the web spec measures with Tab, and leaves DOM focus on
- * nothing of the page, so nothing brings VoiceOver back to Sort (FL-778,
- * the defect's consequence). There nothing said, or Sort, is right; the
- * menu, the screen, or a state is still wrong.
+ * - The control must be Share read whole as a button.
+ * - With focus back on Sort, every phrase must be Sort read whole, closed,
+ *   and at least one must be said: a missing return announcement is wrong.
+ * - In bad-no-autofocus, VoiceOver's moves took DOM focus to an item that
+ *   keyboard focus never reached; Escape from there closes the menu and
+ *   leaves DOM focus on nothing of the page (FL-778, as the web spec
+ *   measures with Tab). With focus there, nothing may be said: this is the
+ *   expected result, provisional until C14's web recording shows it.
+ * - Focus anywhere else is wrong.
  */
-export function judgeReturn(slug, escaped) {
+export function judgeReturn(slug, escaped, { focus, control }) {
+  { const mixed = mixedNotification(escaped, control); if (mixed) return mixedVerdict(mixed); }
+  const check = heardOf(control);
+  if (check.length === 0) return wrong('nothing was said when VoiceOver was put on Share after Escape: the capture may have stopped');
+  const notShare = firstOther(check, [SHARE_FORM]);
+  if (notShare) return wrong(`the capture check after Escape: ${why(notShare, 'Share as a button')}`);
   const heard = heardOf(escaped);
-  if (heard.length === 0) {
-    return slug === 'bad-no-autofocus'
-      ? right('nothing: DOM focus left the page with the menu (FL-778)')
-      : wrong('nothing was said after Escape: no return to Sort was announced');
+  if (focus === 'open') {
+    if (heard.length === 0) return wrong('nothing was said after Escape: no return to Sort was announced');
+    const other = firstOther(heard, [sortForm(slug)]);
+    if (other) return wrong(why(other, 'Sort as a button, closed'));
+    return right(`back on Sort${POPUPS.includes(slug) ? ', collapsed' : ''}`);
   }
-  const inside = heard.find((p) => itemsIn(p).length > 0);
-  if (inside) return wrong(`the menu was read after Escape: "${inside}"`);
-  const behind = heard.find(readsScreen);
-  if (behind) return wrong(`the screen around the menu was read after Escape: "${behind}"`);
-  const state = closedState(slug);
-  const contradiction = stateProblem(heard, state);
-  if (contradiction) return wrong(contradiction);
-  const off = heard.find((p) => /\bSort\b/.test(p) && !sort(p, slug, state));
-  if (off) return wrong(`Sort was not read as a button${state ? `, ${state}` : ' with no state'}: "${off}"`);
-  if (heard.some((p) => sort(p, slug, state))) return right(`back on Sort${state ? `, ${state}` : ''}`);
-  return wrong(`the return to Sort was not announced: ${said(heard)}`);
+  if (slug === 'bad-no-autofocus' && focus === 'outside') {
+    if (heard.length > 0) return wrong(`with DOM focus on nothing of the page, something was read after Escape: "${heard[0]}"`);
+    return right('provisional: nothing, as DOM focus left the page with the menu (FL-778); Share was read after it');
+  }
+  return wrong(`DOM focus after Escape was on ${focus}, not Sort`);
 }
 
 /**
@@ -329,15 +327,16 @@ export function newPhrases(before, observations) {
  * transcript, each with a key of its own (`<slug>-button`, `<slug>-opened`,
  * `<slug>-moves`, `<slug>-escape`), since tool/voiceover_web.py keeps the
  * last record per browser and key. Each holds what was heard, what the page
- * showed, and the verdict after it.
+ * showed, and the verdict after it; the escape record also what was said on
+ * Share, the capture check.
  */
-export function records(browser, slug, { button, onButton, opened, isShown, focus, opening, moves, walk, escaped, after, back }) {
+export function records(browser, slug, { button, onButton, opened, isShown, focus, opening, moves, walk, escaped, after, control, back }) {
   const s = (phrases) => phrases.join(' / ') || '(nothing new)';
   const closed = after ? `${after.ok ? 'closed' : 'not closed'}; ${after.status}; focus on ${after.focus}` : '';
   return [
     `C14VO ${browser} ${slug}-button | ${s(button)} (${onButton.verdict}: ${onButton.reason})`,
     `C14VO ${browser} ${slug}-opened | ${s(opened)} [shown: ${isShown}; focus on ${focus}] (${opening.verdict}: ${opening.reason})`,
     `C14VO ${browser} ${slug}-moves | ${moves.map((m, i) => `move ${i + 1}: ${s(m)}`).join('; ') || '(no moves)'} (${walk.verdict}: ${walk.reason})`,
-    `C14VO ${browser} ${slug}-escape | ${s(escaped)} [${closed}] (${back.verdict}: ${back.reason})`,
+    `C14VO ${browser} ${slug}-escape | ${s(escaped)} [${closed}; then on Share: ${s(control ?? [])}] (${back.verdict}: ${back.reason})`,
   ];
 }

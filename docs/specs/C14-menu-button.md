@@ -35,10 +35,22 @@ The three good examples are Flutter's own menus, through their own
 documented parameters, and nothing more: `MenuAnchor` and
 `CupertinoMenuAnchor` with `autofocus` on the first item, and
 `PopupMenuButton` with an icon. With those parameters the keyboard part
-of the pattern is met on every platform (R4 to R7), but for Home and End
-and Tab (FL-781, FL-782), and, on the web, `PopupMenuButton`'s arrow
-keys (FL-779). What no widget gives, on any platform, is R1: that the
-button opens a menu (FL-775). R2 and R3 are met by `PopupMenuButton`
+of the pattern is met as below, per widget and platform; "yes" is
+asserted by the widget test, and by the Android test, the iOS test or
+the web spec on its platform. On every platform and with every widget,
+Tab moves between the items and the menu stays open, where the APG
+pattern has Tab close it ([FL-781](../flutter-limitations.md#fl-781)).
+
+| Requirement | `MenuAnchor` (`good-anchor`) | `CupertinoMenuAnchor` (`good-cupertino`) | `PopupMenuButton` (`good-popup`) |
+| --- | --- | --- | --- |
+| R4: Enter and Space open the menu on its first item | Yes, on all three | Android and iOS: yes. Web: Space only; Enter does nothing ([FL-002](../flutter-limitations.md#fl-002)) | No, on all three: both keys open it with focus on no item ([FL-780](../flutter-limitations.md#fl-780)); Down (on the web Tab) then reaches the first |
+| R5: Down and Up move | Yes, on all three | Yes, on all three | Android and iOS: yes. Web: no, they do nothing; Tab moves instead ([FL-779](../flutter-limitations.md#fl-779)) |
+| R5: Home and End go to the first and last item | No, on all three ([FL-782](../flutter-limitations.md#fl-782)) | Yes: widget test on Android and iOS, and the web spec (the probe's m12 measured End) | No, on all three (FL-782; on the web no arrow key does anything either, FL-779) |
+| R6: Enter and Space choose, Escape closes, and focus goes back to Sort | Yes, on all three | Yes, on all three | Yes, on all three |
+| R7: a screen reader goes into the menu | TalkBack yes; VoiceOver on iOS no ([FL-783](../flutter-limitations.md#fl-783)); web VoiceOver not yet recorded | TalkBack no, VoiceOver on iOS no (FL-783); web VoiceOver not yet recorded | TalkBack yes, VoiceOver on iOS yes; web VoiceOver not yet recorded |
+
+What no widget gives, on any platform, is R1: that the button opens a
+menu (FL-775). R2 and R3 are met by `PopupMenuButton`
 only in part (its button is collapsed, never expanded, FL-777; off the
 web on iOS nothing is said, FL-260), and by the anchors not at all
 (FL-776). There is no documented parameter that fills these gaps, so no
@@ -95,9 +107,9 @@ lists each as not custom.
 
 | Slug | Variant | What it shows | Mechanism | Reqs met |
 | --- | --- | --- | --- | --- |
-| `good-anchor` | Material | `MenuAnchor` with focus on its first item | `MenuAnchor` with Sort's focus node as `childFocusNode`, three `MenuItemButton`s, `autofocus: true` on the first | R4, R5 (not Home and End), R6; R7 on Android and the web |
-| `good-popup` | Material | `PopupMenuButton` with an icon | `PopupMenuButton(icon:, tooltip: 'Sort')`, three `PopupMenuItem`s | R2 in part (collapsed only, not on iOS), R3 on Android and the web, R4 in part (focus on the menu, not the item), R5 on Android and iOS (not Home and End), R6, R7 |
-| `good-cupertino` | Cupertino | `CupertinoMenuAnchor` with focus on its first item | `CupertinoMenuAnchor` with Sort's focus node as `childFocusNode`, three `CupertinoMenuItem`s, `autofocus: true` on the first | R4 (on the web Space only, FL-002), R5 (Home and End not tested), R6 |
+| `good-anchor` | Material | `MenuAnchor` with focus on its first item | `MenuAnchor` with Sort's focus node as `childFocusNode`, three `MenuItemButton`s, `autofocus: true` on the first | R4, R5 (not Home and End, FL-782), R6, on all three; R7 with TalkBack (web VoiceOver not yet recorded) |
+| `good-popup` | Material | `PopupMenuButton` with an icon | `PopupMenuButton(icon:, tooltip: 'Sort')`, three `PopupMenuItem`s | R2 in part (collapsed only, not on iOS), R3 on Android and the web, R4 in part (focus on the menu, not the item, FL-780), R5 on Android and iOS (not Home and End, FL-782; on the web only Tab moves, FL-779), R6, R7 with TalkBack and VoiceOver on iOS (web VoiceOver not yet recorded) |
+| `good-cupertino` | Cupertino | `CupertinoMenuAnchor` with focus on its first item | `CupertinoMenuAnchor` with Sort's focus node as `childFocusNode`, three `CupertinoMenuItem`s, `autofocus: true` on the first | R4 (on the web Space only, FL-002), R5 with Home and End, R6, on all three; not R7 (FL-783) |
 
 ### Bad
 
@@ -112,8 +124,9 @@ Not built:
   (probe m08), the APG Combobox pattern.
 - **`MenuBar`.** A menu bar (probe m09); Tab goes past it on the web.
   The APG Menubar pattern, next to C16.
-- **`CupertinoContextMenu`.** Opens on a long press only, and cannot be
-  opened with a keyboard or VoiceOver ([FL-784](../flutter-limitations.md#fl-784));
+- **`CupertinoContextMenu`.** Opens on a long press; takes no keyboard
+  focus on the web, and VoiceOver's double tap did not open it on the iOS
+  simulator ([FL-784](../flutter-limitations.md#fl-784));
   a context menu, not a menu button.
 - **A widgets-layer menu.** `RawMenuAnchor` has no item widgets: the
   items, their roles and their keys would be hand-built.
@@ -138,7 +151,7 @@ title.
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Good: guidelines in light and dark, closed and open; 200% text at 320 by 640, the last item chosen. Every example, as Android and as iOS: the card's nodes in order, then Sort; Sort a button (not in `bad-popup-child`, which has the tap action and no button flag, against `good-popup`); no expanded state on an anchor's Sort, open or closed, false on a PopupMenuButton's; when open, an anchor's items with no role and no button flag after Sort, a PopupMenuButton's menu `SemanticsRole.menu` ("Popup menu" on Android) with `menuItem` buttons and its barrier, and Sort out of the tree. The keyboard, as Android and as iOS: in the anchors with `autofocus`, Enter and Space open on Name, and Down and Up move; in a PopupMenuButton's, Enter opens on no item and Down goes to Name; Enter and Space on an item choose it with focus back on Sort; Escape closes with focus on Sort; Tab stays in the menu; Home and End do nothing (`good-anchor`, `good-popup`); in `bad-no-autofocus` focus stays on Sort, ten Tabs never reach an item, Up goes to Share, Escape from Share leaves the menu open and from Sort closes it, and Down reaches Name exactly when the menu is below Sort, read from the items' places. A tap on an item chooses it. `popRoute`: closes a PopupMenuButton's menu on the example's screen; leaves an anchor's screen with the menu open, after Escape has closed it once |
-| L3 web | Sort a button named "Sort" ("Show menu Sort" in `bad-popup-child`), with no `aria-haspopup`, `aria-expanded` false on a PopupMenuButton's, none on an anchor's; when open, an anchor's items `role=button` and no menu, a PopupMenuButton's `role=menu` and `menuitem`, and Sort gone. Keys as on L1, with the web's differences: `good-cupertino`'s Enter does nothing and Space opens it (FL-002); a PopupMenuButton's menu opens with DOM focus on no element, the arrow keys do nothing, and Tab reaches the items (FL-779); in `bad-no-autofocus` focus stays on Sort and Escape from there closes the menu; then Down and Tab reach the items, and Escape from one leaves DOM focus on nothing of the page. A click on an item chooses it. The browser's Back closes a PopupMenuButton's menu and keeps the screen, and leaves an anchor's screen. The web VoiceOver judges, on made-up phrases |
+| L3 web | Sort a button named "Sort" ("Show menu Sort" in `bad-popup-child`), with no `aria-haspopup`, `aria-expanded` false on a PopupMenuButton's, none on an anchor's; when open, an anchor's items `role=button` and no menu, a PopupMenuButton's `role=menu` and `menuitem`, and Sort gone. Keys as on L1, with the web's differences: `good-cupertino`'s Enter does nothing and Space opens it (FL-002); a PopupMenuButton's menu opens with DOM focus on no element, the arrow keys do nothing, and Tab reaches the items (FL-779); in `bad-no-autofocus` focus stays on Sort and Escape from there closes the menu; then Down and Tab reach the items, and Escape from one leaves DOM focus on nothing of the page. A click on an item chooses it. The browser's Back closes a PopupMenuButton's menu and keeps the screen, and leaves an anchor's screen. The web VoiceOver judges, on made-up phrases: every phrase compared whole against the forms of the element it must be (Sort, an item in its example's role, a PopupMenuButton's menu), C11's hint and notification helpers, and a capture mixed with a notification refused. After Escape the judge takes where DOM focus is with what was said, and VoiceOver's cursor is then put on Share, which must give fresh speech, so a stopped capture cannot pass for silence. In `bad-no-autofocus`, with DOM focus off the page, silence after Escape is the expected result, provisional until the recording |
 | L3 Android | Sort by class and name (`Button`; `View` in `bad-popup-child`, with its tooltip "Show menu"), `canOpenPopup` false, the expanded state by `getExpandedState()` on Android 16 and later; when open, the items `View` or `MenuItem`, the menu a `Spinner` that can open a popup, Sort gone from a PopupMenuButton's tree; Enter, Space, Down, Up, Tab, Home, End and Escape by `isFocused`, as L1; `bad-no-autofocus` with ten Tabs, Up, and Down read against the items' places; the Back key and the global Back action close a PopupMenuButton's menu, and leave an anchor's screen, after Escape has closed it once |
 | L3 iOS | Sort a button named "Sort" (static text "Sort, Show menu" in `bad-popup-child`) with no value; when open, a PopupMenuButton's items buttons and the page gone, an anchor's items static text; Enter and Down choose Date; two Tabs and Space choose Size; Escape (Command+period, iOS 27 and later) closes; in `bad-no-autofocus` Space after Enter closes the menu (focus on Sort), and after Up chooses nothing |
 | L4 TalkBack | Whole utterances (`== A / B`), judged whole (`STRICT`): Sort closed ("Sort / Button"; "collapsed. Sort. Button"; "collapsed. / Sort / Show menu"); activated ("Name" in `good-anchor`; "Popup menu / Name"; one space in `good-cupertino`; silence in `bad-no-autofocus`), where TalkBack's focus ends being read; Date and Size; an anchor's Sort with the menu open, and Size again; the Back gesture: a PopupMenuButton's menu closes, TalkBack says "collapsed" and the screen's title, and never "expanded"; where its focus goes next varied between walks, so that row is not judged whole (FL-777); an anchor's screen is left |

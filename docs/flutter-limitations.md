@@ -258,7 +258,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-781](#fl-781) | Tab stays inside an open menu: it moves between the items, and the menu stays open | All | Confirmed |
 | [FL-782](#fl-782) | Home and End do nothing in `MenuAnchor`'s and `PopupMenuButton`'s menus | All | Confirmed |
 | [FL-783](#fl-783) | A screen reader does not follow keyboard focus into an anchor's menu: TalkBack with `CupertinoMenuAnchor`, VoiceOver on iOS with `MenuAnchor` and `CupertinoMenuAnchor` | Android, iOS | Confirmed |
-| [FL-784](#fl-784) | `CupertinoContextMenu` cannot be opened with a keyboard or with VoiceOver | All | Observed |
+| [FL-784](#fl-784) | `CupertinoContextMenu` takes no keyboard focus on the web, and VoiceOver's double tap did not open it on the iOS simulator | Web, iOS | Observed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -9065,8 +9065,10 @@ yet), **Fixed in x.y** (verified on that version).
   probe (`docs/evidence/probes/c14/`, fixtures m01 to m12) and asserted
   by every C14 layer: the web spec requires that no button and no item
   has `aria-haspopup`; the Android test that no button `canOpenPopup()`;
-  the TalkBack, VoiceOver on iOS, and web VoiceOver judges that Sort is
-  read as a plain button. Each is written to fail when Flutter gives it.
+  the TalkBack and VoiceOver on iOS walks that Sort is read as a plain
+  button; the web VoiceOver judge is written to the same rule, and C14's
+  web recording is still to come. Each is written to fail when Flutter
+  gives it.
   Engine source read at the pinned revision: the web engine's
   `semantics/menus.dart` writes `aria-haspopup=menu` only on a
   `role=menuitem` element whose node has an expanded state (a submenu's
@@ -9080,9 +9082,12 @@ yet), **Fixed in x.y** (verified on that version).
   on iOS SwiftUI's `Menu` is a button that VoiceOver reads with its own
   hint.
 - What happens: `MenuAnchor`'s, `CupertinoMenuAnchor`'s and
-  `PopupMenuButton`'s buttons are buttons and nothing more. VoiceOver in
-  Chromium reads "Sort, button" (a PopupMenuButton's "Sort, collapsed,
-  button"), TalkBack "Sort / Button", VoiceOver on iOS "Sort Button".
+  `PopupMenuButton`'s buttons are buttons and nothing more: on the web
+  `role=button` with no `aria-haspopup` (a PopupMenuButton's with
+  `aria-expanded=false`), measured; TalkBack "Sort / Button", VoiceOver
+  on iOS "Sort Button", recorded. VoiceOver in Chromium is expected to
+  read "Sort button" ("Sort collapsed button" for a PopupMenuButton's),
+  but C14's web recording is still to come.
   `SemanticsProperties` has no property for it, and `SemanticsRole` has no
   menu button.
 - Effect: a screen reader user does not know that the button opens a
@@ -9104,7 +9109,9 @@ yet), **Fixed in x.y** (verified on that version).
   flag on the items), the web spec (no `aria-expanded`; no `role=menu` or
   `menuitem`; the items `role=button`), the Android test (the items
   `android.view.View`; no `Spinner`), the iOS test (the items static
-  text), and the TalkBack and VoiceOver walks. Framework source read:
+  text), and the TalkBack and VoiceOver on iOS walks. The web VoiceOver
+  judge is written to the same rule; C14's web recording is still to
+  come. Framework source read:
   `material/menu_anchor.dart`, where `MenuItemButton` builds a
   `TextButton(isSemanticButton: kIsWeb ? true : null)` and the panel sets
   no `SemanticsRole.menu`; `cupertino/menu_anchor.dart`, where the panel
@@ -9116,7 +9123,8 @@ yet), **Fixed in x.y** (verified on that version).
   not a node of its own on Android and the web. Each item is, per
   platform:
   - Web: `role=button` (the engine gives any tappable node that role,
-    [FL-006](#fl-006)). VoiceOver: "Date, button".
+    [FL-006](#fl-006)), measured. VoiceOver is expected to read "Date
+    button", not yet recorded.
   - Android: `android.view.View`, clickable. TalkBack: "Date", and its
     usage hint; for a `CupertinoMenuItem` also "Actions available", for
     its dismiss action.
@@ -9200,13 +9208,19 @@ yet), **Fixed in x.y** (verified on that version).
   a keyboard user opens the menu and stays on its button; whether a key
   then reaches the menu depends on where it was drawn.
 - Reproduce: C14 `bad-no-autofocus`; the probe's m01.
-- Workaround, in the SDK, through a documented parameter:
-  `autofocus: true` on the first `MenuItemButton` (C14 `good-anchor`):
-  Enter and Space then open the menu with focus on it, and the arrow
-  keys, Enter, Space and Escape work as the APG pattern says, on every
-  platform. The same on `CupertinoMenuItem` (`good-cupertino`). Without it
+- Workaround, in the SDK, through a documented parameter, for this
+  limitation only (focus into the menu): `autofocus: true` on the first
+  `MenuItemButton` (C14 `good-anchor`). Enter and Space then open the
+  menu with focus on its first item, Down and Up move, and Enter, Space
+  and Escape work as the APG pattern says, on Android, iOS and the web;
+  Home and End still do nothing ([FL-782](#fl-782)), and Tab stays in
+  the menu ([FL-781](#fl-781)). `autofocus: true` on the first
+  `CupertinoMenuItem` (`good-cupertino`) does the same on Android and
+  iOS, and there Home and End work too; on the web Enter does not open
+  the menu, only Space ([FL-002](#fl-002)). Without it
   `CupertinoMenuAnchor` puts focus on its "Menu Scope", and Down reaches
-  the first item from there (probe m05).
+  the first item from there (probe m05). `PopupMenuButton` has no such
+  parameter ([FL-780](#fl-780)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-779
@@ -9283,8 +9297,10 @@ yet), **Fixed in x.y** (verified on that version).
   probe and asserted by C14's widget test and Android test (`good-anchor`,
   `good-popup`) and web spec (`good-anchor`; on the web the arrow keys do
   nothing either in `good-popup`, FL-779): with focus on Date, End and
-  Home leave it there, and Down then moves to Size. `CupertinoMenuAnchor`
-  moved to its last item on End in the probe's widget test (m12).
+  Home leave it there, and Down then moves to Size. Not
+  `CupertinoMenuAnchor`'s: its panel moves to the last item on End and
+  the first on Home, asserted by C14's widget test on Android and iOS and
+  its web spec (`good-cupertino`; the probe's m12 measured End).
 - WCAG: none failed. The APG pattern has Home and End go to the first and
   last item.
 - Effect: small in a three-item menu; a long menu has to be walked item
@@ -9323,19 +9339,28 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-784
 
-**`CupertinoContextMenu` cannot be opened with a keyboard or with VoiceOver.**
+**`CupertinoContextMenu` takes no keyboard focus on the web, and VoiceOver's double tap did not open it on the iOS simulator.**
 
-- Status: Observed, Flutter 3.47.5, all platforms, in the C14 probe only
-  (fixture m07; `flutter_test.txt`, `web_round1.txt`, `android-tree.txt`,
-  `ios.txt`). No test in the repository reproduces it: C14 does not build
-  a context menu.
-- WCAG: 2.1.1 Keyboard.
-- What happens: the widget opens on a long press only. It takes no
-  keyboard focus: Tab, Enter and Space went past it on every platform.
-  VoiceOver's double tap at it on the iOS simulator did nothing.
-- Effect: the actions in a `CupertinoContextMenu` are out of reach of a
-  keyboard user, and, unless the app offers them elsewhere, of a
-  VoiceOver user.
+- Status: Observed, Flutter 3.47.5, in the C14 probe only (fixture m07;
+  `web_round1.txt`, `ios.txt`). No test in the repository reproduces it:
+  C14 does not build a context menu. What was measured, and nothing
+  more:
+  - Web (Chromium): the widget has no element that takes focus; Tab
+    from the control before it went to the control after it ("After
+    m07"), and Enter there did nothing to the widget.
+  - iOS simulator: VoiceOver read the widget as "m07 Photo" (static
+    text, no button); its double tap there did nothing, and its moves
+    forward went on to "After m07".
+  - Not measured: a keyboard on Android and iOS; TalkBack; any other way
+    VoiceOver could activate it, such as a double tap held as a long
+    press, or the actions rotor.
+- WCAG: 2.1.1 Keyboard, on the web.
+- What happens: the widget opens on a long press. As above, a keyboard
+  in Chromium cannot reach it, and VoiceOver's double tap on the iOS
+  simulator did not open it.
+- Effect: on the web the actions in a `CupertinoContextMenu` are out of
+  reach of a keyboard user unless the app offers them elsewhere; whether
+  a VoiceOver user can open it another way is not known.
 - Reproduce: the probe's m07 (`docs/evidence/probes/c14/probe.dart.txt`).
 - Workaround: offer the same actions another way, such as a menu button.
   Not built as an example.

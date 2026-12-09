@@ -501,6 +501,20 @@ void main() {
       }, variant: _platforms);
     }
 
+    // CupertinoMenuAnchor's panel does what the APG pattern says for Home
+    // and End (the probe's m12 measured End). Opened with Space, which
+    // opens it on every platform (Enter does not on the web, FL-002).
+    testWidgets('good-cupertino: End goes to the last item and Home to the '
+        'first', (tester) async {
+      const slug = 'good-cupertino';
+      final handle = tester.ensureSemantics();
+      await _showByKeyboard(tester, slug, key: LogicalKeyboardKey.space);
+      expect(_stop(tester, slug), 'name');
+      expect(await _keys(tester, slug, LogicalKeyboardKey.end, 1), ['size']);
+      expect(await _keys(tester, slug, LogicalKeyboardKey.home, 1), ['name']);
+      handle.dispose();
+    }, variant: _platforms);
+
     // The defect. Enter and Space open the menu and leave focus on Sort, and
     // ten Tabs never enter it: the menu's panel is a focus scope of its own
     // (FL-778). Then, in the same test, the positive control: Escape from

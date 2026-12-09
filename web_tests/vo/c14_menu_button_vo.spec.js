@@ -10,7 +10,9 @@
 // is on no item and the arrow keys do nothing (FL-779, FL-780), and
 // VoiceOver's cursor follows DOM focus. Escape is not one of VoiceOver's
 // commands, so VoiceOver passes it to the page; it is pressed through the
-// system here, as a person's is.
+// system here, as a person's is. Then VoiceOver's cursor is put on Share,
+// the control before Sort, which must give fresh speech: the capture check,
+// so that a capture that stopped cannot pass for silence after Escape.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
@@ -95,12 +97,13 @@ for (const slug of ALL) {
     }
     const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
     const after = await closed(page, slug);
+    const check = await heardAfter(page, () => control(page, slug, 'next').focus(), 3000);
     const onButton = judgeButton(slug, button);
     const opening = judgeOpening(slug, opened);
     const walk = judgeWalk(slug, moves);
-    const back = judgeReturn(slug, escaped);
+    const back = judgeReturn(slug, escaped, { focus: after.focus, control: check });
     for (const line of records(browserName, slug, {
-      button, onButton, opened, isShown, focus, opening, moves, walk, escaped, after, back,
+      button, onButton, opened, isShown, focus, opening, moves, walk, escaped, after, control: check, back,
     })) {
       console.log(line);
     }
