@@ -1,0 +1,474 @@
+// C11 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c11/probe.dart.txt): what Flutter's anchored
+// overlays give a popover, for assistive technology and the keyboard.
+// One fixture per route, `/p01` to `/p09`; `/` lists them all.
+//
+// Each fixture is a Scaffold with a button "Before pNN", the popover's
+// button "pNN About", 300 pixels of room for the popover, a button
+// "After pNN", then three lines the tests read: "pNN open: …" (from the
+// widget's own open and close callbacks, or the route's future), "pNN focus:
+// …" (what has Flutter's keyboard focus) and "pNN guide: N" (presses of the
+// button in the popover). The popover holds a heading "pNN Difficulty", a
+// line "pNN Moderate, 300 m of climbing." and a button "pNN Trail guide".
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+typedef Build = Widget Function(_FixtureState s);
+
+final Map<String, (String, Build)> fixtures = {
+  'p01': ('MenuAnchor, content, childFocusNode', (s) => s.menuAnchor()),
+  'p02': (
+    'MenuAnchor, content, button autofocus',
+    (s) => s.menuAnchor(autofocus: true),
+  ),
+  'p03': ('RawMenuAnchor, content, autofocus', (s) => s.rawMenuAnchor()),
+  'p04': ('CupertinoMenuAnchor, content, autofocus', (s) => s.cupertino()),
+  'p05': ('OverlayPortal as its sample, autofocus', (s) => s.portal()),
+  'p06': ('Tooltip, tap, richMessage', (s) => s.tooltip()),
+  'p07': ('PopupMenuButton, one content entry', (s) => s.popup()),
+  'p08': ('showDialog, Dialog by the button', (s) => s.dialog()),
+  'p09': (
+    'p02 with MergeSemantics(Semantics(expanded:))',
+    (s) => s.menuAnchor(autofocus: true, expanded: true),
+  ),
+  'p10': ('RawMenuAnchor as its sample, autofocus', (s) => s.rawSample()),
+  'p11': (
+    'p10 with namesRoute and a label',
+    (s) => s.rawSample(named: true),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => fixtures.containsKey(name)
+              ? FixtureScreen(id: name)
+              : const HomeScreen(),
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('C11 probe home')),
+      body: ListView(
+        children: [
+          for (final MapEntry(key: id, value: (title, _)) in fixtures.entries)
+            ListTile(
+              title: Text('$id $title'),
+              onTap: () => Navigator.pushNamed(context, '/$id'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  String open = 'no';
+  String focus = '-';
+  int guide = 0;
+  final FocusNode buttonFocus = FocusNode(debugLabel: 'popover button');
+  final MenuController rawController = MenuController();
+  final OverlayPortalController portalController = OverlayPortalController();
+  final LayerLink link = LayerLink();
+  final GlobalKey buttonKey = GlobalKey();
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    buttonFocus.dispose();
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    var text = node?.debugLabel ?? node.runtimeType.toString();
+    final ctx = node?.context;
+    if (ctx != null) {
+      String? found;
+      void visit(Element e) {
+        if (found != null) return;
+        final w = e.widget;
+        if (w is Text) found = w.data;
+        e.visitChildren(visit);
+      }
+
+      (ctx as Element).visitChildren(visit);
+      text = found ?? text;
+      if (node is FocusScopeNode) text = 'scope ${node.debugLabel} ($text)';
+    }
+    if (mounted) setState(() => focus = text);
+    debugPrint('C11PROBE $id focus: $text');
+  }
+
+  void setOpen(String v) {
+    if (!mounted) return;
+    setState(() => open = v);
+    debugPrint('C11PROBE $id open: $v');
+  }
+
+  void press() {
+    setState(() => guide++);
+    debugPrint('C11PROBE $id guide: $guide');
+  }
+
+  /// The popover's content: a heading, a line, and a button.
+  List<Widget> content({bool autofocus = false, bool cupertino = false}) => [
+    Semantics(
+      header: true,
+      child: Text(
+        '$id Difficulty',
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      ),
+    ),
+    Text('$id Moderate, 300 m of climbing.'),
+    if (cupertino)
+      CupertinoButton(
+        autofocus: autofocus,
+        onPressed: press,
+        child: Text('$id Trail guide'),
+      )
+    else
+      TextButton(
+        autofocus: autofocus,
+        onPressed: press,
+        child: Text('$id Trail guide'),
+      ),
+  ];
+
+  Widget panel(List<Widget> children) => Material(
+    elevation: 4,
+    borderRadius: BorderRadius.circular(8),
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: children,
+      ),
+    ),
+  );
+
+  Widget menuAnchor({bool autofocus = false, bool expanded = false}) {
+    return MenuAnchor(
+      childFocusNode: buttonFocus,
+      onOpen: () => setOpen('yes'),
+      onClose: () => setOpen('no'),
+      menuChildren: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: SizedBox(
+            width: 240,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: content(autofocus: autofocus),
+            ),
+          ),
+        ),
+      ],
+      builder: (context, controller, child) {
+        Widget button = TextButton(
+          focusNode: buttonFocus,
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+          child: Text('$id About'),
+        );
+        if (expanded) {
+          button = MergeSemantics(
+            child: Semantics(expanded: controller.isOpen, child: button),
+          );
+        }
+        return button;
+      },
+    );
+  }
+
+  Widget rawMenuAnchor() {
+    return RawMenuAnchor(
+      controller: rawController,
+      childFocusNode: buttonFocus,
+      onOpen: () => setOpen('yes'),
+      onClose: () => setOpen('no'),
+      overlayBuilder: (context, info) => Positioned(
+        top: info.anchorRect.bottom + 4,
+        left: info.anchorRect.left,
+        width: 260,
+        child: TapRegion(
+          groupId: info.tapRegionGroupId,
+          onTapOutside: (_) => MenuController.maybeOf(context)?.close(),
+          child: panel(content(autofocus: true)),
+        ),
+      ),
+      builder: (context, controller, child) => TextButton(
+        focusNode: buttonFocus,
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        child: Text('$id About'),
+      ),
+    );
+  }
+
+  /// RawMenuAnchor as Flutter's own sample builds its overlay
+  /// (raw_menu_anchor.0.dart): Semantics(scopesRoute, explicitChildNodes),
+  /// a TapRegion that closes on a tap outside, a FocusScope, and Shortcuts
+  /// with Escape as DismissIntent.
+  Widget rawSample({bool named = false}) {
+    return RawMenuAnchor(
+      controller: rawController,
+      childFocusNode: buttonFocus,
+      onOpen: () => setOpen('yes'),
+      onClose: () => setOpen('no'),
+      overlayBuilder: (context, info) => Positioned(
+        top: info.anchorRect.bottom + 4,
+        left: info.anchorRect.left,
+        width: 260,
+        child: Semantics(
+          scopesRoute: true,
+          namesRoute: named ? true : null,
+          label: named ? '$id Difficulty' : null,
+          explicitChildNodes: true,
+          child: TapRegion(
+            groupId: info.tapRegionGroupId,
+            onTapOutside: (_) => MenuController.maybeOf(context)?.close(),
+            child: FocusScope(
+              child: Shortcuts(
+                shortcuts: const {
+                  SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+                },
+                child: panel(content(autofocus: true)),
+              ),
+            ),
+          ),
+        ),
+      ),
+      builder: (context, controller, child) => TextButton(
+        focusNode: buttonFocus,
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        child: Text('$id About'),
+      ),
+    );
+  }
+
+  Widget cupertino() {
+    return CupertinoMenuAnchor(
+      childFocusNode: buttonFocus,
+      onOpen: () => setOpen('yes'),
+      onClose: () => setOpen('no'),
+      menuChildren: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: content(autofocus: true, cupertino: true),
+          ),
+        ),
+      ],
+      builder: (context, controller, child) => CupertinoButton(
+        focusNode: buttonFocus,
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        child: Text('$id About'),
+      ),
+    );
+  }
+
+  Widget portal() {
+    return CompositedTransformTarget(
+      link: link,
+      child: OverlayPortal(
+        controller: portalController,
+        overlayChildBuilder: (context) => CompositedTransformFollower(
+          link: link,
+          targetAnchor: Alignment.bottomLeft,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: 260,
+              child: panel(content(autofocus: true)),
+            ),
+          ),
+        ),
+        child: TextButton(
+          focusNode: buttonFocus,
+          onPressed: () {
+            portalController.toggle();
+            setOpen(portalController.isShowing ? 'yes' : 'no');
+          },
+          child: Text('$id About'),
+        ),
+      ),
+    );
+  }
+
+  Widget tooltip() {
+    return Tooltip(
+      triggerMode: TooltipTriggerMode.tap,
+      richMessage: TextSpan(
+        children: [
+          TextSpan(
+            text: '$id Difficulty\n',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          TextSpan(text: '$id Moderate, 300 m of climbing.'),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text('$id About'),
+      ),
+    );
+  }
+
+  Widget popup() {
+    return PopupMenuButton<String>(
+      onOpened: () => setOpen('yes'),
+      onCanceled: () => setOpen('no (canceled)'),
+      onSelected: (_) => setOpen('no (selected)'),
+      tooltip: '',
+      itemBuilder: (_) => [_ContentEntry(children: content(autofocus: true))],
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text('$id About'),
+      ),
+    );
+  }
+
+  Widget dialog() {
+    return TextButton(
+      key: buttonKey,
+      focusNode: buttonFocus,
+      onPressed: () async {
+        final box = buttonKey.currentContext!.findRenderObject()! as RenderBox;
+        final at = box.localToGlobal(Offset(0, box.size.height));
+        setOpen('yes');
+        await showDialog<void>(
+          context: context,
+          barrierColor: Colors.transparent,
+          builder: (_) => Dialog(
+            alignment: Alignment.topLeft,
+            insetPadding: EdgeInsets.only(left: at.dx, top: at.dy + 4),
+            child: SizedBox(
+              width: 260,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: content(autofocus: true),
+                ),
+              ),
+            ),
+          ),
+        );
+        setOpen('no');
+      },
+      child: Text('$id About'),
+    );
+  }
+
+  Widget _id(String suffix, Widget child) => MergeSemantics(
+    child: Semantics(identifier: '$id-$suffix', child: child),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, build) = fixtures[id]!;
+    return Scaffold(
+      appBar: AppBar(title: Text('$id $title')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            TextButton(onPressed: () {}, child: Text('Before $id')),
+            build(this),
+            const SizedBox(height: 300),
+            TextButton(onPressed: () {}, child: Text('After $id')),
+            _id('open', Text('$id open: $open')),
+            _id('focus', Text('$id focus: $focus')),
+            _id('guide', Text('$id guide: $guide')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A popup menu entry that holds the popover's content, for p07.
+class _ContentEntry extends PopupMenuEntry<String> {
+  const _ContentEntry({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  double get height => 120;
+
+  @override
+  bool represents(String? value) => false;
+
+  @override
+  State<_ContentEntry> createState() => _ContentEntryState();
+}
+
+class _ContentEntryState extends State<_ContentEntry> {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(12),
+    child: SizedBox(
+      width: 240,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: widget.children,
+      ),
+    ),
+  );
+}

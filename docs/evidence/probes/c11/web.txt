@@ -1,0 +1,519 @@
+npm notice run npx
+npm notice run 'playwright' test -c c11probe.config.js
+
+Running 11 tests using 3 workers
+
+C11WEB p02 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p02 About"
+C11WEB p03 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p03 About"
+C11WEB p01 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p01 About"
+C11WEB p03 closed ax heading "p03 RawMenuAnchor, content, autofocus" level=2
+C11WEB p01 closed ax heading "p01 MenuAnchor, content, childFocusNode" level=2
+C11WEB p01 closed ax StaticText "p01 MenuAnchor, content, childFocusNode" 
+C11WEB p01 closed ax button "p01 About" focusable=true
+C11WEB p01 closed ax InlineTextBox "p01 MenuAnchor, content, childFocusNode" 
+C11WEB p01 closed ax StaticText "p01 About" 
+C11WEB p01 closed ax InlineTextBox "p01 About" 
+C11WEB p03 closed ax StaticText "p03 RawMenuAnchor, content, autofocus" 
+C11WEB p03 closed ax button "p03 About" focusable=true
+C11WEB p03 closed ax InlineTextBox "p03 RawMenuAnchor, content, autofocus" 
+C11WEB p03 closed ax StaticText "p03 About" 
+C11WEB p03 closed ax InlineTextBox "p03 About" 
+C11WEB p02 closed ax heading "p02 MenuAnchor, content, button autofocus" level=2
+C11WEB p02 closed ax StaticText "p02 MenuAnchor, content, button autofocus" 
+C11WEB p02 closed ax button "p02 About" focusable=true
+C11WEB p02 closed ax InlineTextBox "p02 MenuAnchor, content, button autofocus" 
+C11WEB p02 closed ax StaticText "p02 About" 
+C11WEB p02 closed ax InlineTextBox "p02 About" 
+C11WEB p01 click DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true
+C11WEB p03 click DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true
+C11WEB p02 click DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true
+C11WEB p02 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p02 About"
+C11WEB p01 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p01 About"
+C11WEB p01 open by click <h2 id=flt-semantic-node-21> own text "p01 Difficulty"
+C11WEB p01 open by click <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p01 Trail guide"
+C11WEB p02 open by click <h2 id=flt-semantic-node-21> own text "p02 Difficulty"
+C11WEB p02 open by click <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p02 Trail guide"
+C11WEB p03 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p03 About"
+C11WEB p03 open by click <h2 id=flt-semantic-node-19> own text "p03 Difficulty"
+C11WEB p03 open by click <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p03 Trail guide"
+C11WEB p01 open by click ax heading "p01 MenuAnchor, content, childFocusNode" level=2
+C11WEB p01 open by click ax StaticText "p01 MenuAnchor, content, childFocusNode" 
+C11WEB p01 open by click ax button "p01 About" focusable=true focused=true
+C11WEB p01 open by click ax InlineTextBox "p01 MenuAnchor, content, childFocusNode" 
+C11WEB p01 open by click ax StaticText "p01 About" 
+C11WEB p01 open by click ax InlineTextBox "p01 About" 
+C11WEB p01 open by click ax heading "p01 Difficulty" level=2
+C11WEB p01 open by click ax button "p01 Trail guide" focusable=true
+C11WEB p01 open by click ax StaticText "p01 Difficulty" 
+C11WEB p01 open by click ax StaticText "p01 Moderate, 300 m of climbing." 
+C11WEB p01 open by click ax StaticText "p01 Trail guide" 
+C11WEB p01 open by click ax InlineTextBox "p01 Difficulty" 
+C11WEB p01 open by click ax InlineTextBox "p01 Moderate, 300 m of climbing." 
+C11WEB p03 open by click ax heading "p03 RawMenuAnchor, content, autofocus" level=2
+C11WEB p03 open by click ax StaticText "p03 RawMenuAnchor, content, autofocus" 
+C11WEB p03 open by click ax button "p03 About" focusable=true focused=true
+C11WEB p03 open by click ax InlineTextBox "p03 RawMenuAnchor, content, autofocus" 
+C11WEB p03 open by click ax StaticText "p03 About" 
+C11WEB p03 open by click ax heading "p03 Difficulty" level=2
+C11WEB p03 open by click ax button "p03 Trail guide" focusable=true
+C11WEB p03 open by click ax InlineTextBox "p03 About" 
+C11WEB p03 open by click ax StaticText "p03 Difficulty" 
+C11WEB p03 open by click ax StaticText "p03 Moderate, 300 m of climbing." 
+C11WEB p03 open by click ax StaticText "p03 Trail guide" 
+C11WEB p03 open by click ax InlineTextBox "p03 Difficulty" 
+C11WEB p03 open by click ax InlineTextBox "p03 Moderate, 300 m of climbing." 
+C11WEB p03 open by click ax InlineTextBox "p03 Trail guide" 
+C11WEB p02 open by click ax heading "p02 MenuAnchor, content, button autofocus" level=2
+C11WEB p02 open by click ax StaticText "p02 MenuAnchor, content, button autofocus" 
+C11WEB p02 open by click ax button "p02 About" focusable=true
+C11WEB p02 open by click ax InlineTextBox "p02 MenuAnchor, content, button autofocus" 
+C11WEB p02 open by click ax StaticText "p02 About" 
+C11WEB p02 open by click ax InlineTextBox "p02 About" 
+C11WEB p02 open by click ax heading "p02 Difficulty" level=2
+C11WEB p02 open by click ax button "p02 Trail guide" focusable=true focused=true
+C11WEB p02 open by click ax StaticText "p02 Difficulty" 
+C11WEB p02 open by click ax StaticText "p02 Moderate, 300 m of climbing." 
+C11WEB p02 open by click ax StaticText "p02 Trail guide" 
+C11WEB p02 open by click ax InlineTextBox "p02 Difficulty" 
+C11WEB p02 open by click ax InlineTextBox "p02 Moderate, 300 m of climbing." 
+C11WEB p02 open by click ax InlineTextBox "p02 Trail guide" 
+C11WEB p01 open by click ax InlineTextBox "p01 Trail guide" 
+C11WEB p03 click outside DOM: flt-semantics[role=button] "p03 About" | open: no | focus: p03 About | guide: 0 | content in tree: false
+C11WEB p02 click outside DOM: flt-semantics[role=button] "p02 About" | open: no | focus: p02 About | guide: 0 | content in tree: false
+C11WEB p01 click outside DOM: flt-semantics[role=button] "p01 About" | open: no | focus: p01 About | guide: 0 | content in tree: false
+C11WEB p01 on the button: DOM: flt-semantics[role=button] "p01 About" | open: - | focus: p01 About | guide: 0 | content in tree: false
+C11WEB p03 on the button: DOM: flt-semantics[role=button] "p03 About" | open: - | focus: p03 About | guide: 0 | content in tree: false
+C11WEB p02 on the button: DOM: flt-semantics[role=button] "p02 About" | open: - | focus: p02 About | guide: 0 | content in tree: false
+C11WEB p02 Enter -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true
+C11WEB p01 Enter -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true
+C11WEB p03 Enter -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true
+C11WEB p02 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p02 About"
+C11WEB p02 open by Enter <h2 id=flt-semantic-node-21> own text "p02 Difficulty"
+C11WEB p02 open by Enter <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p02 Trail guide"
+C11WEB p01 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p01 About"
+C11WEB p01 open by Enter <h2 id=flt-semantic-node-21> own text "p01 Difficulty"
+C11WEB p01 open by Enter <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p01 Trail guide"
+C11WEB p03 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p03 About"
+C11WEB p03 open by Enter <h2 id=flt-semantic-node-19> own text "p03 Difficulty"
+C11WEB p03 open by Enter <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p03 Trail guide"
+C11WEB p01 open by Enter ax heading "p01 MenuAnchor, content, childFocusNode" level=2
+C11WEB p02 open by Enter ax heading "p02 MenuAnchor, content, button autofocus" level=2
+C11WEB p02 open by Enter ax StaticText "p02 MenuAnchor, content, button autofocus" 
+C11WEB p02 open by Enter ax button "p02 About" focusable=true
+C11WEB p02 open by Enter ax InlineTextBox "p02 MenuAnchor, content, button autofocus" 
+C11WEB p02 open by Enter ax StaticText "p02 About" 
+C11WEB p02 open by Enter ax InlineTextBox "p02 About" 
+C11WEB p02 open by Enter ax heading "p02 Difficulty" level=2
+C11WEB p02 open by Enter ax button "p02 Trail guide" focusable=true focused=true
+C11WEB p02 open by Enter ax StaticText "p02 Difficulty" 
+C11WEB p02 open by Enter ax StaticText "p02 Moderate, 300 m of climbing." 
+C11WEB p02 open by Enter ax StaticText "p02 Trail guide" 
+C11WEB p02 open by Enter ax InlineTextBox "p02 Difficulty" 
+C11WEB p02 open by Enter ax InlineTextBox "p02 Moderate, 300 m of climbing." 
+C11WEB p02 open by Enter ax InlineTextBox "p02 Trail guide" 
+C11WEB p01 open by Enter ax StaticText "p01 MenuAnchor, content, childFocusNode" 
+C11WEB p01 open by Enter ax button "p01 About" focusable=true focused=true
+C11WEB p01 open by Enter ax InlineTextBox "p01 MenuAnchor, content, childFocusNode" 
+C11WEB p01 open by Enter ax StaticText "p01 About" 
+C11WEB p01 open by Enter ax InlineTextBox "p01 About" 
+C11WEB p01 open by Enter ax heading "p01 Difficulty" level=2
+C11WEB p01 open by Enter ax button "p01 Trail guide" focusable=true
+C11WEB p01 open by Enter ax StaticText "p01 Difficulty" 
+C11WEB p01 open by Enter ax StaticText "p01 Moderate, 300 m of climbing." 
+C11WEB p01 open by Enter ax StaticText "p01 Trail guide" 
+C11WEB p01 open by Enter ax InlineTextBox "p01 Difficulty" 
+C11WEB p01 open by Enter ax InlineTextBox "p01 Moderate, 300 m of climbing." 
+C11WEB p01 open by Enter ax InlineTextBox "p01 Trail guide" 
+C11WEB p03 open by Enter ax heading "p03 RawMenuAnchor, content, autofocus" level=2
+C11WEB p03 open by Enter ax StaticText "p03 RawMenuAnchor, content, autofocus" 
+C11WEB p03 open by Enter ax button "p03 About" focusable=true focused=true
+C11WEB p03 open by Enter ax InlineTextBox "p03 RawMenuAnchor, content, autofocus" 
+C11WEB p03 open by Enter ax StaticText "p03 About" 
+C11WEB p03 open by Enter ax heading "p03 Difficulty" level=2
+C11WEB p03 open by Enter ax button "p03 Trail guide" focusable=true
+C11WEB p03 open by Enter ax InlineTextBox "p03 About" 
+C11WEB p03 open by Enter ax StaticText "p03 Difficulty" 
+C11WEB p03 open by Enter ax StaticText "p03 Moderate, 300 m of climbing." 
+C11WEB p03 open by Enter ax StaticText "p03 Trail guide" 
+C11WEB p03 open by Enter ax InlineTextBox "p03 Difficulty" 
+C11WEB p03 open by Enter ax InlineTextBox "p03 Moderate, 300 m of climbing." 
+C11WEB p03 open by Enter ax InlineTextBox "p03 Trail guide" 
+C11WEB p01 Space ->  : DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true
+C11WEB p02 Space ->  : DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true
+C11WEB p03 Space ->  : DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true
+C11WEB p01 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "After p01" | open: yes | focus: After p01 | guide: 0 | content in tree: true
+C11WEB p03 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p03 Trail guide" | open: yes | focus: p03 Trail guide | guide: 0 | content in tree: true
+C11WEB p02 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp02 Me" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p03 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p03 Trail guide" | open: yes | focus: p03 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "After p03" | open: yes | focus: After p03 | guide: 0 | content in tree: true
+C11WEB p02 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp02 Me" | open: yes | focus: minified:hB | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true
+C11WEB p01 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "After p01" | open: yes | focus: After p01 | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p01 Trail guide" | open: yes | focus: p01 Trail guide | guide: 0 | content in tree: true
+C11WEB p03 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true  //  Shift+Tab: DOM: flt-semantics[role=button] "Before p03" | open: yes | focus: Before p03 | guide: 0 | content in tree: true
+C11WEB p01 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true  //  Shift+Tab: DOM: flt-semantics[role=button] "Before p01" | open: yes | focus: Before p01 | guide: 0 | content in tree: true
+C11WEB p02 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true  //  Shift+Tab: DOM: flt-semantics[role=button] "After p02" | open: yes | focus: After p02 | guide: 0 | content in tree: true
+C11WEB p01 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p01 About" | open: no | focus: p01 About | guide: 0 | content in tree: false
+C11WEB p03 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p03 About" | open: no | focus: p03 About | guide: 0 | content in tree: false
+C11WEB p02 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p02 About" | open: no | focus: p02 About | guide: 0 | content in tree: false
+C11WEB p02 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp02 Me" | open: yes | focus: minified:hB | guide: 0 | content in tree: true  //  Escape: DOM: body "flutter typography measurementBackp02 Me" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p01 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "After p01" | open: yes | focus: After p01 | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "After p01" | open: yes | focus: After p01 | guide: 0 | content in tree: true
+C11WEB p03 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p03 Trail guide" | open: yes | focus: p03 Trail guide | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p03 About" | open: no | focus: p03 About | guide: 0 | content in tree: false
+C11WEB p02 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "p02 Trail guide" | open: yes | focus: p02 Trail guide | guide: 1 | content in tree: true
+C11WEB p03 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p03 About" | open: yes | focus: p03 About | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "p03 About" | open: no | focus: p03 About | guide: 0 | content in tree: false
+C11WEB p01 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p01 About" | open: yes | focus: p01 About | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "p01 About" | open: no | focus: p01 About | guide: 0 | content in tree: false
+C11WEB p03 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+C11WEB p02 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+C11WEB p01 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓   3 c11_probe.spec.js:127:3 › p01 (28.2s)
+  ✓   1 c11_probe.spec.js:127:3 › p02 (28.3s)
+  ✓   2 c11_probe.spec.js:127:3 › p03 (28.3s)
+C11WEB p05 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p05 About"
+C11WEB p05 closed ax heading "p05 OverlayPortal as its sample, autofocus" level=2
+C11WEB p05 closed ax StaticText "p05 OverlayPortal as its sample, autofocus" 
+C11WEB p05 closed ax button "p05 About" focusable=true
+C11WEB p05 closed ax InlineTextBox "p05 OverlayPortal as its sample, autofocus" 
+C11WEB p05 closed ax StaticText "p05 About" 
+C11WEB p05 closed ax InlineTextBox "p05 About" 
+C11WEB p06 closed ax heading "p06 Tooltip, tap, richMessage" level=2
+C11WEB p06 closed ax StaticText "p06 Tooltip, tap, richMessage" 
+C11WEB p06 closed ax StaticText "p06 Difficulty p06 Moderate, 300 m of climbing. p06 About" 
+C11WEB p06 closed ax InlineTextBox "p06 Tooltip, tap, richMessage" 
+C11WEB p06 closed ax InlineTextBox "p06 Difficulty p06 Moderate, 300 m of climbing. p06 About" 
+C11WEB p06 no About element
+C11WEB p04 closed <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 flt-tappable=> own text "p04 About"
+C11WEB p04 closed ax heading "p04 CupertinoMenuAnchor, content, autofocus" level=2
+C11WEB p04 closed ax button "p04 About" focusable=true
+C11WEB p04 closed ax StaticText "p04 CupertinoMenuAnchor, content, autofocus" 
+C11WEB p04 closed ax StaticText "p04 About" 
+C11WEB p04 closed ax InlineTextBox "p04 CupertinoMenuAnchor, content, autofocus" 
+C11WEB p04 closed ax InlineTextBox "p04 About" 
+C11WEB p05 click DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true
+C11WEB p04 click DOM: flt-semantics[role=button] "p04 Trail guide" | open: yes | focus: p04 Trail guide | guide: 0 | content in tree: true
+C11WEB p05 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p05 About"
+C11WEB p04 open by click <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 flt-tappable= aria-owns=flt-semantic-node-17> own text "p04 About"
+C11WEB p04 open by click <h2 id=flt-semantic-node-21> own text "p04 Difficulty"
+C11WEB p05 open by click <h2 id=flt-semantic-node-19> own text "p05 Difficulty"
+C11WEB p05 open by click <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p05 Trail guide"
+C11WEB p04 open by click <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p04 Trail guide"
+C11WEB p05 open by click ax heading "p05 OverlayPortal as its sample, autofocus" level=2
+C11WEB p04 open by click ax heading "p04 CupertinoMenuAnchor, content, autofocus" level=2
+C11WEB p04 open by click ax button "p04 About" focusable=true owns="flt-semantic-node-17"
+C11WEB p04 open by click ax StaticText "p04 CupertinoMenuAnchor, content, autofocus" 
+C11WEB p04 open by click ax StaticText "p04 About" 
+C11WEB p04 open by click ax InlineTextBox "p04 CupertinoMenuAnchor, content, autofocus" 
+C11WEB p04 open by click ax InlineTextBox "p04 About" 
+C11WEB p04 open by click ax heading "p04 Difficulty" level=2
+C11WEB p04 open by click ax button "p04 Trail guide" focusable=true focused=true
+C11WEB p04 open by click ax StaticText "p04 Difficulty" 
+C11WEB p04 open by click ax StaticText "p04 Moderate, 300 m of climbing." 
+C11WEB p04 open by click ax StaticText "p04 Trail guide" 
+C11WEB p04 open by click ax InlineTextBox "p04 Difficulty" 
+C11WEB p04 open by click ax InlineTextBox "p04 Moderate, 300 m of climbing." 
+C11WEB p04 open by click ax InlineTextBox "p04 Trail guide" 
+C11WEB p05 open by click ax StaticText "p05 OverlayPortal as its sample, autofocus" 
+C11WEB p05 open by click ax button "p05 About" focusable=true focused=true
+C11WEB p05 open by click ax InlineTextBox "p05 OverlayPortal as its sample, autofocus" 
+C11WEB p05 open by click ax StaticText "p05 About" 
+C11WEB p05 open by click ax heading "p05 Difficulty" level=2
+C11WEB p05 open by click ax button "p05 Trail guide" focusable=true
+C11WEB p05 open by click ax InlineTextBox "p05 About" 
+C11WEB p05 open by click ax StaticText "p05 Difficulty" 
+C11WEB p05 open by click ax StaticText "p05 Moderate, 300 m of climbing." 
+C11WEB p05 open by click ax StaticText "p05 Trail guide" 
+C11WEB p05 open by click ax InlineTextBox "p05 Difficulty" 
+C11WEB p05 open by click ax InlineTextBox "p05 Moderate, 300 m of climbing." 
+C11WEB p05 open by click ax InlineTextBox "p05 Trail guide" 
+C11WEB p05 click outside DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true
+C11WEB p04 click outside DOM: flt-semantics[role=button] "p04 About" | open: no | focus: p04 About | guide: 0 | content in tree: false
+C11WEB p06 on the button: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true
+C11WEB p06 Enter -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true
+C11WEB p06 open by Enter ax heading "p06 Tooltip, tap, richMessage" level=2
+C11WEB p06 open by Enter ax StaticText "p06 Tooltip, tap, richMessage" 
+C11WEB p06 open by Enter ax StaticText "p06 Difficulty p06 Moderate, 300 m of climbing. p06 About" 
+C11WEB p06 open by Enter ax InlineTextBox "p06 Tooltip, tap, richMessage" 
+C11WEB p06 open by Enter ax InlineTextBox "p06 Difficulty p06 Moderate, 300 m of climbing. p06 About" 
+C11WEB p05 on the button: DOM: flt-semantics[role=button] "p05 About" | open: - | focus: p05 About | guide: 0 | content in tree: false
+C11WEB p04 on the button: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false
+C11WEB p05 Enter -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true
+C11WEB p05 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p05 About"
+C11WEB p05 open by Enter <h2 id=flt-semantic-node-19> own text "p05 Difficulty"
+C11WEB p05 open by Enter <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p05 Trail guide"
+C11WEB p05 open by Enter ax heading "p05 OverlayPortal as its sample, autofocus" level=2
+C11WEB p05 open by Enter ax StaticText "p05 OverlayPortal as its sample, autofocus" 
+C11WEB p05 open by Enter ax button "p05 About" focusable=true focused=true
+C11WEB p05 open by Enter ax InlineTextBox "p05 OverlayPortal as its sample, autofocus" 
+C11WEB p05 open by Enter ax StaticText "p05 About" 
+C11WEB p05 open by Enter ax heading "p05 Difficulty" level=2
+C11WEB p05 open by Enter ax button "p05 Trail guide" focusable=true
+C11WEB p05 open by Enter ax InlineTextBox "p05 About" 
+C11WEB p05 open by Enter ax StaticText "p05 Difficulty" 
+C11WEB p05 open by Enter ax StaticText "p05 Moderate, 300 m of climbing." 
+C11WEB p05 open by Enter ax StaticText "p05 Trail guide" 
+C11WEB p05 open by Enter ax InlineTextBox "p05 Difficulty" 
+C11WEB p05 open by Enter ax InlineTextBox "p05 Moderate, 300 m of climbing." 
+C11WEB p05 open by Enter ax InlineTextBox "p05 Trail guide" 
+C11WEB p04 Enter -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false
+C11WEB p04 open by Enter <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 flt-tappable=> own text "p04 About"
+C11WEB p04 open by Enter ax heading "p04 CupertinoMenuAnchor, content, autofocus" level=2
+C11WEB p04 open by Enter ax button "p04 About" focusable=true focused=true
+C11WEB p04 open by Enter ax StaticText "p04 CupertinoMenuAnchor, content, autofocus" 
+C11WEB p04 open by Enter ax StaticText "p04 About" 
+C11WEB p04 open by Enter ax InlineTextBox "p04 CupertinoMenuAnchor, content, autofocus" 
+C11WEB p04 open by Enter ax InlineTextBox "p04 About" 
+C11WEB p06 Space ->  : DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true
+C11WEB p05 Space ->  : DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true
+C11WEB p04 Space ->  : DOM: flt-semantics[role=button] "p04 Trail guide" | open: yes | focus: p04 Trail guide | guide: 0 | content in tree: true
+C11WEB p06 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp06 To" | open: - | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p05 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p05 Trail guide" | open: yes | focus: p05 Trail guide | guide: 0 | content in tree: true
+C11WEB p04 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false  //  Tab: DOM: flt-semantics[role=button] "After p04" | open: - | focus: After p04 | guide: 0 | content in tree: false
+C11WEB p06 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp06 To" | open: - | focus: minified:hB | guide: 0 | content in tree: true  //  Tab: DOM: flutter-view "Backp06 Tooltip, tap, richMessageBefore " | open: - | focus: scope null (Before p06) | guide: 0 | content in tree: true
+C11WEB p05 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p05 Trail guide" | open: yes | focus: p05 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "After p05" | open: yes | focus: After p05 | guide: 0 | content in tree: true
+C11WEB p04 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false  //  Tab: DOM: flt-semantics[role=button] "After p04" | open: - | focus: After p04 | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp04 Cu" | open: - | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p06 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true  //  Shift+Tab: DOM: flt-semantics[role=button] "Before p06" | open: - | focus: Before p06 | guide: 0 | content in tree: true
+C11WEB p05 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true  //  Shift+Tab: DOM: flt-semantics[role=button] "Before p05" | open: yes | focus: Before p05 | guide: 0 | content in tree: true
+C11WEB p04 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false  //  Shift+Tab: DOM: flt-semantics[role=button] "Before p04" | open: - | focus: Before p04 | guide: 0 | content in tree: false
+C11WEB p06 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true
+C11WEB p05 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true
+C11WEB p04 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false  //  Escape: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false
+C11WEB p06 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp06 To" | open: - | focus: minified:hB | guide: 0 | content in tree: true  //  Escape: DOM: body "flutter typography measurementBackp06 To" | open: - | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p05 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p05 Trail guide" | open: yes | focus: p05 Trail guide | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p05 Trail guide" | open: yes | focus: p05 Trail guide | guide: 0 | content in tree: true
+C11WEB p04 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false  //  Tab: DOM: flt-semantics[role=button] "After p04" | open: - | focus: After p04 | guide: 0 | content in tree: false  //  Escape: DOM: flt-semantics[role=button] "After p04" | open: - | focus: After p04 | guide: 0 | content in tree: false
+C11WEB p06 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "After p06" | open: - | focus: After p06 | guide: 0 | content in tree: true
+C11WEB p05 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p05 About" | open: yes | focus: p05 About | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "p05 About" | open: no | focus: p05 About | guide: 0 | content in tree: false
+C11WEB p04 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false  //  Enter: DOM: flt-semantics[role=button] "p04 About" | open: - | focus: p04 About | guide: 0 | content in tree: false
+C11WEB p06 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓   6 c11_probe.spec.js:127:3 › p06 (26.0s)
+C11WEB p07 closed <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 aria-expanded=false flt-tappable=> own text "p07 About"
+C11WEB p07 closed ax heading "p07 PopupMenuButton, one content entry" level=2
+C11WEB p07 closed ax button "p07 About" focusable=true expanded=false
+C11WEB p07 closed ax StaticText "p07 PopupMenuButton, one content entry" 
+C11WEB p07 closed ax StaticText "p07 About" 
+C11WEB p07 closed ax InlineTextBox "p07 PopupMenuButton, one content entry" 
+C11WEB p07 closed ax InlineTextBox "p07 About" 
+C11WEB p05 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓   5 c11_probe.spec.js:127:3 › p05 (27.8s)
+C11WEB p07 click DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true
+C11WEB p07 open by click <flt-semantics id=flt-semantic-node-19 role=menu aria-owns=> own text ""
+C11WEB p07 open by click <h2 id=flt-semantic-node-21> own text "p07 Difficulty"
+C11WEB p07 open by click <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p07 Trail guide"
+C11WEB p07 open by click ax menu "" orientation="vertical"
+C11WEB p07 open by click ax heading "p07 Difficulty" level=2
+C11WEB p07 open by click ax button "p07 Trail guide" focusable=true focused=true
+C11WEB p07 open by click ax StaticText "p07 Difficulty" 
+C11WEB p07 open by click ax StaticText "p07 Moderate, 300 m of climbing." 
+C11WEB p07 open by click ax StaticText "p07 Trail guide" 
+C11WEB p07 open by click ax InlineTextBox "p07 Difficulty" 
+C11WEB p07 open by click ax InlineTextBox "p07 Moderate, 300 m of climbing." 
+C11WEB p07 open by click ax InlineTextBox "p07 Trail guide" 
+C11WEB p04 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓   4 c11_probe.spec.js:127:3 › p04 (28.3s)
+C11WEB p07 click outside DOM: flt-semantics[role=button] "p07 About" | open: no (canceled) | focus: p07 About | guide: 0 | content in tree: false
+C11WEB p08 closed <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 flt-tappable=> own text "p08 About"
+C11WEB p08 closed ax heading "p08 showDialog, Dialog by the button" level=2
+C11WEB p08 closed ax button "p08 About" focusable=true
+C11WEB p08 closed ax StaticText "p08 showDialog, Dialog by the button" 
+C11WEB p08 closed ax StaticText "p08 About" 
+C11WEB p08 closed ax InlineTextBox "p08 showDialog, Dialog by the button" 
+C11WEB p08 closed ax InlineTextBox "p08 About" 
+C11WEB p09 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-expanded=false flt-tappable=> own text "p09 About"
+C11WEB p09 closed ax heading "p09 p02 with MergeSemantics(Semantics(expanded:))" level=2
+C11WEB p09 closed ax StaticText "p09 p02 with MergeSemantics(Semantics(expanded:))" 
+C11WEB p09 closed ax button "p09 About" focusable=true expanded=false
+C11WEB p09 closed ax InlineTextBox "p09 p02 with MergeSemantics(Semantics(expanded:))" 
+C11WEB p09 closed ax StaticText "p09 About" 
+C11WEB p09 closed ax InlineTextBox "p09 About" 
+C11WEB p08 click DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false
+C11WEB p08 open by click <flt-semantics id=flt-semantic-node-21 role=dialog aria-modal=true> own text ""
+C11WEB p08 open by click <h2 id=flt-semantic-node-22> own text "p08 Difficulty"
+C11WEB p08 open by click <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p08 Trail guide"
+C11WEB p08 open by click ax dialog "" modal=true
+C11WEB p08 open by click ax heading "p08 Difficulty" level=2
+C11WEB p08 open by click ax button "p08 Trail guide" focusable=true focused=true
+C11WEB p08 open by click ax StaticText "p08 Difficulty" 
+C11WEB p08 open by click ax StaticText "p08 Trail guide" 
+C11WEB p08 open by click ax InlineTextBox "p08 Difficulty" 
+C11WEB p08 open by click ax InlineTextBox "p08 Trail guide" 
+C11WEB p07 on the button: DOM: flt-semantics[role=button] "p07 About" | open: - | focus: p07 About | guide: 0 | content in tree: false
+C11WEB p09 click DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true
+C11WEB p09 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-expanded=true flt-tappable=> own text "p09 About"
+C11WEB p09 open by click <h2 id=flt-semantic-node-22> own text "p09 Difficulty"
+C11WEB p09 open by click <flt-semantics id=flt-semantic-node-24 role=button tabindex=0 flt-tappable=> own text "p09 Trail guide"
+C11WEB p09 open by click ax heading "p09 p02 with MergeSemantics(Semantics(expanded:))" level=2
+C11WEB p09 open by click ax StaticText "p09 p02 with MergeSemantics(Semantics(expanded:))" 
+C11WEB p09 open by click ax button "p09 About" focusable=true expanded=true
+C11WEB p09 open by click ax InlineTextBox "p09 p02 with MergeSemantics(Semantics(expanded:))" 
+C11WEB p09 open by click ax StaticText "p09 About" 
+C11WEB p09 open by click ax InlineTextBox "p09 About" 
+C11WEB p09 open by click ax heading "p09 Difficulty" level=2
+C11WEB p09 open by click ax button "p09 Trail guide" focusable=true focused=true
+C11WEB p09 open by click ax StaticText "p09 Difficulty" 
+C11WEB p09 open by click ax StaticText "p09 Moderate, 300 m of climbing." 
+C11WEB p09 open by click ax StaticText "p09 Trail guide" 
+C11WEB p09 open by click ax InlineTextBox "p09 Difficulty" 
+C11WEB p09 open by click ax InlineTextBox "p09 Moderate, 300 m of climbing." 
+C11WEB p09 open by click ax InlineTextBox "p09 Trail guide" 
+C11WEB p08 click outside DOM: flt-semantics[role=button] "p08 About" | open: no | focus: p08 About | guide: 0 | content in tree: false
+C11WEB p07 Enter -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true
+C11WEB p07 open by Enter <flt-semantics id=flt-semantic-node-19 role=menu aria-owns=> own text ""
+C11WEB p07 open by Enter <h2 id=flt-semantic-node-21> own text "p07 Difficulty"
+C11WEB p07 open by Enter <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p07 Trail guide"
+C11WEB p07 open by Enter ax menu "" orientation="vertical"
+C11WEB p07 open by Enter ax heading "p07 Difficulty" level=2
+C11WEB p07 open by Enter ax button "p07 Trail guide" focusable=true focused=true
+C11WEB p07 open by Enter ax StaticText "p07 Difficulty" 
+C11WEB p07 open by Enter ax StaticText "p07 Moderate, 300 m of climbing." 
+C11WEB p07 open by Enter ax StaticText "p07 Trail guide" 
+C11WEB p07 open by Enter ax InlineTextBox "p07 Difficulty" 
+C11WEB p07 open by Enter ax InlineTextBox "p07 Moderate, 300 m of climbing." 
+C11WEB p07 open by Enter ax InlineTextBox "p07 Trail guide" 
+C11WEB p09 click outside DOM: flt-semantics[role=button] "p09 About" | open: no | focus: p09 About | guide: 0 | content in tree: false
+C11WEB p08 on the button: DOM: flt-semantics[role=button] "p08 About" | open: - | focus: p08 About | guide: 0 | content in tree: false
+C11WEB p08 Enter -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false
+C11WEB p08 open by Enter <flt-semantics id=flt-semantic-node-21 role=dialog aria-modal=true> own text ""
+C11WEB p08 open by Enter <h2 id=flt-semantic-node-22> own text "p08 Difficulty"
+C11WEB p08 open by Enter <flt-semantics id=flt-semantic-node-23 role=button tabindex=0 flt-tappable=> own text "p08 Trail guide"
+C11WEB p08 open by Enter ax dialog "" modal=true
+C11WEB p08 open by Enter ax heading "p08 Difficulty" level=2
+C11WEB p08 open by Enter ax button "p08 Trail guide" focusable=true focused=true
+C11WEB p08 open by Enter ax StaticText "p08 Difficulty" 
+C11WEB p08 open by Enter ax StaticText "p08 Trail guide" 
+C11WEB p08 open by Enter ax InlineTextBox "p08 Difficulty" 
+C11WEB p08 open by Enter ax InlineTextBox "p08 Trail guide" 
+C11WEB p09 on the button: DOM: flt-semantics[role=button] "p09 About" | open: - | focus: p09 About | guide: 0 | content in tree: false
+C11WEB p07 Space ->  : DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true
+C11WEB p09 Enter -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true
+C11WEB p09 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-expanded=true flt-tappable=> own text "p09 About"
+C11WEB p09 open by Enter <h2 id=flt-semantic-node-22> own text "p09 Difficulty"
+C11WEB p09 open by Enter <flt-semantics id=flt-semantic-node-24 role=button tabindex=0 flt-tappable=> own text "p09 Trail guide"
+C11WEB p09 open by Enter ax heading "p09 p02 with MergeSemantics(Semantics(expanded:))" level=2
+C11WEB p09 open by Enter ax StaticText "p09 p02 with MergeSemantics(Semantics(expanded:))" 
+C11WEB p09 open by Enter ax button "p09 About" focusable=true expanded=true
+C11WEB p09 open by Enter ax InlineTextBox "p09 p02 with MergeSemantics(Semantics(expanded:))" 
+C11WEB p09 open by Enter ax StaticText "p09 About" 
+C11WEB p09 open by Enter ax InlineTextBox "p09 About" 
+C11WEB p09 open by Enter ax heading "p09 Difficulty" level=2
+C11WEB p09 open by Enter ax button "p09 Trail guide" focusable=true focused=true
+C11WEB p09 open by Enter ax StaticText "p09 Difficulty" 
+C11WEB p09 open by Enter ax StaticText "p09 Moderate, 300 m of climbing." 
+C11WEB p09 open by Enter ax StaticText "p09 Trail guide" 
+C11WEB p09 open by Enter ax InlineTextBox "p09 Difficulty" 
+C11WEB p09 open by Enter ax InlineTextBox "p09 Moderate, 300 m of climbing." 
+C11WEB p09 open by Enter ax InlineTextBox "p09 Trail guide" 
+C11WEB p08 Space ->  : DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false
+C11WEB p09 Space ->  : DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true
+C11WEB p07 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementp07 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p08 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementp08 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p09 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp09 p0" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p07 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementp07 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true
+C11WEB p08 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementp08 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: false  //  Tab: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false
+C11WEB p09 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp09 p0" | open: yes | focus: minified:hB | guide: 0 | content in tree: true  //  Tab: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true
+C11WEB p07 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true  //  Shift+Tab: DOM: body "flutter typography measurementp07 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p08 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false  //  Shift+Tab: DOM: body "flutter typography measurementp08 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p09 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true  //  Shift+Tab: DOM: flt-semantics[role=button] "After p09" | open: yes | focus: After p09 | guide: 0 | content in tree: true
+C11WEB p07 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p07 About" | open: no (canceled) | focus: p07 About | guide: 0 | content in tree: false
+C11WEB p08 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false  //  Escape: DOM: flt-semantics[role=button] "p08 About" | open: no | focus: p08 About | guide: 0 | content in tree: false
+C11WEB p09 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true  //  Escape: DOM: flt-semantics[role=button] "p09 About" | open: no | focus: p09 About | guide: 0 | content in tree: false
+C11WEB p07 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementp07 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: true  //  Escape: DOM: body "flutter typography measurementp07 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p08 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementp08 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: false  //  Escape: DOM: body "flutter typography measurementp08 Diffic" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p07 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "p07 Trail guide" | open: yes | focus: p07 Trail guide | guide: 1 | content in tree: true
+C11WEB p09 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true  //  Tab: DOM: body "flutter typography measurementBackp09 p0" | open: yes | focus: minified:hB | guide: 0 | content in tree: true  //  Escape: DOM: body "flutter typography measurementBackp09 p0" | open: yes | focus: minified:hB | guide: 0 | content in tree: true
+C11WEB p08 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 0 | content in tree: false  //  Enter: DOM: flt-semantics[role=button] "p08 Trail guide" | open: yes | focus: p08 Trail guide | guide: 1 | content in tree: false
+C11WEB p09 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 0 | content in tree: true  //  Enter: DOM: flt-semantics[role=button] "p09 Trail guide" | open: yes | focus: p09 Trail guide | guide: 1 | content in tree: true
+C11WEB p07 Enter, browser Back -> screen still there: DOM: flt-semantics[role=button] "p07 About" | open: no (canceled) | focus: p07 About | guide: 0 | content in tree: false
+  ✓   7 c11_probe.spec.js:127:3 › p07 (27.3s)
+C11WEB p10 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p10 About"
+C11WEB p10 closed ax heading "p10 RawMenuAnchor as its sample, autofocus" level=2
+C11WEB p10 closed ax StaticText "p10 RawMenuAnchor as its sample, autofocus" 
+C11WEB p10 closed ax button "p10 About" focusable=true
+C11WEB p10 closed ax InlineTextBox "p10 RawMenuAnchor as its sample, autofocus" 
+C11WEB p10 closed ax StaticText "p10 About" 
+C11WEB p10 closed ax InlineTextBox "p10 About" 
+C11WEB p08 Enter, browser Back -> screen still there: DOM: flt-semantics[role=button] "p08 About" | open: no | focus: p08 About | guide: 0 | content in tree: false
+  ✓   8 c11_probe.spec.js:127:3 › p08 (27.3s)
+C11WEB p10 click DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false
+C11WEB p10 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p10 About"
+C11WEB p10 open by click <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p10 Trail guide"
+C11WEB p10 open by click ax heading "p10 RawMenuAnchor as its sample, autofocus" level=2
+C11WEB p10 open by click ax StaticText "p10 RawMenuAnchor as its sample, autofocus" 
+C11WEB p10 open by click ax button "p10 About" focusable=true
+C11WEB p10 open by click ax InlineTextBox "p10 RawMenuAnchor as its sample, autofocus" 
+C11WEB p10 open by click ax StaticText "p10 About" 
+C11WEB p10 open by click ax InlineTextBox "p10 About" 
+C11WEB p10 open by click ax banner "p10 Difficulty p10 Moderate, 300 m of climbing." 
+C11WEB p10 open by click ax button "p10 Trail guide" focusable=true focused=true
+C11WEB p10 open by click ax StaticText "p10 Trail guide" 
+C11WEB p10 open by click ax InlineTextBox "p10 Trail guide" 
+C11WEB p09 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓   9 c11_probe.spec.js:127:3 › p09 (27.7s)
+C11WEB p10 click outside DOM: flt-semantics[role=button] "p10 About" | open: no | focus: p10 About | guide: 0 | content in tree: false
+C11WEB p11 closed <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p11 About"
+C11WEB p11 closed ax heading "p11 p10 with namesRoute and a label" level=2
+C11WEB p11 closed ax StaticText "p11 p10 with namesRoute and a label" 
+C11WEB p11 closed ax button "p11 About" focusable=true
+C11WEB p11 closed ax InlineTextBox "p11 p10 with namesRoute and a label" 
+C11WEB p11 closed ax StaticText "p11 About" 
+C11WEB p11 closed ax InlineTextBox "p11 About" 
+C11WEB p11 click DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false
+C11WEB p11 open by click <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p11 About"
+C11WEB p11 open by click <flt-semantics id=flt-semantic-node-19 aria-label=p11 Difficulty> own text ""
+C11WEB p11 open by click <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p11 Trail guide"
+C11WEB p11 open by click ax heading "p11 p10 with namesRoute and a label" level=2
+C11WEB p11 open by click ax StaticText "p11 p10 with namesRoute and a label" 
+C11WEB p11 open by click ax button "p11 About" focusable=true
+C11WEB p11 open by click ax InlineTextBox "p11 p10 with namesRoute and a label" 
+C11WEB p11 open by click ax StaticText "p11 About" 
+C11WEB p11 open by click ax generic "p11 Difficulty" 
+C11WEB p11 open by click ax InlineTextBox "p11 About" 
+C11WEB p11 open by click ax banner "p11 Difficulty p11 Moderate, 300 m of climbing." 
+C11WEB p11 open by click ax button "p11 Trail guide" focusable=true focused=true
+C11WEB p11 open by click ax StaticText "p11 Trail guide" 
+C11WEB p11 open by click ax InlineTextBox "p11 Trail guide" 
+C11WEB p10 on the button: DOM: flt-semantics[role=button] "p10 About" | open: - | focus: p10 About | guide: 0 | content in tree: false
+C11WEB p11 click outside DOM: flt-semantics[role=button] "p11 About" | open: no | focus: p11 About | guide: 0 | content in tree: false
+C11WEB p10 Enter -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false
+C11WEB p10 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p10 About"
+C11WEB p10 open by Enter <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p10 Trail guide"
+C11WEB p10 open by Enter ax heading "p10 RawMenuAnchor as its sample, autofocus" level=2
+C11WEB p10 open by Enter ax StaticText "p10 RawMenuAnchor as its sample, autofocus" 
+C11WEB p10 open by Enter ax button "p10 About" focusable=true
+C11WEB p10 open by Enter ax InlineTextBox "p10 RawMenuAnchor as its sample, autofocus" 
+C11WEB p10 open by Enter ax StaticText "p10 About" 
+C11WEB p10 open by Enter ax InlineTextBox "p10 About" 
+C11WEB p10 open by Enter ax banner "p10 Difficulty p10 Moderate, 300 m of climbing." 
+C11WEB p10 open by Enter ax button "p10 Trail guide" focusable=true focused=true
+C11WEB p10 open by Enter ax StaticText "p10 Trail guide" 
+C11WEB p10 open by Enter ax InlineTextBox "p10 Trail guide" 
+C11WEB p11 on the button: DOM: flt-semantics[role=button] "p11 About" | open: - | focus: p11 About | guide: 0 | content in tree: false
+C11WEB p11 Enter -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false
+C11WEB p11 open by Enter <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p11 About"
+C11WEB p11 open by Enter <flt-semantics id=flt-semantic-node-19 aria-label=p11 Difficulty> own text ""
+C11WEB p11 open by Enter <flt-semantics id=flt-semantic-node-21 role=button tabindex=0 flt-tappable=> own text "p11 Trail guide"
+C11WEB p11 open by Enter ax heading "p11 p10 with namesRoute and a label" level=2
+C11WEB p11 open by Enter ax StaticText "p11 p10 with namesRoute and a label" 
+C11WEB p11 open by Enter ax button "p11 About" focusable=true
+C11WEB p11 open by Enter ax InlineTextBox "p11 p10 with namesRoute and a label" 
+C11WEB p11 open by Enter ax StaticText "p11 About" 
+C11WEB p11 open by Enter ax generic "p11 Difficulty" 
+C11WEB p11 open by Enter ax InlineTextBox "p11 About" 
+C11WEB p11 open by Enter ax banner "p11 Difficulty p11 Moderate, 300 m of climbing." 
+C11WEB p11 open by Enter ax button "p11 Trail guide" focusable=true focused=true
+C11WEB p11 open by Enter ax StaticText "p11 Trail guide" 
+C11WEB p11 open by Enter ax InlineTextBox "p11 Trail guide" 
+C11WEB p10 Space ->  : DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false
+C11WEB p11 Space ->  : DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false
+C11WEB p10 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp10 Ra" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p11 Enter, Tab -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp11 p1" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p10 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp10 Ra" | open: yes | focus: minified:hB | guide: 0 | content in tree: false  //  Tab: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false
+C11WEB p11 Enter, Tab, Tab -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp11 p1" | open: yes | focus: minified:hB | guide: 0 | content in tree: false  //  Tab: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false
+C11WEB p10 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false  //  Shift+Tab: DOM: flt-semantics[role=button] "After p10" | open: yes | focus: After p10 | guide: 0 | content in tree: false
+C11WEB p11 Enter, Shift+Tab -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false  //  Shift+Tab: DOM: flt-semantics[role=button] "After p11" | open: yes | focus: After p11 | guide: 0 | content in tree: false
+C11WEB p10 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false  //  Escape: DOM: flt-semantics[role=button] "p10 About" | open: no | focus: p10 About | guide: 0 | content in tree: false
+C11WEB p11 Enter, Escape -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false  //  Escape: DOM: flt-semantics[role=button] "p11 About" | open: no | focus: p11 About | guide: 0 | content in tree: false
+C11WEB p10 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp10 Ra" | open: yes | focus: minified:hB | guide: 0 | content in tree: false  //  Escape: DOM: body "flutter typography measurementBackp10 Ra" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p11 Enter, Tab, Escape -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false  //  Tab: DOM: body "flutter typography measurementBackp11 p1" | open: yes | focus: minified:hB | guide: 0 | content in tree: false  //  Escape: DOM: body "flutter typography measurementBackp11 p1" | open: yes | focus: minified:hB | guide: 0 | content in tree: false
+C11WEB p10 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 0 | content in tree: false  //  Enter: DOM: flt-semantics[role=button] "p10 Trail guide" | open: yes | focus: p10 Trail guide | guide: 1 | content in tree: false
+C11WEB p11 Enter, Enter (in) -> Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 0 | content in tree: false  //  Enter: DOM: flt-semantics[role=button] "p11 Trail guide" | open: yes | focus: p11 Trail guide | guide: 1 | content in tree: false
+C11WEB p10 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓  10 c11_probe.spec.js:127:3 › p10 (28.0s)
+C11WEB p11 Enter, browser Back -> screen gone, URL http://127.0.0.1:29911/
+  ✓  11 c11_probe.spec.js:127:3 › p11 (27.8s)
+
+  11 passed (1.9m)
