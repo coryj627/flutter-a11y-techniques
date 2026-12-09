@@ -123,10 +123,16 @@ export function dialogForm(phrase) {
   let end = m.index + m[0].length;
   let role = m[1].toLowerCase();
   if (role === 'alert' && index === 0) {
-    const again = rest.slice(m[0].length).match(ROLE);
-    if (!again) return { alert: true, named: false };
-    index = m[0].length + again.index;
-    end = index + again[0].length;
+    // Only a role straight after it makes "Alert" a name ("Alert alert
+    // dialog"); a role further on is a second announcement (Codex, review
+    // round 3 of C09).
+    const again = rest.slice(m[0].length).match(/^[\s,.]*(?:web )?(alert dialog|alertdialog|dialog|alert)\b/i);
+    if (!again) {
+      const extra = ROLE.test(rest.slice(end).replace(/^[\s,.]*with \d+ items?/i, ''));
+      return { alert: true, named: false, ...(extra ? { extra } : {}) };
+    }
+    index = m[0].length + again[0].length - again[1].length;
+    end = m[0].length + again[0].length;
     role = again[1].toLowerCase();
   }
   const alert = role !== 'dialog';

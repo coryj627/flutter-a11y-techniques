@@ -296,6 +296,11 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     expect(judgeOpening('good-material', [`${ok}. ${named('dialog')}`]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [`${ok} Ridge alert dialog`]).verdict).toBe('wrong');
     expect(dialogForm('Alert alert dialog with 4 items').extra).toBeUndefined();
+    // A leading bare "alert" with a later announcement (Codex, round 3).
+    expect(judgeOpening('bad-cupertino', [`alert with 4 items. ${TITLE} alert dialog with 4 items`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-cupertino', [`Alert alert dialog with 4 items. ${TITLE} alert dialog`]).verdict).toBe('wrong');
+    expect(dialogForm('Alert alert dialog with 4 items')).toEqual({ alert: true, named: true, name: 'Alert' });
+    expect(dialogForm('alert with 4 items')).toEqual({ alert: true, named: false });
     expect(dialogForm(named()).extra).toBeUndefined();
   });
   test('an unnamed announcement beside a named one is wrong, in either order', () => {
