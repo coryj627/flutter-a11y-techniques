@@ -331,6 +331,28 @@ class C16RecordsThroughTheTool(unittest.TestCase):
         text, status = generate(lines[1:])
         self.assertTrue(result(text).startswith("Result: PASS"))
 
+    def test_a_spoiled_move_that_did_not_move_voiceover_is_rescued(self):
+        # Codex, round 6 of C16: a spoiled move after Print, and one after
+        # Share, that left VoiceOver where it was; each is incomplete, and a
+        # passing retry rescues it.
+        note = ("Claude, Review complete, Share button group To open the notifications menu, "
+                "press Control-Option-N. Share, button")
+        for spoiled in ("[['Print, button'], [N], ['Share, button'], ['Copy, button']]",
+                        "[['Print, button'], ['Share, button'], [N], ['Copy, button']]"):
+            lines = c16_records(
+                f"const N = {json.dumps(note)};\n"
+                f"const first = {spoiled};\n"
+                "console.log(withAttempt(w.movesRecord('chromium', 'bad-no-keyboard', first, "
+                "w.judgeWalk('bad-no-keyboard', first)), 0));\n"
+                "const ok = [['Print, button'], ['Share, button'], ['Copy, button']];\n"
+                "console.log(withAttempt(w.movesRecord('chromium', 'bad-no-keyboard', ok, "
+                "w.judgeWalk('bad-no-keyboard', ok)), 1));\n")
+            self.assertIn("[verdict incomplete-notification]", lines[0], spoiled)
+            self.assertIn("[verdict right]", lines[1], spoiled)
+            text, status = generate(lines)
+            self.assertTrue(result(text).startswith("Result: PASS"), spoiled)
+            self.assertEqual(status, 0, spoiled)
+
     def test_a_wrong_move_is_printed_before_the_next_capture(self):
         # The spec's order, through C16's judgeMove: the early row for a
         # wrong move 1, then the next capture fails (aborted), then a retry.
