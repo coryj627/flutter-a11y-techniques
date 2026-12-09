@@ -46,8 +46,8 @@ const UNNAMED = {
 // (Chromium's generic) while the alert is open: AlertDialog's own node that
 // names the route, and only it (the test identifier's Semantics adds none).
 // The title in good-material and bad-focus-on-delete, AlertDialog's
-// semanticLabel, which VoiceOver announced as a group in place of the
-// alert dialog (FL-721); "Alert" as Linux in bad-unnamed (FL-700); none in
+// semanticLabel, the alert's only child: VoiceOver names the unnamed alert
+// from it and then reads it again as a group (FL-721); "Alert" as Linux in bad-unnamed (FL-700); none in
 // bad-dialog-role, a Dialog. Not checked in bad-cupertino.
 const NAMED_GROUPS = {
   'good-material': { mac: [TITLE], linux: [TITLE] },
@@ -300,10 +300,13 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
   const named = (role = 'alert dialog') => `${TITLE} ${role} with 4 items`;
   const unnamed = `${TITLE} and 3 more items alert dialog`;
   const unnamedDialog = `${TITLE} and 3 more items dialog`;
-  // good-material's opening as the first web VoiceOver recording measured
-  // it (FL-721): AlertDialog's own node read as a group, never an alert
-  // dialog.
-  const grouped = (button = 'Cancel') => `${button} button ${TITLE} group`;
+  // good-material's opening as the second web VoiceOver recording measured
+  // it (FL-721): the unnamed alert named by VoiceOver from its content, then
+  // AlertDialog's own node read again as a group.
+  const grouped = (button = 'Cancel') => `${TITLE} alert dialog ${button} button ${TITLE} group`;
+  // The first recording's opening, on the earlier form with an outer
+  // Semantics: no alert dialog announced. Wrong now.
+  const groupOnly = (button = 'Cancel') => `${button} button ${TITLE} group`;
 
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
@@ -399,11 +402,12 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     expect(judgeOpening('good-material', [`${note} ${ok}`]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [`${ok}. ${note}`]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', ['Claude, C09 review, Cancel button group', ok]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [`Cancel. You are currently on a radio button, inside of web content. ${TITLE} group`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`${TITLE} alert dialog Cancel. You are currently on a radio button, inside of web content. ${TITLE} group`]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [`${ok}. You are currently on a button, inside of web content.`]).verdict).toBe('right');
     expect(judgeOpening('good-material', [`${ok}. You are currently on a button ${named()}`]).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [ok]).reason).toMatch(/FL-721/);
     expect(judgeOpening('good-material', [`Cancel button ${named()}`]).reason).toMatch(/FL-721/);
+    expect(judgeOpening('good-material', [groupOnly()]).reason).toMatch(/FL-721/);
   });
   test('the lists agree with the tree spec', () => {
     expect(NAMED).toEqual(ALL.filter((s) => ALERT_ELEMENT[s]?.name === TITLE));
@@ -459,16 +463,24 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   const cases = [
     // [slug, phrases, verdict]
-    // good-material and bad-focus-on-delete: the measured group, alone
-    // but for hints and notifications, and never a dialog (FL-721).
+    // good-material and bad-focus-on-delete: the measured opening, alone
+    // but for hints and notifications, and no other (FL-721).
     ['good-material', [grouped(), 'You are currently on a button. To click this button, press Control-Option-Space.'], 'right'],
     ['good-material', [grouped()], 'right'],
-    ['good-material', ['Cancel, button, Delete 3 photos?, group'], 'right'],
+    ['good-material', ['Delete 3 photos?, alert dialog, Cancel, button, Delete 3 photos?, group'], 'right'],
+    ['good-material', [`${grouped()}.`], 'right'],
+    ['good-material', [groupOnly()], 'wrong'], // the first recording's form: no alert dialog
+    ['good-material', [`${TITLE} alert dialog Cancel button`], 'wrong'], // FL-721 fixed: the group gone
+    ['good-material', [`${TITLE} alert dialog with 4 items Cancel button`], 'wrong'], // FL-721 fixed: named alert dialog
+    ['good-material', [`${TITLE} dialog Cancel button ${TITLE} group`], 'wrong'], // a plain dialog
+    ['good-material', [`Alert alert dialog Cancel button ${TITLE} group`], 'wrong'], // another name
+    ['good-material', [`${TITLE} alert dialog`, `Cancel button ${TITLE} group`], 'wrong'], // split
     ['good-material', [grouped(), 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.'], 'right'],
     ['good-material', [`Cancel button ${named()}`], 'wrong'], // FL-721 fixed: named alert dialog
     ['good-material', [`Cancel button ${unnamed}`], 'wrong'], // an alert dialog, unnamed
     ['good-material', [grouped(), 'alert dialog with 4 items'], 'wrong'], // an alert dialog besides
     ['good-material', [`${grouped()} alert dialog`], 'wrong'],
+    ['good-material', [`${grouped()} ${H}`], 'wrong'], // more after it
     ['good-material', [`Cancel button ${named('dialog')}`], 'wrong'], // a plain dialog
     ['good-material', [grouped('Delete')], 'wrong'], // focus on Delete
     ['good-material', [grouped(), 'Delete button'], 'wrong'],
@@ -482,6 +494,8 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     ['bad-focus-on-delete', [grouped('Delete')], 'right'],
     ['bad-focus-on-delete', [grouped()], 'wrong'], // focus on Cancel: Flutter fixed it
     ['bad-focus-on-delete', [`Delete button ${named()}`], 'wrong'], // FL-721 fixed
+    ['bad-focus-on-delete', [groupOnly('Delete')], 'wrong'], // the first recording's form
+    ['bad-focus-on-delete', [`${TITLE} alert dialog Delete button`], 'wrong'], // FL-721 fixed: the group gone
     ['bad-unnamed', [`Cancel button ${unnamed}`], 'right'],
     ['bad-unnamed', ['Cancel button', 'alert dialog with 4 items'], 'right'],
     ['bad-unnamed', [`Cancel button ${named()}`], 'wrong'], // Flutter names it

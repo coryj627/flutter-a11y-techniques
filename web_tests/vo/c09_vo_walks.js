@@ -30,8 +30,9 @@ export const NAMED = ['bad-dialog-role'];
 /**
  * The examples whose alert is an AlertDialog with its semanticLabel, the
  * title: on the web that names a node with no role inside the alert, not
- * the alert (FL-721), and VoiceOver announced that node as a group, never
- * as an alert dialog.
+ * the alert, so the alert element has no accessible name (FL-721).
+ * VoiceOver on macOS names the alert from that node, its only child, and
+ * then reads the node again as a group.
  */
 export const GROUPED = ['good-material', 'bad-focus-on-delete'];
 
@@ -263,11 +264,11 @@ const wrong = (reason) => ({ verdict: 'wrong', reason });
  * - something must have been said, at least one phrase from inside the
  *   alert, and nothing of the screen behind;
  * - in good-material and bad-focus-on-delete, the measured opening and
- *   nothing else (FL-721): one phrase, "<the focused button> button <the
- *   title> group", AlertDialog's own node read as a group, with no dialog
- *   or alert dialog announced. Written to fail when VoiceOver says "alert
- *   dialog" there, as it would once Flutter names the alert, so that
- *   FL-721 cannot go stale;
+ *   nothing else (FL-721): one phrase, "<the title> alert dialog <the
+ *   focused button> button <the title> group", the unnamed alert named by
+ *   VoiceOver from its content and AlertDialog's own node read again as a
+ *   group. Written to fail on any other opening, as when Flutter names the
+ *   alert itself and the group goes, so that FL-721 cannot go stale;
  * - the role: in the alert examples every phrase that announces a dialog
  *   announces an alert dialog; in bad-dialog-role one announces a dialog
  *   and none an alert dialog. Written to fail if Flutter gives a Material
@@ -304,17 +305,19 @@ export function judgeOpening(slug, opened) {
   const bundled = said.find((p) => dialogForm(p)?.extra);
   if (bundled) return wrong(`more than one announcement in one phrase: "${bundled}"`);
   if (GROUPED.includes(slug)) {
+    // FL-721, as the second recording measured it: the alert element has
+    // no accessible name in Chromium, VoiceOver names it from its only
+    // child, the node AlertDialog's semanticLabel names, and then reads
+    // that node again as a group. Only that phrase, whole, is right.
     const first = FIRST[slug];
-    const measured = `${first} button ${TITLE} group`;
-    if (forms.length > 0) {
-      return wrong(`it was announced as a dialog, which FL-721 says VoiceOver does not do here; check FL-721: ${said.join(' / ')}`);
-    }
+    const measured = `${TITLE} alert dialog ${first} button ${TITLE} group`;
     // Its own punctuation aside: a hint taken out after it leaves its full stop.
-    const form = new RegExp(`^${escape(first)},? button,? ${escape(TITLE)},? group[.,]?$`, 'i');
+    const form = new RegExp(
+      `^${escape(TITLE)},? alert dialog,? ${escape(first)},? button,? ${escape(TITLE)},? group[.,]?$`, 'i');
     if (said.length === 1 && form.test(said[0])) {
-      return right(`AlertDialog's own node announced as a group named by the title, not an alert dialog (FL-721): ${said[0]}`);
+      return right(`the unnamed alert named by VoiceOver from its content, then AlertDialog's own node read as a group (FL-721): ${said[0]}`);
     }
-    return wrong(`not the measured opening, "${measured}" (FL-721): ${said.join(' / ')}`);
+    return wrong(`not the measured opening, "${measured}"; check FL-721: ${said.join(' / ')}`);
   }
   if (ALERT.includes(slug)) {
     const plain = forms.find((f) => !f.alert);

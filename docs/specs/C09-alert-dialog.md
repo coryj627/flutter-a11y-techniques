@@ -50,8 +50,12 @@ On the web C09 is a limitation for three reasons:
 
 - [FL-721](../flutter-limitations.md#fl-721): `AlertDialog`'s `semanticLabel` names a node inside the alert,
   not the alert. Chromium has `alertdialog ""` with `generic "Delete 3
-  photos?"` inside it, and VoiceOver on macOS announced that node as a
-  group named by the title, not as an alert dialog (R1, R2; section 7).
+  photos?"` inside it: the alert has no accessible name, so a screen
+  reader that goes by the accessible name alone gets none. VoiceOver on
+  macOS names it from its content, "Delete 3 photos? alert dialog", and
+  then reads the inner node again as a group named by the title; for
+  VoiceOver users the gap left is only that redundant group (R1, R2;
+  section 7).
   The workaround there, `Dialog(semanticsRole: SemanticsRole.alertDialog)`
   named round, is a custom solution not vetted by a real-world example,
   and not built.
@@ -195,7 +199,7 @@ buttons, the example's screen by its count.
 | L3 iOS | The same parts by type and label, and nothing of the screen behind; the alert's own element and its label: the title in `bad-dialog-role`, none in `good-material`, `bad-focus-on-delete` and `bad-unnamed`, where two elements have the title as their label in the first two, AlertDialog's own node and the title, and one in the others (section 7); stops named by Space: Cancel first and Tab going round in `good-material`, `bad-unnamed` and `bad-dialog-role`, Delete first in `bad-focus-on-delete`, and nothing in `bad-cupertino`. Escape (Command+period, iOS 27 and later) closes the Material alerts as Cancel with Space then opening it again from Delete photos; in `bad-cupertino` it does nothing, and a tap on Cancel closes it |
 | L4 TalkBack | Each row as whole utterances, in order (`==` in `tool/talkback.py`): Delete photos; what TalkBack says as the alert opens (section 7); the title (with "Heading"), the message, Cancel and Delete; TalkBack's Back gesture closes every alert and TalkBack's focus is on Delete photos for the last two seconds of the window |
 | L4 VoiceOver iOS | VoiceOver's cursor on Delete photos, a double tap, what VoiceOver says (section 7), then each element forward until a repeat: the title as a heading, the message, Cancel and Delete, and never Delete photos or the album's title |
-| L4 VoiceOver web | VoiceOver's own activation on Delete photos opens the alert and VoiceOver speaks. Judged phrase by phrase in `web_tests/vo/c09_vo_walks.js`, tested on made-up phrases in the web spec, from C08's judge: as it opens, at least one phrase from inside the alert and nothing of the screen behind; in `good-material` and `bad-focus-on-delete` the measured opening and nothing else, "Cancel button Delete 3 photos? group" ("Delete button ..." in `bad-focus-on-delete`), with no dialog or alert dialog announced, written to fail when VoiceOver says "alert dialog" there (FL-721); in `bad-cupertino` "empty group" alone is taken as its defect, DOM focus on `flutter-view` (FL-440), and neither button may be read; the role, every phrase that announces a dialog announcing an alert dialog, and in `bad-dialog-role` a dialog and no alert dialog; the name, the title in `bad-dialog-role` and every name read equal to it, none in `bad-unnamed`, not the title in `bad-cupertino`; and the focused button read with its role, Cancel and not Delete (Delete and not Cancel in `bad-focus-on-delete`). How VoiceOver says the alert dialog role in Chromium has not been recorded: "alert dialog", "web alert dialog" and "alert" are each taken as it, and the first recording will say which. The walk, back to the title (two moves, three in `bad-focus-on-delete`) and six forward: something said, the title as a heading, the message, Cancel and Delete all read, and nothing of the screen behind. Escape closes the Material alerts as Cancel with DOM focus on Delete photos, and leaves `bad-cupertino` shown, where VoiceOver's activation on Cancel then closes it. VoiceOver's own hints are left out, and each transcript row is a record of its own |
+| L4 VoiceOver web | VoiceOver's own activation on Delete photos opens the alert and VoiceOver speaks. Judged phrase by phrase in `web_tests/vo/c09_vo_walks.js`, tested on made-up phrases in the web spec, from C08's judge: as it opens, at least one phrase from inside the alert and nothing of the screen behind; in `good-material` and `bad-focus-on-delete` the measured opening and nothing else, "Delete 3 photos? alert dialog Cancel button Delete 3 photos? group" ("Delete button" in `bad-focus-on-delete`), the unnamed alert named by VoiceOver from its content and then AlertDialog's own node read as a group, written to fail on any other opening (FL-721); in `bad-cupertino` "empty group" alone is taken as its defect, DOM focus on `flutter-view` (FL-440), and neither button may be read; the role, every phrase that announces a dialog announcing an alert dialog, and in `bad-dialog-role` a dialog and no alert dialog; the name, the title in `bad-dialog-role` and every name read equal to it, none in `bad-unnamed`, not the title in `bad-cupertino`; and the focused button read with its role, Cancel and not Delete (Delete and not Cancel in `bad-focus-on-delete`). How VoiceOver says the alert dialog role in Chromium has not been recorded: "alert dialog", "web alert dialog" and "alert" are each taken as it, and the first recording will say which. The walk, back to the title (two moves, three in `bad-focus-on-delete`) and six forward: something said, the title as a heading, the message, Cancel and Delete all read, and nothing of the screen behind. Escape closes the Material alerts as Cancel with DOM focus on Delete photos, and leaves `bad-cupertino` shown, where VoiceOver's activation on Cancel then closes it. VoiceOver's own hints are left out, and each transcript row is a record of its own |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -245,9 +249,15 @@ VoiceOver.
   node is a named element with no role, `generic "a3 Title"`, round
   everything in the alert. With `semanticLabel` alone the alert itself
   has no name (`alertdialog ""`; `a13`, and the app,
-  `docs/evidence/probes/c09/web_tree.txt`). In the first web VoiceOver
-  recording of C09, built with both, VoiceOver said "Cancel button Delete
-  3 photos? group" as the alert opened, never "alert dialog". A named
+  `docs/evidence/probes/c09/web_tree.txt`), and Chromium's computed name
+  for it is empty, with the generic its only child (`web_name.txt`). In
+  the second web VoiceOver recording of C09, built so, VoiceOver said
+  "Delete 3 photos? alert dialog Cancel button Delete 3 photos? group" as
+  the alert opened: it named the alert from its content, as it named
+  `bad-unnamed`'s, four children, "Delete 3 photos? and 3 more items
+  alert dialog", and then read the inner node as a group. In the first,
+  built with the outer name too, it said only "Cancel button Delete 3
+  photos? group". A named
   `Dialog(semanticsRole: SemanticsRole.alertDialog)` (`a14`) has one node
   that names the route, and on every platform read as the other named
   alerts; it is FL-721's workaround, a custom solution, not built. The
@@ -295,8 +305,8 @@ VoiceOver.
   (`docs/evidence/C09/voiceover-ios.md`). So on iOS the alert is announced
   by its title, as the iOS reference asks of an alert (VoiceOver's focus
   moves to it), and the message is the next element. In Chromium DOM focus
-  is on Cancel, which VoiceOver on macOS follows; it said "Cancel button
-  Delete 3 photos? group" (FL-721).
+  is on Cancel, which VoiceOver on macOS follows; it said "Delete 3
+  photos? alert dialog Cancel button Delete 3 photos? group" (FL-721).
 - **I03's question, which control gets focus first.** APG says the least
   destructive action, for an action that cannot be undone; I03's
   `good-widgets` put it on Cancel. C09 does the same with `autofocus`, the

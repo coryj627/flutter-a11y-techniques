@@ -250,7 +250,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-702](#fl-702) | On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog | Web | Observed |
 | [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
 | [FL-720](#fl-720) | On the web an alert dialog cannot have both a name and a description: the message is its description only while the alert does not name itself | Web | Confirmed |
-| [FL-721](#fl-721) | On the web `AlertDialog`'s `semanticLabel` names a node inside the alert, not the alert: Chromium has `alertdialog ""` with a named generic inside, and VoiceOver on macOS announces that node as a group, never "alert dialog" | Web | Confirmed |
+| [FL-721](#fl-721) | On the web `AlertDialog`'s `semanticLabel` names a node inside the alert, not the alert: Chromium has `alertdialog ""` with a named generic inside; VoiceOver on macOS names the alert from its content and then reads that node again as a group | Web | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -8956,8 +8956,9 @@ yet), **Fixed in x.y** (verified on that version).
   `docs/evidence/probes/c09/`, `a10`).
 - Added in C09 (2026-12-09): named by its title with `semanticLabel`,
   `AlertDialog` keeps the name on its own node inside the alert on the
-  web, with or without the workaround below, and VoiceOver on macOS
-  announced that node as a group: [FL-721](#fl-721).
+  web, with or without the workaround below, so the alert element has no
+  accessible name, and VoiceOver on macOS reads that node as a group as
+  well: [FL-721](#fl-721).
 - Effect: a screen reader on the web says "dialog" when one opens and not
   which; the user has to read on to find out.
 - Workaround, in the SDK: `Semantics(namesRoute: true, label: title)`
@@ -9136,7 +9137,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-721
 
-**On the web `AlertDialog`'s `semanticLabel` names a node inside the alert, not the alert: Chromium has `alertdialog ""` with a named generic inside, and VoiceOver on macOS announces that node as a group, never "alert dialog".**
+**On the web `AlertDialog`'s `semanticLabel` names a node inside the alert, not the alert: Chromium has `alertdialog ""` with a named generic inside; VoiceOver on macOS names the alert from its content and then reads that node again as a group.**
 
 - Status: Confirmed for the tree, Flutter 3.47.5: the C09 web tests of
   `good-material` and `bad-focus-on-delete`, as a Mac and as Linux
@@ -9147,23 +9148,27 @@ yet), **Fixed in x.y** (verified on that version).
   the alert dialog role, and AlertDialog's own node inside it names the
   route by the title" and "FL-721: AlertDialog(semanticLabel:) adds a
   second node that names the route, inside the named alert". Observed for
-  VoiceOver, in the first C09 web VoiceOver recording (2026-12-09, not
-  kept: its walks failed), with the alert built as in form 1 below; the
-  web VoiceOver judge expects that opening of `good-material` and
-  `bad-focus-on-delete` and fails if VoiceOver says "alert dialog" there.
-  Observed for the tree in the C09 probe (`docs/evidence/probes/c09/`,
-  `web.txt`, fixtures `a2` to `a5`, `a7`, `a12`, `a13`) and in the app
-  (`web_tree.txt`). Engine source read: `route.dart` in the web SDK (as
-  [FL-700](#fl-700)): a node inside the dialog that both scopes and names
-  a route, as `AlertDialog`'s does, is a route of its own, an element with
-  no role, which takes the label. Found in C09.
+  VoiceOver on macOS in the second C09 web VoiceOver recording
+  (2026-12-09, `docs/evidence/C09/voiceover-web.md`), with the alert built
+  as C09 builds it, form 2 below; the web VoiceOver judge expects exactly
+  that opening of `good-material` and `bad-focus-on-delete` and fails on
+  any other. Chromium's computed name and its sources read with CDP
+  (`docs/evidence/probes/c09/web_name.txt`). Observed for the tree in the
+  C09 probe (`docs/evidence/probes/c09/`, `web.txt`, fixtures `a2` to
+  `a5`, `a7`, `a12`, `a13`) and in the app (`web_tree.txt`). Engine
+  source read: `route.dart` in the web SDK (as [FL-700](#fl-700)): a node
+  inside the dialog that both scopes and names a route, as
+  `AlertDialog`'s does, is a route of its own, an element with no role,
+  which takes the label. Found in C09.
 - Widgets: `AlertDialog` (`semanticLabel`), shown with `showDialog`;
   `AlertDialog.adaptive` as Material. `SimpleDialog` builds the same node
   ([FL-700](#fl-700)).
 - WCAG: 4.1.2 Name, Role, Value: on the web the element with the alert
-  dialog role has no name, and the name is on an element with no role.
+  dialog role has no accessible name, and the name is on an element with
+  no role.
 - What happens:
-  - `AlertDialog(semanticLabel: title)` alone: the route is named by the
+  - Form 2, `AlertDialog(semanticLabel: title)` alone, as C09 builds
+    `good-material` and `bad-focus-on-delete`: the route is named by the
     title on Android (the pane title) and iOS, through a node of
     `AlertDialog`'s own inside the alert's, with no role, that scopes and
     names the route. On the web that node is an element of its own:
@@ -9172,28 +9177,48 @@ yet), **Fixed in x.y** (verified on that version).
     and both buttons, as a Mac and as Linux (`web_tree.txt`, form 2;
     `a13`). A `Semantics` round it that only gives the test identifier
     adds no element: the identifier goes on the alert's.
-  - With the documented `Semantics(namesRoute: true, label: title)` round
-    it as well (C08's mechanism, FL-700's workaround for `Dialog`): the
-    alert is named, `alertdialog "Delete 3 photos?"`, and the inner
-    `generic "Delete 3 photos?"` stays (`web_tree.txt`, form 1; `a2` to
-    `a5`, `a7`, `a12`). VoiceOver on macOS, with keyboard focus put on
-    Cancel, said "Cancel button Delete 3 photos? group" as it opened, and
-    "Delete button Delete 3 photos? group" with focus on Delete: the inner
-    node, read as a group, never "alert dialog"; moving on through the
-    alert it said "end of Delete 3 photos? group", then "end of Delete 3
-    photos? alert dialog". Without `semanticLabel`, the outer name alone
+  - Chromium's computed name for the alert element is empty: it has no
+    `aria-labelledby`, no `aria-label` and no `title`, and the alert
+    dialog role takes no name from its content. Its only child that is
+    not ignored is the generic, named by its `aria-label`
+    (`web_name.txt`).
+  - VoiceOver on macOS, with keyboard focus put on Cancel, said "Delete 3
+    photos? alert dialog Cancel button Delete 3 photos? group" as it
+    opened, and the same with "Delete button" in `bad-focus-on-delete`;
+    moving on through the alert it read the heading, the message and both
+    buttons, then "end of Delete 3 photos? group". So VoiceOver announces
+    the role and fills in a name the tree does not give, then reads the
+    inner node again, as a group named by the same words.
+  - Where VoiceOver's name comes from: its own summary of the alert's
+    content, not Chromium's name. `bad-unnamed`, an `alertdialog ""` with
+    four children, the first holding the title heading, was announced
+    "Delete 3 photos? and 3 more items alert dialog": the first child's
+    text and a count of the rest. In form 2 the alert has one child, the
+    generic, so the count goes and "Delete 3 photos?" is that child's.
+    The generic's label and the heading inside it are the same words, so
+    the recording cannot tell which of the two VoiceOver took.
+  - Form 1, with the documented `Semantics(namesRoute: true, label:
+    title)` round it as well (C08's mechanism, FL-700's workaround for
+    `Dialog`): the alert is named, `alertdialog "Delete 3 photos?"`, and
+    the inner `generic "Delete 3 photos?"` stays (`web_tree.txt`, form 1;
+    `a2` to `a5`, `a7`, `a12`). The first C09 web VoiceOver recording
+    (2026-12-09, not kept: its walks failed) had this form: VoiceOver
+    said "Cancel button Delete 3 photos? group" as it opened, with no
+    alert dialog announced. Without `semanticLabel`, the outer name alone
     leaves Android's pane title "Alert" (C08 `d24`).
-  - What VoiceOver says with `semanticLabel` alone is the next C09 web
-    VoiceOver recording's to show; the judge expects the same opening.
-- Effect: a VoiceOver user on the web hears a group named by the
-  question, not that an alert opened; nothing says it is an alert, or a
-  dialog, until they move out of it. Other screen readers that do not
-  name an element from its children get no name for the alert.
+- Effect: a screen reader that announces the alert by its accessible
+  name alone gets no name for it: the name Chromium exposes to the
+  platform is empty. Not measured with such a reader. For VoiceOver on
+  macOS the gap left is only the redundant group: the user hears that an
+  alert dialog opened, named by its question, and where focus is, and
+  then the question again as a group's name, and "end of" that group on
+  the way out. The web status is still a limitation, because the alert's
+  accessible name is missing.
 - Reproduce: `docs/evidence/probes/c09/web_tree.txt` (forms 1 and 2, and
   every C09 example), from `probe_web_tree.spec.js.txt` with
-  `p09d.config.js.txt` against `flutter build web`; or open C09
-  `good-material` in Chromium, activate Delete photos, and read the
-  accessibility tree.
+  `p09d.config.js.txt` against `flutter build web`, and `web_name.txt`
+  from `probe_web_name.spec.js.txt`; or open C09 `good-material` in
+  Chromium, activate Delete photos, and read the accessibility tree.
 - Workaround, Custom solution: not vetted by a real-world example.
   `Dialog(semanticsRole: SemanticsRole.alertDialog)`, which is what
   `AlertDialog` builds inside, with the title, the message and the two
