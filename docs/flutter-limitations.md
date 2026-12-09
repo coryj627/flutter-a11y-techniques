@@ -249,6 +249,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
 | [FL-702](#fl-702) | On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog | Web | Observed |
 | [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
+| [FL-760](#fl-760) | A node in an overlay is ordered by its place on the screen: an anchor's popover is read before or after its button by where the button is from the screen's centre, and a popover with no focus scope of its own shown over its button comes before it in the Tab order | All (the web's Tab follows the page instead) | Confirmed (screen readers); Observed (Tab) |
 | [FL-790](#fl-790) | No toolbar role: `SemanticsRole` has no `toolbar`, the `AppBar` is no container on the web, and a named `Semantics` container is a group | All (measured on the web) | Confirmed |
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
@@ -2891,6 +2892,17 @@ yet), **Fixed in x.y** (verified on that version).
   it (source read: `AccessibilityAnnouncements.handleMessage` acts only on
   a message with text; probe p07 on the web: DOM focus stayed on the
   button). F06 `good-form` and `good-cupertino` do both.
+- C11 (2026-12-09) saw the same for popovers drawn in the overlay. In the
+  C11 probe on the iOS 27.0 simulator (`docs/evidence/probes/c11/ios.txt`),
+  VoiceOver stayed on the button after a double tap in every fixture that
+  is not a route (`MenuAnchor`, `RawMenuAnchor`, `CupertinoMenuAnchor`,
+  `OverlayPortal`), though keyboard focus was on the popover's button in
+  all but two of them; a `PopupMenuButton` and `showDialog`, which are
+  routes, moved it in. C14's probe found the same for menus. TalkBack
+  followed keyboard focus in (C11 probe p02). The workaround above, sent
+  one frame after the popover opens to its heading, and to the button one
+  frame after it closes, is used by C11 `good-material` and
+  `good-widgets` and asserted by C11's VoiceOver test on iOS.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-200 to FL-299: Wave 2, links and simple components. Entries in this range go below, in id order. -->
@@ -7412,6 +7424,22 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: an overlay is documented as a stack of
   entries with no navigation of its own; it is logged because the usual
   way to draw a custom menu or popover gets none of what a route gets.
+- C11 (2026-12-09) measured Flutter's anchors, which are drawn in the
+  overlay (`docs/evidence/probes/c11/`): `MenuAnchor`, `RawMenuAnchor`,
+  and `CupertinoMenuAnchor` do answer Escape, while keyboard focus is on
+  their button or in the panel (`RawMenuAnchor` maps it to
+  `DismissIntent` round both, read in the source), and close on a tap
+  outside; Back, the global Back action, the browser's Back, and
+  `popRoute` popped the screen under the first two on Android, the web,
+  and in the widget test, and under `CupertinoMenuAnchor` on Android and
+  in the widget test (on the web Enter did not open it, FL-002); no node
+  of the panel had the dismiss action on Android.
+  The workaround above (a `PopScope` and `Semantics(onDismiss:)`) is
+  verified in `good-material` and `good-widgets` at every C11 layer (the
+  widget tests; the tree and keyboard tests on Android, iOS, and the web;
+  TalkBack; VoiceOver on iOS; VoiceOver on the web in Chromium), and
+  its absence by C11 `bad-back-leaves`. C14's probe found the same for
+  menus.
 - Upstream issue: not searched yet (D25).
 
 ## FL-482
@@ -7494,6 +7522,11 @@ yet), **Fixed in x.y** (verified on that version).
   silent to a screen reader. Not checked on a device.
 - Workaround, in the SDK: put the barrier and the panel in an
   `OverlayEntry`, as I08 `good-widgets` does.
+- C11 (2026-12-09): with no barrier, the same placing is what puts an
+  anchor's popover next to its button for screen readers, on Android,
+  iOS, and the web (C11's tree tests on each); where in the order, before
+  or after the button, is FL-760. On the web the overlay's elements come
+  after the other children of the button's parent.
 - Upstream issue: not searched yet (D25).
 
 ## FL-484
@@ -9022,6 +9055,61 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround, in the SDK: show it with `Navigator.push` and a
   `RawDialogRoute` that sets `traversalEdgeBehavior`, or with
   `showDialog`, which does.
+- Upstream issue: not searched yet (D25).
+
+## FL-760
+
+**A node in an overlay is ordered by its place on the screen: an anchor's popover is read before or after its button by where the button is from the screen's centre, and a popover with no focus scope of its own shown over its button comes before it in the Tab order.**
+
+- Status: for screen readers Confirmed, Flutter 3.47.5, in widget tests
+  as Android: the C11 widget tests "an OverlayPortal anchored at the top
+  left of the screen is read after its child" and "… at the bottom right
+  of the screen is read before its child", and in every C11 example's
+  order tests, which put Difficulty above the screen's centre and below
+  and right of it and pin the side each gives. On the Android emulator
+  TalkBack's order was read in the C11 tree test, which pins the side
+  from Difficulty's place by this rule (see below). For Tab, Observed, in
+  a C11 widget test while the examples were built: a `RawMenuAnchor` popover with no `FocusScope` of its own, placed
+  over Difficulty for lack of room under it, came before Difficulty, and
+  Tab from Difficulty went to the app bar's Back. No test in the
+  repository keeps that case, as no example is built that way.
+- WCAG: none claimed. The popover is read together, next to its button,
+  either way; and a popover that takes keyboard focus when it opens, as
+  the C11 good examples do, is where the keyboard is.
+- What happens: an `OverlayPortal`, which every anchor uses
+  (`RawMenuAnchor`, `MenuAnchor`, `CupertinoMenuAnchor`), puts its
+  overlay child in the semantics tree under the portal's own node
+  (FL-483), as a node the size of the whole overlay, beside the node of
+  the portal's child (seen in the semantics dump). The framework orders
+  sibling nodes by their place on the screen, by the direction from one's
+  centre to the other's (read in the source: `_childrenInDefaultOrder`
+  and `sortedWithinKnot` in `semantics/semantics.dart`); with a node the
+  size of the screen, whose centre is the screen's, that puts the overlay
+  after a button above and left of the centre and before one below and
+  right of it (in between, by the angle), wherever the popover itself is
+  drawn. A `sortKey` on the popover does not change it:
+  sort keys compare siblings, and the overlay's full-screen node, the
+  popover's sibling-to-be, is made by the framework (tried in C11's
+  build: an `OrdinalSortKey` on the button and on the popover left the
+  order as it was). The keyboard's default order, `ReadingOrderTraversalPolicy`,
+  is by place on the screen too: a popover with no focus scope of its own
+  joins the screen's order where it is drawn. On the web the browser's
+  Tab follows the order of the page, in which an anchor's overlay comes
+  after the other children of the button's parent (C11's web spec).
+- Effect: a TalkBack or VoiceOver user who swipes on from a button below
+  the screen's centre does not reach the popover, which is behind it; a keyboard user's
+  Tab can go anywhere on the screen from the button. HTML puts a popover
+  next after its invoker in the keyboard order (MDN: Using the Popover
+  API).
+- Workaround, in the SDK, verified in `good-material` and `good-widgets`
+  at every C11 layer (the widget tests; the tree and keyboard tests on
+  Android, iOS, and the web; TalkBack; VoiceOver on iOS; VoiceOver on the
+  web in Chromium): move keyboard focus into the popover when it opens,
+  with `autofocus` on a control in a focus scope of its own (a
+  `FocusScope`, as `RawMenuAnchor`'s documentation shows; `MenuAnchor`'s
+  panel is one), and on iOS send VoiceOver there with a
+  `FocusSemanticEvent` (FL-184). TalkBack follows keyboard focus. The
+  reading order itself is not changed; the user starts in the popover.
 - Upstream issue: not searched yet (D25).
 
 ## FL-790
