@@ -285,6 +285,10 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
   // a named one is wrong, in either order (Codex, round 1).
+  test('a multi-word cursor role lends no role', () => {
+    expect(judgeOpening('good-material', [`Cancel. You are currently on a radio button, inside of web content. ${named()}`]).verdict).toBe('wrong');
+    expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a pop up button']).verdict).toBe('wrong');
+  });
   test('page speech between two notifications is judged', () => {
     const n = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
     const ok = `Cancel button ${named()}`;
