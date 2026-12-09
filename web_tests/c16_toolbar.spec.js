@@ -358,6 +358,20 @@ test.describe('the VoiceOver judge of one move', () => {
     expect(judgeMove('bad-no-keyboard', 1, ['Print, button'], [[mixed]]).verdict).toBe('right');
     expect(judgeMove('bad-no-keyboard', 1, ['Copy, button'], [[mixed]]).verdict).toBe('wrong');
   });
+  // Codex, round 5 of C16: a clean button fixes where the walk is, whatever
+  // the spoiled move before it was.
+  test('after a spoiled move, a clean button fixes the place again', () => {
+    expect(status(judgeWalk('bad-no-keyboard', [[mixed], ['Print, button'], ['Copy, button']]))).toBe('wrong');
+    expect(judgeMove('bad-no-keyboard', 2, ['Copy, button'], [[mixed], ['Print, button']]).verdict).toBe('wrong');
+    expect(status(judgeWalk('bad-no-keyboard', [[mixed], ['Print, button'], ['Share, button']]))).toBe('incomplete-notification');
+    expect(status(judgeWalk('bad-no-keyboard', [[mixed], ['Share, button'], ['Copy, button']]))).toBe('incomplete-notification');
+    // A button read again after a spoiled move.
+    expect(status(judgeWalk('bad-no-keyboard', [[mixed], ['Print, button'], ['Print, button']]))).toBe('wrong');
+    expect(status(judgeWalk('bad-no-keyboard', [['Print, button'], [mixed], ['Share, button']]))).toBe('wrong');
+    expect(status(judgeWalk('bad-no-keyboard', [['Print, button'], [mixed], ['Copy, button']]))).toBe('incomplete-notification');
+    // The positive control, with no notification.
+    expect(status(judgeWalk('bad-no-keyboard', [['Pressed: none'], ['Print, button'], ['Share, button'], ['Copy, button']]))).toBe('right');
+  });
 });
 
 test.describe('the VoiceOver judge of the move back from Copy', () => {
