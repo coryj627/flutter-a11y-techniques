@@ -157,7 +157,10 @@ for (const slug of ALL) {
       expect(t.text).not.toContain('Ridge loop');
       await control(page, slug, 'cancel').click();
       await expect(control(page, slug, 'cancel')).toHaveCount(0);
-      expect((await tree(page)).buttons).toEqual(expect.arrayContaining(['Share trip', 'Edit trip']));
+      // The screen behind comes back as the route's exit ends: wait for it
+      // (a single read right after the close found no buttons on CI).
+      await expect.poll(async () => (await tree(page)).buttons, { message: `${slug}: the screen behind after Cancel` })
+        .toEqual(expect.arrayContaining(['Share trip', 'Edit trip']));
     });
   }
 }
