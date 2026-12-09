@@ -380,6 +380,22 @@ test.describe('the VoiceOver judge on Sort', () => {
     ['good-cupertino', ['Sort, button'], 'right'],
     ['good-popup', ['Sort, collapsed, button'], 'right'],
     ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'right'],
+    // A PopupMenuButton's Sort, then its text read again, as measured:
+    // "Sort" in good-popup; "Show menu" in bad-popup-child, whose name is
+    // its FL-401 defect, expected as it is.
+    ['good-popup', ['Sort collapsed button', 'Sort'], 'right'],
+    ['bad-popup-child', ['Show menu Sort collapsed button', 'Show menu'], 'right'],
+    ['bad-popup-child', ['Show menu Sort collapsed button', 'Show menu', HINT], 'right'],
+    // Looser forms: the text first, twice, alone, another example's, or
+    // after an anchor's Sort, which has none.
+    ['good-popup', ['Sort', 'Sort collapsed button'], 'wrong'],
+    ['good-popup', ['Sort collapsed button', 'Sort', 'Sort'], 'wrong'],
+    ['good-popup', ['Sort'], 'wrong'],
+    ['good-popup', ['Sort collapsed button', 'Show menu'], 'wrong'],
+    ['bad-popup-child', ['Show menu Sort collapsed button', 'Sort'], 'wrong'],
+    ['bad-popup-child', ['Show menu'], 'wrong'],
+    ['bad-popup-child', ['Sort Show menu collapsed button'], 'wrong'],
+    ['good-anchor', ['Sort button', 'Sort'], 'wrong'],
     // Nothing said, or a hint alone.
     ['good-anchor', [], 'wrong'],
     ['good-anchor', [HINT], 'wrong'],
@@ -417,10 +433,27 @@ test.describe('the VoiceOver judge of what is said as the menu opens', () => {
     // The positive controls.
     ['good-anchor', ['Name, button'], 'right'],
     ['good-cupertino', ['Name, button', HINT], 'right'],
-    ['good-popup', ['menu'], 'right'],
-    ['good-popup', ['Popup menu, menu, 3 items'], 'right'],
-    ['good-popup', ['Name, menu item'], 'right'],
-    ['bad-popup-child', ['menu', 'Name, menu item, 1 of 3'], 'right'],
+    // A PopupMenuButton's menu: VoiceOver lands on its barrier, as
+    // measured (FL-780), with or without its role.
+    ['good-popup', ['Dismiss menu'], 'right'],
+    ['bad-popup-child', ['Dismiss menu group'], 'right'],
+    ['good-popup', ['Dismiss menu', HINT], 'right'],
+    // The old guesses, never measured: the menu or Name read as it opens.
+    // If VoiceOver ever lands on Name, the measurement has changed.
+    ['good-popup', ['menu'], 'wrong'],
+    ['good-popup', ['Popup menu, menu, 3 items'], 'wrong'],
+    ['good-popup', ['Name, menu item'], 'wrong'],
+    ['bad-popup-child', ['menu', 'Name, menu item, 1 of 3'], 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Name, menu item'], 'wrong'],
+    ['good-popup', ['Name, menu item', 'Dismiss menu'], 'wrong'],
+    // Looser forms of the barrier.
+    ['good-popup', ['Dismiss menu button'], 'wrong'],
+    ['good-popup', ['Dismiss'], 'wrong'],
+    ['good-popup', ['Dismiss menu group menu'], 'wrong'],
+    ['good-popup', ['Dismiss menu, collapsed'], 'wrong'],
+    // The barrier is a PopupMenuButton's only.
+    ['good-anchor', ['Dismiss menu'], 'wrong'],
+    ['bad-no-autofocus', ['Dismiss menu'], 'wrong'],
     ['bad-no-autofocus', [], 'right'],
     ['bad-no-autofocus', ['Sort, button'], 'right'],
     // Nothing said, or a hint alone, where focus moved.
@@ -456,7 +489,7 @@ test.describe('the VoiceOver judge of what is said as the menu opens', () => {
     ['good-popup', ['menu with 0 items'], 'wrong'],
     ['good-popup', ['menu, 4 items'], 'wrong'],
     ['good-popup', ['menu with 1 item'], 'wrong'],
-    ['good-popup', ['menu with 3 items'], 'right'],
+    ['good-popup', ['menu with 3 items'], 'wrong'],
     ['good-popup', ['Name, menu item, 3 of 3'], 'wrong'],
     ['good-popup', ['Name, menu item, 1 of 4'], 'wrong'],
     // bad-no-autofocus: an item read where focus stays on Sort, or speech
@@ -483,6 +516,20 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
     ['bad-no-autofocus', [['Name, button'], ['Date, button']], 'right'],
     ['good-popup', [['Name, menu item'], ['Date, menu item']], 'right'],
     ['bad-popup-child', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'right'],
+    // The first move into a PopupMenuButton's menu names the menu after
+    // the item, as measured, with the menu's own count if said.
+    ['good-popup', [['Name menu item menu'], ['Date menu item']], 'right'],
+    ['bad-popup-child', [['Name menu item menu'], ['Date menu item']], 'right'],
+    ['good-popup', [['Name, menu item, 1 of 3, menu, 3 items'], ['Date, menu item']], 'right'],
+    // Only there, only "menu", and only the menu's count.
+    ['good-popup', [['Name menu item'], ['Date menu item menu']], 'wrong'],
+    ['good-popup', [['Name menu item menu with 4 items'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item menu menu'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item Popup menu'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item menu Date'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name button menu'], ['Date menu item']], 'wrong'],
+    ['good-anchor', [['Date button menu'], ['Size button']], 'wrong'],
+    ['bad-no-autofocus', [['Name button menu'], ['Date button']], 'wrong'],
     // An item's place that is not its own (Codex, round 2).
     ['good-popup', [['Name, menu item, 3 of 3'], ['Date, menu item, 1 of 1']], 'wrong'],
     ['good-popup', [['Name, menu item, 1 of 3'], ['Date, menu item, 1 of 3']], 'wrong'],
@@ -531,6 +578,19 @@ test.describe('the VoiceOver judge of the return after Escape', () => {
     ['good-popup', ['Sort, collapsed, button'], 'open', SHARE, 'right'],
     ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'open', SHARE, 'right'],
     ['bad-no-autofocus', ['Sort, button', HINT], 'open', SHARE, 'right'],
+    // A PopupMenuButton's, as measured: the barrier on the way out, then
+    // Sort as on it before activation.
+    ['good-popup', ['Dismiss menu', 'Sort collapsed button', 'Sort'], 'open', SHARE, 'right'],
+    ['bad-popup-child', ['Dismiss menu', 'Show menu Sort collapsed button', 'Show menu'], 'open', SHARE, 'right'],
+    ['good-popup', ['Sort collapsed button', 'Sort'], 'open', SHARE, 'right'],
+    // Looser: the barrier alone, after Sort, with no Sort, or in an anchor.
+    ['good-popup', ['Dismiss menu'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Sort collapsed button', 'Dismiss menu'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Sort'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Sort', 'Sort collapsed button'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Sort collapsed button', 'Show menu'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Name menu item', 'Sort collapsed button'], 'open', SHARE, 'wrong'],
+    ['good-anchor', ['Dismiss menu', 'Sort button'], 'open', SHARE, 'wrong'],
     // bad-no-autofocus with DOM focus off the page (FL-778): silence is the
     // expected result, provisional, and only with the capture check heard.
     ['bad-no-autofocus', [], 'outside', SHARE, 'right'],
