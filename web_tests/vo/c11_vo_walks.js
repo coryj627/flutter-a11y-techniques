@@ -28,22 +28,54 @@ const COLLAPSED = /\bcollapsed\b/i;
 const BUTTON = /\bbutton\b/i;
 
 /**
- * Whether `phrase` is one of VoiceOver's own hints, which it reads after a
- * pause on an element: where the cursor is ("You are currently on a
- * button, inside of web content."), and how to act on it ("To click this
- * button, press Control-Option-Space."). A hint is not the element's
- * speech: it is left out of every judgement below, and its "button" never
- * counts as Difficulty's or Close's role (C08's isHint).
+ * VoiceOver's own hints, which it reads after a pause on an element: where
+ * the cursor is ("You are currently on a button, inside of web content.",
+ * "You are currently in a group."), and how to act on it ("To click this
+ * button, press Control-Option-Space."). Each is matched as a whole
+ * sentence, so that only the hint is removed from a phrase and any speech
+ * before or after it in the same phrase is still judged (Codex, round 4).
  */
-export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+const HINT_SENTENCES = [
+  /You are currently (?:on|in)\b[^.]*\.?/g,
+  /\bTo [^.,]+, press Control-Option[^.]*\.?/g,
+];
+
+/**
+ * A macOS notification read aloud while the recording runs: VoiceOver reads
+ * it as a group with "To open the notifications menu, press
+ * Control-Option-N." It is not the page's speech, so the whole phrase is
+ * left out, and only a phrase with that sentence in it.
+ */
+export const isNotification = (phrase) => /\bTo open the notifications menu, press Control-Option-N\b/.test(phrase);
+
+/**
+ * The page's speech in `phrase`: the phrase with VoiceOver's hint sentences
+ * taken out and trimmed, or '' for a hint alone or a notification.
+ */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
+
+/**
+ * Whether `phrase` is nothing but VoiceOver's hints (or a notification):
+ * its "button" never counts as Difficulty's or Close's role.
+ */
+export const isHint = (phrase) => speech(phrase) === '';
 
 /**
  * Whether `phrase` reads Difficulty as a button, in `state`: 'expanded'
  * (the word "expanded" and not "collapsed"), 'collapsed' (the other way
  * round), or null (neither word: bad-no-state's button, which has none).
  */
-export function difficulty(phrase, state) {
-  if (isHint(phrase) || !/\bDifficulty\b/.test(phrase) || !BUTTON.test(phrase)) return false;
+export function difficulty(raw, state) {
+  const phrase = speech(raw);
+  if (phrase === '' || !/\bDifficulty\b/.test(phrase) || !BUTTON.test(phrase)) return false;
   const e = EXPANDED.test(phrase);
   const c = COLLAPSED.test(phrase);
   if (state === 'expanded') return e && !c;
@@ -52,21 +84,20 @@ export function difficulty(phrase, state) {
 }
 
 /** Whether `phrase` is a state word said alone, as a change of state is announced. */
-export const stateAlone = (phrase, state) => phrase.replace(/[\s,.]/g, '').toLowerCase() === state;
+export const stateAlone = (phrase, state) => speech(phrase).replace(/[\s,.]/g, '').toLowerCase() === state;
 
 /**
  * The popover's parts, each as a test of one phrase: the heading read as a
  * level-3 heading, the text (its full stop aside), and Close with its role.
  */
 export const PARTS = {
-  heading: (p) => !isHint(p) && p.includes(HEADING) && /\bheading level 3\b/i.test(p),
-  text: (p) => !isHint(p) && p.includes(TEXT.replace(/\.$/, '')),
-  close: (p) => !isHint(p) && /\bClose\b/.test(p) && BUTTON.test(p),
+  heading: (raw) => { const p = speech(raw); return p.includes(HEADING) && /\bheading level 3\b/i.test(p); },
+  text: (raw) => speech(raw).includes(TEXT.replace(/\.$/, '')),
+  close: (raw) => { const p = speech(raw); return /\bClose\b/.test(p) && BUTTON.test(p); },
 };
 
 /** Whether `phrase` reads anything of the popover: its heading, text, or Close. */
-export const fromPopover = (phrase) =>
-  !isHint(phrase) && (phrase.includes(HEADING) || phrase.includes(TEXT.replace(/\.$/, '')) || /\bClose\b/.test(phrase));
+export const fromPopover = (raw) => partsIn(raw).length > 0;
 
 /**
  * The texts of the example screen around the popover, other than
@@ -99,7 +130,7 @@ export const SCREEN = [
 ];
 
 /** Whether `phrase` reads the screen around the popover (SCREEN). */
-export const readsScreen = (phrase) => !isHint(phrase) && SCREEN.some((re) => re.test(phrase));
+export const readsScreen = (raw) => { const p = speech(raw); return p !== '' && SCREEN.some((re) => re.test(p)); };
 
 const said = (phrases) => phrases.join(' / ');
 const wrong = (reason) => ({ verdict: 'wrong', reason });
@@ -118,8 +149,7 @@ const openState = (slug) => (STATE.includes(slug) ? 'expanded' : null);
  * opposite word is.
  */
 export function stateProblem(phrases, state) {
-  for (const p of phrases) {
-    if (isHint(p)) continue;
+  for (const p of heardOf(phrases)) {
     const e = EXPANDED.test(p);
     const c = COLLAPSED.test(p);
     if (state === null && (e || c)) return `a state was said for a button that has none: "${p}"`;
@@ -137,7 +167,7 @@ export function stateProblem(phrases, state) {
  * has a state.
  */
 export function judgeButton(slug, phrases) {
-  const heard = phrases.filter((p) => !isHint(p));
+  const heard = heardOf(phrases);
   if (heard.length === 0) return wrong('nothing was said on Difficulty');
   const other = heard.find((p) => readsScreen(p) || fromPopover(p));
   if (other) return wrong(`something other than Difficulty was read: "${other}"`);
@@ -166,7 +196,7 @@ export function judgeButton(slug, phrases) {
  *   expanded, or "expanded" alone.
  */
 export function judgeOpening(slug, opened) {
-  const heard = opened.filter((p) => !isHint(p));
+  const heard = heardOf(opened);
   if (heard.length === 0) return wrong('nothing was said as the popover opened');
   const behind = heard.find(readsScreen);
   if (behind) return wrong(`the screen around the popover was read as it opened: "${behind}"`);
@@ -188,8 +218,9 @@ export function judgeOpening(slug, opened) {
 }
 
 /** The parts of the popover `phrase` reads: 'heading', 'text', 'close'. */
-export function partsIn(phrase) {
-  if (isHint(phrase)) return [];
+export function partsIn(raw) {
+  const phrase = speech(raw);
+  if (phrase === '') return [];
   const out = [];
   if (phrase.includes(HEADING)) out.push('heading');
   if (phrase.includes(TEXT.replace(/\.$/, ''))) out.push('text');
@@ -232,7 +263,7 @@ export function judgeWalk(slug, opened, moves) {
   }
   const state = openState(slug);
   for (const [i, move] of moves.entries()) {
-    const heard = move.filter((p) => !isHint(p));
+    const heard = heardOf(move);
     const n = i + 1;
     if (heard.length === 0) return wrong(`move ${n} said nothing`);
     const behind = heard.find(readsScreen);
@@ -264,7 +295,7 @@ export function judgeWalk(slug, opened, moves) {
  *   "collapsed" alone, the change announced, is the return too.
  */
 export function judgeReturn(slug, escaped) {
-  const heard = escaped.filter((p) => !isHint(p));
+  const heard = heardOf(escaped);
   if (heard.length === 0) return wrong('nothing was said after Escape: no return to Difficulty was announced');
   const inside = heard.find(fromPopover);
   if (inside) return wrong(`the popover was read after Escape: "${inside}"`);
