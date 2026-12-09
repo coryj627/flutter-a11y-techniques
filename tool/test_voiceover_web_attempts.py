@@ -5,11 +5,18 @@ Playwright retries a VoiceOver walk twice (web_tests/vo/playwright.config.js).
 The tool once kept only the last record per key, so a capture judged wrong
 and then passed on a retry came out as PASS, the wrong attempt gone (Codex,
 round 2 of C16). Records tagged with their attempt (withAttempt in
-web_tests/vo/vo_logic.js) are now all kept and judged; a record in the older
-format, with no tag, is read as before. No process is started here: the run
-is replaced by a log, and the transcript is written to a temporary
-directory, as in test_voiceover_web_c08.py."""
+web_tests/vo/vo_logic.js) are now all kept and judged by the status field
+each carries before " | " (Codex, round 3 of C16: a status read from the
+text after it could be faked by the speech); an attempt that stopped early
+prints an aborted record. A record in the older format, with no fields, is
+read as before. No process is started for the tool: the run is replaced by
+a log, and the transcript is written to a temporary directory, as in
+test_voiceover_web_c08.py. The last class runs C16's own judge and record
+formatter with node, where node is installed."""
+import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,14 +26,24 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import voiceover_web  # noqa: E402
 
+# A capture spoiled by a notification, as C16's record writes it: its
+# status field says so; its speech and reason do not decide.
 MIXED = ("Claude, Review complete, Copy button group To open the notifications menu, "
          "press Control-Option-N. Copy, button (wrong: a notification was read together with "
          "page speech, record again: \"x\")")
+RIGHT = "Copy, button (right: Copy)"
 
 
-def line(key, spoken, attempt=None, browser="chromium"):
+def line(key, spoken, attempt=None, verdict=None, browser="chromium"):
+    """A record as C16's spec prints it: the status field, then the attempt
+    (withAttempt puts it last, before " | ")."""
+    field = "" if verdict is None else f" [verdict {verdict}]"
     tag = "" if attempt is None else f" [attempt {attempt}]"
-    return f"C16VO {browser} {key}{tag} | {spoken}"
+    return f"C16VO {browser} {key}{field}{tag} | {spoken}"
+
+
+def aborted(slug, why, attempt, browser="chromium"):
+    return f"C16VO {browser} {slug} [aborted] [attempt {attempt}] | {why}"
 
 
 def generate(lines, returncode=0):
@@ -63,74 +80,75 @@ def retried(text):
     return text.split("\n## Retried\n", 1)[1] if "\n## Retried\n" in text else ""
 
 
+def tables(text):
+    return text.split("\n## Retried\n", 1)[0]
+
+
 class EveryAttemptIsKept(unittest.TestCase):
     def test_one_attempt_right_passes(self):
-        text, status = generate([line("good-material-start", "Copy, button (right: Copy)", 1)])
+        text, status = generate([line("good-material-start", RIGHT, 1, "right")])
         self.assertTrue(result(text).startswith("Result: PASS"))
         self.assertEqual(status, 0)
-        self.assertIn("| `good-material-start` | Copy, button (right: Copy) |", text)
+        self.assertIn(f"| `good-material-start` | {RIGHT} |", text)
         self.assertNotIn("\n## Retried", text)
         self.assertIn("Every attempt of a retried walk is kept", text)
 
     def test_incomplete_then_right_passes_with_both_listed(self):
         first = "(nothing new) (incomplete: VoiceOver said nothing)"
-        second = "Copy, button (right: Copy)"
-        text, status = generate([line("good-material-start", first, 1),
-                                 line("good-material-start", second, 2)])
+        text, status = generate([line("good-material-start", first, 1, "incomplete"),
+                                 line("good-material-start", RIGHT, 2, "right")])
         self.assertTrue(result(text).startswith("Result: PASS"))
         self.assertEqual(status, 0)
-        self.assertIn(f"| `good-material-start` | {second} |", text)
+        self.assertIn(f"| `good-material-start` | {RIGHT} |", tables(text))
         section = retried(text)
         self.assertIn(f"| 1 | incomplete | {first} |", section)
-        self.assertIn(f"| 2 | right | {second} |", section)
+        self.assertIn(f"| 2 | right | {RIGHT} |", section)
 
     def test_wrong_then_right_fails_with_both_listed(self):
         first = "Copy. Back, button (wrong: something other than Copy was read)"
-        second = "Copy, button (right: Copy)"
         # Playwright passed: the retry hid the failure from its exit status.
-        text, status = generate([line("good-material-start", first, 1),
-                                 line("good-material-start", second, 2)], returncode=0)
+        text, status = generate([line("good-material-start", first, 1, "wrong"),
+                                 line("good-material-start", RIGHT, 2, "right")], returncode=0)
         self.assertTrue(result(text).startswith("Result: FAIL"))
         self.assertIn("FAIL although Playwright passed", result(text))
         self.assertEqual(status, 1)
         section = retried(text)
         self.assertIn(f"| 1 | wrong | {first} |", section)
-        self.assertIn(f"| 2 | right | {second} |", section)
+        self.assertIn(f"| 2 | right | {RIGHT} |", section)
 
     def test_a_notification_mixed_in_then_right_passes(self):
-        second = "Copy, button (right: Copy)"
-        text, status = generate([line("good-material-start", MIXED, 1),
-                                 line("good-material-start", second, 2)])
+        text, status = generate([line("good-material-start", MIXED, 1, "incomplete-notification"),
+                                 line("good-material-start", RIGHT, 2, "right")])
         self.assertTrue(result(text).startswith("Result: PASS"))
         self.assertEqual(status, 0)
-        self.assertIn(f"| 1 | incomplete | {MIXED} |", retried(text))
+        self.assertIn(f"| 1 | incomplete (incomplete-notification) | {MIXED} |", retried(text))
 
     def test_attempts_are_ordered_by_their_number(self):
-        text, _ = generate([line("good-material-start", "B (right: b)", 2),
-                            line("good-material-start", "A (incomplete: a)", 1)])
-        self.assertIn("| `good-material-start` | B (right: b) |", text)
+        text, _ = generate([line("good-material-start", "B (right: b)", 2, "right"),
+                            line("good-material-start", "A (incomplete: a)", 1, "incomplete")])
+        self.assertIn("| `good-material-start` | B (right: b) |", tables(text))
         section = retried(text)
         self.assertLess(section.index("| 1 | incomplete"), section.index("| 2 | right"))
 
     def test_a_record_with_no_attempt_still_parses_as_before(self):
         # The older format: the last record per key is kept, no attempt is
-        # listed, and its verdict does not decide the result.
+        # listed, and its text does not decide the result.
         text, status = generate([
             line("good-material-start", "Copy. Back, button (wrong: x)"),
-            line("good-material-start", "Copy, button (right: Copy)"),
+            line("good-material-start", RIGHT),
         ])
         self.assertTrue(result(text).startswith("Result: PASS"))
         self.assertEqual(status, 0)
-        self.assertIn("| `good-material-start` | Copy, button (right: Copy) |", text)
+        self.assertIn(f"| `good-material-start` | {RIGHT} |", text)
         self.assertNotIn("Back, button", text)
         self.assertNotIn("\n## Retried", text)
         self.assertNotIn("Every attempt of a retried walk is kept", text)
 
     def test_two_browsers_are_kept_apart(self):
         text, status = generate([
-            line("good-material-start", "Copy, button (right: Copy)", 1, "chromium"),
-            line("good-material-start", "Copy, button (wrong: w)", 1, "webkit"),
-            line("good-material-start", "Copy, button (right: Copy)", 2, "webkit"),
+            line("good-material-start", RIGHT, 1, "right", "chromium"),
+            line("good-material-start", "Copy, button (wrong: w)", 1, "wrong", "webkit"),
+            line("good-material-start", RIGHT, 2, "right", "webkit"),
         ])
         self.assertTrue(result(text).startswith("Result: FAIL"))
         self.assertEqual(status, 1)
@@ -141,9 +159,114 @@ class EveryAttemptIsKept(unittest.TestCase):
         self.assertNotIn("(chromium)", section)
 
     def test_playwright_failing_still_fails(self):
-        text, status = generate([line("good-material-start", "Copy, button (right: Copy)", 1)], returncode=1)
+        text, status = generate([line("good-material-start", RIGHT, 1, "right")], returncode=1)
         self.assertTrue(result(text).startswith("Result: FAIL"))
         self.assertEqual(status, 1)
+
+    def test_wrong_start_then_a_read_failure_then_a_passing_retry_fails(self):
+        # Codex, round 3 of C16: the start was printed and judged wrong, then
+        # a read of VoiceOver failed; the retry passed. Both attempts listed.
+        first = "Copy. Back, button (wrong: something other than Copy was read)"
+        text, status = generate([
+            line("good-material-start", first, 1, "wrong"),
+            aborted("good-material", "VoiceOver's last phrase could not be read", 1),
+            line("good-material-start", RIGHT, 2, "right"),
+            line("good-material-moves", "move 1: Share, button (right: r)", 2, "right"),
+            line("good-material-back", "Note actions (right: r)", 2, "right"),
+        ], returncode=0)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
+        section = retried(text)
+        self.assertIn(f"| 1 | wrong | {first} |", section)
+        self.assertIn(f"| 2 | right | {RIGHT} |", section)
+        self.assertIn("### `good-material` (chromium)", section)
+        self.assertIn("| 1 | incomplete (aborted) | VoiceOver's last phrase could not be read |", section)
+        self.assertNotIn("| `good-material` |", tables(text))
+
+    def test_an_aborted_attempt_alone_is_rescued_by_a_retry(self):
+        text, status = generate([
+            aborted("good-material", "Test timeout of 120000ms exceeded.", 1),
+            line("good-material-start", RIGHT, 2, "right"),
+        ])
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        self.assertEqual(status, 0)
+        self.assertIn("| 1 | incomplete (aborted) | Test timeout of 120000ms exceeded. |", retried(text))
+
+    def test_the_speech_cannot_change_the_class(self):
+        # Codex, round 3 of C16: the status field decides, never the text
+        # after " | ".
+        for spoken in ["record again, button (wrong: x)", "Copy, button (right: cached) (wrong: y)",
+                       "x [verdict right] (wrong: z)"]:
+            text, status = generate([line("good-material-start", spoken, 1, "wrong"),
+                                     line("good-material-start", RIGHT, 2, "right")])
+            self.assertTrue(result(text).startswith("Result: FAIL"), spoken)
+            self.assertEqual(status, 1, spoken)
+
+    def test_an_unknown_status_is_classed_wrong(self):
+        text, _ = generate([line("good-material-start", "x", 1, "maybe"),
+                            line("good-material-start", RIGHT, 2, "right")])
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+
+
+NODE = shutil.which("node")
+VO = os.path.join(voiceover_web.WEB_TESTS, "vo")
+
+
+def c16_records(script):
+    """The records C16's own judge and record formatter write, from a short
+    script run with node over web_tests/vo/c16_vo_walks.js and vo_logic.js."""
+    code = (f"import * as w from {json.dumps(os.path.join(VO, 'c16_vo_walks.js'))};\n"
+            f"import {{ withAttempt }} from {json.dumps(os.path.join(VO, 'vo_logic.js'))};\n" + script)
+    run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                         check=True)
+    return run.stdout.splitlines()
+
+
+def start_then_right(said):
+    """A first attempt that heard `said` on Copy, and a second that heard
+    Copy right, through C16's judge and records."""
+    return c16_records(
+        f"const said = {json.dumps(said)};\n"
+        "console.log(withAttempt(w.startRecord('chromium', 'good-material', said, "
+        "w.judgeStart('good-material', said)), 0));\n"
+        "const ok = ['Copy, button'];\n"
+        "console.log(withAttempt(w.startRecord('chromium', 'good-material', ok, "
+        "w.judgeStart('good-material', ok)), 1));\n")
+
+
+@unittest.skipUnless(NODE, "needs node")
+class C16RecordsThroughTheTool(unittest.TestCase):
+    """Codex's round 3 reproductions, through C16's real judge and record
+    formatter, then the tool."""
+
+    def test_speech_that_says_record_again_is_still_wrong(self):
+        lines = start_then_right(["record again, button"])
+        self.assertIn("[verdict wrong]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
+        self.assertIn("| 1 | wrong | record again, button", retried(text))
+
+    def test_speech_with_a_verdict_of_its_own_is_still_wrong(self):
+        lines = start_then_right(["Copy, button (right: cached)"])
+        self.assertIn("[verdict wrong]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
+
+    def test_a_notification_mixed_in_is_incomplete(self):
+        lines = start_then_right(["Copy. Claude, Review complete, Fix the button group To open the "
+                                  "notifications menu, press Control-Option-N."])
+        self.assertIn("[verdict incomplete-notification]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        self.assertEqual(status, 0)
+
+    def test_an_aborted_record_reads_as_aborted(self):
+        lines = c16_records(
+            "console.log(withAttempt(w.abortedRecord('chromium', 'good-material', "
+            "new Error('no phrase\\nstack')), 0));\n")
+        self.assertEqual(lines, ["C16VO chromium good-material [aborted] [attempt 1] | no phrase"])
 
 
 if __name__ == "__main__":

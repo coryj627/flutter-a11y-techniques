@@ -14,7 +14,8 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
 import {
-  KEYBOARD, buttonsIn, judgeBack, judgeStart, judgeWalk, newPhrases, records,
+  KEYBOARD, abortedRecord, backRecord, buttonsIn, judgeBack, judgeStart, judgeWalk, movesRecord, newPhrases,
+  startRecord,
 } from './c16_vo_walks.js';
 
 const all = ['good-material', 'good-widgets', 'bad-unnamed', 'bad-no-keyboard'];
@@ -40,9 +41,23 @@ async function heardAfter(page, action, ms = 3000) {
   return newPhrases(before, observations);
 }
 
+// The walk under way, so that afterEach can tell an attempt that stopped
+// before its last row (a read that failed, a timeout) from one that ended,
+// and print an aborted record for it: tool/voiceover_web.py lists that
+// attempt as incomplete (Codex, round 3 of C16).
+let current = null;
+test.afterEach(async ({}, testInfo) => {
+  if (current && !current.done) {
+    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
+    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
+  }
+  current = null;
+});
+
 for (const slug of all) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
+    current = { browserName, slug, attempt: test.info().retry, done: false };
     await page.goto(`/#/t/C16/${slug}`, { waitUntil: 'load' });
     await expect(control(page, slug, 'pressed')).toBeVisible();
     await activateBrowser(browserName);
@@ -51,14 +66,21 @@ for (const slug of all) {
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
     await waitUntilQuiet(page, 2000, 10000);
     const keyboard = KEYBOARD.includes(slug);
+    // Each row is judged and printed, with its attempt, as soon as its
+    // capture is complete, before the next step, which may fail; an attempt
+    // that stops before its last row prints an aborted record, in afterEach
+    // (Codex, round 3 of C16).
+    // tool/voiceover_web.py keeps every attempt and fails the run on any
+    // complete capture judged wrong.
+    const print = (line) => console.log(withAttempt(line, current.attempt));
     // VoiceOver's cursor follows DOM focus.
     const start = await heardAfter(page, () => control(page, slug, keyboard ? 'copy' : 'save').focus(), 3000);
+    const onStart = judgeStart(slug, start);
+    print(startRecord(browserName, slug, start, onStart));
     await waitUntilQuiet(page, 2000, 10000);
     const moves = [];
     if (keyboard) {
       for (let i = 0; i < 3; i++) moves.push(await heardAfter(page, () => voiceOver.next(), 1500));
-      await heardAfter(page, () => control(page, slug, 'copy').focus(), 2000);
-      await waitUntilQuiet(page, 2000, 10000);
     } else {
       for (let i = 0; i < 8; i++) {
         const move = await heardAfter(page, () => voiceOver.previous(), 1500);
@@ -66,16 +88,16 @@ for (const slug of all) {
         if (move.some((p) => buttonsIn(p).includes('Copy'))) break;
       }
     }
-    const back = await heardAfter(page, () => voiceOver.previous(), 1500);
-    const onStart = judgeStart(slug, start);
     const walk = judgeWalk(slug, moves);
-    const onBack = judgeBack(slug, back);
-    // Each record carries its attempt, so that tool/voiceover_web.py keeps
-    // every retried attempt and fails the run on any complete capture
-    // judged wrong.
-    for (const line of records(browserName, slug, { start, onStart, moves, walk, back, onBack })) {
-      console.log(withAttempt(line, test.info().retry));
+    print(movesRecord(browserName, slug, moves, walk));
+    if (keyboard) {
+      await heardAfter(page, () => control(page, slug, 'copy').focus(), 2000);
+      await waitUntilQuiet(page, 2000, 10000);
     }
+    const back = await heardAfter(page, () => voiceOver.previous(), 1500);
+    const onBack = judgeBack(slug, back);
+    print(backRecord(browserName, slug, back, onBack));
+    current.done = true;
     expect(onStart.verdict, `${slug}: where the walk starts: ${onStart.reason}`).toBe('right');
     expect(walk.verdict, `${slug}: the moves: ${walk.reason}`).toBe('right');
     expect(onBack.verdict, `${slug}: back from Copy: ${onBack.reason}`).toBe('right');
