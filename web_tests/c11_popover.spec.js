@@ -537,6 +537,11 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     ['opening: a hint\'s button is not Close\'s role', () => judgeOpening('good-material', [`Close. ${CLICK}`]), 'wrong'],
     ['button: expanded before a hint', () => judgeButton('good-material', [`Difficulty expanded button. ${CLICK}`]), 'wrong'],
     ['button: a notification is left out', () => judgeButton('bad-no-state', ['Difficulty button', NOTE]), 'right'],
+    // A multi-word cursor role lends no role either (Codex, the C11 check).
+    ['opening: Close with a radio button cursor hint', () => judgeOpening('good-material', ['Close. You are currently on a radio button, inside of web content.']), 'wrong'],
+    ['button: Difficulty with a pop up button cursor hint', () => judgeButton('good-material', ['Difficulty collapsed. You are currently on a pop up button']), 'wrong'],
+    ['return: Difficulty with a menu button cursor hint', () => judgeReturn('good-material', ['Difficulty collapsed. You are currently on a menu button, inside of web content']), 'wrong'],
+    ['button: a state after a radio button cursor hint', () => judgeButton('good-material', ['Difficulty collapsed button', 'You are currently on a radio button expanded']), 'wrong'],
     ['walk: the screen between two notifications', () => judgeWalk('good-material', ['Close button'], [[T], [H, `${NOTE} Directions button. ${NOTE}`]]), 'wrong'],
     ['button: a state between two notifications', () => judgeButton('good-material', ['Difficulty collapsed button', `${NOTE} expanded. ${NOTE}`]), 'wrong'],
     // An unterminated cursor hint lends no role (Codex, the C11 check).
