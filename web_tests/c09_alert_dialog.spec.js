@@ -12,7 +12,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  ALERT, ALL, FIRST, MESSAGE, NAMED, PARTS, SCREEN, TITLE, announcesDialog, dialogForm, fromDialog, isHint,
+  ALERT, ALL, FIRST, GROUPED, MESSAGE, NAMED, PARTS, SCREEN, TITLE, announcesDialog, dialogForm, fromDialog, isHint,
   judgeOpening, judgeWalk, namesDialog, newPhrases, partsOnly, readsBehind, readsButton, records, withoutHeading,
 } from './vo/c09_vo_walks.js';
 
@@ -24,12 +24,14 @@ const { open, expectCount } = technique('C09', { countLabel: 'Deleted' });
 const PLATFORMS = { mac: 'MacIntel', linux: 'Linux x86_64' };
 
 // slug -> platform -> the alert element Chromium's tree has: role, name,
-// description. good-material's description is empty: the message is not
-// the alert's description while the alert names itself (FL-720), which a
-// fix in Flutter would change.
+// description. good-material's and bad-focus-on-delete's have no name:
+// AlertDialog's semanticLabel names a node inside them (FL-721), and with
+// it the message is no description either (FL-720); a fix in Flutter would
+// change both. bad-dialog-role's description is empty while it names
+// itself (FL-720).
 const ALERT_ELEMENT = {
-  'good-material': { role: 'alertdialog', name: TITLE, description: '' },
-  'bad-focus-on-delete': { role: 'alertdialog', name: TITLE, description: '' },
+  'good-material': { role: 'alertdialog', name: '', description: '' },
+  'bad-focus-on-delete': { role: 'alertdialog', name: '', description: '' },
   'bad-dialog-role': { role: 'dialog', name: TITLE, description: '' },
   'bad-cupertino': { role: 'alertdialog', name: 'Alert', description: '' },
 };
@@ -41,15 +43,15 @@ const UNNAMED = {
 };
 
 // slug -> platform -> the names of the named elements with no role
-// (Chromium's generic) while the alert is open. AlertDialog's own node that
-// names the route is one: "Alert" as Linux in bad-unnamed, and the title
-// when AlertDialog is given `semanticLabel`, which VoiceOver announced as a
-// group in place of the alert dialog (FL-700). The examples named by their
-// title use Dialog(semanticsRole:) and have none. Not checked in
-// bad-cupertino.
+// (Chromium's generic) while the alert is open: AlertDialog's own node that
+// names the route, and only it (the test identifier's Semantics adds none).
+// The title in good-material and bad-focus-on-delete, AlertDialog's
+// semanticLabel, which VoiceOver announced as a group in place of the
+// alert dialog (FL-721); "Alert" as Linux in bad-unnamed (FL-700); none in
+// bad-dialog-role, a Dialog. Not checked in bad-cupertino.
 const NAMED_GROUPS = {
-  'good-material': { mac: [], linux: [] },
-  'bad-focus-on-delete': { mac: [], linux: [] },
+  'good-material': { mac: [TITLE], linux: [TITLE] },
+  'bad-focus-on-delete': { mac: [TITLE], linux: [TITLE] },
   'bad-dialog-role': { mac: [], linux: [] },
   'bad-unnamed': { mac: [], linux: ['Alert'] },
 };
@@ -297,78 +299,83 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
   const H = `heading level 2 ${TITLE}`;
   const named = (role = 'alert dialog') => `${TITLE} ${role} with 4 items`;
   const unnamed = `${TITLE} and 3 more items alert dialog`;
+  const unnamedDialog = `${TITLE} and 3 more items dialog`;
+  // good-material's opening as the first web VoiceOver recording measured
+  // it (FL-721): AlertDialog's own node read as a group, never an alert
+  // dialog.
+  const grouped = (button = 'Cancel') => `${button} button ${TITLE} group`;
 
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
   // a named one is wrong, in either order (Codex, round 1).
   test('a notification bundled with page speech is refused', () => {
-    expect(judgeOpening('good-material', [`Cancel. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N. ${named()}`]).verdict).toBe('wrong');
-    expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. Claude, Review, the button group To open the notifications menu, press Control-Option-N.']).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Cancel. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N. ${named('dialog')}`]).verdict).toBe('wrong');
+    expect(judgeWalk([`Cancel button ${named('dialog')}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. Claude, Review, the button group To open the notifications menu, press Control-Option-N.']).verdict).toBe('wrong');
   });
   test('a notification payload supplies no missing evidence (Codex, round 7)', () => {
-    const ok = `Cancel button ${named()}`;
+    const ok = `Cancel button ${named('dialog')}`;
     expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, 'Cancel button', `Claude, C09 review, Delete button group To open the notifications menu, press Control-Option-N. ${MESSAGE}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [`Claude, C09 review, Cancel button group To open the notifications menu, press Control-Option-N. ${named()}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Claude, C09 review, Cancel button group To open the notifications menu, press Control-Option-N. ${named('dialog')}`]).verdict).toBe('wrong');
   });
   test('a notification read without its hint is refused (Codex, round 8)', () => {
-    const ok = `Cancel button ${named()}`;
+    const ok = `Cancel button ${named('dialog')}`;
     expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Claude, C09 review, Delete button group']).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', ['Claude, C09 review, Cancel button group', named()]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', ['Claude, C09 review, Cancel button group', named('dialog')]).verdict).toBe('wrong');
   });
   test('page speech between an unhinted and a whole notification is refused (Codex, round 9)', () => {
-    const ok = `Cancel button ${named()}`;
+    const ok = `Cancel button ${named('dialog')}`;
     const mix = (x) => `Claude, Review complete, done group. ${x}. Claude, Project, a question group To open the notifications menu, press Control-Option-N.`;
-    expect(judgeOpening('good-material', [ok, mix('Delete photos button')]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, mix('Delete button')]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, mix(named('dialog'))]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, mix('Delete photos button')]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, mix('Delete button')]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, mix(named())]).verdict).toBe('wrong');
     expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete button', mix('Delete photos button')]).verdict).toBe('wrong');
   });
   test('a multi-word cursor role lends no role', () => {
-    expect(judgeOpening('good-material', [`Cancel. You are currently on a radio button, inside of web content. ${named()}`]).verdict).toBe('wrong');
-    expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a pop up button']).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Cancel. You are currently on a radio button, inside of web content. ${named('dialog')}`]).verdict).toBe('wrong');
+    expect(judgeWalk([`Cancel button ${named('dialog')}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a pop up button']).verdict).toBe('wrong');
   });
   test('page speech between two notifications is judged', () => {
     const n = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
-    const ok = `Cancel button ${named()}`;
-    expect(judgeOpening('good-material', [ok, `${n} Delete photos button. ${n}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${n} Delete button. ${n}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${n} ${named('dialog')}. ${n}`]).verdict).toBe('wrong');
+    const ok = `Cancel button ${named('dialog')}`;
+    expect(judgeOpening('bad-dialog-role', [ok, `${n} Delete photos button. ${n}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${n} Delete button. ${n}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${n} ${named()}. ${n}`]).verdict).toBe('wrong');
     expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete button', `${n} Delete photos button. ${n}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, n]).verdict).toBe('right');
+    expect(judgeOpening('bad-dialog-role', [ok, n]).verdict).toBe('right');
   });
   test('an unterminated cursor hint lends no role', () => {
-    expect(judgeOpening('good-material', [`Cancel. You are currently on a button ${named()}`]).verdict).toBe('wrong');
-    expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a button']).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Cancel. You are currently on a button ${named('dialog')}`]).verdict).toBe('wrong');
+    expect(judgeWalk([`Cancel button ${named('dialog')}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a button']).verdict).toBe('wrong');
   });
   test('page speech before a notification, or after a hint with no full stop, is judged', () => {
     const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
-    const ok = `Cancel button ${named()}`;
-    expect(judgeOpening('good-material', [ok, `Delete photos button. ${note}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `Delete button. ${note}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${named('dialog')}. ${note}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${note.replace(/\.$/, '')} Delete photos button`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${note.replace(/\.$/, '')} Delete button`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, 'To click this button, press Control-Option-Space Delete button']).verdict).toBe('wrong');
+    const ok = `Cancel button ${named('dialog')}`;
+    expect(judgeOpening('bad-dialog-role', [ok, `Delete photos button. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `Delete button. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${named()}. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${note.replace(/\.$/, '')} Delete photos button`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${note.replace(/\.$/, '')} Delete button`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, 'To click this button, press Control-Option-Space Delete button']).verdict).toBe('wrong');
     expect(judgeWalk([ok], [`${'heading level 2 '}${TITLE}`, MESSAGE, 'Cancel button', 'Delete button', `Delete photos button. ${note}`]).verdict).toBe('wrong');
   });
   test('a notification is left out only when it ends the phrase', () => {
     const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
-    const ok = `Cancel button ${named()}`;
-    expect(judgeOpening('good-material', [ok, note]).verdict).toBe('right');
-    expect(judgeOpening('good-material', [ok, `${note} Delete button`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${note} ${named('dialog')}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [ok, `${note} Delete photos button`]).verdict).toBe('wrong');
+    const ok = `Cancel button ${named('dialog')}`;
+    expect(judgeOpening('bad-dialog-role', [ok, note]).verdict).toBe('right');
+    expect(judgeOpening('bad-dialog-role', [ok, `${note} Delete button`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${note} ${named()}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [ok, `${note} Delete photos button`]).verdict).toBe('wrong');
   });
   test('a wrong focus before a hint is wrong', () => {
-    expect(judgeOpening('good-material', [`Cancel button ${named()}`, 'Delete button. To click this button, press Control-Option-Space.']).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [`Cancel button. To click this button, press Control-Option-Space.`, named()]).verdict).toBe('right');
+    expect(judgeOpening('bad-dialog-role', [`Cancel button ${named('dialog')}`, 'Delete button. To click this button, press Control-Option-Space.']).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Cancel button. To click this button, press Control-Option-Space.`, named('dialog')]).verdict).toBe('right');
   });
   test('announcements bundled in one phrase are refused, in either order', () => {
-    const ok = `Cancel button ${named()}`;
-    expect(judgeOpening('good-material', [`${ok}. ${unnamed}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [`Cancel button ${unnamed}. ${named()}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [`${ok}. ${named('dialog')}`]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [`${ok} Ridge alert dialog`]).verdict).toBe('wrong');
+    const ok = `Cancel button ${named('dialog')}`;
+    expect(judgeOpening('bad-dialog-role', [`${ok}. ${unnamedDialog}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Cancel button ${unnamedDialog}. ${named('dialog')}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`${ok}. ${named()}`]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`${ok} Ridge dialog`]).verdict).toBe('wrong');
     expect(dialogForm('Alert alert dialog with 4 items').extra).toBeUndefined();
     // A leading bare "alert" with a later announcement (Codex, round 3).
     expect(judgeOpening('bad-cupertino', [`alert with 4 items. ${TITLE} alert dialog with 4 items`]).verdict).toBe('wrong');
@@ -378,14 +385,29 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     expect(dialogForm(named()).extra).toBeUndefined();
   });
   test('an unnamed announcement beside a named one is wrong, in either order', () => {
-    const ok = `Cancel button ${named()}`;
-    expect(judgeOpening('good-material', [ok]).verdict).toBe('right');
-    expect(judgeOpening('good-material', [ok, unnamed]).verdict).toBe('wrong');
-    expect(judgeOpening('good-material', [unnamed, ok]).verdict).toBe('wrong');
-    expect(judgeOpening('bad-focus-on-delete', [`Delete button ${named()}`, 'alert dialog with 4 items']).verdict).toBe('wrong');
+    const ok = `Cancel button ${named('dialog')}`;
+    expect(judgeOpening('bad-dialog-role', [ok]).verdict).toBe('right');
+    expect(judgeOpening('bad-dialog-role', [ok, unnamedDialog]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [unnamedDialog, ok]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-dialog-role', [`Cancel button ${named('dialog')}`, 'dialog with 4 items']).verdict).toBe('wrong');
+  });
+  // The hint and notification rules hold for the measured group too.
+  test('the measured group (FL-721) is judged with the same hint and notification rules', () => {
+    const ok = grouped();
+    const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
+    expect(judgeOpening('good-material', [ok, note]).verdict).toBe('right');
+    expect(judgeOpening('good-material', [`${note} ${ok}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`${ok}. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', ['Claude, C09 review, Cancel button group', ok]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`Cancel. You are currently on a radio button, inside of web content. ${TITLE} group`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`${ok}. You are currently on a button, inside of web content.`]).verdict).toBe('right');
+    expect(judgeOpening('good-material', [`${ok}. You are currently on a button ${named()}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok]).reason).toMatch(/FL-721/);
+    expect(judgeOpening('good-material', [`Cancel button ${named()}`]).reason).toMatch(/FL-721/);
   });
   test('the lists agree with the tree spec', () => {
     expect(NAMED).toEqual(ALL.filter((s) => ALERT_ELEMENT[s]?.name === TITLE));
+    expect(GROUPED).toEqual(ALL.filter((s) => NAMED_GROUPS[s]?.mac.includes(TITLE)));
     expect(ALERT).toEqual(ALL.filter((s) => s === 'bad-unnamed' || ALERT_ELEMENT[s].role === 'alertdialog'));
     expect(Object.keys(FIRST)).toEqual(ALL);
   });
@@ -437,22 +459,29 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   const cases = [
     // [slug, phrases, verdict]
-    ['good-material', [`Cancel button ${named()}`], 'right'],
-    ['good-material', [named(), 'Cancel, button'], 'right'],
-    ['good-material', ['Cancel, button', named('web alert dialog'), H], 'right'],
-    ['good-material', [named()], 'wrong'], // focus not read on Cancel
-    ['good-material', ['Cancel button'], 'wrong'], // no name, no role
+    // good-material and bad-focus-on-delete: the measured group, alone
+    // but for hints and notifications, and never a dialog (FL-721).
+    ['good-material', [grouped(), 'You are currently on a button. To click this button, press Control-Option-Space.'], 'right'],
+    ['good-material', [grouped()], 'right'],
+    ['good-material', ['Cancel, button, Delete 3 photos?, group'], 'right'],
+    ['good-material', [grouped(), 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.'], 'right'],
+    ['good-material', [`Cancel button ${named()}`], 'wrong'], // FL-721 fixed: named alert dialog
+    ['good-material', [`Cancel button ${unnamed}`], 'wrong'], // an alert dialog, unnamed
+    ['good-material', [grouped(), 'alert dialog with 4 items'], 'wrong'], // an alert dialog besides
+    ['good-material', [`${grouped()} alert dialog`], 'wrong'],
     ['good-material', [`Cancel button ${named('dialog')}`], 'wrong'], // a plain dialog
-    ['good-material', [`Cancel button ${unnamed}`], 'wrong'], // no name
-    ['good-material', [`Cancel button Alert alert dialog with 4 items`], 'wrong'], // another name
-    ['good-material', [`Delete button ${named()}`], 'wrong'], // focus on Delete
-    ['good-material', [`Cancel button ${named()}`, 'Delete button'], 'wrong'],
-    ['good-material', [`Cancel button ${named()}`, 'Delete photos button'], 'wrong'], // behind
-    ['good-material', [`Cancel button ${named()}`, 'Back button'], 'wrong'],
+    ['good-material', [grouped('Delete')], 'wrong'], // focus on Delete
+    ['good-material', [grouped(), 'Delete button'], 'wrong'],
+    ['good-material', [grouped(), 'Delete photos button'], 'wrong'], // behind
+    ['good-material', [grouped(), H], 'wrong'], // another form
+    ['good-material', ['Cancel button'], 'wrong'], // no group
+    ['good-material', [`Cancel button Alert group`], 'wrong'], // another name
+    ['good-material', [`${TITLE} group`, 'Cancel button'], 'wrong'], // split, another form
     ['good-material', [], 'wrong'],
     ['good-material', ['You are currently on a button, inside of a dialog.'], 'wrong'], // a hint alone
-    ['bad-focus-on-delete', [`Delete button ${named()}`], 'right'],
-    ['bad-focus-on-delete', [`Cancel button ${named()}`], 'wrong'], // Flutter fixed it
+    ['bad-focus-on-delete', [grouped('Delete')], 'right'],
+    ['bad-focus-on-delete', [grouped()], 'wrong'], // focus on Cancel: Flutter fixed it
+    ['bad-focus-on-delete', [`Delete button ${named()}`], 'wrong'], // FL-721 fixed
     ['bad-unnamed', [`Cancel button ${unnamed}`], 'right'],
     ['bad-unnamed', ['Cancel button', 'alert dialog with 4 items'], 'right'],
     ['bad-unnamed', [`Cancel button ${named()}`], 'wrong'], // Flutter names it
@@ -474,10 +503,6 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     ['bad-cupertino', ['group'], 'wrong'], // not the measured phrase
     ['bad-cupertino', ['Alert alert dialog with 4 items', 'Cancel button'], 'wrong'], // a Cupertino action took focus
     ['good-material', ['empty group'], 'wrong'], // only bad-cupertino's defect
-    // The first recording, with AlertDialog(semanticLabel:) inside the named
-    // alert: its own naming node, a named group, announced in place of the
-    // alert dialog (FL-700).
-    ['good-material', [`Cancel button ${TITLE} group`, 'You are currently on a button. To click this button, press Control-Option-Space.'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {

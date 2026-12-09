@@ -34,32 +34,38 @@ control that opened it.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies | Applies | Limitation ([FL-720](../flutter-limitations.md#fl-720), [FL-484](../flutter-limitations.md#fl-484)) |
+| Applies | Applies | Limitation ([FL-721](../flutter-limitations.md#fl-721), [FL-720](../flutter-limitations.md#fl-720), [FL-484](../flutter-limitations.md#fl-484)) |
 
-The good example is Material's `Dialog`, shown with `showDialog`, with
-three documented properties set: `semanticsRole:
-SemanticsRole.alertDialog`, the alert dialog role, as `AlertDialog` gives
-it; `Semantics(namesRoute: true, label:)` round it, which names the
-alert's route on Android and iOS and the alert on the web
-([FL-700](../flutter-limitations.md#fl-700), C08's mechanism); and
-`autofocus: true` on Cancel, which puts keyboard focus on Cancel when it
-opens. Its title is made a level-2 heading with `Semantics(headingLevel:)`.
-Not `AlertDialog` itself: named by its title on every platform, it has a
-second, named node of its own inside the alert, which VoiceOver on macOS
-announced as a group in place of the alert dialog (FL-700, section 7).
-None of this is built (section 5, custom solutions).
+The good example is Material's `AlertDialog`, shown with `showDialog`,
+with two documented properties set: its own `semanticLabel`, the title,
+which names the alert's route (Android's pane title, and what VoiceOver on
+iOS reads as it opens); and `autofocus: true` on Cancel, which puts
+keyboard focus on Cancel when it opens. Its title is made a level-2
+heading with `Semantics(headingLevel:)`, and its test identifier is in a
+`Semantics` that adds no node. None of this is built (section 5, custom
+solutions). The owner decided this on 2026-12-09 ("1 a"): the framework
+widget's own parameters, and no `Semantics(namesRoute:, label:)` round it.
 
-On the web C09 is a limitation for two reasons:
+On the web C09 is a limitation for three reasons:
+
+- [FL-721](../flutter-limitations.md#fl-721): `AlertDialog`'s `semanticLabel` names a node inside the alert,
+  not the alert. Chromium has `alertdialog ""` with `generic "Delete 3
+  photos?"` inside it, and VoiceOver on macOS announced that node as a
+  group named by the title, not as an alert dialog (R1, R2; section 7).
+  The workaround there, `Dialog(semanticsRole: SemanticsRole.alertDialog)`
+  named round, is a custom solution not vetted by a real-world example,
+  and not built.
 
 - [FL-720](../flutter-limitations.md#fl-720): an alert dialog cannot have
   both a name and a description there. The engine makes a node inside the
   alert the alert's description only when the alert does not name itself
-  (section 7), so `good-material`, named by its title, has no description,
-  and its message, which an alert dialog's description should be (R3), is
-  read only when the user moves to it. No workaround in the SDK. The
-  owner decided (2026-12-09): the title stays the alert's name, and the
-  message is not announced as its description but can be reached in the
-  alert, a text of its own between the title and Cancel (section 7).
+  (section 7), so an alert named by its title has no description, and
+  `good-material`'s, named inside, has none either; its message, which an
+  alert dialog's description should be (R3), is read only when the user
+  moves to it. No workaround in the SDK. The owner decided (2026-12-09)
+  that the message is not announced as its description but can be
+  reached in the alert, a text of its own between the title and Cancel
+  (section 7).
 - [FL-484](../flutter-limitations.md#fl-484), as for C08: R7 needs Escape
   to answer the alert, and while a tooltip still counts as open Flutter
   takes Escape for the tooltip. Measured for C09 in a probe
@@ -107,7 +113,7 @@ C02 and C03 log such defects, "Fails: none as written").
 
 Flutter references for the mechanisms used:
 
-- [`showDialog`](https://api.flutter.dev/flutter/material/showDialog.html) (`barrierDismissible`), [`Dialog`](https://api.flutter.dev/flutter/material/Dialog-class.html) (`semanticsRole`: `SemanticsRole.alertDialog` for `good-material` and `bad-focus-on-delete`, its default for `bad-dialog-role`), [`AlertDialog`](https://api.flutter.dev/flutter/material/AlertDialog-class.html) (`semanticLabel`; role `SemanticsRole.alertDialog`; for `bad-unnamed`)
+- [`showDialog`](https://api.flutter.dev/flutter/material/showDialog.html) (`barrierDismissible`), [`AlertDialog`](https://api.flutter.dev/flutter/material/AlertDialog-class.html) (`semanticLabel`; role `SemanticsRole.alertDialog`), [`Dialog`](https://api.flutter.dev/flutter/material/Dialog-class.html) (`semanticsRole`, for `bad-dialog-role`)
 - [`SemanticsProperties.namesRoute`](https://api.flutter.dev/flutter/semantics/SemanticsProperties/namesRoute.html), `Semantics.headingLevel`
 - `TextButton.autofocus`
 - [`showCupertinoDialog`](https://api.flutter.dev/flutter/cupertino/showCupertinoDialog.html) and [`CupertinoAlertDialog`](https://api.flutter.dev/flutter/cupertino/CupertinoAlertDialog-class.html), for `bad-cupertino`
@@ -128,7 +134,7 @@ alert.
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | A Material alert named by its title, with focus on Cancel | `showDialog` with a `Dialog`, as C08's `showDialog` route (screen behind out of the tree, Tab kept in, Escape and Back, focus back to Delete photos); `semanticsRole: SemanticsRole.alertDialog` gives its node the alert dialog role, as `AlertDialog` does; `Semantics(namesRoute: true, label:)` round it, in the same `Semantics` as its identifier, names its route on Android and iOS and the alert on the web, and is the only node that names the route (FL-700); its parts laid out as `AlertDialog` lays them out; the title is `Semantics(headingLevel: 2)`; `TextButton(autofocus: true)` on Cancel; the barrier left dismissible, so that Escape answers it as Cancel | R1, R2, R4 to R8 |
+| `good-material` | Material | A Material alert named by its title, with focus on Cancel | `showDialog` with an `AlertDialog`, as C08's `showDialog` route (screen behind out of the tree, Tab kept in, Escape and Back, focus back to Delete photos); `AlertDialog` gives its node the alert dialog role; `semanticLabel` set to the title names its route on Android and iOS, and on the web a node inside the alert, not the alert (FL-721); its identifier in a `Semantics` that adds no node; the title is `Semantics(headingLevel: 2)`; `TextButton(autofocus: true)` on Cancel; the barrier left dismissible, so that Escape answers it as Cancel | R1, R2, R4 to R8 |
 
 R3, the message as the alert's description, is not met on the web
 ([FL-720](../flutter-limitations.md#fl-720)); Android and iOS have no
@@ -164,9 +170,9 @@ Not built:
 
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
-| `bad-unnamed` | The same alert as `AlertDialog` with its defaults, no name round it: name its route "Alert" on Android and nothing on iOS, and on the web the alert has no name (FL-700); with `navigator.platform` as a Mac the title is its description. The positive control in every layer: the title is there, as the heading it is in every example | R2 | 4.1.2 |
+| `bad-unnamed` | `good-material` without the name: `AlertDialog`'s defaults name its route "Alert" on Android and nothing on iOS, and on the web the alert has no name (FL-700); with `navigator.platform` as a Mac the title is its description. The positive control in every layer: the title is there, as the heading it is in every example | R2 | 4.1.2 |
 | `bad-focus-on-delete` | `good-material` with `autofocus` on Delete, not Cancel: the first Enter or Space deletes the photos | R5 | none as written |
-| `bad-dialog-role` | `good-material` with `Dialog`'s default role, the dialog role: named by its title, with focus on Cancel, but a dialog, not an alert dialog, on the web. Android and iOS have no role to tell the two apart (section 7), so the defect is the web's | R1 | 4.1.2 (web) |
+| `bad-dialog-role` | The same alert built on `Dialog`, which gives its node the dialog role: named by its title, with focus on Cancel, but a dialog, not an alert dialog, on the web. Android and iOS have no role to tell the two apart (section 7), so the defect is the web's | R1 | 4.1.2 (web) |
 | `bad-cupertino` | `showCupertinoDialog` with a `CupertinoAlertDialog`, as they come: named "Alert" on every platform (FL-700); keyboard focus on the alert's route, and Tab finds no button; Enter, Space and Escape do nothing ([FL-440](../flutter-limitations.md#fl-440), [FL-480](../flutter-limitations.md#fl-480)). On iOS and the web the keyboard cannot leave it; on Android the keyboard's Back can, which nothing says | R2, R5, R6, R7 | 2.1.1, 2.1.2, 4.1.2 |
 
 ## 6. Assertions by layer
@@ -183,13 +189,13 @@ buttons, the example's screen by its count.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Good: guidelines in light and dark, with and without the alert shown. Every example: 200% text at 320 by 640 with the alert shown; Delete photos a button, the counts at 0; the alert's buttons and message, and its title, a level-2 heading (as Android and as iOS); Delete deletes and Cancel cancels; while it is shown no part of the screen behind is in the semantics tree, and all of it is back once it closes. Role and name, as Android and as iOS: in `good-material` and `bad-focus-on-delete` one node has the alert dialog role, named by the title, which names the route; in `bad-unnamed` the alert's node has no name and the route is "Alert" as Android and unnamed as iOS; in `bad-dialog-role` the dialog role, named by the title, and no alert dialog; in `bad-cupertino` the alert dialog role named "Alert". Keyboard, as Android and as iOS: in `good-material`, `bad-unnamed` and `bad-dialog-role` Enter on Delete photos puts focus on Cancel, Tab and Shift+Tab go round Cancel and Delete, and Space at once cancels; in `bad-focus-on-delete` focus is on Delete and Enter at once deletes, then Shift+Tab reaches Cancel; Escape closes the four Material alerts as Cancel with focus back on Delete photos; in `bad-cupertino` focus is on the alert's route, Tab and Shift+Tab stay there, Enter, Space and Escape do nothing a second later and Escape is not handled, and a tap on Cancel answers it. `handlePopRoute`, as Back and VoiceOver's escape gesture send it: closes every alert as Cancel. The SDK on its own: a hint on the node that names the alert, and a message that names the route, are in the tree (FL-720) |
-| L3 web | With `navigator.platform` as a Mac and as Linux: Chromium's tree has one modal alert element: `alertdialog "Delete 3 photos?"` with no description in `good-material` and `bad-focus-on-delete` (written to fail when the message becomes its description, FL-720); `alertdialog ""` in `bad-unnamed`, with the title as its description as a Mac and none as Linux; `dialog "Delete 3 photos?"` in `bad-dialog-role`; `alertdialog "Alert"` in `bad-cupertino`; in every example the level-2 heading, the message, Cancel and Delete, and nothing of the screen behind, which comes back when it closes. Keyboard: as in the widget tests, by DOM focus; in `bad-cupertino` DOM focus is on no element of the alert after Enter and after each of four Tabs. A click on Delete deletes and on Cancel cancels, with DOM focus back on Delete photos. The texts the VoiceOver judge counts as the screen behind are the screen's own, and gone while the alert is open. The VoiceOver judge's unit tests (below) |
+| L1 widget tests | Good: guidelines in light and dark, with and without the alert shown. Every example: 200% text at 320 by 640 with the alert shown; Delete photos a button, the counts at 0; the alert's buttons and message, and its title, a level-2 heading (as Android and as iOS); Delete deletes and Cancel cancels; while it is shown no part of the screen behind is in the semantics tree, and all of it is back once it closes. Role and name, as Android and as iOS: in `good-material` and `bad-focus-on-delete` one node has the alert dialog role, with no name, and one node, AlertDialog's own inside it with no role, names the route by the title; in `bad-unnamed` the alert's node has no name and the route is "Alert" as Android and unnamed as iOS; in `bad-dialog-role` the dialog role, named by the title, and no alert dialog; in `bad-cupertino` the alert dialog role named "Alert". Keyboard, as Android and as iOS: in `good-material`, `bad-unnamed` and `bad-dialog-role` Enter on Delete photos puts focus on Cancel, Tab and Shift+Tab go round Cancel and Delete, and Space at once cancels; in `bad-focus-on-delete` focus is on Delete and Enter at once deletes, then Shift+Tab reaches Cancel; Escape closes the four Material alerts as Cancel with focus back on Delete photos; in `bad-cupertino` focus is on the alert's route, Tab and Shift+Tab stay there, Enter, Space and Escape do nothing a second later and Escape is not handled, and a tap on Cancel answers it. `handlePopRoute`, as Back and VoiceOver's escape gesture send it: closes every alert as Cancel. The SDK on its own: a hint on the node that names the alert, and a message that names the route, are in the tree (FL-720); `AlertDialog(semanticLabel:)` with the documented `Semantics` round it has two nodes that name the route, and FL-721's workaround one (FL-721) |
+| L3 web | With `navigator.platform` as a Mac and as Linux: Chromium's tree has one modal alert element: `alertdialog ""` with no description in `good-material` and `bad-focus-on-delete`, and one named element with no role, `generic "Delete 3 photos?"`, AlertDialog's own (written to fail when the alert takes the name, FL-721, or the message becomes its description, FL-720); `alertdialog ""` in `bad-unnamed`, with the title as its description as a Mac and none as Linux, where `generic "Alert"` is inside it; `dialog "Delete 3 photos?"` in `bad-dialog-role`; `alertdialog "Alert"` in `bad-cupertino`; in every example the level-2 heading, the message, Cancel and Delete, and nothing of the screen behind, which comes back when it closes. Keyboard: as in the widget tests, by DOM focus; in `bad-cupertino` DOM focus is on no element of the alert after Enter and after each of four Tabs. A click on Delete deletes and on Cancel cancels, with DOM focus back on Delete photos. The texts the VoiceOver judge counts as the screen behind are the screen's own, and gone while the alert is open. The VoiceOver judge's unit tests (below) |
 | L3 Android | Delete photos, Cancel and Delete by class and name; the title a heading, the message; nothing of the screen behind in the read that holds the alert; the pane title of the app's root view: "Delete 3 photos?" in the named examples, "Alert" in `bad-unnamed` and `bad-cupertino`. Keyboard as in the widget tests, with stops named by the node that has focus; Back and the global Back action close every alert as Cancel |
-| L3 iOS | The same parts by type and label, and nothing of the screen behind; the alert's own element and its label (section 7); stops named by Space: Cancel first and Tab going round in `good-material`, `bad-unnamed` and `bad-dialog-role`, Delete first in `bad-focus-on-delete`, and nothing in `bad-cupertino`. Escape (Command+period, iOS 27 and later) closes the Material alerts as Cancel with Space then opening it again from Delete photos; in `bad-cupertino` it does nothing, and a tap on Cancel closes it |
+| L3 iOS | The same parts by type and label, and nothing of the screen behind; the alert's own element and its label: the title in `bad-dialog-role`, none in `good-material`, `bad-focus-on-delete` and `bad-unnamed`, where two elements have the title as their label in the first two, AlertDialog's own node and the title, and one in the others (section 7); stops named by Space: Cancel first and Tab going round in `good-material`, `bad-unnamed` and `bad-dialog-role`, Delete first in `bad-focus-on-delete`, and nothing in `bad-cupertino`. Escape (Command+period, iOS 27 and later) closes the Material alerts as Cancel with Space then opening it again from Delete photos; in `bad-cupertino` it does nothing, and a tap on Cancel closes it |
 | L4 TalkBack | Each row as whole utterances, in order (`==` in `tool/talkback.py`): Delete photos; what TalkBack says as the alert opens (section 7); the title (with "Heading"), the message, Cancel and Delete; TalkBack's Back gesture closes every alert and TalkBack's focus is on Delete photos for the last two seconds of the window |
 | L4 VoiceOver iOS | VoiceOver's cursor on Delete photos, a double tap, what VoiceOver says (section 7), then each element forward until a repeat: the title as a heading, the message, Cancel and Delete, and never Delete photos or the album's title |
-| L4 VoiceOver web | VoiceOver's own activation on Delete photos opens the alert and VoiceOver speaks. Judged phrase by phrase in `web_tests/vo/c09_vo_walks.js`, tested on made-up phrases in the web spec, from C08's judge: as it opens, at least one phrase from inside the alert and nothing of the screen behind; the role, every phrase that announces a dialog announcing an alert dialog, and in `bad-dialog-role` a dialog and no alert dialog; the name, the title in the named examples and every name read equal to it, none in `bad-unnamed`, not the title in `bad-cupertino`; and the focused button read with its role, Cancel and not Delete (Delete and not Cancel in `bad-focus-on-delete`). How VoiceOver says the alert dialog role in Chromium has not been recorded: "alert dialog", "web alert dialog" and "alert" are each taken as it, and the first recording will say which. The walk, two moves back and six forward: something said, the title as a heading, the message, Cancel and Delete all read, and nothing of the screen behind. Escape closes the Material alerts as Cancel with DOM focus on Delete photos, and leaves `bad-cupertino` shown, where VoiceOver's activation on Cancel then closes it. VoiceOver's own hints are left out, and each transcript row is a record of its own |
+| L4 VoiceOver web | VoiceOver's own activation on Delete photos opens the alert and VoiceOver speaks. Judged phrase by phrase in `web_tests/vo/c09_vo_walks.js`, tested on made-up phrases in the web spec, from C08's judge: as it opens, at least one phrase from inside the alert and nothing of the screen behind; in `good-material` and `bad-focus-on-delete` the measured opening and nothing else, "Cancel button Delete 3 photos? group" ("Delete button ..." in `bad-focus-on-delete`), with no dialog or alert dialog announced, written to fail when VoiceOver says "alert dialog" there (FL-721); in `bad-cupertino` "empty group" alone is taken as its defect, DOM focus on `flutter-view` (FL-440), and neither button may be read; the role, every phrase that announces a dialog announcing an alert dialog, and in `bad-dialog-role` a dialog and no alert dialog; the name, the title in `bad-dialog-role` and every name read equal to it, none in `bad-unnamed`, not the title in `bad-cupertino`; and the focused button read with its role, Cancel and not Delete (Delete and not Cancel in `bad-focus-on-delete`). How VoiceOver says the alert dialog role in Chromium has not been recorded: "alert dialog", "web alert dialog" and "alert" are each taken as it, and the first recording will say which. The walk, back to the title (two moves, three in `bad-focus-on-delete`) and six forward: something said, the title as a heading, the message, Cancel and Delete all read, and nothing of the screen behind. Escape closes the Material alerts as Cancel with DOM focus on Delete photos, and leaves `bad-cupertino` shown, where VoiceOver's activation on Cancel then closes it. VoiceOver's own hints are left out, and each transcript row is a record of its own |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -227,24 +233,26 @@ VoiceOver.
   `a7`, `a12` to `a14`: the title). On the web the alert's element takes
   no name from it: `alertdialog ""` (`a1`, `a13`).
 - **What names it on the web** is C08's mechanism:
-  `Semantics(namesRoute: true, label:)` straight round the dialog
+  `Semantics(namesRoute: true, label:)` straight round the `AlertDialog`
   (`a2` to `a5`, `a7`, `a12`, `a14`), and Chromium had
-  `alertdialog "a2 Title"`. Round an `AlertDialog`, `semanticLabel` set
-  to the title as well names the route by the title on Android, where the
-  outer name alone left "Alert" (C08's `d24`).
-- **But `AlertDialog`'s own node stays.** Named that way (`a2` to `a5`,
-  `a7`, `a12`), and with `semanticLabel` alone (`a13`), `AlertDialog`
-  keeps its node that names the route inside the alert, and on the web
-  that node is a named element with no role, `generic "a3 Title"`, round
-  everything in the alert. In the first web VoiceOver recording of C09,
-  built that way, VoiceOver said "Cancel button Delete 3 photos? group"
-  as the alert opened, never "alert dialog" (FL-700). `Dialog` with
-  `semanticsRole: SemanticsRole.alertDialog`, what `AlertDialog` builds
-  inside, named the same way (`a14`), has one node that names the route:
-  Chromium had `alertdialog "a14 Title"` with no named element inside, the
-  Android pane title was the title, and VoiceOver on iOS read it as the
-  other named alerts. C09 builds `good-material` and
-  `bad-focus-on-delete` so (`docs/evidence/probes/c09/web_tree.txt`).
+  `alertdialog "a2 Title"`. With `semanticLabel` set to the title as well,
+  the route is named by the title on Android too, where the outer name
+  alone left "Alert" (C08's `d24`).
+- **But `AlertDialog`'s own node stays**
+  ([FL-721](../flutter-limitations.md#fl-721)). With `semanticLabel`,
+  round it or not (`a2` to `a5`, `a7`, `a12`, `a13`), `AlertDialog` keeps
+  its node that names the route inside the alert, and on the web that
+  node is a named element with no role, `generic "a3 Title"`, round
+  everything in the alert. With `semanticLabel` alone the alert itself
+  has no name (`alertdialog ""`; `a13`, and the app,
+  `docs/evidence/probes/c09/web_tree.txt`). In the first web VoiceOver
+  recording of C09, built with both, VoiceOver said "Cancel button Delete
+  3 photos? group" as the alert opened, never "alert dialog". A named
+  `Dialog(semanticsRole: SemanticsRole.alertDialog)` (`a14`) has one node
+  that names the route, and on every platform read as the other named
+  alerts; it is FL-721's workaround, a custom solution, not built. The
+  owner decided (2026-12-09, "1 a") that `good-material` uses
+  `AlertDialog`'s own `semanticLabel` and nothing round it.
 - **No description with a name**
   ([FL-720](../flutter-limitations.md#fl-720)). Named by its title, the
   alert had no description in Chromium, whatever was tried: the message
@@ -254,9 +262,8 @@ VoiceOver.
   not name itself: with no outer name, the message given `namesRoute`
   became the description of an alert with no name (`a6`), and as a Mac
   the title of `AlertDialog`'s defaults did (`a1`). So on the web an alert
-  can have its name or its description, not both. C09 keeps the name: it
-  is what tells the user which alert opened, R2 is 4.1.2's, and the
-  message is read in the alert as the next thing after the title.
+  can have its name or its description, not both. The message is read
+  in the alert as the next thing after the title.
 - **Android and iOS have no description to give.** What TalkBack reads
   as the alert opens, and what VoiceOver goes to, are in the next part.
 
@@ -280,12 +287,16 @@ VoiceOver.
   name and its message. VoiceOver on iOS went to the alert's own element
   and read its name, "a3 Title"; one move on, the title, "a3 Title,
   Heading", then the message, Cancel and Delete (`ios.txt`,
-  `testVoiceOver`); where nothing names the alert, it went to the title
-  (`a1`, `a6`, `a9` to `a11`, `a13`). So on iOS the alert is announced by
-  its name, as the iOS reference asks of an alert (VoiceOver's focus moves
-  to it), and the message is the next element. In Chromium DOM focus is on
-  Cancel, which VoiceOver on macOS follows; what it reads is the web
-  VoiceOver spec's to record.
+  `testVoiceOver`); where nothing names the alert's own node, it went to
+  the title, read as the heading it is (`a1`, `a6`, `a9` to `a11`, `a13`).
+  C09 `good-material`, `AlertDialog` with its `semanticLabel` and nothing
+  round it, is `a13`'s shape: VoiceOver went to the title, "Delete 3
+  photos?, Heading", as it opened, then the message, Cancel and Delete
+  (`docs/evidence/C09/voiceover-ios.md`). So on iOS the alert is announced
+  by its title, as the iOS reference asks of an alert (VoiceOver's focus
+  moves to it), and the message is the next element. In Chromium DOM focus
+  is on Cancel, which VoiceOver on macOS follows; it said "Cancel button
+  Delete 3 photos? group" (FL-721).
 - **I03's question, which control gets focus first.** APG says the least
   destructive action, for an action that cannot be undone; I03's
   `good-widgets` put it on Cancel. C09 does the same with `autofocus`, the
@@ -313,9 +324,10 @@ VoiceOver.
 ## 8. What is handed on
 
 - **The owner** decided FL-720 on 2026-12-09: no workaround in the SDK,
-  C09's web status a limitation for it and for FL-484, the title kept as
-  the name, and the message reached in the alert, not announced as its
-  description.
+  and the message reached in the alert, not announced as its description;
+  then ("1 a") `good-material` as `AlertDialog` with its own
+  `semanticLabel`, and FL-721 recorded with its workaround unbuilt. C09's
+  web status is a limitation for FL-721, FL-720 and FL-484.
 - **C10 Bottom sheet**: `CupertinoActionSheet` and
   `showCupertinoModalPopup` (`a10`): the dialog role named "Alert", and on
   the web Tab leaving it (FL-703).

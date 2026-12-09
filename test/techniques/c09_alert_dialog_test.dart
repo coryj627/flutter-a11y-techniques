@@ -318,28 +318,34 @@ void main() {
 
   group('role and name (4.1.2)', () {
     // The good example, and bad-focus-on-delete, which differs only in
-    // focus: one node has the alert dialog role, named by the title, and the
-    // route's name, as the engines read it, is the title. That node is the
-    // only one that names a route: AlertDialog's own naming node, a group on
-    // the web that VoiceOver announced in place of the alert (FL-700), is
-    // not there.
+    // focus: one node has the alert dialog role, and the route's name, as
+    // the engines read it, is the title, on Android and on iOS. The name is
+    // AlertDialog's own: semanticLabel, on a node of its own inside the
+    // alert's, with no role (FL-721: on the web that node, not the alert, is
+    // named). The test identifier's Semantics adds no node: it is on the
+    // alert's. Written to fail when Flutter moves the name to the alert.
     for (final slug in ['good-material', 'bad-focus-on-delete']) {
-      testWidgets('$slug: one node with the alert dialog role, named by the '
-          'title, which names the route', (tester) async {
+      testWidgets('$slug: one node with the alert dialog role, and '
+          "AlertDialog's own node inside it names the route by the title", (
+        tester,
+      ) async {
         final handle = tester.ensureSemantics();
         await _open(tester, slug);
         await tester.tap(byId(_id(slug, 'open')));
         await tester.pumpAndSettle();
         final alert = dataById(_id(slug, 'dialog'));
         expect(alert.role, SemanticsRole.alertDialog);
-        expect(alert.label, _title);
-        expect(alert.flagsCollection.namesRoute, isTrue);
+        expect(alert.label, '');
+        expect(alert.flagsCollection.namesRoute, isFalse);
         expect(_withRole(tester, SemanticsRole.alertDialog), hasLength(1));
         expect(_withRole(tester, SemanticsRole.dialog), isEmpty);
-        expect(
-          semanticsNodes(tester).where((d) => d.flagsCollection.namesRoute),
-          hasLength(1),
-        );
+        final naming = semanticsNodes(tester)
+            .where((d) => d.flagsCollection.namesRoute)
+            .toList();
+        expect(naming, hasLength(1));
+        expect(naming.single.label, _title);
+        expect(naming.single.role, SemanticsRole.none);
+        expect(naming.single.flagsCollection.scopesRoute, isTrue);
         expect(_routeName(tester), _title);
         handle.dispose();
       }, variant: _platforms);
@@ -566,14 +572,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // FL-700, as C09 met it: AlertDialog named by its title on every
-    // platform, with semanticLabel for Android's route name and the
-    // documented Semantics round it for the web, has two nodes that name the
-    // route by the title: the alert's, and AlertDialog's own inside it, with
-    // no role, which the web engine makes a named group (VoiceOver announced
-    // that group, not the alert dialog). Written to fail when AlertDialog
-    // stops adding it; C09 uses Dialog(semanticsRole:) instead.
-    testWidgets('FL-700: AlertDialog(semanticLabel:) adds a second node that '
+    // FL-721: AlertDialog named by its title on the web too, with the
+    // documented Semantics round it as well as semanticLabel, has two nodes
+    // that name the route by the title: the alert's, and AlertDialog's own
+    // inside it, with no role, which the web engine makes a named group
+    // (VoiceOver announced that group, not the alert dialog). Written to
+    // fail when AlertDialog stops adding it.
+    testWidgets('FL-721: AlertDialog(semanticLabel:) adds a second node that '
         'names the route, inside the named alert', (tester) async {
       final handle = tester.ensureSemantics();
       await show(
@@ -596,8 +601,8 @@ void main() {
         SemanticsRole.alertDialog,
         SemanticsRole.none,
       });
-      // The positive control: the same parts in Dialog(semanticsRole:), as
-      // C09 good-material builds them, have one.
+      // The positive control, FL-721's workaround (not built as an
+      // example): the same parts in Dialog(semanticsRole:) have one.
       await tester.pumpWidget(const SizedBox());
       await show(
         tester,

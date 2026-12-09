@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 
 import '../../catalog/test_id.dart';
 
@@ -131,66 +130,35 @@ Widget _body(_PhotosState photos) => Semantics(
   child: const Text(_message),
 );
 
-/// The Material alert of the examples: a `Dialog` with [role] (the alert
-/// dialog role, or `Dialog`'s default, the dialog role), named by its
-/// title with `Semantics(namesRoute: true, label:)` on its own node, which
-/// names the route on Android and iOS and the alert's element on the web
-/// (FL-700), with the test identifier `c09-<slug>-dialog` on the same
-/// `Semantics`. Inside, laid out as `AlertDialog` lays out its parts: the
-/// title as a heading, the message, and Cancel and Delete, [focusFirst]
-/// given focus when it opens.
-///
-/// Not `AlertDialog(semanticLabel:)`: `AlertDialog` puts a node of its own,
-/// named by `semanticLabel` (or "Alert"), inside the alert to name the
-/// route, and on the web that node is a named group, which VoiceOver
-/// announced in place of the alert dialog (FL-700).
+/// The Material alert of the examples: an `AlertDialog`, which gives its
+/// node the alert dialog role, with the title as a heading, the message,
+/// and Cancel and Delete, [focusFirst] given focus when it opens. When
+/// [named], its own `semanticLabel` is the title, which names its route:
+/// Android's pane title, and what VoiceOver on iOS reads as it opens. On
+/// the web it names a node inside the alert, not the alert (FL-721). The
+/// test identifier `c09-<slug>-dialog` is in a `Semantics` of its own,
+/// which adds no node: the identifier goes on the alert's (C09's web tree
+/// check).
 Widget _alert(
   BuildContext context,
   _PhotosState photos, {
-  required SemanticsRole role,
+  required bool named,
   required _Answer focusFirst,
 }) => Semantics(
   key: ValueKey<String>(photos.id('dialog')),
   identifier: photos.id('dialog'),
-  namesRoute: true,
-  label: _title,
-  child: Dialog(
-    semanticsRole: role,
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
-        children: [
-          Semantics(
-            container: true,
-            child: DefaultTextStyle.merge(
-              style: Theme.of(context).textTheme.headlineSmall,
-              child: _heading(photos),
-            ),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Semantics(container: true, child: _body(photos)),
-            ),
-          ),
-          OverflowBar(
-            alignment: MainAxisAlignment.end,
-            spacing: 8,
-            children: _actions(context, photos, focusFirst: focusFirst),
-          ),
-        ],
-      ),
-    ),
+  child: AlertDialog(
+    semanticLabel: named ? _title : null,
+    title: _heading(photos),
+    content: _body(photos),
+    actions: _actions(context, photos, focusFirst: focusFirst),
   ),
 );
 // #endregion
 
 // #region good-material
-/// `showDialog` with a `Dialog` given the alert dialog role, named by its
-/// title, with keyboard focus put on Cancel, the choice that loses
-/// nothing, as it opens. The
+/// `showDialog` with an `AlertDialog`, its `semanticLabel` the title, with
+/// keyboard focus put on Cancel, the choice that loses nothing, as it opens. The
 /// route makes it modal: the screen behind leaves the semantics tree, Tab
 /// stays in the alert, Escape, Back and VoiceOver's escape gesture close
 /// it as Cancel does, and focus goes back to Delete photos.
@@ -203,12 +171,8 @@ class GoodMaterial extends StatelessWidget {
       slug: 'good-material',
       show: (context, photos) => showDialog<_Answer>(
         context: context,
-        builder: (context) => _alert(
-          context,
-          photos,
-          role: SemanticsRole.alertDialog,
-          focusFirst: _Answer.cancel,
-        ),
+        builder: (context) =>
+            _alert(context, photos, named: true, focusFirst: _Answer.cancel),
       ),
     );
   }
@@ -216,10 +180,9 @@ class GoodMaterial extends StatelessWidget {
 // #endregion
 
 // #region bad-unnamed
-/// An `AlertDialog` with its own name: no `semanticLabel`, and nothing
-/// round it but its test identifier. Android's route name is "Alert", and
-/// on the web the alert has no name. Its parts and its focus are
-/// `good-material`'s.
+/// `good-material` with `AlertDialog`'s own name: no `semanticLabel`.
+/// Android's route name is "Alert", iOS's is none, and on the web the
+/// alert has no name.
 class BadUnnamed extends StatelessWidget {
   const BadUnnamed({super.key});
 
@@ -229,15 +192,8 @@ class BadUnnamed extends StatelessWidget {
       slug: 'bad-unnamed',
       show: (context, photos) => showDialog<_Answer>(
         context: context,
-        builder: (context) => Semantics(
-          key: ValueKey<String>(photos.id('dialog')),
-          identifier: photos.id('dialog'),
-          child: AlertDialog(
-            title: _heading(photos),
-            content: _body(photos),
-            actions: _actions(context, photos, focusFirst: _Answer.cancel),
-          ),
-        ),
+        builder: (context) =>
+            _alert(context, photos, named: false, focusFirst: _Answer.cancel),
       ),
     );
   }
@@ -256,12 +212,8 @@ class BadFocusOnDelete extends StatelessWidget {
       slug: 'bad-focus-on-delete',
       show: (context, photos) => showDialog<_Answer>(
         context: context,
-        builder: (context) => _alert(
-          context,
-          photos,
-          role: SemanticsRole.alertDialog,
-          focusFirst: _Answer.delete,
-        ),
+        builder: (context) =>
+            _alert(context, photos, named: true, focusFirst: _Answer.delete),
       ),
     );
   }
@@ -269,9 +221,9 @@ class BadFocusOnDelete extends StatelessWidget {
 // #endregion
 
 // #region bad-dialog-role
-/// `good-material` in a `Dialog` with its default role, the dialog role,
-/// not the alert dialog role: named by its title, its title a heading and
-/// its message a node of its own, as C08's modal dialog is.
+/// The same alert in a Material `Dialog`, which gives its node the dialog
+/// role, not the alert dialog role: named by its title, its title a
+/// heading and its message a node of its own, as C08's modal dialog is.
 class BadDialogRole extends StatelessWidget {
   const BadDialogRole({super.key});
 
@@ -281,11 +233,44 @@ class BadDialogRole extends StatelessWidget {
       slug: 'bad-dialog-role',
       show: (context, photos) => showDialog<_Answer>(
         context: context,
-        builder: (context) => _alert(
-          context,
-          photos,
-          role: SemanticsRole.dialog,
-          focusFirst: _Answer.cancel,
+        builder: (context) => Semantics(
+          key: ValueKey<String>(photos.id('dialog')),
+          identifier: photos.id('dialog'),
+          namesRoute: true,
+          label: _title,
+          child: Dialog(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Semantics(
+                    container: true,
+                    child: DefaultTextStyle.merge(
+                      style: Theme.of(context).textTheme.headlineSmall,
+                      child: _heading(photos),
+                    ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Semantics(container: true, child: _body(photos)),
+                    ),
+                  ),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    children: _actions(
+                      context,
+                      photos,
+                      focusFirst: _Answer.cancel,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
