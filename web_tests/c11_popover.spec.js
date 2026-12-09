@@ -537,6 +537,11 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     ['opening: a hint\'s button is not Close\'s role', () => judgeOpening('good-material', [`Close. ${CLICK}`]), 'wrong'],
     ['button: expanded before a hint', () => judgeButton('good-material', [`Difficulty expanded button. ${CLICK}`]), 'wrong'],
     ['button: a notification is left out', () => judgeButton('bad-no-state', ['Difficulty button', NOTE]), 'right'],
+    // An unterminated cursor hint lends no role (Codex, the C11 check).
+    ['opening: Close with a cursor hint and no full stop', () => judgeOpening('good-material', ['Close. You are currently on a button']), 'wrong'],
+    ['button: Difficulty with a cursor hint and no full stop', () => judgeButton('good-material', ['Difficulty collapsed. You are currently on a button']), 'wrong'],
+    ['return: Difficulty with a cursor hint and no full stop', () => judgeReturn('good-material', ['Difficulty collapsed. You are currently on a button']), 'wrong'],
+    ['button: a state after a cursor hint with no full stop', () => judgeButton('good-material', ['Difficulty collapsed button', 'You are currently on a button expanded']), 'wrong'],
     ['button: page speech before a notification', () => judgeButton('good-material', ['Difficulty collapsed button', `Difficulty expanded button. ${NOTE}`]), 'wrong'],
     ['walk: the screen before a notification', () => judgeWalk('good-material', ['Close button'], [[T], [H, `Directions button. ${NOTE}`]]), 'wrong'],
     ['walk: the screen after a hint with no full stop', () => judgeWalk('good-material', ['Close button'], [[T], [H, 'To click this button, press Control-Option-Space Directions button']]), 'wrong'],
