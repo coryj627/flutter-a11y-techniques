@@ -75,5 +75,7 @@ VOICEOVER_WEB_METHOD = (
     "and a half. Escape is pressed through the system keyboard, as a VoiceOver user presses it: "
     "after the moves in good-material and bad-unnamed, and as soon as the dialog is open in the "
     "two examples whose defect is Escape; the phrases after it are read, with whether the "
-    "dialog closed"
+    "dialog closed. The dialog's name is judged from the phrases said as it opened, before any "
+    "move, each phrase alone and with the title's reading as a heading taken out: named by its "
+    "title in good-material and bad-focus-left-behind, and not named in bad-unnamed or bad-overlay"
 )

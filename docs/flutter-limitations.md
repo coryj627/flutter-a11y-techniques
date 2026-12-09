@@ -7629,6 +7629,20 @@ yet), **Fixed in x.y** (verified on that version).
   I08's web tests move the mouse off the app bar and wait until no
   tooltip is shown before they open a good example in the positive
   controls, so that this does not decide them.
+- C08 (2026-12-09): measured with a dialog, in a probe only
+  (`docs/evidence/probes/c08/web_hover.txt`,
+  `probe_web_hover.spec.js.txt`; release build, unthrottled, Flutter
+  seeing Linux, 10 runs each). In `good-material` (`showDialog` with a
+  `Dialog`), with the mouse resting on the example screen's Back for a
+  second, then Tab to Share trip, Enter, and Escape as soon as the dialog
+  was on the page (75 to 97 ms after Enter), the first Escape left the
+  dialog open in 20 of 20 runs. The keyboard was not trapped: a second
+  Escape, about two seconds after the first, closed it in 10 of 10, and
+  Tab to Cancel and Enter closed it in 10 of 10. The control, the mouse at
+  the bottom of the page instead, closed it on the first Escape in 10 of
+  10 (98 to 135 ms). C08's web status is a limitation for it, as I08's
+  is; its web tests move the mouse off the app bar before they open a
+  dialog, so that this does not decide them.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
 - Upstream issue: not searched yet (D25).

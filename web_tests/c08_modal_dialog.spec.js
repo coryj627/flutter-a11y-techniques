@@ -9,6 +9,7 @@
 // build/web.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
+import { NAMED, judgeOpening, namesDialog, withoutHeading } from './vo/c08_vo_walks.js';
 
 const { open, expectCount } = technique('C08', { countLabel: 'Closed' });
 
@@ -236,3 +237,49 @@ for (const slug of ['bad-focus-left-behind', 'bad-overlay']) {
     }
   });
 }
+
+// How the web VoiceOver spec judges what is said as a dialog opens
+// (judgeOpening in vo/c08_vo_walks.js), on made-up phrases: each phrase is
+// judged alone, the title's reading as a heading does not count as the
+// dialog's name, bad-unnamed fails if its dialog is ever named, and
+// good-material is the positive control.
+test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
+  const H = `heading level 2 ${TITLE}`;
+
+  test('the named examples are the ones the tree names', () => {
+    expect(NAMED).toEqual(ALL.filter((slug) => DIALOG[slug]?.name === TITLE));
+  });
+
+  test('the heading reading is taken out of a phrase, in either order', () => {
+    expect(withoutHeading(`${H}, web dialog`)).toBe(', web dialog');
+    expect(withoutHeading(`${TITLE}, heading level 2 web dialog`)).toBe('web dialog');
+    expect(namesDialog(`${H}, web dialog`)).toBe(false);
+    expect(namesDialog(`${TITLE} web dialog`)).toBe(true);
+    expect(namesDialog(`${TITLE} web dialog ${H}`)).toBe(true);
+    expect(namesDialog(TITLE)).toBe(false);
+  });
+
+  const cases = [
+    // [slug, phrases, verdict]
+    ['good-material', [`${TITLE} web dialog`, H], 'right'],
+    ['good-material', [`${H}, ${TITLE} web dialog`], 'right'],
+    ['good-material', [H, 'web dialog'], 'wrong'], // joined, it would match
+    ['good-material', [`${H}, web dialog`], 'wrong'],
+    ['good-material', [H], 'wrong'],
+    ['good-material', [], 'wrong'],
+    ['bad-focus-left-behind', [`${TITLE} web dialog`], 'right'],
+    ['bad-focus-left-behind', [H, 'web dialog'], 'wrong'],
+    ['bad-unnamed', ['web dialog', H], 'right'],
+    ['bad-unnamed', [`${H}, web dialog`], 'right'],
+    ['bad-unnamed', [`${TITLE} web dialog`], 'wrong'], // Flutter names it
+    ['bad-unnamed', [`${TITLE} web dialog, ${H}`], 'wrong'],
+    ['bad-unnamed', [], 'wrong'],
+    ['bad-overlay', [H], 'right'],
+    ['bad-overlay', [`${TITLE} dialog`], 'wrong'],
+  ];
+  for (const [slug, phrases, verdict] of cases) {
+    test(`${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {
+      expect(judgeOpening(slug, phrases).verdict).toBe(verdict);
+    });
+  }
+});

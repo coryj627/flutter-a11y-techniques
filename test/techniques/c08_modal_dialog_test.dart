@@ -436,6 +436,33 @@ void main() {
         handle.dispose();
       }, variant: _platforms);
     }
+    // bad-overlay leaves focus on Share trip, so Enter can press it again
+    // while the dialog is shown. That must not show a second dialog over
+    // the first: Cancel would close only one, and the other would be left
+    // in the app's overlay after the screen had gone.
+    testWidgets('bad-overlay: Enter on Share trip again shows no second '
+        'dialog, and none is left after Cancel and leaving the screen', (
+      tester,
+    ) async {
+      const slug = 'bad-overlay';
+      final handle = tester.ensureSemantics();
+      await _showByKeyboard(tester, slug);
+      expect(_stop(tester, slug), 'open');
+      await _key(tester, LogicalKeyboardKey.enter);
+      expect(byId(_id(slug, 'cancel')), findsOneWidget, reason: 'one dialog');
+      expect(find.text(_message), findsOneWidget);
+      await tester.tap(byId(_id(slug, 'cancel')));
+      await tester.pumpAndSettle();
+      expect(byId(_id(slug, 'cancel')), findsNothing);
+      expect(find.text(_message), findsNothing);
+      expect(_closed(tester, slug), 1);
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(byId(_id(slug, 'count')), findsNothing, reason: 'the screen');
+      expect(byId(_id(slug, 'cancel')), findsNothing);
+      expect(find.text(_message), findsNothing);
+      handle.dispose();
+    }, variant: _platforms);
   });
 
   group('Back and VoiceOver\'s escape gesture', () {

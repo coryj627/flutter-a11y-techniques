@@ -12,8 +12,9 @@ const _title = 'Share Ridge loop';
 const _message = 'Anyone with the link can see the route and the campsites.';
 
 /// Shows the dialog over [trip]'s screen, and completes once it has gone,
-/// however it was closed. Each example shows it its own way.
-typedef _ShowDialog = Future<void> Function(
+/// however it was closed; or returns null, showing nothing, when the
+/// example's dialog is already shown. Each example shows it its own way.
+typedef _ShowDialog = Future<void>? Function(
   BuildContext context,
   _TripState trip,
 );
@@ -53,7 +54,9 @@ class _TripState extends State<_Trip> {
   }
 
   Future<void> _show() async {
-    await widget.show(context, this);
+    final gone = widget.show(context, this);
+    if (gone == null) return;
+    await gone;
     if (mounted) setState(() => _closed++);
   }
 
@@ -288,7 +291,11 @@ class _BadOverlayState extends State<BadOverlay> {
     _closed?.complete();
   }
 
-  Future<void> _show(BuildContext context, _TripState trip) {
+  Future<void>? _show(BuildContext context, _TripState trip) {
+    // Focus stays on Share trip, so Enter can press it again while the
+    // dialog is shown: one dialog at a time, or Cancel would close only
+    // the last and leave the first in the overlay.
+    if (_entry != null) return null;
     _entry = OverlayEntry(
       builder: (context) => Stack(
         children: [

@@ -17,7 +17,19 @@ final c08ModalDialog = Technique(
   platforms: const {
     AppPlatform.android: PlatformStatus.applies(),
     AppPlatform.ios: PlatformStatus.applies(),
-    AppPlatform.web: PlatformStatus.applies(),
+    AppPlatform.web: PlatformStatus.limitation(
+      'In Chromium, while a tooltip still counts as open after a mouse '
+      'hover, Flutter takes Escape for the tooltip before the app\'s '
+      'default Escape shortcut reaches the dialog (limitation FL-484), so '
+      'Escape, the dialog\'s standard way out, can do nothing. In a probe, '
+      'with the mouse resting on the example screen\'s Back, the first '
+      'Escape within about 100 ms of opening good-material\'s dialog from '
+      'the keyboard left it open in 20 of 20 runs, and with the mouse off '
+      'the app bar closed it in 10 of 10. The keyboard is not trapped: a '
+      'second Escape about two seconds later closed it in 10 of 10, and '
+      'Tab to Cancel and Enter in 10 of 10. No workaround is built into the '
+      'example.',
+    ),
   },
   wcag: const [
     WcagCriterion('4.1.2', 'Name, Role, Value', 'name-role-value'),

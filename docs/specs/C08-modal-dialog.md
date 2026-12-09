@@ -31,7 +31,7 @@ closes, focus goes back to the control that opened it.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies | Applies | Applies |
+| Applies | Applies | Limitation ([FL-484](../flutter-limitations.md#fl-484)) |
 
 The good example uses `showDialog` with a Material `Dialog`, and gives the
 dialog its title as its name with `Semantics(namesRoute: true, label:)` on
@@ -44,12 +44,22 @@ title is made a heading and its message kept a node of its own with
 documented properties, filled where the widget falls short, as S05 and S06
 do (section 5, custom solutions).
 
-Escape on the web can be taken by a tooltip that still counts as open
-([FL-484](../flutter-limitations.md#fl-484)); that is why I08's web status
-is a limitation. C08 uses Escape as I08 measured it and does not decide
-I08's question again; the tests move the mouse off the app bar first, as
-I08's do (section 6). Whether C08's web status should follow I08's is a
-question for the owner (section 8).
+On the web C08 is a limitation, as I08 is, because of
+[FL-484](../flutter-limitations.md#fl-484): R6 needs Escape to close the
+dialog, and while a tooltip still counts as open Flutter takes Escape for
+the tooltip before the app's default Escape shortcut reaches the dialog.
+Measured for C08 in a probe (`docs/evidence/probes/c08/web_hover.txt`,
+`good-material`, Flutter seeing Linux, 10 runs each): with the mouse
+resting on the example screen's Back for a second, the dialog opened from
+the keyboard and Escape sent as soon as it was shown (75 to 97 ms after
+Enter), the first Escape left the dialog open in 20 of 20; with the mouse
+at the bottom of the page it closed it in 10 of 10. The keyboard is not
+trapped: a second Escape about two seconds later closed it in 10 of 10,
+and Tab to Cancel and Enter closed it in 10 of 10, so no failure of 2.1.2
+is claimed. No workaround is built into the example (a local `Shortcuts`
+round the dialog would be a custom solution, as FL-484 says). The tests
+move the mouse off the app bar before they open a dialog, as I08's do, so
+that this does not decide them (section 6).
 
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
 web; on iOS Escape is sent as Command+period, on iOS 27 and later (I08).
@@ -158,7 +168,7 @@ dialog is identified by its two buttons, the example's screen by its count.
 | L3 iOS | The same parts by type and label, and nothing of the screen behind while the dialog is shown; the dialog's own element and its label (section 7); stops named by Space: in `good-material` and `bad-unnamed` Enter leaves focus where Space presses nothing, and Tab and Shift+Tab go round Cancel and Copy link; in the two bad examples the first Tab reaches Edit trip. Escape (Command+period, iOS 27 and later) closes the dialog in `good-material` and `bad-unnamed`, with Space then opening it again from Share trip; in the other two it does nothing at once, and Tab and Space then press Edit trip |
 | L4 TalkBack | Share trip; what TalkBack says as the dialog opens; the title (with "Heading"), the message, Cancel and Copy link; TalkBack's Back gesture closes the route dialogs and TalkBack's focus is on Share trip for the last two seconds of the window; `bad-overlay`, closed with Cancel, leaves TalkBack's focus steady somewhere else |
 | L4 VoiceOver iOS | VoiceOver's cursor on Share trip, a double tap, what VoiceOver says, then each element forward until a repeat: Cancel and Copy link, and never Share trip or Edit trip |
-| L4 VoiceOver web | VoiceOver's own activation on Share trip opens the dialog and VoiceOver speaks; six moves forward never reach Edit trip; the name with the dialog where it has one; Escape closes `good-material` and `bad-unnamed` with DOM focus on Share trip, and leaves the other two shown, where VoiceOver's activation on Cancel then closes them |
+| L4 VoiceOver web | VoiceOver's own activation on Share trip opens the dialog and VoiceOver speaks; six moves forward never reach Edit trip; the dialog's announcement, the phrases said as it opens before any move, each judged alone with the title's heading reading taken out (`web_tests/vo/c08_vo_walks.js`, tested on made-up phrases in the web spec): the title with "dialog" in one phrase in `good-material` and `bad-focus-left-behind`, and in no phrase in `bad-unnamed` or `bad-overlay`; Escape closes `good-material` and `bad-unnamed` with DOM focus on Share trip, and leaves the other two shown, where VoiceOver's activation on Cancel then closes them |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -299,5 +309,6 @@ measured. Not built here; handed to C09.
   control has focus first.
 - **I08 Dismiss and escape**: `Dialog.fullscreen`, which Escape did not
   close in the widget test (`d14`); not investigated.
-- **The owner**: whether C08's web status follows I08's, for
-  [FL-484](../flutter-limitations.md#fl-484) (section 2).
+- **The owner**: whether to adopt the local `Shortcuts` FL-484 measured
+  in I08, which would make the web status applies; C08's web status
+  follows I08's until then (section 2).
