@@ -416,6 +416,50 @@ class C16RecordsThroughTheTool(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: PASS"))
         self.assertEqual(status, 0)
 
+    def test_a_walk_back_that_never_settles_is_retried(self):
+        # Codex, round 8 of C16: the note's two texts, Print, four
+        # notifications, then Share fill the move limit with no Copy; the
+        # runner, as the spec, takes no move back, and the retry passes.
+        runner = (
+            "function run(captures, attempt) {\n"
+            "  const slug = 'bad-no-keyboard'; const moves = []; let back = null; let i = 0;\n"
+            "  for (let k = 0; k < 8 && w.backWalkStep(slug, moves) !== 'done'; k++) {\n"
+            "    const phrases = captures[i++];\n"
+            "    if (w.isBackFromCopy(slug, moves, phrases)) { back = phrases; break; }\n"
+            "    const j = w.judgeMove(slug, moves.length, phrases, moves); moves.push(phrases);\n"
+            "    if (j.verdict === 'wrong' && !j.notification)\n"
+            "      console.log(withAttempt(w.movesRecord('chromium', slug, moves, j), attempt));\n"
+            "  }\n"
+            "  const settled = w.walkSettled(slug, moves, back);\n"
+            "  console.log(withAttempt(w.movesRecord('chromium', slug, moves, w.judgeWalkAtLimit(slug, moves, back)), attempt));\n"
+            "  if (settled) back ??= captures[i];\n"
+            "  const onBack = settled ? w.judgeBack(slug, back) : w.unsettledBack();\n"
+            "  console.log(withAttempt(w.backRecord('chromium', slug, back ?? [], onBack), attempt));\n"
+            "}\n")
+        n = [self.NOTE]
+        first = [["Pressed: none"], ["Eggs, bread, apples."], ["Print, button"], n, n, n, n,
+                 ["Share, button"], ["Copy, button"]]
+        ok = [["Pressed: none"], ["Eggs, bread, apples."], ["Print, button"], ["Share, button"],
+              ["Copy, button"], ["Shopping list"]]
+        lines = c16_records(runner + f"run({json.dumps(first)}, 0);\nrun({json.dumps(ok)}, 1);\n")
+        self.assertEqual(len(lines), 4)
+        self.assertIn("bad-no-keyboard-moves [verdict incomplete-notification] [attempt 1]", lines[0])
+        self.assertIn("bad-no-keyboard-back [verdict incomplete-notification] [attempt 1]", lines[1])
+        self.assertIn("bad-no-keyboard-moves [verdict right] [attempt 2]", lines[2])
+        self.assertIn("bad-no-keyboard-back [verdict right] [attempt 2]", lines[3])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        self.assertEqual(status, 0)
+
+    def test_a_notification_beside_a_hint_is_retried(self):
+        hint = "You are currently on a button, inside of web content."
+        lines = self.moves_then_right([["Share, button"], [self.NOTE, hint], ["Eggs, bread, apples."]])
+        self.assertEqual(len(lines), 2)
+        self.assertIn("good-material-moves [verdict incomplete-notification] [attempt 1]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        self.assertEqual(status, 0)
+
     def test_an_empty_move_is_still_wrong(self):
         lines = self.moves_then_right([["Share, button"], [], ["Eggs, bread, apples."]])
         self.assertIn("good-material-moves [verdict wrong] [attempt 1]", lines[0])

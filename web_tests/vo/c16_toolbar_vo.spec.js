@@ -14,8 +14,8 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
 import {
-  KEYBOARD, abortedRecord, backRecord, backWalkStep, isBackFromCopy, judgeBack, judgeMove, judgeStart, judgeWalk, movesRecord, newPhrases,
-  startRecord,
+  KEYBOARD, abortedRecord, backRecord, backWalkStep, isBackFromCopy, judgeBack, judgeMove, judgeStart, judgeWalkAtLimit, movesRecord, newPhrases,
+  startRecord, unsettledBack, walkSettled,
 } from './c16_vo_walks.js';
 
 const all = ['good-material', 'good-widgets', 'bad-unnamed', 'bad-no-keyboard'];
@@ -111,15 +111,19 @@ for (const slug of all) {
         if (judged.verdict === 'wrong' && !judged.notification) print(movesRecord(browserName, slug, moves, judged));
       }
     }
-    const walk = judgeWalk(slug, moves);
+    // At the move limit with no clean Copy and no move back recognised,
+    // the walk did not settle: it ends incomplete, and no further step is
+    // judged as the move back from Copy (Codex, round 8 of C16).
+    const settled = walkSettled(slug, moves, back);
+    const walk = judgeWalkAtLimit(slug, moves, back);
     print(movesRecord(browserName, slug, moves, walk));
     if (keyboard) {
       await heardAfter(page, () => control(page, slug, 'copy').focus(), 2000);
       await waitUntilQuiet(page, 2000, 10000);
     }
-    back ??= await heardAfter(page, () => voiceOver.previous(), 1500);
-    const onBack = judgeBack(slug, back);
-    print(backRecord(browserName, slug, back, onBack));
+    if (settled) back ??= await heardAfter(page, () => voiceOver.previous(), 1500);
+    const onBack = settled ? judgeBack(slug, back) : unsettledBack();
+    print(backRecord(browserName, slug, back ?? [], onBack));
     current.done = true;
     expect(onStart.verdict, `${slug}: where the walk starts: ${onStart.reason}`).toBe('right');
     expect(walk.verdict, `${slug}: the moves: ${walk.reason}`).toBe('right');
