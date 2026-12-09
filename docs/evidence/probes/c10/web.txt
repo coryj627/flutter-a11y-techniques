@@ -1,0 +1,632 @@
+# Round 1: s1 to s15, and the HTML dialog control
+Running 39 tests using 1 worker
+C10PROBE web MacIntel s1
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null)
+click: AX generic name="s1 Title s1 Cancel s1 OK Scrim KF: scope: Log: s1 opened" ; button name="Scrim" ; button name="s1 Cancel" ; button name="s1 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s1} | KF: node:open s1
+Enter: focus flutter-view | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} | KF: node:s1 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s1} | KF: node:open s1
+C10PROBE web MacIntel s2
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dismiss s2 Title s2 Cancel s2 OK Scrim KF: scope: Log: s2 opened" ; button name="Scrim" ; button name="Dismiss" ; heading level 2 name="s2 Title" ; button name="s2 Cancel" ; button name="s2 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s2} | KF: node:open s2
+Enter: focus flutter-view | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} | KF: node:s2 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s2} | KF: node:open s2
+C10PROBE web MacIntel s3
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; dialog aria-modal=true aria-label="s3 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX button name="Scrim" ; button name="Dismiss" ; dialog name="s3 Title" modal ; heading level 2 name="s3 Title" ; button name="s3 Cancel" ; button name="s3 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s3 Title} | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s3} | KF: node:open s3
+Enter: focus h2{role=,label=,text=s3 Title} | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} | KF: node:s3 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s3} | KF: node:open s3
+C10PROBE web MacIntel s4
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dismiss s4 Title Scrim KF: scope: Log: s4 opened" ; button name="Scrim" ; button name="Dismiss" ; heading level 2 name="s4 Title" ; button name="s4 Cancel" ; button name="s4 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s4} | KF: node:open s4
+Enter: focus flutter-view | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} | KF: node:s4 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s4} | KF: node:open s4
+C10PROBE web MacIntel s5
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; (no role) aria-modal=null aria-label="s5 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX button name="Scrim" ; button name="Dismiss" ; generic name="s5 Title" ; heading level 2 name="s5 Title" ; button name="s5 Cancel" ; button name="s5 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s5 Title} | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s5} | KF: node:open s5
+Enter: focus h2{role=,label=,text=s5 Title} | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} | KF: node:s5 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s5} | KF: node:open s5
+C10PROBE web MacIntel s6
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; dialog aria-modal=true aria-label="s6 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX button name="Scrim" ; button name="Dismiss" ; dialog name="s6 Title" modal ; heading level 2 name="s6 Title" ; button name="s6 Cancel" ; button name="s6 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s6 Title} | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s6} | KF: node:open s6
+Enter: focus h2{role=,label=,text=s6 Title} | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} | KF: node:s6 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s6} | KF: node:open s6
+C10PROBE web MacIntel s7
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; dialog aria-modal=true aria-label="s7 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX button name="Scrim" ; button name="Dismiss" ; dialog name="s7 Title" modal ; heading level 2 name="s7 Title" ; button name="s7 Cancel" ; button name="s7 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s7 Title} | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s7} | KF: node:open s7
+Enter: focus h2{role=,label=,text=s7 Title} | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} | KF: node:s7 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s7} | KF: node:open s7
+C10PROBE web MacIntel s8
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dismiss s8 Title s8 Cancel s8 OK KF: scope: Log: s8 opened" ; button name="Dismiss" ; heading level 2 name="s8 Title" ; button name="s8 Cancel" ; button name="s8 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} > body > flutter-view
+Escape: shown=true | focus flutter-view | KF: scope:
+Enter: focus flutter-view | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} | KF: node:s8 OK
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open s8} | KF: node:open s8
+C10PROBE web MacIntel s9
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dismiss s9 Title s9 Cancel s9 OK Scrim KF: node:open s9 Log: s9 opened" ; button name="Scrim" ; button name="Dismiss" ; heading level 2 name="s9 Title" ; button name="s9 Cancel" ; button name="s9 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: node:open s9
+Tab x8: flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flt-semantics{role=button,label=,text=s9 Cancel}
+Escape: shown=false | focus h2{role=,label=,text=C10 probe} | KF: scope:Behind
+Enter: focus flutter-view | KF: node:open s9
+keyboard Tab x6: flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view | KF: node:open s15
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+C10PROBE web MacIntel s10
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; dialog aria-modal=true aria-label="s10 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX button name="Scrim" ; button name="Dismiss" ; dialog name="s10 Title" modal ; heading level 2 name="s10 Title" ; button name="s10 Cancel" ; button name="s10 OK" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=s10 Cancel} | KF: node:s10 Cancel
+Tab x8: flt-semantics{role=button,label=,text=s10 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s10 Cancel} > flt-semantics{role=button,label=,text=s10 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s10 Cancel}
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s10} | KF: node:open s10
+Enter: focus flt-semantics{role=button,label=,text=s10 Cancel} | KF: node:s10 Cancel
+keyboard Tab x6: flt-semantics{role=button,label=,text=s10 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s10 Cancel} > flt-semantics{role=button,label=,text=s10 OK} > body | KF: scope:?
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open s10} | KF: node:open s10
+C10PROBE web MacIntel s11
+click: DOM Dismiss button 48x48 tabindex=null
+click: AX heading level 2 name="C10 probe" ; button name="Dismiss" ; heading level 2 name="s11 Title" ; button name="s11 Cancel" ; button name="s11 OK" | Behind in AX tree: true
+click: focus flt-semantics{role=button,label=,text=open s11} | KF: node:open s11
+Tab x8: flt-semantics{role=button,label=,text=open s12} > flt-semantics{role=button,label=,text=open s13} > flt-semantics{role=button,label=,text=open s14} > flt-semantics{role=button,label=,text=open s15} > flt-semantics{role=button,label=,text=After} > flt-semantics{role=button,label=,text=s11 Cancel} > flt-semantics{role=button,label=,text=s11 OK} > body
+Escape: shown=true | focus body | KF: scope:?
+Enter: focus flt-semantics{role=button,label=,text=open s11} | KF: node:open s11
+keyboard Tab x6: flt-semantics{role=button,label=,text=open s12} > flt-semantics{role=button,label=,text=open s13} > flt-semantics{role=button,label=,text=open s14} > flt-semantics{role=button,label=,text=open s15} > flt-semantics{role=button,label=,text=After} > flt-semantics{role=button,label=,text=s11 Cancel} | KF: node:s11 Cancel
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=After} | KF: node:After
+C10PROBE web MacIntel s12
+click: DOM no dialog or route element
+click: AX generic name="s12 Title s12 Cancel s12 OK KF: scope:s12 Title Log: s12 opened" ; heading level 2 name="s12 Title" ; button name="s12 Cancel" ; button name="s12 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:s12 Title
+Tab x8: flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s12} | KF: node:open s12
+Enter: focus flutter-view | KF: scope:s12 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} | KF: node:s12 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s12} | KF: node:open s12
+C10PROBE web MacIntel s13
+click: DOM Dismiss button 1280x672 tabindex=null
+click: AX generic name="s13 Title s13 Cancel s13 OK Dismiss KF: scope:s13 Title Log: s13 opened" ; button name="Dismiss" ; heading level 2 name="s13 Title" ; button name="s13 Cancel" ; button name="s13 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:s13 Title
+Tab x8: flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s13} | KF: node:open s13
+Enter: focus flutter-view | KF: scope:s13 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} | KF: node:s13 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s13} | KF: node:open s13
+C10PROBE web MacIntel s14
+click: DOM no dialog or route element
+click: AX generic name="s14 Title s14 Cancel s14 OK KF: scope:s14 Title Log: s14 opened" ; heading level 2 name="s14 Title" ; button name="s14 Cancel" ; button name="s14 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:s14 Title
+Tab x8: flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} > body > flutter-view
+Escape: shown=true | focus flutter-view | KF: scope:s14 Title
+Enter: focus flutter-view | KF: scope:s14 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} | KF: node:s14 OK
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=s14 Cancel} | KF: node:s14 Cancel
+C10PROBE web MacIntel s15
+click: DOM dialog aria-modal=true aria-label="s15 Title" describedby=null(null)
+click: AX dialog name="s15 Title" modal ; heading level 2 name="s15 Title" ; button name="s15 Cancel" ; button name="s15 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+Tab x8: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+Enter: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} | KF: node:s15 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+C10PROBE web Linux x86_64 s1
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null)
+click: AX generic name="Dialog KF: scope:Dialog Log: s1 opened" ; generic name="Dialog" ; button name="s1 Cancel" ; button name="s1 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s1} | KF: node:open s1
+Enter: focus flutter-view | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s1 Cancel} > flt-semantics{role=button,label=,text=s1 OK} | KF: node:s1 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s1} | KF: node:open s1
+C10PROBE web Linux x86_64 s2
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog KF: scope:Dialog Log: s2 opened" ; generic name="Dialog" ; button name="Dismiss" ; heading level 2 name="s2 Title" ; button name="s2 Cancel" ; button name="s2 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s2} | KF: node:open s2
+Enter: focus flutter-view | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s2 Cancel} > flt-semantics{role=button,label=,text=s2 OK} | KF: node:s2 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s2} | KF: node:open s2
+C10PROBE web Linux x86_64 s3
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; dialog aria-modal=true aria-label="s3 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog" ; button name="Dismiss" ; dialog name="s3 Title" modal ; heading level 2 name="s3 Title" ; button name="s3 Cancel" ; button name="s3 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s3 Title} | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s3} | KF: node:open s3
+Enter: focus h2{role=,label=,text=s3 Title} | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s3 Cancel} > flt-semantics{role=button,label=,text=s3 OK} | KF: node:s3 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s3} | KF: node:open s3
+C10PROBE web Linux x86_64 s4
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog KF: scope:Dialog Log: s4 opened" ; generic name="Dialog" ; button name="Dismiss" ; heading level 2 name="s4 Title" ; button name="s4 Cancel" ; button name="s4 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s4} | KF: node:open s4
+Enter: focus flutter-view | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s4 Cancel} > flt-semantics{role=button,label=,text=s4 OK} | KF: node:s4 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s4} | KF: node:open s4
+C10PROBE web Linux x86_64 s5
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; (no role) aria-modal=null aria-label="s5 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog" ; button name="Dismiss" ; generic name="s5 Title" ; heading level 2 name="s5 Title" ; button name="s5 Cancel" ; button name="s5 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s5 Title} | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s5} | KF: node:open s5
+Enter: focus h2{role=,label=,text=s5 Title} | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s5 Cancel} > flt-semantics{role=button,label=,text=s5 OK} | KF: node:s5 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s5} | KF: node:open s5
+C10PROBE web Linux x86_64 s6
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; dialog aria-modal=true aria-label="s6 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog" ; button name="Dismiss" ; dialog name="s6 Title" modal ; heading level 2 name="s6 Title" ; button name="s6 Cancel" ; button name="s6 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s6 Title} | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s6} | KF: node:open s6
+Enter: focus h2{role=,label=,text=s6 Title} | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s6 Cancel} > flt-semantics{role=button,label=,text=s6 OK} | KF: node:s6 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s6} | KF: node:open s6
+C10PROBE web Linux x86_64 s7
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; dialog aria-modal=true aria-label="s7 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog" ; button name="Dismiss" ; dialog name="s7 Title" modal ; heading level 2 name="s7 Title" ; button name="s7 Cancel" ; button name="s7 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s7 Title} | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s7} | KF: node:open s7
+Enter: focus h2{role=,label=,text=s7 Title} | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s7 Cancel} > flt-semantics{role=button,label=,text=s7 OK} | KF: node:s7 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s7} | KF: node:open s7
+C10PROBE web Linux x86_64 s8
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog KF: scope:Dialog Log: s8 opened" ; generic name="Dialog" ; button name="Dismiss" ; heading level 2 name="s8 Title" ; button name="s8 Cancel" ; button name="s8 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} > body > flutter-view
+Escape: shown=true | focus flutter-view | KF: scope:Dialog
+Enter: focus flutter-view | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s8 Cancel} > flt-semantics{role=button,label=,text=s8 OK} | KF: node:s8 OK
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open s8} | KF: node:open s8
+C10PROBE web Linux x86_64 s9
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog KF: node:open s9 Log: s9 opened" ; generic name="Dialog" ; button name="Dismiss" ; heading level 2 name="s9 Title" ; button name="s9 Cancel" ; button name="s9 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: node:open s9
+Tab x8: flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flt-semantics{role=button,label=,text=s9 Cancel}
+Escape: shown=false | focus h2{role=,label=,text=C10 probe} | KF: scope:Behind
+Enter: focus flutter-view | KF: node:open s9
+keyboard Tab x6: flutter-view > flutter-view > flutter-view > flutter-view > flutter-view > flutter-view | KF: node:open s15
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+C10PROBE web Linux x86_64 s10
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; dialog aria-modal=true aria-label="s10 Title" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog" ; button name="Dismiss" ; dialog name="s10 Title" modal ; heading level 2 name="s10 Title" ; button name="s10 Cancel" ; button name="s10 OK" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=s10 Cancel} | KF: node:s10 Cancel
+Tab x8: flt-semantics{role=button,label=,text=s10 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s10 Cancel} > flt-semantics{role=button,label=,text=s10 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s10 Cancel}
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s10} | KF: node:open s10
+Enter: focus flt-semantics{role=button,label=,text=s10 Cancel} | KF: node:s10 Cancel
+keyboard Tab x6: flt-semantics{role=button,label=,text=s10 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s10 Cancel} > flt-semantics{role=button,label=,text=s10 OK} > body | KF: scope:?
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open s10} | KF: node:open s10
+C10PROBE web Linux x86_64 s11
+click: DOM Dismiss button 48x48 tabindex=null
+click: AX heading level 2 name="C10 probe" ; button name="Dismiss" ; heading level 2 name="s11 Title" ; button name="s11 Cancel" ; button name="s11 OK" | Behind in AX tree: true
+click: focus flt-semantics{role=button,label=,text=open s11} | KF: node:open s11
+Tab x8: flt-semantics{role=button,label=,text=open s12} > flt-semantics{role=button,label=,text=open s13} > flt-semantics{role=button,label=,text=open s14} > flt-semantics{role=button,label=,text=open s15} > flt-semantics{role=button,label=,text=After} > flt-semantics{role=button,label=,text=s11 Cancel} > flt-semantics{role=button,label=,text=s11 OK} > body
+Escape: shown=true | focus body | KF: scope:?
+Enter: focus flt-semantics{role=button,label=,text=open s11} | KF: node:open s11
+keyboard Tab x6: flt-semantics{role=button,label=,text=open s12} > flt-semantics{role=button,label=,text=open s13} > flt-semantics{role=button,label=,text=open s14} > flt-semantics{role=button,label=,text=open s15} > flt-semantics{role=button,label=,text=After} > flt-semantics{role=button,label=,text=s11 Cancel} | KF: node:s11 Cancel
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=After} | KF: node:After
+C10PROBE web Linux x86_64 s12
+click: DOM no dialog or route element
+click: AX generic name="s12 Title s12 Cancel s12 OK KF: scope:s12 Title Log: s12 opened" ; heading level 2 name="s12 Title" ; button name="s12 Cancel" ; button name="s12 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:s12 Title
+Tab x8: flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s12} | KF: node:open s12
+Enter: focus flutter-view | KF: scope:s12 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s12 Cancel} > flt-semantics{role=button,label=,text=s12 OK} | KF: node:s12 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s12} | KF: node:open s12
+C10PROBE web Linux x86_64 s13
+click: DOM no dialog or route element
+click: AX generic name="s13 Title s13 Cancel s13 OK KF: scope:s13 Title Log: s13 opened" ; heading level 2 name="s13 Title" ; button name="s13 Cancel" ; button name="s13 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:s13 Title
+Tab x8: flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s13} | KF: node:open s13
+Enter: focus flutter-view | KF: scope:s13 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s13 Cancel} > flt-semantics{role=button,label=,text=s13 OK} | KF: node:s13 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s13} | KF: node:open s13
+C10PROBE web Linux x86_64 s14
+click: DOM no dialog or route element
+click: AX generic name="s14 Title s14 Cancel s14 OK KF: scope:s14 Title Log: s14 opened" ; heading level 2 name="s14 Title" ; button name="s14 Cancel" ; button name="s14 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:s14 Title
+Tab x8: flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} > body > flutter-view
+Escape: shown=true | focus flutter-view | KF: scope:s14 Title
+Enter: focus flutter-view | KF: scope:s14 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s14 Cancel} > flt-semantics{role=button,label=,text=s14 OK} | KF: node:s14 OK
+Escape did not close
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=s14 Cancel} | KF: node:s14 Cancel
+C10PROBE web Linux x86_64 s15
+click: DOM dialog aria-modal=true aria-label="s15 Title" describedby=null(null)
+click: AX dialog name="s15 Title" modal ; heading level 2 name="s15 Title" ; button name="s15 Cancel" ; button name="s15 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+Tab x8: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+Enter: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} | KF: node:s15 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+AXDUMP s1
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic "s1 Title s1 Cancel s1 OK Scrim KF: scope: Log: s1 opened"
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                generic ""
+                  generic ""
+                    StaticText "s1 Title"
+                      InlineTextBox "s1 Title"
+                  group ""
+                    generic ""
+                      StaticText "s1 body"
+                        InlineTextBox "s1 body"
+                  button "s1 Cancel"
+                    StaticText "s1 Cancel"
+                      InlineTextBox "s1 Cancel"
+                  button "s1 OK"
+                    StaticText "s1 OK"
+                      InlineTextBox "s1 OK"
+            generic ""
+              button "Scrim"
+                StaticText "Scrim"
+                  InlineTextBox "Scrim"
+            generic ""
+              StaticText "KF: scope:"
+                InlineTextBox "KF: scope:"
+            generic ""
+              StaticText "Log: s1 opened"
+                InlineTextBox "Log: s1 opened"
+AXDUMP s2
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic "Dismiss s2 Title s2 Cancel s2 OK Scrim KF: scope: Log: s2 opened"
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                generic ""
+                  button "Dismiss"
+                    StaticText "Dismiss"
+                      InlineTextBox "Dismiss"
+                  heading "s2 Title"
+                    StaticText "s2 Title"
+                      InlineTextBox "s2 Title"
+                  group ""
+                    generic ""
+                      StaticText "s2 body"
+                        InlineTextBox "s2 body"
+                  button "s2 Cancel"
+                    StaticText "s2 Cancel"
+                      InlineTextBox "s2 Cancel"
+                  button "s2 OK"
+                    StaticText "s2 OK"
+                      InlineTextBox "s2 OK"
+            generic ""
+              button "Scrim"
+                StaticText "Scrim"
+                  InlineTextBox "Scrim"
+            generic ""
+              StaticText "KF: scope:"
+                InlineTextBox "KF: scope:"
+            generic ""
+              StaticText "Log: s2 opened"
+                InlineTextBox "Log: s2 opened"
+AXDUMP s3
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                generic ""
+                  button "Dismiss"
+                    StaticText "Dismiss"
+                      InlineTextBox "Dismiss"
+                  dialog "s3 Title"
+                    heading "s3 Title"
+                      StaticText "s3 Title"
+                        InlineTextBox "s3 Title"
+                    group ""
+                      generic ""
+                        StaticText "s3 body"
+                          InlineTextBox "s3 body"
+                    button "s3 Cancel"
+                      StaticText "s3 Cancel"
+                        InlineTextBox "s3 Cancel"
+                    button "s3 OK"
+                      StaticText "s3 OK"
+                        InlineTextBox "s3 OK"
+            generic ""
+              button "Scrim"
+                StaticText "Scrim"
+                  InlineTextBox "Scrim"
+            generic ""
+              StaticText "KF: scope:"
+                InlineTextBox "KF: scope:"
+            generic ""
+              StaticText "Log: s3 opened"
+                InlineTextBox "Log: s3 opened"
+AXDUMP s5
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                generic ""
+                  button "Dismiss"
+                    StaticText "Dismiss"
+                      InlineTextBox "Dismiss"
+                  generic "s5 Title"
+                    heading "s5 Title"
+                      StaticText "s5 Title"
+                        InlineTextBox "s5 Title"
+                    group ""
+                      generic ""
+                        StaticText "s5 body"
+                          InlineTextBox "s5 body"
+                    button "s5 Cancel"
+                      StaticText "s5 Cancel"
+                        InlineTextBox "s5 Cancel"
+                    button "s5 OK"
+                      StaticText "s5 OK"
+                        InlineTextBox "s5 OK"
+            generic ""
+              button "Scrim"
+                StaticText "Scrim"
+                  InlineTextBox "Scrim"
+            generic ""
+              StaticText "KF: scope:"
+                InlineTextBox "KF: scope:"
+            generic ""
+              StaticText "Log: s5 opened"
+                InlineTextBox "Log: s5 opened"
+AXDUMP s6
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                generic ""
+                  button "Dismiss"
+                    StaticText "Dismiss"
+                      InlineTextBox "Dismiss"
+                  dialog "s6 Title"
+                    heading "s6 Title"
+                      StaticText "s6 Title"
+                        InlineTextBox "s6 Title"
+                    group ""
+                      generic ""
+                        StaticText "s6 body"
+                          InlineTextBox "s6 body"
+                    button "s6 Cancel"
+                      StaticText "s6 Cancel"
+                        InlineTextBox "s6 Cancel"
+                    button "s6 OK"
+                      StaticText "s6 OK"
+                        InlineTextBox "s6 OK"
+            generic ""
+              button "Scrim"
+                StaticText "Scrim"
+                  InlineTextBox "Scrim"
+            generic ""
+              StaticText "KF: scope:"
+                InlineTextBox "KF: scope:"
+            generic ""
+              StaticText "Log: s6 opened"
+                InlineTextBox "Log: s6 opened"
+AXDUMP s12
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic "s12 Title s12 Cancel s12 OK KF: scope:s12 Title Log: s12 opened"
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              heading "s12 Title"
+                StaticText "s12 Title"
+                  InlineTextBox "s12 Title"
+              group ""
+                generic ""
+                  StaticText "s12 body"
+                    InlineTextBox "s12 body"
+              button "s12 Cancel"
+                StaticText "s12 Cancel"
+                  InlineTextBox "s12 Cancel"
+              button "s12 OK"
+                StaticText "s12 OK"
+                  InlineTextBox "s12 OK"
+            generic ""
+              StaticText "KF: scope:s12 Title"
+                InlineTextBox "KF: scope:s12 Title"
+            generic ""
+              StaticText "Log: s12 opened"
+                InlineTextBox "Log: s12 opened"
+AXDUMP s14
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic "s14 Title s14 Cancel s14 OK KF: scope:s14 Title Log: s14 opened"
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              heading "s14 Title"
+                StaticText "s14 Title"
+                  InlineTextBox "s14 Title"
+              group ""
+                generic ""
+                  StaticText "s14 body"
+                    InlineTextBox "s14 body"
+              button "s14 Cancel"
+                StaticText "s14 Cancel"
+                  InlineTextBox "s14 Cancel"
+              button "s14 OK"
+                StaticText "s14 OK"
+                  InlineTextBox "s14 OK"
+            generic ""
+              StaticText "KF: scope:s14 Title"
+                InlineTextBox "KF: scope:s14 Title"
+            generic ""
+              StaticText "Log: s14 opened"
+                InlineTextBox "Log: s14 opened"
+AXDUMP s15
+RootWebArea "C10 probe"
+  generic ""
+    generic ""
+    generic ""
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              dialog "s15 Title"
+                heading "s15 Title"
+                  StaticText "s15 Title"
+                    InlineTextBox "s15 Title"
+                group ""
+                  generic ""
+                    StaticText "s15 body"
+                      InlineTextBox "s15 body"
+                button "s15 Cancel"
+                  StaticText "s15 Cancel"
+                    InlineTextBox "s15 Cancel"
+                button "s15 OK"
+                  StaticText "s15 OK"
+                    InlineTextBox "s15 OK"
+            generic ""
+              StaticText "KF: scope:s15 Title"
+                InlineTextBox "KF: scope:s15 Title"
+            generic ""
+              StaticText "Log: s15 opened"
+                InlineTextBox "Log: s15 opened"
+CONTROL html dialog: after open button:Cancel; Tab x8: button:OK > body > button:Cancel > button:OK > body > button:Cancel > button:OK > body; Shift+Tab x4: button:OK > button:Cancel > body > button:OK
+  Slow test file: c10_probe.spec.js (5.7m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  39 passed (5.7m)
+
+# Round 2: s15 to s17
+Running 6 tests using 1 worker
+C10PROBE web MacIntel s15
+click: DOM dialog aria-modal=true aria-label="s15 Title" describedby=null(null)
+click: AX dialog name="s15 Title" modal ; heading level 2 name="s15 Title" ; button name="s15 Cancel" ; button name="s15 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+Tab x8: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+Enter: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} | KF: node:s15 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+C10PROBE web MacIntel s16
+click: DOM dialog aria-modal=true aria-label="s16 Title" describedby=null(null)
+click: AX dialog name="s16 Title" modal ; heading level 2 name="s16 Title" ; button name="s16 Cancel" ; button name="s16 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s16 Title} | KF: scope:s16 Title
+Tab x8: flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s16} | KF: node:open s16
+Enter: focus h2{role=,label=,text=s16 Title} | KF: scope:s16 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} | KF: node:s16 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s16} | KF: node:open s16
+C10PROBE web MacIntel s17
+click: DOM (no role) aria-modal=null aria-label="" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dismiss s17 Title s17 Cancel s17 OK Scrim KF: scope: Log: s17 opened" ; button name="Scrim" ; button name="Dismiss" ; heading level 2 name="s17 Title" ; button name="s17 Cancel" ; button name="s17 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:
+Tab x8: flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s17} | KF: node:open s17
+Enter: focus flutter-view | KF: scope:
+keyboard Tab x6: flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} | KF: node:s17 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s17} | KF: node:open s17
+C10PROBE web Linux x86_64 s15
+click: DOM dialog aria-modal=true aria-label="s15 Title" describedby=null(null)
+click: AX dialog name="s15 Title" modal ; heading level 2 name="s15 Title" ; button name="s15 Cancel" ; button name="s15 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+Tab x8: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+Enter: focus h2{role=,label=,text=s15 Title} | KF: scope:s15 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s15 Cancel} > flt-semantics{role=button,label=,text=s15 OK} | KF: node:s15 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s15} | KF: node:open s15
+C10PROBE web Linux x86_64 s16
+click: DOM dialog aria-modal=true aria-label="s16 Title" describedby=null(null)
+click: AX dialog name="s16 Title" modal ; heading level 2 name="s16 Title" ; button name="s16 Cancel" ; button name="s16 OK" | Behind in AX tree: false
+click: focus h2{role=,label=,text=s16 Title} | KF: scope:s16 Title
+Tab x8: flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s16} | KF: node:open s16
+Enter: focus h2{role=,label=,text=s16 Title} | KF: scope:s16 Title
+keyboard Tab x6: flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s16 Cancel} > flt-semantics{role=button,label=,text=s16 OK} | KF: node:s16 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s16} | KF: node:open s16
+C10PROBE web Linux x86_64 s17
+click: DOM (no role) aria-modal=null aria-label="Dialog" describedby=null(null) ; Dismiss button 48x48 tabindex=null
+click: AX generic name="Dialog KF: scope:Dialog Log: s17 opened" ; generic name="Dialog" ; button name="Dismiss" ; heading level 2 name="s17 Title" ; button name="s17 Cancel" ; button name="s17 OK" | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Dialog
+Tab x8: flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} > body > flutter-view
+Escape: shown=false | focus flt-semantics{role=button,label=,text=open s17} | KF: node:open s17
+Enter: focus flutter-view | KF: scope:Dialog
+keyboard Tab x6: flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} > body > flutter-view > flt-semantics{role=button,label=,text=s17 Cancel} > flt-semantics{role=button,label=,text=s17 OK} | KF: node:s17 OK
+after keyboard close: focus flt-semantics{role=button,label=,text=open s17} | KF: node:open s17
+  6 passed (1.1m)
