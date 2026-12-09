@@ -9138,8 +9138,10 @@ yet), **Fixed in x.y** (verified on that version).
   web VoiceOver recording, two moves back from the title in
   `good-material` and `bad-not-dismissible` read the title again and
   stopped there, while in `bad-unnamed`, which has no dialog, the walk
-  read "Dismiss button" first. Escape and VoiceOver's own escape command
-  still close the sheet. Verified in Chromium's tree (C10's web tests: the
+  read "Dismiss button" first. In `good-material`, Escape pressed while
+  VoiceOver runs still closes the sheet (C10's web VoiceOver spec);
+  `bad-not-dismissible` stays open, its defect, and its choice buttons
+  close it. Verified in Chromium's tree (C10's web tests: the
   button named "Dismiss" has no dialog above it, as a Mac and as Linux)
   and with VoiceOver on the web (C10's transcript). No way was found with
   the sheet's own parameters to put the handle inside the content's

@@ -339,7 +339,8 @@ export function judgeWalk(slug, rawOpened, rawMoves) {
   const missing = Object.entries(partsFor(slug)).filter(([, is]) => !all.some(is)).map(([part]) => part);
   if (missing.length > 0) return { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
   if (HANDLE_OUTSIDE.includes(slug)) {
-    const handle = all.find(button('Dismiss'));
+    // Any speech of the handle's name, alone or with other labels (Codex).
+    const handle = all.find((p) => /\bDismiss\b/.test(p));
     if (handle) return { verdict: 'wrong', reason: `the drag handle, outside the modal dialog, was read; FL-740 says it is not: "${handle}"` };
     return { verdict: 'right', reason: `every part inside the dialog was read (${Object.keys(partsFor(slug)).join(', ')}), and nothing behind it; the drag handle, outside the modal dialog, was not reached (FL-740)` };
   }
