@@ -296,16 +296,18 @@ export function judgeMove(slug, i, move, prior = []) {
  * buttons one past a position in the set (and the note's texts at 0). A
  * clean move narrows the set to exactly where it put the walk; a move
  * whose reading is not known, spoiled by a notification or itself wrong,
- * widens it by one step, since it may have been the next button or, at 0,
- * a text. So after a spoiled move and a clean Print, only Share is next
- * (Codex, round 5 of C16).
+ * keeps every place in the set and adds the one after each, since it may
+ * have left VoiceOver where it was or moved it to the next button. So
+ * after a spoiled move and a clean Print, only Share is next (Codex, round
+ * 5 of C16), and a spoiled move after Print or Share that did not move
+ * VoiceOver is no failure (Codex, round 6 of C16).
  */
 export function backPositions(slug, prior) {
   let at = new Set([0]);
   for (const [i, m] of prior.entries()) {
     const known = !mixedNotification(m) && judgeMove(slug, i, m, prior.slice(0, i)).verdict === 'right';
     if (!known) {
-      at = new Set([...at].flatMap((k) => (k === 0 ? [0, 1] : k < 3 ? [k + 1] : [])));
+      at = new Set([...at].flatMap((k) => (k < 3 ? [k, k + 1] : [k])));
       continue;
     }
     const heard = heardOf(m);
