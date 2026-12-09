@@ -153,11 +153,24 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
 // accepted exactly and nothing looser.
 
 /**
- * An item's place, as VoiceOver may say it after the role ("2 of 3"):
- * optional, but when said it must be the item's own, its index in ITEMS
- * plus one, out of ITEMS.length.
+ * Where Chromium's tree puts each item of a PopupMenuButton's menu, and so
+ * the place VoiceOver says: the web engine's `aria-owns` on the menu names
+ * only its first item, so Chromium moves Name out of the items' group to
+ * after it. The menu's children are then the group and Name, and the
+ * group's are Date and Size: Name is "2 of 2", Date "1 of 2", Size "2 of
+ * 2", not 1, 2 and 3 of 3 (FL-776; the tree is asserted by C14's web spec,
+ * and VoiceOver said "Name menu item (2 of 2) menu" in C14's second web
+ * recording). Any other place fails, so a fix shows here.
  */
-const place = (name) => `(?: ${ITEMS.indexOf(name) + 1} of ${ITEMS.length})?`;
+export const POPUP_PLACES = { Name: '2 of 2', Date: '1 of 2', Size: '2 of 2' };
+
+/**
+ * An item's place, as VoiceOver may say it after the role, with or without
+ * brackets: optional, but when said it must be the one the tree gives,
+ * POPUP_PLACES in a PopupMenuButton's menu. An anchor's items are buttons,
+ * which have none.
+ */
+const place = (name) => `(?: (?:\\(${POPUP_PLACES[name]}\\)|${POPUP_PLACES[name]}))?`;
 
 /**
  * Sort's name. In bad-popup-child it is "Show menu Sort", its FL-401
@@ -330,7 +343,9 @@ export function judgeWalk(slug, moves) {
     const other = firstOther(heard, forms);
     if (other) return wrong(`move ${n}: ${why(other, `${order[i]} as a ${role}`)}`);
   }
-  return right(`read, one a move: ${order.join(', then ')}`);
+  const placed = moves.flat().map(announcement).find((p) => / of 2\b/.test(p));
+  const gap = placed ? `; the measured gap: VoiceOver said the place Chromium's tree gives, not the item's own ("${placed}", FL-776)` : '';
+  return right(`read, one a move: ${order.join(', then ')}${gap}`);
 }
 
 /**

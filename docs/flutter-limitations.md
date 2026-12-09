@@ -250,7 +250,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-702](#fl-702) | On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog | Web | Observed |
 | [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
 | [FL-775](#fl-775) | No widget says that its button opens a menu: no `aria-haspopup` on the web, no `canOpenPopup` on Android, nothing on iOS | All | Confirmed |
-| [FL-776](#fl-776) | `MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons | All | Confirmed |
+| [FL-776](#fl-776) | `MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons; on the web `PopupMenuButton`'s items have the wrong places | All | Confirmed |
 | [FL-777](#fl-777) | `PopupMenuButton`'s button leaves the tree while its menu is open, so its expanded state is never true | Android, Web | Confirmed |
 | [FL-778](#fl-778) | `MenuAnchor` opens its menu with keyboard focus on its button; off the web Tab never enters the menu, and the arrow keys reach an item only where the screen's geometry leads them there | All | Confirmed |
 | [FL-779](#fl-779) | On the web the arrow keys do nothing in `PopupMenuButton`'s menu | Web | Confirmed |
@@ -9100,7 +9100,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-776
 
-**`MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons.**
+**`MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons; on the web `PopupMenuButton`'s items have the wrong places.**
 
 - Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
   probe (fixtures m01, m05, m11, m12) and asserted by every C14 layer for
@@ -9126,9 +9126,26 @@ yet), **Fixed in x.y** (verified on that version).
     usage hint; for a `CupertinoMenuItem` also "Actions available", for
     its dismiss action.
   - iOS: static text to XCUITest. VoiceOver: "Date".
+- Also, on the web, `PopupMenuButton`'s menu, which has the roles: its
+  items' places are wrong. The web engine's menu role
+  (`semantics/menus.dart`, `_updateMenuItemId`) sets `aria-owns` on the
+  menu once, in a post-update callback, to the menu items it finds then,
+  and that was only the first, Name. Chromium moves an owned element to
+  be the owner's child, so Name leaves the items' group: the menu's
+  children are the group and Name, and the group's Date and Size. Name
+  is then "2 of 2", Date "1 of 2" and Size "2 of 2", not 1, 2 and 3 of 3.
+  VoiceOver said "Name menu item (2 of 2) menu" on the first Tab into
+  `good-popup`'s menu in C14's second web recording; in
+  `bad-popup-child`, whose tree is the same, it said no place. Confirmed
+  by C14's web spec, which reads `aria-owns` twice, a second apart, and
+  Chromium's tree, for both examples, and by the web VoiceOver judge,
+  which accepts only those places. Both are written to fail when the
+  menu owns all three items.
 - Effect: nothing tells a screen reader user that a menu opened or that
   what they are on is one of its items; on Android and iOS nothing even
-  says an item can be activated, but TalkBack's usage hint.
+  says an item can be activated, but TalkBack's usage hint. In a
+  `PopupMenuButton`'s menu on the web, a VoiceOver user is told a wrong
+  count and place, here a menu of two items whose first is second.
 - Reproduce: C14 `good-anchor`, `good-cupertino`.
 - Workaround: none through the widgets' parameters. `Semantics(expanded:)`
   round the button, the probe's m10, puts the state on a node of its
