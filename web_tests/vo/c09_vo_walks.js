@@ -57,7 +57,33 @@ export const withoutHeading = (phrase) => phrase.replace(HEADING, ' ').replace(/
  * Control-Option-Space."). Not the element's speech (C08, second
  * recording).
  */
-export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+export const isHint = (phrase) => speech(phrase) === '';
+
+// VoiceOver's hint sentences, each matched whole, so that only the hint is
+// taken out of a phrase and any speech around it is still judged (Codex,
+// review round 1 of C09; as C11's judge).
+const HINT_SENTENCES = [
+  /You are currently (?:on|in)\b[^.]*\.?/g,
+  /\bTo [^.,]+, press Control-Option[^.]*\.?/g,
+];
+
+/**
+ * A macOS notification read aloud during the recording ("... group To open
+ * the notifications menu, press Control-Option-N."): not the page's speech,
+ * left out whole.
+ */
+export const isNotification = (phrase) => /\bTo open the notifications menu, press Control-Option-N\b/.test(phrase);
+
+/** The page's speech in `phrase`: its hint sentences taken out, '' for a hint alone or a notification. */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 // A button read with its role: "Cancel button", "Cancel, button". The
 // title, "Delete 3 photos?", holds "Delete", so the button is "Delete"
@@ -65,7 +91,7 @@ export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bp
 const button = (name) => new RegExp(`(?:^|[\\s,.?])${escape(name)},? button\\b`, 'i');
 
 /** Whether `phrase` reads the button `name` with its role. */
-export const readsButton = (phrase, name) => button(name).test(phrase);
+export const readsButton = (phrase, name) => button(name).test(speech(phrase));
 
 // The role as VoiceOver may say it, with the summary of an unnamed one
 // ("<first item> and <n> more items") before it, as C08 recorded for a
@@ -87,8 +113,8 @@ const SUMMARY = /\band \d+ more items?$/i;
  * "Alert" and the role.
  */
 export function dialogForm(phrase) {
-  if (isHint(phrase)) return null;
-  let rest = withoutHeading(phrase);
+  let rest = withoutHeading(speech(phrase));
+  if (rest === '') return null;
   for (const name of ['Cancel', 'Delete']) rest = rest.replace(new RegExp(`^${name},? button[,.]?\\s*`, 'i'), '');
   const m = rest.match(ROLE);
   if (!m) return null;
@@ -114,7 +140,8 @@ export const namesDialog = (phrase) => dialogForm(phrase)?.named === true;
  * Whether `phrase` is made of the alert's own texts and nothing else (its
  * title, its message, Cancel, Delete), as VoiceOver reads a group of them.
  */
-export function partsOnly(phrase) {
+export function partsOnly(raw) {
+  const phrase = speech(raw);
   let rest = phrase;
   for (const text of [MESSAGE.replace(/\.$/, ''), TITLE, 'button', 'Delete', 'Cancel']) rest = rest.split(text).join(' ');
   return rest !== phrase && rest.replace(/[\s,.?]/g, '') === '';
@@ -126,8 +153,8 @@ export function partsOnly(phrase) {
  * read with its role.
  */
 export const PARTS = {
-  title: (p) => p.includes(TITLE) && /\bheading\b/i.test(p),
-  message: (p) => p.includes(MESSAGE.replace(/\.$/, '')),
+  title: (raw) => { const p = speech(raw); return p.includes(TITLE) && /\bheading\b/i.test(p); },
+  message: (raw) => speech(raw).includes(MESSAGE.replace(/\.$/, '')),
   cancel: (p) => readsButton(p, 'Cancel'),
   delete: (p) => readsButton(p, 'Delete'),
 };
@@ -162,7 +189,7 @@ export const SCREEN = [
 
 /** Whether `phrase` reads the screen behind the alert (SCREEN). */
 export function readsBehind(phrase) {
-  const rest = phrase.split(MESSAGE.replace(/\.$/, '')).join(' ');
+  const rest = speech(phrase).split(MESSAGE.replace(/\.$/, '')).join(' ');
   return SCREEN.some((re) => re.test(rest));
 }
 
@@ -197,7 +224,7 @@ const wrong = (reason) => ({ verdict: 'wrong', reason });
  *   puts focus on no button.
  */
 export function judgeOpening(slug, opened) {
-  const said = opened.filter((p) => !isHint(p));
+  const said = heardOf(opened);
   if (said.length === 0) return wrong('nothing was said as the alert opened');
   const behind = said.find(readsBehind);
   if (behind) return wrong(`the screen behind the alert was read as it opened: "${behind}"`);
@@ -212,6 +239,9 @@ export function judgeOpening(slug, opened) {
   }
   const named = forms.filter((f) => f.named);
   if (NAMED.includes(slug)) {
+    // Every announcement is checked, not only the named ones: an unnamed
+    // summary beside a named one is a name lost or late (Codex, round 1).
+    if (forms.some((f) => !f.named)) return wrong(`a phrase announced it with no name: ${said.join(' / ')}`);
     const other = named.find((f) => f.name !== TITLE);
     if (other) return wrong(`it was named "${other.name}", not "${TITLE}"`);
     if (named.length === 0) return wrong(`no phrase named it "${TITLE}": ${said.join(' / ')}`);
@@ -239,9 +269,9 @@ export function judgeOpening(slug, opened) {
  * each with its role.
  */
 export function judgeWalk(opened, moves) {
-  const said = moves.filter((p) => !isHint(p));
+  const said = heardOf(moves);
   if (said.length === 0) return wrong('the moves through the alert said nothing');
-  const all = [...opened, ...moves].filter((p) => !isHint(p));
+  const all = heardOf([...opened, ...moves]);
   const behind = all.find(readsBehind);
   if (behind) return wrong(`the screen behind the alert was read: "${behind}"`);
   const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);

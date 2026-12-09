@@ -282,6 +282,20 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
   const named = (role = 'alert dialog') => `${TITLE} ${role} with 4 items`;
   const unnamed = `${TITLE} and 3 more items alert dialog`;
 
+
+  // Speech bundled with a hint is judged, and an unnamed announcement beside
+  // a named one is wrong, in either order (Codex, round 1).
+  test('a wrong focus before a hint is wrong', () => {
+    expect(judgeOpening('good-material', [`Cancel button ${named()}`, 'Delete button. To click this button, press Control-Option-Space.']).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`Cancel button. To click this button, press Control-Option-Space.`, named()]).verdict).toBe('right');
+  });
+  test('an unnamed announcement beside a named one is wrong, in either order', () => {
+    const ok = `Cancel button ${named()}`;
+    expect(judgeOpening('good-material', [ok]).verdict).toBe('right');
+    expect(judgeOpening('good-material', [ok, unnamed]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [unnamed, ok]).verdict).toBe('wrong');
+    expect(judgeOpening('bad-focus-on-delete', [`Delete button ${named()}`, 'alert dialog with 4 items']).verdict).toBe('wrong');
+  });
   test('the lists agree with the tree spec', () => {
     expect(NAMED).toEqual(ALL.filter((s) => ALERT_ELEMENT[s]?.name === TITLE));
     expect(ALERT).toEqual(ALL.filter((s) => s === 'bad-unnamed' || ALERT_ELEMENT[s].role === 'alertdialog'));
@@ -403,6 +417,11 @@ test.describe('the VoiceOver judge of the walk through the alert', () => {
     ['a count read on the way', opened, [...moves, 'Deleted: 0'], 'wrong'],
     ['the screen\'s Back button read on the way', opened, [...moves, 'Back button'], 'wrong'],
     ['the screen\'s own text', opened, [...moves, '3 photos selected.'], 'wrong'],
+    // Speech bundled with a hint in one phrase is judged (Codex, round 1).
+    ['Delete photos before a hint', opened, [...moves, 'Delete photos button. To click this button, press Control-Option-Space.'], 'wrong'],
+    ['a hint\'s button lent to Delete', opened, [H, MESSAGE, 'Cancel button', 'Delete. To click this button, press Control-Option-Space.'], 'wrong'],
+    ['the parts with their hints in the same phrase', opened, [`${H}. You are currently on a heading level 2, inside of a dialog.`, MESSAGE, 'Cancel button. To click this button, press Control-Option-Space.', 'Delete button. To click this button, press Control-Option-Space.'], 'right'],
+    ['a macOS notification is left out', opened, [...moves, 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.'], 'right'],
   ];
   for (const [what, o, m, verdict] of cases) {
     test(`${what} is ${verdict}`, () => {
