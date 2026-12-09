@@ -71,6 +71,12 @@ FL-440, FL-480, FL-484, FL-700 and FL-703, in the
   and then went to the message, in the named alerts (`a2` to `a5`, `a8`,
   `a12` to `a14`), or to the title (`a1`, `a6`, `a9` to `a11`). Keyboard
   focus on Cancel did not move TalkBack's focus there.
+- VoiceOver on iOS went to the alert's own element as it opened and read
+  its name ("a3 Title"), then, moving forward, the title as a heading, the
+  message, Cancel and Delete; keyboard focus on Cancel did not move it
+  there either. Three elements had the title as their label in the named
+  `AlertDialog` fixtures (`a2` to `a5`, `a7`, `a12`), two in `a8`, `a13`
+  and `a14`.
 - `barrierDismissible: false` (`a12`) and `showCupertinoDialog` (`a9`):
   Escape did nothing; Back closed them on Android. The Cupertino alert's
   buttons took no focus anywhere.
