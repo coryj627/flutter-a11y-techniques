@@ -218,3 +218,41 @@ export function judgeWalk(opened, moves) {
     ? { verdict: 'right', reason: 'the title as a heading, the message, Cancel and Copy link were read' }
     : { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
 }
+
+/**
+ * The phrases an action caused, from `observations`, the successive reads of
+ * VoiceOver's last phrase after the action, given `before`, the read just
+ * before it. Only speech left unchanged from before the action is dropped:
+ * once something else has been heard, a return to the before-action phrase
+ * is new speech and is kept (VoiceOver read Share trip again, say). A read
+ * equal to the one just before it is the same speech still showing, and is
+ * dropped; an empty read changes nothing.
+ */
+export function newPhrases(before, observations) {
+  const out = [];
+  let last = before;
+  for (const now of observations) {
+    if (!now) continue;
+    if (now !== last) out.push(now);
+    last = now;
+  }
+  return out;
+}
+
+/**
+ * The log records of one example's VoiceOver run, one per row of the
+ * transcript, each with a key of its own (`<slug>-opened`, `<slug>-moves`,
+ * `<slug>-escape`), as other techniques' specs do: tool/voiceover_web.py
+ * keeps the last record per browser and key, so a verdict on a line of its
+ * own with the slug's key would replace the speech. Each record holds what
+ * was heard and, where it is judged, the verdict after it.
+ */
+export function records(browser, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after }) {
+  const said = (phrases) => phrases.join(' / ') || '(nothing new)';
+  const state = `shown: ${stillShown}${after ? `; ${after.count}; focus on ${after.focus}` : ''}`;
+  return [
+    `C08VO ${browser} ${slug}-opened | ${said(opened)} [shown: ${isShown}] (${opening.verdict}: ${opening.reason})`,
+    `C08VO ${browser} ${slug}-moves | ${said(moves)} (${walk.verdict}: ${walk.reason})`,
+    `C08VO ${browser} ${slug}-escape | ${said(escaped)} [${state}]`,
+  ];
+}
