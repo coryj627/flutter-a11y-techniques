@@ -55,12 +55,13 @@ VOICEOVER_IOS_METHOD = (
 
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
-    "VoiceOver's cursor is put on Copy by giving the element focus; then three moves with "
-    "VO-Right, each followed for a second and a half, and one move back from Copy with VO-Left. "
-    "Each move's phrases are judged alone, VoiceOver's own hint sentences taken out: on Copy, "
-    "Copy read as a button; the moves, Share and then Print as buttons, Print with no name in "
-    "bad-unnamed (a button and nothing of Print), and then something after the toolbar; the move "
-    "back, the toolbar's name in good-material and good-widgets. No phrase may say \"toolbar\": "
+    "VoiceOver's cursor is put on Copy by giving the element focus (on Save in bad-no-keyboard, "
+    "whose buttons take no focus); then three moves with VO-Right, each followed for a second and "
+    "a half, and one move back from Copy with VO-Left (in bad-no-keyboard, VO-Left from Save until "
+    "Copy is read, and once more). Each phrase, VoiceOver's own hint sentences taken out, must be "
+    "one whole announcement the place permits: a button \"<name>, button\", bad-unnamed's Print "
+    "\"button\" alone, the move past the toolbar the note's text alone, and the move back the "
+    "toolbar's name alone (the note's title in bad-no-keyboard). No phrase may say \"toolbar\": "
     "Flutter has no toolbar role (FL-790), and a phrase that does is a contradiction of what the "
     "page has"
 )

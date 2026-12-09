@@ -12,7 +12,7 @@
 // most eight moves, and once more. Judged in c16_vo_walks.js.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
 import {
   KEYBOARD, buttonsIn, judgeBack, judgeStart, judgeWalk, newPhrases, records,
 } from './c16_vo_walks.js';
@@ -70,8 +70,11 @@ for (const slug of all) {
     const onStart = judgeStart(slug, start);
     const walk = judgeWalk(slug, moves);
     const onBack = judgeBack(slug, back);
+    // Each record carries its attempt, so that tool/voiceover_web.py keeps
+    // every retried attempt and fails the run on any complete capture
+    // judged wrong.
     for (const line of records(browserName, slug, { start, onStart, moves, walk, back, onBack })) {
-      console.log(line);
+      console.log(withAttempt(line, test.info().retry));
     }
     expect(onStart.verdict, `${slug}: where the walk starts: ${onStart.reason}`).toBe('right');
     expect(walk.verdict, `${slug}: the moves: ${walk.reason}`).toBe('right');
