@@ -90,7 +90,9 @@ VOICEOVER_WEB_METHOD = (
     "phrases must come from inside the dialog: a part of it, its name, or its texts alone, as "
     "VoiceOver reads bad-overlay's group (\"Share Ridge loop Cancel Copy link\"). Over the "
     "opening and the moves, the moves must say something, the title as a heading, the message, "
-    "Cancel and Copy link must all be read, and nothing of the screen behind (Share trip, Edit "
-    "trip) in any example: it is out of the page's tree while the dialog is open, in "
+    "Cancel and Copy link must all be read, and nothing of the screen behind (its Back button, "
+    "its title, the good or bad line, the defect, the Example heading, Ridge loop, 12 km, Share "
+    "trip, Edit trip, the count and the pressed line) in any example: it is out of the page's "
+    "tree while the dialog is open, in "
     "bad-focus-left-behind too, whose defect is Flutter's keyboard focus, not VoiceOver's cursor"
 )

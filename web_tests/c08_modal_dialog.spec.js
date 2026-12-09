@@ -10,7 +10,8 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  BEHIND, NAMED, PARTS, announcesDialog, fromDialog, judgeOpening, judgeWalk, namesDialog, partsOnly,
+  NAMED, PARTS, SCREEN, announcesDialog, dialogForm, fromDialog, judgeOpening, judgeWalk, namesDialog, partsOnly,
+  readsBehind,
   withoutHeading,
 } from './vo/c08_vo_walks.js';
 
@@ -246,6 +247,33 @@ for (const slug of ['bad-focus-left-behind', 'bad-overlay']) {
 // judged alone, the title's reading as a heading does not count as the
 // dialog's name, bad-unnamed fails if its dialog is ever named, and
 // good-material is the positive control.
+// The texts the VoiceOver judge counts as the screen behind the dialog
+// (SCREEN in vo/c08_vo_walks.js) are the screen's own: each is in
+// Chromium's tree before the dialog opens, so that a change to the screen
+// is caught here, and none is once it is open.
+for (const slug of ['good-material', 'bad-unnamed']) {
+  test(`${slug}: the judge's texts of the screen behind are the screen's`, async ({ page }) => {
+    await open(page, slug);
+    const read = async () => {
+      const t = await tree(page);
+      return [...t.headings.map((h) => h.name), ...t.buttons, ...t.text];
+    };
+    const before = await read();
+    const titles = SCREEN.filter((re) => /A (Material )?dialog /.test(re.source));
+    for (const re of SCREEN) {
+      if (titles.includes(re)) continue;
+      if (re.source.includes('Defect') && slug === 'good-material') continue;
+      expect(before.some((p) => readsBehind(p) && re.test(p.split(TITLE).join(' '))), `${slug}: ${re} on the screen: ${before.join(' / ')}`).toBe(true);
+    }
+    expect(titles.filter((re) => before.some((p) => re.test(p))), `${slug}: its title`).toHaveLength(1);
+    await control(page, slug, 'open').click();
+    await expect.poll(() => shown(page, slug)).toBe(true);
+    await page.waitForTimeout(500);
+    const after = await read();
+    expect(after.filter(readsBehind), `${slug}: the screen behind, with the dialog open`).toEqual([]);
+  });
+}
+
 test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
   const H = `heading level 2 ${TITLE}`;
   // What VoiceOver said as the dialogs opened in the first recording
@@ -270,6 +298,27 @@ test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
     expect(announcesDialog(REAL.unnamed)).toBe(true);
     expect(announcesDialog(REAL.overlay[0])).toBe(false);
     expect(namesDialog(`${TITLE} and 1 more item dialog`)).toBe(false);
+    expect(dialogForm(REAL.named)).toEqual({ named: true, name: TITLE });
+    expect(dialogForm(REAL.unnamed)).toEqual({ named: false });
+    expect(dialogForm('web dialog')).toEqual({ named: false });
+    expect(dialogForm(`Alert dialog with 4 items heading level 2 ${TITLE}`)).toEqual({ named: true, name: 'Alert' });
+    expect(dialogForm(REAL.overlay[0])).toBeNull();
+  });
+
+  test('the screen behind is told apart from the dialog\'s own texts', () => {
+    for (const phrase of [
+      'Back button', 'A Material dialog named by its title', 'Good example for Modal dialog. Material.',
+      'Defect: The dialog has no name of its own.', 'heading level 2 Example', 'Ridge loop',
+      '12 km, two campsites.', 'Share trip, button', 'Closed: 0', 'Pressed: none',
+    ]) {
+      expect(readsBehind(phrase), phrase).toBe(true);
+    }
+    for (const phrase of [
+      REAL.named, REAL.unnamed, ...REAL.overlay, `heading level 2 ${TITLE}`, MESSAGE, 'Cancel, button',
+      'Copy link, button',
+    ]) {
+      expect(readsBehind(phrase), phrase).toBe(false);
+    }
   });
 
   test('a phrase made of the dialog\'s own texts comes from inside it', () => {
@@ -328,6 +377,20 @@ test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
     ['bad-unnamed', [H], 'wrong'],
     ['bad-overlay', [REAL.overlay[1]], 'wrong'], // the hint alone
     ['bad-overlay', ['Share Ridge loop Cancel Copy link Edit trip'], 'wrong'],
+    // A name other than the title (Codex, round 3).
+    ['bad-unnamed', [`Alert dialog with 4 items heading level 2 ${TITLE}`], 'wrong'],
+    ['bad-unnamed', [`${TITLE} extra dialog with 4 items`], 'wrong'],
+    ['good-material', [`Alert dialog with 4 items heading level 2 ${TITLE}`], 'wrong'],
+    ['good-material', [`${TITLE} trip dialog with 4 items heading level 2 ${TITLE}`], 'wrong'],
+    ['good-material', [`Ridge loop dialog with 4 items heading level 2 ${TITLE}`], 'wrong'],
+    ['good-material', [REAL.named, `Alert dialog with 4 items`], 'wrong'],
+    ['bad-focus-left-behind', [`Alert dialog with 4 items heading level 2 ${TITLE}`], 'wrong'],
+    // The screen behind read as it opened (Codex, round 3).
+    ['good-material', [REAL.named, 'Back button'], 'wrong'],
+    ['bad-unnamed', ['Back button', REAL.unnamed], 'wrong'],
+    ['bad-overlay', [...REAL.overlay, 'Back button'], 'wrong'],
+    ['bad-focus-left-behind', [REAL.named, 'A Material dialog that leaves focus behind it'], 'wrong'],
+    ['good-material', [REAL.named, 'heading level 2 Example'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {
@@ -352,7 +415,7 @@ test.describe('the VoiceOver judge of the walk through the dialog', () => {
     expect(PARTS.cancel('Cancel')).toBe(false);
     expect(PARTS.copy('Copy link, button')).toBe(true);
     expect(fromDialog('Share trip, button')).toBe(false);
-    expect(BEHIND.test('Edit trip, button')).toBe(true);
+    expect(readsBehind("Edit trip, button")).toBe(true);
   });
 
   const cases = [
@@ -369,6 +432,10 @@ test.describe('the VoiceOver judge of the walk through the dialog', () => {
     ['Share trip read on the way', opened, [...moves, 'Share trip, button'], 'wrong'],
     ['Edit trip read on the way', opened, [...moves, 'Edit trip, button'], 'wrong'],
     ['Share trip read as it opened', ['Share trip, button', H], moves, 'wrong'],
+    ['the screen\'s Back button read on the way', opened, [...moves, 'Back button'], 'wrong'],
+    ['the screen\'s Back button read as it opened', ['Back button', H], moves, 'wrong'],
+    ['the screen\'s title read on the way', opened, [...moves, 'A Material dialog named by its title'], 'wrong'],
+    ['the example\'s own text read on the way', opened, [...moves, '12 km, two campsites.'], 'wrong'],
   ];
   for (const [what, o, m, verdict] of cases) {
     test(`${what} is ${verdict}`, () => {

@@ -38,21 +38,34 @@ export const withoutHeading = (phrase) => phrase.replace(HEADING, ' ').replace(/
 //   heading level 2 Share Ridge loop", where "Share Ridge loop" is the first
 //   item, the title's text, and not a name.
 //
-// So a name is the title read right before "dialog"; the title before
-// "and <n> more items dialog" is the summary of a dialog with no name.
-const NAME = new RegExp(`${escape(TITLE)},? (web )?dialog\\b`, 'i');
-const DIALOG = /\bdialog\b/i;
+// A bare "dialog" with nothing before it is taken as unnamed too.
+const DIALOG = /\b(?:web )?dialog\b/i;
+const SUMMARY = /\band \d+ more items?$/i;
 
 /**
- * Whether `phrase`, its heading reading taken out, names a dialog by the
- * title: the title read right before "dialog", as in "Share Ridge loop
- * dialog with 4 items". The unnamed summary, "Share Ridge loop and 3 more
- * items dialog", does not.
+ * How `phrase`, its heading reading taken out, announces a dialog: null when
+ * it does not; `{ named: true, name }` for "<name> dialog ...", the name
+ * being everything read before "dialog"; `{ named: false }` for the summary
+ * of a dialog with no name, "<first item> and <n> more items dialog", and
+ * for a bare "dialog".
  */
-export const namesDialog = (phrase) => NAME.test(withoutHeading(phrase));
+export function dialogForm(phrase) {
+  const rest = withoutHeading(phrase);
+  const m = rest.match(DIALOG);
+  if (!m) return null;
+  const before = rest.slice(0, m.index).replace(/^[\s,.]+|[\s,.]+$/g, '');
+  if (before === '' || SUMMARY.test(before)) return { named: false };
+  return { named: true, name: before };
+}
 
-/** Whether `phrase`, its heading reading taken out, announces a dialog. */
-export const announcesDialog = (phrase) => DIALOG.test(withoutHeading(phrase));
+/** Whether `phrase` announces a dialog with a name, whatever the name. */
+export const namesDialog = (phrase) => dialogForm(phrase)?.named === true;
+
+/** Whether `phrase` names the dialog by the title, and by nothing else. */
+export const namesDialogByTitle = (phrase) => dialogForm(phrase)?.name === TITLE;
+
+/** Whether `phrase` announces a dialog, named or not. */
+export const announcesDialog = (phrase) => dialogForm(phrase) !== null;
 
 export const MESSAGE = 'Anyone with the link can see the route and the campsites.';
 
@@ -82,23 +95,55 @@ export const PARTS = {
 
 /**
  * Whether `phrase` comes from inside the dialog: it reads one of its parts,
- * names it, or is made of its texts alone (partsOnly).
+ * names it by its title, or is made of its texts alone (partsOnly).
  */
 export const fromDialog = (phrase) =>
-  Object.values(PARTS).some((is) => is(phrase)) || namesDialog(phrase) || partsOnly(phrase);
+  Object.values(PARTS).some((is) => is(phrase)) || namesDialogByTitle(phrase) || partsOnly(phrase);
 
 /**
- * The screen behind the dialog, which VoiceOver must not read while it is
- * open, in any example. While a dialog is open the screen behind it is out
- * of the page's tree in all four (the tree spec,
- * web_tests/c08_modal_dialog.spec.js, checks Share trip and Edit trip are
- * gone in each). That includes `bad-focus-left-behind`: its defect is that
- * Flutter's keyboard focus stays on Share trip, which a keyboard user meets
- * on the next Tab or Space; VoiceOver's cursor cannot stay on an element
- * that is no longer in the page, so it is not expected to read Share trip
- * there either.
+ * The texts of the example screen behind the dialog, which VoiceOver must
+ * not read while it is open, in any example: the app bar's Back button and
+ * the example's title (ExampleScreen in lib/app/screens.dart, with the
+ * titles in lib/techniques/c08_modal_dialog/c08_modal_dialog.dart), the line
+ * that says whether it is a good or a bad example, a bad example's defect,
+ * the "Example" heading, and the example's own texts (_Trip in
+ * lib/techniques/c08_modal_dialog/examples.dart): "Ridge loop", "12 km, two
+ * campsites.", Share trip, Edit trip, the count and the line of buttons
+ * pressed. The dialog's own title, "Share Ridge loop", holds "Ridge loop",
+ * so it is taken out of a phrase before the phrase is judged.
  */
-export const BEHIND = /\bShare trip\b|\bEdit trip\b/;
+export const SCREEN = [
+  /\bBack\b/,
+  /\bA Material dialog named by its title\b/,
+  /\bA Material dialog with no name\b/,
+  /\bA Material dialog that leaves focus behind it\b/,
+  /\bA dialog drawn in the overlay, with no route\b/,
+  /\b(?:Good|Bad) example for Modal dialog\b/i,
+  /\bDefect\b/,
+  /\bExample\b/,
+  /\bRidge loop\b/,
+  /\b12 km\b/,
+  /\btwo campsites\b/,
+  /\bShare trip\b/,
+  /\bEdit trip\b/,
+  /\bClosed: \d/,
+  /\bPressed: /,
+];
+
+/**
+ * Whether `phrase` reads the screen behind the dialog (SCREEN). While a
+ * dialog is open the screen behind it is out of the page's tree in all four
+ * examples (the tree spec, web_tests/c08_modal_dialog.spec.js, checks Share
+ * trip and Edit trip are gone in each). That includes
+ * `bad-focus-left-behind`: its defect is that Flutter's keyboard focus
+ * stays on Share trip, which a keyboard user meets on the next Tab or
+ * Space; VoiceOver's cursor cannot stay on an element that is no longer in
+ * the page, so it is not expected to read Share trip there either.
+ */
+export function readsBehind(phrase) {
+  const rest = phrase.split(TITLE).join(' ');
+  return SCREEN.some((re) => re.test(rest));
+}
 
 /**
  * Judges the announcement as `slug`'s dialog opens: `opened`, the phrases
@@ -108,18 +153,19 @@ export const BEHIND = /\bShare trip\b|\bEdit trip\b/;
  * - something must have been said, and at least one phrase must come from
  *   inside the dialog (fromDialog), so that a stray phrase, such as a usage
  *   hint, cannot pass for it;
- * - no phrase may read the screen behind (BEHIND);
- * - in the named examples, one phrase must name the dialog by its title
+ * - no phrase may read the screen behind (readsBehind);
+ * - in the named examples, one phrase must name the dialog, and every
+ *   phrase that names one must name it by the title, the whole name
  *   ("Share Ridge loop dialog with 4 items");
- * - in `bad-unnamed`, a phrase must announce a dialog and none may name it:
- *   the dialog is there with no name ("Share Ridge loop and 3 more items
- *   dialog"). Written so that it fails if Flutter starts naming it, with
- *   `good-material` as the positive control;
+ * - in `bad-unnamed`, a phrase must announce a dialog and none may name it,
+ *   by any name: the dialog is there with no name ("Share Ridge loop and 3
+ *   more items dialog"). Written so that it fails if Flutter starts naming
+ *   it, with `good-material` as the positive control;
  * - in `bad-overlay`, which has no dialog, no phrase may announce one.
  */
 export function judgeOpening(slug, opened) {
   if (opened.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the dialog opened' };
-  const behind = opened.find((p) => BEHIND.test(p));
+  const behind = opened.find(readsBehind);
   if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read as it opened: "${behind}"` };
   if (!opened.some(fromDialog)) {
     return { verdict: 'wrong', reason: `nothing said as it opened came from the dialog: ${opened.join(' / ')}` };
@@ -127,6 +173,10 @@ export function judgeOpening(slug, opened) {
   const naming = opened.filter(namesDialog);
   const announcing = opened.filter(announcesDialog);
   if (NAMED.includes(slug)) {
+    const other = naming.find((p) => !namesDialogByTitle(p));
+    if (other) {
+      return { verdict: 'wrong', reason: `the dialog was named "${dialogForm(other).name}", not "${TITLE}": "${other}"` };
+    }
     return naming.length > 0
       ? { verdict: 'right', reason: `the dialog was named: "${naming[0]}"` }
       : { verdict: 'wrong', reason: `no phrase named the dialog "${TITLE}": ${opened.join(' / ')}` };
@@ -151,7 +201,7 @@ export function judgeOpening(slug, opened) {
  *
  * - the moves must have said something;
  * - no phrase, as it opened or after a move, may read the screen behind
- *   (BEHIND);
+ *   (readsBehind);
  * - between them the opening and the moves must read every part of the
  *   dialog, each in a phrase of its own kind: the title as a heading, the
  *   message, Cancel and Copy link, each with its role. The opening counts,
@@ -161,7 +211,7 @@ export function judgeOpening(slug, opened) {
 export function judgeWalk(opened, moves) {
   if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the dialog said nothing' };
   const all = [...opened, ...moves];
-  const behind = all.find((p) => BEHIND.test(p));
+  const behind = all.find(readsBehind);
   if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read: "${behind}"` };
   const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
   return missing.length === 0
