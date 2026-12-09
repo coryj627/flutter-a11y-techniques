@@ -1,0 +1,702 @@
+// C08 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c08/probe.dart.txt): what a modal dialog is to each
+// platform: its role, its name, its title as a heading, the content behind
+// it, where Tab goes, Escape, and where focus goes when it closes.
+//
+// Every fixture is a button "open dN" on the probe screen. Each dialog's
+// title is "dN Title", its text "dN body", and its buttons "dN Cancel" and
+// "dN OK" (both close it). A button "Behind" comes first on the screen, so
+// that a read can tell whether the content behind the dialog is there. A
+// status bar under the Navigator, which no barrier hides, shows:
+//   "KF: ..."   the node with Flutter's keyboard focus, by its first text;
+//   "Log: ..."  what the fixtures did ("dN closed" when its future ends).
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+final ValueNotifier<List<String>> probeLog = ValueNotifier<List<String>>([]);
+
+void log(String text) {
+  final all = [...probeLog.value, text];
+  probeLog.value = all.length > 6 ? all.sublist(all.length - 6) : all;
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'C08 probe',
+      home: const ProbeScreen(),
+      builder: (context, child) => Column(
+        children: [
+          Expanded(child: child!),
+          const Material(child: StatusBar()),
+        ],
+      ),
+    );
+  }
+}
+
+String? firstText(Element element) {
+  String? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final w = e.widget;
+    if (w is Text && w.data != null) {
+      found = w.data;
+    } else if (w is Semantics && w.properties.label != null) {
+      found = w.properties.label;
+    } else {
+      e.visitChildren(visit);
+    }
+  }
+
+  visit(element);
+  return found;
+}
+
+String describeFocus(FocusNode? node) {
+  if (node == null) return 'none';
+  final kind = node is FocusScopeNode ? 'scope' : 'node';
+  final ctx = node.context;
+  final text = ctx is Element ? firstText(ctx) : null;
+  return '$kind:${text ?? node.debugLabel ?? '?'}';
+}
+
+class StatusBar extends StatefulWidget {
+  const StatusBar({super.key});
+
+  @override
+  State<StatusBar> createState() => _StatusBarState();
+}
+
+class _StatusBarState extends State<StatusBar> {
+  String _kf = 'none';
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+    probeLog.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    probeLog.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  void _focus() {
+    final next = describeFocus(FocusManager.instance.primaryFocus);
+    if (next != _kf) setState(() => _kf = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(identifier: 'kf', child: Text('KF: $_kf')),
+          Semantics(
+            identifier: 'log',
+            child: Text('Log: ${probeLog.value.join(' | ')}'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+List<Widget> _buttons(BuildContext context, String id) => [
+  TextButton(
+    onPressed: () => Navigator.of(context).pop(),
+    child: Text('$id Cancel'),
+  ),
+  TextButton(
+    onPressed: () => Navigator.of(context).pop(),
+    child: Text('$id OK'),
+  ),
+];
+
+Widget _plainBody(
+  BuildContext context,
+  String id, {
+  Widget? title,
+  bool bodyContainer = false,
+}) => Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          title ??
+              Text(
+                '$id Title',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+          const SizedBox(height: 16),
+          if (bodyContainer)
+            Semantics(container: true, child: Text('$id body'))
+          else
+            Text('$id body'),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: _buttons(context, id),
+          ),
+        ],
+      ),
+    );
+
+class Fixture {
+  const Fixture(this.id, this.what, this.open);
+  final String id;
+  final String what;
+  final Future<void> Function(BuildContext context) open;
+}
+
+OverlayEntry? _entry;
+
+final fixtures = <Fixture>[
+  Fixture(
+    'd1',
+    'showDialog AlertDialog',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => AlertDialog(
+        title: const Text('d1 Title'),
+        content: const Text('d1 body'),
+        actions: _buttons(c, 'd1'),
+      ),
+    ),
+  ),
+  Fixture(
+    'd2',
+    'showDialog SimpleDialog',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => SimpleDialog(
+        title: const Text('d2 Title'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d2 Cancel'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d2 OK'),
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'd3',
+    'showDialog Dialog plain',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Dialog(child: _plainBody(c, 'd3')),
+    ),
+  ),
+  Fixture(
+    'd4',
+    'showDialog Dialog title headingLevel 2',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Dialog(
+        child: _plainBody(
+          c,
+          'd4',
+          title: Semantics(
+            headingLevel: 2,
+            child: Text(
+              'd4 Title',
+              style: Theme.of(c).textTheme.headlineSmall,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd5',
+    'showDialog AlertDialog semanticLabel',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => AlertDialog(
+        semanticLabel: 'd5 Label',
+        title: const Text('d5 Title'),
+        content: const Text('d5 body'),
+        actions: _buttons(c, 'd5'),
+      ),
+    ),
+  ),
+  Fixture(
+    'd6',
+    'showDialog AlertDialog title headingLevel 2',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => AlertDialog(
+        title: Semantics(headingLevel: 2, child: const Text('d6 Title')),
+        content: const Text('d6 body'),
+        actions: _buttons(c, 'd6'),
+      ),
+    ),
+  ),
+  Fixture(
+    'd7',
+    'showDialog Dialog title namesRoute headingLevel',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Dialog(
+        child: _plainBody(
+          c,
+          'd7',
+          title: Semantics(
+            namesRoute: true,
+            headingLevel: 2,
+            child: Text(
+              'd7 Title',
+              style: Theme.of(c).textTheme.headlineSmall,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd8',
+    'showDialog Semantics(label, namesRoute) round Dialog',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Semantics(
+        label: 'd8 Name',
+        namesRoute: true,
+        child: Dialog(child: _plainBody(c, 'd8')),
+      ),
+    ),
+  ),
+  Fixture(
+    'd9',
+    'showGeneralDialog dismissible, Dialog in it',
+    (c) => showGeneralDialog<void>(
+      context: c,
+      barrierDismissible: true,
+      barrierLabel: 'd9 Dismiss',
+      pageBuilder: (c, _, _) => Dialog(child: _plainBody(c, 'd9')),
+    ),
+  ),
+  Fixture(
+    'd10',
+    'RawDialogRoute closedLoop dismissible, Dialog in it',
+    (c) => Navigator.of(c).push<void>(
+      RawDialogRoute<void>(
+        barrierDismissible: true,
+        barrierLabel: 'd10 Dismiss',
+        traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+        pageBuilder: (c, _, _) => Dialog(child: _plainBody(c, 'd10')),
+      ),
+    ),
+  ),
+  Fixture(
+    'd11',
+    'showCupertinoDialog CupertinoAlertDialog',
+    (c) => showCupertinoDialog<void>(
+      context: c,
+      builder: (c) => CupertinoAlertDialog(
+        title: const Text('d11 Title'),
+        content: const Text('d11 body'),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d11 Cancel'),
+          ),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d11 OK'),
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'd12',
+    'showCupertinoDialog dismissible CupertinoAlertDialog',
+    (c) => showCupertinoDialog<void>(
+      context: c,
+      barrierDismissible: true,
+      builder: (c) => CupertinoAlertDialog(
+        title: const Text('d12 Title'),
+        content: const Text('d12 body'),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d12 Cancel'),
+          ),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d12 OK'),
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture('d13', 'OverlayEntry dialog, no route', (c) {
+    void close() {
+      _entry?.remove();
+      _entry = null;
+      log('d13 closed');
+    }
+
+    _entry = OverlayEntry(
+      builder: (oc) => Stack(
+        children: [
+          const ModalBarrier(color: Colors.black54),
+          Center(
+            child: Material(
+              elevation: 8,
+              borderRadius: BorderRadius.circular(16),
+              child: SizedBox(
+                width: 280,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'd13 Title',
+                        style: Theme.of(oc).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 16),
+                      const Text('d13 body'),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: close,
+                            child: const Text('d13 Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: close,
+                            child: const Text('d13 OK'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    Overlay.of(c).insert(_entry!);
+    return Future<void>.value();
+  }),
+  Fixture(
+    'd14',
+    'showDialog Dialog.fullscreen',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Dialog.fullscreen(
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: 'd14 Close',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.of(c).pop(),
+            ),
+            title: const Text('d14 Title'),
+          ),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [const Text('d14 body'), ..._buttons(c, 'd14')],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd15',
+    'showAdaptiveDialog AlertDialog.adaptive',
+    (c) => showAdaptiveDialog<void>(
+      context: c,
+      builder: (c) => AlertDialog.adaptive(
+        title: const Text('d15 Title'),
+        content: const Text('d15 body'),
+        actions: [
+          adaptiveAction(c, 'd15 Cancel'),
+          adaptiveAction(c, 'd15 OK'),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'd16',
+    'showDialog AlertDialog not dismissible',
+    (c) => showDialog<void>(
+      context: c,
+      barrierDismissible: false,
+      builder: (c) => AlertDialog(
+        title: const Text('d16 Title'),
+        content: const Text('d16 body'),
+        actions: _buttons(c, 'd16'),
+      ),
+    ),
+  ),
+  Fixture(
+    'd17',
+    'showDialog Dialog title header:true only',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Dialog(
+        child: _plainBody(
+          c,
+          'd17',
+          title: Semantics(
+            header: true,
+            child: Text(
+              'd17 Title',
+              style: Theme.of(c).textTheme.headlineSmall,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd18',
+    'showDialog requestFocus false AlertDialog',
+    (c) => showDialog<void>(
+      context: c,
+      requestFocus: false,
+      builder: (c) => AlertDialog(
+        title: const Text('d18 Title'),
+        content: const Text('d18 body'),
+        actions: _buttons(c, 'd18'),
+      ),
+    ),
+  ),
+  Fixture(
+    'd19',
+    'SimpleDialog semanticLabel, title headingLevel 2',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => SimpleDialog(
+        semanticLabel: 'd19 Title',
+        title: Semantics(headingLevel: 2, child: const Text('d19 Title')),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d19 Cancel'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(c).pop(),
+            child: const Text('d19 OK'),
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'd20',
+    'Semantics(namesRoute, label) round Dialog, title container heading, '
+        'body container',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Semantics(
+        namesRoute: true,
+        label: 'd20 Title',
+        child: Dialog(
+          child: _plainBody(
+            c,
+            'd20',
+            title: Semantics(
+              container: true,
+              headingLevel: 2,
+              child: Text(
+                'd20 Title',
+                style: Theme.of(c).textTheme.headlineSmall,
+              ),
+            ),
+            bodyContainer: true,
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd21',
+    'Semantics(namesRoute, label) round SimpleDialog(semanticLabel), title '
+        'heading',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Semantics(
+        namesRoute: true,
+        label: 'd21 Title',
+        child: SimpleDialog(
+          semanticLabel: 'd21 Title',
+          title: Semantics(headingLevel: 2, child: const Text('d21 Title')),
+          children: [
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(c).pop(),
+              child: const Text('d21 Cancel'),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(c).pop(),
+              child: const Text('d21 OK'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd22',
+    'AlertDialog semanticLabel, title headingLevel 2',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => AlertDialog(
+        semanticLabel: 'd22 Title',
+        title: Semantics(headingLevel: 2, child: const Text('d22 Title')),
+        content: const Text('d22 body'),
+        actions: _buttons(c, 'd22'),
+      ),
+    ),
+  ),
+  Fixture(
+    'd23',
+    'Semantics(namesRoute, label) round AlertDialog(semanticLabel), title '
+        'heading',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Semantics(
+        namesRoute: true,
+        label: 'd23 Title',
+        child: AlertDialog(
+          semanticLabel: 'd23 Title',
+          title: Semantics(headingLevel: 2, child: const Text('d23 Title')),
+          content: const Text('d23 body'),
+          actions: _buttons(c, 'd23'),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd24',
+    'Semantics(namesRoute, label) round AlertDialog, title heading',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Semantics(
+        namesRoute: true,
+        label: 'd24 Title',
+        child: AlertDialog(
+          title: Semantics(headingLevel: 2, child: const Text('d24 Title')),
+          content: const Text('d24 body'),
+          actions: _buttons(c, 'd24'),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'd25',
+    'Dialog, title container namesRoute heading, body container',
+    (c) => showDialog<void>(
+      context: c,
+      builder: (c) => Dialog(
+        child: _plainBody(
+          c,
+          'd25',
+          title: Semantics(
+            container: true,
+            namesRoute: true,
+            headingLevel: 2,
+            child: Text(
+              'd25 Title',
+              style: Theme.of(c).textTheme.headlineSmall,
+            ),
+          ),
+          bodyContainer: true,
+        ),
+      ),
+    ),
+  ),
+];
+
+Widget adaptiveAction(BuildContext context, String text) {
+  switch (Theme.of(context).platform) {
+    case TargetPlatform.iOS:
+    case TargetPlatform.macOS:
+      return CupertinoDialogAction(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(text),
+      );
+    default:
+      return TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(text),
+      );
+  }
+}
+
+class ProbeScreen extends StatelessWidget {
+  const ProbeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('C08 probe')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OutlinedButton(
+              onPressed: () => log('behind pressed'),
+              child: const Text('Behind'),
+            ),
+            Wrap(
+              spacing: 4,
+              runSpacing: 0,
+              children: [
+                for (final f in fixtures)
+                  Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () async {
+                        log('${f.id} opened');
+                        await f.open(context);
+                        if (f.id != 'd13') log('${f.id} closed');
+                      },
+                      child: Text('open ${f.id}'),
+                    ),
+                  ),
+              ],
+            ),
+            OutlinedButton(
+              onPressed: () => log('after pressed'),
+              child: const Text('After'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

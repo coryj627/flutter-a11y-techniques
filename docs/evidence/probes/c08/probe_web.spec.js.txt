@@ -1,0 +1,147 @@
+// Throwaway: C08 probe on the web (Chromium, Playwright). Not committed;
+// kept as docs/evidence/probes/c08/probe_web.spec.js.txt. For each fixture
+// of lib/probe.dart, with navigator.platform set before load to MacIntel
+// and to Linux x86_64: open it with a click; read the dialog element's
+// role, aria-modal, aria-label and aria-describedby, and Chromium's own
+// accessibility tree (role, name, description, headings, whether "Behind"
+// is there); DOM focus; eight Tabs; Escape; DOM focus after it closes.
+// Then the same opened from the keyboard and closed with Escape, or with
+// Enter on Cancel when Escape does not close it; and opened and closed
+// with clicks.
+import { test } from '@playwright/test';
+
+const active = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  if (!e || e === document.body) return 'body';
+  if (e.tagName === 'FLUTTER-VIEW') return 'flutter-view';
+  const role = e.getAttribute('role') ?? '';
+  return `${e.tagName.toLowerCase()}{role=${role},label=${e.getAttribute('aria-label') ?? ''},text=${(e.textContent ?? '').trim().slice(0, 30)}}`;
+});
+
+async function ax(page) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  await client.detach();
+  const out = [];
+  let behind = false;
+  for (const n of nodes) {
+    if (n.ignored) continue;
+    const role = n.role?.value ?? '';
+    const name = n.name?.value ?? '';
+    if (name === 'Behind') behind = true;
+    if (['dialog', 'alertdialog', 'heading'].includes(role)) {
+      const desc = n.description?.value ?? '';
+      const props = n.properties ?? [];
+      const level = props.find((p) => p.name === 'level')?.value?.value;
+      const modal = props.find((p) => p.name === 'modal')?.value?.value;
+      out.push(`${role}${level ? ' level ' + level : ''} name="${name}" desc="${desc}"${modal ? ' modal' : ''}`);
+    }
+  }
+  return `${out.join(' ; ')} | Behind in AX tree: ${behind}`;
+}
+
+const dialogDom = (page) => page.evaluate(() => {
+  const els = [...document.querySelectorAll('[role=dialog],[role=alertdialog]')];
+  return els.map((e) => {
+    const d = e.getAttribute('aria-describedby');
+    const dt = d ? document.getElementById(d)?.textContent?.trim() : null;
+    return `${e.getAttribute('role')} aria-modal=${e.getAttribute('aria-modal')} aria-label=${e.getAttribute('aria-label')} describedby=${d}(${dt})`;
+  }).join(' ; ') || 'no dialog element';
+});
+
+const status = (page) =>
+  page.locator('[flt-semantics-identifier="kf"]').textContent().catch(() => '?');
+
+async function start(page) {
+  await page.goto('about:blank');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Behind' }).waitFor();
+  await page.waitForTimeout(800);
+}
+
+const ids = Array.from({ length: 25 }, (_, i) => `d${i + 1}`);
+
+for (const platform of ['MacIntel', 'Linux x86_64']) {
+  for (const id of ids) {
+    test(`C08PROBE web ${platform} ${id}`, async ({ page }) => {
+      await page.addInitScript((p) => {
+        Object.defineProperty(navigator, 'platform', { get: () => p });
+      }, platform);
+      await start(page);
+      const lines = [`C08PROBE web ${platform} ${id}`];
+      await page.getByRole('button', { name: `open ${id}`, exact: true }).click();
+      await page.waitForTimeout(1000);
+      lines.push(`click: DOM ${await dialogDom(page)}`);
+      lines.push(`click: AX ${await ax(page)}`);
+      lines.push(`click: focus ${await active(page)} | ${await status(page)}`);
+      const stops = [];
+      for (let i = 0; i < 8; i++) {
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(250);
+        stops.push(await active(page));
+      }
+      lines.push(`Tab x8: ${stops.join(' > ')}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(800);
+      lines.push(`Escape: dialog ${await dialogDom(page)} | focus ${await active(page)} | ${await status(page)}`);
+
+      await start(page);
+      await page.getByRole('button', { name: `open ${id}`, exact: true }).focus();
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(1000);
+      lines.push(`Enter: focus ${await active(page)} | ${await status(page)}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(800);
+      const cancel = page.getByRole('button', { name: `${id} Cancel` });
+      if (await cancel.count()) {
+        lines.push(`Escape did not close: ${await dialogDom(page)}`);
+        await cancel.focus().catch(() => {});
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(800);
+        lines.push('closed by Enter on Cancel (DOM focus put on it)');
+      }
+      lines.push(`after keyboard close: focus ${await active(page)} | ${await status(page)}`);
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      lines.push(`next Tab: ${await active(page)}`);
+
+      await start(page);
+      await page.getByRole('button', { name: `open ${id}`, exact: true }).click();
+      await page.waitForTimeout(1000);
+      const cancel2 = page.getByRole('button', { name: `${id} Cancel` });
+      if (await cancel2.count()) {
+        await cancel2.click();
+        await page.waitForTimeout(800);
+        lines.push(`click Cancel: focus ${await active(page)} | ${await status(page)}`);
+      } else {
+        lines.push('click Cancel: no Cancel button found by role');
+      }
+      console.log(lines.join('\n'));
+    });
+  }
+}
+
+// Every node of Chromium's tree under the dialog, for a few fixtures.
+for (const id of ['d1', 'd3', 'd14', 'd19', 'd20', 'd21', 'd22', 'd23', 'd24', 'd25']) {
+  test(`AXDUMP ${id}`, async ({ page }) => {
+    await start(page);
+    await page.getByRole('button', { name: `open ${id}`, exact: true }).click();
+    await page.waitForTimeout(1000);
+    const client = await page.context().newCDPSession(page);
+    const { nodes } = await client.send('Accessibility.getFullAXTree');
+    const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
+    const out = [];
+    const walk = (n, depth) => {
+      if (!n) return;
+      const role = n.role?.value ?? '';
+      const name = n.name?.value ?? '';
+      if (!n.ignored && (name || ['dialog', 'alertdialog', 'heading', 'button', 'StaticText'].includes(role))) {
+        out.push(`${'  '.repeat(depth)}${role} "${name}"${n.description?.value ? ` desc="${n.description.value}"` : ''}`);
+      }
+      for (const c of n.childIds ?? []) walk(byNode.get(c), depth + (n.ignored ? 0 : 1));
+    };
+    walk(nodes[0], 0);
+    console.log(`AXDUMP ${id}\n${out.join('\n')}`);
+  });
+}

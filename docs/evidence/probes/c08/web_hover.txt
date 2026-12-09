@@ -1,0 +1,41 @@
+# FL-484 in C08: good-material, Flutter seeing Linux, release build, Chromium (Playwright), unthrottled, 10 runs each.
+# Made by web_tests/c08_probe_hover.spec.js (kept as probe_web_hover.spec.js.txt).
+
+## Mouse resting on Back, second Escape about 2 s after the first (P08C_WAY=escape)
+C08HOVER run 0 | Escape at 94 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 1 | Escape at 89 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 2 | Escape at 79 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 3 | Escape at 85 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 4 | Escape at 83 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 5 | Escape at 82 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 6 | Escape at 90 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 7 | Escape at 93 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 8 | Escape at 97 ms after Enter | first Escape closed: false | second Escape: closed true
+C08HOVER run 9 | Escape at 85 ms after Enter | first Escape closed: false | second Escape: closed true
+  10 passed (42.0s)
+
+## Mouse resting on Back, then Tab to Cancel and Enter (P08C_WAY=cancel)
+C08HOVER run 0 | Escape at 88 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 1 | Escape at 80 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 2 | Escape at 91 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 3 | Escape at 82 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 4 | Escape at 87 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 5 | Escape at 82 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 6 | Escape at 84 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 7 | Escape at 79 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 8 | Escape at 75 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+C08HOVER run 9 | Escape at 93 ms after Enter | first Escape closed: false | Tab to Cancel true, Enter: closed true
+  10 passed (42.9s)
+
+## Control: mouse at the bottom of the page, off the app bar (P08C_HOVER=0)
+C08HOVER run 0 | Escape at 135 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 1 | Escape at 106 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 2 | Escape at 112 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 3 | Escape at 98 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 4 | Escape at 110 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 5 | Escape at 105 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 6 | Escape at 105 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 7 | Escape at 105 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 8 | Escape at 109 ms after Enter | first Escape closed: true | n/a
+C08HOVER run 9 | Escape at 110 ms after Enter | first Escape closed: true | n/a
+  10 passed (20.7s)
