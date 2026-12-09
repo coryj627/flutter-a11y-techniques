@@ -80,6 +80,23 @@
 # every shard shows that no test is outside the whole list, and the whole
 # list is split with none left out and none twice.
 #
+# A class that fails because the app's window had no input focus is run
+# once more on a restarted emulator. On CI's emulator a window sometimes
+# never gets input focus: the system drops every key press and tap from
+# then on, and the state lasts until the emulator restarts; every class
+# after it that used the keyboard or a tap failed (run 47847660274, shard
+# 2). TechniqueTest fails such a test at once with NO_WINDOW_FOCUS at the
+# start of its message. When every failed test of a batch failed that way,
+# the script first takes every test runner line the device still holds
+# (the restart clears the device's log, so this must cover the whole run
+# so far, or the emulator is not restarted), then restarts the emulator
+# with `adb reboot`, waits for it to finish starting (its boot id has
+# changed and it says it has finished booting), marks the run's start
+# again in its new log, and runs the batch again. The batch passes if
+# that second run passes. A batch that also failed in another way is not
+# run again. At most MAX_RESTARTS restarts a run; a batch is run again at
+# most once.
+#
 # Run from android/, as the emulator runner action does. Arguments are
 # passed to Gradle. Every batch runs even if an earlier one failed; the
 # script fails if any did. With --list as the only argument it prints the
@@ -113,6 +130,8 @@ FIRST_TEST_SECONDS=${FIRST_TEST_SECONDS:-600}
 LIMIT_SECONDS=${LIMIT_SECONDS:-}
 MIN_AVAILABLE_MB=${MIN_AVAILABLE_MB:-600}
 BATCH_CLASSES=${BATCH_CLASSES:-1}
+MAX_RESTARTS=${MAX_RESTARTS:-2}
+BOOT_SECONDS=${BOOT_SECONDS:-300}
 POLL_SECONDS=${POLL_SECONDS:-10}
 SETTLE_SECONDS=${SETTLE_SECONDS:-5}
 PKG=dev.fluttera11y.flutter_a11y_techniques
@@ -514,6 +533,7 @@ cleanup() {
   rm -f "$full_file.seam" "$tests_file.seam"
   gzip -f "$full_file" 2>/dev/null
   say "lowest memory available during the run: ${MIN_SEEN}MB"
+  [ "${RESTARTS:-0}" -gt 0 ] && say "the emulator was restarted $RESTARTS times for a window with no input focus"
   say "log readers: restarts of the test runner's log reader: $tests_restarts, of the whole log's: $full_restarts; checks against the device's log: $RESYNCS, which added $RECOVERED test runner lines; checks that could not use it: $RESYNC_FAILED; reads that no longer went back far enough: $TRUNCATED"
 }
 
@@ -620,15 +640,19 @@ error_dialog() {
   timeout 30 adb shell dumpsys window windows 2> /dev/null \
     | grep -m 1 -oE 'Application (Not Responding|Error): [A-Za-z0-9._]+'
 }
-for try in 1 2 3; do
-  dialog=$(error_dialog) || break
-  say "closing a system dialog that is over the screen: $dialog (try $try of 3)"
-  timeout 30 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
-  sleep "$POLL_SECONDS"
-done
-if dialog=$(error_dialog); then
-  say "a system dialog is still over the screen and the examples may not open: $dialog"
-fi
+close_error_dialogs() {
+  local try dialog
+  for try in 1 2 3; do
+    dialog=$(error_dialog) || break
+    say "closing a system dialog that is over the screen: $dialog (try $try of 3)"
+    timeout 30 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+    sleep "$POLL_SECONDS"
+  done
+  if dialog=$(error_dialog); then
+    say "a system dialog is still over the screen and the examples may not open: $dialog"
+  fi
+}
+close_error_dialogs
 # A larger log on the device, so that it still holds the whole run when a
 # reader is restarted or a line is missing. Not every image allows it.
 timeout 30 adb logcat -G 16M > /dev/null 2>&1 || say "could not enlarge the device's log; it keeps its own size"
@@ -665,8 +689,140 @@ fi
 start_reader full
 start_reader tests
 
+# Whether the test runner's lines on standard input, those of one Gradle
+# run in the order the device logged them, show that it failed only
+# because the app's window had no input focus: at least one failed test,
+# every failed test's exception starts with NO_WINDOW_FOCUS (see
+# TechniqueTest), and the run's own count of failed tests is that number,
+# so no failure is left out. A run that failed in any other way as well,
+# or that never logged its finish, is not run again: a second run that
+# passed would hide that failure.
+only_focus_failures() {
+  awk '
+    / TestRunner: failed: / { failed++; next }
+    / TestRunner: ----- begin exception -----/ { first = 1; next }
+    first && / TestRunner: / { if (index($0, "NO_WINDOW_FOCUS")) focus++; first = 0; next }
+    / TestRunner: run finished: / {
+      runs++
+      if (match($0, /, [0-9]+ failed/)) counted += substr($0, RSTART + 2, RLENGTH - 9) + 0
+    }
+    END { exit !(failed > 0 && focus == failed && runs == 1 && counted == failed) }'
+}
+
+# Whether the Gradle run whose lines start after line $1 of the test
+# runner's log, and which ran the classes after it, failed only because
+# the app's window had no input focus. The reader's log is looked at first.
+# A reader can leave a line out, and a line taken from the device's log
+# later is added at the end, out of order, after lines of other runs it
+# also missed; so if that log does not show it, the run's lines are read
+# from the device's log itself, in the device's order: those of the test
+# process that last logged a test of one of the run's classes. Each class
+# is in one batch, so that process is this run's. A run that cannot be
+# shown to qualify is not run again.
+lost_window_focus() {
+  local from=$1 dump pid c
+  shift
+  tail -n "+$((from + 1))" "$TESTS_LOG" | only_focus_failures && return 0
+  dump=$(timeout 60 adb logcat -d -v threadtime -s TestRunner:I 2>> "$tests_err") || return 1
+  for c in "$@"; do
+    pid=$(echo "$dump" | grep -F "($PKG.$c)" | awk '{ p = $3 } END { print p }')
+    [ -n "$pid" ] && break
+  done
+  [ -n "$pid" ] || return 1
+  echo "$dump" | awk -v p="$pid" '$3 == p' | only_focus_failures
+}
+
+# Whether the Gradle run whose lines start after line $1 of the test
+# runner's log ran each of the classes after it and passed, by the test
+# runner's own word: one run that finished with at least one test and none
+# failed, and a finished test of each class. Gradle's exit code alone does
+# not show it: Gradle has passed runs with no test in them, and the lines
+# of an earlier run of the same classes are in the log too.
+ran_clean() {
+  local from=$1 lines c
+  shift
+  lines=$(tail -n "+$((from + 1))" "$TESTS_LOG")
+  [ "$(echo "$lines" | grep -cF "TestRunner: run finished: ")" -eq 1 ] || return 1
+  echo "$lines" | grep -qE "TestRunner: run finished: [1-9][0-9]* tests, 0 failed," || return 1
+  for c in "$@"; do
+    echo "$lines" | grep -F "TestRunner: finished: " | grep -qF "($PKG.$c)" || return 1
+  done
+}
+
+# The emulator's boot id, or nothing if it cannot be read.
+boot_id() {
+  timeout 30 adb shell cat /proc/sys/kernel/random/boot_id 2> /dev/null | tr -d '\r\n '
+}
+
+restart_emulator() {
+  local deadline booted old_boot boot
+  # The kernel's boot id changes with each start. Without it a restart
+  # that never happened, or has not happened yet, looks like one that has
+  # finished: sys.boot_completed is 1 on the emulator that is still up.
+  old_boot=$(boot_id)
+  if [ -z "$old_boot" ]; then
+    say "not restarting the emulator: its boot id could not be read, so its restart could not be told from the emulator still running"
+    return 1
+  fi
+  if ! resync_tests_log; then
+    say "not restarting the emulator: the test runner's log could not be shown to hold every line of the run so far, and a restart would clear the device's log"
+    return 1
+  fi
+  RESTARTS=$((RESTARTS + 1))
+  say "restarting the emulator (restart $RESTARTS of at most $MAX_RESTARTS)"
+  stop_reader full
+  stop_reader tests
+  if ! timeout 60 adb reboot > /dev/null 2>&1; then
+    start_reader full
+    start_reader tests
+    say "adb reboot failed, so the emulator was not restarted"
+    return 1
+  fi
+  deadline=$(($(date +%s) + BOOT_SECONDS))
+  while :; do
+    boot=$(boot_id)
+    if [ -n "$boot" ] && [ "$boot" != "$old_boot" ]; then
+      booted=$(timeout 30 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')
+      [ "$booted" = 1 ] && break
+    fi
+    if [ "$(date +%s)" -ge "$deadline" ]; then
+      start_reader full
+      start_reader tests
+      if [ -n "$boot" ] && [ "$boot" != "$old_boot" ]; then
+        say "the emulator did not finish starting within $BOOT_SECONDS seconds of its restart"
+      else
+        say "the emulator did not restart within $BOOT_SECONDS seconds: its boot id has not changed"
+      fi
+      return 1
+    fi
+    sleep "$POLL_SECONDS"
+  done
+  # The emulator runner action unlocks the screen after the first start
+  # with the menu key; the same here.
+  timeout 30 adb shell input keyevent 82 > /dev/null 2>&1
+  timeout 30 adb shell wm dismiss-keyguard > /dev/null 2>&1
+  close_error_dialogs
+  start_reader full
+  start_reader tests
+  if ! mark_device run_start > /dev/null; then
+    say "could not mark the start of the run again in the restarted emulator's log"
+    return 1
+  fi
+  say "the emulator has started again"
+}
+
+# Moves the report of the Gradle run just ended to $1: each run replaces
+# the last one's.
+keep_report() {
+  if [ -d "$REPORTS/connected" ]; then
+    rm -rf "$REPORTS/$1"
+    mv "$REPORTS/connected" "$REPORTS/$1"
+  fi
+}
+
 GRADLE_ARGS=("$@")
 START=$(date +%s)
+RESTARTS=0
 LAST_PRINT=0
 MIN_SEEN=$(available_mb)
 FAILED=0
@@ -685,17 +841,43 @@ for ((i = 0; i < ${#CLASSES[@]}; i += BATCH_CLASSES)); do
   run_batch "class=$names"
   rc=$?
   after_run "batch $batch" "$rc" "$before"
-  # Each Gradle run replaces the last one's report; keep them all.
-  if [ -d "$REPORTS/connected" ]; then
-    rm -rf "$REPORTS/batch-$batch"
-    mv "$REPORTS/connected" "$REPORTS/batch-$batch"
-  fi
+  keep_report "batch-$batch"
   if [ "$rc" -ne 0 ]; then
-    FAILED=1
     say "batch $batch failed: Gradle exit code $rc"
     say "$(host_line)"
     pgrep -f qemu-system > /dev/null || say "the emulator has exited"
     dump_state "batch-$batch-failed"
+    if lost_window_focus "$before" "${CLASSES[@]:i:BATCH_CLASSES}"; then
+      if [ "$RESTARTS" -ge "$MAX_RESTARTS" ]; then
+        say "batch $batch failed because the app's window had no input focus; the emulator has been restarted $RESTARTS times already, so the batch is not run again"
+      elif restart_emulator; then
+        say "batch $batch failed because the app's window had no input focus; running it again on the restarted emulator"
+        before=$(wc -l < "$TESTS_LOG")
+        run_batch "class=$names"
+        rc=$?
+        after_run "batch $batch, run again" "$rc" "$before"
+        keep_report "batch-$batch-again"
+        if [ "$rc" -eq 0 ] && ! ran_clean "$before" "${CLASSES[@]:i:BATCH_CLASSES}"; then
+          # The reader may have left out a line of the run; the device's
+          # log may still have it.
+          say "batch $batch: the reader's log does not show the second run finishing every class with no failure; checking the device's log"
+          resync_tests_log
+          if ! ran_clean "$before" "${CLASSES[@]:i:BATCH_CLASSES}"; then
+            say "batch $batch: Gradle passed its second run, but the test runner's log does not show that run finishing every class with no failure$(reader_note)"
+            rc=1
+          fi
+        fi
+        if [ "$rc" -eq 0 ]; then
+          say "batch $batch passed when run again on the restarted emulator"
+        else
+          say "batch $batch failed again on the restarted emulator: Gradle exit code $rc"
+          dump_state "batch-$batch-failed-again"
+        fi
+      else
+        say "batch $batch failed because the app's window had no input focus, and the emulator could not be restarted"
+      fi
+    fi
+    [ "$rc" -ne 0 ] && FAILED=1
   fi
 done
 
