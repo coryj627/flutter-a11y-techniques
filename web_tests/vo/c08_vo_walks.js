@@ -1,0 +1,283 @@
+// How web_tests/vo/c08_modal_dialog_vo.spec.js judges what VoiceOver says
+// as each example's dialog opens. Kept apart from the spec, with no
+// VoiceOver and no browser, so that web_tests/c08_modal_dialog.spec.js can
+// test it on made-up phrases in CI.
+//
+// What is judged is the dialog's announcement: the phrases VoiceOver is
+// given after its activation of Share trip and before any move of its own.
+// Each phrase is judged alone, never the phrases joined, so a heading in one
+// phrase and "dialog" in another cannot pass for a named dialog. The title
+// is also the dialog's heading, which VoiceOver may read in the same
+// phrase, so the heading's own reading is taken out of a phrase before the
+// phrase is judged.
+
+export const TITLE = 'Share Ridge loop';
+
+/** The examples whose dialog element is named by its title (FL-700). */
+export const NAMED = ['good-material', 'bad-focus-left-behind'];
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The title read as the level-2 heading it is, in either order VoiceOver
+// may put it, with or without a comma.
+const HEADING = new RegExp(
+  `heading level 2,? ${escape(TITLE)}|${escape(TITLE)},? heading level 2`,
+  'gi',
+);
+
+/** `phrase` without the title's reading as a heading. */
+export const withoutHeading = (phrase) => phrase.replace(HEADING, ' ').replace(/\s+/g, ' ').trim();
+
+// VoiceOver in Chromium announces a dialog in one of two forms, observed in
+// the C08 recording (docs/specs/C08-modal-dialog.md, section 6, L4 web):
+//
+// - named: "<name> dialog with <n> items", as good-material's
+//   "Share Ridge loop dialog with 4 items heading level 2 Share Ridge loop";
+// - unnamed: a summary of its contents, "<first item> and <n> more items
+//   dialog", as bad-unnamed's "Share Ridge loop and 3 more items dialog
+//   heading level 2 Share Ridge loop", where "Share Ridge loop" is the first
+//   item, the title's text, and not a name.
+//
+// A bare "dialog" with nothing before it is taken as unnamed too.
+const DIALOG = /\b(?:web )?dialog\b/i;
+
+/**
+ * Whether `phrase` is one of VoiceOver's own hints, which it reads after a
+ * pause on an element: where the cursor is ("You are currently on a heading
+ * level 2, inside of a dialog."), and how to act on it ("To exit this
+ * group, press Control-Option-Shift-Up Arrow."). A hint is not the
+ * element's speech: it is left out of the name judgement, where "inside of
+ * a dialog" would read as a dialog named "You are currently on a heading
+ * level 2, inside of a" (second recording), and it does not count as
+ * coming from inside the dialog. In the second recording the hint said
+ * "inside of a dialog" in good-material and bad-focus-left-behind and
+ * "inside of web content" in bad-unnamed, whose dialog has no name: from
+ * one recording only, so nothing is judged on it.
+ */
+export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+
+/**
+ * The examples whose contents VoiceOver offers as a group, not a dialog,
+ * which its walk interacts with (VO-Shift-Down) before moving: bad-overlay,
+ * which has no dialog role. In the second recording VO-Right passed over
+ * the group whole ("Share Ridge loop and 3 more items group"), and the
+ * hint said to interact with it to reach its items.
+ */
+export const GROUP = ['bad-overlay'];
+const SUMMARY = /\band \d+ more items?$/i;
+
+/**
+ * How `phrase`, its heading reading taken out, announces a dialog: null when
+ * it does not; `{ named: true, name }` for "<name> dialog ...", the name
+ * being everything read before "dialog"; `{ named: false }` for the summary
+ * of a dialog with no name, "<first item> and <n> more items dialog", and
+ * for a bare "dialog".
+ */
+export function dialogForm(phrase) {
+  if (isHint(phrase)) return null;
+  const rest = withoutHeading(phrase);
+  const m = rest.match(DIALOG);
+  if (!m) return null;
+  const before = rest.slice(0, m.index).replace(/^[\s,.]+|[\s,.]+$/g, '');
+  if (before === '' || SUMMARY.test(before)) return { named: false };
+  return { named: true, name: before };
+}
+
+/** Whether `phrase` announces a dialog with a name, whatever the name. */
+export const namesDialog = (phrase) => dialogForm(phrase)?.named === true;
+
+/** Whether `phrase` names the dialog by the title, and by nothing else. */
+export const namesDialogByTitle = (phrase) => dialogForm(phrase)?.name === TITLE;
+
+/** Whether `phrase` announces a dialog, named or not. */
+export const announcesDialog = (phrase) => dialogForm(phrase) !== null;
+
+export const MESSAGE = 'Anyone with the link can see the route and the campsites.';
+
+/**
+ * Whether `phrase` is made of the dialog's own texts and nothing else (its
+ * title, its message, Cancel, Copy link), as VoiceOver reads a group of
+ * them: bad-overlay, which has no dialog, opened with "Share Ridge loop
+ * Cancel Copy link" in the recording.
+ */
+export function partsOnly(phrase) {
+  let rest = phrase;
+  for (const text of [MESSAGE.replace(/\.$/, ''), TITLE, 'Copy link', 'Cancel']) rest = rest.split(text).join(' ');
+  return rest !== phrase && rest.replace(/[\s,.]/g, '') === '';
+}
+
+/**
+ * The dialog's parts, each as a test of one phrase: the title read as its
+ * heading, the message (its full stop aside), and the two buttons, each
+ * read with its role in the same phrase.
+ */
+export const PARTS = {
+  title: (p) => p.includes(TITLE) && /\bheading\b/i.test(p),
+  message: (p) => p.includes(MESSAGE.replace(/\.$/, '')),
+  cancel: (p) => /\bCancel\b/.test(p) && /\bbutton\b/i.test(p),
+  copy: (p) => /\bCopy link\b/.test(p) && /\bbutton\b/i.test(p),
+};
+
+/**
+ * Whether `phrase` comes from inside the dialog: it reads one of its parts,
+ * names it by its title, or is made of its texts alone (partsOnly).
+ */
+export const fromDialog = (phrase) =>
+  !isHint(phrase) && (Object.values(PARTS).some((is) => is(phrase)) || namesDialogByTitle(phrase) || partsOnly(phrase));
+
+/**
+ * The texts of the example screen behind the dialog, which VoiceOver must
+ * not read while it is open, in any example: the app bar's Back button and
+ * the example's title (ExampleScreen in lib/app/screens.dart, with the
+ * titles in lib/techniques/c08_modal_dialog/c08_modal_dialog.dart), the line
+ * that says whether it is a good or a bad example, a bad example's defect,
+ * the "Example" heading, and the example's own texts (_Trip in
+ * lib/techniques/c08_modal_dialog/examples.dart): "Ridge loop", "12 km, two
+ * campsites.", Share trip, Edit trip, the count and the line of buttons
+ * pressed. The dialog's own title, "Share Ridge loop", holds "Ridge loop",
+ * so it is taken out of a phrase before the phrase is judged.
+ */
+export const SCREEN = [
+  /\bBack\b/,
+  /\bA Material dialog named by its title\b/,
+  /\bA Material dialog with no name\b/,
+  /\bA Material dialog that leaves focus behind it\b/,
+  /\bA dialog drawn in the overlay, with no route\b/,
+  /\b(?:Good|Bad) example for Modal dialog\b/i,
+  /\bDefect\b/,
+  /\bExample\b/,
+  /\bRidge loop\b/,
+  /\b12 km\b/,
+  /\btwo campsites\b/,
+  /\bShare trip\b/,
+  /\bEdit trip\b/,
+  /\bClosed: \d/,
+  /\bPressed: /,
+];
+
+/**
+ * Whether `phrase` reads the screen behind the dialog (SCREEN). While a
+ * dialog is open the screen behind it is out of the page's tree in all four
+ * examples (the tree spec, web_tests/c08_modal_dialog.spec.js, checks Share
+ * trip and Edit trip are gone in each). That includes
+ * `bad-focus-left-behind`: its defect is that Flutter's keyboard focus
+ * stays on Share trip, which a keyboard user meets on the next Tab or
+ * Space; VoiceOver's cursor cannot stay on an element that is no longer in
+ * the page, so it is not expected to read Share trip there either.
+ */
+export function readsBehind(phrase) {
+  const rest = phrase.split(TITLE).join(' ');
+  return SCREEN.some((re) => re.test(rest));
+}
+
+/**
+ * Judges the announcement as `slug`'s dialog opens: `opened`, the phrases
+ * VoiceOver was given after its activation and before any move. Returns
+ * `{ verdict, reason }`, the verdict "right" or "wrong":
+ *
+ * - something must have been said, and at least one phrase must come from
+ *   inside the dialog (fromDialog), so that a stray phrase, such as a usage
+ *   hint, cannot pass for it;
+ * - no phrase may read the screen behind (readsBehind);
+ * - in the named examples, one phrase must name the dialog, and every
+ *   phrase that names one must name it by the title, the whole name
+ *   ("Share Ridge loop dialog with 4 items");
+ * - in `bad-unnamed`, a phrase must announce a dialog and none may name it,
+ *   by any name: the dialog is there with no name ("Share Ridge loop and 3
+ *   more items dialog"). Written so that it fails if Flutter starts naming
+ *   it, with `good-material` as the positive control;
+ * - in `bad-overlay`, which has no dialog, no phrase may announce one.
+ */
+export function judgeOpening(slug, opened) {
+  if (opened.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the dialog opened' };
+  const behind = opened.find(readsBehind);
+  if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read as it opened: "${behind}"` };
+  if (!opened.some(fromDialog)) {
+    return { verdict: 'wrong', reason: `nothing said as it opened came from the dialog: ${opened.join(' / ')}` };
+  }
+  const naming = opened.filter(namesDialog);
+  const announcing = opened.filter(announcesDialog);
+  if (NAMED.includes(slug)) {
+    const other = naming.find((p) => !namesDialogByTitle(p));
+    if (other) {
+      return { verdict: 'wrong', reason: `the dialog was named "${dialogForm(other).name}", not "${TITLE}": "${other}"` };
+    }
+    return naming.length > 0
+      ? { verdict: 'right', reason: `the dialog was named: "${naming[0]}"` }
+      : { verdict: 'wrong', reason: `no phrase named the dialog "${TITLE}": ${opened.join(' / ')}` };
+  }
+  if (naming.length > 0) {
+    return { verdict: 'wrong', reason: `a phrase named the dialog, which has no name: "${naming[0]}"` };
+  }
+  if (slug === 'bad-overlay') {
+    return announcing.length === 0
+      ? { verdict: 'right', reason: 'no phrase announced a dialog' }
+      : { verdict: 'wrong', reason: `a phrase announced a dialog, where there is none: "${announcing[0]}"` };
+  }
+  return announcing.length > 0
+    ? { verdict: 'right', reason: `a dialog with no name was announced: "${announcing[0]}"` }
+    : { verdict: 'wrong', reason: `no phrase announced the dialog: ${opened.join(' / ')}` };
+}
+
+/**
+ * Judges VoiceOver's walk through the open dialog: `opened`, as above, and
+ * `moves`, the phrases heard after VoiceOver's own moves forward. Returns
+ * `{ verdict, reason }`, the verdict "right" or "wrong":
+ *
+ * - the moves must have said something;
+ * - no phrase, as it opened or after a move, may read the screen behind
+ *   (readsBehind);
+ * - between them the opening and the moves must read every part of the
+ *   dialog, each in a phrase of its own kind: the title as a heading, the
+ *   message, Cancel and Copy link, each with its role. The opening counts,
+ *   since VoiceOver may land on the title as the dialog opens and not read
+ *   it again on the way forward.
+ */
+export function judgeWalk(opened, moves) {
+  if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the dialog said nothing' };
+  const all = [...opened, ...moves];
+  const behind = all.find(readsBehind);
+  if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read: "${behind}"` };
+  const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
+  return missing.length === 0
+    ? { verdict: 'right', reason: 'the title as a heading, the message, Cancel and Copy link were read' }
+    : { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
+}
+
+/**
+ * The phrases an action caused, from `observations`, the successive reads of
+ * VoiceOver's last phrase after the action, given `before`, the read just
+ * before it. Only speech left unchanged from before the action is dropped:
+ * once something else has been heard, a return to the before-action phrase
+ * is new speech and is kept (VoiceOver read Share trip again, say). A read
+ * equal to the one just before it is the same speech still showing, and is
+ * dropped; an empty read changes nothing.
+ */
+export function newPhrases(before, observations) {
+  const out = [];
+  let last = before;
+  for (const now of observations) {
+    if (!now) continue;
+    if (now !== last) out.push(now);
+    last = now;
+  }
+  return out;
+}
+
+/**
+ * The log records of one example's VoiceOver run, one per row of the
+ * transcript, each with a key of its own (`<slug>-opened`, `<slug>-moves`,
+ * `<slug>-escape`), as other techniques' specs do: tool/voiceover_web.py
+ * keeps the last record per browser and key, so a verdict on a line of its
+ * own with the slug's key would replace the speech. Each record holds what
+ * was heard and, where it is judged, the verdict after it.
+ */
+export function records(browser, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after }) {
+  const said = (phrases) => phrases.join(' / ') || '(nothing new)';
+  const state = `shown: ${stillShown}${after ? `; ${after.count}; focus on ${after.focus}` : ''}`;
+  return [
+    `C08VO ${browser} ${slug}-opened | ${said(opened)} [shown: ${isShown}] (${opening.verdict}: ${opening.reason})`,
+    `C08VO ${browser} ${slug}-moves | ${said(moves)} (${walk.verdict}: ${walk.reason})`,
+    `C08VO ${browser} ${slug}-escape | ${said(escaped)} [${state}]`,
+  ];
+}

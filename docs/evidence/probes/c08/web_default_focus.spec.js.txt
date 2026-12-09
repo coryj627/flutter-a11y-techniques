@@ -1,0 +1,27 @@
+// Throwaway: DOM focus over three seconds after each example's dialog opens.
+import { test } from '@playwright/test';
+import { byId, tabTo, technique } from './support/techniques.js';
+
+const { open } = technique('C08', { countLabel: 'Closed' });
+for (const slug of ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay']) {
+  test(`tmp ${slug}`, async ({ page }) => {
+    for (const how of ['click', 'keys']) {
+      await open(page, slug);
+      if (how === 'click') await byId(page, `c08-${slug}-open`).click();
+      else {
+        await tabTo(page, byId(page, `c08-${slug}-open`));
+        await page.keyboard.press('Enter');
+      }
+      const seen = [];
+      for (let i = 0; i < 20; i++) {
+        seen.push(await page.evaluate(() => {
+          const e = document.activeElement;
+          const id = e.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier') ?? '';
+          return `${e.tagName}#${id}:${e.textContent.trim().slice(0, 20)}`;
+        }));
+        await page.waitForTimeout(150);
+      }
+      console.log(`TMP ${slug} ${how}: ${[...new Set(seen)].join(' | ')}`);
+    }
+  });
+}

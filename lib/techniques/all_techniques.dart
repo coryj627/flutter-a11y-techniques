@@ -7,6 +7,7 @@ import 'c03_stand_alone_link/c03_stand_alone_link.dart';
 import 'c04_links_inline_with_text/c04_links_inline_with_text.dart';
 import 'c05_accordion/c05_accordion.dart';
 import 'c06_disclosure/c06_disclosure.dart';
+import 'c08_modal_dialog/c08_modal_dialog.dart';
 import 'c11_popover/c11_popover.dart';
 import 'c12_tooltip/c12_tooltip.dart';
 import 'c13_snackbar/c13_snackbar.dart';
@@ -63,6 +64,7 @@ final List<Technique> allTechniques = [
   c04LinksInlineWithText,
   c05Accordion,
   c06Disclosure,
+  c08ModalDialog,
   c11Popover,
   c12Tooltip,
   c13Snackbar,
