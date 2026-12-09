@@ -135,9 +135,10 @@ first item from there.
 
 ### Out of scope, with the reason
 
-- m07 `CupertinoContextMenu`: opens on long press only; it takes no
-  keyboard focus (Tab, Enter and Space go past it on every platform). It
-  is a context menu, not a menu button.
+- m07 `CupertinoContextMenu`: opens on a long press; on the web it takes
+  no keyboard focus (Tab went past it, and Enter did nothing); a
+  keyboard on Android and iOS was not tried. It is a context menu, not
+  a menu button.
 - m08 `DropdownMenu`: a text field plus a button, an editable combo box
   (web `<input data-semantics-role=text-field>` with an unnamed button).
   That is the APG Combobox pattern, not Menu Button.

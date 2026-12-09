@@ -7,11 +7,10 @@
 // Spec: docs/specs/C14-menu-button.md. Runs against the release build in
 // build/web.
 import { test, expect } from '@playwright/test';
-import { byId } from './support/techniques.js';
-import { openExample } from './support/techniques.js';
+import { byId, openExample } from './support/techniques.js';
 import {
-  ITEMS, SCREEN, focusAfterEscape, item, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, readsScreen, records, sort,
-  speech, stateProblem, walkOrder,
+  ITEMS, SCREEN, announcement, focusAfterEscape, isHint, isNotification, itemForm, judgeButton, judgeOpening, judgeReturn,
+  judgeWalk, mixedNotification, newPhrases, readsScreen, records, sortForm, speech, walkOrder,
 } from './vo/c14_vo_walks.js';
 
 const good = ['good-anchor', 'good-popup', 'good-cupertino'];
@@ -202,6 +201,16 @@ test.describe('the keyboard (2.1.1)', () => {
     expect(await keys(page, slug, 1, 'ArrowDown')).toEqual(['size']);
   });
 
+  // CupertinoMenuAnchor's panel does what the APG pattern says: End to the
+  // last item, Home to the first. Opened with Space (Enter does not, FL-002).
+  test('good-cupertino: End goes to the last item and Home to the first', async ({ page }) => {
+    const slug = 'good-cupertino';
+    await showByKeyboard(page, slug, 'Space');
+    expect(await stop(page, slug)).toBe('name');
+    expect(await keys(page, slug, 1, 'End')).toEqual(['size']);
+    expect(await keys(page, slug, 1, 'Home')).toEqual(['name']);
+  });
+
   // PopupMenuButton's menu on the web: Enter opens it with DOM focus on no
   // item (FL-780), and the arrow keys do nothing (FL-779): they are the
   // web's scroll keys, and the menu has no shortcuts of its own. Then, on
@@ -352,17 +361,22 @@ test.describe('the VoiceOver judge\'s texts of the screen are the screen\'s', ()
 });
 
 // How the web VoiceOver spec judges what VoiceOver says (vo/c14_vo_walks.js),
-// on made-up phrases in VoiceOver's forms: each judge must refuse unrelated
-// speech, stale speech, a missing return announcement and an empty walk,
-// and take the right speech, its positive control.
+// on made-up phrases in VoiceOver's forms: each judge must refuse unrelated,
+// stale, contradictory and borrowed-role speech, a missing return
+// announcement and an empty walk, and take the right speech, its positive
+// control. Every phrase is compared whole against the forms of the element
+// it must be.
 const HINT = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
 const CLICK = 'To click this button, press Control-Option-Space.';
+const SHARE = ['Share, button'];
+/** judgeReturn with focus back on Sort and the capture check heard, unless given. */
+const ret = (slug, escaped, focus = 'open', control = SHARE) => judgeReturn(slug, escaped, { focus, control });
 
 test.describe('the VoiceOver judge on Sort', () => {
   const cases = [
-    // The positive controls.
+    // The positive controls, with and without commas.
     ['good-anchor', ['Sort, button'], 'right'],
-    ['good-anchor', ['Sort, button', HINT], 'right'],
+    ['good-anchor', ['Sort button', HINT], 'right'],
     ['good-cupertino', ['Sort, button'], 'right'],
     ['good-popup', ['Sort, collapsed, button'], 'right'],
     ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'right'],
@@ -374,13 +388,18 @@ test.describe('the VoiceOver judge on Sort', () => {
     ['good-popup', ['Sort, button'], 'wrong'],
     ['good-popup', ['Sort, expanded, button'], 'wrong'],
     ['good-popup', ['Sort, collapsed, button', 'expanded'], 'wrong'],
+    ['good-popup', ['Sort, collapsed, expanded, button'], 'wrong'],
     // No role, or the name of another example.
     ['good-anchor', ['Sort'], 'wrong'],
     ['bad-popup-child', ['Sort, collapsed, button'], 'wrong'],
-    // The screen around it, or the menu.
+    // The screen around it, or the menu, alone or in Sort's phrase.
     ['good-anchor', ['Share, button'], 'wrong'],
     ['good-anchor', ['Back, button', 'Sort, button'], 'wrong'],
     ['good-anchor', ['Sort, button', 'Name, button'], 'wrong'],
+    ['good-anchor', ['Sort, button, Name'], 'wrong'],
+    ['good-anchor', ['Trip photos Sort, button'], 'wrong'],
+    // A role borrowed from another element.
+    ['good-anchor', ['Sort, Share, button'], 'wrong'],
     // Said to open a menu, which no widget gives (FL-775): written to fail
     // when Flutter gives it.
     ['good-anchor', ['Sort, menu pop-up button'], 'wrong'],
@@ -399,8 +418,9 @@ test.describe('the VoiceOver judge of what is said as the menu opens', () => {
     ['good-anchor', ['Name, button'], 'right'],
     ['good-cupertino', ['Name, button', HINT], 'right'],
     ['good-popup', ['menu'], 'right'],
+    ['good-popup', ['Popup menu, menu, 3 items'], 'right'],
     ['good-popup', ['Name, menu item'], 'right'],
-    ['bad-popup-child', ['menu', 'Name, menu item'], 'right'],
+    ['bad-popup-child', ['menu', 'Name, menu item, 1 of 3'], 'right'],
     ['bad-no-autofocus', [], 'right'],
     ['bad-no-autofocus', ['Sort, button'], 'right'],
     // Nothing said, or a hint alone, where focus moved.
@@ -411,9 +431,17 @@ test.describe('the VoiceOver judge of what is said as the menu opens', () => {
     ['good-anchor', ['Name'], 'wrong'],
     ['good-anchor', ['Name, menu item'], 'wrong'],
     ['good-popup', ['Name, button'], 'wrong'],
+    // A role tied to another element in the same phrase (Codex, round 1).
+    ['good-popup', ['menu, Name, button'], 'wrong'],
+    ['good-popup', ['Name, button, menu'], 'wrong'],
+    ['good-anchor', ['Name, Date, button'], 'wrong'],
+    // A contradictory reading next to the right one.
+    ['good-anchor', ['Name, button', 'Name, menu item'], 'wrong'],
+    ['good-popup', ['menu', 'Name, button'], 'wrong'],
     // Another item, or two in one phrase.
     ['good-anchor', ['Date, button'], 'wrong'],
     ['good-anchor', ['Name, button Date, button'], 'wrong'],
+    ['good-popup', ['menu', 'Date, menu item'], 'wrong'],
     // The screen around the menu, or Sort, stale.
     ['good-anchor', ['Name, button', 'Share, button'], 'wrong'],
     ['good-anchor', ['Sort, button', 'Name, button'], 'wrong'],
@@ -422,11 +450,14 @@ test.describe('the VoiceOver judge of what is said as the menu opens', () => {
     // A state word, where Sort has none or has left the page.
     ['good-anchor', ['expanded', 'Name, button'], 'wrong'],
     ['good-popup', ['menu', 'expanded'], 'wrong'],
+    ['good-popup', ['menu, expanded'], 'wrong'],
     // bad-no-autofocus: an item read where focus stays on Sort, or speech
-    // that is not Sort.
+    // that is not Sort read whole.
     ['bad-no-autofocus', ['Name, button'], 'wrong'],
     ['bad-no-autofocus', ['Share, button'], 'wrong'],
     ['bad-no-autofocus', ['expanded'], 'wrong'],
+    ['bad-no-autofocus', ['Sort, button', 'menu'], 'wrong'],
+    ['bad-no-autofocus', ['Sort, Name, button'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(phrases)}: ${verdict}`, () => {
@@ -454,16 +485,24 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
     ['good-anchor', [['Size, button'], ['Date, button']], 'wrong'],
     ['good-anchor', [['Date, button Size, button'], ['Size, button']], 'wrong'],
     ['good-anchor', [['Date, button', 'Size, button'], ['Size, button']], 'wrong'],
-    // The wrong role (FL-776).
+    // The wrong role (FL-776), or a contradictory reading next to the
+    // right one (Codex, round 1).
     ['good-anchor', [['Date, menu item'], ['Size, menu item']], 'wrong'],
+    ['good-anchor', [['Date, menu item', 'Date, button'], ['Size, button']], 'wrong'],
+    ['good-anchor', [['Date, button', 'Date, menu item'], ['Size, button']], 'wrong'],
     ['good-popup', [['Name, button'], ['Date, button']], 'wrong'],
+    ['good-popup', [['Name, menu item', 'Name, button'], ['Date, menu item']], 'wrong'],
     ['good-anchor', [['Date'], ['Size']], 'wrong'],
+    // A role borrowed from another element in the same phrase.
+    ['good-anchor', [['Date, Share, button'], ['Size, button']], 'wrong'],
+    ['good-popup', [['Name, menu, menu item'], ['Date, menu item']], 'wrong'],
     // Off the menu, onto the screen or Sort.
     ['good-anchor', [['Date, button'], ['Size, button', 'Share, button']], 'wrong'],
     ['bad-no-autofocus', [['Sort, button'], ['Name, button']], 'wrong'],
     ['good-popup', [['Name, menu item'], ['Dismiss menu, button', 'Back, button']], 'wrong'],
     // A state word.
     ['good-anchor', [['Date, button', 'collapsed'], ['Size, button']], 'wrong'],
+    ['good-anchor', [['Date, collapsed, button'], ['Size, button']], 'wrong'],
   ];
   for (const [slug, moves, verdict] of cases) {
     test(`${slug}, ${JSON.stringify(moves)}: ${verdict}`, () => {
@@ -473,74 +512,128 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
 });
 
 test.describe('the VoiceOver judge of the return after Escape', () => {
+  // [slug, escaped, focus after Escape, what Share's capture check said, verdict]
   const cases = [
     // The positive controls.
-    ['good-anchor', ['Sort, button'], 'right'],
-    ['good-popup', ['Sort, collapsed, button'], 'right'],
-    ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'right'],
-    ['bad-no-autofocus', ['Sort, button', HINT], 'right'],
-    // bad-no-autofocus: DOM focus left the page with the menu (FL-778).
-    ['bad-no-autofocus', [], 'right'],
-    ['bad-no-autofocus', ['Date, button'], 'wrong'],
-    ['bad-no-autofocus', ['Share, button'], 'wrong'],
-    ['bad-no-autofocus', ['expanded'], 'wrong'],
+    ['good-anchor', ['Sort, button'], 'open', SHARE, 'right'],
+    ['good-popup', ['Sort, collapsed, button'], 'open', SHARE, 'right'],
+    ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'open', SHARE, 'right'],
+    ['bad-no-autofocus', ['Sort, button', HINT], 'open', SHARE, 'right'],
+    // bad-no-autofocus with DOM focus off the page (FL-778): silence is the
+    // expected result, provisional, and only with the capture check heard.
+    ['bad-no-autofocus', [], 'outside', SHARE, 'right'],
+    ['bad-no-autofocus', [], 'outside', [], 'wrong'],
+    ['bad-no-autofocus', [], 'outside', [HINT], 'wrong'],
+    ['bad-no-autofocus', [], 'outside', ['Date, button'], 'wrong'],
+    ['bad-no-autofocus', ['Sort, button'], 'outside', SHARE, 'wrong'],
+    ['bad-no-autofocus', ['Date, button'], 'outside', SHARE, 'wrong'],
+    // Silence with focus back on Sort is a missing announcement, there too.
+    ['bad-no-autofocus', [], 'open', SHARE, 'wrong'],
+    ['bad-no-autofocus', ['Date, button'], 'open', SHARE, 'wrong'],
+    ['bad-no-autofocus', ['expanded'], 'open', SHARE, 'wrong'],
+    // Focus anywhere else, or off the page in an example that keeps it.
+    ['good-anchor', ['Sort, button'], 'outside', SHARE, 'wrong'],
+    ['good-anchor', [], 'outside', SHARE, 'wrong'],
+    ['good-anchor', ['Sort, button'], 'name', SHARE, 'wrong'],
     // A missing return announcement.
-    ['good-anchor', [], 'wrong'],
-    ['good-anchor', [HINT], 'wrong'],
-    ['good-popup', ['collapsed'], 'wrong'],
-    // Stale speech: the menu, gone.
-    ['good-anchor', ['Date, button'], 'wrong'],
-    ['good-anchor', ['Date, button', 'Sort, button'], 'wrong'],
+    ['good-anchor', [], 'open', SHARE, 'wrong'],
+    ['good-anchor', [HINT], 'open', SHARE, 'wrong'],
+    ['good-popup', ['collapsed'], 'open', SHARE, 'wrong'],
+    // Stale speech: the menu, gone, alone or next to Sort.
+    ['good-anchor', ['Date, button'], 'open', SHARE, 'wrong'],
+    ['good-anchor', ['Date, button', 'Sort, button'], 'open', SHARE, 'wrong'],
+    ['good-anchor', ['Sort, button', 'Date, button'], 'open', SHARE, 'wrong'],
+    ['good-anchor', ['Sort, Date, button'], 'open', SHARE, 'wrong'],
     // A wrong state.
-    ['good-anchor', ['Sort, collapsed, button'], 'wrong'],
-    ['good-popup', ['Sort, expanded, button'], 'wrong'],
-    ['good-popup', ['Sort, collapsed, button', 'expanded'], 'wrong'],
+    ['good-anchor', ['Sort, collapsed, button'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Sort, expanded, button'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Sort, collapsed, button', 'expanded'], 'open', SHARE, 'wrong'],
     // Unrelated speech.
-    ['good-anchor', ['Back, button'], 'wrong'],
-    ['good-anchor', ['Sort, button', 'Share, button'], 'wrong'],
+    ['good-anchor', ['Back, button'], 'open', SHARE, 'wrong'],
+    ['good-anchor', ['Sort, button', 'Share, button'], 'open', SHARE, 'wrong'],
+    // The capture check: missing, or not Share read whole.
+    ['good-anchor', ['Sort, button'], 'open', [], 'wrong'],
+    ['good-anchor', ['Sort, button'], 'open', ['Sort, button'], 'wrong'],
+    ['good-anchor', ['Sort, button'], 'open', ['Share'], 'wrong'],
   ];
-  for (const [slug, phrases, verdict] of cases) {
-    test(`${slug}, ${JSON.stringify(phrases)}: ${verdict}`, () => {
-      expect(judgeReturn(slug, phrases).verdict).toBe(verdict);
+  for (const [slug, escaped, focus, control, verdict] of cases) {
+    test(`${slug}, ${JSON.stringify(escaped)}, focus on ${focus}, then ${JSON.stringify(control)}: ${verdict}`, () => {
+      expect(ret(slug, escaped, focus, control).verdict).toBe(verdict);
     });
   }
+  test('the silent result is called provisional', () => {
+    expect(ret('bad-no-autofocus', [], 'outside').reason).toMatch(/^provisional:/);
+  });
 });
 
+// Ported from C11's spec (web_tests/c11_popover.spec.js on origin/c11-popover),
+// with C14's names: the hint and notification helpers are C11's, and every
+// judge refuses a capture that mixes a notification with page speech.
 test.describe('the VoiceOver judges take out only the hint sentences', () => {
-  const NOTE = 'Claude, A notification, group To open the notifications menu, press Control-Option-N.';
+  const NOTE = "Claude, Project architecture and open issues, Should C09's web status be a limitation under FL-720? group To open the notifications menu, press Control-Option-N.";
   test('speech keeps what is around a hint, and drops hints alone and notifications', () => {
-    expect(speech(`Sort, button. ${CLICK}`)).toBe('Sort, button.');
+    expect(speech(`Sort button. ${CLICK}`)).toBe('Sort button.');
     expect(speech(HINT)).toBe('');
     expect(speech('You are currently in a group. To exit this group, press Control-Option-Shift-Up Arrow.')).toBe('');
     expect(speech(NOTE)).toBe('');
+    expect(isNotification(NOTE)).toBe(true);
+    expect(isHint(HINT)).toBe(true);
+    expect(mixedNotification(['Sort button', NOTE])).toBeNull();
+    expect(mixedNotification([`${NOTE} Date, button`])).not.toBeNull();
   });
-
   test("a hint's button is not an item's or Sort's role", () => {
-    expect(item(`Name. ${CLICK}`, 'good-anchor', 'Name')).toBe(false);
-    expect(item(`Name, button. ${CLICK}`, 'good-anchor', 'Name')).toBe(true);
-    expect(sort(`Sort. ${CLICK}`, 'good-anchor', null)).toBe(false);
+    expect(itemForm('good-anchor', 'Name').test(announcement(`Name. ${CLICK}`))).toBe(false);
+    expect(itemForm('good-anchor', 'Name').test(announcement(`Name, button. ${CLICK}`))).toBe(true);
+    expect(sortForm('good-anchor').test(announcement(`Sort. ${CLICK}`))).toBe(false);
   });
-
   const cases = [
-    ['button: expanded before a hint', () => judgeButton('good-popup', [`Sort, expanded, button. ${CLICK}`]), 'wrong'],
-    ['button: a notification is left out', () => judgeButton('good-anchor', ['Sort, button', NOTE]), 'right'],
-    ['opening: Name with its hint in the same phrase', () => judgeOpening('good-anchor', [`Name, button. ${CLICK}`]), 'right'],
-    ['opening: Sort before a hint', () => judgeOpening('good-anchor', ['Name, button', `Sort, button. ${CLICK}`]), 'wrong'],
-    ['walk: the right speech with hints after it', () => judgeWalk('good-anchor', [[`Date, button. ${CLICK}`], ['Size, button', HINT]]), 'right'],
-    ['walk: Sort before a hint', () => judgeWalk('good-anchor', [['Date, button', `Sort, button. ${CLICK}`], ['Size, button']]), 'wrong'],
-    ['return: the menu before a hint', () => judgeReturn('good-anchor', ['Sort, button', `Date, button. ${CLICK}`]), 'wrong'],
+    ['walk: Sort before a hint', () => judgeWalk('good-anchor', [[`Date button. ${CLICK}`, `Sort button. ${CLICK}`], ['Size button']]), 'wrong'],
+    ['walk: a contradictory state before a hint', () => judgeWalk('good-anchor', [['Date button'], ['Size button', `collapsed. ${CLICK}`]]), 'wrong'],
+    ['walk: the right speech with hints after it', () => judgeWalk('good-anchor', [[`Date button ${CLICK}`], ['Size button', HINT]]), 'right'],
+    ['opening: stale Sort before a hint', () => judgeOpening('good-anchor', ['Name button', `Sort button. ${CLICK}`]), 'wrong'],
+    ['opening: Name with its hint in the same phrase', () => judgeOpening('good-anchor', [`Name button. ${CLICK}`]), 'right'],
+    ['opening: a hint\'s button is not Name\'s role', () => judgeOpening('good-anchor', [`Name. ${CLICK}`]), 'wrong'],
+    ['button: expanded before a hint', () => judgeButton('good-popup', [`Sort expanded button. ${CLICK}`]), 'wrong'],
+    ['button: a notification is left out', () => judgeButton('good-anchor', ['Sort button', NOTE]), 'right'],
+    // A multi-word cursor role lends no role either.
+    ['opening: Name with a radio button cursor hint', () => judgeOpening('good-anchor', ['Name. You are currently on a radio button, inside of web content.']), 'wrong'],
+    ['button: Sort with a pop up button cursor hint', () => judgeButton('good-popup', ['Sort collapsed. You are currently on a pop up button']), 'wrong'],
+    ['return: Sort with a menu button cursor hint', () => ret('good-popup', ['Sort collapsed. You are currently on a menu button, inside of web content']), 'wrong'],
+    ['button: a state after a radio button cursor hint', () => judgeButton('good-popup', ['Sort collapsed button', 'You are currently on a radio button expanded']), 'wrong'],
+    // A notification's own text lends no role: a capture that mixes one
+    // with page speech is refused.
+    ['opening: a role from a bundled notification', () => judgeOpening('good-anchor', ['Name. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['button: a role from a bundled notification', () => judgeButton('good-popup', ['Sort collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['return: a role from a bundled notification', () => ret('good-popup', ['Sort collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['opening: a notification without its hint', () => judgeOpening('good-anchor', ['Claude, Review complete, Name button group']), 'wrong'],
+    ['button: a notification without its hint', () => judgeButton('good-popup', ['Claude, Review, Sort collapsed button group']), 'wrong'],
+    ['walk: the screen between an unhinted and a whole notification', () => judgeWalk('good-anchor', [['Date button'], ['Size button', 'Claude, Review complete, done group. Share button. Claude, Project, a question group To open the notifications menu, press Control-Option-N.']]), 'wrong'],
+    ['walk: the screen between two notifications', () => judgeWalk('good-anchor', [['Date button'], ['Size button', `${NOTE} Share button. ${NOTE}`]]), 'wrong'],
+    ['button: a state between two notifications', () => judgeButton('good-popup', ['Sort collapsed button', `${NOTE} expanded. ${NOTE}`]), 'wrong'],
+    // An unterminated cursor hint lends no role.
+    ['opening: Name with a cursor hint and no full stop', () => judgeOpening('good-anchor', ['Name. You are currently on a button']), 'wrong'],
+    ['button: Sort with a cursor hint and no full stop', () => judgeButton('good-popup', ['Sort collapsed. You are currently on a button']), 'wrong'],
+    ['return: Sort with a cursor hint and no full stop', () => ret('good-popup', ['Sort collapsed. You are currently on a button']), 'wrong'],
+    ['button: a state after a cursor hint with no full stop', () => judgeButton('good-popup', ['Sort collapsed button', 'You are currently on a button expanded']), 'wrong'],
+    ['button: page speech before a notification', () => judgeButton('good-popup', ['Sort collapsed button', `Sort expanded button. ${NOTE}`]), 'wrong'],
+    ['walk: the screen before a notification', () => judgeWalk('good-anchor', [['Date button'], ['Size button', `Share button. ${NOTE}`]]), 'wrong'],
+    ['walk: the screen after a hint with no full stop', () => judgeWalk('good-anchor', [['Date button'], ['Size button', 'To click this button, press Control-Option-Space Share button']]), 'wrong'],
+    ['opening: a state after a notification hint with no full stop', () => judgeOpening('good-anchor', ['Name button', `${NOTE.replace(/\.$/, '')} collapsed`]), 'wrong'],
+    ['button: page speech after a notification', () => judgeButton('good-popup', ['Sort collapsed button', `${NOTE} Sort expanded button`]), 'wrong'],
+    ['walk: the screen read after a notification', () => judgeWalk('good-anchor', [['Date button'], ['Size button', `${NOTE} Share button`]]), 'wrong'],
+    ['opening: a contradictory state after a notification', () => judgeOpening('good-anchor', ['Name button', `${NOTE} collapsed`]), 'wrong'],
+    ['return: the menu before a hint', () => ret('good-anchor', ['Sort button', `Date button. ${CLICK}`]), 'wrong'],
+    ['return: expanded before a hint', () => ret('good-popup', ['Sort collapsed button', `expanded. ${CLICK}`]), 'wrong'],
+    // C14's own (Codex, round 1): a stale item behind a notification.
+    ['return: a stale item after a notification', () => ret('good-anchor', ['Sort, button', `${NOTE} Date, button`]), 'wrong'],
+    ['return: the capture check mixed with a notification', () => ret('good-anchor', ['Sort, button'], 'open', [`${NOTE} Share, button`]), 'wrong'],
+    ['return: a notification alone is left out', () => ret('good-anchor', ['Sort, button', NOTE]), 'right'],
   ];
   for (const [name, judge, verdict] of cases) {
     test(`${name}: ${verdict}`, () => {
       expect(judge().verdict).toBe(verdict);
     });
   }
-
-  test('a state word is found in every phrase, not only on Sort', () => {
-    expect(stateProblem(['expanded'], null)).not.toBeNull();
-    expect(stateProblem(['collapsed'], 'collapsed')).toBeNull();
-    expect(stateProblem(['You are currently on a button, inside of web content.'], null)).toBeNull();
-  });
 
   test('only bad-no-autofocus may end with DOM focus off the page', () => {
     expect(focusAfterEscape('good-anchor')).toEqual(['open']);
@@ -568,7 +661,7 @@ test.describe('the VoiceOver capture keeps speech that returns to the phrase bef
   test('the before-action phrase left unchanged is dropped', () => {
     expect(newPhrases(before, [before, before])).toEqual([]);
     expect(newPhrases(before, [before, '', 'Name, button', ''])).toEqual(['Name, button']);
-    expect(judgeReturn('good-anchor', newPhrases(before, [before])).verdict).toBe('wrong');
+    expect(ret('good-anchor', newPhrases(before, [before])).verdict).toBe('wrong');
   });
 });
 
@@ -579,14 +672,14 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
     button: ['A'], onButton: { verdict: 'right', reason: 'b' },
     opened: ['C'], isShown: true, focus: 'name', opening: { verdict: 'right', reason: 'd' },
     moves: [['M1', 'M2'], []], walk: { verdict: 'wrong', reason: 'e' },
-    escaped: ['F'], after: { ok: true, status: 'Sorted by: Name', focus: 'open' }, back: { verdict: 'right', reason: 'h' },
+    escaped: ['F'], after: { ok: true, status: 'Sorted by: Name', focus: 'open' }, control: ['G'], back: { verdict: 'right', reason: 'h' },
   });
   test('one record per row, in the form tool/voiceover_web.py reads', () => {
     expect(lines).toEqual([
       'C14VO chromium good-anchor-button | A (right: b)',
       'C14VO chromium good-anchor-opened | C [shown: true; focus on name] (right: d)',
       'C14VO chromium good-anchor-moves | move 1: M1 / M2; move 2: (nothing new) (wrong: e)',
-      'C14VO chromium good-anchor-escape | F [closed; Sorted by: Name; focus on open] (right: h)',
+      'C14VO chromium good-anchor-escape | F [closed; Sorted by: Name; focus on open; then on Share: G] (right: h)',
     ]);
   });
 });
