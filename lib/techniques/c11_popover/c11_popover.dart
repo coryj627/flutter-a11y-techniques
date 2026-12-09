@@ -14,18 +14,34 @@ final c11Popover = Technique(
       'no popover widget: its anchors give the placing, Escape, and the '
       'return of focus, and the rest is added by hand.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(
-      note:
-          'The expanded state reaches TalkBack on Android 16 and later only '
-          '(FL-261).',
+    AppPlatform.android: PlatformStatus.limitation(
+      'No Flutter anchor gives its button an expanded state (C14\'s probe), '
+      'and Back pops the screen with the popover open (FL-481). The good '
+      'examples add Semantics(expanded:), which reaches TalkBack on Android '
+      '16 (API 36) and later only: on Android 15 and earlier the button has '
+      'no state (FL-261, source read; measured on Android 17 only). They '
+      'add a PopScope for Back. There is no workaround with the anchors\' '
+      'own parameters.',
     ),
-    AppPlatform.ios: PlatformStatus.applies(
-      note:
-          'VoiceOver says the state from the button\'s value, as expanded '
-          'has no effect on iOS (FL-260), and is sent into the popover by '
-          'the app, as it does not follow keyboard focus (FL-184).',
+    AppPlatform.ios: PlatformStatus.limitation(
+      'No Flutter anchor gives its button an expanded state (C14\'s probe), '
+      'and expanded has no effect on iOS (FL-260): VoiceOver says no state. '
+      'The good examples put "collapsed" or "expanded" in the button\'s '
+      'value, the project\'s own fill, not a documented one. Nothing closes '
+      'the popover on VoiceOver\'s escape gesture (FL-481), and VoiceOver '
+      'does not follow keyboard focus into it (FL-184): the examples add the '
+      'dismiss action and send VoiceOver with a FocusSemanticEvent. There is '
+      'no workaround with the anchors\' own parameters.',
     ),
-    AppPlatform.web: PlatformStatus.applies(),
+    AppPlatform.web: PlatformStatus.limitation(
+      'No Flutter anchor gives its button an expanded state (C14\'s probe): '
+      'Difficulty has aria-expanded only because the good examples add '
+      'Semantics(expanded:). The browser\'s Back pops the screen with the '
+      'popover open (FL-481, bad-back-leaves): the examples add a PopScope. '
+      'Escape, a click outside, the move of focus into the popover '
+      '(autofocus in a FocusScope) and back to the button are the anchors\' '
+      'own. There is no workaround with the anchors\' own parameters.',
+    ),
   },
   wcag: const [
     WcagCriterion('4.1.2', 'Name, Role, Value', 'name-role-value'),

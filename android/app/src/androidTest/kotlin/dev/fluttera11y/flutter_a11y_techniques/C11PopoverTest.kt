@@ -43,8 +43,55 @@ private const val TECHNIQUE_SCREEN = "Popover"
 
 // How long the walk listens after a step, and the last interval of it, in
 // which TalkBack's focus must stay put.
-private const val SPEECH_MILLIS = 6_000L
+private const val STEP_MILLIS = 6_000L
 private const val STEADY_MILLIS = 2_000L
+
+// What orderProblems is given for a reading stop: its part of the example,
+// or "other:" and its name in quotes.
+private val PARTS = listOf("count", "next", "open", "heading", "text", "close")
+
+/**
+ * What is wrong with [stops], the labels of every reading stop of the
+ * window in TalkBack's order with the popover open (stopLabel). Empty when
+ * nothing is. Each part of the example is there once; the card's count and
+ * Directions, then Difficulty and the popover's heading, text and Close,
+ * read in a row with nothing between, the popover right after Difficulty
+ * or right before it (FL-760). [popoverFirst] pins which, where the
+ * geometry decides it (popoverFirst()); null takes either.
+ */
+internal fun orderProblems(stops: List<String>, popoverFirst: Boolean?): List<String> {
+    val problems = PARTS.filter { part -> stops.count { it == part } != 1 }
+        .map { part -> "$part is there ${stops.count { it == part }} times" }
+    if (problems.isNotEmpty()) return problems
+    val start = stops.indexOf("count")
+    val run = stops.subList(start, minOf(stops.size, start + PARTS.size))
+    val after = listOf("count", "next", "open", "heading", "text", "close")
+    val before = listOf("count", "next", "heading", "text", "close", "open")
+    return when {
+        popoverFirst != true && run == after -> emptyList()
+        popoverFirst != false && run == before -> emptyList()
+        run == after || run == before ->
+            listOf("the popover is read ${if (run == after) "after" else "before"} Difficulty, " +
+                "where the geometry puts it ${if (popoverFirst == true) "before" else "after"}")
+        else -> listOf("from the count on: $run")
+    }
+}
+
+/**
+ * Whether the framework reads the popover before Difficulty (FL-760): the
+ * overlay's node covers the app's window, and the framework puts it first
+ * when the direction from its centre to Difficulty's is within 45 degrees
+ * of right-and-down, the sum of the two offsets positive
+ * (`sortedWithinKnot`). Null where Difficulty is within a twentieth of the
+ * window's height of the line where the order turns, as the window's
+ * bounds and the overlay's may differ by the system's bars.
+ */
+internal fun popoverFirst(window: AccessibilityNodeInfo, button: AccessibilityNodeInfo): Boolean? {
+    val w = Rect().also { window.getBoundsInScreen(it) }
+    val b = Rect().also { button.getBoundsInScreen(it) }
+    val sum = (b.exactCenterX() - w.exactCenterX()) + (b.exactCenterY() - w.exactCenterY())
+    return if (kotlin.math.abs(sum) < w.height() / 20f) null else sum > 0
+}
 
 @RunWith(AndroidJUnit4::class)
 class C11PopoverTest : TechniqueTest("C11") {
@@ -61,6 +108,22 @@ class C11PopoverTest : TechniqueTest("C11") {
         }
         visit(root)
         return out
+    }
+
+    /**
+     * Whether TalkBack stops on [n]: it has a name or text, or an action
+     * of its own (a click or a long click), or says it is one.
+     */
+    private fun isStop(n: AccessibilityNodeInfo): Boolean =
+        n.name().isNotEmpty() || !n.text.isNullOrEmpty() || n.isClickable || n.isLongClickable ||
+            (Build.VERSION.SDK_INT >= 28 && n.isScreenReaderFocusable)
+
+    /** The label orderProblems gives the stop [n] of [slug]'s window. */
+    private fun stopLabel(slug: String, n: AccessibilityNodeInfo): String = when {
+        n.viewIdResourceName?.startsWith("c11-$slug-") == true -> n.viewIdResourceName.removePrefix("c11-$slug-")
+        n.name() == "Moderate" -> "heading"
+        n.name() == "300 m of climbing." -> "text"
+        else -> "other:\"${n.name().ifEmpty { n.text?.toString().orEmpty() }}\""
     }
 
     private fun isTechniqueScreen(n: AccessibilityNodeInfo) =
@@ -241,7 +304,8 @@ class C11PopoverTest : TechniqueTest("C11") {
         assertTrue("$slug: click $part", revealed("c11-$slug-$part").performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
 
-    // The button and what the popover holds, in TalkBack's order.
+    // The button and what the popover holds, in TalkBack's order: every
+    // reading stop of the window, none left out (orderProblems).
     @Test
     fun everyExampleHasItsButtonAndPopover() {
         for (slug in ALL) {
@@ -255,22 +319,11 @@ class C11PopoverTest : TechniqueTest("C11") {
             clickOn(slug, "open")
             assertEquals(slug, "popover", showingWhen(slug, "popover"))
             val nodes = screen(slug)
-            val order = nodes.mapNotNull { n ->
-                when {
-                    n.viewIdResourceName == "c11-$slug-open" -> "open"
-                    n.name() == "Moderate" -> "heading"
-                    n.name() == "300 m of climbing." -> "text"
-                    n.viewIdResourceName == "c11-$slug-close" -> "close"
-                    n.viewIdResourceName == "c11-$slug-count" -> "count"
-                    else -> null
-                }
-            }
-            // Read together, next to Difficulty: before it or after it by
-            // where Difficulty is on the screen (FL-760); nothing between.
-            val popover = listOf("heading", "text", "close")
-            assertTrue("$slug: $order", order == listOf("count", "open") + popover ||
-                order == listOf("count") + popover + "open")
-            Log.i("C11ORDER", "$slug | $order")
+            val stops = nodes.filter(::isStop).map { stopLabel(slug, it) }
+            val first = popoverFirst(nodes.first(), nodes.first { it.viewIdResourceName == "c11-$slug-open" })
+            Log.i("C11ORDER", "$slug | popover first by the geometry: $first | $stops")
+            val problems = orderProblems(stops, first)
+            assertTrue("$slug: ${problems.joinToString("; ")}: $stops", problems.isEmpty())
             val heading = nodes.first { it.name() == "Moderate" }
             assertTrue("$slug: Moderate is a heading", heading.isHeading)
             val close = nodes.first { it.viewIdResourceName == "c11-$slug-close" }
@@ -282,6 +335,41 @@ class C11PopoverTest : TechniqueTest("C11") {
             expectClosed(slug, "a click on Close", focus = null)
             assertEquals("$slug closed again", expectedState(slug, false), expandedState(revealed("c11-$slug-open")))
         }
+    }
+
+    // The order judge on made-up readings: what it must refuse, and the
+    // orders it must take.
+    @Test
+    fun theOrderJudgeRefusesAnInterruptedOrMisplacedPopover() {
+        val before = listOf("other:\"Ridge loop\"", "count", "next")
+        val popover = listOf("heading", "text", "close")
+        val after = before + "open" + popover
+        val first = before + popover + "open"
+        // The positive controls.
+        assertEquals(emptyList<String>(), orderProblems(after, false))
+        assertEquals(emptyList<String>(), orderProblems(first, true))
+        assertEquals(emptyList<String>(), orderProblems(after, null))
+        assertEquals(emptyList<String>(), orderProblems(first, null))
+        assertEquals(emptyList<String>(), orderProblems(after + "other:\"Directions\"", false))
+        // The wrong side for where Difficulty is.
+        assertTrue(orderProblems(after, true).isNotEmpty())
+        assertTrue(orderProblems(first, false).isNotEmpty())
+        // Something between the popover's stops, or between it and Difficulty.
+        for (between in listOf("next", "other:\"\"", "other:\"Back\"", "count")) {
+            assertTrue(between, orderProblems(before + "open" + "heading" + between + "text" + "close", null).isNotEmpty())
+            assertTrue(between, orderProblems(before + "open" + between + popover, null).isNotEmpty())
+            assertTrue(between, orderProblems(before + popover + between + "open", null).isNotEmpty())
+        }
+        // Directions dropped, or the card's stops out of their order.
+        assertTrue(orderProblems(listOf("count", "open") + popover, null).isNotEmpty())
+        assertTrue(orderProblems(listOf("next", "count", "open") + popover, null).isNotEmpty())
+        // A stop missing, twice, or out of its order.
+        assertTrue(orderProblems(before + "open" + "heading" + "text", null).isNotEmpty())
+        assertTrue(orderProblems(after + "close", null).isNotEmpty())
+        assertTrue(orderProblems(after + "open", null).isNotEmpty())
+        assertTrue(orderProblems(before + "open" + "text" + "heading" + "close", null).isNotEmpty())
+        assertTrue(orderProblems(popover + before + "open", null).isNotEmpty())
+        assertTrue(orderProblems(emptyList(), null).isNotEmpty())
     }
 
     @Test
@@ -432,67 +520,71 @@ class C11PopoverTest : TechniqueTest("C11") {
     }
 
     /**
-     * L4. Skips unless TalkBack is running. In each example TalkBack's focus
-     * is put on Difficulty (`closed`), which is activated with the click
-     * action, as a double tap does (`opened`: what TalkBack says, and where
-     * its focus goes, which is logged); then on the heading, the text, and
-     * Close in turn, and back on Difficulty (`open`). Then on Close, and
-     * TalkBack's Back gesture (the global Back action, `back`): the popover
-     * closes and TalkBack's focus must be on Difficulty for the last
-     * interval (in bad-tab-skips, where keyboard focus never moved, off
-     * the popover); in bad-back-leaves the screen leaves, and TalkBack's
-     * focus must be on the technique's screen.
+     * L4. Skips unless TalkBack is running. Every step is a row of the
+     * transcript, with a marker logged before it, and TalkBack is given
+     * [STEP_MILLIS] after each, so that its usage hint is spoken in the row
+     * of the element it is for. In each example TalkBack's focus is put on
+     * Difficulty (`closed`), which is activated with the click action, as a
+     * double tap does (`opened`; where TalkBack's focus ends is also read:
+     * on Close where keyboard focus moves there, on Difficulty in
+     * bad-tab-skips); then on the heading, the text, Close, and Difficulty
+     * in turn (`heading`, `text`, `close`, `open`); then on Close again
+     * (`again`), and TalkBack's Back gesture is made from there (the global
+     * Back action, `back`). After Back, over the last interval: TalkBack on
+     * Difficulty, the example still shown and its count at 1, in the
+     * examples whose keyboard focus moved into the popover; in bad-tab-skips
+     * the same, but TalkBack on the app bar's Back, as keyboard focus never
+     * left Difficulty and nothing brings TalkBack back to it (the defect's
+     * consequence, spec section 5); in bad-back-leaves the technique's own
+     * screen, with TalkBack on its Back.
      */
     @Test
     fun talkBackWalk() {
         assumeTalkBack()
         val failures = mutableListOf<String>()
         fun check(ok: Boolean, message: String) { if (!ok) failures += message }
+        fun step(marker: String, action: () -> Unit) {
+            Log.i(talkBackTag, "FOCUS c11-$marker")
+            action()
+            Thread.sleep(STEP_MILLIS)
+        }
         for (slug in ALL) {
             openExampleInAnyWindow(slug) { it.viewIdResourceName == "c11-$slug-count" }
             Thread.sleep(8_000)
             val opener = "c11-$slug-open"
-            Log.i(talkBackTag, "FOCUS c11-$slug-closed")
-            talkBackFocus(opener) { nodeInAnyWindow(opener) }
-            Thread.sleep(3_000)
-            Log.i(talkBackTag, "FOCUS c11-$slug-opened")
-            assertTrue("click $opener", nodeInAnyWindow(opener).performAction(AccessibilityNodeInfo.ACTION_CLICK))
-            Thread.sleep(SPEECH_MILLIS)
-            Log.i("C11FOCUS", "$slug | when the popover opens: ${talkBackOver(STEADY_MILLIS)}")
-            for ((marker, find) in listOf<Pair<String, () -> AccessibilityNodeInfo>>(
-                "heading" to { namedInAnyWindow("Moderate") },
-                "text" to { namedInAnyWindow("300 m of climbing.") },
-                "close" to { nodeInAnyWindow("c11-$slug-close") },
-                "open" to { nodeInAnyWindow(opener) },
-            )) {
-                Log.i(talkBackTag, "FOCUS c11-$slug-$marker")
-                talkBackFocus(marker, find)
-                Thread.sleep(3_000)
+            val close = "c11-$slug-close"
+            step("$slug-closed") { talkBackFocus(opener) { nodeInAnyWindow(opener) } }
+            step("$slug-opened") {
+                assertTrue("click $opener", nodeInAnyWindow(opener).performAction(AccessibilityNodeInfo.ACTION_CLICK))
             }
-            // Back on Close, so that the gesture is made from inside the
-            // popover, and TalkBack's way back to Difficulty is the app's.
-            talkBackFocus("close") { nodeInAnyWindow("c11-$slug-close") }
-            Thread.sleep(2_000)
-            Log.i(talkBackTag, "FOCUS c11-$slug-back")
-            assertTrue("global Back", automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
-            Thread.sleep(SPEECH_MILLIS)
+            val opened = talkBackOver(STEADY_MILLIS)
+            Log.i("C11FOCUS", "$slug | when the popover opens: $opened")
+            check(opened == listOf(if (slug in FOCUS_MOVES) close else opener),
+                "$slug: TalkBack's focus once the popover opened: $opened")
+            step("$slug-heading") { talkBackFocus("heading") { namedInAnyWindow("Moderate") } }
+            step("$slug-text") { talkBackFocus("text") { namedInAnyWindow("300 m of climbing.") } }
+            step("$slug-close") { talkBackFocus("close") { nodeInAnyWindow(close) } }
+            step("$slug-open") { talkBackFocus("open") { nodeInAnyWindow(opener) } }
+            // Back from inside the popover, so that TalkBack's way back to
+            // Difficulty is the app's.
+            step("$slug-again") { talkBackFocus("close") { nodeInAnyWindow(close) } }
+            step("$slug-back") {
+                assertTrue("global Back", automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+            }
             val last = talkBackOver(STEADY_MILLIS)
             Log.i(talkBackTag, "END $slug")
             Log.i("C11FOCUS", "$slug | after Back: $last")
             if (slug == "bad-back-leaves") {
                 check(nodesOf(automation.rootInActiveWindow).any(::isTechniqueScreen),
                     "$slug: Back did not leave for the technique's screen")
-                check(last.none { it.startsWith("c11-$slug-") }, "$slug: TalkBack is still on the example: $last")
-            } else if (slug == "bad-tab-skips") {
-                // Keyboard focus never left Difficulty, so nothing moves
-                // TalkBack back to it when Close goes: it was measured on
-                // the app bar's Back. The popover must be gone, and
-                // TalkBack off it.
-                check(nodeInAnyWindowOrNull("c11-$slug-close") == null, "$slug: the popover is still shown")
-                check(last.isNotEmpty() && last.none { it == "c11-$slug-close" || it == "Moderate" },
-                    "$slug: TalkBack is still in the popover: $last")
+                check(nodeInAnyWindowOrNull("c11-$slug-count") == null, "$slug: the example is still shown")
+                check(last == listOf("Back"), "$slug: TalkBack's focus over the last interval: $last")
             } else {
-                check(last == listOf(opener), "$slug: TalkBack's focus over the last interval: $last")
+                val count = nodeInAnyWindowOrNull("c11-$slug-count")?.name()
+                check(count == "Closed: 1", "$slug: the example's count after Back: $count")
+                check(nodeInAnyWindowOrNull(close) == null, "$slug: the popover is still shown")
+                val expected = if (slug == "bad-tab-skips") "Back" else opener
+                check(last == listOf(expected), "$slug: TalkBack's focus over the last interval: $last")
             }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())

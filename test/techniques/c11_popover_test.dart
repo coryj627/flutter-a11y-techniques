@@ -192,6 +192,24 @@ List<String> _nodes(WidgetTester tester) {
   ];
 }
 
+/// Whether the framework reads [slug]'s popover before Difficulty
+/// (FL-760): the overlay's node covers the screen, and the framework puts
+/// it first when the direction from the screen's centre to Difficulty's is
+/// within 45 degrees of right-and-down, the sum of the two offsets
+/// positive (`sortedWithinKnot` in `semantics/semantics.dart`). Fails where
+/// Difficulty is too near the line where the order turns to tell.
+bool _popoverReadFirst(WidgetTester tester, String slug) {
+  final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+  final d =
+      tester.getCenter(byId(_id(slug, 'open'))) - screen.center(Offset.zero);
+  expect(
+    (d.dx + d.dy).abs(),
+    greaterThan(24),
+    reason: 'Difficulty is clear of the line where the order turns',
+  );
+  return d.dx + d.dy > 0;
+}
+
 /// The node with the semantics data [label] and no identifier.
 SemanticsNode _nodeLabelled(String label) => find.semantics
     .byPredicate(
@@ -308,40 +326,60 @@ void main() {
     // (FL-483). Whether before Difficulty or after it depends on where
     // Difficulty is on the screen (FL-760, and its test under "the SDK on
     // its own"), which here depends on the length of the note above the
-    // example; so either is accepted, and nothing else.
-    for (final slug in _all) {
-      testWidgets('$slug: the card, and the popover read together next to '
-          'Difficulty', (tester) async {
-        final handle = tester.ensureSemantics();
-        await _open(tester, slug);
-        final card = [
-          '"Ridge loop"',
-          '"8 km, about three hours."',
-          '${_id(slug, 'count')} "Closed: 0"',
-          '${_id(slug, 'next')} "Directions"',
-        ];
-        final button = '${_id(slug, 'open')} "Difficulty"';
-        expect(_nodes(tester), [...card, button]);
-        expect(dataById(_id(slug, 'open')).flagsCollection.isButton, isTrue);
-        await tester.tap(byId(_id(slug, 'open')));
-        await tester.pumpAndSettle();
-        final popover = [
-          '"Moderate"',
-          '"300 m of climbing."',
-          '${_id(slug, 'close')} "Close"',
-        ];
-        expect(
-          _nodes(tester),
-          anyOf(
-            equals([...card, button, ...popover]),
-            equals([...card, ...popover, button]),
-          ),
-        );
-        // A level, which the engines read (FL-003, FL-005).
-        expect(_nodeLabelled('Moderate').getSemanticsData().headingLevel, 3);
-        expect(dataById(_id(slug, 'close')).flagsCollection.isButton, isTrue);
-        handle.dispose();
-      });
+    // example and the size of the screen. Here the geometry is the test's:
+    // on a tall screen Difficulty is above the screen's centre, and the
+    // popover is read after it; on a small one, with Difficulty scrolled to
+    // the bottom, it is below and right of the line where the order turns,
+    // and the popover is read before it. Each side is pinned, and checked
+    // against the rule (_popoverReadFirst).
+    for (final (placement, size, first) in [
+      ('a tall screen', const Size(800, 1600), false),
+      ('a small screen, Difficulty at the bottom', const Size(360, 640), true),
+    ]) {
+      for (final slug in _all) {
+        testWidgets('$slug, on $placement: the card, and the popover read '
+            'together ${first ? 'before' : 'after'} Difficulty', (
+          tester,
+        ) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug);
+          await Scrollable.ensureVisible(
+            tester.element(byId(_id(slug, 'open'))),
+            alignment: 1,
+          );
+          await tester.pumpAndSettle();
+          final card = [
+            '"Ridge loop"',
+            '"8 km, about three hours."',
+            '${_id(slug, 'count')} "Closed: 0"',
+            '${_id(slug, 'next')} "Directions"',
+          ];
+          final button = '${_id(slug, 'open')} "Difficulty"';
+          expect(_nodes(tester), [...card, button]);
+          expect(dataById(_id(slug, 'open')).flagsCollection.isButton, isTrue);
+          await tester.tap(byId(_id(slug, 'open')));
+          await tester.pumpAndSettle();
+          final popover = [
+            '"Moderate"',
+            '"300 m of climbing."',
+            '${_id(slug, 'close')} "Close"',
+          ];
+          expect(_popoverReadFirst(tester, slug), first);
+          expect(
+            _nodes(tester),
+            first
+                ? [...card, ...popover, button]
+                : [...card, button, ...popover],
+          );
+          // A level, which the engines read (FL-003, FL-005).
+          expect(_nodeLabelled('Moderate').getSemanticsData().headingLevel, 3);
+          expect(dataById(_id(slug, 'close')).flagsCollection.isButton, isTrue);
+          handle.dispose();
+        });
+      }
     }
 
     for (final slug in _all.where((s) => s != 'bad-no-state')) {

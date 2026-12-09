@@ -8859,9 +8859,10 @@ yet), **Fixed in x.y** (verified on that version).
   as Android: the C11 widget tests "an OverlayPortal anchored at the top
   left of the screen is read after its child" and "… at the bottom right
   of the screen is read before its child", and in every C11 example's
-  order test, which accepts either order and nothing else. On the
-  Android emulator TalkBack's order was read in the C11 tree test (see
-  below). For Tab, Observed, in a C11 widget test while the examples were
+  order tests, which put Difficulty above the screen's centre and below
+  and right of it and pin the side each gives. On the Android emulator
+  TalkBack's order was read in the C11 tree test, which pins the side
+  from Difficulty's place by this rule (see below). For Tab, Observed, in a C11 widget test while the examples were
   built: a `RawMenuAnchor` popover with no `FocusScope` of its own, placed
   over Difficulty for lack of room under it, came before Difficulty, and
   Tab from Difficulty went to the app bar's Back. No test in the
