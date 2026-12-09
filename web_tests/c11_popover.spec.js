@@ -537,6 +537,9 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     ['opening: a hint\'s button is not Close\'s role', () => judgeOpening('good-material', [`Close. ${CLICK}`]), 'wrong'],
     ['button: expanded before a hint', () => judgeButton('good-material', [`Difficulty expanded button. ${CLICK}`]), 'wrong'],
     ['button: a notification is left out', () => judgeButton('bad-no-state', ['Difficulty button', NOTE]), 'right'],
+    ['button: page speech after a notification', () => judgeButton('good-material', ['Difficulty collapsed button', `${NOTE} Difficulty expanded button`]), 'wrong'],
+    ['walk: the screen read after a notification', () => judgeWalk('good-material', ['Close button'], [[T], [H, `${NOTE} Directions button`]]), 'wrong'],
+    ['opening: a contradictory state after a notification', () => judgeOpening('good-material', ['Close button', `${NOTE} collapsed`]), 'wrong'],
     ['return: the popover before a hint', () => judgeReturn('good-material', ['Difficulty collapsed button', `${T} ${CLICK}`]), 'wrong'],
     ['return: expanded before a hint', () => judgeReturn('good-material', ['Difficulty collapsed button', `expanded. ${CLICK}`]), 'wrong'],
   ];
