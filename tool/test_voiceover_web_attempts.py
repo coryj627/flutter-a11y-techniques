@@ -353,6 +353,42 @@ class C16RecordsThroughTheTool(unittest.TestCase):
             self.assertTrue(result(text).startswith("Result: PASS"), spoiled)
             self.assertEqual(status, 0, spoiled)
 
+    def test_the_walk_back_stops_only_on_a_clean_copy(self):
+        # Codex, round 7 of C16: Print, Share, a spoiled capture whose
+        # notification mentions Copy, then the next captures, decided as
+        # the spec decides them (backWalkStep, isBackFromCopy), judged and
+        # printed as it prints them; then a passing retry. Whether the
+        # spoiled move stayed on Share or reached Copy, the run is no FAIL.
+        note = ("Copy. Claude, Project architecture and open issues, Should C16's web status be a "
+                "limitation? Copy button group To open the notifications menu, press Control-Option-N.")
+        runner = (
+            "function run(captures, attempt) {\n"
+            "  const slug = 'bad-no-keyboard'; const moves = []; let back = null; let i = 0;\n"
+            "  while (i < captures.length - 1 && w.backWalkStep(slug, moves) !== 'done') {\n"
+            "    const phrases = captures[i++];\n"
+            "    if (w.isBackFromCopy(slug, moves, phrases)) { back = phrases; break; }\n"
+            "    const j = w.judgeMove(slug, moves.length, phrases, moves); moves.push(phrases);\n"
+            "    if (j.verdict === 'wrong' && !j.notification)\n"
+            "      console.log(withAttempt(w.movesRecord('chromium', slug, moves, j), attempt));\n"
+            "  }\n"
+            "  console.log(withAttempt(w.movesRecord('chromium', slug, moves, w.judgeWalk(slug, moves)), attempt));\n"
+            "  back ??= captures[i];\n"
+            "  console.log(withAttempt(w.backRecord('chromium', slug, back, w.judgeBack(slug, back)), attempt));\n"
+            "}\n")
+        for stayed in (True, False):
+            first = ([["Print, button"], ["Share, button"], [note], ["Copy, button"], ["Shopping list"]]
+                     if stayed else
+                     [["Print, button"], ["Share, button"], [note], ["Shopping list"]])
+            ok = [["Print, button"], ["Share, button"], ["Copy, button"], ["Shopping list"]]
+            lines = c16_records(runner + f"run({json.dumps(first)}, 0);\nrun({json.dumps(ok)}, 1);\n")
+            self.assertIn("bad-no-keyboard-moves [verdict incomplete-notification] [attempt 1]", lines[0], stayed)
+            self.assertIn("bad-no-keyboard-back [verdict right] [attempt 1]", lines[1], stayed)
+            self.assertIn("bad-no-keyboard-moves [verdict right] [attempt 2]", lines[2], stayed)
+            self.assertNotIn("[verdict wrong]", "\n".join(lines), stayed)
+            text, status = generate(lines)
+            self.assertTrue(result(text).startswith("Result: PASS"), stayed)
+            self.assertEqual(status, 0, stayed)
+
     def test_a_wrong_move_is_printed_before_the_next_capture(self):
         # The spec's order, through C16's judgeMove: the early row for a
         # wrong move 1, then the next capture fails (aborted), then a retry.
