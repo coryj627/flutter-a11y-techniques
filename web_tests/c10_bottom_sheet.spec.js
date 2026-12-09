@@ -451,6 +451,13 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
     });
   }
 
+  test('page speech before a notification, or after a hint with no full stop, is judged', () => {
+    const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
+    expect(judgeOpening('good-material', [named, `Change order button. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [named, `${unnamed}. ${note}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [named, `${note.replace(/\.$/, '')} Change order button`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [named, 'To click this button, press Control-Option-Space Change order button']).verdict).toBe('wrong');
+  });
   test('page speech after a notification is judged', () => {
     const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
     expect(judgeOpening('good-material', [named, note]).verdict).toBe('right');
