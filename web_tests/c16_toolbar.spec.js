@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
   SCREEN, buttonsIn, heardOf, isHint, isNotification, judgeBack, judgeStart, judgeWalk, mixedNotification,
-  abortedRecord, newPhrases, readsButton, records, speech, startRecord, status,
+  abortedRecord, judgeMove, newPhrases, readsButton, records, speech, startRecord, status,
 } from './vo/c16_vo_walks.js';
 
 const { open } = technique('C16', { ready: (page, slug) => byId(page, `c16-${slug}-pressed`) });
@@ -328,6 +328,36 @@ test.describe('the VoiceOver judge of the moves', () => {
       expect(judgeWalk(slug, moves).verdict).toBe(verdict);
     });
   }
+});
+
+// Codex, round 4 of C16: each move is judged alone, as the spec judges it
+// when it is captured, and a notification spoils only its own move.
+test.describe('the VoiceOver judge of one move', () => {
+  const mixed = `Share. ${NOTE.replace(/ group To open/, ' Share button group To open')}`;
+  test('a wrong move is wrong as soon as it is captured', () => {
+    expect(judgeMove('good-material', 0, ['Back, button']).verdict).toBe('wrong');
+    expect(judgeMove('good-material', 0, ['Share, button']).verdict).toBe('right');
+    expect(judgeMove('good-material', 3, ['Pressed: none']).verdict).toBe('wrong');
+    expect(judgeMove('bad-no-keyboard', 0, ['Share, button']).verdict).toBe('wrong');
+    expect(judgeMove('bad-no-keyboard', 1, ['Print, button'], [['Pressed: none']]).verdict).toBe('right');
+    expect(judgeMove('bad-no-keyboard', 3, ['Shopping list'], [['Print, button'], ['Share, button'], ['Copy, button']]).verdict).toBe('wrong');
+  });
+  test('a notification spoils its own move only', () => {
+    const spoiled = judgeMove('good-material', 1, [mixed]);
+    expect(spoiled.verdict).toBe('wrong');
+    expect(status(spoiled)).toBe('incomplete-notification');
+    // A wrong clean move wins over a spoiled one.
+    const walk = judgeWalk('good-material', [['Back, button'], [mixed], ['Eggs, bread, apples.']]);
+    expect(status(walk)).toBe('wrong');
+    expect(walk.reason).toMatch(/^move 1 /);
+    // With no clean move wrong, the spoiled one makes the walk incomplete.
+    expect(status(judgeWalk('good-material', [['Share, button'], [mixed], ['Eggs, bread, apples.']]))).toBe('incomplete-notification');
+    // Back in bad-no-keyboard: after a spoiled move, either button it may
+    // have been is allowed next, and no other.
+    expect(judgeMove('bad-no-keyboard', 1, ['Share, button'], [[mixed]]).verdict).toBe('right');
+    expect(judgeMove('bad-no-keyboard', 1, ['Print, button'], [[mixed]]).verdict).toBe('right');
+    expect(judgeMove('bad-no-keyboard', 1, ['Copy, button'], [[mixed]]).verdict).toBe('wrong');
+  });
 });
 
 test.describe('the VoiceOver judge of the move back from Copy', () => {

@@ -95,9 +95,9 @@ def fields(text):
 def parse(technique, log):
     """(browser, key) -> the attempts of that record, in order, in the
     order the keys first appear; aborted records under the walk's own key.
-    Records tagged with an attempt are all kept, ordered by their number; a
-    record with no attempt replaces the one before it under its key, as
-    before."""
+    Records tagged with an attempt are all kept, ordered by their number,
+    two of one attempt in the order printed; a record with no attempt
+    replaces the one before it under its key, as before."""
     records = {}
     for browser, key, prefix, spoken in re.findall(RECORD.format(technique), log, re.M):
         f = fields(prefix)
@@ -106,8 +106,11 @@ def parse(technique, log):
             attempts[:] = [a for a in attempts if a.number is not None]
             attempts.append(Attempt(None, spoken))
             continue
+        # Every record of an attempt is kept, a second one under the same
+        # key included: a spec may print a row judged wrong as soon as it
+        # is known and the full row later (Codex, round 4 of C16), and a
+        # wrong from either counts. The sort keeps their printed order.
         number = int(f["attempt"])
-        attempts[:] = [a for a in attempts if a.number != number]
         attempts.append(Attempt(number, spoken, f.get("verdict"), f.get("aborted", False)))
         attempts.sort(key=lambda a: (a.number is None, a.number or 0))
     return records
@@ -132,8 +135,9 @@ def final_rows(records):
 
 
 def retried_section(records, retried):
-    """The "## Retried" section: every attempt of each record that has more
-    than one, every aborted attempt, and the walks Playwright retried whose
+    """The "## Retried" section: every record of each key printed more than
+    once (more than one attempt, or a row printed early and again), every
+    aborted attempt, and the walks Playwright retried whose
     records carry no attempt, so only their last is kept."""
     lines = []
     for (browser, key), attempts in records.items():

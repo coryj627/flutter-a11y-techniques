@@ -231,63 +231,92 @@ export function judgeStart(slug, phrases) {
  */
 export const walkOrder = (slug) => (KEYBOARD.includes(slug) ? ['Share', 'Print', 'after'] : ['Print', 'Share', 'Copy']);
 
+const ORDER_BACK = ['Print', 'Share', 'Copy'];
+
+/**
+ * Judges one of VoiceOver's moves, `move`, the phrases it caused, the
+ * `i`-th (from 0), given the moves before it (`prior`), so that the spec
+ * can judge each move as soon as it is captured and print a wrong one
+ * before the next capture can fail (Codex, round 4 of C16). The move alone
+ * decides, each phrase whole:
+ *
+ * - a notification read with page speech spoils this move only
+ *   (mixedVerdict, its `notification` set);
+ * - it must say something, and no phrase may say a contradiction
+ *   (CONTRADICTIONS), read the screen around the note (SCREEN), or name
+ *   two of the toolbar's buttons (merged);
+ * - forward (KEYBOARD): move 1 is "Share, button", move 2 "Print, button"
+ *   ("button" alone in bad-unnamed), move 3 the note's texts after the
+ *   toolbar, and there is no move 4;
+ * - back (bad-no-keyboard): the note's texts after the toolbar until Print
+ *   is read, then Print, Share and Copy, one a move, and nothing after
+ *   Copy. Where an earlier move was spoiled, what it read is not known, so
+ *   any button it may have been is allowed next.
+ */
+export function judgeMove(slug, i, move, prior = []) {
+  { const mixed = mixedNotification(move); if (mixed) return mixedVerdict(mixed); }
+  const n = i + 1;
+  const heard = heardOf(move);
+  if (heard.length === 0) return wrong(`move ${n} said nothing`);
+  const c = contradiction(heard);
+  if (c) return wrong(`move ${n}: ${c}`);
+  const behind = heard.find(readsScreen);
+  if (behind) return wrong(`move ${n} read the screen around the note: "${behind}"`);
+  const merged = heard.find((p) => buttonsIn(p).length > 1);
+  if (merged) return wrong(`move ${n} read ${buttonsIn(merged).join(' and ')} in one phrase: "${merged}"`);
+  if (KEYBOARD.includes(slug)) {
+    if (i >= 3) return wrong(`move ${n}: more than 3 moves were made`);
+    if (i < 2) {
+      const name = nameOf(slug, ['Share', 'Print'][i]);
+      const other = heard.find((p) => !readsButton(p, name));
+      if (other) return wrong(`move ${n} read something other than ${name ?? 'a button with no name'}: "${other}"`);
+      return right(`move ${n}: ${name ?? 'a button with no name'}`);
+    }
+    const button = heard.find((p) => buttonsIn(p).length > 0 || BUTTON.test(p));
+    if (button) return wrong(`move 3 read a button, not past the toolbar: "${button}"`);
+    const other = heard.find((p) => !readsAfter(p));
+    if (other) return wrong(`move 3 read something other than the note after the toolbar: "${other}"`);
+    return right('move 3: the note after the toolbar');
+  }
+  // Back from Save in bad-no-keyboard: how far through Print, Share and
+  // Copy the moves before this one went.
+  let buttons = 0;
+  let spoiled = 0;
+  for (const m of prior) {
+    if (mixedNotification(m)) spoiled++;
+    else if (!heardOf(m).every(readsAfter)) buttons++;
+  }
+  if (buttons === 0 && heard.every(readsAfter)) return right(`move ${n}: the note after the toolbar`);
+  const wants = ORDER_BACK.slice(buttons, buttons + spoiled + 1);
+  if (wants.length === 0) return wrong(`move ${n} came after Copy, where the walk ends`);
+  for (const want of wants) if (heard.every((p) => readsButton(p, want))) return right(`move ${n}: ${want}`);
+  const other = heard.find((p) => !wants.some((w) => readsButton(p, w)));
+  return wrong(`move ${n} read something other than ${wants.join(' or ')}: "${other}"`);
+}
+
 /**
  * Judges VoiceOver's moves. `moves` holds one array per move, the phrases
- * that move caused, kept apart. Each move is judged alone:
- *
- * - every move must have said something, and no phrase of any move may say
- *   a contradiction (CONTRADICTIONS) or read the screen around the note
- *   (SCREEN);
- * - a phrase that names two of the toolbar's buttons is wrong (merged);
- * - forward (KEYBOARD): exactly three moves; every phrase of the first is
- *   "Share, button", of the second "Print, button" (in bad-unnamed "button"
- *   alone), and of the third one of the note's texts after the toolbar,
- *   whole; anything else in a move, a stuck or reversed walk included, is
- *   wrong;
- * - back (bad-no-keyboard): the moves before Print may read only the
- *   note's texts after the toolbar, each whole; then one move each for Print, Share and
- *   Copy, as buttons, and the walk ends on Copy: a move after it, or a
- *   button read out of order, is wrong.
+ * that move caused, kept apart. Each move is judged alone (judgeMove), and
+ * a wrong verdict from any move that no notification spoiled makes the
+ * walk wrong; only where no clean move is wrong does a spoiled move make
+ * it incomplete, to record again (Codex, round 4 of C16: one spoiled move
+ * once hid another that was plainly wrong). Then the walk must be whole:
+ * forward (KEYBOARD), exactly three moves; back (bad-no-keyboard), ending
+ * on Copy, with Print, Share and Copy each read.
  */
 export function judgeWalk(slug, moves) {
-  { const mixed = mixedNotification(moves); if (mixed) return mixedVerdict(mixed); }
   if (moves.length === 0) return wrong('no moves were made');
-  for (const [i, move] of moves.entries()) {
-    const heard = heardOf(move);
-    const n = i + 1;
-    if (heard.length === 0) return wrong(`move ${n} said nothing`);
-    const c = contradiction(heard);
-    if (c) return wrong(`move ${n}: ${c}`);
-    const behind = heard.find(readsScreen);
-    if (behind) return wrong(`move ${n} read the screen around the note: "${behind}"`);
-    const merged = heard.find((p) => buttonsIn(p).length > 1);
-    if (merged) return wrong(`move ${n} read ${buttonsIn(merged).join(' and ')} in one phrase: "${merged}"`);
-  }
+  const judged = moves.map((m, i) => judgeMove(slug, i, m, moves.slice(0, i)));
+  const bad = judged.find((j) => j.verdict === 'wrong' && !j.notification);
+  if (bad) return wrong(bad.reason);
+  const spoiled = judged.find((j) => j.notification);
+  if (spoiled) return spoiled;
   if (KEYBOARD.includes(slug)) {
     if (moves.length !== 3) return wrong(`${moves.length} moves were made, not 3`);
-    for (const [i, want] of ['Share', 'Print'].entries()) {
-      const heard = heardOf(moves[i]);
-      const name = nameOf(slug, want);
-      const other = heard.find((p) => !readsButton(p, name));
-      if (other) return wrong(`move ${i + 1} read something other than ${name ?? 'a button with no name'}: "${other}"`);
-    }
-    const last = heardOf(moves[2]);
-    const button = last.find((p) => buttonsIn(p).length > 0 || BUTTON.test(p));
-    if (button) return wrong(`move 3 read a button, not past the toolbar: "${button}"`);
-    const other = last.find((p) => !readsAfter(p));
-    if (other) return wrong(`move 3 read something other than the note after the toolbar: "${other}"`);
     return right(`Share, ${nameOf(slug, 'Print') ? 'Print' : 'a button with no name'}, then the note after the toolbar, one a move`);
   }
-  // Back from Save in bad-no-keyboard.
-  let at = 0;
-  while (at < moves.length && heardOf(moves[at]).every(readsAfter)) at++;
-  const rest = moves.slice(at);
-  if (rest.length !== 3) return wrong(`${rest.length} moves after the note's texts, not 3 (Print, Share, Copy)`);
-  for (const [i, want] of ['Print', 'Share', 'Copy'].entries()) {
-    const heard = heardOf(rest[i]);
-    const other = heard.find((p) => !readsButton(p, want));
-    if (other) return wrong(`move ${at + i + 1} read something other than ${want}: "${other}"`);
-  }
+  const buttons = moves.filter((m) => !heardOf(m).every(readsAfter)).length;
+  if (buttons !== 3) return wrong(`${buttons} moves after the note's texts, not 3 (Print, Share, Copy)`);
   return right('the note, then Print, Share and Copy as buttons, one a move');
 }
 

@@ -202,6 +202,32 @@ class EveryAttemptIsKept(unittest.TestCase):
             self.assertTrue(result(text).startswith("Result: FAIL"), spoken)
             self.assertEqual(status, 1, spoken)
 
+    def test_a_wrong_move_then_a_failed_capture_then_a_passing_retry_fails(self):
+        # Codex, round 4 of C16: move 1 was wrong and printed at once; the
+        # capture of move 2 failed; the retry passed.
+        early = "move 1: Back, button (wrong: move 1 read something other than Share)"
+        text, status = generate([
+            line("good-material-start", RIGHT, 1, "right"),
+            line("good-material-moves", early, 1, "wrong"),
+            aborted("good-material", "VoiceOver's last phrase could not be read", 1),
+            line("good-material-start", RIGHT, 2, "right"),
+            line("good-material-moves", "move 1: Share, button; move 2: Print, button; move 3: "
+                 "Eggs, bread, apples. (right: r)", 2, "right"),
+            line("good-material-back", "Note actions (right: r)", 2, "right"),
+        ], returncode=0)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
+        self.assertIn(f"| 1 | wrong | {early} |", retried(text))
+
+    def test_an_early_wrong_row_and_the_full_row_of_one_attempt_are_both_kept(self):
+        early = "move 1: Back, button (wrong: w)"
+        full = "move 1: Back, button; move 2: Print, button; move 3: x (wrong: w)"
+        text, status = generate([line("good-material-moves", early, 1, "wrong"),
+                                 line("good-material-moves", full, 1, "wrong")], returncode=1)
+        self.assertIn(f"| `good-material-moves` | {full} |", tables(text))
+        section = retried(text)
+        self.assertLess(section.index(early), section.index(full))
+
     def test_an_unknown_status_is_classed_wrong(self):
         text, _ = generate([line("good-material-start", "x", 1, "maybe"),
                             line("good-material-start", RIGHT, 2, "right")])
@@ -261,6 +287,40 @@ class C16RecordsThroughTheTool(unittest.TestCase):
         text, status = generate(lines)
         self.assertTrue(result(text).startswith("Result: PASS"))
         self.assertEqual(status, 0)
+
+    def test_a_wrong_move_beside_a_spoiled_one_makes_the_walk_wrong(self):
+        # Codex, round 4 of C16: wrong move 1, a notification in move 2, a
+        # right move 3, then a passing retry.
+        note = ("Share. Claude, Review complete, Share button group To open the notifications "
+                "menu, press Control-Option-N.")
+        lines = c16_records(
+            f"const bad = [['Back, button'], [{json.dumps(note)}], ['Eggs, bread, apples.']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'good-material', bad, "
+            "w.judgeWalk('good-material', bad)), 0));\n"
+            "const ok = [['Share, button'], ['Print, button'], ['Eggs, bread, apples.']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'good-material', ok, "
+            "w.judgeWalk('good-material', ok)), 1));\n")
+        self.assertIn("[verdict wrong]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
+
+    def test_a_wrong_move_is_printed_before_the_next_capture(self):
+        # The spec's order, through C16's judgeMove: the early row for a
+        # wrong move 1, then the next capture fails (aborted), then a retry.
+        lines = c16_records(
+            "const moves = [['Back, button']];\n"
+            "const j = w.judgeMove('good-material', 0, moves[0], []);\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'good-material', moves, j), 0));\n"
+            "console.log(withAttempt(w.abortedRecord('chromium', 'good-material', "
+            "new Error('no phrase')), 0));\n"
+            "const ok = [['Share, button'], ['Print, button'], ['Eggs, bread, apples.']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'good-material', ok, "
+            "w.judgeWalk('good-material', ok)), 1));\n")
+        self.assertIn("[verdict wrong]", lines[0])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
 
     def test_an_aborted_record_reads_as_aborted(self):
         lines = c16_records(
