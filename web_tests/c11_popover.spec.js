@@ -537,6 +537,8 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     ['opening: a hint\'s button is not Close\'s role', () => judgeOpening('good-material', [`Close. ${CLICK}`]), 'wrong'],
     ['button: expanded before a hint', () => judgeButton('good-material', [`Difficulty expanded button. ${CLICK}`]), 'wrong'],
     ['button: a notification is left out', () => judgeButton('bad-no-state', ['Difficulty button', NOTE]), 'right'],
+    ['walk: the screen between two notifications', () => judgeWalk('good-material', ['Close button'], [[T], [H, `${NOTE} Directions button. ${NOTE}`]]), 'wrong'],
+    ['button: a state between two notifications', () => judgeButton('good-material', ['Difficulty collapsed button', `${NOTE} expanded. ${NOTE}`]), 'wrong'],
     // An unterminated cursor hint lends no role (Codex, the C11 check).
     ['opening: Close with a cursor hint and no full stop', () => judgeOpening('good-material', ['Close. You are currently on a button']), 'wrong'],
     ['button: Difficulty with a cursor hint and no full stop', () => judgeButton('good-material', ['Difficulty collapsed. You are currently on a button']), 'wrong'],

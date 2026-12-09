@@ -53,9 +53,10 @@ const HINT_SENTENCES = [
  * open the notifications menu, press Control-Option-N." Not the page's
  * speech: left out whole, but only in that shape, from the app's name to
  * the hint. Page speech before or after it leaves the phrase to be judged,
- * its hint sentence alone taken out (Codex, review rounds 4 and 5 of C09).
+ * its hint sentence alone taken out, and the match never crosses one
+ * notification's hint into another's (Codex, review rounds 4 to 6 of C09).
  */
-export const isNotification = (phrase) => /^Claude, [^]*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu)[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
 
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but judged, with the
