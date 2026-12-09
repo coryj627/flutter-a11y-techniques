@@ -9,6 +9,8 @@ import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
@@ -18,6 +20,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 
 private const val BUTTON = "android.widget.Button"
+
+/**
+ * The start of the message of a test that failed because the app's window
+ * had no input focus. tool/ci_android_tests.sh looks for it in the test
+ * runner's log: a class that failed with it is run again once on a
+ * restarted emulator.
+ */
+internal const val NO_WINDOW_FOCUS = "NO_WINDOW_FOCUS"
 
 /** The node's content description, which TalkBack reads as its name; "" if it has none. */
 internal fun AccessibilityNodeInfo.name(): String = contentDescription?.toString().orEmpty()
@@ -61,8 +71,47 @@ abstract class TechniqueTest(private val technique: String) {
     protected fun openExample(slug: String, waitFor: BySelector, idle: Boolean = true, settleMillis: Long = 0) {
         launch(slug)
         assertTrue("example $slug did not open", waitScrollingDown(waitFor, 20_000))
+        assertWindowFocus(slug)
         if (idle) device.waitForIdle()
         if (settleMillis > 0) Thread.sleep(settleMillis)
+    }
+
+    /**
+     * Fails at once, with a message that starts with [NO_WINDOW_FOCUS], if
+     * the app's window has not had input focus within 10 seconds of the
+     * example opening. On CI's emulator a window sometimes never gets it:
+     * the system logs "Waiting because no window has focus" and later an
+     * ANR, every key press and tap is dropped, and the state lasts until
+     * the emulator restarts (run 47847660274, shard 2: 354 events dropped
+     * from the first one on). Each test that used the keyboard or a tap
+     * then failed only after its own waits ran out, about 90 seconds each,
+     * and with a message about the example, not the device. Not checked
+     * while TalkBack is running: a system dialog over the app can then be
+     * the focused window and a TalkBack walk still works (see
+     * [openExampleInAnyWindow]).
+     */
+    private fun assertWindowFocus(slug: String) {
+        if (talkBackRunning()) return
+        val end = System.currentTimeMillis() + 10_000
+        while (!appHasWindowFocus()) {
+            if (System.currentTimeMillis() >= end) {
+                throw AssertionError(
+                    "$NO_WINDOW_FOCUS: example $slug opened, but the app's window has had no input " +
+                        "focus for 10 seconds, so the system drops every key press and tap. A fault " +
+                        "of the device, not of the example.")
+            }
+            Thread.sleep(250)
+        }
+    }
+
+    /** Whether a resumed activity of the app has its window's input focus. */
+    private fun appHasWindowFocus(): Boolean {
+        var focused = false
+        inst.runOnMainSync {
+            focused = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED).any { it.hasWindowFocus() }
+        }
+        return focused
     }
 
     /**
@@ -256,9 +305,13 @@ abstract class TechniqueTest(private val technique: String) {
 
     /** Skips the test unless TalkBack is running. */
     protected fun assumeTalkBack() {
+        assumeTrue("TalkBack is not enabled", talkBackRunning())
+    }
+
+    private fun talkBackRunning(): Boolean {
         val services = Settings.Secure.getString(
             inst.targetContext.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
-        assumeTrue("TalkBack is not enabled", services.contains("talkback", ignoreCase = true))
+        return services.contains("talkback", ignoreCase = true)
     }
 
     /**
