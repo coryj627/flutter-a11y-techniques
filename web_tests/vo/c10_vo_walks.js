@@ -79,9 +79,9 @@ const HINT_SENTENCES = [
  * speech: left out whole, but only in that shape, from the app's name to
  * the hint. Page speech before or after it leaves the phrase to be judged,
  * its hint sentence alone taken out, and the match never crosses one
- * notification's hint into another's (Codex, review rounds 4 to 6 of C09).
+ * notification's hint or sender into another's (Codex, review rounds 4 to 6 of C09).
  */
-export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu)[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
 
 /**
  * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
