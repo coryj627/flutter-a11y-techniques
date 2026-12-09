@@ -8,13 +8,17 @@
 // Each move is judged alone, and each phrase of a move alone, never the
 // phrases joined, so a name in one phrase and a role in another cannot pass
 // for a button. Each phrase, its hint sentences taken out, must be one of
-// the whole announcements the place permits, and nothing more: a button is
-// "<name>, button" exactly, the unnamed Print "button" alone, the toolbar's
-// name "Note actions" (or "Note actions, group" for good-widgets' group),
-// and a text of the note that text alone (Codex, round 1 of C16: words
-// matched anywhere in a phrase let "Copy. Back, button" pass for Copy). The
-// forms are VoiceOver's in Chromium as C08's and C11's recordings heard
-// them ("<name>, button").
+// the whole announcements the place permits, and nothing more (Codex,
+// round 1 of C16: words matched anywhere in a phrase let "Copy. Back,
+// button" pass for Copy). The forms are the ones C16's first web recording
+// measured in Chromium, each accepted exactly and nothing looser: a button
+// is "<name> button", with no comma, then its text "<name>" alone may come
+// as a phrase of its own right after it; the unnamed Print is "button"
+// alone; Copy given focus in good-widgets is "Copy button Note actions
+// group", the group VoiceOver enters named after the button; the toolbar's
+// name is "Note actions", and in good-widgets "Note actions group"; the
+// move past good-widgets' Print is "end of Note actions group", then
+// "Copy" alone; and a text of the note is that text alone.
 // The helpers that take VoiceOver's hints and macOS notifications out
 // (HINT_SENTENCES, isNotification, mixedNotification, speech, heardOf,
 // isHint, newPhrases) are copied from C11's c11_vo_walks.js unchanged.
@@ -49,7 +53,11 @@ const BUTTON = /\bbutton\b/i;
  * toggles. Looked for in every phrase of every capture.
  */
 const CONTRADICTIONS = [
-  [/\btool ?bar\b/i, 'a toolbar was announced, where the page has no toolbar role'],
+  // A role, as VoiceOver says one: the word after a name, at the end of
+  // the announcement (with a count of items, if VoiceOver gives one), not
+  // the word inside the page's own text (Codex, the first recording of C16:
+  // the defect line "Tab goes past the toolbar, and ..." is page text).
+  [/(?:^|\s)tool ?bar(?:,? \d+ items?)?\.?$/i, 'a toolbar was announced, where the page has no toolbar role'],
   [/\bdimmed\b/i, 'a button was said to be dimmed'],
   [/\bunavailable\b/i, 'a button was said to be unavailable'],
   [/\btoggle button\b/i, 'a toggle button was announced'],
@@ -112,7 +120,7 @@ const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a 
 // hints alone, stays wrong (the coordinator, after round 7 of C16; Codex,
 // round 8: a hint beside the notification once escaped this).
 const onlyNotifications = (phrases) =>
-  phrases.some((p) => typeof p === 'string' && isNotification(p)) && heardOf(phrases).length === 0;
+  phrases.some((p) => typeof p === 'string' && isNotification(p)) && heard16(phrases).length === 0;
 const notificationVerdict = (phrases) => ({ verdict: 'wrong', notification: true, reason: `only a notification was read, record again: "${phrases.join(' / ')}"` });
 /** The spoiled verdict for `phrases`, mixed or a notification with no page speech, or null. */
 function spoiled(phrases) {
@@ -146,33 +154,77 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 export const isHint = (phrase) => speech(phrase) === '';
 
 /**
+ * C16's own hint sentences, outside C11's helpers: VoiceOver's "You are
+ * currently on a selectable text, inside of web content.", whose two-word
+ * role C11's HINT_SENTENCES does not know, so that "text, inside of web
+ * content." was left as speech (the first recording of C16). Taken out
+ * before C11's speech().
+ */
+const C16_HINTS = [/You are currently on (?:a|an) selectable text(?:, inside of (?:web content|web area))?\.?/g];
+
+/** The page's speech in `raw`: C16's hints, then C11's (speech), taken out. */
+export const pageSpeech = (raw) => speech(C16_HINTS.reduce((out, re) => out.replace(re, ' '), raw));
+
+/** The page's speech in `phrases`, as heardOf, with C16's hints taken out too. */
+export const heard16 = (phrases) => phrases.map(pageSpeech).filter((p) => p !== '');
+
+/**
  * The toolbar's buttons `phrase` names, in the order of BUTTONS. A phrase
  * that names two is two buttons read as one.
  */
-export const buttonsIn = (raw) => BUTTONS.filter((b) => new RegExp(`\\b${b}\\b`).test(speech(raw)));
+export const buttonsIn = (raw) => BUTTONS.filter((b) => new RegExp(`\\b${b}\\b`).test(pageSpeech(raw)));
 
 /**
  * The page's speech in `raw` as one whole announcement: hints taken out,
  * a full stop at its end dropped, VoiceOver's case of "button" kept as said.
  */
-const whole = (raw) => speech(raw).replace(/\.$/, '');
+const whole = (raw) => pageSpeech(raw).replace(/\.$/, '');
 
 /** Whether `raw` is, whole, one of the announcements in `forms`. */
 const isOneOf = (raw, forms) => forms.map((f) => f.replace(/\.$/, '')).includes(whole(raw));
 
 /**
- * Whether `phrase` is, whole, the button `name` read as a button:
- * "<name>, button", and nothing else, so that no other element's role or
- * name can lend itself. With `name` null, a button with no name: "button"
- * alone (bad-unnamed's Print).
+ * Whether `phrase` is, whole, the button `name` announced as a button:
+ * "<name> button", as measured, and nothing else, so that no other
+ * element's role or name can lend itself. With `name` null, a button with
+ * no name: "button" alone (bad-unnamed's Print).
  */
-export const readsButton = (raw, name) => isOneOf(raw, [name === null ? 'button' : `${name}, button`]);
+export const readsButton = (raw, name) => isOneOf(raw, [name === null ? 'button' : `${name} button`]);
+
+/** Copy given focus in good-widgets, as measured: the button, then the group VoiceOver enters. */
+export const ENTERING_GROUP = `Copy button ${TOOLBAR} group`;
+
+/** The move past good-widgets' Print, as measured: VoiceOver leaves the group. */
+export const LEAVING_GROUP = `end of ${TOOLBAR} group`;
+
+/**
+ * What is wrong with `heard` (page speech) as VoiceOver's reading of the
+ * button `name`, or null: at least one phrase, the first the button's
+ * announcement (`announce`, "<name> button" unless given), and after it
+ * only the button's text, "<name>" alone, as a phrase of its own right
+ * after an announcement, as measured. A text with no announcement before
+ * it is no reading of a button.
+ */
+export function buttonProblem(heard, name, announce = null) {
+  const form = announce ?? (name === null ? 'button' : `${name} button`);
+  if (heard.length === 0) return 'nothing was said';
+  for (const [i, p] of heard.entries()) {
+    if (isOneOf(p, [form])) continue;
+    if (name !== null && i > 0 && isOneOf(p, [name]) && isOneOf(heard[i - 1], [form])) continue;
+    return `something other than ${name ?? 'a button with no name'}, read as "${form}"${name === null ? '' : ` and then its text`}, was read: "${p}"`;
+  }
+  return null;
+}
+
+/** Whether `heard` (page speech) is the button `name` read as measured (buttonProblem). */
+export const readsButtonMove = (heard, name) => buttonProblem(heard, name) === null;
 
 /**
  * Whether `phrase` is, whole, the toolbar's name: its text, and in
- * good-widgets also its group read with its role.
+ * good-widgets its group read with its role, "Note actions group", as
+ * measured.
  */
-export const readsName = (raw, slug) => isOneOf(raw, slug === 'good-widgets' ? [TOOLBAR, `${TOOLBAR}, group`] : [TOOLBAR]);
+export const readsName = (raw, slug) => isOneOf(raw, slug === 'good-widgets' ? [`${TOOLBAR} group`] : [TOOLBAR]);
 
 /** Whether `phrase` is, whole, a text of the note after the toolbar. */
 export const readsAfter = (raw) => isOneOf(raw, AFTER);
@@ -200,7 +252,7 @@ export const SCREEN = [
 ];
 
 /** Whether `phrase` reads the screen around the note (SCREEN). */
-export const readsScreen = (raw) => { const p = speech(raw); return p !== '' && SCREEN.some((re) => re.test(p)); };
+export const readsScreen = (raw) => { const p = pageSpeech(raw); return p !== '' && SCREEN.some((re) => re.test(p)); };
 
 const said = (phrases) => phrases.join(' / ');
 const wrong = (reason) => ({ verdict: 'wrong', reason });
@@ -208,7 +260,7 @@ const right = (reason) => ({ verdict: 'right', reason });
 
 /** The first contradiction (CONTRADICTIONS) in any phrase of `lists`, or null. */
 export function contradiction(...lists) {
-  for (const p of heardOf(lists.flat(Infinity))) {
+  for (const p of heard16(lists.flat(Infinity))) {
     for (const [re, why] of CONTRADICTIONS) if (re.test(p)) return `${why}: "${p}"`;
   }
   return null;
@@ -224,17 +276,17 @@ const nameOf = (slug, button) => (slug === 'bad-unnamed' && button === 'Print' ?
  */
 export function judgeStart(slug, phrases) {
   { const spoilt = spoiled(phrases); if (spoilt) return spoilt; }
-  const heard = heardOf(phrases);
+  const heard = heard16(phrases);
   if (heard.length === 0) return wrong('nothing was said where the walk starts');
   const c = contradiction(heard);
   if (c) return wrong(c);
   if (KEYBOARD.includes(slug)) {
-    const other = heard.find((p) => !readsButton(p, 'Copy'));
-    if (other) return wrong(`something other than Copy was read: "${other}"`);
-    return right('Copy, a button');
+    const problem = buttonProblem(heard, 'Copy', slug === 'good-widgets' ? ENTERING_GROUP : null);
+    if (problem) return wrong(problem);
+    return right(slug === 'good-widgets' ? `Copy, a button, in the group "${TOOLBAR}"` : 'Copy, a button');
   }
-  const other = heard.find((p) => !isOneOf(p, ['Save, button']));
-  if (other) return wrong(`something other than Save was read: "${other}"`);
+  const problem = buttonProblem(heard, 'Save');
+  if (problem) return wrong(problem);
   return right('Save, a button');
 }
 
@@ -261,9 +313,11 @@ const ORDER_BACK = ['Print', 'Share', 'Copy'];
  * - it must say something, and no phrase may say a contradiction
  *   (CONTRADICTIONS), read the screen around the note (SCREEN), or name
  *   two of the toolbar's buttons (merged);
- * - forward (KEYBOARD): move 1 is "Share, button", move 2 "Print, button"
- *   ("button" alone in bad-unnamed), move 3 the note's texts after the
- *   toolbar, and there is no move 4;
+ * - forward (KEYBOARD): move 1 is Share and move 2 Print, each read as a
+ *   button (buttonProblem: "<name> button", then its text alone may
+ *   follow; "button" alone for bad-unnamed's Print), move 3 the note's
+ *   texts after the toolbar, or in good-widgets "end of Note actions
+ *   group" then "Copy" alone (measured), and there is no move 4;
  * - back (bad-no-keyboard): the note's texts after the toolbar until Print
  *   is read, then Print, Share and Copy, one a move, and nothing after
  *   Copy. Where an earlier move was spoiled, what it read is not known, so
@@ -273,7 +327,7 @@ const ORDER_BACK = ['Print', 'Share', 'Copy'];
 export function judgeMove(slug, i, move, prior = []) {
   { const spoilt = spoiled(move); if (spoilt) return spoilt; }
   const n = i + 1;
-  const heard = heardOf(move);
+  const heard = heard16(move);
   if (heard.length === 0) return wrong(`move ${n} said nothing`);
   const c = contradiction(heard);
   if (c) return wrong(`move ${n}: ${c}`);
@@ -285,10 +339,21 @@ export function judgeMove(slug, i, move, prior = []) {
     if (i >= 3) return wrong(`move ${n}: more than 3 moves were made`);
     if (i < 2) {
       const name = nameOf(slug, ['Share', 'Print'][i]);
-      const other = heard.find((p) => !readsButton(p, name));
-      if (other) return wrong(`move ${n} read something other than ${name ?? 'a button with no name'}: "${other}"`);
+      const problem = buttonProblem(heard, name);
+      if (problem) return wrong(`move ${n}: ${problem}`);
       return right(`move ${n}: ${name ?? 'a button with no name'}`);
     }
+    // good-widgets: VoiceOver leaves the group, "end of Note actions
+    // group", then reads "Copy" alone, as measured in every attempt of
+    // C16's first recording, and not the note after the toolbar. Accepted
+    // exactly; anything else here is judged as below.
+    if (slug === 'good-widgets' && isOneOf(heard[0], [LEAVING_GROUP])) {
+      if (heard.length === 1 || (heard.length === 2 && isOneOf(heard[1], ['Copy']))) {
+        return right(`move 3: "${LEAVING_GROUP}"${heard.length === 2 ? ', then Copy' : ''}, as measured`);
+      }
+      return wrong(`move 3 read more than "${LEAVING_GROUP}", then Copy: "${heard.slice(1).join(' / ')}"`);
+    }
+    if (slug === 'good-widgets') return wrong(`move 3 read something other than "${LEAVING_GROUP}", then Copy: "${heard.join(' / ')}"`);
     const button = heard.find((p) => buttonsIn(p).length > 0 || BUTTON.test(p));
     if (button) return wrong(`move 3 read a button, not past the toolbar: "${button}"`);
     const other = heard.find((p) => !readsAfter(p));
@@ -300,9 +365,8 @@ export function judgeMove(slug, i, move, prior = []) {
   if (at.has(0) && heard.every(readsAfter)) return right(`move ${n}: the note after the toolbar`);
   const wants = ORDER_BACK.filter((_, k) => at.has(k));
   if (wants.length === 0) return wrong(`move ${n} came after Copy, where the walk ends`);
-  for (const want of wants) if (heard.every((p) => readsButton(p, want))) return right(`move ${n}: ${want}`);
-  const other = heard.find((p) => !wants.some((w) => readsButton(p, w)));
-  return wrong(`move ${n} read something other than ${wants.join(' or ')}: "${other}"`);
+  for (const want of wants) if (readsButtonMove(heard, want)) return right(`move ${n}: ${want}`);
+  return wrong(`move ${n} read something other than ${wants.map((w) => `"${w} button"`).join(' or ')}: "${heard.join(' / ')}"`);
 }
 
 /**
@@ -326,8 +390,8 @@ export function backPositions(slug, prior) {
       at = new Set([...at].flatMap((k) => (k < 3 ? [k, k + 1] : [k])));
       continue;
     }
-    const heard = heardOf(m);
-    const k = ORDER_BACK.findIndex((b) => heard.every((p) => readsButton(p, b)));
+    const heard = heard16(m);
+    const k = ORDER_BACK.findIndex((b) => readsButtonMove(heard, b));
     at = new Set([k < 0 ? 0 : k + 1]);
   }
   return at;
@@ -357,7 +421,7 @@ export function backWalkStep(slug, moves) {
  */
 export function isBackFromCopy(slug, moves, phrases) {
   if (backWalkStep(slug, moves) !== 'uncertain' || spoiled(phrases)) return false;
-  const heard = heardOf(phrases);
+  const heard = heard16(phrases);
   return heard.length > 0 && heard.every((p) => isOneOf(p, [BEFORE]));
 }
 
@@ -380,9 +444,9 @@ export function judgeWalk(slug, moves) {
   if (spoiled) return spoiled;
   if (KEYBOARD.includes(slug)) {
     if (moves.length !== 3) return wrong(`${moves.length} moves were made, not 3`);
-    return right(`Share, ${nameOf(slug, 'Print') ? 'Print' : 'a button with no name'}, then the note after the toolbar, one a move`);
+    return right(`Share, ${nameOf(slug, 'Print') ? 'Print' : 'a button with no name'}, then ${slug === 'good-widgets' ? `"${LEAVING_GROUP}"` : 'the note after the toolbar'}, one a move`);
   }
-  const buttons = moves.filter((m) => !heardOf(m).every(readsAfter)).length;
+  const buttons = moves.filter((m) => !heard16(m).every(readsAfter)).length;
   if (buttons !== 3) return wrong(`${buttons} moves after the note's texts, not 3 (Print, Share, Copy)`);
   return right('the note, then Print, Share and Copy as buttons, one a move');
 }
@@ -420,7 +484,7 @@ export const unsettledBack = () =>
  */
 export function judgeBack(slug, back) {
   { const spoilt = spoiled(back); if (spoilt) return spoilt; }
-  const heard = heardOf(back);
+  const heard = heard16(back);
   if (heard.length === 0) return wrong('the move back from Copy said nothing');
   const c = contradiction(heard);
   if (c) return wrong(c);
