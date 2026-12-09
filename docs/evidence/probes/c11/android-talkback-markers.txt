@@ -1,0 +1,90 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-09 08:15:41.318 10804 10804 I flutter : C11PROBE p01 focus: Root Focus Scope
+12-09 08:15:41.321 10804 10804 I flutter : C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+12-09 08:15:52.940 10804 10804 I flutter : C11PROBE p01 open: yes
+p01 click: true
+12-09 08:15:52.941 10804 10804 I flutter : C11PROBE p01 focus: p01 About
+p01 after click: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p01 About" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(42, 478 - 277, 604) [clra11y,click]
+12-09 08:16:08.995 10804 10804 I flutter : C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p01 after Back: (no node p01-open) | (no node p01-focus) | (no node p01-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:16:13.291 10804 10804 I flutter : C11PROBE p02 focus: Root Focus Scope
+12-09 08:16:13.293 10804 10804 I flutter : C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+12-09 08:16:24.486 10804 10804 I flutter : C11PROBE p02 open: yes
+p02 click: true
+12-09 08:16:24.487 10804 10804 I flutter : C11PROBE p02 focus: p02 About
+12-09 08:16:24.524 10804 10804 I flutter : C11PROBE p02 focus: p02 Trail guide
+p02 after click: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p02 Trail guide" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(74, 819 - 383, 945) [clra11y,click]
+12-09 08:16:40.549 10804 10804 I flutter : C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p02 after Back: (no node p02-open) | (no node p02-focus) | (no node p02-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:16:44.816 10804 10804 I flutter : C11PROBE p03 focus: Root Focus Scope
+12-09 08:16:44.818 10804 10804 I flutter : C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+12-09 08:16:56.050 10804 10804 I flutter : C11PROBE p03 open: yes
+p03 click: true
+12-09 08:16:56.052 10804 10804 I flutter : C11PROBE p03 focus: p03 About
+p03 after click: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p03 About" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(42, 478 - 277, 604) [clra11y,click]
+12-09 08:17:12.092 10804 10804 I flutter : C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p03 after Back: (no node p03-open) | (no node p03-focus) | (no node p03-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:17:16.393 10804 10804 I flutter : C11PROBE p04 focus: Root Focus Scope
+12-09 08:17:16.396 10804 10804 I flutter : C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+12-09 08:17:27.320 10804 10804 I flutter : C11PROBE p04 open: yes
+p04 click: true
+12-09 08:17:27.322 10804 10804 I flutter : C11PROBE p04 focus: Menu Scope
+12-09 08:17:27.359 10804 10804 I flutter : C11PROBE p04 focus: p04 Trail guide
+p04 after click: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p04 About" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 342, 615) [clra11y,click]
+12-09 08:17:43.391 10804 10804 I flutter : C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p04 after Back: (no node p04-open) | (no node p04-focus) | (no node p04-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:17:47.681 10804 10804 I flutter : C11PROBE p05 focus: Root Focus Scope
+12-09 08:17:47.683 10804 10804 I flutter : C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+12-09 08:17:58.917 10804 10804 I flutter : C11PROBE p05 open: yes
+p05 click: true
+12-09 08:17:58.947 10804 10804 I flutter : C11PROBE p05 focus: p05 Trail guide
+p05 after click: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p05 Trail guide" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(74, 798 - 383, 924) [clra11y,click]
+12-09 08:18:14.984 10804 10804 I flutter : C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p05 after Back: (no node p05-open) | (no node p05-focus) | (no node p05-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:18:19.438 10804 10804 I flutter : C11PROBE p07 focus: Root Focus Scope
+12-09 08:18:19.441 10804 10804 I flutter : C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+12-09 08:18:30.841 10804 10804 I flutter : C11PROBE p07 open: yes
+p07 click: true
+12-09 08:18:30.904 10804 10804 I flutter : C11PROBE p07 focus: p07 Trail guide
+p07 after click: (no node p07-open) | (no node p07-focus) | (no node p07-guide) | shown=true; a11y focus on:  | android.view.View | desc="p07 Difficulty" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(74, 531 - 368, 599) [clra11y]
+p07 the button is not in the tree while the popover is open
+12-09 08:18:43.900 10804 10804 I flutter : C11PROBE p07 open: no (canceled)
+12-09 08:18:43.900 10804 10804 I flutter : C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+p07 after Back: p07 open: no (canceled) | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07) | p07 guide: 0 | shown=false; a11y focus on:  | android.view.View | desc="p07 About" text="" state="" pane="" heading=false expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 280, 594) [clra11y,click]
+12-09 08:18:48.209 10804 10804 I flutter : C11PROBE p08 focus: Root Focus Scope
+12-09 08:18:48.213 10804 10804 I flutter : C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+12-09 08:18:59.460 10804 10804 I flutter : C11PROBE p08 open: yes
+p08 click: true
+12-09 08:18:59.501 10804 10804 I flutter : C11PROBE p08 focus: p08 Trail guide
+p08 after click: (no node p08-open) | (no node p08-focus) | (no node p08-guide) | shown=true; a11y focus on:  | android.view.View | desc="p08 Difficulty\np08 Moderate, 300 m of climbing." text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 142 - 1080, 2361) [clra11y]
+p08 the button is not in the tree while the popover is open
+12-09 08:19:12.511 10804 10804 I flutter : C11PROBE p08 open: no
+12-09 08:19:12.512 10804 10804 I flutter : C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+p08 after Back: p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08) | p08 guide: 0 | shown=false; a11y focus on:  | android.widget.Button | desc="p08 About" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 277, 604) [clra11y,click]
+12-09 08:19:16.810 10804 10804 I flutter : C11PROBE p09 focus: Root Focus Scope
+12-09 08:19:16.813 10804 10804 I flutter : C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+12-09 08:19:28.039 10804 10804 I flutter : C11PROBE p09 open: yes
+p09 click: true
+12-09 08:19:28.040 10804 10804 I flutter : C11PROBE p09 focus: p09 About
+12-09 08:19:28.085 10804 10804 I flutter : C11PROBE p09 focus: p09 Trail guide
+p09 after click: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p09 Trail guide" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=true window=1 Rect(74, 819 - 383, 945) [clra11y,click]
+12-09 08:19:44.095 10804 10804 I flutter : C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p09 after Back: (no node p09-open) | (no node p09-focus) | (no node p09-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:19:48.420 10804 10804 I flutter : C11PROBE p10 focus: Root Focus Scope
+12-09 08:19:48.422 10804 10804 I flutter : C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+12-09 08:19:59.687 10804 10804 I flutter : C11PROBE p10 open: yes
+p10 click: true
+12-09 08:19:59.688 10804 10804 I flutter : C11PROBE p10 focus: p10 About
+12-09 08:19:59.716 10804 10804 I flutter : C11PROBE p10 focus: p10 Trail guide
+p10 after click: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p10 About" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 277, 604) [clra11y,click]
+12-09 08:20:15.721 10804 10804 I flutter : C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p10 after Back: (no node p10-open) | (no node p10-focus) | (no node p10-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
+12-09 08:20:20.037 10804 10804 I flutter : C11PROBE p11 focus: Root Focus Scope
+12-09 08:20:20.039 10804 10804 I flutter : C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+12-09 08:20:31.249 10804 10804 I flutter : C11PROBE p11 open: yes
+p11 click: true
+12-09 08:20:31.250 10804 10804 I flutter : C11PROBE p11 focus: p11 About
+12-09 08:20:31.281 10804 10804 I flutter : C11PROBE p11 focus: p11 Trail guide
+p11 after click: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true; a11y focus on:  | android.widget.Button | desc="p11 About" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(42, 478 - 277, 604) [clra11y,click]
+12-09 08:20:47.300 10804 10804 I flutter : C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+p11 after Back: (no node p11-open) | (no node p11-focus) | (no node p11-guide) | shown=false; a11y focus on:  | android.widget.Button | desc="p01 MenuAnchor, content, childFocusNode" text="" state="" pane="" heading=false expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=true window=1 Rect(0, 289 - 1080, 436) [clra11y,click]
