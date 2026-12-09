@@ -289,6 +289,15 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     expect(judgeOpening('good-material', [`Cancel button ${named()}`, 'Delete button. To click this button, press Control-Option-Space.']).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [`Cancel button. To click this button, press Control-Option-Space.`, named()]).verdict).toBe('right');
   });
+  test('announcements bundled in one phrase are refused, in either order', () => {
+    const ok = `Cancel button ${named()}`;
+    expect(judgeOpening('good-material', [`${ok}. ${unnamed}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`Cancel button ${unnamed}. ${named()}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`${ok}. ${named('dialog')}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`${ok} Ridge alert dialog`]).verdict).toBe('wrong');
+    expect(dialogForm('Alert alert dialog with 4 items').extra).toBeUndefined();
+    expect(dialogForm(named()).extra).toBeUndefined();
+  });
   test('an unnamed announcement beside a named one is wrong, in either order', () => {
     const ok = `Cancel button ${named()}`;
     expect(judgeOpening('good-material', [ok]).verdict).toBe('right');

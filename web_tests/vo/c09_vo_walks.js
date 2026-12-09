@@ -120,17 +120,23 @@ export function dialogForm(phrase) {
   if (!m) return null;
   // "Alert" said first as a name, then the role: "Alert alert dialog".
   let index = m.index;
+  let end = m.index + m[0].length;
   let role = m[1].toLowerCase();
   if (role === 'alert' && index === 0) {
     const again = rest.slice(m[0].length).match(ROLE);
     if (!again) return { alert: true, named: false };
     index = m[0].length + again.index;
+    end = index + again[0].length;
     role = again[1].toLowerCase();
   }
   const alert = role !== 'dialog';
+  // A second role after this one, past its "with <n> items", is a second
+  // announcement bundled into the phrase: it is not judged as one, so the
+  // phrase is marked and refused (Codex, review round 2 of C09).
+  const extra = ROLE.test(rest.slice(end).replace(/^[\s,.]*with \d+ items?/i, ''));
   const before = rest.slice(0, index).replace(/^[\s,.]+|[\s,.]+$/g, '');
-  if (before === '' || SUMMARY.test(before)) return { alert, named: false };
-  return { alert, named: true, name: before };
+  if (before === '' || SUMMARY.test(before)) return { alert, named: false, ...(extra ? { extra } : {}) };
+  return { alert, named: true, name: before, ...(extra ? { extra } : {}) };
 }
 
 export const announcesDialog = (phrase) => dialogForm(phrase) !== null;
@@ -230,6 +236,8 @@ export function judgeOpening(slug, opened) {
   if (behind) return wrong(`the screen behind the alert was read as it opened: "${behind}"`);
   if (!said.some(fromDialog)) return wrong(`nothing said as it opened came from the alert: ${said.join(' / ')}`);
   const forms = said.map(dialogForm).filter(Boolean);
+  const bundled = said.find((p) => dialogForm(p)?.extra);
+  if (bundled) return wrong(`more than one announcement in one phrase: "${bundled}"`);
   if (ALERT.includes(slug)) {
     const plain = forms.find((f) => !f.alert);
     if (plain) return wrong(`it was announced as a dialog, not an alert dialog: ${said.join(' / ')}`);
