@@ -96,11 +96,10 @@ for (const slug of ALL) {
       moves.push(...(await heardAfter(page, () => voiceOver.interact(), 1500)));
       interacted = true;
     }
-    // Where VoiceOver lands on the title inside a named sheet with the drag
-    // handle, the handle is above it: two moves back (VO-Left) first, as a
-    // VoiceOver user reading the whole sheet would, and the moves on read
-    // the title again (the first recording landed on the title and the
-    // moves on never reached the handle).
+    // In a named sheet with the drag handle, two moves back (VO-Left) first,
+    // towards the handle above the title, as a VoiceOver user reading the
+    // whole sheet would. VoiceOver stays in the modal dialog, which holds
+    // the content only, so they never reach it (FL-740; HANDLE_OUTSIDE).
     if (NAMED.includes(slug) && HANDLED.includes(slug)) {
       for (let i = 0; i < 2; i++) moves.push(...(await heardAfter(page, () => voiceOver.previous(), 1500)));
     }

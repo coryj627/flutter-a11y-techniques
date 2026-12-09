@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  ALL, HANDLED, NAMED, SCREEN, announcesDialog, dialogForm, fromSheet, isHint, judgeOpening, judgeWalk, namesDialog,
+  ALL, HANDLED, HANDLE_OUTSIDE, NAMED, SCREEN, announcesDialog, dialogForm, fromSheet, isHint, judgeOpening, judgeWalk, namesDialog,
   newPhrases, offersGroup, partsFor, partsOnly, readsBehind, records, withoutHeading,
 } from './vo/c10_vo_walks.js';
 
@@ -87,6 +87,15 @@ async function tree(page) {
       name: n.name?.value ?? '', level: prop(n, 'level'),
     })),
     buttons: live.filter((n) => n.role?.value === 'button').map((n) => n.name?.value ?? ''),
+    // Whether the button named "Dismiss" is inside a node with the dialog role.
+    dismissInDialog: (() => {
+      const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+      const dismiss = live.find((n) => n.role?.value === 'button' && n.name?.value === 'Dismiss');
+      for (let n = dismiss && byId.get(dismiss.parentId); n; n = byId.get(n.parentId)) {
+        if (['dialog', 'alertdialog'].includes(n.role?.value)) return true;
+      }
+      return false;
+    })(),
     text: live.filter((n) => n.role?.value === 'StaticText').map((n) => n.name?.value ?? ''),
   };
 }
@@ -165,6 +174,12 @@ for (const slug of ALL) {
       // The drag handle, a button named "Dismiss", in the Material sheets;
       // the scrim, a button named "Scrim", where it can be dismissed.
       expect(t.buttons.includes('Dismiss'), `${slug}: the drag handle`).toBe(HANDLED.includes(slug));
+      // In the named sheets the handle is outside the dialog, which is
+      // modal: a screen reader on the web that keeps to the dialog cannot
+      // reach it (FL-740, the cost of the fill; HANDLE_OUTSIDE).
+      if (HANDLED.includes(slug) && NAMED.includes(slug)) {
+        expect(t.dismissInDialog, `${slug}: the drag handle is outside the dialog`).toBe(false);
+      }
       // ModalBarrier gives the scrim a node only where the platform is one
       // that dismisses a barrier from a screen reader: Android, iOS and
       // macOS, not Linux (modal_barrier.dart).
@@ -452,7 +467,7 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
   }
 
   test('a multi-word cursor role lends no role', () => {
-    const parts = partsFor('good-material');
+    const parts = partsFor('bad-unnamed');
     expect(parts.distance('By distance. You are currently on a radio button, inside of web content.')).toBe(false);
     expect(parts.handle('Dismiss. You are currently on a toggle button')).toBe(false);
   });
@@ -462,7 +477,7 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
     expect(judgeOpening('good-material', [named, `${n} ${unnamed}. ${n}`]).verdict).toBe('wrong');
   });
   test('an unterminated cursor hint lends no role', () => {
-    const parts = partsFor('good-material');
+    const parts = partsFor('bad-unnamed');
     expect(parts.distance('By distance. You are currently on a button')).toBe(false);
     expect(parts.handle('Dismiss. You are currently on a button, inside of a dialog')).toBe(false);
   });
@@ -499,8 +514,11 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
   const NOTE = 'Custom solution: not vetted by a real-world example. It is tested here in isolation. Why it is flagged: the sheet is named by hand.';
 
   test('the parts are told apart', () => {
-    const material = partsFor('good-material');
+    const material = partsFor('bad-unnamed');
     expect(Object.keys(material)).toEqual(['title', 'distance', 'length', 'handle']);
+    // In the named sheets the handle is outside the modal dialog (FL-740).
+    expect(Object.keys(partsFor('good-material'))).toEqual(['title', 'distance', 'length']);
+    expect(HANDLE_OUTSIDE).toEqual(['good-material', 'bad-not-dismissible']);
     expect(Object.keys(partsFor('good-cupertino'))).toEqual(['title', 'distance', 'length']);
     expect(material.title(H)).toBe(true);
     expect(material.title(TITLE)).toBe(false);
@@ -512,14 +530,16 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
 
   const cases = [
     // [slug, what, opened, moves, verdict]
-    ['good-material', 'the whole sheet', opened, [handle, H, ...moves], 'right'],
-    ['good-material', 'the title read as it opened, not on the way', opened, [handle, ...moves], 'right'],
-    ['good-material', 'with the scrim and hints between', opened, ['Scrim button', handle, 'To click this button, press Control-Option-Space.', ...moves], 'right'],
+    ['good-material', 'the whole dialog; the handle, outside it, not reached', opened, [H, ...moves], 'right'],
+    ['good-material', 'the title read as it opened, not on the way', opened, moves, 'right'],
+    ['good-material', 'with the scrim and hints between', opened, ['Scrim button', 'To click this button, press Control-Option-Space.', ...moves], 'right'],
+    ['good-material', 'the handle read after all: FL-740 out of date', opened, [handle, H, ...moves], 'wrong'],
+    ['bad-not-dismissible', 'the handle read after all: FL-740 out of date', opened, [handle, ...moves], 'wrong'],
     ['good-cupertino', 'the whole popup, which has no handle', opened, moves, 'right'],
     ['bad-unnamed', 'the whole sheet, opened in silence', [], [handle, H, ...moves], 'right'],
-    ['bad-not-dismissible', 'the whole sheet', opened, [handle, ...moves], 'right'],
+    ['bad-not-dismissible', 'the whole dialog', opened, moves, 'right'],
     ['good-material', 'an empty walk', opened, [], 'wrong'],
-    ['good-material', 'a walk without the drag handle', opened, moves, 'wrong'],
+    ['bad-unnamed', 'a walk without the drag handle', [], [H, ...moves], 'wrong'],
     ['good-cupertino', 'a walk that never reaches By length', opened, ['By distance button'], 'wrong'],
     ['bad-unnamed', 'a walk without the title as a heading', [], [handle, ...moves], 'wrong'],
     ['good-material', 'buttons without their role', opened, [handle, 'By distance', 'By length'], 'wrong'],
@@ -539,7 +559,7 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
     // Speech before a hint in the same phrase is judged (as C11's judge).
     ['good-material', 'Change order before a hint', opened, [handle, ...moves, `Change order button. To click this button, press Control-Option-Space.`], 'wrong'],
     ['good-material', 'a hint\'s button lent to a label', opened, [handle, H, 'By distance. To click this button, press Control-Option-Space.', 'By length button'], 'wrong'],
-    ['good-material', 'a macOS notification is left out', opened, [handle, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N."], 'right'],
+    ['bad-unnamed', 'a macOS notification is left out', [], [handle, H, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N."], 'right'],
     ['good-material', 'the screen read after a notification', opened, [handle, ...moves, "Claude, Project, a question group To open the notifications menu, press Control-Option-N. Change order button"], 'wrong'],
     // The title's heading is its own, at level 2 (Codex, round 2).
     ['good-cupertino', 'another element\'s heading beside the title', [`${TITLE} dialog with 4 items heading level 2 By distance`], moves, 'wrong'],
