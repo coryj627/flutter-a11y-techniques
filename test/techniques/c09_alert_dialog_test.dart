@@ -319,7 +319,10 @@ void main() {
   group('role and name (4.1.2)', () {
     // The good example, and bad-focus-on-delete, which differs only in
     // focus: one node has the alert dialog role, named by the title, and the
-    // route's name, as the engines read it, is the title.
+    // route's name, as the engines read it, is the title. That node is the
+    // only one that names a route: AlertDialog's own naming node, a group on
+    // the web that VoiceOver announced in place of the alert (FL-700), is
+    // not there.
     for (final slug in ['good-material', 'bad-focus-on-delete']) {
       testWidgets('$slug: one node with the alert dialog role, named by the '
           'title, which names the route', (tester) async {
@@ -333,6 +336,10 @@ void main() {
         expect(alert.flagsCollection.namesRoute, isTrue);
         expect(_withRole(tester, SemanticsRole.alertDialog), hasLength(1));
         expect(_withRole(tester, SemanticsRole.dialog), isEmpty);
+        expect(
+          semanticsNodes(tester).where((d) => d.flagsCollection.namesRoute),
+          hasLength(1),
+        );
         expect(_routeName(tester), _title);
         handle.dispose();
       }, variant: _platforms);
@@ -558,6 +565,60 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
     }
+
+    // FL-700, as C09 met it: AlertDialog named by its title on every
+    // platform, with semanticLabel for Android's route name and the
+    // documented Semantics round it for the web, has two nodes that name the
+    // route by the title: the alert's, and AlertDialog's own inside it, with
+    // no role, which the web engine makes a named group (VoiceOver announced
+    // that group, not the alert dialog). Written to fail when AlertDialog
+    // stops adding it; C09 uses Dialog(semanticsRole:) instead.
+    testWidgets('FL-700: AlertDialog(semanticLabel:) adds a second node that '
+        'names the route, inside the named alert', (tester) async {
+      final handle = tester.ensureSemantics();
+      await show(
+        tester,
+        Semantics(
+          namesRoute: true,
+          label: 'Title',
+          child: AlertDialog(
+            semanticLabel: 'Title',
+            title: const Text('Title'),
+            content: const Text('Message'),
+          ),
+        ),
+      );
+      final naming = semanticsNodes(tester)
+          .where((d) => d.flagsCollection.namesRoute && d.label == 'Title')
+          .toList();
+      expect(naming, hasLength(2));
+      expect(naming.map((d) => d.role).toSet(), {
+        SemanticsRole.alertDialog,
+        SemanticsRole.none,
+      });
+      // The positive control: the same parts in Dialog(semanticsRole:), as
+      // C09 good-material builds them, have one.
+      await tester.pumpWidget(const SizedBox());
+      await show(
+        tester,
+        Semantics(
+          namesRoute: true,
+          label: 'Title',
+          child: const Dialog(
+            semanticsRole: SemanticsRole.alertDialog,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [Text('Title'), Text('Message')],
+            ),
+          ),
+        ),
+      );
+      expect(
+        semanticsNodes(tester).where((d) => d.flagsCollection.namesRoute),
+        hasLength(1),
+      );
+      handle.dispose();
+    });
 
     // FL-720, the part a widget test can see: a hint given to the node that
     // names the alert is in the tree, as is a message that names the route;

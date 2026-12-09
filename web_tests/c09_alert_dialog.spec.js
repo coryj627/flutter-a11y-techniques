@@ -40,6 +40,20 @@ const UNNAMED = {
   linux: { role: 'alertdialog', name: '', description: '' },
 };
 
+// slug -> platform -> the names of the named elements with no role
+// (Chromium's generic) while the alert is open. AlertDialog's own node that
+// names the route is one: "Alert" as Linux in bad-unnamed, and the title
+// when AlertDialog is given `semanticLabel`, which VoiceOver announced as a
+// group in place of the alert dialog (FL-700). The examples named by their
+// title use Dialog(semanticsRole:) and have none. Not checked in
+// bad-cupertino.
+const NAMED_GROUPS = {
+  'good-material': { mac: [], linux: [] },
+  'bad-focus-on-delete': { mac: [], linux: [] },
+  'bad-dialog-role': { mac: [], linux: [] },
+  'bad-unnamed': { mac: [], linux: ['Alert'] },
+};
+
 const control = (page, slug, part) => byId(page, `c09-${slug}-${part}`);
 
 /** Whether the alert is shown: its two buttons are on the page. */
@@ -100,6 +114,7 @@ async function tree(page) {
       name: n.name?.value ?? '', level: prop(n, 'level'),
     })),
     buttons: live.filter((n) => n.role?.value === 'button').map((n) => n.name?.value ?? ''),
+    groups: live.filter((n) => n.role?.value === 'generic' && n.name?.value).map((n) => n.name.value),
     text: live.filter((n) => n.role?.value === 'StaticText').map((n) => n.name?.value ?? ''),
   };
 }
@@ -149,9 +164,10 @@ for (const slug of ALL) {
       await expect.poll(() => shown(page, slug)).toBe(true);
       await page.waitForTimeout(500);
       const t = await tree(page);
-      console.log(`C09WEB ${slug} ${platformName} | dialogs: ${JSON.stringify(t.dialogs)} | headings: ${JSON.stringify(t.headings)} | buttons: ${t.buttons.join(', ')}`);
+      console.log(`C09WEB ${slug} ${platformName} | dialogs: ${JSON.stringify(t.dialogs)} | headings: ${JSON.stringify(t.headings)} | groups: ${JSON.stringify(t.groups)} | buttons: ${t.buttons.join(', ')}`);
       const expected = slug === 'bad-unnamed' ? UNNAMED[platformName] : ALERT_ELEMENT[slug];
       expect(t.dialogs).toEqual([{ ...expected, modal: true }]);
+      if (NAMED_GROUPS[slug]) expect(t.groups, `${slug}: named elements with no role`).toEqual(NAMED_GROUPS[slug][platformName]);
       // S05 R5: the title is a level-2 heading in every example.
       expect(t.headings).toContainEqual({ name: TITLE, level: 2 });
       expect(t.text).toContain(MESSAGE);
@@ -451,6 +467,17 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
     ['bad-cupertino', [named()], 'wrong'], // named by its title
     ['bad-cupertino', ['Alert web dialog with 4 items'], 'wrong'], // a plain dialog, named Alert
     ['bad-cupertino', ['Delete photos button'], 'wrong'], // the screen behind
+    // As the first recording measured: DOM focus on flutter-view, read as an
+    // empty group, then VoiceOver's hint.
+    ['bad-cupertino', ['empty group', 'You are currently on a group. To interact with items in this group, press Control-Option-Shift-Down Arrow.'], 'right'],
+    ['bad-cupertino', ['empty group', 'Ridge loop photos'], 'wrong'], // the screen behind
+    ['bad-cupertino', ['group'], 'wrong'], // not the measured phrase
+    ['bad-cupertino', ['Alert alert dialog with 4 items', 'Cancel button'], 'wrong'], // a Cupertino action took focus
+    ['good-material', ['empty group'], 'wrong'], // only bad-cupertino's defect
+    // The first recording, with AlertDialog(semanticLabel:) inside the named
+    // alert: its own naming node, a named group, announced in place of the
+    // alert dialog (FL-700).
+    ['good-material', [`Cancel button ${TITLE} group`, 'You are currently on a button. To click this button, press Control-Option-Space.'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {

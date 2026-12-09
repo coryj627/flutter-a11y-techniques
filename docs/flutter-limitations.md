@@ -8952,10 +8952,42 @@ yet), **Fixed in x.y** (verified on that version).
   `bad-cupertino` reads the same). `CupertinoActionSheet`, which I03
   uses for a confirmation, is named "Alert" too, by its own `Semantics`,
   with the dialog role, not the alert dialog role (C09 probe,
-  `docs/evidence/probes/c09/`, `a10`). C09 `good-material` uses the
-  workaround below with `AlertDialog`, `semanticLabel` set to the title as
-  well (fixture `a3`); then the description is lost
-  ([FL-720](#fl-720)).
+  `docs/evidence/probes/c09/`, `a10`).
+- Added in C09 (2026-12-09), what VoiceOver on macOS does with
+  `AlertDialog`'s own node. Confirmed, Flutter 3.47.5, by the C09 widget
+  test "FL-700: AlertDialog(semanticLabel:) adds a second node that names
+  the route, inside the named alert" and the C09 web tree tests (the
+  named elements with no role, `NAMED_GROUPS` in
+  `web_tests/c09_alert_dialog.spec.js`); observed with VoiceOver in the
+  first C09 web recording (2026-12-09, not kept: its walks failed).
+  - Named by its title with both the workaround below and `semanticLabel`
+    set to the title (C09's first `good-material`, fixture `a3`), the
+    alert had two nodes naming the route by the title. Chromium had
+    `alertdialog "Delete 3 photos?"` with `generic "Delete 3 photos?"`,
+    `AlertDialog`'s own node, inside it, round the title, the message and
+    both buttons (`docs/evidence/probes/c09/web_tree.txt`, form 1).
+    VoiceOver, with focus put on Cancel, said "Cancel button Delete 3
+    photos? group" as it opened: the inner group, never "alert dialog";
+    moving on, it said "end of Delete 3 photos? group", then "end of
+    Delete 3 photos? alert dialog". The same alert without `semanticLabel`
+    on Android is named "Alert", not by its title (C08 `d24`).
+  - With `semanticLabel` alone, nothing round it (re-measured in the app,
+    `web_tree.txt`, form 2, and in the probe, `a13`), Chromium had
+    `alertdialog ""` as a Mac and as Linux, with
+    `generic "Delete 3 photos?"` inside it: `semanticLabel` names the
+    route, not the alert's element.
+  - Workaround, in the SDK, which C09 `good-material` and
+    `bad-focus-on-delete` use: `Dialog(semanticsRole:
+    SemanticsRole.alertDialog)`, which is what `AlertDialog` builds
+    inside, with the documented `Semantics(namesRoute: true, label:)`
+    round it and the parts laid out as `AlertDialog` lays them out. One
+    node names the route; Chromium had `alertdialog "Delete 3 photos?"`
+    with no named element inside (`web_tree.txt`, form 3; probe `a14`);
+    the Android pane title is the title and TalkBack read the title and
+    the message as it opened; VoiceOver on iOS went to the alert's
+    element, "Delete 3 photos?", and read the title as a heading one move
+    on (`a14`, `ios.txt`). The message is still not the description
+    ([FL-720](#fl-720)).
 - Effect: a screen reader on the web says "dialog" when one opens and not
   which; the user has to read on to find out.
 - Workaround, in the SDK: `Semantics(namesRoute: true, label: title)`

@@ -66,6 +66,10 @@ final c09AlertDialog = Technique(
       'https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ConfirmationDialogs.md',
     ),
     SourceLink(
+      'Flutter API: Dialog.semanticsRole',
+      'https://api.flutter.dev/flutter/material/Dialog/semanticsRole.html',
+    ),
+    SourceLink(
       'Flutter API: AlertDialog',
       'https://api.flutter.dev/flutter/material/AlertDialog-class.html',
     ),

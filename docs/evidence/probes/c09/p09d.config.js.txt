@@ -1,0 +1,14 @@
+// Throwaway: runs c09_probe2.spec.js against build/web. Not committed.
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const port = ports().app;
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: /c09_probe2\.spec\.js$/,
+  reporter: 'list',
+  workers: 1,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  webServer: webServer('build/web', port),
+});
