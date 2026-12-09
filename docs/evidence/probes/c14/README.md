@@ -59,7 +59,7 @@ How each platform was looked at, and the raw output:
 
 ## Results, per APG Menu Button requirement
 
-"Widget" is the widget test, Android and iOS alike unless marked.
+"Widget" is the widget test, Android and iOS alike unless marked; "iOS" is the simulator.
 "✓" meets the requirement, "✗" does not.
 
 ### The button
@@ -74,22 +74,50 @@ How each platform was looked at, and the raw output:
 
 | Requirement | m11 | m03 | m12 |
 | --- | --- | --- | --- |
-| Menu role | ✗ none (Android: no container node; web: none) | ✓ Android `android.widget.Spinner` with `canOpenPopup`, TalkBack "Popup menu"; web `role=menu` with `aria-owns` (only the first item while opened by Enter); widget `SemanticsRole.menu` on iOS too, which the iOS engine does not map | ✗ none |
-| Menu item role | ✗ Android `android.view.View`; web `role=button`; widget: no role, no button flag, and two nodes per item | ✓ Android `android.view.MenuItem`; web `role=menuitem` (name in `aria-label`); widget `menuItem` + button | ✗ Android `View` with a dismiss action ("Actions available"); web `role=button`; widget no role, no button flag |
-| Screen reader focus moves into the menu when it opens | ✓ TalkBack: "m11 Name / Double-tap to activate" after the click | ✓ TalkBack: "Popup menu / m03 Name" | ✗ TalkBack said nothing; its focus stayed on the button. Keyboard focus was on "m12 Name" |
+| Menu role | ✗ none (Android: no container node; web: none; iOS: none) | ✓ Android `android.widget.Spinner` with `canOpenPopup`, TalkBack "Popup menu"; web `role=menu` with `aria-owns` (only the first item while opened by Enter); widget `SemanticsRole.menu` on iOS too, which the iOS engine does not map | ✗ none |
+| Menu item role | ✗ Android `android.view.View`; web `role=button`; widget: no role, no button flag, and two nodes per item; iOS: static text, VoiceOver "m11 Date" | ✓ Android `android.view.MenuItem`; web `role=menuitem` (name in `aria-label`); widget `menuItem` + button; iOS: VoiceOver "m03 Date Button", no menu item | ✗ Android `View` with a dismiss action ("Actions available"); web `role=button`; widget no role, no button flag; iOS: static text |
+| Screen reader focus moves into the menu when it opens | TalkBack ✓: "m11 Name / Double-tap to activate" after the click. VoiceOver ✗: stayed on the button | ✓ TalkBack: "Popup menu / m03 Name"; VoiceOver: "m03 Name Button" | ✗ TalkBack said nothing and VoiceOver stayed on the button. Keyboard focus was on "m12 Name" |
 | Back with the menu open | ✗ Android Back and the browser's Back popped the screen (FL-481); widget `popRoute` too | ✓ closes the menu and keeps the screen (Android key, TalkBack's Back, browser Back, widget `popRoute`); keyboard focus back on the button. With TalkBack, its focus went to the app bar's "Back" for m03 and to the button for m04 | ✗ pops the screen (FL-481) |
 
 ### The keyboard
 
 | Requirement | m11 | m03 | m12 |
 | --- | --- | --- | --- |
-| Enter opens, focus on the first item | ✓ Android, web, widget | Opens, but focus is on the menu's route scope, not an item (Android, web, widget) | ✓ Android, widget. Web: Enter does nothing (FL-002, `CupertinoButton`); Space opens and focuses "m12 Name" |
+| Enter opens, focus on the first item | ✓ Android, iOS, web, widget | Opens, but focus is on the menu's route scope, not an item (Android, web, widget) | ✓ Android, iOS, widget. Web: Enter does nothing (FL-002, `CupertinoButton`); Space opens and focuses "m12 Name" |
 | Space opens, focus on the first item | ✓ all | As Enter | ✓ all |
-| Down and Up move between items | ✓ Android, web, widget; no wrap | Widget and Android: Down goes to the first item, Up to the last, no wrap. **Web: the arrow keys do nothing in the menu** (focus stays on the route scope through Down, Up, Home and End; Tab and Shift+Tab do move) | ✓ Android and widget-Android wrap; widget-iOS does not wrap. Web not measured past Enter |
+| Down and Up move between items | ✓ Android, iOS, web, widget; no wrap | Widget and Android: Down goes to the first item, Up to the last, no wrap. **Web: the arrow keys do nothing in the menu** (focus stays on the route scope through Down, Up, Home and End; Tab and Shift+Tab do move) | ✓ Android and widget-Android wrap; widget-iOS does not wrap. Web not measured past Enter |
 | Home and End | ✗ nothing | ✗ nothing | End goes to the last item (widget) |
-| Escape closes and returns focus to the button | ✓ all | ✓ all | ✓ Android, widget |
-| Enter or Space on an item chooses it, closes the menu, returns focus to the button | ✓ all (chosen line updated) | ✓ all | ✓ Android, widget |
+| Escape closes and returns focus to the button | ✓ all | ✓ all | ✓ Android, iOS, widget |
+| Enter or Space on an item chooses it, closes the menu, returns focus to the button | ✓ all (chosen line updated) | ✓ all | ✓ Android, iOS, widget |
 | Tab leaves the menu | ✗ Tab moves between items and stays in the menu (all) | ✗ stays in the menu (all) | ✗ stays in the menu |
+
+### iOS, on the simulator (`ios.txt`)
+
+- VoiceOver on each button, closed: "m01 Sort Button", "m03 Sort
+  Button", "m05 Sort Button", "m11 Sort Button", "m12 Sort Button":
+  nothing says that it opens a menu, and nothing says collapsed or
+  expanded, for any widget (FL-260). m04 (`PopupMenuButton(child:)`):
+  "m04 Sort Show menu", with no button trait.
+- A double tap: on `PopupMenuButton` (m03, m04) VoiceOver moved into the
+  menu, "m03 Name Button". On `MenuAnchor` (m01, m10, m11) and
+  `CupertinoMenuAnchor` (m05, m12) VoiceOver stayed on the button and
+  said nothing more, though keyboard focus was on "m11 Name" or "m12
+  Name": a VoiceOver user has to find the menu.
+- The items: `PopupMenuItem` "m03 Date Button"; `MenuItemButton` and
+  `CupertinoMenuItem` "m11 Date", "m12 Date", static text with no
+  button trait (XCUI type 48). Nothing says menu or menu item for any
+  widget. After the last item VoiceOver's next move stays on it
+  (`MenuAnchor`) or goes to "Dismiss menu" (`PopupMenuButton`).
+- m07 `CupertinoContextMenu`: VoiceOver's double tap did nothing.
+- Keyboard (Enter sent as "\n", Escape as Command+period): as in the
+  widget test. m11 and m12: Enter and Space open with focus on the first
+  item, Down and Up move without wrapping, Escape and a choice close the
+  menu and put focus back on the button, Tab stays in the menu. m01:
+  focus stays on the button, Down goes to "After m01", Escape from there
+  leaves the menu open. m03 and m04: Escape and a choice put focus back
+  on the button (the page's lines are out of the tree while the menu is
+  open, so the steps in between were not read). m05: Enter focuses the
+  "Menu Scope", Down the first item.
 
 ### Without `autofocus` (m01, m02, m06, m10)
 
