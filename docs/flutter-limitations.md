@@ -249,6 +249,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
 | [FL-702](#fl-702) | On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog | Web | Observed |
 | [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
+| [FL-720](#fl-720) | On the web an alert dialog cannot have both a name and a description: the message is its description only while the alert does not name itself | Web | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -6939,6 +6940,21 @@ yet), **Fixed in x.y** (verified on that version).
   dialog's node has the `alertDialog` role and is named "Alert" on every
   platform, never by its title ([FL-700](#fl-700)). Alert dialogs are
   C09's.
+- Added in C09 (2026-12-09): C09 `bad-cupertino` is a
+  `CupertinoAlertDialog` shown with `showCupertinoDialog`'s defaults, and
+  its tests assert the trap at every layer, written to fail when a key
+  reaches an action or closes it: in the widget test as Android and as
+  iOS (keyboard focus on the route's scope after Enter, Tab, Shift+Tab,
+  Enter, Space and Escape doing nothing, a second later), in Chromium
+  (DOM focus on no element of the alert, Tab finding none), on the
+  Android emulator and on the iOS simulator. The positive control in each
+  is a tap on Cancel. The C09 probe (`docs/evidence/probes/c09/`, fixtures
+  `a9` and, through `showAdaptiveDialog` on a Mac and on iOS, `a11`)
+  measured the same. The workaround above, `CupertinoActionSheet`, is not
+  an alert on the web: its node has the dialog role, named "Alert" by the
+  sheet itself (`a10`), and `showCupertinoModalPopup` lets Tab leave it
+  for the browser ([FL-703](#fl-703)); so C09 has no good Cupertino
+  example (C09's spec, section 7).
 - Effect: a keyboard or switch user who opens a Cupertino alert can
   neither answer it nor, unless the dialog can be dismissed some other
   way, get out of it.
@@ -7331,6 +7347,19 @@ yet), **Fixed in x.y** (verified on that version).
   left, by its buttons, though not by Escape. Every C08 example's dialog
   can be dismissed, and its tests assert Escape closing it where keyboard
   focus is in it.
+- Added in C09 (2026-12-09): whether `barrierDismissible: false` is right
+  for an alert that asks before something is lost. In the C09 probe
+  (`docs/evidence/probes/c09/`, fixture `a12`, an `AlertDialog` with focus
+  on Cancel) Escape did nothing, in the widget test as Android and as iOS
+  and in Chromium, and Cancel, which focus was on, closed it. C09 leaves
+  its alerts dismissible: Escape is the keyboard's way out of an alert
+  dialog as of any modal dialog (APG: Alert and Message Dialogs, whose
+  keyboard interaction is the modal dialog's), the alert's route treats
+  Escape, Back and VoiceOver's escape gesture as Cancel, and Cancel loses
+  nothing, so a stray tap on the barrier costs nothing either. Its tests
+  assert that Escape, the Back key, the global Back action and the pop
+  the engines send close the alert with "Cancelled" counted and nothing
+  deleted.
 - Effect: a sheet or dialog made not dismissible, so that a stray tap
   does not close it, is closed by Back and by a screen reader's gesture
   but not by Escape. If it has no button that closes it, a keyboard user
@@ -7643,6 +7672,18 @@ yet), **Fixed in x.y** (verified on that version).
   10 (98 to 135 ms). C08's web status is a limitation for it, as I08's
   is; its web tests move the mouse off the app bar before they open a
   dialog, so that this does not decide them.
+- C09 (2026-12-09): measured with an alert, in a probe only
+  (`docs/evidence/probes/c09/web_hover.txt`,
+  `probe_web_hover.spec.js.txt`; C08's probe, on C09 `good-material`;
+  release build, unthrottled, Flutter seeing Linux, 10 runs each). With
+  the mouse resting on Back for a second, then Tab to Delete photos,
+  Enter, and Escape as soon as the alert was on the page (75 to 97 ms
+  after Enter), the first Escape left the alert open in 20 of 20 runs. A
+  second Escape closed it in 10 of 10, and Enter, on Cancel where focus
+  started, closed it as Cancel in 10 of 10. The control, the mouse at the
+  bottom of the page, closed it on the first Escape in 10 of 10 (104 to
+  118 ms). C09's web status is a limitation for it, as C08's is; its web
+  tests move the mouse off the app bar before they open an alert.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
 - Upstream issue: not searched yet (D25).
@@ -8899,6 +8940,20 @@ yet), **Fixed in x.y** (verified on that version).
   - On Android and iOS the route's name is what the screen reader gets
     (Android's pane title; see C08's spec, section 7, for what TalkBack
     and VoiceOver said).
+- Added in C09 (2026-12-09): the same with `AlertDialog` in an alert that
+  asks before deleting, at every layer. C09 `bad-unnamed`, `AlertDialog`
+  with its defaults, is asserted at each, written to fail when Flutter
+  names it by its title: in the widget test its node has the alert dialog
+  role and no name, and the route is named "Alert" as Android and by
+  nothing as iOS; in Chromium, `alertdialog ""` with the title as its
+  description as a Mac and nothing as Linux; on the Android emulator the
+  pane title is "Alert". `CupertinoActionSheet`, which I03 uses for a
+  confirmation, is named "Alert" too, by its own `Semantics`, with the
+  dialog role, not the alert dialog role (C09 probe,
+  `docs/evidence/probes/c09/`, `a10`). C09 `good-material` uses the
+  workaround below with `AlertDialog`, `semanticLabel` set to the title as
+  well (fixture `a3`); then the description is lost
+  ([FL-720](#fl-720)).
 - Effect: a screen reader on the web says "dialog" when one opens and not
   which; the user has to read on to find out.
 - Workaround, in the SDK: `Semantics(namesRoute: true, label: title)`
@@ -8999,12 +9054,74 @@ yet), **Fixed in x.y** (verified on that version).
   `showGeneralDialog`, Tab goes to the browser's own controls and back
   into the dialog. On Android and iOS it went round the dialog's controls
   (the widget test as each, and the iOS simulator, `ios.txt`).
+- Added in C09 (2026-12-09): `showCupertinoModalPopup` passes no
+  `traversalEdgeBehavior` either. In the C09 probe
+  (`docs/evidence/probes/c09/`, `web.txt`, fixture `a10`, a
+  `CupertinoActionSheet` with Delete and Cancel) Tab went Delete, Cancel,
+  the page's body, `flutter-view`, and round again, in Chromium as a Mac
+  and as Linux; after Enter on the button that opened it, DOM focus was on
+  `flutter-view`, on no element of the sheet. Framework source read:
+  `showCupertinoModalPopup` builds a `CupertinoModalPopupRoute` and passes
+  none. Workaround, in the SDK: none for the function; I03's
+  `good-cupertino` keeps the sheet for a confirmation on Android and iOS.
 - Effect: on the web a keyboard user leaves a modal dialog for the
   browser, which a modal dialog should not let happen (APG: Dialog
   (Modal)).
 - Workaround, in the SDK: show it with `Navigator.push` and a
   `RawDialogRoute` that sets `traversalEdgeBehavior`, or with
   `showDialog`, which does.
+- Upstream issue: not searched yet (D25).
+
+## FL-720
+
+**On the web an alert dialog cannot have both a name and a description: the message is its description only while the alert does not name itself.**
+
+- Status: Confirmed, Flutter 3.47.5: the C09 web tests of `good-material`
+  and `bad-focus-on-delete` (Chromium's tree has
+  `alertdialog "Delete 3 photos?"` with an empty description, written to
+  fail when the message becomes the description) and of `bad-unnamed`
+  (with `navigator.platform` as a Mac, `alertdialog ""` with the title as
+  its description). The C09 widget test "FL-720: the naming node keeps a
+  hint, and a message can name the route too" shows the two ways tried are
+  in the semantics tree. Observed in the C09 probe
+  (`docs/evidence/probes/c09/`, `web.txt`, fixtures `a1` to `a7`, `a13`,
+  `a14`), in Chromium with `navigator.platform` as a Mac and as Linux.
+  Engine source read: `lib/_engine/engine/semantics/route.dart` in the web
+  SDK, where the dialog or alert dialog element sets `aria-label` from its
+  own node when that node names a route, and otherwise looks for a node
+  inside it that names the route without scoping one, and points
+  `aria-describedby` at it; the second is not done when the first is.
+  Hints are not used by the route roles. Found in C09.
+- WCAG: none as written. 4.1.2 Name, Role, Value asks for a name and a
+  role, which the alert has; a description is what the ARIA pattern asks
+  for (APG: Alert and Message Dialogs, "aria-describedby"; MDN: an alert
+  dialog "must have an accessible description").
+- What happens:
+  - Named by its title, the alert has no description: with
+    `Semantics(namesRoute: true, label: title)` round `AlertDialog`
+    (`a2` to `a4`, `a12`, `a14`), and with only `semanticLabel` (`a13`,
+    which has no name either, FL-700), Chromium had no description.
+  - Given to the message, `namesRoute` (`a5`) and a `hint` on the node
+    that names the alert (`a7`) gave no description either: the first is
+    a second name for the route, which the alert's own name wins over;
+    the hint is not used.
+  - With nothing naming the alert, the first node inside it that names
+    the route becomes the description: the title, as a Mac, in
+    `AlertDialog`'s defaults (`a1`); the message, when it is the one that
+    names the route (`a6`). The alert then has no name.
+  - On Android and iOS there is no description to give: the route's name
+    is what TalkBack reads as the alert opens (the pane title), and each
+    platform reads the message as text in the alert (C09's spec, section
+    7).
+- Effect: a screen reader on the web says which alert opened ("Delete 3
+  photos?", alert dialog) and the control focus went to, but not the
+  message, which says what will happen; the user has to read on to find
+  it. Either the name or the message is lost on opening, never neither.
+- Workaround: none in the SDK. Naming the alert by its title and its
+  message together (`label: '$title $message'`) would put the message in
+  the name, which is not what a name is for, and VoiceOver reads the
+  title twice (FL-700). C09 keeps the name: the title is what APG asks
+  the name to be, and the message is read in the alert, before Cancel.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
