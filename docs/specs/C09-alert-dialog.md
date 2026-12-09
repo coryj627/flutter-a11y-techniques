@@ -52,8 +52,10 @@ On the web C09 is a limitation for two reasons:
   alert the alert's description only when the alert does not name itself
   (section 7), so `good-material`, named by its title, has no description,
   and its message, which an alert dialog's description should be (R3), is
-  read only when the user moves to it. No workaround in the SDK; the
-  example keeps the name (section 7).
+  read only when the user moves to it. No workaround in the SDK. The
+  owner decided (2026-12-09): the title stays the alert's name, and the
+  message is not announced as its description but can be reached in the
+  alert, a text of its own between the title and Cancel (section 7).
 - [FL-484](../flutter-limitations.md#fl-484), as for C08: R7 needs Escape
   to answer the alert, and while a tooltip still counts as open Flutter
   takes Escape for the tooltip. Measured for C09 in a probe
@@ -293,8 +295,10 @@ VoiceOver.
 
 ## 8. What is handed on
 
-- **The owner**: FL-720 has no workaround in the SDK. C09's web status is
-  a limitation for it and for FL-484.
+- **The owner** decided FL-720 on 2026-12-09: no workaround in the SDK,
+  C09's web status a limitation for it and for FL-484, the title kept as
+  the name, and the message reached in the alert, not announced as its
+  description.
 - **C10 Bottom sheet**: `CupertinoActionSheet` and
   `showCupertinoModalPopup` (`a10`): the dialog role named "Alert", and on
   the web Tab leaving it (FL-703).
