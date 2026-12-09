@@ -9121,7 +9121,12 @@ yet), **Fixed in x.y** (verified on that version).
   message together (`label: '$title $message'`) would put the message in
   the name, which is not what a name is for, and VoiceOver reads the
   title twice (FL-700). C09 keeps the name: the title is what APG asks
-  the name to be, and the message is read in the alert, before Cancel.
+  the name to be, and the message stays in the alert, a text of its own
+  between the title and Cancel, which a screen reader reaches by moving
+  through the alert. The owner decided this on 2026-12-09: C09's web
+  status is a limitation under this entry and FL-484, the title is the
+  name, and the message is not announced as the description but can be
+  reached in the alert.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
