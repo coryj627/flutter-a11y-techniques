@@ -94,3 +94,19 @@ export async function untilQuiet({ read, sleep, now = Date.now, quietMs, limitMs
   }
   return { phrase, quiet: now() - since >= quietMs };
 }
+
+/**
+ * A transcript record with the attempt it came from: `<ID>VO <browser>
+ * <key> [attempt <n>] | <spoken>`, n counted from 1 (Playwright's
+ * `testInfo.retry` + 1). tool/voiceover_web.py keeps every attempt of a
+ * record that carries this tag, and judges the run by all of them, so that
+ * a complete capture judged wrong is not hidden by a passing retry; a
+ * record without the tag is read as before, the last one per key kept.
+ * The tag goes before the first " | ", the record's only separator the
+ * tool relies on.
+ */
+export function withAttempt(line, retry) {
+  const at = line.indexOf(' | ');
+  if (at < 0 || !Number.isInteger(retry) || retry < 0) throw new Error(`not a record, or no retry number: ${line}`);
+  return `${line.slice(0, at)} [attempt ${retry + 1}]${line.slice(at)}`;
+}
