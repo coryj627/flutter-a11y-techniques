@@ -180,7 +180,8 @@ for (const slug of ALL) {
       expect(t.text.filter((s) => /^(Deleted|Cancelled): /.test(s))).toEqual([]);
       await control(page, slug, 'cancel').click();
       await expect(control(page, slug, 'cancel')).toHaveCount(0);
-      expect((await tree(page)).buttons).toContain('Delete photos');
+      // The screen behind comes back as the route's exit ends: wait for it.
+      await expect.poll(async () => (await tree(page)).buttons, { message: `${slug}: the screen behind after Cancel` }).toContain('Delete photos');
     });
   }
 }
