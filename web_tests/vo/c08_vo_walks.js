@@ -40,6 +40,30 @@ export const withoutHeading = (phrase) => phrase.replace(HEADING, ' ').replace(/
 //
 // A bare "dialog" with nothing before it is taken as unnamed too.
 const DIALOG = /\b(?:web )?dialog\b/i;
+
+/**
+ * Whether `phrase` is one of VoiceOver's own hints, which it reads after a
+ * pause on an element: where the cursor is ("You are currently on a heading
+ * level 2, inside of a dialog."), and how to act on it ("To exit this
+ * group, press Control-Option-Shift-Up Arrow."). A hint is not the
+ * element's speech: it is left out of the name judgement, where "inside of
+ * a dialog" would read as a dialog named "You are currently on a heading
+ * level 2, inside of a" (second recording), and it does not count as
+ * coming from inside the dialog. In the second recording the hint said
+ * "inside of a dialog" in good-material and bad-focus-left-behind and
+ * "inside of web content" in bad-unnamed, whose dialog has no name: from
+ * one recording only, so nothing is judged on it.
+ */
+export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+
+/**
+ * The examples whose contents VoiceOver offers as a group, not a dialog,
+ * which its walk interacts with (VO-Shift-Down) before moving: bad-overlay,
+ * which has no dialog role. In the second recording VO-Right passed over
+ * the group whole ("Share Ridge loop and 3 more items group"), and the
+ * hint said to interact with it to reach its items.
+ */
+export const GROUP = ['bad-overlay'];
 const SUMMARY = /\band \d+ more items?$/i;
 
 /**
@@ -50,6 +74,7 @@ const SUMMARY = /\band \d+ more items?$/i;
  * for a bare "dialog".
  */
 export function dialogForm(phrase) {
+  if (isHint(phrase)) return null;
   const rest = withoutHeading(phrase);
   const m = rest.match(DIALOG);
   if (!m) return null;
@@ -98,7 +123,7 @@ export const PARTS = {
  * names it by its title, or is made of its texts alone (partsOnly).
  */
 export const fromDialog = (phrase) =>
-  Object.values(PARTS).some((is) => is(phrase)) || namesDialogByTitle(phrase) || partsOnly(phrase);
+  !isHint(phrase) && (Object.values(PARTS).some((is) => is(phrase)) || namesDialogByTitle(phrase) || partsOnly(phrase));
 
 /**
  * The texts of the example screen behind the dialog, which VoiceOver must
