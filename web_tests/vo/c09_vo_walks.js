@@ -85,6 +85,21 @@ const HINT_SENTENCES = [
  */
 export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu)[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
 
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N/.test(p) && !isNotification(p),
+  ) ?? null;
+}
+const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
+
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but kept whole and
 // judged, and the hint sentence alone is taken out (Codex, review round 4).
@@ -252,6 +267,7 @@ const wrong = (reason) => ({ verdict: 'wrong', reason });
  *   puts focus on no button.
  */
 export function judgeOpening(slug, opened) {
+  { const mixed = mixedNotification(opened); if (mixed) return mixedVerdict(mixed); }
   const said = heardOf(opened);
   if (said.length === 0) return wrong('nothing was said as the alert opened');
   const behind = said.find(readsBehind);
@@ -299,6 +315,7 @@ export function judgeOpening(slug, opened) {
  * each with its role.
  */
 export function judgeWalk(opened, moves) {
+  { const mixed = mixedNotification(opened, moves); if (mixed) return mixedVerdict(mixed); }
   const said = heardOf(moves);
   if (said.length === 0) return wrong('the moves through the alert said nothing');
   const all = heardOf([...opened, ...moves]);
