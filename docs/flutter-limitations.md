@@ -7392,9 +7392,9 @@ yet), **Fixed in x.y** (verified on that version).
   in the widget test (on the web Enter did not open it, FL-002); no node
   of the panel had the dismiss action on Android.
   The workaround above (a `PopScope` and `Semantics(onDismiss:)`) is
-  verified in `good-material` and `good-widgets` at the C11 layers completed (the widget tests; the tree and keyboard tests
-  on Android, iOS, and the web; TalkBack; VoiceOver on iOS), with the web
-  VoiceOver walk pending: written, not yet recorded, and
+  verified in `good-material` and `good-widgets` at every C11 layer (the
+  widget tests; the tree and keyboard tests on Android, iOS, and the web;
+  TalkBack; VoiceOver on iOS; VoiceOver on the web in Chromium), and
   its absence by C11 `bad-back-leaves`. C14's probe found the same for
   menus.
 - Upstream issue: not searched yet (D25).
@@ -8898,9 +8898,9 @@ yet), **Fixed in x.y** (verified on that version).
   next after its invoker in the keyboard order (MDN: Using the Popover
   API).
 - Workaround, in the SDK, verified in `good-material` and `good-widgets`
-  at the C11 layers completed (the widget tests; the tree and keyboard tests
-  on Android, iOS, and the web; TalkBack; VoiceOver on iOS), with the web
-  VoiceOver walk pending: written, not yet recorded: move keyboard focus into the popover when it opens,
+  at every C11 layer (the widget tests; the tree and keyboard tests on
+  Android, iOS, and the web; TalkBack; VoiceOver on iOS; VoiceOver on the
+  web in Chromium): move keyboard focus into the popover when it opens,
   with `autofocus` on a control in a focus scope of its own (a
   `FocusScope`, as `RawMenuAnchor`'s documentation shows; `MenuAnchor`'s
   panel is one), and on iOS send VoiceOver there with a
