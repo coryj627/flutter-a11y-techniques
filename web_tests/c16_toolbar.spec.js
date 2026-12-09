@@ -264,6 +264,45 @@ test.describe('the forms the first web recording measured', () => {
     expect(judgeMove('good-material', 0, ['Share button', 'Share']).verdict).toBe('right');
     expect(judgeMove('bad-unnamed', 1, ['button', H2], [['Share button', 'Share']]).verdict).toBe('right');
   });
+  test('a start whose announcement the capture dropped as a repeat is incomplete', () => {
+    // VoiceOver was already on the control: the phrase said before focus
+    // is its announcement, and the capture has only what came after.
+    for (const [slug, start, before] of [
+      ['bad-unnamed', [H2, 'Copy'], 'Copy button'],
+      ['good-material', ['Copy'], 'Copy button'],
+      ['good-material', [H1], 'Copy button'],
+      ['good-widgets', ['Copy'], ENTERING_GROUP],
+      ['bad-no-keyboard', [H1], 'Save button'],
+    ]) {
+      const judged = judgeStart(slug, start, before);
+      expect(status(judged), JSON.stringify([slug, start, before])).toBe('incomplete');
+      expect(judged.reason).toMatch(/already on (?:Copy|Save); the capture drops the repeated announcement/);
+    }
+    const record = startRecord('chromium', 'bad-unnamed', [H2, 'Copy'], judgeStart('bad-unnamed', [H2, 'Copy'], 'Copy button'), 'Copy button');
+    expect(record).toMatch(/^C16VO chromium bad-unnamed-start \[verdict incomplete\] \| .* \/ Copy; before: Copy button \(incomplete: /);
+  });
+  test('in every other case the start is judged as said', () => {
+    for (const [slug, start, before] of [
+      ['bad-unnamed', [H2, 'Copy'], null], // recording 1 kept no before-phrase
+      ['bad-unnamed', [H2, 'Copy'], undefined],
+      ['bad-unnamed', [H2, 'Copy'], ''],
+      ['bad-unnamed', [H2, 'Copy'], 'Copy, button'],
+      ['bad-unnamed', [H2, 'Copy'], 'Share button'],
+      ['bad-unnamed', [H2, 'Copy'], 'Copy'],
+      ['bad-unnamed', [H2, 'Copy'], 'Copy button Note actions group'],
+      ['good-widgets', ['Copy'], 'Copy button'],
+      ['bad-unnamed', [H2, 'Back button'], 'Copy button'],
+      ['bad-unnamed', [H2, 'Share'], 'Copy button'],
+      ['bad-unnamed', ['Copy', 'Note actions toolbar'], 'Copy button'],
+      ['bad-no-keyboard', [H1], 'Copy button'],
+    ]) {
+      expect(status(judgeStart(slug, start, before)), JSON.stringify([slug, start, before])).toBe('wrong');
+    }
+    // A start that has the announcement is judged on it, whatever came before.
+    expect(status(judgeStart('bad-unnamed', ['Copy button', 'Copy', H2], 'Copy button'))).toBe('right');
+    expect(status(judgeStart('bad-unnamed', ['Copy button', 'Back button'], 'Copy button'))).toBe('wrong');
+    expect(startRecord('chromium', 'good-material', ['Copy button'], judgeStart('good-material', ['Copy button']))).not.toMatch(/before:/);
+  });
   test('the old comma forms and near misses are wrong', () => {
     const wrongStarts = [
       ['good-material', ['Copy, button']],

@@ -576,6 +576,32 @@ class C16FirstRecordingReplayed(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: FAIL"))
         self.assertNotEqual(status, 0)
 
+    def test_recording_1s_third_bad_unnamed_start_stays_wrong(self):
+        # It kept no before-phrase, so nothing shows the capture dropped
+        # Copy's announcement.
+        lines = self.replay()
+        third = next(l for l in lines if "bad-unnamed-start" in l and "[attempt 3]" in l)
+        self.assertIn("[verdict wrong]", third)
+        self.assertNotIn("before:", third)
+
+    def test_a_dropped_announcement_is_retried(self):
+        # The same start, with the phrase said before focus kept: Copy's
+        # announcement. The start is incomplete, and a passing retry rescues it.
+        lines = c16_records(
+            f"const said = {json.dumps([H2, 'Copy'])};\n"
+            "console.log(withAttempt(w.startRecord('chromium', 'bad-unnamed', said, "
+            "w.judgeStart('bad-unnamed', said, 'Copy button'), 'Copy button'), 0));\n"
+            "const ok = ['Copy button', 'Copy'];\n"
+            "console.log(withAttempt(w.startRecord('chromium', 'bad-unnamed', ok, "
+            "w.judgeStart('bad-unnamed', ok, 'heading level 2 Example'), 'heading level 2 Example'), 1));\n")
+        self.assertIn("bad-unnamed-start [verdict incomplete] [attempt 1]", lines[0])
+        self.assertIn("/ Copy; before: Copy button (incomplete: VoiceOver was already on Copy", lines[0])
+        self.assertIn("bad-unnamed-start [verdict right] [attempt 2]", lines[1])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        self.assertEqual(status, 0)
+        self.assertIn("before: Copy button", retried(text))
+
     def test_the_first_attempts_pass(self):
         lines = self.replay(attempts=(0,))
         self.assertTrue(all("[verdict right]" in l for l in lines), "\n".join(lines))
