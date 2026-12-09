@@ -10,7 +10,8 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  BEHIND, NAMED, PARTS, fromDialog, judgeOpening, judgeWalk, namesDialog, withoutHeading,
+  BEHIND, NAMED, PARTS, announcesDialog, fromDialog, judgeOpening, judgeWalk, namesDialog, partsOnly,
+  withoutHeading,
 } from './vo/c08_vo_walks.js';
 
 const { open, expectCount } = technique('C08', { countLabel: 'Closed' });
@@ -247,9 +248,36 @@ for (const slug of ['bad-focus-left-behind', 'bad-overlay']) {
 // good-material is the positive control.
 test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
   const H = `heading level 2 ${TITLE}`;
+  // What VoiceOver said as the dialogs opened in the first recording
+  // (Chromium, 2026-12-09): a named dialog, a dialog with no name, and
+  // bad-overlay's group of its texts with VoiceOver's hint after it.
+  const REAL = {
+    named: `${TITLE} dialog with 4 items heading level 2 ${TITLE}`,
+    unnamed: `${TITLE} and 3 more items dialog heading level 2 ${TITLE}`,
+    overlay: [
+      `${TITLE} Cancel Copy link`,
+      'You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.',
+    ],
+  };
 
   test('the named examples are the ones the tree names', () => {
     expect(NAMED).toEqual(ALL.filter((slug) => DIALOG[slug]?.name === TITLE));
+  });
+
+  test('a name is told apart from the summary of an unnamed dialog', () => {
+    expect(namesDialog(REAL.named)).toBe(true);
+    expect(namesDialog(REAL.unnamed)).toBe(false);
+    expect(announcesDialog(REAL.unnamed)).toBe(true);
+    expect(announcesDialog(REAL.overlay[0])).toBe(false);
+    expect(namesDialog(`${TITLE} and 1 more item dialog`)).toBe(false);
+  });
+
+  test('a phrase made of the dialog\'s own texts comes from inside it', () => {
+    expect(partsOnly(REAL.overlay[0])).toBe(true);
+    expect(fromDialog(REAL.overlay[0])).toBe(true);
+    expect(partsOnly(`${TITLE}, Cancel, Copy link, Edit trip`)).toBe(false);
+    expect(partsOnly(REAL.overlay[1])).toBe(false);
+    expect(partsOnly('')).toBe(false);
   });
 
   test('the heading reading is taken out of a phrase, in either order', () => {
@@ -285,6 +313,21 @@ test.describe('the VoiceOver judge of what is said as the dialog opens', () => {
     ['bad-overlay', ['Share trip Button', H], 'wrong'],
     ['good-material', [`${TITLE} web dialog`, 'Share trip Button'], 'wrong'],
     ['bad-focus-left-behind', ['Share trip Button', `${TITLE} web dialog`], 'wrong'],
+    // The phrases of the first recording (Chromium, 2026-12-09), each
+    // example's own, and each in the place of the others.
+    ['good-material', [REAL.named], 'right'],
+    ['bad-focus-left-behind', [REAL.named], 'right'],
+    ['bad-unnamed', [REAL.unnamed], 'right'],
+    ['bad-overlay', REAL.overlay, 'right'],
+    ['good-material', [REAL.unnamed], 'wrong'], // the summary is no name
+    ['bad-unnamed', [REAL.named], 'wrong'], // Flutter names it
+    ['bad-overlay', [REAL.unnamed], 'wrong'], // a dialog where there is none
+    ['bad-overlay', [REAL.named], 'wrong'],
+    ['good-material', REAL.overlay, 'wrong'],
+    ['bad-unnamed', REAL.overlay, 'wrong'], // no dialog announced
+    ['bad-unnamed', [H], 'wrong'],
+    ['bad-overlay', [REAL.overlay[1]], 'wrong'], // the hint alone
+    ['bad-overlay', ['Share Ridge loop Cancel Copy link Edit trip'], 'wrong'],
   ];
   for (const [slug, phrases, verdict] of cases) {
     test(`${slug}: ${JSON.stringify(phrases)} is ${verdict}`, () => {

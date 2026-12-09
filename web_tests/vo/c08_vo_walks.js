@@ -28,16 +28,45 @@ const HEADING = new RegExp(
 /** `phrase` without the title's reading as a heading. */
 export const withoutHeading = (phrase) => phrase.replace(HEADING, ' ').replace(/\s+/g, ' ').trim();
 
+// VoiceOver in Chromium announces a dialog in one of two forms, observed in
+// the C08 recording (docs/specs/C08-modal-dialog.md, section 6, L4 web):
+//
+// - named: "<name> dialog with <n> items", as good-material's
+//   "Share Ridge loop dialog with 4 items heading level 2 Share Ridge loop";
+// - unnamed: a summary of its contents, "<first item> and <n> more items
+//   dialog", as bad-unnamed's "Share Ridge loop and 3 more items dialog
+//   heading level 2 Share Ridge loop", where "Share Ridge loop" is the first
+//   item, the title's text, and not a name.
+//
+// So a name is the title read right before "dialog"; the title before
+// "and <n> more items dialog" is the summary of a dialog with no name.
+const NAME = new RegExp(`${escape(TITLE)},? (web )?dialog\\b`, 'i');
+const DIALOG = /\bdialog\b/i;
+
 /**
  * Whether `phrase`, its heading reading taken out, names a dialog by the
- * title: the title and the word "dialog" in the same phrase.
+ * title: the title read right before "dialog", as in "Share Ridge loop
+ * dialog with 4 items". The unnamed summary, "Share Ridge loop and 3 more
+ * items dialog", does not.
  */
-export function namesDialog(phrase) {
-  const rest = withoutHeading(phrase);
-  return rest.includes(TITLE) && /\bdialog\b/i.test(rest);
-}
+export const namesDialog = (phrase) => NAME.test(withoutHeading(phrase));
+
+/** Whether `phrase`, its heading reading taken out, announces a dialog. */
+export const announcesDialog = (phrase) => DIALOG.test(withoutHeading(phrase));
 
 export const MESSAGE = 'Anyone with the link can see the route and the campsites.';
+
+/**
+ * Whether `phrase` is made of the dialog's own texts and nothing else (its
+ * title, its message, Cancel, Copy link), as VoiceOver reads a group of
+ * them: bad-overlay, which has no dialog, opened with "Share Ridge loop
+ * Cancel Copy link" in the recording.
+ */
+export function partsOnly(phrase) {
+  let rest = phrase;
+  for (const text of [MESSAGE.replace(/\.$/, ''), TITLE, 'Copy link', 'Cancel']) rest = rest.split(text).join(' ');
+  return rest !== phrase && rest.replace(/[\s,.]/g, '') === '';
+}
 
 /**
  * The dialog's parts, each as a test of one phrase: the title read as its
@@ -51,8 +80,12 @@ export const PARTS = {
   copy: (p) => /\bCopy link\b/.test(p) && /\bbutton\b/i.test(p),
 };
 
-/** Whether `phrase` reads a part of the dialog. */
-export const fromDialog = (phrase) => Object.values(PARTS).some((is) => is(phrase)) || namesDialog(phrase);
+/**
+ * Whether `phrase` comes from inside the dialog: it reads one of its parts,
+ * names it, or is made of its texts alone (partsOnly).
+ */
+export const fromDialog = (phrase) =>
+  Object.values(PARTS).some((is) => is(phrase)) || namesDialog(phrase) || partsOnly(phrase);
 
 /**
  * The screen behind the dialog, which VoiceOver must not read while it is
@@ -73,13 +106,16 @@ export const BEHIND = /\bShare trip\b|\bEdit trip\b/;
  * `{ verdict, reason }`, the verdict "right" or "wrong":
  *
  * - something must have been said, and at least one phrase must come from
- *   inside the dialog (a phrase naming it, or reading one of its parts), so
- *   that a stray phrase, such as a usage hint, cannot pass for it;
+ *   inside the dialog (fromDialog), so that a stray phrase, such as a usage
+ *   hint, cannot pass for it;
  * - no phrase may read the screen behind (BEHIND);
- * - in the named examples, one phrase must name the dialog by its title;
- * - in the others, no phrase may: `bad-unnamed`'s dialog has no name, and
- *   `bad-overlay` has no dialog. Written so that it fails if Flutter starts
- *   naming the dialog, with `good-material` as the positive control.
+ * - in the named examples, one phrase must name the dialog by its title
+ *   ("Share Ridge loop dialog with 4 items");
+ * - in `bad-unnamed`, a phrase must announce a dialog and none may name it:
+ *   the dialog is there with no name ("Share Ridge loop and 3 more items
+ *   dialog"). Written so that it fails if Flutter starts naming it, with
+ *   `good-material` as the positive control;
+ * - in `bad-overlay`, which has no dialog, no phrase may announce one.
  */
 export function judgeOpening(slug, opened) {
   if (opened.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the dialog opened' };
@@ -89,14 +125,23 @@ export function judgeOpening(slug, opened) {
     return { verdict: 'wrong', reason: `nothing said as it opened came from the dialog: ${opened.join(' / ')}` };
   }
   const naming = opened.filter(namesDialog);
+  const announcing = opened.filter(announcesDialog);
   if (NAMED.includes(slug)) {
     return naming.length > 0
       ? { verdict: 'right', reason: `the dialog was named: "${naming[0]}"` }
       : { verdict: 'wrong', reason: `no phrase named the dialog "${TITLE}": ${opened.join(' / ')}` };
   }
-  return naming.length === 0
-    ? { verdict: 'right', reason: 'no phrase named a dialog by the title' }
-    : { verdict: 'wrong', reason: `a phrase named the dialog, which has no name: "${naming[0]}"` };
+  if (naming.length > 0) {
+    return { verdict: 'wrong', reason: `a phrase named the dialog, which has no name: "${naming[0]}"` };
+  }
+  if (slug === 'bad-overlay') {
+    return announcing.length === 0
+      ? { verdict: 'right', reason: 'no phrase announced a dialog' }
+      : { verdict: 'wrong', reason: `a phrase announced a dialog, where there is none: "${announcing[0]}"` };
+  }
+  return announcing.length > 0
+    ? { verdict: 'right', reason: `a dialog with no name was announced: "${announcing[0]}"` }
+    : { verdict: 'wrong', reason: `no phrase announced the dialog: ${opened.join(' / ')}` };
 }
 
 /**
