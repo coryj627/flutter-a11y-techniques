@@ -6,11 +6,11 @@
 // C08's c08_vo_walks.js is.
 //
 // Each phrase is judged alone, never the phrases joined, so a name in one
-// phrase and a role in another cannot pass for a button. No recording has
-// been made for C11 (docs/specs/C11-popover.md, section 6): the forms below
-// are VoiceOver's in Chromium as C08's and I08's recordings heard them
+// phrase and a role in another cannot pass for a button. The forms below
+// are VoiceOver's in Chromium as C08's and I08's recordings heard them,
+// and as C11's own recording (docs/evidence/C11/voiceover-web.md) heard them
 // ("<name>, button", "heading level <n>, <name>", a state word after the
-// name), and the first recording is to confirm them.
+// name).
 
 const ALL = ['good-material', 'good-widgets', 'bad-no-state', 'bad-tab-skips', 'bad-back-leaves'];
 
