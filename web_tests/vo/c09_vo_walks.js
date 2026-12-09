@@ -1,0 +1,285 @@
+// How web_tests/vo/c09_alert_dialog_vo.spec.js judges what VoiceOver says
+// as each example's alert opens, and on the walk through it. Kept apart
+// from the spec, with no VoiceOver and no browser, so that
+// web_tests/c09_alert_dialog.spec.js can test it on made-up phrases in CI.
+//
+// Written from C08's judge (web_tests/vo/c08_vo_walks.js), with what its
+// six review rounds added: each phrase is judged alone, never the phrases
+// joined; the title's reading as a heading is taken out of a phrase before
+// the phrase is judged, since the title is also the alert's name;
+// VoiceOver's own hints are left out; nothing of the screen behind may be
+// read; and every record is one transcript row with its own key.
+//
+// What differs from C08: the alert puts keyboard focus on a button as it
+// opens (Cancel, or Delete in bad-focus-on-delete), so VoiceOver may read
+// that button in the same phrase as the alert's name; and the role is
+// judged too: an alert dialog, or a plain dialog in bad-dialog-role. How
+// VoiceOver says the alert dialog role in Chromium has not been recorded
+// yet (the first recording is the principal's): "alert dialog", "web alert
+// dialog" or "alert" are each taken as it, and "dialog" alone as the dialog
+// role.
+
+export const TITLE = 'Delete 3 photos?';
+export const MESSAGE = 'They will be removed from Ridge loop and cannot be restored.';
+
+export const ALL = ['good-material', 'bad-unnamed', 'bad-focus-on-delete', 'bad-dialog-role', 'bad-cupertino'];
+
+/** The examples whose alert is named by its title (FL-700). */
+export const NAMED = ['good-material', 'bad-focus-on-delete', 'bad-dialog-role'];
+
+/** The examples whose node has the alert dialog role; bad-dialog-role's has the dialog role. */
+export const ALERT = ['good-material', 'bad-unnamed', 'bad-focus-on-delete', 'bad-cupertino'];
+
+/** The button keyboard focus is put on as the alert opens; none in bad-cupertino (FL-440). */
+export const FIRST = {
+  'good-material': 'Cancel',
+  'bad-unnamed': 'Cancel',
+  'bad-focus-on-delete': 'Delete',
+  'bad-dialog-role': 'Cancel',
+  'bad-cupertino': null,
+};
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The title read as the level-2 heading it is, in either order.
+const HEADING = new RegExp(
+  `heading level 2,? ${escape(TITLE)}|${escape(TITLE)},? heading level 2`,
+  'gi',
+);
+
+/** `phrase` without the title's reading as a heading. */
+export const withoutHeading = (phrase) => phrase.replace(HEADING, ' ').replace(/\s+/g, ' ').trim();
+
+/**
+ * Whether `phrase` is one of VoiceOver's own hints, read after a pause:
+ * where the cursor is ("You are currently on a button, inside of a
+ * dialog."), and how to act on it ("To click this button, press
+ * Control-Option-Space."). Not the element's speech (C08, second
+ * recording).
+ */
+export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+
+// A button read with its role: "Cancel button", "Cancel, button". The
+// title, "Delete 3 photos?", holds "Delete", so the button is "Delete"
+// followed straight by "button".
+const button = (name) => new RegExp(`(?:^|[\\s,.?])${escape(name)},? button\\b`, 'i');
+
+/** Whether `phrase` reads the button `name` with its role. */
+export const readsButton = (phrase, name) => button(name).test(phrase);
+
+// The role as VoiceOver may say it, with the summary of an unnamed one
+// ("<first item> and <n> more items") before it, as C08 recorded for a
+// dialog.
+const ROLE = /\b(?:web )?(alert dialog|alertdialog|dialog|alert)\b/i;
+const SUMMARY = /\band \d+ more items?$/i;
+
+/**
+ * How `phrase`, its heading reading and any button reading at its start
+ * taken out, announces a dialog: null when it does not;
+ * `{ alert, named: true, name }` for "<name> <role> ...", the name being
+ * everything read before the role; `{ alert, named: false }` for the
+ * summary of one with no name, "<first item> and <n> more items <role>",
+ * and for the role alone. `alert` says whether the role was the alert
+ * dialog's.
+ *
+ * "Alert" with nothing after it counts as the role only when it is not the
+ * whole name of a Cupertino alert: "Alert alert dialog" is the name
+ * "Alert" and the role.
+ */
+export function dialogForm(phrase) {
+  if (isHint(phrase)) return null;
+  let rest = withoutHeading(phrase);
+  for (const name of ['Cancel', 'Delete']) rest = rest.replace(new RegExp(`^${name},? button[,.]?\\s*`, 'i'), '');
+  const m = rest.match(ROLE);
+  if (!m) return null;
+  // "Alert" said first as a name, then the role: "Alert alert dialog".
+  let index = m.index;
+  let role = m[1].toLowerCase();
+  if (role === 'alert' && index === 0) {
+    const again = rest.slice(m[0].length).match(ROLE);
+    if (!again) return { alert: true, named: false };
+    index = m[0].length + again.index;
+    role = again[1].toLowerCase();
+  }
+  const alert = role !== 'dialog';
+  const before = rest.slice(0, index).replace(/^[\s,.]+|[\s,.]+$/g, '');
+  if (before === '' || SUMMARY.test(before)) return { alert, named: false };
+  return { alert, named: true, name: before };
+}
+
+export const announcesDialog = (phrase) => dialogForm(phrase) !== null;
+export const namesDialog = (phrase) => dialogForm(phrase)?.named === true;
+
+/**
+ * Whether `phrase` is made of the alert's own texts and nothing else (its
+ * title, its message, Cancel, Delete), as VoiceOver reads a group of them.
+ */
+export function partsOnly(phrase) {
+  let rest = phrase;
+  for (const text of [MESSAGE.replace(/\.$/, ''), TITLE, 'button', 'Delete', 'Cancel']) rest = rest.split(text).join(' ');
+  return rest !== phrase && rest.replace(/[\s,.?]/g, '') === '';
+}
+
+/**
+ * The alert's parts, each as a test of one phrase: the title read as its
+ * heading, the message (its full stop aside), and the two buttons, each
+ * read with its role.
+ */
+export const PARTS = {
+  title: (p) => p.includes(TITLE) && /\bheading\b/i.test(p),
+  message: (p) => p.includes(MESSAGE.replace(/\.$/, '')),
+  cancel: (p) => readsButton(p, 'Cancel'),
+  delete: (p) => readsButton(p, 'Delete'),
+};
+
+/**
+ * The texts of the example screen behind the alert, which VoiceOver must
+ * not read while it is open: the app bar's Back button and the example's
+ * title (ExampleScreen in lib/app/screens.dart, the titles in
+ * lib/techniques/c09_alert_dialog/c09_alert_dialog.dart), the good or bad
+ * line, a bad example's defect, the "Example" heading, and the example's
+ * own texts (_Photos in lib/techniques/c09_alert_dialog/examples.dart):
+ * "Ridge loop photos", "3 photos selected.", Delete photos, and the two
+ * counts. The alert's message holds "Ridge loop", so the message is taken
+ * out of a phrase before the phrase is judged.
+ */
+export const SCREEN = [
+  /\bBack\b/,
+  /\bA Material alert named by its title, focus on Cancel\b/,
+  /\bA Material alert with its own name\b/,
+  /\bA Material alert with focus on Delete\b/,
+  /\bAn alert shown as a plain dialog\b/,
+  /\bA Cupertino alert\b/,
+  /\b(?:Good|Bad) example for Alert and confirmation dialog\b/i,
+  /\bDefect\b/,
+  /\bExample\b/,
+  /\bRidge loop photos\b/,
+  /\bphotos selected\b/,
+  /\bDelete photos\b/,
+  /\bCancelled: \d/,
+  /\bDeleted: \d/,
+];
+
+/** Whether `phrase` reads the screen behind the alert (SCREEN). */
+export function readsBehind(phrase) {
+  const rest = phrase.split(MESSAGE.replace(/\.$/, '')).join(' ');
+  return SCREEN.some((re) => re.test(rest));
+}
+
+/**
+ * Whether `phrase` comes from inside the alert: it reads one of its
+ * parts, announces it, or is made of its texts alone.
+ */
+export const fromDialog = (phrase) =>
+  !isHint(phrase) && (Object.values(PARTS).some((is) => is(phrase)) || announcesDialog(phrase) || partsOnly(phrase));
+
+const right = (reason) => ({ verdict: 'right', reason });
+const wrong = (reason) => ({ verdict: 'wrong', reason });
+
+/**
+ * Judges the announcement as `slug`'s alert opens: `opened`, the phrases
+ * VoiceOver was given after its activation of Delete photos and before any
+ * move. Returns `{ verdict, reason }`:
+ *
+ * - something must have been said, at least one phrase from inside the
+ *   alert, and nothing of the screen behind;
+ * - the role: in the alert examples every phrase that announces a dialog
+ *   announces an alert dialog; in bad-dialog-role one announces a dialog
+ *   and none an alert dialog. Written to fail if Flutter gives a Material
+ *   `Dialog` the alert role, with good-material as the positive control;
+ * - the name: in the named examples a phrase names it, and every phrase
+ *   that names it names it by the title; in bad-unnamed a phrase announces
+ *   it and none names it, by any name; in bad-cupertino none names it by
+ *   the title (it is "Alert", FL-700);
+ * - the focus: the button keyboard focus is put on is read, with its role,
+ *   in good-material, bad-unnamed and bad-dialog-role (Cancel) and in
+ *   bad-focus-on-delete (Delete), and the other one is not. bad-cupertino
+ *   puts focus on no button.
+ */
+export function judgeOpening(slug, opened) {
+  const said = opened.filter((p) => !isHint(p));
+  if (said.length === 0) return wrong('nothing was said as the alert opened');
+  const behind = said.find(readsBehind);
+  if (behind) return wrong(`the screen behind the alert was read as it opened: "${behind}"`);
+  if (!said.some(fromDialog)) return wrong(`nothing said as it opened came from the alert: ${said.join(' / ')}`);
+  const forms = said.map(dialogForm).filter(Boolean);
+  if (ALERT.includes(slug)) {
+    const plain = forms.find((f) => !f.alert);
+    if (plain) return wrong(`it was announced as a dialog, not an alert dialog: ${said.join(' / ')}`);
+  } else {
+    if (forms.length === 0) return wrong(`no phrase announced the dialog: ${said.join(' / ')}`);
+    if (forms.some((f) => f.alert)) return wrong(`it was announced as an alert dialog: ${said.join(' / ')}`);
+  }
+  const named = forms.filter((f) => f.named);
+  if (NAMED.includes(slug)) {
+    const other = named.find((f) => f.name !== TITLE);
+    if (other) return wrong(`it was named "${other.name}", not "${TITLE}"`);
+    if (named.length === 0) return wrong(`no phrase named it "${TITLE}": ${said.join(' / ')}`);
+  } else if (slug === 'bad-unnamed') {
+    if (forms.length === 0) return wrong(`no phrase announced the alert: ${said.join(' / ')}`);
+    if (named.length > 0) return wrong(`a phrase named the alert, which has no name: "${named[0].name}"`);
+  } else if (named.some((f) => f.name === TITLE)) {
+    return wrong(`the Cupertino alert was named by its title: ${said.join(' / ')}`);
+  }
+  const first = FIRST[slug];
+  if (first) {
+    const other = first === 'Cancel' ? 'Delete' : 'Cancel';
+    if (!said.some((p) => readsButton(p, first))) return wrong(`${first} was not read as it opened: ${said.join(' / ')}`);
+    if (said.some((p) => readsButton(p, other))) return wrong(`${other} was read as it opened: ${said.join(' / ')}`);
+  }
+  return right(`${forms.length ? 'announced' : 'read'}${first ? `, on ${first}` : ''}: ${said.join(' / ')}`);
+}
+
+/**
+ * Judges VoiceOver's walk through the open alert: `opened`, as above, and
+ * `moves`, the phrases heard after VoiceOver's own moves, back and then
+ * forward. The moves must say something; nothing of the screen behind may
+ * be read; and between them the opening and the moves must read every part
+ * of the alert: the title as a heading, the message, Cancel and Delete,
+ * each with its role.
+ */
+export function judgeWalk(opened, moves) {
+  const said = moves.filter((p) => !isHint(p));
+  if (said.length === 0) return wrong('the moves through the alert said nothing');
+  const all = [...opened, ...moves].filter((p) => !isHint(p));
+  const behind = all.find(readsBehind);
+  if (behind) return wrong(`the screen behind the alert was read: "${behind}"`);
+  const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
+  return missing.length === 0
+    ? right('the title as a heading, the message, Cancel and Delete were read')
+    : wrong(`never read: ${missing.join(', ')}; heard: ${all.join(' / ')}`);
+}
+
+/**
+ * The phrases an action caused, from `observations`, the successive reads
+ * of VoiceOver's last phrase after it, given `before`, the read just before
+ * it. Only speech left unchanged from before the action is dropped; once
+ * something else has been heard, a return to the before-action phrase is
+ * kept (C08, review round 4).
+ */
+export function newPhrases(before, observations) {
+  const out = [];
+  let last = before;
+  for (const now of observations) {
+    if (!now) continue;
+    if (now !== last) out.push(now);
+    last = now;
+  }
+  return out;
+}
+
+/**
+ * The log records of one example's run, one per transcript row, each with
+ * a key of its own (`<slug>-opened`, `<slug>-moves`, `<slug>-escape`), so
+ * that tool/voiceover_web.py, which keeps the last record per browser and
+ * key, keeps the speech; each with what was heard and its verdict.
+ */
+export function records(browser, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after }) {
+  const said = (phrases) => phrases.join(' / ') || '(nothing new)';
+  const state = `shown: ${stillShown}${after ? `; ${after.counts}; focus on ${after.focus}` : ''}`;
+  return [
+    `C09VO ${browser} ${slug}-opened | ${said(opened)} [shown: ${isShown}] (${opening.verdict}: ${opening.reason})`,
+    `C09VO ${browser} ${slug}-moves | ${said(moves)} (${walk.verdict}: ${walk.reason})`,
+    `C09VO ${browser} ${slug}-escape | ${said(escaped)} [${state}]`,
+  ];
+}

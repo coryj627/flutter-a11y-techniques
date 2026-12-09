@@ -1,0 +1,451 @@
+// C09 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c09/probe.dart.txt): what an alert or confirmation
+// dialog is to each platform: its role, its name, its message as its
+// description, which control has focus first, where Tab goes, Escape, and
+// what each screen reader says when it opens.
+//
+// Every fixture is a button "open aN" on the probe screen. Each dialog's
+// title is "aN Title", its text "aN body", and its buttons "aN Cancel" and
+// "aN Delete" (both close it). A button "Behind" comes first on the screen, so
+// that a read can tell whether the content behind the dialog is there. A
+// status bar under the Navigator, which no barrier hides, shows:
+//   "KF: ..."   the node with Flutter's keyboard focus, by its first text;
+//   "Log: ..."  what the fixtures did ("aN closed" when its future ends).
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+final ValueNotifier<List<String>> probeLog = ValueNotifier<List<String>>([]);
+
+void log(String text) {
+  final all = [...probeLog.value, text];
+  probeLog.value = all.length > 6 ? all.sublist(all.length - 6) : all;
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'C09 probe',
+      home: const ProbeScreen(),
+      builder: (context, child) => Column(
+        children: [
+          Expanded(child: child!),
+          const Material(child: StatusBar()),
+        ],
+      ),
+    );
+  }
+}
+
+String? firstText(Element element) {
+  String? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final w = e.widget;
+    if (w is Text && w.data != null) {
+      found = w.data;
+    } else if (w is Semantics && w.properties.label != null) {
+      found = w.properties.label;
+    } else {
+      e.visitChildren(visit);
+    }
+  }
+
+  visit(element);
+  return found;
+}
+
+String describeFocus(FocusNode? node) {
+  if (node == null) return 'none';
+  final kind = node is FocusScopeNode ? 'scope' : 'node';
+  final ctx = node.context;
+  final text = ctx is Element ? firstText(ctx) : null;
+  return '$kind:${text ?? node.debugLabel ?? '?'}';
+}
+
+class StatusBar extends StatefulWidget {
+  const StatusBar({super.key});
+
+  @override
+  State<StatusBar> createState() => _StatusBarState();
+}
+
+class _StatusBarState extends State<StatusBar> {
+  String _kf = 'none';
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+    probeLog.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    probeLog.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  void _focus() {
+    final next = describeFocus(FocusManager.instance.primaryFocus);
+    if (next != _kf) setState(() => _kf = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(identifier: 'kf', child: Text('KF: $_kf')),
+          Semantics(
+            identifier: 'log',
+            child: Text('Log: ${probeLog.value.join(' | ')}'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// Cancel and Delete; [focus] is the one given `autofocus`.
+List<Widget> _buttons(BuildContext context, String id, {String? focus}) => [
+  TextButton(
+    autofocus: focus == 'Cancel',
+    onPressed: () => Navigator.of(context).pop('cancel'),
+    child: Text('$id Cancel'),
+  ),
+  TextButton(
+    autofocus: focus == 'Delete',
+    onPressed: () => Navigator.of(context).pop('delete'),
+    child: Text('$id Delete'),
+  ),
+];
+
+Widget _heading(String id) =>
+    Semantics(headingLevel: 2, child: Text('$id Title'));
+
+/// The candidate good shape: the dialog named by its title for the web,
+/// `semanticLabel` for Android's pane title, the title a heading.
+Widget _named(
+  BuildContext c,
+  String id, {
+  String? focus,
+  String? hint,
+  Widget? content,
+}) => Semantics(
+  namesRoute: true,
+  label: '$id Title',
+  hint: hint,
+  child: AlertDialog(
+    semanticLabel: '$id Title',
+    title: _heading(id),
+    content: content ?? Text('$id body'),
+    actions: _buttons(c, id, focus: focus),
+  ),
+);
+
+Widget _plain(
+  BuildContext c,
+  String id, {
+  required SemanticsRole role,
+  bool named = true,
+  bool bodyNamesRoute = false,
+  String? focus,
+}) => Semantics(
+  namesRoute: named ? true : null,
+  label: named ? '$id Title' : null,
+  child: Dialog(
+    semanticsRole: role,
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            container: true,
+            headingLevel: 2,
+            child: Text(
+              '$id Title',
+              style: Theme.of(c).textTheme.headlineSmall,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Semantics(
+            container: true,
+            namesRoute: bodyNamesRoute ? true : null,
+            child: Text('$id body'),
+          ),
+          const SizedBox(height: 16),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            children: _buttons(c, id, focus: focus),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+class Fixture {
+  const Fixture(this.id, this.what, this.open);
+  final String id;
+  final String what;
+  final Future<Object?> Function(BuildContext context) open;
+}
+
+Widget adaptiveAction(
+  BuildContext context,
+  String text,
+  String result, {
+  bool destructive = false,
+}) {
+  switch (Theme.of(context).platform) {
+    case TargetPlatform.iOS:
+    case TargetPlatform.macOS:
+      return CupertinoDialogAction(
+        isDestructiveAction: destructive,
+        onPressed: () => Navigator.of(context).pop(result),
+        child: Text(text),
+      );
+    default:
+      return TextButton(
+        onPressed: () => Navigator.of(context).pop(result),
+        child: Text(text),
+      );
+  }
+}
+
+final fixtures = <Fixture>[
+  Fixture(
+    'a1',
+    'showDialog AlertDialog, defaults',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => AlertDialog(
+        title: const Text('a1 Title'),
+        content: const Text('a1 body'),
+        actions: _buttons(c, 'a1'),
+      ),
+    ),
+  ),
+  Fixture(
+    'a2',
+    'named round AlertDialog(semanticLabel), title heading, no autofocus',
+    (c) => showDialog<Object?>(context: c, builder: (c) => _named(c, 'a2')),
+  ),
+  Fixture(
+    'a3',
+    'a2 with autofocus on Cancel',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => _named(c, 'a3', focus: 'Cancel'),
+    ),
+  ),
+  Fixture(
+    'a4',
+    'a2 with autofocus on Delete',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => _named(c, 'a4', focus: 'Delete'),
+    ),
+  ),
+  Fixture(
+    'a5',
+    'a3, the message Semantics(namesRoute: true)',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => _named(
+        c,
+        'a5',
+        focus: 'Cancel',
+        content: Semantics(namesRoute: true, child: const Text('a5 body')),
+      ),
+    ),
+  ),
+  Fixture(
+    'a6',
+    'Dialog(semanticsRole: alertDialog), unnamed, the message namesRoute, '
+        'autofocus Cancel',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => _plain(
+        c,
+        'a6',
+        role: SemanticsRole.alertDialog,
+        named: false,
+        bodyNamesRoute: true,
+        focus: 'Cancel',
+      ),
+    ),
+  ),
+  Fixture(
+    'a7',
+    'a3 with Semantics(hint: message) on the naming node',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => _named(c, 'a7', focus: 'Cancel', hint: 'a7 body'),
+    ),
+  ),
+  Fixture(
+    'a8',
+    'Dialog (role dialog), named, title heading, autofocus Cancel',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) =>
+          _plain(c, 'a8', role: SemanticsRole.dialog, focus: 'Cancel'),
+    ),
+  ),
+  Fixture(
+    'a9',
+    'showCupertinoDialog CupertinoAlertDialog',
+    (c) => showCupertinoDialog<Object?>(
+      context: c,
+      builder: (c) => CupertinoAlertDialog(
+        title: const Text('a9 Title'),
+        content: const Text('a9 body'),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(c).pop('cancel'),
+            child: const Text('a9 Cancel'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(c).pop('delete'),
+            child: const Text('a9 Delete'),
+          ),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'a10',
+    'showCupertinoModalPopup CupertinoActionSheet',
+    (c) => showCupertinoModalPopup<Object?>(
+      context: c,
+      builder: (c) => CupertinoActionSheet(
+        title: const Text('a10 Title'),
+        message: const Text('a10 body'),
+        actions: [
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(c).pop('delete'),
+            child: const Text('a10 Delete'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(c).pop('cancel'),
+          child: const Text('a10 Cancel'),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    'a11',
+    'showAdaptiveDialog AlertDialog.adaptive',
+    (c) => showAdaptiveDialog<Object?>(
+      context: c,
+      builder: (c) => AlertDialog.adaptive(
+        title: const Text('a11 Title'),
+        content: const Text('a11 body'),
+        actions: [
+          adaptiveAction(c, 'a11 Cancel', 'cancel'),
+          adaptiveAction(c, 'a11 Delete', 'delete', destructive: true),
+        ],
+      ),
+    ),
+  ),
+  Fixture(
+    'a12',
+    'a3 with barrierDismissible: false',
+    (c) => showDialog<Object?>(
+      context: c,
+      barrierDismissible: false,
+      builder: (c) => _named(c, 'a12', focus: 'Cancel'),
+    ),
+  ),
+  Fixture(
+    'a13',
+    'AlertDialog(semanticLabel: title), title heading, autofocus Cancel, '
+        'no outer name',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) => AlertDialog(
+        semanticLabel: 'a13 Title',
+        title: _heading('a13'),
+        content: const Text('a13 body'),
+        actions: _buttons(c, 'a13', focus: 'Cancel'),
+      ),
+    ),
+  ),
+  Fixture(
+    'a14',
+    'named round Dialog(semanticsRole: alertDialog), title heading, '
+        'autofocus Cancel',
+    (c) => showDialog<Object?>(
+      context: c,
+      builder: (c) =>
+          _plain(c, 'a14', role: SemanticsRole.alertDialog, focus: 'Cancel'),
+    ),
+  ),
+];
+
+class ProbeScreen extends StatelessWidget {
+  const ProbeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('C09 probe')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OutlinedButton(
+              onPressed: () => log('behind pressed'),
+              child: const Text('Behind'),
+            ),
+            Wrap(
+              spacing: 4,
+              runSpacing: 0,
+              children: [
+                for (final f in fixtures)
+                  Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () async {
+                        log('${f.id} opened');
+                        final r = await f.open(context);
+                        log('${f.id} closed: $r');
+                      },
+                      child: Text('open ${f.id}'),
+                    ),
+                  ),
+              ],
+            ),
+            OutlinedButton(
+              onPressed: () => log('after pressed'),
+              child: const Text('After'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

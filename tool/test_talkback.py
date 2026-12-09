@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1004,6 +1004,85 @@ class C08WholeUtterances(unittest.TestCase):
         verdict, reasons = tb.judge_walk(rows, expected)
         self.assertEqual(verdict, "wrong")
         self.assertTrue(any(r.startswith("c08-bad-unnamed-opened:") for r in reasons), reasons)
+
+
+class C09WholeUtterances(unittest.TestCase):
+    """C09's rows are whole-utterance forms ("== A / B" in said()), as C08's:
+    the alert's title is both its name, spoken as the pane title, and its
+    heading, and "Delete" is in the title and in Delete photos, so a word
+    match would pass a wrong reading. The cases are the defects the
+    examples show, read as they would be if Flutter fixed them, which must
+    fail, and the committed transcript, which must still be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "C09", "talkback-android.md")
+    TITLE = "Delete 3 photos?"
+    MESSAGE = "They will be removed from Ridge loop and cannot be restored."
+    HINT = "Double-tap to activate"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(c09-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c09-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_good_material_is_named_by_its_title_then_its_message(self):
+        # The positive control: the title said alone, as the pane title,
+        # then the message where TalkBack went.
+        row = "c09-good-material-opened"
+        self.assertEqual(tb.problems(row, [self.TITLE, self.MESSAGE]), [])
+        # "Alert" as the name, AlertDialog's own, is wrong.
+        self.assertTrue(tb.problems(row, ["Alert", self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, ["Alert", self.MESSAGE]))
+        # The title only as the heading is no name.
+        self.assertTrue(tb.problems(row, [self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, [self.MESSAGE]))
+        # TalkBack reading the focused button too is a change to record.
+        self.assertTrue(tb.problems(row, [self.TITLE, self.MESSAGE, "Cancel", "Button"]))
+
+    def test_an_alert_named_by_its_title_in_the_unnamed_examples_is_wrong(self):
+        # Written to fail if Flutter names AlertDialog's or
+        # CupertinoAlertDialog's route by its title.
+        for row in ("c09-bad-unnamed-opened", "c09-bad-cupertino-opened"):
+            self.assertEqual(tb.problems(row, ["Alert", self.TITLE, "Heading"]), [], row)
+            self.assertTrue(tb.problems(row, [self.TITLE, self.MESSAGE]), row)
+            self.assertTrue(tb.problems(row, [self.TITLE, self.TITLE, "Heading"]), row)
+            self.assertTrue(tb.problems(row, [" ", self.TITLE, "Heading"]), row)
+            self.assertTrue(tb.problems(row, ["Alert", self.TITLE, "Heading", "Cancel", "Button"]), row)
+
+    def test_the_parts_are_whole_utterances(self):
+        self.assertEqual(tb.problems("c09-good-material-delete", ["Delete", "Button", self.HINT]), [])
+        # Delete photos, behind the alert, is not the alert's Delete.
+        self.assertTrue(tb.problems("c09-good-material-delete", ["Delete photos", "Button"]))
+        self.assertTrue(tb.problems("c09-good-material-cancel", ["Cancel", "Button", "Delete"]))
+        self.assertTrue(tb.problems("c09-good-material-title", [self.TITLE]))
+        self.assertTrue(tb.problems("c09-good-material-message", [self.MESSAGE, "Heading"]))
+        self.assertEqual(tb.problems("c09-good-material-open", ["Delete photos", "Button", self.HINT]), [])
+        self.assertTrue(tb.problems("c09-good-material-open", ["Delete", "Button"]))
+
+    def test_back_reads_delete_photos_and_not_the_alert(self):
+        row = "c09-good-material-back"
+        self.assertEqual(tb.problems(row, ["Ridge loop photos", "Delete photos", "Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["Cancel", "Button"]))
+        self.assertTrue(tb.problems(row, [self.TITLE, "Delete photos", "Button"]))
+
+    def test_a_wrong_opening_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c09-")]
+        self.assertEqual(tb.judge_walk(rows, expected)[0], "right")
+        rows["c09-bad-unnamed-opened"] = [self.TITLE, self.MESSAGE]
+        verdict, reasons = tb.judge_walk(rows, expected)
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("c09-bad-unnamed-opened:") for r in reasons), reasons)
 
 
 class S16WholeUtterances(unittest.TestCase):

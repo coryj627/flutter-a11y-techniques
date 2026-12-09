@@ -1,0 +1,145 @@
+// C09 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c09/ProbeC09UITests.swift.txt), against lib/probe.dart.
+//
+// testTree: for each fixture opened with a tap, every element whose label
+// names it or is a route's name, and whether "Behind" is still there.
+// testKeys: Tab six times, read from the probe's status bar ("KF: ...");
+// Escape sent as Command+period; then opened from the keyboard and closed
+// with Escape, and where keyboard focus is after. testVoiceOver: what
+// VoiceOver says when the dialog opens from a double tap, then the moves
+// forward from where it went.
+import XCTest
+
+final class ProbeC09UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...14).map { "a\($0)" }
+
+  func log(_ s: String) { print("C09PROBE \(s)") }
+
+  func labelled(_ l: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", l)).firstMatch
+  }
+
+  func start() {
+    app.terminate()
+    app.launch()
+    XCTAssertTrue(labelled("Behind").waitForExistence(timeout: 30))
+    sleep(1)
+  }
+
+  func kf() -> String { app.descendants(matching: .any)["kf"].label }
+
+  func shown(_ id: String) -> Bool {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "\(id) Cancel")).count > 0
+  }
+
+  func elements(_ id: String) -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      guard l.contains("\(id) ") || l == "Alert" || l == "Dialog" || l == "Dismiss" || l.contains("Dismiss")
+      else { return nil }
+      return "type=\(e.elementType.rawValue) label=\(l.debugDescription) id=\(e.identifier)"
+    }
+  }
+
+  func testTree() {
+    for id in ids {
+      start()
+      labelled("open \(id)").tap()
+      sleep(2)
+      log("\(id) elements: \(elements(id).joined(separator: " | "))")
+      log("\(id) after a tap: \(kf())")
+      log("\(id) Behind there: \(labelled("Behind").exists)")
+    }
+  }
+
+  func tab() {
+    app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: [])
+    usleep(700_000)
+  }
+
+  func escape() {
+    app.typeKey(".", modifierFlags: .command)
+    usleep(900_000)
+  }
+
+  func testKeys() {
+    for id in ids {
+      start()
+      labelled("open \(id)").tap()
+      sleep(2)
+      let stops = (0..<6).map { _ -> String in tab(); return kf() }
+      log("\(id) tab stops: \(stops.joined(separator: " > "))")
+      escape()
+      log("\(id) Command+period: shown=\(shown(id)) \(kf())")
+      start()
+      var reached = false
+      for _ in 0..<32 {
+        tab()
+        if kf() == "KF: node:open \(id)" { reached = true; break }
+      }
+      guard reached else { log("\(id) keyboard never reached open \(id): \(kf())"); continue }
+      app.typeKey("\n", modifierFlags: [])
+      sleep(2)
+      log("\(id) Enter: shown=\(shown(id)) \(kf())")
+      app.typeKey(XCUIKeyboardKey.space.rawValue, modifierFlags: [])
+      sleep(1)
+      log("\(id) Space at once: shown=\(shown(id)) \(kf()) | \(app.descendants(matching: .any)["log"].label)")
+      if shown(id) == false {
+        app.typeKey("\n", modifierFlags: [])
+        sleep(2)
+      }
+      tab()
+      escape()
+      log("\(id) after Tab and Command+period: shown=\(shown(id)) \(kf())")
+      tab()
+      log("\(id) next Tab: \(kf())")
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    let spoken = ProcessInfo.processInfo.environment["C09_VO"].map { $0.split(separator: ",").map(String.init) }
+      ?? ids
+    for id in spoken {
+      start()
+      try vo.enable()
+      let open = labelled("open \(id)")
+      var before = ""
+      for _ in 0..<5 {
+        open.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); before = current() } while !before.hasPrefix("open \(id)") && Date() < end
+        if before.hasPrefix("open \(id)") { break }
+      }
+      open.doubleTap()
+      var heard: [String] = []
+      let end = Date().addingTimeInterval(6)
+      while Date() < end {
+        let s = current()
+        if heard.last != s { heard.append(s) }
+        usleep(200_000)
+      }
+      log("VO \(id) cursor before: \(before) | speech after a double tap, 6 s: \(heard.joined(separator: " / "))")
+      var walk: [String] = []
+      for _ in 0..<7 { walk.append(say()) }
+      log("VO \(id) moves forward: \(walk.joined(separator: " / "))")
+      var back: [String] = []
+      for _ in 0..<9 {
+        do { back.append(norm(try vo.moveBackward().utterance)) } catch { back.append("(error \((error as NSError).code))") }
+      }
+      log("VO \(id) moves back from there: \(back.joined(separator: " / "))")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}
