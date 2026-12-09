@@ -110,11 +110,31 @@ const closedState = (slug) => (STATE.includes(slug) ? 'collapsed' : null);
 const openState = (slug) => (STATE.includes(slug) ? 'expanded' : null);
 
 /**
+ * The first of `phrases`, its hints left out, that says a state that is
+ * not `state`, with why, or null. Every phrase is looked at, not only those
+ * that name Difficulty, since VoiceOver announces a change of state with
+ * the word alone ("expanded"). Where the example's button has no state
+ * (`state` null, bad-no-state), either word is wrong; otherwise the
+ * opposite word is.
+ */
+export function stateProblem(phrases, state) {
+  for (const p of phrases) {
+    if (isHint(p)) continue;
+    const e = EXPANDED.test(p);
+    const c = COLLAPSED.test(p);
+    if (state === null && (e || c)) return `a state was said for a button that has none: "${p}"`;
+    if (state === 'expanded' && c) return `"collapsed" was said with the popover open: "${p}"`;
+    if (state === 'collapsed' && e) return `"expanded" was said with the popover closed: "${p}"`;
+  }
+  return null;
+}
+
+/**
  * Judges what VoiceOver says when its cursor is put on Difficulty, before
  * it is activated: something said, nothing of the screen around it or of
- * the popover, and Difficulty read as a button, with "collapsed" where it
- * has a state and with no state word in bad-no-state. A phrase that reads
- * Difficulty in another state is wrong.
+ * the popover, no state word but "collapsed" in any phrase (none at all in
+ * bad-no-state), and Difficulty read as a button, with "collapsed" where it
+ * has a state.
  */
 export function judgeButton(slug, phrases) {
   const heard = phrases.filter((p) => !isHint(p));
@@ -122,6 +142,8 @@ export function judgeButton(slug, phrases) {
   const other = heard.find((p) => readsScreen(p) || fromPopover(p));
   if (other) return wrong(`something other than Difficulty was read: "${other}"`);
   const state = closedState(slug);
+  const contradiction = stateProblem(heard, state);
+  if (contradiction) return wrong(contradiction);
   const off = heard.find((p) => /\bDifficulty\b/.test(p) && !difficulty(p, state));
   if (off) return wrong(`Difficulty was not read as a button${state ? `, ${state}` : ' with no state'}: "${off}"`);
   return heard.some((p) => difficulty(p, state))
@@ -133,12 +155,12 @@ export function judgeButton(slug, phrases) {
  * Judges what VoiceOver says as the popover opens, after its activation of
  * Difficulty and before any move:
  *
- * - something must have been said, nothing of the screen around the
- *   popover (readsScreen), and nothing stale: no reading of Difficulty
- *   still collapsed;
+ * - something must have been said, and nothing of the screen around the
+ *   popover (readsScreen);
+ * - no phrase may say "collapsed", and none any state in bad-no-state
+ *   (stateProblem): stale or contradictory speech;
  * - where DOM focus moves to Close (FOCUS_MOVES), Close must be read as a
- *   button; Difficulty may be read too, but only in its open state, and
- *   in bad-no-state with no state word at all;
+ *   button; Difficulty may be read too, but only in its open state;
  * - in bad-tab-skips, whose focus stays on Difficulty, nothing of the
  *   popover may be read, and the change must be announced: Difficulty read
  *   expanded, or "expanded" alone.
@@ -149,12 +171,10 @@ export function judgeOpening(slug, opened) {
   const behind = heard.find(readsScreen);
   if (behind) return wrong(`the screen around the popover was read as it opened: "${behind}"`);
   const state = openState(slug);
+  const contradiction = stateProblem(heard, state);
+  if (contradiction) return wrong(contradiction);
   const stale = heard.find((p) => /\bDifficulty\b/.test(p) && !difficulty(p, state));
   if (stale) return wrong(`Difficulty was read in a state it is not in: "${stale}"`);
-  if (!STATE.includes(slug)) {
-    const word = heard.find((p) => EXPANDED.test(p) || COLLAPSED.test(p));
-    if (word) return wrong(`a state was said for a button that has none: "${word}"`);
-  }
   if (FOCUS_MOVES.includes(slug)) {
     return heard.some(PARTS.close)
       ? right('Close was read as a button')
@@ -167,32 +187,64 @@ export function judgeOpening(slug, opened) {
     : wrong(`the change to expanded was not announced: ${said(heard)}`);
 }
 
+/** The parts of the popover `phrase` reads: 'heading', 'text', 'close'. */
+export function partsIn(phrase) {
+  if (isHint(phrase)) return [];
+  const out = [];
+  if (phrase.includes(HEADING)) out.push('heading');
+  if (phrase.includes(TEXT.replace(/\.$/, ''))) out.push('text');
+  if (/\bClose\b/.test(phrase)) out.push('close');
+  return out;
+}
+
 /**
- * Judges VoiceOver's moves through the open popover (`moves`), with what
- * was said as it opened (`opened`), which counts, since VoiceOver lands on
- * Close as the popover opens and is not moved back onto it:
+ * The parts VoiceOver's moves must read, one a move, in order: back from
+ * Close (VO-Left) to the text and then the heading where DOM focus moved
+ * to Close (FOCUS_MOVES); on from Difficulty (VO-Right) to the heading and
+ * then the text in bad-tab-skips, whose moves stop before Close, as
+ * VoiceOver's cursor on it would move DOM focus there and change what
+ * Escape does.
+ */
+export const walkOrder = (slug) => (FOCUS_MOVES.includes(slug) ? ['text', 'heading'] : ['heading', 'text']);
+
+/**
+ * Judges VoiceOver's moves through the open popover. `moves` holds one
+ * array per move, the phrases that move caused, kept apart; `opened` is what
+ * was said as the popover opened, which is credited only with where
+ * VoiceOver first landed (judgeOpening), never with a part a move must
+ * read. Each move is judged alone:
  *
- * - the moves must have said something;
- * - no phrase may read the screen around the popover (readsScreen), or
- *   Difficulty still collapsed;
- * - the heading as a level-3 heading, the text, and, where focus moves into
- *   the popover, Close as a button must all be read. In bad-tab-skips the
- *   moves stop before Close, as VoiceOver's cursor on it would move DOM
- *   focus there and change what Escape does.
+ * - there must be as many moves as walkOrder has parts, and each must have
+ *   said something;
+ * - no phrase of a move may read the screen around the popover
+ *   (readsScreen), or say "collapsed" (any state in bad-no-state);
+ * - the n-th move must read the n-th part of walkOrder, in a phrase of its
+ *   own kind (PARTS: the heading as a level-3 heading), and nothing else
+ *   of the popover: a move that reads another part (a stuck or reversed
+ *   walk) or a phrase that reads two parts at once (merged) is wrong.
  */
 export function judgeWalk(slug, opened, moves) {
-  const moved = moves.filter((p) => !isHint(p));
-  if (moved.length === 0) return wrong('the moves through the popover said nothing');
-  const behind = moved.find(readsScreen);
-  if (behind) return wrong(`the screen around the popover was read: "${behind}"`);
-  const all = [...opened, ...moves].filter((p) => !isHint(p));
-  const stale = all.find((p) => difficulty(p, 'collapsed'));
-  if (stale) return wrong(`Difficulty was read collapsed with the popover open: "${stale}"`);
-  const need = FOCUS_MOVES.includes(slug) ? ['heading', 'text', 'close'] : ['heading', 'text'];
-  const missing = need.filter((part) => !all.some(PARTS[part]));
-  return missing.length === 0
-    ? right(`read: ${need.join(', ')}`)
-    : wrong(`never read: ${missing.join(', ')}; heard: ${said(all)}`);
+  const order = walkOrder(slug);
+  if (moves.length !== order.length) {
+    return wrong(`${moves.length} moves were made, not ${order.length}`);
+  }
+  const state = openState(slug);
+  for (const [i, move] of moves.entries()) {
+    const heard = move.filter((p) => !isHint(p));
+    const n = i + 1;
+    if (heard.length === 0) return wrong(`move ${n} said nothing`);
+    const behind = heard.find(readsScreen);
+    if (behind) return wrong(`move ${n} read the screen around the popover: "${behind}"`);
+    const contradiction = stateProblem(heard, state);
+    if (contradiction) return wrong(`move ${n}: ${contradiction}`);
+    const merged = heard.find((p) => partsIn(p).length > 1);
+    if (merged) return wrong(`move ${n} read ${partsIn(merged).join(' and ')} in one phrase: "${merged}"`);
+    const want = order[i];
+    const other = heard.find((p) => partsIn(p).some((part) => part !== want));
+    if (other) return wrong(`move ${n} read ${partsIn(other)[0]}, not ${want}: "${other}"`);
+    if (!heard.some(PARTS[want])) return wrong(`move ${n} did not read ${want}: ${said(heard)}`);
+  }
+  return right(`read, one a move: ${order.join(', then ')}`);
 }
 
 /**
@@ -201,7 +253,8 @@ export function judgeWalk(slug, opened, moves) {
  *
  * - something must have been said: a missing return announcement is wrong;
  * - nothing of the popover (stale speech: it is gone), nothing of the screen
- *   around it, and no reading of Difficulty still expanded;
+ *   around it, and no "expanded" in any phrase, nor any state word in
+ *   bad-no-state (stateProblem);
  * - Difficulty must be read as a button, collapsed, or with no state in
  *   bad-no-state. In bad-tab-skips, where focus never left Difficulty,
  *   "collapsed" alone, the change announced, is the return too.
@@ -214,6 +267,8 @@ export function judgeReturn(slug, escaped) {
   const behind = heard.find(readsScreen);
   if (behind) return wrong(`the screen around the popover was read after Escape: "${behind}"`);
   const state = closedState(slug);
+  const contradiction = stateProblem(heard, state);
+  if (contradiction) return wrong(contradiction);
   const off = heard.find((p) => /\bDifficulty\b/.test(p) && !difficulty(p, state));
   if (off) return wrong(`Difficulty was read in a state it is not in: "${off}"`);
   if (heard.some((p) => difficulty(p, state))) return right(`back on Difficulty${state ? `, ${state}` : ''}`);
@@ -249,7 +304,8 @@ export function newPhrases(before, observations) {
  * `<slug>-opened`, `<slug>-moves`, `<slug>-escape`): tool/voiceover_web.py
  * keeps the last record per browser and key, so a verdict on a line of its
  * own with the slug's key would replace the speech. Each record holds what
- * was heard, the state read from the page, and the verdict after it.
+ * was heard, the state read from the page, and the verdict after it; the
+ * moves' record keeps each move's phrases apart (`moves`, one array a move).
  */
 export function records(browser, slug, { button, onButton, opened, isShown, focus, expanded, opening, moves, walk, escaped, after, back }) {
   const s = (phrases) => phrases.join(' / ') || '(nothing new)';
@@ -257,7 +313,7 @@ export function records(browser, slug, { button, onButton, opened, isShown, focu
   return [
     `C11VO ${browser} ${slug}-button | ${s(button)} (${onButton.verdict}: ${onButton.reason})`,
     `C11VO ${browser} ${slug}-opened | ${s(opened)} [shown: ${isShown}; focus on ${focus}; aria-expanded ${expanded}] (${opening.verdict}: ${opening.reason})`,
-    `C11VO ${browser} ${slug}-moves | ${s(moves)} (${walk.verdict}: ${walk.reason})`,
+    `C11VO ${browser} ${slug}-moves | ${moves.map((m, i) => `move ${i + 1}: ${s(m)}`).join('; ') || '(no moves)'} (${walk.verdict}: ${walk.reason})`,
     `C11VO ${browser} ${slug}-escape | ${s(escaped)} [${closed}] (${back.verdict}: ${back.reason})`,
   ];
 }

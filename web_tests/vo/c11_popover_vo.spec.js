@@ -93,9 +93,10 @@ for (const slug of all) {
     // heading (VO-Left); in bad-tab-skips, on from Difficulty to the heading
     // and the text (VO-Right), and not on to Close, where VoiceOver's
     // cursor would move DOM focus and change what Escape does.
+    // Each move's phrases are kept apart, and judged alone (judgeWalk).
     const moves = [];
     for (let i = 0; i < 2; i++) {
-      moves.push(...(await heardAfter(page, () => (FOCUS_MOVES.includes(slug) ? voiceOver.previous() : voiceOver.next()), 1500)));
+      moves.push(await heardAfter(page, () => (FOCUS_MOVES.includes(slug) ? voiceOver.previous() : voiceOver.next()), 1500));
     }
     const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
     const after = await closed(page, slug, 1);

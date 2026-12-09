@@ -7392,7 +7392,9 @@ yet), **Fixed in x.y** (verified on that version).
   in the widget test (on the web Enter did not open it, FL-002); no node
   of the panel had the dismiss action on Android.
   The workaround above (a `PopScope` and `Semantics(onDismiss:)`) is
-  verified at every C11 layer in `good-material` and `good-widgets`, and
+  verified in `good-material` and `good-widgets` at the C11 layers completed (the widget tests; the tree and keyboard tests
+  on Android, iOS, and the web; TalkBack; VoiceOver on iOS), with the web
+  VoiceOver walk pending: written, not yet recorded, and
   its absence by C11 `bad-back-leaves`. C14's probe found the same for
   menus.
 - Upstream issue: not searched yet (D25).
@@ -8862,8 +8864,8 @@ yet), **Fixed in x.y** (verified on that version).
   order tests, which put Difficulty above the screen's centre and below
   and right of it and pin the side each gives. On the Android emulator
   TalkBack's order was read in the C11 tree test, which pins the side
-  from Difficulty's place by this rule (see below). For Tab, Observed, in a C11 widget test while the examples were
-  built: a `RawMenuAnchor` popover with no `FocusScope` of its own, placed
+  from Difficulty's place by this rule (see below). For Tab, Observed, in
+  a C11 widget test while the examples were built: a `RawMenuAnchor` popover with no `FocusScope` of its own, placed
   over Difficulty for lack of room under it, came before Difficulty, and
   Tab from Difficulty went to the app bar's Back. No test in the
   repository keeps that case, as no example is built that way.
@@ -8895,8 +8897,10 @@ yet), **Fixed in x.y** (verified on that version).
   Tab can go anywhere on the screen from the button. HTML puts a popover
   next after its invoker in the keyboard order (MDN: Using the Popover
   API).
-- Workaround, in the SDK, verified at every C11 layer in `good-material`
-  and `good-widgets`: move keyboard focus into the popover when it opens,
+- Workaround, in the SDK, verified in `good-material` and `good-widgets`
+  at the C11 layers completed (the widget tests; the tree and keyboard tests
+  on Android, iOS, and the web; TalkBack; VoiceOver on iOS), with the web
+  VoiceOver walk pending: written, not yet recorded: move keyboard focus into the popover when it opens,
   with `autofocus` on a control in a focus scope of its own (a
   `FocusScope`, as `RawMenuAnchor`'s documentation shows; `MenuAnchor`'s
   panel is one), and on iOS send VoiceOver there with a
