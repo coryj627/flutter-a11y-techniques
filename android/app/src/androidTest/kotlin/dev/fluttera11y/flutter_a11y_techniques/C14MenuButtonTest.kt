@@ -173,6 +173,15 @@ class C14MenuButtonTest : TechniqueTest("C14") {
     private fun walk(slug: String, n: Int, press: () -> Unit): List<String> =
         (0 until n).map { press(); stop(slug) }
 
+    /**
+     * Presses once for each stop in [expected] and reads where focus is, up
+     * to three seconds after each press, for a move that must happen. On the
+     * CI emulator (API 35) a move came after [key]'s 700 ms. A check that a
+     * key does nothing still uses [walk], which does not wait.
+     */
+    private fun walkTo(slug: String, expected: List<String>, press: () -> Unit): List<String> =
+        expected.map { press(); stopWhen(slug, it) }
+
     /** Waits for the app's window to be the active one: a key sent to another window acts there. */
     private fun appInFront(slug: String) {
         val end = System.currentTimeMillis() + 5_000
@@ -206,7 +215,15 @@ class C14MenuButtonTest : TechniqueTest("C14") {
     /** Expects the menu closed on the example's screen, sorted by [sortedBy], focus back on Sort. */
     private fun expectClosed(slug: String, how: String, sortedBy: String = "Name", focus: String? = "open") {
         assertEquals("$slug: after $how", "screen", showingWhen(slug, "screen"))
-        assertEquals("$slug: sorted by, after $how", sortedBy, sortedBy(slug))
+        // The status line can follow the close by a frame or more on the CI
+        // emulator: wait up to three seconds for it.
+        val end = System.currentTimeMillis() + 3_000
+        var by = sortedBy(slug)
+        while (by != sortedBy && System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            by = sortedBy(slug)
+        }
+        assertEquals("$slug: sorted by, after $how", sortedBy, by)
         if (focus != null) assertEquals("$slug: focus after $how", focus, stopWhen(slug, focus))
     }
 
@@ -280,8 +297,8 @@ class C14MenuButtonTest : TechniqueTest("C14") {
     fun enterOpensTheMenuAndTheArrowKeysMove() {
         for (slug in AUTOFOCUS) {
             showByKeyboard(slug)
-            assertEquals(slug, listOf("date", "size"), walk(slug, 2) { key("DPAD_DOWN") })
-            assertEquals(slug, listOf("date", "name"), walk(slug, 2) { key("DPAD_UP") })
+            assertEquals(slug, listOf("date", "size"), walkTo(slug, listOf("date", "size")) { key("DPAD_DOWN") })
+            assertEquals(slug, listOf("date", "name"), walkTo(slug, listOf("date", "name")) { key("DPAD_UP") })
             key("ESCAPE")
             expectClosed(slug, "Escape")
         }
@@ -289,7 +306,7 @@ class C14MenuButtonTest : TechniqueTest("C14") {
         // Down goes to the first.
         for (slug in POPUPS) {
             showByKeyboard(slug)
-            assertEquals(slug, listOf("name", "date", "size"), walk(slug, 3) { key("DPAD_DOWN") })
+            assertEquals(slug, listOf("name", "date", "size"), walkTo(slug, listOf("name", "date", "size")) { key("DPAD_DOWN") })
             key("ESCAPE")
             expectClosed(slug, "Escape")
         }
@@ -324,7 +341,7 @@ class C14MenuButtonTest : TechniqueTest("C14") {
             showByKeyboard(slug)
             if (slug in POPUPS) key("DPAD_DOWN")
             assertEquals(slug, "name", stopWhen(slug, "name"))
-            assertEquals(slug, listOf("date", "size"), walk(slug, 2) { key("TAB") })
+            assertEquals(slug, listOf("date", "size"), walkTo(slug, listOf("date", "size")) { key("TAB") })
             expectStillShown(slug, "size", "Tab")
             key("ESCAPE")
             expectClosed(slug, "Escape")
@@ -344,7 +361,7 @@ class C14MenuButtonTest : TechniqueTest("C14") {
             assertEquals(slug, listOf("date"), walk(slug, 1) { key("MOVE_END") })
             assertEquals(slug, listOf("date"), walk(slug, 1) { key("MOVE_HOME") })
             expectStillShown(slug, "date", "Home and End")
-            assertEquals(slug, listOf("size"), walk(slug, 1) { key("DPAD_DOWN") })
+            assertEquals(slug, listOf("size"), walkTo(slug, listOf("size")) { key("DPAD_DOWN") })
             key("ESCAPE")
             expectClosed(slug, "Escape")
         }
