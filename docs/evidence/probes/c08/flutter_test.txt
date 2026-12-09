@@ -1,0 +1,1710 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.15 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+7 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart
+00:00 +0: C08PROBE android d1 showDialog AlertDialog
+C08PROBE android d1 showDialog AlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "Alert"
+              #42 [] "d1 Title"
+                #44 [] "d1 body"
+              #45 [button,tap] "d1 Cancel"
+              #46 [button,tap] "d1 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d1 opened"
+Tab x8: node:d1 Cancel > node:d1 OK > node:d1 Cancel > node:d1 OK > node:d1 Cancel > node:d1 OK > node:d1 Cancel > node:d1 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=false KF=node:open d1
+next Tab: KF=node:open d2
+
+00:00 +1: C08PROBE android d2 showDialog SimpleDialog
+C08PROBE android d2 showDialog SimpleDialog
+open by tap: shown=false KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] ""
+            #41 [scopesRoute,namesRoute] "Dialog"
+              #42 [] "d2 Title"
+                #44 [tap] "d2 Cancel"
+                #45 [tap] "d2 OK"
+    #34 [] "KF: scope:Dialog"
+    #35 [] "Log: d1 opened | d1 closed | d1 opened | d1 closed | d2 opened"
+Tab x8: node:d2 Cancel > node:d2 OK > node:d2 Cancel > node:d2 OK > node:d2 Cancel > node:d2 OK > node:d2 Cancel > node:d2 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=false KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open d2
+next Tab: KF=node:open d3
+
+00:00 +2: C08PROBE android d3 showDialog Dialog plain
+C08PROBE android d3 showDialog Dialog plain
+open by tap: shown=true KF=scope:d3 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] "d3 Title d3 body"
+            #41 [button,tap] "d3 Cancel"
+            #42 [button,tap] "d3 OK"
+    #34 [] "KF: scope:d3 Title"
+    #35 [] "Log: d1 closed | d2 opened | d2 closed | d2 opened | d2 closed | d3 opened"
+Tab x8: node:d3 Cancel > node:d3 OK > node:d3 Cancel > node:d3 OK > node:d3 Cancel > node:d3 OK > node:d3 Cancel > node:d3 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d3 Title
+after close by keyboard: shown=false KF=node:open d3
+next Tab: KF=node:open d4
+
+00:00 +3: C08PROBE android d4 showDialog Dialog title headingLevel 2
+C08PROBE android d4 showDialog Dialog title headingLevel 2
+open by tap: shown=true KF=scope:d4 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [level2,role:dialog] "d4 Title d4 body"
+            #41 [button,tap] "d4 Cancel"
+            #42 [button,tap] "d4 OK"
+    #34 [] "KF: scope:d4 Title"
+    #35 [] "Log: d2 closed | d3 opened | d3 closed | d3 opened | d3 closed | d4 opened"
+Tab x8: node:d4 Cancel > node:d4 OK > node:d4 Cancel > node:d4 OK > node:d4 Cancel > node:d4 OK > node:d4 Cancel > node:d4 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d4 Title
+after close by keyboard: shown=false KF=node:open d4
+next Tab: KF=node:open d5
+
+00:01 +4: C08PROBE android d5 showDialog AlertDialog semanticLabel
+C08PROBE android d5 showDialog AlertDialog semanticLabel
+open by tap: shown=true KF=scope:d5 Label
+Behind in tree: false
+route name: d5 Label
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "d5 Label"
+              #42 [] "d5 Title"
+                #44 [] "d5 body"
+              #45 [button,tap] "d5 Cancel"
+              #46 [button,tap] "d5 OK"
+    #34 [] "KF: scope:d5 Label"
+    #35 [] "Log: d3 closed | d4 opened | d4 closed | d4 opened | d4 closed | d5 opened"
+Tab x8: node:d5 Cancel > node:d5 OK > node:d5 Cancel > node:d5 OK > node:d5 Cancel > node:d5 OK > node:d5 Cancel > node:d5 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d5 Label
+after close by keyboard: shown=false KF=node:open d5
+next Tab: KF=node:open d6
+
+00:01 +5: C08PROBE android d6 showDialog AlertDialog title headingLevel 2
+C08PROBE android d6 showDialog AlertDialog title headingLevel 2
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "Alert"
+              #42 [level2] "d6 Title"
+                #44 [] "d6 body"
+              #45 [button,tap] "d6 Cancel"
+              #46 [button,tap] "d6 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d4 closed | d5 opened | d5 closed | d5 opened | d5 closed | d6 opened"
+Tab x8: node:d6 Cancel > node:d6 OK > node:d6 Cancel > node:d6 OK > node:d6 Cancel > node:d6 OK > node:d6 Cancel > node:d6 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=false KF=node:open d6
+next Tab: KF=node:open d7
+
+00:01 +6: C08PROBE android d7 showDialog Dialog title namesRoute headingLevel
+C08PROBE android d7 showDialog Dialog title namesRoute headingLevel
+open by tap: shown=true KF=scope:d7 Title
+Behind in tree: false
+route name: d7 Title
+d7 body
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,level2,role:dialog] "d7 Title d7 body"
+            #41 [button,tap] "d7 Cancel"
+            #42 [button,tap] "d7 OK"
+    #34 [] "KF: scope:d7 Title"
+    #35 [] "Log: d5 closed | d6 opened | d6 closed | d6 opened | d6 closed | d7 opened"
+Tab x8: node:d7 Cancel > node:d7 OK > node:d7 Cancel > node:d7 OK > node:d7 Cancel > node:d7 OK > node:d7 Cancel > node:d7 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d7 Title
+after close by keyboard: shown=false KF=node:open d7
+next Tab: KF=node:open d8
+
+00:01 +7: C08PROBE android d8 showDialog Semantics(label, namesRoute) round Dialog
+C08PROBE android d8 showDialog Semantics(label, namesRoute) round Dialog
+open by tap: shown=true KF=scope:d8 Name
+Behind in tree: false
+route name: d8 Name
+d8 Title
+d8 body
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:dialog] "d8 Name d8 Title d8 body"
+            #41 [button,tap] "d8 Cancel"
+            #42 [button,tap] "d8 OK"
+    #34 [] "KF: scope:d8 Name"
+    #35 [] "Log: d6 closed | d7 opened | d7 closed | d7 opened | d7 closed | d8 opened"
+Tab x8: node:d8 Cancel > node:d8 OK > node:d8 Cancel > node:d8 OK > node:d8 Cancel > node:d8 OK > node:d8 Cancel > node:d8 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d8 Name
+after close by keyboard: shown=false KF=node:open d8
+next Tab: KF=node:open d9
+
+00:01 +8: C08PROBE android d9 showGeneralDialog dismissible, Dialog in it
+C08PROBE android d9 showGeneralDialog dismissible, Dialog in it
+open by tap: shown=true KF=scope:d9 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "d9 Dismiss"
+      #38 [scopesRoute] ""
+        #39 [role:dialog] "d9 Title d9 body"
+          #40 [button,tap] "d9 Cancel"
+          #41 [button,tap] "d9 OK"
+    #34 [] "KF: scope:d9 Title"
+    #35 [] "Log: d7 closed | d8 opened | d8 closed | d8 opened | d8 closed | d9 opened"
+Tab x8: node:d9 Cancel > node:d9 OK > node:d9 Cancel > node:d9 OK > node:d9 Cancel > node:d9 OK > node:d9 Cancel > node:d9 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d9 Title
+after close by keyboard: shown=false KF=node:open d9
+next Tab: KF=node:open d10
+
+00:01 +9: C08PROBE android d10 RawDialogRoute closedLoop dismissible, Dialog in it
+C08PROBE android d10 RawDialogRoute closedLoop dismissible, Dialog in it
+open by tap: shown=true KF=scope:d10 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "d10 Dismiss"
+      #38 [scopesRoute] ""
+        #39 [role:dialog] "d10 Title d10 body"
+          #40 [button,tap] "d10 Cancel"
+          #41 [button,tap] "d10 OK"
+    #34 [] "KF: scope:d10 Title"
+    #35 [] "Log: d8 closed | d9 opened | d9 closed | d9 opened | d9 closed | d10 opened"
+Tab x8: node:d10 Cancel > node:d10 OK > node:d10 Cancel > node:d10 OK > node:d10 Cancel > node:d10 OK > node:d10 Cancel > node:d10 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d10 Title
+after close by keyboard: shown=false KF=node:open d10
+next Tab: KF=node:open d11
+
+00:01 +10: C08PROBE android d11 showCupertinoDialog CupertinoAlertDialog
+C08PROBE android d11 showCupertinoDialog CupertinoAlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #37 [scopesRoute] ""
+        #38 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #40 [] "d11 Title"
+            #41 [] "d11 body"
+            #43 [button,tap] "d11 Cancel"
+            #44 [button,tap] "d11 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d9 closed | d10 opened | d10 closed | d10 opened | d10 closed | d11 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=false shown=true KF=scope:Alert
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=true KF=scope:Alert
+next Tab: KF=scope:Alert
+
+00:02 +11: C08PROBE android d12 showCupertinoDialog dismissible CupertinoAlertDialog
+C08PROBE android d12 showCupertinoDialog dismissible CupertinoAlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+        #39 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #41 [] "d12 Title"
+            #42 [] "d12 body"
+            #44 [button,tap] "d12 Cancel"
+            #45 [button,tap] "d12 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d10 opened | d10 closed | d11 opened | d11 closed | d11 opened | d12 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=false KF=node:open d12
+next Tab: KF=node:open d13
+
+00:02 +12: C08PROBE android d13 OverlayEntry dialog, no route
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 42 pixels on the right.
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#cf270 DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#55637(DEFUNCT) ← MultiChildRenderObjectElement#f6f1c(DEFUNCT)
+    ← SingleChildRenderObjectElement#a7fcf(DEFUNCT) ← SingleChildRenderObjectElement#29289(DEFUNCT) ←
+    InheritedElement#86d68(DEFUNCT) ← StatefulElement#d1754(DEFUNCT) ←
+    SingleChildRenderObjectElement#88628(DEFUNCT) ←
+    _NotificationElement<LayoutChangedNotification>#f918b(DEFUNCT) ←
+    SingleChildRenderObjectElement#bbf46(DEFUNCT) ← StatelessElement#06a56(DEFUNCT) ←
+    SingleChildRenderObjectElement#19061(DEFUNCT) ← StatefulElement#18f75(DEFUNCT) ← ⋯
+  parentData: offset=Offset(0.0, 68.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=232.0, 0.0<=h<=Infinity)
+  size: Size(232.0, 48.0)
+  direction: horizontal
+  mainAxisAlignment: end
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 42 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/lib/probe.dart:387:23
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#c5b50 relayoutBoundary=up8 OVERFLOWING:
+  creator: Row ← Column ← Padding ← SizedBox ← DefaultTextStyle ← AnimatedDefaultTextStyle ←
+    _InkFeatures-[GlobalKey#5f263 ink renderer] ← NotificationListener<LayoutChangedNotification> ←
+    CustomPaint ← _ShapeBorderPaint ← PhysicalShape ← _MaterialInterior ← ⋯
+  parentData: offset=Offset(0.0, 68.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=232.0, 0.0<=h<=Infinity)
+  size: Size(232.0, 48.0)
+  direction: horizontal
+  mainAxisAlignment: end
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5062:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5076:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5187:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4342:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4261:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4240:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1300:31)
+#7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2943:68)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1270:63)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1137:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1030:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1780:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1193:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1449:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1457:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#19     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#20     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#23     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#24     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#25     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#26     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#27     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#28     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#29     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#30     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#31     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#32     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#33     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#34     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#35     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#36     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#37     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#38     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2357:15)
+#39     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:727:14)
+#40     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2344:21)
+#41     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#42     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#43     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#44     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#45     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#46     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#47     RenderStack.paintStack (package:flutter/src/rendering/stack.dart:713:5)
+#48     RenderStack.paint (package:flutter/src/rendering/stack.dart:729:7)
+#49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#51     _RenderTheaterMixin.paint (package:flutter/src/widgets/overlay.dart:1159:15)
+#52     _RenderTheater.paint (package:flutter/src/widgets/overlay.dart:1543:13)
+#53     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#54     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#55     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#56     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#57     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#58     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#59     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#60     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#61     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#64     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#65     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#66     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#67     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#68     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#69     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#70     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#71     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#72     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#73     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#74     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#75     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#76     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#77     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#78     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#79     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#80     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#81     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#87     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#90     RenderView.paint (package:flutter/src/rendering/view.dart:320:15)
+#91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#92     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:180:11)
+#93     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:125:5)
+#94     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1325:31)
+#95     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1335:15)
+#96     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2438:31)
+#97     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#98     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#99     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#100    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#103    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#104    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#105    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#108    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#109    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#110    key (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:97:16)
+<asynchronous suspension>
+#111    main.<anonymous closure> (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:148:9)
+<asynchronous suspension>
+#112    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#113    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5062:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5076:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5187:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4342:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4261:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4240:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1300:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2939:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1307:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1137:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1030:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1780:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1193:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1449:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1457:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#19     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#20     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#23     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#24     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#25     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#26     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#27     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#28     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#29     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#30     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#31     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#32     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#33     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#34     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#35     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#36     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#37     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#38     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2357:15)
+#39     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:727:14)
+#40     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2344:21)
+#41     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#42     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#43     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#44     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#45     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#46     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#47     RenderStack.paintStack (package:flutter/src/rendering/stack.dart:713:5)
+#48     RenderStack.paint (package:flutter/src/rendering/stack.dart:729:7)
+#49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#51     _RenderTheaterMixin.paint (package:flutter/src/widgets/overlay.dart:1159:15)
+#52     _RenderTheater.paint (package:flutter/src/widgets/overlay.dart:1543:13)
+#53     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#54     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#55     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#56     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#57     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#58     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#59     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#60     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#61     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#64     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#65     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#66     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#67     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#68     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#69     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#70     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#71     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#72     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#73     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#74     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#75     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#76     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#77     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#78     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#79     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#80     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#81     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#87     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#90     RenderView.paint (package:flutter/src/rendering/view.dart:320:15)
+#91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#92     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:180:11)
+#93     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:125:5)
+#94     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1325:31)
+#95     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1335:15)
+#96     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2438:31)
+#97     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#98     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#99     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#100    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#103    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#104    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#105    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#108    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#109    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#110    key (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:97:16)
+<asynchronous suspension>
+#111    main.<anonymous closure> (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:148:9)
+<asynchronous suspension>
+#112    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#113    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+C08PROBE android d13 OverlayEntry dialog, no route
+open by tap: shown=true KF=scope:Behind
+Behind in tree: false
+route name: (no route)
+    #36 [] "d13 Title"
+    #37 [] "d13 body"
+    #38 [button,tap] "d13 Cancel"
+    #39 [button,tap] "d13 OK"
+    #34 [] "KF: scope:Behind"
+    #35 [] "Log: d11 opened | d12 opened | d12 closed | d12 opened | d12 closed | d13 opened"
+Tab x8: node:Behind > node:open d1 > node:open d2 > node:open d3 > node:open d4 > node:open d5 > node:open d6 > node:open d7
+Escape: handled=false shown=true KF=node:open d7
+keyboard reached open: true
+Enter: shown=true KF=node:open d13
+after close by keyboard: shown=true KF=node:open d19
+next Tab: KF=node:open d20
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +12 -1: C08PROBE android d13 OverlayEntry dialog, no route [E]
+  Test failed. See exception logs above.
+  The test description was: C08PROBE android d13 OverlayEntry dialog, no route
+  
+00:02 +12 -1: C08PROBE android d14 showDialog Dialog.fullscreen
+C08PROBE android d14 showDialog Dialog.fullscreen
+open by tap: shown=true KF=scope:d14 body
+Behind in tree: false
+route name: d14 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] "d14 body"
+            #41 [button,tap] "d14 Cancel"
+            #42 [button,tap] "d14 OK"
+              #44 [button,tap] "" tooltip="d14 Close"
+              #45 [namesRoute,header] "d14 Title"
+    #34 [] "KF: scope:d14 body"
+    #35 [] "Log: d12 opened | d12 closed | d13 opened | d13 closed | d13 opened | d14 opened"
+Tab x8: node:? > node:d14 Cancel > node:d14 OK > node:? > node:d14 Cancel > node:d14 OK > node:? > node:d14 Cancel
+Escape: handled=false shown=true KF=node:d14 Cancel
+keyboard reached open: true
+Enter: shown=true KF=scope:d14 body
+after close by keyboard: shown=false KF=node:open d14
+next Tab: KF=node:open d15
+
+00:02 +13 -1: C08PROBE android d15 showAdaptiveDialog AlertDialog.adaptive
+C08PROBE android d15 showAdaptiveDialog AlertDialog.adaptive
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "Alert"
+              #42 [] "d15 Title"
+                #44 [] "d15 body"
+              #45 [button,tap] "d15 Cancel"
+              #46 [button,tap] "d15 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d13 opened | d14 opened | d14 closed | d14 opened | d14 closed | d15 opened"
+Tab x8: node:d15 Cancel > node:d15 OK > node:d15 Cancel > node:d15 OK > node:d15 Cancel > node:d15 OK > node:d15 Cancel > node:d15 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=false KF=node:open d15
+next Tab: KF=node:open d16
+
+00:02 +14 -1: C08PROBE android d16 showDialog AlertDialog not dismissible
+C08PROBE android d16 showDialog AlertDialog not dismissible
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #37 [scopesRoute] ""
+          #39 [role:alertDialog] ""
+            #40 [scopesRoute,namesRoute] "Alert"
+              #41 [] "d16 Title"
+                #43 [] "d16 body"
+              #44 [button,tap] "d16 Cancel"
+              #45 [button,tap] "d16 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d14 closed | d15 opened | d15 closed | d15 opened | d15 closed | d16 opened"
+Tab x8: node:d16 Cancel > node:d16 OK > node:d16 Cancel > node:d16 OK > node:d16 Cancel > node:d16 OK > node:d16 Cancel > node:d16 OK
+Escape: handled=false shown=true KF=node:d16 OK
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=false KF=node:open d16
+next Tab: KF=node:open d17
+
+00:02 +15 -1: C08PROBE android d17 showDialog Dialog title header:true only
+C08PROBE android d17 showDialog Dialog title header:true only
+open by tap: shown=true KF=scope:d17 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [header,role:dialog] "d17 Title d17 body"
+            #41 [button,tap] "d17 Cancel"
+            #42 [button,tap] "d17 OK"
+    #34 [] "KF: scope:d17 Title"
+    #35 [] "Log: d15 closed | d16 opened | d16 closed | d16 opened | d16 closed | d17 opened"
+Tab x8: node:d17 Cancel > node:d17 OK > node:d17 Cancel > node:d17 OK > node:d17 Cancel > node:d17 OK > node:d17 Cancel > node:d17 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d17 Title
+after close by keyboard: shown=false KF=node:open d17
+next Tab: KF=node:open d18
+
+00:02 +16 -1: C08PROBE android d18 showDialog requestFocus false AlertDialog
+C08PROBE android d18 showDialog requestFocus false AlertDialog
+open by tap: shown=true KF=scope:Behind
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "Alert"
+              #42 [] "d18 Title"
+                #44 [] "d18 body"
+              #45 [button,tap] "d18 Cancel"
+              #46 [button,tap] "d18 OK"
+    #34 [] "KF: scope:Behind"
+    #35 [] "Log: d16 closed | d17 opened | d17 closed | d17 opened | d17 closed | d18 opened"
+Tab x8: node:Behind > node:open d1 > node:open d2 > node:open d3 > node:open d4 > node:open d5 > node:open d6 > node:open d7
+Escape: handled=false shown=true KF=node:open d7
+keyboard reached open: true
+Enter: shown=true KF=node:open d18
+after close by keyboard: shown=true KF=node:open d24
+next Tab: KF=node:open d25
+
+00:03 +17 -1: C08PROBE android d19 SimpleDialog semanticLabel, title headingLevel 2
+C08PROBE android d19 SimpleDialog semanticLabel, title headingLevel 2
+open by tap: shown=false KF=scope:d19 Title
+Behind in tree: false
+route name: d19 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] ""
+            #41 [scopesRoute,namesRoute] "d19 Title"
+              #42 [level2] "d19 Title"
+                #44 [tap] "d19 Cancel"
+                #45 [tap] "d19 OK"
+    #34 [] "KF: scope:d19 Title"
+    #35 [] "Log: d17 opened | d17 closed | d18 opened | d18 closed | d18 opened | d19 opened"
+Tab x8: node:d19 Cancel > node:d19 OK > node:d19 Cancel > node:d19 OK > node:d19 Cancel > node:d19 OK > node:d19 Cancel > node:d19 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=false KF=scope:d19 Title
+after close by keyboard: shown=false KF=node:open d19
+next Tab: KF=node:open d20
+
+00:03 +18 -1: C08PROBE android d20 Semantics(namesRoute, label) round Dialog, title container heading, body container
+C08PROBE android d20 Semantics(namesRoute, label) round Dialog, title container heading, body container
+open by tap: shown=true KF=scope:d20 Title
+Behind in tree: false
+route name: d20 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:dialog] "d20 Title"
+            #41 [level2] "d20 Title"
+            #42 [] "d20 body"
+            #43 [button,tap] "d20 Cancel"
+            #44 [button,tap] "d20 OK"
+    #34 [] "KF: scope:d20 Title"
+    #35 [] "Log: d18 opened | d19 opened | d19 closed | d19 opened | d19 closed | d20 opened"
+Tab x8: node:d20 Cancel > node:d20 OK > node:d20 Cancel > node:d20 OK > node:d20 Cancel > node:d20 OK > node:d20 Cancel > node:d20 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d20 Title
+after close by keyboard: shown=false KF=node:open d20
+next Tab: KF=node:open d21
+
+00:03 +19 -1: C08PROBE android d21 Semantics(namesRoute, label) round SimpleDialog(semanticLabel), title heading
+C08PROBE android d21 Semantics(namesRoute, label) round SimpleDialog(semanticLabel), title heading
+open by tap: shown=false KF=scope:d21 Title
+Behind in tree: false
+route name: d21 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:dialog] "d21 Title"
+            #41 [scopesRoute,namesRoute] "d21 Title"
+              #42 [level2] "d21 Title"
+                #44 [tap] "d21 Cancel"
+                #45 [tap] "d21 OK"
+    #34 [] "KF: scope:d21 Title"
+    #35 [] "Log: d19 closed | d20 opened | d20 closed | d20 opened | d20 closed | d21 opened"
+Tab x8: node:d21 Cancel > node:d21 OK > node:d21 Cancel > node:d21 OK > node:d21 Cancel > node:d21 OK > node:d21 Cancel > node:d21 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=false KF=scope:d21 Title
+after close by keyboard: shown=false KF=node:open d21
+next Tab: KF=node:open d22
+
+00:03 +20 -1: C08PROBE android d22 AlertDialog semanticLabel, title headingLevel 2
+C08PROBE android d22 AlertDialog semanticLabel, title headingLevel 2
+open by tap: shown=true KF=scope:d22 Title
+Behind in tree: false
+route name: d22 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "d22 Title"
+              #42 [level2] "d22 Title"
+                #44 [] "d22 body"
+              #45 [button,tap] "d22 Cancel"
+              #46 [button,tap] "d22 OK"
+    #34 [] "KF: scope:d22 Title"
+    #35 [] "Log: d20 closed | d21 opened | d21 closed | d21 opened | d21 closed | d22 opened"
+Tab x8: node:d22 Cancel > node:d22 OK > node:d22 Cancel > node:d22 OK > node:d22 Cancel > node:d22 OK > node:d22 Cancel > node:d22 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d22 Title
+after close by keyboard: shown=false KF=node:open d22
+next Tab: KF=node:open d23
+
+00:03 +21 -1: C08PROBE android d23 Semantics(namesRoute, label) round AlertDialog(semanticLabel), title heading
+C08PROBE android d23 Semantics(namesRoute, label) round AlertDialog(semanticLabel), title heading
+open by tap: shown=true KF=scope:d23 Title
+Behind in tree: false
+route name: d23 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:alertDialog] "d23 Title"
+            #41 [scopesRoute,namesRoute] "d23 Title"
+              #42 [level2] "d23 Title"
+                #44 [] "d23 body"
+              #45 [button,tap] "d23 Cancel"
+              #46 [button,tap] "d23 OK"
+    #34 [] "KF: scope:d23 Title"
+    #35 [] "Log: d21 closed | d22 opened | d22 closed | d22 opened | d22 closed | d23 opened"
+Tab x8: node:d23 Cancel > node:d23 OK > node:d23 Cancel > node:d23 OK > node:d23 Cancel > node:d23 OK > node:d23 Cancel > node:d23 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d23 Title
+after close by keyboard: shown=false KF=node:open d23
+next Tab: KF=node:open d24
+
+00:03 +22 -1: C08PROBE android d24 Semantics(namesRoute, label) round AlertDialog, title heading
+C08PROBE android d24 Semantics(namesRoute, label) round AlertDialog, title heading
+open by tap: shown=true KF=scope:d24 Title
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:alertDialog] "d24 Title"
+            #41 [scopesRoute,namesRoute] "Alert"
+              #42 [level2] "d24 Title"
+                #44 [] "d24 body"
+              #45 [button,tap] "d24 Cancel"
+              #46 [button,tap] "d24 OK"
+    #34 [] "KF: scope:d24 Title"
+    #35 [] "Log: d22 closed | d23 opened | d23 closed | d23 opened | d23 closed | d24 opened"
+Tab x8: node:d24 Cancel > node:d24 OK > node:d24 Cancel > node:d24 OK > node:d24 Cancel > node:d24 OK > node:d24 Cancel > node:d24 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d24 Title
+after close by keyboard: shown=false KF=node:open d24
+next Tab: KF=node:open d25
+
+00:03 +23 -1: C08PROBE android d25 Dialog, title container namesRoute heading, body container
+C08PROBE android d25 Dialog, title container namesRoute heading, body container
+open by tap: shown=true KF=scope:d25 Title
+Behind in tree: false
+route name: d25 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] ""
+            #41 [namesRoute,level2] "d25 Title"
+            #42 [] "d25 body"
+            #43 [button,tap] "d25 Cancel"
+            #44 [button,tap] "d25 OK"
+    #34 [] "KF: scope:d25 Title"
+    #35 [] "Log: d23 closed | d24 opened | d24 closed | d24 opened | d24 closed | d25 opened"
+Tab x8: node:d25 Cancel > node:d25 OK > node:d25 Cancel > node:d25 OK > node:d25 Cancel > node:d25 OK > node:d25 Cancel > node:d25 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d25 Title
+after close by keyboard: shown=false KF=node:open d25
+next Tab: KF=node:After
+
+00:03 +24 -1: C08PROBE iOS d1 showDialog AlertDialog
+C08PROBE iOS d1 showDialog AlertDialog
+open by tap: shown=true KF=scope:d1 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [] "d1 Title"
+              #43 [] "d1 body"
+            #44 [button,tap] "d1 Cancel"
+            #45 [button,tap] "d1 OK"
+    #34 [] "KF: scope:d1 Title"
+    #35 [] "Log: d24 closed | d25 opened | d25 closed | d25 opened | d25 closed | d1 opened"
+Tab x8: node:d1 Cancel > node:d1 OK > node:d1 Cancel > node:d1 OK > node:d1 Cancel > node:d1 OK > node:d1 Cancel > node:d1 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d1 Title
+after close by keyboard: shown=false KF=node:open d1
+next Tab: KF=node:open d2
+
+00:03 +25 -1: C08PROBE iOS d2 showDialog SimpleDialog
+C08PROBE iOS d2 showDialog SimpleDialog
+open by tap: shown=false KF=scope:d2 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] ""
+            #41 [] "d2 Title"
+              #43 [tap] "d2 Cancel"
+              #44 [tap] "d2 OK"
+    #34 [] "KF: scope:d2 Title"
+    #35 [] "Log: d25 closed | d1 opened | d1 closed | d1 opened | d1 closed | d2 opened"
+Tab x8: node:d2 Cancel > node:d2 OK > node:d2 Cancel > node:d2 OK > node:d2 Cancel > node:d2 OK > node:d2 Cancel > node:d2 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=false KF=scope:d2 Title
+after close by keyboard: shown=false KF=node:open d2
+next Tab: KF=node:open d3
+
+00:03 +26 -1: C08PROBE iOS d3 showDialog Dialog plain
+C08PROBE iOS d3 showDialog Dialog plain
+open by tap: shown=true KF=scope:d3 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] "d3 Title d3 body"
+            #41 [button,tap] "d3 Cancel"
+            #42 [button,tap] "d3 OK"
+    #34 [] "KF: scope:d3 Title"
+    #35 [] "Log: d1 closed | d2 opened | d2 closed | d2 opened | d2 closed | d3 opened"
+Tab x8: node:d3 Cancel > node:d3 OK > node:d3 Cancel > node:d3 OK > node:d3 Cancel > node:d3 OK > node:d3 Cancel > node:d3 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d3 Title
+after close by keyboard: shown=false KF=node:open d3
+next Tab: KF=node:open d4
+
+00:04 +27 -1: C08PROBE iOS d4 showDialog Dialog title headingLevel 2
+C08PROBE iOS d4 showDialog Dialog title headingLevel 2
+open by tap: shown=true KF=scope:d4 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [level2,role:dialog] "d4 Title d4 body"
+            #41 [button,tap] "d4 Cancel"
+            #42 [button,tap] "d4 OK"
+    #34 [] "KF: scope:d4 Title"
+    #35 [] "Log: d2 closed | d3 opened | d3 closed | d3 opened | d3 closed | d4 opened"
+Tab x8: node:d4 Cancel > node:d4 OK > node:d4 Cancel > node:d4 OK > node:d4 Cancel > node:d4 OK > node:d4 Cancel > node:d4 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d4 Title
+after close by keyboard: shown=false KF=node:open d4
+next Tab: KF=node:open d5
+
+00:04 +28 -1: C08PROBE iOS d5 showDialog AlertDialog semanticLabel
+C08PROBE iOS d5 showDialog AlertDialog semanticLabel
+open by tap: shown=true KF=scope:d5 Label
+Behind in tree: false
+route name: d5 Label
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "d5 Label"
+              #42 [] "d5 Title"
+                #44 [] "d5 body"
+              #45 [button,tap] "d5 Cancel"
+              #46 [button,tap] "d5 OK"
+    #34 [] "KF: scope:d5 Label"
+    #35 [] "Log: d3 closed | d4 opened | d4 closed | d4 opened | d4 closed | d5 opened"
+Tab x8: node:d5 Cancel > node:d5 OK > node:d5 Cancel > node:d5 OK > node:d5 Cancel > node:d5 OK > node:d5 Cancel > node:d5 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d5 Label
+after close by keyboard: shown=false KF=node:open d5
+next Tab: KF=node:open d6
+
+00:04 +29 -1: C08PROBE iOS d6 showDialog AlertDialog title headingLevel 2
+C08PROBE iOS d6 showDialog AlertDialog title headingLevel 2
+open by tap: shown=true KF=scope:d6 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [level2] "d6 Title"
+              #43 [] "d6 body"
+            #44 [button,tap] "d6 Cancel"
+            #45 [button,tap] "d6 OK"
+    #34 [] "KF: scope:d6 Title"
+    #35 [] "Log: d4 closed | d5 opened | d5 closed | d5 opened | d5 closed | d6 opened"
+Tab x8: node:d6 Cancel > node:d6 OK > node:d6 Cancel > node:d6 OK > node:d6 Cancel > node:d6 OK > node:d6 Cancel > node:d6 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d6 Title
+after close by keyboard: shown=false KF=node:open d6
+next Tab: KF=node:open d7
+
+00:04 +30 -1: C08PROBE iOS d7 showDialog Dialog title namesRoute headingLevel
+C08PROBE iOS d7 showDialog Dialog title namesRoute headingLevel
+open by tap: shown=true KF=scope:d7 Title
+Behind in tree: false
+route name: d7 Title
+d7 body
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,level2,role:dialog] "d7 Title d7 body"
+            #41 [button,tap] "d7 Cancel"
+            #42 [button,tap] "d7 OK"
+    #34 [] "KF: scope:d7 Title"
+    #35 [] "Log: d5 closed | d6 opened | d6 closed | d6 opened | d6 closed | d7 opened"
+Tab x8: node:d7 Cancel > node:d7 OK > node:d7 Cancel > node:d7 OK > node:d7 Cancel > node:d7 OK > node:d7 Cancel > node:d7 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d7 Title
+after close by keyboard: shown=false KF=node:open d7
+next Tab: KF=node:open d8
+
+00:04 +31 -1: C08PROBE iOS d8 showDialog Semantics(label, namesRoute) round Dialog
+C08PROBE iOS d8 showDialog Semantics(label, namesRoute) round Dialog
+open by tap: shown=true KF=scope:d8 Name
+Behind in tree: false
+route name: d8 Name
+d8 Title
+d8 body
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:dialog] "d8 Name d8 Title d8 body"
+            #41 [button,tap] "d8 Cancel"
+            #42 [button,tap] "d8 OK"
+    #34 [] "KF: scope:d8 Name"
+    #35 [] "Log: d6 closed | d7 opened | d7 closed | d7 opened | d7 closed | d8 opened"
+Tab x8: node:d8 Cancel > node:d8 OK > node:d8 Cancel > node:d8 OK > node:d8 Cancel > node:d8 OK > node:d8 Cancel > node:d8 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d8 Name
+after close by keyboard: shown=false KF=node:open d8
+next Tab: KF=node:open d9
+
+00:04 +32 -1: C08PROBE iOS d9 showGeneralDialog dismissible, Dialog in it
+C08PROBE iOS d9 showGeneralDialog dismissible, Dialog in it
+open by tap: shown=true KF=scope:d9 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "d9 Dismiss"
+      #38 [scopesRoute] ""
+        #39 [role:dialog] "d9 Title d9 body"
+          #40 [button,tap] "d9 Cancel"
+          #41 [button,tap] "d9 OK"
+    #34 [] "KF: scope:d9 Title"
+    #35 [] "Log: d7 closed | d8 opened | d8 closed | d8 opened | d8 closed | d9 opened"
+Tab x8: node:d9 Cancel > node:d9 OK > node:d9 Cancel > node:d9 OK > node:d9 Cancel > node:d9 OK > node:d9 Cancel > node:d9 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d9 Title
+after close by keyboard: shown=false KF=node:open d9
+next Tab: KF=node:open d10
+
+00:04 +33 -1: C08PROBE iOS d10 RawDialogRoute closedLoop dismissible, Dialog in it
+C08PROBE iOS d10 RawDialogRoute closedLoop dismissible, Dialog in it
+open by tap: shown=true KF=scope:d10 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "d10 Dismiss"
+      #38 [scopesRoute] ""
+        #39 [role:dialog] "d10 Title d10 body"
+          #40 [button,tap] "d10 Cancel"
+          #41 [button,tap] "d10 OK"
+    #34 [] "KF: scope:d10 Title"
+    #35 [] "Log: d8 closed | d9 opened | d9 closed | d9 opened | d9 closed | d10 opened"
+Tab x8: node:d10 Cancel > node:d10 OK > node:d10 Cancel > node:d10 OK > node:d10 Cancel > node:d10 OK > node:d10 Cancel > node:d10 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d10 Title
+after close by keyboard: shown=false KF=node:open d10
+next Tab: KF=node:open d11
+
+00:04 +34 -1: C08PROBE iOS d11 showCupertinoDialog CupertinoAlertDialog
+C08PROBE iOS d11 showCupertinoDialog CupertinoAlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #37 [scopesRoute] ""
+        #38 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #40 [] "d11 Title"
+            #41 [] "d11 body"
+            #43 [button,tap] "d11 Cancel"
+            #44 [button,tap] "d11 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d9 closed | d10 opened | d10 closed | d10 opened | d10 closed | d11 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=false shown=true KF=scope:Alert
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=true KF=scope:Alert
+next Tab: KF=scope:Alert
+
+00:04 +35 -1: C08PROBE iOS d12 showCupertinoDialog dismissible CupertinoAlertDialog
+C08PROBE iOS d12 showCupertinoDialog dismissible CupertinoAlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+        #39 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #41 [] "d12 Title"
+            #42 [] "d12 body"
+            #44 [button,tap] "d12 Cancel"
+            #45 [button,tap] "d12 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d10 opened | d10 closed | d11 opened | d11 closed | d11 opened | d12 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=false KF=node:open d12
+next Tab: KF=node:open d13
+
+00:04 +36 -1: C08PROBE iOS d13 OverlayEntry dialog, no route
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 42 pixels on the right.
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#4c830 DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#253aa(DEFUNCT) ← MultiChildRenderObjectElement#b564c(DEFUNCT)
+    ← SingleChildRenderObjectElement#8c35b(DEFUNCT) ← SingleChildRenderObjectElement#aceb0(DEFUNCT) ←
+    InheritedElement#fcfee(DEFUNCT) ← StatefulElement#406b4(DEFUNCT) ←
+    SingleChildRenderObjectElement#b8da9(DEFUNCT) ←
+    _NotificationElement<LayoutChangedNotification>#1be5b(DEFUNCT) ←
+    SingleChildRenderObjectElement#cae1e(DEFUNCT) ← StatelessElement#b4512(DEFUNCT) ←
+    SingleChildRenderObjectElement#04a2b(DEFUNCT) ← StatefulElement#e2393(DEFUNCT) ← ⋯
+  parentData: offset=Offset(0.0, 68.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=232.0, 0.0<=h<=Infinity)
+  size: Size(232.0, 48.0)
+  direction: horizontal
+  mainAxisAlignment: end
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 42 pixels on the right.
+
+The relevant error-causing widget was:
+  Row
+  Row:file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/lib/probe.dart:387:23
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#fec9f relayoutBoundary=up8 OVERFLOWING:
+  creator: Row ← Column ← Padding ← SizedBox ← DefaultTextStyle ← AnimatedDefaultTextStyle ←
+    _InkFeatures-[GlobalKey#0e295 ink renderer] ← NotificationListener<LayoutChangedNotification> ←
+    CustomPaint ← _ShapeBorderPaint ← PhysicalShape ← _MaterialInterior ← ⋯
+  parentData: offset=Offset(0.0, 68.0); flex=null; fit=null (can use size)
+  constraints: BoxConstraints(0.0<=w<=232.0, 0.0<=h<=Infinity)
+  size: Size(232.0, 48.0)
+  direction: horizontal
+  mainAxisAlignment: end
+  mainAxisSize: max
+  crossAxisAlignment: center
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5062:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5076:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5187:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4342:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4261:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4240:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1300:31)
+#7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2943:68)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1270:63)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1137:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1030:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1780:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1193:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1449:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1457:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#19     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#20     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#23     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#24     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#25     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#26     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#27     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#28     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#29     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#30     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#31     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#32     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#33     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#34     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#35     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#36     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#37     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#38     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2357:15)
+#39     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:727:14)
+#40     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2344:21)
+#41     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#42     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#43     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#44     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#45     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#46     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#47     RenderStack.paintStack (package:flutter/src/rendering/stack.dart:713:5)
+#48     RenderStack.paint (package:flutter/src/rendering/stack.dart:729:7)
+#49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#51     _RenderTheaterMixin.paint (package:flutter/src/widgets/overlay.dart:1159:15)
+#52     _RenderTheater.paint (package:flutter/src/widgets/overlay.dart:1543:13)
+#53     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#54     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#55     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#56     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#57     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#58     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#59     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#60     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#61     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#64     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#65     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#66     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#67     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#68     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#69     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#70     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#71     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#72     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#73     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#74     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#75     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#76     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#77     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#78     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#79     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#80     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#81     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#87     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#90     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#92     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#93     RenderView.paint (package:flutter/src/rendering/view.dart:320:15)
+#94     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#95     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:180:11)
+#96     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:125:5)
+#97     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1325:31)
+#98     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1335:15)
+#99     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2438:31)
+#100    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#101    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#102    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#103    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#106    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#107    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#108    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#111    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#112    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#113    key (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:97:16)
+<asynchronous suspension>
+#114    main.<anonymous closure> (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:148:9)
+<asynchronous suspension>
+#115    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#116    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5062:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5076:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5187:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4342:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4261:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4240:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1300:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2939:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1307:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1137:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1030:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1780:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1193:14)
+#13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+#14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+#15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1449:7)
+#16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1457:6)
+#17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#19     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#20     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#23     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#24     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#25     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#26     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#27     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#28     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#29     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#30     _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+#31     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#32     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#33     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#34     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#35     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#36     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#37     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#38     RenderPhysicalShape.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2357:15)
+#39     PaintingContext.pushClipPath (package:flutter/src/rendering/object.dart:727:14)
+#40     RenderPhysicalShape.paint (package:flutter/src/rendering/proxy_box.dart:2344:21)
+#41     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#42     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#43     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+#44     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#45     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#46     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#47     RenderStack.paintStack (package:flutter/src/rendering/stack.dart:713:5)
+#48     RenderStack.paint (package:flutter/src/rendering/stack.dart:729:7)
+#49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#51     _RenderTheaterMixin.paint (package:flutter/src/widgets/overlay.dart:1159:15)
+#52     _RenderTheater.paint (package:flutter/src/widgets/overlay.dart:1543:13)
+#53     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#54     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#55     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#56     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#57     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#58     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#59     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#60     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#61     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#64     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3390:15)
+#65     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1402:7)
+#66     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#67     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#68     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#69     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:644:11)
+#70     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#71     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#72     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#73     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#74     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#75     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#76     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#77     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#78     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#79     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#80     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#81     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#87     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#90     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:143:13)
+#91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#92     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:265:13)
+#93     RenderView.paint (package:flutter/src/rendering/view.dart:320:15)
+#94     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3580:7)
+#95     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:180:11)
+#96     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:125:5)
+#97     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1325:31)
+#98     PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1335:15)
+#99     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2438:31)
+#100    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#101    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#102    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#103    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#106    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#107    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#108    WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#111    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#112    WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#113    key (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:97:16)
+<asynchronous suspension>
+#114    main.<anonymous closure> (file:///Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart:148:9)
+<asynchronous suspension>
+#115    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#116    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+C08PROBE iOS d13 OverlayEntry dialog, no route
+open by tap: shown=true KF=scope:Behind
+Behind in tree: false
+route name: (no route)
+    #36 [] "d13 Title"
+    #37 [] "d13 body"
+    #38 [button,tap] "d13 Cancel"
+    #39 [button,tap] "d13 OK"
+    #34 [] "KF: scope:Behind"
+    #35 [] "Log: d11 opened | d12 opened | d12 closed | d12 opened | d12 closed | d13 opened"
+Tab x8: node:Behind > node:open d1 > node:open d2 > node:open d3 > node:open d4 > node:open d5 > node:open d6 > node:open d7
+Escape: handled=false shown=true KF=node:open d7
+keyboard reached open: true
+Enter: shown=true KF=node:open d13
+after close by keyboard: shown=true KF=node:open d19
+next Tab: KF=node:open d20
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +36 -2: C08PROBE iOS d13 OverlayEntry dialog, no route [E]
+  Test failed. See exception logs above.
+  The test description was: C08PROBE iOS d13 OverlayEntry dialog, no route
+  
+00:04 +36 -2: C08PROBE iOS d14 showDialog Dialog.fullscreen
+C08PROBE iOS d14 showDialog Dialog.fullscreen
+open by tap: shown=true KF=scope:d14 body
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] "d14 body"
+            #41 [button,tap] "d14 Cancel"
+            #42 [button,tap] "d14 OK"
+              #44 [button,tap] "" tooltip="d14 Close"
+              #45 [header] "d14 Title"
+    #34 [] "KF: scope:d14 body"
+    #35 [] "Log: d12 opened | d12 closed | d13 opened | d13 closed | d13 opened | d14 opened"
+Tab x8: node:? > node:d14 Cancel > node:d14 OK > node:? > node:d14 Cancel > node:d14 OK > node:? > node:d14 Cancel
+Escape: handled=false shown=true KF=node:d14 Cancel
+keyboard reached open: true
+Enter: shown=true KF=scope:d14 body
+after close by keyboard: shown=false KF=node:open d14
+next Tab: KF=node:open d15
+
+00:04 +37 -2: C08PROBE iOS d15 showAdaptiveDialog AlertDialog.adaptive
+C08PROBE iOS d15 showAdaptiveDialog AlertDialog.adaptive
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #37 [scopesRoute] ""
+        #38 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #40 [] "d15 Title"
+            #41 [] "d15 body"
+            #43 [button,tap] "d15 Cancel"
+            #44 [button,tap] "d15 OK"
+    #34 [] "KF: scope:Alert"
+    #35 [] "Log: d13 opened | d14 opened | d14 closed | d14 opened | d14 closed | d15 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=false shown=true KF=scope:Alert
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+after close by keyboard: shown=true KF=scope:Alert
+next Tab: KF=scope:Alert
+
+00:04 +38 -2: C08PROBE iOS d16 showDialog AlertDialog not dismissible
+C08PROBE iOS d16 showDialog AlertDialog not dismissible
+open by tap: shown=true KF=scope:d16 Title
+Behind in tree: false
+route name: (none)
+      #37 [scopesRoute] ""
+          #39 [role:alertDialog] ""
+            #40 [] "d16 Title"
+              #42 [] "d16 body"
+            #43 [button,tap] "d16 Cancel"
+            #44 [button,tap] "d16 OK"
+    #34 [] "KF: scope:d16 Title"
+    #35 [] "Log: d14 opened | d14 closed | d15 opened | d15 closed | d15 opened | d16 opened"
+Tab x8: node:d16 Cancel > node:d16 OK > node:d16 Cancel > node:d16 OK > node:d16 Cancel > node:d16 OK > node:d16 Cancel > node:d16 OK
+Escape: handled=false shown=true KF=node:d16 OK
+keyboard reached open: true
+Enter: shown=true KF=scope:d16 Title
+after close by keyboard: shown=false KF=node:open d16
+next Tab: KF=node:open d17
+
+00:05 +39 -2: C08PROBE iOS d17 showDialog Dialog title header:true only
+C08PROBE iOS d17 showDialog Dialog title header:true only
+open by tap: shown=true KF=scope:d17 Title
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [header,role:dialog] "d17 Title d17 body"
+            #41 [button,tap] "d17 Cancel"
+            #42 [button,tap] "d17 OK"
+    #34 [] "KF: scope:d17 Title"
+    #35 [] "Log: d15 opened | d16 opened | d16 closed | d16 opened | d16 closed | d17 opened"
+Tab x8: node:d17 Cancel > node:d17 OK > node:d17 Cancel > node:d17 OK > node:d17 Cancel > node:d17 OK > node:d17 Cancel > node:d17 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d17 Title
+after close by keyboard: shown=false KF=node:open d17
+next Tab: KF=node:open d18
+
+00:05 +40 -2: C08PROBE iOS d18 showDialog requestFocus false AlertDialog
+C08PROBE iOS d18 showDialog requestFocus false AlertDialog
+open by tap: shown=true KF=scope:Behind
+Behind in tree: false
+route name: (none)
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [] "d18 Title"
+              #43 [] "d18 body"
+            #44 [button,tap] "d18 Cancel"
+            #45 [button,tap] "d18 OK"
+    #34 [] "KF: scope:Behind"
+    #35 [] "Log: d16 closed | d17 opened | d17 closed | d17 opened | d17 closed | d18 opened"
+Tab x8: node:Behind > node:open d1 > node:open d2 > node:open d3 > node:open d4 > node:open d5 > node:open d6 > node:open d7
+Escape: handled=false shown=true KF=node:open d7
+keyboard reached open: true
+Enter: shown=true KF=node:open d18
+after close by keyboard: shown=true KF=node:open d24
+next Tab: KF=node:open d25
+
+00:05 +41 -2: C08PROBE iOS d19 SimpleDialog semanticLabel, title headingLevel 2
+C08PROBE iOS d19 SimpleDialog semanticLabel, title headingLevel 2
+open by tap: shown=false KF=scope:d19 Title
+Behind in tree: false
+route name: d19 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] ""
+            #41 [scopesRoute,namesRoute] "d19 Title"
+              #42 [level2] "d19 Title"
+                #44 [tap] "d19 Cancel"
+                #45 [tap] "d19 OK"
+    #34 [] "KF: scope:d19 Title"
+    #35 [] "Log: d17 opened | d17 closed | d18 opened | d18 closed | d18 opened | d19 opened"
+Tab x8: node:d19 Cancel > node:d19 OK > node:d19 Cancel > node:d19 OK > node:d19 Cancel > node:d19 OK > node:d19 Cancel > node:d19 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=false KF=scope:d19 Title
+after close by keyboard: shown=false KF=node:open d19
+next Tab: KF=node:open d20
+
+00:05 +42 -2: C08PROBE iOS d20 Semantics(namesRoute, label) round Dialog, title container heading, body container
+C08PROBE iOS d20 Semantics(namesRoute, label) round Dialog, title container heading, body container
+open by tap: shown=true KF=scope:d20 Title
+Behind in tree: false
+route name: d20 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:dialog] "d20 Title"
+            #41 [level2] "d20 Title"
+            #42 [] "d20 body"
+            #43 [button,tap] "d20 Cancel"
+            #44 [button,tap] "d20 OK"
+    #34 [] "KF: scope:d20 Title"
+    #35 [] "Log: d18 opened | d19 opened | d19 closed | d19 opened | d19 closed | d20 opened"
+Tab x8: node:d20 Cancel > node:d20 OK > node:d20 Cancel > node:d20 OK > node:d20 Cancel > node:d20 OK > node:d20 Cancel > node:d20 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d20 Title
+after close by keyboard: shown=false KF=node:open d20
+next Tab: KF=node:open d21
+
+00:05 +43 -2: C08PROBE iOS d21 Semantics(namesRoute, label) round SimpleDialog(semanticLabel), title heading
+C08PROBE iOS d21 Semantics(namesRoute, label) round SimpleDialog(semanticLabel), title heading
+open by tap: shown=false KF=scope:d21 Title
+Behind in tree: false
+route name: d21 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:dialog] "d21 Title"
+            #41 [scopesRoute,namesRoute] "d21 Title"
+              #42 [level2] "d21 Title"
+                #44 [tap] "d21 Cancel"
+                #45 [tap] "d21 OK"
+    #34 [] "KF: scope:d21 Title"
+    #35 [] "Log: d19 closed | d20 opened | d20 closed | d20 opened | d20 closed | d21 opened"
+Tab x8: node:d21 Cancel > node:d21 OK > node:d21 Cancel > node:d21 OK > node:d21 Cancel > node:d21 OK > node:d21 Cancel > node:d21 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=false KF=scope:d21 Title
+after close by keyboard: shown=false KF=node:open d21
+next Tab: KF=node:open d22
+
+00:05 +44 -2: C08PROBE iOS d22 AlertDialog semanticLabel, title headingLevel 2
+C08PROBE iOS d22 AlertDialog semanticLabel, title headingLevel 2
+open by tap: shown=true KF=scope:d22 Title
+Behind in tree: false
+route name: d22 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:alertDialog] ""
+            #41 [scopesRoute,namesRoute] "d22 Title"
+              #42 [level2] "d22 Title"
+                #44 [] "d22 body"
+              #45 [button,tap] "d22 Cancel"
+              #46 [button,tap] "d22 OK"
+    #34 [] "KF: scope:d22 Title"
+    #35 [] "Log: d20 closed | d21 opened | d21 closed | d21 opened | d21 closed | d22 opened"
+Tab x8: node:d22 Cancel > node:d22 OK > node:d22 Cancel > node:d22 OK > node:d22 Cancel > node:d22 OK > node:d22 Cancel > node:d22 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d22 Title
+after close by keyboard: shown=false KF=node:open d22
+next Tab: KF=node:open d23
+
+00:05 +45 -2: C08PROBE iOS d23 Semantics(namesRoute, label) round AlertDialog(semanticLabel), title heading
+C08PROBE iOS d23 Semantics(namesRoute, label) round AlertDialog(semanticLabel), title heading
+open by tap: shown=true KF=scope:d23 Title
+Behind in tree: false
+route name: d23 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:alertDialog] "d23 Title"
+            #41 [scopesRoute,namesRoute] "d23 Title"
+              #42 [level2] "d23 Title"
+                #44 [] "d23 body"
+              #45 [button,tap] "d23 Cancel"
+              #46 [button,tap] "d23 OK"
+    #34 [] "KF: scope:d23 Title"
+    #35 [] "Log: d21 closed | d22 opened | d22 closed | d22 opened | d22 closed | d23 opened"
+Tab x8: node:d23 Cancel > node:d23 OK > node:d23 Cancel > node:d23 OK > node:d23 Cancel > node:d23 OK > node:d23 Cancel > node:d23 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d23 Title
+after close by keyboard: shown=false KF=node:open d23
+next Tab: KF=node:open d24
+
+00:05 +46 -2: C08PROBE iOS d24 Semantics(namesRoute, label) round AlertDialog, title heading
+C08PROBE iOS d24 Semantics(namesRoute, label) round AlertDialog, title heading
+open by tap: shown=true KF=scope:d24 Title
+Behind in tree: false
+route name: d24 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [namesRoute,role:alertDialog] "d24 Title"
+            #41 [level2] "d24 Title"
+              #43 [] "d24 body"
+            #44 [button,tap] "d24 Cancel"
+            #45 [button,tap] "d24 OK"
+    #34 [] "KF: scope:d24 Title"
+    #35 [] "Log: d22 closed | d23 opened | d23 closed | d23 opened | d23 closed | d24 opened"
+Tab x8: node:d24 Cancel > node:d24 OK > node:d24 Cancel > node:d24 OK > node:d24 Cancel > node:d24 OK > node:d24 Cancel > node:d24 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d24 Title
+after close by keyboard: shown=false KF=node:open d24
+next Tab: KF=node:open d25
+
+00:05 +47 -2: C08PROBE iOS d25 Dialog, title container namesRoute heading, body container
+C08PROBE iOS d25 Dialog, title container namesRoute heading, body container
+open by tap: shown=true KF=scope:d25 Title
+Behind in tree: false
+route name: d25 Title
+    #36 [dismiss,tap] "Dismiss"
+      #38 [scopesRoute] ""
+          #40 [role:dialog] ""
+            #41 [namesRoute,level2] "d25 Title"
+            #42 [] "d25 body"
+            #43 [button,tap] "d25 Cancel"
+            #44 [button,tap] "d25 OK"
+    #34 [] "KF: scope:d25 Title"
+    #35 [] "Log: d23 closed | d24 opened | d24 closed | d24 opened | d24 closed | d25 opened"
+Tab x8: node:d25 Cancel > node:d25 OK > node:d25 Cancel > node:d25 OK > node:d25 Cancel > node:d25 OK > node:d25 Cancel > node:d25 OK
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:d25 Title
+after close by keyboard: shown=false KF=node:open d25
+next Tab: KF=node:After
+
+00:05 +48 -2: Some tests failed.
+
+Failing tests:
+  /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart: C08PROBE android d13 OverlayEntry dialog, no route
+  /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-aba0b9a042600e9b8/test/probe_test.dart: C08PROBE iOS d13 OverlayEntry dialog, no route
