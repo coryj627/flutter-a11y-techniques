@@ -9149,8 +9149,9 @@ yet), **Fixed in x.y** (verified on that version).
   the alert dialog role, and AlertDialog's own node inside it names the
   route by the title" and "FL-721: AlertDialog(semanticLabel:) adds a
   second node that names the route, inside the named alert". Observed for
-  VoiceOver on macOS in the second C09 web VoiceOver recording
-  (2026-12-09, `docs/evidence/C09/voiceover-web.md`), with the alert built
+  VoiceOver on macOS in the second and third C09 web VoiceOver recordings
+  (2026-12-09; the third is `docs/evidence/C09/voiceover-web.md`, all five
+  examples right, with no retry), with the alert built
   as C09 builds it, form 2 below; the web VoiceOver judge expects exactly
   that opening of `good-material` and `bad-focus-on-delete` and fails on
   any other. Chromium's computed name and its sources read with CDP

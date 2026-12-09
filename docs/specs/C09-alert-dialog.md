@@ -85,7 +85,7 @@ On the web C09 is a limitation for three reasons:
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
 web; on iOS Escape is sent as Command+period, on iOS 27 and later (I08).
 Screen readers: TalkBack, VoiceOver on iOS, VoiceOver on macOS in Chromium
-(its spec is written; the recording is the principal's).
+([transcript](../evidence/C09/voiceover-web.md)).
 
 ## 3. WCAG 2.2 success criteria
 
