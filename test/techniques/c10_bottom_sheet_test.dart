@@ -274,7 +274,13 @@ void main() {
       c10BottomSheet.examples
           .where((e) => e.isCustomSolution)
           .map((e) => e.slug),
-      ['good-cupertino'],
+      _good,
+    );
+    // No platform applies: the good examples' role and name are the
+    // project's own fill (FL-740).
+    expect(
+      c10BottomSheet.platforms.values.map((s) => s.applicability),
+      everyElement(Applicability.limitation),
     );
   });
 

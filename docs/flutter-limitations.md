@@ -7340,14 +7340,17 @@ yet), **Fixed in x.y** (verified on that version).
   Android and as iOS, and does nothing in Chromium, on the Android 17
   emulator and on the iOS 27.2 simulator (Command+period); no node has
   the dismiss action, and a tap on the scrim does nothing. Its drag
-  handle, a button named "Dismiss", still closes it, and so do its two
+  handle, a button named "Dismiss", still closes it by its tap action (a
+  semantics action: a touch on the iOS simulator did not), and so do its two
   buttons, which Tab reaches; Back and the global Back action close it on
   Android. `showCupertinoSheet` with its defaults (`CupertinoSheetRoute`
   is not dismissible) did not close on Escape in the widget test or on the
   iOS simulator, and did on `popRoute` (C10 probe, fixture `s14`,
   `docs/evidence/probes/c10/`). A persistent sheet, `showBottomSheet`, is
-  no route and has no barrier: Escape did nothing to it either, and Back
-  closed it (`s11`, and C10 `bad-persistent`).
+  no route and has no barrier: Escape did nothing to it either (`s11`, and
+  C10 `bad-persistent`), and Back closed it in C10 `bad-persistent`, a
+  pushed route (in the probe, with `s11` on the app's only route, Back
+  closed the app: FL-742).
 - Effect: a sheet or dialog made not dismissible, so that a stray tap
   does not close it, is closed by Back and by a screen reader's gesture
   but not by Escape. If it has no button that closes it, a keyboard user
@@ -7663,9 +7666,10 @@ yet), **Fixed in x.y** (verified on that version).
 - C10 (2026-12-09): not measured again. The modal bottom sheet and the
   Cupertino modal popup close on Escape through the same default Escape
   shortcut as C08's dialog (`DismissIntent` to the route's `ModalRoute`;
-  I08), so C10's web status is a limitation for it, with C08's wording;
-  its web tests move the mouse off the app bar before they open a sheet
-  from the keyboard, as C08's do.
+  I08), so this entry is one of the three that make C10's web status a
+  limitation, with FL-740 and FL-741 (C10 is a limitation on Android and
+  iOS too, for FL-740); its web tests move the mouse off the app bar
+  before they open a sheet from the keyboard, as C08's do.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
 - Upstream issue: not searched yet (D25).
@@ -9098,19 +9102,33 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: a screen reader is not told that a dialog opened, or which:
   TalkBack says "Dialog" for every bottom sheet, and on the web and iOS
   nothing says a dialog opened at all.
-- Workaround, in the SDK: one `Semantics` round the sheet's content with
+- Workaround: none with the sheets' own parameters. The project's own
+  fill, a custom solution in C10 (both good examples), which does not
+  make a platform apply: C10 is a limitation on Android, iOS and the web
+  for this entry. One `Semantics` round the sheet's content with
   `role: SemanticsRole.dialog`, `scopesRoute: true`,
   `explicitChildNodes: true`, `namesRoute: true` and the title as its
-  `label`: the `Semantics` that `AlertDialog` puts round its own content
-  (`material/dialog.dart`), with the role added. The content then scopes
-  a route of its own inside the sheet's, which it names: on Android the
-  pane title is the title, on the web Chromium's tree has
-  `dialog "Sort trails"`, modal, and on iOS the content is an element
-  named by the title (fixtures `s6` and `s16`; C10 `good-material` and
-  `good-cupertino`). Its cost on iOS, as for C08's dialog (FL-700): two
-  elements have the title as their label, the content's and the
-  heading's. On the web, where Flutter sees Linux, the sheet's own element
-  named "Dialog" is still there round the dialog (C10's web tests).
+  `label`, after the `Semantics` that `AlertDialog` puts round its own
+  content (`material/dialog.dart`), with the role added. The content then
+  scopes a route of its own inside the sheet's, which it names (fixtures
+  `s6` and `s16`; C10 `good-material` and `good-cupertino`). Verified on
+  these layers only:
+  - widget tests, as Android and as iOS: one node with the dialog role,
+    named by the title, scopes and names the route on top;
+  - Android 17 emulator: the pane title is the title (C10's Android
+    test), and TalkBack says it alone as the sheet opens (C10's TalkBack
+    transcript);
+  - Chromium, as a Mac and as Linux: the tree has `dialog "Sort trails"`,
+    modal (C10's web tests);
+  - iOS 27.2 simulator: XCUITest sees an element labelled by the title
+    (C10's iOS test). VoiceOver on iOS did not read it: iOS has no dialog
+    role, and VoiceOver goes to the sheet's first element as it opens,
+    with or without the fill (C10's VoiceOver transcript).
+  Not verified with VoiceOver on the web: that recording is not made yet.
+  Its cost on iOS, as for C08's dialog (FL-700): two elements have the
+  title as their label, the content's and the heading's. On the web,
+  where Flutter sees Linux, the sheet's own element named "Dialog" is
+  still there round the dialog (C10's web tests).
 - Upstream issue: not searched yet (D25).
 
 ## FL-741
@@ -9138,12 +9156,16 @@ yet), **Fixed in x.y** (verified on that version).
   the app, which has no role and no name.
 - Effect: a screen reader on the web is not moved into the sheet when it
   opens: the user has to find it.
-- Workaround, in the SDK: the `Semantics` of FL-740 round the content. A
-  node with the dialog role is a route of its own on the web, whose
-  default focus went to the sheet's title, a heading outside any scroll
-  view (FL-702): fixtures `s3`, `s6`, `s7`, `s15` and `s16`, and C10
-  `good-material` and `good-cupertino`. A node that scopes a route and is
-  named by the title, with no role, did the same (`s5`).
+- Workaround: none with the sheets' own parameters. The project's own
+  fill of FL-740 round the content, a custom solution in C10 that does
+  not make the web apply: a node with the dialog role is a route of its
+  own on the web, whose default focus went to the sheet's title, a
+  heading outside any scroll view (FL-702): fixtures `s3`, `s6`, `s7`,
+  `s15` and `s16`, and C10 `good-material` and `good-cupertino`. A node
+  that scopes a route and is named by the title, with no role, did the
+  same (`s5`). Verified in Chromium only, with `navigator.platform` as a
+  Mac and as Linux (C10's web tests: DOM focus on the title after Enter);
+  not with a screen reader on the web, whose recording is not made yet.
 - Upstream issue: not searched yet (D25).
 
 ## FL-742
