@@ -33,18 +33,13 @@ final _folderName = RegExp(r'^([a-z])(\d\d)_[a-z0-9]+(?:_[a-z0-9]+)*$');
 
 /// One technique folder in `lib/techniques/`.
 class TechniqueFolder {
-  TechniqueFolder(this.folder, this.title, {this.webVoiceOverPending = false});
+  TechniqueFolder(this.folder, this.title);
 
   /// For example `f08_radio_group`.
   final String folder;
 
   /// From the technique doc's front matter, for example `Radio group`.
   final String title;
-
-  /// Whether the technique has no web VoiceOver transcript yet:
-  /// `docs/evidence/<ID>/voiceover-web.md` does not exist. The README says
-  /// so, rather than count it among those with transcripts everywhere.
-  final bool webVoiceOverPending;
 
   /// For example `F08`.
   String get id => folder.substring(0, 3).toUpperCase();
@@ -89,13 +84,7 @@ List<TechniqueFolder> techniqueFolders(Directory root) {
       );
     }
     ids[id] = name;
-    final technique = TechniqueFolder(
-      name,
-      _title(root, id),
-      webVoiceOverPending: !File(
-        '${root.path}/docs/evidence/$id/voiceover-web.md',
-      ).existsSync(),
-    );
+    final technique = TechniqueFolder(name, _title(root, id));
     final file = File('${dir.path}/$name/$name.dart');
     final declares = RegExp(
       '^final ${technique.variable} = Technique\\(',
@@ -230,25 +219,14 @@ String idList(List<String> ids) {
 }
 
 /// The README's status paragraph. [total] is the number of entries in the
-/// coverage inventory, kept from the README as it is. A technique with no
-/// web VoiceOver transcript yet is named as pending, not counted among
-/// those with transcripts on every platform.
-String readmeStatus(List<TechniqueFolder> techniques, int total) {
-  final pending = [
-    for (final t in techniques)
-      if (t.webVoiceOverPending) t.id,
-  ];
-  final note = pending.isEmpty
-      ? ''
-      : '\nThe web VoiceOver transcript is pending for ${idList(pending)}; '
-            'the other transcripts are recorded.';
-  return '''
+/// coverage inventory, kept from the README as it is.
+String readmeStatus(List<TechniqueFolder> techniques, int total) =>
+    '''
 **Status:** in progress. ${techniques.length} of the $total entries in the
 [coverage inventory](docs/coverage-inventory.md) are built, with tests and screen reader transcripts
-on Android, iOS, and web: ${idList([for (final t in techniques) t.id])}.$note They are
+on Android, iOS, and web: ${idList([for (final t in techniques) t.id])}. They are
 listed under [Testing a technique](#testing-a-technique). The rest are planned in
 batches in the [plan](docs/plan.md).''';
-}
 
 /// The README's paragraph that links to every technique's tests.
 String readmeList(List<TechniqueFolder> techniques) {
