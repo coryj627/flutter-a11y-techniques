@@ -451,6 +451,11 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
     });
   }
 
+  test('an unterminated cursor hint lends no role', () => {
+    const parts = partsFor('good-material');
+    expect(parts.distance('By distance. You are currently on a button')).toBe(false);
+    expect(parts.handle('Dismiss. You are currently on a button, inside of a dialog')).toBe(false);
+  });
   test('page speech before a notification, or after a hint with no full stop, is judged', () => {
     const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
     expect(judgeOpening('good-material', [named, `Change order button. ${note}`]).verdict).toBe('wrong');

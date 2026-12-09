@@ -61,9 +61,12 @@ export const isHint = (phrase) => speech(phrase) === '';
 // taken out of a phrase and any speech around it is still judged (as C11's
 // judge; Codex, review round 1 of C10).
 const HINT_SENTENCES = [
-  // Where the cursor is, up to its full stop; without one the phrase is
-  // left whole and judged, which can fail a check but never pass one.
-  /You are currently (?:on|in) [^.]*?\./g,
+  // Where the cursor is, in its exact shape: the role VoiceOver names (one
+  // word, or a heading's level), and where it is ("inside of web content"),
+  // with or without its full stop. Bounded, so that page speech after a hint
+  // with no full stop is kept, and the hint's role word never lends a role
+  // to it (Codex, review round 5 of C09, and the C11 check after it).
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|text field|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
