@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C13", "C14", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])

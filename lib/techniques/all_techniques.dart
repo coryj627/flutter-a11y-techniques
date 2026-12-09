@@ -9,6 +9,7 @@ import 'c05_accordion/c05_accordion.dart';
 import 'c06_disclosure/c06_disclosure.dart';
 import 'c12_tooltip/c12_tooltip.dart';
 import 'c13_snackbar/c13_snackbar.dart';
+import 'c14_menu_button/c14_menu_button.dart';
 import 'c18_card/c18_card.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
 import 'f01_text_fields/f01_text_fields.dart';
@@ -64,6 +65,7 @@ final List<Technique> allTechniques = [
   c06Disclosure,
   c12Tooltip,
   c13Snackbar,
+  c14MenuButton,
   c18Card,
   c26ProgressIndicator,
   f01TextFields,

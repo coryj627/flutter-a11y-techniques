@@ -245,6 +245,16 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
+| [FL-775](#fl-775) | No widget says that its button opens a menu: no `aria-haspopup` on the web, no `canOpenPopup` on Android, nothing on iOS | All | Confirmed |
+| [FL-776](#fl-776) | `MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons | All | Confirmed |
+| [FL-777](#fl-777) | `PopupMenuButton`'s button leaves the tree while its menu is open, so its expanded state is never true | Android, Web | Confirmed |
+| [FL-778](#fl-778) | `MenuAnchor` opens its menu with keyboard focus on its button; off the web Tab never enters the menu, and the arrow keys reach an item only where the screen's geometry leads them there | All | Confirmed |
+| [FL-779](#fl-779) | On the web the arrow keys do nothing in `PopupMenuButton`'s menu | Web | Confirmed |
+| [FL-780](#fl-780) | `PopupMenuButton` opens its menu with keyboard focus on the menu, not its first item | All | Confirmed |
+| [FL-781](#fl-781) | Tab stays inside an open menu: it moves between the items, and the menu stays open | All | Confirmed |
+| [FL-782](#fl-782) | Home and End do nothing in `MenuAnchor`'s and `PopupMenuButton`'s menus | All | Confirmed |
+| [FL-783](#fl-783) | A screen reader does not follow keyboard focus into an anchor's menu: TalkBack with `CupertinoMenuAnchor`, VoiceOver on iOS with `MenuAnchor` and `CupertinoMenuAnchor` | Android, iOS | Confirmed |
+| [FL-784](#fl-784) | `CupertinoContextMenu` cannot be opened with a keyboard or with VoiceOver | All | Observed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -314,6 +324,14 @@ yet), **Fixed in x.y** (verified on that version).
   `ButtonActivateIntent`, written to fail when it has; `/t/I03/good-cupertino`
   wraps each action and its Remove buttons the same way as C01, and
   `web_tests/i03_focus_management.spec.js` presses Enter on them.
+- Also in C14 (2026-12-09): `CupertinoMenuAnchor`'s button, a
+  `CupertinoButton` as in Flutter's own sample, does not open the menu on
+  Enter on the web; Space does, with focus on the first item. Asserted by
+  `web_tests/c14_menu_button.spec.js` for `good-cupertino`, written to
+  fail when Enter opens it, with Space as the positive control in the
+  same test. C14 does not add C01's `Actions` wrapper: it would be a fill
+  outside the widget's own parameters, and the web is a limitation for
+  C14 in any case ([FL-775](#fl-775), [FL-776](#fl-776)).
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -2870,6 +2888,11 @@ yet), **Fixed in x.y** (verified on that version).
   it (source read: `AccessibilityAnnouncements.handleMessage` acts only on
   a message with text; probe p07 on the web: DOM focus stayed on the
   button). F06 `good-form` and `good-cupertino` do both.
+- The same with a menu (C14, 2026-12-09): `autofocus` on the first item
+  of a `MenuAnchor` or a `CupertinoMenuAnchor` moves keyboard focus into
+  the menu, and VoiceOver stays on the button. Logged as
+  [FL-783](#fl-783), with TalkBack's part, and Confirmed there by C14's
+  VoiceOver test on iOS.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-200 to FL-299: Wave 2, links and simple components. Entries in this range go below, in id order. -->
@@ -3988,6 +4011,11 @@ yet), **Fixed in x.y** (verified on that version).
   expanded state the platform already reads.
 - How to read this entry: Flutter has not passed the expanded state to
   iOS yet. Re-check when the pinned version changes.
+- The same in C14 (2026-12-09): `PopupMenuButton`'s button, which has
+  `expanded` false on Android ("collapsed") and the web
+  (`aria-expanded=false`), is "Sort Button" to VoiceOver on iOS, with no
+  state ([FL-777](#fl-777) for the open state). Asserted by C14's
+  VoiceOver test on iOS.
 - Upstream issue: not searched yet (D25).
 
 ## FL-261
@@ -6098,6 +6126,16 @@ yet), **Fixed in x.y** (verified on that version).
   `android.widget.Button` that is a heading (`android-tree.txt`, p06), a
   button to XCUITest (`ios.txt`, p06), read by VoiceOver as "… Button
   Heading" (`docs/evidence/C18/voiceover-ios.md`, `bad-heading-button`).
+- The same in C14 (2026-12-09), inside a Material widget:
+  `PopupMenuButton(child:)` builds `Semantics(expanded:)` round
+  `Tooltip(message: tooltip ?? "Show menu", child: InkWell(...))`
+  (`material/popup_menu.dart`, read in the source), so its button is not
+  a button off the web: on Android an `android.view.View` that TalkBack
+  reads "collapsed. / Sort / Show menu"; on iOS static text, "Sort Show
+  menu" to VoiceOver; on the web a button named "Show menu Sort".
+  `PopupMenuButton(icon:)` builds an `IconButton`, a button everywhere.
+  Asserted by C14 `bad-popup-child` in the widget, Android, iOS and web
+  tests and the TalkBack and VoiceOver walks, against `good-popup`.
 - Upstream issue: not searched yet (D25). This may be intended: `InkWell`
   is an ink response and not a control of a given kind.
 
@@ -7369,6 +7407,18 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: an overlay is documented as a stack of
   entries with no navigation of its own; it is logged because the usual
   way to draw a custom menu or popover gets none of what a route gets.
+- The same in C14 (2026-12-09), for Flutter's own menus:
+  `MenuAnchor`'s and `CupertinoMenuAnchor`'s menus are overlays, not
+  routes. With the menu open, Android's Back key, TalkBack's Back gesture
+  (the global Back action), the browser's Back and the widget test's
+  `popRoute` take the user off the example's screen, menu and all, to the
+  technique's screen; Escape closes the menu. Asserted by C14's widget
+  test, Android test, web spec and TalkBack walk for `good-anchor`,
+  `good-cupertino` and `bad-no-autofocus`, each with Escape as the
+  positive control. `PopupMenuButton`'s menu is a route, and Back closes
+  it. Neither anchor has a parameter for Back; the workaround above,
+  `PopScope` and `onDismiss`, would be hand-built in a menu, so C14 does
+  not apply it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-482
@@ -8819,6 +8869,290 @@ yet), **Fixed in x.y** (verified on that version).
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
+
+## FL-775
+
+**No widget says that its button opens a menu: no `aria-haspopup` on the web, no `canOpenPopup` on Android, nothing on iOS.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
+  probe (`docs/evidence/probes/c14/`, fixtures m01 to m12) and asserted
+  by every C14 layer: the web spec requires that no button and no item
+  has `aria-haspopup`; the Android test that no button `canOpenPopup()`;
+  the TalkBack, VoiceOver on iOS, and web VoiceOver judges that Sort is
+  read as a plain button. Each is written to fail when Flutter gives it.
+  Engine source read at the pinned revision: the web engine's
+  `semantics/menus.dart` writes `aria-haspopup=menu` only on a
+  `role=menuitem` element whose node has an expanded state (a submenu's
+  item); no semantics property puts it on a button. The Android
+  embedding's `AccessibilityBridge` calls `setCanOpenPopup(true)` on the
+  node with `SemanticsRole.menu`, the menu itself, not its button. The
+  iOS engine has nothing for it.
+- WCAG: 4.1.2 Name, Role, Value. The APG Menu Button pattern has the
+  button say that it opens a menu (`aria-haspopup`); the Android
+  reference's dropdown menu button is announced as one that opens a menu;
+  on iOS SwiftUI's `Menu` is a button that VoiceOver reads with its own
+  hint.
+- What happens: `MenuAnchor`'s, `CupertinoMenuAnchor`'s and
+  `PopupMenuButton`'s buttons are buttons and nothing more. VoiceOver in
+  Chromium reads "Sort, button" (a PopupMenuButton's "Sort, collapsed,
+  button"), TalkBack "Sort / Button", VoiceOver on iOS "Sort Button".
+  `SemanticsProperties` has no property for it, and `SemanticsRole` has no
+  menu button.
+- Effect: a screen reader user does not know that the button opens a
+  menu until they activate it, and on iOS, where VoiceOver stays on the
+  button of an anchor's menu (FL-783), not even then.
+- Reproduce: any of the three widgets; C14's examples.
+- Workaround: none through the widgets' parameters. This is why C14 is a
+  limitation on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-776
+
+**`MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
+  probe (fixtures m01, m05, m11, m12) and asserted by every C14 layer for
+  `good-anchor`, `good-cupertino` and `bad-no-autofocus`: the widget test
+  (no expanded state on the button, open or closed; no role and no button
+  flag on the items), the web spec (no `aria-expanded`; no `role=menu` or
+  `menuitem`; the items `role=button`), the Android test (the items
+  `android.view.View`; no `Spinner`), the iOS test (the items static
+  text), and the TalkBack and VoiceOver walks. Framework source read:
+  `material/menu_anchor.dart`, where `MenuItemButton` builds a
+  `TextButton(isSemanticButton: kIsWeb ? true : null)` and the panel sets
+  no `SemanticsRole.menu`; `cupertino/menu_anchor.dart`, where the panel
+  is `Semantics(scopesRoute: true, explicitChildNodes: true)` with no role
+  and each `CupertinoMenuItem` a `MergeSemantics` with `onDismiss` and no
+  button flag. Neither anchor sets `expanded` on its button.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: the button says the same open and closed. The menu is
+  not a node of its own on Android and the web. Each item is, per
+  platform:
+  - Web: `role=button` (the engine gives any tappable node that role,
+    [FL-006](#fl-006)). VoiceOver: "Date, button".
+  - Android: `android.view.View`, clickable. TalkBack: "Date", and its
+    usage hint; for a `CupertinoMenuItem` also "Actions available", for
+    its dismiss action.
+  - iOS: static text to XCUITest. VoiceOver: "Date".
+- Effect: nothing tells a screen reader user that a menu opened or that
+  what they are on is one of its items; on Android and iOS nothing even
+  says an item can be activated, but TalkBack's usage hint.
+- Reproduce: C14 `good-anchor`, `good-cupertino`.
+- Workaround: none through the widgets' parameters. `Semantics(expanded:)`
+  round the button, the probe's m10, puts the state on a node of its
+  own, which TalkBack read as "Button / fully expanded" with no name; a
+  hand-built fill would be a custom solution, and would not give the menu
+  roles on iOS, whose engine maps neither role. `PopupMenuButton` has the
+  roles (FL-777 for what it lacks).
+- Upstream issue: not searched yet (D25).
+
+## FL-777
+
+**`PopupMenuButton`'s button leaves the tree while its menu is open, so its expanded state is never true.**
+
+- Status: Confirmed, Flutter 3.47.5, Android and web (iOS has no expanded
+  state at all, [FL-260](#fl-260)). Found in the C14 probe (m03, m04) and
+  asserted by C14's widget test (`aria-expanded`'s source, the expanded
+  flag, is false on the button, and the button has no node once the menu
+  is open), web spec (`aria-expanded="false"`, and no element for the
+  button while the menu is open) and Android test (the expanded state
+  "collapsed" on Android 16 and later; the button's node gone while the
+  menu is open). Framework source read: `material/popup_menu.dart`,
+  where the button is `Semantics(expanded: _isMenuExpanded)` and the
+  menu is a route (`showMenu`), which takes the page under it out of the
+  semantics tree.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: closed, the button is "collapsed" (TalkBack "collapsed.
+  Sort. Button"; Chromium `aria-expanded=false`). Open, the menu is a
+  route over the page, which leaves the tree, the button with it: no
+  screen reader can reach the button to hear "expanded". When TalkBack's
+  Back gesture closes the menu, TalkBack says "collapsed" again and the
+  screen's title (C14's TalkBack walk). Where its focus went next
+  varied: in `good-popup` it went to the app bar's Back ("Back /
+  Button", after a stray "Name") in one walk and back to Sort
+  ("collapsed. Sort. Button") in another; in `bad-popup-child` it went
+  back to Sort in both. Observed; the cause was not looked for, and the
+  walk's row for Back holds only "collapsed" and the title.
+- Effect: small, as the menu itself has `SemanticsRole.menu` (Android
+  `Spinner` that can open a popup, TalkBack "Popup menu"; web
+  `role=menu`) and its items `SemanticsRole.menuItem`; but the state the
+  APG pattern asks of the button is never true.
+- Reproduce: C14 `good-popup`.
+- Workaround: none; this is how a route works.
+- Upstream issue: not searched yet (D25).
+
+## FL-778
+
+**`MenuAnchor` opens its menu with keyboard focus on its button; off the web Tab never enters the menu, and the arrow keys reach an item only where the screen's geometry leads them there.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
+  probe (m01, m02, m06, m10) and asserted by every C14 layer for
+  `bad-no-autofocus`, each with a positive control in the same test:
+  Enter and Space open the menu and leave focus on Sort; on Android and
+  iOS ten Tabs go round the screen without reaching an item; Up goes to
+  Share, above Sort, and Escape from there leaves the menu open; Escape
+  from Sort closes it. Framework source read: `RawMenuAnchor.open`
+  focuses `childFocusNode`, not an item; the menu's panel is a focus
+  scope of its own, which Tab does not enter, and its arrow-key
+  shortcuts are inside the panel, so they act only once an item has
+  focus. Flutter's own test "MenuAnchor tab traversal works" says
+  directional traversal "doesn't work until a menu item is focused".
+- WCAG: 2.1.1 Keyboard, on Android and iOS, wherever another control is
+  nearer below the button than the menu: the items cannot then be
+  reached with a keyboard at all (the probe's m01, whose Down went to
+  the button "After m01"). Where the menu is what is nearest below the
+  button, as in C14's example, Down reaches the first item by the
+  screen's geometry (asserted by the widget and Android tests, which read
+  the items' places). On the web the browser's Tab reaches the items, by
+  the order of the page, and Escape from an item closes the menu with DOM
+  focus on nothing of the page (C14's web spec).
+- What happens: as above. A screen reader is not told that anything
+  happened: TalkBack said nothing after the click action (probe m01), and
+  VoiceOver stays on the button.
+- Effect: as built from `MenuAnchor`'s own sample, without `autofocus`,
+  a keyboard user opens the menu and stays on its button; whether a key
+  then reaches the menu depends on where it was drawn.
+- Reproduce: C14 `bad-no-autofocus`; the probe's m01.
+- Workaround, in the SDK, through a documented parameter:
+  `autofocus: true` on the first `MenuItemButton` (C14 `good-anchor`):
+  Enter and Space then open the menu with focus on it, and the arrow
+  keys, Enter, Space and Escape work as the APG pattern says, on every
+  platform. The same on `CupertinoMenuItem` (`good-cupertino`). Without it
+  `CupertinoMenuAnchor` puts focus on its "Menu Scope", and Down reaches
+  the first item from there (probe m05).
+- Upstream issue: not searched yet (D25).
+
+## FL-779
+
+**On the web the arrow keys do nothing in `PopupMenuButton`'s menu.**
+
+- Status: Confirmed, Flutter 3.47.5, web only. Found in the C14 probe
+  (m03, m04, `web_round1.txt`) and asserted by C14's web spec for
+  `good-popup` and `bad-popup-child`: with the menu open, Down and Up
+  leave DOM focus where it is, and in the same test Tab reaches the
+  items. Framework source read: `widgets/app.dart`'s
+  `_defaultWebShortcuts` make the four arrow keys `ScrollIntent`, not
+  `DirectionalFocusIntent`, on the web; `MenuAnchor`'s and
+  `CupertinoMenuAnchor`'s panels put their own arrow-key shortcuts round
+  their items, but `PopupMenuButton`'s menu (`material/popup_menu.dart`)
+  has no `Shortcuts`.
+- WCAG: 2.1.1 Keyboard is met through Tab; the APG pattern's Down and Up
+  are not.
+- What happens: Down, Up, Home and End do nothing; Tab and Shift+Tab move
+  between the items and stay in the menu (FL-781). On Android and iOS
+  Down and Up move between them.
+- Effect: a keyboard user who expects a menu to work with the arrow keys
+  has to find out that only Tab moves.
+- Reproduce: C14 `good-popup` in Chromium.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-780
+
+**`PopupMenuButton` opens its menu with keyboard focus on the menu, not its first item.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
+  probe (m03, m04) and asserted by C14's widget test (no node has focus
+  after Enter; Down then goes to Name, Date and Size), Android test (the
+  same), web spec (DOM focus on no element of the page after Enter; Tab
+  then reaches Name) and iOS test (two Downs and Enter choose Date).
+  Framework source read: the menu's route focuses its own scope, and no
+  `PopupMenuItem` is given `autofocus`; `PopupMenuButton` has no parameter
+  for it.
+- WCAG: none failed on its own: one Down (Tab on the web) reaches the
+  first item. The APG pattern puts focus on the first item.
+- What happens: as above. TalkBack and VoiceOver on iOS do move into the
+  menu ("Popup menu / Name"; "Name Button").
+- Effect: a keyboard user hears nothing of the menu until they press
+  Down.
+- Reproduce: C14 `good-popup`.
+- Workaround: none through the widget's parameters. A `PopupMenuItem`
+  child with its own `autofocus` would be hand-built.
+- Upstream issue: not searched yet (D25).
+
+## FL-781
+
+**Tab stays inside an open menu: it moves between the items, and the menu stays open.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms, for `MenuAnchor`,
+  `CupertinoMenuAnchor` and `PopupMenuButton`. Found in the C14 probe and
+  asserted by C14's widget test, Android test, web spec (each: two Tabs
+  from Name go to Date and Size, the menu still open) and iOS test (two
+  Tabs and Space choose Size).
+- WCAG: none failed: Escape leaves the menu. The APG pattern has Tab
+  leave the menu and close it.
+- What happens: as above.
+- Effect: a keyboard user used to the web's menus is held in the menu
+  until they press Escape or choose an item.
+- Reproduce: C14 `good-anchor`.
+- Workaround: none through the widgets' parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-782
+
+**Home and End do nothing in `MenuAnchor`'s and `PopupMenuButton`'s menus.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
+  probe and asserted by C14's widget test and Android test (`good-anchor`,
+  `good-popup`) and web spec (`good-anchor`; on the web the arrow keys do
+  nothing either in `good-popup`, FL-779): with focus on Date, End and
+  Home leave it there, and Down then moves to Size. `CupertinoMenuAnchor`
+  moved to its last item on End in the probe's widget test (m12).
+- WCAG: none failed. The APG pattern has Home and End go to the first and
+  last item.
+- Effect: small in a three-item menu; a long menu has to be walked item
+  by item.
+- Reproduce: C14 `good-anchor`.
+- Workaround: none through the widgets' parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-783
+
+**A screen reader does not follow keyboard focus into an anchor's menu: TalkBack with `CupertinoMenuAnchor`, VoiceOver on iOS with `MenuAnchor` and `CupertinoMenuAnchor`.**
+
+- Status: Confirmed, Flutter 3.47.5, Android and iOS. Found in the C14
+  probe (`android-talkback.md`, m12; `ios.txt`, m11 and m12) and asserted
+  by C14's TalkBack walk (after the click action on `good-cupertino`'s
+  Sort TalkBack's focus stays on it, and it says only a pane title of
+  one space; on `good-anchor` it goes to Name) and VoiceOver test on iOS
+  (after a double tap VoiceOver is still on Sort in `good-anchor` and
+  `good-cupertino`, and moves forward find the items; on `good-popup` it
+  is on "Name Button"). The same on iOS as [FL-184](#fl-184): keyboard
+  focus moved does not move VoiceOver's cursor.
+- WCAG: 4.1.2 Name, Role, Value, in part: nothing tells the user that a
+  menu opened (FL-776 adds that nothing says it is one).
+- What happens: keyboard focus is on the first item, as `autofocus`
+  asks; the screen reader's focus stays on the button. A
+  `PopupMenuButton`'s menu is a route, which both screen readers move
+  into.
+- Effect: a VoiceOver user on iOS who activates Sort hears nothing, and
+  has to find the menu by moving on; it is next after Sort.
+- Reproduce: C14 `good-anchor` with VoiceOver on iOS; `good-cupertino`
+  with TalkBack.
+- Workaround: none through the widgets' parameters. A
+  `FocusSemanticEvent` sent to the first item, as C11 does for its
+  popover, would be a hand-built fill (a custom solution).
+- Upstream issue: not searched yet (D25).
+
+## FL-784
+
+**`CupertinoContextMenu` cannot be opened with a keyboard or with VoiceOver.**
+
+- Status: Observed, Flutter 3.47.5, all platforms, in the C14 probe only
+  (fixture m07; `flutter_test.txt`, `web_round1.txt`, `android-tree.txt`,
+  `ios.txt`). No test in the repository reproduces it: C14 does not build
+  a context menu.
+- WCAG: 2.1.1 Keyboard.
+- What happens: the widget opens on a long press only. It takes no
+  keyboard focus: Tab, Enter and Space went past it on every platform.
+  VoiceOver's double tap at it on the iOS simulator did nothing.
+- Effect: the actions in a `CupertinoContextMenu` are out of reach of a
+  keyboard user, and, unless the app offers them elsewhere, of a
+  VoiceOver user.
+- Reproduce: the probe's m07 (`docs/evidence/probes/c14/probe.dart.txt`).
+- Workaround: offer the same actions another way, such as a menu button.
+  Not built as an example.
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
 
