@@ -48,14 +48,15 @@ TALKBACK_EXPECT = {
 TALKBACK_METHOD = (
     "TalkBack's focus is put on Change order, and the button is activated with the click action, "
     "as a double tap does; what TalkBack says next is the `opened` row. Then TalkBack's focus is "
-    "put on the sheet's By distance, By length, drag handle (in the Material sheets) and title in "
-    "turn (the buttons first: TalkBack goes into the sheet by itself as it opens, and a node that "
-    "has its focus says nothing when focus is put on it again); a marker is logged before each, "
-    "and what TalkBack says next is credited to it. Then TalkBack's Back gesture is made, through "
-    "`performGlobalAction(GLOBAL_ACTION_BACK)`, the call the gesture makes (`back`). The test also "
-    "reads where TalkBack's focus is (`isAccessibilityFocused`) and fails unless it is on Change "
-    "order for the last two seconds of an eight-second window after the sheet closes. Speech is "
-    "read from TalkBack's verbose log"
+    "put on the sheet's By length, By distance, drag handle (in the Material sheets) and title in "
+    "turn (in that order because TalkBack goes into the sheet by itself as it opens, to the drag "
+    "handle or to By distance, and a node that has its focus says nothing when focus is put on it "
+    "again); a marker is logged before each, and what TalkBack says next is credited to it. Then "
+    "TalkBack's Back gesture is made, through `performGlobalAction(GLOBAL_ACTION_BACK)`, the call "
+    "the gesture makes (`back`). The test also reads where TalkBack's focus is "
+    "(`isAccessibilityFocused`) and fails unless it is on Change order for the last two seconds of "
+    "an eight-second window after the sheet closes; in bad-persistent, which gives no focus back, "
+    "unless it is on the screen's Back button. Speech is read from TalkBack's verbose log"
 )
 
 # tool/voiceover_ios.py: (how the speech was captured, heading of the
