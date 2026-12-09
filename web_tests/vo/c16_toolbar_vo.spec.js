@@ -30,6 +30,15 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
  * Every read throws if VoiceOver cannot be read.
  */
 async function heardAfter(page, action, ms = 3000) {
+  return (await captureAfter(page, action, ms)).phrases;
+}
+
+/**
+ * As heardAfter, and also `before`: the phrase VoiceOver had said just
+ * before `action`, the one newPhrases compares the reads against, so that
+ * a repeated announcement it drops can be told from one never said.
+ */
+async function captureAfter(page, action, ms = 3000) {
   const before = tidy(await lastPhrase());
   await action();
   const observations = [];
@@ -38,7 +47,7 @@ async function heardAfter(page, action, ms = 3000) {
     observations.push(tidy(await lastPhrase()));
     await page.waitForTimeout(200);
   }
-  return newPhrases(before, observations);
+  return { before, phrases: newPhrases(before, observations) };
 }
 
 // The walk under way, so that afterEach can tell an attempt that stopped
@@ -74,9 +83,11 @@ for (const slug of all) {
     // complete capture judged wrong.
     const print = (line) => console.log(withAttempt(line, current.attempt));
     // VoiceOver's cursor follows DOM focus.
-    const start = await heardAfter(page, () => control(page, slug, keyboard ? 'copy' : 'save').focus(), 3000);
-    const onStart = judgeStart(slug, start);
-    print(startRecord(browserName, slug, start, onStart));
+    // The phrase said before focus is kept with the start: if it is the
+    // control's own announcement, the capture dropped it as a repeat.
+    const { before, phrases: start } = await captureAfter(page, () => control(page, slug, keyboard ? 'copy' : 'save').focus(), 3000);
+    const onStart = judgeStart(slug, start, before);
+    print(startRecord(browserName, slug, start, onStart, before));
     await waitUntilQuiet(page, 2000, 10000);
     // Each move is judged as soon as it is captured: a wrong one is printed
     // at once, as a moves row judged wrong, before the next capture can

@@ -69,5 +69,7 @@ VOICEOVER_WEB_METHOD = (
     "alone in bad-no-keyboard. No phrase may announce a toolbar, \"toolbar\" as the role word "
     "after a name: "
     "Flutter has no toolbar role (FL-790), and a phrase that does is a contradiction of what the "
-    "page has"
+    "page has. The start's record keeps the phrase VoiceOver said just before focus (\"before:\"): "
+    "a start with no announcement of the control, whose before-focus phrase is exactly that "
+    "announcement, is one the capture dropped as a repeat, and is incomplete"
 )

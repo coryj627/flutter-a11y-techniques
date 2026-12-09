@@ -269,17 +269,34 @@ export function contradiction(...lists) {
 /** What the n-th button is read as: its name, or null for bad-unnamed's Print. */
 const nameOf = (slug, button) => (slug === 'bad-unnamed' && button === 'Print' ? null : button);
 
+/** The announcement of the control the walk starts on, as measured. */
+export const startForm = (slug) => (slug === 'bad-no-keyboard' ? 'Save button' : slug === 'good-widgets' ? ENTERING_GROUP : 'Copy button');
+
 /**
  * Judges what VoiceOver says where the walk starts: Copy, given DOM focus,
  * in the examples whose buttons take it (KEYBOARD), read as a button and
  * nothing else; Save, in bad-no-keyboard, read as a button.
+ *
+ * `before` is the phrase VoiceOver had said just before focus was given,
+ * which the capture compares its reads against and drops when repeated
+ * (newPhrases). If the capture has no announcement of the control, and
+ * `before` is exactly that announcement (startForm), VoiceOver was already
+ * on the control and the capture dropped the repeat: the start is
+ * incomplete, to record again, if the rest is no more than the control's
+ * text. Without `before`, or with any other, the start is judged as said.
  */
-export function judgeStart(slug, phrases) {
+export function judgeStart(slug, phrases, before = null) {
   { const spoilt = spoiled(phrases); if (spoilt) return spoilt; }
   const heard = heard16(phrases);
-  if (heard.length === 0) return wrong('nothing was said where the walk starts');
   const c = contradiction(heard);
   if (c) return wrong(c);
+  const form = startForm(slug);
+  const name = slug === 'bad-no-keyboard' ? 'Save' : 'Copy';
+  if (typeof before === 'string' && isOneOf(before, [form]) && !heard.some((p) => isOneOf(p, [form]))
+    && heard.every((p) => isOneOf(p, [name]))) {
+    return { verdict: 'incomplete', reason: `VoiceOver was already on ${name}; the capture drops the repeated announcement, "${form}", record again` };
+  }
+  if (heard.length === 0) return wrong('nothing was said where the walk starts');
   if (KEYBOARD.includes(slug)) {
     const problem = buttonProblem(heard, 'Copy', slug === 'good-widgets' ? ENTERING_GROUP : null);
     if (problem) return wrong(problem);
@@ -551,8 +568,12 @@ const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 export const record = (browser, key, shown, judged) =>
   `C16VO ${browser} ${key} [verdict ${status(judged)}] | ${shown} (${judged.verdict}: ${judged.reason})`;
 
-/** The record of where the walk starts. */
-export const startRecord = (browser, slug, start, onStart) => record(browser, `${slug}-start`, shownOf(start), onStart);
+/**
+ * The record of where the walk starts, with the phrase said before focus,
+ * when the capture kept it: "<phrases>; before: <phrase>".
+ */
+export const startRecord = (browser, slug, start, onStart, before) =>
+  record(browser, `${slug}-start`, `${shownOf(start)}${typeof before === 'string' ? `; before: ${before || '(nothing)'}` : ''}`, onStart);
 
 /** The record of the moves, each move's phrases kept apart. */
 export const movesRecord = (browser, slug, moves, walk) =>
@@ -575,9 +596,9 @@ export const abortedRecord = (browser, slug, error) =>
  * `<slug>-back`), as startRecord, movesRecord and backRecord write them.
  * The spec prints each as soon as its row is judged; this is their order.
  */
-export function records(browser, slug, { start, onStart, moves, walk, back, onBack }) {
+export function records(browser, slug, { start, onStart, before, moves, walk, back, onBack }) {
   return [
-    startRecord(browser, slug, start, onStart),
+    startRecord(browser, slug, start, onStart, before),
     movesRecord(browser, slug, moves, walk),
     backRecord(browser, slug, back, onBack),
   ];
