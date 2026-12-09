@@ -251,6 +251,22 @@ VoiceOver.
   the web DOM focus with it. Without it, on the web the engine put DOM
   focus on the title (C08's finding, FL-702), and Flutter's focus stayed
   on the route.
+- **What the screen readers read as it opens.** Keyboard focus is not
+  theirs: on neither platform did `autofocus` on Cancel move the screen
+  reader to Cancel. TalkBack said the pane title, the route's name, and
+  went to the message by itself where the alert is named by its title
+  ("a3 Title / a3 body"; `a2` to `a5`, `a8`, `a12` to `a14`), or said
+  "Alert" and went to the title where it is not (`a1`, `a9` to `a11`)
+  (`android-talkback.md`). So on Android the alert is announced with its
+  name and its message. VoiceOver on iOS went to the alert's own element
+  and read its name, "a3 Title"; one move on, the title, "a3 Title,
+  Heading", then the message, Cancel and Delete (`ios.txt`,
+  `testVoiceOver`); where nothing names the alert, it went to the title
+  (`a1`, `a6`, `a9` to `a11`, `a13`). So on iOS the alert is announced by
+  its name, as the iOS reference asks of an alert (VoiceOver's focus moves
+  to it), and the message is the next element. In Chromium DOM focus is on
+  Cancel, which VoiceOver on macOS follows; what it reads is the web
+  VoiceOver spec's to record.
 - **I03's question, which control gets focus first.** APG says the least
   destructive action, for an action that cannot be undone; I03's
   `good-widgets` put it on Cancel. C09 does the same with `autofocus`, the

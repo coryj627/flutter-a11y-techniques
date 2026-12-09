@@ -148,11 +148,14 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   // The alert's own element: in the named examples an element named by the
-  // title, besides the title itself, so two elements have the title as
-  // their label (VoiceOver reads it twice, FL-700); in bad-unnamed the
-  // alert's node is there with no label, a container XCUITest finds by its
-  // identifier. In bad-unnamed and bad-cupertino only the title has the
-  // title as its label.
+  // title, besides the title itself (VoiceOver reads the title twice,
+  // FL-700). Three elements have the title as their label where it names
+  // an AlertDialog (the outer name, AlertDialog's own node with its
+  // semanticLabel, and the title), two in bad-dialog-role, whose Dialog has
+  // no node of its own (the probe, docs/evidence/probes/c09/ios.txt: a3,
+  // a8). In bad-unnamed the alert's node is there with no label, a
+  // container XCUITest finds by its identifier. In bad-unnamed and
+  // bad-cupertino only the title has the title as its label.
   func testTheAlertsElementAndName() {
     for slug in Self.all {
       open(slug)
@@ -164,7 +167,7 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
       if Self.named.contains(slug) {
         XCTAssertTrue(dialog.exists, slug)
         XCTAssertEqual(dialog.label, Self.title, slug)
-        XCTAssertEqual(titled, 2, "\(slug): the alert and its title")
+        XCTAssertEqual(titled, slug == "bad-dialog-role" ? 2 : 3, "\(slug): the alert, its route's name and its title")
       } else {
         if slug == "bad-unnamed" {
           XCTAssertTrue(dialog.exists, slug)
