@@ -8947,9 +8947,11 @@ yet), **Fixed in x.y** (verified on that version).
   role and no name, and the route is named "Alert" as Android and by
   nothing as iOS; in Chromium, `alertdialog ""` with the title as its
   description as a Mac and nothing as Linux; on the Android emulator the
-  pane title is "Alert". `CupertinoActionSheet`, which I03 uses for a
-  confirmation, is named "Alert" too, by its own `Semantics`, with the
-  dialog role, not the alert dialog role (C09 probe,
+  pane title is "Alert", and TalkBack opens on "Alert", then the title
+  and "Heading" (`docs/evidence/C09/talkback-android.md`, where
+  `bad-cupertino` reads the same). `CupertinoActionSheet`, which I03
+  uses for a confirmation, is named "Alert" too, by its own `Semantics`,
+  with the dialog role, not the alert dialog role (C09 probe,
   `docs/evidence/probes/c09/`, `a10`). C09 `good-material` uses the
   workaround below with `AlertDialog`, `semanticLabel` set to the title as
   well (fixture `a3`); then the description is lost
