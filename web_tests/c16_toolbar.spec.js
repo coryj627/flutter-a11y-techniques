@@ -272,6 +272,7 @@ test.describe('the forms the first web recording measured', () => {
       ['good-material', ['Copy'], 'Copy button'],
       ['good-material', [H1], 'Copy button'],
       ['good-widgets', ['Copy'], ENTERING_GROUP],
+      ['good-material', ['Copy'], '  Copy   button '], // whitespace, as the capture's tidy() makes one
       ['bad-no-keyboard', [H1], 'Save button'],
     ]) {
       const judged = judgeStart(slug, start, before);
@@ -291,6 +292,13 @@ test.describe('the forms the first web recording measured', () => {
       ['bad-unnamed', [H2, 'Copy'], 'Copy'],
       ['bad-unnamed', [H2, 'Copy'], 'Copy button Note actions group'],
       ['good-widgets', ['Copy'], 'Copy button'],
+      // Codex, round 10 of C16: compared as the capture's dedup compares,
+      // so a hint or other punctuation in it is another phrase.
+      ['bad-unnamed', [H2, 'Copy'], 'Copy button You are currently on a button, inside of web content.'],
+      ['bad-unnamed', [H2, 'Copy'], `Copy button ${H2}`],
+      ['bad-unnamed', [H2, 'Copy'], 'Copy button.'],
+      ['bad-unnamed', [H2, 'Copy'], 'Copy, button.'],
+      ['good-widgets', ['Copy'], 'Copy button, Note actions group'],
       ['bad-unnamed', [H2, 'Back button'], 'Copy button'],
       ['bad-unnamed', [H2, 'Share'], 'Copy button'],
       ['bad-unnamed', ['Copy', 'Note actions toolbar'], 'Copy button'],
@@ -329,7 +337,10 @@ test.describe('the forms the first web recording measured', () => {
   test('the move past good-widgets\' Print leaves the group, then reads Copy alone', () => {
     const prior = [['Share button', 'Share'], ['Print button', 'Print']];
     expect(judgeMove('good-widgets', 2, [LEAVING_GROUP, 'Copy'], prior).verdict).toBe('right');
-    expect(judgeMove('good-widgets', 2, [LEAVING_GROUP], prior).verdict).toBe('right');
+    // Codex, round 10 of C16: both measured phrases, in order, or wrong.
+    expect(judgeMove('good-widgets', 2, [LEAVING_GROUP], prior).verdict).toBe('wrong');
+    expect(judgeWalk('good-widgets', [...prior, [LEAVING_GROUP]]).verdict).toBe('wrong');
+    expect(judgeWalk('good-widgets', [...prior, [LEAVING_GROUP, 'Copy']]).verdict).toBe('right');
     for (const move of [['end of Note actions, group', 'Copy'], [LEAVING_GROUP, 'Share'], ['Copy', LEAVING_GROUP],
       [LEAVING_GROUP, 'Copy button'], [LEAVING_GROUP, 'Copy', 'Copy'], ['end of Note actions toolbar', 'Copy'],
       ['Eggs, bread, apples.'], [LEAVING_GROUP, 'Back button']]) {

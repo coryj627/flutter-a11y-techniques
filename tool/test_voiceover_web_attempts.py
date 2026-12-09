@@ -602,6 +602,24 @@ class C16FirstRecordingReplayed(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("before: Copy button", retried(text))
 
+    def test_a_before_phrase_the_dedup_would_keep_is_no_rescue(self):
+        # Codex, round 10 of C16: a before-phrase with a hint in it, or other
+        # punctuation, is not the phrase the capture's dedup drops; the start
+        # is wrong, and a passing retry cannot rescue it.
+        for before in ("Copy button You are currently on a button, inside of web content.", "Copy button."):
+            lines = c16_records(
+                f"const said = {json.dumps([H2, 'Copy'])}; const before = {json.dumps(before)};\n"
+                "console.log(withAttempt(w.startRecord('chromium', 'bad-unnamed', said, "
+                "w.judgeStart('bad-unnamed', said, before), before), 0));\n"
+                "const ok = ['Copy button', 'Copy'];\n"
+                "console.log(withAttempt(w.startRecord('chromium', 'bad-unnamed', ok, "
+                "w.judgeStart('bad-unnamed', ok, ''), ''), 1));\n")
+            self.assertIn("bad-unnamed-start [verdict wrong] [attempt 1]", lines[0], before)
+            self.assertIn("bad-unnamed-start [verdict right] [attempt 2]", lines[1], before)
+            text, status = generate(lines)
+            self.assertTrue(result(text).startswith("Result: FAIL"), before)
+            self.assertNotEqual(status, 0, before)
+
     def test_the_first_attempts_pass(self):
         lines = self.replay(attempts=(0,))
         self.assertTrue(all("[verdict right]" in l for l in lines), "\n".join(lines))
