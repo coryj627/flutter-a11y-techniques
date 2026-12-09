@@ -23,6 +23,16 @@ export const NAMED = ['good-material', 'good-cupertino', 'bad-not-dismissible'];
 /** The examples with Material's drag handle, a button named "Dismiss". */
 export const HANDLED = ['good-material', 'bad-unnamed', 'bad-not-dismissible', 'bad-persistent'];
 
+/**
+ * The named examples with the drag handle. The custom fill's dialog
+ * (aria-modal) holds the sheet's content only; the handle is outside it, so
+ * VoiceOver on the web, which keeps to a modal dialog, never reaches it: a
+ * measured cost of the fill (FL-740; C10's web test of the tree). Their
+ * walks must not read the handle: if VoiceOver ever does, the measurement
+ * has changed and the walk is wrong until the entry is updated.
+ */
+export const HANDLE_OUTSIDE = ['good-material', 'bad-not-dismissible'];
+
 /** The example whose sheet is not modal: the screen behind stays in reach. */
 export const PERSISTENT = 'bad-persistent';
 
@@ -199,7 +209,7 @@ export function partsFor(slug) {
     title: (raw) => new RegExp(HEADING.source, 'i').test(speech(raw)),
     distance: button('By distance'),
     length: button('By length'),
-    ...(HANDLED.includes(slug) ? { handle: button('Dismiss') } : {}),
+    ...(HANDLED.includes(slug) && !HANDLE_OUTSIDE.includes(slug) ? { handle: button('Dismiss') } : {}),
   };
 }
 
@@ -209,7 +219,7 @@ export function partsFor(slug) {
  * (partsOnly).
  */
 export const fromSheet = (phrase) =>
-  !isHint(phrase) && (Object.values(partsFor('good-material')).some((is) => is(phrase)) || button('Scrim')(phrase)
+  !isHint(phrase) && (Object.values(partsFor('bad-unnamed')).some((is) => is(phrase)) || button('Scrim')(phrase)
     || namesDialogByTitle(phrase) || partsOnly(phrase));
 
 /**
@@ -328,6 +338,11 @@ export function judgeWalk(slug, rawOpened, rawMoves) {
   }
   const missing = Object.entries(partsFor(slug)).filter(([, is]) => !all.some(is)).map(([part]) => part);
   if (missing.length > 0) return { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
+  if (HANDLE_OUTSIDE.includes(slug)) {
+    const handle = all.find(button('Dismiss'));
+    if (handle) return { verdict: 'wrong', reason: `the drag handle, outside the modal dialog, was read; FL-740 says it is not: "${handle}"` };
+    return { verdict: 'right', reason: `every part inside the dialog was read (${Object.keys(partsFor(slug)).join(', ')}), and nothing behind it; the drag handle, outside the modal dialog, was not reached (FL-740)` };
+  }
   if (slug === PERSISTENT) {
     return behind
       ? { verdict: 'right', reason: `every part of the sheet was read, and the screen behind it: "${behind}"` }

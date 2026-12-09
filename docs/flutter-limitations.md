@@ -9124,11 +9124,26 @@ yet), **Fixed in x.y** (verified on that version).
     (C10's iOS test). VoiceOver on iOS did not read it: iOS has no dialog
     role, and VoiceOver goes to the sheet's first element as it opens,
     with or without the fill (C10's VoiceOver transcript).
-  Not verified with VoiceOver on the web: that recording is not made yet.
+  - VoiceOver on the web, in Chromium: as the sheet opens it says the
+    dialog's name and role with the title's heading, "Sort trails dialog
+    heading level 2" (C10's web VoiceOver transcript).
   Its cost on iOS, as for C08's dialog (FL-700): two elements have the
   title as their label, the content's and the heading's. On the web,
   where Flutter sees Linux, the sheet's own element named "Dialog" is
   still there round the dialog (C10's web tests).
+  A second cost on the web: the fill's dialog, which is modal, holds the
+  content only, and `showModalBottomSheet`'s drag handle (the button
+  "Dismiss") is outside it, in the sheet's own element. VoiceOver on the
+  web keeps to a modal dialog, so it never reaches the handle: in C10's
+  web VoiceOver recording, two moves back from the title in
+  `good-material` and `bad-not-dismissible` read the title again and
+  stopped there, while in `bad-unnamed`, which has no dialog, the walk
+  read "Dismiss button" first. Escape and VoiceOver's own escape command
+  still close the sheet. Verified in Chromium's tree (C10's web tests: the
+  button named "Dismiss" has no dialog above it, as a Mac and as Linux)
+  and with VoiceOver on the web (C10's transcript). No way was found with
+  the sheet's own parameters to put the handle inside the content's
+  dialog: the handle is built by the sheet, outside its `builder`.
 - Upstream issue: not searched yet (D25).
 
 ## FL-741
@@ -9164,8 +9179,10 @@ yet), **Fixed in x.y** (verified on that version).
   `s15` and `s16`, and C10 `good-material` and `good-cupertino`. A node
   that scopes a route and is named by the title, with no role, did the
   same (`s5`). Verified in Chromium only, with `navigator.platform` as a
-  Mac and as Linux (C10's web tests: DOM focus on the title after Enter);
-  not with a screen reader on the web, whose recording is not made yet.
+  Mac and as Linux (C10's web tests: DOM focus on the title after Enter),
+  and with VoiceOver on the web, in Chromium, whose cursor was on the
+  title's heading as the sheet opened, inside the dialog (C10's web
+  VoiceOver transcript).
 - Upstream issue: not searched yet (D25).
 
 ## FL-742
