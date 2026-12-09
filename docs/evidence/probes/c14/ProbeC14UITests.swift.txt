@@ -39,12 +39,19 @@ final class ProbeC14UITests: XCTestCase {
     }
   }
 
+  // A popup menu's route takes the page's lines out of the tree while it is
+  // open, so each line is read only if it is there.
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
   func state(_ id: String) -> String {
-    "\(el("\(id)-open").label) | \(el("\(id)-focus").label) | \(el("\(id)-chosen").label)"
+    "\(line("\(id)-open")) | \(line("\(id)-focus")) | \(line("\(id)-chosen"))"
   }
 
   func sortButton(_ id: String) -> XCUIElement {
-    let byLabel = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "\(id) Sort")).firstMatch
+    let byLabel = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "\(id) Sort")).firstMatch
     return byLabel
   }
 
@@ -69,7 +76,7 @@ final class ProbeC14UITests: XCTestCase {
   func focusButton(_ id: String) -> Bool {
     for _ in 0..<10 {
       key(XCUIKeyboardKey.tab.rawValue)
-      if el("\(id)-focus").label.hasSuffix("Before \(id)") {
+      if line("\(id)-focus").hasSuffix("Before \(id)") {
         key(XCUIKeyboardKey.tab.rawValue)
         return true
       }
@@ -78,7 +85,9 @@ final class ProbeC14UITests: XCTestCase {
   }
 
   func testKeys() {
-    let enter = XCUIKeyboardKey.return.rawValue
+    // "\n", as C04 and C05 send it: XCUIKeyboardKey.return ("\r") reached
+    // nothing in the first run (ios_run_attempt2.txt).
+    let enter = "\n"
     let down = XCUIKeyboardKey.downArrow.rawValue
     let up = XCUIKeyboardKey.upArrow.rawValue
     let tab = XCUIKeyboardKey.tab.rawValue
@@ -117,6 +126,7 @@ final class ProbeC14UITests: XCTestCase {
     func say() -> String {
       do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
     }
+    defer { try? vo.disable() }
     for id in ["m01", "m03", "m04", "m05", "m07", "m10", "m11", "m12"] {
       open(id)
       try vo.enable()
