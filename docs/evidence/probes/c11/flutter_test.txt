@@ -1,0 +1,2288 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+7 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading test/probe_test.dart
+00:00 +0: android p01
+C11PROBE p01 focus: Root Focus Scope
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11FT p01 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p01 android closed node: #7 role=none label="p01 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p01 open: yes
+C11PROBE p01 focus: p01 About
+C11FT p01 android tap: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11FT p01 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p01 android open by tap node: #7 role=none label="p01 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p01 android open by tap node: #21 role=none label="p01 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p01 android open by tap node: #22 role=none label="p01 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p01 android open by tap node: #23 role=none label="p01 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p01 android open by tap traversal: Back > p01 MenuAnchor, content, childFocusNode > Before p01 > p01 About > p01 Difficulty > p01 Moderate, 300 m of climbing. > p01 Trail guide > After p01 > p01 open: yes > p01 open: yes > p01 focus: p01 About > p01 focus: p01 About > p01 guide: 0 > p01 guide: 0
+C11PROBE p01 open: no
+C11FT p01 android tap outside -> p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 open: yes
+C11PROBE p01 focus: p01 About
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p01 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11FT p01 android on the button: p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 open: yes
+C11FT p01 android Enter -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11FT p01 android open by Enter node: #66 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p01 android open by Enter node: #70 role=none label="p01 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p01 android open by Enter node: #84 role=none label="p01 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p01 android open by Enter node: #85 role=none label="p01 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p01 android open by Enter node: #86 role=none label="p01 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p01 android open by Enter traversal: Back > p01 MenuAnchor, content, childFocusNode > Before p01 > p01 About > p01 Difficulty > p01 Moderate, 300 m of climbing. > p01 Trail guide > After p01 > p01 open: yes > p01 open: yes > p01 focus: p01 About > p01 focus: p01 About > p01 guide: 0 > p01 guide: 0
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11FT p01 android Space ->  : p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11FT p01 android Enter, Tab -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11PROBE p01 focus: FocusNode
+C11FT p01 android Enter, Tab, Tab -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: FocusNode | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: Before p01
+C11FT p01 android Enter, Shift+Tab -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Shift+Tab: p01 open: yes | p01 focus: Before p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 open: no
+C11FT p01 android Enter, Escape -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Escape: p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11FT p01 android Enter, Tab, Escape -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true  //  Escape: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 open: no
+C11FT p01 android Enter, Space (in) -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //   : p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11FT p01 android Enter, Down -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Arrow Down: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p01 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:00 +1: android p02
+C11PROBE p02 focus: Root Focus Scope
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11FT p02 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p02 android closed node: #7 role=none label="p02 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 About
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android tap: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11FT p02 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p02 android open by tap node: #7 role=none label="p02 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p02 android open by tap node: #21 role=none label="p02 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p02 android open by tap node: #22 role=none label="p02 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p02 android open by tap node: #23 role=none label="p02 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p02 android open by tap traversal: Back > p02 MenuAnchor, content, button autofocus > Before p02 > p02 About > p02 Difficulty > p02 Moderate, 300 m of climbing. > p02 Trail guide > After p02 > p02 open: yes > p02 open: yes > p02 focus: p02 Trail guide > p02 focus: p02 Trail guide > p02 guide: 0 > p02 guide: 0
+C11PROBE p02 open: no
+C11PROBE p02 focus: p02 About
+C11FT p02 android tap outside -> p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 About
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p02 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11FT p02 android on the button: p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android Enter -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11FT p02 android open by Enter node: #66 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p02 android open by Enter node: #70 role=none label="p02 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p02 android open by Enter node: #84 role=none label="p02 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p02 android open by Enter node: #85 role=none label="p02 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p02 android open by Enter node: #86 role=none label="p02 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p02 android open by Enter traversal: Back > p02 MenuAnchor, content, button autofocus > Before p02 > p02 About > p02 Difficulty > p02 Moderate, 300 m of climbing. > p02 Trail guide > After p02 > p02 open: yes > p02 open: yes > p02 focus: p02 Trail guide > p02 focus: p02 Trail guide > p02 guide: 0 > p02 guide: 0
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android Space ->  : p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android Enter, Tab -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android Enter, Tab, Tab -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android Enter, Shift+Tab -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Shift+Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 open: no
+C11PROBE p02 focus: p02 About
+C11FT p02 android Enter, Escape -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Escape: p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 open: no
+C11PROBE p02 focus: p02 About
+C11FT p02 android Enter, Tab, Escape -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Escape: p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 guide: 1
+C11FT p02 android Enter, Space (in) -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //   : p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 1 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 android Enter, Down -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Arrow Down: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p02 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:01 +2: android p03
+C11PROBE p03 focus: Root Focus Scope
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11FT p03 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p03 android closed node: #7 role=none label="p03 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 About
+C11FT p03 android tap: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11FT p03 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p03 android open by tap node: #7 role=none label="p03 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p03 android open by tap node: #19 role=none label="p03 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p03 android open by tap node: #20 role=none label="p03 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p03 android open by tap node: #21 role=none label="p03 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p03 android open by tap traversal: Back > p03 RawMenuAnchor, content, autofocus > Before p03 > p03 About > p03 Difficulty > p03 Moderate, 300 m of climbing. > p03 Trail guide > After p03 > p03 open: yes > p03 open: yes > p03 focus: p03 About > p03 focus: p03 About > p03 guide: 0 > p03 guide: 0
+C11PROBE p03 open: no
+C11FT p03 android tap outside -> p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 About
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p03 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11FT p03 android on the button: p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 open: yes
+C11FT p03 android Enter -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11FT p03 android open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p03 android open by Enter node: #66 role=none label="p03 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p03 android open by Enter node: #78 role=none label="p03 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p03 android open by Enter node: #79 role=none label="p03 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p03 android open by Enter node: #80 role=none label="p03 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p03 android open by Enter traversal: Back > p03 RawMenuAnchor, content, autofocus > Before p03 > p03 About > p03 Difficulty > p03 Moderate, 300 m of climbing. > p03 Trail guide > After p03 > p03 open: yes > p03 open: yes > p03 focus: p03 About > p03 focus: p03 About > p03 guide: 0 > p03 guide: 0
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11FT p03 android Space ->  : p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11FT p03 android Enter, Tab -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11PROBE p03 focus: After p03
+C11FT p03 android Enter, Tab, Tab -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: After p03 | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: Before p03
+C11FT p03 android Enter, Shift+Tab -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Shift+Tab: p03 open: yes | p03 focus: Before p03 | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 open: no
+C11FT p03 android Enter, Escape -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Escape: p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11PROBE p03 open: no
+C11PROBE p03 focus: p03 About
+C11FT p03 android Enter, Tab, Escape -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true  //  Escape: p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 open: no
+C11FT p03 android Enter, Space (in) -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //   : p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11FT p03 android Enter, Down -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Arrow Down: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p03 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:01 +3: android p04
+C11PROBE p04 focus: Root Focus Scope
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11FT p04 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 android closed node: #6 role=none label="p04 About" tooltip="" value="" [button,focused=isFalse] {tap,focus} id=""
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android tap: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11FT p04 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 android open by tap node: #6 role=none label="p04 About" tooltip="" value="" [button,focused=isFalse] {tap,focus} id=""
+C11FT p04 android open by tap node: #19 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 android open by tap node: #21 role=none label="p04 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p04 android open by tap node: #22 role=none label="p04 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p04 android open by tap node: #23 role=none label="p04 Trail guide" tooltip="" value="" [button,focused=isTrue] {tap,focus} id=""
+C11FT p04 android open by tap traversal: Back > p04 CupertinoMenuAnchor, content, autofocus > Before p04 > p04 About > p04 Difficulty > p04 Moderate, 300 m of climbing. > p04 Trail guide > After p04 > p04 open: yes > p04 open: yes > p04 focus: p04 Trail guide > p04 focus: p04 Trail guide > p04 guide: 0 > p04 guide: 0
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: no
+C11FT p04 android tap outside -> p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p04 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11FT p04 android on the button: p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android Enter -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11FT p04 android open by Enter node: #66 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 android open by Enter node: #69 role=none label="p04 About" tooltip="" value="" [button,focused=isFalse] {tap,focus} id=""
+C11FT p04 android open by Enter node: #82 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 android open by Enter node: #84 role=none label="p04 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p04 android open by Enter node: #85 role=none label="p04 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p04 android open by Enter node: #86 role=none label="p04 Trail guide" tooltip="" value="" [button,focused=isTrue] {tap,focus} id=""
+C11FT p04 android open by Enter traversal: Back > p04 CupertinoMenuAnchor, content, autofocus > Before p04 > p04 About > p04 Difficulty > p04 Moderate, 300 m of climbing. > p04 Trail guide > After p04 > p04 open: yes > p04 open: yes > p04 focus: p04 Trail guide > p04 focus: p04 Trail guide > p04 guide: 0 > p04 guide: 0
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android Space ->  : p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android Enter, Tab -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android Enter, Tab, Tab -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android Enter, Shift+Tab -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Shift+Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: no
+C11FT p04 android Enter, Escape -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Escape: p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: no
+C11FT p04 android Enter, Tab, Escape -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Escape: p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 guide: 1
+C11FT p04 android Enter, Space (in) -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //   : p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 1 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 android Enter, Down -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Arrow Down: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p04 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:02 +4: android p05
+C11PROBE p05 focus: Root Focus Scope
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11FT p05 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p05 android closed node: #7 role=none label="p05 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 android tap: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11FT p05 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p05 android open by tap node: #7 role=none label="p05 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p05 android open by tap node: #19 role=none label="p05 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p05 android open by tap node: #20 role=none label="p05 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p05 android open by tap node: #21 role=none label="p05 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p05 android open by tap traversal: Back > p05 OverlayPortal as its sample, autofocus > Before p05 > p05 About > p05 Difficulty > p05 Moderate, 300 m of climbing. > p05 Trail guide > After p05 > p05 open: yes > p05 open: yes > p05 focus: p05 Trail guide > p05 focus: p05 Trail guide > p05 guide: 0 > p05 guide: 0
+C11FT p05 android tap outside -> p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p05 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11FT p05 android on the button: p05 open: no | p05 focus: p05 About | p05 guide: 0 | shown=false
+C11PROBE p05 open: yes
+C11FT p05 android Enter -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+C11FT p05 android open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p05 android open by Enter node: #66 role=none label="p05 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p05 android open by Enter node: #78 role=none label="p05 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p05 android open by Enter node: #79 role=none label="p05 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p05 android open by Enter node: #80 role=none label="p05 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p05 android open by Enter traversal: Back > p05 OverlayPortal as its sample, autofocus > Before p05 > p05 About > p05 Difficulty > p05 Moderate, 300 m of climbing. > p05 Trail guide > After p05 > p05 open: yes > p05 open: yes > p05 focus: p05 About > p05 focus: p05 About > p05 guide: 0 > p05 guide: 0
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11FT p05 android Space ->  : p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 android Enter, Tab -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11PROBE p05 focus: After p05
+C11FT p05 android Enter, Tab, Tab -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: After p05 | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: Before p05
+C11FT p05 android Enter, Shift+Tab -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Shift+Tab: p05 open: yes | p05 focus: Before p05 | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11FT p05 android Enter, Escape -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Escape: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 android Enter, Tab, Escape -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true  //  Escape: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 open: no
+C11FT p05 android Enter, Space (in) -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //   : p05 open: no | p05 focus: p05 About | p05 guide: 0 | shown=false
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 android Enter, Down -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Arrow Down: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p05 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:02 +5: android p06
+C11PROBE p06 focus: Root Focus Scope
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11FT p06 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p06 android closed node: #6 role=none label="p06 About" tooltip="p06 Difficulty
+p06 Moderate, 300 m of climbing." value="" [] {} id=""
+C11FT p06 android tap: p06 open: no | p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) | p06 guide: 0 | shown=true
+C11FT p06 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p06 android open by tap node: #6 role=none label="p06 About" tooltip="p06 Difficulty
+p06 Moderate, 300 m of climbing." value="" [] {} id=""
+C11FT p06 android open by tap node: #18 role=none label="p06 Difficulty
+p06 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p06 android open by tap traversal: Back > p06 Tooltip, tap, richMessage > Before p06 > p06 About > p06 Difficulty\np06 Moderate, 300 m of climbing. > After p06 > p06 open: no > p06 open: no > p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) > p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) > p06 guide: 0 > p06 guide: 0
+C11FT p06 android tap outside -> p06 open: no | p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p06 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 android on the button: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11FT p06 android Enter -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11FT p06 android open by Enter node: #56 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p06 android open by Enter node: #59 role=none label="p06 About" tooltip="p06 Difficulty
+p06 Moderate, 300 m of climbing." value="" [] {} id=""
+C11FT p06 android open by Enter traversal: Back > p06 Tooltip, tap, richMessage > Before p06 > p06 About > After p06 > p06 open: no > p06 open: no > p06 focus: After p06 > p06 focus: After p06 > p06 guide: 0 > p06 guide: 0
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 android Space ->  : p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: FocusNode
+C11FT p06 android Enter, Tab -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11FT p06 android Enter, Tab, Tab -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: Before p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: Before p06
+C11FT p06 android Enter, Shift+Tab -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Shift+Tab: p06 open: no | p06 focus: Before p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 android Enter, Escape -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Escape: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: FocusNode
+C11FT p06 android Enter, Tab, Escape -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false  //  Escape: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 android Enter, Space (in) -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //   : p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 android Enter, Down -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Arrow Down: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p06 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:02 +6: android p07
+C11PROBE p07 focus: Root Focus Scope
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11FT p07 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p07 android closed node: #6 role=none label="p07 About" tooltip="" value="" [expanded=isFalse,focused=isFalse] {tap,focus} id=""
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android tap: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11FT p07 android open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p07 android open by tap node: #21 role=none label="p07 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p07 android open by tap node: #22 role=none label="p07 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p07 android open by tap node: #23 role=none label="p07 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p07 android open by tap node: #17 role=none label="Dismiss menu" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p07 android open by tap traversal: Popup menu > p07 Difficulty > p07 Moderate, 300 m of climbing. > p07 Trail guide > Dismiss menu
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11FT p07 android tap outside -> p07 open: no (canceled) | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07) | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11FT p07 android tap, popRoute -> screen still there: p07 open: no (canceled) | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07) | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11FT p07 android on the button: p07 open: no | p07 focus: p07 About | p07 guide: 0 | shown=false
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android Enter -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11FT p07 android open by Enter node: #65 role=menu label="Popup menu" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p07 android open by Enter node: #67 role=none label="p07 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p07 android open by Enter node: #68 role=none label="p07 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p07 android open by Enter node: #69 role=none label="p07 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p07 android open by Enter node: #63 role=none label="Dismiss menu" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p07 android open by Enter traversal: Popup menu > p07 Difficulty > p07 Moderate, 300 m of climbing. > p07 Trail guide > Dismiss menu
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android Space ->  : p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android Enter, Tab -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android Enter, Tab, Tab -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android Enter, Shift+Tab -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Shift+Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: p07 About
+C11FT p07 android Enter, Escape -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Escape: p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: p07 About
+C11FT p07 android Enter, Tab, Escape -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Escape: p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 guide: 1
+C11FT p07 android Enter, Space (in) -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //   : p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 1 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 android Enter, Down -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Arrow Down: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: p07 About
+C11FT p07 android Enter, popRoute -> screen still there: p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+00:03 +7: android p08
+C11PROBE p08 focus: Root Focus Scope
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11FT p08 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p08 android closed node: #6 role=none label="p08 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android tap: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11FT p08 android open by tap node: #19 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p08 android open by tap node: #21 role=dialog label="p08 Difficulty
+p08 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p08 android open by tap node: #22 role=none label="p08 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p08 android open by tap node: #17 role=none label="Dismiss" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p08 android open by tap traversal: p08 Difficulty\np08 Moderate, 300 m of climbing. > p08 Trail guide > Dismiss
+C11PROBE p08 open: no
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11FT p08 android tap outside -> p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08) | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11FT p08 android tap, popRoute -> screen still there: p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08) | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11FT p08 android on the button: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android Enter -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11FT p08 android open by Enter node: #63 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p08 android open by Enter node: #65 role=dialog label="p08 Difficulty
+p08 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p08 android open by Enter node: #66 role=none label="p08 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p08 android open by Enter node: #61 role=none label="Dismiss" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p08 android open by Enter traversal: p08 Difficulty\np08 Moderate, 300 m of climbing. > p08 Trail guide > Dismiss
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android Space ->  : p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android Enter, Tab -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android Enter, Tab, Tab -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android Enter, Shift+Tab -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Shift+Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: p08 About
+C11FT p08 android Enter, Escape -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Escape: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: p08 About
+C11FT p08 android Enter, Tab, Escape -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Escape: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 guide: 1
+C11FT p08 android Enter, Space (in) -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //   : p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 1 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 android Enter, Down -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Arrow Down: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: p08 About
+C11FT p08 android Enter, popRoute -> screen still there: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+00:03 +8: android p09
+C11PROBE p09 focus: Root Focus Scope
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11FT p09 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p09 android closed node: #7 role=none label="p09 About" tooltip="" value="" [button,expanded=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android closed node: #8 role=none label="p09 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 About
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android tap: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11FT p09 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p09 android open by tap node: #7 role=none label="p09 About" tooltip="" value="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android open by tap node: #8 role=none label="p09 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android open by tap node: #22 role=none label="p09 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p09 android open by tap node: #23 role=none label="p09 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p09 android open by tap node: #24 role=none label="p09 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android open by tap traversal: Back > p09 p02 with MergeSemantics(Semantics(expanded:)) > Before p09 > p09 About > p09 About > p09 Difficulty > p09 Moderate, 300 m of climbing. > p09 Trail guide > After p09 > p09 open: yes > p09 open: yes > p09 focus: p09 Trail guide > p09 focus: p09 Trail guide > p09 guide: 0 > p09 guide: 0
+C11PROBE p09 open: no
+C11PROBE p09 focus: p09 About
+C11FT p09 android tap outside -> p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 About
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p09 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11FT p09 android on the button: p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android Enter -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11FT p09 android open by Enter node: #68 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p09 android open by Enter node: #72 role=none label="p09 About" tooltip="" value="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android open by Enter node: #73 role=none label="p09 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android open by Enter node: #87 role=none label="p09 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p09 android open by Enter node: #88 role=none label="p09 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p09 android open by Enter node: #89 role=none label="p09 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p09 android open by Enter traversal: Back > p09 p02 with MergeSemantics(Semantics(expanded:)) > Before p09 > p09 About > p09 About > p09 Difficulty > p09 Moderate, 300 m of climbing. > p09 Trail guide > After p09 > p09 open: yes > p09 open: yes > p09 focus: p09 Trail guide > p09 focus: p09 Trail guide > p09 guide: 0 > p09 guide: 0
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android Space ->  : p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android Enter, Tab -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android Enter, Tab, Tab -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android Enter, Shift+Tab -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Shift+Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 open: no
+C11PROBE p09 focus: p09 About
+C11FT p09 android Enter, Escape -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Escape: p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 open: no
+C11PROBE p09 focus: p09 About
+C11FT p09 android Enter, Tab, Escape -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Escape: p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 guide: 1
+C11FT p09 android Enter, Space (in) -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //   : p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 1 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 android Enter, Down -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Arrow Down: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p09 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:03 +9: android p10
+C11PROBE p10 focus: Root Focus Scope
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11FT p10 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 android closed node: #7 role=none label="p10 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 About
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android tap: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11FT p10 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 android open by tap node: #7 role=none label="p10 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p10 android open by tap node: #19 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 android open by tap node: #20 role=none label="p10 Difficulty
+p10 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p10 android open by tap node: #21 role=none label="p10 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p10 android open by tap traversal: Back > p10 RawMenuAnchor as its sample, autofocus > Before p10 > p10 About > p10 Difficulty\np10 Moderate, 300 m of climbing. > p10 Trail guide > After p10 > p10 open: yes > p10 open: yes > p10 focus: p10 Trail guide > p10 focus: p10 Trail guide > p10 guide: 0 > p10 guide: 0
+C11PROBE p10 open: no
+C11PROBE p10 focus: p10 About
+C11FT p10 android tap outside -> p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 About
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p10 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11FT p10 android on the button: p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android Enter -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11FT p10 android open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 android open by Enter node: #66 role=none label="p10 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p10 android open by Enter node: #78 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 android open by Enter node: #79 role=none label="p10 Difficulty
+p10 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p10 android open by Enter node: #80 role=none label="p10 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p10 android open by Enter traversal: Back > p10 RawMenuAnchor as its sample, autofocus > Before p10 > p10 About > p10 Difficulty\np10 Moderate, 300 m of climbing. > p10 Trail guide > After p10 > p10 open: yes > p10 open: yes > p10 focus: p10 Trail guide > p10 focus: p10 Trail guide > p10 guide: 0 > p10 guide: 0
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android Space ->  : p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android Enter, Tab -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android Enter, Tab, Tab -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android Enter, Shift+Tab -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Shift+Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 open: no
+C11PROBE p10 focus: p10 About
+C11FT p10 android Enter, Escape -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Escape: p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 open: no
+C11PROBE p10 focus: p10 About
+C11FT p10 android Enter, Tab, Escape -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Escape: p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 guide: 1
+C11FT p10 android Enter, Space (in) -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //   : p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 1 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 android Enter, Down -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Arrow Down: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p10 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:04 +10: android p11
+C11PROBE p11 focus: Root Focus Scope
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11FT p11 android closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p11 android closed node: #7 role=none label="p11 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 About
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android tap: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11FT p11 android open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p11 android open by tap node: #7 role=none label="p11 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p11 android open by tap node: #19 role=none label="p11 Difficulty" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p11 android open by tap node: #20 role=none label="p11 Difficulty
+p11 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p11 android open by tap node: #21 role=none label="p11 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p11 android open by tap traversal: Back > p11 p10 with namesRoute and a label > Before p11 > p11 About > p11 Difficulty > p11 Difficulty\np11 Moderate, 300 m of climbing. > p11 Trail guide > After p11 > p11 open: yes > p11 open: yes > p11 focus: p11 Trail guide > p11 focus: p11 Trail guide > p11 guide: 0 > p11 guide: 0
+C11PROBE p11 open: no
+C11PROBE p11 focus: p11 About
+C11FT p11 android tap outside -> p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 About
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p11 android tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11FT p11 android on the button: p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android Enter -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11FT p11 android open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p11 android open by Enter node: #66 role=none label="p11 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+C11FT p11 android open by Enter node: #78 role=none label="p11 Difficulty" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p11 android open by Enter node: #79 role=none label="p11 Difficulty
+p11 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p11 android open by Enter node: #80 role=none label="p11 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+C11FT p11 android open by Enter traversal: Back > p11 p10 with namesRoute and a label > Before p11 > p11 About > p11 Difficulty > p11 Difficulty\np11 Moderate, 300 m of climbing. > p11 Trail guide > After p11 > p11 open: yes > p11 open: yes > p11 focus: p11 Trail guide > p11 focus: p11 Trail guide > p11 guide: 0 > p11 guide: 0
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android Space ->  : p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android Enter, Tab -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android Enter, Tab, Tab -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android Enter, Shift+Tab -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Shift+Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 open: no
+C11PROBE p11 focus: p11 About
+C11FT p11 android Enter, Escape -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Escape: p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 open: no
+C11PROBE p11 focus: p11 About
+C11FT p11 android Enter, Tab, Escape -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Escape: p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 guide: 1
+C11FT p11 android Enter, Space (in) -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //   : p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 1 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 android Enter, Down -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Arrow Down: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p11 android Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:04 +11: iOS p01
+C11PROBE p01 focus: Root Focus Scope
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11FT p01 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p01 iOS closed node: #7 role=none label="p01 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p01 open: yes
+C11PROBE p01 focus: p01 About
+C11FT p01 iOS tap: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11FT p01 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p01 iOS open by tap node: #7 role=none label="p01 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p01 iOS open by tap node: #21 role=none label="p01 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p01 iOS open by tap node: #22 role=none label="p01 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p01 iOS open by tap node: #23 role=none label="p01 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p01 iOS open by tap traversal: tooltip:Back > p01 MenuAnchor, content, childFocusNode > Before p01 > p01 About > p01 Difficulty > p01 Moderate, 300 m of climbing. > p01 Trail guide > After p01 > p01 open: yes > p01 open: yes > p01 focus: p01 About > p01 focus: p01 About > p01 guide: 0 > p01 guide: 0
+C11PROBE p01 open: no
+C11FT p01 iOS tap outside -> p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 open: yes
+C11PROBE p01 focus: p01 About
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p01 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11FT p01 iOS on the button: p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 open: yes
+C11FT p01 iOS Enter -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11FT p01 iOS open by Enter node: #66 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p01 iOS open by Enter node: #70 role=none label="p01 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p01 iOS open by Enter node: #84 role=none label="p01 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p01 iOS open by Enter node: #85 role=none label="p01 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p01 iOS open by Enter node: #86 role=none label="p01 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p01 iOS open by Enter traversal: tooltip:Back > p01 MenuAnchor, content, childFocusNode > Before p01 > p01 About > p01 Difficulty > p01 Moderate, 300 m of climbing. > p01 Trail guide > After p01 > p01 open: yes > p01 open: yes > p01 focus: p01 About > p01 focus: p01 About > p01 guide: 0 > p01 guide: 0
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11FT p01 iOS Space ->  : p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11FT p01 iOS Enter, Tab -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11PROBE p01 focus: FocusNode
+C11FT p01 iOS Enter, Tab, Tab -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: FocusNode | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: Before p01
+C11FT p01 iOS Enter, Shift+Tab -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Shift+Tab: p01 open: yes | p01 focus: Before p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 open: no
+C11FT p01 iOS Enter, Escape -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Escape: p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11FT p01 iOS Enter, Tab, Escape -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Tab: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true  //  Escape: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 open: no
+C11FT p01 iOS Enter, Space (in) -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //   : p01 open: no | p01 focus: p01 About | p01 guide: 0 | shown=false
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: After p01
+C11FT p01 iOS Enter, Down -> Enter: p01 open: yes | p01 focus: p01 About | p01 guide: 0 | shown=true  //  Arrow Down: p01 open: yes | p01 focus: After p01 | p01 guide: 0 | shown=true
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p01)
+C11PROBE p01 focus: FocusNode
+C11PROBE p01 focus: Before p01
+C11PROBE p01 focus: p01 About
+C11PROBE p01 open: yes
+C11PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p01 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:04 +12: iOS p02
+C11PROBE p02 focus: Root Focus Scope
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11FT p02 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p02 iOS closed node: #7 role=none label="p02 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 About
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS tap: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11FT p02 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p02 iOS open by tap node: #7 role=none label="p02 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p02 iOS open by tap node: #21 role=none label="p02 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p02 iOS open by tap node: #22 role=none label="p02 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p02 iOS open by tap node: #23 role=none label="p02 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p02 iOS open by tap traversal: tooltip:Back > p02 MenuAnchor, content, button autofocus > Before p02 > p02 About > p02 Difficulty > p02 Moderate, 300 m of climbing. > p02 Trail guide > After p02 > p02 open: yes > p02 open: yes > p02 focus: p02 Trail guide > p02 focus: p02 Trail guide > p02 guide: 0 > p02 guide: 0
+C11PROBE p02 open: no
+C11PROBE p02 focus: p02 About
+C11FT p02 iOS tap outside -> p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 About
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p02 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11FT p02 iOS on the button: p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS Enter -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11FT p02 iOS open by Enter node: #66 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p02 iOS open by Enter node: #70 role=none label="p02 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p02 iOS open by Enter node: #84 role=none label="p02 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p02 iOS open by Enter node: #85 role=none label="p02 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p02 iOS open by Enter node: #86 role=none label="p02 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p02 iOS open by Enter traversal: tooltip:Back > p02 MenuAnchor, content, button autofocus > Before p02 > p02 About > p02 Difficulty > p02 Moderate, 300 m of climbing. > p02 Trail guide > After p02 > p02 open: yes > p02 open: yes > p02 focus: p02 Trail guide > p02 focus: p02 Trail guide > p02 guide: 0 > p02 guide: 0
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS Space ->  : p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS Enter, Tab -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS Enter, Tab, Tab -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS Enter, Shift+Tab -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Shift+Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 open: no
+C11PROBE p02 focus: p02 About
+C11FT p02 iOS Enter, Escape -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Escape: p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 open: no
+C11PROBE p02 focus: p02 About
+C11FT p02 iOS Enter, Tab, Escape -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Tab: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Escape: p02 open: no | p02 focus: p02 About | p02 guide: 0 | shown=false
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 guide: 1
+C11FT p02 iOS Enter, Space (in) -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //   : p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 1 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11FT p02 iOS Enter, Down -> Enter: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true  //  Arrow Down: p02 open: yes | p02 focus: p02 Trail guide | p02 guide: 0 | shown=true
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p02)
+C11PROBE p02 focus: FocusNode
+C11PROBE p02 focus: Before p02
+C11PROBE p02 focus: p02 About
+C11PROBE p02 open: yes
+C11PROBE p02 focus: p02 Trail guide
+C11PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p02 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:04 +13: iOS p03
+C11PROBE p03 focus: Root Focus Scope
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11FT p03 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p03 iOS closed node: #7 role=none label="p03 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 About
+C11FT p03 iOS tap: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11FT p03 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p03 iOS open by tap node: #7 role=none label="p03 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p03 iOS open by tap node: #19 role=none label="p03 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p03 iOS open by tap node: #20 role=none label="p03 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p03 iOS open by tap node: #21 role=none label="p03 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p03 iOS open by tap traversal: tooltip:Back > p03 RawMenuAnchor, content, autofocus > Before p03 > p03 About > p03 Difficulty > p03 Moderate, 300 m of climbing. > p03 Trail guide > After p03 > p03 open: yes > p03 open: yes > p03 focus: p03 About > p03 focus: p03 About > p03 guide: 0 > p03 guide: 0
+C11PROBE p03 open: no
+C11FT p03 iOS tap outside -> p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 About
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p03 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11FT p03 iOS on the button: p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 open: yes
+C11FT p03 iOS Enter -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11FT p03 iOS open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p03 iOS open by Enter node: #66 role=none label="p03 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p03 iOS open by Enter node: #78 role=none label="p03 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p03 iOS open by Enter node: #79 role=none label="p03 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p03 iOS open by Enter node: #80 role=none label="p03 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p03 iOS open by Enter traversal: tooltip:Back > p03 RawMenuAnchor, content, autofocus > Before p03 > p03 About > p03 Difficulty > p03 Moderate, 300 m of climbing. > p03 Trail guide > After p03 > p03 open: yes > p03 open: yes > p03 focus: p03 About > p03 focus: p03 About > p03 guide: 0 > p03 guide: 0
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11FT p03 iOS Space ->  : p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11FT p03 iOS Enter, Tab -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11PROBE p03 focus: After p03
+C11FT p03 iOS Enter, Tab, Tab -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: After p03 | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: Before p03
+C11FT p03 iOS Enter, Shift+Tab -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Shift+Tab: p03 open: yes | p03 focus: Before p03 | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 open: no
+C11FT p03 iOS Enter, Escape -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Escape: p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11PROBE p03 open: no
+C11PROBE p03 focus: p03 About
+C11FT p03 iOS Enter, Tab, Escape -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Tab: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true  //  Escape: p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 open: no
+C11FT p03 iOS Enter, Space (in) -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //   : p03 open: no | p03 focus: p03 About | p03 guide: 0 | shown=false
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: p03 Trail guide
+C11FT p03 iOS Enter, Down -> Enter: p03 open: yes | p03 focus: p03 About | p03 guide: 0 | shown=true  //  Arrow Down: p03 open: yes | p03 focus: p03 Trail guide | p03 guide: 0 | shown=true
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p03)
+C11PROBE p03 focus: FocusNode
+C11PROBE p03 focus: Before p03
+C11PROBE p03 focus: p03 About
+C11PROBE p03 open: yes
+C11PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p03 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:05 +14: iOS p04
+C11PROBE p04 focus: Root Focus Scope
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11FT p04 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 iOS closed node: #6 role=none label="p04 About" tooltip="" value="" [button,focused=isFalse] {tap} id=""
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS tap: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11FT p04 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 iOS open by tap node: #6 role=none label="p04 About" tooltip="" value="" [button,focused=isFalse] {tap} id=""
+C11FT p04 iOS open by tap node: #19 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 iOS open by tap node: #21 role=none label="p04 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p04 iOS open by tap node: #22 role=none label="p04 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p04 iOS open by tap node: #23 role=none label="p04 Trail guide" tooltip="" value="" [button,focused=isTrue] {tap} id=""
+C11FT p04 iOS open by tap traversal: tooltip:Back > p04 CupertinoMenuAnchor, content, autofocus > Before p04 > p04 About > p04 Difficulty > p04 Moderate, 300 m of climbing. > p04 Trail guide > After p04 > p04 open: yes > p04 open: yes > p04 focus: p04 Trail guide > p04 focus: p04 Trail guide > p04 guide: 0 > p04 guide: 0
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: no
+C11FT p04 iOS tap outside -> p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p04 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11FT p04 iOS on the button: p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS Enter -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11FT p04 iOS open by Enter node: #66 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 iOS open by Enter node: #69 role=none label="p04 About" tooltip="" value="" [button,focused=isFalse] {tap} id=""
+C11FT p04 iOS open by Enter node: #82 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p04 iOS open by Enter node: #84 role=none label="p04 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p04 iOS open by Enter node: #85 role=none label="p04 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p04 iOS open by Enter node: #86 role=none label="p04 Trail guide" tooltip="" value="" [button,focused=isTrue] {tap} id=""
+C11FT p04 iOS open by Enter traversal: tooltip:Back > p04 CupertinoMenuAnchor, content, autofocus > Before p04 > p04 About > p04 Difficulty > p04 Moderate, 300 m of climbing. > p04 Trail guide > After p04 > p04 open: yes > p04 open: yes > p04 focus: p04 Trail guide > p04 focus: p04 Trail guide > p04 guide: 0 > p04 guide: 0
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS Space ->  : p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS Enter, Tab -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS Enter, Tab, Tab -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS Enter, Shift+Tab -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Shift+Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: no
+C11FT p04 iOS Enter, Escape -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Escape: p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: no
+C11FT p04 iOS Enter, Tab, Escape -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Tab: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Escape: p04 open: no | p04 focus: p04 About | p04 guide: 0 | shown=false
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 guide: 1
+C11FT p04 iOS Enter, Space (in) -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //   : p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 1 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11FT p04 iOS Enter, Down -> Enter: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true  //  Arrow Down: p04 open: yes | p04 focus: p04 Trail guide | p04 guide: 0 | shown=true
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p04)
+C11PROBE p04 focus: FocusNode
+C11PROBE p04 focus: Before p04
+C11PROBE p04 focus: p04 About
+C11PROBE p04 open: yes
+C11PROBE p04 focus: Menu Scope
+C11PROBE p04 focus: p04 Trail guide
+C11PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p04 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:05 +15: iOS p05
+C11PROBE p05 focus: Root Focus Scope
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11FT p05 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p05 iOS closed node: #7 role=none label="p05 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 iOS tap: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11FT p05 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p05 iOS open by tap node: #7 role=none label="p05 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p05 iOS open by tap node: #19 role=none label="p05 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p05 iOS open by tap node: #20 role=none label="p05 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p05 iOS open by tap node: #21 role=none label="p05 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p05 iOS open by tap traversal: tooltip:Back > p05 OverlayPortal as its sample, autofocus > Before p05 > p05 About > p05 Difficulty > p05 Moderate, 300 m of climbing. > p05 Trail guide > After p05 > p05 open: yes > p05 open: yes > p05 focus: p05 Trail guide > p05 focus: p05 Trail guide > p05 guide: 0 > p05 guide: 0
+C11FT p05 iOS tap outside -> p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p05 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11FT p05 iOS on the button: p05 open: no | p05 focus: p05 About | p05 guide: 0 | shown=false
+C11PROBE p05 open: yes
+C11FT p05 iOS Enter -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+C11FT p05 iOS open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p05 iOS open by Enter node: #66 role=none label="p05 About" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p05 iOS open by Enter node: #78 role=none label="p05 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p05 iOS open by Enter node: #79 role=none label="p05 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p05 iOS open by Enter node: #80 role=none label="p05 Trail guide" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p05 iOS open by Enter traversal: tooltip:Back > p05 OverlayPortal as its sample, autofocus > Before p05 > p05 About > p05 Difficulty > p05 Moderate, 300 m of climbing. > p05 Trail guide > After p05 > p05 open: yes > p05 open: yes > p05 focus: p05 About > p05 focus: p05 About > p05 guide: 0 > p05 guide: 0
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11FT p05 iOS Space ->  : p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 iOS Enter, Tab -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11PROBE p05 focus: After p05
+C11FT p05 iOS Enter, Tab, Tab -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: After p05 | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: Before p05
+C11FT p05 iOS Enter, Shift+Tab -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Shift+Tab: p05 open: yes | p05 focus: Before p05 | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11FT p05 iOS Enter, Escape -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Escape: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 iOS Enter, Tab, Escape -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Tab: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true  //  Escape: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 open: no
+C11FT p05 iOS Enter, Space (in) -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //   : p05 open: no | p05 focus: p05 About | p05 guide: 0 | shown=false
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: p05 Trail guide
+C11FT p05 iOS Enter, Down -> Enter: p05 open: yes | p05 focus: p05 About | p05 guide: 0 | shown=true  //  Arrow Down: p05 open: yes | p05 focus: p05 Trail guide | p05 guide: 0 | shown=true
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p05)
+C11PROBE p05 focus: FocusNode
+C11PROBE p05 focus: Before p05
+C11PROBE p05 focus: p05 About
+C11PROBE p05 open: yes
+C11PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p05 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:05 +16: iOS p06
+C11PROBE p06 focus: Root Focus Scope
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11FT p06 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p06 iOS closed node: #6 role=none label="p06 About" tooltip="p06 Difficulty
+p06 Moderate, 300 m of climbing." value="" [] {} id=""
+C11FT p06 iOS tap: p06 open: no | p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) | p06 guide: 0 | shown=true
+C11FT p06 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p06 iOS open by tap node: #6 role=none label="p06 About" tooltip="p06 Difficulty
+p06 Moderate, 300 m of climbing." value="" [] {} id=""
+C11FT p06 iOS open by tap node: #18 role=none label="p06 Difficulty
+p06 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p06 iOS open by tap traversal: tooltip:Back > p06 Tooltip, tap, richMessage > Before p06 > p06 About > p06 Difficulty\np06 Moderate, 300 m of climbing. > After p06 > p06 open: no > p06 open: no > p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) > p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) > p06 guide: 0 > p06 guide: 0
+C11FT p06 iOS tap outside -> p06 open: no | p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06) | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p06 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 iOS on the button: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11FT p06 iOS Enter -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11FT p06 iOS open by Enter node: #56 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p06 iOS open by Enter node: #59 role=none label="p06 About" tooltip="p06 Difficulty
+p06 Moderate, 300 m of climbing." value="" [] {} id=""
+C11FT p06 iOS open by Enter traversal: tooltip:Back > p06 Tooltip, tap, richMessage > Before p06 > p06 About > After p06 > p06 open: no > p06 open: no > p06 focus: After p06 > p06 focus: After p06 > p06 guide: 0 > p06 guide: 0
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 iOS Space ->  : p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: FocusNode
+C11FT p06 iOS Enter, Tab -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11FT p06 iOS Enter, Tab, Tab -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: Before p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: Before p06
+C11FT p06 iOS Enter, Shift+Tab -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Shift+Tab: p06 open: no | p06 focus: Before p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 iOS Enter, Escape -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Escape: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: FocusNode
+C11FT p06 iOS Enter, Tab, Escape -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Tab: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false  //  Escape: p06 open: no | p06 focus: FocusNode | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 iOS Enter, Space (in) -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //   : p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11FT p06 iOS Enter, Down -> Enter: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false  //  Arrow Down: p06 open: no | p06 focus: After p06 | p06 guide: 0 | shown=false
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p06)
+C11PROBE p06 focus: FocusNode
+C11PROBE p06 focus: Before p06
+C11PROBE p06 focus: After p06
+C11PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p06 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:05 +17: iOS p07
+C11PROBE p07 focus: Root Focus Scope
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11FT p07 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p07 iOS closed node: #6 role=none label="p07 About" tooltip="" value="" [expanded=isFalse,focused=isFalse] {tap} id=""
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS tap: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11FT p07 iOS open by tap node: #19 role=menu label="" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p07 iOS open by tap node: #21 role=none label="p07 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p07 iOS open by tap node: #22 role=none label="p07 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p07 iOS open by tap node: #23 role=none label="p07 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p07 iOS open by tap node: #17 role=none label="Dismiss menu" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p07 iOS open by tap traversal: p07 Difficulty > p07 Moderate, 300 m of climbing. > p07 Trail guide > Dismiss menu
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11FT p07 iOS tap outside -> p07 open: no (canceled) | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07) | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11FT p07 iOS tap, popRoute -> screen still there: p07 open: no (canceled) | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07) | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11FT p07 iOS on the button: p07 open: no | p07 focus: p07 About | p07 guide: 0 | shown=false
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS Enter -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11FT p07 iOS open by Enter node: #65 role=menu label="" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p07 iOS open by Enter node: #67 role=none label="p07 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p07 iOS open by Enter node: #68 role=none label="p07 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p07 iOS open by Enter node: #69 role=none label="p07 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p07 iOS open by Enter node: #63 role=none label="Dismiss menu" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p07 iOS open by Enter traversal: p07 Difficulty > p07 Moderate, 300 m of climbing. > p07 Trail guide > Dismiss menu
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS Space ->  : p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS Enter, Tab -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS Enter, Tab, Tab -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS Enter, Shift+Tab -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Shift+Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: p07 About
+C11FT p07 iOS Enter, Escape -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Escape: p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: p07 About
+C11FT p07 iOS Enter, Tab, Escape -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Tab: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Escape: p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 guide: 1
+C11FT p07 iOS Enter, Space (in) -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //   : p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 1 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11FT p07 iOS Enter, Down -> Enter: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true  //  Arrow Down: p07 open: yes | p07 focus: p07 Trail guide | p07 guide: 0 | shown=true
+C11PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p07)
+C11PROBE p07 focus: FocusNode
+C11PROBE p07 focus: Before p07
+C11PROBE p07 focus: p07 About
+C11PROBE p07 open: yes
+C11PROBE p07 focus: p07 Trail guide
+C11PROBE p07 open: no (canceled)
+C11PROBE p07 focus: p07 About
+C11FT p07 iOS Enter, popRoute -> screen still there: p07 open: no (canceled) | p07 focus: p07 About | p07 guide: 0 | shown=false
+00:06 +18: iOS p08
+C11PROBE p08 focus: Root Focus Scope
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11FT p08 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p08 iOS closed node: #6 role=none label="p08 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS tap: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11FT p08 iOS open by tap node: #19 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p08 iOS open by tap node: #21 role=dialog label="p08 Difficulty
+p08 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p08 iOS open by tap node: #22 role=none label="p08 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p08 iOS open by tap node: #17 role=none label="Dismiss" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p08 iOS open by tap traversal: p08 Difficulty\np08 Moderate, 300 m of climbing. > p08 Trail guide > Dismiss
+C11PROBE p08 open: no
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11FT p08 iOS tap outside -> p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08) | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11FT p08 iOS tap, popRoute -> screen still there: p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08) | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11FT p08 iOS on the button: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS Enter -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11FT p08 iOS open by Enter node: #63 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p08 iOS open by Enter node: #65 role=dialog label="p08 Difficulty
+p08 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p08 iOS open by Enter node: #66 role=none label="p08 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p08 iOS open by Enter node: #61 role=none label="Dismiss" tooltip="" value="" [] {tap,dismiss} id=""
+C11FT p08 iOS open by Enter traversal: p08 Difficulty\np08 Moderate, 300 m of climbing. > p08 Trail guide > Dismiss
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS Space ->  : p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS Enter, Tab -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS Enter, Tab, Tab -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS Enter, Shift+Tab -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Shift+Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: p08 About
+C11FT p08 iOS Enter, Escape -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Escape: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: p08 About
+C11FT p08 iOS Enter, Tab, Escape -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Tab: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Escape: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 guide: 1
+C11FT p08 iOS Enter, Space (in) -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //   : p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 1 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11FT p08 iOS Enter, Down -> Enter: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true  //  Arrow Down: p08 open: yes | p08 focus: p08 Trail guide | p08 guide: 0 | shown=true
+C11PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p08)
+C11PROBE p08 focus: FocusNode
+C11PROBE p08 focus: Before p08
+C11PROBE p08 focus: p08 About
+C11PROBE p08 open: yes
+C11PROBE p08 focus: p08 Trail guide
+C11PROBE p08 open: no
+C11PROBE p08 focus: p08 About
+C11FT p08 iOS Enter, popRoute -> screen still there: p08 open: no | p08 focus: p08 About | p08 guide: 0 | shown=false
+00:06 +19: iOS p09
+C11PROBE p09 focus: Root Focus Scope
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11FT p09 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p09 iOS closed node: #7 role=none label="p09 About" tooltip="" value="" [button,expanded=isFalse,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p09 iOS closed node: #8 role=none label="p09 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 About
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS tap: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11FT p09 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p09 iOS open by tap node: #7 role=none label="p09 About" tooltip="" value="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p09 iOS open by tap node: #8 role=none label="p09 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p09 iOS open by tap node: #22 role=none label="p09 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p09 iOS open by tap node: #23 role=none label="p09 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p09 iOS open by tap node: #24 role=none label="p09 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p09 iOS open by tap traversal: tooltip:Back > p09 p02 with MergeSemantics(Semantics(expanded:)) > Before p09 > p09 About > p09 About > p09 Difficulty > p09 Moderate, 300 m of climbing. > p09 Trail guide > After p09 > p09 open: yes > p09 open: yes > p09 focus: p09 Trail guide > p09 focus: p09 Trail guide > p09 guide: 0 > p09 guide: 0
+C11PROBE p09 open: no
+C11PROBE p09 focus: p09 About
+C11FT p09 iOS tap outside -> p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 About
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p09 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11FT p09 iOS on the button: p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS Enter -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11FT p09 iOS open by Enter node: #68 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p09 iOS open by Enter node: #72 role=none label="p09 About" tooltip="" value="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p09 iOS open by Enter node: #73 role=none label="p09 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p09 iOS open by Enter node: #87 role=none label="p09 Difficulty" tooltip="" value="" [header] {} id=""
+C11FT p09 iOS open by Enter node: #88 role=none label="p09 Moderate, 300 m of climbing." tooltip="" value="" [] {} id=""
+C11FT p09 iOS open by Enter node: #89 role=none label="p09 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p09 iOS open by Enter traversal: tooltip:Back > p09 p02 with MergeSemantics(Semantics(expanded:)) > Before p09 > p09 About > p09 About > p09 Difficulty > p09 Moderate, 300 m of climbing. > p09 Trail guide > After p09 > p09 open: yes > p09 open: yes > p09 focus: p09 Trail guide > p09 focus: p09 Trail guide > p09 guide: 0 > p09 guide: 0
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS Space ->  : p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS Enter, Tab -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS Enter, Tab, Tab -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS Enter, Shift+Tab -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Shift+Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 open: no
+C11PROBE p09 focus: p09 About
+C11FT p09 iOS Enter, Escape -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Escape: p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 open: no
+C11PROBE p09 focus: p09 About
+C11FT p09 iOS Enter, Tab, Escape -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Tab: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Escape: p09 open: no | p09 focus: p09 About | p09 guide: 0 | shown=false
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 guide: 1
+C11FT p09 iOS Enter, Space (in) -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //   : p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 1 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11FT p09 iOS Enter, Down -> Enter: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true  //  Arrow Down: p09 open: yes | p09 focus: p09 Trail guide | p09 guide: 0 | shown=true
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p09)
+C11PROBE p09 focus: FocusNode
+C11PROBE p09 focus: Before p09
+C11PROBE p09 focus: p09 About
+C11PROBE p09 open: yes
+C11PROBE p09 focus: p09 Trail guide
+C11PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p09 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:06 +20: iOS p10
+C11PROBE p10 focus: Root Focus Scope
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11FT p10 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 iOS closed node: #7 role=none label="p10 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 About
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS tap: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11FT p10 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 iOS open by tap node: #7 role=none label="p10 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p10 iOS open by tap node: #19 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 iOS open by tap node: #20 role=none label="p10 Difficulty
+p10 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p10 iOS open by tap node: #21 role=none label="p10 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p10 iOS open by tap traversal: tooltip:Back > p10 RawMenuAnchor as its sample, autofocus > Before p10 > p10 About > p10 Difficulty\np10 Moderate, 300 m of climbing. > p10 Trail guide > After p10 > p10 open: yes > p10 open: yes > p10 focus: p10 Trail guide > p10 focus: p10 Trail guide > p10 guide: 0 > p10 guide: 0
+C11PROBE p10 open: no
+C11PROBE p10 focus: p10 About
+C11FT p10 iOS tap outside -> p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 About
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p10 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11FT p10 iOS on the button: p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS Enter -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11FT p10 iOS open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 iOS open by Enter node: #66 role=none label="p10 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p10 iOS open by Enter node: #78 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p10 iOS open by Enter node: #79 role=none label="p10 Difficulty
+p10 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p10 iOS open by Enter node: #80 role=none label="p10 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p10 iOS open by Enter traversal: tooltip:Back > p10 RawMenuAnchor as its sample, autofocus > Before p10 > p10 About > p10 Difficulty\np10 Moderate, 300 m of climbing. > p10 Trail guide > After p10 > p10 open: yes > p10 open: yes > p10 focus: p10 Trail guide > p10 focus: p10 Trail guide > p10 guide: 0 > p10 guide: 0
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS Space ->  : p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS Enter, Tab -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS Enter, Tab, Tab -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS Enter, Shift+Tab -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Shift+Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 open: no
+C11PROBE p10 focus: p10 About
+C11FT p10 iOS Enter, Escape -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Escape: p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 open: no
+C11PROBE p10 focus: p10 About
+C11FT p10 iOS Enter, Tab, Escape -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Tab: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Escape: p10 open: no | p10 focus: p10 About | p10 guide: 0 | shown=false
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 guide: 1
+C11FT p10 iOS Enter, Space (in) -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //   : p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 1 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11FT p10 iOS Enter, Down -> Enter: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true  //  Arrow Down: p10 open: yes | p10 focus: p10 Trail guide | p10 guide: 0 | shown=true
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p10)
+C11PROBE p10 focus: FocusNode
+C11PROBE p10 focus: Before p10
+C11PROBE p10 focus: p10 About
+C11PROBE p10 open: yes
+C11PROBE p10 focus: p10 Trail guide
+C11PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p10 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:06 +21: iOS p11
+C11PROBE p11 focus: Root Focus Scope
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11FT p11 iOS closed node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p11 iOS closed node: #7 role=none label="p11 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 About
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS tap: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11FT p11 iOS open by tap node: #3 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p11 iOS open by tap node: #7 role=none label="p11 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p11 iOS open by tap node: #19 role=none label="p11 Difficulty" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p11 iOS open by tap node: #20 role=none label="p11 Difficulty
+p11 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p11 iOS open by tap node: #21 role=none label="p11 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p11 iOS open by tap traversal: tooltip:Back > p11 p10 with namesRoute and a label > Before p11 > p11 About > p11 Difficulty > p11 Difficulty\np11 Moderate, 300 m of climbing. > p11 Trail guide > After p11 > p11 open: yes > p11 open: yes > p11 focus: p11 Trail guide > p11 focus: p11 Trail guide > p11 guide: 0 > p11 guide: 0
+C11PROBE p11 open: no
+C11PROBE p11 focus: p11 About
+C11FT p11 iOS tap outside -> p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 About
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p11 iOS tap, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11FT p11 iOS on the button: p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS Enter -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11FT p11 iOS open by Enter node: #62 role=none label="" tooltip="" value="" [scopesRoute] {} id=""
+C11FT p11 iOS open by Enter node: #66 role=none label="p11 About" tooltip="" value="" [button,focused=isFalse,enabled=isTrue] {tap} id=""
+C11FT p11 iOS open by Enter node: #78 role=none label="p11 Difficulty" tooltip="" value="" [scopesRoute,namesRoute] {} id=""
+C11FT p11 iOS open by Enter node: #79 role=none label="p11 Difficulty
+p11 Moderate, 300 m of climbing." tooltip="" value="" [header] {} id=""
+C11FT p11 iOS open by Enter node: #80 role=none label="p11 Trail guide" tooltip="" value="" [button,focused=isTrue,enabled=isTrue] {tap} id=""
+C11FT p11 iOS open by Enter traversal: tooltip:Back > p11 p10 with namesRoute and a label > Before p11 > p11 About > p11 Difficulty > p11 Difficulty\np11 Moderate, 300 m of climbing. > p11 Trail guide > After p11 > p11 open: yes > p11 open: yes > p11 focus: p11 Trail guide > p11 focus: p11 Trail guide > p11 guide: 0 > p11 guide: 0
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS Space ->  : p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS Enter, Tab -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS Enter, Tab, Tab -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS Enter, Shift+Tab -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Shift+Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 open: no
+C11PROBE p11 focus: p11 About
+C11FT p11 iOS Enter, Escape -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Escape: p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 open: no
+C11PROBE p11 focus: p11 About
+C11FT p11 iOS Enter, Tab, Escape -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Tab: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Escape: p11 open: no | p11 focus: p11 About | p11 guide: 0 | shown=false
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 guide: 1
+C11FT p11 iOS Enter, Space (in) -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //   : p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 1 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11FT p11 iOS Enter, Down -> Enter: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true  //  Arrow Down: p11 open: yes | p11 focus: p11 Trail guide | p11 guide: 0 | shown=true
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before p11)
+C11PROBE p11 focus: FocusNode
+C11PROBE p11 focus: Before p11
+C11PROBE p11 focus: p11 About
+C11PROBE p11 open: yes
+C11PROBE p11 focus: p11 Trail guide
+C11PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (C11 probe home)
+C11FT p11 iOS Enter, popRoute -> screen gone: open: (no line) | focus: (no line) | guide: (no line) | shown=false
+00:07 +22: All tests passed!
