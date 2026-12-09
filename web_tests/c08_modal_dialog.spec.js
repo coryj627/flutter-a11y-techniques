@@ -10,9 +10,8 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  NAMED, PARTS, SCREEN, announcesDialog, dialogForm, fromDialog, judgeOpening, judgeWalk, namesDialog, partsOnly,
-  readsBehind,
-  withoutHeading,
+  NAMED, PARTS, SCREEN, announcesDialog, dialogForm, fromDialog, judgeOpening, judgeWalk, namesDialog, newPhrases,
+  partsOnly, readsBehind, records, withoutHeading,
 } from './vo/c08_vo_walks.js';
 
 const { open, expectCount } = technique('C08', { countLabel: 'Closed' });
@@ -442,4 +441,59 @@ test.describe('the VoiceOver judge of the walk through the dialog', () => {
       expect(judgeWalk(o, m).verdict).toBe(verdict);
     });
   }
+});
+
+// How the web VoiceOver spec turns successive reads of VoiceOver's last
+// phrase into what an action caused (newPhrases in vo/c08_vo_walks.js):
+// only the before-action phrase left unchanged is dropped (Codex, round 4).
+test.describe('the VoiceOver capture keeps speech that returns to the phrase before the action', () => {
+  const before = 'Share trip Button';
+  const named = `${TITLE} dialog with 4 items heading level 2 ${TITLE}`;
+
+  test('a return to the before-action phrase after other speech is kept', () => {
+    const heard = newPhrases(before, [before, before, named, named, before, before]);
+    expect(heard).toEqual([named, before]);
+    // And both judges see it.
+    expect(judgeOpening('good-material', heard).verdict).toBe('wrong');
+    expect(judgeWalk(heard, [MESSAGE, 'Cancel, button', 'Copy link, button']).verdict).toBe('wrong');
+  });
+
+  test('the before-action phrase left unchanged is dropped', () => {
+    expect(newPhrases(before, [before, before])).toEqual([]);
+    expect(newPhrases(before, [before, '', named, ''])).toEqual([named]);
+  });
+
+  test('the same speech still showing is one phrase; speech that changes back and forth is each', () => {
+    expect(newPhrases('', [named, named, named])).toEqual([named]);
+    expect(newPhrases('', [named, 'Cancel, button', named])).toEqual([named, 'Cancel, button', named]);
+  });
+});
+
+// The records the spec logs (records in vo/c08_vo_walks.js): one per row of
+// the transcript, each with a key of its own, what was heard first and the
+// verdict after it, so that tool/voiceover_web.py, which keeps the last
+// record per browser and key, keeps the speech (Codex, round 4; the
+// generator's side is tool/test_voiceover_web_c08.py).
+test.describe('the VoiceOver records keep the speech next to the verdicts', () => {
+  const lines = records('chromium', 'good-material', {
+    opened: ['A', 'B'], isShown: true, opening: { verdict: 'right', reason: 'named' },
+    moves: ['C'], walk: { verdict: 'wrong', reason: 'never read: copy' },
+    escaped: [], stillShown: false, after: { count: 'Closed: 1', focus: 'c08-good-material-open' },
+  });
+
+  test('one record per row, each with its own key', () => {
+    const keys = lines.map((l) => l.match(/^C08VO (\S+) (\S+) \| (.*)$/).slice(1, 3).join(' '));
+    expect(keys).toEqual([
+      'chromium good-material-opened', 'chromium good-material-moves', 'chromium good-material-escape',
+    ]);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  test('each record holds the speech and its verdict', () => {
+    expect(lines).toEqual([
+      'C08VO chromium good-material-opened | A / B [shown: true] (right: named)',
+      'C08VO chromium good-material-moves | C (wrong: never read: copy)',
+      'C08VO chromium good-material-escape | (nothing new) [shown: false; Closed: 1; focus on c08-good-material-open]',
+    ]);
+  });
 });

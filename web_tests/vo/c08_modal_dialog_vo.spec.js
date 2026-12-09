@@ -11,7 +11,7 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
-import { judgeOpening, judgeWalk } from './c08_vo_walks.js';
+import { judgeOpening, judgeWalk, newPhrases, records } from './c08_vo_walks.js';
 
 const ALL = ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay'];
 // The examples whose dialog Escape closes when it is pressed as soon as the
@@ -23,22 +23,23 @@ const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then collects every new phrase VoiceOver is given for
- * `ms` milliseconds. The phrase from before the action is left out, so a
- * stale phrase cannot pass for one the action caused; every read throws if
- * VoiceOver cannot be read.
+ * Runs `action`, then reads VoiceOver's last phrase every 200 ms for `ms`
+ * milliseconds and returns the new phrases (newPhrases in c08_vo_walks.js):
+ * the phrase from before the action is left out only while it is unchanged,
+ * so a stale phrase cannot pass for one the action caused, and a return to
+ * it after other speech is kept. Every read throws if VoiceOver cannot be
+ * read. C08's own: the shared heardAfter in vo_helpers.js is left as it is.
  */
 async function heardAfter(page, action, ms = 4000) {
   const before = tidy(await lastPhrase());
   await action();
-  const out = [];
+  const observations = [];
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    const now = tidy(await lastPhrase());
-    if (now && now !== before && now !== out[out.length - 1]) out.push(now);
+    observations.push(tidy(await lastPhrase()));
     await page.waitForTimeout(200);
   }
-  return out;
+  return newPhrases(before, observations);
 }
 
 /** Whether the dialog is shown: its two buttons are on the page. */
@@ -93,9 +94,6 @@ for (const slug of ALL) {
     if (escaped === null) escaped = await escape();
     const after = ESCAPE_CLOSES.includes(slug) ? await closed(page, slug, 1) : null;
     const stillShown = await shown(page, slug);
-    console.log(`C08VO ${browserName} ${slug} | opened: ${opened.join(' / ') || '(nothing new)'} [shown: ${isShown}] | moves: ${moves.join(' / ') || '(nothing new)'} | Escape: ${escaped.join(' / ') || '(nothing new)'} [shown: ${stillShown}${after ? `; ${after.count}; focus on ${after.focus}` : ''}]`);
-    expect(isShown, `${slug}: VoiceOver's activation shows the dialog`).toBe(true);
-    expect(opened.length, `${slug}: VoiceOver said something when the dialog opened`).toBeGreaterThan(0);
     // Judged in c08_vo_walks.js, each phrase alone. The opening: something
     // from inside the dialog, nothing of the screen behind it, and the
     // dialog's name, named in good-material and bad-focus-left-behind and
@@ -104,10 +102,15 @@ for (const slug of ALL) {
     // bad-focus-left-behind included: the screen is out of the page's tree
     // there too, and its defect is Flutter's keyboard focus, not
     // VoiceOver's cursor), and the title as a heading, the message, Cancel
-    // and Copy link are all read.
+    // and Copy link are all read. What was heard and the verdicts are
+    // logged together, one record per transcript row.
     const opening = judgeOpening(slug, opened);
     const walk = judgeWalk(opened, moves);
-    console.log(`C08VO ${browserName} ${slug} | opening: ${opening.verdict}, ${opening.reason} | walk: ${walk.verdict}, ${walk.reason}`);
+    for (const line of records(browserName, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after })) {
+      console.log(line);
+    }
+    expect(isShown, `${slug}: VoiceOver's activation shows the dialog`).toBe(true);
+    expect(opened.length, `${slug}: VoiceOver said something when the dialog opened`).toBeGreaterThan(0);
     expect(opening.verdict, `${slug}: ${opening.reason}`).toBe('right');
     expect(walk.verdict, `${slug}: ${walk.reason}`).toBe('right');
     if (ESCAPE_CLOSES.includes(slug)) {
