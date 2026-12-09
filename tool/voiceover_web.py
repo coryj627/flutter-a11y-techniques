@@ -38,51 +38,77 @@ METHODS = {tid: r.voiceover_web_method for tid, r in REGISTRATIONS.items()
 # How a run with attempt-tagged records is judged, said in the transcript's
 # method line.
 ATTEMPTS_METHOD = (
-    "Every attempt of a retried walk is kept, in the Retried section, and each is classed by its printed "
-    "verdict: right, wrong, or incomplete. A capture with a macOS notification read together "
-    "with page speech (\"record again\") is spoiled, and counts as incomplete. The run fails if "
-    "any attempt is a complete capture judged wrong, even when a retry then passes; only an "
-    "incomplete attempt may be rescued by a retry"
+    "Every attempt of a retried walk is kept, in the Retried section, each classed by the status "
+    "its record carries in a field of its own, before the speech: right, wrong, or incomplete. A "
+    "capture with a macOS notification read together with page speech is spoiled, and counts as "
+    "incomplete, as does an attempt that stopped before its walk was done (aborted). The run "
+    "fails if any attempt is a complete capture judged wrong, even when a retry then passes; "
+    "only an incomplete attempt may be rescued by a retry"
 )
 
-RECORD = r"^{}VO (\S+) (\S+)(?: \[attempt (\d+)\])? \| (.*)$"
-VERDICT = re.compile(r"\((right|wrong|incomplete): (.*)\)\s*$")
+# A record: `<ID>VO <browser> <key>[ <field>...] | <spoken>`. The fields,
+# each in brackets before the first " | ", are `[attempt <n>]`,
+# `[verdict <status>]` and `[aborted]` (withAttempt in
+# web_tests/vo/vo_logic.js; record and abortedRecord in a technique's
+# *_vo_walks.js). Nothing after " | ", where the speech is, is read for
+# them, so speech cannot change how a record is classed (Codex, round 3 of
+# C16). A record with no fields is in the older format.
+RECORD = r"^{}VO (\S+) (\S+)((?: \[[^\]]*\])*) \| (.*)$"
+FIELD = re.compile(r"\[(attempt|verdict) ([^\]]+)\]|\[(aborted)\]")
+# A record's status -> how its attempt is classed. A status not here is
+# classed wrong: a record that cannot be read is not let pass.
+CLASSES = {"right": "right", "wrong": "wrong", "incomplete": "incomplete",
+           "incomplete-notification": "incomplete"}
 
 
 class Attempt:
     """One printed record: its attempt number (None for a record in the
-    older format, with no tag), what it says, and its class: right, wrong,
-    incomplete, or None where the record prints no verdict."""
+    older format), what it says, its status as printed, and its class:
+    right, wrong, incomplete, or None where it carries no status. An
+    aborted record is incomplete."""
 
-    def __init__(self, number, spoken):
+    def __init__(self, number, spoken, status=None, aborted=False):
         self.number = number
         self.spoken = spoken
-        m = VERDICT.search(spoken)
-        if not m:
-            self.verdict = None
-        elif m.group(1) == "wrong" and "record again" in m.group(2):
-            # mixedVerdict in the judges: a notification read with page
-            # speech spoils the capture; it is not a reading of the page.
+        self.aborted = aborted
+        self.status = "aborted" if aborted else status
+        if aborted:
             self.verdict = "incomplete"
+        elif status is None:
+            self.verdict = None
         else:
-            self.verdict = m.group(1)
+            self.verdict = CLASSES.get(status, "wrong")
+
+
+def fields(text):
+    """The fields of a record's prefix: {"attempt": n, "verdict": s,
+    "aborted": True}, each where present."""
+    out = {}
+    for name, value, aborted in FIELD.findall(text):
+        if aborted:
+            out["aborted"] = True
+        else:
+            out[name] = value
+    return out
 
 
 def parse(technique, log):
     """(browser, key) -> the attempts of that record, in order, in the
-    order the keys first appear. Records tagged with an attempt
-    (withAttempt in web_tests/vo/vo_logic.js) are all kept, ordered by
-    their number; a record with no tag replaces the one before it under its
-    key, as before."""
+    order the keys first appear; aborted records under the walk's own key.
+    Records tagged with an attempt are all kept, ordered by their number; a
+    record with no attempt replaces the one before it under its key, as
+    before."""
     records = {}
-    for browser, key, number, spoken in re.findall(RECORD.format(technique), log, re.M):
+    for browser, key, prefix, spoken in re.findall(RECORD.format(technique), log, re.M):
+        f = fields(prefix)
         attempts = records.setdefault((browser, key), [])
-        if not number:
+        if "attempt" not in f:
             attempts[:] = [a for a in attempts if a.number is not None]
             attempts.append(Attempt(None, spoken))
             continue
-        attempts[:] = [a for a in attempts if a.number != int(number)]
-        attempts.append(Attempt(int(number), spoken))
+        number = int(f["attempt"])
+        attempts[:] = [a for a in attempts if a.number != number]
+        attempts.append(Attempt(number, spoken, f.get("verdict"), f.get("aborted", False)))
         attempts.sort(key=lambda a: (a.number is None, a.number or 0))
     return records
 
@@ -94,17 +120,30 @@ def wrong_attempts(records):
             for a in attempts if a.number is not None and a.verdict == "wrong"]
 
 
+def final_rows(records):
+    """The rows of the main tables: each key's final attempt, aborted
+    records left to the Retried section."""
+    rows = {}
+    for (browser, key), attempts in records.items():
+        kept = [a for a in attempts if not a.aborted]
+        if kept:
+            rows[(browser, key)] = kept[-1]
+    return rows
+
+
 def retried_section(records, retried):
     """The "## Retried" section: every attempt of each record that has more
-    than one, and the walks Playwright retried whose records carry no
-    attempt, so only their last is kept."""
+    than one, every aborted attempt, and the walks Playwright retried whose
+    records carry no attempt, so only their last is kept."""
     lines = []
     for (browser, key), attempts in records.items():
-        if len(attempts) < 2:
+        if len(attempts) < 2 and not any(a.aborted for a in attempts):
             continue
         lines += ["", f"### `{key}` ({browser})", "", "| Attempt | Verdict | Spoken |",
                   "| --- | --- | --- |"]
-        lines += [f"| {a.number} | {a.verdict or '(none)'} | {a.spoken} |" for a in attempts]
+        lines += [f"| {a.number} | {a.verdict or '(none)'}"
+                  + (f" ({a.status})" if a.status and a.status != a.verdict else "")
+                  + f" | {a.spoken} |" for a in attempts]
     keys = {(browser, key) for (browser, key), attempts in records.items()
             if any(a.number is not None for a in attempts)}
     untagged = [(browser, slug) for browser, slug in retried
@@ -159,10 +198,10 @@ def main():
            f"- Flutter: {flutter_version()}",
            f"- Method: {method}",
            "", result]
-    for browser in sorted({b for b, _ in records}):
+    rows = final_rows(records)
+    for browser in sorted({b for b, _ in rows}):
         out += ["", f"## {browser}", "", "| Example | Spoken, in order |", "| --- | --- |"]
-        out += [f"| `{key}` | {attempts[-1].spoken} |"
-                for (b, key), attempts in records.items() if b == browser]
+        out += [f"| `{key}` | {a.spoken} |" for (b, key), a in rows.items() if b == browser]
     out += retried_section(records, retried)
     os.makedirs(os.path.join(ROOT, "docs", "evidence", technique), exist_ok=True)
     with open(os.path.join(ROOT, "docs", "evidence", technique, "voiceover-web.md"), "w") as f:

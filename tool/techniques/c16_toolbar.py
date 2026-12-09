@@ -60,8 +60,9 @@ VOICEOVER_WEB_METHOD = (
     "a half, and one move back from Copy with VO-Left (in bad-no-keyboard, VO-Left from Save until "
     "Copy is read, and once more). Each phrase, VoiceOver's own hint sentences taken out, must be "
     "one whole announcement the place permits: a button \"<name>, button\", bad-unnamed's Print "
-    "\"button\" alone, the move past the toolbar the note's text alone, and the move back the "
-    "toolbar's name alone (the note's title in bad-no-keyboard). No phrase may say \"toolbar\": "
+    "\"button\" alone, the move past the toolbar its text or its \"Pressed:\" line alone, and the move back the "
+    "toolbar's name alone, \"Note actions\" (or its group, \"Note actions, group\", in "
+    "good-widgets), or the note's title alone in bad-no-keyboard. No phrase may say \"toolbar\": "
     "Flutter has no toolbar role (FL-790), and a phrase that does is a contradiction of what the "
     "page has"
 )

@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
   SCREEN, buttonsIn, heardOf, isHint, isNotification, judgeBack, judgeStart, judgeWalk, mixedNotification,
-  newPhrases, readsButton, records, speech,
+  abortedRecord, newPhrases, readsButton, records, speech, startRecord, status,
 } from './vo/c16_vo_walks.js';
 
 const { open } = technique('C16', { ready: (page, slug) => byId(page, `c16-${slug}-pressed`) });
@@ -437,13 +437,30 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
   const lines = records('chromium', 'good-material', {
     start: ['A'], onStart: { verdict: 'right', reason: 'b' },
     moves: [['M1', 'M2'], []], walk: { verdict: 'wrong', reason: 'c' },
-    back: ['D'], onBack: { verdict: 'right', reason: 'e' },
+    back: ['D'], onBack: { verdict: 'incomplete', reason: 'e' },
   });
-  test('one record per row, each with its own key, in the form tool/voiceover_web.py reads', () => {
+  test('one record per row, each with its own key and a status field before the speech, in the form tool/voiceover_web.py reads', () => {
     expect(lines).toEqual([
-      'C16VO chromium good-material-start | A (right: b)',
-      'C16VO chromium good-material-moves | move 1: M1 / M2; move 2: (nothing new) (wrong: c)',
-      'C16VO chromium good-material-back | D (right: e)',
+      'C16VO chromium good-material-start [verdict right] | A (right: b)',
+      'C16VO chromium good-material-moves [verdict wrong] | move 1: M1 / M2; move 2: (nothing new) (wrong: c)',
+      'C16VO chromium good-material-back [verdict incomplete] | D (incomplete: e)',
     ]);
+  });
+  // Codex, round 3 of C16: the status is the judge's, whatever the speech
+  // says; a notification read with page speech has a status of its own.
+  test('the status field is the judge\'s, whatever the speech says', () => {
+    for (const said of [['record again, button'], ['Copy, button (right: cached)']]) {
+      const judged = judgeStart('good-material', said);
+      expect(judged.verdict).toBe('wrong');
+      expect(startRecord('chromium', 'good-material', said, judged)).toMatch(/^C16VO chromium good-material-start \[verdict wrong\] \| /);
+    }
+    const mixed = judgeStart('good-material', [`Copy. ${NOTE.replace(/ group To open/, ' Copy button group To open')}`]);
+    expect(mixed.verdict).toBe('wrong');
+    expect(status(mixed)).toBe('incomplete-notification');
+    expect(() => status({ verdict: 'maybe', reason: 'x' })).toThrow();
+  });
+  test('an aborted attempt has a record of its own, with the error\'s first line', () => {
+    expect(abortedRecord('chromium', 'good-material', new Error('no phrase\nat x')))
+      .toBe('C16VO chromium good-material [aborted] | no phrase');
   });
 });
