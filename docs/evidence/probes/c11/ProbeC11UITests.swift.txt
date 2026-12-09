@@ -1,0 +1,151 @@
+// C11 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c11/ProbeC11UITests.swift.txt), copied from C14's:
+// for each fixture of lib/probe.dart, opened by URL. The app writes on
+// screen whether the popover is open, what has Flutter's keyboard focus, and
+// the presses of the button in the popover; this reads them.
+//
+// testTree: the elements of the button and the popover, closed and once a
+// tap on the button has opened it. testKeys: from keyboard focus on the
+// button (Tab after "Before pNN"), key sequences, with Escape sent as
+// Command+period (I08). testVoiceOver: VoiceOver's cursor on the button, what
+// it says; a double tap at it and what VoiceOver says then; the moves
+// forward from there.
+import XCTest
+
+final class ProbeC11UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...11).map { String(format: "p%02d", $0) }
+
+  func log(_ s: String) { print("C11PROBE \(s)") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func elements(_ id: String) -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      guard l.contains("\(id) ") || l.lowercased().contains("dismiss") || l.lowercased().contains("menu") else { return nil }
+      if ["open:", "focus:", "guide:", "Before", "After", "MenuAnchor", "Popup", "Cupertino", "Overlay", "Tooltip", "showDialog", "p02 with", "p10 with"]
+        .contains(where: { l.contains($0) }) { return nil }
+      return "type=\(e.elementType.rawValue) label=\(l.debugDescription) value=\(String(describing: e.value)) id=\(e.identifier) selected=\(e.isSelected) enabled=\(e.isEnabled) frame=\(e.frame)"
+    }
+  }
+
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func shown(_ id: String) -> Bool {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "\(id) Moderate")).firstMatch.exists
+  }
+
+  func state(_ id: String) -> String {
+    "\(line("\(id)-open")) | \(line("\(id)-focus")) | \(line("\(id)-guide")) | shown=\(shown(id))"
+  }
+
+  func aboutButton(_ id: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "\(id) About")).firstMatch
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in elements(id) { log("\(id) closed: \(e)") }
+      let about = aboutButton(id)
+      if !about.exists { log("\(id) no element named \(id) About"); continue }
+      about.tap()
+      sleep(2)
+      log("\(id) after tap: \(state(id))")
+      for e in elements(id) { log("\(id) open by tap: \(e)") }
+    }
+  }
+
+  func key(_ k: String, _ m: XCUIElement.KeyModifierFlags = []) {
+    app.typeKey(k, modifierFlags: m)
+    usleep(700_000)
+  }
+
+  func focusButton(_ id: String) -> Bool {
+    for _ in 0..<10 {
+      key(XCUIKeyboardKey.tab.rawValue)
+      if line("\(id)-focus").hasSuffix("Before \(id)") {
+        key(XCUIKeyboardKey.tab.rawValue)
+        return true
+      }
+    }
+    return false
+  }
+
+  func testKeys() {
+    let enter = "\n"
+    let tab = XCUIKeyboardKey.tab.rawValue
+    let steps: [(String, [(String, XCUIElement.KeyModifierFlags)])] = [
+      ("Enter", [(enter, [])]),
+      ("Enter, Tab, Tab", [(enter, []), (tab, []), (tab, [])]),
+      ("Enter, Escape (Cmd+.)", [(enter, []), (".", .command)]),
+      ("Enter, Tab, Escape (Cmd+.)", [(enter, []), (tab, []), (".", .command)]),
+    ]
+    for id in ["p01", "p02", "p03", "p04", "p05", "p07", "p08", "p09", "p10"] {
+      for (name, keys) in steps {
+        open(id)
+        if !focusButton(id) { log("\(id) \(name): could not Tab to the button (\(state(id)))"); continue }
+        var after: [String] = []
+        for (k, m) in keys {
+          key(k, m)
+          after.append("\(m.contains(.command) ? "Cmd+" : "")\(k.debugDescription): \(state(id))")
+        }
+        log("\(id) \(name) -> \(after.joined(separator: "  //  "))")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    defer { try? vo.disable() }
+    for id in ["p01", "p02", "p03", "p04", "p05", "p07", "p08", "p09", "p10", "p11"] {
+      open(id)
+      try vo.enable()
+      let about = aboutButton(id)
+      var before = ""
+      for _ in 0..<5 {
+        about.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); before = current() } while !before.contains("\(id) ") && Date() < end
+        if before.contains("\(id) ") { break }
+      }
+      log("VO \(id) cursor on the button, closed: \(before)")
+      about.doubleTap()
+      var heard: [String] = []
+      let end = Date().addingTimeInterval(5)
+      while Date() < end {
+        let s = current()
+        if heard.last != s { heard.append(s) }
+        usleep(200_000)
+      }
+      log("VO \(id) speech after a double tap at the button, 5 s: \(heard.joined(separator: " / ")) | \(state(id))")
+      var walk: [String] = []
+      for _ in 0..<6 { walk.append(say()) }
+      log("VO \(id) moves forward from there: \(walk.joined(separator: " / "))")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}
