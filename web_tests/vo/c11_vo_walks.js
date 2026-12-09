@@ -60,7 +60,8 @@ export const isNotification = (phrase) => /^Claude, (?:(?!To open the notificati
 
 /**
  * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
- * notification's hint but is not a notification alone: page speech and a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
  * notification read together, which cannot be told apart safely, since the
  * notification's own text can lend a role or a state. Every judge refuses
  * such a capture, and the example is to be recorded again (Codex, the C11
@@ -68,7 +69,7 @@ export const isNotification = (phrase) => /^Claude, (?:(?!To open the notificati
  */
 export function mixedNotification(...lists) {
   return lists.flat(Infinity).find(
-    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N/.test(p) && !isNotification(p),
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
   ) ?? null;
 }
 const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
