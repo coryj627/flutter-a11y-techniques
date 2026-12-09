@@ -36,9 +36,9 @@ final class C16ToolbarUITests: XCTestCase, TechniqueUITest {
     open(slug, waitingFor: control(slug, "pressed"), file: file, line: line)
   }
 
-  private func press(_ key: String, times: Int = 1) {
+  private func press(_ key: String, times: Int = 1, modifiers: XCUIElement.KeyModifierFlags = []) {
     for _ in 0..<times {
-      app.typeKey(key, modifierFlags: [])
+      app.typeKey(key, modifierFlags: modifiers)
       usleep(700_000)
     }
   }
@@ -95,6 +95,29 @@ final class C16ToolbarUITests: XCTestCase, TechniqueUITest {
       print("C16KEYS \(slug) | arrows: \(pressedLine(slug))")
       XCTAssertEqual(pressedLine(slug), "Pressed: Share, Print, Print, Share, Copy", slug)
     }
+  }
+
+  // good-widgets: its FocusScope's node stops the arrow keys at both ends
+  // (directionalTraversalEdgeBehavior: stop) and lets Tab and Shift+Tab
+  // leave (traversalEdgeBehavior: parentScope). Each stop is named by what
+  // Space presses there. Written to fail when an arrow key leaves the
+  // toolbar or wraps, or when Tab is kept in it.
+  func testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt() {
+    let slug = "good-widgets"
+    open(slug)
+    press(Self.tab, times: 2)
+    press(Self.left, times: 2)
+    press(Self.space)
+    press(Self.right, times: 3)
+    press(Self.space)
+    press(Self.tab)
+    press(Self.space)
+    for _ in 0..<3 {
+      press(Self.tab, modifiers: .shift)
+      press(Self.space)
+    }
+    print("C16KEYS \(slug) | ends: \(pressedLine(slug))")
+    XCTAssertEqual(pressedLine(slug), "Pressed: Copy, Print, Save, Print, Share, Copy", slug)
   }
 
   // The defect: Tab goes from Back to Save, past the toolbar, and round

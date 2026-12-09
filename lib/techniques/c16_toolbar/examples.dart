@@ -128,44 +128,81 @@ Widget _appBar(BuildContext context, _NoteState note, {bool named = true}) =>
 
 // #region good-widgets
 /// The three buttons in a `Row`, in a group named "Note actions" with
-/// `Semantics(container:, label:)`, in a `FocusTraversalGroup`. `Shortcuts`
-/// maps the Left and Right arrow keys to `DirectionalFocusIntent`, which
-/// the app's default actions move focus with: on Android and iOS that is
-/// already the default, and on the web, where the default is to scroll,
-/// it makes the arrow keys move between the buttons. Each button is still
-/// a Tab stop of its own (FL-791), and the group is a group, not a toolbar,
-/// on the web (FL-790).
+/// `Semantics(container:, label:)`, in a `FocusScope` whose node keeps the
+/// arrow keys in the group (`directionalTraversalEdgeBehavior: stop`) and
+/// lets Tab leave it (`traversalEdgeBehavior: parentScope`), and a
+/// `FocusTraversalGroup`. `Shortcuts` maps the Left and Right arrow keys to
+/// `DirectionalFocusIntent`, which the app's default actions move focus
+/// with: on Android and iOS that is already the default, and on the web,
+/// where the default is to scroll, it makes the arrow keys move between the
+/// buttons. Each button is still a Tab stop of its own (FL-791), and the
+/// group is a group, not a toolbar, on the web (FL-790).
 class GoodWidgets extends StatelessWidget {
   const GoodWidgets({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      _Note(slug: 'good-widgets', toolbar: _group);
+  Widget build(BuildContext context) => _Note(
+    slug: 'good-widgets',
+    toolbar: (context, note) => _Group(note: note),
+  );
 }
 
-Widget _group(BuildContext context, _NoteState note) => Semantics(
-  key: ValueKey<String>(note.id('toolbar')),
-  identifier: note.id('toolbar'),
-  container: true,
-  explicitChildNodes: true,
-  label: _toolbarName,
-  child: Shortcuts(
-    shortcuts: const {
-      SingleActivator(LogicalKeyboardKey.arrowLeft): DirectionalFocusIntent(
-        TraversalDirection.left,
+class _Group extends StatefulWidget {
+  const _Group({required this.note});
+
+  final _NoteState note;
+
+  @override
+  State<_Group> createState() => _GroupState();
+}
+
+class _GroupState extends State<_Group> {
+  // At the first and the last button an arrow key stops; Tab and Shift+Tab
+  // go on to the screen's other controls.
+  final _scope = FocusScopeNode(
+    debugLabel: 'Note actions',
+    traversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+    directionalTraversalEdgeBehavior: TraversalEdgeBehavior.stop,
+  );
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final note = widget.note;
+    return Semantics(
+      key: ValueKey<String>(note.id('toolbar')),
+      identifier: note.id('toolbar'),
+      container: true,
+      explicitChildNodes: true,
+      label: _toolbarName,
+      child: Shortcuts(
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.arrowLeft): DirectionalFocusIntent(
+            TraversalDirection.left,
+          ),
+          SingleActivator(LogicalKeyboardKey.arrowRight):
+              DirectionalFocusIntent(TraversalDirection.right),
+        },
+        child: FocusScope(
+          node: _scope,
+          child: FocusTraversalGroup(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final button in _buttons) _iconButton(note, button),
+              ],
+            ),
+          ),
+        ),
       ),
-      SingleActivator(LogicalKeyboardKey.arrowRight): DirectionalFocusIntent(
-        TraversalDirection.right,
-      ),
-    },
-    child: FocusTraversalGroup(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [for (final button in _buttons) _iconButton(note, button)],
-      ),
-    ),
-  ),
-);
+    );
+  }
+}
 // #endregion
 
 // #region bad-unnamed

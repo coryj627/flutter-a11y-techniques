@@ -251,7 +251,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
 | [FL-790](#fl-790) | No toolbar role: `SemanticsRole` has no `toolbar`, the `AppBar` is no container on the web, and a named `Semantics` container is a group | All (measured on the web) | Confirmed |
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
-| [FL-792](#fl-792) | The arrow keys, through `DirectionalFocusIntent`, leave a toolbar at its ends: they go to the nearest control on the screen, not only in the group | All | Confirmed |
+| [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -9100,31 +9100,46 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-792
 
-**The arrow keys, through `DirectionalFocusIntent`, leave a toolbar at its ends: they go to the nearest control on the screen, not only in the group.**
+**An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group.**
 
-- Status: Confirmed, Flutter 3.47.5, by C16's widget test "Left from the
-  first button goes out of the toolbar" (as Android and as iOS), its web
-  test "the arrow keys move between the buttons, and Left leaves the
-  toolbar from Copy", and its Android test
-  `leftFromTheFirstButtonLeavesTheToolbarOrStays`. SDK source read:
-  `DirectionalFocusAction` asks the traversal policy for the nearest
-  focusable node in the direction within the focus scope, and a
-  `FocusTraversalGroup` is not a scope. Found in C16.
+- Status: Confirmed, Flutter 3.47.5, by C16's widget test "good-material:
+  Left from the first button goes out of the toolbar" (as Android and as
+  iOS) and its Android test `leftFromTheFirstButtonLeavesTheAppBarsToolbar`.
+  The workaround is confirmed by C16's widget test "good-widgets: the arrow
+  keys stop at both ends, and Tab and Shift+Tab leave the toolbar" (as
+  Android and as iOS), its web test "good-widgets: the arrow keys move
+  between the buttons and stop at both ends, and Tab and Shift+Tab leave",
+  its Android test `theArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt`, and
+  its iOS test of the same name. SDK source read: `DirectionalFocusAction`
+  asks the traversal policy for the nearest focusable node in the
+  direction within the nearest focus scope, and at the scope's edge
+  follows the scope node's `directionalTraversalEdgeBehavior`
+  (`focus_traversal.dart`, `_onEdgeForDirection`); a `FocusTraversalGroup`
+  is not a scope, and `AppBar` puts none round its actions. Found in C16,
+  narrowed after Codex's round 1 review, which pointed to
+  `directionalTraversalEdgeBehavior`.
 - WCAG: 2.1.1 Keyboard; APG's toolbar keeps the arrow keys in the toolbar
   (wrapping at the ends is optional).
-- What happens: Left on Copy, the first button, went to the screen's
-  Back in `good-widgets` in the widget test and on the web, and out of the
-  toolbar in `good-material` on the Android emulator, to Save, below it,
-  at its own size and at CI's 320 by 640, density 160. In `good-widgets` on the Android emulator (Pixel
-  10a, Android 17) it stayed on Copy, at both sizes: where it goes depends on what else is
-  on the screen and where. Right on Print, the last, stayed on Print in
-  every case, since nothing was to its right. In no case did the keys
-  wrap within the toolbar.
+- What happens: Left on Copy, the first of an `AppBar`'s actions
+  (`good-material`), went out of the toolbar: to Save, below it, in the
+  widget test and on the Android emulator (Pixel 10a, Android 17), at its
+  own size and at CI's 320 by 640, density 160. Before the scope was added,
+  `good-widgets`, a `FocusTraversalGroup` alone, did the same in the
+  widget test and on the web, to the screen's Back; on the emulator it
+  stayed on Copy, as nothing there was wholly to its left. Where the keys
+  land depends on what else is on the screen and where.
 - Effect: a keyboard user who presses an arrow key once too often leaves
   the toolbar for a control elsewhere on the screen.
-- Workaround: none with a documented parameter. A `FocusScope` round the
-  group keeps the arrow keys in it, and Tab too, so it would trap Tab;
-  a traversal policy of the app's own is a hand-built one.
+- Workaround, in the SDK: a `FocusScope` round the group, with a node
+  made with `FocusScopeNode(traversalEdgeBehavior:
+  TraversalEdgeBehavior.parentScope, directionalTraversalEdgeBehavior:
+  TraversalEdgeBehavior.stop)`. In C16 `good-widgets` the arrow keys then
+  stop on Copy and on Print, and Tab and Shift+Tab still leave the group,
+  to Save and to Back, on Android, iOS and the web. `stop` is the node's
+  default for the arrow keys; `parentScope` is not the default for Tab,
+  which is `closedLoop` and would trap Tab in the group. `AppBar` has no
+  parameter for this: its actions would need the same scope put round
+  them by the app.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
