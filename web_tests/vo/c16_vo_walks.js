@@ -105,13 +105,16 @@ export function mixedNotification(...lists) {
 // fake (Codex, round 3 of C16).
 const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
 
-// C16's own, outside C11's helpers: a capture of nothing but whole
-// notifications is spoiled as a mixed one is, not "said nothing", since
-// the page's speech may have been lost under it; truly empty speech stays
-// wrong (the coordinator, after round 7 of C16).
-const onlyNotifications = (phrases) => phrases.length > 0 && phrases.every((p) => typeof p === 'string' && isNotification(p));
+// C16's own, outside C11's helpers: a capture with a whole notification
+// and no page speech left once hints and notifications are taken out
+// (heardOf) is spoiled as a mixed one is, not "said nothing", since the
+// page's speech may have been lost under it; an empty capture, or one of
+// hints alone, stays wrong (the coordinator, after round 7 of C16; Codex,
+// round 8: a hint beside the notification once escaped this).
+const onlyNotifications = (phrases) =>
+  phrases.some((p) => typeof p === 'string' && isNotification(p)) && heardOf(phrases).length === 0;
 const notificationVerdict = (phrases) => ({ verdict: 'wrong', notification: true, reason: `only a notification was read, record again: "${phrases.join(' / ')}"` });
-/** The spoiled verdict for `phrases`, mixed or nothing but notifications, or null. */
+/** The spoiled verdict for `phrases`, mixed or a notification with no page speech, or null. */
 function spoiled(phrases) {
   const mixed = mixedNotification(phrases);
   if (mixed) return mixedVerdict(mixed);
@@ -383,6 +386,31 @@ export function judgeWalk(slug, moves) {
   if (buttons !== 3) return wrong(`${buttons} moves after the note's texts, not 3 (Print, Share, Copy)`);
   return right('the note, then Print, Share and Copy as buttons, one a move');
 }
+
+/**
+ * The walk back in bad-no-keyboard judged as the spec ends it: when its
+ * move limit came with no clean Copy read (backWalkStep) and no capture
+ * taken as the move back from Copy (`back`, isBackFromCopy), the walk did
+ * not settle, and no further step is judged as the move back. Then a wrong
+ * verdict from a move no notification spoiled stands; anything else ends
+ * the attempt incomplete-notification, to record again (Codex, round 8 of
+ * C16). Every other walk is judgeWalk's.
+ */
+export function judgeWalkAtLimit(slug, moves, back) {
+  const walk = judgeWalk(slug, moves);
+  if (slug !== 'bad-no-keyboard' || back !== null || backWalkStep(slug, moves) === 'done') return walk;
+  const clean = moves.map((m, i) => judgeMove(slug, i, m, moves.slice(0, i))).find((j) => j.verdict === 'wrong' && !j.notification);
+  if (clean) return walk;
+  return { verdict: 'wrong', notification: true, reason: `the walk back did not settle on Copy in ${moves.length} moves, record again` };
+}
+
+/** Whether the spec takes a move back from Copy after the walk: not when the walk back did not settle. */
+export const walkSettled = (slug, moves, back) =>
+  slug !== 'bad-no-keyboard' || back !== null || backWalkStep(slug, moves) === 'done';
+
+/** The verdict on the move back where none was taken, the walk not settled. */
+export const unsettledBack = () =>
+  ({ verdict: 'wrong', notification: true, reason: 'no move back was taken: the walk back did not settle on Copy, record again' });
 
 /**
  * Judges the move back from Copy (`back`), to what comes before the

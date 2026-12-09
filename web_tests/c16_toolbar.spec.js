@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
   SCREEN, buttonsIn, heardOf, isHint, isNotification, judgeBack, judgeStart, judgeWalk, mixedNotification,
-  abortedRecord, backWalkStep, isBackFromCopy, judgeMove, newPhrases, readsButton, records, speech, startRecord, status,
+  abortedRecord, backWalkStep, isBackFromCopy, judgeMove, judgeWalkAtLimit, newPhrases, unsettledBack, walkSettled, readsButton, records, speech, startRecord, status,
 } from './vo/c16_vo_walks.js';
 
 const { open } = technique('C16', { ready: (page, slug) => byId(page, `c16-${slug}-pressed`) });
@@ -413,6 +413,52 @@ test.describe('a move that heard only a notification', () => {
     expect(backWalkStep('bad-no-keyboard', moves)).toBe('uncertain');
     expect(isBackFromCopy('bad-no-keyboard', moves, ['Shopping list'])).toBe(true);
     expect(backWalkStep('bad-no-keyboard', [...moves, ['Copy, button']])).toBe('done');
+  });
+});
+
+// Codex, round 8 of C16: a notification beside hints alone is spoiled;
+// hints alone, or nothing, stay wrong; real speech left is judged.
+test.describe('a notification beside hints alone', () => {
+  for (const [name, judge] of [
+    ['judgeStart', (p) => judgeStart('good-material', p)],
+    ['judgeMove', (p) => judgeMove('good-material', 0, p)],
+    ['judgeBack', (p) => judgeBack('good-material', p)],
+  ]) {
+    test(`${name}`, () => {
+      expect(status(judge([NOTE, HINT]))).toBe('incomplete-notification');
+      expect(status(judge([HINT, NOTE, HINT]))).toBe('incomplete-notification');
+      expect(status(judge([HINT]))).toBe('wrong');
+      expect(status(judge([]))).toBe('wrong');
+    });
+  }
+  test('real speech left is judged', () => {
+    expect(status(judgeStart('good-material', [NOTE, HINT, 'Copy, button']))).toBe('right');
+    expect(status(judgeMove('good-material', 0, [NOTE, 'Share, button', HINT]))).toBe('right');
+    expect(status(judgeMove('good-material', 0, [NOTE, 'Print, button', HINT]))).toBe('wrong');
+  });
+});
+
+// Codex, round 8 of C16: at the move limit with no Copy, the walk did not
+// settle, and no further step is taken as the move back.
+test.describe('the walk back at its move limit', () => {
+  const unsettled = [['Pressed: none'], ['Eggs, bread, apples.'], ['Print, button'], [NOTE], [NOTE], [NOTE], [NOTE], ['Share, button']];
+  test('a walk spoiled by notifications that never reached Copy is incomplete', () => {
+    expect(walkSettled('bad-no-keyboard', unsettled, null)).toBe(false);
+    expect(status(judgeWalkAtLimit('bad-no-keyboard', unsettled, null))).toBe('incomplete-notification');
+    expect(status(unsettledBack())).toBe('incomplete-notification');
+  });
+  test('a clean wrong move still makes it wrong', () => {
+    const moves = [['Print, button'], ['Copy, button'], [NOTE]];
+    expect(walkSettled('bad-no-keyboard', moves, null)).toBe(false);
+    expect(status(judgeWalkAtLimit('bad-no-keyboard', moves, null))).toBe('wrong');
+  });
+  test('a settled walk is judgeWalk\'s', () => {
+    const ok = [['Print, button'], ['Share, button'], ['Copy, button']];
+    expect(walkSettled('bad-no-keyboard', ok, null)).toBe(true);
+    expect(status(judgeWalkAtLimit('bad-no-keyboard', ok, null))).toBe('right');
+    const spoilt = [['Print, button'], ['Share, button'], [NOTE]];
+    expect(walkSettled('bad-no-keyboard', spoilt, ['Shopping list'])).toBe(true);
+    expect(walkSettled('good-material', [], null)).toBe(true);
   });
 });
 
