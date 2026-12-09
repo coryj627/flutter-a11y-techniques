@@ -451,6 +451,14 @@ test.describe('the VoiceOver judge of what is said as the menu opens', () => {
     ['good-anchor', ['expanded', 'Name, button'], 'wrong'],
     ['good-popup', ['menu', 'expanded'], 'wrong'],
     ['good-popup', ['menu, expanded'], 'wrong'],
+    // A count that is not the menu's, or an item's place that is not its
+    // own (Codex, round 2).
+    ['good-popup', ['menu with 0 items'], 'wrong'],
+    ['good-popup', ['menu, 4 items'], 'wrong'],
+    ['good-popup', ['menu with 1 item'], 'wrong'],
+    ['good-popup', ['menu with 3 items'], 'right'],
+    ['good-popup', ['Name, menu item, 3 of 3'], 'wrong'],
+    ['good-popup', ['Name, menu item, 1 of 4'], 'wrong'],
     // bad-no-autofocus: an item read where focus stays on Sort, or speech
     // that is not Sort read whole.
     ['bad-no-autofocus', ['Name, button'], 'wrong'],
@@ -475,6 +483,10 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
     ['bad-no-autofocus', [['Name, button'], ['Date, button']], 'right'],
     ['good-popup', [['Name, menu item'], ['Date, menu item']], 'right'],
     ['bad-popup-child', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'right'],
+    // An item's place that is not its own (Codex, round 2).
+    ['good-popup', [['Name, menu item, 3 of 3'], ['Date, menu item, 1 of 1']], 'wrong'],
+    ['good-popup', [['Name, menu item, 1 of 3'], ['Date, menu item, 1 of 3']], 'wrong'],
+    ['good-popup', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 2']], 'wrong'],
     // The empty walk, and a move that said nothing.
     ['good-anchor', [], 'wrong'],
     ['good-anchor', [[], []], 'wrong'],
