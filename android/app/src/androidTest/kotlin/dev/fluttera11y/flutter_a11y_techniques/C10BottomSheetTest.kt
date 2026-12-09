@@ -178,8 +178,26 @@ class C10BottomSheetTest : TechniqueTest("C10") {
         return stop(slug) == part
     }
 
-    private fun walk(slug: String, n: Int, press: () -> Unit): List<String> =
-        (0 until n).map { press(); stop(slug) }
+    /**
+     * Presses once for each stop in [expected] and reads where focus is, up
+     * to three seconds after each press: every walk here is a move that must
+     * happen. On the CI emulator (API 35) focus reached a Cupertino popup's
+     * first button after [key]'s 700 ms. A step that skips or repeats still
+     * fails, since each press is read before the next.
+     */
+    private fun walkTo(slug: String, expected: List<String>, press: () -> Unit): List<String> =
+        expected.map { press(); stopWhen(slug, it) }
+
+    /** The line [part] once it says [expected], or the last read after three seconds. */
+    private fun lineWhen(slug: String, part: String, expected: String): String {
+        val end = System.currentTimeMillis() + 3_000
+        var last = line(slug, part)
+        while (last != expected && System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            last = line(slug, part)
+        }
+        return last
+    }
 
     private fun line(slug: String, part: String): String =
         screen(slug).first { it.viewIdResourceName == "c10-$slug-$part" }
@@ -226,7 +244,7 @@ class C10BottomSheetTest : TechniqueTest("C10") {
                 assertEquals("$slug $part", BUTTON, button.type())
             }
             assertEquals(slug, 0, count(slug))
-            assertEquals(slug, "Sorted by distance", line(slug, "order"))
+            assertEquals(slug, "Sorted by distance", lineWhen(slug, "order", "Sorted by distance"))
             assertEquals(slug, "Pressed: none", line(slug, "pressed"))
             click(slug, "open")
             assertEquals(slug, "sheet", showingWhen(slug, "sheet"))
@@ -251,7 +269,7 @@ class C10BottomSheetTest : TechniqueTest("C10") {
             click(slug, "length")
             assertEquals(slug, "screen", showingWhen(slug, "screen"))
             waitForCount(slug, 1)
-            assertEquals(slug, "Sorted by length", line(slug, "order"))
+            assertEquals(slug, "Sorted by length", lineWhen(slug, "order", "Sorted by length"))
             assertEquals(slug, "Pressed: By length", line(slug, "pressed"))
         }
     }
@@ -348,8 +366,8 @@ class C10BottomSheetTest : TechniqueTest("C10") {
         for (slug in MODAL) {
             showByKeyboard(slug)
             assertEquals("$slug: after Enter", "none", stopWhen(slug, "none"))
-            assertEquals(slug, listOf("distance", "length", "distance", "length"), walk(slug, 4) { key("TAB") })
-            assertEquals(slug, listOf("distance", "length", "distance", "length"), walk(slug, 4) { shiftTab() })
+            assertEquals(slug, listOf("distance", "length", "distance", "length"), walkTo(slug, listOf("distance", "length", "distance", "length")) { key("TAB") })
+            assertEquals(slug, listOf("distance", "length", "distance", "length"), walkTo(slug, listOf("distance", "length", "distance", "length")) { shiftTab() })
         }
     }
 
@@ -357,7 +375,7 @@ class C10BottomSheetTest : TechniqueTest("C10") {
     fun escapeClosesTheSheet() {
         for (slug in ESCAPES) {
             showByKeyboard(slug)
-            assertEquals(slug, listOf("distance"), walk(slug, 1) { key("TAB") })
+            assertEquals(slug, listOf("distance"), walkTo(slug, listOf("distance")) { key("TAB") })
             key("ESCAPE")
             expectClosed(slug, "Escape")
             assertEquals(slug, "Pressed: none", line(slug, "pressed"))
@@ -368,10 +386,10 @@ class C10BottomSheetTest : TechniqueTest("C10") {
     fun enterOnAChoiceClosesTheSheet() {
         for (slug in MODAL) {
             showByKeyboard(slug)
-            assertEquals(slug, listOf("distance", "length"), walk(slug, 2) { key("TAB") })
+            assertEquals(slug, listOf("distance", "length"), walkTo(slug, listOf("distance", "length")) { key("TAB") })
             key("ENTER")
             expectClosed(slug, "Enter on By length")
-            assertEquals(slug, "Sorted by length", line(slug, "order"))
+            assertEquals(slug, "Sorted by length", lineWhen(slug, "order", "Sorted by length"))
         }
     }
 
@@ -382,7 +400,7 @@ class C10BottomSheetTest : TechniqueTest("C10") {
     fun escapeDoesNothingInBadNotDismissible() {
         val slug = "bad-not-dismissible"
         showByKeyboard(slug)
-        assertEquals(slug, listOf("distance"), walk(slug, 1) { key("TAB") })
+        assertEquals(slug, listOf("distance"), walkTo(slug, listOf("distance")) { key("TAB") })
         key("ESCAPE")
         Thread.sleep(1_000)
         assertEquals("$slug: after Escape", "sheet", showing(slug))
@@ -400,7 +418,7 @@ class C10BottomSheetTest : TechniqueTest("C10") {
         val slug = "bad-persistent"
         showByKeyboard(slug)
         assertEquals("$slug: after Enter", "open", stopWhen(slug, "open"))
-        assertEquals(slug, listOf("filter"), walk(slug, 1) { key("TAB") })
+        assertEquals(slug, listOf("filter"), walkTo(slug, listOf("filter")) { key("TAB") })
         key("SPACE")
         key("ESCAPE")
         Thread.sleep(1_000)
