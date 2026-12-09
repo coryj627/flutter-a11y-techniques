@@ -535,6 +535,8 @@ test.describe('the VoiceOver judge of the walk through the sheet', () => {
     ['good-material', 'with the scrim and hints between', opened, ['Scrim button', 'To click this button, press Control-Option-Space.', ...moves], 'right'],
     ['good-material', 'the handle read after all: FL-740 out of date', opened, [handle, H, ...moves], 'wrong'],
     ['bad-not-dismissible', 'the handle read after all: FL-740 out of date', opened, [handle, ...moves], 'wrong'],
+    ['good-material', 'the handle read bundled with a label', opened, ['Dismiss button. By distance button', H, ...moves], 'wrong'],
+    ['bad-not-dismissible', 'the handle read bundled with a label', opened, ['Dismiss button. By distance button', ...moves], 'wrong'],
     ['good-cupertino', 'the whole popup, which has no handle', opened, moves, 'right'],
     ['bad-unnamed', 'the whole sheet, opened in silence', [], [handle, H, ...moves], 'right'],
     ['bad-not-dismissible', 'the whole dialog', opened, moves, 'right'],
