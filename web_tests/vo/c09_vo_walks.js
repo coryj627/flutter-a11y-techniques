@@ -72,7 +72,12 @@ const HINT_SENTENCES = [
  * the notifications menu, press Control-Option-N."): not the page's speech,
  * left out whole.
  */
-export const isNotification = (phrase) => /\bTo open the notifications menu, press Control-Option-N\b/.test(phrase);
+export const isNotification = (phrase) => /\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+// The notification hint anywhere else in a phrase: page speech may be
+// bundled with it, so such a phrase is not dropped but kept whole and
+// judged, and the hint sentence alone is taken out (Codex, review round 4).
+
 
 /** The page's speech in `phrase`: its hint sentences taken out, '' for a hint alone or a notification. */
 export function speech(phrase) {

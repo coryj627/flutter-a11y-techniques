@@ -285,6 +285,14 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
   // a named one is wrong, in either order (Codex, round 1).
+  test('a notification is left out only when it ends the phrase', () => {
+    const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
+    const ok = `Cancel button ${named()}`;
+    expect(judgeOpening('good-material', [ok, note]).verdict).toBe('right');
+    expect(judgeOpening('good-material', [ok, `${note} Delete button`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, `${note} ${named('dialog')}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [ok, `${note} Delete photos button`]).verdict).toBe('wrong');
+  });
   test('a wrong focus before a hint is wrong', () => {
     expect(judgeOpening('good-material', [`Cancel button ${named()}`, 'Delete button. To click this button, press Control-Option-Space.']).verdict).toBe('wrong');
     expect(judgeOpening('good-material', [`Cancel button. To click this button, press Control-Option-Space.`, named()]).verdict).toBe('right');
@@ -436,6 +444,8 @@ test.describe('the VoiceOver judge of the walk through the alert', () => {
     ['a hint\'s button lent to Delete', opened, [H, MESSAGE, 'Cancel button', 'Delete. To click this button, press Control-Option-Space.'], 'wrong'],
     ['the parts with their hints in the same phrase', opened, [`${H}. You are currently on a heading level 2, inside of a dialog.`, MESSAGE, 'Cancel button. To click this button, press Control-Option-Space.', 'Delete button. To click this button, press Control-Option-Space.'], 'right'],
     ['a macOS notification is left out', opened, [...moves, 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.'], 'right'],
+    // Page speech bundled after a notification is judged (Codex, round 4).
+    ['page speech after a notification', opened, [...moves, 'Claude, Project, a question group To open the notifications menu, press Control-Option-N. Delete photos button'], 'wrong'],
   ];
   for (const [what, o, m, verdict] of cases) {
     test(`${what} is ${verdict}`, () => {
