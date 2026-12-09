@@ -292,7 +292,11 @@ export function judgeStart(slug, phrases, before = null) {
   if (c) return wrong(c);
   const form = startForm(slug);
   const name = slug === 'bad-no-keyboard' ? 'Save' : 'Copy';
-  if (typeof before === 'string' && isOneOf(before, [form]) && !heard.some((p) => isOneOf(p, [form]))
+  // `before` is compared as newPhrases compares it: whitespace made one
+  // space and trimmed, as the spec's tidy() does, and nothing else; a hint
+  // or a stop in it means the capture would not have dropped the
+  // announcement (Codex, round 10 of C16).
+  if (typeof before === 'string' && before.replace(/\s+/g, ' ').trim() === form && !heard.some((p) => isOneOf(p, [form]))
     && heard.every((p) => isOneOf(p, [name]))) {
     return { verdict: 'incomplete', reason: `VoiceOver was already on ${name}; the capture drops the repeated announcement, "${form}", record again` };
   }
@@ -365,10 +369,10 @@ export function judgeMove(slug, i, move, prior = []) {
     // C16's first recording, and not the note after the toolbar. Accepted
     // exactly; anything else here is judged as below.
     if (slug === 'good-widgets' && isOneOf(heard[0], [LEAVING_GROUP])) {
-      if (heard.length === 1 || (heard.length === 2 && isOneOf(heard[1], ['Copy']))) {
-        return right(`move 3: "${LEAVING_GROUP}"${heard.length === 2 ? ', then Copy' : ''}, as measured`);
+      if (heard.length === 2 && isOneOf(heard[1], ['Copy'])) {
+        return right(`move 3: "${LEAVING_GROUP}", then Copy, as measured`);
       }
-      return wrong(`move 3 read more than "${LEAVING_GROUP}", then Copy: "${heard.slice(1).join(' / ')}"`);
+      return wrong(`move 3 read other than "${LEAVING_GROUP}", then Copy, exactly: "${heard.join(' / ')}"`);
     }
     if (slug === 'good-widgets') return wrong(`move 3 read something other than "${LEAVING_GROUP}", then Copy: "${heard.join(' / ')}"`);
     const button = heard.find((p) => buttonsIn(p).length > 0 || BUTTON.test(p));
