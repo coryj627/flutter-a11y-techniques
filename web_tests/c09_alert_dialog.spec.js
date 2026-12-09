@@ -285,6 +285,15 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
   // a named one is wrong, in either order (Codex, round 1).
+  test('a notification bundled with page speech is refused', () => {
+    expect(judgeOpening('good-material', [`Cancel. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N. ${named()}`]).verdict).toBe('wrong');
+    expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. Claude, Review, the button group To open the notifications menu, press Control-Option-N.']).verdict).toBe('wrong');
+  });
+  test('a notification payload supplies no missing evidence (Codex, round 7)', () => {
+    const ok = `Cancel button ${named()}`;
+    expect(judgeWalk([ok], [`heading level 2 ${TITLE}`, 'Cancel button', `Claude, C09 review, Delete button group To open the notifications menu, press Control-Option-N. ${MESSAGE}`]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [`Claude, C09 review, Cancel button group To open the notifications menu, press Control-Option-N. ${named()}`]).verdict).toBe('wrong');
+  });
   test('a multi-word cursor role lends no role', () => {
     expect(judgeOpening('good-material', [`Cancel. You are currently on a radio button, inside of web content. ${named()}`]).verdict).toBe('wrong');
     expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a pop up button']).verdict).toBe('wrong');
