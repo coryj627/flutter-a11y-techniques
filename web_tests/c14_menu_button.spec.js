@@ -127,6 +127,36 @@ test.describe('what each example exposes (4.1.2)', () => {
       }
     });
   }
+
+  // A PopupMenuButton's menu on the web (FL-776): the engine's aria-owns
+  // on the menu names only the first item, being set once, after the first
+  // update. Chromium then moves Name out of the items' group to after it,
+  // so the menu's children are the group and Name, and the group's Date
+  // and Size: the places VoiceOver says (POPUP_PLACES in
+  // vo/c14_vo_walks.js). Written to fail when the menu owns all three
+  // items, or none. Read twice, a second apart, so a late update is seen.
+  for (const slug of popups) {
+    test(`${slug}: the menu owns only its first item, which Chromium moves out of the items' group (FL-776)`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', "Chromium's accessibility tree");
+      await showByKeyboard(page, slug);
+      await expect(control(page, slug, 'size')).toHaveCount(1);
+      const ids = {};
+      for (const choice of ITEMS) ids[choice] = await control(page, slug, lower(choice)).getAttribute('id');
+      const menu = page.locator('[role=menu]');
+      for (let i = 0; i < 2; i++) {
+        await page.waitForTimeout(1000);
+        await expect(menu).toHaveAttribute('aria-owns', ids.Name);
+      }
+      const cdp = await page.context().newCDPSession(page);
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
+      const kids = (n) => (n.childIds ?? []).map((c) => byNode.get(c)).filter((c) => c && !c.ignored);
+      const shape = (n) => `${n.role?.value}${n.name?.value ? ` ${n.name.value}` : ''}`;
+      const axMenu = nodes.find((n) => n.role?.value === 'menu');
+      expect(kids(axMenu).map(shape)).toEqual(['group', 'menuitem Name']);
+      expect(kids(kids(axMenu)[0]).map(shape)).toEqual(['menuitem Date', 'menuitem Size']);
+    });
+  }
 });
 
 test.describe('the keyboard (2.1.1)', () => {
@@ -515,12 +545,26 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
     ['good-cupertino', [['Date, button', HINT], ['Size, button']], 'right'],
     ['bad-no-autofocus', [['Name, button'], ['Date, button']], 'right'],
     ['good-popup', [['Name, menu item'], ['Date, menu item']], 'right'],
-    ['bad-popup-child', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'right'],
+    // A PopupMenuButton's items, with the places Chromium's tree gives
+    // them, as measured (FL-776): Name 2 of 2, Date 1 of 2, Size 2 of 2.
+    ['bad-popup-child', [['Name, menu item, 2 of 2'], ['Date, menu item, 1 of 2']], 'right'],
+    ['good-popup', [['Name menu item (2 of 2) menu'], ['Date menu item']], 'right'],
+    ['good-popup', [['Name menu item 2 of 2 menu'], ['Date menu item (1 of 2)']], 'right'],
+    // The items' own places, which the tree does not give: a fix would
+    // show here first.
+    ['bad-popup-child', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'wrong'],
+    ['good-popup', [['Name menu item (1 of 3) menu'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item menu'], ['Date menu item (2 of 3)']], 'wrong'],
+    // Any other place, or half a bracket.
+    ['good-popup', [['Name menu item (2 of 3) menu'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item (1 of 2) menu'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item (2 of 2 menu'], ['Date menu item']], 'wrong'],
+    ['good-popup', [['Name menu item menu'], ['Date menu item (2 of 2)']], 'wrong'],
     // The first move into a PopupMenuButton's menu names the menu after
     // the item, as measured, with the menu's own count if said.
     ['good-popup', [['Name menu item menu'], ['Date menu item']], 'right'],
     ['bad-popup-child', [['Name menu item menu'], ['Date menu item']], 'right'],
-    ['good-popup', [['Name, menu item, 1 of 3, menu, 3 items'], ['Date, menu item']], 'right'],
+    ['good-popup', [['Name, menu item, 2 of 2, menu, 3 items'], ['Date, menu item']], 'right'],
     // Only there, only "menu", and only the menu's count.
     ['good-popup', [['Name menu item'], ['Date menu item menu']], 'wrong'],
     ['good-popup', [['Name menu item menu with 4 items'], ['Date menu item']], 'wrong'],
@@ -532,8 +576,8 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
     ['bad-no-autofocus', [['Name button menu'], ['Date button']], 'wrong'],
     // An item's place that is not its own (Codex, round 2).
     ['good-popup', [['Name, menu item, 3 of 3'], ['Date, menu item, 1 of 1']], 'wrong'],
-    ['good-popup', [['Name, menu item, 1 of 3'], ['Date, menu item, 1 of 3']], 'wrong'],
-    ['good-popup', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 2']], 'wrong'],
+    ['good-popup', [['Name, menu item, 2 of 2'], ['Date, menu item, 1 of 3']], 'wrong'],
+    ['good-popup', [['Name, menu item, 2 of 2'], ['Date, menu item, 2 of 2']], 'wrong'],
     // The empty walk, and a move that said nothing.
     ['good-anchor', [], 'wrong'],
     ['good-anchor', [[], []], 'wrong'],
