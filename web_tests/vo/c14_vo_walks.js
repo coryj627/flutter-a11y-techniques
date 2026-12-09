@@ -148,8 +148,9 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
 // more, or two elements at once, is refused. These are what the examples
 // give, the limitation (docs/specs/C14-menu-button.md): Sort never says
 // that it opens a menu (FL-775), and an anchor's items are buttons, not
-// menu items (FL-776). Not yet heard: C14's web recording is to come, and
-// may show forms to add.
+// menu items (FL-776). The PopupMenuButton forms below are the ones C14's
+// first web recording measured (docs/evidence/C14/voiceover-web.md), each
+// accepted exactly and nothing looser.
 
 /**
  * An item's place, as VoiceOver may say it after the role ("2 of 3"):
@@ -158,8 +159,30 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
  */
 const place = (name) => `(?: ${ITEMS.indexOf(name) + 1} of ${ITEMS.length})?`;
 
-/** Sort's name: bad-popup-child's has its tooltip, "Show menu", with it. */
-const SORT_NAME = (slug) => (slug === 'bad-popup-child' ? '(?:Show menu Sort|Sort Show menu)' : 'Sort');
+/**
+ * Sort's name. In bad-popup-child it is "Show menu Sort", its FL-401
+ * defect: the button's text holds its tooltip and then its child's text,
+ * on two lines, and the name is that text (Chromium's name source
+ * "contents"; no aria-label, no description).
+ */
+const SORT_NAME = (slug) => (slug === 'bad-popup-child' ? 'Show menu Sort' : 'Sort');
+
+/**
+ * What VoiceOver reads after a PopupMenuButton's Sort, as a phrase of its
+ * own, measured: the first line of the button's own text, its static text
+ * read again: "Sort" in good-popup, "Show menu" in bad-popup-child. Not a
+ * tooltip or a description: the button has neither (Chromium's tree). An
+ * anchor's Sort, whose text is the same but which has no aria-expanded,
+ * was read without it.
+ */
+export const sortTextForm = (slug) => (slug === 'bad-popup-child' ? /^Show menu$/ : POPUPS.includes(slug) ? /^Sort$/ : null);
+
+/**
+ * The modal barrier of a PopupMenuButton's menu, "Dismiss menu", where
+ * VoiceOver lands as the menu opens (read once with its role, "group") and
+ * which it reads on the way out after Escape. Measured.
+ */
+export const BARRIER_FORM = /^Dismiss menu(?: group)?$/;
 
 /** Sort closed: "collapsed" for a PopupMenuButton's, no state for an anchor's (FL-776). */
 export const sortForm = (slug) => new RegExp(`^${SORT_NAME(slug)}${POPUPS.includes(slug) ? ' collapsed' : ''} button$`);
@@ -173,6 +196,13 @@ export const itemForm = (slug, name) => new RegExp(POPUPS.includes(slug) ? `^${n
  * ITEMS.length.
  */
 export const MENU_FORM = new RegExp(`^(?:Popup menu )?menu(?: with ${ITEMS.length} items| ${ITEMS.length} items)?$`);
+
+/**
+ * The first move into a PopupMenuButton's menu, measured: the item, then
+ * the menu container VoiceOver has entered, "menu", with the menu's own
+ * count if it is said. Accepted on that move only.
+ */
+export const enteringForm = (name) => new RegExp(`^${name} menu item${place(name)}(?: menu(?: with ${ITEMS.length} items| ${ITEMS.length} items)?)?$`);
 
 /** Share, the control the capture check after Escape puts VoiceOver on. */
 export const SHARE_FORM = /^Share button$/;
@@ -197,6 +227,23 @@ function why(phrase, what) {
 const firstOther = (heard, forms) => heard.find((p) => !isOneOf(p, forms));
 
 /**
+ * What is wrong with `heard` as VoiceOver's reading of Sort, closed, or
+ * null: every phrase Sort read whole as a button (sortForm), at least one,
+ * and for a PopupMenuButton's, its text read again (sortTextForm) only
+ * right after such a phrase.
+ */
+function sortProblem(slug, heard) {
+  if (heard.length === 0) return 'Sort was not read';
+  const text = sortTextForm(slug);
+  for (const [i, p] of heard.entries()) {
+    if (isOneOf(p, [sortForm(slug)])) continue;
+    if (text && isOneOf(p, [text]) && i > 0 && isOneOf(heard[i - 1], [sortForm(slug)])) continue;
+    return why(p, `Sort read whole as a button${POPUPS.includes(slug) ? ', collapsed, then its text' : ''}`);
+  }
+  return null;
+}
+
+/**
  * Judges what VoiceOver says when its cursor is put on Sort, before it is
  * activated: something said, and every phrase Sort read whole as a button,
  * "collapsed" for a PopupMenuButton's, no state for an anchor's.
@@ -205,8 +252,9 @@ export function judgeButton(slug, phrases) {
   { const mixed = mixedNotification(phrases); if (mixed) return mixedVerdict(mixed); }
   const heard = heardOf(phrases);
   if (heard.length === 0) return wrong('nothing was said on Sort');
-  const other = firstOther(heard, [sortForm(slug)]);
-  if (other) return wrong(why(other, 'Sort as a button'));
+  const problem = sortProblem(slug, heard);
+  if (problem) return wrong(problem);
+  if (slug === 'bad-popup-child') return right('Sort read as "Show menu Sort", a button, collapsed: its name holds the tooltip (FL-401)');
   return right(`Sort, a button${POPUPS.includes(slug) ? ', collapsed' : ', with no state'}`);
 }
 
@@ -216,8 +264,12 @@ export function judgeButton(slug, phrases) {
  * DOM focus goes:
  *
  * - the first item (AUTOFOCUS): Name read as a button, at least once;
- * - a PopupMenuButton's menu, where DOM focus is on no item (FL-780): the
- *   menu announced as a menu, or Name read as a menu item, at least one;
+ * - a PopupMenuButton's menu, where DOM focus is on no item (FL-780):
+ *   VoiceOver lands on the menu's barrier, "Dismiss menu", as measured,
+ *   and nothing else. This is the measured gap, named in the reason, as
+ *   C10's judge names its drag handle; if VoiceOver ever reads Name or the
+ *   menu here, the measurement has changed, and the judge fails so that
+ *   FL-780 is looked at again;
  * - bad-no-autofocus, where DOM focus stays on Sort (FL-778): Sort read as
  *   a button, or nothing. VoiceOver is not told that a menu opened, which
  *   is the defect; the spec's own checks show that the menu did open.
@@ -231,10 +283,19 @@ export function judgeOpening(slug, opened) {
     return right(heard.length ? 'Sort again; nothing of the menu' : 'nothing: no item was read');
   }
   if (heard.length === 0) return wrong('nothing was said as the menu opened');
-  const forms = AUTOFOCUS.includes(slug) ? [itemForm(slug, 'Name')] : [MENU_FORM, itemForm(slug, 'Name')];
-  const other = firstOther(heard, forms);
-  if (other) return wrong(why(other, AUTOFOCUS.includes(slug) ? 'Name as a button' : 'the menu, or Name as a menu item'));
-  return right(AUTOFOCUS.includes(slug) ? 'Name was read as a button' : 'the menu was read');
+  if (POPUPS.includes(slug)) {
+    const other = firstOther(heard, [BARRIER_FORM]);
+    if (other) {
+      if (itemsIn(other).length || isOneOf(other, [MENU_FORM])) {
+        return wrong(`VoiceOver read the menu as it opened, not its barrier as measured; look at FL-780 again: "${other}"`);
+      }
+      return wrong(why(other, 'the menu\'s barrier, "Dismiss menu", as measured'));
+    }
+    return right('the measured gap: VoiceOver landed on the menu\'s barrier, "Dismiss menu", not on the menu or Name, with DOM focus on no item (FL-780)');
+  }
+  const other = firstOther(heard, [itemForm(slug, 'Name')]);
+  if (other) return wrong(why(other, 'Name as a button'));
+  return right('Name was read as a button');
 }
 
 /**
@@ -263,7 +324,10 @@ export function judgeWalk(slug, moves) {
     const heard = heardOf(move);
     const n = i + 1;
     if (heard.length === 0) return wrong(`move ${n} said nothing`);
-    const other = firstOther(heard, [itemForm(slug, order[i])]);
+    // The first move into a PopupMenuButton's menu may name the menu
+    // after the item, as measured; no other move may.
+    const forms = POPUPS.includes(slug) && i === 0 ? [enteringForm(order[i])] : [itemForm(slug, order[i])];
+    const other = firstOther(heard, forms);
     if (other) return wrong(`move ${n}: ${why(other, `${order[i]} as a ${role}`)}`);
   }
   return right(`read, one a move: ${order.join(', then ')}`);
@@ -277,8 +341,10 @@ export function judgeWalk(slug, moves) {
  * capture that stopped cannot pass for silence.
  *
  * - The control must be Share read whole as a button.
- * - With focus back on Sort, every phrase must be Sort read whole, closed,
- *   and at least one must be said: a missing return announcement is wrong.
+ * - With focus back on Sort, Sort must be read as on it before activation
+ *   (sortProblem): a missing return announcement is wrong. For a
+ *   PopupMenuButton's, the menu's barrier, "Dismiss menu", may come first,
+ *   as measured on the way out, and only before Sort.
  * - In bad-no-autofocus, VoiceOver's moves took DOM focus to an item that
  *   keyboard focus never reached; Escape from there closes the menu and
  *   leaves DOM focus on nothing of the page (FL-778, as the web spec
@@ -295,9 +361,11 @@ export function judgeReturn(slug, escaped, { focus, control }) {
   const heard = heardOf(escaped);
   if (focus === 'open') {
     if (heard.length === 0) return wrong('nothing was said after Escape: no return to Sort was announced');
-    const other = firstOther(heard, [sortForm(slug)]);
-    if (other) return wrong(why(other, 'Sort as a button, closed'));
-    return right(`back on Sort${POPUPS.includes(slug) ? ', collapsed' : ''}`);
+    let start = 0;
+    if (POPUPS.includes(slug)) while (start < heard.length && isOneOf(heard[start], [BARRIER_FORM])) start++;
+    const problem = sortProblem(slug, heard.slice(start));
+    if (problem) return wrong(problem === 'Sort was not read' ? `the return to Sort was not announced: ${said(heard)}` : problem);
+    return right(`back on Sort${POPUPS.includes(slug) ? ', collapsed' : ''}${start ? ', after the barrier' : ''}`);
   }
   if (slug === 'bad-no-autofocus' && focus === 'outside') {
     if (heard.length > 0) return wrong(`with DOM focus on nothing of the page, something was read after Escape: "${heard[0]}"`);

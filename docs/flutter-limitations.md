@@ -9065,10 +9065,8 @@ yet), **Fixed in x.y** (verified on that version).
   probe (`docs/evidence/probes/c14/`, fixtures m01 to m12) and asserted
   by every C14 layer: the web spec requires that no button and no item
   has `aria-haspopup`; the Android test that no button `canOpenPopup()`;
-  the TalkBack and VoiceOver on iOS walks that Sort is read as a plain
-  button; the web VoiceOver judge is written to the same rule, and C14's
-  web recording is still to come. Each is written to fail when Flutter
-  gives it.
+  the TalkBack, VoiceOver on iOS, and web VoiceOver walks that Sort is
+  read as a plain button. Each is written to fail when Flutter gives it.
   Engine source read at the pinned revision: the web engine's
   `semantics/menus.dart` writes `aria-haspopup=menu` only on a
   `role=menuitem` element whose node has an expanded state (a submenu's
@@ -9084,10 +9082,12 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens: `MenuAnchor`'s, `CupertinoMenuAnchor`'s and
   `PopupMenuButton`'s buttons are buttons and nothing more: on the web
   `role=button` with no `aria-haspopup` (a PopupMenuButton's with
-  `aria-expanded=false`), measured; TalkBack "Sort / Button", VoiceOver
-  on iOS "Sort Button", recorded. VoiceOver in Chromium is expected to
-  read "Sort button" ("Sort collapsed button" for a PopupMenuButton's),
-  but C14's web recording is still to come.
+  `aria-expanded=false`); TalkBack "Sort / Button", VoiceOver on iOS
+  "Sort Button", VoiceOver in Chromium "Sort button" for an anchor's and
+  "Sort collapsed button" for a PopupMenuButton's, which it follows with
+  the button's text read again, "Sort", as a phrase of its own (C14's web
+  recording; in `bad-popup-child` "Show menu Sort collapsed button", then
+  "Show menu", FL-401).
   `SemanticsProperties` has no property for it, and `SemanticsRole` has no
   menu button.
 - Effect: a screen reader user does not know that the button opens a
@@ -9109,9 +9109,7 @@ yet), **Fixed in x.y** (verified on that version).
   flag on the items), the web spec (no `aria-expanded`; no `role=menu` or
   `menuitem`; the items `role=button`), the Android test (the items
   `android.view.View`; no `Spinner`), the iOS test (the items static
-  text), and the TalkBack and VoiceOver on iOS walks. The web VoiceOver
-  judge is written to the same rule; C14's web recording is still to
-  come. Framework source read:
+  text), and the TalkBack, VoiceOver on iOS, and web VoiceOver walks. Framework source read:
   `material/menu_anchor.dart`, where `MenuItemButton` builds a
   `TextButton(isSemanticButton: kIsWeb ? true : null)` and the panel sets
   no `SemanticsRole.menu`; `cupertino/menu_anchor.dart`, where the panel
@@ -9123,8 +9121,7 @@ yet), **Fixed in x.y** (verified on that version).
   not a node of its own on Android and the web. Each item is, per
   platform:
   - Web: `role=button` (the engine gives any tappable node that role,
-    [FL-006](#fl-006)), measured. VoiceOver is expected to read "Date
-    button", not yet recorded.
+    [FL-006](#fl-006)). VoiceOver: "Date button" (C14's web recording).
   - Android: `android.view.View`, clickable. TalkBack: "Date", and its
     usage hint; for a `CupertinoMenuItem` also "Actions available", for
     its dismiss action.
@@ -9199,8 +9196,11 @@ yet), **Fixed in x.y** (verified on that version).
   button, as in C14's example, Down reaches the first item by the
   screen's geometry (asserted by the widget and Android tests, which read
   the items' places). On the web the browser's Tab reaches the items, by
-  the order of the page, and Escape from an item closes the menu with DOM
-  focus on nothing of the page (C14's web spec).
+  the order of the page, and Escape from an item reached by Tab closes
+  the menu with DOM focus on nothing of the page (C14's web spec). After
+  VoiceOver's own moves (VO-Right) onto the items, Escape closed the menu
+  with DOM focus back on Sort, which VoiceOver read (C14's web
+  recording).
 - What happens: as above. A screen reader is not told that anything
   happened: TalkBack said nothing after the click action (probe m01), and
   VoiceOver stays on the button.
@@ -9263,9 +9263,18 @@ yet), **Fixed in x.y** (verified on that version).
 - WCAG: none failed on its own: one Down (Tab on the web) reaches the
   first item. The APG pattern puts focus on the first item.
 - What happens: as above. TalkBack and VoiceOver on iOS do move into the
-  menu ("Popup menu / Name"; "Name Button").
+  menu ("Popup menu / Name"; "Name Button"). VoiceOver in Chromium does
+  not: with DOM focus on no element of the page, it lands on the menu's
+  modal barrier, "Dismiss menu" (once read with its role, "Dismiss menu
+  group"), and reads nothing of the menu until the first Tab, which reads
+  "Name menu item menu", the item and then the menu it entered. On the
+  way out, after Escape, it reads the barrier again before Sort. Measured
+  in C14's web recording for `good-popup` and `bad-popup-child`, and
+  asserted by the web VoiceOver judge, which fails if VoiceOver ever
+  reads the menu or Name as it opens.
 - Effect: a keyboard user hears nothing of the menu until they press
-  Down.
+  Down; a VoiceOver user on the web hears "Dismiss menu", the barrier,
+  as if that were what opened, until they press Tab.
 - Reproduce: C14 `good-popup`.
 - Workaround: none through the widget's parameters. A `PopupMenuItem`
   child with its own `autofocus` would be hand-built.
