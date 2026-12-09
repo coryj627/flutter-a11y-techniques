@@ -24,8 +24,16 @@ export const MESSAGE = 'They will be removed from Ridge loop and cannot be resto
 
 export const ALL = ['good-material', 'bad-unnamed', 'bad-focus-on-delete', 'bad-dialog-role', 'bad-cupertino'];
 
-/** The examples whose alert is named by its title (FL-700). */
-export const NAMED = ['good-material', 'bad-focus-on-delete', 'bad-dialog-role'];
+/** The examples whose alert's element is named by its title on the web. */
+export const NAMED = ['bad-dialog-role'];
+
+/**
+ * The examples whose alert is an AlertDialog with its semanticLabel, the
+ * title: on the web that names a node with no role inside the alert, not
+ * the alert (FL-721), and VoiceOver announced that node as a group, never
+ * as an alert dialog.
+ */
+export const GROUPED = ['good-material', 'bad-focus-on-delete'];
 
 /** The examples whose node has the alert dialog role; bad-dialog-role's has the dialog role. */
 export const ALERT = ['good-material', 'bad-unnamed', 'bad-focus-on-delete', 'bad-cupertino'];
@@ -254,6 +262,12 @@ const wrong = (reason) => ({ verdict: 'wrong', reason });
  *
  * - something must have been said, at least one phrase from inside the
  *   alert, and nothing of the screen behind;
+ * - in good-material and bad-focus-on-delete, the measured opening and
+ *   nothing else (FL-721): one phrase, "<the focused button> button <the
+ *   title> group", AlertDialog's own node read as a group, with no dialog
+ *   or alert dialog announced. Written to fail when VoiceOver says "alert
+ *   dialog" there, as it would once Flutter names the alert, so that
+ *   FL-721 cannot go stale;
  * - the role: in the alert examples every phrase that announces a dialog
  *   announces an alert dialog; in bad-dialog-role one announces a dialog
  *   and none an alert dialog. Written to fail if Flutter gives a Material
@@ -289,6 +303,19 @@ export function judgeOpening(slug, opened) {
   const forms = said.map(dialogForm).filter(Boolean);
   const bundled = said.find((p) => dialogForm(p)?.extra);
   if (bundled) return wrong(`more than one announcement in one phrase: "${bundled}"`);
+  if (GROUPED.includes(slug)) {
+    const first = FIRST[slug];
+    const measured = `${first} button ${TITLE} group`;
+    if (forms.length > 0) {
+      return wrong(`it was announced as a dialog, which FL-721 says VoiceOver does not do here; check FL-721: ${said.join(' / ')}`);
+    }
+    // Its own punctuation aside: a hint taken out after it leaves its full stop.
+    const form = new RegExp(`^${escape(first)},? button,? ${escape(TITLE)},? group[.,]?$`, 'i');
+    if (said.length === 1 && form.test(said[0])) {
+      return right(`AlertDialog's own node announced as a group named by the title, not an alert dialog (FL-721): ${said[0]}`);
+    }
+    return wrong(`not the measured opening, "${measured}" (FL-721): ${said.join(' / ')}`);
+  }
   if (ALERT.includes(slug)) {
     const plain = forms.find((f) => !f.alert);
     if (plain) return wrong(`it was announced as a dialog, not an alert dialog: ${said.join(' / ')}`);

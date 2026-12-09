@@ -18,20 +18,22 @@ final c09AlertDialog = Technique(
     AppPlatform.android: PlatformStatus.applies(),
     AppPlatform.ios: PlatformStatus.applies(),
     AppPlatform.web: PlatformStatus.limitation(
-      'Two gaps on the web. An alert dialog cannot be both named and '
-      'described: the engine gives the alert dialog element its '
-      'description only when the alert does not name itself, so the '
-      'message, which an alert dialog should have as its description, is '
-      'not one when the alert is named by its title (limitation FL-720). '
-      'The title stays the name: the message is not announced as the '
-      'description when the alert opens, but can be reached in it, after '
+      'Three gaps on the web. AlertDialog\'s semanticLabel, the title, '
+      'names a node inside the alert, not the alert: the alert dialog '
+      'element has no name, and VoiceOver on macOS announced the inner node '
+      'as a group named by the title, not as an alert dialog (limitation '
+      'FL-721). An alert dialog cannot be both named and described: the '
+      'engine gives the alert dialog element its description only when the '
+      'alert does not name itself, so the message, which an alert dialog '
+      'should have as its description, is not one (limitation FL-720); it '
+      'is not announced as the alert opens, but can be reached in it, after '
       'the title. '
       'And in Chromium, while a tooltip still counts as open after a mouse '
       'hover, Flutter takes Escape for the tooltip before the app\'s '
       'default Escape shortcut reaches the alert (limitation FL-484), so '
       'Escape, the alert\'s standard way out, can do nothing; the keyboard '
       'is not trapped, since Cancel is focused and a second Escape closes '
-      'it. No workaround is built into the example for either.',
+      'it. No workaround is built into the example for any of them.',
     ),
   },
   wcag: const [
@@ -64,10 +66,6 @@ final c09AlertDialog = Technique(
     SourceLink(
       'iOS reference: Confirmation Dialogs',
       'https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ConfirmationDialogs.md',
-    ),
-    SourceLink(
-      'Flutter API: Dialog.semanticsRole',
-      'https://api.flutter.dev/flutter/material/Dialog/semanticsRole.html',
     ),
     SourceLink(
       'Flutter API: AlertDialog',

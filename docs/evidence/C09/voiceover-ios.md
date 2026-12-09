@@ -13,8 +13,8 @@ Result: PASS
 
 | Example | Spoken: on the button / after the alert opens / moves forward |
 | --- | --- |
-| `good-material` | button: Delete photos Button / opened: Delete 3 photos? / then: Delete 3 photos? Heading / They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button / Dismiss |
+| `good-material` | button: Delete photos Button / opened: Delete 3 photos? Heading / then: They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button / Dismiss |
 | `bad-unnamed` | button: Delete photos Button / opened: Delete 3 photos? Heading / then: They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button / Dismiss |
-| `bad-focus-on-delete` | button: Delete photos Button / opened: Delete 3 photos? / then: Delete 3 photos? Heading / They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button / Dismiss |
+| `bad-focus-on-delete` | button: Delete photos Button / opened: Delete 3 photos? Heading / then: They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button / Dismiss |
 | `bad-dialog-role` | button: Delete photos Button / opened: Delete 3 photos? / then: Delete 3 photos? Heading / They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button / Dismiss |
 | `bad-cupertino` | button: Delete photos Button / opened: Delete 3 photos? Heading / then: They will be removed from Ridge loop and cannot be restored. / Cancel Button / Delete Button |
