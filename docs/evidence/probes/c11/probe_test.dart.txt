@@ -1,0 +1,245 @@
+// C11 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/c11/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures as Android and as iOS, and prints one line per reading, prefixed
+// C11FT: the nodes of the button and the popover, closed and open, the
+// semantics traversal order from the button on, where keyboard focus is and
+// whether the popover is open after each key, popRoute, and a tap outside.
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('C11FT $s');
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isButton) 'button',
+    if (f.isHeader) 'header',
+    if (f.isExpanded != Tristate.none) 'expanded=${f.isExpanded.name}',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.scopesRoute) 'scopesRoute',
+    if (f.namesRoute) 'namesRoute',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+  ].join(',');
+}
+
+String actions(SemanticsData d) => [
+  for (final a in SemanticsAction.values)
+    if (d.hasAction(a)) a.name,
+].join(',');
+
+/// Every node, in traversal order.
+List<SemanticsNode> ordered(WidgetTester tester) {
+  final out = <SemanticsNode>[];
+  void visit(SemanticsNode n) {
+    out.add(n);
+    for (final c in n.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      visit(c);
+    }
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  return '#${n.id} role=${d.role.name} label="${d.label}" '
+      'tooltip="${d.tooltip}" value="${d.value}" '
+      '[${flags(d)}] {${actions(d)}} id="${d.identifier}"';
+}
+
+bool mine(String id, SemanticsData d) {
+  final t = '${d.label} ${d.tooltip}';
+  return (t.contains('$id ') &&
+          !RegExp(r'open:|focus:|guide:|Before|After').hasMatch(t) &&
+          !t.contains(fixtures[id]!.$1)) ||
+      d.role != SemanticsRole.none ||
+      d.flagsCollection.isExpanded != Tristate.none ||
+      d.hasAction(SemanticsAction.dismiss) ||
+      d.flagsCollection.scopesRoute;
+}
+
+void dump(WidgetTester tester, String id, String when) {
+  for (final n in ordered(tester)) {
+    final d = n.getSemanticsData();
+    if (mine(id, d)) log('$id $when node: ${describe(n)}');
+  }
+}
+
+/// The labelled nodes in traversal order, from the button on.
+void order(WidgetTester tester, String id, String when) {
+  final labels = [
+    for (final n in ordered(tester))
+      if (n.getSemanticsData().label.isNotEmpty ||
+          n.getSemanticsData().tooltip.isNotEmpty)
+        n.getSemanticsData().label.isNotEmpty
+            ? n.getSemanticsData().label.replaceAll('\n', r'\n')
+            : 'tooltip:${n.getSemanticsData().tooltip}',
+  ];
+  log('$id $when traversal: ${labels.join(' > ')}');
+}
+
+String line(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  if (f.evaluate().isEmpty) return '$what: (no line)';
+  return (f.evaluate().first.widget as Text).data!;
+}
+
+String state(WidgetTester tester, String id) =>
+    '${line(tester, id, 'open')} | ${line(tester, id, 'focus')} | '
+    '${line(tester, id, 'guide')} | shown=${find.text('$id Difficulty').evaluate().isNotEmpty || find.textContaining('$id Difficulty', findRichText: true).evaluate().isNotEmpty}';
+
+Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+  await tester.sendKeyEvent(k);
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+Future<void> shiftTab(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+Future<void> open(WidgetTester tester, String id) async {
+  tester.binding.platformDispatcher.defaultRouteNameTestValue = '/$id';
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpAndSettle();
+  await tester.pumpWidget(const ProbeApp());
+  await tester.pumpAndSettle();
+}
+
+Future<bool> focusButton(WidgetTester tester, String id) async {
+  for (var i = 0; i < 8; i++) {
+    await key(tester, LogicalKeyboardKey.tab);
+    if (line(tester, id, 'focus').endsWith('Before $id')) {
+      await key(tester, LogicalKeyboardKey.tab);
+      return true;
+    }
+  }
+  return false;
+}
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    final p = platform.name;
+    for (final id in fixtures.keys) {
+      testWidgets('$p $id', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final semantics = tester.ensureSemantics();
+        try {
+          await open(tester, id);
+          dump(tester, id, '$p closed');
+
+          await tester.tap(find.text('$id About'));
+          await tester.pumpAndSettle();
+          log('$id $p tap: ${state(tester, id)}');
+          dump(tester, id, '$p open by tap');
+          order(tester, id, '$p open by tap');
+
+          // A tap outside the popover, on the "guide" line.
+          await tester.tapAt(
+            const Offset(700, 150),
+          );
+          await tester.pumpAndSettle();
+          log('$id $p tap outside -> ${state(tester, id)}');
+
+          // popRoute with the popover open by a tap.
+          await open(tester, id);
+          await tester.tap(find.text('$id About'));
+          await tester.pumpAndSettle();
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          log(
+            '$id $p tap, popRoute -> screen '
+            '${find.textContaining('$id focus').evaluate().isNotEmpty ? 'still there' : 'gone'}: ${state(tester, id)}',
+          );
+
+          final steps = <String, List<Object>>{
+            'Enter': [LogicalKeyboardKey.enter],
+            'Space': [LogicalKeyboardKey.space],
+            'Enter, Tab': [LogicalKeyboardKey.enter, LogicalKeyboardKey.tab],
+            'Enter, Tab, Tab': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.tab,
+              LogicalKeyboardKey.tab,
+            ],
+            'Enter, Shift+Tab': [LogicalKeyboardKey.enter, 'shift+tab'],
+            'Enter, Escape': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.escape,
+            ],
+            'Enter, Tab, Escape': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.tab,
+              LogicalKeyboardKey.escape,
+            ],
+            'Enter, Space (in)': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.space,
+            ],
+            'Enter, Down': [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.arrowDown,
+            ],
+          };
+          var first = true;
+          for (final MapEntry(key: name, value: keys) in steps.entries) {
+            await open(tester, id);
+            if (!await focusButton(tester, id)) {
+              log(
+                '$id $p $name: could not Tab to the button '
+                '(${state(tester, id)})',
+              );
+              continue;
+            }
+            if (first) {
+              log('$id $p on the button: ${state(tester, id)}');
+              first = false;
+            }
+            final after = <String>[];
+            for (final k in keys) {
+              if (k == 'shift+tab') {
+                await shiftTab(tester);
+                after.add('Shift+Tab: ${state(tester, id)}');
+              } else {
+                await key(tester, k as LogicalKeyboardKey);
+                after.add('${k.keyLabel}: ${state(tester, id)}');
+              }
+            }
+            log('$id $p $name -> ${after.join('  //  ')}');
+            if (name == 'Enter') {
+              dump(tester, id, '$p open by Enter');
+              order(tester, id, '$p open by Enter');
+            }
+          }
+          // popRoute with the popover open by Enter.
+          await open(tester, id);
+          if (await focusButton(tester, id)) {
+            await key(tester, LogicalKeyboardKey.enter);
+            await tester.binding.handlePopRoute();
+            await tester.pumpAndSettle();
+            log(
+              '$id $p Enter, popRoute -> screen '
+              '${find.textContaining('$id focus').evaluate().isNotEmpty ? 'still there' : 'gone'}: ${state(tester, id)}',
+            );
+          }
+        } finally {
+          semantics.dispose();
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+  }
+}
