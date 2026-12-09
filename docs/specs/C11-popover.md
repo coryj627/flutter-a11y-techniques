@@ -31,15 +31,40 @@ dismiss command close it, and leave the screen where it was.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies; the expanded state reaches TalkBack on Android 16 and later only ([FL-261](../flutter-limitations.md#fl-261)) | Applies; the state is said from the button's value ([FL-260](../flutter-limitations.md#fl-260)), and VoiceOver is sent into the popover by the app ([FL-184](../flutter-limitations.md#fl-184)) | Applies |
+| Limitation: no anchor gives its button an expanded state (C14's probe), and the state added by hand reaches TalkBack on Android 16 (API 36) and later only ([FL-261](../flutter-limitations.md#fl-261)); Back pops the screen with the popover open ([FL-481](../flutter-limitations.md#fl-481)) | Limitation: no anchor gives its button an expanded state (C14's probe), and `expanded` has no effect ([FL-260](../flutter-limitations.md#fl-260)); the value the examples put the state in is the project's own fill, not documented; VoiceOver's escape gesture closes nothing ([FL-481](../flutter-limitations.md#fl-481)), and VoiceOver does not follow keyboard focus into the popover ([FL-184](../flutter-limitations.md#fl-184)) | Limitation: no anchor gives its button an expanded state (C14's probe), so no `aria-expanded`; the browser's Back pops the screen with the popover open ([FL-481](../flutter-limitations.md#fl-481)) |
 
 Flutter has no popover widget (section 7). The two good examples are
 built on Flutter's anchors, `MenuAnchor` (Material) and `RawMenuAnchor`
-(widgets), which place the popover, close it on Escape and on a tap
-outside, and put keyboard focus back on the button; what no anchor gives
-is added by hand, so both are custom solutions (section 5). Every gap
-found has a workaround that the examples use, so no platform is a
-limitation.
+(widgets). Through their own documented parameters the anchors place the
+popover, close it on Escape and on a tap outside, put keyboard focus back
+on the button (R4), and, with `autofocus` on a control in a `FocusScope`
+as `RawMenuAnchor`'s documentation shows, move keyboard focus into it,
+which TalkBack and the browser's screen reader follow (R3 on Android and
+the web). What they leave unmet, on every platform, is added by hand, so
+both good examples are custom solutions (section 5), and a hand-built
+fill does not make a platform apply. Each platform is a limitation:
+
+- R2, on every platform: no anchor gives its button an expanded state
+  (C14's probe: `MenuAnchor` and `RawMenuAnchor` give the button no
+  expanded state on Android, iOS, or the web, where there is no
+  `aria-expanded`). The examples add `Semantics(expanded:)`. On Android it
+  reaches TalkBack on Android 16 (API 36) and later only; on Android 15
+  and earlier the button has no state (FL-261). On iOS `expanded` has no
+  effect (FL-260), and the examples put "collapsed" or "expanded" in the
+  button's value, the project's own fill, which no Flutter documentation
+  gives for a state. On the web the added state is `aria-expanded`.
+- R5, on every platform: no anchor closes the popover on Back. Android's
+  Back and TalkBack's Back gesture, and the browser's Back on the web, pop
+  the screen with the popover open (FL-481; `bad-back-leaves`, measured on
+  each). The examples add a `PopScope`. On Android and iOS a screen
+  reader's dismiss command (TalkBack's dismiss action, VoiceOver's escape
+  gesture) closes nothing without the `Semantics(onDismiss:)` the
+  examples add; on the web there is no dismiss action, and Escape is the
+  anchors' own.
+- R3, on iOS: VoiceOver does not follow keyboard focus into the popover
+  (FL-184); the examples send it with a `FocusSemanticEvent`. On the web
+  the focus event is not needed: DOM focus moves with keyboard focus, and
+  the browser's screen reader with it.
 
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
 web. Screen readers: TalkBack, VoiceOver on iOS, VoiceOver on macOS in
@@ -185,13 +210,13 @@ its title.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Good: guidelines in light and dark, closed and open; 200% text at 320 by 640 with the popover open, Close on the screen and reachable. Every example: the card's nodes in order, Difficulty a button, and when open the heading (level 3), the line, and Close read together next to Difficulty, before or after it (FL-760). The state: `expanded` false and true on Difficulty's own node, with "collapsed" and "expanded" as its value on iOS only; `bad-no-state` has neither, and the same reading finds them on `good-widgets`. The keyboard, as Android and as iOS: Enter shows the popover and puts focus on Close, Tab and Shift+Tab stay there, and Enter on Close closes it with focus back on Difficulty; in `bad-tab-skips` focus stays on Difficulty, ten Tabs never reach Close, Escape from Directions does nothing and from Difficulty closes it; Escape closes every popover, focus back on Difficulty. The pointer: a tap in the popover keeps it, a tap outside closes it, a second tap on Difficulty closes it. `popRoute`: closes the popover on the example's screen in every example but `bad-back-leaves`, and a second one then leaves; in `bad-back-leaves` it leaves the screen with the popover open. The dismiss action: on the popover's own node, and it closes it; VoiceOver's escape gesture inside the popover is taken by its node, not by Difficulty's. VoiceOver on iOS: a `FocusSemanticEvent` to the heading when the popover opens and to Difficulty when Close closes it, and none more after a tap outside; on Android none. The SDK on its own: an `OverlayPortal` anchored at the top left is read after its child and at the bottom right before it (FL-760) |
+| L1 widget tests | Good: guidelines in light and dark, closed and open; 200% text at 320 by 640 with the popover open, Close on the screen and reachable. Every example: the card's nodes in order, Difficulty a button, and when open the heading (level 3), the line, and Close read together next to Difficulty, the side pinned by where the test puts Difficulty: after it on a tall screen, before it on a small one with Difficulty scrolled to the bottom, each also worked out from Difficulty's place by FL-760's rule. The state: `expanded` false and true on Difficulty's own node, with "collapsed" and "expanded" as its value on iOS only; `bad-no-state` has neither, and the same reading finds them on `good-widgets`. The keyboard, as Android and as iOS: Enter shows the popover and puts focus on Close, Tab and Shift+Tab stay there, and Enter on Close closes it with focus back on Difficulty; in `bad-tab-skips` focus stays on Difficulty, ten Tabs never reach Close, Escape from Directions does nothing and from Difficulty closes it; Escape closes every popover, focus back on Difficulty. The pointer: a tap in the popover keeps it, a tap outside closes it, a second tap on Difficulty closes it. `popRoute`: closes the popover on the example's screen in every example but `bad-back-leaves`, and a second one then leaves; in `bad-back-leaves` it leaves the screen with the popover open. The dismiss action: on the popover's own node, and it closes it; VoiceOver's escape gesture inside the popover is taken by its node, not by Difficulty's. VoiceOver on iOS: a `FocusSemanticEvent` to the heading when the popover opens and to Difficulty when Close closes it, and none more after a tap outside; on Android none. The SDK on its own: an `OverlayPortal` anchored at the top left is read after its child and at the bottom right before it (FL-760) |
 | L3 web | Every example: Difficulty a button with `aria-expanded` false and true (none in `bad-no-state`), the heading `h3`, the popover's elements straight after Difficulty in the page; Enter shows it with DOM focus on Close in the examples that move it; Tab from Close goes out of the page for the browser's stops and back to Close, Shift+Tab from Close goes to Difficulty; Enter on Close closes it; in `bad-tab-skips` focus stays on Difficulty and Tab goes into the popover, and Escape from there closes it but leaves DOM focus on nothing of the example; Escape from Difficulty closes it with focus on Difficulty; a click on the popover's text keeps it and a click outside closes it; the browser's Back, as its history event, closes it with the screen kept, and in `bad-back-leaves` brings back the technique's screen |
-| L3 Android | Difficulty and Close by class (`Button`) and name, the heading by `isHeading`, the expanded state by `getExpandedState()` on Android 16 and later; the popover's nodes read together next to Difficulty; Enter, Tab, Shift+Tab, and Escape by `isFocused`, as the widget tests; `bad-tab-skips` with ten Tabs; the Back key and the global Back action close the popover on the example's screen with focus on Difficulty, and in `bad-back-leaves` leave for the technique's screen, after Escape has closed it once in the same launch; `ACTION_DISMISS` on the popover's node closes it; a tap on the popover's text keeps it and a tap beside Difficulty closes it |
+| L3 Android | Difficulty and Close by class (`Button`) and name, the heading by `isHeading`, the expanded state by `getExpandedState()` on Android 16 and later; every reading stop of the window, none left out, with the count, Directions, Difficulty, and the popover's heading, line, and Close in a row with nothing between, the popover right after Difficulty or right before it, the side pinned by FL-760's rule where Difficulty is clear of the line where the order turns (a judge, `orderProblems`, tested on made-up orders that it must refuse); Enter, Tab, Shift+Tab, and Escape by `isFocused`, as the widget tests; `bad-tab-skips` with ten Tabs; the Back key and the global Back action close the popover on the example's screen with focus on Difficulty, and in `bad-back-leaves` leave for the technique's screen, after Escape has closed it once in the same launch; `ACTION_DISMISS` on the popover's node closes it; a tap on the popover's text keeps it and a tap beside Difficulty closes it |
 | L3 iOS | Difficulty a button with the value "collapsed" and "expanded" (none in `bad-no-state`); the heading, the line, and Close; Tab to Difficulty and Enter, then Tab and Space: Close closes the popover; in `bad-tab-skips` Tab goes past it; Escape (Command+period, iOS 27 and later) closes it; a tap outside closes it |
-| L4 TalkBack | Difficulty closed (name, "Button", "collapsed"), activated (TalkBack goes to Close with keyboard focus; in `bad-tab-skips` it stays on Difficulty and says the new state), each part of the popover, Difficulty open ("expanded"), and the Back gesture from Close: the popover closes and TalkBack's focus is on Difficulty for the last two seconds; in `bad-back-leaves` TalkBack is on the technique's screen |
+| L4 TalkBack | Each row is a whole utterance (`== A / B` in `tool/talkback.py`), and the walk is judged whole (`STRICT`): Difficulty closed ("collapsed.", its name, "Button"), activated (TalkBack announces "fully expanded", none in `bad-no-state`, and goes to Close with keyboard focus, where its focus is read; in `bad-tab-skips` it stays on Difficulty and says only "fully expanded"), each part of the popover, Difficulty open ("fully expanded."), Close again, a row of its own, and the Back gesture from Close: the popover closes, TalkBack announces "collapsed" and reads Difficulty again, the example stays with its count at 1, and TalkBack's focus is on Difficulty for the last two seconds. In `bad-tab-skips` TalkBack's focus is on the app bar's Back instead, a consequence of its defect: keyboard focus never left Difficulty, so nothing sends TalkBack back to it. In `bad-back-leaves` the example is gone and TalkBack is on the Back of the technique's screen |
 | L4 VoiceOver iOS | Difficulty with its state, a double tap: VoiceOver reads the heading by itself, then the line and Close forward; a double tap on Close: VoiceOver reads Difficulty with its state |
-| L4 VoiceOver web | VoiceOver's own activation on Difficulty shows the popover, VoiceOver speaks, DOM focus is on Close (on Difficulty in `bad-tab-skips`) and `aria-expanded` is true; Escape pressed through the system closes it with focus on Difficulty. Written, and not run for this build (section 7) |
+| L4 VoiceOver web | Judged in `web_tests/vo/c11_vo_walks.js`, each phrase alone, VoiceOver's hints left out, the screen around the popover told apart by a list of its texts: on Difficulty, its name, role, and state ("collapsed"; none in `bad-no-state`); VoiceOver's own activation shows the popover, DOM focus is on Close (on Difficulty in `bad-tab-skips`), `aria-expanded` is true, and VoiceOver reads Close as a button (in `bad-tab-skips`, the change to expanded on Difficulty, and nothing of the popover), with nothing stale or of the screen; two moves read the heading as level 3 and the line; Escape pressed through the system closes it with focus on Difficulty, and VoiceOver announces the return to Difficulty, collapsed. One log record per transcript row, the verdict in it. The judges are tested on made-up phrases in the web spec. Written, and not run for this build (section 7) |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -220,7 +245,9 @@ output of each platform, and its table of what each widget gives.
   the three bad ones VoiceOver stayed on Close, the last element, so the
   popover came after it (the VoiceOver transcript). The examples' screens
   differ only in the text above the card, which moves Difficulty up or
-  down. The Android tree test accepts either order, with nothing between.
+  down. The widget tests pin each side by putting Difficulty where they
+  want it; the Android tree test keeps every reading stop and pins the
+  side from Difficulty's place on the emulator, by FL-760's rule.
 - **Keyboard order is by place on the screen.** A `RawMenuAnchor`
   popover with no focus scope of its own, shown over Difficulty, came
   before it in the Tab order: Tab from Difficulty went to the app bar's

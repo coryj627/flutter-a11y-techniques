@@ -17,51 +17,67 @@ _FOCUS_MOVES = tuple(s for s in _ALL if s != "bad-tab-skips")
 _BACK_CLOSES = tuple(s for s in _ALL if s != "bad-back-leaves")
 
 # tool/talkback.py: marker -> (phrases that must be spoken, phrases that
-# must not be). "Button" and "Heading" are matched as whole sentences, so a
-# name cannot supply them; "collapsed" and "expanded" anywhere, and TalkBack
-# says the open state as "fully expanded" (the probe's p09).
+# must not be). Every row is a whole-utterance form ("== A / B" in
+# tool/talkback.py's said()): the row's utterances exactly, in order, with
+# TalkBack's usage hint allowed once at the end, as C08's are. A word match
+# would let extra speech pass: "Close" is both the popover's button and a
+# word TalkBack could say elsewhere, and "expanded" is inside "fully
+# expanded". TalkBack says the state before the name when focus lands on
+# Difficulty ("collapsed." and "fully expanded.", with a full stop) and
+# without the full stop when it announces a change of state.
+_CLOSED = "== collapsed. / Difficulty / Button"
+_OPEN = "== fully expanded. / Difficulty / Button"
+_PLAIN = "== Difficulty / Button"
 TALKBACK_EXPECT = {
-    # Difficulty, closed: its name, its role, and its state.
-    **{f"c11-{slug}-closed": (["Difficulty", "Button", "collapsed"], ["expanded"]) for slug in _STATE},
-    "c11-bad-no-state-closed": (["Difficulty", "Button"], ["collapsed", "expanded"]),
-    # Difficulty activated: TalkBack follows keyboard focus to Close.
-    **{f"c11-{slug}-opened": (["Close", "Button"], ["Directions"]) for slug in _FOCUS_MOVES},
+    # Difficulty, closed: its state, its name, and its role.
+    **{f"c11-{slug}-closed": ([_CLOSED], []) for slug in _STATE},
+    "c11-bad-no-state-closed": ([_PLAIN], []),
+    # Difficulty activated: TalkBack announces the change of state, then
+    # follows keyboard focus to Close; bad-no-state has no state to announce.
+    **{f"c11-{slug}-opened": (["== fully expanded / Close / Button"], [])
+       for slug in _FOCUS_MOVES if slug in _STATE},
+    "c11-bad-no-state-opened": (["== Close / Button"], []),
     # The defect's: keyboard focus stays on Difficulty, and so does
     # TalkBack, which says the new state.
-    "c11-bad-tab-skips-opened": (["expanded"], ["Close", "Moderate"]),
+    "c11-bad-tab-skips-opened": (["== fully expanded"], []),
     # What the popover holds, each on its own.
-    **{f"c11-{slug}-heading": (["Moderate", "Heading"], []) for slug in _ALL},
-    **{f"c11-{slug}-text": (["300 m of climbing."], []) for slug in _ALL},
-    **{f"c11-{slug}-close": (["Close", "Button"], []) for slug in _ALL},
+    **{f"c11-{slug}-heading": (["== Moderate / Heading"], []) for slug in _ALL},
+    **{f"c11-{slug}-text": (["== 300 m of climbing."], []) for slug in _ALL},
+    **{f"c11-{slug}-close": (["== Close / Button"], []) for slug in _ALL},
     # Difficulty again, with the popover shown.
-    **{f"c11-{slug}-open": (["Difficulty", "Button", "expanded"], ["collapsed"]) for slug in _STATE},
-    "c11-bad-no-state-open": (["Difficulty", "Button"], ["collapsed", "expanded"]),
-    # TalkBack's Back gesture, from Close: the popover closes and TalkBack's
-    # focus goes back to Difficulty, which it reads. Where its focus ends,
-    # the test itself checks.
-    **{f"c11-{slug}-back": (["Difficulty", "Button", "collapsed"], ["Moderate", "300 m of climbing."])
+    **{f"c11-{slug}-open": ([_OPEN], []) for slug in _STATE},
+    "c11-bad-no-state-open": ([_PLAIN], []),
+    # Close again, the place the Back gesture is made from: a row of its
+    # own, so that its speech is not credited to `open`.
+    **{f"c11-{slug}-again": (["== Close / Button"], []) for slug in _ALL},
+    # TalkBack's Back gesture, from Close: the popover closes, TalkBack
+    # announces the change of state, and its focus goes back to Difficulty,
+    # which it reads. Where its focus ends, the test itself checks.
+    **{f"c11-{slug}-back": (["== collapsed / collapsed. / Difficulty / Button"], [])
        for slug in _BACK_CLOSES if slug in _STATE and slug in _FOCUS_MOVES},
+    "c11-bad-no-state-back": ([_PLAIN], []),
     # In bad-tab-skips keyboard focus never left Difficulty, so nothing
-    # brings TalkBack back to it when the popover goes: it was found on the
-    # app bar's Back. Only that it has left the popover is required.
-    "c11-bad-tab-skips-back": ([], ["Moderate", "300 m of climbing."]),
-    "c11-bad-no-state-back": (["Difficulty", "Button"], ["Moderate", "300 m of climbing.", "collapsed"]),
-    # In bad-back-leaves the gesture leaves the screen, and TalkBack reads
-    # the technique's own screen instead.
-    "c11-bad-back-leaves-back": (["Popover"], ["Moderate", "300 m of climbing.", "Difficulty"]),
+    # brings TalkBack back to it when the popover goes: the state change is
+    # announced, and TalkBack goes to the app bar's Back, the test checks.
+    "c11-bad-tab-skips-back": (["== collapsed / Back / Button"], []),
+    # In bad-back-leaves the gesture leaves the screen: TalkBack says the
+    # technique's screen's title, its pane title, and goes to its Back.
+    "c11-bad-back-leaves-back": (["== Popover / Back / Button"], []),
 }
 
 TALKBACK_METHOD = (
-    "TalkBack's focus is put on Difficulty, the button is activated with the click action, as "
-    "a double tap does, and what TalkBack says next is credited to the `opened` row; then "
-    "TalkBack's focus is put on the popover's heading, its text, Close, and Difficulty in "
-    "turn, a marker logged before each. Then on Close again, unmarked, so its speech is credited to "
-    "the `open` row, and TalkBack's Back gesture is made, "
-    "through `performGlobalAction(GLOBAL_ACTION_BACK)`, the call the gesture makes; what "
-    "TalkBack says next is credited to the `back` row, and the test fails unless TalkBack's "
-    "focus is on Difficulty for the last two seconds of an eight-second window (off the "
-    "example, on the technique's own screen, in bad-back-leaves; off the popover in bad-tab-skips, whose "
-    "keyboard focus never moved). Speech is read from "
+    "Every step is a row, with a marker logged before it, and TalkBack is given six seconds after "
+    "it, so that a usage hint is spoken in the row of the element it is for. TalkBack's focus is "
+    "put on Difficulty (`closed`); the button is activated with the click action, as a double "
+    "tap does (`opened`); TalkBack's focus is put on the popover's heading, its text, Close, and "
+    "Difficulty in turn (`heading`, `text`, `close`, `open`), then on Close again (`again`), and "
+    "TalkBack's Back gesture is made from there, through `performGlobalAction(GLOBAL_ACTION_BACK)`, "
+    "the call the gesture makes (`back`). The test also reads where TalkBack's focus is "
+    "(`isAccessibilityFocused`): once the popover is open, on Close, or on Difficulty in "
+    "bad-tab-skips; for the last two seconds after Back, on Difficulty with the example still "
+    "shown and its count at 1, or, in bad-tab-skips, whose keyboard focus never left Difficulty, "
+    "on the app bar's Back with the example still shown and its count at 1; in bad-back-leaves, "
+    "on the Back of the technique's own screen, with the example gone. Speech is read from "
     "TalkBack's verbose log"
 )
 

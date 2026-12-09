@@ -1,8 +1,9 @@
-// L4 on web for C11 Popover: what VoiceOver on macOS says when the popover
-// opens, with VoiceOver's own activation, where DOM focus goes, and what
-// happens when a VoiceOver user presses Escape. Needs Guidepup's setup and
-// macOS automation permissions on the machine. Run through
-// `python3 tool/voiceover_web.py C11`, which also writes the transcript.
+// L4 on web for C11 Popover: what VoiceOver on macOS says on Difficulty,
+// when the popover opens with VoiceOver's own activation, on VoiceOver's
+// moves through it, and when a VoiceOver user presses Escape. Needs
+// Guidepup's setup and macOS automation permissions on the machine. Run
+// through `python3 tool/voiceover_web.py C11`, which also writes the
+// transcript.
 //
 // Escape is not one of VoiceOver's commands (they start with Control and
 // Option), so VoiceOver passes it to the page; it is pressed through the
@@ -10,32 +11,34 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import {
+  FOCUS_MOVES, STATE, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, records,
+} from './c11_vo_walks.js';
 
 const all = ['good-material', 'good-widgets', 'bad-no-state', 'bad-tab-skips', 'bad-back-leaves'];
-// The examples whose popover takes keyboard focus when it opens.
-const focusMoves = all.filter((s) => s !== 'bad-tab-skips');
 
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c11-${slug}-${part}"]`);
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then collects every new phrase VoiceOver is given for
- * `ms` milliseconds. The phrase from before the action is left out, so a
- * stale phrase cannot pass for one the action caused; every read throws if
- * VoiceOver cannot be read.
+ * Runs `action`, then reads VoiceOver's last phrase every 200 ms for `ms`
+ * milliseconds and returns the new phrases (newPhrases in c11_vo_walks.js):
+ * the phrase from before the action is left out only while it is unchanged,
+ * so a stale phrase cannot pass for one the action caused, and a return to
+ * it after other speech is kept. Every read throws if VoiceOver cannot be
+ * read.
  */
 async function heardAfter(page, action, ms = 4000) {
   const before = tidy(await lastPhrase());
   await action();
-  const out = [];
+  const observations = [];
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    const now = tidy(await lastPhrase());
-    if (now && now !== before && now !== out[out.length - 1]) out.push(now);
+    observations.push(tidy(await lastPhrase()));
     await page.waitForTimeout(200);
   }
-  return out;
+  return newPhrases(before, observations);
 }
 
 /** The part of the example that has DOM focus, or "(none)". */
@@ -77,22 +80,46 @@ for (const slug of all) {
     await page.bringToFront();
     // A real click, on inert text, puts keyboard focus in the page.
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
-    await control(page, slug, 'open').focus();
     await waitUntilQuiet(page, 2000, 10000);
-    const opened = await heardAfter(page, () => voiceOver.act());
+    // Difficulty, before it is activated: VoiceOver's cursor follows DOM focus.
+    const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000);
+    await waitUntilQuiet(page, 2000, 10000);
+    const opened = await heardAfter(page, () => voiceOver.act(), 6000);
     const isShown = await shown(page, slug);
     const focus = await focusOn(page, slug);
     const expanded = await control(page, slug, 'open').getAttribute('aria-expanded');
+    // VoiceOver's own moves through the popover, a second and a half each.
+    // Where DOM focus went to Close, back from it to the text and the
+    // heading (VO-Left); in bad-tab-skips, on from Difficulty to the heading
+    // and the text (VO-Right), and not on to Close, where VoiceOver's
+    // cursor would move DOM focus and change what Escape does.
+    const moves = [];
+    for (let i = 0; i < 2; i++) {
+      moves.push(...(await heardAfter(page, () => (FOCUS_MOVES.includes(slug) ? voiceOver.previous() : voiceOver.next()), 1500)));
+    }
     const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
     const after = await closed(page, slug, 1);
-    console.log(`C11VO ${browserName} ${slug} | opened: ${opened.join(' / ') || '(nothing new)'} [shown: ${isShown}; focus on ${focus}; aria-expanded ${expanded}] | Escape: ${escaped.join(' / ') || '(nothing new)'} [${after.ok ? 'closed' : 'not closed'}; ${after.count}; focus on ${after.focus}]`);
+    // Judged in c11_vo_walks.js, each phrase alone, and logged with what was
+    // heard, one record per transcript row.
+    const onButton = judgeButton(slug, button);
+    const opening = judgeOpening(slug, opened);
+    const walk = judgeWalk(slug, opened, moves);
+    const back = judgeReturn(slug, escaped);
+    for (const line of records(browserName, slug, {
+      button, onButton, opened, isShown, focus, expanded, opening, moves, walk, escaped, after, back,
+    })) {
+      console.log(line);
+    }
     expect(isShown, `${slug}: VoiceOver's activation shows the popover`).toBe(true);
-    expect(opened.length, `${slug}: VoiceOver said something when the popover opened`).toBeGreaterThan(0);
     // Where DOM focus went, which VoiceOver's cursor follows.
-    expect(focus, `${slug}: DOM focus once the popover opened`).toBe(focusMoves.includes(slug) ? 'close' : 'open');
-    expect(expanded, `${slug}: aria-expanded with the popover shown`).toBe(slug === 'bad-no-state' ? null : 'true');
-    // Escape from where VoiceOver is closes the popover in every example,
-    // and puts focus back on Difficulty.
+    expect(focus, `${slug}: DOM focus once the popover opened`).toBe(FOCUS_MOVES.includes(slug) ? 'close' : 'open');
+    expect(expanded, `${slug}: aria-expanded with the popover shown`).toBe(STATE.includes(slug) ? 'true' : null);
+    expect(onButton.verdict, `${slug}: on Difficulty: ${onButton.reason}`).toBe('right');
+    expect(opening.verdict, `${slug}: as it opened: ${opening.reason}`).toBe('right');
+    expect(walk.verdict, `${slug}: the moves: ${walk.reason}`).toBe('right');
+    expect(back.verdict, `${slug}: after Escape: ${back.reason}`).toBe('right');
+    // Escape closes the popover in every example, and puts focus back on
+    // Difficulty.
     expect(after.ok, `${slug}: Escape closed the popover, count 1, focus on Difficulty: ${JSON.stringify(after)}`).toBe(true);
   });
 }
