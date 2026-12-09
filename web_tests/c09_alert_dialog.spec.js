@@ -285,6 +285,10 @@ test.describe('the VoiceOver judge of what is said as the alert opens', () => {
 
   // Speech bundled with a hint is judged, and an unnamed announcement beside
   // a named one is wrong, in either order (Codex, round 1).
+  test('an unterminated cursor hint lends no role', () => {
+    expect(judgeOpening('good-material', [`Cancel. You are currently on a button ${named()}`]).verdict).toBe('wrong');
+    expect(judgeWalk([`Cancel button ${named()}`], [`heading level 2 ${TITLE}`, MESSAGE, 'Cancel button', 'Delete. You are currently on a button']).verdict).toBe('wrong');
+  });
   test('page speech before a notification, or after a hint with no full stop, is judged', () => {
     const note = 'Claude, Project, a question group To open the notifications menu, press Control-Option-N.';
     const ok = `Cancel button ${named()}`;
