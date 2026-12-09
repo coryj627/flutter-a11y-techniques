@@ -714,6 +714,14 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     // A multi-word cursor role lends no role either.
     ['opening: Name with a radio button cursor hint', () => judgeOpening('good-anchor', ['Name. You are currently on a radio button, inside of web content.']), 'wrong'],
     ['button: Sort with a pop up button cursor hint', () => judgeButton('good-popup', ['Sort collapsed. You are currently on a pop up button']), 'wrong'],
+    // The third recording: " group" on the first phrase after the barrier.
+    ['return: Sort ending in group after the barrier', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button group', 'Sort']), 'right'],
+    ['return: bad-popup-child ending in group after the barrier', () => ret('bad-popup-child', ['Dismiss menu group', 'Show menu Sort collapsed button group', 'Show menu']), 'right'],
+    ['return: group without the barrier', () => ret('good-popup', ['Sort collapsed button group', 'Sort']), 'wrong'],
+    ['return: group on a later phrase', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button', 'Sort collapsed button group']), 'wrong'],
+    ['return: group on the wrong element', () => ret('good-popup', ['Dismiss menu', 'Name menu item group']), 'wrong'],
+    ['return: expanded and group', () => ret('good-popup', ['Dismiss menu', 'Sort expanded button group']), 'wrong'],
+    ['return: two groups', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button group group']), 'wrong'],
     ['return: Sort with a menu button cursor hint', () => ret('good-popup', ['Sort collapsed. You are currently on a menu button, inside of web content']), 'wrong'],
     ['button: a state after a radio button cursor hint', () => judgeButton('good-popup', ['Sort collapsed button', 'You are currently on a radio button expanded']), 'wrong'],
     // A notification's own text lends no role: a capture that mixes one
