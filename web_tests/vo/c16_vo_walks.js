@@ -251,7 +251,8 @@ const ORDER_BACK = ['Print', 'Share', 'Copy'];
  * - back (bad-no-keyboard): the note's texts after the toolbar until Print
  *   is read, then Print, Share and Copy, one a move, and nothing after
  *   Copy. Where an earlier move was spoiled, what it read is not known, so
- *   any button it may have been is allowed next.
+ *   the next move may be any button it could have left the walk before; a
+ *   later clean button fixes the place again (backPositions).
  */
 export function judgeMove(slug, i, move, prior = []) {
   { const mixed = mixedNotification(move); if (mixed) return mixedVerdict(mixed); }
@@ -278,20 +279,40 @@ export function judgeMove(slug, i, move, prior = []) {
     if (other) return wrong(`move 3 read something other than the note after the toolbar: "${other}"`);
     return right('move 3: the note after the toolbar');
   }
-  // Back from Save in bad-no-keyboard: how far through Print, Share and
-  // Copy the moves before this one went.
-  let buttons = 0;
-  let spoiled = 0;
-  for (const m of prior) {
-    if (mixedNotification(m)) spoiled++;
-    else if (!heardOf(m).every(readsAfter)) buttons++;
-  }
-  if (buttons === 0 && heard.every(readsAfter)) return right(`move ${n}: the note after the toolbar`);
-  const wants = ORDER_BACK.slice(buttons, buttons + spoiled + 1);
+  // Back from Save in bad-no-keyboard: where the walk can be now.
+  const at = backPositions(slug, prior);
+  if (at.has(0) && heard.every(readsAfter)) return right(`move ${n}: the note after the toolbar`);
+  const wants = ORDER_BACK.filter((_, k) => at.has(k));
   if (wants.length === 0) return wrong(`move ${n} came after Copy, where the walk ends`);
   for (const want of wants) if (heard.every((p) => readsButton(p, want))) return right(`move ${n}: ${want}`);
   const other = heard.find((p) => !wants.some((w) => readsButton(p, w)));
   return wrong(`move ${n} read something other than ${wants.join(' or ')}: "${other}"`);
+}
+
+/**
+ * Where the walk back from Save in bad-no-keyboard can be after `prior`:
+ * the set of positions, 0 before Print (the note's texts), then 1, 2 and 3
+ * once Print, Share and Copy are read. A move is judged against the
+ * buttons one past a position in the set (and the note's texts at 0). A
+ * clean move narrows the set to exactly where it put the walk; a move
+ * whose reading is not known, spoiled by a notification or itself wrong,
+ * widens it by one step, since it may have been the next button or, at 0,
+ * a text. So after a spoiled move and a clean Print, only Share is next
+ * (Codex, round 5 of C16).
+ */
+export function backPositions(slug, prior) {
+  let at = new Set([0]);
+  for (const [i, m] of prior.entries()) {
+    const known = !mixedNotification(m) && judgeMove(slug, i, m, prior.slice(0, i)).verdict === 'right';
+    if (!known) {
+      at = new Set([...at].flatMap((k) => (k === 0 ? [0, 1] : k < 3 ? [k + 1] : [])));
+      continue;
+    }
+    const heard = heardOf(m);
+    const k = ORDER_BACK.findIndex((b) => heard.every((p) => readsButton(p, b)));
+    at = new Set([k < 0 ? 0 : k + 1]);
+  }
+  return at;
 }
 
 /**

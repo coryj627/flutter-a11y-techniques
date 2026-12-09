@@ -305,6 +305,32 @@ class C16RecordsThroughTheTool(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: FAIL"))
         self.assertEqual(status, 1)
 
+    def test_a_spoiled_move_then_print_then_copy_is_wrong(self):
+        # Codex, round 5 of C16: in bad-no-keyboard, a clean Print fixes the
+        # place, so Copy after it is wrong, whatever the spoiled move was,
+        # and the run fails though the retry passes.
+        note = ("Print. Claude, Review complete, Print button group To open the notifications "
+                "menu, press Control-Option-N.")
+        lines = c16_records(
+            f"const bad = [[{json.dumps(note)}], ['Print, button'], ['Copy, button']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'bad-no-keyboard', bad, "
+            "w.judgeWalk('bad-no-keyboard', bad)), 0));\n"
+            f"const ok = [[{json.dumps(note)}], ['Print, button'], ['Share, button']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'bad-no-keyboard', ok, "
+            "w.judgeWalk('bad-no-keyboard', ok)), 1));\n"
+            "const good = [['Pressed: none'], ['Print, button'], ['Share, button'], ['Copy, button']];\n"
+            "console.log(withAttempt(w.movesRecord('chromium', 'bad-no-keyboard', good, "
+            "w.judgeWalk('bad-no-keyboard', good)), 2));\n")
+        self.assertIn("[verdict wrong]", lines[0])
+        self.assertIn("[verdict incomplete-notification]", lines[1])
+        self.assertIn("[verdict right]", lines[2])
+        text, status = generate(lines)
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertEqual(status, 1)
+        # Without the wrong attempt, the spoiled one is rescued.
+        text, status = generate(lines[1:])
+        self.assertTrue(result(text).startswith("Result: PASS"))
+
     def test_a_wrong_move_is_printed_before_the_next_capture(self):
         # The spec's order, through C16's judgeMove: the early row for a
         # wrong move 1, then the next capture fails (aborted), then a retry.
