@@ -105,6 +105,19 @@ export function mixedNotification(...lists) {
 // fake (Codex, round 3 of C16).
 const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
 
+// C16's own, outside C11's helpers: a capture of nothing but whole
+// notifications is spoiled as a mixed one is, not "said nothing", since
+// the page's speech may have been lost under it; truly empty speech stays
+// wrong (the coordinator, after round 7 of C16).
+const onlyNotifications = (phrases) => phrases.length > 0 && phrases.every((p) => typeof p === 'string' && isNotification(p));
+const notificationVerdict = (phrases) => ({ verdict: 'wrong', notification: true, reason: `only a notification was read, record again: "${phrases.join(' / ')}"` });
+/** The spoiled verdict for `phrases`, mixed or nothing but notifications, or null. */
+function spoiled(phrases) {
+  const mixed = mixedNotification(phrases);
+  if (mixed) return mixedVerdict(mixed);
+  return onlyNotifications(phrases) ? notificationVerdict(phrases) : null;
+}
+
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but judged, with the
 // hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
@@ -207,7 +220,7 @@ const nameOf = (slug, button) => (slug === 'bad-unnamed' && button === 'Print' ?
  * nothing else; Save, in bad-no-keyboard, read as a button.
  */
 export function judgeStart(slug, phrases) {
-  { const mixed = mixedNotification(phrases); if (mixed) return mixedVerdict(mixed); }
+  { const spoilt = spoiled(phrases); if (spoilt) return spoilt; }
   const heard = heardOf(phrases);
   if (heard.length === 0) return wrong('nothing was said where the walk starts');
   const c = contradiction(heard);
@@ -255,7 +268,7 @@ const ORDER_BACK = ['Print', 'Share', 'Copy'];
  *   later clean button fixes the place again (backPositions).
  */
 export function judgeMove(slug, i, move, prior = []) {
-  { const mixed = mixedNotification(move); if (mixed) return mixedVerdict(mixed); }
+  { const spoilt = spoiled(move); if (spoilt) return spoilt; }
   const n = i + 1;
   const heard = heardOf(move);
   if (heard.length === 0) return wrong(`move ${n} said nothing`);
@@ -305,7 +318,7 @@ export function judgeMove(slug, i, move, prior = []) {
 export function backPositions(slug, prior) {
   let at = new Set([0]);
   for (const [i, m] of prior.entries()) {
-    const known = !mixedNotification(m) && judgeMove(slug, i, m, prior.slice(0, i)).verdict === 'right';
+    const known = !spoiled(m) && judgeMove(slug, i, m, prior.slice(0, i)).verdict === 'right';
     if (!known) {
       at = new Set([...at].flatMap((k) => (k < 3 ? [k, k + 1] : [k])));
       continue;
@@ -340,7 +353,7 @@ export function backWalkStep(slug, moves) {
  * judged as one.
  */
 export function isBackFromCopy(slug, moves, phrases) {
-  if (backWalkStep(slug, moves) !== 'uncertain' || mixedNotification(phrases)) return false;
+  if (backWalkStep(slug, moves) !== 'uncertain' || spoiled(phrases)) return false;
   const heard = heardOf(phrases);
   return heard.length > 0 && heard.every((p) => isOneOf(p, [BEFORE]));
 }
@@ -378,7 +391,7 @@ export function judgeWalk(slug, moves) {
  * nothing else.
  */
 export function judgeBack(slug, back) {
-  { const mixed = mixedNotification(back); if (mixed) return mixedVerdict(mixed); }
+  { const spoilt = spoiled(back); if (spoilt) return spoilt; }
   const heard = heardOf(back);
   if (heard.length === 0) return wrong('the move back from Copy said nothing');
   const c = contradiction(heard);
