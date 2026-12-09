@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
 import {
-  SCREEN, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, readsScreen, records, stateProblem,
+  PARTS, SCREEN, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, readsScreen, records, speech, stateProblem,
 } from './vo/c11_vo_walks.js';
 
 const { open, expectCount } = technique('C11', { countLabel: 'Closed' });
@@ -423,7 +423,9 @@ test.describe('the VoiceOver judges refuse a contradictory state said alone', ()
   });
 
   test('a hint is not a state', () => {
-    expect(stateProblem(['You are currently on a button. It is collapsed.'], 'expanded')).toBeNull();
+    expect(stateProblem(['You are currently on a button, inside of web content.'], 'expanded')).toBeNull();
+    // Speech after a hint is the page's, and is judged (Codex, round 4).
+    expect(stateProblem(['You are currently on a button. It is collapsed.'], 'expanded')).not.toBeNull();
     expect(stateProblem(['expanded'], 'collapsed')).not.toBeNull();
     expect(stateProblem(['fully expanded'], null)).not.toBeNull();
   });
@@ -506,4 +508,41 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
       'C11VO chromium good-material-escape | F / G [closed; Closed: 1; focus on open] (right: h)',
     ]);
   });
+});
+
+// A hint in the same phrase as the page's speech removes only the hint: the
+// speech before it is still judged (Codex, round 4). A macOS notification
+// read aloud is left out whole.
+test.describe('the VoiceOver judges take out only the hint sentences', () => {
+  const T = '300 m of climbing.';
+  const H = 'heading level 3 Moderate';
+  const CLICK = 'To click this button, press Control-Option-Space.';
+  const NOTE = "Claude, Project architecture and open issues, Should C09's web status be a limitation under FL-720? group To open the notifications menu, press Control-Option-N.";
+  test('speech keeps what is around a hint, and drops hints alone and notifications', () => {
+    expect(speech(`Difficulty expanded button. ${CLICK}`)).toBe('Difficulty expanded button.');
+    expect(speech(HINT)).toBe('');
+    expect(speech('You are currently in a group. To exit this group, press Control-Option-Shift-Up Arrow.')).toBe('');
+    expect(speech(NOTE)).toBe('');
+  });
+  test("a hint's button is not Close's role", () => {
+    expect(PARTS.close(`Close. ${CLICK}`)).toBe(false);
+    expect(PARTS.close(`Close button. ${CLICK}`)).toBe(true);
+  });
+  const cases = [
+    ['walk: Difficulty before a hint', () => judgeWalk('good-material', ['Close button'], [[T, `Difficulty expanded button. ${CLICK}`], [H]]), 'wrong'],
+    ['walk: a contradictory state before a hint', () => judgeWalk('good-material', ['Close button'], [[T], [H, `collapsed. ${CLICK}`]]), 'wrong'],
+    ['walk: the right speech with hints after it', () => judgeWalk('good-material', ['Close button'], [[`${T} ${CLICK}`], [H, HINT]]), 'right'],
+    ['opening: stale collapsed before a hint', () => judgeOpening('good-material', ['Close button', `Difficulty collapsed button. ${CLICK}`]), 'wrong'],
+    ['opening: Close with its hint in the same phrase', () => judgeOpening('good-material', [`Close button. ${CLICK}`]), 'right'],
+    ['opening: a hint\'s button is not Close\'s role', () => judgeOpening('good-material', [`Close. ${CLICK}`]), 'wrong'],
+    ['button: expanded before a hint', () => judgeButton('good-material', [`Difficulty expanded button. ${CLICK}`]), 'wrong'],
+    ['button: a notification is left out', () => judgeButton('bad-no-state', ['Difficulty button', NOTE]), 'right'],
+    ['return: the popover before a hint', () => judgeReturn('good-material', ['Difficulty collapsed button', `${T} ${CLICK}`]), 'wrong'],
+    ['return: expanded before a hint', () => judgeReturn('good-material', ['Difficulty collapsed button', `expanded. ${CLICK}`]), 'wrong'],
+  ];
+  for (const [name, judge, verdict] of cases) {
+    test(`${name}: ${verdict}`, () => {
+      expect(judge().verdict).toBe(verdict);
+    });
+  }
 });
