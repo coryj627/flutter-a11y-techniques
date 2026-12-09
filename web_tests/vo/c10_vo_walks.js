@@ -253,6 +253,11 @@ export function judgeOpening(slug, raw) {
     return { verdict: 'wrong', reason: `nothing said as it opened came from the sheet: ${opened.join(' / ')}` };
   }
   const naming = opened.filter(namesDialog);
+  // Every announcement of a dialog is checked, not only the named ones: an
+  // unnamed summary beside a named one is a name lost or late (Codex,
+  // review round 1 of C09).
+  const unnamed = opened.find((p) => announcesDialog(p) && !namesDialog(p));
+  if (unnamed) return { verdict: 'wrong', reason: `a phrase announced the dialog with no name: "${unnamed}"` };
   const other = naming.find((p) => !namesDialogByTitle(p));
   if (other) {
     return { verdict: 'wrong', reason: `the dialog was named "${dialogForm(other).name}", not "${TITLE}": "${other}"` };

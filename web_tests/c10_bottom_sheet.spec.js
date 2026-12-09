@@ -450,6 +450,13 @@ test.describe('the VoiceOver judge of what is said as the sheet opens', () => {
       expect(judgeOpening(slug, phrases).verdict).toBe(verdict);
     });
   }
+
+  test('an unnamed announcement beside a named one is wrong, in either order', () => {
+    expect(judgeOpening('good-material', [named, unnamed]).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [unnamed, named]).verdict).toBe('wrong');
+    expect(judgeOpening('good-cupertino', [named, 'web dialog']).verdict).toBe('wrong');
+    expect(judgeOpening('good-material', [named]).verdict).toBe('right');
+  });
 });
 
 // How the web VoiceOver spec judges the walk through the open sheet
