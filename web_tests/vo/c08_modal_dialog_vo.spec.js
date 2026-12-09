@@ -11,14 +11,12 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { judgeOpening } from './c08_vo_walks.js';
 
-const TITLE = 'Share Ridge loop';
 const ALL = ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay'];
 // The examples whose dialog Escape closes when it is pressed as soon as the
 // dialog is open (the tree spec, web_tests/c08_modal_dialog.spec.js).
 const ESCAPE_CLOSES = ['good-material', 'bad-unnamed'];
-// The examples whose dialog element is named by its title.
-const NAMED = ['good-material', 'bad-focus-left-behind'];
 
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c08-${slug}-${part}"]`);
 
@@ -101,9 +99,12 @@ for (const slug of ALL) {
     const heard = [...opened, ...moves].join(' / ');
     // The screen behind is not read while the dialog is open.
     expect(heard, `${slug}: VoiceOver read the screen behind the dialog`).not.toMatch(/Edit trip/);
-    if (NAMED.includes(slug)) {
-      expect(heard, `${slug}: the dialog's name`).toMatch(new RegExp(`${TITLE}.*dialog|dialog.*${TITLE}`, 'i'));
-    }
+    // The dialog's name, from what was said as it opened only, each phrase
+    // judged alone (c08_vo_walks.js): named in good-material and
+    // bad-focus-left-behind, and not named in bad-unnamed or bad-overlay.
+    const opening = judgeOpening(slug, opened);
+    console.log(`C08VO ${browserName} ${slug} | opening: ${opening.verdict}, ${opening.reason}`);
+    expect(opening.verdict, `${slug}: ${opening.reason}`).toBe('right');
     if (ESCAPE_CLOSES.includes(slug)) {
       expect(after.ok, `${slug}: Escape closed the dialog, count 1, focus on Share trip: ${JSON.stringify(after)}`).toBe(true);
     } else {
