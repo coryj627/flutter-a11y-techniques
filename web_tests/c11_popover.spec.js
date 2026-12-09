@@ -542,6 +542,11 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     ['button: Difficulty with a pop up button cursor hint', () => judgeButton('good-material', ['Difficulty collapsed. You are currently on a pop up button']), 'wrong'],
     ['return: Difficulty with a menu button cursor hint', () => judgeReturn('good-material', ['Difficulty collapsed. You are currently on a menu button, inside of web content']), 'wrong'],
     ['button: a state after a radio button cursor hint', () => judgeButton('good-material', ['Difficulty collapsed button', 'You are currently on a radio button expanded']), 'wrong'],
+    // A notification's own text lends no role: a capture that mixes one
+    // with page speech is refused (Codex, the C11 check).
+    ['opening: a role from a bundled notification', () => judgeOpening('good-material', ['Close. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['button: a role from a bundled notification', () => judgeButton('good-material', ['Difficulty collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['return: a role from a bundled notification', () => judgeReturn('good-material', ['Difficulty collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
     ['walk: the screen between two notifications', () => judgeWalk('good-material', ['Close button'], [[T], [H, `${NOTE} Directions button. ${NOTE}`]]), 'wrong'],
     ['button: a state between two notifications', () => judgeButton('good-material', ['Difficulty collapsed button', `${NOTE} expanded. ${NOTE}`]), 'wrong'],
     // An unterminated cursor hint lends no role (Codex, the C11 check).
