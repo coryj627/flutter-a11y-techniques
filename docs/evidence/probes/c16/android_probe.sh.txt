@@ -1,0 +1,9 @@
+set -e
+adb install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null
+for s in good-material good-widgets bad-unnamed bad-no-keyboard; do
+  adb shell am start -S -n dev.fluttera11y.flutter_a11y_techniques/.MainActivity --es route /t/C16/$s >/dev/null
+  sleep 6
+  echo "=== $s"
+  adb exec-out uiautomator dump /dev/tty
+  echo
+done

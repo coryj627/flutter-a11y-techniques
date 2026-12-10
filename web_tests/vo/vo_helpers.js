@@ -3,9 +3,9 @@
 // stops the spec loading before anything else runs.
 import './voiceover_run_guard.js';
 import { execFile } from 'node:child_process';
-import { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet } from './vo_logic.js';
+import { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet, withAttempt } from './vo_logic.js';
 
-export { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet };
+export { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet, withAttempt };
 
 const APP_IDS = { chromium: 'com.google.chrome.for.testing', webkit: 'org.webkit.Playwright' };
 
