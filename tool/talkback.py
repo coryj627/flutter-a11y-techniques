@@ -533,7 +533,7 @@ def walk_until_heard(walk_once=None):
 # Techniques whose TalkBack walk is judged whole (walk_strictly), not row by
 # row across walks (walk_until_heard). Every other technique keeps
 # walk_until_heard.
-STRICT = {"C05", "C06", "C08", "C09", "C11", "C13", "C14", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"}
+STRICT = {"C05", "C06", "C08", "C09", "C11", "C13", "C14", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"}
 
 # A row of a strict technique that must be silent declares it with this as
 # its only required phrase: (["(must be silent)"], []). judge_walk then

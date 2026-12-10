@@ -262,6 +262,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-782](#fl-782) | Home and End do nothing in `MenuAnchor`'s and `PopupMenuButton`'s menus | All | Confirmed |
 | [FL-783](#fl-783) | A screen reader does not follow keyboard focus into an anchor's menu: TalkBack with `CupertinoMenuAnchor`, VoiceOver on iOS with `MenuAnchor` and `CupertinoMenuAnchor` | Android, iOS | Confirmed |
 | [FL-784](#fl-784) | `CupertinoContextMenu` takes no keyboard focus on the web, and VoiceOver's double tap did not open it on the iOS simulator | Web, iOS | Observed |
+| [FL-790](#fl-790) | No toolbar role: `SemanticsRole` has no `toolbar`, the `AppBar` is no container on the web, and a named `Semantics` container is a group | All (measured on the web) | Confirmed |
+| [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
+| [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -1057,6 +1060,20 @@ yet), **Fixed in x.y** (verified on that version).
     so nothing was measured; a real device was not tried. V09's iOS status
     is a limitation for this: the iOS reference's DimFlashingLights
     technique has no Flutter counterpart.
+  - The large content viewer on a toolbar's buttons, read again for C16
+    (2026-12-09): the iOS reference's Toolbars technique asks that a
+    toolbar's image buttons show their label in the large content viewer
+    (`Label`, or `.accessibilityShowsLargeContentViewer` with
+    `.accessibilityLabel`), so that someone who uses a large text size can
+    read a button that does not grow. No Flutter widget or `Semantics`
+    parameter reaches `UILargeContentViewerInteraction` or
+    `showsLargeContentViewer` (SDK and the iOS engine source searched at the
+    pin: no match). The nearest is the `IconButton`'s own `Tooltip`, which
+    a long press shows by its documentation, in Flutter's text and not
+    iOS's viewer. C16's iOS
+    status is a limitation for this. Nothing was measured: the simulator's
+    large content viewer needs an accessibility text size and a long press
+    that XCUITest's tests here do not make.
 - Effect: the iOS techniques for these features cannot be reproduced in
   Flutter without writing platform code, which is outside this project's
   rule that good examples use SDK mechanisms.
@@ -9744,6 +9761,127 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: the probe's m07 (`docs/evidence/probes/c14/probe.dart.txt`).
 - Workaround: offer the same actions another way, such as a menu button.
   Not built as an example.
+- Upstream issue: not searched yet (D25).
+
+## FL-790
+
+**No toolbar role: `SemanticsRole` has no `toolbar`, the `AppBar` is no container on the web, and a named `Semantics` container is a group.**
+
+- Status: Confirmed, Flutter 3.47.5. SDK source read: the `SemanticsRole`
+  enum (`dart:ui`, `semantics.dart`) has no toolbar value, and no widget
+  of the framework sets a role for a toolbar: `AppBar` gives its bar
+  `Semantics(container: true)` and nothing more (`material/app_bar.dart`),
+  and `NavigationToolbar` sets no semantics. Reproduced by C16's web tests
+  (`web_tests/c16_toolbar.spec.js`, "no element has the toolbar role" for
+  each example, and "the toolbar's name"), in Chromium. Found in C16.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens:
+  - On the web, an `AppBar` whose `actions` are three `IconButton`s
+    (C16 `good-material`) is no element of its own: Chromium's tree has
+    its title as text and its buttons as buttons, with no container
+    between them and no name for the group.
+  - A `Semantics(container: true, explicitChildNodes: true, label:)` round
+    the buttons (C16 `good-widgets`) is `role="group"`, named by the
+    label, with the buttons in it. No parameter of `Semantics` makes it a
+    toolbar; `role:` takes only the values of `SemanticsRole`.
+  - No element of any C16 example has `role="toolbar"`, so a screen
+    reader on the web never says "toolbar", and its commands that list
+    or move between toolbars find none. VoiceOver on macOS in Chromium
+    said "Note actions group" for `good-widgets`' named group, and
+    nothing of a toolbar in any example
+    (`docs/evidence/C16/voiceover-web.md`).
+  - Android and iOS have no toolbar role for an app to set either (an
+    Android View's `Toolbar` is a class name TalkBack does not speak, and
+    iOS has no toolbar trait), and the C16 TalkBack and VoiceOver
+    transcripts say no role for the group. The gap is the web's.
+- Effect: a screen reader user on the web is not told that the controls
+  form a toolbar, nor how to move in it; with the group, they are told
+  only that the controls are a group, and its name.
+- Workaround: none within the SDK for the role. The closest is
+  `good-widgets`' named group. An `HtmlElementView` with a native toolbar
+  (D32) cannot hold Flutter's own buttons.
+- Flutter has not added a toolbar role yet.
+- Upstream issue: not searched yet (D25).
+
+## FL-791
+
+**A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them.**
+
+- Status: Confirmed, Flutter 3.47.5, by C16's web tests
+  (`web_tests/c16_toolbar.spec.js`: "Tab stops on Back, each button, then
+  Save" for `good-material`, `good-widgets` and `bad-unnamed`; "the arrow
+  keys do not move focus" for `good-material` and `bad-unnamed`; "the
+  arrow keys move between the buttons" for `good-widgets`), in Chromium.
+  SDK source read: `WidgetsApp`'s default shortcuts on the web map the
+  four arrow keys to `ScrollIntent` (`widgets/app.dart`,
+  `_defaultWebShortcuts`), and on Android and iOS to
+  `DirectionalFocusIntent`; `FocusTraversalGroup` orders the stops in a
+  group and does not merge them. Found in C16.
+- WCAG: 2.1.1 Keyboard (the toolbar is reachable; the single stop is APG's
+  and MDN's pattern, not a WCAG requirement).
+- What happens:
+  - Tab stops on every button of a toolbar, in an `AppBar`'s `actions`
+    and in a `FocusTraversalGroup` alike: Back, Copy, Share, Print, then
+    Save after the toolbar. APG's toolbar is one Tab stop, the arrow keys
+    moving among its controls; MDN's toolbar role page says the same.
+  - On the web the arrow keys do nothing to focus in an `AppBar`'s
+    actions: focus stayed on Share for Right and Left. With a
+    `Shortcuts` that maps Left and Right to `DirectionalFocusIntent`
+    round the group (`good-widgets`), they move between the buttons, as
+    they do by default on Android and iOS.
+- Effect: a keyboard user on the web has to Tab through every control of
+  a toolbar to get past it, and arrow keys, which the toolbar pattern
+  tells them to use, do nothing unless the app maps them.
+- Workaround: for the arrow keys, the documented `Shortcuts` to
+  `DirectionalFocusIntent` (C16 `good-widgets`, a custom solution). For
+  the single stop, none within the SDK: it would take a hand-built roving
+  focus, switching `canRequestFocus` or `skipTraversal` on each button,
+  which this project does not build (framework widget first).
+- Flutter has not added a roving focus for a group of controls yet.
+- Upstream issue: not searched yet (D25).
+
+## FL-792
+
+**An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group.**
+
+- Status: Confirmed, Flutter 3.47.5, by C16's widget test "good-material:
+  Left from the first button goes out of the toolbar" (as Android and as
+  iOS) and its Android test `leftFromTheFirstButtonLeavesTheAppBarsToolbar`.
+  The workaround is confirmed by C16's widget test "good-widgets: the arrow
+  keys stop at both ends, and Tab and Shift+Tab leave the toolbar" (as
+  Android and as iOS), its web test "good-widgets: the arrow keys move
+  between the buttons and stop at both ends, and Tab and Shift+Tab leave",
+  its Android test `theArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt`, and
+  its iOS test of the same name. SDK source read: `DirectionalFocusAction`
+  asks the traversal policy for the nearest focusable node in the
+  direction within the nearest focus scope, and at the scope's edge
+  follows the scope node's `directionalTraversalEdgeBehavior`
+  (`focus_traversal.dart`, `_onEdgeForDirection`); a `FocusTraversalGroup`
+  is not a scope, and `AppBar` puts none round its actions. Found in C16,
+  narrowed after Codex's round 1 review, which pointed to
+  `directionalTraversalEdgeBehavior`.
+- WCAG: 2.1.1 Keyboard; APG's toolbar keeps the arrow keys in the toolbar
+  (wrapping at the ends is optional).
+- What happens: Left on Copy, the first of an `AppBar`'s actions
+  (`good-material`), went out of the toolbar: to Save, below it, in the
+  widget test and on the Android emulator (Pixel 10a, Android 17), at its
+  own size and at CI's 320 by 640, density 160. Before the scope was added,
+  `good-widgets`, a `FocusTraversalGroup` alone, did the same in the
+  widget test and on the web, to the screen's Back; on the emulator it
+  stayed on Copy, as nothing there was wholly to its left. Where the keys
+  land depends on what else is on the screen and where.
+- Effect: a keyboard user who presses an arrow key once too often leaves
+  the toolbar for a control elsewhere on the screen.
+- Workaround, in the SDK: a `FocusScope` round the group, with a node
+  made with `FocusScopeNode(traversalEdgeBehavior:
+  TraversalEdgeBehavior.parentScope, directionalTraversalEdgeBehavior:
+  TraversalEdgeBehavior.stop)`. In C16 `good-widgets` the arrow keys then
+  stop on Copy and on Print, and Tab and Shift+Tab still leave the group,
+  to Save and to Back, on Android, iOS and the web. `stop` is the node's
+  default for the arrow keys; `parentScope` is not the default for Tab,
+  which is `closedLoop` and would trap Tab in the group. `AppBar` has no
+  parameter for this: its actions would need the same scope put round
+  them by the app.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->

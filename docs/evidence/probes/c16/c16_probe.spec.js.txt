@@ -1,0 +1,38 @@
+// Throwaway C16 web probe; not committed.
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('C16WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    return `${e.tagName.toLowerCase()} id=${e.getAttribute('flt-semantics-identifier')} role=${e.getAttribute('role')} label=${e.getAttribute('aria-label')} text=${(e.textContent??'').trim()}`;
+  });
+
+for (const p of ['p01', 'p02', 'p03']) {
+  test(p, async ({ page }) => {
+    await page.goto(`/#/${p}`);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+    await page.waitForTimeout(800);
+    const els = await page.evaluate(() =>
+      [...document.querySelectorAll('flt-semantics')].map(
+        (e) =>
+          `${e.getAttribute('flt-semantics-identifier') ?? '-'} role=${e.getAttribute('role')} label=${e.getAttribute('aria-label')} tabindex=${e.getAttribute('tabindex')} text=${[...e.childNodes]
+            .filter((n) => n.nodeType === 3)
+            .map((n) => n.textContent)
+            .join('')}`,
+      ),
+    );
+    for (const e of els) log(p, 'EL', e);
+    log(p, 'ARIA\n' + (await page.locator('body').ariaSnapshot()));
+    await page.getByRole('button', { name: 'Bold' }).focus();
+    await page.waitForTimeout(250);
+    log(p, 'start', await active(page));
+    for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'Tab', 'Tab', 'Tab', 'Shift+Tab']) {
+      await page.keyboard.press(k);
+      await page.waitForTimeout(300);
+      log(p, k, await active(page));
+    }
+  });
+}
