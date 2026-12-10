@@ -9494,9 +9494,11 @@ yet), **Fixed in x.y** (verified on that version).
   appeared in the menu's first frame, with its one write.
   Confirmed by C14's web spec for both examples, which reads `aria-owns`
   twice, a second apart, requires the first items in order and
-  unchanged, requires Chromium's tree to match it, and requires
-  `aria-owns` to grow only in a frame in which the menu's own element
-  changed; and by the web VoiceOver judge, which accepts only the places
+  unchanged, requires Chromium's tree to match it, requires `aria-owns`
+  to be written, naming the items there by then, in every frame in which
+  the menu's own element was created or its style written (so a menu
+  that never set it would fail), and requires it to grow in no other
+  frame; and by the web VoiceOver judge, which accepts only the places
   for Name owned, as recorded. That last check detects a fix only when
   the fix makes `aria-owns` grow in a frame with no menu element created
   and no style written to it, as a refresh made apart from the menu's
@@ -9551,8 +9553,16 @@ yet), **Fixed in x.y** (verified on that version).
   varied: in `good-popup` it went to the app bar's Back ("Back /
   Button", after a stray "Name") in one walk and back to Sort
   ("collapsed. Sort. Button") in another; in `bad-popup-child` it went
-  back to Sort in both. Observed; the cause was not looked for, and the
-  walk's row for Back holds only "collapsed" and the title.
+  back to Sort in both. Observed; the cause was not looked for. The
+  walk's row for Back is judged whole (`STRICT`): in `good-popup` it
+  accepts exactly those two measured readings ("Name / collapsed /
+  PopupMenuButton with an icon / Back / Button", or "collapsed /
+  PopupMenuButton with an icon / collapsed. Sort. Button / collapsed.
+  Sort. Button"), as alternatives of the row (`||` in
+  `tool/talkback.py`), and in `bad-popup-child` the one; and the
+  Android test checks separately where TalkBack's focus settled (on
+  Sort or Back in `good-popup`, on Sort in `bad-popup-child`) and that
+  it was on no item.
 - Effect: small, as the menu itself has `SemanticsRole.menu` (Android
   `Spinner` that can open a popup, TalkBack "Popup menu"; web
   `role=menu`) and its items `SemanticsRole.menuItem`; but the state the

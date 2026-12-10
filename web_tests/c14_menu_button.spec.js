@@ -126,10 +126,13 @@ const menuRecords = (page) => page.evaluate(() => window.__c14Menu);
 
 /**
  * What is wrong with a menu's records (recordMenu) for the engine as it is
- * (FL-776): aria-owns is set only when the menu's own node is updated, so
- * it may grow, to name an item, only in a frame batch in which the menu
- * element appeared or its style was rewritten. Growing in any other batch
- * is a refresh apart from the menu's own update, as a fix might do. It
+ * (FL-776): aria-owns is set when the menu's own node is updated, and only
+ * then. So in every frame batch in which the menu element appeared or its
+ * style was rewritten, aria-owns is written, naming exactly the items that
+ * have appeared by then (every recorded run, 1x to 40x, did so; a menu
+ * that never sets it fails here); and it may grow, to name an item, only
+ * in such a batch. Growing in any other batch is a refresh apart from the
+ * menu's own update, as a fix might do. It
  * cannot tell a fix in two cases: with every item in the menu's first
  * batch (recorded at the CPU throttled 20 and 40 times), where the
  * engine's records and a fix's are the same; and with a fix that updates
@@ -143,6 +146,18 @@ function ownershipProblems(records) {
   if (!records.some((r) => r.kind === 'item')) problems.push('no menu item was recorded');
   const updated = new Set(records.filter((r) => r.kind === 'menu' || r.kind === 'menustyle').map((r) => r.batch));
   const split = (v) => v.split(' ').filter(Boolean);
+  for (const batch of [...updated].sort((a, b) => a - b)) {
+    const present = records.filter((r) => r.kind === 'item' && r.batch <= batch).map((r) => r.id).sort();
+    const writes = records.filter((r) => r.kind === 'owns' && r.batch === batch);
+    if (!writes.length) {
+      problems.push(`the menu was updated in batch ${batch} and aria-owns was not written there`);
+      continue;
+    }
+    const last = split(writes[writes.length - 1].value).sort();
+    if (last.join(' ') !== present.join(' ')) {
+      problems.push(`aria-owns written in batch ${batch} names "${last.join(' ')}", not the items there by then, "${present.join(' ')}"`);
+    }
+  }
   let owned = split(menu.value);
   for (const r of records.filter((x) => x.kind === 'owns')) {
     const now = split(r.value);
@@ -216,9 +231,11 @@ test.describe('what each example exposes (4.1.2)', () => {
   // owned item out of the items' group to after it, so the menu's
   // children are the group and the owned items, and the group's the
   // rest: with Name alone the places VoiceOver says (POPUP_PLACES in
-  // vo/c14_vo_walks.js). And aria-owns grows only in a frame in which the
-  // menu's own element was created or its style written
-  // (ownershipProblems). That detects a fix only when the fix makes
+  // vo/c14_vo_walks.js). And in every frame in which the menu's own
+  // element was created or its style written, aria-owns is written, naming
+  // the items there by then, and it grows in no other frame
+  // (ownershipProblems): a menu that never sets aria-owns fails. The growth
+  // check detects a fix only when the fix makes
   // aria-owns grow in a frame with neither, with the items over several
   // frames (as recorded at 1x, 4x and 10x). Two blind spots, where a fix
   // passes: every item in the menu's first frame (as recorded at 20x and
@@ -309,6 +326,21 @@ test.describe("the check that a PopupMenuButton's aria-owns is not refreshed aft
   test('records with no menu, or no item, fail', () => {
     expect(ownershipProblems([item(3, N)])).toEqual(['the menu element was not recorded']);
     expect(ownershipProblems([menu(2), style(2), owns(2)])).toEqual(['no menu item was recorded']);
+  });
+
+  test('a menu that never sets aria-owns fails', () => {
+    const none = [menu(2), style(2), item(3, N), style(3), item(4, D), item(5, S)];
+    expect(ownershipProblems(none)).toEqual([
+      'the menu was updated in batch 2 and aria-owns was not written there',
+      'the menu was updated in batch 3 and aria-owns was not written there',
+    ]);
+  });
+
+  test('a write in an update that leaves out an item there by then fails', () => {
+    const short = [menu(2), style(2), owns(2), item(3, N), item(3, D), style(3), owns(3, N), item(4, S)];
+    expect(ownershipProblems(short)).toEqual([
+      `aria-owns written in batch 3 names "${N}", not the items there by then, "${[N, D].sort().join(' ')}"`,
+    ]);
   });
 });
 

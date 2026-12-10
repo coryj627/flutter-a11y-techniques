@@ -35,7 +35,9 @@ sealed class AppRoute {
       ['t', final id, final slug] => ExampleRoute(
         id,
         slug,
-        keyLog: uri.queryParameters['keylog'] == '1',
+        // Read without decoding the query, so a malformed one elsewhere in
+        // it (`?x=%FF`) is ignored, as every query was before the flag.
+        keyLog: uri.query.split('&').contains('keylog=1'),
       ),
       _ => const NotFoundRoute(),
     };
