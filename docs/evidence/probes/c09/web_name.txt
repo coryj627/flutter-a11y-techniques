@@ -1,0 +1,32 @@
+# Chromium's computed name for the C09 alert element, 2026-12-09, Flutter 3.47.5, d99788d,
+# navigator.platform MacIntel. From probe_web_name.spec.js.txt. "sources" are the name
+# sources Chromium's accessibility tree reports through CDP (Accessibility.getFullAXTree).
+# The child lines are the unignored children of the alert element, two levels deep.
+
+P09NAME good-material
+alertdialog name="" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, attribute:title=null
+  child generic name="Delete 3 photos?" sources: relatedElement:aria-labelledby=null, attribute:aria-label="Delete 3 photos?", attribute:title=null (superseded)
+    child generic name=""
+    child generic name=""
+    child button name="Cancel"
+    child button name="Delete"
+alert's unignored children: 1
+P09NAME bad-focus-on-delete
+alertdialog name="" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, attribute:title=null
+  child generic name="Delete 3 photos?" sources: relatedElement:aria-labelledby=null, attribute:aria-label="Delete 3 photos?", attribute:title=null (superseded)
+    child generic name=""
+    child generic name=""
+    child button name="Cancel"
+    child button name="Delete"
+alert's unignored children: 1
+P09NAME bad-unnamed
+alertdialog name="" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, attribute:title=null
+  child generic name="" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, attribute:title=null
+    child heading name="Delete 3 photos?"
+  child generic name="" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, attribute:title=null
+    child generic name=""
+  child button name="Cancel" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, contents="Cancel", attribute:title=null (superseded)
+    child StaticText name="Cancel"
+  child button name="Delete" sources: relatedElement:aria-labelledby=null, attribute:aria-label=null, contents="Delete", attribute:title=null (superseded)
+    child StaticText name="Delete"
+alert's unignored children: 4
