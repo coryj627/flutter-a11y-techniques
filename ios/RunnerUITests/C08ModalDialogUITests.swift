@@ -90,6 +90,31 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
     expectShown(slug, true, "\(slug): Enter on Share trip", file: file, line: line)
   }
 
+  /// Opens `slug` and its dialog by a Shift+Tab seen to arrive with its
+  /// Shift: three Tabs to Edit trip, Shift+Tab back to Share trip, and
+  /// Enter, which opens the dialog only if the Shift arrived. On CI's
+  /// iOS 26.5 a key with a modifier sent by XCUITest did not always arrive
+  /// with it (I02, I04, I08; C06's first run): in #244's first run and in
+  /// CI run 48483777352 the first Shift+Tab into bad-unnamed's dialog
+  /// reached Cancel, where one Tab goes, and the next two Shift+Tabs went
+  /// where they should (C10's test met the same, run 48430524131). A launch
+  /// whose Shift is lost, where Enter then does not open the dialog, is set
+  /// aside and the example opened again, up to three times, so the
+  /// Shift+Tabs a test counts come after one that arrived.
+  private func showByShiftTab(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
+    for attempt in 1...3 {
+      open(slug, file: file, line: line)
+      press(Self.tab, times: 3)
+      press(Self.tab, .shift)
+      press(Self.enter)
+      let deadline = Date().addingTimeInterval(3)
+      while !shown(slug) && Date() < deadline { usleep(200_000) }
+      if shown(slug) { return }
+      print("C08KEYS \(slug) | Shift+Tab from Edit trip, launch \(attempt): Enter did not open the dialog")
+    }
+    XCTFail("\(slug): three Tabs, Shift+Tab and Enter did not open the dialog in three launches", file: file, line: line)
+  }
+
   /// Expects the dialog closed on `slug`'s screen: its buttons gone, the
   /// count at `closed`, the line of buttons pressed at `pressed`, and
   /// keyboard focus back on Share trip, from which Space opens the dialog
@@ -164,9 +189,10 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   /// Names the stop that `tabs` Tabs reach after the dialog is opened from
-  /// the keyboard, by what Space does there; closes the dialog after.
+  /// the keyboard, by what Space does there; closes the dialog after. For
+  /// Shift+Tabs the dialog is opened by a Shift+Tab seen to arrive first.
   private func stopAfter(_ slug: String, tabs: Int, shift: Bool = false) -> String {
-    showByKeyboard(slug)
+    if shift { showByShiftTab(slug) } else { showByKeyboard(slug) }
     if tabs > 0 { press(Self.tab, shift ? .shift : [], times: tabs) }
     press(Self.space)
     sleep(1)
