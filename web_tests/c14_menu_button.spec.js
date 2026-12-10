@@ -129,10 +129,12 @@ const menuRecords = (page) => page.evaluate(() => window.__c14Menu);
  * (FL-776): aria-owns is set only when the menu's own node is updated, so
  * it may grow, to name an item, only in a frame batch in which the menu
  * element appeared or its style was rewritten. Growing in any other batch
- * is a refresh after the item appeared, as a fix would do. With the items
- * appearing in the menu's first batch, as with the CPU throttled 20 and 40
- * times, the engine's records and a fix's are the same, and this cannot
- * tell them apart. Returns the problems; none is right.
+ * is a refresh apart from the menu's own update, as a fix might do. It
+ * cannot tell a fix in two cases: with every item in the menu's first
+ * batch (recorded at the CPU throttled 20 and 40 times), where the
+ * engine's records and a fix's are the same; and with a fix that updates
+ * the menu's own node as each item appears, whose growth comes with a
+ * style write, as the engine's does. Returns the problems; none is right.
  */
 function ownershipProblems(records) {
   const problems = [];
@@ -215,12 +217,13 @@ test.describe('what each example exposes (4.1.2)', () => {
   // children are the group and the owned items, and the group's the
   // rest: with Name alone the places VoiceOver says (POPUP_PLACES in
   // vo/c14_vo_walks.js). And aria-owns grows only in a frame in which the
-  // menu's own element changed (ownershipProblems): a refresh after an
-  // item appeared, as a fix would make, fails here when the items appear
-  // over more than one frame, as at 1x here and on CI. When they all
-  // appear in the menu's first frame (the CPU throttled 20 and 40 times)
-  // the engine's records and a fix's are the same: nothing here tells them
-  // apart then.
+  // menu's own element was created or its style written
+  // (ownershipProblems). That detects a fix only when the fix makes
+  // aria-owns grow in a frame with neither, with the items over several
+  // frames (as recorded at 1x, 4x and 10x). Two blind spots, where a fix
+  // passes: every item in the menu's first frame (as recorded at 20x and
+  // 40x), and a fix that refreshes by updating the menu's own node as
+  // each item appears, so with a style write each time.
   for (const slug of popups) {
     test(`${slug}: the menu owns the first items its last update found, which Chromium moves out of the items' group (FL-776)`, async ({ page, browserName }) => {
       test.skip(browserName !== 'chromium', "Chromium's accessibility tree");
@@ -292,9 +295,14 @@ test.describe("the check that a PopupMenuButton's aria-owns is not refreshed aft
     expect(ownershipProblems([...onCi, owns(5, N, D, S)])).toHaveLength(1);
   });
 
-  test('with every item in the menu\'s first batch, a fix makes the same records, and passes: the blind spot', () => {
+  test('with every item in the menu\'s first batch, a fix makes the same records, and passes: the first blind spot', () => {
     const fixed = [menu(2, `${N} ${D} ${S}`), item(2, N), item(2, D), item(2, S), style(2), owns(2, N, D, S)];
     expect(fixed).toEqual(at20x);
+    expect(ownershipProblems(fixed)).toEqual([]);
+  });
+
+  test('a fix that updates the menu\'s own node as each item appears grows aria-owns with a style write, and passes: the second blind spot', () => {
+    const fixed = [...at1x.slice(0, 6), item(4, D), style(4), owns(4, N, D), item(5, S), style(5), owns(5, N, D, S)];
     expect(ownershipProblems(fixed)).toEqual([]);
   });
 
