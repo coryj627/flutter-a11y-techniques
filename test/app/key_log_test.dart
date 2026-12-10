@@ -42,6 +42,16 @@ void main() {
       isFalse,
     );
     expect(AppRoute.parse('/t/C01?keylog=1'), isA<TechniqueRoute>());
+    // A malformed query is ignored, as before the flag; the flag still read.
+    final malformed = AppRoute.parse('/t/C01/good-text?x=%FF');
+    expect(malformed, isA<ExampleRoute>());
+    expect((malformed as ExampleRoute).keyLog, isFalse);
+    expect(
+      (AppRoute.parse(
+        '/t/C01/good-text?x=%FF&keylog=1',
+      ) as ExampleRoute).keyLog,
+      isTrue,
+    );
   });
 
   testWidgets('no key log without the flag', (tester) async {

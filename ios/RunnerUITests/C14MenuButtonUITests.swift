@@ -75,17 +75,28 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
   }
 
   /// Sends Escape and waits up to three seconds for the key log to count
-  /// it. True when it arrived; when it did not, prints a C14KEYS line and
-  /// returns false, and nothing in that launch is judged after it.
+  /// it. True when it arrived. False, after a C14KEYS line, only when the
+  /// log was read before and at the deadline and its count had not moved:
+  /// the Escape did not arrive, and nothing in that launch is judged after
+  /// it. A log that cannot be read, before or at the deadline, fails the
+  /// test: that is the log failing, not the key.
   private func escapeArrived(_ context: String, file: StaticString = #filePath, line: UInt = #line) -> Bool {
     guard let before = escapesLogged else {
-      XCTFail("\(context): the key log is not on the screen (\"\(keyLog)\")", file: file, line: line)
+      XCTFail("\(context): the key log cannot be read before Escape (\"\(keyLog)\")", file: file, line: line)
       return false
     }
     escape()
     let deadline = Date().addingTimeInterval(3)
-    while (escapesLogged ?? before) <= before && Date() < deadline { usleep(200_000) }
-    if (escapesLogged ?? before) > before { return true }
+    var now = escapesLogged
+    while (now ?? before) <= before && Date() < deadline {
+      usleep(200_000)
+      now = escapesLogged
+    }
+    guard let after = now else {
+      XCTFail("\(context): the key log cannot be read after Escape (\"\(keyLog)\")", file: file, line: line)
+      return false
+    }
+    if after > before { return true }
     print("C14KEYS \(context): Command+period did not arrive as Escape (key log: \"\(keyLog)\")")
     return false
   }
