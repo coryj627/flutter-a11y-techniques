@@ -4,7 +4,13 @@
 // The keyboard is driven as in I08 and C11: Tab, Space and the arrow keys
 // reach Flutter, Enter is typed as "\n", and Escape is sent as
 // Command+period, which arrives in Flutter as Escape (measured again in the
-// C14 probe, docs/evidence/probes/c14/ios.txt). XCUITest does not see where
+// C14 probe, docs/evidence/probes/c14/ios.txt), but before iOS 27 not every
+// time (I08). So every test that sends Escape opens the example with the
+// app's test-only key log (`?keylog=1`, KeyLog in lib/app/widgets.dart),
+// reads it after each Escape, and judges what the example did only once
+// the Escape is seen to have arrived; a launch where it did not is set
+// aside (a C14KEYS line) and the example opened again, up to three
+// launches (inLaunchWhereEscapeArrives). XCUITest does not see where
 // Flutter's keyboard focus is, so a stop is named by what a key does there:
 // Space on an item chooses it, and the status line says which; Space on
 // Sort opens or closes the menu.
@@ -39,19 +45,12 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     usleep(700_000)
   }
 
-  /// As in I08: Command+period arrives as Escape every time on iOS 27 and
-  /// later only.
-  private func requireEscapeKey() throws {
-    if !escapeKeyIsReliable {
-      throw XCTSkip("Command+period does not arrive as Escape every time before iOS 27")
-    }
-  }
-
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c14-\(slug)-\(part)") }
   private func status(_ slug: String) -> XCUIElement { control(slug, "status") }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: status(slug), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: status(slug), file: file, line: line)
   }
 
   private func press(_ key: String, times: Int = 1) {
@@ -59,6 +58,55 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
       app.typeKey(key, modifierFlags: [])
       usleep(700_000)
     }
+  }
+
+  /// The key log's line, "Last key: Escape, Escapes: 1", or "" when it is
+  /// not on the screen. It is above every route, so a PopupMenuButton's
+  /// menu, which takes the page out of the tree, leaves it in.
+  private var keyLog: String {
+    let log = element("key-log")
+    return log.exists ? log.label : ""
+  }
+
+  /// How many Escapes the key log has seen, or nil when it cannot be read.
+  private var escapesLogged: Int? {
+    guard let range = keyLog.range(of: #"Escapes: (\d+)$"#, options: .regularExpression) else { return nil }
+    return Int(keyLog[range].dropFirst("Escapes: ".count))
+  }
+
+  /// Sends Escape and waits up to three seconds for the key log to count
+  /// it. True when it arrived; when it did not, prints a C14KEYS line and
+  /// returns false, and nothing in that launch is judged after it.
+  private func escapeArrived(_ context: String, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+    guard let before = escapesLogged else {
+      XCTFail("\(context): the key log is not on the screen (\"\(keyLog)\")", file: file, line: line)
+      return false
+    }
+    escape()
+    let deadline = Date().addingTimeInterval(3)
+    while (escapesLogged ?? before) <= before && Date() < deadline { usleep(200_000) }
+    if (escapesLogged ?? before) > before { return true }
+    print("C14KEYS \(context): Command+period did not arrive as Escape (key log: \"\(keyLog)\")")
+    return false
+  }
+
+  /// Runs `steps`, which open an example with the key log and send Escape
+  /// through escapeArrived, returning false as soon as one did not arrive.
+  /// Such a launch is set aside and `steps` run again in a new one, up to
+  /// three launches; then the test fails. Only the delivery is retried: a
+  /// launch in which every Escape arrived is judged, and a check that
+  /// fails there fails the test.
+  private func inLaunchWhereEscapeArrives(
+    _ context: String, file: StaticString = #filePath, line: UInt = #line, _ steps: () -> Bool
+  ) {
+    for attempt in 1...3 {
+      if steps() {
+        if attempt > 1 { print("C14KEYS \(context), launch \(attempt): every Escape arrived") }
+        return
+      }
+      print("C14KEYS \(context), launch \(attempt): set aside, an Escape did not arrive")
+    }
+    XCTFail("\(context): Command+period did not arrive as Escape in three launches", file: file, line: line)
   }
 
   /// The menu is on the screen: its three items are.
@@ -82,22 +130,10 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     XCTAssertTrue(shown(slug), "\(context): the menu closed", file: file, line: line)
   }
 
-  /// Whether Command+period arrives as Escape every time (see
-  /// requireEscapeKey).
-  private var escapeKeyIsReliable: Bool {
-    ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
-  }
-
   /// Expects the menu closed on `slug`'s own screen, the list sorted by
-  /// `sortedBy`; with `focusBack`, Space then opens the menu again, so
-  /// keyboard focus is back on Sort. Escape closes it again on iOS 27 and
-  /// later; before, where Command+period does not arrive every time (CI's
-  /// iOS 26 simulator kept the menu open in run 48424084391), a tap on
-  /// `sortedBy`, the item already chosen, closes it, and the list stays
-  /// sorted by it.
+  /// `sortedBy`.
   private func expectClosed(
-    _ slug: String, _ sortedBy: String, _ context: String, focusBack: Bool = true,
-    file: StaticString = #filePath, line: UInt = #line
+    _ slug: String, _ sortedBy: String, _ context: String, file: StaticString = #filePath, line: UInt = #line
   ) {
     let expected = "Sorted by: \(sortedBy)"
     let deadline = Date().addingTimeInterval(10)
@@ -107,23 +143,27 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     XCTAssertFalse(shown(slug), "\(context): the menu is still shown", file: file, line: line)
     XCTAssertTrue(status(slug).exists, "\(context): \(slug)'s status line is not on the screen", file: file, line: line)
     XCTAssertEqual(status(slug).label, expected, context, file: file, line: line)
-    if focusBack {
-      press(Self.space)
-      expectShown(slug, true, "\(context): Space after it, on Sort", file: file, line: line)
-      if escapeKeyIsReliable {
-        escape()
-        expectShown(slug, false, "\(context): Escape after that", file: file, line: line)
-      } else {
-        control(slug, sortedBy.lowercased()).tap()
-        expectShown(slug, false, "\(context): a tap on \(sortedBy) after that", file: file, line: line)
-      }
-      XCTAssertEqual(status(slug).label, expected, "\(context): closed again", file: file, line: line)
-    }
   }
 
-  /// Opens `slug`, tabs to Sort (Back and Share first), and presses Enter.
-  private func showByKeyboard(_ slug: String) {
-    open(slug)
+  /// After the menu closed with the list sorted by `sortedBy`: Space opens
+  /// it again, so keyboard focus is back on Sort, and Escape closes it, the
+  /// list still sorted by `sortedBy`. False, with nothing judged after it,
+  /// when the Escape did not arrive.
+  private func focusBackThenEscape(
+    _ slug: String, _ sortedBy: String, _ context: String, file: StaticString = #filePath, line: UInt = #line
+  ) -> Bool {
+    press(Self.space)
+    expectShown(slug, true, "\(context): Space after it, on Sort", file: file, line: line)
+    guard escapeArrived("\(context): Escape after that", file: file, line: line) else { return false }
+    expectShown(slug, false, "\(context): Escape after that", file: file, line: line)
+    XCTAssertEqual(status(slug).label, "Sorted by: \(sortedBy)", "\(context): Escape after that", file: file, line: line)
+    return true
+  }
+
+  /// Opens `slug` (with the key log, for a test that sends Escape), tabs to
+  /// Sort (Back and Share first), and presses Enter.
+  private func showByKeyboard(_ slug: String, keyLog: Bool = false) {
+    open(slug, keyLog: keyLog)
     press(Self.tab, times: 3)
     press(Self.enter)
     expectShown(slug, true, "\(slug): Enter on Sort")
@@ -152,19 +192,23 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
       XCTAssertEqual(status(slug).exists, !popup, "\(slug): the page under the menu")
       XCTAssertEqual(sort.exists, !popup, "\(slug): Sort under the menu")
       control(slug, "date").tap()
-      expectClosed(slug, "Date", "\(slug): a tap on Date", focusBack: false)
+      expectClosed(slug, "Date", "\(slug): a tap on Date")
     }
   }
 
   // Enter on Sort, then Down to Date (once from Name, twice from a
   // PopupMenuButton's scope, FL-780), and Enter chooses it; focus goes
-  // back to Sort.
+  // back to Sort, and Escape closes the menu opened from there.
   func testEnterAndTheArrowKeysChooseAnItem() {
     for slug in Self.autofocus + Self.popups {
-      showByKeyboard(slug)
-      press(Self.down, times: Self.popups.contains(slug) ? 2 : 1)
-      press(Self.enter)
-      expectClosed(slug, "Date", "\(slug): Enter on Date")
+      let context = "\(slug): Enter on Date"
+      inLaunchWhereEscapeArrives(context) {
+        showByKeyboard(slug, keyLog: true)
+        press(Self.down, times: Self.popups.contains(slug) ? 2 : 1)
+        press(Self.enter)
+        expectClosed(slug, "Date", context)
+        return focusBackThenEscape(slug, "Date", context)
+      }
     }
   }
 
@@ -172,20 +216,28 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
   // from Name, and Space chooses Size (FL-781).
   func testTabStaysInTheOpenMenu() {
     for slug in Self.autofocus + Self.popups {
-      showByKeyboard(slug)
-      if Self.popups.contains(slug) { press(Self.down) }
-      press(Self.tab, times: 2)
-      press(Self.space)
-      expectClosed(slug, "Size", "\(slug): Space after two Tabs")
+      let context = "\(slug): Space after two Tabs"
+      inLaunchWhereEscapeArrives(context) {
+        showByKeyboard(slug, keyLog: true)
+        if Self.popups.contains(slug) { press(Self.down) }
+        press(Self.tab, times: 2)
+        press(Self.space)
+        expectClosed(slug, "Size", context)
+        return focusBackThenEscape(slug, "Size", context)
+      }
     }
   }
 
-  func testEscapeClosesTheMenu() throws {
-    try requireEscapeKey()
+  // Escape closes the menu, nothing chosen, and focus goes back to Sort.
+  func testEscapeClosesTheMenu() {
     for slug in Self.autofocus + Self.popups + ["bad-no-autofocus"] {
-      showByKeyboard(slug)
-      escape()
-      expectClosed(slug, "Name", "\(slug): Escape")
+      let context = "\(slug): Escape"
+      inLaunchWhereEscapeArrives(context) {
+        showByKeyboard(slug, keyLog: true)
+        guard escapeArrived(context) else { return false }
+        expectClosed(slug, "Name", context)
+        return focusBackThenEscape(slug, "Name", context)
+      }
     }
   }
 
