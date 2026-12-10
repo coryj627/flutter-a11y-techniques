@@ -1,0 +1,150 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+C10PROBE s1 elements: type=48 label="Log: s1 opened" id=log frame=103x20 | type=48 label="Scrim" id= frame=402x674 | type=48 label="s1 Title" id= frame=63x28 | type=9 label="s1 Cancel" id= frame=89x48 | type=9 label="s1 OK" id= frame=64x48 | type=48 label="s1 body" id= frame=52x20
+C10PROBE s1 Behind there: false
+C10PROBE s2 elements: type=48 label="Log: s2 opened" id=log frame=105x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s2 Title" id= frame=66x28 | type=9 label="s2 Cancel" id= frame=91x48 | type=9 label="s2 OK" id= frame=64x48 | type=48 label="s2 body" id= frame=54x20
+C10PROBE s2 Behind there: false
+C10PROBE s3 elements: type=48 label="Log: s3 opened" id=log frame=105x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s3 Title" id= frame=402x152 | type=1 label="s3 Title" id= frame=66x28 | type=9 label="s3 Cancel" id= frame=91x48 | type=9 label="s3 OK" id= frame=65x48 | type=48 label="s3 body" id= frame=54x20
+C10PROBE s3 Behind there: false
+C10PROBE s4 elements: type=48 label="Log: s4 opened" id=log frame=105x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s4 Title" id= frame=402x152 | type=1 label="s4 Title" id= frame=67x28 | type=9 label="s4 Cancel" id= frame=91x48 | type=9 label="s4 OK" id= frame=65x48 | type=48 label="s4 body" id= frame=55x20
+C10PROBE s4 Behind there: false
+C10PROBE s5 elements: type=48 label="Log: s5 opened" id=log frame=105x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s5 Title" id= frame=402x152 | type=1 label="s5 Title" id= frame=66x28 | type=9 label="s5 Cancel" id= frame=91x48 | type=9 label="s5 OK" id= frame=65x48 | type=48 label="s5 body" id= frame=54x20
+C10PROBE s5 Behind there: false
+C10PROBE s6 elements: type=48 label="Log: s6 opened" id=log frame=105x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s6 Title" id= frame=402x152 | type=1 label="s6 Title" id= frame=67x28 | type=9 label="s6 Cancel" id= frame=91x48 | type=9 label="s6 OK" id= frame=65x48 | type=48 label="s6 body" id= frame=55x20
+C10PROBE s6 Behind there: false
+C10PROBE s7 elements: type=48 label="Log: s7 opened" id=log frame=104x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s7 Title" id= frame=402x152 | type=1 label="s7 Title" id= frame=65x28 | type=9 label="s7 Cancel" id= frame=90x48 | type=9 label="s7 OK" id= frame=64x48 | type=48 label="s7 body" id= frame=53x20
+C10PROBE s7 Behind there: false
+C10PROBE s8 elements: type=48 label="Log: s8 opened" id=log frame=105x20 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s8 Title" id= frame=67x28 | type=9 label="s8 Cancel" id= frame=91x48 | type=9 label="s8 OK" id= frame=65x48 | type=48 label="s8 body" id= frame=55x20
+C10PROBE s8 Behind there: false
+C10PROBE s9 elements: type=48 label="Log: s9 opened" id=log frame=105x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s9 Title" id= frame=67x28 | type=9 label="s9 Cancel" id= frame=91x48 | type=9 label="s9 OK" id= frame=65x48 | type=48 label="s9 body" id= frame=55x20
+C10PROBE s9 Behind there: false
+C10PROBE s10 elements: type=48 label="KF: node:s10 Cancel" id=kf frame=138x20 | type=48 label="Log: s10 opened" id=log frame=112x20 | type=48 label="Scrim" id= frame=402x626 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s10 Title" id= frame=402x152 | type=1 label="s10 Title" id= frame=77x28 | type=9 label="s10 Cancel" id= frame=98x48 | type=9 label="s10 OK" id= frame=71x48 | type=48 label="s10 body" id= frame=61x20
+C10PROBE s10 Behind there: false
+C10PROBE s11 elements: type=48 label="Log: s11 opened" id=log frame=109x20 | type=9 label="Dismiss" id= frame=48x48 | type=1 label="s11 Title" id= frame=73x28 | type=9 label="s11 Cancel" id= frame=95x48 | type=9 label="s11 OK" id= frame=69x48 | type=48 label="s11 body" id= frame=59x20
+C10PROBE s11 Behind there: true
+C10PROBE s12 elements: type=48 label="KF: scope:s12 Title" id=kf frame=129x20 | type=48 label="Log: s12 opened" id=log frame=111x20 | type=1 label="s12 Title" id= frame=66x20 | type=9 label="s12 Cancel" id= frame=122x52 | type=9 label="s12 OK" id= frame=93x52 | type=48 label="s12 body" id= frame=223x57
+C10PROBE s12 Behind there: false
+C10PROBE s13 elements: type=48 label="Dismiss" id= frame=402x826 | type=48 label="KF: scope:s13 Title" id=kf frame=129x20 | type=48 label="Log: s13 opened" id=log frame=112x20 | type=1 label="s13 Title" id= frame=66x20 | type=9 label="s13 Cancel" id= frame=122x52 | type=9 label="s13 OK" id= frame=93x52 | type=48 label="s13 body" id= frame=225x57
+C10PROBE s13 Behind there: false
+C10PROBE s14 elements: type=48 label="KF: scope:s14 Title" id=kf frame=129x20 | type=48 label="Log: s14 opened" id=log frame=112x20 | type=1 label="s14 Title" id= frame=66x20 | type=9 label="s14 Cancel" id= frame=123x52 | type=9 label="s14 OK" id= frame=94x52 | type=48 label="s14 body" id= frame=226x56
+C10PROBE s14 Behind there: false
+C10PROBE s15 elements: type=48 label="KF: scope:s15 Title" id=kf frame=129x20 | type=48 label="Log: s15 opened" id=log frame=112x20 | type=1 label="s15 Title" id= frame=402x219 | type=1 label="s15 Title" id= frame=66x20 | type=9 label="s15 Cancel" id= frame=122x52 | type=9 label="s15 OK" id= frame=93x52 | type=48 label="s15 body" id= frame=225x57
+C10PROBE s15 Behind there: false
+Test Case '-[RunnerUITests.ProbeC10UITests testTree]' passed (137.616 seconds).
+== testKeys
+C10PROBE s1 tab stops: KF: node:s1 Cancel > KF: node:s1 OK > KF: node:s1 Cancel > KF: node:s1 OK > KF: node:s1 Cancel > KF: node:s1 OK
+C10PROBE s1 Command+period: shown=false KF: scope:Behind
+C10PROBE s1 Return: shown=false KF: node:open s1
+C10PROBE s1 after Tab and Command+period: shown=false KF: node:open s2
+C10PROBE s1 next Tab: KF: node:open s3
+C10PROBE s2 tab stops: KF: node:s2 Cancel > KF: node:s2 OK > KF: node:s2 Cancel > KF: node:s2 OK > KF: node:s2 Cancel > KF: node:s2 OK
+C10PROBE s2 Command+period: shown=false KF: scope:Behind
+C10PROBE s2 Return: shown=false KF: node:open s2
+C10PROBE s2 after Tab and Command+period: shown=false KF: node:open s3
+C10PROBE s2 next Tab: KF: node:open s4
+C10PROBE s3 tab stops: KF: node:s3 Cancel > KF: node:s3 OK > KF: node:s3 Cancel > KF: node:s3 OK > KF: node:s3 Cancel > KF: node:s3 OK
+C10PROBE s3 Command+period: shown=false KF: scope:Behind
+C10PROBE s3 Return: shown=false KF: node:open s3
+C10PROBE s3 after Tab and Command+period: shown=false KF: node:open s4
+C10PROBE s3 next Tab: KF: node:open s5
+C10PROBE s4 tab stops: KF: node:s4 Cancel > KF: node:s4 OK > KF: node:s4 Cancel > KF: node:s4 OK > KF: node:s4 Cancel > KF: node:s4 OK
+C10PROBE s4 Command+period: shown=false KF: scope:Behind
+C10PROBE s4 Return: shown=false KF: node:open s4
+C10PROBE s4 after Tab and Command+period: shown=false KF: node:open s5
+C10PROBE s4 next Tab: KF: node:open s6
+C10PROBE s5 tab stops: KF: node:s5 Cancel > KF: node:s5 OK > KF: node:s5 Cancel > KF: node:s5 OK > KF: node:s5 Cancel > KF: node:s5 OK
+C10PROBE s5 Command+period: shown=false KF: scope:Behind
+C10PROBE s5 Return: shown=false KF: node:open s5
+C10PROBE s5 after Tab and Command+period: shown=false KF: node:open s6
+C10PROBE s5 next Tab: KF: node:open s7
+C10PROBE s6 tab stops: KF: node:s6 Cancel > KF: node:s6 OK > KF: node:s6 Cancel > KF: node:s6 OK > KF: node:s6 Cancel > KF: node:s6 OK
+C10PROBE s6 Command+period: shown=false KF: scope:Behind
+C10PROBE s6 Return: shown=false KF: node:open s6
+C10PROBE s6 after Tab and Command+period: shown=false KF: node:open s7
+C10PROBE s6 next Tab: KF: node:open s8
+C10PROBE s7 tab stops: KF: node:s7 Cancel > KF: node:s7 OK > KF: node:s7 Cancel > KF: node:s7 OK > KF: node:s7 Cancel > KF: node:s7 OK
+C10PROBE s7 Command+period: shown=false KF: scope:Behind
+C10PROBE s7 Return: shown=false KF: node:open s7
+C10PROBE s7 after Tab and Command+period: shown=false KF: node:open s8
+C10PROBE s7 next Tab: KF: node:open s9
+C10PROBE s8 tab stops: KF: node:s8 Cancel > KF: node:s8 OK > KF: node:s8 Cancel > KF: node:s8 OK > KF: node:s8 Cancel > KF: node:s8 OK
+C10PROBE s8 Command+period: shown=true KF: node:s8 OK
+C10PROBE s8 Return: shown=false KF: node:open s8
+C10PROBE s8 after Tab and Command+period: shown=false KF: node:open s9
+C10PROBE s8 next Tab: KF: node:open s10
+C10PROBE s9 tab stops: KF: node:Behind > KF: node:open s1 > KF: node:open s2 > KF: node:open s3 > KF: node:open s4 > KF: node:open s5
+C10PROBE s9 Command+period: shown=true KF: node:open s5
+C10PROBE s9 Return: shown=false KF: node:open s9
+C10PROBE s9 after Tab and Command+period: shown=false KF: node:open s10
+C10PROBE s9 next Tab: KF: node:open s11
+C10PROBE s10 tab stops: KF: node:s10 OK > KF: node:s10 Cancel > KF: node:s10 OK > KF: node:s10 Cancel > KF: node:s10 OK > KF: node:s10 Cancel
+C10PROBE s10 Command+period: shown=false KF: scope:Behind
+C10PROBE s10 Return: shown=false KF: node:open s10
+C10PROBE s10 after Tab and Command+period: shown=false KF: node:open s11
+C10PROBE s10 next Tab: KF: node:open s12
+C10PROBE s11 tab stops: KF: node:? > KF: node:Behind > KF: node:open s1 > KF: node:open s2 > KF: node:open s3 > KF: node:open s4
+C10PROBE s11 Command+period: shown=true KF: node:open s4
+C10PROBE s11 Return: shown=false KF: node:open s11
+C10PROBE s11 after Tab and Command+period: shown=false KF: node:open s12
+C10PROBE s11 next Tab: KF: node:open s13
+C10PROBE s12 tab stops: KF: node:s12 Cancel > KF: node:s12 OK > KF: node:s12 Cancel > KF: node:s12 OK > KF: node:s12 Cancel > KF: node:s12 OK
+C10PROBE s12 Command+period: shown=false KF: scope:Behind
+C10PROBE s12 Return: shown=false KF: node:open s12
+C10PROBE s12 after Tab and Command+period: shown=false KF: node:open s13
+C10PROBE s12 next Tab: KF: node:open s14
+C10PROBE s13 tab stops: KF: node:s13 Cancel > KF: node:s13 OK > KF: node:s13 Cancel > KF: node:s13 OK > KF: node:s13 Cancel > KF: node:s13 OK
+C10PROBE s13 Command+period: shown=false KF: scope:Behind
+C10PROBE s13 Return: shown=false KF: node:open s13
+C10PROBE s13 after Tab and Command+period: shown=false KF: node:open s14
+C10PROBE s13 next Tab: KF: node:open s15
+C10PROBE s14 tab stops: KF: node:s14 Cancel > KF: node:s14 OK > KF: node:s14 Cancel > KF: node:s14 OK > KF: node:s14 Cancel > KF: node:s14 OK
+C10PROBE s14 Command+period: shown=true KF: node:s14 OK
+C10PROBE s14 Return: shown=false KF: node:open s14
+C10PROBE s14 after Tab and Command+period: shown=false KF: node:open s15
+C10PROBE s14 next Tab: KF: node:open s16
+C10PROBE s15 tab stops: KF: node:s15 Cancel > KF: node:s15 OK > KF: node:s15 Cancel > KF: node:s15 OK > KF: node:s15 Cancel > KF: node:s15 OK
+C10PROBE s15 Command+period: shown=false KF: scope:Behind
+C10PROBE s15 Return: shown=false KF: node:open s15
+C10PROBE s15 after Tab and Command+period: shown=false KF: node:open s16
+C10PROBE s15 next Tab: KF: node:After
+C10PROBE s16 tab stops: KF: node:s16 Cancel > KF: node:s16 OK > KF: node:s16 Cancel > KF: node:s16 OK > KF: node:s16 Cancel > KF: node:s16 OK
+C10PROBE s16 Command+period: shown=false KF: scope:Behind
+C10PROBE s16 Return: shown=false KF: node:open s16
+C10PROBE s16 after Tab and Command+period: shown=false KF: node:After
+C10PROBE s16 next Tab: KF: node:Behind
+Test Case '-[RunnerUITests.ProbeC10UITests testKeys]' passed (624.589 seconds).
+== testVoiceOver
+C10PROBE VO s1 cursor before: open s1 Button | speech after a double tap, 6 s: open s1 Button / s1 Title
+C10PROBE VO s1 moves forward: s1 body / s1 Cancel Button / s1 OK Button / Scrim / KF: scope: / Log: s1 opened / Log: s1 opened
+C10PROBE VO s1 moves back from there: KF: scope: / Scrim / s1 OK Button / s1 Cancel Button / s1 body / s1 Title / s1 Title / s1 Title / s1 Title
+C10PROBE VO s2 cursor before: open s2 Button | speech after a double tap, 6 s: open s2 Button / Dismiss Button
+C10PROBE VO s2 moves forward: s2 Title Heading / s2 body / s2 Cancel Button / s2 OK Button / Scrim / KF: scope: / Log: s2 opened
+C10PROBE VO s2 moves back from there: KF: scope: / Scrim / s2 OK Button / s2 Cancel Button / s2 body / s2 Title Heading / Dismiss Button / Dismiss Button / Dismiss Button
+C10PROBE VO s3 cursor before: open s3 Button | speech after a double tap, 6 s: open s3 Button / Dismiss Button
+C10PROBE VO s3 moves forward: s3 Title / s3 Title Heading / s3 body / s3 Cancel Button / s3 OK Button / Scrim / KF: scope:
+C10PROBE VO s3 moves back from there: Scrim / s3 OK Button / s3 Cancel Button / s3 body / s3 Title Heading / s3 Title / Dismiss Button / Dismiss Button / Dismiss Button
+C10PROBE VO s5 cursor before: open s5 Button | speech after a double tap, 6 s: open s5 Button / Dismiss Button
+C10PROBE VO s5 moves forward: s5 Title Heading / s5 body / s5 Cancel Button / s5 OK Button / Scrim / KF: scope: / Log: s5 opened
+C10PROBE VO s5 moves back from there: KF: scope: / Scrim / s5 OK Button / s5 Cancel Button / s5 body / s5 Title Heading / Dismiss Button / Dismiss Button / Dismiss Button
+C10PROBE VO s6 cursor before: open s6 Button | speech after a double tap, 6 s: open s6 Button / Dismiss Button
+C10PROBE VO s6 moves forward: s6 Title Heading / s6 body / s6 Cancel Button / s6 OK Button / Scrim / KF: scope: / Log: s6 opened
+C10PROBE VO s6 moves back from there: KF: scope: / Scrim / s6 OK Button / s6 Cancel Button / s6 body / s6 Title Heading / Dismiss Button / Dismiss Button / Dismiss Button
+C10PROBE VO s11 cursor before: open s11 Button | speech after a double tap, 6 s: open s11 Button
+C10PROBE VO s11 moves forward: open s12 Button / open s13 Button / open s14 Button / open s15 Button / open s16 Button / After Button / (error 3)
+C10PROBE VO s11 moves back from there: After Button / open s16 Button / open s15 Button / open s14 Button / open s13 Button / open s12 Button / open s11 Button / open s10 Button / open s9 Button
+C10PROBE VO s12 cursor before: open s12 Button | speech after a double tap, 6 s: open s12 Button / s12 Title Heading
+C10PROBE VO s12 moves forward: s12 body / s12 Cancel Button / s12 OK Button / KF: scope:s12 Title / Log: s12 opened / Log: s12 opened / Log: s12 opened
+C10PROBE VO s12 moves back from there: KF: scope:s12 Title / s12 OK Button / s12 Cancel Button / s12 body / s12 Title Heading / s12 Title Heading / s12 Title Heading / s12 Title Heading / s12 Title Heading
+C10PROBE VO s13 cursor before: open s13 Button | speech after a double tap, 6 s: open s13 Button / s13 Title Heading
+C10PROBE VO s13 moves forward: s13 body / s13 Cancel Button / s13 OK Button / Dismiss / KF: scope:s13 Title / Log: s13 opened / Log: s13 opened
+C10PROBE VO s13 moves back from there: KF: scope:s13 Title / Dismiss / s13 OK Button / s13 Cancel Button / s13 body / s13 Title Heading / s13 Title Heading / s13 Title Heading / s13 Title Heading
+C10PROBE VO s14 cursor before: open s14 Button | speech after a double tap, 6 s: open s14 Button / s14 Title Heading
+C10PROBE VO s14 moves forward: s14 body / s14 Cancel Button / s14 OK Button / KF: scope:s14 Title / Log: s14 opened / Log: s14 opened / Log: s14 opened
+C10PROBE VO s14 moves back from there: KF: scope:s14 Title / s14 OK Button / s14 Cancel Button / s14 body / s14 Title Heading / s14 Title Heading / s14 Title Heading / s14 Title Heading / s14 Title Heading
+C10PROBE VO s15 cursor before: open s15 Button | speech after a double tap, 6 s: open s15 Button / s15 Title
+C10PROBE VO s15 moves forward: s15 Title Heading / s15 body / s15 Cancel Button / s15 OK Button / KF: scope:s15 Title / Log: s15 opened / Log: s15 opened
+C10PROBE VO s15 moves back from there: KF: scope:s15 Title / s15 OK Button / s15 Cancel Button / s15 body / s15 Title Heading / s15 Title / s15 Title / s15 Title / s15 Title
+C10PROBE VO s16 cursor before: open s16 Button | speech after a double tap, 6 s: open s16 Button / s16 Title Heading
+C10PROBE VO s16 moves forward: s16 body / s16 Cancel Button / s16 OK Button / KF: scope:s16 Title / Log: s16 opened / Log: s16 opened / Log: s16 opened
+C10PROBE VO s16 moves back from there: KF: scope:s16 Title / s16 OK Button / s16 Cancel Button / s16 body / s16 Title Heading / s16 Title Heading / s16 Title Heading / s16 Title Heading / s16 Title Heading
+Test Case '-[RunnerUITests.ProbeC10UITests testVoiceOver]' passed (442.819 seconds).
