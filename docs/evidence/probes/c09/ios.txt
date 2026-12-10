@@ -1,0 +1,175 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+C09PROBE a1 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:a1 Title" id=kf | type=48 label="Log: a1 opened" id=log | type=48 label="a1 Title" id= | type=9 label="a1 Cancel" id= | type=9 label="a1 Delete" id= | type=48 label="a1 body" id=
+C09PROBE a1 after a tap: KF: scope:a1 Title
+C09PROBE a1 Behind there: false
+C09PROBE a2 elements: type=48 label="Dismiss" id= | type=48 label="KF: scope:a2 Title" id=kf | type=48 label="Log: a2 opened" id=log | type=1 label="a2 Title" id= | type=1 label="a2 Title" id= | type=1 label="a2 Title" id= | type=9 label="a2 Cancel" id= | type=9 label="a2 Delete" id= | type=48 label="a2 body" id=
+C09PROBE a2 after a tap: KF: scope:a2 Title
+C09PROBE a2 Behind there: false
+C09PROBE a3 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a3 Cancel" id=kf | type=48 label="Log: a3 opened" id=log | type=1 label="a3 Title" id= | type=1 label="a3 Title" id= | type=1 label="a3 Title" id= | type=9 label="a3 Cancel" id= | type=9 label="a3 Delete" id= | type=48 label="a3 body" id=
+C09PROBE a3 after a tap: KF: node:a3 Cancel
+C09PROBE a3 Behind there: false
+C09PROBE a4 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a4 Delete" id=kf | type=48 label="Log: a4 opened" id=log | type=1 label="a4 Title" id= | type=1 label="a4 Title" id= | type=1 label="a4 Title" id= | type=9 label="a4 Cancel" id= | type=9 label="a4 Delete" id= | type=48 label="a4 body" id=
+C09PROBE a4 after a tap: KF: node:a4 Delete
+C09PROBE a4 Behind there: false
+C09PROBE a5 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a5 Cancel" id=kf | type=48 label="Log: a5 opened" id=log | type=1 label="a5 Title" id= | type=1 label="a5 Title" id= | type=1 label="a5 Title" id= | type=9 label="a5 Cancel" id= | type=9 label="a5 Delete" id= | type=48 label="a5 body" id=
+C09PROBE a5 after a tap: KF: node:a5 Cancel
+C09PROBE a5 Behind there: false
+C09PROBE a6 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a6 Cancel" id=kf | type=48 label="Log: a6 opened" id=log | type=1 label="a6 Title" id= | type=48 label="a6 body" id= | type=9 label="a6 Cancel" id= | type=9 label="a6 Delete" id=
+C09PROBE a6 after a tap: KF: node:a6 Cancel
+C09PROBE a6 Behind there: false
+C09PROBE a7 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a7 Cancel" id=kf | type=48 label="Log: a7 opened" id=log | type=1 label="a7 Title" id= | type=1 label="a7 Title" id= | type=1 label="a7 Title" id= | type=9 label="a7 Cancel" id= | type=9 label="a7 Delete" id= | type=48 label="a7 body" id=
+C09PROBE a7 after a tap: KF: node:a7 Cancel
+C09PROBE a7 Behind there: false
+C09PROBE a8 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a8 Cancel" id=kf | type=48 label="Log: a8 opened" id=log | type=1 label="a8 Title" id= | type=1 label="a8 Title" id= | type=48 label="a8 body" id= | type=9 label="a8 Cancel" id= | type=9 label="a8 Delete" id=
+C09PROBE a8 after a tap: KF: node:a8 Cancel
+C09PROBE a8 Behind there: false
+C09PROBE a9 elements: type=48 label="Log: a9 opened" id=log | type=1 label="Alert" id= | type=48 label="a9 Title" id= | type=48 label="a9 body" id= | type=9 label="a9 Cancel" id= | type=9 label="a9 Delete" id=
+C09PROBE a9 after a tap: KF: scope:Alert
+C09PROBE a9 Behind there: false
+C09PROBE a10 elements: type=48 label="Log: a10 opened" id=log | type=1 label="Alert" id= | type=9 label="a10 Cancel" id= | type=48 label="a10 Title" id= | type=48 label="a10 body" id= | type=9 label="a10 Delete" id=
+C09PROBE a10 after a tap: KF: scope:Alert
+C09PROBE a10 Behind there: false
+C09PROBE a11 elements: type=48 label="Log: a11 opened" id=log | type=1 label="Alert" id= | type=48 label="a11 Title" id= | type=48 label="a11 body" id= | type=9 label="a11 Cancel" id= | type=9 label="a11 Delete" id=
+C09PROBE a11 after a tap: KF: scope:Alert
+C09PROBE a11 Behind there: false
+C09PROBE a12 elements: type=48 label="KF: node:a12 Cancel" id=kf | type=48 label="Log: a12 opened" id=log | type=1 label="a12 Title" id= | type=1 label="a12 Title" id= | type=1 label="a12 Title" id= | type=9 label="a12 Cancel" id= | type=9 label="a12 Delete" id= | type=48 label="a12 body" id=
+C09PROBE a12 after a tap: KF: node:a12 Cancel
+C09PROBE a12 Behind there: false
+C09PROBE a13 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a13 Cancel" id=kf | type=48 label="Log: a13 opened" id=log | type=1 label="a13 Title" id= | type=1 label="a13 Title" id= | type=9 label="a13 Cancel" id= | type=9 label="a13 Delete" id= | type=48 label="a13 body" id=
+C09PROBE a13 after a tap: KF: node:a13 Cancel
+C09PROBE a13 Behind there: false
+C09PROBE a14 elements: type=48 label="Dismiss" id= | type=48 label="KF: node:a14 Cancel" id=kf | type=48 label="Log: a14 opened" id=log | type=1 label="a14 Title" id= | type=1 label="a14 Title" id= | type=48 label="a14 body" id= | type=9 label="a14 Cancel" id= | type=9 label="a14 Delete" id=
+C09PROBE a14 after a tap: KF: node:a14 Cancel
+C09PROBE a14 Behind there: false
+Test Case '-[RunnerUITests.ProbeC09UITests testTree]' passed (125.875 seconds).
+== testKeys
+C09PROBE a1 tab stops: KF: node:a1 Cancel > KF: node:a1 Delete > KF: node:a1 Cancel > KF: node:a1 Delete > KF: node:a1 Cancel > KF: node:a1 Delete
+C09PROBE a1 Command+period: shown=false KF: scope:Behind
+C09PROBE a1 Enter: shown=true KF: scope:a1 Title
+C09PROBE a1 Space at once: shown=true KF: scope:a1 Title | Log: a1 opened
+C09PROBE a1 after Tab and Command+period: shown=false KF: node:open a1
+C09PROBE a1 next Tab: KF: node:open a2
+C09PROBE a2 tab stops: KF: node:a2 Cancel > KF: node:a2 Delete > KF: node:a2 Cancel > KF: node:a2 Delete > KF: node:a2 Cancel > KF: node:a2 Delete
+C09PROBE a2 Command+period: shown=false KF: scope:Behind
+C09PROBE a2 Enter: shown=true KF: scope:a2 Title
+C09PROBE a2 Space at once: shown=true KF: scope:a2 Title | Log: a2 opened
+C09PROBE a2 after Tab and Command+period: shown=false KF: node:open a2
+C09PROBE a2 next Tab: KF: node:open a3
+C09PROBE a3 tab stops: KF: node:a3 Delete > KF: node:a3 Cancel > KF: node:a3 Delete > KF: node:a3 Cancel > KF: node:a3 Delete > KF: node:a3 Cancel
+C09PROBE a3 Command+period: shown=false KF: scope:Behind
+C09PROBE a3 Enter: shown=true KF: node:a3 Cancel
+C09PROBE a3 Space at once: shown=false KF: node:open a3 | Log: a3 opened | a3 closed: cancel
+C09PROBE a3 after Tab and Command+period: shown=false KF: node:open a3
+C09PROBE a3 next Tab: KF: node:open a4
+C09PROBE a4 tab stops: KF: node:a4 Cancel > KF: node:a4 Delete > KF: node:a4 Cancel > KF: node:a4 Delete > KF: node:a4 Cancel > KF: node:a4 Delete
+C09PROBE a4 Command+period: shown=false KF: scope:Behind
+C09PROBE a4 Enter: shown=true KF: node:a4 Delete
+C09PROBE a4 Space at once: shown=false KF: node:open a4 | Log: a4 opened | a4 closed: delete
+C09PROBE a4 after Tab and Command+period: shown=false KF: node:open a4
+C09PROBE a4 next Tab: KF: node:open a5
+C09PROBE a5 tab stops: KF: node:a5 Delete > KF: node:a5 Cancel > KF: node:a5 Delete > KF: node:a5 Cancel > KF: node:a5 Delete > KF: node:a5 Cancel
+C09PROBE a5 Command+period: shown=false KF: scope:Behind
+C09PROBE a5 Enter: shown=true KF: node:a5 Cancel
+C09PROBE a5 Space at once: shown=false KF: node:open a5 | Log: a5 opened | a5 closed: cancel
+C09PROBE a5 after Tab and Command+period: shown=false KF: node:open a5
+C09PROBE a5 next Tab: KF: node:open a6
+C09PROBE a6 tab stops: KF: node:a6 Delete > KF: node:a6 Cancel > KF: node:a6 Delete > KF: node:a6 Cancel > KF: node:a6 Delete > KF: node:a6 Cancel
+C09PROBE a6 Command+period: shown=false KF: scope:Behind
+C09PROBE a6 Enter: shown=true KF: node:a6 Cancel
+C09PROBE a6 Space at once: shown=false KF: node:open a6 | Log: a6 opened | a6 closed: cancel
+C09PROBE a6 after Tab and Command+period: shown=false KF: node:open a6
+C09PROBE a6 next Tab: KF: node:open a7
+C09PROBE a7 tab stops: KF: node:a7 Delete > KF: node:a7 Cancel > KF: node:a7 Delete > KF: node:a7 Cancel > KF: node:a7 Delete > KF: node:a7 Cancel
+C09PROBE a7 Command+period: shown=false KF: scope:Behind
+C09PROBE a7 Enter: shown=true KF: node:a7 Cancel
+C09PROBE a7 Space at once: shown=false KF: node:open a7 | Log: a7 opened | a7 closed: cancel
+C09PROBE a7 after Tab and Command+period: shown=false KF: node:open a7
+C09PROBE a7 next Tab: KF: node:open a8
+C09PROBE a8 tab stops: KF: node:a8 Delete > KF: node:a8 Cancel > KF: node:a8 Delete > KF: node:a8 Cancel > KF: node:a8 Delete > KF: node:a8 Cancel
+C09PROBE a8 Command+period: shown=false KF: scope:Behind
+C09PROBE a8 Enter: shown=true KF: node:a8 Cancel
+C09PROBE a8 Space at once: shown=false KF: node:open a8 | Log: a8 opened | a8 closed: cancel
+C09PROBE a8 after Tab and Command+period: shown=false KF: node:open a8
+C09PROBE a8 next Tab: KF: node:open a9
+C09PROBE a9 tab stops: KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert
+C09PROBE a9 Command+period: shown=true KF: scope:Alert
+C09PROBE a9 Enter: shown=true KF: scope:Alert
+C09PROBE a9 Space at once: shown=true KF: scope:Alert | Log: a9 opened
+C09PROBE a9 after Tab and Command+period: shown=true KF: scope:Alert
+C09PROBE a9 next Tab: KF: scope:Alert
+C09PROBE a10 tab stops: KF: node:a10 Delete > KF: node:a10 Cancel > KF: node:a10 Delete > KF: node:a10 Cancel > KF: node:a10 Delete > KF: node:a10 Cancel
+C09PROBE a10 Command+period: shown=false KF: scope:Behind
+C09PROBE a10 Enter: shown=true KF: scope:Alert
+C09PROBE a10 Space at once: shown=true KF: scope:Alert | Log: a10 opened
+C09PROBE a10 after Tab and Command+period: shown=false KF: node:open a10
+C09PROBE a10 next Tab: KF: node:open a11
+C09PROBE a11 tab stops: KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert
+C09PROBE a11 Command+period: shown=true KF: scope:Alert
+C09PROBE a11 Enter: shown=true KF: scope:Alert
+C09PROBE a11 Space at once: shown=true KF: scope:Alert | Log: a11 opened
+C09PROBE a11 after Tab and Command+period: shown=true KF: scope:Alert
+C09PROBE a11 next Tab: KF: scope:Alert
+C09PROBE a12 tab stops: KF: node:a12 Delete > KF: node:a12 Cancel > KF: node:a12 Delete > KF: node:a12 Cancel > KF: node:a12 Delete > KF: node:a12 Cancel
+C09PROBE a12 Command+period: shown=true KF: node:a12 Cancel
+C09PROBE a12 Enter: shown=true KF: node:a12 Cancel
+C09PROBE a12 Space at once: shown=false KF: node:open a12 | Log: a12 opened | a12 closed: cancel
+C09PROBE a12 after Tab and Command+period: shown=true KF: node:a12 Delete
+C09PROBE a12 next Tab: KF: node:a12 Cancel
+C09PROBE a13 tab stops: KF: node:a13 Delete > KF: node:a13 Cancel > KF: node:a13 Delete > KF: node:a13 Cancel > KF: node:a13 Delete > KF: node:a13 Cancel
+C09PROBE a13 Command+period: shown=false KF: scope:Behind
+C09PROBE a13 Enter: shown=true KF: node:a13 Cancel
+C09PROBE a13 Space at once: shown=false KF: node:open a13 | Log: a13 opened | a13 closed: cancel
+C09PROBE a13 after Tab and Command+period: shown=false KF: node:open a13
+C09PROBE a13 next Tab: KF: node:open a14
+C09PROBE a14 tab stops: KF: node:a14 Delete > KF: node:a14 Cancel > KF: node:a14 Delete > KF: node:a14 Cancel > KF: node:a14 Delete > KF: node:a14 Cancel
+C09PROBE a14 Command+period: shown=false KF: scope:Behind
+C09PROBE a14 Enter: shown=true KF: node:a14 Cancel
+C09PROBE a14 Space at once: shown=false KF: node:open a14 | Log: a14 opened | a14 closed: cancel
+C09PROBE a14 after Tab and Command+period: shown=false KF: node:open a14
+C09PROBE a14 next Tab: KF: node:After
+Test Case '-[RunnerUITests.ProbeC09UITests testKeys]' passed (575.399 seconds).
+== testVoiceOver
+C09PROBE VO a1 cursor before: open a1 Button | speech after a double tap, 6 s: open a1 Button / a1 Title
+C09PROBE VO a1 moves forward: a1 body / a1 Cancel Button / a1 Delete Button / Dismiss / KF: scope:a1 Title / Log: a1 opened / Log: a1 opened
+C09PROBE VO a1 moves back from there: KF: scope:a1 Title / Dismiss / a1 Delete Button / a1 Cancel Button / a1 body / a1 Title / a1 Title / a1 Title / a1 Title
+C09PROBE VO a2 cursor before: open a2 Button | speech after a double tap, 6 s: open a2 Button / a2 Title
+C09PROBE VO a2 moves forward: a2 Title Heading / a2 body / a2 Cancel Button / a2 Delete Button / Dismiss / KF: scope:a2 Title / Log: a2 opened
+C09PROBE VO a2 moves back from there: KF: scope:a2 Title / Dismiss / a2 Delete Button / a2 Cancel Button / a2 body / a2 Title Heading / a2 Title / a2 Title / a2 Title
+C09PROBE VO a3 cursor before: open a3 Button | speech after a double tap, 6 s: open a3 Button / a3 Title
+C09PROBE VO a3 moves forward: a3 Title Heading / a3 body / a3 Cancel Button / a3 Delete Button / Dismiss / KF: node:a3 Cancel / Log: a3 opened
+C09PROBE VO a3 moves back from there: KF: node:a3 Cancel / Dismiss / a3 Delete Button / a3 Cancel Button / a3 body / a3 Title Heading / a3 Title / a3 Title / a3 Title
+C09PROBE VO a4 cursor before: open a4 Button | speech after a double tap, 6 s: open a4 Button / a4 Title
+C09PROBE VO a4 moves forward: a4 Title Heading / a4 body / a4 Cancel Button / a4 Delete Button / Dismiss / KF: node:a4 Delete / Log: a4 opened
+C09PROBE VO a4 moves back from there: KF: node:a4 Delete / Dismiss / a4 Delete Button / a4 Cancel Button / a4 body / a4 Title Heading / a4 Title / a4 Title / a4 Title
+C09PROBE VO a5 cursor before: open a5 Button | speech after a double tap, 6 s: open a5 Button / a5 Title
+C09PROBE VO a5 moves forward: a5 Title Heading / a5 body / a5 Cancel Button / a5 Delete Button / Dismiss / KF: node:a5 Cancel / Log: a5 opened
+C09PROBE VO a5 moves back from there: KF: node:a5 Cancel / Dismiss / a5 Delete Button / a5 Cancel Button / a5 body / a5 Title Heading / a5 Title / a5 Title / a5 Title
+C09PROBE VO a6 cursor before: open a6 Button | speech after a double tap, 6 s: open a6 Button / a6 Title Heading
+C09PROBE VO a6 moves forward: a6 body / a6 Cancel Button / a6 Delete Button / Dismiss / KF: node:a6 Cancel / Log: a6 opened / Log: a6 opened
+C09PROBE VO a6 moves back from there: KF: node:a6 Cancel / Dismiss / a6 Delete Button / a6 Cancel Button / a6 body / a6 Title Heading / a6 Title Heading / a6 Title Heading / a6 Title Heading
+C09PROBE VO a7 cursor before: open a7 Button | speech after a double tap, 6 s: open a7 Button / a7 Title a7 body
+C09PROBE VO a7 moves forward: a7 Title Heading / a7 body / a7 Cancel Button / a7 Delete Button / Dismiss / KF: node:a7 Cancel / Log: a7 opened
+C09PROBE VO a7 moves back from there: KF: node:a7 Cancel / Dismiss / a7 Delete Button / a7 Cancel Button / a7 body / a7 Title Heading / a7 Title a7 body / a7 Title a7 body / a7 Title a7 body
+C09PROBE VO a8 cursor before: open a8 Button | speech after a double tap, 6 s: open a8 Button / a8 Title
+C09PROBE VO a8 moves forward: a8 Title Heading / a8 body / a8 Cancel Button / a8 Delete Button / Dismiss / KF: node:a8 Cancel / Log: a8 opened
+C09PROBE VO a8 moves back from there: KF: node:a8 Cancel / Dismiss / a8 Delete Button / a8 Cancel Button / a8 body / a8 Title Heading / a8 Title / a8 Title / a8 Title
+C09PROBE VO a9 cursor before: open a9 Button | speech after a double tap, 6 s: open a9 Button / a9 Title
+C09PROBE VO a9 moves forward: a9 body / a9 Cancel Button / a9 Delete Button / KF: scope:Alert / Log: a9 opened / Log: a9 opened / Log: a9 opened
+C09PROBE VO a9 moves back from there: KF: scope:Alert / a9 Delete Button / a9 Cancel Button / a9 body / a9 Title / a9 Title / a9 Title / a9 Title / a9 Title
+C09PROBE VO a10 cursor before: open a10 Button | speech after a double tap, 6 s: open a10 Button / a10 Title
+C09PROBE VO a10 moves forward: a10 body / a10 Delete Button / a10 Cancel Button / KF: scope:Alert / Log: a10 opened / Log: a10 opened / Log: a10 opened
+C09PROBE VO a10 moves back from there: KF: scope:Alert / a10 Cancel Button / a10 Delete Button / a10 body / a10 Title / a10 Title / a10 Title / a10 Title / a10 Title
+C09PROBE VO a11 cursor before: open a11 Button | speech after a double tap, 6 s: open a11 Button / a11 Title
+C09PROBE VO a11 moves forward: a11 body / a11 Cancel Button / a11 Delete Button / KF: scope:Alert / Log: a11 opened / Log: a11 opened / Log: a11 opened
+C09PROBE VO a11 moves back from there: KF: scope:Alert / a11 Delete Button / a11 Cancel Button / a11 body / a11 Title / a11 Title / a11 Title / a11 Title / a11 Title
+C09PROBE VO a12 cursor before: open a12 Button | speech after a double tap, 6 s: open a12 Button / a12 Title
+C09PROBE VO a12 moves forward: a12 Title Heading / a12 body / a12 Cancel Button / a12 Delete Button / KF: node:a12 Cancel / Log: a12 opened / Log: a12 opened
+C09PROBE VO a12 moves back from there: KF: node:a12 Cancel / a12 Delete Button / a12 Cancel Button / a12 body / a12 Title Heading / a12 Title / a12 Title / a12 Title / a12 Title
+C09PROBE VO a13 cursor before: open a13 Button | speech after a double tap, 6 s: open a13 Button / a13 Title Heading
+C09PROBE VO a13 moves forward: a13 body / a13 Cancel Button / a13 Delete Button / Dismiss / KF: node:a13 Cancel / Log: a13 opened / Log: a13 opened
+C09PROBE VO a13 moves back from there: KF: node:a13 Cancel / Dismiss / a13 Delete Button / a13 Cancel Button / a13 body / a13 Title Heading / a13 Title Heading / a13 Title Heading / a13 Title Heading
+C09PROBE VO a14 cursor before: open a14 Button | speech after a double tap, 6 s: open a14 Button / a14 Title
+C09PROBE VO a14 moves forward: a14 Title Heading / a14 body / a14 Cancel Button / a14 Delete Button / Dismiss / KF: node:a14 Cancel / Log: a14 opened
+C09PROBE VO a14 moves back from there: KF: node:a14 Cancel / Dismiss / a14 Delete Button / a14 Cancel Button / a14 body / a14 Title Heading / a14 Title / a14 Title / a14 Title
+Test Case '-[RunnerUITests.ProbeC09UITests testVoiceOver]' passed (537.973 seconds).

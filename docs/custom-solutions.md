@@ -68,6 +68,7 @@ example is added without a decision.
 | [C05 Accordion](#c05-accordion) | 3 | 3 | 0 | 0 |
 | [C06 Disclosure](#c06-disclosure) | 1 | 0 | 0 | 1 |
 | [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
+| [C09 Alert and confirmation dialog](#c09-alert-and-confirmation-dialog) | 1 | 0 | 0 | 1 |
 | [C11 Popover](#c11-popover) | 2 | 2 | 0 | 0 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
@@ -187,6 +188,15 @@ Flagged: none.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: `showDialog` with a Material `Dialog`; the title given as the dialog's name with `Semantics(namesRoute: true, label:)` on the dialog, the title made a level-2 heading with `Semantics(container: true, headingLevel: 2)`, and the message kept a node of its own with `Semantics(container: true)` | `showDialog`, `Dialog` | No parameter of a Material dialog names it on the web ([FL-700](flutter-limitations.md#fl-700)), filled with the documented property, as S06's `good-cupertino` names its route with `namesRoute`; the title is no heading and the text merges into the dialog's node ([FL-701](flutter-limitations.md#fl-701)), filled with `headingLevel` and `container` | R1, R2, R3, R4, R5, R6, R7: APG Dialog (Modal), HTML `dialog`, MDN dialog role, accessibilityViewIsModal, Flutter's showDialog and Dialog documentation, 4.1.2, 2.4.3, 2.1.2 | not custom |
+
+## C09 Alert and confirmation dialog
+
+Flagged: none.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `showDialog` with an `AlertDialog`, built from its own parameters: `semanticLabel` set to the title, the title made a level-2 heading with `Semantics(headingLevel: 2)`, and keyboard focus put on Cancel with `TextButton(autofocus: true)` | `showDialog`, `AlertDialog` | `AlertDialog` names its route "Alert" or nothing, not by its title ([FL-700](flutter-limitations.md#fl-700)), filled with its own `semanticLabel`; on the web that names a node inside the alert, not the alert, which VoiceOver on macOS announced as a group ([FL-721](flutter-limitations.md#fl-721)), not filled: its workaround, `Dialog(semanticsRole:)` named round, is a custom solution not vetted by a real-world example, not built; focus goes to the route, not a choice, filled with the button's own `autofocus`; the message is no description on the web ([FL-720](flutter-limitations.md#fl-720)), not filled | R1, R2, R3, R4, R5, R6: APG Alert and Message Dialogs, APG Dialog (Modal), MDN alertdialog role, HTML `dialog`, the iOS reference's Alerts and Confirmation Dialogs, Flutter's AlertDialog and showDialog documentation, 4.1.2, 2.4.3, 2.1.1 | not custom |
+
 ## C11 Popover
 
 Flagged: `good-material`, `good-widgets`.
