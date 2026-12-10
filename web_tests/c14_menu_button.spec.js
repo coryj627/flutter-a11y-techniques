@@ -78,6 +78,81 @@ async function showByKeyboard(page, slug, key = 'Enter') {
   await expectShown(page, slug, true);
 }
 
+/**
+ * Starts recording, frame batch by frame batch (one MutationObserver
+ * callback each), what a PopupMenuButton's menu does as it opens: the menu
+ * element appearing ('menu', with its aria-owns), its style rewritten
+ * ('menustyle', which the engine does when it updates the menu's own
+ * node), each menu item appearing ('item'), and each write of aria-owns
+ * ('owns'). Read the records with menuRecords.
+ */
+const recordMenu = (page) => page.evaluate(() => {
+  const log = [];
+  window.__c14Menu = log;
+  let batch = 0;
+  const seen = new Set();
+  const consider = (e, b) => {
+    if (!(e instanceof Element)) return;
+    for (const x of [e, ...e.querySelectorAll('[role]')]) {
+      const role = x.getAttribute('role');
+      if ((role === 'menu' || role === 'menuitem') && !seen.has(x.id)) {
+        seen.add(x.id);
+        log.push(role === 'menu'
+          ? { batch: b, kind: 'menu', value: x.getAttribute('aria-owns') ?? '' }
+          : { batch: b, kind: 'item', id: x.id });
+      }
+    }
+  };
+  const roots = [document.documentElement];
+  document.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) roots.push(e.shadowRoot); });
+  const observer = new MutationObserver((mutations) => {
+    batch += 1;
+    for (const m of mutations) {
+      if (m.type === 'childList') m.addedNodes.forEach((e) => consider(e, batch));
+      if (m.type !== 'attributes') continue;
+      const e = m.target;
+      if (m.attributeName === 'role') consider(e, batch);
+      if (e.getAttribute('role') !== 'menu') continue;
+      if (m.attributeName === 'aria-owns') log.push({ batch, kind: 'owns', value: e.getAttribute('aria-owns') ?? '' });
+      if (m.attributeName === 'style') log.push({ batch, kind: 'menustyle' });
+    }
+  });
+  for (const r of roots) {
+    observer.observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-owns', 'role', 'style'] });
+  }
+});
+
+const menuRecords = (page) => page.evaluate(() => window.__c14Menu);
+
+/**
+ * What is wrong with a menu's records (recordMenu) for the engine as it is
+ * (FL-776): aria-owns is set only when the menu's own node is updated, so
+ * it may grow, to name an item, only in a frame batch in which the menu
+ * element appeared or its style was rewritten. Growing in any other batch
+ * is a refresh after the item appeared, as a fix would do. With the items
+ * appearing in the menu's first batch, as with the CPU throttled 20 and 40
+ * times, the engine's records and a fix's are the same, and this cannot
+ * tell them apart. Returns the problems; none is right.
+ */
+function ownershipProblems(records) {
+  const problems = [];
+  const menu = records.find((r) => r.kind === 'menu');
+  if (!menu) return ['the menu element was not recorded'];
+  if (!records.some((r) => r.kind === 'item')) problems.push('no menu item was recorded');
+  const updated = new Set(records.filter((r) => r.kind === 'menu' || r.kind === 'menustyle').map((r) => r.batch));
+  const split = (v) => v.split(' ').filter(Boolean);
+  let owned = split(menu.value);
+  for (const r of records.filter((x) => x.kind === 'owns')) {
+    const now = split(r.value);
+    const added = now.filter((id) => !owned.includes(id));
+    if (added.length && !updated.has(r.batch)) {
+      problems.push(`aria-owns grew to name ${added.join(' ')} in batch ${r.batch}, where the menu's own element did not change: a refresh after the item appeared (FL-776 fixed?)`);
+    }
+    owned = now;
+  }
+  return problems;
+}
+
 /** Expects the menu closed on the example's page, the list sorted by `sortedBy`, and DOM focus on Sort. */
 async function expectClosed(page, slug, sortedBy = 'Name', { focus = 'open' } = {}) {
   await expectShown(page, slug, false);
@@ -139,12 +214,20 @@ test.describe('what each example exposes (4.1.2)', () => {
   // owned item out of the items' group to after it, so the menu's
   // children are the group and the owned items, and the group's the
   // rest: with Name alone the places VoiceOver says (POPUP_PLACES in
-  // vo/c14_vo_walks.js).
+  // vo/c14_vo_walks.js). And aria-owns grows only in a frame in which the
+  // menu's own element changed (ownershipProblems): a refresh after an
+  // item appeared, as a fix would make, fails here when the items appear
+  // over more than one frame, as at 1x here and on CI. When they all
+  // appear in the menu's first frame (the CPU throttled 20 and 40 times)
+  // the engine's records and a fix's are the same: nothing here tells them
+  // apart then.
   for (const slug of popups) {
     test(`${slug}: the menu owns the first items its last update found, which Chromium moves out of the items' group (FL-776)`, async ({ page, browserName }) => {
       test.skip(browserName !== 'chromium', "Chromium's accessibility tree");
-      await showByKeyboard(page, slug);
-      await expect(control(page, slug, 'size')).toHaveCount(1);
+      await tabToSort(page, slug);
+      await recordMenu(page);
+      await press(page, 'Enter');
+      await expectShown(page, slug, true);
       const ids = [];
       for (const choice of ITEMS) ids.push(await control(page, slug, lower(choice)).getAttribute('id'));
       const menu = page.locator('[role=menu]');
@@ -154,6 +237,8 @@ test.describe('what each example exposes (4.1.2)', () => {
       expect(owned, `${slug}: aria-owns "${owns}" names the first items, in order`).toEqual(ids.slice(0, owned.length));
       await page.waitForTimeout(1000);
       expect((await menu.getAttribute('aria-owns')) ?? '', `${slug}: aria-owns a second later`).toBe(owns);
+      const records = await menuRecords(page);
+      expect(ownershipProblems(records), `${slug}: ${JSON.stringify(records)}`).toEqual([]);
       const cdp = await page.context().newCDPSession(page);
       const shape = (n) => `${n.role?.value}${n.name?.value ? ` ${n.name.value}` : ''}`;
       const tree = async () => {
@@ -170,6 +255,53 @@ test.describe('what each example exposes (4.1.2)', () => {
       });
     });
   }
+});
+
+test.describe("the check that a PopupMenuButton's aria-owns is not refreshed after its items appear (FL-776)", () => {
+  // Records as measured on the Mac, with the CPU at 1x, 4x and 20x (and as
+  // CI's aria-owns="" implies): the engine writes aria-owns only in batches
+  // in which the menu's style was rewritten too.
+  const N = 'flt-semantic-node-22';
+  const D = 'flt-semantic-node-25';
+  const S = 'flt-semantic-node-28';
+  const menu = (batch, value = '') => ({ batch, kind: 'menu', value });
+  const style = (batch) => ({ batch, kind: 'menustyle' });
+  const item = (batch, id) => ({ batch, kind: 'item', id });
+  const owns = (batch, ...ids) => ({ batch, kind: 'owns', value: ids.join(' ') });
+  const at1x = [menu(2), style(2), owns(2), item(3, N), style(3), owns(3, N), item(4, D), item(5, S)];
+  const at4x = [menu(2), style(2), owns(2), item(3, N), item(3, D), style(3), owns(3, N, D), item(4, S)];
+  const onCi = [menu(2), style(2), owns(2), item(3, N), item(4, D), item(5, S)];
+  const at20x = [menu(2, `${N} ${D} ${S}`), item(2, N), item(2, D), item(2, S), style(2), owns(2, N, D, S)];
+
+  for (const [name, records] of [['1x', at1x], ['4x', at4x], ['CI', onCi], ['20x, all three owned', at20x]]) {
+    test(`the engine as it is passes: ${name}`, () => {
+      expect(ownershipProblems(records)).toEqual([]);
+    });
+  }
+
+  test('a refresh after each item appears, as a fix would make, fails: 1x', () => {
+    const fixed = [...at1x.slice(0, 6), item(4, D), owns(4, N, D), item(5, S), owns(5, N, D, S)];
+    expect(ownershipProblems(fixed)).toEqual([
+      `aria-owns grew to name ${D} in batch 4, where the menu's own element did not change: a refresh after the item appeared (FL-776 fixed?)`,
+      `aria-owns grew to name ${S} in batch 5, where the menu's own element did not change: a refresh after the item appeared (FL-776 fixed?)`,
+    ]);
+  });
+
+  test('a refresh after the last item appears fails: 4x, and CI', () => {
+    expect(ownershipProblems([...at4x, owns(4, N, D, S)])).toHaveLength(1);
+    expect(ownershipProblems([...onCi, owns(5, N, D, S)])).toHaveLength(1);
+  });
+
+  test('with every item in the menu\'s first batch, a fix makes the same records, and passes: the blind spot', () => {
+    const fixed = [menu(2, `${N} ${D} ${S}`), item(2, N), item(2, D), item(2, S), style(2), owns(2, N, D, S)];
+    expect(fixed).toEqual(at20x);
+    expect(ownershipProblems(fixed)).toEqual([]);
+  });
+
+  test('records with no menu, or no item, fail', () => {
+    expect(ownershipProblems([item(3, N)])).toEqual(['the menu element was not recorded']);
+    expect(ownershipProblems([menu(2), style(2), owns(2)])).toEqual(['no menu item was recorded']);
+  });
 });
 
 test.describe('the keyboard (2.1.1)', () => {
