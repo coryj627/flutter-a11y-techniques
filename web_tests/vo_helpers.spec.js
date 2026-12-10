@@ -1,7 +1,7 @@
 // The VoiceOver helpers must fail loudly. These checks need macOS (for
 // osascript) but not VoiceOver itself.
 import { test, expect } from '@playwright/test';
-import { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet } from './vo/vo_logic.js';
+import { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet, withAttempt } from './vo/vo_logic.js';
 
 test.skip(process.platform !== 'darwin', 'osascript is macOS only');
 
@@ -173,3 +173,19 @@ test('speech that never stops is reported as not quiet, at the limit', async () 
   expect(vo.elapsed()).toBe(10000);
 });
 
+
+// tool/voiceover_web.py reads the attempt from this tag
+// (tool/test_voiceover_web_attempts.py).
+test.describe('withAttempt', () => {
+  test('puts the attempt, counted from 1, before the first separator', () => {
+    expect(withAttempt('C16VO chromium good-material-start | Copy, button (right: Copy)', 0))
+      .toBe('C16VO chromium good-material-start [attempt 1] | Copy, button (right: Copy)');
+    expect(withAttempt('C16VO chromium good-material-moves | a | b (wrong: c)', 2))
+      .toBe('C16VO chromium good-material-moves [attempt 3] | a | b (wrong: c)');
+  });
+  test('refuses a line with no separator or no retry number', () => {
+    expect(() => withAttempt('C16VO chromium good-material-start', 0)).toThrow();
+    expect(() => withAttempt('C16VO chromium x | y', undefined)).toThrow();
+    expect(() => withAttempt('C16VO chromium x | y', -1)).toThrow();
+  });
+});
