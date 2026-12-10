@@ -302,11 +302,12 @@ class C14MenuButtonTest : TechniqueTest("C14") {
             key("ESCAPE")
             expectClosed(slug, "Escape")
         }
-        // PopupMenuButton: Enter opens the menu on no item (FL-780), and
-        // Down goes to the first.
+        // PopupMenuButton: Enter opens the menu on no item (FL-780), Down
+        // goes to the first and on, and Up back.
         for (slug in POPUPS) {
             showByKeyboard(slug)
             assertEquals(slug, listOf("name", "date", "size"), walkTo(slug, listOf("name", "date", "size")) { key("DPAD_DOWN") })
+            assertEquals(slug, listOf("date", "name"), walkTo(slug, listOf("date", "name")) { key("DPAD_UP") })
             key("ESCAPE")
             expectClosed(slug, "Escape")
         }
@@ -330,6 +331,18 @@ class C14MenuButtonTest : TechniqueTest("C14") {
             assertEquals(slug, "date", stopWhen(slug, "date"))
             key("ENTER")
             expectClosed(slug, "Enter on Date", sortedBy = "Date")
+        }
+    }
+
+    @Test
+    fun spaceOnAnItemChoosesIt() {
+        for (slug in AUTOFOCUS + POPUPS) {
+            showByKeyboard(slug)
+            key("DPAD_DOWN")
+            if (slug in POPUPS) key("DPAD_DOWN")
+            assertEquals(slug, "date", stopWhen(slug, "date"))
+            key("SPACE")
+            expectClosed(slug, "Space on Date", sortedBy = "Date")
         }
     }
 

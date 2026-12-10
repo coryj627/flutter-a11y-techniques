@@ -359,8 +359,8 @@ export function judgeWalk(slug, moves) {
  * - The control must be Share read whole as a button.
  * - With focus back on Sort, Sort must be read as on it before activation
  *   (sortProblem): a missing return announcement is wrong. For a
- *   PopupMenuButton's, the menu's barrier, "Dismiss menu", may come first,
- *   as measured on the way out, and only before Sort.
+ *   PopupMenuButton's, the menu's barrier, "Dismiss menu", must come
+ *   first, as measured on the way out (FL-780), and only before Sort.
  * - In bad-no-autofocus, VoiceOver's moves took DOM focus to an item that
  *   keyboard focus never reached; Escape from there closes the menu and
  *   leaves DOM focus on nothing of the page (FL-778, as the web spec
@@ -379,13 +379,20 @@ export function judgeReturn(slug, escaped, { focus, control }) {
     if (heard.length === 0) return wrong('nothing was said after Escape: no return to Sort was announced');
     let start = 0;
     if (POPUPS.includes(slug)) while (start < heard.length && isOneOf(heard[start], [BARRIER_FORM])) start++;
+    // A PopupMenuButton's way out, as measured and as FL-780 says: the
+    // barrier, "Dismiss menu", read again before Sort. Required.
+    if (POPUPS.includes(slug) && start === 0) {
+      return wrong(`the barrier ("Dismiss menu") was not read before Sort on the way out (FL-780): ${said(heard)}`);
+    }
     // Leaving the popup's barrier, VoiceOver can end its first phrase on
     // Sort with " group", the container it left (as C10's return to Change
     // order): one trailing " group", on that phrase only, after the barrier
     // only, and only on Sort's own whole form (the third recording).
     const back = heard.slice(start);
-    if (start > 0 && back.length > 0 && back[0].endsWith(' group') && sortForm(slug).test(back[0].slice(0, -' group'.length))) {
-      back[0] = back[0].slice(0, -' group'.length);
+    // On the phrase as judged (announcement: punctuation and hints out).
+    const first = back.length > 0 ? announcement(back[0]) : '';
+    if (start > 0 && first.endsWith(' group') && sortForm(slug).test(first.slice(0, -' group'.length))) {
+      back[0] = first.slice(0, -' group'.length);
     }
     const problem = sortProblem(slug, back);
     if (problem) return wrong(problem === 'Sort was not read' ? `the return to Sort was not announced: ${said(heard)}` : problem);

@@ -405,8 +405,8 @@ void main() {
     // PopupMenuButton opens its menu with focus on the menu's route, on no
     // item: Down then goes to the first, Up to the last (FL-780).
     for (final slug in _popups) {
-      testWidgets('$slug: Enter opens the menu with focus on no item, and '
-          'Down goes to the first', (tester) async {
+      testWidgets('$slug: Enter opens the menu with focus on no item, '
+          'Down goes to the first and on, and Up back', (tester) async {
         final handle = tester.ensureSemantics();
         await _showByKeyboard(tester, slug);
         expect(_stop(tester, slug), 'none');
@@ -414,6 +414,10 @@ void main() {
           'name',
           'date',
           'size',
+        ]);
+        expect(await _keys(tester, slug, LogicalKeyboardKey.arrowUp, 2), [
+          'date',
+          'name',
         ]);
         handle.dispose();
       }, variant: _platforms);

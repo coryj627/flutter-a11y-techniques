@@ -214,15 +214,17 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  // Enter on Sort, then Down to Date (once from Name, twice from a
-  // PopupMenuButton's scope, FL-780), and Enter chooses it; focus goes
-  // back to Sort, and Escape closes the menu opened from there.
+  // Enter on Sort, then Down to Size (twice from Name, three times from a
+  // PopupMenuButton's scope, FL-780), Up back to Date, and Enter chooses
+  // it: Date, not Size, so Up moved. Focus goes back to Sort, and Escape
+  // closes the menu opened from there.
   func testEnterAndTheArrowKeysChooseAnItem() {
     for slug in Self.autofocus + Self.popups {
-      let context = "\(slug): Enter on Date"
+      let context = "\(slug): Enter on Date, after Down to Size and Up"
       inLaunchWhereEscapeArrives(context) {
         showByKeyboard(slug, keyLog: true)
-        press(Self.down, times: Self.popups.contains(slug) ? 2 : 1)
+        press(Self.down, times: Self.popups.contains(slug) ? 3 : 2)
+        press(XCUIKeyboardKey.upArrow.rawValue)
         press(Self.enter)
         expectClosed(slug, "Date", context)
         return focusBackThenEscape(slug, "Date", context)
