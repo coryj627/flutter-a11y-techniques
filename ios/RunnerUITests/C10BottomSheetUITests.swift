@@ -94,6 +94,33 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
     sleep(1)
   }
 
+  /// Opens `slug` and its sheet by a Shift+Tab seen to arrive with its
+  /// Shift: three Tabs to Filter, Shift+Tab back to Change order, and
+  /// Enter, which opens the sheet only if the Shift arrived. On CI's
+  /// iOS 26.5 a key with a modifier sent by XCUITest did not always arrive
+  /// with it (I02, I04, I08; C06's first run): in CI run 48430524131,
+  /// twice, the first Shift+Tab into good-material's sheet reached By
+  /// distance, where one Tab goes, and the next two Shift+Tabs went where
+  /// they should. A launch whose Shift is lost, where Enter then does not
+  /// open the sheet, is set aside and the example opened again, up to three
+  /// times, so the Shift+Tabs a test counts come after one that arrived.
+  private func showByShiftTab(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
+    for attempt in 1...3 {
+      open(slug, file: file, line: line)
+      press(Self.tab, times: 3)
+      press(Self.tab, .shift)
+      press(Self.enter)
+      let deadline = Date().addingTimeInterval(3)
+      while !shown(slug) && Date() < deadline { usleep(200_000) }
+      if shown(slug) {
+        sleep(1)
+        return
+      }
+      print("C10KEYS \(slug) | Shift+Tab from Filter, launch \(attempt): Enter did not open the sheet")
+    }
+    XCTFail("\(slug): three Tabs, Shift+Tab and Enter did not open the sheet in three launches", file: file, line: line)
+  }
+
   /// Expects the sheet closed on `slug`'s screen: its buttons gone, the
   /// count at `closed`, the line of buttons pressed at `pressed`, and
   /// keyboard focus back on Change order, from which Space opens the sheet
@@ -205,9 +232,10 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   /// Names the stop that `tabs` Tabs reach after the sheet is opened from
-  /// the keyboard, by what Space does there; closes the sheet after.
+  /// the keyboard, by what Space does there; closes the sheet after. For
+  /// Shift+Tabs the sheet is opened by a Shift+Tab seen to arrive first.
   private func stopAfter(_ slug: String, tabs: Int, shift: Bool = false) -> String {
-    showByKeyboard(slug)
+    if shift { showByShiftTab(slug) } else { showByKeyboard(slug) }
     if tabs > 0 { press(Self.tab, shift ? .shift : [], times: tabs) }
     press(Self.space)
     sleep(1)
