@@ -6,7 +6,7 @@ import 'routes.dart';
 import 'screens.dart';
 import 'widgets.dart';
 
-class A11yTechniquesApp extends StatelessWidget {
+class A11yTechniquesApp extends StatefulWidget {
   const A11yTechniquesApp({
     super.key,
     required this.registry,
@@ -22,6 +22,24 @@ class A11yTechniquesApp extends StatelessWidget {
   final String? initialRoute;
 
   @override
+  State<A11yTechniquesApp> createState() => _A11yTechniquesAppState();
+}
+
+class _A11yTechniquesAppState extends State<A11yTechniquesApp> {
+  /// Whether the key log is shown: set, for the rest of the app's run, once
+  /// an example is opened with the test-only flag ([ExampleRoute.keyLog]).
+  final _keyLog = ValueNotifier<bool>(false);
+
+  TechniqueRegistry get registry => widget.registry;
+  AppPlatform? get platform => widget.platform;
+
+  @override
+  void dispose() {
+    _keyLog.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: appName,
@@ -30,8 +48,12 @@ class A11yTechniquesApp extends StatelessWidget {
         colorSchemeSeed: Colors.indigo,
         brightness: Brightness.dark,
       ),
-      initialRoute: initialRoute,
+      initialRoute: widget.initialRoute,
       onGenerateRoute: _routeFor,
+      // Above the Navigator, so a modal route, such as a PopupMenuButton's
+      // menu, which takes the page under it out of the accessibility tree,
+      // leaves the key log in it.
+      builder: (context, child) => KeyLogHost(shown: _keyLog, child: child!),
       onGenerateInitialRoutes: (name) => [
         for (final ancestor in _historyFor(name))
           _routeFor(RouteSettings(name: ancestor)),
@@ -85,7 +107,14 @@ class A11yTechniquesApp extends StatelessWidget {
         final technique = registry.byId(id);
         if (technique == null) return const NotFoundScreen();
         return TechniqueScreen(technique: technique, platform: platform);
-      case ExampleRoute(:final id, :final slug):
+      case ExampleRoute(:final id, :final slug, :final keyLog):
+        if (keyLog && !_keyLog.value) {
+          // A route may be built while the Navigator builds: show the log
+          // after the frame.
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _keyLog.value = true,
+          );
+        }
         final technique = registry.byId(id);
         final example = technique?.example(slug);
         if (technique == null || example == null) {

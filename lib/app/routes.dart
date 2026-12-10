@@ -1,5 +1,6 @@
 /// Stable routes. Every example is addressable so each test layer can open
-/// it directly: `/t/<id>/<slug>`.
+/// it directly: `/t/<id>/<slug>`. A test may add `?keylog=1` to an example's
+/// address to show the key log (see [ExampleRoute.keyLog]).
 abstract final class AppRoutes {
   static const catalog = '/';
   static const about = '/about';
@@ -17,9 +18,11 @@ sealed class AppRoute {
 
   /// Parses a route name. Unknown shapes become [NotFoundRoute].
   factory AppRoute.parse(String? name) {
+    final Uri uri;
     final List<String> segments;
     try {
-      segments = Uri.parse(name ?? '/').pathSegments;
+      uri = Uri.parse(name ?? '/');
+      segments = uri.pathSegments;
     } on FormatException {
       // A malformed address, such as a bad percent-encoding (`/t/C01/%FF`),
       // is an unknown page, not a crash at startup.
@@ -29,7 +32,11 @@ sealed class AppRoute {
       [] => const CatalogRoute(),
       ['about'] => const AboutRoute(),
       ['t', final id] => TechniqueRoute(id),
-      ['t', final id, final slug] => ExampleRoute(id, slug),
+      ['t', final id, final slug] => ExampleRoute(
+        id,
+        slug,
+        keyLog: uri.queryParameters['keylog'] == '1',
+      ),
       _ => const NotFoundRoute(),
     };
   }
@@ -50,10 +57,16 @@ class TechniqueRoute extends AppRoute {
 }
 
 class ExampleRoute extends AppRoute {
-  const ExampleRoute(this.id, this.slug);
+  const ExampleRoute(this.id, this.slug, {this.keyLog = false});
 
   final String id;
   final String slug;
+
+  /// Whether the app shows the key log (`KeyLog`, in `widgets.dart`): a
+  /// test-only flag, `?keylog=1` on the address, so a UI test can tell a key
+  /// that did not arrive from a key the example ignored. Opened without it,
+  /// the app never shows the log.
+  final bool keyLog;
 }
 
 class NotFoundRoute extends AppRoute {
