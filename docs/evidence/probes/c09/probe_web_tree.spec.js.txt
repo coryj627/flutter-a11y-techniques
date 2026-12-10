@@ -1,0 +1,50 @@
+// Throwaway (kept as docs/evidence/probes/c09/probe_web_tree.spec.js.txt):
+// Chromium's accessibility tree for each C09 example's open alert, as
+// Playwright's aria snapshot and CDP's full tree, with where DOM focus is.
+import { test, expect } from '@playwright/test';
+
+const SLUGS = ['good-material', 'bad-unnamed', 'bad-focus-on-delete', 'bad-dialog-role', 'bad-cupertino'];
+const PLATFORM = process.env.P09_PLATFORM ?? 'MacIntel';
+
+async function tree(page) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  await client.detach();
+  const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const walk = (n, depth) => {
+    const role = n.role?.value ?? '';
+    const name = n.name?.value ?? '';
+    const desc = n.description?.value ?? '';
+    const focused = n.properties?.some((p) => p.name === 'focused' && p.value?.value === true);
+    const shown = !n.ignored && !['InlineTextBox', 'none', 'generic'].includes(role) || (role === 'generic' && name);
+    let d = depth;
+    if (shown && !n.ignored) {
+      out.push(`${'  '.repeat(depth)}${role} "${name}"${desc ? ` desc="${desc}"` : ''}${focused ? ' [focused]' : ''}`);
+      d = depth + 1;
+    }
+    for (const c of n.childIds ?? []) if (byId.has(c)) walk(byId.get(c), d);
+  };
+  walk(nodes[0], 0);
+  return out.join('\n');
+}
+
+for (const slug of SLUGS) {
+  test(`tree ${slug}`, async ({ page }) => {
+    await page.addInitScript((p) => Object.defineProperty(navigator, 'platform', { get: () => p }), PLATFORM);
+    await page.goto(`/#/t/C09/${slug}`, { waitUntil: 'load' });
+    await page.locator('flt-semantics-placeholder').click({ force: true }).catch(() => {});
+    const open = page.locator(`[flt-semantics-identifier="c09-${slug}-open"]`);
+    await expect(open).toBeVisible();
+    await open.click();
+    await page.waitForTimeout(1500);
+    const focus = await page.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return 'body';
+      return `${e.tagName.toLowerCase()} role=${e.getAttribute('role')} label=${e.getAttribute('aria-label')} id=${e.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier')} text=${(e.textContent ?? '').trim().slice(0, 40)}`;
+    });
+    const dialogs = await page.evaluate(() => [...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=group]')]
+      .map((e) => `${e.tagName.toLowerCase()} role=${e.getAttribute('role')} aria-label=${e.getAttribute('aria-label')} describedby=${e.getAttribute('aria-describedby')} id=${e.getAttribute('flt-semantics-identifier')}`));
+    console.log(`P09TREE ${PLATFORM} ${slug}\nfocus: ${focus}\nDOM: ${dialogs.join(' ; ')}\n${await tree(page)}\nARIA:\n${await page.locator('body').ariaSnapshot()}`);
+  });
+}

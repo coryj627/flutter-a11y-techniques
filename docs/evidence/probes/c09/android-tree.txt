@@ -1,0 +1,235 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+device: 1080x2424
+a1 window type=3 title="null" active=false focused=false
+a1 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a1 node - | android.widget.FrameLayout | desc="" text="" pane="Alert" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a1 node  | android.view.View | desc="a1 Title" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a1 node  | android.view.View | desc="a1 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a1 node  | android.widget.Button | desc="a1 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(376, 1246 - 604, 1372) [click]
+a1 node  | android.widget.Button | desc="a1 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(625, 1246 - 845, 1372) [click]
+a1 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a1 node kf | android.view.View | desc="KF: scope:Alert" text="" pane="" heading=false focused=false dismissable=false Rect(410, 2309 - 667, 2361) []
+a1 node log | android.view.View | desc="Log: a1 opened" text="" pane="" heading=false focused=false dismissable=false Rect(410, 2361 - 670, 2414) []
+a1 Behind in tree: false; shown=true; KF: scope:Alert
+a2 window type=3 title="null" active=false focused=false
+a2 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a2 node - | android.widget.FrameLayout | desc="" text="" pane="a2 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a2 node  | android.view.View | desc="a2 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a2 node  | android.view.View | desc="a2 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a2 node  | android.view.View | desc="a2 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a2 node  | android.widget.Button | desc="a2 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(376, 1246 - 604, 1372) [click]
+a2 node  | android.widget.Button | desc="a2 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(625, 1246 - 845, 1372) [click]
+a2 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a2 node kf | android.view.View | desc="KF: scope:a2 Title" text="" pane="" heading=false focused=false dismissable=false Rect(389, 2309 - 691, 2361) []
+a2 node log | android.view.View | desc="Log: a2 opened" text="" pane="" heading=false focused=false dismissable=false Rect(389, 2361 - 649, 2414) []
+a2 Behind in tree: false; shown=true; KF: scope:a2 Title
+a3 window type=3 title="null" active=false focused=false
+a3 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a3 node - | android.widget.FrameLayout | desc="" text="" pane="a3 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a3 node  | android.view.View | desc="a3 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a3 node  | android.view.View | desc="a3 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a3 node  | android.view.View | desc="a3 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a3 node  | android.widget.Button | desc="a3 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(376, 1246 - 604, 1372) [click]
+a3 node  | android.widget.Button | desc="a3 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(625, 1246 - 845, 1372) [click]
+a3 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a3 node kf | android.view.View | desc="KF: node:a3 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2309 - 703, 2361) []
+a3 node log | android.view.View | desc="Log: a3 opened" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2361 - 637, 2414) []
+a3 Behind in tree: false; shown=true; KF: node:a3 Cancel
+a4 window type=3 title="null" active=false focused=false
+a4 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a4 node - | android.widget.FrameLayout | desc="" text="" pane="a4 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a4 node  | android.view.View | desc="a4 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a4 node  | android.view.View | desc="a4 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a4 node  | android.view.View | desc="a4 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a4 node  | android.widget.Button | desc="a4 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(376, 1246 - 604, 1372) [click]
+a4 node  | android.widget.Button | desc="a4 Delete" text="" pane="" heading=false focused=true dismissable=false Rect(625, 1246 - 845, 1372) [click]
+a4 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a4 node kf | android.view.View | desc="KF: node:a4 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(382, 2309 - 698, 2361) []
+a4 node log | android.view.View | desc="Log: a4 opened" text="" pane="" heading=false focused=false dismissable=false Rect(382, 2361 - 642, 2414) []
+a4 Behind in tree: false; shown=true; KF: node:a4 Delete
+a5 window type=3 title="null" active=false focused=false
+a5 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a5 node - | android.widget.FrameLayout | desc="" text="" pane="a5 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a5 node  | android.view.View | desc="a5 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a5 node  | android.view.View | desc="a5 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a5 node  | android.view.View | desc="a5 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a5 node  | android.widget.Button | desc="a5 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(376, 1246 - 604, 1372) [click]
+a5 node  | android.widget.Button | desc="a5 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(625, 1246 - 845, 1372) [click]
+a5 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a5 node kf | android.view.View | desc="KF: node:a5 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2309 - 703, 2361) []
+a5 node log | android.view.View | desc="Log: a5 opened" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2361 - 637, 2414) []
+a5 Behind in tree: false; shown=true; KF: node:a5 Cancel
+a6 window type=3 title="null" active=false focused=false
+a6 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a6 node - | android.widget.FrameLayout | desc="" text="" pane="a6 body" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a6 node  | android.view.View | desc="a6 Title" text="" pane="" heading=true focused=false dismissable=false Rect(168, 1015 - 374, 1099) []
+a6 node  | android.view.View | desc="a6 body" text="" pane="" heading=false focused=false dismissable=false Rect(168, 1141 - 302, 1194) []
+a6 node  | android.widget.Button | desc="a6 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(464, 1236 - 692, 1362) [click]
+a6 node  | android.widget.Button | desc="a6 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(692, 1236 - 912, 1362) [click]
+a6 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a6 node kf | android.view.View | desc="KF: node:a6 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2309 - 703, 2361) []
+a6 node log | android.view.View | desc="Log: a6 opened" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2361 - 637, 2414) []
+a6 Behind in tree: false; shown=true; KF: node:a6 Cancel
+a7 window type=3 title="null" active=false focused=false
+a7 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a7 node - | android.widget.FrameLayout | desc="" text="" pane="a7 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a7 node  | android.view.View | desc="a7 Title, a7 body" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a7 node  | android.view.View | desc="a7 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a7 node  | android.view.View | desc="a7 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a7 node  | android.widget.Button | desc="a7 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(376, 1246 - 604, 1372) [click]
+a7 node  | android.widget.Button | desc="a7 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(625, 1246 - 845, 1372) [click]
+a7 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a7 node kf | android.view.View | desc="KF: node:a7 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2309 - 703, 2361) []
+a7 node log | android.view.View | desc="Log: a7 opened" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2361 - 637, 2414) []
+a7 Behind in tree: false; shown=true; KF: node:a7 Cancel
+a8 window type=3 title="null" active=false focused=false
+a8 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a8 node - | android.widget.FrameLayout | desc="" text="" pane="a8 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a8 node  | android.view.View | desc="a8 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a8 node  | android.view.View | desc="a8 Title" text="" pane="" heading=true focused=false dismissable=false Rect(168, 1015 - 374, 1099) []
+a8 node  | android.view.View | desc="a8 body" text="" pane="" heading=false focused=false dismissable=false Rect(168, 1141 - 302, 1194) []
+a8 node  | android.widget.Button | desc="a8 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(464, 1236 - 692, 1362) [click]
+a8 node  | android.widget.Button | desc="a8 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(692, 1236 - 912, 1362) [click]
+a8 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a8 node kf | android.view.View | desc="KF: node:a8 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2309 - 703, 2361) []
+a8 node log | android.view.View | desc="Log: a8 opened" text="" pane="" heading=false focused=false dismissable=false Rect(377, 2361 - 637, 2414) []
+a8 Behind in tree: false; shown=true; KF: node:a8 Cancel
+a9 window type=3 title="null" active=false focused=false
+a9 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a9 node - | android.widget.FrameLayout | desc="" text="" pane="Alert" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a9 node  | android.view.View | desc="a9 Title" text="" pane="" heading=false focused=false dismissable=false Rect(238, 1034 - 842, 1092) []
+a9 node  | android.view.View | desc="a9 body" text="" pane="" heading=false focused=false dismissable=false Rect(238, 1097 - 842, 1145) []
+a9 node  | android.widget.Button | desc="a9 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(186, 1198 - 540, 1316) [click]
+a9 node  | android.widget.Button | desc="a9 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(540, 1198 - 894, 1316) [click]
+a9 node kf | android.view.View | desc="KF: scope:Alert" text="" pane="" heading=false focused=false dismissable=false Rect(410, 2309 - 667, 2361) []
+a9 node log | android.view.View | desc="Log: a9 opened" text="" pane="" heading=false focused=false dismissable=false Rect(410, 2361 - 670, 2414) []
+a9 Behind in tree: false; shown=true; KF: scope:Alert
+a10 window type=3 title="null" active=false focused=false
+a10 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a10 node - | android.widget.FrameLayout | desc="" text="" pane="Alert" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a10 node  | android.view.View | desc="a10 Title" text="" pane="" heading=false focused=false dismissable=false Rect(63, 1788 - 1017, 1828) []
+a10 node  | android.view.View | desc="a10 body" text="" pane="" heading=false focused=false dismissable=false Rect(63, 1838 - 1017, 1878) []
+a10 node  | android.widget.Button | desc="a10 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(21, 1914 - 1059, 2064) [click]
+a10 node  | android.widget.Button | desc="a10 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(21, 2085 - 1059, 2235) [click]
+a10 node kf | android.view.View | desc="KF: scope:Alert" text="" pane="" heading=false focused=false dismissable=false Rect(399, 2309 - 657, 2361) []
+a10 node log | android.view.View | desc="Log: a10 opened" text="" pane="" heading=false focused=false dismissable=false Rect(399, 2361 - 681, 2414) []
+a10 Behind in tree: false; shown=true; KF: scope:Alert
+a11 window type=3 title="null" active=false focused=false
+a11 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a11 node - | android.widget.FrameLayout | desc="" text="" pane="Alert" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a11 node  | android.view.View | desc="a11 Title" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a11 node  | android.view.View | desc="a11 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a11 node  | android.widget.Button | desc="a11 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(334, 1246 - 583, 1372) [click]
+a11 node  | android.widget.Button | desc="a11 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(604, 1246 - 845, 1372) [click]
+a11 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a11 node kf | android.view.View | desc="KF: scope:Alert" text="" pane="" heading=false focused=false dismissable=false Rect(399, 2309 - 657, 2361) []
+a11 node log | android.view.View | desc="Log: a11 opened" text="" pane="" heading=false focused=false dismissable=false Rect(399, 2361 - 681, 2414) []
+a11 Behind in tree: false; shown=true; KF: scope:Alert
+a12 window type=3 title="null" active=false focused=false
+a12 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a12 node - | android.widget.FrameLayout | desc="" text="" pane="a12 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a12 node  | android.view.View | desc="a12 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a12 node  | android.view.View | desc="a12 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a12 node  | android.view.View | desc="a12 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a12 node  | android.widget.Button | desc="a12 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(334, 1246 - 583, 1372) [click]
+a12 node  | android.widget.Button | desc="a12 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(604, 1246 - 845, 1372) [click]
+a12 node kf | android.view.View | desc="KF: node:a12 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(367, 2309 - 713, 2361) []
+a12 node log | android.view.View | desc="Log: a12 opened" text="" pane="" heading=false focused=false dismissable=false Rect(367, 2361 - 648, 2414) []
+a12 Behind in tree: false; shown=true; KF: node:a12 Cancel
+a13 window type=3 title="null" active=false focused=false
+a13 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a13 node - | android.widget.FrameLayout | desc="" text="" pane="a13 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a13 node  | android.view.View | desc="a13 Title" text="" pane="" heading=true focused=false dismissable=false Rect(236, 1005 - 845, 1089) []
+a13 node  | android.view.View | desc="a13 body" text="" pane="" heading=false focused=false dismissable=false Rect(236, 1131 - 845, 1183) []
+a13 node  | android.widget.Button | desc="a13 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(334, 1246 - 583, 1372) [click]
+a13 node  | android.widget.Button | desc="a13 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(604, 1246 - 845, 1372) [click]
+a13 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a13 node kf | android.view.View | desc="KF: node:a13 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(367, 2309 - 713, 2361) []
+a13 node log | android.view.View | desc="Log: a13 opened" text="" pane="" heading=false focused=false dismissable=false Rect(367, 2361 - 648, 2414) []
+a13 Behind in tree: false; shown=true; KF: node:a13 Cancel
+a14 window type=3 title="null" active=false focused=false
+a14 window type=1 title="Flutter A11Y Techniques" active=true focused=true
+a14 node - | android.widget.FrameLayout | desc="" text="" pane="a14 Title" heading=false focused=false dismissable=false Rect(0, 0 - 1080, 2424) [focus]
+a14 node  | android.view.View | desc="a14 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 142 - 1080, 2235) []
+a14 node  | android.view.View | desc="a14 Title" text="" pane="" heading=true focused=false dismissable=false Rect(168, 1015 - 410, 1099) []
+a14 node  | android.view.View | desc="a14 body" text="" pane="" heading=false focused=false dismissable=false Rect(168, 1141 - 323, 1194) []
+a14 node  | android.widget.Button | desc="a14 Cancel" text="" pane="" heading=false focused=true dismissable=false Rect(422, 1236 - 671, 1362) [click]
+a14 node  | android.widget.Button | desc="a14 Delete" text="" pane="" heading=false focused=false dismissable=false Rect(671, 1236 - 912, 1362) [click]
+a14 node  | android.view.View | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 2298) [dismiss,click]
+a14 node kf | android.view.View | desc="KF: node:a14 Cancel" text="" pane="" heading=false focused=false dismissable=false Rect(367, 2309 - 713, 2361) []
+a14 node log | android.view.View | desc="Log: a14 opened" text="" pane="" heading=false focused=false dismissable=false Rect(367, 2361 - 648, 2414) []
+a14 Behind in tree: false; shown=true; KF: node:a14 Cancel
+a1 tab stops: KF: scope:Alert > KF: node:a1 Cancel > KF: node:a1 Delete > KF: node:a1 Cancel > KF: node:a1 Delete > KF: node:a1 Cancel
+a1 Escape: shown=false KF: scope:Behind | Log: a1 opened | a1 closed: null
+a1 Enter: shown=true KF: scope:Alert
+a1 after keyboard close: shown=false KF: node:open a1
+a1 next Tab: KF: node:open a2
+a2 tab stops: KF: node:a2 Cancel > KF: node:a2 Delete > KF: node:a2 Cancel > KF: node:a2 Delete > KF: node:a2 Cancel > KF: node:a2 Delete
+a2 Escape: shown=false KF: scope:Behind | Log: a2 opened | a2 closed: null
+a2 Enter: shown=true KF: scope:a2 Title
+a2 after keyboard close: shown=false KF: node:open a2
+a2 next Tab: KF: node:open a3
+a3 tab stops: KF: node:a3 Delete > KF: node:a3 Cancel > KF: node:a3 Delete > KF: node:a3 Cancel > KF: node:a3 Delete > KF: node:a3 Cancel
+a3 Escape: shown=false KF: scope:Behind | Log: a3 opened | a3 closed: null
+a3 Enter: shown=true KF: node:a3 Cancel
+a3 after keyboard close: shown=false KF: node:open a3
+a3 next Tab: KF: node:open a4
+a4 tab stops: KF: node:a4 Cancel > KF: node:a4 Delete > KF: node:a4 Cancel > KF: node:a4 Delete > KF: node:a4 Cancel > KF: node:a4 Delete
+a4 Escape: shown=false KF: scope:Behind | Log: a4 opened | a4 closed: null
+a4 Enter: shown=true KF: node:a4 Delete
+a4 after keyboard close: shown=false KF: node:open a4
+a4 next Tab: KF: node:open a5
+a5 tab stops: KF: node:a5 Delete > KF: node:a5 Cancel > KF: node:a5 Delete > KF: node:a5 Cancel > KF: node:a5 Delete > KF: node:a5 Cancel
+a5 Escape: shown=false KF: scope:Behind | Log: a5 opened | a5 closed: null
+a5 Enter: shown=true KF: node:a5 Cancel
+a5 after keyboard close: shown=false KF: node:open a5
+a5 next Tab: KF: node:open a6
+a6 tab stops: KF: node:a6 Delete > KF: node:a6 Cancel > KF: node:a6 Delete > KF: node:a6 Cancel > KF: node:a6 Delete > KF: node:a6 Cancel
+a6 Escape: shown=false KF: scope:Behind | Log: a6 opened | a6 closed: null
+a6 Enter: shown=true KF: node:a6 Cancel
+a6 after keyboard close: shown=false KF: node:open a6
+a6 next Tab: KF: node:open a7
+a7 tab stops: KF: node:a7 Delete > KF: node:a7 Cancel > KF: node:a7 Delete > KF: node:a7 Cancel > KF: node:a7 Delete > KF: node:a7 Cancel
+a7 Escape: shown=false KF: scope:Behind | Log: a7 opened | a7 closed: null
+a7 Enter: shown=true KF: node:a7 Cancel
+a7 after keyboard close: shown=false KF: node:open a7
+a7 next Tab: KF: node:open a8
+a8 tab stops: KF: node:a8 Delete > KF: node:a8 Cancel > KF: node:a8 Delete > KF: node:a8 Cancel > KF: node:a8 Delete > KF: node:a8 Cancel
+a8 Escape: shown=false KF: scope:Behind | Log: a8 opened | a8 closed: null
+a8 Enter: shown=true KF: node:a8 Cancel
+a8 after keyboard close: shown=false KF: node:open a8
+a8 next Tab: KF: node:open a9
+a9 tab stops: KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert > KF: scope:Alert
+a9 Escape: shown=true KF: scope:Alert | Log: a9 opened
+a9 Back: shown=false KF: scope:Behind | Log: a9 opened | a9 closed: null
+a9 Enter: shown=true KF: scope:Alert
+a9 keyboard Escape left it open; Back
+a9 after keyboard close: shown=false KF: node:open a9
+a9 next Tab: KF: node:open a10
+a10 tab stops: KF: node:a10 Delete > KF: node:a10 Cancel > KF: node:a10 Delete > KF: node:a10 Cancel > KF: node:a10 Delete > KF: node:a10 Cancel
+a10 Escape: shown=false KF: scope:Behind | Log: a10 opened | a10 closed: null
+a10 Enter: shown=true KF: scope:Alert
+a10 after keyboard close: shown=false KF: node:open a10
+a10 next Tab: KF: node:open a11
+a11 tab stops: KF: node:a11 Cancel > KF: node:a11 Delete > KF: node:a11 Cancel > KF: node:a11 Delete > KF: node:a11 Cancel > KF: node:a11 Delete
+a11 Escape: shown=false KF: scope:Behind | Log: a11 opened | a11 closed: null
+a11 Enter: shown=true KF: scope:Alert
+a11 after keyboard close: shown=false KF: node:open a11
+a11 next Tab: KF: node:open a12
+a12 tab stops: KF: node:a12 Delete > KF: node:a12 Cancel > KF: node:a12 Delete > KF: node:a12 Cancel > KF: node:a12 Delete > KF: node:a12 Cancel
+a12 Escape: shown=true KF: node:a12 Cancel | Log: a12 opened
+a12 Back: shown=false KF: scope:Behind | Log: a12 opened | a12 closed: null
+a12 Enter: shown=true KF: node:a12 Cancel
+a12 keyboard Escape left it open; Back
+a12 after keyboard close: shown=false KF: node:open a12
+a12 next Tab: KF: node:open a13
+a13 tab stops: KF: node:a13 Delete > KF: node:a13 Cancel > KF: node:a13 Delete > KF: node:a13 Cancel > KF: node:a13 Delete > KF: node:a13 Cancel
+a13 Escape: shown=false KF: scope:Behind | Log: a13 opened | a13 closed: null
+a13 Enter: shown=true KF: node:a13 Cancel
+a13 after keyboard close: shown=false KF: node:open a13
+a13 next Tab: KF: node:open a14
+a14 tab stops: KF: node:a14 Delete > KF: node:a14 Cancel > KF: node:a14 Delete > KF: node:a14 Cancel > KF: node:a14 Delete > KF: node:a14 Cancel
+a14 Escape: shown=false KF: scope:Behind | Log: a14 opened | a14 closed: null
+a14 Enter: shown=true KF: node:a14 Cancel
+a14 after keyboard close: shown=false KF: node:open a14
+a14 next Tab: KF: node:After
