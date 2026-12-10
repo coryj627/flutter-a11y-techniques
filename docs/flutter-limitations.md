@@ -9448,18 +9448,32 @@ yet), **Fixed in x.y** (verified on that version).
 - Also, on the web, `PopupMenuButton`'s menu, which has the roles: its
   items' places are wrong. The web engine's menu role
   (`semantics/menus.dart`, `_updateMenuItemId`) sets `aria-owns` on the
-  menu once, in a post-update callback, to the menu items it finds then,
-  and that was only the first, Name. Chromium moves an owned element to
-  be the owner's child, so Name leaves the items' group: the menu's
-  children are the group and Name, and the group's Date and Size. Name
-  is then "2 of 2", Date "1 of 2" and Size "2 of 2", not 1, 2 and 3 of 3.
-  VoiceOver said "Name menu item (2 of 2) menu" on the first Tab into
+  menu after each update of the menu's own node, in a post-update
+  callback, to the menu items in the tree then. `PopupMenuButton` fades
+  its items in one after another (`material/popup_menu.dart`, a
+  `FadeTransition` for each, which leaves an item out of the tree while
+  it is transparent), and the menu's node is not updated again once all
+  three are shown, so `aria-owns` names the items shown by its last
+  update, which depends on the frames. On the Mac the recordings are
+  made on that was Name alone; on CI's Linux runner it was none (run
+  48424084391, both attempts); on the Mac with Chromium's CPU throttled
+  it was Name and Date (4 times slower) or all three (20 times). Chromium
+  moves an owned element to be the
+  owner's child, so Name leaves the items' group: the menu's children
+  are the group and Name, and the group's Date and Size. Name is then "2
+  of 2", Date "1 of 2" and Size "2 of 2", not 1, 2 and 3 of 3. VoiceOver
+  said "Name menu item (2 of 2) menu" on the first Tab into
   `good-popup`'s menu in C14's second web recording; in
-  `bad-popup-child`, whose tree is the same, it said no place. Confirmed
-  by C14's web spec, which reads `aria-owns` twice, a second apart, and
-  Chromium's tree, for both examples, and by the web VoiceOver judge,
-  which accepts only those places. Both are written to fail when the
-  menu owns all three items.
+  `bad-popup-child`, whose tree is the same, it said no place. With
+  Name and Date owned, the group keeps Size alone, so the places are
+  wrong too; with all three owned, the menu's children are an empty
+  group and then the three in order; so the defect comes and goes with
+  the frames. Confirmed by C14's web spec for both examples, which
+  reads `aria-owns` twice, a second apart, requires the first items in
+  order and unchanged, and requires Chromium's tree to match it; and by
+  the web VoiceOver judge, which accepts only the places for Name
+  owned, as recorded. Chromium's tree with none owned (CI's case) and
+  what VoiceOver says with other items owned are not measured.
 - Effect: nothing tells a screen reader user that a menu opened or that
   what they are on is one of its items; on Android and iOS nothing even
   says an item can be activated, but TalkBack's usage hint. In a
