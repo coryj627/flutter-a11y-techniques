@@ -155,8 +155,9 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
 /**
  * Where Chromium's tree puts each item of a PopupMenuButton's menu, and so
  * the place VoiceOver says: the web engine's `aria-owns` on the menu names
- * only its first item, so Chromium moves Name out of the items' group to
- * after it. The menu's children are then the group and Name, and the
+ * the items shown by the menu's last update, on the Mac the recordings
+ * are made on only its first (on CI's runner none: FL-776), so Chromium
+ * moves Name out of the items' group to after it. The menu's children are then the group and Name, and the
  * group's are Date and Size: Name is "2 of 2", Date "1 of 2", Size "2 of
  * 2", not 1, 2 and 3 of 3 (FL-776; the tree is asserted by C14's web spec,
  * and VoiceOver said "Name menu item (2 of 2) menu" in C14's second web

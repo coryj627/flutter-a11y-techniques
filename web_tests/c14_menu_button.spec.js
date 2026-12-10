@@ -128,33 +128,46 @@ test.describe('what each example exposes (4.1.2)', () => {
     });
   }
 
-  // A PopupMenuButton's menu on the web (FL-776): the engine's aria-owns
-  // on the menu names only the first item, being set once, after the first
-  // update. Chromium then moves Name out of the items' group to after it,
-  // so the menu's children are the group and Name, and the group's Date
-  // and Size: the places VoiceOver says (POPUP_PLACES in
-  // vo/c14_vo_walks.js). Written to fail when the menu owns all three
-  // items, or none. Read twice, a second apart, so a late update is seen.
+  // A PopupMenuButton's menu on the web (FL-776): after each update of the
+  // menu's own node the engine sets aria-owns on it to the menu items in
+  // the tree then, and the items fade in one after another, so it names
+  // those shown by the menu's last update, which depends on the frames:
+  // only Name on the Mac the recordings are made on, none on CI's runner
+  // (run 48424084391, twice), and with the CPU throttled Name and Date (4
+  // times) or all three (20 times). Either way the first items, in order,
+  // and it is not updated once all three are shown. Chromium moves each
+  // owned item out of the items' group to after it, so the menu's
+  // children are the group and the owned items, and the group's the
+  // rest: with Name alone the places VoiceOver says (POPUP_PLACES in
+  // vo/c14_vo_walks.js).
   for (const slug of popups) {
-    test(`${slug}: the menu owns only its first item, which Chromium moves out of the items' group (FL-776)`, async ({ page, browserName }) => {
+    test(`${slug}: the menu owns the first items its last update found, which Chromium moves out of the items' group (FL-776)`, async ({ page, browserName }) => {
       test.skip(browserName !== 'chromium', "Chromium's accessibility tree");
       await showByKeyboard(page, slug);
       await expect(control(page, slug, 'size')).toHaveCount(1);
-      const ids = {};
-      for (const choice of ITEMS) ids[choice] = await control(page, slug, lower(choice)).getAttribute('id');
+      const ids = [];
+      for (const choice of ITEMS) ids.push(await control(page, slug, lower(choice)).getAttribute('id'));
       const menu = page.locator('[role=menu]');
-      for (let i = 0; i < 2; i++) {
-        await page.waitForTimeout(1000);
-        await expect(menu).toHaveAttribute('aria-owns', ids.Name);
-      }
+      await page.waitForTimeout(1000);
+      const owns = (await menu.getAttribute('aria-owns')) ?? '';
+      const owned = owns.split(' ').filter(Boolean);
+      expect(owned, `${slug}: aria-owns "${owns}" names the first items, in order`).toEqual(ids.slice(0, owned.length));
+      await page.waitForTimeout(1000);
+      expect((await menu.getAttribute('aria-owns')) ?? '', `${slug}: aria-owns a second later`).toBe(owns);
       const cdp = await page.context().newCDPSession(page);
-      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
-      const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
-      const kids = (n) => (n.childIds ?? []).map((c) => byNode.get(c)).filter((c) => c && !c.ignored);
       const shape = (n) => `${n.role?.value}${n.name?.value ? ` ${n.name.value}` : ''}`;
-      const axMenu = nodes.find((n) => n.role?.value === 'menu');
-      expect(kids(axMenu).map(shape)).toEqual(['group', 'menuitem Name']);
-      expect(kids(kids(axMenu)[0]).map(shape)).toEqual(['menuitem Date', 'menuitem Size']);
+      const tree = async () => {
+        const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+        const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
+        const kids = (n) => (n?.childIds ?? []).map((c) => byNode.get(c)).filter((c) => c && !c.ignored);
+        const axMenu = nodes.find((n) => n.role?.value === 'menu');
+        return { menu: kids(axMenu).map(shape), group: kids(kids(axMenu)[0]).map(shape) };
+      };
+      const items = (names) => names.map((name) => `menuitem ${name}`);
+      await expect.poll(tree, { message: `${slug}: Chromium's tree, aria-owns "${owns}"` }).toEqual({
+        menu: ['group', ...items(ITEMS.slice(0, owned.length))],
+        group: items(ITEMS.slice(owned.length)),
+      });
     });
   }
 });

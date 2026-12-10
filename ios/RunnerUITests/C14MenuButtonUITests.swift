@@ -42,7 +42,7 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
   /// As in I08: Command+period arrives as Escape every time on iOS 27 and
   /// later only.
   private func requireEscapeKey() throws {
-    if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 {
+    if !escapeKeyIsReliable {
       throw XCTSkip("Command+period does not arrive as Escape every time before iOS 27")
     }
   }
@@ -82,9 +82,19 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     XCTAssertTrue(shown(slug), "\(context): the menu closed", file: file, line: line)
   }
 
+  /// Whether Command+period arrives as Escape every time (see
+  /// requireEscapeKey).
+  private var escapeKeyIsReliable: Bool {
+    ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
+  }
+
   /// Expects the menu closed on `slug`'s own screen, the list sorted by
   /// `sortedBy`; with `focusBack`, Space then opens the menu again, so
-  /// keyboard focus is back on Sort, and Escape closes it.
+  /// keyboard focus is back on Sort. Escape closes it again on iOS 27 and
+  /// later; before, where Command+period does not arrive every time (CI's
+  /// iOS 26 simulator kept the menu open in run 48424084391), a tap on
+  /// `sortedBy`, the item already chosen, closes it, and the list stays
+  /// sorted by it.
   private func expectClosed(
     _ slug: String, _ sortedBy: String, _ context: String, focusBack: Bool = true,
     file: StaticString = #filePath, line: UInt = #line
@@ -100,8 +110,14 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     if focusBack {
       press(Self.space)
       expectShown(slug, true, "\(context): Space after it, on Sort", file: file, line: line)
-      escape()
-      expectShown(slug, false, "\(context): Escape after that", file: file, line: line)
+      if escapeKeyIsReliable {
+        escape()
+        expectShown(slug, false, "\(context): Escape after that", file: file, line: line)
+      } else {
+        control(slug, sortedBy.lowercased()).tap()
+        expectShown(slug, false, "\(context): a tap on \(sortedBy) after that", file: file, line: line)
+      }
+      XCTAssertEqual(status(slug).label, expected, "\(context): closed again", file: file, line: line)
     }
   }
 
