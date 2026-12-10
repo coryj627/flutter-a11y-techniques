@@ -1,0 +1,514 @@
+npm notice run npx
+npm notice run 'playwright' test -c p09c.config.js
+
+Running 37 tests using 1 worker
+
+C09PROBE web MacIntel a1
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-30(a1 Title) aria-description=null
+click: AX alertdialog name="" desc="a1 Title" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=a1 Title} | KF: scope:a1 Title
+Tab x8: flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete} > flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete} > flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete} > flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a1} | KF: node:open a1
+Enter: focus span{role=,label=,text=a1 Title} | KF: scope:a1 Title | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a1} | KF: node:open a1
+next Tab: flt-semantics{role=button,label=,text=open a2}
+Enter then Space: dialog alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-30(a1 Title) aria-description=null | log Log: a1 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a1} | KF: node:open a1
+C09PROBE web MacIntel a2
+click: DOM alertdialog aria-modal=true aria-label=a2 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a2 Title" desc="" modal ; heading level 2 name="a2 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=a2 Title} | KF: scope:a2 Title
+Tab x8: flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete} > flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete} > flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete} > flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a2} | KF: node:open a2
+Enter: focus h2{role=,label=,text=a2 Title} | KF: scope:a2 Title | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a2} | KF: node:open a2
+next Tab: flt-semantics{role=button,label=,text=open a3}
+Enter then Space: dialog alertdialog aria-modal=true aria-label=a2 Title describedby=null(null) aria-description=null | log Log: a2 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a2} | KF: node:open a2
+C09PROBE web MacIntel a3
+click: DOM alertdialog aria-modal=true aria-label=a3 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a3 Title" desc="" modal ; heading level 2 name="a3 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a3 Cancel} | KF: node:a3 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel} > flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel} > flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel} > flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a3} | KF: node:open a3
+Enter: focus flt-semantics{role=button,label=,text=a3 Cancel} | KF: node:a3 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a3} | KF: node:open a3
+next Tab: flt-semantics{role=button,label=,text=open a4}
+Enter then Space: dialog no dialog element | log Log: a3 opened | a3 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a3} | KF: node:open a3
+C09PROBE web MacIntel a4
+click: DOM alertdialog aria-modal=true aria-label=a4 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a4 Title" desc="" modal ; heading level 2 name="a4 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a4 Delete} | KF: node:a4 Delete
+Tab x8: flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete} > flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete} > flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete} > flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a4} | KF: node:open a4
+Enter: focus flt-semantics{role=button,label=,text=a4 Delete} | KF: node:a4 Delete | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a4} | KF: node:open a4
+next Tab: flt-semantics{role=button,label=,text=open a5}
+Enter then Space: dialog no dialog element | log Log: a4 opened | a4 closed: delete
+click Cancel: focus flt-semantics{role=button,label=,text=open a4} | KF: node:open a4
+C09PROBE web MacIntel a5
+click: DOM alertdialog aria-modal=true aria-label=a5 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a5 Title" desc="" modal ; heading level 2 name="a5 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a5 Cancel} | KF: node:a5 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel} > flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel} > flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel} > flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a5} | KF: node:open a5
+Enter: focus flt-semantics{role=button,label=,text=a5 Cancel} | KF: node:a5 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a5} | KF: node:open a5
+next Tab: flt-semantics{role=button,label=,text=open a6}
+Enter then Space: dialog no dialog element | log Log: a5 opened | a5 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a5} | KF: node:open a5
+C09PROBE web MacIntel a6
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-31(a6 body) aria-description=null
+click: AX alertdialog name="" desc="a6 body" modal ; heading level 2 name="a6 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a6 Cancel} | KF: node:a6 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel} > flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel} > flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel} > flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a6} | KF: node:open a6
+Enter: focus flt-semantics{role=button,label=,text=a6 Cancel} | KF: node:a6 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a6} | KF: node:open a6
+next Tab: flt-semantics{role=button,label=,text=open a7}
+Enter then Space: dialog no dialog element | log Log: a6 opened | a6 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a6} | KF: node:open a6
+C09PROBE web MacIntel a7
+click: DOM alertdialog aria-modal=true aria-label=a7 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a7 Title" desc="" modal ; heading level 2 name="a7 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a7 Cancel} | KF: node:a7 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel} > flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel} > flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel} > flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a7} | KF: node:open a7
+Enter: focus flt-semantics{role=button,label=,text=a7 Cancel} | KF: node:a7 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a7} | KF: node:open a7
+next Tab: flt-semantics{role=button,label=,text=open a8}
+Enter then Space: dialog no dialog element | log Log: a7 opened | a7 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a7} | KF: node:open a7
+C09PROBE web MacIntel a8
+click: DOM dialog aria-modal=true aria-label=a8 Title describedby=null(null) aria-description=null
+click: AX dialog name="a8 Title" desc="" modal ; heading level 2 name="a8 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a8 Cancel} | KF: node:a8 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel} > flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel} > flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel} > flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a8} | KF: node:open a8
+Enter: focus flt-semantics{role=button,label=,text=a8 Cancel} | KF: node:a8 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a8} | KF: node:open a8
+next Tab: flt-semantics{role=button,label=,text=open a9}
+Enter then Space: dialog no dialog element | log Log: a8 opened | a8 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a8} | KF: node:open a8
+C09PROBE web MacIntel a9
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | focus flutter-view | KF: scope:Alert
+Enter: focus flutter-view | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+Escape did not close: alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flutter-view | KF: scope:Alert
+next Tab: body
+Enter then Space: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | log Log: a9 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a9} | KF: node:open a9
+C09PROBE web MacIntel a10
+click: DOM dialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+click: AX dialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=a10 Delete} > flt-semantics{role=button,label=,text=a10 Cancel} > body > flutter-view > flt-semantics{role=button,label=,text=a10 Delete} > flt-semantics{role=button,label=,text=a10 Cancel} > body > flutter-view
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a10} | KF: node:open a10
+Enter: focus flutter-view | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a10} | KF: node:open a10
+next Tab: flt-semantics{role=button,label=,text=open a11}
+Enter then Space: dialog dialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | log Log: a10 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a10} | KF: node:open a10
+C09PROBE web MacIntel a11
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | focus flutter-view | KF: scope:Alert
+Enter: focus flutter-view | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+Escape did not close: alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flutter-view | KF: scope:Alert
+next Tab: body
+Enter then Space: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | log Log: a11 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a11} | KF: node:open a11
+C09PROBE web MacIntel a12
+click: DOM alertdialog aria-modal=true aria-label=a12 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a12 Title" desc="" modal ; heading level 2 name="a12 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a12 Cancel} | KF: node:a12 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel} > flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel} > flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel} > flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel}
+Escape: dialog alertdialog aria-modal=true aria-label=a12 Title describedby=null(null) aria-description=null | focus flt-semantics{role=button,label=,text=a12 Cancel} | KF: node:a12 Cancel
+Enter: focus flt-semantics{role=button,label=,text=a12 Cancel} | KF: node:a12 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+Escape did not close: alertdialog aria-modal=true aria-label=a12 Title describedby=null(null) aria-description=null
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open a12} | KF: node:open a12
+next Tab: flt-semantics{role=button,label=,text=open a13}
+Enter then Space: dialog no dialog element | log Log: a12 opened | a12 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a12} | KF: node:open a12
+C09PROBE web MacIntel a13
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null) aria-description=null
+click: AX alertdialog name="" desc="" modal ; heading level 2 name="a13 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a13 Cancel} | KF: node:a13 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel} > flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel} > flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel} > flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a13} | KF: node:open a13
+Enter: focus flt-semantics{role=button,label=,text=a13 Cancel} | KF: node:a13 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a13} | KF: node:open a13
+next Tab: flt-semantics{role=button,label=,text=open a14}
+Enter then Space: dialog no dialog element | log Log: a13 opened | a13 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a13} | KF: node:open a13
+C09PROBE web MacIntel a14
+click: DOM alertdialog aria-modal=true aria-label=a14 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a14 Title" desc="" modal ; heading level 2 name="a14 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a14 Cancel} | KF: node:a14 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel} > flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel} > flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel} > flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a14} | KF: node:open a14
+Enter: focus flt-semantics{role=button,label=,text=a14 Cancel} | KF: node:a14 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a14} | KF: node:open a14
+next Tab: flt-semantics{role=button,label=,text=After}
+Enter then Space: dialog no dialog element | log Log: a14 opened | a14 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a14} | KF: node:open a14
+C09PROBE web Linux x86_64 a1
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null) aria-description=null
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=a1 Title} | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete} > flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete} > flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete} > flt-semantics{role=button,label=,text=a1 Cancel} > flt-semantics{role=button,label=,text=a1 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a1} | KF: node:open a1
+Enter: focus span{role=,label=,text=a1 Title} | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a1} | KF: node:open a1
+next Tab: flt-semantics{role=button,label=,text=open a2}
+Enter then Space: dialog alertdialog aria-modal=true aria-label=null describedby=null(null) aria-description=null | log Log: a1 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a1} | KF: node:open a1
+C09PROBE web Linux x86_64 a2
+click: DOM alertdialog aria-modal=true aria-label=a2 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a2 Title" desc="" modal ; heading level 2 name="a2 Title" desc="" | Behind in AX tree: false
+click: focus h2{role=,label=,text=a2 Title} | KF: scope:a2 Title
+Tab x8: flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete} > flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete} > flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete} > flt-semantics{role=button,label=,text=a2 Cancel} > flt-semantics{role=button,label=,text=a2 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a2} | KF: node:open a2
+Enter: focus h2{role=,label=,text=a2 Title} | KF: scope:a2 Title | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a2} | KF: node:open a2
+next Tab: flt-semantics{role=button,label=,text=open a3}
+Enter then Space: dialog alertdialog aria-modal=true aria-label=a2 Title describedby=null(null) aria-description=null | log Log: a2 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a2} | KF: node:open a2
+C09PROBE web Linux x86_64 a3
+click: DOM alertdialog aria-modal=true aria-label=a3 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a3 Title" desc="" modal ; heading level 2 name="a3 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a3 Cancel} | KF: node:a3 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel} > flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel} > flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel} > flt-semantics{role=button,label=,text=a3 Delete} > flt-semantics{role=button,label=,text=a3 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a3} | KF: node:open a3
+Enter: focus flt-semantics{role=button,label=,text=a3 Cancel} | KF: node:a3 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a3} | KF: node:open a3
+next Tab: flt-semantics{role=button,label=,text=open a4}
+Enter then Space: dialog no dialog element | log Log: a3 opened | a3 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a3} | KF: node:open a3
+C09PROBE web Linux x86_64 a4
+click: DOM alertdialog aria-modal=true aria-label=a4 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a4 Title" desc="" modal ; heading level 2 name="a4 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a4 Delete} | KF: node:a4 Delete
+Tab x8: flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete} > flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete} > flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete} > flt-semantics{role=button,label=,text=a4 Cancel} > flt-semantics{role=button,label=,text=a4 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a4} | KF: node:open a4
+Enter: focus flt-semantics{role=button,label=,text=a4 Delete} | KF: node:a4 Delete | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a4} | KF: node:open a4
+next Tab: flt-semantics{role=button,label=,text=open a5}
+Enter then Space: dialog no dialog element | log Log: a4 opened | a4 closed: delete
+click Cancel: focus flt-semantics{role=button,label=,text=open a4} | KF: node:open a4
+C09PROBE web Linux x86_64 a5
+click: DOM alertdialog aria-modal=true aria-label=a5 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a5 Title" desc="" modal ; heading level 2 name="a5 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a5 Cancel} | KF: node:a5 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel} > flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel} > flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel} > flt-semantics{role=button,label=,text=a5 Delete} > flt-semantics{role=button,label=,text=a5 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a5} | KF: node:open a5
+Enter: focus flt-semantics{role=button,label=,text=a5 Cancel} | KF: node:a5 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a5} | KF: node:open a5
+next Tab: flt-semantics{role=button,label=,text=open a6}
+Enter then Space: dialog no dialog element | log Log: a5 opened | a5 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a5} | KF: node:open a5
+C09PROBE web Linux x86_64 a6
+click: DOM alertdialog aria-modal=true aria-label=null describedby=flt-semantic-node-31(a6 body) aria-description=null
+click: AX alertdialog name="" desc="a6 body" modal ; heading level 2 name="a6 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a6 Cancel} | KF: node:a6 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel} > flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel} > flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel} > flt-semantics{role=button,label=,text=a6 Delete} > flt-semantics{role=button,label=,text=a6 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a6} | KF: node:open a6
+Enter: focus flt-semantics{role=button,label=,text=a6 Cancel} | KF: node:a6 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a6} | KF: node:open a6
+next Tab: flt-semantics{role=button,label=,text=open a7}
+Enter then Space: dialog no dialog element | log Log: a6 opened | a6 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a6} | KF: node:open a6
+C09PROBE web Linux x86_64 a7
+click: DOM alertdialog aria-modal=true aria-label=a7 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a7 Title" desc="" modal ; heading level 2 name="a7 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a7 Cancel} | KF: node:a7 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel} > flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel} > flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel} > flt-semantics{role=button,label=,text=a7 Delete} > flt-semantics{role=button,label=,text=a7 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a7} | KF: node:open a7
+Enter: focus flt-semantics{role=button,label=,text=a7 Cancel} | KF: node:a7 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a7} | KF: node:open a7
+next Tab: flt-semantics{role=button,label=,text=open a8}
+Enter then Space: dialog no dialog element | log Log: a7 opened | a7 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a7} | KF: node:open a7
+C09PROBE web Linux x86_64 a8
+click: DOM dialog aria-modal=true aria-label=a8 Title describedby=null(null) aria-description=null
+click: AX dialog name="a8 Title" desc="" modal ; heading level 2 name="a8 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a8 Cancel} | KF: node:a8 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel} > flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel} > flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel} > flt-semantics{role=button,label=,text=a8 Delete} > flt-semantics{role=button,label=,text=a8 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a8} | KF: node:open a8
+Enter: focus flt-semantics{role=button,label=,text=a8 Cancel} | KF: node:a8 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a8} | KF: node:open a8
+next Tab: flt-semantics{role=button,label=,text=open a9}
+Enter then Space: dialog no dialog element | log Log: a8 opened | a8 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a8} | KF: node:open a8
+C09PROBE web Linux x86_64 a9
+click: DOM alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+click: AX alertdialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: body > flutter-view > body > flutter-view > body > flutter-view > body > flutter-view
+Escape: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | focus flutter-view | KF: scope:Alert
+Enter: focus flutter-view | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+Escape did not close: alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flutter-view | KF: scope:Alert
+next Tab: body
+Enter then Space: dialog alertdialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | log Log: a9 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a9} | KF: node:open a9
+C09PROBE web Linux x86_64 a10
+click: DOM dialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null
+click: AX dialog name="Alert" desc="" modal | Behind in AX tree: false
+click: focus flutter-view | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=a10 Delete} > flt-semantics{role=button,label=,text=a10 Cancel} > body > flutter-view > flt-semantics{role=button,label=,text=a10 Delete} > flt-semantics{role=button,label=,text=a10 Cancel} > body > flutter-view
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a10} | KF: node:open a10
+Enter: focus flutter-view | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a10} | KF: node:open a10
+next Tab: flt-semantics{role=button,label=,text=open a11}
+Enter then Space: dialog dialog aria-modal=true aria-label=Alert describedby=null(null) aria-description=null | log Log: a10 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a10} | KF: node:open a10
+C09PROBE web Linux x86_64 a11
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null) aria-description=null
+click: AX alertdialog name="" desc="" modal | Behind in AX tree: false
+click: focus span{role=,label=,text=a11 Title} | KF: scope:Alert
+Tab x8: flt-semantics{role=button,label=,text=a11 Cancel} > flt-semantics{role=button,label=,text=a11 Delete} > flt-semantics{role=button,label=,text=a11 Cancel} > flt-semantics{role=button,label=,text=a11 Delete} > flt-semantics{role=button,label=,text=a11 Cancel} > flt-semantics{role=button,label=,text=a11 Delete} > flt-semantics{role=button,label=,text=a11 Cancel} > flt-semantics{role=button,label=,text=a11 Delete}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a11} | KF: node:open a11
+Enter: focus span{role=,label=,text=a11 Title} | KF: scope:Alert | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a11} | KF: node:open a11
+next Tab: flt-semantics{role=button,label=,text=open a12}
+Enter then Space: dialog alertdialog aria-modal=true aria-label=null describedby=null(null) aria-description=null | log Log: a11 opened
+click Cancel: focus flt-semantics{role=button,label=,text=open a11} | KF: node:open a11
+C09PROBE web Linux x86_64 a12
+click: DOM alertdialog aria-modal=true aria-label=a12 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a12 Title" desc="" modal ; heading level 2 name="a12 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a12 Cancel} | KF: node:a12 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel} > flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel} > flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel} > flt-semantics{role=button,label=,text=a12 Delete} > flt-semantics{role=button,label=,text=a12 Cancel}
+Escape: dialog alertdialog aria-modal=true aria-label=a12 Title describedby=null(null) aria-description=null | focus flt-semantics{role=button,label=,text=a12 Cancel} | KF: node:a12 Cancel
+Enter: focus flt-semantics{role=button,label=,text=a12 Cancel} | KF: node:a12 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+Escape did not close: alertdialog aria-modal=true aria-label=a12 Title describedby=null(null) aria-description=null
+closed by Enter on Cancel (DOM focus put on it)
+after keyboard close: focus flt-semantics{role=button,label=,text=open a12} | KF: node:open a12
+next Tab: flt-semantics{role=button,label=,text=open a13}
+Enter then Space: dialog no dialog element | log Log: a12 opened | a12 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a12} | KF: node:open a12
+C09PROBE web Linux x86_64 a13
+click: DOM alertdialog aria-modal=true aria-label=null describedby=null(null) aria-description=null
+click: AX alertdialog name="" desc="" modal ; heading level 2 name="a13 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a13 Cancel} | KF: node:a13 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel} > flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel} > flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel} > flt-semantics{role=button,label=,text=a13 Delete} > flt-semantics{role=button,label=,text=a13 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a13} | KF: node:open a13
+Enter: focus flt-semantics{role=button,label=,text=a13 Cancel} | KF: node:a13 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a13} | KF: node:open a13
+next Tab: flt-semantics{role=button,label=,text=open a14}
+Enter then Space: dialog no dialog element | log Log: a13 opened | a13 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a13} | KF: node:open a13
+C09PROBE web Linux x86_64 a14
+click: DOM alertdialog aria-modal=true aria-label=a14 Title describedby=null(null) aria-description=null
+click: AX alertdialog name="a14 Title" desc="" modal ; heading level 2 name="a14 Title" desc="" | Behind in AX tree: false
+click: focus flt-semantics{role=button,label=,text=a14 Cancel} | KF: node:a14 Cancel
+Tab x8: flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel} > flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel} > flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel} > flt-semantics{role=button,label=,text=a14 Delete} > flt-semantics{role=button,label=,text=a14 Cancel}
+Escape: dialog no dialog element | focus flt-semantics{role=button,label=,text=open a14} | KF: node:open a14
+Enter: focus flt-semantics{role=button,label=,text=a14 Cancel} | KF: node:a14 Cancel | AX focused: RootWebArea "C09 probe" desc=""
+after keyboard close: focus flt-semantics{role=button,label=,text=open a14} | KF: node:open a14
+next Tab: flt-semantics{role=button,label=,text=After}
+Enter then Space: dialog no dialog element | log Log: a14 opened | a14 closed: cancel
+click Cancel: focus flt-semantics{role=button,label=,text=open a14} | KF: node:open a14
+AXDUMP a1
+RootWebArea "C09 probe"
+                  alertdialog "" desc="a1 Title"
+                      generic "a1 Title"
+                        StaticText "a1 Title"
+                          InlineTextBox "a1 Title"
+                        StaticText "a1 body"
+                          InlineTextBox "a1 body"
+                    button "a1 Cancel"
+                      StaticText "a1 Cancel"
+                        InlineTextBox "a1 Cancel"
+                    button "a1 Delete"
+                      StaticText "a1 Delete"
+                        InlineTextBox "a1 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: scope:a1 Title"
+                InlineTextBox "KF: scope:a1 Title"
+              StaticText "Log: a1 opened"
+                InlineTextBox "Log: a1 opened"
+AXDUMP a3
+RootWebArea "C09 probe"
+                  alertdialog "a3 Title"
+                    generic "a3 Title"
+                      heading "a3 Title"
+                        StaticText "a3 Title"
+                          InlineTextBox "a3 Title"
+                          StaticText "a3 body"
+                            InlineTextBox "a3 body"
+                      button "a3 Cancel"
+                        StaticText "a3 Cancel"
+                          InlineTextBox "a3 Cancel"
+                      button "a3 Delete"
+                        StaticText "a3 Delete"
+                          InlineTextBox "a3 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: node:a3 Cancel"
+                InlineTextBox "KF: node:a3 Cancel"
+              StaticText "Log: a3 opened"
+                InlineTextBox "Log: a3 opened"
+AXDUMP a5
+RootWebArea "C09 probe"
+                  alertdialog "a5 Title"
+                    generic "a5 Title"
+                      heading "a5 Title"
+                        StaticText "a5 Title"
+                          InlineTextBox "a5 Title"
+                          StaticText "a5 body"
+                            InlineTextBox "a5 body"
+                      button "a5 Cancel"
+                        StaticText "a5 Cancel"
+                          InlineTextBox "a5 Cancel"
+                      button "a5 Delete"
+                        StaticText "a5 Delete"
+                          InlineTextBox "a5 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: node:a5 Cancel"
+                InlineTextBox "KF: node:a5 Cancel"
+              StaticText "Log: a5 opened"
+                InlineTextBox "Log: a5 opened"
+AXDUMP a6
+RootWebArea "C09 probe"
+                  alertdialog "" desc="a6 body"
+                    heading "a6 Title"
+                      StaticText "a6 Title"
+                        InlineTextBox "a6 Title"
+                      StaticText "a6 body"
+                        InlineTextBox "a6 body"
+                    button "a6 Cancel"
+                      StaticText "a6 Cancel"
+                        InlineTextBox "a6 Cancel"
+                    button "a6 Delete"
+                      StaticText "a6 Delete"
+                        InlineTextBox "a6 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: node:a6 Cancel"
+                InlineTextBox "KF: node:a6 Cancel"
+              StaticText "Log: a6 opened"
+                InlineTextBox "Log: a6 opened"
+AXDUMP a7
+RootWebArea "C09 probe"
+                  alertdialog "a7 Title"
+                    generic "a7 Title"
+                      heading "a7 Title"
+                        StaticText "a7 Title"
+                          InlineTextBox "a7 Title"
+                          StaticText "a7 body"
+                            InlineTextBox "a7 body"
+                      button "a7 Cancel"
+                        StaticText "a7 Cancel"
+                          InlineTextBox "a7 Cancel"
+                      button "a7 Delete"
+                        StaticText "a7 Delete"
+                          InlineTextBox "a7 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: node:a7 Cancel"
+                InlineTextBox "KF: node:a7 Cancel"
+              StaticText "Log: a7 opened"
+                InlineTextBox "Log: a7 opened"
+AXDUMP a9
+RootWebArea "C09 probe"
+    generic "Alert KF: scope:Alert Log: a9 opened"
+                alertdialog "Alert"
+                      StaticText "a9 Title"
+                        InlineTextBox "a9 Title"
+                      StaticText "a9 body"
+                        InlineTextBox "a9 body"
+                    button "a9 Cancel"
+                      StaticText "a9 Cancel"
+                        InlineTextBox "a9 Cancel"
+                    button "a9 Delete"
+                      StaticText "a9 Delete"
+                        InlineTextBox "a9 Delete"
+              StaticText "KF: scope:Alert"
+                InlineTextBox "KF: scope:Alert"
+              StaticText "Log: a9 opened"
+                InlineTextBox "Log: a9 opened"
+AXDUMP a10
+RootWebArea "C09 probe"
+    generic "Alert KF: scope:Alert Log: a10 opened"
+              dialog "Alert"
+                    StaticText "a10 Title"
+                      InlineTextBox "a10 Title"
+                    StaticText "a10 body"
+                      InlineTextBox "a10 body"
+                  button "a10 Delete"
+                    StaticText "a10 Delete"
+                      InlineTextBox "a10 Delete"
+                button "a10 Cancel"
+                  StaticText "a10 Cancel"
+                    InlineTextBox "a10 Cancel"
+              StaticText "KF: scope:Alert"
+                InlineTextBox "KF: scope:Alert"
+              StaticText "Log: a10 opened"
+                InlineTextBox "Log: a10 opened"
+AXDUMP a13
+RootWebArea "C09 probe"
+                  alertdialog ""
+                    generic "a13 Title"
+                      heading "a13 Title"
+                        StaticText "a13 Title"
+                          InlineTextBox "a13 Title"
+                          StaticText "a13 body"
+                            InlineTextBox "a13 body"
+                      button "a13 Cancel"
+                        StaticText "a13 Cancel"
+                          InlineTextBox "a13 Cancel"
+                      button "a13 Delete"
+                        StaticText "a13 Delete"
+                          InlineTextBox "a13 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: node:a13 Cancel"
+                InlineTextBox "KF: node:a13 Cancel"
+              StaticText "Log: a13 opened"
+                InlineTextBox "Log: a13 opened"
+AXDUMP a14
+RootWebArea "C09 probe"
+                  alertdialog "a14 Title"
+                    heading "a14 Title"
+                      StaticText "a14 Title"
+                        InlineTextBox "a14 Title"
+                      StaticText "a14 body"
+                        InlineTextBox "a14 body"
+                    button "a14 Cancel"
+                      StaticText "a14 Cancel"
+                        InlineTextBox "a14 Cancel"
+                    button "a14 Delete"
+                      StaticText "a14 Delete"
+                        InlineTextBox "a14 Delete"
+            button "Dismiss"
+              StaticText "Dismiss"
+                InlineTextBox "Dismiss"
+              StaticText "KF: node:a14 Cancel"
+                InlineTextBox "KF: node:a14 Cancel"
+              StaticText "Log: a14 opened"
+                InlineTextBox "Log: a14 opened"
+
+  Slow test file: c09_probe.spec.js (7.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  37 passed (7.2m)

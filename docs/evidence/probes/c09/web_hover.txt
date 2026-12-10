@@ -1,0 +1,45 @@
+# FL-484 with C09 good-material's alert (probe_web_hover.spec.js.txt), release build, Flutter seeing Linux, unthrottled, 2026-12-09
+
+## The mouse on Back; after a first Escape that did not close it, a second Escape (P09C_WAY=escape)
+
+C09HOVER run 0 | Escape at 86 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 1 | Escape at 77 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 2 | Escape at 93 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 3 | Escape at 80 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 4 | Escape at 83 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 5 | Escape at 88 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 6 | Escape at 85 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 7 | Escape at 79 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 8 | Escape at 80 ms after Enter | first Escape closed: false | second Escape: closed true
+C09HOVER run 9 | Escape at 82 ms after Enter | first Escape closed: false | second Escape: closed true
+  10 passed (41.3s)
+
+
+## The mouse on Back; after it, Enter, on Cancel where focus is (P09C_WAY=cancel)
+
+C09HOVER run 0 | Escape at 97 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 1 | Escape at 75 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 2 | Escape at 89 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 3 | Escape at 82 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 4 | Escape at 80 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 5 | Escape at 80 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 6 | Escape at 80 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 7 | Escape at 82 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 8 | Escape at 83 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+C09HOVER run 9 | Escape at 82 ms after Enter | first Escape closed: false | Enter on c09-good-material-cancel: closed true; Cancelled: 1, Deleted: 0
+  10 passed (41.0s)
+
+
+## The control: the mouse at the bottom of the page (P09C_HOVER=0)
+
+C09HOVER run 0 | Escape at 114 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 1 | Escape at 109 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 2 | Escape at 106 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 3 | Escape at 114 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 4 | Escape at 112 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 5 | Escape at 117 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 6 | Escape at 108 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 7 | Escape at 114 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 8 | Escape at 104 ms after Enter | first Escape closed: true | n/a
+C09HOVER run 9 | Escape at 118 ms after Enter | first Escape closed: true | n/a
+  10 passed (21.3s)
