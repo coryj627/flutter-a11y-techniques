@@ -1,0 +1,584 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+7 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+C09PROBE android a1 showDialog AlertDialog, defaults
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [scopesRoute,namesRoute] "Alert"
+              #31 [] "a1 Title"
+                #33 [] "a1 body"
+              #34 [button,tap] "a1 Cancel"
+              #35 [button,tap] "a1 Delete"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a1 opened"
+Tab x8: node:a1 Cancel > node:a1 Delete > node:a1 Cancel > node:a1 Delete > node:a1 Cancel > node:a1 Delete > node:a1 Cancel > node:a1 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a1 opened | a1 closed: null | a1 opened
+after close by keyboard: shown=false KF=node:open a1 log: a1 opened | a1 closed: null | a1 opened | a1 closed: null
+next Tab: KF=node:open a2
+C09PROBE android a2 named round AlertDialog(semanticLabel), title heading, no autofocus
+open by tap: shown=true KF=scope:a2 Title
+Behind in tree: false
+route name: a2 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a2 Title"
+            #30 [scopesRoute,namesRoute] "a2 Title"
+              #31 [level2] "a2 Title"
+                #33 [] "a2 body"
+              #34 [button,tap] "a2 Cancel"
+              #35 [button,tap] "a2 Delete"
+    #23 [] "KF: scope:a2 Title"
+    #24 [] "Log: a1 opened | a1 closed: null | a1 opened | a1 closed: null | a2 opened"
+Tab x8: node:a2 Cancel > node:a2 Delete > node:a2 Cancel > node:a2 Delete > node:a2 Cancel > node:a2 Delete > node:a2 Cancel > node:a2 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:a2 Title
+log before Escape: a1 closed: null | a1 opened | a1 closed: null | a2 opened | a2 closed: null | a2 opened
+after close by keyboard: shown=false KF=node:open a2 log: a1 opened | a1 closed: null | a2 opened | a2 closed: null | a2 opened | a2 closed: null
+next Tab: KF=node:open a3
+C09PROBE android a3 a2 with autofocus on Cancel
+open by tap: shown=true KF=node:a3 Cancel
+Behind in tree: false
+route name: a3 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a3 Title"
+            #30 [scopesRoute,namesRoute] "a3 Title"
+              #31 [level2] "a3 Title"
+                #33 [] "a3 body"
+              #34 [button,focused,tap] "a3 Cancel"
+              #35 [button,tap] "a3 Delete"
+    #23 [] "KF: node:a3 Cancel"
+    #24 [] "Log: a1 closed: null | a2 opened | a2 closed: null | a2 opened | a2 closed: null | a3 opened"
+Tab x8: node:a3 Delete > node:a3 Cancel > node:a3 Delete > node:a3 Cancel > node:a3 Delete > node:a3 Cancel > node:a3 Delete > node:a3 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a3 Cancel
+log before Escape: a2 closed: null | a2 opened | a2 closed: null | a3 opened | a3 closed: null | a3 opened
+after close by keyboard: shown=false KF=node:open a3 log: a2 opened | a2 closed: null | a3 opened | a3 closed: null | a3 opened | a3 closed: null
+next Tab: KF=node:open a4
+C09PROBE android a4 a2 with autofocus on Delete
+open by tap: shown=true KF=node:a4 Delete
+Behind in tree: false
+route name: a4 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a4 Title"
+            #30 [scopesRoute,namesRoute] "a4 Title"
+              #31 [level2] "a4 Title"
+                #33 [] "a4 body"
+              #34 [button,tap] "a4 Cancel"
+              #35 [button,focused,tap] "a4 Delete"
+    #23 [] "KF: node:a4 Delete"
+    #24 [] "Log: a2 closed: null | a3 opened | a3 closed: null | a3 opened | a3 closed: null | a4 opened"
+Tab x8: node:a4 Cancel > node:a4 Delete > node:a4 Cancel > node:a4 Delete > node:a4 Cancel > node:a4 Delete > node:a4 Cancel > node:a4 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a4 Delete
+log before Escape: a3 closed: null | a3 opened | a3 closed: null | a4 opened | a4 closed: null | a4 opened
+after close by keyboard: shown=false KF=node:open a4 log: a3 opened | a3 closed: null | a4 opened | a4 closed: null | a4 opened | a4 closed: null
+next Tab: KF=node:open a5
+C09PROBE android a5 a3, the message Semantics(namesRoute: true)
+open by tap: shown=true KF=node:a5 Cancel
+Behind in tree: false
+route name: a5 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a5 Title"
+            #30 [scopesRoute,namesRoute] "a5 Title"
+              #31 [level2] "a5 Title"
+                #33 [namesRoute] "a5 body"
+              #34 [button,focused,tap] "a5 Cancel"
+              #35 [button,tap] "a5 Delete"
+    #23 [] "KF: node:a5 Cancel"
+    #24 [] "Log: a3 closed: null | a4 opened | a4 closed: null | a4 opened | a4 closed: null | a5 opened"
+Tab x8: node:a5 Delete > node:a5 Cancel > node:a5 Delete > node:a5 Cancel > node:a5 Delete > node:a5 Cancel > node:a5 Delete > node:a5 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a5 Cancel
+log before Escape: a4 closed: null | a4 opened | a4 closed: null | a5 opened | a5 closed: null | a5 opened
+after close by keyboard: shown=false KF=node:open a5 log: a4 opened | a4 closed: null | a5 opened | a5 closed: null | a5 opened | a5 closed: null
+next Tab: KF=node:open a6
+C09PROBE android a6 Dialog(semanticsRole: alertDialog), unnamed, the message namesRoute, autofocus Cancel
+open by tap: shown=true KF=node:a6 Cancel
+Behind in tree: false
+route name: a6 body
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [level2] "a6 Title"
+            #31 [namesRoute] "a6 body"
+            #32 [button,focused,tap] "a6 Cancel"
+            #33 [button,tap] "a6 Delete"
+    #23 [] "KF: node:a6 Cancel"
+    #24 [] "Log: a4 closed: null | a5 opened | a5 closed: null | a5 opened | a5 closed: null | a6 opened"
+Tab x8: node:a6 Delete > node:a6 Cancel > node:a6 Delete > node:a6 Cancel > node:a6 Delete > node:a6 Cancel > node:a6 Delete > node:a6 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a6 Cancel
+log before Escape: a5 closed: null | a5 opened | a5 closed: null | a6 opened | a6 closed: null | a6 opened
+after close by keyboard: shown=false KF=node:open a6 log: a5 opened | a5 closed: null | a6 opened | a6 closed: null | a6 opened | a6 closed: null
+next Tab: KF=node:open a7
+C09PROBE android a7 a3 with Semantics(hint: message) on the naming node
+open by tap: shown=true KF=node:a7 Cancel
+Behind in tree: false
+route name: a7 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog,hint=a7 body] "a7 Title"
+            #30 [scopesRoute,namesRoute] "a7 Title"
+              #31 [level2] "a7 Title"
+                #33 [] "a7 body"
+              #34 [button,focused,tap] "a7 Cancel"
+              #35 [button,tap] "a7 Delete"
+    #23 [] "KF: node:a7 Cancel"
+    #24 [] "Log: a5 closed: null | a6 opened | a6 closed: null | a6 opened | a6 closed: null | a7 opened"
+Tab x8: node:a7 Delete > node:a7 Cancel > node:a7 Delete > node:a7 Cancel > node:a7 Delete > node:a7 Cancel > node:a7 Delete > node:a7 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a7 Cancel
+log before Escape: a6 closed: null | a6 opened | a6 closed: null | a7 opened | a7 closed: null | a7 opened
+after close by keyboard: shown=false KF=node:open a7 log: a6 opened | a6 closed: null | a7 opened | a7 closed: null | a7 opened | a7 closed: null
+next Tab: KF=node:open a8
+C09PROBE android a8 Dialog (role dialog), named, title heading, autofocus Cancel
+open by tap: shown=true KF=node:a8 Cancel
+Behind in tree: false
+route name: a8 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:dialog] "a8 Title"
+            #30 [level2] "a8 Title"
+            #31 [] "a8 body"
+            #32 [button,focused,tap] "a8 Cancel"
+            #33 [button,tap] "a8 Delete"
+    #23 [] "KF: node:a8 Cancel"
+    #24 [] "Log: a6 closed: null | a7 opened | a7 closed: null | a7 opened | a7 closed: null | a8 opened"
+Tab x8: node:a8 Delete > node:a8 Cancel > node:a8 Delete > node:a8 Cancel > node:a8 Delete > node:a8 Cancel > node:a8 Delete > node:a8 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a8 Cancel
+log before Escape: a7 closed: null | a7 opened | a7 closed: null | a8 opened | a8 closed: null | a8 opened
+after close by keyboard: shown=false KF=node:open a8 log: a7 opened | a7 closed: null | a8 opened | a8 closed: null | a8 opened | a8 closed: null
+next Tab: KF=node:open a9
+C09PROBE android a9 showCupertinoDialog CupertinoAlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #26 [scopesRoute] ""
+        #27 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #29 [] "a9 Title"
+            #30 [] "a9 body"
+            #32 [button,tap] "a9 Cancel"
+            #33 [button,tap] "a9 Delete"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a7 closed: null | a8 opened | a8 closed: null | a8 opened | a8 closed: null | a9 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=false shown=true KF=scope:Alert
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a8 closed: null | a8 opened | a8 closed: null | a9 opened | a9 closed: cancel | a9 opened
+Escape left it open; then Tab to Cancel and Enter: shown=true
+after close by keyboard: shown=true KF=scope:Alert log: a8 closed: null | a8 opened | a8 closed: null | a9 opened | a9 closed: cancel | a9 opened
+next Tab: KF=scope:Alert
+C09PROBE android a10 showCupertinoModalPopup CupertinoActionSheet
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #26 [scopesRoute,namesRoute,role:dialog] "Alert"
+          #28 [] "a10 Title"
+          #29 [] "a10 body"
+          #31 [button,tap] "a10 Delete"
+        #32 [button,tap] "a10 Cancel"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a8 opened | a8 closed: null | a9 opened | a9 closed: cancel | a9 opened | a10 opened"
+Tab x8: node:a10 Delete > node:a10 Cancel > node:a10 Delete > node:a10 Cancel > node:a10 Delete > node:a10 Cancel > node:a10 Delete > node:a10 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a9 opened | a9 closed: cancel | a9 opened | a10 opened | a10 closed: null | a10 opened
+after close by keyboard: shown=false KF=node:open a10 log: a9 closed: cancel | a9 opened | a10 opened | a10 closed: null | a10 opened | a10 closed: null
+next Tab: KF=node:open a11
+C09PROBE android a11 showAdaptiveDialog AlertDialog.adaptive
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [scopesRoute,namesRoute] "Alert"
+              #31 [] "a11 Title"
+                #33 [] "a11 body"
+              #34 [button,tap] "a11 Cancel"
+              #35 [button,tap] "a11 Delete"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a9 opened | a10 opened | a10 closed: null | a10 opened | a10 closed: null | a11 opened"
+Tab x8: node:a11 Cancel > node:a11 Delete > node:a11 Cancel > node:a11 Delete > node:a11 Cancel > node:a11 Delete > node:a11 Cancel > node:a11 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a10 closed: null | a10 opened | a10 closed: null | a11 opened | a11 closed: null | a11 opened
+after close by keyboard: shown=false KF=node:open a11 log: a10 opened | a10 closed: null | a11 opened | a11 closed: null | a11 opened | a11 closed: null
+next Tab: KF=node:open a12
+C09PROBE android a12 a3 with barrierDismissible: false
+open by tap: shown=true KF=node:a12 Cancel
+Behind in tree: false
+route name: a12 Title
+      #26 [scopesRoute] ""
+          #28 [namesRoute,role:alertDialog] "a12 Title"
+            #29 [scopesRoute,namesRoute] "a12 Title"
+              #30 [level2] "a12 Title"
+                #32 [] "a12 body"
+              #33 [button,focused,tap] "a12 Cancel"
+              #34 [button,tap] "a12 Delete"
+    #23 [] "KF: node:a12 Cancel"
+    #24 [] "Log: a10 closed: null | a11 opened | a11 closed: null | a11 opened | a11 closed: null | a12 opened"
+Tab x8: node:a12 Delete > node:a12 Cancel > node:a12 Delete > node:a12 Cancel > node:a12 Delete > node:a12 Cancel > node:a12 Delete > node:a12 Cancel
+Escape: handled=false shown=true KF=node:a12 Cancel
+keyboard reached open: true
+Enter: shown=true KF=node:a12 Cancel
+log before Escape: a11 closed: null | a11 opened | a11 closed: null | a12 opened | a12 closed: cancel | a12 opened
+Escape left it open; then Tab to Cancel and Enter: shown=false
+after close by keyboard: shown=false KF=node:open a12 log: a11 opened | a11 closed: null | a12 opened | a12 closed: cancel | a12 opened | a12 closed: cancel
+next Tab: KF=node:open a13
+C09PROBE android a13 AlertDialog(semanticLabel: title), title heading, autofocus Cancel, no outer name
+open by tap: shown=true KF=node:a13 Cancel
+Behind in tree: false
+route name: a13 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [scopesRoute,namesRoute] "a13 Title"
+              #31 [level2] "a13 Title"
+                #33 [] "a13 body"
+              #34 [button,focused,tap] "a13 Cancel"
+              #35 [button,tap] "a13 Delete"
+    #23 [] "KF: node:a13 Cancel"
+    #24 [] "Log: a11 closed: null | a12 opened | a12 closed: cancel | a12 opened | a12 closed: cancel | a13 opened"
+Tab x8: node:a13 Delete > node:a13 Cancel > node:a13 Delete > node:a13 Cancel > node:a13 Delete > node:a13 Cancel > node:a13 Delete > node:a13 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a13 Cancel
+log before Escape: a12 closed: cancel | a12 opened | a12 closed: cancel | a13 opened | a13 closed: null | a13 opened
+after close by keyboard: shown=false KF=node:open a13 log: a12 opened | a12 closed: cancel | a13 opened | a13 closed: null | a13 opened | a13 closed: null
+next Tab: KF=node:open a14
+C09PROBE android a14 named round Dialog(semanticsRole: alertDialog), title heading, autofocus Cancel
+open by tap: shown=true KF=node:a14 Cancel
+Behind in tree: false
+route name: a14 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a14 Title"
+            #30 [level2] "a14 Title"
+            #31 [] "a14 body"
+            #32 [button,focused,tap] "a14 Cancel"
+            #33 [button,tap] "a14 Delete"
+    #23 [] "KF: node:a14 Cancel"
+    #24 [] "Log: a12 closed: cancel | a13 opened | a13 closed: null | a13 opened | a13 closed: null | a14 opened"
+Tab x8: node:a14 Delete > node:a14 Cancel > node:a14 Delete > node:a14 Cancel > node:a14 Delete > node:a14 Cancel > node:a14 Delete > node:a14 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a14 Cancel
+log before Escape: a13 closed: null | a13 opened | a13 closed: null | a14 opened | a14 closed: null | a14 opened
+after close by keyboard: shown=false KF=node:open a14 log: a13 opened | a13 closed: null | a14 opened | a14 closed: null | a14 opened | a14 closed: null
+next Tab: KF=node:After
+C09PROBE iOS a1 showDialog AlertDialog, defaults
+open by tap: shown=true KF=scope:a1 Title
+Behind in tree: false
+route name: (none)
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [] "a1 Title"
+              #32 [] "a1 body"
+            #33 [button,tap] "a1 Cancel"
+            #34 [button,tap] "a1 Delete"
+    #23 [] "KF: scope:a1 Title"
+    #24 [] "Log: a13 closed: null | a14 opened | a14 closed: null | a14 opened | a14 closed: null | a1 opened"
+Tab x8: node:a1 Cancel > node:a1 Delete > node:a1 Cancel > node:a1 Delete > node:a1 Cancel > node:a1 Delete > node:a1 Cancel > node:a1 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:a1 Title
+log before Escape: a14 closed: null | a14 opened | a14 closed: null | a1 opened | a1 closed: null | a1 opened
+after close by keyboard: shown=false KF=node:open a1 log: a14 opened | a14 closed: null | a1 opened | a1 closed: null | a1 opened | a1 closed: null
+next Tab: KF=node:open a2
+C09PROBE iOS a2 named round AlertDialog(semanticLabel), title heading, no autofocus
+open by tap: shown=true KF=scope:a2 Title
+Behind in tree: false
+route name: a2 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a2 Title"
+            #30 [scopesRoute,namesRoute] "a2 Title"
+              #31 [level2] "a2 Title"
+                #33 [] "a2 body"
+              #34 [button,tap] "a2 Cancel"
+              #35 [button,tap] "a2 Delete"
+    #23 [] "KF: scope:a2 Title"
+    #24 [] "Log: a14 closed: null | a1 opened | a1 closed: null | a1 opened | a1 closed: null | a2 opened"
+Tab x8: node:a2 Cancel > node:a2 Delete > node:a2 Cancel > node:a2 Delete > node:a2 Cancel > node:a2 Delete > node:a2 Cancel > node:a2 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:a2 Title
+log before Escape: a1 closed: null | a1 opened | a1 closed: null | a2 opened | a2 closed: null | a2 opened
+after close by keyboard: shown=false KF=node:open a2 log: a1 opened | a1 closed: null | a2 opened | a2 closed: null | a2 opened | a2 closed: null
+next Tab: KF=node:open a3
+C09PROBE iOS a3 a2 with autofocus on Cancel
+open by tap: shown=true KF=node:a3 Cancel
+Behind in tree: false
+route name: a3 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a3 Title"
+            #30 [scopesRoute,namesRoute] "a3 Title"
+              #31 [level2] "a3 Title"
+                #33 [] "a3 body"
+              #34 [button,focused,tap] "a3 Cancel"
+              #35 [button,tap] "a3 Delete"
+    #23 [] "KF: node:a3 Cancel"
+    #24 [] "Log: a1 closed: null | a2 opened | a2 closed: null | a2 opened | a2 closed: null | a3 opened"
+Tab x8: node:a3 Delete > node:a3 Cancel > node:a3 Delete > node:a3 Cancel > node:a3 Delete > node:a3 Cancel > node:a3 Delete > node:a3 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a3 Cancel
+log before Escape: a2 closed: null | a2 opened | a2 closed: null | a3 opened | a3 closed: null | a3 opened
+after close by keyboard: shown=false KF=node:open a3 log: a2 opened | a2 closed: null | a3 opened | a3 closed: null | a3 opened | a3 closed: null
+next Tab: KF=node:open a4
+C09PROBE iOS a4 a2 with autofocus on Delete
+open by tap: shown=true KF=node:a4 Delete
+Behind in tree: false
+route name: a4 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a4 Title"
+            #30 [scopesRoute,namesRoute] "a4 Title"
+              #31 [level2] "a4 Title"
+                #33 [] "a4 body"
+              #34 [button,tap] "a4 Cancel"
+              #35 [button,focused,tap] "a4 Delete"
+    #23 [] "KF: node:a4 Delete"
+    #24 [] "Log: a2 closed: null | a3 opened | a3 closed: null | a3 opened | a3 closed: null | a4 opened"
+Tab x8: node:a4 Cancel > node:a4 Delete > node:a4 Cancel > node:a4 Delete > node:a4 Cancel > node:a4 Delete > node:a4 Cancel > node:a4 Delete
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a4 Delete
+log before Escape: a3 closed: null | a3 opened | a3 closed: null | a4 opened | a4 closed: null | a4 opened
+after close by keyboard: shown=false KF=node:open a4 log: a3 opened | a3 closed: null | a4 opened | a4 closed: null | a4 opened | a4 closed: null
+next Tab: KF=node:open a5
+C09PROBE iOS a5 a3, the message Semantics(namesRoute: true)
+open by tap: shown=true KF=node:a5 Cancel
+Behind in tree: false
+route name: a5 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a5 Title"
+            #30 [scopesRoute,namesRoute] "a5 Title"
+              #31 [level2] "a5 Title"
+                #33 [namesRoute] "a5 body"
+              #34 [button,focused,tap] "a5 Cancel"
+              #35 [button,tap] "a5 Delete"
+    #23 [] "KF: node:a5 Cancel"
+    #24 [] "Log: a3 closed: null | a4 opened | a4 closed: null | a4 opened | a4 closed: null | a5 opened"
+Tab x8: node:a5 Delete > node:a5 Cancel > node:a5 Delete > node:a5 Cancel > node:a5 Delete > node:a5 Cancel > node:a5 Delete > node:a5 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a5 Cancel
+log before Escape: a4 closed: null | a4 opened | a4 closed: null | a5 opened | a5 closed: null | a5 opened
+after close by keyboard: shown=false KF=node:open a5 log: a4 opened | a4 closed: null | a5 opened | a5 closed: null | a5 opened | a5 closed: null
+next Tab: KF=node:open a6
+C09PROBE iOS a6 Dialog(semanticsRole: alertDialog), unnamed, the message namesRoute, autofocus Cancel
+open by tap: shown=true KF=node:a6 Cancel
+Behind in tree: false
+route name: a6 body
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [level2] "a6 Title"
+            #31 [namesRoute] "a6 body"
+            #32 [button,focused,tap] "a6 Cancel"
+            #33 [button,tap] "a6 Delete"
+    #23 [] "KF: node:a6 Cancel"
+    #24 [] "Log: a4 closed: null | a5 opened | a5 closed: null | a5 opened | a5 closed: null | a6 opened"
+Tab x8: node:a6 Delete > node:a6 Cancel > node:a6 Delete > node:a6 Cancel > node:a6 Delete > node:a6 Cancel > node:a6 Delete > node:a6 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a6 Cancel
+log before Escape: a5 closed: null | a5 opened | a5 closed: null | a6 opened | a6 closed: null | a6 opened
+after close by keyboard: shown=false KF=node:open a6 log: a5 opened | a5 closed: null | a6 opened | a6 closed: null | a6 opened | a6 closed: null
+next Tab: KF=node:open a7
+C09PROBE iOS a7 a3 with Semantics(hint: message) on the naming node
+open by tap: shown=true KF=node:a7 Cancel
+Behind in tree: false
+route name: a7 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog,hint=a7 body] "a7 Title"
+            #30 [scopesRoute,namesRoute] "a7 Title"
+              #31 [level2] "a7 Title"
+                #33 [] "a7 body"
+              #34 [button,focused,tap] "a7 Cancel"
+              #35 [button,tap] "a7 Delete"
+    #23 [] "KF: node:a7 Cancel"
+    #24 [] "Log: a5 closed: null | a6 opened | a6 closed: null | a6 opened | a6 closed: null | a7 opened"
+Tab x8: node:a7 Delete > node:a7 Cancel > node:a7 Delete > node:a7 Cancel > node:a7 Delete > node:a7 Cancel > node:a7 Delete > node:a7 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a7 Cancel
+log before Escape: a6 closed: null | a6 opened | a6 closed: null | a7 opened | a7 closed: null | a7 opened
+after close by keyboard: shown=false KF=node:open a7 log: a6 opened | a6 closed: null | a7 opened | a7 closed: null | a7 opened | a7 closed: null
+next Tab: KF=node:open a8
+C09PROBE iOS a8 Dialog (role dialog), named, title heading, autofocus Cancel
+open by tap: shown=true KF=node:a8 Cancel
+Behind in tree: false
+route name: a8 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:dialog] "a8 Title"
+            #30 [level2] "a8 Title"
+            #31 [] "a8 body"
+            #32 [button,focused,tap] "a8 Cancel"
+            #33 [button,tap] "a8 Delete"
+    #23 [] "KF: node:a8 Cancel"
+    #24 [] "Log: a6 closed: null | a7 opened | a7 closed: null | a7 opened | a7 closed: null | a8 opened"
+Tab x8: node:a8 Delete > node:a8 Cancel > node:a8 Delete > node:a8 Cancel > node:a8 Delete > node:a8 Cancel > node:a8 Delete > node:a8 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a8 Cancel
+log before Escape: a7 closed: null | a7 opened | a7 closed: null | a8 opened | a8 closed: null | a8 opened
+after close by keyboard: shown=false KF=node:open a8 log: a7 opened | a7 closed: null | a8 opened | a8 closed: null | a8 opened | a8 closed: null
+next Tab: KF=node:open a9
+C09PROBE iOS a9 showCupertinoDialog CupertinoAlertDialog
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #26 [scopesRoute] ""
+        #27 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #29 [] "a9 Title"
+            #30 [] "a9 body"
+            #32 [button,tap] "a9 Cancel"
+            #33 [button,tap] "a9 Delete"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a7 closed: null | a8 opened | a8 closed: null | a8 opened | a8 closed: null | a9 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=false shown=true KF=scope:Alert
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a8 closed: null | a8 opened | a8 closed: null | a9 opened | a9 closed: cancel | a9 opened
+Escape left it open; then Tab to Cancel and Enter: shown=true
+after close by keyboard: shown=true KF=scope:Alert log: a8 closed: null | a8 opened | a8 closed: null | a9 opened | a9 closed: cancel | a9 opened
+next Tab: KF=scope:Alert
+C09PROBE iOS a10 showCupertinoModalPopup CupertinoActionSheet
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #26 [scopesRoute,namesRoute,role:dialog] "Alert"
+          #28 [] "a10 Title"
+          #29 [] "a10 body"
+          #31 [button,tap] "a10 Delete"
+        #32 [button,tap] "a10 Cancel"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a8 opened | a8 closed: null | a9 opened | a9 closed: cancel | a9 opened | a10 opened"
+Tab x8: node:a10 Delete > node:a10 Cancel > node:a10 Delete > node:a10 Cancel > node:a10 Delete > node:a10 Cancel > node:a10 Delete > node:a10 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a9 opened | a9 closed: cancel | a9 opened | a10 opened | a10 closed: null | a10 opened
+after close by keyboard: shown=false KF=node:open a10 log: a9 closed: cancel | a9 opened | a10 opened | a10 closed: null | a10 opened | a10 closed: null
+next Tab: KF=node:open a11
+C09PROBE iOS a11 showAdaptiveDialog AlertDialog.adaptive
+open by tap: shown=true KF=scope:Alert
+Behind in tree: false
+route name: Alert
+      #26 [scopesRoute] ""
+        #27 [scopesRoute,namesRoute,role:alertDialog] "Alert"
+            #29 [] "a11 Title"
+            #30 [] "a11 body"
+            #32 [button,tap] "a11 Cancel"
+            #33 [button,tap] "a11 Delete"
+    #23 [] "KF: scope:Alert"
+    #24 [] "Log: a9 opened | a10 opened | a10 closed: null | a10 opened | a10 closed: null | a11 opened"
+Tab x8: scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert > scope:Alert
+Escape: handled=false shown=true KF=scope:Alert
+keyboard reached open: true
+Enter: shown=true KF=scope:Alert
+log before Escape: a10 closed: null | a10 opened | a10 closed: null | a11 opened | a11 closed: cancel | a11 opened
+Escape left it open; then Tab to Cancel and Enter: shown=true
+after close by keyboard: shown=true KF=scope:Alert log: a10 closed: null | a10 opened | a10 closed: null | a11 opened | a11 closed: cancel | a11 opened
+next Tab: KF=scope:Alert
+C09PROBE iOS a12 a3 with barrierDismissible: false
+open by tap: shown=true KF=node:a12 Cancel
+Behind in tree: false
+route name: a12 Title
+      #26 [scopesRoute] ""
+          #28 [namesRoute,role:alertDialog] "a12 Title"
+            #29 [scopesRoute,namesRoute] "a12 Title"
+              #30 [level2] "a12 Title"
+                #32 [] "a12 body"
+              #33 [button,focused,tap] "a12 Cancel"
+              #34 [button,tap] "a12 Delete"
+    #23 [] "KF: node:a12 Cancel"
+    #24 [] "Log: a10 opened | a10 closed: null | a11 opened | a11 closed: cancel | a11 opened | a12 opened"
+Tab x8: node:a12 Delete > node:a12 Cancel > node:a12 Delete > node:a12 Cancel > node:a12 Delete > node:a12 Cancel > node:a12 Delete > node:a12 Cancel
+Escape: handled=false shown=true KF=node:a12 Cancel
+keyboard reached open: true
+Enter: shown=true KF=node:a12 Cancel
+log before Escape: a11 opened | a11 closed: cancel | a11 opened | a12 opened | a12 closed: cancel | a12 opened
+Escape left it open; then Tab to Cancel and Enter: shown=false
+after close by keyboard: shown=false KF=node:open a12 log: a11 closed: cancel | a11 opened | a12 opened | a12 closed: cancel | a12 opened | a12 closed: cancel
+next Tab: KF=node:open a13
+C09PROBE iOS a13 AlertDialog(semanticLabel: title), title heading, autofocus Cancel, no outer name
+open by tap: shown=true KF=node:a13 Cancel
+Behind in tree: false
+route name: a13 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [role:alertDialog] ""
+            #30 [scopesRoute,namesRoute] "a13 Title"
+              #31 [level2] "a13 Title"
+                #33 [] "a13 body"
+              #34 [button,focused,tap] "a13 Cancel"
+              #35 [button,tap] "a13 Delete"
+    #23 [] "KF: node:a13 Cancel"
+    #24 [] "Log: a11 opened | a12 opened | a12 closed: cancel | a12 opened | a12 closed: cancel | a13 opened"
+Tab x8: node:a13 Delete > node:a13 Cancel > node:a13 Delete > node:a13 Cancel > node:a13 Delete > node:a13 Cancel > node:a13 Delete > node:a13 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a13 Cancel
+log before Escape: a12 closed: cancel | a12 opened | a12 closed: cancel | a13 opened | a13 closed: null | a13 opened
+after close by keyboard: shown=false KF=node:open a13 log: a12 opened | a12 closed: cancel | a13 opened | a13 closed: null | a13 opened | a13 closed: null
+next Tab: KF=node:open a14
+C09PROBE iOS a14 named round Dialog(semanticsRole: alertDialog), title heading, autofocus Cancel
+open by tap: shown=true KF=node:a14 Cancel
+Behind in tree: false
+route name: a14 Title
+    #25 [dismiss,tap] "Dismiss"
+      #27 [scopesRoute] ""
+          #29 [namesRoute,role:alertDialog] "a14 Title"
+            #30 [level2] "a14 Title"
+            #31 [] "a14 body"
+            #32 [button,focused,tap] "a14 Cancel"
+            #33 [button,tap] "a14 Delete"
+    #23 [] "KF: node:a14 Cancel"
+    #24 [] "Log: a12 closed: cancel | a13 opened | a13 closed: null | a13 opened | a13 closed: null | a14 opened"
+Tab x8: node:a14 Delete > node:a14 Cancel > node:a14 Delete > node:a14 Cancel > node:a14 Delete > node:a14 Cancel > node:a14 Delete > node:a14 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:a14 Cancel
+log before Escape: a13 closed: null | a13 opened | a13 closed: null | a14 opened | a14 closed: null | a14 opened
+after close by keyboard: shown=false KF=node:open a14 log: a13 opened | a13 closed: null | a14 opened | a14 closed: null | a14 opened | a14 closed: null
+next Tab: KF=node:After
