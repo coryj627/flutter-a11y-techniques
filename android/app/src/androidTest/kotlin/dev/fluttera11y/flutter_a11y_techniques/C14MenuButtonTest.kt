@@ -537,7 +537,9 @@ class C14MenuButtonTest : TechniqueTest("C14") {
             } else {
                 val status = nodeInAnyWindowOrNull("c14-$slug-status")?.name()
                 check(status == "Sorted by: Name", "$slug: the example's status after Back: $status")
-                check(nodeInAnyWindowOrNull("c14-$slug-size") == null, "$slug: the menu is still shown")
+                // Every item gone: a menu that lost only some is not closed.
+                val left = ITEMS.filter { nodeInAnyWindowOrNull("c14-$slug-$it") != null }
+                check(left.isEmpty(), "$slug: the menu is still shown, its $left there")
             }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
