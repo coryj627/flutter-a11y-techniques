@@ -1,0 +1,20 @@
+import { test } from '@playwright/test';
+const log = (...a) => console.log('C16WEB', ...a);
+const active = (page) => page.evaluate(() => {
+  const e = document.activeElement; if (!e) return 'none';
+  const o = e.closest('[flt-semantics-identifier]');
+  return `${e.tagName.toLowerCase()} id=${o?.getAttribute('flt-semantics-identifier')} role=${e.getAttribute('role')} text=${(e.textContent ?? '').trim().slice(0, 30)}`;
+});
+for (const s of ['good-material', 'good-widgets', 'bad-unnamed', 'bad-no-keyboard']) {
+  test(s, async ({ page }) => {
+    await page.goto(`/#/t/C16/${s}`);
+    await page.locator(`[flt-semantics-identifier="c16-${s}-pressed"]`).waitFor();
+    await page.waitForTimeout(800);
+    const els = await page.evaluate(() => [...document.querySelectorAll('flt-semantics')].map((e) =>
+      `${e.getAttribute('flt-semantics-identifier') ?? '-'} role=${e.getAttribute('role')} label=${e.getAttribute('aria-label')} tabindex=${e.getAttribute('tabindex')} text=${[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('')}`));
+    for (const e of els) log(s, 'EL', e);
+    log(s, 'ARIA\n' + (await page.locator('body').ariaSnapshot()));
+    const keys = ['Tab', 'Tab', 'Tab', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab'];
+    for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(300); log(s, k, await active(page), await page.evaluate(() => window.scrollY + '/' + document.querySelector('flt-semantics-scroll-overflow, [role=group]')?.scrollTop)); }
+  });
+}

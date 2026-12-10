@@ -90,6 +90,49 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
     expectShown(slug, true, "\(slug): Enter on Share trip", file: file, line: line)
   }
 
+  /// Opens `slug` and its dialog by a Shift+Tab seen to arrive with its
+  /// Shift: three Tabs to Edit trip, Shift+Tab back to Share trip, and
+  /// Enter, which opens the dialog only if the Shift arrived. On CI's
+  /// iOS 26.5 a key with a modifier sent by XCUITest did not always arrive
+  /// with it (I02, I04, I08; C06's first run): in #244's first run and in
+  /// CI run 48483777352 the first Shift+Tab into bad-unnamed's dialog
+  /// reached Cancel, where one Tab goes, and the next two Shift+Tabs went
+  /// where they should (C10's test met the same, run 48430524131). It was
+  /// the first Shift+Tab after a launch that lost its Shift: in C10's CI
+  /// runs 48430524131 and 48486260739, 11 of 19 launches, and no later
+  /// Shift+Tab in a launch; in CI job 149002532706, without this check,
+  /// two and three Shift+Tabs from a launch each stopped where one of them
+  /// arriving as Tab puts focus. So a Shift press alone is sent first,
+  /// right after the launch and before any Tab: no shortcut of the app
+  /// takes Shift alone, and the check asserts it pressed nothing and opened
+  /// nothing. It cannot change a stop the test counts: those are counted
+  /// from the dialog opened by Enter on Share trip, which this check
+  /// reaches only by a Shift+Tab whose Shift arrived (a plain Tab from Edit
+  /// trip goes to Back). A launch where Enter does not open the dialog is
+  /// set aside and the example opened again, up to three times. Each
+  /// launch prints a C08KEYS line, so the loss rate on CI can be read from
+  /// the log.
+  private func showByShiftTab(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
+    for attempt in 1...3 {
+      open(slug, file: file, line: line)
+      app.typeKey(XCUIKeyboardKey.shift.rawValue, modifierFlags: [])
+      usleep(700_000)
+      XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): Shift alone pressed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): Shift alone opened nothing", file: file, line: line)
+      press(Self.tab, times: 3)
+      press(Self.tab, .shift)
+      press(Self.enter)
+      let deadline = Date().addingTimeInterval(3)
+      while !shown(slug) && Date() < deadline { usleep(200_000) }
+      if shown(slug) {
+        print("C08KEYS \(slug) | Shift+Tab from Edit trip, launch \(attempt): the dialog opened")
+        return
+      }
+      print("C08KEYS \(slug) | Shift+Tab from Edit trip, launch \(attempt): Enter did not open the dialog")
+    }
+    XCTFail("\(slug): three Tabs, Shift+Tab and Enter did not open the dialog in three launches", file: file, line: line)
+  }
+
   /// Expects the dialog closed on `slug`'s screen: its buttons gone, the
   /// count at `closed`, the line of buttons pressed at `pressed`, and
   /// keyboard focus back on Share trip, from which Space opens the dialog
@@ -164,9 +207,10 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   /// Names the stop that `tabs` Tabs reach after the dialog is opened from
-  /// the keyboard, by what Space does there; closes the dialog after.
+  /// the keyboard, by what Space does there; closes the dialog after. For
+  /// Shift+Tabs the dialog is opened by a Shift+Tab seen to arrive first.
   private func stopAfter(_ slug: String, tabs: Int, shift: Bool = false) -> String {
-    showByKeyboard(slug)
+    if shift { showByShiftTab(slug) } else { showByKeyboard(slug) }
     if tabs > 0 { press(Self.tab, shift ? .shift : [], times: tabs) }
     press(Self.space)
     sleep(1)

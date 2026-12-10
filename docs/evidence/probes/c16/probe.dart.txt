@@ -1,0 +1,95 @@
+// C16 probe (throwaway, never committed).
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() => runApp(const ProbeApp());
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateRoute: (s) => MaterialPageRoute(
+      builder: (_) => switch (s.name) {
+        '/p01' => const P01(),
+        '/p02' => const P02(),
+        '/p03' => const P03(),
+        _ => const P01(),
+      },
+    ),
+  );
+}
+
+Widget _id(String id, Widget child) =>
+    Semantics(identifier: id, child: child);
+
+List<Widget> _buttons(String p) => [
+  _id('$p-bold', IconButton(onPressed: () {}, tooltip: 'Bold', icon: const Icon(Icons.format_bold))),
+  _id('$p-italic', IconButton(onPressed: () {}, tooltip: 'Italic', icon: const Icon(Icons.format_italic))),
+  _id('$p-under', IconButton(onPressed: () {}, tooltip: 'Underline', icon: const Icon(Icons.format_underline))),
+];
+
+Widget _after(String p) =>
+    _id('$p-after', TextButton(onPressed: () {}, child: const Text('After')));
+
+/// p01: AppBar actions, Flutter's toolbar (NavigationToolbar).
+class P01 extends StatelessWidget {
+  const P01({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('p01 Note'), actions: _buttons('p01')),
+    body: Center(child: _after('p01')),
+  );
+}
+
+/// p02: a labelled Semantics container in a FocusTraversalGroup, no
+/// shortcuts of its own.
+class P02 extends StatelessWidget {
+  const P02({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Column(
+      children: [
+        const Text('p02 Note'),
+        Semantics(
+          identifier: 'p02-bar',
+          container: true,
+          explicitChildNodes: true,
+          label: 'Text formatting',
+          child: FocusTraversalGroup(child: Row(children: _buttons('p02'))),
+        ),
+        _after('p02'),
+      ],
+    ),
+  );
+}
+
+/// p03: as p02, with Shortcuts mapping the arrow keys to
+/// DirectionalFocusIntent (the non-web default).
+class P03 extends StatelessWidget {
+  const P03({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Column(
+      children: [
+        const Text('p03 Note'),
+        Semantics(
+          identifier: 'p03-bar',
+          container: true,
+          explicitChildNodes: true,
+          label: 'Text formatting',
+          child: Shortcuts(
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.arrowLeft):
+                  DirectionalFocusIntent(TraversalDirection.left),
+              SingleActivator(LogicalKeyboardKey.arrowRight):
+                  DirectionalFocusIntent(TraversalDirection.right),
+            },
+            child: FocusTraversalGroup(child: Row(children: _buttons('p03'))),
+          ),
+        ),
+        _after('p03'),
+      ],
+    ),
+  );
+}
