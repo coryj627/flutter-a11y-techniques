@@ -1,0 +1,172 @@
+// C14 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/c14/c14_probe.spec.js.txt with c14probe.config.js.txt).
+// For each fixture of lib/probe.dart, in Chromium: the elements of the
+// button and the menu, closed and open (every attribute), Chromium's
+// accessibility tree for them, and where DOM focus and Flutter's keyboard
+// focus are after each key from the button.
+import { test } from '@playwright/test';
+
+const ids = ['m01', 'm02', 'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm09', 'm10', 'm11', 'm12'];
+
+function log(...a) {
+  console.log('C14WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  for (const k of Object.keys(printed)) delete printed[k];
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-focus`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    return `${e.tagName.toLowerCase()}${e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : ''} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+
+// The app's lines can be out of the tree while a modal route is open, so
+// they are read from what the app prints (debugPrint, the page's console).
+const printed = {};
+
+function listen(page) {
+  page.on('console', (m) => {
+    const match = /C14PROBE (m\d\d) (open|focus|chosen): (.*)$/.exec(m.text());
+    if (match) printed[`${match[1]}-${match[2]}`] = match[3];
+  });
+}
+
+const text = async (page, id, what) => {
+  const shown = byId(page, `${id}-${what}`);
+  const inTree = (await shown.count()) ? ((await shown.textContent()) ?? '?').trim() : '(not in the tree)';
+  return `${what}: ${printed[`${id}-${what}`] ?? '-'} [${inTree.includes(':') ? 'line shown' : inTree}]`;
+};
+
+const state = async (page, id) =>
+  `DOM: ${await active(page)} | ${await text(page, id, 'open')} | ${await text(page, id, 'focus')} | ${await text(page, id, 'chosen')}`;
+
+/** Every semantics element of the fixture's menu: its own text or label holds the id, or it has a menu role. */
+const elements = (page, id) =>
+  page.evaluate((id) => {
+    const out = [];
+    for (const e of document.querySelectorAll('flt-semantics')) {
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const label = e.getAttribute('aria-label') ?? '';
+      const t = `${own} ${label}`;
+      const role = e.getAttribute('role') ?? '';
+      const mine = (t.includes(`${id} `) && !/chosen|open:|focus:|Before|After|MenuAnchor|Popup|Cupertino|Dropdown|MenuBar/.test(t))
+        || /menu/.test(role) || e.hasAttribute('aria-expanded') || e.hasAttribute('aria-haspopup');
+      if (!mine) continue;
+      const attrs = [...e.attributes]
+        .filter((a) => !['style'].includes(a.name))
+        .map((a) => `${a.name}=${a.value}`)
+        .join(' ');
+      out.push(`<${e.tagName.toLowerCase()} ${attrs}> own text "${own}"`);
+    }
+    const inputs = [...document.querySelectorAll('input, textarea')].map((e) =>
+      `<${e.tagName.toLowerCase()} ${[...e.attributes].filter((a) => a.name !== 'style').map((a) => `${a.name}=${a.value}`).join(' ')}>`);
+    return [...out, ...inputs];
+  }, id);
+
+/** Chromium's accessibility tree, the nodes whose name holds the id or whose role is a menu's. */
+async function axTree(page, id) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const out = [];
+  for (const n of nodes) {
+    const name = n.name?.value ?? '';
+    const role = n.role?.value ?? '';
+    if (n.ignored) continue;
+    if (!(name.includes(`${id} `) || /menu|combobox|button/i.test(role))) continue;
+    if (/chosen|open:|focus:|Before|After/.test(name)) continue;
+    const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+    out.push(`${role} "${name}" ${props}`);
+  }
+  await client.detach();
+  return out;
+}
+
+/** Tab from the page until DOM focus is on the menu's button (the stop after "Before mNN"). */
+async function focusButton(page, id) {
+  await page.mouse.click(5, 300);
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(150);
+    if ((await active(page)).includes(`Before ${id}`)) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      return true;
+    }
+  }
+  return false;
+}
+
+const steps = {
+  Enter: ['Enter'],
+  Space: [' '],
+  'Down (closed)': ['ArrowDown'],
+  'Up (closed)': ['ArrowUp'],
+  'Enter, Down': ['Enter', 'ArrowDown'],
+  'Enter, Down, Down, Down, Down': ['Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'],
+  'Enter, Up': ['Enter', 'ArrowUp'],
+  'Enter, Down, End, Home': ['Enter', 'ArrowDown', 'End', 'Home'],
+  'Enter, Escape': ['Enter', 'Escape'],
+  'Enter, Down, Escape': ['Enter', 'ArrowDown', 'Escape'],
+  'Enter, Down, Enter': ['Enter', 'ArrowDown', 'Enter'],
+  'Enter, Down, Space': ['Enter', 'ArrowDown', ' '],
+  'Enter, Tab, Tab': ['Enter', 'Tab', 'Tab'],
+  'Enter, Down, Tab': ['Enter', 'ArrowDown', 'Tab'],
+  'Enter, Down, Shift+Tab': ['Enter', 'ArrowDown', 'Shift+Tab'],
+};
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    listen(page);
+    await page.setViewportSize({ width: 800, height: 900 });
+    await fresh(page, id);
+    for (const e of await elements(page, id)) log(id, 'closed', e);
+    for (const e of await axTree(page, id)) log(id, 'closed ax', e);
+    // A click on the button.
+    const sort = page.locator('flt-semantics').filter({ hasText: new RegExp(`^${id} Sort$`) }).first();
+    if (await sort.count()) {
+      await sort.click().catch((e) => log(id, 'click failed', e.message.split('\n')[0]));
+      await page.waitForTimeout(700);
+      log(id, 'click', await state(page, id));
+      for (const e of await elements(page, id)) log(id, 'open by click', e);
+      for (const e of await axTree(page, id)) log(id, 'open by click ax', e);
+    }
+    for (const [name, keys] of Object.entries(steps)) {
+      await fresh(page, id);
+      if (!(await focusButton(page, id))) {
+        log(id, name, 'could not Tab to the button:', await state(page, id));
+        continue;
+      }
+      if (name === 'Enter') log(id, 'on the button:', await state(page, id));
+      const after = [];
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(500);
+        after.push(`${k}: ${await state(page, id)}`);
+      }
+      log(id, name, '->', after.join('  //  '));
+      if (name === 'Enter') {
+        for (const e of await elements(page, id)) log(id, 'open by Enter', e);
+        for (const e of await axTree(page, id)) log(id, 'open by Enter ax', e);
+      }
+    }
+    // The browser's Back with the menu open by Enter.
+    await fresh(page, id);
+    if (await focusButton(page, id)) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      await page.goBack();
+      await page.waitForTimeout(1200);
+      const still = await byId(page, `${id}-focus`).count();
+      log(id, 'Enter, browser Back ->', still ? `screen still there: ${await state(page, id)}` : `screen gone, URL ${page.url()}`);
+    }
+  });
+}

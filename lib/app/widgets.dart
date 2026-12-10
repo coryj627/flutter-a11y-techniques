@@ -250,3 +250,109 @@ class ExternalLink extends StatelessWidget {
 class _FollowLinkIntent extends Intent {
   const _FollowLinkIntent();
 }
+
+/// The key log, for UI tests only: the last key that reached the app, and
+/// how many Escapes have, as one line of text, "Last key: Escape,
+/// Escapes: 1", identified `key-log`. The app shows it ([KeyLogHost]) only
+/// once an example is opened with the test-only flag `?keylog=1`
+/// (`ExampleRoute.keyLog`), so no normal run or screen reader walk has it.
+///
+/// It lets a test tell a key that did not arrive from one the example
+/// ignored. XCUITest sends Escape as Command+period, which before iOS 27
+/// does not arrive as Escape every time (I08): after sending it, a test
+/// reads the count of Escapes, and judges what the example did only once
+/// it has gone up. The log reads every key down from [HardwareKeyboard]
+/// and handles none, so the keys still go where they would.
+class KeyLog extends StatefulWidget {
+  const KeyLog({super.key});
+
+  @override
+  State<KeyLog> createState() => _KeyLogState();
+}
+
+class _KeyLogState extends State<KeyLog> {
+  String _last = 'none';
+  int _escapes = 0;
+
+  /// The key's label, or for a key whose label is blank, as Space's is, a
+  /// name (debugName is null outside debug builds).
+  static String _name(LogicalKeyboardKey key) {
+    if (key == LogicalKeyboardKey.space) return 'Space';
+    final label = key.keyLabel.trim();
+    return label.isEmpty
+        ? 'key 0x${key.keyId.toRadixString(16)}'
+        : key.keyLabel;
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is KeyDownEvent) {
+      setState(() {
+        _last = _name(event.logicalKey);
+        if (event.logicalKey == LogicalKeyboardKey.escape) _escapes++;
+      });
+    }
+    return false;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_onKey);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      identifier: 'key-log',
+      child: Text('Last key: $_last, Escapes: $_escapes'),
+    );
+  }
+}
+
+/// Puts [child], the app's Navigator, under the [KeyLog] while [shown] is
+/// true: the log at the bottom of the screen, above every route, so that a
+/// modal route, which takes the page under it out of the accessibility
+/// tree, leaves the log in it. While [shown] is false it adds nothing that
+/// paints or that assistive technology sees.
+class KeyLogHost extends StatelessWidget {
+  const KeyLogHost({super.key, required this.shown, required this.child});
+
+  final ValueListenable<bool> shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Expand: the Navigator gets the whole screen, as without the host.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (context, on, _) => on
+              ? const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Material(
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: EdgeInsets.all(8),
+                        child: KeyLog(),
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+}
