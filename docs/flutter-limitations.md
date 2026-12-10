@@ -9469,23 +9469,30 @@ yet), **Fixed in x.y** (verified on that version).
   wrong too; with all three owned, the menu's children are an empty
   group and then the three in order; so the defect comes and goes with
   the frames. Recorded frame by frame on the Mac (a `MutationObserver`
-  from before Enter), the engine wrote `aria-owns` only in frames in
-  which it also rewrote the menu element's style, that is, updated the
-  menu's own node: at 1x and 4x the items then appeared over the next
-  frames with no further write; with the CPU throttled 20 and 40 times
-  all three appeared in the menu's first frame, with its one write.
+  from before Enter, both examples, the CPU at 1x twice and throttled
+  4, 10, 20 and 40 times), the engine wrote `aria-owns` only in frames
+  in which it also rewrote the menu element's style, that is, updated
+  the menu's own node: at 1x, 4x and 10x the items then appeared over
+  the next frames with no further write; at 20x and 40x all three
+  appeared in the menu's first frame, with its one write.
   Confirmed by C14's web spec for both examples, which reads `aria-owns`
   twice, a second apart, requires the first items in order and
   unchanged, requires Chromium's tree to match it, and requires
   `aria-owns` to grow only in a frame in which the menu's own element
   changed; and by the web VoiceOver judge, which accepts only the places
-  for Name owned, as recorded. A fix that refreshes `aria-owns` after
-  the items appear fails that last check when they appear over more
-  than one frame, as at 1x here and, by its empty `aria-owns`, on CI
-  (the spec's unit tests run it on such records). When all three appear
-  in the menu's first frame, the engine's records and a fix's are the
-  same: then the web test cannot detect a fix, and only the recordings
-  and runs where the items came over several frames show the defect.
+  for Name owned, as recorded. That last check detects a fix only when
+  the fix makes `aria-owns` grow in a frame with no menu element created
+  and no style written to it, as a refresh made apart from the menu's
+  own update would, with the items over several frames as in the 1x,
+  4x and 10x runs (the spec's unit tests run it on such records). It
+  has two blind spots, in which a fix passes every check (unit tests of
+  both): when all three items appear in the menu's first frame, as in
+  the 20x and 40x runs, the engine's records and a fix's are the same;
+  and a fix that refreshes `aria-owns` by updating the menu's own node
+  as each item appears grows it only in frames with a style write, as
+  the engine does now. In either case the web test cannot detect a fix,
+  and only the recordings and runs that show the wrong places show the
+  defect.
   Chromium's tree with none owned (CI's case) and what VoiceOver says
   with other items owned are not measured.
 - Effect: nothing tells a screen reader user that a menu opened or that
