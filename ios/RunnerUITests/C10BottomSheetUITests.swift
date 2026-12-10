@@ -98,21 +98,34 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   /// Shift: three Tabs to Filter, Shift+Tab back to Change order, and
   /// Enter, which opens the sheet only if the Shift arrived. On CI's
   /// iOS 26.5 a key with a modifier sent by XCUITest did not always arrive
-  /// with it (I02, I04, I08; C06's first run): in CI run 48430524131,
-  /// twice, the first Shift+Tab into good-material's sheet reached By
-  /// distance, where one Tab goes, and the next two Shift+Tabs went where
-  /// they should. A launch whose Shift is lost, where Enter then does not
-  /// open the sheet, is set aside and the example opened again, up to three
-  /// times, so the Shift+Tabs a test counts come after one that arrived.
+  /// with it (I02, I04, I08; C06's first run). In CI runs 48430524131 and
+  /// 48486260739 it was the first Shift+Tab after a launch that lost its
+  /// Shift, in 11 of 19 launches, and no later Shift+Tab in a launch did:
+  /// where the first Shift+Tab was a counted stop it reached one Tab's
+  /// stop, and where this check came first Enter did not open the sheet.
+  /// So a Shift press alone is sent first, right after the launch and
+  /// before any Tab: no shortcut of the app takes Shift alone, and the
+  /// check asserts it pressed nothing and opened nothing. It cannot change
+  /// a stop the test counts: those are counted from the sheet opened by
+  /// Enter on Change order, which this check reaches only by a Shift+Tab
+  /// whose Shift arrived. A launch where Enter does not open the sheet is
+  /// set aside and the example opened again, up to three times. Each
+  /// launch prints a C10KEYS line, so the loss rate on CI can be read from
+  /// the log.
   private func showByShiftTab(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     for attempt in 1...3 {
       open(slug, file: file, line: line)
+      app.typeKey(XCUIKeyboardKey.shift.rawValue, modifierFlags: [])
+      usleep(700_000)
+      XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): Shift alone pressed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): Shift alone opened nothing", file: file, line: line)
       press(Self.tab, times: 3)
       press(Self.tab, .shift)
       press(Self.enter)
       let deadline = Date().addingTimeInterval(3)
       while !shown(slug) && Date() < deadline { usleep(200_000) }
       if shown(slug) {
+        print("C10KEYS \(slug) | Shift+Tab from Filter, launch \(attempt): the sheet opened")
         sleep(1)
         return
       }
