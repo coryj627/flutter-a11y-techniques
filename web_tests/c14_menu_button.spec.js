@@ -819,14 +819,19 @@ test.describe('the VoiceOver judge of the return after Escape', () => {
   const cases = [
     // The positive controls.
     ['good-anchor', ['Sort, button'], 'open', SHARE, 'right'],
-    ['good-popup', ['Sort, collapsed, button'], 'open', SHARE, 'right'],
-    ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'open', SHARE, 'right'],
+    ['good-popup', ['Dismiss menu', 'Sort, collapsed, button'], 'open', SHARE, 'right'],
+    ['bad-popup-child', ['Dismiss menu', 'Show menu Sort, collapsed, button'], 'open', SHARE, 'right'],
     ['bad-no-autofocus', ['Sort, button', HINT], 'open', SHARE, 'right'],
     // A PopupMenuButton's, as measured: the barrier on the way out, then
     // Sort as on it before activation.
     ['good-popup', ['Dismiss menu', 'Sort collapsed button', 'Sort'], 'open', SHARE, 'right'],
     ['bad-popup-child', ['Dismiss menu', 'Show menu Sort collapsed button', 'Show menu'], 'open', SHARE, 'right'],
-    ['good-popup', ['Sort collapsed button', 'Sort'], 'open', SHARE, 'right'],
+    // Without the barrier first, a PopupMenuButton's return is wrong
+    // (FL-780), whole and right as Sort's phrases are.
+    ['good-popup', ['Sort collapsed button', 'Sort'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Sort, collapsed, button'], 'open', SHARE, 'wrong'],
+    ['bad-popup-child', ['Show menu Sort collapsed button', 'Show menu'], 'open', SHARE, 'wrong'],
+    ['bad-popup-child', ['Show menu Sort, collapsed, button'], 'open', SHARE, 'wrong'],
     // Looser: the barrier alone, after Sort, with no Sort, or in an anchor.
     ['good-popup', ['Dismiss menu'], 'open', SHARE, 'wrong'],
     ['good-popup', ['Sort collapsed button', 'Dismiss menu'], 'open', SHARE, 'wrong'],
@@ -854,7 +859,7 @@ test.describe('the VoiceOver judge of the return after Escape', () => {
     // A missing return announcement.
     ['good-anchor', [], 'open', SHARE, 'wrong'],
     ['good-anchor', [HINT], 'open', SHARE, 'wrong'],
-    ['good-popup', ['collapsed'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'collapsed'], 'open', SHARE, 'wrong'],
     // Stale speech: the menu, gone, alone or next to Sort.
     ['good-anchor', ['Date, button'], 'open', SHARE, 'wrong'],
     ['good-anchor', ['Date, button', 'Sort, button'], 'open', SHARE, 'wrong'],
@@ -862,8 +867,8 @@ test.describe('the VoiceOver judge of the return after Escape', () => {
     ['good-anchor', ['Sort, Date, button'], 'open', SHARE, 'wrong'],
     // A wrong state.
     ['good-anchor', ['Sort, collapsed, button'], 'open', SHARE, 'wrong'],
-    ['good-popup', ['Sort, expanded, button'], 'open', SHARE, 'wrong'],
-    ['good-popup', ['Sort, collapsed, button', 'expanded'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Sort, expanded, button'], 'open', SHARE, 'wrong'],
+    ['good-popup', ['Dismiss menu', 'Sort, collapsed, button', 'expanded'], 'open', SHARE, 'wrong'],
     // Unrelated speech.
     ['good-anchor', ['Back, button'], 'open', SHARE, 'wrong'],
     ['good-anchor', ['Sort, button', 'Share, button'], 'open', SHARE, 'wrong'],
@@ -917,18 +922,24 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     // The third recording: " group" on the first phrase after the barrier.
     ['return: Sort ending in group after the barrier', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button group', 'Sort']), 'right'],
     ['return: bad-popup-child ending in group after the barrier', () => ret('bad-popup-child', ['Dismiss menu group', 'Show menu Sort collapsed button group', 'Show menu']), 'right'],
+    ['return: group after the barrier, with punctuation', () => ret('good-popup', ['Dismiss menu', 'Sort, collapsed, button group', 'Sort']), 'right'],
+    ['return: bad-popup-child, group after the barrier, with punctuation', () => ret('bad-popup-child', ['Dismiss menu', 'Show menu Sort, collapsed, button group', 'Show menu']), 'right'],
+    ['return: group with punctuation, without the barrier', () => ret('good-popup', ['Sort, collapsed, button group', 'Sort']), 'wrong'],
+    ['return: group with punctuation, expanded', () => ret('good-popup', ['Dismiss menu', 'Sort, expanded, button group']), 'wrong'],
+    ['return: group with punctuation, on an anchor', () => ret('good-anchor', ['Sort, button group']), 'wrong'],
     ['return: group without the barrier', () => ret('good-popup', ['Sort collapsed button group', 'Sort']), 'wrong'],
+    ['return: bad-popup-child, group without the barrier (the recording of 2026-12-10)', () => ret('bad-popup-child', ['Show menu Sort collapsed button group', 'Show menu']), 'wrong'],
     ['return: group on a later phrase', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button', 'Sort collapsed button group']), 'wrong'],
     ['return: group on the wrong element', () => ret('good-popup', ['Dismiss menu', 'Name menu item group']), 'wrong'],
     ['return: expanded and group', () => ret('good-popup', ['Dismiss menu', 'Sort expanded button group']), 'wrong'],
     ['return: two groups', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button group group']), 'wrong'],
-    ['return: Sort with a menu button cursor hint', () => ret('good-popup', ['Sort collapsed. You are currently on a menu button, inside of web content']), 'wrong'],
+    ['return: Sort with a menu button cursor hint', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed. You are currently on a menu button, inside of web content']), 'wrong'],
     ['button: a state after a radio button cursor hint', () => judgeButton('good-popup', ['Sort collapsed button', 'You are currently on a radio button expanded']), 'wrong'],
     // A notification's own text lends no role: a capture that mixes one
     // with page speech is refused.
     ['opening: a role from a bundled notification', () => judgeOpening('good-anchor', ['Name. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
     ['button: a role from a bundled notification', () => judgeButton('good-popup', ['Sort collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
-    ['return: a role from a bundled notification', () => ret('good-popup', ['Sort collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
+    ['return: a role from a bundled notification', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed. Claude, Review complete, Fix the button group To open the notifications menu, press Control-Option-N.']), 'wrong'],
     ['opening: a notification without its hint', () => judgeOpening('good-anchor', ['Claude, Review complete, Name button group']), 'wrong'],
     ['button: a notification without its hint', () => judgeButton('good-popup', ['Claude, Review, Sort collapsed button group']), 'wrong'],
     ['walk: the screen between an unhinted and a whole notification', () => judgeWalk('good-anchor', [['Date button'], ['Size button', 'Claude, Review complete, done group. Share button. Claude, Project, a question group To open the notifications menu, press Control-Option-N.']]), 'wrong'],
@@ -937,7 +948,7 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     // An unterminated cursor hint lends no role.
     ['opening: Name with a cursor hint and no full stop', () => judgeOpening('good-anchor', ['Name. You are currently on a button']), 'wrong'],
     ['button: Sort with a cursor hint and no full stop', () => judgeButton('good-popup', ['Sort collapsed. You are currently on a button']), 'wrong'],
-    ['return: Sort with a cursor hint and no full stop', () => ret('good-popup', ['Sort collapsed. You are currently on a button']), 'wrong'],
+    ['return: Sort with a cursor hint and no full stop', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed. You are currently on a button']), 'wrong'],
     ['button: a state after a cursor hint with no full stop', () => judgeButton('good-popup', ['Sort collapsed button', 'You are currently on a button expanded']), 'wrong'],
     ['button: page speech before a notification', () => judgeButton('good-popup', ['Sort collapsed button', `Sort expanded button. ${NOTE}`]), 'wrong'],
     ['walk: the screen before a notification', () => judgeWalk('good-anchor', [['Date button'], ['Size button', `Share button. ${NOTE}`]]), 'wrong'],
@@ -947,7 +958,7 @@ test.describe('the VoiceOver judges take out only the hint sentences', () => {
     ['walk: the screen read after a notification', () => judgeWalk('good-anchor', [['Date button'], ['Size button', `${NOTE} Share button`]]), 'wrong'],
     ['opening: a contradictory state after a notification', () => judgeOpening('good-anchor', ['Name button', `${NOTE} collapsed`]), 'wrong'],
     ['return: the menu before a hint', () => ret('good-anchor', ['Sort button', `Date button. ${CLICK}`]), 'wrong'],
-    ['return: expanded before a hint', () => ret('good-popup', ['Sort collapsed button', `expanded. ${CLICK}`]), 'wrong'],
+    ['return: expanded before a hint', () => ret('good-popup', ['Dismiss menu', 'Sort collapsed button', `expanded. ${CLICK}`]), 'wrong'],
     // C14's own (Codex, round 1): a stale item behind a notification.
     ['return: a stale item after a notification', () => ret('good-anchor', ['Sort, button', `${NOTE} Date, button`]), 'wrong'],
     ['return: the capture check mixed with a notification', () => ret('good-anchor', ['Sort, button'], 'open', [`${NOTE} Share, button`]), 'wrong'],

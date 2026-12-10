@@ -25,21 +25,33 @@ const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase every 200 ms for `ms`
- * milliseconds and returns the new phrases (newPhrases in c14_vo_walks.js).
- * Every read throws if VoiceOver cannot be read.
+ * Runs `action`, then reads VoiceOver's last phrase for `ms` milliseconds,
+ * waiting `every` milliseconds between reads, and returns the new phrases
+ * (newPhrases in c14_vo_walks.js). Every read throws if VoiceOver cannot be
+ * read.
  */
-async function heardAfter(page, action, ms = 4000) {
+async function heardAfter(page, action, ms = 4000, every = 200) {
   const before = tidy(await lastPhrase());
   await action();
   const observations = [];
   const end = Date.now() + ms;
   while (Date.now() < end) {
     observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(every);
   }
   return newPhrases(before, observations);
 }
+
+/**
+ * The wait between reads on Sort, as the menu opens, and after Escape in a
+ * PopupMenuButton's example: 50 ms, not 200. Only VoiceOver's last phrase
+ * can be read, so a short phrase replaced within one wait is lost: at 200
+ * ms the second attempt of bad-popup-child's recording of 2026-12-10 heard
+ * only "Show menu" on Sort, its whole phrase before it missed, and a short
+ * "Dismiss menu" before Sort after Escape can be lost the same way. Other
+ * examples, and the moves, keep 200 ms.
+ */
+const readEvery = (slug) => (POPUPS.includes(slug) ? 50 : 200);
 
 /** The part of the example that has DOM focus, 'outside' for none of the page's content, or "(none)". */
 const focusOn = (page, slug) =>
@@ -93,9 +105,9 @@ for (const slug of ALL) {
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
     await waitUntilQuiet(page, 2000, 10000);
     // Sort, before it is activated: VoiceOver's cursor follows DOM focus.
-    const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000);
+    const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000, readEvery(slug));
     await waitUntilQuiet(page, 2000, 10000);
-    const opened = await heardAfter(page, () => voiceOver.act(), 6000);
+    const opened = await heardAfter(page, () => voiceOver.act(), 6000, readEvery(slug));
     const isShown = await shown(page, slug);
     const focus = await focusOn(page, slug);
     // The moves, a second and a half each, each move's phrases kept apart.
@@ -103,7 +115,7 @@ for (const slug of ALL) {
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (POPUPS.includes(slug) ? voiceOver.press('Tab') : voiceOver.next()), 1500));
     }
-    const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
+    const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000, readEvery(slug));
     const after = await closed(page, slug);
     const check = await heardAfter(page, () => control(page, slug, 'next').focus(), 3000);
     const onButton = judgeButton(slug, button);
