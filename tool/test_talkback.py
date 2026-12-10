@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C11", "C13", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1083,6 +1083,79 @@ class C09WholeUtterances(unittest.TestCase):
         verdict, reasons = tb.judge_walk(rows, expected)
         self.assertEqual(verdict, "wrong")
         self.assertTrue(any(r.startswith("c09-bad-unnamed-opened:") for r in reasons), reasons)
+
+
+class C10WholeUtterances(unittest.TestCase):
+    """C10's rows are whole-utterance forms ("== A / B" in said()), as C08's
+    are: the sheet's title is both its name, spoken as the pane title, and
+    its heading, so a word match would let a title said as the heading pass
+    for a name, or "Dialog" pass beside it. The cases are those false passes,
+    and the committed transcript, which must still be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "C10", "talkback-android.md")
+    TITLE = "Sort trails"
+    HINT = "Double-tap to activate"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(c10-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c10-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            if tb.is_silent(ident):
+                # bad-persistent's opening: nothing at all.
+                self.assertEqual(rows[ident], [], ident)
+            else:
+                self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_good_material_is_named_by_its_pane_alone(self):
+        row = "c10-good-material-opened"
+        self.assertEqual(tb.problems(row, [self.TITLE, "Dismiss", "Button", self.HINT]), [])
+        # "Dialog", the sheet's own name, is no name, before or beside the title.
+        self.assertTrue(tb.problems(row, ["Dialog", "Dismiss", "Button"]))
+        self.assertTrue(tb.problems(row, ["Dialog", self.TITLE, "Dismiss", "Button"]))
+        # The title only as the heading is no name.
+        self.assertTrue(tb.problems(row, [self.TITLE, "Heading"]))
+        self.assertTrue(tb.problems(row, ["Dismiss", "Button"]))
+
+    def test_a_named_pane_in_bad_unnamed_is_wrong(self):
+        # If Flutter named the Material sheet by its title, bad-unnamed's
+        # defect would be gone, and the row must say so.
+        row = "c10-bad-unnamed-opened"
+        self.assertEqual(tb.problems(row, ["Dialog", "Dismiss", "Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, [self.TITLE, "Dismiss", "Button"]))
+        self.assertTrue(tb.problems(row, ["Dialog", self.TITLE, "Dismiss", "Button"]))
+        self.assertTrue(tb.problems(row, ["Dismiss", "Button"]))
+
+    def test_bad_persistent_says_nothing_as_it_opens(self):
+        row = "c10-bad-persistent-opened"
+        self.assertTrue(tb.is_silent(row))
+
+    def test_the_parts_are_whole_utterances(self):
+        self.assertEqual(tb.problems("c10-good-material-distance", ["By distance", "Button", self.HINT]), [])
+        self.assertTrue(tb.problems("c10-good-material-distance", ["By distance", "Button", "Filter"]))
+        self.assertTrue(tb.problems("c10-good-material-title", [self.TITLE]))
+        self.assertTrue(tb.problems("c10-good-material-handle", ["Dismiss"]))
+
+    def test_a_wrong_opening_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c10-")]
+        # The silent row's capture was ended by the next marker, as in the
+        # recorded walk, so it is judged, not counted as short.
+        closed = {"c10-bad-persistent-opened"}
+        self.assertEqual(tb.judge_walk(rows, expected, closed=closed)[0], "right")
+        rows["c10-bad-unnamed-opened"] = [self.TITLE, "Dismiss", "Button"]
+        verdict, reasons = tb.judge_walk(rows, expected, closed=closed)
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("c10-bad-unnamed-opened:") for r in reasons), reasons)
 
 
 class C16WholeUtterances(unittest.TestCase):

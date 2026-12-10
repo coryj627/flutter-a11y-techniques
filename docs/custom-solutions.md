@@ -69,6 +69,7 @@ example is added without a decision.
 | [C06 Disclosure](#c06-disclosure) | 1 | 0 | 0 | 1 |
 | [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
 | [C09 Alert and confirmation dialog](#c09-alert-and-confirmation-dialog) | 1 | 0 | 0 | 1 |
+| [C10 Bottom sheet](#c10-bottom-sheet) | 2 | 2 | 0 | 0 |
 | [C11 Popover](#c11-popover) | 2 | 2 | 0 | 0 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
@@ -196,6 +197,15 @@ Flagged: none.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: `showDialog` with an `AlertDialog`, built from its own parameters: `semanticLabel` set to the title, the title made a level-2 heading with `Semantics(headingLevel: 2)`, and keyboard focus put on Cancel with `TextButton(autofocus: true)` | `showDialog`, `AlertDialog` | `AlertDialog` names its route "Alert" or nothing, not by its title ([FL-700](flutter-limitations.md#fl-700)), filled with its own `semanticLabel`; on the web that names a node inside the alert, not the alert, which VoiceOver on macOS announced as a group ([FL-721](flutter-limitations.md#fl-721)), not filled: its workaround, `Dialog(semanticsRole:)` named round, is a custom solution not vetted by a real-world example, not built; focus goes to the route, not a choice, filled with the button's own `autofocus`; the message is no description on the web ([FL-720](flutter-limitations.md#fl-720)), not filled | R1, R2, R3, R4, R5, R6: APG Alert and Message Dialogs, APG Dialog (Modal), MDN alertdialog role, HTML `dialog`, the iOS reference's Alerts and Confirmation Dialogs, Flutter's AlertDialog and showDialog documentation, 4.1.2, 2.4.3, 2.1.1 | not custom |
+
+## C10 Bottom sheet
+
+Flagged: `good-material`, `good-cupertino`.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | One `Semantics` round the sheet's content, `role: SemanticsRole.dialog` with `scopesRoute`, `explicitChildNodes`, `namesRoute` and the title as its `label`, after the `Semantics` that `AlertDialog` puts round its own content, with the role added | `showModalBottomSheet` | The sheet has no dialog role and is named "Dialog" or nothing, not by its title ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, Android Compose ModalBottomSheet layouts, 4.1.2, 2.4.3 | custom |
+| `good-cupertino` | The `Semantics` of `good-material` round the popup's content, and an `Actions` for `ButtonActivateIntent` round each `CupertinoButton`, so that Enter works on the web | `showCupertinoModalPopup` | The popup scopes no route, has no dialog role and no name ([FL-740](flutter-limitations.md#fl-740)), and on the web the browser's focus is not moved into it ([FL-741](flutter-limitations.md#fl-741)); Enter on the web ([FL-002](flutter-limitations.md#fl-002)) | R1, R2, R3, R4: APG Dialog (Modal), HTML `dialog`, iOS Sheets, APG Button, 4.1.2, 2.4.3 | custom |
 
 ## C11 Popover
 

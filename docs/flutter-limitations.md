@@ -248,9 +248,12 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
 | [FL-702](#fl-702) | On the web, a dialog's title inside a scroll view is not given focus when the dialog opens: DOM focus is on no element of the dialog | Web | Observed |
-| [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed |
+| [FL-703](#fl-703) | `showGeneralDialog` has no `traversalEdgeBehavior`: on the web Tab leaves its dialog for the browser | Web | Observed; Confirmed for `showModalBottomSheet` and `showCupertinoModalPopup` (C10) |
 | [FL-720](#fl-720) | On the web an alert dialog cannot have both a name and a description: the message is its description only while the alert does not name itself | Web | Confirmed |
 | [FL-721](#fl-721) | On the web `AlertDialog`'s `semanticLabel` names a node inside the alert, not the alert: Chromium has `alertdialog ""` with a named generic inside; VoiceOver on macOS names the alert from its content and then reads that node again as a group | Web | Confirmed |
+| [FL-740](#fl-740) | A modal bottom sheet and a Cupertino modal popup are no dialog, and are not named by their title: no dialog role on any platform; the bottom sheet's route is named "Dialog" on Android, Fuchsia, Linux and Windows, and nothing on iOS and macOS; the popup scopes no route at all | All | Confirmed |
+| [FL-741](#fl-741) | On the web, the browser's focus is not moved into a modal bottom sheet or a Cupertino modal popup when it opens: it stays on `flutter-view` | Web | Confirmed |
+| [FL-742](#fl-742) | On Android, Back with a persistent bottom sheet open on the app's only route closed the app instead of the sheet | Android | Observed |
 | [FL-760](#fl-760) | A node in an overlay is ordered by its place on the screen: an anchor's popover is read before or after its button by where the button is from the screen's centre, and a popover with no focus scope of its own shown over its button comes before it in the Tab order | All (the web's Tab follows the page instead) | Confirmed (screen readers); Observed (Tab) |
 | [FL-790](#fl-790) | No toolbar role: `SemanticsRole` has no `toolbar`, the `AppBar` is no container on the web, and a named `Semantics` container is a group | All (measured on the web) | Confirmed |
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
@@ -7390,6 +7393,23 @@ yet), **Fixed in x.y** (verified on that version).
   assert that Escape, the Back key, the global Back action and the pop
   the engines send close the alert with "Cancelled" counted and nothing
   deleted.
+- Added in C10 (2026-12-09): `showModalBottomSheet` with
+  `isDismissible: false`, C10 `bad-not-dismissible`, asserted by its
+  tests on every layer: Escape is not handled in the widget test as
+  Android and as iOS, and does nothing in Chromium, on the Android 17
+  emulator and on the iOS 27.2 simulator (Command+period); no node has
+  the dismiss action, and a tap on the scrim does nothing. Its drag
+  handle, a button named "Dismiss", still closes it by its tap action (a
+  semantics action: a touch on the iOS simulator did not), and so do its two
+  buttons, which Tab reaches; Back and the global Back action close it on
+  Android. `showCupertinoSheet` with its defaults (`CupertinoSheetRoute`
+  is not dismissible) did not close on Escape in the widget test or on the
+  iOS simulator, and did on `popRoute` (C10 probe, fixture `s14`,
+  `docs/evidence/probes/c10/`). A persistent sheet, `showBottomSheet`, is
+  no route and has no barrier: Escape did nothing to it either (`s11`, and
+  C10 `bad-persistent`), and Back closed it in C10 `bad-persistent`, a
+  pushed route (in the probe, with `s11` on the app's only route, Back
+  closed the app: FL-742).
 - Effect: a sheet or dialog made not dismissible, so that a stray tap
   does not close it, is closed by Back and by a screen reader's gesture
   but not by Escape. If it has no button that closes it, a keyboard user
@@ -7735,6 +7755,13 @@ yet), **Fixed in x.y** (verified on that version).
   bottom of the page, closed it on the first Escape in 10 of 10 (104 to
   118 ms). C09's web status is a limitation for it, as C08's is; its web
   tests move the mouse off the app bar before they open an alert.
+- C10 (2026-12-09): not measured again. The modal bottom sheet and the
+  Cupertino modal popup close on Escape through the same default Escape
+  shortcut as C08's dialog (`DismissIntent` to the route's `ModalRoute`;
+  I08), so this entry is one of the three that make C10's web status a
+  limitation, with FL-740 and FL-741 (C10 is a limitation on Android and
+  iOS too, for FL-740); its web tests move the mouse off the app bar
+  before they open a sheet from the keyboard, as C08's do.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
 - Upstream issue: not searched yet (D25).
@@ -9126,6 +9153,29 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround, in the SDK: show it with `Navigator.push` and a
   `RawDialogRoute` that sets `traversalEdgeBehavior`, or with
   `showDialog`, which does.
+- Measured again in C10 (2026-12-09), for `showModalBottomSheet` and
+  `showCupertinoModalPopup`, Confirmed by C10's web tests ("focus goes to
+  the title, Tab and Shift+Tab go round the sheet's buttons", in
+  `good-material`, `good-cupertino` and `bad-not-dismissible`; and the
+  `bad-unnamed` focus test): neither function, nor
+  `ModalBottomSheetRoute` or `CupertinoModalPopupRoute`, has a
+  `traversalEdgeBehavior` parameter (framework source read), and in
+  Chromium Tab went By distance, By length, the page's body,
+  `flutter-view`, By distance; Shift+Tab went By length, By distance, the
+  body, By length. The screen behind the sheet was never reached: it is
+  out of the page while the sheet is open. The same in the C10 probe for
+  every modal sheet (`s1` to `s10`, `s12` to `s16`,
+  `docs/evidence/probes/c10/web.txt`). A control, a plain HTML `dialog`
+  opened with `showModal()` in the same Chromium, also let Tab out to the
+  browser between rounds (OK, the body, Cancel), with no stop on an
+  element of the page like `flutter-view` (`web.txt`, "CONTROL"): leaving
+  for the browser is what Chromium does for a native modal dialog too;
+  the extra stop on `flutter-view`, an element with no role and no name,
+  is Flutter's. On Android and iOS Tab went round the sheet's two buttons
+  (C10's tests on both). No workaround in the SDK for the two sheet
+  functions: the routes they build take no `traversalEdgeBehavior`, and
+  the `Navigator`'s `routeTraversalEdgeBehavior` is set by `WidgetsApp`
+  for every route of the app.
 - Upstream issue: not searched yet (D25).
 
 ## FL-720
@@ -9286,6 +9336,164 @@ yet), **Fixed in x.y** (verified on that version).
   C09 uses `AlertDialog`'s own parameter. VoiceOver on macOS has not
   been recorded with it. The message is still not the description
   ([FL-720](#fl-720)).
+- Upstream issue: not searched yet (D25).
+
+## FL-740
+
+**A modal bottom sheet and a Cupertino modal popup are no dialog, and are not named by their title: no dialog role on any platform; the bottom sheet's route is named "Dialog" on Android, Fuchsia, Linux and Windows, and nothing on iOS and macOS; the popup scopes no route at all.**
+
+- Status: Confirmed, Flutter 3.47.5: the C10 widget tests "FL-740: a
+  modal bottom sheet is named "Dialog" on Android and nothing on iOS, and
+  has no dialog role" and "FL-740: a Cupertino modal popup scopes no route
+  and has no dialog role" (as Android and as iOS), and the C10 tests of
+  `bad-unnamed` on every layer: in Chromium no element has the dialog
+  role, on the Android emulator the pane title is "Dialog", and on the
+  iOS simulator no element is the sheet's. Observed in the C10 probe
+  (`docs/evidence/probes/c10/`, fixtures `s1`, `s2`, `s4`, `s12`, `s13`,
+  `s14`): in the widget test as Android and as iOS, in Chromium with
+  `navigator.platform` as a Mac and as Linux, on the Android emulator with
+  and without TalkBack, and on the iOS simulator with and without
+  VoiceOver. Framework source read: `material/bottom_sheet.dart`, where
+  `_ModalBottomSheet` wraps the sheet in `Semantics(scopesRoute: true,
+  namesRoute: true, label: routeLabel, explicitChildNodes: true)`, with
+  `routeLabel` the localized `dialogLabel`, "Dialog", on Android,
+  Fuchsia, Linux and Windows and `''` on iOS and macOS, and no role; and
+  `cupertino/route.dart`, where `CupertinoModalPopupRoute` adds no
+  `Semantics` of its own. Found in C10.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens:
+  - `showModalBottomSheet`: the sheet's node scopes and names its route,
+    "Dialog" or nothing, and has no role. On Android that is the pane
+    title TalkBack reads as the sheet opens, "Dialog", whatever the sheet
+    holds. On iOS no element is the sheet's. On the web it is an element
+    with no role, named "Dialog" when Flutter sees Linux and nothing when
+    it sees a Mac (as FL-304 found for screens), and Chromium's tree has
+    no dialog. The sheet's title, plain text or a heading, does not name
+    it: the sheet's own node is the first that names the route.
+  - `showCupertinoModalPopup` (with `CupertinoPopupSurface`): no node
+    scopes or names a route. On Android the pane title stays the screen's
+    behind it; on the web there is no route element, so nothing names the
+    popup or marks it modal (the screen behind does leave the page: the
+    barrier hides it). `showCupertinoSheet` is the same (fixture `s14`).
+  - A `Semantics(role: SemanticsRole.dialog, namesRoute: true, label:)`
+    round the content, without `scopesRoute`, has the dialog role and the
+    name on the web, but on Android the sheet's own "Dialog" still names
+    the route: it is the first node under the route that names one
+    (fixtures `s3`, `s4`, `s15`).
+- Effect: a screen reader is not told that a dialog opened, or which:
+  TalkBack says "Dialog" for every bottom sheet, and on the web and iOS
+  nothing says a dialog opened at all.
+- Workaround: none with the sheets' own parameters. The project's own
+  fill, a custom solution in C10 (both good examples), which does not
+  make a platform apply: C10 is a limitation on Android, iOS and the web
+  for this entry. One `Semantics` round the sheet's content with
+  `role: SemanticsRole.dialog`, `scopesRoute: true`,
+  `explicitChildNodes: true`, `namesRoute: true` and the title as its
+  `label`, after the `Semantics` that `AlertDialog` puts round its own
+  content (`material/dialog.dart`), with the role added. The content then
+  scopes a route of its own inside the sheet's, which it names (fixtures
+  `s6` and `s16`; C10 `good-material` and `good-cupertino`). Verified on
+  these layers only:
+  - widget tests, as Android and as iOS: one node with the dialog role,
+    named by the title, scopes and names the route on top;
+  - Android 17 emulator: the pane title is the title (C10's Android
+    test), and TalkBack says it alone as the sheet opens (C10's TalkBack
+    transcript);
+  - Chromium, as a Mac and as Linux: the tree has `dialog "Sort trails"`,
+    modal (C10's web tests);
+  - iOS 27.2 simulator: XCUITest sees an element labelled by the title
+    (C10's iOS test). VoiceOver on iOS did not read it: iOS has no dialog
+    role, and VoiceOver goes to the sheet's first element as it opens,
+    with or without the fill (C10's VoiceOver transcript).
+  - VoiceOver on the web, in Chromium: as the sheet opens it says the
+    dialog's name and role with the title's heading, "Sort trails dialog
+    heading level 2" (C10's web VoiceOver transcript).
+  Its cost on iOS, as for C08's dialog (FL-700): two elements have the
+  title as their label, the content's and the heading's. On the web,
+  where Flutter sees Linux, the sheet's own element named "Dialog" is
+  still there round the dialog (C10's web tests).
+  A second cost on the web: the fill's dialog, which is modal, holds the
+  content only, and `showModalBottomSheet`'s drag handle (the button
+  "Dismiss") is outside it, in the sheet's own element. VoiceOver on the
+  web keeps to a modal dialog, so it never reaches the handle: in C10's
+  web VoiceOver recording, two moves back from the title in
+  `good-material` and `bad-not-dismissible` read the title again and
+  stopped there, while in `bad-unnamed`, which has no dialog, the walk
+  read "Dismiss button" first. In `good-material`, Escape pressed while
+  VoiceOver runs still closes the sheet (C10's web VoiceOver spec);
+  `bad-not-dismissible` stays open, its defect, and its choice buttons
+  close it. Verified in Chromium's tree (C10's web tests: the
+  button named "Dismiss" has no dialog above it, as a Mac and as Linux)
+  and with VoiceOver on the web (C10's transcript). No way was found with
+  the sheet's own parameters to put the handle inside the content's
+  dialog: the handle is built by the sheet, outside its `builder`.
+- Upstream issue: not searched yet (D25).
+
+## FL-741
+
+**On the web, the browser's focus is not moved into a modal bottom sheet or a Cupertino modal popup when it opens: it stays on `flutter-view`.**
+
+- Status: Confirmed, Flutter 3.47.5, in Chromium: the C10 web test
+  "bad-unnamed: the browser's focus is not moved into the sheet, and the
+  first Tab reaches By distance", written to fail if the engine starts
+  moving focus into the sheet, with `good-material` as its positive
+  control (DOM focus on the title). Observed in the C10 probe
+  (`docs/evidence/probes/c10/web.txt`, fixtures `s1`, `s2`, `s4`, `s8`,
+  `s9`, `s12`, `s13`, `s14`, `s17`), with `navigator.platform` as a Mac
+  and as Linux, after a click and after Enter, with and without the
+  sheet's animation. Reported by I03, measured here. Engine source read:
+  `lib/_engine/engine/semantics/route.dart`, where a route that no node
+  asks focus for gives it to the first node in traversal order that can
+  take it as a route's default; why the bottom sheet's route element does
+  not, with a heading in it, was not found. The popup has no route
+  element at all (FL-740). Found in C10.
+- WCAG: 2.4.3 Focus Order.
+- What happens: the sheet opens and Flutter's keyboard focus is on its
+  route, so Tab reaches its buttons; but the browser's focus, which a
+  screen reader follows, stays on `flutter-view`, the element that holds
+  the app, which has no role and no name.
+- Effect: a screen reader on the web is not moved into the sheet when it
+  opens: the user has to find it.
+- Workaround: none with the sheets' own parameters. The project's own
+  fill of FL-740 round the content, a custom solution in C10 that does
+  not make the web apply: a node with the dialog role is a route of its
+  own on the web, whose default focus went to the sheet's title, a
+  heading outside any scroll view (FL-702): fixtures `s3`, `s6`, `s7`,
+  `s15` and `s16`, and C10 `good-material` and `good-cupertino`. A node
+  that scopes a route and is named by the title, with no role, did the
+  same (`s5`). Verified in Chromium only, with `navigator.platform` as a
+  Mac and as Linux (C10's web tests: DOM focus on the title after Enter),
+  and with VoiceOver on the web, in Chromium, whose cursor was on the
+  title's heading as the sheet opened, inside the dialog (C10's web
+  VoiceOver transcript).
+- Upstream issue: not searched yet (D25).
+
+## FL-742
+
+**On Android, Back with a persistent bottom sheet open on the app's only route closed the app instead of the sheet.**
+
+- Status: Observed, Flutter 3.47.5, on the Android 17 emulator, in the C10
+  probe only (`docs/evidence/probes/c10/android-tree.txt` and
+  `android-talkback.md`, fixture `s11`): the probe's screen was the app's
+  only route, `showBottomSheet` showed a persistent sheet on it, and the
+  Back key (`input keyevent KEYCODE_BACK`), and TalkBack's Back gesture,
+  closed the app's activity (the system log shows the task closing and
+  the launcher taking focus) where Back should have closed the sheet, a
+  local history entry of that route. Not reproduced by a repo test: in
+  the app every example screen is a pushed route, and there Back closed
+  `bad-persistent`'s sheet and left the screen (C10's Android test
+  `backClosesTheSheet` and `globalBackClosesTheSheet`). Why was not
+  looked into: a guess is that adding a local history entry does not
+  tell the engine that the framework now handles Back (predictive back,
+  `SystemNavigator.setFrameworkHandlesBack`). Found in C10.
+- WCAG: none directly; a user who presses Back to close the sheet loses
+  the app.
+- What happens: with a persistent sheet open on a screen that is the
+  app's first route, Back leaves the app.
+- Effect: Back does not do what the sheet's own Back handling promises,
+  in an app whose sheet is on its home screen.
+- Workaround: none tried. C10's examples are pushed routes, where it did
+  not happen.
 - Upstream issue: not searched yet (D25).
 
 ## FL-760

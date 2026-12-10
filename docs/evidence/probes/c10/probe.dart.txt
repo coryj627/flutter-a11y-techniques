@@ -1,0 +1,415 @@
+// C10 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c10/probe.dart.txt): what a bottom sheet is to each
+// platform: its role, its name, its title as a heading, its drag handle,
+// its scrim, the content behind it, where Tab goes, Escape, and where focus
+// goes when it opens and closes.
+//
+// Every fixture is a button "open sN" on the probe screen. Each sheet's
+// title is "sN Title", its text "sN body", and its buttons "sN Cancel" and
+// "sN OK" (both close it). A button "Behind" comes first on the screen, so
+// that a read can tell whether the content behind the sheet is there. A
+// status bar under the Navigator, which no barrier hides, shows:
+//   "KF: ..."   the node with Flutter's keyboard focus, by its first text;
+//   "Log: ..."  what the fixtures did ("sN closed" when its future ends).
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+final ValueNotifier<List<String>> probeLog = ValueNotifier<List<String>>([]);
+
+void log(String text) {
+  final all = [...probeLog.value, text];
+  probeLog.value = all.length > 6 ? all.sublist(all.length - 6) : all;
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'C10 probe',
+      home: const ProbeScreen(),
+      builder: (context, child) => Column(
+        children: [
+          Expanded(child: child!),
+          const Material(child: StatusBar()),
+        ],
+      ),
+    );
+  }
+}
+
+String? firstText(Element element) {
+  String? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final w = e.widget;
+    if (w is Text && w.data != null) {
+      found = w.data;
+    } else if (w is Semantics && w.properties.label != null) {
+      found = w.properties.label;
+    } else {
+      e.visitChildren(visit);
+    }
+  }
+
+  visit(element);
+  return found;
+}
+
+String describeFocus(FocusNode? node) {
+  if (node == null) return 'none';
+  final kind = node is FocusScopeNode ? 'scope' : 'node';
+  final ctx = node.context;
+  final text = ctx is Element ? firstText(ctx) : null;
+  return '$kind:${text ?? node.debugLabel ?? '?'}';
+}
+
+class StatusBar extends StatefulWidget {
+  const StatusBar({super.key});
+
+  @override
+  State<StatusBar> createState() => _StatusBarState();
+}
+
+class _StatusBarState extends State<StatusBar> {
+  String _kf = 'none';
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+    probeLog.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    probeLog.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  void _focus() {
+    final next = describeFocus(FocusManager.instance.primaryFocus);
+    if (next != _kf) setState(() => _kf = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(identifier: 'kf', child: Text('KF: $_kf')),
+          Semantics(
+            identifier: 'log',
+            child: Text('Log: ${probeLog.value.join(' | ')}'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The sheet's content: title, body, Cancel and OK. [heading] makes the
+/// title a level-2 heading and the body a node of its own; [cupertino]
+/// uses CupertinoButtons; [autofocus] puts focus on Cancel.
+Widget content(
+  BuildContext context,
+  String id, {
+  bool heading = true,
+  bool cupertino = false,
+  bool autofocus = false,
+}) {
+  void close() => Navigator.of(context).pop();
+  final title = Text(
+    '$id Title',
+    style: cupertino
+        ? CupertinoTheme.of(context).textTheme.navTitleTextStyle
+        : Theme.of(context).textTheme.titleLarge,
+  );
+  final body = Text('$id body');
+  Widget button(String text, {bool focus = false}) => cupertino
+      ? CupertinoButton(
+          autofocus: focus,
+          onPressed: close,
+          child: Text('$id $text'),
+        )
+      : TextButton(
+          autofocus: focus,
+          onPressed: close,
+          child: Text('$id $text'),
+        );
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        if (heading)
+          Semantics(container: true, headingLevel: 2, child: title)
+        else
+          title,
+        Flexible(
+          child: SingleChildScrollView(
+            child: heading ? Semantics(container: true, child: body) : body,
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [button('Cancel', focus: autofocus), button('OK')],
+        ),
+      ],
+    ),
+  );
+}
+
+class Fixture {
+  const Fixture(this.id, this.what, this.open);
+  final String id;
+  final String what;
+  final Future<void> Function(BuildContext context) open;
+}
+
+Future<void> _modal(
+  BuildContext c,
+  String id, {
+  bool handle = true,
+  bool heading = true,
+  bool isDismissible = true,
+  bool? requestFocus,
+  AnimationStyle? animation,
+  Widget Function(BuildContext c, Widget child)? wrap,
+  bool autofocus = false,
+}) => showModalBottomSheet<void>(
+  context: c,
+  showDragHandle: handle,
+  isDismissible: isDismissible,
+  requestFocus: requestFocus,
+  sheetAnimationStyle: animation,
+  builder: (c) {
+    final child = content(c, id, heading: heading, autofocus: autofocus);
+    return wrap == null ? child : wrap(c, child);
+  },
+);
+
+Widget Function(BuildContext, Widget) _named(
+  String id, {
+  SemanticsRole? role,
+  bool scopes = false,
+}) =>
+    (c, child) => Semantics(
+      container: true,
+      role: role,
+      scopesRoute: scopes ? true : null,
+      explicitChildNodes: scopes,
+      namesRoute: true,
+      label: '$id Title',
+      child: child,
+    );
+
+final fixtures = <Fixture>[
+  Fixture(
+    's1',
+    'showModalBottomSheet, defaults, plain Text',
+    (c) => _modal(c, 's1', handle: false, heading: false),
+  ),
+  Fixture(
+    's2',
+    'showModalBottomSheet, showDragHandle, title heading, body container',
+    (c) => _modal(c, 's2'),
+  ),
+  Fixture(
+    's3',
+    's2 + Semantics(container, role dialog, namesRoute, label) round it',
+    (c) => _modal(c, 's3', wrap: _named('s3', role: SemanticsRole.dialog)),
+  ),
+  Fixture(
+    's4',
+    's2 + Semantics(container, namesRoute, label) round it, no role',
+    (c) => _modal(c, 's4', wrap: _named('s4')),
+  ),
+  Fixture(
+    's5',
+    's2 + Semantics(container, scopesRoute, namesRoute, label) round it',
+    (c) => _modal(c, 's5', wrap: _named('s5', scopes: true)),
+  ),
+  Fixture(
+    's6',
+    's3 + scopesRoute (role dialog, scopes, names)',
+    (c) => _modal(
+      c,
+      's6',
+      wrap: _named('s6', role: SemanticsRole.dialog, scopes: true),
+    ),
+  ),
+  Fixture(
+    's7',
+    's3, sheetAnimationStyle noAnimation',
+    (c) => _modal(
+      c,
+      's7',
+      animation: AnimationStyle.noAnimation,
+      wrap: _named('s7', role: SemanticsRole.dialog),
+    ),
+  ),
+  Fixture(
+    's8',
+    's2, isDismissible false',
+    (c) => _modal(c, 's8', isDismissible: false),
+  ),
+  Fixture(
+    's9',
+    's2, requestFocus false',
+    (c) => _modal(c, 's9', requestFocus: false),
+  ),
+  Fixture(
+    's10',
+    's3 + autofocus on Cancel',
+    (c) => _modal(
+      c,
+      's10',
+      autofocus: true,
+      wrap: _named('s10', role: SemanticsRole.dialog),
+    ),
+  ),
+  Fixture('s11', 'showBottomSheet (persistent), showDragHandle', (c) async {
+    final controller = showBottomSheet(
+      context: c,
+      showDragHandle: true,
+      builder: (c) => content(c, 's11'),
+    );
+    await controller.closed;
+  }),
+  Fixture(
+    's12',
+    'showCupertinoModalPopup, CupertinoPopupSurface',
+    (c) => showCupertinoModalPopup<void>(
+      context: c,
+      builder: (c) => CupertinoPopupSurface(
+        child: SafeArea(
+          top: false,
+          child: content(c, 's12', cupertino: true),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    's13',
+    's12, semanticsDismissible true',
+    (c) => showCupertinoModalPopup<void>(
+      context: c,
+      semanticsDismissible: true,
+      builder: (c) => CupertinoPopupSurface(
+        child: SafeArea(
+          top: false,
+          child: content(c, 's13', cupertino: true),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    's14',
+    'showCupertinoSheet, showDragHandle',
+    (c) => showCupertinoSheet<void>(
+      context: c,
+      showDragHandle: true,
+      scrollableBuilder: (c, controller) => CupertinoPageScaffold(
+        child: SafeArea(child: content(c, 's14', cupertino: true)),
+      ),
+    ),
+  ),
+  Fixture(
+    's15',
+    's12 + Semantics(container, role dialog, namesRoute, label) round it',
+    (c) => showCupertinoModalPopup<void>(
+      context: c,
+      builder: (c) => _named('s15', role: SemanticsRole.dialog)(
+        c,
+        CupertinoPopupSurface(
+          child: SafeArea(
+            top: false,
+            child: content(c, 's15', cupertino: true),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    's16',
+    's12 + Semantics(container, role dialog, scopesRoute, namesRoute, '
+        'label) round it',
+    (c) => showCupertinoModalPopup<void>(
+      context: c,
+      builder: (c) => _named('s16', role: SemanticsRole.dialog, scopes: true)(
+        c,
+        CupertinoPopupSurface(
+          child: SafeArea(
+            top: false,
+            child: content(c, 's16', cupertino: true),
+          ),
+        ),
+      ),
+    ),
+  ),
+  Fixture(
+    's17',
+    's2, sheetAnimationStyle noAnimation (no naming Semantics)',
+    (c) => _modal(c, 's17', animation: AnimationStyle.noAnimation),
+  ),
+];
+
+class ProbeScreen extends StatelessWidget {
+  const ProbeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('C10 probe')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OutlinedButton(
+              onPressed: () => log('behind pressed'),
+              child: const Text('Behind'),
+            ),
+            Wrap(
+              spacing: 4,
+              runSpacing: 0,
+              children: [
+                for (final f in fixtures)
+                  Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () async {
+                        log('${f.id} opened');
+                        await f.open(context);
+                        log('${f.id} closed');
+                      },
+                      child: Text('open ${f.id}'),
+                    ),
+                  ),
+              ],
+            ),
+            OutlinedButton(
+              onPressed: () => log('after pressed'),
+              child: const Text('After'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

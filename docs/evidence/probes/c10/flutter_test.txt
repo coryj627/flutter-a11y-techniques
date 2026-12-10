@@ -1,0 +1,782 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+7 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-adeb643f9d8f65c76/test/probe/probe_test.dart
+00:00 +0: C10PROBE android s1 showModalBottomSheet, defaults, plain Text
+C10PROBE android s1 showModalBottomSheet, defaults, plain Text
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x400
+        #30 [scopesRoute,namesRoute] "Dialog" 800x552
+          #31 [] "s1 Title" 176x28
+          #32 [implicitScroll] "" 100x20
+            #33 [] "s1 body" 100x20
+          #34 [button,tap] "s1 Cancel" 151x48
+          #35 [button,tap] "s1 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s1 opened" id=log 200x20
+Tab x8: node:s1 Cancel > node:s1 OK > node:s1 Cancel > node:s1 OK > node:s1 Cancel > node:s1 OK > node:s1 Cancel > node:s1 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #62 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s1
+next Tab: KF=node:open s2
+
+00:00 +1: C10PROBE android s2 showModalBottomSheet, showDragHandle, title heading, body container
+C10PROBE android s2 showModalBottomSheet, showDragHandle, title heading, body container
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [level2] "s2 Title" 176x28
+          #33 [implicitScroll] "" 100x20
+            #34 [] "s2 body" 100x20
+          #35 [button,tap] "s2 Cancel" 151x48
+          #36 [button,tap] "s2 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s1 closed | s1 opened | s1 closed | s1 opened | s1 closed | s2 opened" id=log 792x40
+Tab x8: node:s2 Cancel > node:s2 OK > node:s2 Cancel > node:s2 OK > node:s2 Cancel > node:s2 OK > node:s2 Cancel > node:s2 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #63 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s2
+next Tab: KF=node:open s3
+
+00:00 +2: C10PROBE android s3 s2 + Semantics(container, role dialog, namesRoute, label) round it
+C10PROBE android s3 s2 + Semantics(container, role dialog, namesRoute, label) round it
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute,role:dialog] "s3 Title" 640x152
+            #33 [level2] "s3 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s3 body" 100x20
+            #36 [button,tap] "s3 Cancel" 151x48
+            #37 [button,tap] "s3 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s2 closed | s2 opened | s2 closed | s2 opened | s2 closed | s3 opened" id=log 792x40
+Tab x8: node:s3 Cancel > node:s3 OK > node:s3 Cancel > node:s3 OK > node:s3 Cancel > node:s3 OK > node:s3 Cancel > node:s3 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s3
+next Tab: KF=node:open s4
+
+00:00 +3: C10PROBE android s4 s2 + Semantics(container, namesRoute, label) round it, no role
+C10PROBE android s4 s2 + Semantics(container, namesRoute, label) round it, no role
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute] "s4 Title" 640x152
+            #33 [level2] "s4 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s4 body" 100x20
+            #36 [button,tap] "s4 Cancel" 151x48
+            #37 [button,tap] "s4 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s3 closed | s3 opened | s3 closed | s3 opened | s3 closed | s4 opened" id=log 792x40
+Tab x8: node:s4 Cancel > node:s4 OK > node:s4 Cancel > node:s4 OK > node:s4 Cancel > node:s4 OK > node:s4 Cancel > node:s4 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s4
+next Tab: KF=node:open s5
+
+00:00 +4: C10PROBE android s5 s2 + Semantics(container, scopesRoute, namesRoute, label) round it
+C10PROBE android s5 s2 + Semantics(container, scopesRoute, namesRoute, label) round it
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: s5 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [scopesRoute,namesRoute] "s5 Title" 640x152
+            #33 [level2] "s5 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s5 body" 100x20
+            #36 [button,tap] "s5 Cancel" 151x48
+            #37 [button,tap] "s5 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s4 closed | s4 opened | s4 closed | s4 opened | s4 closed | s5 opened" id=log 792x40
+Tab x8: node:s5 Cancel > node:s5 OK > node:s5 Cancel > node:s5 OK > node:s5 Cancel > node:s5 OK > node:s5 Cancel > node:s5 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s5
+next Tab: KF=node:open s6
+
+00:01 +5: C10PROBE android s6 s3 + scopesRoute (role dialog, scopes, names)
+C10PROBE android s6 s3 + scopesRoute (role dialog, scopes, names)
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: s6 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [scopesRoute,namesRoute,role:dialog] "s6 Title" 640x152
+            #33 [level2] "s6 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s6 body" 100x20
+            #36 [button,tap] "s6 Cancel" 151x48
+            #37 [button,tap] "s6 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s5 closed | s5 opened | s5 closed | s5 opened | s5 closed | s6 opened" id=log 792x40
+Tab x8: node:s6 Cancel > node:s6 OK > node:s6 Cancel > node:s6 OK > node:s6 Cancel > node:s6 OK > node:s6 Cancel > node:s6 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s6
+next Tab: KF=node:open s7
+
+00:01 +6: C10PROBE android s7 s3, sheetAnimationStyle noAnimation
+C10PROBE android s7 s3, sheetAnimationStyle noAnimation
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute,role:dialog] "s7 Title" 640x152
+            #33 [level2] "s7 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s7 body" 100x20
+            #36 [button,tap] "s7 Cancel" 151x48
+            #37 [button,tap] "s7 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s6 closed | s6 opened | s6 closed | s6 opened | s6 closed | s7 opened" id=log 792x40
+Tab x8: node:s7 Cancel > node:s7 OK > node:s7 Cancel > node:s7 OK > node:s7 Cancel > node:s7 OK > node:s7 Cancel > node:s7 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s7
+next Tab: KF=node:open s8
+
+00:01 +7: C10PROBE android s8 s2, isDismissible false
+C10PROBE android s8 s2, isDismissible false
+open by tap: shown=true KF=scope:Dialog
+Behind in tree: false
+route name: Dialog
+        #28 [scopesRoute,namesRoute] "Dialog" 800x532
+          #29 [button,tap] "Dismiss" 48x48
+          #30 [level2] "s8 Title" 176x28
+          #31 [implicitScroll] "" 100x20
+            #32 [] "s8 body" 100x20
+          #33 [button,tap] "s8 Cancel" 151x48
+          #34 [button,tap] "s8 OK" 95x48
+    #24 [] "KF: scope:Dialog" id=kf 228x20
+    #25 [] "Log: s7 closed | s7 opened | s7 closed | s7 opened | s7 closed | s8 opened" id=log 792x40
+Tab x8: node:s8 Cancel > node:s8 OK > node:s8 Cancel > node:s8 OK > node:s8 Cancel > node:s8 OK > node:s8 Cancel > node:s8 OK
+Escape: handled=false shown=true KF=node:s8 OK
+popRoute: shown=false screen=true KF=scope:Behind
+dismiss action on: 
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:Dialog
+after close by keyboard: shown=false KF=node:open s8
+next Tab: KF=node:open s9
+
+00:01 +8: C10PROBE android s9 s2, requestFocus false
+C10PROBE android s9 s2, requestFocus false
+open by tap: shown=true KF=scope:Behind
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [level2] "s9 Title" 176x28
+          #33 [implicitScroll] "" 100x20
+            #34 [] "s9 body" 100x20
+          #35 [button,tap] "s9 Cancel" 151x48
+          #36 [button,tap] "s9 OK" 95x48
+    #24 [] "KF: scope:Behind" id=kf 228x20
+    #25 [] "Log: s8 closed | s8 opened | s8 closed | s8 opened | s8 closed | s9 opened" id=log 792x40
+Tab x8: node:Behind > node:open s1 > node:open s2 > node:open s3 > node:open s4 > node:open s5 > node:open s6 > node:open s7
+Escape: handled=false shown=true KF=node:open s7
+popRoute: shown=false screen=true KF=node:open s7
+dismiss action on: #63 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:open s9
+after close by keyboard: shown=true KF=node:open s15
+next Tab: KF=node:After
+
+00:01 +9: C10PROBE android s10 s3 + autofocus on Cancel
+C10PROBE android s10 s3 + autofocus on Cancel
+open by tap: shown=true KF=node:s10 Cancel
+Behind in tree: false
+route name: Dialog
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "Dialog" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute,role:dialog] "s10 Title" 640x152
+            #33 [level2] "s10 Title" 198x28
+            #34 [implicitScroll] "" 114x20
+              #35 [] "s10 body" 114x20
+            #36 [button,focused,tap] "s10 Cancel" 165x48
+            #37 [button,tap] "s10 OK" 109x48
+    #24 [] "KF: node:s10 Cancel" id=kf 271x20
+    #25 [] "Log: s9 opened | s9 closed | s9 opened | s9 closed | s9 opened | s10 opened" id=log 792x40
+Tab x8: node:s10 OK > node:s10 Cancel > node:s10 OK > node:s10 Cancel > node:s10 OK > node:s10 Cancel > node:s10 OK > node:s10 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:s10 Cancel
+after close by keyboard: shown=false KF=node:open s10
+next Tab: KF=node:open s11
+
+00:01 +10: C10PROBE android s11 showBottomSheet (persistent), showDragHandle
+C10PROBE android s11 showBottomSheet (persistent), showDragHandle
+open by tap: shown=true KF=scope:Behind
+Behind in tree: true
+route name: C10 probe
+      #3 [scopesRoute] "" 800x532
+        #4 [implicitScroll] "" 772x256
+          #5 [button,tap] "Behind" 133x48
+          #6 [button,tap] "open s1" 123x48
+          #7 [button,tap] "open s2" 123x48
+          #8 [button,tap] "open s3" 123x48
+          #9 [button,tap] "open s4" 123x48
+          #10 [button,tap] "open s5" 123x48
+          #11 [button,tap] "open s6" 123x48
+          #12 [button,tap] "open s7" 123x48
+          #13 [button,tap] "open s8" 123x48
+          #14 [button,tap] "open s9" 123x48
+          #15 [button,tap] "open s10" 137x48
+          #16 [button,tap] "open s11" 137x48
+          #17 [button,tap] "open s12" 137x48
+          #18 [button,tap] "open s13" 137x48
+          #19 [button,tap] "open s14" 137x48
+          #20 [button,tap] "open s15" 137x48
+          #21 [button,tap] "After" 119x48
+          #26 [button,tap] "Back" tooltip="Back" 48x48
+          #23 [namesRoute,header] "C10 probe" 198x28
+        #27 [dismiss] "" 800x200
+          #28 [button,tap] "Dismiss" 48x48
+          #29 [level2] "s11 Title" 198x28
+          #30 [implicitScroll] "" 114x20
+            #31 [] "s11 body" 114x20
+          #32 [button,tap] "s11 Cancel" 165x48
+          #33 [button,tap] "s11 OK" 109x48
+    #24 [] "KF: scope:Behind" id=kf 228x20
+    #25 [] "Log: s10 closed | s10 opened | s10 closed | s10 opened | s10 closed | s11 opened" id=log 792x40
+Tab x8: node:Back > node:Behind > node:open s1 > node:open s2 > node:open s3 > node:open s4 > node:open s5 > node:open s6
+Escape: handled=false shown=true KF=node:open s6
+popRoute: shown=false screen=true KF=node:open s6
+dismiss action on: #60 ""
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:open s11
+after close by keyboard: shown=false KF=node:After
+next Tab: KF=node:Behind
+
+00:01 +11: C10PROBE android s12 showCupertinoModalPopup, CupertinoPopupSurface
+C10PROBE android s12 showCupertinoModalPopup, CupertinoPopupSurface
+open by tap: shown=true KF=scope:s12 Title
+Behind in tree: false
+route name: (no route)
+      #27 [level2] "s12 Title" 149x17
+      #28 [implicitScroll] "" 384x48
+        #29 [] "s12 body" 384x48
+      #30 [button,tap] "s12 Cancel" 206x49
+      #31 [button,tap] "s12 OK" 140x49
+    #24 [] "KF: scope:s12 Title" id=kf 271x20
+    #25 [] "Log: s11 closed | s11 opened | s11 closed | s11 opened | s11 closed | s12 opened" id=log 792x40
+Tab x8: node:s12 Cancel > node:s12 OK > node:s12 Cancel > node:s12 OK > node:s12 Cancel > node:s12 OK > node:s12 Cancel > node:s12 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: 
+keyboard reached open: true
+Enter: shown=true KF=scope:s12 Title
+after close by keyboard: shown=false KF=node:open s12
+next Tab: KF=node:open s13
+
+00:01 +12: C10PROBE android s13 s12, semanticsDismissible true
+C10PROBE android s13 s12, semanticsDismissible true
+open by tap: shown=true KF=scope:s13 Title
+Behind in tree: false
+route name: (no route)
+    #26 [dismiss,tap] "Dismiss" 800x532
+      #28 [level2] "s13 Title" 149x17
+      #29 [implicitScroll] "" 384x48
+        #30 [] "s13 body" 384x48
+      #31 [button,tap] "s13 Cancel" 206x49
+      #32 [button,tap] "s13 OK" 140x49
+    #24 [] "KF: scope:s13 Title" id=kf 271x20
+    #25 [] "Log: s12 closed | s12 opened | s12 closed | s12 opened | s12 closed | s13 opened" id=log 792x40
+Tab x8: node:s13 Cancel > node:s13 OK > node:s13 Cancel > node:s13 OK > node:s13 Cancel > node:s13 OK > node:s13 Cancel > node:s13 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #58 "Dismiss"
+dismiss action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:s13 Title
+after close by keyboard: shown=false KF=node:open s13
+next Tab: KF=node:open s14
+
+00:02 +13: C10PROBE android s14 showCupertinoSheet, showDragHandle
+C10PROBE android s14 showCupertinoSheet, showDragHandle
+open by tap: shown=true KF=scope:s14 Title
+Behind in tree: false
+route name: (no route)
+      #27 [level2] "s14 Title" 149x17
+      #28 [implicitScroll] "" 384x48
+        #29 [] "s14 body" 384x48
+      #30 [button,tap] "s14 Cancel" 206x49
+      #31 [button,tap] "s14 OK" 140x49
+    #24 [] "KF: scope:s14 Title" id=kf 271x20
+    #25 [] "Log: s13 closed | s13 opened | s13 closed | s13 opened | s13 closed | s14 opened" id=log 792x40
+Tab x8: node:s14 Cancel > node:s14 OK > node:s14 Cancel > node:s14 OK > node:s14 Cancel > node:s14 OK > node:s14 Cancel > node:s14 OK
+Escape: handled=false shown=true KF=node:s14 OK
+popRoute: shown=false screen=true KF=scope:Behind
+dismiss action on: 
+keyboard reached open: true
+Enter: shown=true KF=scope:s14 Title
+after close by keyboard: shown=false KF=node:open s14
+next Tab: KF=node:open s15
+
+00:02 +14: C10PROBE android s15 s12 + Semantics(container, role dialog, namesRoute, label) round it
+C10PROBE android s15 s12 + Semantics(container, role dialog, namesRoute, label) round it
+open by tap: shown=true KF=scope:s15 Title
+Behind in tree: false
+route name: (no route)
+      #27 [namesRoute,role:dialog] "s15 Title" 800x170
+        #28 [level2] "s15 Title" 149x17
+        #29 [implicitScroll] "" 384x48
+          #30 [] "s15 body" 384x48
+        #31 [button,tap] "s15 Cancel" 206x49
+        #32 [button,tap] "s15 OK" 140x49
+    #24 [] "KF: scope:s15 Title" id=kf 271x20
+    #25 [] "Log: s14 closed | s14 opened | s14 closed | s14 opened | s14 closed | s15 opened" id=log 792x40
+Tab x8: node:s15 Cancel > node:s15 OK > node:s15 Cancel > node:s15 OK > node:s15 Cancel > node:s15 OK > node:s15 Cancel > node:s15 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: 
+keyboard reached open: true
+Enter: shown=true KF=scope:s15 Title
+after close by keyboard: shown=false KF=node:open s15
+next Tab: KF=node:After
+
+00:02 +15: C10PROBE iOS s1 showModalBottomSheet, defaults, plain Text
+C10PROBE iOS s1 showModalBottomSheet, defaults, plain Text
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: (none)
+      #27 [dismiss,tap] "Scrim" custom 800x380
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [] "s1 Title" 176x28
+          #32 [implicitScroll] "" 100x20
+            #33 [] "s1 body" 100x20
+          #34 [button,tap] "s1 Cancel" 151x48
+          #35 [button,tap] "s1 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s15 closed | s15 opened | s15 closed | s15 opened | s15 closed | s1 opened" id=log 792x40
+Tab x8: node:s1 Cancel > node:s1 OK > node:s1 Cancel > node:s1 OK > node:s1 Cancel > node:s1 OK > node:s1 Cancel > node:s1 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #62 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s1
+next Tab: KF=node:open s2
+
+00:02 +16: C10PROBE iOS s2 showModalBottomSheet, showDragHandle, title heading, body container
+C10PROBE iOS s2 showModalBottomSheet, showDragHandle, title heading, body container
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: (none)
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [level2] "s2 Title" 176x28
+          #33 [implicitScroll] "" 100x20
+            #34 [] "s2 body" 100x20
+          #35 [button,tap] "s2 Cancel" 151x48
+          #36 [button,tap] "s2 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s1 closed | s1 opened | s1 closed | s1 opened | s1 closed | s2 opened" id=log 792x40
+Tab x8: node:s2 Cancel > node:s2 OK > node:s2 Cancel > node:s2 OK > node:s2 Cancel > node:s2 OK > node:s2 Cancel > node:s2 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #63 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s2
+next Tab: KF=node:open s3
+
+00:02 +17: C10PROBE iOS s3 s2 + Semantics(container, role dialog, namesRoute, label) round it
+C10PROBE iOS s3 s2 + Semantics(container, role dialog, namesRoute, label) round it
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: s3 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute,role:dialog] "s3 Title" 640x152
+            #33 [level2] "s3 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s3 body" 100x20
+            #36 [button,tap] "s3 Cancel" 151x48
+            #37 [button,tap] "s3 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s2 closed | s2 opened | s2 closed | s2 opened | s2 closed | s3 opened" id=log 792x40
+Tab x8: node:s3 Cancel > node:s3 OK > node:s3 Cancel > node:s3 OK > node:s3 Cancel > node:s3 OK > node:s3 Cancel > node:s3 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s3
+next Tab: KF=node:open s4
+
+00:02 +18: C10PROBE iOS s4 s2 + Semantics(container, namesRoute, label) round it, no role
+C10PROBE iOS s4 s2 + Semantics(container, namesRoute, label) round it, no role
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: s4 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute] "s4 Title" 640x152
+            #33 [level2] "s4 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s4 body" 100x20
+            #36 [button,tap] "s4 Cancel" 151x48
+            #37 [button,tap] "s4 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s3 closed | s3 opened | s3 closed | s3 opened | s3 closed | s4 opened" id=log 792x40
+Tab x8: node:s4 Cancel > node:s4 OK > node:s4 Cancel > node:s4 OK > node:s4 Cancel > node:s4 OK > node:s4 Cancel > node:s4 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s4
+next Tab: KF=node:open s5
+
+00:02 +19: C10PROBE iOS s5 s2 + Semantics(container, scopesRoute, namesRoute, label) round it
+C10PROBE iOS s5 s2 + Semantics(container, scopesRoute, namesRoute, label) round it
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: s5 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [scopesRoute,namesRoute] "s5 Title" 640x152
+            #33 [level2] "s5 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s5 body" 100x20
+            #36 [button,tap] "s5 Cancel" 151x48
+            #37 [button,tap] "s5 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s4 closed | s4 opened | s4 closed | s4 opened | s4 closed | s5 opened" id=log 792x40
+Tab x8: node:s5 Cancel > node:s5 OK > node:s5 Cancel > node:s5 OK > node:s5 Cancel > node:s5 OK > node:s5 Cancel > node:s5 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s5
+next Tab: KF=node:open s6
+
+00:02 +20: C10PROBE iOS s6 s3 + scopesRoute (role dialog, scopes, names)
+C10PROBE iOS s6 s3 + scopesRoute (role dialog, scopes, names)
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: s6 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [scopesRoute,namesRoute,role:dialog] "s6 Title" 640x152
+            #33 [level2] "s6 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s6 body" 100x20
+            #36 [button,tap] "s6 Cancel" 151x48
+            #37 [button,tap] "s6 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s5 closed | s5 opened | s5 closed | s5 opened | s5 closed | s6 opened" id=log 792x40
+Tab x8: node:s6 Cancel > node:s6 OK > node:s6 Cancel > node:s6 OK > node:s6 Cancel > node:s6 OK > node:s6 Cancel > node:s6 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s6
+next Tab: KF=node:open s7
+
+00:02 +21: C10PROBE iOS s7 s3, sheetAnimationStyle noAnimation
+C10PROBE iOS s7 s3, sheetAnimationStyle noAnimation
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: s7 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute,role:dialog] "s7 Title" 640x152
+            #33 [level2] "s7 Title" 176x28
+            #34 [implicitScroll] "" 100x20
+              #35 [] "s7 body" 100x20
+            #36 [button,tap] "s7 Cancel" 151x48
+            #37 [button,tap] "s7 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s6 closed | s6 opened | s6 closed | s6 opened | s6 closed | s7 opened" id=log 792x40
+Tab x8: node:s7 Cancel > node:s7 OK > node:s7 Cancel > node:s7 OK > node:s7 Cancel > node:s7 OK > node:s7 Cancel > node:s7 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s7
+next Tab: KF=node:open s8
+
+00:02 +22: C10PROBE iOS s8 s2, isDismissible false
+C10PROBE iOS s8 s2, isDismissible false
+open by tap: shown=true KF=scope:
+Behind in tree: false
+route name: (none)
+        #28 [scopesRoute,namesRoute] "" 800x532
+          #29 [button,tap] "Dismiss" 48x48
+          #30 [level2] "s8 Title" 176x28
+          #31 [implicitScroll] "" 100x20
+            #32 [] "s8 body" 100x20
+          #33 [button,tap] "s8 Cancel" 151x48
+          #34 [button,tap] "s8 OK" 95x48
+    #24 [] "KF: scope:" id=kf 143x20
+    #25 [] "Log: s7 closed | s7 opened | s7 closed | s7 opened | s7 closed | s8 opened" id=log 792x40
+Tab x8: node:s8 Cancel > node:s8 OK > node:s8 Cancel > node:s8 OK > node:s8 Cancel > node:s8 OK > node:s8 Cancel > node:s8 OK
+Escape: handled=false shown=true KF=node:s8 OK
+popRoute: shown=false screen=true KF=scope:Behind
+dismiss action on: 
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:
+after close by keyboard: shown=false KF=node:open s8
+next Tab: KF=node:open s9
+
+00:02 +23: C10PROBE iOS s9 s2, requestFocus false
+C10PROBE iOS s9 s2, requestFocus false
+open by tap: shown=true KF=scope:Behind
+Behind in tree: false
+route name: (none)
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [level2] "s9 Title" 176x28
+          #33 [implicitScroll] "" 100x20
+            #34 [] "s9 body" 100x20
+          #35 [button,tap] "s9 Cancel" 151x48
+          #36 [button,tap] "s9 OK" 95x48
+    #24 [] "KF: scope:Behind" id=kf 228x20
+    #25 [] "Log: s8 closed | s8 opened | s8 closed | s8 opened | s8 closed | s9 opened" id=log 792x40
+Tab x8: node:Behind > node:open s1 > node:open s2 > node:open s3 > node:open s4 > node:open s5 > node:open s6 > node:open s7
+Escape: handled=false shown=true KF=node:open s7
+popRoute: shown=false screen=true KF=node:open s7
+dismiss action on: #63 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:open s9
+after close by keyboard: shown=true KF=node:open s15
+next Tab: KF=node:After
+
+00:03 +24: C10PROBE iOS s10 s3 + autofocus on Cancel
+C10PROBE iOS s10 s3 + autofocus on Cancel
+open by tap: shown=true KF=node:s10 Cancel
+Behind in tree: false
+route name: s10 Title
+      #27 [dismiss,tap] "Scrim" custom 800x332
+        #30 [scopesRoute,namesRoute] "" 800x532
+          #31 [button,tap] "Dismiss" 48x48
+          #32 [namesRoute,role:dialog] "s10 Title" 640x152
+            #33 [level2] "s10 Title" 198x28
+            #34 [implicitScroll] "" 114x20
+              #35 [] "s10 body" 114x20
+            #36 [button,focused,tap] "s10 Cancel" 165x48
+            #37 [button,tap] "s10 OK" 109x48
+    #24 [] "KF: node:s10 Cancel" id=kf 271x20
+    #25 [] "Log: s9 opened | s9 closed | s9 opened | s9 closed | s9 opened | s10 opened" id=log 792x40
+Tab x8: node:s10 OK > node:s10 Cancel > node:s10 OK > node:s10 Cancel > node:s10 OK > node:s10 Cancel > node:s10 OK > node:s10 Cancel
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #64 "Scrim"
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:s10 Cancel
+after close by keyboard: shown=false KF=node:open s10
+next Tab: KF=node:open s11
+
+00:03 +25: C10PROBE iOS s11 showBottomSheet (persistent), showDragHandle
+C10PROBE iOS s11 showBottomSheet (persistent), showDragHandle
+open by tap: shown=true KF=scope:Behind
+Behind in tree: true
+route name: (none)
+      #3 [scopesRoute] "" 800x532
+        #4 [implicitScroll] "" 772x256
+          #5 [button,tap] "Behind" 133x48
+          #6 [button,tap] "open s1" 123x48
+          #7 [button,tap] "open s2" 123x48
+          #8 [button,tap] "open s3" 123x48
+          #9 [button,tap] "open s4" 123x48
+          #10 [button,tap] "open s5" 123x48
+          #11 [button,tap] "open s6" 123x48
+          #12 [button,tap] "open s7" 123x48
+          #13 [button,tap] "open s8" 123x48
+          #14 [button,tap] "open s9" 123x48
+          #15 [button,tap] "open s10" 137x48
+          #16 [button,tap] "open s11" 137x48
+          #17 [button,tap] "open s12" 137x48
+          #18 [button,tap] "open s13" 137x48
+          #19 [button,tap] "open s14" 137x48
+          #20 [button,tap] "open s15" 137x48
+          #21 [button,tap] "After" 119x48
+          #26 [button,tap] "" tooltip="Back" 48x48
+          #23 [header] "C10 probe" 198x28
+        #27 [dismiss] "" 800x200
+          #28 [button,tap] "Dismiss" 48x48
+          #29 [level2] "s11 Title" 198x28
+          #30 [implicitScroll] "" 114x20
+            #31 [] "s11 body" 114x20
+          #32 [button,tap] "s11 Cancel" 165x48
+          #33 [button,tap] "s11 OK" 109x48
+    #24 [] "KF: scope:Behind" id=kf 228x20
+    #25 [] "Log: s10 closed | s10 opened | s10 closed | s10 opened | s10 closed | s11 opened" id=log 792x40
+Tab x8: node:? > node:Behind > node:open s1 > node:open s2 > node:open s3 > node:open s4 > node:open s5 > node:open s6
+Escape: handled=false shown=true KF=node:open s6
+popRoute: shown=false screen=true KF=node:open s6
+dismiss action on: #60 ""
+dismiss action: shown=false KF=scope:Behind
+drag handle tap action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=node:open s11
+after close by keyboard: shown=false KF=node:After
+next Tab: KF=node:Behind
+
+00:03 +26: C10PROBE iOS s12 showCupertinoModalPopup, CupertinoPopupSurface
+C10PROBE iOS s12 showCupertinoModalPopup, CupertinoPopupSurface
+open by tap: shown=true KF=scope:s12 Title
+Behind in tree: false
+route name: (no route)
+      #27 [level2] "s12 Title" 149x17
+      #28 [implicitScroll] "" 384x48
+        #29 [] "s12 body" 384x48
+      #30 [button,tap] "s12 Cancel" 206x49
+      #31 [button,tap] "s12 OK" 140x49
+    #24 [] "KF: scope:s12 Title" id=kf 271x20
+    #25 [] "Log: s11 closed | s11 opened | s11 closed | s11 opened | s11 closed | s12 opened" id=log 792x40
+Tab x8: node:s12 Cancel > node:s12 OK > node:s12 Cancel > node:s12 OK > node:s12 Cancel > node:s12 OK > node:s12 Cancel > node:s12 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: 
+keyboard reached open: true
+Enter: shown=true KF=scope:s12 Title
+after close by keyboard: shown=false KF=node:open s12
+next Tab: KF=node:open s13
+
+00:03 +27: C10PROBE iOS s13 s12, semanticsDismissible true
+C10PROBE iOS s13 s12, semanticsDismissible true
+open by tap: shown=true KF=scope:s13 Title
+Behind in tree: false
+route name: (no route)
+    #26 [dismiss,tap] "Dismiss" 800x532
+      #28 [level2] "s13 Title" 149x17
+      #29 [implicitScroll] "" 384x48
+        #30 [] "s13 body" 384x48
+      #31 [button,tap] "s13 Cancel" 206x49
+      #32 [button,tap] "s13 OK" 140x49
+    #24 [] "KF: scope:s13 Title" id=kf 271x20
+    #25 [] "Log: s12 closed | s12 opened | s12 closed | s12 opened | s12 closed | s13 opened" id=log 792x40
+Tab x8: node:s13 Cancel > node:s13 OK > node:s13 Cancel > node:s13 OK > node:s13 Cancel > node:s13 OK > node:s13 Cancel > node:s13 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: #58 "Dismiss"
+dismiss action: shown=false KF=scope:Behind
+keyboard reached open: true
+Enter: shown=true KF=scope:s13 Title
+after close by keyboard: shown=false KF=node:open s13
+next Tab: KF=node:open s14
+
+00:03 +28: C10PROBE iOS s14 showCupertinoSheet, showDragHandle
+C10PROBE iOS s14 showCupertinoSheet, showDragHandle
+open by tap: shown=true KF=scope:s14 Title
+Behind in tree: false
+route name: (no route)
+      #27 [level2] "s14 Title" 149x17
+      #28 [implicitScroll] "" 384x48
+        #29 [] "s14 body" 384x48
+      #30 [button,tap] "s14 Cancel" 206x49
+      #31 [button,tap] "s14 OK" 140x49
+    #24 [] "KF: scope:s14 Title" id=kf 271x20
+    #25 [] "Log: s13 closed | s13 opened | s13 closed | s13 opened | s13 closed | s14 opened" id=log 792x40
+Tab x8: node:s14 Cancel > node:s14 OK > node:s14 Cancel > node:s14 OK > node:s14 Cancel > node:s14 OK > node:s14 Cancel > node:s14 OK
+Escape: handled=false shown=true KF=node:s14 OK
+popRoute: shown=false screen=true KF=scope:Behind
+dismiss action on: 
+keyboard reached open: true
+Enter: shown=true KF=scope:s14 Title
+after close by keyboard: shown=false KF=node:open s14
+next Tab: KF=node:open s15
+
+00:03 +29: C10PROBE iOS s15 s12 + Semantics(container, role dialog, namesRoute, label) round it
+C10PROBE iOS s15 s12 + Semantics(container, role dialog, namesRoute, label) round it
+open by tap: shown=true KF=scope:s15 Title
+Behind in tree: false
+route name: (no route)
+      #27 [namesRoute,role:dialog] "s15 Title" 800x170
+        #28 [level2] "s15 Title" 149x17
+        #29 [implicitScroll] "" 384x48
+          #30 [] "s15 body" 384x48
+        #31 [button,tap] "s15 Cancel" 206x49
+        #32 [button,tap] "s15 OK" 140x49
+    #24 [] "KF: scope:s15 Title" id=kf 271x20
+    #25 [] "Log: s14 closed | s14 opened | s14 closed | s14 opened | s14 closed | s15 opened" id=log 792x40
+Tab x8: node:s15 Cancel > node:s15 OK > node:s15 Cancel > node:s15 OK > node:s15 Cancel > node:s15 OK > node:s15 Cancel > node:s15 OK
+Escape: handled=true shown=false KF=scope:Behind
+dismiss action on: 
+keyboard reached open: true
+Enter: shown=true KF=scope:s15 Title
+after close by keyboard: shown=false KF=node:open s15
+next Tab: KF=node:After
+
+00:03 +30: All tests passed!
