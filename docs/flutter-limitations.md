@@ -9497,7 +9497,7 @@ yet), **Fixed in x.y** (verified on that version).
   unchanged, requires Chromium's tree to match it, requires `aria-owns`
   to be written, naming the items there by then, in every frame in which
   the menu's own element was created or its style written (so a menu
-  that never set it would fail), and requires it to grow in no other
+  that never set it would fail), and requires it to change in no other
   frame; and by the web VoiceOver judge, which accepts only the places
   for Name owned, as recorded. That last check detects a fix only when
   the fix makes `aria-owns` grow in a frame with no menu element created
@@ -9576,12 +9576,18 @@ yet), **Fixed in x.y** (verified on that version).
 **`MenuAnchor` opens its menu with keyboard focus on its button; off the web Tab never enters the menu, and the arrow keys reach an item only where the screen's geometry leads them there.**
 
 - Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C14
-  probe (m01, m02, m06, m10) and asserted by every C14 layer for
-  `bad-no-autofocus`, each with a positive control in the same test:
-  Enter and Space open the menu and leave focus on Sort; on Android and
-  iOS ten Tabs go round the screen without reaching an item; Up goes to
-  Share, above Sort, and Escape from there leaves the menu open; Escape
-  from Sort closes it. Framework source read: `RawMenuAnchor.open`
+  probe (m01, m02, m06, m10) and asserted for `bad-no-autofocus`, each
+  with a positive control in the same test, as follows. Enter and Space
+  open the menu and leave focus on Sort: every C14 layer (on iOS, which
+  cannot read focus, Space after Enter closes the menu again, and after
+  Up, Space chooses nothing and the menu stays). Ten Tabs go round the
+  screen without reaching an item: the widget test and the Android test
+  (on the web Tab reaches the items, the web spec). Up goes to Share,
+  above Sort: the widget test and the Android test. Escape on Share
+  leaves the menu open, while Escape on Sort closes it: the Android test
+  in one test, after Up; the widget test and the web spec reach Share by
+  Shift+Tab for the first, and their Escape tests show the second. The
+  iOS test makes none of these checks. Framework source read: `RawMenuAnchor.open`
   focuses `childFocusNode`, not an item; the menu's panel is a focus
   scope of its own, which Tab does not enter, and its arrow-key
   shortcuts are inside the panel, so they act only once an item has

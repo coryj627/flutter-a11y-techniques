@@ -132,7 +132,8 @@ const menuRecords = (page) => page.evaluate(() => window.__c14Menu);
  * have appeared by then (every recorded run, 1x to 40x, did so; a menu
  * that never sets it fails here); and it may grow, to name an item, only
  * in such a batch. Growing in any other batch is a refresh apart from the
- * menu's own update, as a fix might do. It
+ * menu's own update, as a fix might do; and it may lose an item in no
+ * other batch either. It
  * cannot tell a fix in two cases: with every item in the menu's first
  * batch (recorded at the CPU throttled 20 and 40 times), where the
  * engine's records and a fix's are the same; and with a fix that updates
@@ -162,8 +163,12 @@ function ownershipProblems(records) {
   for (const r of records.filter((x) => x.kind === 'owns')) {
     const now = split(r.value);
     const added = now.filter((id) => !owned.includes(id));
+    const removed = owned.filter((id) => !now.includes(id));
     if (added.length && !updated.has(r.batch)) {
       problems.push(`aria-owns grew to name ${added.join(' ')} in batch ${r.batch}, where the menu's own element did not change: a refresh after the item appeared (FL-776 fixed?)`);
+    }
+    if (removed.length && !updated.has(r.batch)) {
+      problems.push(`aria-owns stopped naming ${removed.join(' ')} in batch ${r.batch}, where the menu's own element did not change`);
     }
     owned = now;
   }
@@ -233,8 +238,9 @@ test.describe('what each example exposes (4.1.2)', () => {
   // rest: with Name alone the places VoiceOver says (POPUP_PLACES in
   // vo/c14_vo_walks.js). And in every frame in which the menu's own
   // element was created or its style written, aria-owns is written, naming
-  // the items there by then, and it grows in no other frame
-  // (ownershipProblems): a menu that never sets aria-owns fails. The growth
+  // the items there by then, and it changes in no other frame
+  // (ownershipProblems): a menu that never sets aria-owns, or clears it
+  // later, fails. The growth
   // check detects a fix only when the fix makes
   // aria-owns grow in a frame with neither, with the items over several
   // frames (as recorded at 1x, 4x and 10x). Two blind spots, where a fix
@@ -326,6 +332,15 @@ test.describe("the check that a PopupMenuButton's aria-owns is not refreshed aft
   test('records with no menu, or no item, fail', () => {
     expect(ownershipProblems([item(3, N)])).toEqual(['the menu element was not recorded']);
     expect(ownershipProblems([menu(2), style(2), owns(2)])).toEqual(['no menu item was recorded']);
+  });
+
+  test('aria-owns cleared, or losing an item, outside an update fails', () => {
+    expect(ownershipProblems([...at1x, owns(6)])).toEqual([
+      `aria-owns stopped naming ${N} in batch 6, where the menu's own element did not change`,
+    ]);
+    expect(ownershipProblems([...at4x, owns(5, N)])).toEqual([
+      `aria-owns stopped naming ${D} in batch 5, where the menu's own element did not change`,
+    ]);
   });
 
   test('a menu that never sets aria-owns fails', () => {
