@@ -80,6 +80,10 @@ String _sortedBy(WidgetTester tester, String slug) => tester
 bool _shown(String slug) =>
     sortChoices.every((c) => byId(_id(slug, _part(c))).evaluate().isNotEmpty);
 
+/// Whether the menu is gone: none of its items is there.
+bool _gone(String slug) =>
+    sortChoices.every((c) => byId(_id(slug, _part(c))).evaluate().isEmpty);
+
 /// Where keyboard focus is: 'back', a part of the example ('next', 'open',
 /// 'name', 'date', 'size'), 'none', or what else it is.
 String _stop(WidgetTester tester, String slug) {
@@ -164,7 +168,7 @@ void _expectClosed(
   String sortedBy = 'Name',
   String stop = 'open',
 }) {
-  expect(_shown(slug), isFalse, reason: 'the menu is still shown');
+  expect(_gone(slug), isTrue, reason: 'the menu is still shown');
   expect(byId(_id(slug, 'status')), findsOneWidget, reason: 'the screen left');
   expect(_sortedBy(tester, slug), sortedBy);
   expect(_stop(tester, slug), stop);
@@ -276,7 +280,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(byId(_id(slug, 'size')));
         await tester.pumpAndSettle();
-        expect(_shown(slug), isFalse);
+        expect(_gone(slug), isTrue);
         expect(_sortedBy(tester, slug), 'Size');
       });
     }
@@ -602,7 +606,7 @@ void main() {
         await _showByTap(tester, slug);
         await tester.tap(byId(_id(slug, 'date')));
         await tester.pumpAndSettle();
-        expect(_shown(slug), isFalse);
+        expect(_gone(slug), isTrue);
         expect(_sortedBy(tester, slug), 'Date');
       });
     }
@@ -639,7 +643,7 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(byId(_id(slug, 'status')), findsNothing);
-        expect(_shown(slug), isFalse);
+        expect(_gone(slug), isTrue);
         expect(find.text('Good examples'), findsOneWidget);
         handle.dispose();
       });

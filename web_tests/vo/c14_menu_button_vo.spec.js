@@ -50,7 +50,13 @@ const focusOn = (page, slug) =>
     return id?.startsWith(prefix) ? id.slice(prefix.length) : '(none)';
   }, `c14-${slug}-`);
 
-const shown = async (page, slug) => (await control(page, slug, 'name').count()) === 1;
+/** Whether the menu is shown: every one of its items is on the page. */
+const shown = async (page, slug) => {
+  for (const part of ['name', 'date', 'size']) {
+    if ((await control(page, slug, part).count()) !== 1) return false;
+  }
+  return true;
+};
 
 /**
  * Whether the menu is closed on `slug`'s own screen: its items gone, the
@@ -60,7 +66,9 @@ const shown = async (page, slug) => (await control(page, slug, 'name').count()) 
  */
 async function closed(page, slug) {
   const read = async () => ({
-    items: await control(page, slug, 'name').count(),
+    // Every item: a menu that lost only some of them is not closed.
+    items: (await control(page, slug, 'name').count()) + (await control(page, slug, 'date').count())
+      + (await control(page, slug, 'size').count()),
     status: (await control(page, slug, 'status').count()) === 1 ? (await control(page, slug, 'status').textContent()).trim() : '(no status)',
     focus: await focusOn(page, slug),
   });
