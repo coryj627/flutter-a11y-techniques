@@ -1,0 +1,155 @@
+# C14 probe, iOS: iPhone 17 simulator, iOS 27, Flutter 3.47.5, 2026-12-09 (ProbeC14UITests.swift.txt, run by ios_probe.sh.txt)
+# XCUIElement type 9 is a button, 48 static text.
+
+## testTree (second run; the first stopped at m03, whose page lines leave the tree while its menu is open)
+C14PROBE m01 closed: type=9 label="m01 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 85.44293212890625, 48.0)
+C14PROBE m01 after tap: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+C14PROBE m01 open by tap: type=9 label="m01 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 85.44293212890625, 48.0)
+C14PROBE m01 open by tap: type=48 label="m01 Name" value=Optional() id= selected=false enabled=true frame=(0.0, 56.0, 95.90988159179688, 48.0)
+C14PROBE m01 open by tap: type=48 label="m01 Date" value=Optional() id= selected=false enabled=true frame=(0.0, 104.0, 95.90988159179688, 48.0)
+C14PROBE m01 open by tap: type=48 label="m01 Size" value=Optional() id= selected=false enabled=true frame=(0.0, 152.0, 95.90988159179688, 48.0)
+C14PROBE m02 closed: type=9 label="m02 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 87.35928344726562, 48.0)
+C14PROBE m02 after tap: m02 open: yes | m02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m02) | m02 chosen: none
+C14PROBE m02 open by tap: type=9 label="m02 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 87.35928344726562, 48.0)
+C14PROBE m02 open by tap: type=48 label="m02 Name" value=Optional() id= selected=false enabled=true frame=(16.0, 246.0, 97.82623291015625, 48.0)
+C14PROBE m02 open by tap: type=48 label="m02 Date" value=Optional() id= selected=false enabled=true frame=(16.0, 294.0, 97.82623291015625, 48.0)
+C14PROBE m02 open by tap: type=48 label="m02 Size" value=Optional() id= selected=false enabled=true frame=(16.0, 342.0, 97.82623291015625, 48.0)
+C14PROBE m03 closed: type=9 label="m03 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 48.0, 48.0)
+C14PROBE m03 after tap: (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE m03 open by tap: type=48 label="Dismiss menu" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+C14PROBE m03 open by tap: type=9 label="m03 Name" value=Optional() id= selected=false enabled=true frame=(16.0, 198.0, 112.0, 48.0)
+C14PROBE m03 open by tap: type=9 label="m03 Date" value=Optional() id= selected=false enabled=true frame=(16.0, 246.0, 112.0, 48.0)
+C14PROBE m03 open by tap: type=9 label="m03 Size" value=Optional() id= selected=false enabled=true frame=(16.0, 294.0, 112.0, 48.0)
+C14PROBE m04 closed: type=48 label="m04 Sort\nShow menu" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 87.6943359375, 44.0)
+C14PROBE m04 no element named m04 Sort
+C14PROBE m05 closed: type=9 label="m05 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 111.20291137695312, 52.0)
+C14PROBE m05 after tap: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+C14PROBE m05 open by tap: type=9 label="m05 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 111.20291137695312, 52.0)
+C14PROBE m05 open by tap: type=48 label="m05 Name" value=Optional() id= selected=false enabled=true frame=(0.01253509521484375, 59.9996337890625, 249.94364420572916, 43.65681966145833)
+C14PROBE m05 open by tap: type=48 label="m05 Date" value=Optional() id= selected=false enabled=true frame=(0.01253509521484375, 103.98971557617188, 249.94364420572916, 43.656829833984375)
+C14PROBE m05 open by tap: type=48 label="m05 Size" value=Optional() id= selected=false enabled=true frame=(0.01253509521484375, 147.97979736328125, 249.94364420572916, 43.65089925130209)
+C14PROBE m06 closed: type=9 label="m06 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 87.85830688476562, 48.0)
+C14PROBE m06 after tap: m06 open: yes | m06 focus: m06 Sort | m06 chosen: none
+C14PROBE m06 open by tap: type=9 label="m06 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 87.85830688476562, 48.0)
+C14PROBE m06 open by tap: type=48 label="m06 Name" value=Optional() id= selected=false enabled=true frame=(16.0, 246.0, 129.62667846679688, 48.0)
+C14PROBE m06 open by tap: type=48 label="m06 Date" value=Optional() id= selected=false enabled=true frame=(16.0, 294.0, 129.62667846679688, 48.0)
+C14PROBE m06 open by tap: type=48 label="m06 Size" value=Optional() id= selected=false enabled=true frame=(16.0, 342.0, 129.62667846679688, 48.0)
+C14PROBE m06 open by tap: type=48 label="m06 More" value=Optional() id= selected=false enabled=true frame=(16.0, 390.0, 129.62667846679688, 48.0)
+C14PROBE m07 closed: type=48 label="m07 Photo" value=Optional() id= selected=false enabled=true frame=(59.22900390625, 210.0, 73.5419921875, 20.0)
+C14PROBE m07 no element named m07 Sort
+C14PROBE m08 closed: type=9 label="m08 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 174.3913370768229, 56.0)
+C14PROBE m08 after tap: m08 open: no | m08 focus: FocusNode | m08 chosen: none
+C14PROBE m08 open by tap: type=9 label="m08 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 174.3913370768229, 56.0)
+C14PROBE m08 open by tap: type=48 label="m08 Name" value=Optional() id= selected=false enabled=true frame=(16.0, 254.0, 174.3913370768229, 48.0)
+C14PROBE m08 open by tap: type=48 label="m08 Date" value=Optional() id= selected=false enabled=true frame=(16.0, 302.0, 174.3913370768229, 48.0)
+C14PROBE m08 open by tap: type=48 label="m08 Size" value=Optional() id= selected=false enabled=true frame=(16.0, 350.0, 174.3913370768229, 48.0)
+C14PROBE m09 closed: type=48 label="m09 Sort" value=Optional() id= selected=false enabled=true frame=(20.0, 190.0, 87.85830688476562, 48.0)
+C14PROBE m09 after tap: m09 open: yes | m09 focus: m09 Sort | m09 chosen: none
+C14PROBE m09 open by tap: type=48 label="m09 Sort" value=Optional() id= selected=false enabled=true frame=(20.0, 190.0, 87.85830688476562, 48.0)
+C14PROBE m09 open by tap: type=48 label="m09 Name" value=Optional() id= selected=false enabled=true frame=(20.0, 246.0, 98.32525634765625, 48.0)
+C14PROBE m09 open by tap: type=48 label="m09 Date" value=Optional() id= selected=false enabled=true frame=(20.0, 294.0, 98.32525634765625, 48.0)
+C14PROBE m09 open by tap: type=48 label="m09 Size" value=Optional() id= selected=false enabled=true frame=(20.0, 342.0, 98.32525634765625, 48.0)
+C14PROBE m10 closed: type=9 label="m10 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 84.98721313476562, 48.0)
+C14PROBE m10 after tap: m10 open: yes | m10 focus: m10 Sort | m10 chosen: none
+C14PROBE m10 open by tap: type=9 label="m10 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 84.98721313476562, 48.0)
+C14PROBE m10 open by tap: type=48 label="m10 Name" value=Optional() id= selected=false enabled=true frame=(0.0, 56.0, 95.45416259765625, 48.0)
+C14PROBE m10 open by tap: type=48 label="m10 Date" value=Optional() id= selected=false enabled=true frame=(0.0, 104.0, 95.45416259765625, 48.0)
+C14PROBE m10 open by tap: type=48 label="m10 Size" value=Optional() id= selected=false enabled=true frame=(0.0, 152.0, 95.45416259765625, 48.0)
+C14PROBE m11 closed: type=9 label="m11 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 82.63108317057292, 48.0)
+C14PROBE m11 after tap: m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+C14PROBE m11 open by tap: type=9 label="m11 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 82.63108317057292, 48.0)
+C14PROBE m11 open by tap: type=48 label="m11 Name" value=Optional() id= selected=false enabled=true frame=(0.0, 56.0, 93.09804280598958, 48.0)
+C14PROBE m11 open by tap: type=48 label="m11 Date" value=Optional() id= selected=false enabled=true frame=(0.0, 104.0, 93.09804280598958, 48.0)
+C14PROBE m11 open by tap: type=48 label="m11 Size" value=Optional() id= selected=false enabled=true frame=(0.0, 152.0, 93.09804280598958, 48.0)
+C14PROBE m12 closed: type=9 label="m12 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 107.46755981445312, 52.0)
+C14PROBE m12 after tap: m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+C14PROBE m12 open by tap: type=9 label="m12 Sort" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 107.46755981445312, 52.0)
+C14PROBE m12 open by tap: type=48 label="m12 Name" value=Optional() id= selected=false enabled=true frame=(0.012113571166992188, 59.9996337890625, 249.94364420572916, 43.65681966145833)
+C14PROBE m12 open by tap: type=48 label="m12 Date" value=Optional() id= selected=false enabled=true frame=(0.012113571166992188, 103.98971557617188, 249.94364420572916, 43.656829833984375)
+C14PROBE m12 open by tap: type=48 label="m12 Size" value=Optional() id= selected=false enabled=true frame=(0.012113571166992188, 147.97979736328125, 249.94364420572916, 43.65089925130209)
+Test Case '-[RunnerUITests.ProbeC14UITests testTree]' passed (105.875 seconds).
+
+## testVoiceOver (third run)
+C14PROBE VO m01 cursor on the button, closed: m01 Sort Button
+C14PROBE VO m01 speech after a double tap at the button, 5 s: m01 Sort Button | m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+C14PROBE VO m01 moves forward from there: m01 Name / m01 Date / m01 Size / m01 Size / m01 Size / m01 Size / m01 Size
+C14PROBE VO m03 cursor on the button, closed: m03 Sort Button
+C14PROBE VO m03 speech after a double tap at the button, 5 s: m03 Sort Button / m03 Name Button | (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE VO m03 moves forward from there: m03 Date Button / m03 Size Button / Dismiss menu / Dismiss menu / Dismiss menu / Dismiss menu / Dismiss menu
+C14PROBE VO m04 cursor on the button, closed: m04 Sort Show menu
+C14PROBE VO m04 speech after a double tap at the button, 5 s: m04 Sort Show menu / m04 Name Button | (no m04-open) | (no m04-focus) | (no m04-chosen)
+C14PROBE VO m04 moves forward from there: m04 Date Button / m04 Size Button / Dismiss menu / Dismiss menu / Dismiss menu / Dismiss menu / Dismiss menu
+C14PROBE VO m05 cursor on the button, closed: m05 Sort Button
+C14PROBE VO m05 speech after a double tap at the button, 5 s: m05 Sort Button | m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+C14PROBE VO m05 moves forward from there: m05 Name / m05 Date / m05 Size / m05 Size / m05 Size / m05 Size / m05 Size
+C14PROBE VO m07 cursor on the button, closed: m07 Photo
+C14PROBE VO m07 speech after a double tap at the button, 5 s: m07 Photo | m07 open: no | m07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m07) | m07 chosen: none
+C14PROBE VO m07 moves forward from there: After m07 Button / m07 chosen: none / m07 open: no / m07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m07) / m07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m07) / m07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m07) / m07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m07)
+C14PROBE VO m10 cursor on the button, closed: m10 Sort Button
+C14PROBE VO m10 speech after a double tap at the button, 5 s: m10 Sort Button | m10 open: yes | m10 focus: m10 Sort | m10 chosen: none
+C14PROBE VO m10 moves forward from there: m10 Name / m10 Date / m10 Size / m10 Size / m10 Size / m10 Size / m10 Size
+C14PROBE VO m11 cursor on the button, closed: m11 Sort Button
+C14PROBE VO m11 speech after a double tap at the button, 5 s: m11 Sort Button | m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+C14PROBE VO m11 moves forward from there: m11 Name / m11 Date / m11 Size / m11 Size / m11 Size / m11 Size / m11 Size
+C14PROBE VO m12 cursor on the button, closed: m12 Sort Button
+C14PROBE VO m12 speech after a double tap at the button, 5 s: m12 Sort Button | m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+C14PROBE VO m12 moves forward from there: m12 Name / m12 Date / m12 Size / m12 Size / m12 Size / m12 Size / m12 Size
+Test Case '-[RunnerUITests.ProbeC14UITests testVoiceOver]' passed (284.265 seconds).
+
+## testKeys (third run; Enter sent as "
+". In the second run XCUIKeyboardKey.return reached nothing, so its rows are not kept)
+C14PROBE m01 Enter -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+C14PROBE m01 Space -> Space: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+C14PROBE m01 Down (closed) -> "↓": m01 open: no | m01 focus: After m01 | m01 chosen: none
+C14PROBE m01 Enter, Down, Down, Down, Down -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  "↓": m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  "↓": m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  "↓": m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  "↓": m01 open: yes | m01 focus: After m01 | m01 chosen: none
+C14PROBE m01 Enter, Up -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  "↑": m01 open: yes | m01 focus: Before m01 | m01 chosen: none
+C14PROBE m01 Enter, Escape (Cmd+.) -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  Cmd+".": m01 open: no | m01 focus: m01 Sort | m01 chosen: none
+C14PROBE m01 Enter, Down, Escape (Cmd+.) -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  "↓": m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  Cmd+".": m01 open: yes | m01 focus: After m01 | m01 chosen: none
+C14PROBE m01 Enter, Down, Enter -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  "↓": m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  "\n": m01 open: yes | m01 focus: After m01 | m01 chosen: none
+C14PROBE m01 Enter, Tab, Tab -> "\n": m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  "\t": m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  "\t": m01 open: yes | m01 focus: icon 62832 | m01 chosen: none
+C14PROBE m03 Enter -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE m03 Space -> Space: (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE m03 Down (closed) -> "↓": m03 open: no | m03 focus: After m03 | m03 chosen: none
+C14PROBE m03 Enter, Down, Down, Down, Down -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↓": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↓": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↓": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↓": (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE m03 Enter, Up -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↑": (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE m03 Enter, Escape (Cmd+.) -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  Cmd+".": m03 open: no (canceled) | m03 focus: icon 58834 | m03 chosen: none
+C14PROBE m03 Enter, Down, Escape (Cmd+.) -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↓": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  Cmd+".": m03 open: no (canceled) | m03 focus: icon 58834 | m03 chosen: none
+C14PROBE m03 Enter, Down, Enter -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "↓": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "\n": m03 open: no (selected) | m03 focus: icon 58834 | m03 chosen: Name
+C14PROBE m03 Enter, Tab, Tab -> "\n": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "\t": (no m03-open) | (no m03-focus) | (no m03-chosen)  //  "\t": (no m03-open) | (no m03-focus) | (no m03-chosen)
+C14PROBE m04 Enter -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)
+C14PROBE m04 Space -> Space: (no m04-open) | (no m04-focus) | (no m04-chosen)
+C14PROBE m04 Down (closed) -> "↓": m04 open: no | m04 focus: After m04 | m04 chosen: none
+C14PROBE m04 Enter, Down, Down, Down, Down -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↓": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↓": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↓": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↓": (no m04-open) | (no m04-focus) | (no m04-chosen)
+C14PROBE m04 Enter, Up -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↑": (no m04-open) | (no m04-focus) | (no m04-chosen)
+C14PROBE m04 Enter, Escape (Cmd+.) -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  Cmd+".": m04 open: no (canceled) | m04 focus: m04 Sort | m04 chosen: none
+C14PROBE m04 Enter, Down, Escape (Cmd+.) -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↓": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  Cmd+".": m04 open: no (canceled) | m04 focus: m04 Sort | m04 chosen: none
+C14PROBE m04 Enter, Down, Enter -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "↓": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "\n": m04 open: no (selected) | m04 focus: m04 Sort | m04 chosen: Name
+C14PROBE m04 Enter, Tab, Tab -> "\n": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "\t": (no m04-open) | (no m04-focus) | (no m04-chosen)  //  "\t": (no m04-open) | (no m04-focus) | (no m04-chosen)
+C14PROBE m05 Enter -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+C14PROBE m05 Space -> Space: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+C14PROBE m05 Down (closed) -> "↓": m05 open: no | m05 focus: After m05 | m05 chosen: none
+C14PROBE m05 Enter, Down, Down, Down, Down -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  "↓": m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  "↓": m05 open: yes | m05 focus: m05 Date | m05 chosen: none  //  "↓": m05 open: yes | m05 focus: m05 Size | m05 chosen: none  //  "↓": m05 open: yes | m05 focus: m05 Size | m05 chosen: none
+C14PROBE m05 Enter, Up -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  "↑": m05 open: yes | m05 focus: m05 Size | m05 chosen: none
+C14PROBE m05 Enter, Escape (Cmd+.) -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  Cmd+".": m05 open: no | m05 focus: m05 Sort | m05 chosen: none
+C14PROBE m05 Enter, Down, Escape (Cmd+.) -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  "↓": m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  Cmd+".": m05 open: no | m05 focus: m05 Sort | m05 chosen: none
+C14PROBE m05 Enter, Down, Enter -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  "↓": m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  "\n": m05 open: no | m05 focus: m05 Sort | m05 chosen: Name
+C14PROBE m05 Enter, Tab, Tab -> "\n": m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  "\t": m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  "\t": m05 open: yes | m05 focus: m05 Date | m05 chosen: none
+C14PROBE m11 Enter -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+C14PROBE m11 Space -> Space: m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+C14PROBE m11 Down (closed) -> "↓": m11 open: no | m11 focus: After m11 | m11 chosen: none
+C14PROBE m11 Enter, Down, Down, Down, Down -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  "↓": m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  "↓": m11 open: yes | m11 focus: m11 Size | m11 chosen: none  //  "↓": m11 open: yes | m11 focus: m11 Size | m11 chosen: none  //  "↓": m11 open: yes | m11 focus: m11 Size | m11 chosen: none
+C14PROBE m11 Enter, Up -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  "↑": m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+C14PROBE m11 Enter, Escape (Cmd+.) -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  Cmd+".": m11 open: no | m11 focus: m11 Sort | m11 chosen: none
+C14PROBE m11 Enter, Down, Escape (Cmd+.) -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  "↓": m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  Cmd+".": m11 open: no | m11 focus: m11 Sort | m11 chosen: none
+C14PROBE m11 Enter, Down, Enter -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  "↓": m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  "\n": m11 open: no | m11 focus: m11 Sort | m11 chosen: Date
+C14PROBE m11 Enter, Tab, Tab -> "\n": m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  "\t": m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  "\t": m11 open: yes | m11 focus: m11 Size | m11 chosen: none
+C14PROBE m12 Enter -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+C14PROBE m12 Space -> Space: m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+C14PROBE m12 Down (closed) -> "↓": m12 open: no | m12 focus: After m12 | m12 chosen: none
+C14PROBE m12 Enter, Down, Down, Down, Down -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  "↓": m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  "↓": m12 open: yes | m12 focus: m12 Size | m12 chosen: none  //  "↓": m12 open: yes | m12 focus: m12 Size | m12 chosen: none  //  "↓": m12 open: yes | m12 focus: m12 Size | m12 chosen: none
+C14PROBE m12 Enter, Up -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  "↑": m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+C14PROBE m12 Enter, Escape (Cmd+.) -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  Cmd+".": m12 open: no | m12 focus: m12 Sort | m12 chosen: none
+C14PROBE m12 Enter, Down, Escape (Cmd+.) -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  "↓": m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  Cmd+".": m12 open: no | m12 focus: m12 Sort | m12 chosen: none
+C14PROBE m12 Enter, Down, Enter -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  "↓": m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  "\n": m12 open: no | m12 focus: m12 Sort | m12 chosen: Date
+C14PROBE m12 Enter, Tab, Tab -> "\n": m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  "\t": m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  "\t": m12 open: yes | m12 focus: m12 Size | m12 chosen: none
+Test Case '-[RunnerUITests.ProbeC14UITests testKeys]' passed (662.965 seconds).

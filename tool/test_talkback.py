@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -4286,6 +4286,96 @@ class C11WholeUtterances(unittest.TestCase):
         verdict, reasons = tb.judge_walk(rows, expected)
         self.assertEqual(verdict, "wrong")
         self.assertTrue(any(r.startswith("c11-good-widgets-open:") for r in reasons), reasons)
+
+class RowAlternatives(unittest.TestCase):
+    """The "== A / B || == C / D" form (said()): a row that is exactly any
+    one of its alternatives is right; a cut-off row is wrong only when
+    every alternative is shown wrong (whole_wrong); rows without "||" are
+    judged as before."""
+    ROW = "x-row"
+    PHRASE = "== Name / collapsed / Title / Back / Button || == collapsed / Title / collapsed. Sort. Button"
+
+    def setUp(self):
+        patcher = mock.patch.dict(tb.EXPECT, {self.ROW: ([self.PHRASE], [])})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_either_alternative_is_right(self):
+        self.assertEqual(tb.problems(self.ROW, ["Name", "collapsed", "Title", "Back", "Button"]), [])
+        self.assertEqual(tb.problems(self.ROW, ["collapsed", "Title", "collapsed. Sort. Button"]), [])
+        # The usage hint, once at the end, as for any "==" row.
+        self.assertEqual(tb.problems(self.ROW, ["collapsed", "Title", "collapsed. Sort. Button", "Double-tap to activate"]), [])
+
+    def test_anything_else_is_wrong(self):
+        for row in (
+            ["collapsed", "Title"],                                  # no destination
+            ["collapsed", "Title", "Date", "Button"],                # an item of the menu
+            ["collapsed", "Title", "Share", "Button"],               # an unrelated control
+            ["Name", "collapsed", "Title", "collapsed. Sort. Button"],  # half of each
+            ["collapsed", "Title", "collapsed. Sort. Button", "Back", "Button"],
+            ["Name", "collapsed", "Title", "Back", "Button", "Double-tap to activate", "Double-tap to activate"],
+            [],
+        ):
+            self.assertTrue(tb.problems(self.ROW, row), row)
+
+    def test_a_cut_row_is_wrong_only_when_every_alternative_is(self):
+        # Fits the second alternative so far: incomplete, not wrong.
+        self.assertEqual(tb.whole_wrong(self.ROW, ["collapsed", tb.INCOMPLETE], ["Tit"]), [])
+        # Fits the first so far.
+        self.assertEqual(tb.whole_wrong(self.ROW, ["Name", tb.INCOMPLETE], ["coll"]), [])
+        # Fits neither.
+        found = tb.whole_wrong(self.ROW, ["Date", tb.INCOMPLETE], ["Bu"])
+        self.assertEqual(len(found), 1)
+        self.assertIn("alternative 1", found[0])
+        self.assertIn("alternative 2", found[0])
+        # Longer than either.
+        self.assertTrue(tb.whole_wrong(self.ROW, ["Name", "collapsed", "Title", "Back", "Button", "x", tb.INCOMPLETE], ["y"]))
+
+    def test_every_alternative_must_be_a_whole_row(self):
+        with self.assertRaises(ValueError):
+            tb.alternatives("== A / B || collapsed")
+        self.assertFalse(tb.is_alternatives("== A / B"))
+        self.assertFalse(tb.is_alternatives("A || B"))
+
+    def test_a_row_without_alternatives_is_judged_as_before(self):
+        with mock.patch.dict(tb.EXPECT, {self.ROW: (["== A / B"], [])}):
+            self.assertEqual(tb.problems(self.ROW, ["A", "B"]), [])
+            self.assertTrue(tb.problems(self.ROW, ["A"]))
+            self.assertEqual(tb.whole_wrong(self.ROW, ["C", tb.INCOMPLETE], ["x"]),
+                             ['x-row: expected "== A / B" in "c | x<cut off>": utterance 1, "c", captured whole, cannot be "a"'])
+
+
+class C14BackRows(unittest.TestCase):
+    """C14's two PopupMenuButton Back rows: the whole sequences measured,
+    and nothing that merely holds "collapsed" and the title (Codex, review
+    round 1 of C14)."""
+    HINT = "Double-tap to activate"
+
+    def test_the_measured_sequences_are_right(self):
+        self.assertEqual(tb.problems("c14-good-popup-back", [
+            "Name", "collapsed", "PopupMenuButton with an icon", "Back", "Button", self.HINT]), [])
+        self.assertEqual(tb.problems("c14-good-popup-back", [
+            "collapsed", "PopupMenuButton with an icon", "collapsed. Sort. Button", "collapsed. Sort. Button", self.HINT]), [])
+        self.assertEqual(tb.problems("c14-bad-popup-child-back", [
+            "collapsed", "PopupMenuButton with a child", "collapsed. ", "Sort", "Show menu",
+            "collapsed. ", "Sort", "Show menu"]), [])
+
+    def test_menu_speech_a_missing_destination_or_another_control_is_wrong(self):
+        for row in (
+            ["collapsed", "PopupMenuButton with an icon"],
+            ["collapsed", "PopupMenuButton with an icon", "Date", "Share", "Button"],
+            ["collapsed", "PopupMenuButton with an icon", "Size", self.HINT],
+            ["collapsed", "PopupMenuButton with an icon", "Share", "Button"],
+            ["Date", "collapsed", "PopupMenuButton with an icon", "Back", "Button"],
+        ):
+            self.assertTrue(tb.problems("c14-good-popup-back", row), row)
+        for row in (
+            ["collapsed", "PopupMenuButton with a child"],
+            ["collapsed", "PopupMenuButton with a child", "Back", "Button"],
+            ["collapsed", "PopupMenuButton with a child", "collapsed. ", "Sort", "Show menu", "Name"],
+        ):
+            self.assertTrue(tb.problems("c14-bad-popup-child-back", row), row)
+
 
 if __name__ == "__main__":
     unittest.main()

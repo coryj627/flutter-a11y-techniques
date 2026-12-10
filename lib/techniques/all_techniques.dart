@@ -13,6 +13,7 @@ import 'c10_bottom_sheet/c10_bottom_sheet.dart';
 import 'c11_popover/c11_popover.dart';
 import 'c12_tooltip/c12_tooltip.dart';
 import 'c13_snackbar/c13_snackbar.dart';
+import 'c14_menu_button/c14_menu_button.dart';
 import 'c16_toolbar/c16_toolbar.dart';
 import 'c18_card/c18_card.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
@@ -73,6 +74,7 @@ final List<Technique> allTechniques = [
   c11Popover,
   c12Tooltip,
   c13Snackbar,
+  c14MenuButton,
   c16Toolbar,
   c18Card,
   c26ProgressIndicator,

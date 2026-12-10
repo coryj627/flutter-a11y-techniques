@@ -73,6 +73,7 @@ example is added without a decision.
 | [C11 Popover](#c11-popover) | 2 | 2 | 0 | 0 |
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
+| [C14 Menu and menu button](#c14-menu-and-menu-button) | 3 | 0 | 0 | 3 |
 | [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
 | [C26 Progress indicator](#c26-progress-indicator) | 1 | 0 | 0 | 1 |
@@ -235,6 +236,16 @@ Nothing flagged.
 | `good-action` | Nothing: `ScaffoldMessenger.clearSnackBars` and `showSnackBar` with a `SnackBarAction` (which makes it stay, by `persist`'s default) and `showCloseIcon`; Undo's result on a line of the page in `Semantics(liveRegion: true)`, the documented property, as its documentation describes; an Undo used after the example has gone changes nothing; the action's focus colours through its own `textColor` and `backgroundColor`, and a focus outline on the page's button through its `style` | `SnackBar` | A faint focus tint on the action and the page's button ([FL-430](flutter-limitations.md#fl-430)), filled with their own parameters; the close icon's is not filled ([FL-294](flutter-limitations.md#fl-294)); a SnackBar shown from the action is hidden with a screen reader on ([FL-296](flutter-limitations.md#fl-296)), not worked round | R1, R2, R4: Understanding 4.1.3, APG Alert, Android Compose Popup messages, Understanding 2.2.1, 2.1.1 | not custom |
 | `good-message` | Nothing: `ScaffoldMessenger.clearSnackBars` and `showSnackBar` with a message only, and the same news in a line of the page | `SnackBar` | none | R1, R3: Understanding 4.1.3, APG Alert, Understanding 2.2.1 | not custom |
 | `good-banner` | Nothing: `ScaffoldMessenger.clearMaterialBanners` and `showMaterialBanner`; going online on a line of the page in `Semantics(liveRegion: true)`; a Go online used after the example has gone hides its own banner only (`hideCurrentMaterialBanner`); a focus outline on its `TextButton` and the page's button through their `style` | `MaterialBanner` | A faint focus tint on a `TextButton` ([FL-430](flutter-limitations.md#fl-430)), filled with its `style` | R1, R2, R4: Understanding 4.1.3, APG Alert, Android Compose Popup messages, Understanding 2.2.1, 2.1.1 | not custom |
+
+## C14 Menu and menu button
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-anchor` | Nothing: `MenuAnchor` with `childFocusNode`, as Flutter's own sample, and `MenuItemButton`s with `autofocus` on the first, a documented parameter | `MenuAnchor` | none: what it lacks is not filled ([FL-775](flutter-limitations.md#fl-775), [FL-776](flutter-limitations.md#fl-776)) | R4, R5, R6: APG Menu Button, APG Menu and Menubar | not custom |
+| `good-popup` | Nothing: `PopupMenuButton` with `icon:` and `tooltip:`, and `PopupMenuItem`s | `PopupMenuButton` | none ([FL-775](flutter-limitations.md#fl-775), [FL-777](flutter-limitations.md#fl-777)) | R2, R3, R6, R7: APG Menu Button, Android Compose Dropdown menus | not custom |
+| `good-cupertino` | Nothing: `CupertinoMenuAnchor` with `childFocusNode`, as Flutter's own sample, and `CupertinoMenuItem`s with `autofocus` on the first | `CupertinoMenuAnchor` | none ([FL-775](flutter-limitations.md#fl-775), [FL-776](flutter-limitations.md#fl-776)) | R4, R5, R6: APG Menu Button, APG Menu and Menubar | not custom |
 
 ## C16 Toolbar
 

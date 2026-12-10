@@ -1,0 +1,743 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-09 05:25:25.016 12236 12236 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:25:25.019 12236 12236 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+m01 closed node:  | android.widget.Button | desc="m01 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m01 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:27.256 12236 12236 I flutter : C14PROBE m01 open: yes
+m01 click action: true
+12-09 05:25:27.257 12236 12236 I flutter : C14PROBE m01 focus: m01 Sort
+m01 after click: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+m01 open by click node:  | android.widget.Button | desc="m01 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m01 open by click node:  | android.view.View | desc="m01 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 288, 751) [a11yfocus,click]
+m01 open by click node:  | android.view.View | desc="m01 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 288, 877) [a11yfocus,click]
+m01 open by click node:  | android.view.View | desc="m01 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 288, 1003) [a11yfocus,click]
+m01 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:29.251 12236 12236 I flutter : C14PROBE m02 focus: Root Focus Scope
+12-09 05:25:29.255 12236 12236 I flutter : C14PROBE m02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m02)
+m02 closed node:  | android.widget.Button | desc="m02 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m02 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:31.248 12236 12236 I flutter : C14PROBE m02 open: yes
+m02 click action: true
+m02 after click: m02 open: yes | m02 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m02) | m02 chosen: none
+m02 open by click node:  | android.widget.Button | desc="m02 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m02 open by click node:  | android.view.View | desc="m02 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 288, 751) [a11yfocus,click]
+m02 open by click node:  | android.view.View | desc="m02 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 288, 877) [a11yfocus,click]
+m02 open by click node:  | android.view.View | desc="m02 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 288, 1003) [a11yfocus,click]
+m02 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:33.070 12236 12236 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:25:33.073 12236 12236 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+m03 closed node:  | android.widget.Button | desc="m03 Sort" text="" tooltip="m03 Sort" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 168, 604) [a11yfocus,click]
+m03 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:35.282 12236 12236 I flutter : C14PROBE m03 open: yes
+m03 click action: true
+12-09 05:25:35.326 12236 12236 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+m03 after click: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)
+m03 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false focusable=false focused=false a11yFocused=false window=1 Rect(42, 478 - 336, 898) [a11yfocus]
+m03 open by click node:  | android.view.MenuItem | desc="m03 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 499 - 336, 625) [a11yfocus,click]
+m03 open by click node:  | android.view.MenuItem | desc="m03 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 336, 751) [a11yfocus,click]
+m03 open by click node:  | android.view.MenuItem | desc="m03 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 336, 877) [a11yfocus,click]
+m03 open by click node:  | android.view.View | desc="Dismiss menu" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(0, 0 - 1080, 2424) [a11yfocus,dismiss,click]
+m03 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:37.130 12236 12236 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:25:37.132 12236 12236 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+m04 closed node:  | android.view.View | desc="m04 Sort" text="" tooltip="Show menu" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 261, 594) [a11yfocus,click]
+m04 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:39.399 12236 12236 I flutter : C14PROBE m04 open: yes
+m04 click action: true
+12-09 05:25:39.441 12236 12236 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+m04 after click: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)
+m04 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false focusable=false focused=false a11yFocused=false window=1 Rect(42, 478 - 336, 898) [a11yfocus]
+m04 open by click node:  | android.view.MenuItem | desc="m04 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 499 - 336, 625) [a11yfocus,click]
+m04 open by click node:  | android.view.MenuItem | desc="m04 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 336, 751) [a11yfocus,click]
+m04 open by click node:  | android.view.MenuItem | desc="m04 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 336, 877) [a11yfocus,click]
+m04 open by click node:  | android.view.View | desc="Dismiss menu" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(0, 0 - 1080, 2424) [a11yfocus,dismiss,click]
+m04 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:41.254 12236 12236 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:25:41.259 12236 12236 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+m05 closed node:  | android.widget.Button | desc="m05 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 322, 615) [a11yfocus,click]
+m05 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:43.594 12236 12236 I flutter : C14PROBE m05 open: yes
+12-09 05:25:43.599 12236 12236 I flutter : C14PROBE m05 focus: Menu Scope
+m05 click action: true
+m05 after click: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+m05 open by click node:  | android.widget.Button | desc="m05 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 322, 615) [a11yfocus,click]
+m05 open by click node:  | android.view.View | desc="m05 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 635 - 698, 750) [a11yfocus,dismiss,click]
+m05 open by click node:  | android.view.View | desc="m05 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 698, 866) [a11yfocus,dismiss,click]
+m05 open by click node:  | android.view.View | desc="m05 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 867 - 698, 982) [a11yfocus,dismiss,click]
+m05 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:45.618 12236 12236 I flutter : C14PROBE m06 focus: Root Focus Scope
+12-09 05:25:45.621 12236 12236 I flutter : C14PROBE m06 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m06)
+m06 closed node:  | android.widget.Button | desc="m06 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m06 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:48.169 12236 12236 I flutter : C14PROBE m06 open: yes
+m06 click action: true
+12-09 05:25:48.171 12236 12236 I flutter : C14PROBE m06 focus: m06 Sort
+m06 after click: m06 open: yes | m06 focus: m06 Sort | m06 chosen: none
+m06 open by click node:  | android.widget.Button | desc="m06 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m06 open by click node:  | android.view.View | desc="m06 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 370, 751) [a11yfocus,click]
+m06 open by click node:  | android.view.View | desc="m06 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 370, 877) [a11yfocus,click]
+m06 open by click node:  | android.view.View | desc="m06 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 370, 1003) [a11yfocus,click]
+m06 open by click node:  | android.view.View | desc="m06 More" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 1003 - 370, 1129) [a11yfocus,click]
+m06 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:50.305 12236 12236 I flutter : C14PROBE m07 focus: Root Focus Scope
+12-09 05:25:50.309 12236 12236 I flutter : C14PROBE m07 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m07)
+m07 closed node:  | android.view.View | desc="m07 Photo" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(159, 531 - 345, 583) [a11yfocus]
+m07 closed windows: 3:null, 1:Flutter A11Y Techniques
+m07 no clickable Sort node
+12-09 05:25:53.660 12236 12236 I flutter : C14PROBE m08 focus: Root Focus Scope
+12-09 05:25:53.664 12236 12236 I flutter : C14PROBE m08 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m08)
+m08 closed node:  | android.widget.Button | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 487, 625) [a11yfocus,expand]
+m08 closed windows: 3:null, 1:Flutter A11Y Techniques
+m08 no clickable Sort node
+12-09 05:25:56.283 12236 12236 I flutter : C14PROBE m09 focus: Root Focus Scope
+12-09 05:25:56.290 12236 12236 I flutter : C14PROBE m09 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m09)
+m09 closed node:  | android.view.View | desc="m09 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(53, 478 - 270, 604) [a11yfocus,click]
+m09 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:25:58.537 12236 12236 I flutter : C14PROBE m09 open: yes
+m09 click action: true
+12-09 05:25:58.582 12236 12236 I flutter : C14PROBE m09 focus: m09 Sort
+m09 after click: m09 open: yes | m09 focus: m09 Sort | m09 chosen: none
+m09 open by click node:  | android.view.View | desc="m09 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=full canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(53, 478 - 270, 604) [a11yfocus,click]
+m09 open by click node:  | android.view.View | desc="m09 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(53, 625 - 298, 751) [a11yfocus,click]
+m09 open by click node:  | android.view.View | desc="m09 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(53, 751 - 298, 877) [a11yfocus,click]
+m09 open by click node:  | android.view.View | desc="m09 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(53, 877 - 298, 1003) [a11yfocus,click]
+m09 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:00.425 12236 12236 I flutter : C14PROBE m10 focus: Root Focus Scope
+12-09 05:26:00.431 12236 12236 I flutter : C14PROBE m10 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m10)
+m10 closed node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false focusable=false focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus]
+m10 closed node:  | android.widget.Button | desc="m10 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m10 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:02.517 12236 12236 I flutter : C14PROBE m10 open: yes
+m10 click action: true
+12-09 05:26:02.518 12236 12236 I flutter : C14PROBE m10 focus: m10 Sort
+m10 after click: m10 open: yes | m10 focus: m10 Sort | m10 chosen: none
+m10 open by click node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=full canOpenPopup=false dismissable=false focusable=false focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus]
+m10 open by click node:  | android.widget.Button | desc="m10 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m10 open by click node:  | android.view.View | desc="m10 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 288, 751) [a11yfocus,click]
+m10 open by click node:  | android.view.View | desc="m10 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 288, 877) [a11yfocus,click]
+m10 open by click node:  | android.view.View | desc="m10 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 288, 1003) [a11yfocus,click]
+m10 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:04.518 12236 12236 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:26:04.521 12236 12236 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+m11 closed node:  | android.widget.Button | desc="m11 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m11 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:06.744 12236 12236 I flutter : C14PROBE m11 open: yes
+m11 click action: true
+12-09 05:26:06.746 12236 12236 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:26:06.804 12236 12236 I flutter : C14PROBE m11 focus: m11 Name
+m11 after click: m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+m11 open by click node:  | android.widget.Button | desc="m11 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m11 open by click node:  | android.view.View | desc="m11 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 625 - 288, 751) [a11yfocus,click]
+m11 open by click node:  | android.view.View | desc="m11 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 288, 877) [a11yfocus,click]
+m11 open by click node:  | android.view.View | desc="m11 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 288, 1003) [a11yfocus,click]
+m11 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:08.563 12236 12236 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:26:08.565 12236 12236 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+m12 closed node:  | android.widget.Button | desc="m12 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 322, 615) [a11yfocus,click]
+m12 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:10.817 12236 12236 I flutter : C14PROBE m12 open: yes
+m12 click action: true
+12-09 05:26:10.821 12236 12236 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:26:10.863 12236 12236 I flutter : C14PROBE m12 focus: m12 Name
+m12 after click: m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+m12 open by click node:  | android.widget.Button | desc="m12 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 322, 615) [a11yfocus,click]
+m12 open by click node:  | android.view.View | desc="m12 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=true a11yFocused=false window=1 Rect(42, 635 - 698, 750) [a11yfocus,dismiss,click]
+m12 open by click node:  | android.view.View | desc="m12 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 698, 866) [a11yfocus,dismiss,click]
+m12 open by click node:  | android.view.View | desc="m12 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 867 - 698, 982) [a11yfocus,dismiss,click]
+m12 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:16.507 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:16.510 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:19.367 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:19.987 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:20.600 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:21.225 13381 13381 I flutter : C14PROBE m01 open: yes
+m01 Enter -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+m01 open by Enter node:  | android.widget.Button | desc="m01 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m01 open by Enter node:  | android.view.View | desc="m01 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 288, 751) [a11yfocus,click]
+m01 open by Enter node:  | android.view.View | desc="m01 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 288, 877) [a11yfocus,click]
+m01 open by Enter node:  | android.view.View | desc="m01 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 288, 1003) [a11yfocus,click]
+m01 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:26:22.163 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:22.165 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:22.875 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:23.494 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:24.118 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:24.733 13381 13381 I flutter : C14PROBE m01 open: yes
+m01 Space -> SPACE: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none
+12-09 05:26:25.643 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:25.647 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:26.377 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:27.003 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:27.619 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:28.230 13381 13381 I flutter : C14PROBE m01 focus: After m01
+m01 Down (closed) -> DPAD_DOWN: m01 open: no | m01 focus: After m01 | m01 chosen: none
+12-09 05:26:29.122 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:29.124 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:29.867 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:30.487 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:31.101 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:31.720 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:26:32.346 13381 13381 I flutter : C14PROBE m01 focus: After m01
+m01 Enter, Down, Down, Down, Down -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  DPAD_DOWN: m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  DPAD_DOWN: m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  DPAD_DOWN: m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  DPAD_DOWN: m01 open: yes | m01 focus: After m01 | m01 chosen: none
+12-09 05:26:35.126 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:35.131 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:35.853 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:36.478 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:37.098 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:37.714 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:26:38.338 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+m01 Enter, Up -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  DPAD_UP: m01 open: yes | m01 focus: Before m01 | m01 chosen: none
+12-09 05:26:39.239 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:39.241 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:39.974 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:40.591 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:41.206 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:41.835 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:26:42.480 13381 13381 I flutter : C14PROBE m01 open: no
+m01 Enter, Escape -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  ESCAPE: m01 open: no | m01 focus: m01 Sort | m01 chosen: none
+12-09 05:26:43.405 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:43.407 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:44.131 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:44.751 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:45.367 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:45.983 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:26:46.613 13381 13381 I flutter : C14PROBE m01 focus: After m01
+m01 Enter, Down, Escape -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  DPAD_DOWN: m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  ESCAPE: m01 open: yes | m01 focus: After m01 | m01 chosen: none
+12-09 05:26:48.190 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:48.192 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:48.882 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:49.527 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:50.143 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:50.768 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:26:51.395 13381 13381 I flutter : C14PROBE m01 focus: After m01
+m01 Enter, Down, Enter -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  DPAD_DOWN: m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  ENTER: m01 open: yes | m01 focus: After m01 | m01 chosen: none
+12-09 05:26:53.054 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:53.057 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:53.688 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:54.308 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:54.927 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:26:55.543 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:26:56.165 13381 13381 I flutter : C14PROBE m01 focus: After m01
+12-09 05:26:56.780 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+m01 Enter, Tab, Tab -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  TAB: m01 open: yes | m01 focus: After m01 | m01 chosen: none  //  TAB: m01 open: yes | m01 focus: icon 57490 | m01 chosen: none
+12-09 05:26:57.759 13381 13381 I flutter : C14PROBE m01 focus: Root Focus Scope
+12-09 05:26:57.763 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m01)
+12-09 05:26:58.422 13381 13381 I flutter : C14PROBE m01 focus: icon 57490
+12-09 05:26:59.047 13381 13381 I flutter : C14PROBE m01 focus: Before m01
+12-09 05:26:59.689 13381 13381 I flutter : C14PROBE m01 focus: m01 Sort
+12-09 05:27:00.318 13381 13381 I flutter : C14PROBE m01 open: yes
+12-09 05:27:00.956 13381 13381 I flutter : C14PROBE m01 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m01 Enter, Back -> ENTER: m01 open: yes | m01 focus: m01 Sort | m01 chosen: none  //  BACK: (no node m01-open) | (no node m01-focus) | (no node m01-chosen)
+12-09 05:27:01.984 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:01.987 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:04.275 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:04.894 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:05.512 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:06.126 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:06.176 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+m03 Enter -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)
+m03 open by Enter node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false focusable=false focused=false a11yFocused=false window=1 Rect(42, 478 - 336, 898) [a11yfocus]
+m03 open by Enter node:  | android.view.MenuItem | desc="m03 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 499 - 336, 625) [a11yfocus,click]
+m03 open by Enter node:  | android.view.MenuItem | desc="m03 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 336, 751) [a11yfocus,click]
+m03 open by Enter node:  | android.view.MenuItem | desc="m03 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 336, 877) [a11yfocus,click]
+m03 open by Enter node:  | android.view.View | desc="Dismiss menu" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(0, 0 - 1080, 2424) [a11yfocus,dismiss,click]
+m03 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:27:07.073 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:07.075 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:09.301 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:09.919 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:10.536 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:11.153 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:11.196 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+m03 Space -> SPACE: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)
+12-09 05:27:12.116 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:12.119 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:14.382 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:15.003 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:15.623 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:16.236 13381 13381 I flutter : C14PROBE m03 focus: After m03
+m03 Down (closed) -> DPAD_DOWN: m03 open: no | m03 focus: After m03 | m03 chosen: none
+12-09 05:27:17.189 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:17.191 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:17.887 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:18.505 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:19.115 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:19.728 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:19.776 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:20.356 13381 13381 I flutter : C14PROBE m03 focus: m03 Name
+12-09 05:27:20.976 13381 13381 I flutter : C14PROBE m03 focus: m03 Date
+12-09 05:27:21.609 13381 13381 I flutter : C14PROBE m03 focus: m03 Size
+m03 Enter, Down, Down, Down, Down -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_DOWN: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_DOWN: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_DOWN: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_DOWN: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)
+12-09 05:27:23.227 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:23.232 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:25.536 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:26.154 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:26.771 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:27.387 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:27.430 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:28.012 13381 13381 I flutter : C14PROBE m03 focus: m03 Size
+m03 Enter, Up -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_UP: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)
+12-09 05:27:28.964 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:28.966 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:31.183 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:31.802 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:32.424 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:33.040 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:33.092 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:33.667 13381 13381 I flutter : C14PROBE m03 open: no (canceled)
+12-09 05:27:33.667 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+m03 Enter, Escape -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  ESCAPE: m03 open: no (canceled) | m03 focus: icon 58834 | m03 chosen: none
+12-09 05:27:34.624 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:34.626 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:35.526 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:36.153 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:36.766 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:37.387 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:37.430 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:38.013 13381 13381 I flutter : C14PROBE m03 focus: m03 Name
+12-09 05:27:38.633 13381 13381 I flutter : C14PROBE m03 open: no (canceled)
+12-09 05:27:38.633 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+m03 Enter, Down, Escape -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_DOWN: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  ESCAPE: m03 open: no (canceled) | m03 focus: icon 58834 | m03 chosen: none
+12-09 05:27:39.560 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:39.564 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:40.486 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:41.104 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:41.721 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:42.339 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:42.382 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:42.967 13381 13381 I flutter : C14PROBE m03 focus: m03 Name
+12-09 05:27:43.583 13381 13381 I flutter : C14PROBE m03 open: no (selected)
+12-09 05:27:43.583 13381 13381 I flutter : C14PROBE m03 chosen: Name
+12-09 05:27:43.583 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+m03 Enter, Down, Enter -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  DPAD_DOWN: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  ENTER: m03 open: no (selected) | m03 focus: icon 58834 | m03 chosen: Name
+12-09 05:27:44.522 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:44.524 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:45.436 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:46.056 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:46.670 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:47.292 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:47.340 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:47.914 13381 13381 I flutter : C14PROBE m03 focus: m03 Name
+12-09 05:27:48.525 13381 13381 I flutter : C14PROBE m03 focus: m03 Date
+m03 Enter, Tab, Tab -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  TAB: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  TAB: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)
+12-09 05:27:49.465 13381 13381 I flutter : C14PROBE m03 focus: Root Focus Scope
+12-09 05:27:49.467 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m03)
+12-09 05:27:51.676 13381 13381 I flutter : C14PROBE m03 focus: icon 57490
+12-09 05:27:52.299 13381 13381 I flutter : C14PROBE m03 focus: Before m03
+12-09 05:27:52.921 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+12-09 05:27:53.535 13381 13381 I flutter : C14PROBE m03 open: yes
+12-09 05:27:53.576 13381 13381 I flutter : C14PROBE m03 focus: scope _ModalScopeState<dynamic> Focus Scope (m03 Name)
+12-09 05:27:54.165 13381 13381 I flutter : C14PROBE m03 open: no (canceled)
+12-09 05:27:54.165 13381 13381 I flutter : C14PROBE m03 focus: icon 58834
+m03 Enter, Back -> ENTER: (no node m03-open) | (no node m03-focus) | (no node m03-chosen)  //  BACK: m03 open: no (canceled) | m03 focus: icon 58834 | m03 chosen: none
+12-09 05:27:55.084 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:27:55.086 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:27:57.318 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:27:57.945 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:27:58.563 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:27:59.190 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:27:59.244 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+m04 Enter -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)
+m04 open by Enter node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false focusable=false focused=false a11yFocused=false window=1 Rect(42, 478 - 336, 898) [a11yfocus]
+m04 open by Enter node:  | android.view.MenuItem | desc="m04 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 499 - 336, 625) [a11yfocus,click]
+m04 open by Enter node:  | android.view.MenuItem | desc="m04 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 625 - 336, 751) [a11yfocus,click]
+m04 open by Enter node:  | android.view.MenuItem | desc="m04 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 336, 877) [a11yfocus,click]
+m04 open by Enter node:  | android.view.View | desc="Dismiss menu" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(0, 0 - 1080, 2424) [a11yfocus,dismiss,click]
+m04 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:28:00.156 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:00.158 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:02.404 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:03.024 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:03.641 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:04.256 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:04.292 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+m04 Space -> SPACE: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)
+12-09 05:28:05.196 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:05.199 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:07.441 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:08.069 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:08.687 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:09.300 13381 13381 I flutter : C14PROBE m04 focus: After m04
+m04 Down (closed) -> DPAD_DOWN: m04 open: no | m04 focus: After m04 | m04 chosen: none
+12-09 05:28:10.210 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:10.213 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:10.940 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:11.561 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:12.186 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:12.804 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:12.841 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:13.465 13381 13381 I flutter : C14PROBE m04 focus: m04 Name
+12-09 05:28:14.085 13381 13381 I flutter : C14PROBE m04 focus: m04 Date
+12-09 05:28:14.697 13381 13381 I flutter : C14PROBE m04 focus: m04 Size
+m04 Enter, Down, Down, Down, Down -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_DOWN: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_DOWN: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_DOWN: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_DOWN: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)
+12-09 05:28:16.262 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:16.265 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:18.449 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:19.087 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:19.704 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:20.317 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:20.359 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:20.943 13381 13381 I flutter : C14PROBE m04 focus: m04 Size
+m04 Enter, Up -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_UP: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)
+12-09 05:28:21.885 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:21.888 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:24.136 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:24.753 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:25.372 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:25.995 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:26.045 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:26.622 13381 13381 I flutter : C14PROBE m04 open: no (canceled)
+12-09 05:28:26.622 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+m04 Enter, Escape -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  ESCAPE: m04 open: no (canceled) | m04 focus: m04 Sort | m04 chosen: none
+12-09 05:28:27.603 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:27.605 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:28.478 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:29.107 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:29.722 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:30.336 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:30.385 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:30.961 13381 13381 I flutter : C14PROBE m04 focus: m04 Name
+12-09 05:28:31.583 13381 13381 I flutter : C14PROBE m04 open: no (canceled)
+12-09 05:28:31.583 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+m04 Enter, Down, Escape -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_DOWN: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  ESCAPE: m04 open: no (canceled) | m04 focus: m04 Sort | m04 chosen: none
+12-09 05:28:32.565 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:32.568 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:33.437 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:34.055 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:34.667 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:35.283 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:35.322 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:35.912 13381 13381 I flutter : C14PROBE m04 focus: m04 Name
+12-09 05:28:36.534 13381 13381 I flutter : C14PROBE m04 open: no (selected)
+12-09 05:28:36.534 13381 13381 I flutter : C14PROBE m04 chosen: Name
+12-09 05:28:36.535 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+m04 Enter, Down, Enter -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  DPAD_DOWN: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  ENTER: m04 open: no (selected) | m04 focus: m04 Sort | m04 chosen: Name
+12-09 05:28:37.458 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:37.460 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:38.390 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:39.008 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:39.623 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:40.243 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:40.300 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:40.870 13381 13381 I flutter : C14PROBE m04 focus: m04 Name
+12-09 05:28:41.482 13381 13381 I flutter : C14PROBE m04 focus: m04 Date
+m04 Enter, Tab, Tab -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  TAB: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  TAB: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)
+12-09 05:28:42.425 13381 13381 I flutter : C14PROBE m04 focus: Root Focus Scope
+12-09 05:28:42.428 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m04)
+12-09 05:28:44.785 13381 13381 I flutter : C14PROBE m04 focus: icon 57490
+12-09 05:28:45.402 13381 13381 I flutter : C14PROBE m04 focus: Before m04
+12-09 05:28:46.017 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+12-09 05:28:46.631 13381 13381 I flutter : C14PROBE m04 open: yes
+12-09 05:28:46.677 13381 13381 I flutter : C14PROBE m04 focus: scope _ModalScopeState<dynamic> Focus Scope (m04 Name)
+12-09 05:28:47.258 13381 13381 I flutter : C14PROBE m04 open: no (canceled)
+12-09 05:28:47.258 13381 13381 I flutter : C14PROBE m04 focus: m04 Sort
+m04 Enter, Back -> ENTER: (no node m04-open) | (no node m04-focus) | (no node m04-chosen)  //  BACK: m04 open: no (canceled) | m04 focus: m04 Sort | m04 chosen: none
+12-09 05:28:48.174 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:28:48.176 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:28:50.416 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:28:51.040 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:28:51.656 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:28:52.266 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:28:52.267 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+m05 Enter -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+m05 open by Enter node:  | android.widget.Button | desc="m05 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 478 - 322, 615) [a11yfocus,click]
+m05 open by Enter node:  | android.view.View | desc="m05 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 635 - 698, 750) [a11yfocus,dismiss,click]
+m05 open by Enter node:  | android.view.View | desc="m05 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 698, 866) [a11yfocus,dismiss,click]
+m05 open by Enter node:  | android.view.View | desc="m05 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 867 - 698, 982) [a11yfocus,dismiss,click]
+m05 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:28:53.177 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:28:53.181 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:28:55.432 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:28:56.052 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:28:56.665 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:28:57.276 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:28:57.279 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+m05 Space -> SPACE: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none
+12-09 05:28:58.192 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:28:58.194 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:00.419 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:01.039 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:01.660 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:02.277 13381 13381 I flutter : C14PROBE m05 focus: After m05
+m05 Down (closed) -> DPAD_DOWN: m05 open: no | m05 focus: After m05 | m05 chosen: none
+12-09 05:29:03.195 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:03.200 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:04.335 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:04.969 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:05.583 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:06.193 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:06.195 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:06.816 13381 13381 I flutter : C14PROBE m05 focus: m05 Name
+12-09 05:29:07.430 13381 13381 I flutter : C14PROBE m05 focus: m05 Date
+12-09 05:29:08.048 13381 13381 I flutter : C14PROBE m05 focus: m05 Size
+12-09 05:29:08.668 13381 13381 I flutter : C14PROBE m05 focus: m05 Name
+m05 Enter, Down, Down, Down, Down -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  DPAD_DOWN: m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  DPAD_DOWN: m05 open: yes | m05 focus: m05 Date | m05 chosen: none  //  DPAD_DOWN: m05 open: yes | m05 focus: m05 Size | m05 chosen: none  //  DPAD_DOWN: m05 open: yes | m05 focus: m05 Name | m05 chosen: none
+12-09 05:29:09.588 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:09.593 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:10.306 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:10.926 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:11.538 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:12.148 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:12.150 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:12.769 13381 13381 I flutter : C14PROBE m05 focus: m05 Size
+m05 Enter, Up -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  DPAD_UP: m05 open: yes | m05 focus: m05 Size | m05 chosen: none
+12-09 05:29:13.683 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:13.687 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:14.416 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:15.037 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:15.652 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:16.264 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:16.266 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:16.898 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+m05 Enter, Escape -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  ESCAPE: m05 open: yes | m05 focus: m05 Sort | m05 chosen: none
+12-09 05:29:17.794 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:17.798 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:17.878 13381 13381 I flutter : C14PROBE m05 open: no
+12-09 05:29:18.521 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:19.144 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:19.766 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:20.376 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:20.378 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:20.996 13381 13381 I flutter : C14PROBE m05 focus: m05 Name
+12-09 05:29:21.614 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+m05 Enter, Down, Escape -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  DPAD_DOWN: m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  ESCAPE: m05 open: yes | m05 focus: m05 Sort | m05 chosen: none
+12-09 05:29:22.525 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:22.530 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:22.615 13381 13381 I flutter : C14PROBE m05 open: no
+12-09 05:29:23.243 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:23.873 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:24.487 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:25.102 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:25.107 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:25.725 13381 13381 I flutter : C14PROBE m05 focus: m05 Name
+12-09 05:29:26.336 13381 13381 I flutter : C14PROBE m05 chosen: Name
+12-09 05:29:26.354 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+m05 Enter, Down, Enter -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  DPAD_DOWN: m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  ENTER: m05 open: yes | m05 focus: m05 Sort | m05 chosen: Name
+12-09 05:29:27.239 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:27.241 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:27.323 13381 13381 I flutter : C14PROBE m05 open: no
+12-09 05:29:27.976 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:28.603 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:29.217 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:29.828 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:29.830 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:30.446 13381 13381 I flutter : C14PROBE m05 focus: m05 Name
+12-09 05:29:31.059 13381 13381 I flutter : C14PROBE m05 focus: m05 Date
+m05 Enter, Tab, Tab -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  TAB: m05 open: yes | m05 focus: m05 Name | m05 chosen: none  //  TAB: m05 open: yes | m05 focus: m05 Date | m05 chosen: none
+12-09 05:29:31.951 13381 13381 I flutter : C14PROBE m05 focus: Root Focus Scope
+12-09 05:29:31.954 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m05)
+12-09 05:29:32.699 13381 13381 I flutter : C14PROBE m05 focus: icon 57490
+12-09 05:29:33.318 13381 13381 I flutter : C14PROBE m05 focus: Before m05
+12-09 05:29:33.930 13381 13381 I flutter : C14PROBE m05 focus: m05 Sort
+12-09 05:29:34.541 13381 13381 I flutter : C14PROBE m05 open: yes
+12-09 05:29:34.542 13381 13381 I flutter : C14PROBE m05 focus: Menu Scope
+12-09 05:29:35.162 13381 13381 I flutter : C14PROBE m05 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m05 Enter, Back -> ENTER: m05 open: yes | m05 focus: Menu Scope | m05 chosen: none  //  BACK: (no node m05-open) | (no node m05-focus) | (no node m05-chosen)
+12-09 05:29:36.077 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:29:36.080 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:29:38.358 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:29:38.973 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:29:39.594 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:29:40.211 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:29:40.297 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+m11 Enter -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+m11 open by Enter node:  | android.widget.Button | desc="m11 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 259, 604) [a11yfocus,click]
+m11 open by Enter node:  | android.view.View | desc="m11 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=true a11yFocused=false window=1 Rect(42, 625 - 288, 751) [a11yfocus,click]
+m11 open by Enter node:  | android.view.View | desc="m11 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 288, 877) [a11yfocus,click]
+m11 open by Enter node:  | android.view.View | desc="m11 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 877 - 288, 1003) [a11yfocus,click]
+m11 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:29:41.110 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:29:41.113 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:29:41.853 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:29:42.481 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:29:43.119 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:29:43.751 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:29:43.849 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+m11 Space -> SPACE: m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+12-09 05:29:44.723 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:29:44.726 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:29:45.407 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:29:46.025 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:29:46.643 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:29:47.258 13381 13381 I flutter : C14PROBE m11 focus: After m11
+m11 Down (closed) -> DPAD_DOWN: m11 open: no | m11 focus: After m11 | m11 chosen: none
+12-09 05:29:48.167 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:29:48.170 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:29:48.899 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:29:49.526 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:29:50.138 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:29:50.755 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:29:50.811 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+12-09 05:29:51.379 13381 13381 I flutter : C14PROBE m11 focus: m11 Date
+12-09 05:29:52.007 13381 13381 I flutter : C14PROBE m11 focus: m11 Size
+m11 Enter, Down, Down, Down, Down -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  DPAD_DOWN: m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  DPAD_DOWN: m11 open: yes | m11 focus: m11 Size | m11 chosen: none  //  DPAD_DOWN: m11 open: yes | m11 focus: m11 Size | m11 chosen: none  //  DPAD_DOWN: m11 open: yes | m11 focus: m11 Size | m11 chosen: none
+12-09 05:29:54.159 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:29:54.161 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:29:54.877 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:29:55.501 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:29:56.118 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:29:56.740 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:29:56.798 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+m11 Enter, Up -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  DPAD_UP: m11 open: yes | m11 focus: m11 Name | m11 chosen: none
+12-09 05:29:58.294 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:29:58.297 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:29:59.020 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:29:59.642 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:30:00.259 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:30:00.876 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:30:00.936 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+12-09 05:30:01.500 13381 13381 I flutter : C14PROBE m11 open: no
+12-09 05:30:01.523 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+m11 Enter, Escape -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  ESCAPE: m11 open: no | m11 focus: m11 Sort | m11 chosen: none
+12-09 05:30:02.424 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:30:02.426 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:30:03.135 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:30:03.756 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:30:04.372 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:30:04.987 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:30:05.041 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+12-09 05:30:05.617 13381 13381 I flutter : C14PROBE m11 focus: m11 Date
+12-09 05:30:06.230 13381 13381 I flutter : C14PROBE m11 open: no
+12-09 05:30:06.259 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+m11 Enter, Down, Escape -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  DPAD_DOWN: m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  ESCAPE: m11 open: no | m11 focus: m11 Sort | m11 chosen: none
+12-09 05:30:07.161 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:30:07.164 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:30:07.864 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:30:08.483 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:30:09.098 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:30:09.718 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:30:09.779 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+12-09 05:30:10.340 13381 13381 I flutter : C14PROBE m11 focus: m11 Date
+12-09 05:30:10.960 13381 13381 I flutter : C14PROBE m11 open: no
+12-09 05:30:10.995 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:30:10.996 13381 13381 I flutter : C14PROBE m11 chosen: Date
+m11 Enter, Down, Enter -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  DPAD_DOWN: m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  ENTER: m11 open: no | m11 focus: m11 Sort | m11 chosen: Date
+12-09 05:30:12.057 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:30:12.061 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:30:12.755 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:30:13.384 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:30:14.003 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:30:14.618 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:30:14.674 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+12-09 05:30:15.241 13381 13381 I flutter : C14PROBE m11 focus: m11 Date
+12-09 05:30:15.854 13381 13381 I flutter : C14PROBE m11 focus: m11 Size
+m11 Enter, Tab, Tab -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  TAB: m11 open: yes | m11 focus: m11 Date | m11 chosen: none  //  TAB: m11 open: yes | m11 focus: m11 Size | m11 chosen: none
+12-09 05:30:16.757 13381 13381 I flutter : C14PROBE m11 focus: Root Focus Scope
+12-09 05:30:16.759 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m11)
+12-09 05:30:17.490 13381 13381 I flutter : C14PROBE m11 focus: icon 57490
+12-09 05:30:18.122 13381 13381 I flutter : C14PROBE m11 focus: Before m11
+12-09 05:30:18.750 13381 13381 I flutter : C14PROBE m11 focus: m11 Sort
+12-09 05:30:19.369 13381 13381 I flutter : C14PROBE m11 open: yes
+12-09 05:30:19.426 13381 13381 I flutter : C14PROBE m11 focus: m11 Name
+12-09 05:30:20.001 13381 13381 I flutter : C14PROBE m11 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m11 Enter, Back -> ENTER: m11 open: yes | m11 focus: m11 Name | m11 chosen: none  //  BACK: (no node m11-open) | (no node m11-focus) | (no node m11-chosen)
+12-09 05:30:20.887 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:20.889 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:23.102 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:23.733 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:24.354 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:24.965 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:24.967 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:25.007 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+m12 Enter -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+m12 open by Enter node:  | android.widget.Button | desc="m12 Sort" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 322, 615) [a11yfocus,click]
+m12 open by Enter node:  | android.view.View | desc="m12 Name" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=true a11yFocused=false window=1 Rect(42, 635 - 698, 750) [a11yfocus,dismiss,click]
+m12 open by Enter node:  | android.view.View | desc="m12 Date" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 751 - 698, 866) [a11yfocus,dismiss,click]
+m12 open by Enter node:  | android.view.View | desc="m12 Size" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=true focusable=true focused=false a11yFocused=false window=1 Rect(42, 867 - 698, 982) [a11yfocus,dismiss,click]
+m12 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-09 05:30:25.868 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:25.870 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:28.082 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:28.722 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:29.341 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:29.972 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:29.975 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:30.015 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+m12 Space -> SPACE: m12 open: yes | m12 focus: m12 Name | m12 chosen: none
+12-09 05:30:30.867 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:30.869 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:33.105 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:33.729 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:34.353 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:34.968 13381 13381 I flutter : C14PROBE m12 focus: After m12
+m12 Down (closed) -> DPAD_DOWN: m12 open: no | m12 focus: After m12 | m12 chosen: none
+12-09 05:30:35.844 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:35.847 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:36.607 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:37.247 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:37.872 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:38.493 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:38.497 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:38.549 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:30:39.118 13381 13381 I flutter : C14PROBE m12 focus: m12 Date
+12-09 05:30:39.746 13381 13381 I flutter : C14PROBE m12 focus: m12 Size
+12-09 05:30:40.357 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:30:40.979 13381 13381 I flutter : C14PROBE m12 focus: m12 Date
+m12 Enter, Down, Down, Down, Down -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  DPAD_DOWN: m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  DPAD_DOWN: m12 open: yes | m12 focus: m12 Size | m12 chosen: none  //  DPAD_DOWN: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  DPAD_DOWN: m12 open: yes | m12 focus: m12 Date | m12 chosen: none
+12-09 05:30:41.894 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:41.898 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:42.634 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:43.270 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:43.886 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:44.501 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:44.503 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:44.541 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:30:45.123 13381 13381 I flutter : C14PROBE m12 focus: m12 Size
+m12 Enter, Up -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  DPAD_UP: m12 open: yes | m12 focus: m12 Size | m12 chosen: none
+12-09 05:30:46.023 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:46.026 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:46.772 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:47.396 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:48.043 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:48.664 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:48.668 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:48.714 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:30:49.298 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+m12 Enter, Escape -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  ESCAPE: m12 open: yes | m12 focus: m12 Sort | m12 chosen: none
+12-09 05:30:49.912 13381 13381 I flutter : C14PROBE m12 open: no
+12-09 05:30:50.205 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:50.207 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:50.937 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:51.575 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:52.200 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:52.812 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:52.813 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:52.855 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:30:53.432 13381 13381 I flutter : C14PROBE m12 focus: m12 Date
+12-09 05:30:54.067 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+m12 Enter, Down, Escape -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  DPAD_DOWN: m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  ESCAPE: m12 open: yes | m12 focus: m12 Sort | m12 chosen: none
+12-09 05:30:54.957 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:54.959 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:55.040 13381 13381 I flutter : C14PROBE m12 open: no
+12-09 05:30:55.703 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:30:56.338 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:30:56.954 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:30:57.566 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:30:57.568 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:30:57.612 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:30:58.190 13381 13381 I flutter : C14PROBE m12 focus: m12 Date
+12-09 05:30:58.813 13381 13381 I flutter : C14PROBE m12 chosen: Date
+12-09 05:30:58.839 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+m12 Enter, Down, Enter -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  DPAD_DOWN: m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  ENTER: m12 open: yes | m12 focus: m12 Sort | m12 chosen: Date
+12-09 05:30:59.718 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:30:59.721 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:30:59.794 13381 13381 I flutter : C14PROBE m12 open: no
+12-09 05:31:00.460 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:31:01.094 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:31:01.733 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:31:02.360 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:31:02.363 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:31:02.418 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:31:02.982 13381 13381 I flutter : C14PROBE m12 focus: m12 Date
+12-09 05:31:03.595 13381 13381 I flutter : C14PROBE m12 focus: m12 Size
+m12 Enter, Tab, Tab -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  TAB: m12 open: yes | m12 focus: m12 Date | m12 chosen: none  //  TAB: m12 open: yes | m12 focus: m12 Size | m12 chosen: none
+12-09 05:31:04.488 13381 13381 I flutter : C14PROBE m12 focus: Root Focus Scope
+12-09 05:31:04.490 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (Before m12)
+12-09 05:31:05.230 13381 13381 I flutter : C14PROBE m12 focus: icon 57490
+12-09 05:31:05.850 13381 13381 I flutter : C14PROBE m12 focus: Before m12
+12-09 05:31:06.473 13381 13381 I flutter : C14PROBE m12 focus: m12 Sort
+12-09 05:31:07.096 13381 13381 I flutter : C14PROBE m12 open: yes
+12-09 05:31:07.100 13381 13381 I flutter : C14PROBE m12 focus: Menu Scope
+12-09 05:31:07.150 13381 13381 I flutter : C14PROBE m12 focus: m12 Name
+12-09 05:31:07.721 13381 13381 I flutter : C14PROBE m12 focus: scope _ModalScopeState<dynamic> Focus Scope (C14 probe home)
+m12 Enter, Back -> ENTER: m12 open: yes | m12 focus: m12 Name | m12 chosen: none  //  BACK: (no node m12-open) | (no node m12-focus) | (no node m12-chosen)
