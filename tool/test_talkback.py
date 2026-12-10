@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1156,6 +1156,63 @@ class C10WholeUtterances(unittest.TestCase):
         verdict, reasons = tb.judge_walk(rows, expected, closed=closed)
         self.assertEqual(verdict, "wrong")
         self.assertTrue(any(r.startswith("c10-bad-unnamed-opened:") for r in reasons), reasons)
+
+
+class C16WholeUtterances(unittest.TestCase):
+    """C16's rows are whole-utterance forms: a word match would let
+    bad-unnamed's Print pass with a name read after its role, or a toolbar
+    name with a role read after it, such as "toolbar" or "Heading". The
+    cases are those, and the committed transcript, which must still be
+    right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "C16", "talkback-android.md")
+    HINT = "Double-tap to activate"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(c16-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c16-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_the_unnamed_button_is_its_role_alone(self):
+        row = "c16-bad-unnamed-print"
+        self.assertEqual(tb.problems(row, ["Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["Print. Button", self.HINT]))
+        self.assertTrue(tb.problems(row, ["Button", "Print", self.HINT]))
+        self.assertTrue(tb.problems(row, ["Unlabelled", "Button"]))
+
+    def test_the_toolbar_name_has_no_role(self):
+        for row in ("c16-good-material-name", "c16-good-widgets-toolbar"):
+            self.assertEqual(tb.problems(row, ["Note actions"]), [], row)
+            self.assertTrue(tb.problems(row, ["Note actions", "Heading"]), row)
+            self.assertTrue(tb.problems(row, ["Note actions", "Toolbar"]), row)
+            self.assertTrue(tb.problems(row, ["Note actions", "Copy. Button"]), row)
+
+    def test_a_named_button_is_one_utterance(self):
+        row = "c16-good-material-copy"
+        self.assertEqual(tb.problems(row, ["Copy. Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["Copy", "Button", self.HINT]))
+        self.assertTrue(tb.problems(row, ["Copy. Button", "Share. Button"]))
+        self.assertTrue(tb.problems(row, ["Button", self.HINT]))
+
+    def test_a_wrong_button_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("c16-")]
+        self.assertEqual(tb.judge_walk(rows, expected)[0], "right")
+        rows["c16-bad-unnamed-print"] = ["Print. Button", self.HINT]
+        verdict, reasons = tb.judge_walk(rows, expected)
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("c16-bad-unnamed-print:") for r in reasons), reasons)
 
 
 class S16WholeUtterances(unittest.TestCase):
