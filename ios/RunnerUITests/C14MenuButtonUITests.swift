@@ -125,14 +125,21 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     Self.items.allSatisfy { control(slug, $0.lowercased()).exists }
   }
 
-  /// Waits up to five seconds for the menu to be shown, or gone.
+  /// The menu is gone: none of its items is on the screen.
+  private func gone(_ slug: String) -> Bool {
+    Self.items.allSatisfy { !control(slug, $0.lowercased()).exists }
+  }
+
+  /// Waits up to five seconds for the menu to be shown (every item), or
+  /// gone (no item).
   private func expectShown(
     _ slug: String, _ expected: Bool, _ context: String, file: StaticString = #filePath, line: UInt = #line
   ) {
+    let done = { expected ? self.shown(slug) : self.gone(slug) }
     let deadline = Date().addingTimeInterval(5)
-    while shown(slug) != expected && Date() < deadline { usleep(200_000) }
-    XCTAssertEqual(shown(slug), expected, "\(context): the menu \(expected ? "is not shown" : "is still shown")",
-                   file: file, line: line)
+    while !done() && Date() < deadline { usleep(200_000) }
+    XCTAssertTrue(done(), "\(context): the menu \(expected ? "is not shown" : "is still shown")",
+                  file: file, line: line)
   }
 
   /// Expects the menu still shown a second later, with nothing chosen.
@@ -148,10 +155,10 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
   ) {
     let expected = "Sorted by: \(sortedBy)"
     let deadline = Date().addingTimeInterval(10)
-    while (shown(slug) || !status(slug).exists || status(slug).label != expected) && Date() < deadline {
+    while (!gone(slug) || !status(slug).exists || status(slug).label != expected) && Date() < deadline {
       usleep(200_000)
     }
-    XCTAssertFalse(shown(slug), "\(context): the menu is still shown", file: file, line: line)
+    XCTAssertTrue(gone(slug), "\(context): the menu is still shown", file: file, line: line)
     XCTAssertTrue(status(slug).exists, "\(context): \(slug)'s status line is not on the screen", file: file, line: line)
     XCTAssertEqual(status(slug).label, expected, context, file: file, line: line)
   }
