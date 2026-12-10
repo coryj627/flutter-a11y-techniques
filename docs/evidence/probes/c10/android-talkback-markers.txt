@@ -1,0 +1,37 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+s1 TalkBack focus after open:  | android.view.View | desc="s1 Title" text="" pane="" heading=false focused=false dismissable=false Rect(63, 1920 - 251, 1994) []
+s1 scrim node:  | android.view.View | desc="Scrim" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 1899) [dismiss,click]
+s1 TalkBack focus after Back:  | android.widget.Button | desc="open s1" text="" pane="" heading=false focused=false dismissable=false Rect(21, 436 - 216, 562) [click]; shown=false
+s2 TalkBack focus after open:  | android.widget.Button | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=false Rect(477, 1773 - 603, 1899) [click]
+s2 scrim node:  | android.view.View | desc="Scrim" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 1773) [dismiss,click]
+s2 TalkBack focus after Back:  | android.widget.Button | desc="open s2" text="" pane="" heading=false focused=false dismissable=false Rect(227, 436 - 422, 562) [click]; shown=false
+s3 TalkBack focus after open:  | android.widget.Button | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=false Rect(477, 1773 - 603, 1899) [click]
+s3 scrim node:  | android.view.View | desc="Scrim" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 1773) [dismiss,click]
+s3 TalkBack focus after Back:  | android.widget.Button | desc="open s3" text="" pane="" heading=false focused=false dismissable=false Rect(433, 436 - 628, 562) [click]; shown=false
+s5 TalkBack focus after open:  | android.widget.Button | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=false Rect(477, 1773 - 603, 1899) [click]
+s5 scrim node:  | android.view.View | desc="Scrim" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 1773) [dismiss,click]
+s5 TalkBack focus after Back:  | android.widget.Button | desc="open s5" text="" pane="" heading=false focused=false dismissable=false Rect(845, 436 - 1040, 562) [click]; shown=false
+s6 TalkBack focus after open:  | android.widget.Button | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=false Rect(477, 1773 - 603, 1899) [click]
+s6 scrim node:  | android.view.View | desc="Scrim" text="" pane="" heading=false focused=false dismissable=true Rect(0, 0 - 1080, 1773) [dismiss,click]
+s6 TalkBack focus after Back:  | android.widget.Button | desc="open s6" text="" pane="" heading=false focused=false dismissable=false Rect(21, 562 - 216, 688) [click]; shown=false
+s8 TalkBack focus after open:  | android.widget.Button | desc="Dismiss" text="" pane="" heading=false focused=false dismissable=false Rect(477, 1773 - 603, 1899) [click]
+s8 scrim node: (none)
+s8 TalkBack focus after Back:  | android.widget.Button | desc="open s8" text="" pane="" heading=false focused=false dismissable=false Rect(433, 562 - 628, 688) [click]; shown=false
+s11 TalkBack focus after open:  | android.widget.Button | desc="open s11" text="" pane="" heading=false focused=false dismissable=false Rect(248, 688 - 465, 814) [click]
+s11 scrim node: (none)
+s11 TalkBack focus after Back: com.android.permissioncontroller:id/permission_allow_button | android.widget.Button | desc="" text="Allow" pane="" heading=false focused=false dismissable=false Rect(133, 1336 - 947, 1462) [focus,click]; shown=false
+s12 TalkBack focus after open:  | android.view.View | desc="s12 Title" text="" pane="" heading=true focused=false dismissable=false Rect(63, 1773 - 227, 1826) []
+s12 scrim node: (none)
+s12 TalkBack focus after Back:  | android.widget.Button | desc="open s12" text="" pane="" heading=false focused=false dismissable=false Rect(475, 688 - 692, 814) [click]; shown=false
+s13 TalkBack focus after open:  | android.view.View | desc="s13 Title" text="" pane="" heading=true focused=false dismissable=false Rect(63, 1773 - 227, 1826) []
+s13 scrim node: (none)
+s13 TalkBack focus after Back:  | android.widget.Button | desc="open s13" text="" pane="" heading=false focused=false dismissable=false Rect(702, 688 - 919, 814) [click]; shown=false
+s14 TalkBack focus after open:  | android.view.View | desc="s14 Title" text="" pane="" heading=true focused=false dismissable=false Rect(63, 215 - 227, 267) []
+s14 scrim node: (none)
+s14 TalkBack focus after Back:  | android.widget.Button | desc="open s14" text="" pane="" heading=false focused=false dismissable=false Rect(21, 814 - 238, 940) [click]; shown=false
+s15 TalkBack focus after open:  | android.view.View | desc="s15 Title" text="" pane="" heading=false focused=false dismissable=false Rect(0, 1752 - 1080, 2298) []
+s15 scrim node: (none)
+s15 TalkBack focus after Back:  | android.widget.Button | desc="open s15" text="" pane="" heading=false focused=false dismissable=false Rect(248, 814 - 465, 940) [click]; shown=false
+s16 TalkBack focus after open:  | android.view.View | desc="s16 body" text="" pane="" heading=false focused=false dismissable=false Rect(63, 1857 - 668, 2004) []
+s16 scrim node: (none)
+s16 TalkBack focus after Back:  | android.widget.Button | desc="open s16" text="" pane="" heading=false focused=false dismissable=false Rect(475, 814 - 692, 940) [click]; shown=false

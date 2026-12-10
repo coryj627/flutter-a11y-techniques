@@ -1,0 +1,16 @@
+// Throwaway: serves the C10 probe build (build/probe_web) for
+// c10_probe.spec.js. Not committed; kept as
+// docs/evidence/probes/c10/p10.config.js.txt.
+import { defineConfig } from '@playwright/test';
+import { webServer } from './support/ports.js';
+
+const port = Number(process.env.P10_PORT ?? 29985);
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: /c10_probe\.spec\.js$/,
+  reporter: 'list',
+  workers: 3,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  webServer: webServer('build/probe_web', port),
+});
