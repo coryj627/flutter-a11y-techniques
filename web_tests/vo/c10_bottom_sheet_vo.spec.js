@@ -118,11 +118,12 @@ for (const slug of ALL) {
     // bad-persistent's three controls behind its sheet and the sheet's four
     // parts. Where VoiceOver says it is on a group whose items VO-Right
     // passes over whole, the walk interacts with it (VO-Shift-Down) once, as
-    // VoiceOver's hint tells its user to, and what it says is part of the
-    // moves (offersGroup in c10_vo_walks.js). An interact that did not take,
-    // the cursor not gone inside the group, is tried again, at most three
-    // times in all; a walk that never enters the group ends incomplete, and
-    // the attempt fails (enterGroup, groupWalk).
+    // VoiceOver's hint tells its user to (offersGroup in c10_vo_walks.js).
+    // An interact that did not take, the cursor not gone inside the group,
+    // is tried again, at most three times in all; what the try that entered
+    // says is part of the moves, and every try is shown in the moves row. A
+    // walk that never enters the group ends incomplete, and the attempt
+    // fails (enterGroup, groupWalk).
     // After each move, what judgeWalk would say whatever the moves still to
     // come say (walkSoFar) is held, so that a later failure cannot lose it;
     // while the walk is entering a group, nothing heard is judged

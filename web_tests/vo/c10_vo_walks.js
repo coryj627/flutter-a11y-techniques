@@ -583,7 +583,8 @@ export const triesShown = (tries) => tries.map((t, i) =>
  * the moves still to come say. `enter(interact)` enters the group under
  * the cursor (enterGroup): while it does, nothing heard is judged, since
  * until the cursor is inside the walk may still be outside the group, and
- * an attempt stopped then is incomplete (Codex, on the group retry). A walk
+ * an attempt stopped then is incomplete; of the tries, only the one that
+ * entered joins the moves (Codex, on the group retry). A walk
  * that never enters prints its moves record, incomplete (groupNotEntered),
  * or wrong where the moves before it were already wrong whatever came
  * after, and throws, so that the attempt fails.
@@ -592,30 +593,31 @@ export function groupWalk({ hear, bounds, soFar, record, log }) {
   const moves = [];
   const tries = [];
   let early = null;
-  let entering = false;
   const judgeSoFar = () => {
     early = soFar(moves);
     if (early) log.hold('moves', record(moves, early, tries));
     else log.drop('moves');
   };
-  // While entering, the held record is incomplete, with what has been
-  // heard and tried so far, unless the moves before were already wrong.
+  // While entering, the held record is incomplete, with the tries so far,
+  // unless the moves before were already wrong.
   const holdInterrupted = () => {
     if (!early) log.hold('moves', record(moves, groupInterrupted(), tries));
   };
   const move = async (step) => {
     const heard = await hear(step);
     moves.push(...heard);
-    if (entering) holdInterrupted();
-    else judgeSoFar();
+    judgeSoFar();
     return heard;
   };
   const enter = async (interact) => {
     judgeSoFar();
-    entering = true;
     holdInterrupted();
+    // What a try hears is kept in the try only: a try that did not take
+    // may have heard anything, and no judge reads it. Only the try that
+    // entered, whose speech is the first item's, joins the moves (Codex,
+    // on the group retry).
     const entry = await enterGroup({
-      interact: () => move(interact),
+      interact: () => hear(interact),
       bounds,
       onTry: (t) => {
         tries.splice(0, tries.length, ...t);
@@ -628,7 +630,7 @@ export function groupWalk({ hear, bounds, soFar, record, log }) {
       log.done();
       throw new Error(verdict.reason);
     }
-    entering = false;
+    moves.push(...entry.tries[entry.tries.length - 1].heard);
     judgeSoFar();
   };
   return { moves, tries, move, enter };
