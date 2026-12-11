@@ -13,8 +13,7 @@ import { expect } from '@playwright/test';
 import { activateBrowser, cursorBounds, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, HANDLED, NAMED, abortedRecord, enterGroup, escapeRecord, groupNotEntered, judgeOpening, judgeWalk, movesRecord,
-  newPhrases,
+  ALL, HANDLED, NAMED, abortedRecord, escapeRecord, groupWalk, judgeOpening, judgeWalk, movesRecord, newPhrases,
   offersGroup, openedRecord, walkSoFar,
 } from './c10_vo_walks.js';
 
@@ -123,32 +122,23 @@ for (const slug of ALL) {
     // moves (offersGroup in c10_vo_walks.js). An interact that did not take,
     // the cursor not gone inside the group, is tried again, at most three
     // times in all; a walk that never enters the group ends incomplete, and
-    // the attempt fails (enterGroup in c10_vo_walks.js).
-    const moves = [];
-    const tries = [];
+    // the attempt fails (enterGroup, groupWalk).
     // After each move, what judgeWalk would say whatever the moves still to
-    // come say (walkSoFar) is held, so that a later failure cannot lose it.
-    const move = async (step) => {
-      const heard = await heardAfter(page, step, 1500);
-      moves.push(...heard);
-      const early = walkSoFar(slug, opened, moves);
-      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early, tries));
-      return heard;
-    };
+    // come say (walkSoFar) is held, so that a later failure cannot lose it;
+    // while the walk is entering a group, nothing heard is judged
+    // (groupWalk in c10_vo_walks.js).
+    const { moves, tries, move, enter } = groupWalk({
+      hear: (step) => heardAfter(page, step, 1500),
+      bounds: cursorBounds,
+      soFar: (m) => walkSoFar(slug, opened, m),
+      record: (m, verdict, t) => movesRecord(browserName, slug, m, verdict, t),
+      log,
+    });
     let interacted = false;
-    const enter = async () => {
-      const entry = await enterGroup({
-        interact: () => move(() => voiceOver.interact()), bounds: cursorBounds, onTry: (t) => tries.splice(0, tries.length, ...t),
-      });
-      if (!entry.entered) {
-        const incomplete = groupNotEntered();
-        log.print(movesRecord(browserName, slug, moves, incomplete, tries), 'moves');
-        log.done();
-        throw new Error(`${slug}: ${incomplete.reason}`);
-      }
+    if (offersGroup(opened)) {
+      await enter(() => voiceOver.interact());
       interacted = true;
-    };
-    if (offersGroup(opened)) await enter();
+    }
     // In a named sheet with the drag handle, two moves back (VO-Left) first,
     // towards the handle above the title, as a VoiceOver user reading the
     // whole sheet would. VoiceOver stays in the modal dialog, which holds
@@ -158,7 +148,10 @@ for (const slug of ALL) {
     }
     for (let i = 0; i < 8; i++) {
       const heard = await move(() => voiceOver.next());
-      if (!interacted && offersGroup(heard)) await enter();
+      if (!interacted && offersGroup(heard)) {
+        await enter(() => voiceOver.interact());
+        interacted = true;
+      }
     }
     const walk = judgeWalk(slug, opened, moves);
     log.print(movesRecord(browserName, slug, moves, walk, tries), 'moves');

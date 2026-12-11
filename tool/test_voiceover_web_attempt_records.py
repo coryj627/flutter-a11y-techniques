@@ -502,17 +502,106 @@ class AGroupVoiceOverNeverEntersIsIncomplete(unittest.TestCase):
                 self.assertNotIn("| wrong |", retried(text))
                 self.assertIn("| 3 | incomplete |", retried(text))
 
-    def test_each_spec_fails_the_attempt_after_printing_it_incomplete(self):
-        # The spec-level half of the rule above: after groupNotEntered's
-        # record, the attempt throws, so its test fails.
+    def test_each_spec_walks_through_groupwalk_with_the_cursor_bounds(self):
+        # Every interact goes through groupWalk's enter, whose tries are
+        # read from cursorBounds.
         for name in ("c08_modal_dialog_vo.spec.js", "c10_bottom_sheet_vo.spec.js"):
             with self.subTest(name):
                 with open(os.path.join(VO, name)) as f:
                     src = f.read()
-                self.assertRegex(src, r"const incomplete = groupNotEntered\(\);\n.*movesRecord\([^)]*incomplete, tries\), 'moves'\);\n"
-                                      r"\s*log\.done\(\);\n\s*throw new Error\(")
                 self.assertIn("bounds: cursorBounds", src)
-                self.assertNotIn("voiceOver.interact());\n", src.replace("move(() => voiceOver.interact()), bounds", ""))
+                self.assertIn("groupWalk({", src)
+                self.assertEqual(src.count("voiceOver.interact()"), src.count("enter(() => voiceOver.interact())"))
+
+    def run_walk(self, technique, script, slug="bad-overlay"):
+        """A first attempt run by `script` with groupWalk's `walk` over the
+        technique's own walkSoFar and movesRecord, and the stand-in fakes
+        `bounds` (an array read in turn; an Error entry is thrown) and
+        `heard` (what each command hears in turn), then afterEach as
+        Playwright runs it after a failure, then a second attempt with
+        every row right; through the tool. Returns the tool's text and
+        status, and the first attempt's lines."""
+        rows, _, _, _ = SHAPES[technique]
+        so_far = "w.walkSoFar('{0}', [], m)".format(slug) if technique == "C10" else "w.walkSoFar([], m)"
+        code = (f"import * as w from {json.dumps(os.path.join(VO, technique.lower() + '_vo_walks.js'))};\n"
+                f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
+                f"import {{ withAttempt }} from {json.dumps(os.path.join(VO, 'vo_logic.js'))};\n"
+                "let hook = null;\n"
+                "const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry: 0 }) };\n"
+                "const begin = keepAttempts(test, w.abortedRecord);\n"
+                "const right = { verdict: 'right', reason: 'r' };\n"
+                "const log = begin('chromium', 'good-material');\n"
+                "let b = 0; let h = 0;\n"
+                "const next = (list, i) => { const v = list[i]; if (v instanceof Error) throw v; return v; };\n"
+                + script +
+                "const walk = w.groupWalk({ hear: async () => next(heard, h++), bounds: async () => next(bounds, b++),\n"
+                f"  soFar: (m) => {so_far}, record: (m, v, t) => w.movesRecord('chromium', 'good-material', m, v, t), log }});\n"
+                "let error = null;\n"
+                "try { await steps(walk); } catch (e) { error = e; }\n"
+                "console.log('---');\n"
+                "hook({}, { status: 'failed', error: { message: error?.message ?? 'x' }, project: { name: 'chromium' }, title: 'voiceover reads good-material', retry: 0 });\n"
+                + rows + "rows(1, right).forEach((l) => console.log(l));\n")
+        run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+        out = run.stdout.splitlines()
+        first = [l for l in out if "[attempt 1]" in l]
+        lines = [l for l in out if l != "---"]
+        text, status = generate(technique, lines, returncode=0, failed=["good-material"])
+        return text, status, first
+
+    G, ITEM = "100, 100, 500, 400", "120, 110, 300, 140"
+
+    def test_a_failed_read_while_entering_leaves_the_attempt_incomplete(self):
+        # Codex, on the group retry: an interact heard 'Back button', the
+        # cursor did not move, and the read of the bounds before the second
+        # try failed. Nothing heard while entering is judged: the attempt is
+        # incomplete, and a passing retry passes.
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                text, status, first = self.run_walk(technique, (
+                    f"const bounds = [{json.dumps(self.G)}, {json.dumps(self.G)}, new Error('VoiceOver could not be read')];\n"
+                    "const heard = [['Back button']];\n"
+                    "const steps = (walk) => walk.enter(() => 'interact');\n"))
+                self.assertTrue(result(text).startswith("Result: PASS"), "\n".join(first))
+                self.assertEqual(status, 0)
+                self.assertNotIn("| wrong |", retried(text))
+                self.assertIn("| 1 | incomplete | Back button; interact 1: not entered", retried(text))
+                self.assertIn("the attempt stopped while entering the group", retried(text))
+
+    def test_a_walk_that_never_enters_prints_incomplete_and_throws(self):
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                text, status, first = self.run_walk(technique, (
+                    f"const bounds = Array(6).fill({json.dumps(self.G)});\n"
+                    "const heard = [['Back button'], [], ['Share Ridge loop and 3 more items group']];\n"
+                    "const steps = (walk) => walk.enter(() => 'interact');\n"))
+                self.assertEqual(len(first), 1, first)
+                self.assertIn("-moves [verdict incomplete] [attempt 1] | ", first[0])
+                self.assertIn("interact 3: not entered", first[0])
+                self.assertIn("VoiceOver did not enter the group", first[0])
+                self.assertTrue(result(text).startswith("Result: PASS"))
+
+    def test_once_inside_the_moves_are_judged_as_before(self):
+        # Entered on the second try; a move then reads the screen behind:
+        # wrong, held, and kept when the next read fails.
+        for technique, behind in (("C08", "Share trip, button"), ("C10", "Back, button")):
+            with self.subTest(technique):
+                text, status, first = self.run_walk(technique, (
+                    f"const bounds = [{json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.ITEM)}];\n"
+                    f"const heard = [[], ['heading level 2 x'], [{json.dumps(behind)}], new Error('VoiceOver could not be read')];\n"
+                    "const steps = async (walk) => { await walk.enter(() => 'interact'); await walk.move(() => 'next'); await walk.move(() => 'next'); };\n"))
+                self.assertTrue(result(text).startswith("Result: FAIL"), "\n".join(first))
+                self.assertIn(f"| 1 | wrong | heading level 2 x / {behind}; interact 1: not entered", retried(text))
+
+    def test_moves_already_wrong_before_the_group_stay_wrong(self):
+        # C10: a move read the screen behind before the group was offered;
+        # the walk then never entered. Wrong whatever came after, it stands.
+        text, status, first = self.run_walk("C10", (
+            f"const bounds = Array(6).fill({json.dumps(self.G)});\n"
+            "const heard = [['Back, button'], [], [], []];\n"
+            "const steps = async (walk) => { await walk.move(() => 'next'); await walk.enter(() => 'interact'); };\n"),
+            slug="bad-unnamed")
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertIn("-moves [verdict wrong] [attempt 1] | Back, button; interact 1", first[0])
 
 
 if __name__ == "__main__":
