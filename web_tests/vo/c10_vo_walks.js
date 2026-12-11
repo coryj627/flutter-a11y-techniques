@@ -374,12 +374,22 @@ export function wrongSoFar(slug, rawOpened, rawMoves) {
  * before its walk is done, or null: the verdict judgeWalk would give the
  * walk whatever the moves still to come say. A notification read with page
  * speech spoils the walk whatever else it holds, so judgeWalk's spoiled
- * verdict comes first; otherwise wrongSoFar's. (Codex, rounds 1 and 2 of
- * the attempt records.)
+ * verdict comes first; then wrongSoFar's; then, in a sheet whose drag
+ * handle is outside its modal dialog (HANDLE_OUTSIDE), the handle read,
+ * which judgeWalk finds wrong whether or not the rest of the sheet is then
+ * read. (Codex, rounds 1 to 3 of the attempt records.)
  */
-export const walkSoFar = (slug, rawOpened, rawMoves) => (mixedNotification(rawOpened, rawMoves)
-  ? judgeWalk(slug, rawOpened, rawMoves)
-  : wrongSoFar(slug, rawOpened, rawMoves));
+export function walkSoFar(slug, rawOpened, rawMoves) {
+  if (mixedNotification(rawOpened, rawMoves)) return judgeWalk(slug, rawOpened, rawMoves);
+  const behind = wrongSoFar(slug, rawOpened, rawMoves);
+  if (behind) return behind;
+  if (!HANDLE_OUTSIDE.includes(slug)) return null;
+  // As judgeWalk finds it: any speech of the handle's name.
+  const handle = heardOf([...rawOpened, ...rawMoves]).find((p) => /\bDismiss\b/.test(p));
+  return handle
+    ? { verdict: 'wrong', reason: `the drag handle, outside the modal dialog, was read; FL-740 says it is not: "${handle}"` }
+    : null;
+}
 
 /**
  * The phrases an action caused, from `observations`, the successive reads of

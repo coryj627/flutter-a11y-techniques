@@ -361,6 +361,22 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
                 self.assertEqual(status, 0)
                 self.assertIn("| 1 | incomplete (incomplete-notification) | ", retried(text))
 
+    def test_c10s_handle_read_then_a_failed_read_then_a_passing_retry_fails(self):
+        # Codex, round 3: the drag handle, outside good-material's modal
+        # dialog, read on a move, then a failed read; a notification after
+        # it still spoils the walk.
+        text, status = self.walk("C10", [["Dismiss button"]])
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertIn("| 1 | wrong | Dismiss button", retried(text))
+        text, status = self.walk("C10", [["Dismiss button"], [MIXED]])
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        lines = records("C10", "console.log(w.walkSoFar('bad-unnamed', [], ['Dismiss button']));\n")
+        self.assertEqual(lines[0], "null")
+        lines = records("C10", (
+            "const m = ['Dismiss button', 'By distance button'];\n"
+            "console.log(w.walkSoFar('good-material', [], m).verdict, w.judgeWalk('good-material', [], m).verdict);\n"))
+        self.assertEqual(lines[0], "wrong wrong")
+
     def test_a_clean_wrong_move_after_a_right_one_still_fails(self):
         for technique, first in (("C11", "heading level 3 Moderate"), ("C14", "Date button")):
             with self.subTest(technique):
