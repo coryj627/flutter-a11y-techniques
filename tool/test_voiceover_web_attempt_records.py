@@ -425,5 +425,95 @@ class TheEarlyJudgesAgreeWithTheWalkJudges(unittest.TestCase):
         self.assertEqual(lines[0], "null")
 
 
+@unittest.skipUnless(NODE, "needs node")
+class AGroupVoiceOverNeverEntersIsIncomplete(unittest.TestCase):
+    """The coordinator, after C08's and C10's recordings of 2026-12-11: an
+    interact (VO-Shift-Down) that did not take left the walk outside the
+    group, and the attempt was judged wrong. Whether it took is read from
+    VoiceOver's cursor bounds, never from the speech; it is tried again, at
+    most three times; a walk that never enters ends incomplete, and the
+    attempt fails, so a run whose every attempt ends so fails."""
+
+    def test_the_cursor_must_move_to_a_smaller_rectangle_inside_the_old(self):
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                lines = records(technique, (
+                    "const g = '100, 100, 500, 400';\n"
+                    "for (const after of ['120, 110, 300, 140', '100, 100, 500, 400', '90, 110, 300, 140', "
+                    "'0, 0, 800, 600', 'not a rectangle', '', '120, 110, 120, 110']) "
+                    "console.log(w.enteredGroup(g, after));\n"
+                    "console.log(w.enteredGroup('', '1, 1, 2, 2'));\n"))
+                self.assertEqual(lines, ["true", "false", "false", "false", "false", "false", "true", "false"])
+
+    def entry(self, technique, bounds, heard):
+        """enterGroup with `bounds`, the cursor's bounds read in turn, and
+        `heard`, what each interact heard: what it resolves to, and how
+        many interacts were made."""
+        return json.loads(records(technique, (
+            f"const bounds = {json.dumps(bounds)}; const heard = {json.dumps(heard)};\n"
+            "let b = 0; let i = 0;\n"
+            "const entry = await w.enterGroup({ bounds: async () => bounds[b++], interact: async () => heard[i++] });\n"
+            "console.log(JSON.stringify({ entered: entry.entered, interacts: i, tries: entry.tries.length }));\n"))[0])
+
+    def test_an_interact_that_did_not_take_is_tried_again_at_most_three_times(self):
+        g, item = "100, 100, 500, 400", "120, 110, 300, 140"
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                self.assertEqual(self.entry(technique, [g] * 6, [[]] * 3),
+                                 {"entered": False, "interacts": 3, "tries": 3})
+                self.assertEqual(self.entry(technique, [g, g, g, item], [[], ["Cancel button"]]),
+                                 {"entered": True, "interacts": 2, "tries": 2})
+
+    def test_the_speech_does_not_decide_whether_it_took(self):
+        g, item = "100, 100, 500, 400", "120, 110, 300, 140"
+        summary = "Share Ridge loop and 3 more items group"
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                # The group's summary heard, but the cursor went inside: took.
+                self.assertTrue(self.entry(technique, [g, item], [[summary]])["entered"])
+                # An item's speech heard, but the cursor stayed: did not take.
+                self.assertFalse(self.entry(technique, [g] * 6, [["heading level 2 Share Ridge loop"]] * 3)["entered"])
+
+    def test_a_walk_that_never_entered_is_incomplete_with_every_try_shown(self):
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                line = records(technique, (
+                    "const tries = [1, 2, 3].map(() => ({ heard: ['x group'], before: '1, 1, 9, 9', after: '1, 1, 9, 9', entered: false }));\n"
+                    "console.log(w.movesRecord('chromium', 'bad-overlay', ['x group'], w.groupNotEntered(), tries));\n"))[0]
+                self.assertTrue(line.startswith(f"{technique}VO chromium bad-overlay-moves [verdict incomplete] | x group; "
+                                                "interact 1: not entered (cursor 1, 1, 9, 9 then 1, 1, 9, 9): x group; "
+                                                "interact 2: not entered"), line)
+                self.assertIn("interact 3: not entered", line)
+                self.assertIn("(incomplete: VoiceOver did not enter the group", line)
+
+    def test_a_run_whose_every_attempt_never_entered_fails(self):
+        # Each attempt ends incomplete and fails its test (the spec throws
+        # after printing the record), so Playwright, its retries spent,
+        # exits 1, and the run fails though no attempt was judged wrong.
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                lines = records(technique, (
+                    "const t = [{ heard: [], before: '1, 1, 9, 9', after: '1, 1, 9, 9', entered: false }];\n"
+                    "for (const a of [0, 1, 2]) console.log(withAttempt(w.movesRecord('chromium', 'bad-overlay', "
+                    "[], w.groupNotEntered(), t), a));\n"))
+                text, status = generate(technique, lines, returncode=1, failed=["bad-overlay"])
+                self.assertTrue(result(text).startswith("Result: FAIL"))
+                self.assertEqual(status, 1)
+                self.assertNotIn("| wrong |", retried(text))
+                self.assertIn("| 3 | incomplete |", retried(text))
+
+    def test_each_spec_fails_the_attempt_after_printing_it_incomplete(self):
+        # The spec-level half of the rule above: after groupNotEntered's
+        # record, the attempt throws, so its test fails.
+        for name in ("c08_modal_dialog_vo.spec.js", "c10_bottom_sheet_vo.spec.js"):
+            with self.subTest(name):
+                with open(os.path.join(VO, name)) as f:
+                    src = f.read()
+                self.assertRegex(src, r"const incomplete = groupNotEntered\(\);\n.*movesRecord\([^)]*incomplete, tries\), 'moves'\);\n"
+                                      r"\s*log\.done\(\);\n\s*throw new Error\(")
+                self.assertIn("bounds: cursorBounds", src)
+                self.assertNotIn("voiceOver.interact());\n", src.replace("move(() => voiceOver.interact()), bounds", ""))
+
+
 if __name__ == "__main__":
     unittest.main()

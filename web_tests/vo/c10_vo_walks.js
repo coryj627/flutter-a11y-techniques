@@ -452,9 +452,12 @@ export const abortedRecord = (browser, slug, error) =>
 export const openedRecord = (browser, slug, opened, isShown, opening) =>
   judgedRecord(browser, `${slug}-opened`, shownOf(opened), `shown: ${isShown}`, opening);
 
-/** The record of the moves, judged by judgeWalk. */
-export const movesRecord = (browser, slug, moves, walk) =>
-  judgedRecord(browser, `${slug}-moves`, shownOf(moves), '', walk);
+/**
+ * The record of the moves, judged by judgeWalk, with each try at entering
+ * a group (`tries`, from enterGroup) after them, where there was one.
+ */
+export const movesRecord = (browser, slug, moves, walk, tries = []) =>
+  judgedRecord(browser, `${slug}-moves`, `${shownOf(moves)}${tries.length ? `; ${triesShown(tries)}` : ''}`, '', walk);
 
 /**
  * The record of what was said after Escape, with what the page then
@@ -481,3 +484,77 @@ export function records(browser, slug, { opened, isShown, opening, moves, walk, 
     escapeRecord(browser, slug, escaped, stillShown, after),
   ];
 }
+
+// --- Entering a group ------------------------------------------------------
+// VoiceOver's interact (VO-Shift-Down) does not always take: in C08's and
+// C10's recordings of 2026-12-11 the walk stayed outside the group on two
+// attempts of three, and the moves heard only the group's summary. Whether
+// it took is read from where VoiceOver's cursor is, never from the speech:
+// what VoiceOver says is what is judged, and the examples' defects (no
+// name, no role) could change it, so a speech signal could turn a defect
+// into a retried incomplete attempt (the coordinator). The cursor's bounds
+// do not depend on a role or a name.
+
+/** The tries at entering a group before an attempt ends incomplete. */
+export const GROUP_TRIES = 3;
+
+/**
+ * `bounds`, VoiceOver's `bounds of vo cursor` as AppleScript gives it
+ * ("left, top, right, bottom"), as four numbers, or null if it is not four
+ * numbers.
+ */
+export function parseBounds(bounds) {
+  const n = String(bounds ?? '').match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  return n.length === 4 && n[0] <= n[2] && n[1] <= n[3] ? n : null;
+}
+
+/**
+ * Whether an interact took: the cursor, `before` and `after` it, moved to a
+ * smaller rectangle inside the one it was on, as it does when it goes from
+ * a group to an item in it. Unreadable bounds, the same rectangle, or one
+ * not inside the old one, did not take.
+ */
+export function enteredGroup(before, after) {
+  const a = parseBounds(before);
+  const b = parseBounds(after);
+  if (!a || !b) return false;
+  const inside = b[0] >= a[0] && b[1] >= a[1] && b[2] <= a[2] && b[3] <= a[3];
+  const smaller = (b[2] - b[0]) * (b[3] - b[1]) < (a[2] - a[0]) * (a[3] - a[1]);
+  return inside && smaller;
+}
+
+/**
+ * Interacts with the group under VoiceOver's cursor until the cursor goes
+ * inside it, at most GROUP_TRIES times. `interact()` presses VO-Shift-Down
+ * and resolves to what was then heard; `bounds()` reads the cursor's
+ * bounds. Resolves to `{ entered, tries }`, a try being
+ * `{ heard, before, after, entered }`; `onTry(tries)` is called after each.
+ */
+export async function enterGroup({ interact, bounds, onTry = () => {} }) {
+  const tries = [];
+  for (let i = 0; i < GROUP_TRIES; i++) {
+    const before = await bounds();
+    const heard = await interact();
+    const after = await bounds();
+    const entered = enteredGroup(before, after);
+    tries.push({ heard, before, after, entered });
+    onTry(tries);
+    if (entered) return { entered: true, tries };
+  }
+  return { entered: false, tries };
+}
+
+/**
+ * The verdict on a walk whose group VoiceOver never entered: incomplete,
+ * never right or wrong, so that the attempt is retried and no judge reads
+ * a walk that stayed outside the group. The spec then fails the attempt,
+ * so that a run whose every attempt ends so fails.
+ */
+export const groupNotEntered = () => ({
+  verdict: 'incomplete',
+  reason: `VoiceOver did not enter the group: its cursor did not move inside the group after ${GROUP_TRIES} interacts (VO-Shift-Down)`,
+});
+
+/** The tries at entering a group, as the moves record shows them. */
+export const triesShown = (tries) => tries.map((t, i) =>
+  `interact ${i + 1}: ${t.entered ? 'entered' : 'not entered'} (cursor ${t.before} then ${t.after}): ${shownOf(t.heard)}`).join('; ');
