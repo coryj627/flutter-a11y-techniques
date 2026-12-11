@@ -15,8 +15,8 @@ import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, abortedRecord, escapeRecord, judgeOpening, judgeWalk, mixedNotification, movesRecord, newPhrases, openedRecord,
-  wrongSoFar,
+  ALL, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases, openedRecord,
+  walkSoFar,
 } from './c09_vo_walks.js';
 
 // The examples whose alert Escape closes, as Cancel (the tree spec,
@@ -129,12 +129,12 @@ for (const slug of ALL) {
     // recording stopped on the message after two), as C10 moves back in
     // its sheets, then six forward.
     const moves = [];
-    // After each move, a walk already wrong whatever the moves still to
-    // come say (wrongSoFar) is held, so that a later failure cannot lose it.
+    // After each move, what judgeWalk would say whatever the moves still to
+    // come say (walkSoFar) is held, so that a later failure cannot lose it.
     const move = async (step) => {
       const heard = await heardAfter(page, step, 1500);
       moves.push(...heard);
-      const early = !mixedNotification(opened, moves) && wrongSoFar(opened, moves);
+      const early = walkSoFar(opened, moves);
       if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
       return heard;
     };

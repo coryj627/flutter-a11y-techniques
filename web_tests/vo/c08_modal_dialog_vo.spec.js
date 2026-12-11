@@ -14,7 +14,7 @@ import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
   GROUP, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases, openedRecord,
-  wrongSoFar,
+  walkSoFar,
 } from './c08_vo_walks.js';
 
 const ALL = ['good-material', 'bad-unnamed', 'bad-focus-left-behind', 'bad-overlay'];
@@ -124,12 +124,12 @@ for (const slug of ALL) {
     // the items, so the walk does that first (VO-Shift-Down), as a VoiceOver
     // user told so would, and what it says is part of the moves.
     const moves = [];
-    // After each move, a walk already wrong whatever the moves still to
-    // come say (wrongSoFar) is held, so that a later failure cannot lose it.
+    // After each move, what judgeWalk would say whatever the moves still to
+    // come say (walkSoFar) is held, so that a later failure cannot lose it.
     const move = async (step) => {
       const heard = await heardAfter(page, step, 1500);
       moves.push(...heard);
-      const early = wrongSoFar(opened, moves);
+      const early = walkSoFar(opened, moves);
       if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
       return heard;
     };

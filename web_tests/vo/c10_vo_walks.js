@@ -370,6 +370,18 @@ export function wrongSoFar(slug, rawOpened, rawMoves) {
 }
 
 /**
+ * What the spec holds after each move, to be printed if the attempt stops
+ * before its walk is done, or null: the verdict judgeWalk would give the
+ * walk whatever the moves still to come say. A notification read with page
+ * speech spoils the walk whatever else it holds, so judgeWalk's spoiled
+ * verdict comes first; otherwise wrongSoFar's. (Codex, rounds 1 and 2 of
+ * the attempt records.)
+ */
+export const walkSoFar = (slug, rawOpened, rawMoves) => (mixedNotification(rawOpened, rawMoves)
+  ? judgeWalk(slug, rawOpened, rawMoves)
+  : wrongSoFar(slug, rawOpened, rawMoves));
+
+/**
  * The phrases an action caused, from `observations`, the successive reads of
  * VoiceOver's last phrase after the action, given `before`, the read just
  * before it. Only speech left unchanged from before the action is dropped:

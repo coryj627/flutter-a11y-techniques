@@ -13,8 +13,8 @@ import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, HANDLED, NAMED, abortedRecord, escapeRecord, judgeOpening, judgeWalk, mixedNotification, movesRecord, newPhrases,
-  offersGroup, openedRecord, wrongSoFar,
+  ALL, HANDLED, NAMED, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases,
+  offersGroup, openedRecord, walkSoFar,
 } from './c10_vo_walks.js';
 
 // The examples whose sheet Escape closes (the tree spec,
@@ -121,12 +121,12 @@ for (const slug of ALL) {
     // VoiceOver's hint tells its user to, and what it says is part of the
     // moves (offersGroup in c10_vo_walks.js).
     const moves = [];
-    // After each move, a walk already wrong whatever the moves still to
-    // come say (wrongSoFar) is held, so that a later failure cannot lose it.
+    // After each move, what judgeWalk would say whatever the moves still to
+    // come say (walkSoFar) is held, so that a later failure cannot lose it.
     const move = async (step) => {
       const heard = await heardAfter(page, step, 1500);
       moves.push(...heard);
-      const early = !mixedNotification(opened, moves) && wrongSoFar(slug, opened, moves);
+      const early = walkSoFar(slug, opened, moves);
       if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
       return heard;
     };

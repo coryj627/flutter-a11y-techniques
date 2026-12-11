@@ -13,8 +13,8 @@ import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  FOCUS_MOVES, STATE, abortedRecord, buttonRecord, escapeRecord, judgeButton, judgeMove, judgeOpening, judgeReturn,
-  judgeWalk, mixedNotification, movesRecord, newPhrases, openedRecord,
+  FOCUS_MOVES, STATE, abortedRecord, buttonRecord, escapeRecord, judgeButton, judgeOpening, judgeReturn,
+  judgeWalk, movesRecord, newPhrases, openedRecord, walkSoFar,
 } from './c11_vo_walks.js';
 
 const all = ['good-material', 'good-widgets', 'bad-no-state', 'bad-tab-skips', 'bad-back-leaves'];
@@ -125,11 +125,11 @@ for (const slug of all) {
     // cursor would move DOM focus and change what Escape does.
     // Each move's phrases are kept apart, and judged alone (judgeWalk).
     const moves = [];
-    // A move judgeMove finds wrong makes the walk wrong whatever the other
-    // says: it is held, so that a later failure cannot lose it.
+    // After each move, what judgeWalk would say whatever the move still to
+    // come says (walkSoFar) is held, so that a later failure cannot lose it.
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (FOCUS_MOVES.includes(slug) ? voiceOver.previous() : voiceOver.next()), 1500));
-      const early = !mixedNotification(opened, moves) && judgeMove(slug, i, moves[i]);
+      const early = walkSoFar(slug, opened, moves);
       if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
     }
     const walk = judgeWalk(slug, opened, moves);
