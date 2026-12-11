@@ -564,7 +564,8 @@ class AGroupVoiceOverNeverEntersIsIncomplete(unittest.TestCase):
                 self.assertTrue(result(text).startswith("Result: PASS"), "\n".join(first))
                 self.assertEqual(status, 0)
                 self.assertNotIn("| wrong |", retried(text))
-                self.assertIn("| 1 | incomplete | Back button; interact 1: not entered", retried(text))
+                self.assertIn("| 1 | incomplete | (nothing new); interact 1: not entered (cursor "
+                              f"{self.G} then {self.G}): Back button", retried(text))
                 self.assertIn("the attempt stopped while entering the group", retried(text))
 
     def test_a_walk_that_never_enters_prints_incomplete_and_throws(self):
@@ -591,6 +592,33 @@ class AGroupVoiceOverNeverEntersIsIncomplete(unittest.TestCase):
                     "const steps = async (walk) => { await walk.enter(() => 'interact'); await walk.move(() => 'next'); await walk.move(() => 'next'); };\n"))
                 self.assertTrue(result(text).startswith("Result: FAIL"), "\n".join(first))
                 self.assertIn(f"| 1 | wrong | heading level 2 x / {behind}; interact 1: not entered", retried(text))
+
+    def test_what_a_try_that_did_not_take_heard_is_never_judged(self):
+        # Codex, on the group retry: the first try heard something, the
+        # cursor stayed; the second entered. What the first heard is shown
+        # in its try, and neither a wrong reading nor the parts the judge
+        # wants, heard there, decide the walk.
+        for technique, behind in (("C08", "Share trip, button"), ("C10", "Back, button")):
+            with self.subTest(technique):
+                text, status, first = self.run_walk(technique, (
+                    f"const bounds = [{json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.ITEM)}];\n"
+                    f"const heard = [[{json.dumps(behind)}], ['heading level 2 x'], new Error('VoiceOver could not be read')];\n"
+                    "const steps = async (walk) => { await walk.enter(() => 'interact'); await walk.move(() => 'next'); };\n"))
+                self.assertTrue(result(text).startswith("Result: PASS"), "\n".join(first))
+                self.assertNotIn("| wrong |", retried(text))
+        parts = ["heading level 2 Share Ridge loop", "Anyone with the link can see the route and the campsites.",
+                 "Cancel button", "Copy link button"]
+        lines = records("C08", (
+            "const log = { hold() {}, drop() {}, print() {}, done() {} };\n"
+            f"const bounds = [{json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.ITEM)}];\n"
+            f"const heard = [{json.dumps(parts)}, ['x'], [], [], [], [], [], []];\n"
+            "let b = 0; let h = 0;\n"
+            "const walk = w.groupWalk({ hear: async () => heard[h++], bounds: async () => bounds[b++],\n"
+            "  soFar: (m) => w.walkSoFar([], m), record: () => '', log });\n"
+            "await walk.enter(() => 'interact');\n"
+            "for (let i = 0; i < 6; i++) await walk.move(() => 'next');\n"
+            "console.log(JSON.stringify(walk.moves), w.judgeWalk([], walk.moves).verdict);\n"))
+        self.assertEqual(lines[0], '["x"] wrong')
 
     def test_moves_already_wrong_before_the_group_stay_wrong(self):
         # C10: a move read the screen behind before the group was offered;
