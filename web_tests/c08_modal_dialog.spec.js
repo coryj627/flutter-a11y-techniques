@@ -12,8 +12,9 @@ import { byId, tabTo, technique } from './support/techniques.js';
 import {
   GROUP, NAMED, PARTS, SCREEN, announcesDialog, dialogForm, fromDialog, isHint, judgeOpening, judgeWalk, namesDialog,
   newPhrases,
-  partsOnly, readsBehind, records, withoutHeading,
+  abortedRecord, movesRecord, partsOnly, readsBehind, records, status, withoutHeading,
 } from './vo/c08_vo_walks.js';
+import { withAttempt } from './vo/vo_logic.js';
 
 const { open, expectCount } = technique('C08', { countLabel: 'Closed' });
 
@@ -545,7 +546,7 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
   });
 
   test('one record per row, each with its own key', () => {
-    const keys = lines.map((l) => l.match(/^C08VO (\S+) (\S+) \| (.*)$/).slice(1, 3).join(' '));
+    const keys = lines.map((l) => l.match(/^C08VO (\S+) (\S+)(?: \[[^\]]*\])* \| (.*)$/).slice(1, 3).join(' '));
     expect(keys).toEqual([
       'chromium good-material-opened', 'chromium good-material-moves', 'chromium good-material-escape',
     ]);
@@ -554,9 +555,32 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
 
   test('each record holds the speech and its verdict', () => {
     expect(lines).toEqual([
-      'C08VO chromium good-material-opened | A / B [shown: true] (right: named)',
-      'C08VO chromium good-material-moves | C (wrong: never read: copy)',
+      'C08VO chromium good-material-opened [verdict right] | A / B [shown: true] (right: named)',
+      'C08VO chromium good-material-moves [verdict wrong] | C (wrong: never read: copy)',
       'C08VO chromium good-material-escape | (nothing new) [shown: false; Closed: 1; focus on c08-good-material-open]',
     ]);
+  });
+});
+
+// Every attempt of a retried walk is kept: each record carries its
+// judge's status in a field before " | ", which tool/voiceover_web.py
+// reads instead of the speech, and an attempt that stopped early prints
+// an aborted record (as C16's; the tool's side is
+// tool/test_voiceover_web_attempt_records.py).
+test.describe('the VoiceOver records carry their status and attempt', () => {
+  test('the status field is the judge\'s verdict, whatever the speech says', () => {
+    const said = ['Copy button (right: cached)'];
+    const judged = judgeOpening('good-material', said);
+    expect(judged.verdict).toBe('wrong');
+    expect(status(judged)).toBe('wrong');
+    expect(() => status({ verdict: 'maybe', reason: 'x' })).toThrow();
+  });
+  test('withAttempt puts the attempt after the status, before the speech', () => {
+    expect(withAttempt(movesRecord('chromium', 'good-material', [], { verdict: 'right', reason: 'r' }), 1))
+      .toMatch(/^C08VO chromium good-material-moves \[verdict right\] \[attempt 2\] \| /);
+  });
+  test('an aborted attempt has a record of its own, with the error\'s first line', () => {
+    expect(abortedRecord('chromium', 'good-material', new Error('no phrase\nat x')))
+      .toBe('C08VO chromium good-material [aborted] | no phrase');
   });
 });

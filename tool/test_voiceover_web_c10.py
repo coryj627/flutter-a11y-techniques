@@ -4,7 +4,11 @@ with what was heard intact.
 The generator keeps the last record per browser and key, so C10's spec
 logs a key per transcript row (records() in web_tests/vo/c10_vo_walks.js,
 whose own tests in web_tests/c10_bottom_sheet.spec.js check the same
-lines), as C08's does (tool/test_voiceover_web_c08.py). No process is
+lines), as C08's does (tool/test_voiceover_web_c08.py). The records here
+are in the older format, untagged, which the parser still reads: each
+key's last record is kept. C10's spec now tags each record with its
+attempt and its judge's status, so that every attempt is kept; that path
+is tested in tool/test_voiceover_web_attempt_records.py. No process is
 started here: the run is replaced by a log, and the transcript is written
 to a temporary directory."""
 import os
@@ -20,7 +24,7 @@ import voiceover_web  # noqa: E402
 # A record from a walk that was retried: the later attempt's record, with
 # the same key, replaces it, as for every technique.
 RETRIED = "C10VO chromium good-material-opened | Change order Button [shown: true] (wrong: the screen behind)"
-# As records() writes them, for two examples.
+# As records() wrote them before they carried an attempt, for two examples.
 RECORDS = [
     "C10VO chromium good-material-opened | Sort trails dialog with 4 items heading level 2 Sort trails "
     "[shown: true] (right: the dialog was named: \"Sort trails dialog with 4 items heading level 2 Sort trails\")",

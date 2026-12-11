@@ -6,7 +6,11 @@ logged the speech and then the verdicts under the same key, and the
 verdicts replaced the speech (Codex, review round 4 of C08). Its records
 now have a key per transcript row (records() in
 web_tests/vo/c08_vo_walks.js, whose own tests in
-web_tests/c08_modal_dialog.spec.js check the same lines). No process is
+web_tests/c08_modal_dialog.spec.js check the same lines). The records
+here are in the older format, untagged, which the parser still reads:
+each key's last record is kept. C08's spec now tags each record with its
+attempt and its judge's status, so that every attempt is kept; that path
+is tested in tool/test_voiceover_web_attempt_records.py. No process is
 started here: the run is replaced by a log, and the transcript is written
 to a temporary directory."""
 import os
@@ -22,7 +26,7 @@ import voiceover_web  # noqa: E402
 # A record from a walk that was retried: the later attempt's record, with
 # the same key, replaces it, as for every technique.
 RETRIED = "C08VO chromium good-material-opened | Share trip Button [shown: true] (wrong: the screen behind)"
-# As records() writes them, for two examples.
+# As records() wrote them before they carried an attempt, for two examples.
 RECORDS = [
     "C08VO chromium good-material-opened | Share Ridge loop dialog with 4 items heading level 2 "
     "Share Ridge loop [shown: true] (right: the dialog was named)",

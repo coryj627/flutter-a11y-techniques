@@ -15,9 +15,10 @@
 // so that a capture that stopped cannot pass for silence after Escape.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
 import {
-  ALL, AUTOFOCUS, POPUPS, focusAfterEscape, judgeButton, judgeOpening, judgeReturn, judgeWalk, newPhrases, records,
+  ALL, AUTOFOCUS, POPUPS, abortedRecord, buttonRecord, escapeRecord, focusAfterEscape, judgeButton, judgeOpening,
+  judgeReturn, judgeWalk, movesRecord, newPhrases, openedRecord,
 } from './c14_vo_walks.js';
 
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c14-${slug}-${part}"]`);
@@ -25,33 +26,33 @@ const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase for `ms` milliseconds,
- * waiting `every` milliseconds between reads, and returns the new phrases
- * (newPhrases in c14_vo_walks.js). Every read throws if VoiceOver cannot be
- * read.
+ * The wait between reads of VoiceOver's last phrase: 50 ms, in every
+ * capture. Only VoiceOver's last phrase can be read, so a short phrase
+ * replaced within one wait is lost: at 200 ms the second attempt of
+ * bad-popup-child's recording of 2026-12-10 heard only "Show menu" on
+ * Sort, its whole phrase before it missed, and two of three attempts
+ * missed the barrier's short "Dismiss menu" after Escape. The moves
+ * through the menu, once read every 200 ms, may have to hear a short
+ * phrase replaced by the next as well, an item's or the menu's.
  */
-async function heardAfter(page, action, ms = 4000, every = 200) {
+const READ_EVERY_MS = 50;
+
+/**
+ * Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS
+ * for `ms` milliseconds, and returns the new phrases (newPhrases in
+ * c14_vo_walks.js). Every read throws if VoiceOver cannot be read.
+ */
+async function heardAfter(page, action, ms = 4000) {
   const before = tidy(await lastPhrase());
   await action();
   const observations = [];
   const end = Date.now() + ms;
   while (Date.now() < end) {
     observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(every);
+    await page.waitForTimeout(READ_EVERY_MS);
   }
   return newPhrases(before, observations);
 }
-
-/**
- * The wait between reads on Sort, as the menu opens, and after Escape in a
- * PopupMenuButton's example: 50 ms, not 200. Only VoiceOver's last phrase
- * can be read, so a short phrase replaced within one wait is lost: at 200
- * ms the second attempt of bad-popup-child's recording of 2026-12-10 heard
- * only "Show menu" on Sort, its whole phrase before it missed, and a short
- * "Dismiss menu" before Sort after Escape can be lost the same way. Other
- * examples, and the moves, keep 200 ms.
- */
-const readEvery = (slug) => (POPUPS.includes(slug) ? 50 : 200);
 
 /** The part of the example that has DOM focus, 'outside' for none of the page's content, or "(none)". */
 const focusOn = (page, slug) =>
@@ -94,9 +95,27 @@ async function closed(page, slug) {
   return { ok: ok(r), ...r };
 }
 
+// The walk under way, so that afterEach can tell an attempt that stopped
+// before it was done (a read that failed, a timeout, a check of the page
+// that failed) from one that ended, and print an aborted record for it:
+// tool/voiceover_web.py lists that attempt as incomplete. As C16's.
+let current = null;
+test.afterEach(async ({}, testInfo) => {
+  if (current && !current.done) {
+    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
+    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
+  }
+  current = null;
+});
+
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
+    current = { browserName, slug, attempt: test.info().retry, done: false };
+    // Each row is printed, with its attempt, as soon as it is complete,
+    // before the next step, which may fail; tool/voiceover_web.py keeps
+    // every attempt and fails the run on any complete capture judged wrong.
+    const print = (line) => console.log(withAttempt(line, current.attempt));
     await page.goto(`/#/t/C14/${slug}`, { waitUntil: 'load' });
     await expect(control(page, slug, 'status')).toBeVisible();
     await activateBrowser(browserName);
@@ -105,28 +124,27 @@ for (const slug of ALL) {
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
     await waitUntilQuiet(page, 2000, 10000);
     // Sort, before it is activated: VoiceOver's cursor follows DOM focus.
-    const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000, readEvery(slug));
+    const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000);
+    const onButton = judgeButton(slug, button);
+    print(buttonRecord(browserName, slug, button, onButton));
     await waitUntilQuiet(page, 2000, 10000);
-    const opened = await heardAfter(page, () => voiceOver.act(), 6000, readEvery(slug));
+    const opened = await heardAfter(page, () => voiceOver.act(), 6000);
     const isShown = await shown(page, slug);
     const focus = await focusOn(page, slug);
+    const opening = judgeOpening(slug, opened);
+    print(openedRecord(browserName, slug, opened, { isShown, focus }, opening));
     // The moves, a second and a half each, each move's phrases kept apart.
     const moves = [];
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (POPUPS.includes(slug) ? voiceOver.press('Tab') : voiceOver.next()), 1500));
     }
-    const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000, readEvery(slug));
+    const walk = judgeWalk(slug, moves);
+    print(movesRecord(browserName, slug, moves, walk));
+    const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
     const after = await closed(page, slug);
     const check = await heardAfter(page, () => control(page, slug, 'next').focus(), 3000);
-    const onButton = judgeButton(slug, button);
-    const opening = judgeOpening(slug, opened);
-    const walk = judgeWalk(slug, moves);
     const back = judgeReturn(slug, escaped, { focus: after.focus, control: check });
-    for (const line of records(browserName, slug, {
-      button, onButton, opened, isShown, focus, opening, moves, walk, escaped, after, control: check, back,
-    })) {
-      console.log(line);
-    }
+    print(escapeRecord(browserName, slug, escaped, after, check, back));
     expect(isShown, `${slug}: VoiceOver's activation shows the menu`).toBe(true);
     // Where DOM focus went, which VoiceOver's cursor follows: the first
     // item (AUTOFOCUS), no item in a PopupMenuButton's menu (FL-780), or
@@ -138,5 +156,6 @@ for (const slug of ALL) {
     expect(walk.verdict, `${slug}: the moves: ${walk.reason}`).toBe('right');
     expect(back.verdict, `${slug}: after Escape: ${back.reason}`).toBe('right');
     expect(after.ok, `${slug}: Escape closed the menu, nothing chosen, focus on ${focusAfterEscape(slug).join(' or ')}: ${JSON.stringify(after)}`).toBe(true);
+    current.done = true;
   });
 }

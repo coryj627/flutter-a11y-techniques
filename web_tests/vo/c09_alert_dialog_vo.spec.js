@@ -12,8 +12,10 @@
 // is pressed through the system here, as a person's is.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
-import { ALL, judgeOpening, judgeWalk, newPhrases, records } from './c09_vo_walks.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
+import {
+  ALL, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases, openedRecord,
+} from './c09_vo_walks.js';
 
 // The examples whose alert Escape closes, as Cancel (the tree spec,
 // web_tests/c09_alert_dialog.spec.js); not bad-cupertino's (FL-440).
@@ -28,12 +30,23 @@ const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase every 200 ms for `ms`
- * milliseconds and returns the new phrases (newPhrases in c09_vo_walks.js):
- * the phrase from before the action is left out only while it is unchanged,
- * so a stale phrase cannot pass for one the action caused, and a return to
- * it after other speech is kept. Every read throws if VoiceOver cannot be
- * read. As C08's.
+ * The wait between reads of VoiceOver's last phrase: 50 ms, not 200. Only
+ * the last phrase can be read, so a phrase replaced within one wait is
+ * lost: at 200 ms C14's recording of 2026-12-10 missed a short "Dismiss
+ * menu" after Escape, and a whole phrase on Sort, until its captures read
+ * every 50 ms (docs/waves/wave-7.md). Every capture here may have to hear
+ * one: an announcement replaced by the next as the alert opens, a move's
+ * phrase, or what follows Escape.
+ */
+const READ_EVERY_MS = 50;
+
+/**
+ * Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS for
+ * `ms` milliseconds and returns the new phrases (newPhrases in
+ * c09_vo_walks.js): the phrase from before the action is left out only
+ * while it is unchanged, so a stale phrase cannot pass for one the action
+ * caused, and a return to it after other speech is kept. Every read throws
+ * if VoiceOver cannot be read. As C08's.
  */
 async function heardAfter(page, action, ms = 4000) {
   const before = tidy(await lastPhrase());
@@ -42,7 +55,7 @@ async function heardAfter(page, action, ms = 4000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(READ_EVERY_MS);
   }
   return newPhrases(before, observations);
 }
@@ -76,9 +89,27 @@ async function closed(page, slug) {
   return { ok: ok(r), ...r };
 }
 
+// The walk under way, so that afterEach can tell an attempt that stopped
+// before it was done (a read that failed, a timeout, a check of the page
+// that failed) from one that ended, and print an aborted record for it:
+// tool/voiceover_web.py lists that attempt as incomplete. As C16's.
+let current = null;
+test.afterEach(async ({}, testInfo) => {
+  if (current && !current.done) {
+    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
+    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
+  }
+  current = null;
+});
+
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
+    current = { browserName, slug, attempt: test.info().retry, done: false };
+    // Each row is printed, with its attempt, as soon as it is complete,
+    // before the next step, which may fail; tool/voiceover_web.py keeps
+    // every attempt and fails the run on any complete capture judged wrong.
+    const print = (line) => console.log(withAttempt(line, current.attempt));
     await page.goto(`/#/t/C09/${slug}`, { waitUntil: 'load' });
     await expect(control(page, slug, 'count')).toBeVisible();
     await activateBrowser(browserName);
@@ -89,6 +120,8 @@ for (const slug of ALL) {
     await waitUntilQuiet(page, 2000, 10000);
     const opened = await heardAfter(page, () => voiceOver.act(), 6000);
     const isShown = await shown(page, slug);
+    const opening = judgeOpening(slug, opened);
+    print(openedRecord(browserName, slug, opened, isShown, opening));
     // bad-cupertino's defect is the keyboard: Escape is pressed as soon as
     // the alert is open, before any move. In the others, after the moves.
     const escape = () => heardAfter(page, () => voiceOver.press('Escape'), 3000);
@@ -101,9 +134,12 @@ for (const slug of ALL) {
     const moves = [];
     for (let i = 0; i < (BACK[slug] ?? 2); i++) moves.push(...(await heardAfter(page, () => voiceOver.previous(), 1500)));
     for (let i = 0; i < 6; i++) moves.push(...(await heardAfter(page, () => voiceOver.next(), 1500)));
+    const walk = judgeWalk(opened, moves);
+    print(movesRecord(browserName, slug, moves, walk));
     if (escaped === null) escaped = await escape();
     const after = ESCAPE_CLOSES.includes(slug) ? await closed(page, slug) : null;
     const stillShown = await shown(page, slug);
+    print(escapeRecord(browserName, slug, escaped, stillShown, after));
     // Judged in c09_vo_walks.js, each phrase alone. The opening: something
     // from inside the alert and nothing of the screen behind; in
     // good-material and bad-focus-on-delete the measured opening, the
@@ -115,11 +151,6 @@ for (const slug of ALL) {
     // and the title as a heading, the message, Cancel and Delete are all
     // read. What was heard and the verdicts are logged together, one record
     // per transcript row.
-    const opening = judgeOpening(slug, opened);
-    const walk = judgeWalk(opened, moves);
-    for (const line of records(browserName, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after })) {
-      console.log(line);
-    }
     expect(isShown, `${slug}: VoiceOver's activation shows the alert`).toBe(true);
     expect(opened.length, `${slug}: VoiceOver said something when the alert opened`).toBeGreaterThan(0);
     expect(opening.verdict, `${slug}: ${opening.reason}`).toBe('right');
@@ -137,5 +168,6 @@ for (const slug of ALL) {
       await voiceOver.act();
       await expect(control(page, slug, 'cancel')).toHaveCount(0);
     }
+    current.done = true;
   });
 }
