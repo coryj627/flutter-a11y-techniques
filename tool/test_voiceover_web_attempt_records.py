@@ -646,6 +646,19 @@ class AGroupVoiceOverNeverEntersIsIncomplete(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: FAIL"))
         self.assertIn("-moves [verdict wrong] [attempt 1] | Back, button; interact 1", first[0])
 
+    def test_moves_already_wrong_keep_the_tries_when_a_read_fails(self):
+        # Codex, on the group retry: wrong before the group, one interact
+        # that did not take, then the cursor read failed. The wrong record
+        # held shows that try too.
+        text, status, first = self.run_walk("C10", (
+            f"const bounds = [{json.dumps(self.G)}, {json.dumps(self.G)}, new Error('no cursor')];\n"
+            "const heard = [['Back, button'], ['zz']];\n"
+            "const steps = async (walk) => { await walk.move(() => 'next'); await walk.enter(() => 'interact'); };\n"),
+            slug="bad-unnamed")
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertIn("-moves [verdict wrong] [attempt 1] | Back, button; interact 1: not entered", first[0])
+        self.assertIn(": zz", first[0])
+
 
 if __name__ == "__main__":
     unittest.main()
