@@ -369,6 +369,24 @@ export function judgeMove(slug, i, move) {
 }
 
 /**
+ * What the spec holds after each move, to be printed if the attempt stops
+ * before its walk is done, or null: the verdict judgeWalk would give the
+ * walk whatever the moves still to come say. A notification read with page
+ * speech spoils the walk whatever else it holds, so judgeWalk's spoiled
+ * verdict comes first; otherwise the first move judgeMove finds wrong,
+ * which judgeWalk would find too. (Codex, rounds 1 and 2 of the attempt
+ * records.)
+ */
+export function walkSoFar(slug, moves) {
+  if (mixedNotification(moves)) return judgeWalk(slug, moves);
+  for (const [i, move] of moves.entries()) {
+    const bad = judgeMove(slug, i, move);
+    if (bad) return bad;
+  }
+  return null;
+}
+
+/**
  * Judges what VoiceOver says after Escape (`escaped`), with where DOM
  * focus was once the menu closed (`focus`, as the spec's focusOn reads it)
  * and what VoiceOver said when its cursor was then put on Share

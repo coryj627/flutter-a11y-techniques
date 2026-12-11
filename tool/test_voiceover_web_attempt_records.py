@@ -320,31 +320,52 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
                              text=True, check=True)
         return generate(technique, run.stdout.splitlines(), returncode=0, failed=["good-material"])
 
+    # How each spec calls walkSoFar after a move, `moves` as it collects
+    # them: C11's and C14's one array a move, the others' phrases flat.
+    SO_FAR = {"C08": "w.walkSoFar([], moves)", "C09": "w.walkSoFar([], moves)",
+              "C10": "w.walkSoFar('good-material', [], moves)",
+              "C11": "w.walkSoFar('good-material', [], moves)", "C14": "w.walkSoFar('good-anchor', moves)"}
+
+    def walk(self, technique, captures):
+        """A first attempt that held walkSoFar's verdict after each of
+        `captures`, as the spec does, then stopped; then a passing retry."""
+        nested = technique in ("C11", "C14")
+        script = "const moves = [];\n"
+        for capture in captures:
+            push = f"moves.push({json.dumps(capture)});\n" if nested else f"moves.push(...{json.dumps(capture)});\n"
+            script += push + (f"{{ const early = {self.SO_FAR[technique]};\n"
+                              "  if (early) log.hold('moves', w.movesRecord('chromium', 'good-material', moves, early)); }\n")
+        return self.replay(technique, script)
+
     def test_a_wrong_move_then_a_failed_read_then_a_passing_retry_fails(self):
-        # C11: move 1 read Back, outside the popover; the read of move 2
-        # failed. The spec holds the move judgeMove found wrong.
-        for technique, slug_moves in (("C11", "[['Back button']]"), ("C14", "[['Back button']]")):
+        # Move 1 read the screen behind; the read of move 2 failed. The spec
+        # held the walk walkSoFar found wrong.
+        for technique, behind in (("C08", "Share trip, button"), ("C09", "Back, button"),
+                                  ("C10", "Back, button"), ("C11", "Back button"), ("C14", "Back button")):
             with self.subTest(technique):
-                text, status = self.replay(technique, (
-                    f"const moves = {slug_moves};\n"
-                    "const early = !w.mixedNotification(moves) && w.judgeMove('good-material', 0, moves[0]);\n"
-                    "if (early) log.hold('moves', w.movesRecord('chromium', 'good-material', moves, early));\n"))
+                text, status = self.walk(technique, [[behind]])
                 self.assertTrue(result(text).startswith("Result: FAIL"), technique)
                 self.assertEqual(status, 1)
                 self.assertIn("### `good-material-moves` (chromium)", retried(text))
-                self.assertIn("| 1 | wrong | move 1: Back button", retried(text))
+                self.assertIn(f"| 1 | wrong | {'move 1: ' if technique in ('C11', 'C14') else ''}{behind}",
+                              retried(text))
 
-    def test_the_screen_behind_read_then_a_failed_read_then_a_passing_retry_fails(self):
-        for technique, behind in (("C08", "Share trip, button"), ("C09", "Back, button"),
-                                  ("C10", "Back, button")):
+    def test_a_wrong_move_then_a_notification_then_a_failed_read_is_rescued(self):
+        # Codex, round 2: a wrong move, then a move with a notification read
+        # with page speech, then a failed read. judgeWalk calls that walk
+        # spoiled, whatever else it holds, and so does the held record.
+        for technique in ("C09", "C10", "C11", "C14"):
             with self.subTest(technique):
-                args = "'good-material', [], moves" if technique == "C10" else "[], moves"
-                text, status = self.replay(technique, (
-                    f"const moves = [{json.dumps(behind)}];\n"
-                    f"const early = w.wrongSoFar({args});\n"
-                    "if (early) log.hold('moves', w.movesRecord('chromium', 'good-material', moves, early));\n"))
+                text, status = self.walk(technique, [["Back, button"], [MIXED]])
+                self.assertTrue(result(text).startswith("Result: PASS"), technique)
+                self.assertEqual(status, 0)
+                self.assertIn("| 1 | incomplete (incomplete-notification) | ", retried(text))
+
+    def test_a_clean_wrong_move_after_a_right_one_still_fails(self):
+        for technique, first in (("C11", "heading level 3 Moderate"), ("C14", "Date button")):
+            with self.subTest(technique):
+                text, status = self.walk(technique, [[first], ["Back button"]])
                 self.assertTrue(result(text).startswith("Result: FAIL"), technique)
-                self.assertIn(f"| 1 | wrong | {behind}", retried(text))
 
     def test_the_opening_judged_then_a_failed_page_read_is_kept(self):
         for technique in SHAPES:

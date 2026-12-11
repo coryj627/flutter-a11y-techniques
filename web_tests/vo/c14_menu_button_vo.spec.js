@@ -18,8 +18,8 @@ import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, AUTOFOCUS, POPUPS, abortedRecord, buttonRecord, escapeRecord, focusAfterEscape, judgeButton, judgeMove,
-  judgeOpening, judgeReturn, judgeWalk, mixedNotification, movesRecord, newPhrases, openedRecord,
+  ALL, AUTOFOCUS, POPUPS, abortedRecord, buttonRecord, escapeRecord, focusAfterEscape, judgeButton,
+  judgeOpening, judgeReturn, judgeWalk, movesRecord, newPhrases, openedRecord, walkSoFar,
 } from './c14_vo_walks.js';
 
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c14-${slug}-${part}"]`);
@@ -131,11 +131,11 @@ for (const slug of ALL) {
     log.print(openedRecord(browserName, slug, opened, { isShown, focus }, opening), 'opened');
     // The moves, a second and a half each, each move's phrases kept apart.
     const moves = [];
-    // A move judgeMove finds wrong makes the walk wrong whatever the other
-    // says: it is held, so that a later failure cannot lose it.
+    // After each move, what judgeWalk would say whatever the move still to
+    // come says (walkSoFar) is held, so that a later failure cannot lose it.
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (POPUPS.includes(slug) ? voiceOver.press('Tab') : voiceOver.next()), 1500));
-      const early = !mixedNotification(moves) && judgeMove(slug, i, moves[i]);
+      const early = walkSoFar(slug, moves);
       if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
     }
     const walk = judgeWalk(slug, moves);
