@@ -620,6 +620,21 @@ class AGroupVoiceOverNeverEntersIsIncomplete(unittest.TestCase):
             "console.log(JSON.stringify(walk.moves), w.judgeWalk([], walk.moves).verdict);\n"))
         self.assertEqual(lines[0], '["x"] wrong')
 
+    def test_a_failed_move_after_entering_keeps_the_tries(self):
+        # Codex, on the group retry: a move failing after the group was
+        # entered must not lose the tries and their bounds.
+        for technique in ("C08", "C10"):
+            with self.subTest(technique):
+                text, status, first = self.run_walk(technique, (
+                    f"const bounds = [{json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.G)}, {json.dumps(self.ITEM)}];\n"
+                    "const heard = [['zz'], ['yy'], new Error('VoiceOver could not be read')];\n"
+                    "const steps = async (walk) => { await walk.enter(() => 'interact'); await walk.move(() => 'next'); };\n"))
+                shown = retried(text)
+                self.assertIn("interact 1: not entered", shown, "\n".join(first))
+                self.assertIn("interact 2: entered", shown)
+                self.assertIn("after VoiceOver entered the group, before the walk ended", shown)
+                self.assertNotIn("| wrong |", shown)
+
     def test_moves_already_wrong_before_the_group_stay_wrong(self):
         # C10: a move read the screen behind before the group was offered;
         # the walk then never entered. Wrong whatever came after, it stands.
