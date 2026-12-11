@@ -606,10 +606,10 @@ export function groupWalk({ hear, bounds, soFar, record, log }) {
     else if (tries.length) log.hold('moves', record(moves, walkInterrupted(), tries));
     else log.drop('moves');
   };
-  // While entering, the held record is incomplete, with the tries so far,
-  // unless the moves before were already wrong.
+  // While entering, the held record is incomplete, unless the moves before
+  // were already wrong, and always shows the tries so far.
   const holdInterrupted = () => {
-    if (!early) log.hold('moves', record(moves, groupInterrupted(), tries));
+    log.hold('moves', record(moves, early ?? groupInterrupted(), tries));
   };
   const move = async (step) => {
     const heard = await hear(step);
