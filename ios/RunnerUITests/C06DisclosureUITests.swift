@@ -195,8 +195,7 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
   /// The Shift+Tabs start from Back, not from launch as the Tab test's do: a
   /// Shift+Tab from Back goes round to the last stop, where the tile would
   /// be if it took focus. That Shift+Tab, sent the same way, moves focus
-  /// back onto good-material's control is the next test (skipped below
-  /// iOS 27).
+  /// back onto good-material's control is the next test.
   ///
   /// On CI's iOS 26.5, XCUITest often drops the modifier from the first key
   /// with a modifier after a launch (I02, I04, I08): in C10 the first
@@ -280,31 +279,73 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
     return false
   }
 
-  /// The positive control for the test above: Shift+Tab, sent the same
-  /// way, moves keyboard focus back onto good-material's control. Two Tabs
-  /// and Enter open it; one Tab goes on to the panel's button; one
-  /// Shift+Tab comes back to the control, and Enter there closes it, with
-  /// the panel's button never pressed (the count stays 0) and the example
-  /// still on screen. Had the Shift been lost, focus would have moved on,
-  /// off the control, and Enter would not have closed the panel while the
-  /// example stayed. Each key is sent once. In the first run, one
-  /// Shift+Tab from launch and Enter left the example, as Enter on Back
-  /// does (docs/evidence/probes/c06/ios-shift-tab-first-run.txt).
-  func testGoodMaterialIsReachedByShiftTab() throws {
-    if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 {
-      throw XCTSkip("keys with a modifier were unreliable on CI's iOS 26.5 (I02, I04, I08)")
+  /// The positive control for the test above: Shift+Tab moves keyboard
+  /// focus back onto good-material's control. Two Tabs and Enter open it;
+  /// one Tab goes on to the panel's button; one Shift+Tab comes back to the
+  /// control, and Enter there closes it, with the panel's button never
+  /// pressed (the count stays 0) and the example still on screen. In the
+  /// first run, one Shift+Tab from launch and Enter left the example, as
+  /// Enter on Back does (docs/evidence/probes/c06/ios-shift-tab-first-run.txt).
+  ///
+  /// The warm-up and the set-aside are there for CI's iOS 26.5, which drops
+  /// the modifier from the first key with a modifier after a launch (see
+  /// the test above). Each launch sends Shift alone, asserted to change
+  /// nothing, and, with focus on the panel's button, Shift+Enter, the first
+  /// key with a modifier: Flutter's Enter shortcut takes Enter with no
+  /// modifier, so Shift+Enter presses nothing, and only a lost Shift makes
+  /// it an Enter that presses the button (the count goes to 1). A launch in
+  /// which it does is set aside before the judged Shift+Tab is sent, and
+  /// the example opened again, up to three launches; then the test fails.
+  ///
+  /// A set-aside cannot hide a failure of what is judged. It is decided
+  /// by the count, before the Shift+Tab is sent, so no launch whose
+  /// Shift+Tab was sent is ever retried: the Shift+Tab and Enter are sent
+  /// once, in the launch kept, and asserted there. Nor can a lost Shift on
+  /// that Shift+Tab pass: it would be a Tab, which from the panel's button
+  /// goes round to Back, where Enter leaves the example; a Shift+Tab that
+  /// moved nothing leaves Enter on the button (the count goes to 1). Only
+  /// Enter on the control closes the panel with the example still on
+  /// screen and the count at 0. Each launch prints a C06KEYS line.
+  func testGoodMaterialIsReachedByShiftTab() {
+    let slug = "good-material"
+    var kept = false
+    for attempt in 1...3 {
+      let launch = "C06KEYS \(slug) | Shift+Tab from the panel's button, launch \(attempt)"
+      open(slug)
+      app.typeKey(XCUIKeyboardKey.shift.rawValue, modifierFlags: [])
+      usleep(700_000)
+      XCTAssertTrue(countElement(slug).exists, "Shift alone kept the example on screen")
+      XCTAssertFalse(shown(Self.panelText), "Shift alone opened nothing")
+      expectCount(slug, 0)
+      tab(2)
+      app.typeKey("\n", modifierFlags: [])
+      waitFor("Tab, Tab, Enter opens it") { self.shown(Self.panelText) }
+      tab(1)
+      app.typeKey("\n", modifierFlags: .shift)
+      sleep(2)
+      if countElement(slug).label != "\(Self.countLabel): 0" {
+        print("\(launch): set aside, Shift+Enter on the panel's button pressed it")
+        continue
+      }
+      XCTAssertTrue(shown(Self.panelText), "Shift+Enter on the panel's button left it open")
+      print("\(launch): kept, Shift+Enter on the panel's button pressed nothing")
+      kept = true
+      break
     }
-    open("good-material")
-    tab(2)
-    app.typeKey("\n", modifierFlags: [])
-    waitFor("Tab, Tab, Enter opens it") { self.shown(Self.panelText) }
-    tab(1)
+    guard kept else {
+      XCTFail("\(slug): Shift+Enter on the panel's button lost its Shift in each of three launches")
+      return
+    }
     app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: .shift)
     usleep(700_000)
     app.typeKey("\n", modifierFlags: [])
+    // The panel is gone also when the example has left, so that is checked too.
     waitFor("Shift+Tab back to the control, Enter closes it") { !self.shown(Self.panelText) }
-    expectCount("good-material", 0)
-    XCTAssertTrue(countElement("good-material").exists, "Enter stayed on the example")
+    guard countElement(slug).exists else {
+      XCTFail("Enter left the example: the Shift+Tab did not come back onto the control")
+      return
+    }
+    expectCount(slug, 0)
   }
 
   // L4. Everything VoiceOver says after the "Example" heading, to the end
