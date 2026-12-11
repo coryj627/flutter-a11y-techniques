@@ -10,10 +10,11 @@
 // is pressed through the system here, as a person's is.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { activateBrowser, cursorBounds, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  GROUP, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases, openedRecord,
+  GROUP, abortedRecord, enterGroup, escapeRecord, groupNotEntered, judgeOpening, judgeWalk, movesRecord, newPhrases,
+  openedRecord,
   walkSoFar,
 } from './c08_vo_walks.js';
 
@@ -122,23 +123,37 @@ for (const slug of ALL) {
     // VO-Right passes over whole ("Share Ridge loop and 3 more items group",
     // first recording); its hint says to interact with the group to reach
     // the items, so the walk does that first (VO-Shift-Down), as a VoiceOver
-    // user told so would, and what it says is part of the moves.
+    // user told so would, and what it says is part of the moves. An interact
+    // that did not take, the cursor not gone inside the group, is tried
+    // again, at most three times in all; a walk that never enters the group
+    // ends incomplete, and the attempt fails (enterGroup in c08_vo_walks.js).
     const moves = [];
+    const tries = [];
     // After each move, what judgeWalk would say whatever the moves still to
     // come say (walkSoFar) is held, so that a later failure cannot lose it.
     const move = async (step) => {
       const heard = await heardAfter(page, step, 1500);
       moves.push(...heard);
       const early = walkSoFar(opened, moves);
-      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early, tries));
       return heard;
     };
-    if (GROUP.includes(slug)) await move(() => voiceOver.interact());
+    if (GROUP.includes(slug)) {
+      const entry = await enterGroup({
+        interact: () => move(() => voiceOver.interact()), bounds: cursorBounds, onTry: (t) => tries.splice(0, tries.length, ...t),
+      });
+      if (!entry.entered) {
+        const incomplete = groupNotEntered();
+        log.print(movesRecord(browserName, slug, moves, incomplete, tries), 'moves');
+        log.done();
+        throw new Error(`${slug}: ${incomplete.reason}`);
+      }
+    }
     for (let i = 0; i < 6; i++) {
       await move(() => voiceOver.next());
     }
     const walk = judgeWalk(opened, moves);
-    log.print(movesRecord(browserName, slug, moves, walk), 'moves');
+    log.print(movesRecord(browserName, slug, moves, walk, tries), 'moves');
     if (escaped === null) escaped = await escape();
     const after = ESCAPE_CLOSES.includes(slug) ? await closed(page, slug, 1) : null;
     const stillShown = await shown(page, slug);
