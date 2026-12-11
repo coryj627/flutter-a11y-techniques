@@ -10,10 +10,11 @@
 // system here, as a person's is.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { keepAttempts } from './vo_attempts.js';
 import {
-  FOCUS_MOVES, STATE, abortedRecord, buttonRecord, escapeRecord, judgeButton, judgeOpening, judgeReturn, judgeWalk,
-  movesRecord, newPhrases, openedRecord,
+  FOCUS_MOVES, STATE, abortedRecord, buttonRecord, escapeRecord, judgeButton, judgeMove, judgeOpening, judgeReturn,
+  judgeWalk, mixedNotification, movesRecord, newPhrases, openedRecord,
 } from './c11_vo_walks.js';
 
 const all = ['good-material', 'good-widgets', 'bad-no-state', 'bad-tab-skips', 'bad-back-leaves'];
@@ -83,27 +84,21 @@ async function closed(page, slug, closedCount) {
   return { ok: ok(r), ...r };
 }
 
-// The walk under way, so that afterEach can tell an attempt that stopped
-// before it was done (a read that failed, a timeout, a check of the page
-// that failed) from one that ended, and print an aborted record for it:
-// tool/voiceover_web.py lists that attempt as incomplete. As C16's.
-let current = null;
-test.afterEach(async ({}, testInfo) => {
-  if (current && !current.done) {
-    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
-    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
-  }
-  current = null;
-});
+// Each attempt's log (vo_attempts.js): an attempt that stops before it is
+// done, a fixture's failure before the test began included, prints the
+// records it holds and an aborted record, which tool/voiceover_web.py
+// lists as incomplete. As C16's.
+const begin = keepAttempts(test, abortedRecord);
 
 for (const slug of all) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
-    current = { browserName, slug, attempt: test.info().retry, done: false };
-    // Each row is printed, with its attempt, as soon as it is complete,
-    // before the next step, which may fail; tool/voiceover_web.py keeps
-    // every attempt and fails the run on any complete capture judged wrong.
-    const print = (line) => console.log(withAttempt(line, current.attempt));
+    // Each row is printed, with its attempt, as soon as it is complete. A
+    // row judged before a later step that may fail, a read of the page or
+    // the next move, is held until then, and printed if the attempt stops
+    // there. tool/voiceover_web.py keeps every attempt and fails the run on
+    // any complete capture judged wrong.
+    const log = begin(browserName, slug);
     await page.goto(`/#/t/C11/${slug}`, { waitUntil: 'load' });
     await expect(control(page, slug, 'count')).toBeVisible();
     await activateBrowser(browserName);
@@ -114,14 +109,15 @@ for (const slug of all) {
     // Difficulty, before it is activated: VoiceOver's cursor follows DOM focus.
     const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000);
     const onButton = judgeButton(slug, button);
-    print(buttonRecord(browserName, slug, button, onButton));
+    log.print(buttonRecord(browserName, slug, button, onButton));
     await waitUntilQuiet(page, 2000, 10000);
     const opened = await heardAfter(page, () => voiceOver.act(), 6000);
+    const opening = judgeOpening(slug, opened);
+    log.hold('opened', openedRecord(browserName, slug, opened, { isShown: 'not read', focus: 'not read', expanded: 'not read' }, opening));
     const isShown = await shown(page, slug);
     const focus = await focusOn(page, slug);
     const expanded = await control(page, slug, 'open').getAttribute('aria-expanded');
-    const opening = judgeOpening(slug, opened);
-    print(openedRecord(browserName, slug, opened, { isShown, focus, expanded }, opening));
+    log.print(openedRecord(browserName, slug, opened, { isShown, focus, expanded }, opening), 'opened');
     // VoiceOver's own moves through the popover, a second and a half each.
     // Where DOM focus went to Close, back from it to the text and the
     // heading (VO-Left); in bad-tab-skips, on from Difficulty to the heading
@@ -129,18 +125,23 @@ for (const slug of all) {
     // cursor would move DOM focus and change what Escape does.
     // Each move's phrases are kept apart, and judged alone (judgeWalk).
     const moves = [];
+    // A move judgeMove finds wrong makes the walk wrong whatever the other
+    // says: it is held, so that a later failure cannot lose it.
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (FOCUS_MOVES.includes(slug) ? voiceOver.previous() : voiceOver.next()), 1500));
+      const early = !mixedNotification(opened, moves) && judgeMove(slug, i, moves[i]);
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
     }
     const walk = judgeWalk(slug, opened, moves);
-    print(movesRecord(browserName, slug, moves, walk));
+    log.print(movesRecord(browserName, slug, moves, walk), 'moves');
     const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
+    const back = judgeReturn(slug, escaped);
+    log.hold('escape', escapeRecord(browserName, slug, escaped, null, back));
     const after = await closed(page, slug, 1);
     // Judged in c11_vo_walks.js, each phrase alone, and logged with what was
     // heard, one record per transcript row, each printed above as soon as it
     // was judged.
-    const back = judgeReturn(slug, escaped);
-    print(escapeRecord(browserName, slug, escaped, after, back));
+    log.print(escapeRecord(browserName, slug, escaped, after, back), 'escape');
     expect(isShown, `${slug}: VoiceOver's activation shows the popover`).toBe(true);
     // Where DOM focus went, which VoiceOver's cursor follows.
     expect(focus, `${slug}: DOM focus once the popover opened`).toBe(FOCUS_MOVES.includes(slug) ? 'close' : 'open');
@@ -152,6 +153,6 @@ for (const slug of all) {
     // Escape closes the popover in every example, and puts focus back on
     // Difficulty.
     expect(after.ok, `${slug}: Escape closed the popover, count 1, focus on Difficulty: ${JSON.stringify(after)}`).toBe(true);
-    current.done = true;
+    log.done();
   });
 }

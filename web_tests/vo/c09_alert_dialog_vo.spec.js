@@ -12,9 +12,11 @@
 // is pressed through the system here, as a person's is.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases, openedRecord,
+  ALL, abortedRecord, escapeRecord, judgeOpening, judgeWalk, mixedNotification, movesRecord, newPhrases, openedRecord,
+  wrongSoFar,
 } from './c09_vo_walks.js';
 
 // The examples whose alert Escape closes, as Cancel (the tree spec,
@@ -89,27 +91,21 @@ async function closed(page, slug) {
   return { ok: ok(r), ...r };
 }
 
-// The walk under way, so that afterEach can tell an attempt that stopped
-// before it was done (a read that failed, a timeout, a check of the page
-// that failed) from one that ended, and print an aborted record for it:
-// tool/voiceover_web.py lists that attempt as incomplete. As C16's.
-let current = null;
-test.afterEach(async ({}, testInfo) => {
-  if (current && !current.done) {
-    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
-    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
-  }
-  current = null;
-});
+// Each attempt's log (vo_attempts.js): an attempt that stops before it is
+// done, a fixture's failure before the test began included, prints the
+// records it holds and an aborted record, which tool/voiceover_web.py
+// lists as incomplete. As C16's.
+const begin = keepAttempts(test, abortedRecord);
 
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
-    current = { browserName, slug, attempt: test.info().retry, done: false };
-    // Each row is printed, with its attempt, as soon as it is complete,
-    // before the next step, which may fail; tool/voiceover_web.py keeps
-    // every attempt and fails the run on any complete capture judged wrong.
-    const print = (line) => console.log(withAttempt(line, current.attempt));
+    // Each row is printed, with its attempt, as soon as it is complete. A
+    // row judged before a later step that may fail, a read of the page or
+    // the next move, is held until then, and printed if the attempt stops
+    // there. tool/voiceover_web.py keeps every attempt and fails the run on
+    // any complete capture judged wrong.
+    const log = begin(browserName, slug);
     await page.goto(`/#/t/C09/${slug}`, { waitUntil: 'load' });
     await expect(control(page, slug, 'count')).toBeVisible();
     await activateBrowser(browserName);
@@ -119,9 +115,10 @@ for (const slug of ALL) {
     await control(page, slug, 'open').focus();
     await waitUntilQuiet(page, 2000, 10000);
     const opened = await heardAfter(page, () => voiceOver.act(), 6000);
-    const isShown = await shown(page, slug);
     const opening = judgeOpening(slug, opened);
-    print(openedRecord(browserName, slug, opened, isShown, opening));
+    log.hold('opened', openedRecord(browserName, slug, opened, 'not read', opening));
+    const isShown = await shown(page, slug);
+    log.print(openedRecord(browserName, slug, opened, isShown, opening), 'opened');
     // bad-cupertino's defect is the keyboard: Escape is pressed as soon as
     // the alert is open, before any move. In the others, after the moves.
     const escape = () => heardAfter(page, () => voiceOver.press('Escape'), 3000);
@@ -132,14 +129,23 @@ for (const slug of ALL) {
     // recording stopped on the message after two), as C10 moves back in
     // its sheets, then six forward.
     const moves = [];
-    for (let i = 0; i < (BACK[slug] ?? 2); i++) moves.push(...(await heardAfter(page, () => voiceOver.previous(), 1500)));
-    for (let i = 0; i < 6; i++) moves.push(...(await heardAfter(page, () => voiceOver.next(), 1500)));
+    // After each move, a walk already wrong whatever the moves still to
+    // come say (wrongSoFar) is held, so that a later failure cannot lose it.
+    const move = async (step) => {
+      const heard = await heardAfter(page, step, 1500);
+      moves.push(...heard);
+      const early = !mixedNotification(opened, moves) && wrongSoFar(opened, moves);
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
+      return heard;
+    };
+    for (let i = 0; i < (BACK[slug] ?? 2); i++) await move(() => voiceOver.previous());
+    for (let i = 0; i < 6; i++) await move(() => voiceOver.next());
     const walk = judgeWalk(opened, moves);
-    print(movesRecord(browserName, slug, moves, walk));
+    log.print(movesRecord(browserName, slug, moves, walk), 'moves');
     if (escaped === null) escaped = await escape();
     const after = ESCAPE_CLOSES.includes(slug) ? await closed(page, slug) : null;
     const stillShown = await shown(page, slug);
-    print(escapeRecord(browserName, slug, escaped, stillShown, after));
+    log.print(escapeRecord(browserName, slug, escaped, stillShown, after));
     // Judged in c09_vo_walks.js, each phrase alone. The opening: something
     // from inside the alert and nothing of the screen behind; in
     // good-material and bad-focus-on-delete the measured opening, the
@@ -168,6 +174,6 @@ for (const slug of ALL) {
       await voiceOver.act();
       await expect(control(page, slug, 'cancel')).toHaveCount(0);
     }
-    current.done = true;
+    log.done();
   });
 }

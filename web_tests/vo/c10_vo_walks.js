@@ -336,9 +336,8 @@ export function judgeWalk(slug, rawOpened, rawMoves) {
   if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the sheet said nothing' };
   const all = [...opened, ...moves];
   const behind = all.find(readsBehind);
-  if (slug !== PERSISTENT && behind) {
-    return { verdict: 'wrong', reason: `the screen behind the sheet was read: "${behind}"` };
-  }
+  const behindIsWrong = wrongSoFar(slug, rawOpened, rawMoves);
+  if (behindIsWrong) return behindIsWrong;
   const missing = Object.entries(partsFor(slug)).filter(([, is]) => !all.some(is)).map(([part]) => part);
   if (missing.length > 0) return { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
   if (HANDLE_OUTSIDE.includes(slug)) {
@@ -353,6 +352,21 @@ export function judgeWalk(slug, rawOpened, rawMoves) {
       : { verdict: 'wrong', reason: `the screen behind the sheet was never read: ${all.join(' / ')}` };
   }
   return { verdict: 'right', reason: `every part of the sheet was read (${Object.keys(partsFor(slug)).join(', ')}), and nothing behind it` };
+}
+
+/**
+ * What judgeWalk finds wrong in the phrases heard so far, whatever the
+ * moves still to come say, or null: the screen behind a modal sheet, read
+ * (in bad-persistent the screen behind is to be read). judgeWalk uses it,
+ * so the two cannot differ. It does not look for a notification;
+ * judgeWalk does that first, over the whole walk. The spec uses it after
+ * each move, to keep a wrong walk that a later step's failure would
+ * otherwise lose (Codex, round 1 of the attempt records).
+ */
+export function wrongSoFar(slug, rawOpened, rawMoves) {
+  if (slug === PERSISTENT) return null;
+  const behind = heardOf([...rawOpened, ...rawMoves]).find(readsBehind);
+  return behind ? { verdict: 'wrong', reason: `the screen behind the sheet was read: "${behind}"` } : null;
 }
 
 /**

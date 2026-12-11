@@ -297,25 +297,40 @@ export function judgeWalk(slug, opened, moves) {
   if (moves.length !== order.length) {
     return wrong(`${moves.length} moves were made, not ${order.length}`);
   }
-  const state = openState(slug);
   for (const [i, move] of moves.entries()) {
-    const heard = heardOf(move);
-    const n = i + 1;
-    if (heard.length === 0) return wrong(`move ${n} said nothing`);
-    const behind = heard.find(readsScreen);
-    if (behind) return wrong(`move ${n} read the screen around the popover: "${behind}"`);
-    const trigger = heard.find((p) => /\bDifficulty\b/.test(p));
-    if (trigger) return wrong(`move ${n} read Difficulty, which is outside the popover: "${trigger}"`);
-    const contradiction = stateProblem(heard, state);
-    if (contradiction) return wrong(`move ${n}: ${contradiction}`);
-    const merged = heard.find((p) => partsIn(p).length > 1);
-    if (merged) return wrong(`move ${n} read ${partsIn(merged).join(' and ')} in one phrase: "${merged}"`);
-    const want = order[i];
-    const other = heard.find((p) => partsIn(p).some((part) => part !== want));
-    if (other) return wrong(`move ${n} read ${partsIn(other)[0]}, not ${want}: "${other}"`);
-    if (!heard.some(PARTS[want])) return wrong(`move ${n} did not read ${want}: ${said(heard)}`);
+    const bad = judgeMove(slug, i, move);
+    if (bad) return bad;
   }
   return right(`read, one a move: ${order.join(', then ')}`);
+}
+
+/**
+ * What judgeWalk finds wrong with move `i` (0-based) on its own, or null:
+ * judgeWalk applies it to every move, so a move it finds wrong makes the
+ * walk wrong, whatever the other moves say. It does not look for a
+ * notification; judgeWalk does that first, over the whole walk. The spec
+ * uses it to keep a wrong move that a later step's failure would
+ * otherwise lose (Codex, round 1 of the attempt records).
+ */
+export function judgeMove(slug, i, move) {
+  const order = walkOrder(slug);
+  if (i >= order.length) return wrong(`${i + 1} moves were made, not ${order.length}`);
+  const heard = heardOf(move);
+  const n = i + 1;
+  if (heard.length === 0) return wrong(`move ${n} said nothing`);
+  const behind = heard.find(readsScreen);
+  if (behind) return wrong(`move ${n} read the screen around the popover: "${behind}"`);
+  const trigger = heard.find((p) => /\bDifficulty\b/.test(p));
+  if (trigger) return wrong(`move ${n} read Difficulty, which is outside the popover: "${trigger}"`);
+  const contradiction = stateProblem(heard, openState(slug));
+  if (contradiction) return wrong(`move ${n}: ${contradiction}`);
+  const merged = heard.find((p) => partsIn(p).length > 1);
+  if (merged) return wrong(`move ${n} read ${partsIn(merged).join(' and ')} in one phrase: "${merged}"`);
+  const want = order[i];
+  const other = heard.find((p) => partsIn(p).some((part) => part !== want));
+  if (other) return wrong(`move ${n} read ${partsIn(other)[0]}, not ${want}: "${other}"`);
+  if (!heard.some(PARTS[want])) return wrong(`move ${n} did not read ${want}: ${said(heard)}`);
+  return null;
 }
 
 /**

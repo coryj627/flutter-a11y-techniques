@@ -245,5 +245,148 @@ class EachSpecsRecordsKeepEveryAttempt(unittest.TestCase):
                 self.assertEqual(status, 1)
 
 
+def kept(script):
+    """The lines keepAttempts (web_tests/vo/vo_attempts.js) prints, run with
+    node under a stand-in for Playwright's `test`: `begin` and `after(info)`,
+    which runs the afterEach hook with `info` over C11's abortedRecord, are
+    in scope, as are C11's walks module `w` and `right`/`wrong`."""
+    code = (f"import * as w from {json.dumps(os.path.join(VO, 'c11_vo_walks.js'))};\n"
+            f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
+            "let hook = null; let retry = 0;\n"
+            "const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };\n"
+            "const begin = keepAttempts(test, w.abortedRecord);\n"
+            "const after = (info) => hook({}, { project: { name: 'chromium' }, "
+            "title: 'voiceover reads good-material', retry, ...info });\n"
+            "const right = { verdict: 'right', reason: 'r' };\n"
+            "const wrong = { verdict: 'wrong', reason: 'w' };\n" + script)
+    run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                         check=True)
+    return run.stdout.splitlines()
+
+
+FAILED = "{ status: 'failed', error: { message: 'VoiceOver could not be read\\nstack' } }"
+
+
+@unittest.skipUnless(NODE, "needs node")
+class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
+    """Codex, round 1 of the attempt records: a row judged before a later
+    step failed was lost, so a passing retry rescued a wrong capture; and an
+    attempt whose fixture failed before the test began printed nothing."""
+
+    def test_a_fixture_failure_before_the_test_began_prints_an_aborted_record(self):
+        lines = kept("retry = 0;\nafter(" + FAILED + ");\n")
+        self.assertEqual(lines, ["C11VO chromium good-material [aborted] [attempt 1] | "
+                                 "VoiceOver could not be read"])
+
+    def test_a_skipped_or_ended_attempt_prints_nothing_more(self):
+        lines = kept("after({ status: 'skipped' });\n"
+                     "const log = begin('chromium', 'good-material');\n"
+                     "log.print(w.buttonRecord('chromium', 'good-material', ['x'], right));\n"
+                     "log.done();\nafter({ status: 'passed' });\n")
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("C11VO chromium good-material-button [verdict right] [attempt 1] | "))
+
+    def test_a_held_record_is_printed_only_if_the_attempt_stops(self):
+        lines = kept("retry = 1;\n"
+                     "const log = begin('chromium', 'good-material');\n"
+                     "log.hold('opened', w.openedRecord('chromium', 'good-material', ['A'], "
+                     "{ isShown: 'not read', focus: 'not read', expanded: 'not read' }, wrong));\n"
+                     "log.hold('escape', w.escapeRecord('chromium', 'good-material', ['B'], null, right));\n"
+                     "log.print(w.escapeRecord('chromium', 'good-material', ['B'], "
+                     "{ ok: true, count: 'Closed: 1', focus: 'open' }, right), 'escape');\n"
+                     "after(" + FAILED + ");\n")
+        self.assertEqual(len(lines), 3, lines)
+        self.assertTrue(lines[0].startswith("C11VO chromium good-material-escape [verdict right] [attempt 2] | B [closed"))
+        self.assertTrue(lines[1].startswith(
+            "C11VO chromium good-material-opened [verdict wrong] [attempt 2] | A [shown: not read"))
+        self.assertEqual(lines[2], "C11VO chromium good-material [aborted] [attempt 2] | VoiceOver could not be read")
+
+    def replay(self, technique, script):
+        """A first attempt run by `script` with `log` from keepAttempts and
+        then stopped by a failed read, and a second attempt with every row
+        right, through the tool."""
+        rows, _, _, _ = SHAPES[technique]
+        code = (f"import * as w from {json.dumps(os.path.join(VO, technique.lower() + '_vo_walks.js'))};\n"
+                f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
+                f"import {{ withAttempt }} from {json.dumps(os.path.join(VO, 'vo_logic.js'))};\n"
+                "let hook = null; let retry = 0;\n"
+                "const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };\n"
+                "const begin = keepAttempts(test, w.abortedRecord);\n"
+                "const right = { verdict: 'right', reason: 'r' };\n"
+                "const log = begin('chromium', 'good-material');\n" + script
+                + "hook({}, { status: 'failed', error: { message: 'VoiceOver could not be read' } });\n"
+                + rows + "rows(1, right).forEach((l) => console.log(l));\n")
+        run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True,
+                             text=True, check=True)
+        return generate(technique, run.stdout.splitlines(), returncode=0, failed=["good-material"])
+
+    def test_a_wrong_move_then_a_failed_read_then_a_passing_retry_fails(self):
+        # C11: move 1 read Back, outside the popover; the read of move 2
+        # failed. The spec holds the move judgeMove found wrong.
+        for technique, slug_moves in (("C11", "[['Back button']]"), ("C14", "[['Back button']]")):
+            with self.subTest(technique):
+                text, status = self.replay(technique, (
+                    f"const moves = {slug_moves};\n"
+                    "const early = !w.mixedNotification(moves) && w.judgeMove('good-material', 0, moves[0]);\n"
+                    "if (early) log.hold('moves', w.movesRecord('chromium', 'good-material', moves, early));\n"))
+                self.assertTrue(result(text).startswith("Result: FAIL"), technique)
+                self.assertEqual(status, 1)
+                self.assertIn("### `good-material-moves` (chromium)", retried(text))
+                self.assertIn("| 1 | wrong | move 1: Back button", retried(text))
+
+    def test_the_screen_behind_read_then_a_failed_read_then_a_passing_retry_fails(self):
+        for technique, behind in (("C08", "Share trip, button"), ("C09", "Back, button"),
+                                  ("C10", "Back, button")):
+            with self.subTest(technique):
+                args = "'good-material', [], moves" if technique == "C10" else "[], moves"
+                text, status = self.replay(technique, (
+                    f"const moves = [{json.dumps(behind)}];\n"
+                    f"const early = w.wrongSoFar({args});\n"
+                    "if (early) log.hold('moves', w.movesRecord('chromium', 'good-material', moves, early));\n"))
+                self.assertTrue(result(text).startswith("Result: FAIL"), technique)
+                self.assertIn(f"| 1 | wrong | {behind}", retried(text))
+
+    def test_the_opening_judged_then_a_failed_page_read_is_kept(self):
+        for technique in SHAPES:
+            with self.subTest(technique):
+                state = "'not read'" if technique in ("C08", "C09", "C10") else \
+                    "{ isShown: 'not read', focus: 'not read', expanded: 'not read' }"
+                text, status = self.replay(technique, (
+                    "log.hold('opened', w.openedRecord('chromium', 'good-material', ['Back button'], "
+                    f"{state}, {{ verdict: 'wrong', reason: 'w' }}));\n"))
+                self.assertTrue(result(text).startswith("Result: FAIL"), technique)
+                self.assertIn("| 1 | wrong | Back button [shown: not read", retried(text))
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheEarlyJudgesAgreeWithTheWalkJudges(unittest.TestCase):
+    """judgeMove (C11, C14) and wrongSoFar (C08, C09, C10) are what
+    judgeWalk itself applies: a move or a prefix they find wrong leaves the
+    whole walk wrong, whatever comes after."""
+
+    def test_a_wrong_move_makes_the_walk_wrong(self):
+        lines = records("C11", (
+            "const m = [['Back button'], ['heading level 3 Moderate']];\n"
+            "console.log(w.judgeMove('good-material', 0, m[0]).verdict, w.judgeWalk('good-material', [], m).verdict);\n"
+            "console.log(w.judgeMove('good-material', 1, ['x']) === null ? 'null' : 'judged');\n"))
+        self.assertEqual(lines[0], "wrong wrong")
+        lines = records("C14", (
+            "const m = [['Back button'], ['Size button']];\n"
+            "console.log(w.judgeMove('good-anchor', 0, m[0]).verdict, w.judgeWalk('good-anchor', m).verdict);\n"))
+        self.assertEqual(lines[0], "wrong wrong")
+
+    def test_the_screen_behind_makes_the_walk_wrong(self):
+        for technique, args, walk in (("C08", "[], m", "[], m"), ("C09", "[], m", "[], m"),
+                                      ("C10", "'good-material', [], m", "'good-material', [], m")):
+            with self.subTest(technique):
+                lines = records(technique, (
+                    "const m = ['Back, button'];\n"
+                    f"console.log(w.wrongSoFar({args}).verdict, w.judgeWalk({walk}).verdict);\n"))
+                self.assertEqual(lines[0], "wrong wrong")
+        # bad-persistent reads the screen behind on purpose.
+        lines = records("C10", "console.log(w.wrongSoFar('bad-persistent', [], ['Back, button']));\n")
+        self.assertEqual(lines[0], "null")
+
+
 if __name__ == "__main__":
     unittest.main()

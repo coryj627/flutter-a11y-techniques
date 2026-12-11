@@ -236,12 +236,24 @@ export function judgeOpening(slug, opened) {
 export function judgeWalk(opened, moves) {
   if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the dialog said nothing' };
   const all = [...opened, ...moves];
-  const behind = all.find(readsBehind);
-  if (behind) return { verdict: 'wrong', reason: `the screen behind the dialog was read: "${behind}"` };
+  const behind = wrongSoFar(opened, moves);
+  if (behind) return behind;
   const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
   return missing.length === 0
     ? { verdict: 'right', reason: 'the title as a heading, the message, Cancel and Copy link were read' }
     : { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
+}
+
+/**
+ * What judgeWalk finds wrong in the phrases heard so far, whatever the
+ * moves still to come say, or null: the screen behind the dialog, read.
+ * judgeWalk uses it, so the two cannot differ. The spec uses it
+ * after each move, to keep a wrong walk that a later step's failure would
+ * otherwise lose (Codex, round 1 of the attempt records).
+ */
+export function wrongSoFar(opened, moves) {
+  const behind = [...opened, ...moves].find(readsBehind);
+  return behind ? { verdict: 'wrong', reason: `the screen behind the dialog was read: "${behind}"` } : null;
 }
 
 /**
