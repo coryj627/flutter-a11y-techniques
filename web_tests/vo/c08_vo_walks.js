@@ -439,6 +439,11 @@ export const groupInterrupted = () => ({
   reason: "the attempt stopped while entering the group, before VoiceOver's cursor went inside it",
 });
 
+export const walkInterrupted = () => ({
+  verdict: 'incomplete',
+  reason: 'the attempt stopped after VoiceOver entered the group, before the walk ended',
+});
+
 /** The tries at entering a group, as the moves record shows them. */
 export const triesShown = (tries) => tries.map((t, i) =>
   `interact ${i + 1}: ${t.entered ? 'entered' : 'not entered'} (cursor ${t.before} then ${t.after}): ${shownOf(t.heard)}`).join('; ');
@@ -470,6 +475,9 @@ export function groupWalk({ hear, bounds, soFar, record, log }) {
   const judgeSoFar = () => {
     early = soFar(moves);
     if (early) log.hold('moves', record(moves, early, tries));
+    // Once the group is entered, a walk stopped before it ends keeps its
+    // tries and what it heard, as incomplete (Codex, on the group retry).
+    else if (tries.length) log.hold('moves', record(moves, walkInterrupted(), tries));
     else log.drop('moves');
   };
   // While entering, the held record is incomplete, with the tries so far,
