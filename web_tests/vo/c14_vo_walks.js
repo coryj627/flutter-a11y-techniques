@@ -74,7 +74,10 @@ export function mixedNotification(...lists) {
     (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
   ) ?? null;
 }
-const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
+// `notification` marks the capture as spoiled, not a reading of the page:
+// its record says so in a field of its own (status), which no speech can
+// fake. The verdict is unchanged. As C16's.
+const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
 
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but judged, with the
@@ -431,20 +434,75 @@ export function newPhrases(before, observations) {
 }
 
 /**
+ * The statuses a record may carry in its `[verdict …]` field, which
+ * tool/voiceover_web.py reads instead of the text after " | ", where the
+ * speech is: right, wrong, incomplete, and incomplete-notification for a
+ * capture spoiled by a notification read with page speech (mixedVerdict). As
+ * C16's (STATUSES in c16_vo_walks.js).
+ */
+export const STATUSES = ['right', 'wrong', 'incomplete', 'incomplete-notification'];
+
+/** The status of a judgement, for its record's `[verdict …]` field. */
+export function status(judged) {
+  const s = judged.notification ? 'incomplete-notification' : judged.verdict;
+  if (!STATUSES.includes(s)) throw new Error(`not a verdict: ${s}`);
+  return s;
+}
+
+const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
+
+/**
+ * One judged row's log record, `C14VO <browser> <key> [verdict <status>] |
+ * <what was heard> [<state>] (<verdict>: <reason>)`: the status is a field
+ * before the separator, so the speech after it cannot change how the tool
+ * classes the row. `state`, where there is one, is what was read from the
+ * page. The spec prints the record, with its attempt (withAttempt), as soon
+ * as the row is judged, before the next step, which may fail (as C16's).
+ */
+const judgedRecord = (browser, key, shown, state, judged) =>
+  `C14VO ${browser} ${key} [verdict ${status(judged)}] | ${shown}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
+
+/**
+ * The record of an attempt that stopped before it was done, under the
+ * walk's own key, with the error's first line: tool/voiceover_web.py lists
+ * it as incomplete. As C16's.
+ */
+export const abortedRecord = (browser, slug, error) =>
+  `C14VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]}`;
+
+/** The record of what was said on Sort, judged by judgeButton. */
+export const buttonRecord = (browser, slug, button, onButton) =>
+  judgedRecord(browser, `${slug}-button`, shownOf(button), '', onButton);
+
+/** The record of what was said as the menu opened, judged by judgeOpening. */
+export const openedRecord = (browser, slug, opened, { isShown, focus }, opening) =>
+  judgedRecord(browser, `${slug}-opened`, shownOf(opened), `shown: ${isShown}; focus on ${focus}`, opening);
+
+/** The record of the moves, each move's phrases kept apart, judged by judgeWalk. */
+export const movesRecord = (browser, slug, moves, walk) =>
+  judgedRecord(browser, `${slug}-moves`, moves.map((m, i) => `move ${i + 1}: ${shownOf(m)}`).join('; ') || '(no moves)', '', walk);
+
+/**
+ * The record of what was said after Escape, with what was then said on
+ * Share, the capture check, judged by judgeReturn.
+ */
+export function escapeRecord(browser, slug, escaped, after, control, back) {
+  const closed = after ? `${after.ok ? 'closed' : 'not closed'}; ${after.status}; focus on ${after.focus}` : '';
+  return judgedRecord(browser, `${slug}-escape`, shownOf(escaped), `${closed}; then on Share: ${shownOf(control ?? [])}`, back);
+}
+
+/**
  * The log records of one example's VoiceOver run, one per row of the
- * transcript, each with a key of its own (`<slug>-button`, `<slug>-opened`,
- * `<slug>-moves`, `<slug>-escape`), since tool/voiceover_web.py keeps the
- * last record per browser and key. Each holds what was heard, what the page
- * showed, and the verdict after it; the escape record also what was said on
- * Share, the capture check.
+ * transcript, each with a key of its own (`<slug>-button`,
+ * `<slug>-opened`, `<slug>-moves`, `<slug>-escape`), as buttonRecord,
+ * openedRecord, movesRecord and escapeRecord write them. The spec prints
+ * each as soon as its row is judged; this is their order.
  */
 export function records(browser, slug, { button, onButton, opened, isShown, focus, opening, moves, walk, escaped, after, control, back }) {
-  const s = (phrases) => phrases.join(' / ') || '(nothing new)';
-  const closed = after ? `${after.ok ? 'closed' : 'not closed'}; ${after.status}; focus on ${after.focus}` : '';
   return [
-    `C14VO ${browser} ${slug}-button | ${s(button)} (${onButton.verdict}: ${onButton.reason})`,
-    `C14VO ${browser} ${slug}-opened | ${s(opened)} [shown: ${isShown}; focus on ${focus}] (${opening.verdict}: ${opening.reason})`,
-    `C14VO ${browser} ${slug}-moves | ${moves.map((m, i) => `move ${i + 1}: ${s(m)}`).join('; ') || '(no moves)'} (${walk.verdict}: ${walk.reason})`,
-    `C14VO ${browser} ${slug}-escape | ${s(escaped)} [${closed}; then on Share: ${s(control ?? [])}] (${back.verdict}: ${back.reason})`,
+    buttonRecord(browser, slug, button, onButton),
+    openedRecord(browser, slug, opened, { isShown, focus }, opening),
+    movesRecord(browser, slug, moves, walk),
+    escapeRecord(browser, slug, escaped, after, control, back),
   ];
 }
