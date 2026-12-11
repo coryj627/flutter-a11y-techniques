@@ -429,6 +429,81 @@ export const groupNotEntered = () => ({
   reason: `VoiceOver did not enter the group: its cursor did not move inside the group after ${GROUP_TRIES} interacts (VO-Shift-Down)`,
 });
 
+/**
+ * The verdict held while the walk is entering a group, printed if the
+ * attempt stops before the cursor is inside it: incomplete, since nothing
+ * heard then is judged.
+ */
+export const groupInterrupted = () => ({
+  verdict: 'incomplete',
+  reason: "the attempt stopped while entering the group, before VoiceOver's cursor went inside it",
+});
+
 /** The tries at entering a group, as the moves record shows them. */
 export const triesShown = (tries) => tries.map((t, i) =>
   `interact ${i + 1}: ${t.entered ? 'entered' : 'not entered'} (cursor ${t.before} then ${t.after}): ${shownOf(t.heard)}`).join('; ');
+
+/**
+ * The walk's moves and its tries at entering a group, held as the spec
+ * goes so that an attempt that stops keeps what it judged (vo_attempts.js).
+ *
+ * - `hear(step)` runs a VoiceOver command and resolves to what was heard;
+ * - `bounds()` reads VoiceOver's cursor bounds;
+ * - `soFar(moves)` is walkSoFar on the moves so far;
+ * - `record(moves, verdict, tries)` is the moves record;
+ * - `log` is the attempt's log.
+ *
+ * `move(step)` makes a move and holds what judgeWalk would say whatever
+ * the moves still to come say. `enter(interact)` enters the group under
+ * the cursor (enterGroup): while it does, nothing heard is judged, since
+ * until the cursor is inside the walk may still be outside the group, and
+ * an attempt stopped then is incomplete (Codex, on the group retry). A walk
+ * that never enters prints its moves record, incomplete (groupNotEntered),
+ * or wrong where the moves before it were already wrong whatever came
+ * after, and throws, so that the attempt fails.
+ */
+export function groupWalk({ hear, bounds, soFar, record, log }) {
+  const moves = [];
+  const tries = [];
+  let early = null;
+  let entering = false;
+  const judgeSoFar = () => {
+    early = soFar(moves);
+    if (early) log.hold('moves', record(moves, early, tries));
+    else log.drop('moves');
+  };
+  // While entering, the held record is incomplete, with what has been
+  // heard and tried so far, unless the moves before were already wrong.
+  const holdInterrupted = () => {
+    if (!early) log.hold('moves', record(moves, groupInterrupted(), tries));
+  };
+  const move = async (step) => {
+    const heard = await hear(step);
+    moves.push(...heard);
+    if (entering) holdInterrupted();
+    else judgeSoFar();
+    return heard;
+  };
+  const enter = async (interact) => {
+    judgeSoFar();
+    entering = true;
+    holdInterrupted();
+    const entry = await enterGroup({
+      interact: () => move(interact),
+      bounds,
+      onTry: (t) => {
+        tries.splice(0, tries.length, ...t);
+        holdInterrupted();
+      },
+    });
+    if (!entry.entered) {
+      const verdict = early ?? groupNotEntered();
+      log.print(record(moves, verdict, tries), 'moves');
+      log.done();
+      throw new Error(verdict.reason);
+    }
+    entering = false;
+    judgeSoFar();
+  };
+  return { moves, tries, move, enter };
+}

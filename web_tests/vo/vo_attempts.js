@@ -21,6 +21,7 @@ export const slugOf = (title) => title.replace(/^voiceover reads /, '');
  *   stops before it is done: a row judged as soon as its capture is
  *   complete, whose full record waits on a later step that may fail
  *   (a read of the page, the next move);
+ * - `drop(key)` forgets the record held under `key`, if any;
  * - `done()` marks the attempt as ended: called last in the test.
  *
  * In afterEach, an attempt that did not end prints the records it holds,
@@ -54,6 +55,9 @@ export function keepAttempts(test, abortedRecord) {
       },
       hold(key, line) {
         walk.held.set(key, line);
+      },
+      drop(key) {
+        walk.held.delete(key);
       },
       done() {
         walk.ended = true;
