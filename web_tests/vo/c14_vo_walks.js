@@ -336,20 +336,36 @@ export function judgeWalk(slug, moves) {
   { const mixed = mixedNotification(moves); if (mixed) return mixedVerdict(mixed); }
   const order = walkOrder(slug);
   if (moves.length !== order.length) return wrong(`${moves.length} moves were made, not ${order.length}`);
-  const role = POPUPS.includes(slug) ? 'menu item' : 'button';
   for (const [i, move] of moves.entries()) {
-    const heard = heardOf(move);
-    const n = i + 1;
-    if (heard.length === 0) return wrong(`move ${n} said nothing`);
-    // The first move into a PopupMenuButton's menu may name the menu
-    // after the item, as measured; no other move may.
-    const forms = POPUPS.includes(slug) && i === 0 ? [enteringForm(order[i])] : [itemForm(slug, order[i])];
-    const other = firstOther(heard, forms);
-    if (other) return wrong(`move ${n}: ${why(other, `${order[i]} as a ${role}`)}`);
+    const bad = judgeMove(slug, i, move);
+    if (bad) return bad;
   }
   const placed = moves.flat().map(announcement).find((p) => / of 2\b/.test(p));
   const gap = placed ? `; the measured gap: VoiceOver said the place Chromium's tree gives, not the item's own ("${placed}", FL-776)` : '';
   return right(`read, one a move: ${order.join(', then ')}${gap}`);
+}
+
+/**
+ * What judgeWalk finds wrong with move `i` (0-based) on its own, or null:
+ * judgeWalk applies it to every move, so a move it finds wrong makes the
+ * walk wrong, whatever the other moves say. It does not look for a
+ * notification; judgeWalk does that first, over the whole walk. The spec
+ * uses it to keep a wrong move that a later step's failure would
+ * otherwise lose (Codex, round 1 of the attempt records).
+ */
+export function judgeMove(slug, i, move) {
+  const order = walkOrder(slug);
+  if (i >= order.length) return wrong(`${i + 1} moves were made, not ${order.length}`);
+  const role = POPUPS.includes(slug) ? 'menu item' : 'button';
+  const heard = heardOf(move);
+  const n = i + 1;
+  if (heard.length === 0) return wrong(`move ${n} said nothing`);
+  // The first move into a PopupMenuButton's menu may name the menu
+  // after the item, as measured; no other move may.
+  const forms = POPUPS.includes(slug) && i === 0 ? [enteringForm(order[i])] : [itemForm(slug, order[i])];
+  const other = firstOther(heard, forms);
+  if (other) return wrong(`move ${n}: ${why(other, `${order[i]} as a ${role}`)}`);
+  return null;
 }
 
 /**

@@ -370,12 +370,25 @@ export function judgeWalk(opened, moves) {
   const said = heardOf(moves);
   if (said.length === 0) return wrong('the moves through the alert said nothing');
   const all = heardOf([...opened, ...moves]);
-  const behind = all.find(readsBehind);
-  if (behind) return wrong(`the screen behind the alert was read: "${behind}"`);
+  const behind = wrongSoFar(opened, moves);
+  if (behind) return behind;
   const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
   return missing.length === 0
     ? right('the title as a heading, the message, Cancel and Delete were read')
     : wrong(`never read: ${missing.join(', ')}; heard: ${all.join(' / ')}`);
+}
+
+/**
+ * What judgeWalk finds wrong in the phrases heard so far, whatever the
+ * moves still to come say, or null: the screen behind the alert, read.
+ * judgeWalk uses it, so the two cannot differ. It does not look for a
+ * notification; judgeWalk does that first, over the whole walk. The spec uses it
+ * after each move, to keep a wrong walk that a later step's failure would
+ * otherwise lose (Codex, round 1 of the attempt records).
+ */
+export function wrongSoFar(opened, moves) {
+  const behind = heardOf([...opened, ...moves]).find(readsBehind);
+  return behind ? wrong(`the screen behind the alert was read: "${behind}"`) : null;
 }
 
 /**

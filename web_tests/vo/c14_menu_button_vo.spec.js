@@ -15,10 +15,11 @@
 // so that a capture that stopped cannot pass for silence after Escape.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, AUTOFOCUS, POPUPS, abortedRecord, buttonRecord, escapeRecord, focusAfterEscape, judgeButton, judgeOpening,
-  judgeReturn, judgeWalk, movesRecord, newPhrases, openedRecord,
+  ALL, AUTOFOCUS, POPUPS, abortedRecord, buttonRecord, escapeRecord, focusAfterEscape, judgeButton, judgeMove,
+  judgeOpening, judgeReturn, judgeWalk, mixedNotification, movesRecord, newPhrases, openedRecord,
 } from './c14_vo_walks.js';
 
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c14-${slug}-${part}"]`);
@@ -95,27 +96,21 @@ async function closed(page, slug) {
   return { ok: ok(r), ...r };
 }
 
-// The walk under way, so that afterEach can tell an attempt that stopped
-// before it was done (a read that failed, a timeout, a check of the page
-// that failed) from one that ended, and print an aborted record for it:
-// tool/voiceover_web.py lists that attempt as incomplete. As C16's.
-let current = null;
-test.afterEach(async ({}, testInfo) => {
-  if (current && !current.done) {
-    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
-    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
-  }
-  current = null;
-});
+// Each attempt's log (vo_attempts.js): an attempt that stops before it is
+// done, a fixture's failure before the test began included, prints the
+// records it holds and an aborted record, which tool/voiceover_web.py
+// lists as incomplete. As C16's.
+const begin = keepAttempts(test, abortedRecord);
 
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
-    current = { browserName, slug, attempt: test.info().retry, done: false };
-    // Each row is printed, with its attempt, as soon as it is complete,
-    // before the next step, which may fail; tool/voiceover_web.py keeps
-    // every attempt and fails the run on any complete capture judged wrong.
-    const print = (line) => console.log(withAttempt(line, current.attempt));
+    // Each row is printed, with its attempt, as soon as it is complete. A
+    // row judged before a later step that may fail, a read of the page or
+    // the next move, is held until then, and printed if the attempt stops
+    // there. tool/voiceover_web.py keeps every attempt and fails the run on
+    // any complete capture judged wrong.
+    const log = begin(browserName, slug);
     await page.goto(`/#/t/C14/${slug}`, { waitUntil: 'load' });
     await expect(control(page, slug, 'status')).toBeVisible();
     await activateBrowser(browserName);
@@ -126,25 +121,30 @@ for (const slug of ALL) {
     // Sort, before it is activated: VoiceOver's cursor follows DOM focus.
     const button = await heardAfter(page, () => control(page, slug, 'open').focus(), 3000);
     const onButton = judgeButton(slug, button);
-    print(buttonRecord(browserName, slug, button, onButton));
+    log.print(buttonRecord(browserName, slug, button, onButton));
     await waitUntilQuiet(page, 2000, 10000);
     const opened = await heardAfter(page, () => voiceOver.act(), 6000);
+    const opening = judgeOpening(slug, opened);
+    log.hold('opened', openedRecord(browserName, slug, opened, { isShown: 'not read', focus: 'not read' }, opening));
     const isShown = await shown(page, slug);
     const focus = await focusOn(page, slug);
-    const opening = judgeOpening(slug, opened);
-    print(openedRecord(browserName, slug, opened, { isShown, focus }, opening));
+    log.print(openedRecord(browserName, slug, opened, { isShown, focus }, opening), 'opened');
     // The moves, a second and a half each, each move's phrases kept apart.
     const moves = [];
+    // A move judgeMove finds wrong makes the walk wrong whatever the other
+    // says: it is held, so that a later failure cannot lose it.
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (POPUPS.includes(slug) ? voiceOver.press('Tab') : voiceOver.next()), 1500));
+      const early = !mixedNotification(moves) && judgeMove(slug, i, moves[i]);
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
     }
     const walk = judgeWalk(slug, moves);
-    print(movesRecord(browserName, slug, moves, walk));
+    log.print(movesRecord(browserName, slug, moves, walk), 'moves');
     const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
     const after = await closed(page, slug);
     const check = await heardAfter(page, () => control(page, slug, 'next').focus(), 3000);
     const back = judgeReturn(slug, escaped, { focus: after.focus, control: check });
-    print(escapeRecord(browserName, slug, escaped, after, check, back));
+    log.print(escapeRecord(browserName, slug, escaped, after, check, back));
     expect(isShown, `${slug}: VoiceOver's activation shows the menu`).toBe(true);
     // Where DOM focus went, which VoiceOver's cursor follows: the first
     // item (AUTOFOCUS), no item in a PopupMenuButton's menu (FL-780), or
@@ -156,6 +156,6 @@ for (const slug of ALL) {
     expect(walk.verdict, `${slug}: the moves: ${walk.reason}`).toBe('right');
     expect(back.verdict, `${slug}: after Escape: ${back.reason}`).toBe('right');
     expect(after.ok, `${slug}: Escape closed the menu, nothing chosen, focus on ${focusAfterEscape(slug).join(' or ')}: ${JSON.stringify(after)}`).toBe(true);
-    current.done = true;
+    log.done();
   });
 }
