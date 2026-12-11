@@ -2125,6 +2125,8 @@ yet), **Fixed in x.y** (verified on that version).
   instead of replacing anything.
 - How to read this entry: Flutter has not added this yet. Re-check when
   the pinned version changes.
+- Upstream issue: not searched yet (D25).
+
 ## FL-120
 
 **A `CupertinoSlider` takes no keyboard focus.**
