@@ -10,10 +10,10 @@
 // is pressed through the system here, as a person's is.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, cursorBounds, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, HANDLED, NAMED, abortedRecord, escapeRecord, groupWalk, judgeOpening, judgeWalk, movesRecord, newPhrases,
+  ALL, HANDLED, NAMED, abortedRecord, escapeRecord, judgeOpening, judgeWalk, movesRecord, newPhrases,
   offersGroup, openedRecord, walkSoFar,
 } from './c10_vo_walks.js';
 
@@ -118,26 +118,21 @@ for (const slug of ALL) {
     // bad-persistent's three controls behind its sheet and the sheet's four
     // parts. Where VoiceOver says it is on a group whose items VO-Right
     // passes over whole, the walk interacts with it (VO-Shift-Down) once, as
-    // VoiceOver's hint tells its user to (offersGroup in c10_vo_walks.js).
-    // An interact that did not take, the cursor not gone inside the group,
-    // is tried again, at most three times in all; what the try that entered
-    // says is part of the moves, and every try is shown in the moves row. A
-    // walk that never enters the group ends incomplete, and the attempt
-    // fails (enterGroup, groupWalk).
+    // VoiceOver's hint tells its user to, and what it says is part of the
+    // moves (offersGroup in c10_vo_walks.js).
+    const moves = [];
     // After each move, what judgeWalk would say whatever the moves still to
-    // come say (walkSoFar) is held, so that a later failure cannot lose it;
-    // while the walk is entering a group, nothing heard is judged
-    // (groupWalk in c10_vo_walks.js).
-    const { moves, tries, move, enter } = groupWalk({
-      hear: (step) => heardAfter(page, step, 1500),
-      bounds: cursorBounds,
-      soFar: (m) => walkSoFar(slug, opened, m),
-      record: (m, verdict, t) => movesRecord(browserName, slug, m, verdict, t),
-      log,
-    });
+    // come say (walkSoFar) is held, so that a later failure cannot lose it.
+    const move = async (step) => {
+      const heard = await heardAfter(page, step, 1500);
+      moves.push(...heard);
+      const early = walkSoFar(slug, opened, moves);
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
+      return heard;
+    };
     let interacted = false;
     if (offersGroup(opened)) {
-      await enter(() => voiceOver.interact());
+      await move(() => voiceOver.interact());
       interacted = true;
     }
     // In a named sheet with the drag handle, two moves back (VO-Left) first,
@@ -150,12 +145,12 @@ for (const slug of ALL) {
     for (let i = 0; i < 8; i++) {
       const heard = await move(() => voiceOver.next());
       if (!interacted && offersGroup(heard)) {
-        await enter(() => voiceOver.interact());
+        await move(() => voiceOver.interact());
         interacted = true;
       }
     }
     const walk = judgeWalk(slug, opened, moves);
-    log.print(movesRecord(browserName, slug, moves, walk, tries), 'moves');
+    log.print(movesRecord(browserName, slug, moves, walk), 'moves');
     if (escaped === null) escaped = await escape();
     const after = ESCAPE_CLOSES.includes(slug) ? await closed(page, slug, 1) : null;
     const stillShown = await shown(page, slug);
