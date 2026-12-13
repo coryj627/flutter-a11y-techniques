@@ -86,7 +86,7 @@ Result: PASS (18 passed (4.1m))
 | `good-section-theme-walk-1-end` | back "Teal section" at 1056, 288, 1717, 308 / forward "Wi-Fi" at 1056, 308, 1713, 352 |
 | `good-section-theme-walk-1-unresolved` | none |
 | `bad-hard-coded-walk-1` | heading level 1 Text in a fixed colour / Bad example for Dark and light themes. Material. / Defect: In dark mode the first line is black on the dark page. / heading level 2 Example / Your files are backed up. / Last backup: today (complete: the whole screen, every stop in its place) |
-| `bad-hard-coded-walk-1-start` | "Messages, Jessica Ogrosky, Lol group To open the notifications menu, press Control-Option-N." at 756, 112, 796, 152 |
+| `bad-hard-coded-walk-1-start` | "[a macOS Messages notification, redacted: sender and text] group To open the notifications menu, press Control-Option-N." at 756, 112, 796, 152 |
 | `bad-hard-coded-walk-1-positions` | 1287, 118, 1489, 146 / 1044, 180, 1732, 204 / 1044, 212, 1731, 236 / 1044, 256, 1732, 284 / 1044, 308, 1203, 328 / 1044, 332, 1166, 352 |
 | `bad-hard-coded-walk-1-end` | back "Your files are backed up." at 1044, 308, 1203, 328 / forward "Last backup: today" at 1044, 332, 1166, 352 |
 | `bad-hard-coded-walk-1-unresolved` | none |
