@@ -107,10 +107,7 @@ export function mixedNotification(...lists) {
     (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
   ) ?? null;
 }
-// `notification` marks the capture as spoiled, not a reading of the page:
-// its record says so in a field of its own (status), which no speech can
-// fake. The verdict is unchanged. As C16's.
-const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
+const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
 
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but judged, with the
@@ -336,8 +333,9 @@ export function judgeWalk(slug, rawOpened, rawMoves) {
   if (moves.length === 0) return { verdict: 'wrong', reason: 'the moves through the sheet said nothing' };
   const all = [...opened, ...moves];
   const behind = all.find(readsBehind);
-  const behindIsWrong = wrongSoFar(slug, rawOpened, rawMoves);
-  if (behindIsWrong) return behindIsWrong;
+  if (slug !== PERSISTENT && behind) {
+    return { verdict: 'wrong', reason: `the screen behind the sheet was read: "${behind}"` };
+  }
   const missing = Object.entries(partsFor(slug)).filter(([, is]) => !all.some(is)).map(([part]) => part);
   if (missing.length > 0) return { verdict: 'wrong', reason: `never read: ${missing.join(', ')}; heard: ${all.join(' / ')}` };
   if (HANDLE_OUTSIDE.includes(slug)) {
@@ -352,43 +350,6 @@ export function judgeWalk(slug, rawOpened, rawMoves) {
       : { verdict: 'wrong', reason: `the screen behind the sheet was never read: ${all.join(' / ')}` };
   }
   return { verdict: 'right', reason: `every part of the sheet was read (${Object.keys(partsFor(slug)).join(', ')}), and nothing behind it` };
-}
-
-/**
- * What judgeWalk finds wrong in the phrases heard so far, whatever the
- * moves still to come say, or null: the screen behind a modal sheet, read
- * (in bad-persistent the screen behind is to be read). judgeWalk uses it,
- * so the two cannot differ. It does not look for a notification;
- * judgeWalk does that first, over the whole walk. The spec uses it after
- * each move, to keep a wrong walk that a later step's failure would
- * otherwise lose (Codex, round 1 of the attempt records).
- */
-export function wrongSoFar(slug, rawOpened, rawMoves) {
-  if (slug === PERSISTENT) return null;
-  const behind = heardOf([...rawOpened, ...rawMoves]).find(readsBehind);
-  return behind ? { verdict: 'wrong', reason: `the screen behind the sheet was read: "${behind}"` } : null;
-}
-
-/**
- * What the spec holds after each move, to be printed if the attempt stops
- * before its walk is done, or null: the verdict judgeWalk would give the
- * walk whatever the moves still to come say. A notification read with page
- * speech spoils the walk whatever else it holds, so judgeWalk's spoiled
- * verdict comes first; then wrongSoFar's; then, in a sheet whose drag
- * handle is outside its modal dialog (HANDLE_OUTSIDE), the handle read,
- * which judgeWalk finds wrong whether or not the rest of the sheet is then
- * read. (Codex, rounds 1 to 3 of the attempt records.)
- */
-export function walkSoFar(slug, rawOpened, rawMoves) {
-  if (mixedNotification(rawOpened, rawMoves)) return judgeWalk(slug, rawOpened, rawMoves);
-  const behind = wrongSoFar(slug, rawOpened, rawMoves);
-  if (behind) return behind;
-  if (!HANDLE_OUTSIDE.includes(slug)) return null;
-  // As judgeWalk finds it: any speech of the handle's name.
-  const handle = heardOf([...rawOpened, ...rawMoves]).find((p) => /\bDismiss\b/.test(p));
-  return handle
-    ? { verdict: 'wrong', reason: `the drag handle, outside the modal dialog, was read; FL-740 says it is not: "${handle}"` }
-    : null;
 }
 
 /**
@@ -412,72 +373,19 @@ export function newPhrases(before, observations) {
 }
 
 /**
- * The statuses a record may carry in its `[verdict …]` field, which
- * tool/voiceover_web.py reads instead of the text after " | ", where the
- * speech is: right, wrong, incomplete, and incomplete-notification for a
- * capture spoiled by a notification read with page speech (mixedVerdict). As
- * C16's (STATUSES in c16_vo_walks.js).
- */
-export const STATUSES = ['right', 'wrong', 'incomplete', 'incomplete-notification'];
-
-/** The status of a judgement, for its record's `[verdict …]` field. */
-export function status(judged) {
-  const s = judged.notification ? 'incomplete-notification' : judged.verdict;
-  if (!STATUSES.includes(s)) throw new Error(`not a verdict: ${s}`);
-  return s;
-}
-
-const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
-
-/**
- * One judged row's log record, `C10VO <browser> <key> [verdict <status>] |
- * <what was heard> [<state>] (<verdict>: <reason>)`: the status is a field
- * before the separator, so the speech after it cannot change how the tool
- * classes the row. `state`, where there is one, is what was read from the
- * page. The spec prints the record, with its attempt (withAttempt), as soon
- * as the row is judged, before the next step, which may fail (as C16's).
- */
-const judgedRecord = (browser, key, shown, state, judged) =>
-  `C10VO ${browser} ${key} [verdict ${status(judged)}] | ${shown}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
-
-/**
- * The record of an attempt that stopped before it was done, under the
- * walk's own key, with the error's first line: tool/voiceover_web.py lists
- * it as incomplete. As C16's.
- */
-export const abortedRecord = (browser, slug, error) =>
-  `C10VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]}`;
-
-/** The record of what was said as the sheet opened, judged by judgeOpening. */
-export const openedRecord = (browser, slug, opened, isShown, opening) =>
-  judgedRecord(browser, `${slug}-opened`, shownOf(opened), `shown: ${isShown}`, opening);
-
-/** The record of the moves, judged by judgeWalk. */
-export const movesRecord = (browser, slug, moves, walk) =>
-  judgedRecord(browser, `${slug}-moves`, shownOf(moves), '', walk);
-
-/**
- * The record of what was said after Escape, with what the page then
- * showed. No judge reads this speech, so it carries no status: the spec's
- * own checks of the page decide, and an attempt that fails one prints an
- * aborted record.
- */
-export function escapeRecord(browser, slug, escaped, stillShown, after) {
-  const state = `shown: ${stillShown}${after ? `; ${after.count}; focus on ${after.focus}` : ''}`;
-  return `C10VO ${browser} ${slug}-escape | ${shownOf(escaped)} [${state}]`;
-}
-
-/**
  * The log records of one example's VoiceOver run, one per row of the
  * transcript, each with a key of its own (`<slug>-opened`, `<slug>-moves`,
- * `<slug>-escape`), as openedRecord, movesRecord and escapeRecord write
- * them. The spec prints each as soon as its row is complete; this is their
- * order.
+ * `<slug>-escape`): tool/voiceover_web.py keeps the last record per browser
+ * and key, so a verdict on a line of its own with the slug's key would
+ * replace the speech. Each record holds what was heard and, where it is
+ * judged, the verdict on the same line.
  */
 export function records(browser, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after }) {
+  const said = (phrases) => phrases.join(' / ') || '(nothing new)';
+  const state = `shown: ${stillShown}${after ? `; ${after.count}; focus on ${after.focus}` : ''}`;
   return [
-    openedRecord(browser, slug, opened, isShown, opening),
-    movesRecord(browser, slug, moves, walk),
-    escapeRecord(browser, slug, escaped, stillShown, after),
+    `C10VO ${browser} ${slug}-opened | ${said(opened)} [shown: ${isShown}] (${opening.verdict}: ${opening.reason})`,
+    `C10VO ${browser} ${slug}-moves | ${said(moves)} (${walk.verdict}: ${walk.reason})`,
+    `C10VO ${browser} ${slug}-escape | ${said(escaped)} [${state}]`,
   ];
 }
