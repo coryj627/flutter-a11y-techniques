@@ -72,9 +72,11 @@ VOICEOVER_IOS_METHOD = (
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "VoiceOver's cursor is put on Change order by giving the element focus, and the button is "
-    "activated with VoiceOver's own command (VO-Space); VoiceOver's last phrases are read over "
-    "AppleScript for six seconds after. Then eight moves with VO-Right, each followed for a second "
-    "and a half; where VoiceOver says it is on a group whose items VO-Right passes over whole, the "
+    "activated with VoiceOver's own command (VO-Space); VoiceOver's last phrase is read over "
+    "AppleScript every 50 ms for six seconds after. Then eight moves with VO-Right, each followed "
+    "for a second and a half; after the opening and each move, the item VoiceOver's cursor is on "
+    "(its item text) is recorded beside the speech, as \"cursor\", and never judged, except in "
+    "bad-unnamed's trap below; where VoiceOver says it is on a group whose items VO-Right passes over whole, the "
     "walk interacts with it once (VO-Shift-Down), as VoiceOver's hint tells its user to. Escape is "
     "pressed through the system keyboard, as a VoiceOver user presses it: after the moves in "
     "good-material, good-cupertino and bad-unnamed, and as soon as the sheet is open in "
@@ -93,5 +95,9 @@ VOICEOVER_WEB_METHOD = (
     "the modal dialog, must not be read (FL-740); in the modal sheets nothing of the screen behind (its Back button, its "
     "title, the good or bad line, the defect, the Example heading, Ridge camp trails, the order "
     "line, Change order, Filter, the count and the pressed line) may be read, and in "
-    "bad-persistent the screen behind must be, its defect"
+    "bad-persistent the screen behind must be, its defect. In bad-unnamed VoiceOver trapped on "
+    "the scrim is right too (FL-743): every move says the sheet's summary, \"Dismiss and 2 more "
+    "items and 1 more item group\", the cursor's item is \"Scrim group\" after every move, and "
+    "nothing of the screen behind is read. Every attempt is kept and labelled, and a complete "
+    "capture judged wrong fails the run, whatever a later attempt gives"
 )
