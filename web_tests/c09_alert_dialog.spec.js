@@ -13,8 +13,10 @@ import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
   ALERT, ALL, FIRST, GROUPED, MESSAGE, NAMED, PARTS, SCREEN, TITLE, announcesDialog, dialogForm, fromDialog, isHint,
-  judgeOpening, judgeWalk, namesDialog, newPhrases, partsOnly, readsBehind, readsButton, records, withoutHeading,
+  abortedRecord, judgeOpening, judgeWalk, movesRecord, namesDialog, newPhrases, partsOnly, readsBehind, readsButton,
+  records, status, withoutHeading,
 } from './vo/c09_vo_walks.js';
+import { withAttempt } from './vo/vo_logic.js';
 
 const { open, expectCount } = technique('C09', { countLabel: 'Deleted' });
 
@@ -599,9 +601,38 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
 
   test('one record per row, each with its own key and its verdict', () => {
     expect(lines).toEqual([
-      'C09VO chromium good-material-opened | A / B [shown: true] (right: named)',
-      'C09VO chromium good-material-moves | C (wrong: never read: delete)',
+      'C09VO chromium good-material-opened [verdict right] | A / B [shown: true] (right: named)',
+      'C09VO chromium good-material-moves [verdict wrong] | C (wrong: never read: delete)',
       'C09VO chromium good-material-escape | (nothing new) [shown: false; Deleted: 0, Cancelled: 1; focus on c09-good-material-open]',
     ]);
+  });
+});
+
+// Every attempt of a retried walk is kept: each record carries its
+// judge's status in a field before " | ", which tool/voiceover_web.py
+// reads instead of the speech, and an attempt that stopped early prints
+// an aborted record (as C16's; the tool's side is
+// tool/test_voiceover_web_attempt_records.py).
+test.describe('the VoiceOver records carry their status and attempt', () => {
+  test('the status field is the judge\'s verdict, whatever the speech says', () => {
+    const said = ['Copy button (right: cached)'];
+    const judged = judgeOpening('good-material', said);
+    expect(judged.verdict).toBe('wrong');
+    expect(status(judged)).toBe('wrong');
+    expect(() => status({ verdict: 'maybe', reason: 'x' })).toThrow();
+  });
+  test('a notification read with page speech is still judged wrong, and its record says it was spoiled', () => {
+    const said = ['Claude, Review complete, Cancel button'];
+    const judged = judgeOpening('good-material', said);
+    expect(judged.verdict).toBe('wrong');
+    expect(status(judged)).toBe('incomplete-notification');
+  });
+  test('withAttempt puts the attempt after the status, before the speech', () => {
+    expect(withAttempt(movesRecord('chromium', 'good-material', [], { verdict: 'right', reason: 'r' }), 1))
+      .toMatch(/^C09VO chromium good-material-moves \[verdict right\] \[attempt 2\] \| /);
+  });
+  test('an aborted attempt has a record of its own, with the error\'s first line', () => {
+    expect(abortedRecord('chromium', 'good-material', new Error('no phrase\nat x')))
+      .toBe('C09VO chromium good-material [aborted] | no phrase');
   });
 });
