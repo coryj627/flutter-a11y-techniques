@@ -254,6 +254,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-740](#fl-740) | A modal bottom sheet and a Cupertino modal popup are no dialog, and are not named by their title: no dialog role on any platform; the bottom sheet's route is named "Dialog" on Android, Fuchsia, Linux and Windows, and nothing on iOS and macOS; the popup scopes no route at all | All | Confirmed |
 | [FL-741](#fl-741) | On the web, the browser's focus is not moved into a modal bottom sheet or a Cupertino modal popup when it opens: it stays on `flutter-view` | Web | Confirmed |
 | [FL-742](#fl-742) | On Android, Back with a persistent bottom sheet open on the app's only route closed the app instead of the sheet | Android | Observed |
+| [FL-743](#fl-743) | On the web, with VoiceOver in Chromium, a modal bottom sheet that does not take the browser's focus can trap VoiceOver on its scrim: VO-Right announces the sheet but never enters it | Web (VoiceOver, Chromium) | Observed |
 | [FL-760](#fl-760) | A node in an overlay is ordered by its place on the screen: an anchor's popover is read before or after its button by where the button is from the screen's centre, and a popover with no focus scope of its own shown over its button comes before it in the Tab order | All (the web's Tab follows the page instead) | Confirmed (screen readers); Observed (Tab) |
 | [FL-775](#fl-775) | No widget says that its button opens a menu: no `aria-haspopup` on the web, no `canOpenPopup` on Android, nothing on iOS | All | Confirmed |
 | [FL-776](#fl-776) | `MenuAnchor` and `CupertinoMenuAnchor` give the button no expanded state, the menu no role, and the items no menu item role; off the web the items are not even buttons; on the web `PopupMenuButton`'s items have the wrong places | All | Confirmed |
@@ -9546,6 +9547,46 @@ yet), **Fixed in x.y** (verified on that version).
   in an app whose sheet is on its home screen.
 - Workaround: none tried. C10's examples are pushed routes, where it did
   not happen.
+- Upstream issue: not searched yet (D25).
+
+## FL-743
+
+**On the web, with VoiceOver in Chromium, a modal bottom sheet that does not take the browser's focus can trap VoiceOver on its scrim: VO-Right announces the sheet but never enters it.**
+
+- Status: Observed, Flutter 3.47.5, macOS 27.2.1, VoiceOver in
+  Playwright's Chromium, in the C10 walk probe
+  (`docs/evidence/probes/c10/voiceover-web-walk.md`) on C10's
+  `bad-unnamed`, `showModalBottomSheet(showDragHandle: true)` as it
+  comes: 25 of 35 walks were trapped. The attempts of `bad-unnamed` in
+  C10's web VoiceOver recordings of 2026-12-11 that heard only "Scrim"
+  and the sheet's summary, taken then for an interact that did not
+  take, were this trap. Why VoiceOver gets into this state in some walks and not
+  in others was not found: the page and the steps were the same. Found
+  in C10.
+- WCAG: 2.1.1 Keyboard, 2.4.3 Focus Order.
+- What happens: as the sheet opens from VoiceOver's own activation, the
+  browser's focus stays on `flutter-view` (FL-741) and VoiceOver's cursor
+  goes to the scrim's group, "Scrim group". In some walks VoiceOver then
+  offers to interact with that group; in each of those, every VO-Right
+  says the sheet's summary, "Dismiss and 2 more items and 1 more item
+  group", and the cursor stays on "Scrim group". Interacting
+  (VO-Shift-Down), before or after the moves, changes nothing; stopping
+  the interaction (VO-Shift-Up) takes the cursor out of the web content,
+  and VO-Right then reads only the page's title. Taking away the sheet's
+  route element's empty `aria-label` (FL-740, as a Mac) changed nothing.
+  In the other walks VoiceOver offers no interact, and VO-Right goes
+  through the sheet: the drag handle, the title, both buttons, the scrim.
+- Effect: a VoiceOver user on the web may hear that something is there
+  but cannot reach the sheet's controls with VoiceOver's moves; the
+  keyboard's Tab still reaches them, and Escape still closes the sheet.
+- Workaround: the one for FL-741. The project's own fill of FL-740 round
+  the content, a custom solution in C10 (`good-material`,
+  `good-cupertino`), which does not make the web apply: its dialog takes
+  the browser's focus to the title as the sheet opens, so VoiceOver
+  starts inside the sheet. Verified with VoiceOver in Chromium only: in
+  C10's web VoiceOver recordings both good examples' walks began on the
+  title, inside the dialog, and read every part of it; neither was ever
+  on the scrim.
 - Upstream issue: not searched yet (D25).
 
 ## FL-760

@@ -222,7 +222,7 @@ would hear the named dialog, is not recorded yet.
 | L3 iOS | The same parts by type and label; nothing of the screen behind while a modal sheet is shown, and all of it in `bad-persistent`; in the named examples an element with the sheet's identifier, labelled by the title (two elements have the title as their label), none in the others; the drag handle, a button "Dismiss" at least 48 by 48 points, in the Material examples, where a touch on it leaves the sheet shown a second later (its tap is a semantics action, section 7); an element "Scrim" in `good-material` and `bad-unnamed`. Stops named by Space: in the modal examples Enter leaves focus where Space presses nothing, and Tab and Shift+Tab go round By distance and By length; in `bad-persistent` the first Tab reaches Filter. Escape (Command+period, iOS 27 and later) closes `good-material`, `good-cupertino` and `bad-unnamed`, with Space then opening it again from Change order; in `bad-not-dismissible` and `bad-persistent` it does nothing, and Tab and Space then press By distance and Filter |
 | L4 TalkBack | Each row as whole utterances, in order (`==` in `tool/talkback.py`), so that the pane title is told apart from the title read as a heading: Change order; what TalkBack says as the sheet opens: the title alone, the pane title, then the drag handle "Dismiss Button" (`good-material`, `bad-not-dismissible`) or By distance (`good-cupertino`); "Dialog", then the drag handle, in `bad-unnamed`, its defect; nothing in `bad-persistent`; By length, By distance, the drag handle and the title (with "Heading"); TalkBack's Back gesture closes the sheet, and TalkBack's focus is on Change order for the last two seconds of the window, or in `bad-persistent`, which gives no focus back, on the screen's Back button |
 | L4 VoiceOver iOS | VoiceOver's cursor on Change order, a double tap, what VoiceOver says, then each element forward until a repeat: in the Material modal sheets VoiceOver goes to the drag handle, "Dismiss Button", and in `good-cupertino` to the title, "Sort trails Heading"; the title as a heading, By distance and By length are read, and never Change order or Filter. In `bad-persistent` VoiceOver stays on Change order, and its moves reach Filter |
-| L4 VoiceOver web | VoiceOver's own activation on Change order opens the sheet and VoiceOver speaks. Judged phrase by phrase in `web_tests/vo/c10_vo_walks.js`, tested on made-up phrases in the web spec, on the forms VoiceOver gave C08's dialogs (not recorded for a sheet yet): the announcement, the phrases said as it opens before any move, has a phrase from inside the sheet, nothing of the screen behind, and, with the title's heading reading taken out, a phrase naming the dialog by the title and none naming it otherwise, in the three named examples; in `bad-unnamed` no phrase announces a dialog, named or not, and nothing of the screen behind is read (VoiceOver may say nothing: the browser's focus is not moved, FL-741); in `bad-persistent` no phrase announces a dialog. VoiceOver's own hints ("You are currently on ...", "To ... press Control-Option-...") are left out. Where VoiceOver says it is on a group whose items VO-Right passes over whole, the walk interacts with it once (VO-Shift-Down), as C08's `bad-overlay` walk does. Over the opening and eight moves forward, the moves say something and every part of the sheet is read: the title as a heading, By distance and By length, and the drag handle "Dismiss" in the Material examples; nothing of the screen behind (`SCREEN` in the judge, checked against the screen's tree in the web spec) in the modal examples; and in `bad-persistent` the screen behind is read, its defect. Escape closes `good-material`, `good-cupertino` and `bad-unnamed` with DOM focus on Change order, and leaves the other two shown, where VoiceOver's activation on By distance then closes them |
+| L4 VoiceOver web | VoiceOver's own activation on Change order opens the sheet and VoiceOver speaks. Judged phrase by phrase in `web_tests/vo/c10_vo_walks.js`, tested on made-up phrases in the web spec, on the forms VoiceOver gave C08's dialogs (not recorded for a sheet yet): the announcement, the phrases said as it opens before any move, has a phrase from inside the sheet, nothing of the screen behind, and, with the title's heading reading taken out, a phrase naming the dialog by the title and none naming it otherwise, in the three named examples; in `bad-unnamed` no phrase announces a dialog, named or not, and nothing of the screen behind is read (VoiceOver may say nothing: the browser's focus is not moved, FL-741); in `bad-persistent` no phrase announces a dialog. VoiceOver's own hints ("You are currently on ...", "To ... press Control-Option-...") are left out. Where VoiceOver says it is on a group whose items VO-Right passes over whole, the walk interacts with it once (VO-Shift-Down), as C08's `bad-overlay` walk does. VoiceOver's last phrase is read every 50 ms, and after the opening and every move the item VoiceOver's cursor is on (its item text) is recorded beside the speech. Over the opening and eight moves forward, the moves say something and every part of the sheet is read: the title as a heading, By distance and By length, and the drag handle "Dismiss" in the Material examples; nothing of the screen behind (`SCREEN` in the judge, checked against the screen's tree in the web spec) in the modal examples; and in `bad-persistent` the screen behind is read, its defect. In `bad-unnamed` VoiceOver trapped on the scrim is right too ([FL-743](../flutter-limitations.md#fl-743)): every move says the sheet's summary ("Dismiss and 2 more items and 1 more item group"), the cursor's item is "Scrim group" after every move, and nothing of the screen behind is read. Each attempt's records carry its attempt and its verdict (`web_tests/vo/vo_attempts.js`), and a complete capture judged wrong fails the run. Escape closes `good-material`, `good-cupertino` and `bad-unnamed` with DOM focus on Change order, and leaves the other two shown, where VoiceOver's activation on By distance then closes them |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -329,6 +329,38 @@ tap is a semantics action only (`_DragHandle` in
 `material/bottom_sheet.dart`): a screen reader's activation and a click
 on the web send it, but a touch on the iOS simulator did not close the
 sheet; touch users drag the handle down.
+
+### VoiceOver's walk on the web
+
+A second probe, of the app's own examples with VoiceOver in Chromium
+([evidence/probes/c10/voiceover-web-walk.md](../evidence/probes/c10/voiceover-web-walk.md)),
+looked into two failures of the web VoiceOver recordings of 2026-12-11.
+
+- **VoiceOver trapped on the scrim**
+  ([FL-743](../flutter-limitations.md#fl-743), Observed). As
+  `bad-unnamed`'s sheet opened, VoiceOver's cursor went to the scrim's
+  group, "Scrim group", the browser's focus being left outside the sheet
+  (FL-741). In 25 of 35 walks VoiceOver then offered to interact with the
+  group, and every VO-Right said the sheet's summary, "Dismiss and 2 more
+  items and 1 more item group", with the cursor still on "Scrim group":
+  no move reached the sheet. An interact changed nothing, stopping it took
+  the cursor out of the web content, and taking away the route element's
+  empty `aria-label` changed nothing. In the other 10 VO-Right went
+  through the sheet. What decides it was not found. This was the
+  "interact that did not take" of the 2026-12-11 recordings. The good
+  examples, whose dialog takes the browser's focus to the title, start
+  VoiceOver inside the sheet. The web VoiceOver judge takes the trap as a
+  right capture of `bad-unnamed`'s defect, shown by both the speech and
+  VoiceOver's cursor (section 6).
+- **"By length" was not skipped.** In the 25 probe walks that reached
+  the sheet, VO-Right from By distance went to By length every time, by
+  the speech and by the cursor's item. The 2026-12-11 recordings, which
+  read every 200 ms and did not record the cursor, heard "By distance
+  button" and then the element after By length in 2 walks; whether the
+  cursor passed over the button or the reads missed its speech cannot be
+  told from them. The spec now reads every 50 ms and records the cursor's
+  item after every move, so a skip in a recording shows which it was, and
+  fails the run.
 
 ## 8. What is handed on
 

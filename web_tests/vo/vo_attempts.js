@@ -1,5 +1,5 @@
 // Every attempt of a retried web VoiceOver walk, kept: used by C08's,
-// C09's, C11's and C14's specs. tool/voiceover_web.py keeps every
+// C09's, C10's, C11's and C14's specs. tool/voiceover_web.py keeps every
 // record that carries its attempt (withAttempt), and lists an attempt that
 // stopped before it was done, by its aborted record, as incomplete.
 //
