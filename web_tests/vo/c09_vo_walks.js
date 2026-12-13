@@ -108,7 +108,10 @@ export function mixedNotification(...lists) {
     (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
   ) ?? null;
 }
-const mixedVerdict = (p) => ({ verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${p}"` });
+// `notification` marks the capture as spoiled, not a reading of the page:
+// its record says so in a field of its own (status), which no speech can
+// fake. The verdict is unchanged. As C16's.
+const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
 
 // The notification hint anywhere else in a phrase: page speech may be
 // bundled with it, so such a phrase is not dropped but kept whole and
@@ -367,13 +370,37 @@ export function judgeWalk(opened, moves) {
   const said = heardOf(moves);
   if (said.length === 0) return wrong('the moves through the alert said nothing');
   const all = heardOf([...opened, ...moves]);
-  const behind = all.find(readsBehind);
-  if (behind) return wrong(`the screen behind the alert was read: "${behind}"`);
+  const behind = wrongSoFar(opened, moves);
+  if (behind) return behind;
   const missing = Object.entries(PARTS).filter(([, is]) => !all.some(is)).map(([part]) => part);
   return missing.length === 0
     ? right('the title as a heading, the message, Cancel and Delete were read')
     : wrong(`never read: ${missing.join(', ')}; heard: ${all.join(' / ')}`);
 }
+
+/**
+ * What judgeWalk finds wrong in the phrases heard so far, whatever the
+ * moves still to come say, or null: the screen behind the alert, read.
+ * judgeWalk uses it, so the two cannot differ. It does not look for a
+ * notification; judgeWalk does that first, over the whole walk. The spec uses it
+ * after each move, to keep a wrong walk that a later step's failure would
+ * otherwise lose (Codex, round 1 of the attempt records).
+ */
+export function wrongSoFar(opened, moves) {
+  const behind = heardOf([...opened, ...moves]).find(readsBehind);
+  return behind ? wrong(`the screen behind the alert was read: "${behind}"`) : null;
+}
+
+/**
+ * What the spec holds after each move, to be printed if the attempt stops
+ * before its walk is done, or null: the verdict judgeWalk would give the
+ * walk whatever the moves still to come say. A notification read with page
+ * speech spoils the walk whatever else it holds, so judgeWalk's spoiled
+ * verdict comes first; otherwise wrongSoFar's. (Codex, rounds 1 and 2 of
+ * the attempt records.)
+ */
+export const walkSoFar = (opened, moves) =>
+  (mixedNotification(opened, moves) ? judgeWalk(opened, moves) : wrongSoFar(opened, moves));
 
 /**
  * The phrases an action caused, from `observations`, the successive reads
@@ -394,17 +421,72 @@ export function newPhrases(before, observations) {
 }
 
 /**
- * The log records of one example's run, one per transcript row, each with
- * a key of its own (`<slug>-opened`, `<slug>-moves`, `<slug>-escape`), so
- * that tool/voiceover_web.py, which keeps the last record per browser and
- * key, keeps the speech; each with what was heard and its verdict.
+ * The statuses a record may carry in its `[verdict …]` field, which
+ * tool/voiceover_web.py reads instead of the text after " | ", where the
+ * speech is: right, wrong, incomplete, and incomplete-notification for a
+ * capture spoiled by a notification read with page speech (mixedVerdict). As
+ * C16's (STATUSES in c16_vo_walks.js).
+ */
+export const STATUSES = ['right', 'wrong', 'incomplete', 'incomplete-notification'];
+
+/** The status of a judgement, for its record's `[verdict …]` field. */
+export function status(judged) {
+  const s = judged.notification ? 'incomplete-notification' : judged.verdict;
+  if (!STATUSES.includes(s)) throw new Error(`not a verdict: ${s}`);
+  return s;
+}
+
+const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
+
+/**
+ * One judged row's log record, `C09VO <browser> <key> [verdict <status>] |
+ * <what was heard> [<state>] (<verdict>: <reason>)`: the status is a field
+ * before the separator, so the speech after it cannot change how the tool
+ * classes the row. `state`, where there is one, is what was read from the
+ * page. The spec prints the record, with its attempt (withAttempt), as soon
+ * as the row is judged, before the next step, which may fail (as C16's).
+ */
+const judgedRecord = (browser, key, shown, state, judged) =>
+  `C09VO ${browser} ${key} [verdict ${status(judged)}] | ${shown}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
+
+/**
+ * The record of an attempt that stopped before it was done, under the
+ * walk's own key, with the error's first line: tool/voiceover_web.py lists
+ * it as incomplete. As C16's.
+ */
+export const abortedRecord = (browser, slug, error) =>
+  `C09VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]}`;
+
+/** The record of what was said as the alert opened, judged by judgeOpening. */
+export const openedRecord = (browser, slug, opened, isShown, opening) =>
+  judgedRecord(browser, `${slug}-opened`, shownOf(opened), `shown: ${isShown}`, opening);
+
+/** The record of the moves, judged by judgeWalk. */
+export const movesRecord = (browser, slug, moves, walk) =>
+  judgedRecord(browser, `${slug}-moves`, shownOf(moves), '', walk);
+
+/**
+ * The record of what was said after Escape, with what the page then
+ * showed. No judge reads this speech, so it carries no status: the spec's
+ * own checks of the page decide, and an attempt that fails one prints an
+ * aborted record.
+ */
+export function escapeRecord(browser, slug, escaped, stillShown, after) {
+  const state = `shown: ${stillShown}${after ? `; ${after.counts}; focus on ${after.focus}` : ''}`;
+  return `C09VO ${browser} ${slug}-escape | ${shownOf(escaped)} [${state}]`;
+}
+
+/**
+ * The log records of one example's VoiceOver run, one per row of the
+ * transcript, each with a key of its own (`<slug>-opened`, `<slug>-moves`,
+ * `<slug>-escape`), as openedRecord, movesRecord and escapeRecord write
+ * them. The spec prints each as soon as its row is complete; this is their
+ * order.
  */
 export function records(browser, slug, { opened, isShown, opening, moves, walk, escaped, stillShown, after }) {
-  const said = (phrases) => phrases.join(' / ') || '(nothing new)';
-  const state = `shown: ${stillShown}${after ? `; ${after.counts}; focus on ${after.focus}` : ''}`;
   return [
-    `C09VO ${browser} ${slug}-opened | ${said(opened)} [shown: ${isShown}] (${opening.verdict}: ${opening.reason})`,
-    `C09VO ${browser} ${slug}-moves | ${said(moves)} (${walk.verdict}: ${walk.reason})`,
-    `C09VO ${browser} ${slug}-escape | ${said(escaped)} [${state}]`,
+    openedRecord(browser, slug, opened, isShown, opening),
+    movesRecord(browser, slug, moves, walk),
+    escapeRecord(browser, slug, escaped, stillShown, after),
   ];
 }

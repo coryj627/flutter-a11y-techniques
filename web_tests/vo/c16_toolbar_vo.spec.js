@@ -25,9 +25,20 @@ const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase every 200 ms for `ms`
- * milliseconds and returns the new phrases (newPhrases in c16_vo_walks.js).
- * Every read throws if VoiceOver cannot be read.
+ * The wait between reads of VoiceOver's last phrase: 50 ms, not 200. Only
+ * the last phrase can be read, so a phrase replaced within one wait is
+ * lost: at 200 ms C14's recording of 2026-12-10 missed a short "Dismiss
+ * menu" after Escape, and a whole phrase on Sort, until its captures read
+ * every 50 ms (docs/waves/wave-7.md). Every capture here may have to hear
+ * one: a button's name said apart from its role, a move's phrase, or the
+ * group's name on the move back.
+ */
+const READ_EVERY_MS = 50;
+
+/**
+ * Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS for
+ * `ms` milliseconds and returns the new phrases (newPhrases in
+ * c16_vo_walks.js). Every read throws if VoiceOver cannot be read.
  */
 async function heardAfter(page, action, ms = 3000) {
   return (await captureAfter(page, action, ms)).phrases;
@@ -45,7 +56,7 @@ async function captureAfter(page, action, ms = 3000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(READ_EVERY_MS);
   }
   return { before, phrases: newPhrases(before, observations) };
 }

@@ -10,8 +10,10 @@ import { test, expect } from '@playwright/test';
 import { byId, openExample } from './support/techniques.js';
 import {
   ITEMS, SCREEN, announcement, focusAfterEscape, isHint, isNotification, itemForm, judgeButton, judgeOpening, judgeReturn,
-  judgeWalk, mixedNotification, newPhrases, readsScreen, records, sortForm, speech, walkOrder,
+  abortedRecord, judgeWalk, mixedNotification, movesRecord, newPhrases, readsScreen, records, sortForm, speech, status,
+  walkOrder,
 } from './vo/c14_vo_walks.js';
+import { withAttempt } from './vo/vo_logic.js';
 
 const good = ['good-anchor', 'good-popup', 'good-cupertino'];
 const all = [...good, 'bad-no-autofocus', 'bad-popup-child'];
@@ -1011,10 +1013,39 @@ test.describe('the VoiceOver records keep the speech next to the verdicts', () =
   });
   test('one record per row, in the form tool/voiceover_web.py reads', () => {
     expect(lines).toEqual([
-      'C14VO chromium good-anchor-button | A (right: b)',
-      'C14VO chromium good-anchor-opened | C [shown: true; focus on name] (right: d)',
-      'C14VO chromium good-anchor-moves | move 1: M1 / M2; move 2: (nothing new) (wrong: e)',
-      'C14VO chromium good-anchor-escape | F [closed; Sorted by: Name; focus on open; then on Share: G] (right: h)',
+      'C14VO chromium good-anchor-button [verdict right] | A (right: b)',
+      'C14VO chromium good-anchor-opened [verdict right] | C [shown: true; focus on name] (right: d)',
+      'C14VO chromium good-anchor-moves [verdict wrong] | move 1: M1 / M2; move 2: (nothing new) (wrong: e)',
+      'C14VO chromium good-anchor-escape [verdict right] | F [closed; Sorted by: Name; focus on open; then on Share: G] (right: h)',
     ]);
+  });
+});
+
+// Every attempt of a retried walk is kept: each record carries its
+// judge's status in a field before " | ", which tool/voiceover_web.py
+// reads instead of the speech, and an attempt that stopped early prints
+// an aborted record (as C16's; the tool's side is
+// tool/test_voiceover_web_attempt_records.py).
+test.describe('the VoiceOver records carry their status and attempt', () => {
+  test('the status field is the judge\'s verdict, whatever the speech says', () => {
+    const said = ['Copy button (right: cached)'];
+    const judged = judgeButton('good-anchor', said);
+    expect(judged.verdict).toBe('wrong');
+    expect(status(judged)).toBe('wrong');
+    expect(() => status({ verdict: 'maybe', reason: 'x' })).toThrow();
+  });
+  test('a notification read with page speech is still judged wrong, and its record says it was spoiled', () => {
+    const said = ['Claude, Review complete, Cancel button'];
+    const judged = judgeButton('good-anchor', said);
+    expect(judged.verdict).toBe('wrong');
+    expect(status(judged)).toBe('incomplete-notification');
+  });
+  test('withAttempt puts the attempt after the status, before the speech', () => {
+    expect(withAttempt(movesRecord('chromium', 'good-material', [], { verdict: 'right', reason: 'r' }), 1))
+      .toMatch(/^C14VO chromium good-material-moves \[verdict right\] \[attempt 2\] \| /);
+  });
+  test('an aborted attempt has a record of its own, with the error\'s first line', () => {
+    expect(abortedRecord('chromium', 'good-material', new Error('no phrase\nat x')))
+      .toBe('C14VO chromium good-material [aborted] | no phrase');
   });
 });
