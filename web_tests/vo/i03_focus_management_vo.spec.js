@@ -5,7 +5,7 @@
 // `python3 tool/voiceover_web.py I03`, which also writes the transcript.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, cursorBounds, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { activateBrowser, cursorBounds, lastPhrase, READ_EVERY_MS, waitUntilQuiet } from './vo_helpers.js';
 
 const pressToAsk = ['good-material', 'good-cupertino', 'good-widgets', 'bad-focus-left-behind'];
 
@@ -45,7 +45,8 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
  * Runs `action` with VoiceOver's own command, then collects every new
- * phrase VoiceOver is given for `ms` milliseconds. The phrase from before
+ * phrase VoiceOver is given for `ms` milliseconds, reading every
+ * READ_EVERY_MS (vo_helpers.js). The phrase from before
  * the action is left out, so a stale phrase cannot pass for one the
  * action caused; every read throws if VoiceOver cannot be read.
  */
@@ -57,7 +58,7 @@ async function heardAfter(page, action, ms = 4000) {
   while (Date.now() < end) {
     const now = tidy(await lastPhrase());
     if (now && now !== before && now !== out[out.length - 1]) out.push(now);
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(READ_EVERY_MS);
   }
   return out;
 }

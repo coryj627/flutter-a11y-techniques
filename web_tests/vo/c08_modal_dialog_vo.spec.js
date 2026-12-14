@@ -43,8 +43,9 @@ const READ_EVERY_MS = 50;
  * c08_vo_walks.js): the phrase from before the action is left out only
  * while it is unchanged, so a stale phrase cannot pass for one the action
  * caused, and a return to it after other speech is kept. Every read throws
- * if VoiceOver cannot be read. C08's own: the shared heardAfter in
- * vo_helpers.js is left as it is.
+ * if VoiceOver cannot be read. C08's own, since it judges the observations
+ * with newPhrases; the shared heardAfter in vo_helpers.js reads at the
+ * same pace.
  */
 async function heardAfter(page, action, ms = 4000) {
   const before = tidy(await lastPhrase());

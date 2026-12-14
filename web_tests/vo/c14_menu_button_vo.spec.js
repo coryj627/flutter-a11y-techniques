@@ -19,10 +19,36 @@ import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
   ALL, AUTOFOCUS, POPUPS, abortedRecord, buttonRecord, escapeRecord, focusAfterEscape, judgeButton,
-  judgeOpening, judgeReturn, judgeWalk, movesRecord, newPhrases, openedRecord, walkSoFar,
+  judgeOpening, judgeReturn, judgeWalk, movesRecord, newPhrases, openedRecord, placesFromTree, walkSoFar,
 } from './c14_vo_walks.js';
 
 const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c14-${slug}-${part}"]`);
+
+/**
+ * A PopupMenuButton's open menu as Chromium's tree has it, which is what
+ * VoiceOver reads: the menu's children and the children of the items'
+ * group, each "group" or "menuitem Name" (as C14's web spec reads them),
+ * the items' places from those (placesFromTree), and the menu's aria-owns.
+ * Which items the menu owns depends on frame timing (FL-776), so the walk
+ * reads the tree it walks rather than trusting an earlier recording's.
+ */
+async function menuTree(page) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
+    const kids = (n) => (n?.childIds ?? []).map((c) => byNode.get(c)).filter((c) => c && !c.ignored);
+    const shape = (n) => `${n.role?.value}${n.name?.value ? ` ${n.name.value}` : ''}`;
+    const axMenu = nodes.find((n) => n.role?.value === 'menu');
+    const menuKids = kids(axMenu);
+    const groupNode = menuKids.find((n) => n.role?.value === 'group');
+    const tree = { menu: menuKids.map(shape), group: kids(groupNode).map(shape) };
+    const owns = (await page.locator('[role=menu]').getAttribute('aria-owns')) ?? '';
+    return { ...tree, places: placesFromTree(tree), owns };
+  } finally {
+    await cdp.detach();
+  }
+}
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
@@ -129,17 +155,29 @@ for (const slug of ALL) {
     const isShown = await shown(page, slug);
     const focus = await focusOn(page, slug);
     log.print(openedRecord(browserName, slug, opened, { isShown, focus }, opening), 'opened');
+    // In a PopupMenuButton's menu, the items' places in Chromium's tree,
+    // read before the moves and again after them; the moves are judged
+    // against them, and a tree that changed during the walk makes it wrong.
+    const tree = POPUPS.includes(slug) ? await menuTree(page) : null;
+    const places = tree ? tree.places : undefined;
     // The moves, a second and a half each, each move's phrases kept apart.
     const moves = [];
     // After each move, what judgeWalk would say whatever the move still to
     // come says (walkSoFar) is held, so that a later failure cannot lose it.
     for (let i = 0; i < 2; i++) {
       moves.push(await heardAfter(page, () => (POPUPS.includes(slug) ? voiceOver.press('Tab') : voiceOver.next()), 1500));
-      const early = walkSoFar(slug, moves);
-      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early));
+      const early = walkSoFar(slug, moves, places);
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early, tree));
     }
-    const walk = judgeWalk(slug, moves);
-    log.print(movesRecord(browserName, slug, moves, walk), 'moves');
+    let walk = judgeWalk(slug, moves, places);
+    if (tree) {
+      const later = await menuTree(page);
+      const same = JSON.stringify([later.menu, later.group, later.owns]) === JSON.stringify([tree.menu, tree.group, tree.owns]);
+      if (!same && !walk.notification) {
+        walk = { verdict: 'wrong', reason: `Chromium's tree changed during the walk: ${JSON.stringify(tree.menu)} then ${JSON.stringify(later.menu)}` };
+      }
+    }
+    log.print(movesRecord(browserName, slug, moves, walk, tree), 'moves');
     const escaped = await heardAfter(page, () => voiceOver.press('Escape'), 3000);
     const after = await closed(page, slug);
     const check = await heardAfter(page, () => control(page, slug, 'next').focus(), 3000);
