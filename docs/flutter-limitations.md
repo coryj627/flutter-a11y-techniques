@@ -9750,7 +9750,10 @@ yet), **Fixed in x.y** (verified on that version).
   the menu's own element was created or its style written (so a menu
   that never set it would fail), and requires it to change in no other
   frame; and by the web VoiceOver judge, which accepts only the places
-  for Name owned, as recorded. That last check detects a fix only when
+  Chromium's tree gives in the walk it judges: the walk reads that tree
+  before and after its moves, since how many items the menu owns varies
+  with frame timing, and records the places and `aria-owns`. The frame
+  check above detects a fix only when
   the fix makes `aria-owns` grow in a frame with no menu element created
   and no style written to it, as a refresh made apart from the menu's
   own update would, with the items over several frames as in the 1x,

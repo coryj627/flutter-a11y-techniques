@@ -37,7 +37,10 @@ async function menuTree(page) {
   try {
     const { nodes } = await cdp.send('Accessibility.getFullAXTree');
     const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
-    const kids = (n) => (n?.childIds ?? []).map((c) => byNode.get(c)).filter((c) => c && !c.ignored);
+    // A node's children as VoiceOver gets them: an ignored node is not
+    // exposed, but its own exposed descendants are, in its place (Codex).
+    const kids = (n) => (n?.childIds ?? []).map((c) => byNode.get(c)).filter(Boolean)
+      .flatMap((c) => (c.ignored ? kids(c) : [c]));
     const shape = (n) => `${n.role?.value}${n.name?.value ? ` ${n.name.value}` : ''}`;
     const axMenu = nodes.find((n) => n.role?.value === 'menu');
     const menuKids = kids(axMenu);
@@ -46,7 +49,7 @@ async function menuTree(page) {
     const owns = (await page.locator('[role=menu]').getAttribute('aria-owns')) ?? '';
     return { ...tree, places: placesFromTree(tree), owns };
   } finally {
-    await cdp.detach();
+    await cdp.detach().catch(() => {});
   }
 }
 
