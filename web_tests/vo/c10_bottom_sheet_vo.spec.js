@@ -123,15 +123,20 @@ for (const slug of ALL) {
     // moves (offersGroup in c10_vo_walks.js).
     const moves = [];
     // After each move, the item VoiceOver's cursor is on (its item text),
-    // recorded beside the speech and never judged (movesRecord).
+    // recorded beside the speech (movesRecord). It is judged in one case
+    // only: bad-unnamed's trap on the scrim (FL-743), where it must be the
+    // scrim's group after every move (trappedOnScrim in c10_vo_walks.js).
     const cursor = [];
     // After each move, what judgeWalk would say whatever the moves still to
     // come say (walkSoFar) is held, so that a later failure cannot lose it.
+    // It is held before the cursor is read, so that a failing read cannot
+    // lose a verdict the speech already gave.
     const move = async (step) => {
       const heard = await heardAfter(page, step, 1500);
       moves.push(...heard);
-      cursor.push(tidy(await voiceOver.itemText()) || '(nothing)');
       const early = walkSoFar(slug, opened, moves);
+      if (early) log.hold('moves', movesRecord(browserName, slug, moves, early, cursor));
+      cursor.push(tidy(await voiceOver.itemText()) || '(nothing)');
       if (early) log.hold('moves', movesRecord(browserName, slug, moves, early, cursor));
       return heard;
     };

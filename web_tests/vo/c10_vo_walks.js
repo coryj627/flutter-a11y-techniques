@@ -499,7 +499,8 @@ export const openedRecord = (browser, slug, opened, isShown, opening, cursor = n
 /**
  * The record of the moves, judged by judgeWalk. `cursor`, where given, is
  * the item VoiceOver's cursor was on after each move, read from VoiceOver
- * (its item text) and never judged: it shows where the cursor went, so a
+ * (its item text). It is judged only in bad-unnamed's trap on the scrim
+ * (FL-743; trappedOnScrim); otherwise it shows where the cursor went, so a
  * part missing from the speech can be told from a part the cursor passed
  * over (C10's recordings of 2026-12-11, where By length was not heard).
  */
