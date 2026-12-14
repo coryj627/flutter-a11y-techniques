@@ -1,4 +1,4 @@
-"""C08's, C09's, C11's and C14's web VoiceOver records go through
+"""C08's, C09's, C10's, C11's and C14's web VoiceOver records go through
 tool/voiceover_web.py with every attempt kept, as C16's do
 (tool/test_voiceover_web_attempts.py).
 
@@ -117,6 +117,8 @@ SHAPES = {
             "w.judgeOpening('good-material', said)"),
     "C09": (DIALOG_ROWS % "counts", ["opened", "moves", "escape"], False,
             "w.judgeOpening('good-material', said)"),
+    "C10": (DIALOG_ROWS % "count", ["opened", "moves", "escape"], False,
+            "w.judgeOpening('good-material', said)"),
     "C11": (POPOVER_ROWS, ["button", "opened", "moves", "escape"], True,
             "w.judgeOpening('good-material', said)"),
     "C14": (MENU_ROWS, ["button", "opened", "moves", "escape"], True,
@@ -204,7 +206,7 @@ class EachSpecsRecordsKeepEveryAttempt(unittest.TestCase):
             with self.subTest(technique):
                 lines = records(technique, rows + (
                     "console.log(withAttempt(w.openedRecord('chromium', 'good-material', ['A'], "
-                    + ("true" if technique in ("C08", "C09") else "{ isShown: true, focus: 'x' }")
+                    + ("true" if technique in ("C08", "C09", "C10") else "{ isShown: true, focus: 'x' }")
                     + ", right), 0));\n"
                     "console.log(withAttempt(w.abortedRecord('chromium', 'good-material', "
                     "new Error('VoiceOver could not be read\\nstack')), 0));\n"
@@ -220,10 +222,10 @@ class EachSpecsRecordsKeepEveryAttempt(unittest.TestCase):
                 self.assertNotIn("| `good-material` |", tables(text))
 
     def test_an_unjudged_escape_row_is_kept_without_a_status(self):
-        # C08's and C09's escape speech has no judge: its row is kept
+        # C08's, C09's and C10's escape speech has no judge: its row is kept
         # for every attempt and decides nothing; the spec's checks of the
         # page do, and an attempt that fails one prints an aborted record.
-        for technique in ("C08", "C09"):
+        for technique in ("C08", "C09", "C10"):
             with self.subTest(technique):
                 text, status = generate(technique, attempts(technique, "right"))
                 self.assertTrue(result(text).startswith("Result: PASS"))
@@ -321,6 +323,7 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
     # How each spec calls walkSoFar after a move, `moves` as it collects
     # them: C11's and C14's one array a move, the others' phrases flat.
     SO_FAR = {"C08": "w.walkSoFar([], moves)", "C09": "w.walkSoFar([], moves)",
+              "C10": "w.walkSoFar('good-material', [], moves)",
               "C11": "w.walkSoFar('good-material', [], moves)", "C14": "w.walkSoFar('good-anchor', moves)"}
 
     def walk(self, technique, captures):
@@ -338,7 +341,7 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
         # Move 1 read the screen behind; the read of move 2 failed. The spec
         # held the walk walkSoFar found wrong.
         for technique, behind in (("C08", "Share trip, button"), ("C09", "Back, button"),
-                                  ("C11", "Back button"), ("C14", "Back button")):
+                                  ("C10", "Back, button"), ("C11", "Back button"), ("C14", "Back button")):
             with self.subTest(technique):
                 text, status = self.walk(technique, [[behind]])
                 self.assertTrue(result(text).startswith("Result: FAIL"), technique)
@@ -351,12 +354,28 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
         # Codex, round 2: a wrong move, then a move with a notification read
         # with page speech, then a failed read. judgeWalk calls that walk
         # spoiled, whatever else it holds, and so does the held record.
-        for technique in ("C09", "C11", "C14"):
+        for technique in ("C09", "C10", "C11", "C14"):
             with self.subTest(technique):
                 text, status = self.walk(technique, [["Back, button"], [MIXED]])
                 self.assertTrue(result(text).startswith("Result: PASS"), technique)
                 self.assertEqual(status, 0)
                 self.assertIn("| 1 | incomplete (incomplete-notification) | ", retried(text))
+
+    def test_c10s_handle_read_then_a_failed_read_then_a_passing_retry_fails(self):
+        # Codex, round 3: the drag handle, outside good-material's modal
+        # dialog, read on a move, then a failed read; a notification after
+        # it still spoils the walk.
+        text, status = self.walk("C10", [["Dismiss button"]])
+        self.assertTrue(result(text).startswith("Result: FAIL"))
+        self.assertIn("| 1 | wrong | Dismiss button", retried(text))
+        text, status = self.walk("C10", [["Dismiss button"], [MIXED]])
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        lines = records("C10", "console.log(w.walkSoFar('bad-unnamed', [], ['Dismiss button']));\n")
+        self.assertEqual(lines[0], "null")
+        lines = records("C10", (
+            "const m = ['Dismiss button', 'By distance button'];\n"
+            "console.log(w.walkSoFar('good-material', [], m).verdict, w.judgeWalk('good-material', [], m).verdict);\n"))
+        self.assertEqual(lines[0], "wrong wrong")
 
     def test_a_clean_wrong_move_after_a_right_one_still_fails(self):
         for technique, first in (("C11", "heading level 3 Moderate"), ("C14", "Date button")):
@@ -367,7 +386,7 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
     def test_the_opening_judged_then_a_failed_page_read_is_kept(self):
         for technique in SHAPES:
             with self.subTest(technique):
-                state = "'not read'" if technique in ("C08", "C09") else \
+                state = "'not read'" if technique in ("C08", "C09", "C10") else \
                     "{ isShown: 'not read', focus: 'not read', expanded: 'not read' }"
                 text, status = self.replay(technique, (
                     "log.hold('opened', w.openedRecord('chromium', 'good-material', ['Back button'], "
@@ -378,7 +397,7 @@ class AnAttemptThatStopsKeepsWhatItJudged(unittest.TestCase):
 
 @unittest.skipUnless(NODE, "needs node")
 class TheEarlyJudgesAgreeWithTheWalkJudges(unittest.TestCase):
-    """judgeMove (C11, C14) and wrongSoFar (C08, C09) are what
+    """judgeMove (C11, C14) and wrongSoFar (C08, C09, C10) are what
     judgeWalk itself applies: a move or a prefix they find wrong leaves the
     whole walk wrong, whatever comes after."""
 
@@ -394,31 +413,16 @@ class TheEarlyJudgesAgreeWithTheWalkJudges(unittest.TestCase):
         self.assertEqual(lines[0], "wrong wrong")
 
     def test_the_screen_behind_makes_the_walk_wrong(self):
-        for technique, args, walk in (("C08", "[], m", "[], m"), ("C09", "[], m", "[], m")):
+        for technique, args, walk in (("C08", "[], m", "[], m"), ("C09", "[], m", "[], m"),
+                                      ("C10", "'good-material', [], m", "'good-material', [], m")):
             with self.subTest(technique):
                 lines = records(technique, (
                     "const m = ['Back, button'];\n"
                     f"console.log(w.wrongSoFar({args}).verdict, w.judgeWalk({walk}).verdict);\n"))
                 self.assertEqual(lines[0], "wrong wrong")
-
-
-@unittest.skipUnless(NODE, "needs node")
-class C10sRecordsStayUntagged(unittest.TestCase):
-    """C10 is not in this change: its records carry no attempt and no
-    status field, as on main, so the tool keeps a retried C10 walk's last
-    attempt only."""
-
-    def test_c10s_records_carry_no_attempt(self):
-        lines = records("C10", (
-            "w.records('chromium', 'good-material', { opened: ['A'], isShown: true, opening: right,\n"
-            "  moves: ['M'], walk: right, escaped: [], stillShown: false, after: null })\n"
-            "  .forEach((l) => console.log(l));\n"))
-        self.assertEqual(len(lines), 3)
-        for line in lines:
-            self.assertTrue(line.startswith("C10VO chromium good-material-"), line)
-            self.assertNotIn("[attempt", line)
-            self.assertNotIn("[verdict", line)
-            self.assertNotIn("[aborted]", line)
+        # bad-persistent reads the screen behind on purpose.
+        lines = records("C10", "console.log(w.wrongSoFar('bad-persistent', [], ['Back, button']));\n")
+        self.assertEqual(lines[0], "null")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,80 @@
+// The C10 walk probe of 2026-12-13 (voiceover-web-walk.md), its last form. Not a spec of the repo: it ran from web_tests/vo/ under the device lock.
+import { voiceOverTest as test } from '@guidepup/playwright';
+import { expect } from '@playwright/test';
+import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { offersGroup } from './c10_vo_walks.js';
+
+const control = (page, slug, part) => page.locator(`[flt-semantics-identifier="c10-${slug}-${part}"]`);
+const tidy = (p) => p.replace(/\s+/g, ' ').trim();
+const REPS = Number(process.env.C10_PROBE_REPS ?? 5);
+
+async function watch(page, voiceOver, label, action, ms = 1500) {
+  await page.evaluate(() => { window.__log = []; });
+  const t0 = Date.now();
+  const reads = [];
+  await action();
+  let last = null;
+  while (Date.now() - t0 < ms) {
+    const p = tidy(await lastPhrase());
+    if (p !== last) { reads.push(`${Date.now() - t0}ms:${p}`); last = p; }
+    await page.waitForTimeout(50);
+  }
+  let item = '';
+  try { item = tidy(await voiceOver.itemText()); } catch (e) { item = `ERR ${e.message}`; }
+  const dom = await page.evaluate(() => window.__log);
+  let logged = '';
+  try { logged = tidy(await voiceOver.lastSpokenPhrase()); } catch (e) { logged = `ERR ${e.message}`; }
+  console.log(`PROBE ${label} | reads: ${reads.join(' || ')} | logged: ${logged} | item: ${item} | dom: ${dom.filter((d) => /focus/.test(d)).join(' ; ')}`);
+  return reads.map((r) => r.replace(/^\d+ms:/, ''));
+}
+
+for (const slug of ['bad-unnamed']) {
+  for (let rep = 0; rep < REPS; rep++) {
+    test(`probe ${slug} ${rep}`, async ({ page, voiceOver, browserName }) => {
+      test.skip(browserName === 'webkit', 'chromium only');
+      await page.goto(`/#/t/C10/${slug}`, { waitUntil: 'load' });
+      await expect(control(page, slug, 'count')).toBeVisible();
+      await page.evaluate(() => {
+        window.__log = [];
+        const t0 = performance.now();
+        const name = (n) => n?.id ? `${n.id}${n.getAttribute?.('flt-semantics-identifier') ? '(' + n.getAttribute('flt-semantics-identifier') + ')' : ''}` : (n?.nodeName ?? '?');
+        new MutationObserver((ms) => {
+          for (const m of ms) {
+            const t = Math.round(performance.now() - t0);
+            if (m.type === 'childList') {
+              for (const a of m.addedNodes) window.__log.push(`+${name(a)} in ${name(m.target)}`);
+              for (const r of m.removedNodes) window.__log.push(`-${name(r)} from ${name(m.target)}`);
+            } else if (m.attributeName !== 'style' || m.target.getAttribute('role') === 'button') {
+              window.__log.push(`@${name(m.target)}.${m.attributeName}=${(m.target.getAttribute(m.attributeName) ?? '').slice(0, 60)}`);
+            }
+          }
+        }).observe(document.body, { subtree: true, childList: true, attributes: true });
+        for (const ev of ['focusin', 'focusout', 'click', 'scroll']) {
+          document.addEventListener(ev, (e) => window.__log.push(`${ev} ${name(e.target)}`), true);
+        }
+      });
+      await activateBrowser(browserName);
+      await page.bringToFront();
+      await page.getByRole('heading', { name: 'Example', level: 2 }).click();
+      await control(page, slug, 'open').focus();
+      await waitUntilQuiet(page, 2000, 10000);
+      const opened = await watch(page, voiceOver, `${slug}#${rep} act`, () => voiceOver.act(), 6000);
+      const offered = offersGroup(opened);
+      const mode = rep % 2 ? 'control' : 'drop-empty-label';
+      console.log(`PROBE ${slug}#${rep} offered=${offered} mode=${mode}`);
+      if (mode === 'drop-empty-label') {
+        const n = await page.evaluate(() => {
+          const els = [...document.querySelectorAll('flt-semantics[aria-label=""]')];
+          for (const e of els) e.removeAttribute('aria-label');
+          return els.map((e) => e.id).join(',');
+        });
+        console.log(`PROBE ${slug}#${rep} removed empty aria-label from ${n}`);
+        await page.waitForTimeout(1000);
+      }
+      for (let i = 0; i < 7; i++) await watch(page, voiceOver, `${slug}#${rep} next${i}`, () => voiceOver.next());
+      await control(page, slug, 'distance').focus();
+      await waitUntilQuiet(page, 2000, 10000);
+      await voiceOver.act();
+    });
+  }
+}
