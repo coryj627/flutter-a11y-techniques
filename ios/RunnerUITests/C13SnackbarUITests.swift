@@ -67,9 +67,11 @@ final class C13SnackbarUITests: XCTestCase, TechniqueUITest {
   /// On CI's iOS 26.5 a first tap after a launch was once lost: the line
   /// stayed at its start for five seconds and no message came (main's CI
   /// run 49258933570, bad-action-times-out). So if the line still reads
-  /// its start five seconds on, the button is tapped once more, and says
-  /// so in the log. A button that never acts still fails, and one that
-  /// acts twice reads past the line expected, which fails too.
+  /// its start five seconds on, the example is opened again, from a fresh
+  /// launch, and its button tapped once, the same first tap after a launch,
+  /// and the log says so. Every caller presses right after opening, so
+  /// nothing is lost. A button that ignores its first tap after a launch,
+  /// every time, fails in both launches (Codex).
   private func press(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     let (before, after) = Self.line[slug]!
     show(slug).tap()
@@ -77,7 +79,8 @@ final class C13SnackbarUITests: XCTestCase, TechniqueUITest {
     let end = Date().addingTimeInterval(5)
     while e.label != after && Date() < end { usleep(100_000) }
     if e.label == before {
-      print("C13TAP \(slug): the line still read \"\(before)\" five seconds after the tap; tapping once more")
+      print("C13TAP \(slug): the line still read \"\(before)\" five seconds after the first tap; opening it again and tapping once")
+      open(slug, file: file, line: line)
       show(slug).tap()
     }
     expectLine(slug, after, file: file, line: line)

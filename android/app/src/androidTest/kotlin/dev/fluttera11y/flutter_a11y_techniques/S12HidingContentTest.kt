@@ -205,14 +205,17 @@ class S12HidingContentTest : TechniqueTest("S12") {
         assertTrue(node("s12-good-visibility-show").performAction(AccessibilityNodeInfo.ACTION_CLICK))
         val end = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < end && !node("s12-good-visibility-show").isChecked) Thread.sleep(100)
-        // The switch is only the setup here. On CI (run 49149922634) the
-        // Copy node was then not there: the click had not turned the
-        // switch on in five seconds, and the loop above ran out silently.
-        // So the switch is clicked once more if it is still off, and must
-        // then be on; what is judged, Copy shown and acting, is untouched.
+        // On CI (run 49149922634) the Copy node was then not there: the
+        // click had not turned the switch on in five seconds, and the loop
+        // above ran out silently. So if the switch is still off, the
+        // example is opened again, from a fresh launch, and the switch sent
+        // the click action once, the same first action, and the log says
+        // so; it must then be on. A switch whose first click action never
+        // turns it on fails in both launches (Codex).
         if (!node("s12-good-visibility-show").isChecked) {
-            println("S12CLICK good-visibility: the switch was still off five seconds after the click; clicking once more")
-            node("s12-good-visibility-show").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            println("S12CLICK good-visibility: the switch was still off five seconds after the first click action; opening it again and clicking once")
+            open("good-visibility")
+            assertTrue(node("s12-good-visibility-show").performAction(AccessibilityNodeInfo.ACTION_CLICK))
             val again = System.currentTimeMillis() + 5_000
             while (System.currentTimeMillis() < again && !node("s12-good-visibility-show").isChecked) Thread.sleep(100)
         }
