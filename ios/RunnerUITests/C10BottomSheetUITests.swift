@@ -108,7 +108,19 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   /// check asserts it pressed nothing and opened nothing. It cannot change
   /// a stop the test counts: those are counted from the sheet opened by
   /// Enter on Change order, which this check reaches only by a Shift+Tab
-  /// whose Shift arrived. A launch where Enter does not open the sheet is
+  /// whose Shift arrived.
+  /// Shift alone did not stop it: on main's CI run 49258933570 and #252's
+  /// first run, good-cupertino lost the Shift in each of three launches.
+  /// It is the first key sent with a modifier that loses it, and Shift
+  /// alone is not one: in C06's CI logs of runs 49149922634, 49230311953
+  /// and 49258933570, the first Shift+Enter of a launch lost its Shift in
+  /// 2 of 14 launches, and no later key with a modifier did. So Shift+Enter
+  /// is sent next, before any Tab, while nothing has keyboard focus: Enter
+  /// with no focus does nothing, so it is harmless whether its Shift
+  /// arrives or not, and the check asserts it pressed nothing, opened
+  /// nothing and left the example on screen. The counted Shift+Tab is then
+  /// the second key with a modifier.
+  /// A launch where Enter does not open the sheet is
   /// set aside and the example opened again, up to three times. Each
   /// launch prints a C10KEYS line, so the loss rate on CI can be read from
   /// the log.
@@ -119,6 +131,11 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
       usleep(700_000)
       XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): Shift alone pressed nothing", file: file, line: line)
       XCTAssertFalse(shown(slug), "\(slug): Shift alone opened nothing", file: file, line: line)
+      app.typeKey(Self.enter, modifierFlags: .shift)
+      usleep(700_000)
+      XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): Shift+Enter before any Tab pressed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): Shift+Enter before any Tab opened nothing", file: file, line: line)
+      XCTAssertTrue(control(slug, "open").exists, "\(slug): Shift+Enter before any Tab left the example on screen", file: file, line: line)
       press(Self.tab, times: 3)
       press(Self.tab, .shift)
       press(Self.enter)
