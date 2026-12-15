@@ -102,6 +102,22 @@ final class C01ButtonUITests: XCTestCase, CountedTechniqueUITest {
     let e = element("c01-bad-fake-disabled-submit")
     XCTAssertTrue(e.isEnabled)
     e.tap()
+    // On CI's iOS 26.5 this tap was once lost after an 18-second stall of
+    // the runner (CI run 48845983379): the count stayed at 0. If it still
+    // reads 0 five seconds on, the example is opened again, from a fresh
+    // launch, and the button tapped once, the same first tap after a
+    // launch, and the log says so. A button that ignores its first tap
+    // after a launch, every time, fails in both launches; one that acts
+    // twice reads 2, which fails too (Codex).
+    let count = countElement("bad-fake-disabled")
+    let end = Date().addingTimeInterval(5)
+    while count.label != "\(Self.countLabel): 1" && Date() < end { usleep(100_000) }
+    if count.label == "\(Self.countLabel): 0" {
+      print("C01TAP bad-fake-disabled: the count still read 0 five seconds after the first tap; opening it again and tapping once")
+      open("bad-fake-disabled")
+      XCTAssertTrue(e.isEnabled)
+      e.tap()
+    }
     expectCount("bad-fake-disabled", 1)
   }
 

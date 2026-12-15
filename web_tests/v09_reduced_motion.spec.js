@@ -57,13 +57,24 @@ const reduceMatches = (page) => page.evaluate(() => matchMedia('(prefers-reduced
  * emulated as `motion` before the page loads, waiting up to 20 seconds for
  * its "Example" heading (CI's runner is about four times slower than the
  * machine these were timed on), then 800 ms; the request is witnessed in
- * the page.
+ * the page. On CI the app once did not start at all (run 48845983379:
+ * no heading in 20 seconds, a blank page, while the other examples took
+ * about two seconds), so a page with no heading is loaded once more, with
+ * 30 more seconds for the test, and says so in the log; a page that
+ * never shows its heading still fails.
  */
 async function open(page, slug, motion = 'no-preference') {
   await page.emulateMedia({ reducedMotion: motion });
   await page.goto('about:blank');
   await page.goto(`/#/t/V09/${slug}`);
-  await exampleHeading(page).waitFor({ timeout: 20_000 });
+  try {
+    await exampleHeading(page).waitFor({ timeout: 20_000 });
+  } catch {
+    console.log(`V09 web ${slug}: no Example heading after 20 seconds; loading the page once more`);
+    test.info().setTimeout(test.info().timeout + 30_000);
+    await page.reload();
+    await exampleHeading(page).waitFor({ timeout: 20_000 });
+  }
   await page.waitForTimeout(800);
   expect(await reduceMatches(page), `${slug}: the page's media query`).toBe(motion === 'reduce');
 }
