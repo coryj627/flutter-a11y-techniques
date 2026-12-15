@@ -362,9 +362,9 @@ export function walkRecord(browser, slug, n, walk, judged) {
   const { stops } = walk;
   const begin = stops.indexOf(EXAMPLE_HEADING);
   const shown = (judged.verdict === 'complete' ? stops.slice(begin + 1) : stops).join(' / ') || '(nothing)';
-  const n = stops.length;
-  const end = stops[n - 1] === END_OF_GROUP
-    ? `; end witness: ${witnessText(walk.witness)}; recorded: "${stops[n - 2]}" at ${walk.positions?.[n - 2]}, "${END_OF_GROUP}" at ${walk.positions?.[n - 1]}`
+  const k = stops.length;
+  const end = stops[k - 1] === END_OF_GROUP
+    ? `; end witness: ${witnessText(walk.witness)}; recorded: "${stops[k - 2]}" at ${walk.positions?.[k - 2]}, "${END_OF_GROUP}" at ${walk.positions?.[k - 1]}`
     : '';
   return `C26VO ${browser} ${slug}-walk-${n} | ${shown} (${judged.verdict}: ${judged.reason})${end}`;
 }
