@@ -13,6 +13,20 @@
 // stop on a row of its own (`-positions`), and judgeTranscript judges a help
 // message by the rule the walk was judged by, and checks the end witness and
 // each unresolved read against the recorded positions.
+//
+// "end of group": the principal's decision of 2026-12-03, after S17's sixth
+// web recording, for every technique's example screens (END_OF_GROUP,
+// groupEndWitnessHolds, judgeWalk). S17's rule, as V01 applies it
+// (v01_vo_walks.js and s17_vo_walks.js, read, not imported), without V01's
+// text fields: S11's screens have none, so the move back must read exactly
+// the stop before "end of group". By the owner's decision of 2026-12-15
+// (choice A), on every walk judged against a whole expected list, one final
+// "end of group" after that whole list is recorded and not judged, with its
+// own end witness: back, the last expected stop at exactly its recorded
+// position; forward, exactly "end of group" at its own. Whether the last
+// element is inside a group on the web (GROUP_END_EXAMPLES, as the tree
+// spec measures it) is kept as a record and no longer decides the rule.
+// Anything else after the last expected stop is wrong for good, as before.
 
 import { VO_HELP } from './vo_logic.js';
 
@@ -132,6 +146,80 @@ export const EXPECTED_STOPS = {
   // The Bring title second, then the route, then the list with no title.
   'bad-key-missing': [ROUTE[0], BRING[0], ...ROUTE.slice(1), ...BRING.slice(1), ...COUNTS],
 };
+
+/**
+ * VoiceOver's announcement as its cursor leaves a group, "end of group".
+ * S17's sixth web recording (2026-12-03) read it in Chromium after the last
+ * expected stop of 2 walks of 5, at the page's own bounds, not on an
+ * element; no S11 recording has had it. The principal's decision of
+ * 2026-12-03, for every technique's example screens: it is VoiceOver's own
+ * announcement and varies between recordings, so it is recorded and not
+ * judged. The owner's decision of 2026-12-15 (choice A): on every walk
+ * judged against a whole expected list, whatever the tree measures around
+ * its last element (recordings on 2026-12-15 read it on screens whose last
+ * element has no unnamed group around it). S17's rule, as V01 applies it
+ * (s17_vo_walks.js and v01_vo_walks.js, read, not imported), without V01's
+ * text fields.
+ */
+export const END_OF_GROUP = 'end of group';
+
+/**
+ * The examples whose last element after the "Example" heading is inside an
+ * unnamed `role="group"` element on the web, as the web tree spec measures
+ * them in Chromium ("the last element after the "Example" heading of each
+ * example: whether it is inside a group, a record"): all four. Every
+ * example screen's content is one group (the screen's own column,
+ * PageScaffold in lib/app/widgets.dart, used by ExampleScreen in
+ * lib/app/screens.dart), and each example's last element, the "List saves:
+ * 0" count, is inside it. A record, not a gate: by the owner's decision of
+ * 2026-12-15 (choice A) the rule on "end of group" applies on every walk
+ * (judgeOptions), in this set or not, because recordings on 2026-12-15
+ * showed this measurement does not predict where VoiceOver says it.
+ */
+export const GROUP_END_EXAMPLES = new Set([
+  'good-columns', 'good-sort-keys', 'bad-columns-mixed', 'bad-key-missing',
+]);
+
+/**
+ * The options judgeWalk takes for example `slug` (its witness aside): the
+ * rule on "end of group" for every walk, any slug, an unknown one or none
+ * included (the owner's decision of 2026-12-15, choice A). A caller that
+ * passes its own options, { endOfGroup: false } included, still gets them.
+ */
+export const judgeOptions = (slug) => ({ endOfGroup: true });
+
+/**
+ * The example whose expected list is `expected`, the very list in
+ * EXPECTED_STOPS (as the VoiceOver spec and the tree spec pass it), or
+ * undefined for any other list, a copy included. Since judgeOptions gives
+ * every slug the rule (the owner's decision of 2026-12-15, choice A), a
+ * copy of a list is judged with the rule too.
+ */
+const slugOf = (expected) => Object.keys(EXPECTED_STOPS).find((slug) => EXPECTED_STOPS[slug] === expected);
+
+/**
+ * Whether the end witness of a walk whose last stop is "end of group"
+ * holds, for its `stops` and `positions`: the move forward reads exactly
+ * "end of group" at exactly its recorded position; the move back reads the
+ * stop before it, exactly, not empty, at exactly that stop's recorded
+ * position (and not at the last stop's, as every move back). VoiceOver's
+ * help in its place, an empty or a frozen reading, another position or
+ * another phrase fail. Without positions, or with a last stop other than
+ * "end of group", false. V01's groupEndWitnessHolds without its text
+ * fields.
+ */
+export function groupEndWitnessHolds(witness, stops, positions) {
+  if (!witness || stops.length < 2 || stops[stops.length - 1] !== END_OF_GROUP) return false;
+  if (!Array.isArray(positions) || positions.length !== stops.length) return false;
+  const { back, forward } = witness;
+  if (!back || !forward) return false;
+  const before = stops[stops.length - 2];
+  const beforeAt = positions[positions.length - 2];
+  const lastAt = positions[positions.length - 1];
+  if (forward.phrase !== END_OF_GROUP || forward.position !== lastAt) return false;
+  if (back.phrase === '' || back.position !== beforeAt || back.position === lastAt) return false;
+  return back.phrase === before;
+}
 
 /**
  * Every row name of a transcript (`<row>-walk-<n>`), with the stops its
@@ -294,6 +382,15 @@ const POSITIONS_ROW = /^\| `([a-z-]+)-walk-(\d+)-positions` \| (.*) \|$/;
  * position of the stop before it, whose spoken role is the one it names. A
  * walk whose positions row is malformed is judged with no positions, so
  * that every help message in it is a stop, and fails.
+ *
+ * "end of group" (END_OF_GROUP), from the rows alone: a walk whose last
+ * stop is "end of group" is witnessed only by groupEndWitnessHolds, from
+ * the positions row (the end row's move back on the stop before it, by its
+ * words, at exactly that stop's recorded position; its move forward
+ * exactly "end of group" at its own), and judgeWalk takes it off, recorded
+ * and not judged, on every example (judgeOptions, the owner's decision of
+ * 2026-12-15, choice A) and only with that witness; anything else after the
+ * last expected stop judges wrong.
  */
 export function judgeTranscript(text) {
   const problems = [];
@@ -460,15 +557,27 @@ export function judgeTranscript(text) {
         const backHolds = Boolean(end) && (positions === undefined
           ? end.back !== '' && end.back === before && end.backAt !== end.forwardAt
           : witnessBackHolds({ phrase: end.back, position: end.backAt }, stops, positions));
-        const witnessed = Boolean(end) && stops.length >= 2 && backHolds && end.forward === lastStop
-          && (positions === undefined || end.forwardAt === lastAt);
+        // A walk that ends on "end of group" has the collector's witness for
+        // it (groupEndWitnessHolds), from the positions row; with no usable
+        // positions row, S16's rule, and judgeWalk then fails it.
+        const witness = end ? { back: { phrase: end.back, position: end.backAt }, forward: { phrase: end.forward, position: end.forwardAt } } : undefined;
+        const groupEnd = lastStop === END_OF_GROUP && positions !== undefined;
+        const witnessed = Boolean(end) && stops.length >= 2 && (groupEnd
+          ? groupEndWitnessHolds(witness, stops, positions)
+          : backHolds && end.forward === lastStop && (positions === undefined || end.forwardAt === lastAt));
         if (end && !witnessed) {
-          problems.push(`${key}: walk ${n}'s end witness read back "${end.back}" at ${end.backAt} and forward "${end.forward}" at ${end.forwardAt}, where "${before}" and then "${lastStop}" at another position were expected`);
+          problems.push(groupEnd
+            ? `${key}: walk ${n}'s end witness read back "${end.back}" at ${end.backAt} and forward "${end.forward}" at ${end.forwardAt}, where "${before}" back at exactly ${positions[positions.length - 2]} and "${END_OF_GROUP}" forward at ${positions[positions.length - 1]} were expected`
+            : `${key}: walk ${n}'s end witness read back "${end.back}" at ${end.backAt} and forward "${end.forward}" at ${end.forwardAt}, where "${before}" and then "${lastStop}" at another position were expected`);
         }
         if (last && !end) problems.push(`${key}: the last walk, ${n}, has no end witness`);
-        // Every walk judged again with judgeWalk, its gaps included: a wrong
-        // verdict always wins, so a wrong earlier walk fails the transcript.
-        const judged = judgeWalk(stops, witnessed, expected, screen, positions, gaps).verdict;
+        // Every walk judged again with judgeWalk, its gaps and end witness
+        // included, with the same options the VoiceOver spec judged it by
+        // (judgeOptions: the rule on "end of group" for every walk, the
+        // owner's decision of 2026-12-15, choice A): a wrong verdict always
+        // wins, so a wrong earlier walk fails the transcript.
+        const judged = judgeWalk(stops, witnessed, expected, screen, positions, gaps,
+          { ...judgeOptions(slug), witness }).verdict;
         if (last && (was !== 'complete' || judged !== 'complete')) {
           problems.push(`${key}: the last walk, ${n}, was recorded ${was} and judges ${judged}`);
         }
@@ -541,6 +650,13 @@ export function transcriptRow(slug, n, stops, verdict, reason) {
 //   decision of 2026-11-28). A frozen capture reads the last stop at
 //   its position for the move back, an empty one reads "": either fails,
 //   for good ("wrong"). Both readings are logged as the walk's end row.
+// - A walk whose last stop is "end of group" (END_OF_GROUP, the principal's
+//   decision of 2026-12-03): that stop is kept like any other, and the
+//   witness is groupEndWitnessHolds': the move back must read the stop
+//   before it, by its words, at exactly that stop's recorded position, the
+//   move forward exactly "end of group" at its own. The judge records it,
+//   not judged, on every walk (judgeWalk with judgeOptions, the owner's
+//   decision of 2026-12-15, choice A).
 //
 // What the witness cannot show: that the last stop is the screen's last
 // element. If the capture froze exactly at the screen's last element, or
@@ -590,6 +706,17 @@ export async function collectWalk({ next, previous, capture, start, max = 40 }) 
       const before = stops[stops.length - 2];
       const last = stops[stops.length - 1];
       const lastAt = positions[positions.length - 1];
+      // A walk that ends on "end of group": its own witness, back on the
+      // stop before it at exactly that stop's position, forward on "end of
+      // group" (groupEndWitnessHolds, the principal's decision of
+      // 2026-12-03). The judge records it, not judged (judgeWalk).
+      if (last === END_OF_GROUP) {
+        if (!groupEndWitnessHolds(witness, stops, positions)) {
+          return done(false, witness,
+            `the end is not witnessed: after "${END_OF_GROUP}" a move back read "${back.phrase}" at ${back.position} and a move forward "${forward.phrase}" at ${forward.position}, where "${before}" at exactly ${positions[positions.length - 2]} and then "${END_OF_GROUP}" at ${lastAt} were expected`);
+        }
+        return done(true, witness, null);
+      }
       if (!witnessBackHolds(back, stops, positions)) {
         return done(false, witness,
           `the end is not witnessed: a move back read "${back.phrase}" at ${back.position}, where "${before}" (or VoiceOver's help about it, at ${positions[positions.length - 2]}) was expected away from ${lastAt}`);
@@ -642,12 +769,18 @@ export function witnessBackHolds(back, stops, positions) {
 
 /**
  * Judges a collected walk: a failed witness is wrong for good; otherwise
- * judgeWalk on its stops, positions, whether it reached its end, and its
- * unresolved reads as gaps.
+ * judgeWalk on its stops, positions, whether it reached its end, its
+ * unresolved reads as gaps, and its end witness. `options` are judgeWalk's
+ * (judgeOptions); by default those of the example whose expected list is
+ * `expected` itself (slugOf), which, by the owner's decision of 2026-12-15
+ * (choice A), are the rule on "end of group" for every list, a copy
+ * included. Explicit options, { endOfGroup: false } included, are used as
+ * given.
  */
-export function judgeCollectedWalk(walk, expected, screen) {
+export function judgeCollectedWalk(walk, expected, screen, options = judgeOptions(slugOf(expected))) {
   if (walk.problem) return { verdict: 'wrong', reason: walk.problem };
-  return judgeWalk(walk.stops, walk.reachedEnd, expected, screen, walk.positions, walk.unresolved.map((u) => u.after));
+  return judgeWalk(walk.stops, walk.reachedEnd, expected, screen, walk.positions, walk.unresolved.map((u) => u.after),
+    { ...options, witness: walk.witness });
 }
 
 /**
@@ -691,8 +824,39 @@ export function readsOf(text) {
  * that a walk that did not reach its end is wrong (4). With gaps, a help
  * message left out by judgeExampleWalk's rule is left out first, and the
  * gaps are counted in the stops that remain.
+ *
+ * "end of group" (END_OF_GROUP), the principal's decision of 2026-12-03:
+ * with `endOfGroup` (judgeOptions gives it for every walk, the owner's
+ * decision of 2026-12-15, choice A; with no options, or { endOfGroup: false },
+ * it is off), a walk whose last stop is exactly "end of group", straight after a stop
+ * that is the screen's last expected one, has that stop taken off and
+ * recorded, not judged, the rest judged as above; but only with no lost
+ * read after it, and with its end witness (`witness`, `{ back, forward }`)
+ * holding by groupEndWitnessHolds, from `positions`; otherwise the walk is
+ * wrong. Anything else after the last expected stop stays a stop and is
+ * wrong for good: another phrase, "end of group" twice, "end of group"
+ * mid-walk or with the last expected stop missing, help in its place, or
+ * a final "end of group" with the rule off. V01's rule (v01_vo_walks.js),
+ * without its text fields.
  */
-export function judgeWalk(walked, reachedEnd, expected, screen = [], positions = undefined, gaps = []) {
+export function judgeWalk(walked, reachedEnd, expected, screen = [], positions = undefined, gaps = [],
+  { endOfGroup = false, witness = undefined } = {}) {
+  const n = walked.length;
+  const lastExpected = expected.length > 0 ? expected[expected.length - 1] : EXAMPLE_HEADING;
+  if (endOfGroup && n >= 2 && walked[n - 1] === END_OF_GROUP && walked[n - 2] === lastExpected) {
+    if (gaps.some((after) => after >= n)) {
+      return { verdict: 'wrong', reason: `a lost read after "${END_OF_GROUP}"` };
+    }
+    if (!groupEndWitnessHolds(witness, walked, positions)) {
+      const side = (w) => (w ? `"${w.phrase}" at ${w.position}` : 'nothing');
+      return {
+        verdict: 'wrong',
+        reason: `the end witness after "${END_OF_GROUP}" read back ${side(witness?.back)} and forward ${side(witness?.forward)}, where "${walked[n - 2]}" back at ${positions?.[n - 2]} and "${END_OF_GROUP}" forward at ${positions?.[n - 1]} were expected`,
+      };
+    }
+    const judged = judgeWalk(walked.slice(0, -1), reachedEnd, expected, screen, positions.slice(0, -1), gaps);
+    return { ...judged, reason: `${judged.reason}; then "${END_OF_GROUP}", recorded, not judged` };
+  }
   if (gaps.length === 0) {
     const judged = judgeExampleWalk(walked, reachedEnd, expected, screen, positions);
     if (!reachedEnd && judged.verdict === 'incomplete') {

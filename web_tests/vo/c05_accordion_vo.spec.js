@@ -16,10 +16,21 @@
 // its place: a wrong stop, or a walk that reached the end with any expected
 // stop not read, fails the test for good, and every try is logged, so every
 // attempt is in the transcript.
+//
+// One final "end of group" straight after the last expected stop is
+// recorded and not judged, the principal's decision of 2026-12-03, on every
+// walk, closed and open (the owner's decision of 2026-12-15, choice A; which
+// examples end inside a group on the web, GROUP_END_EXAMPLES in
+// c05_vo_walks.js, is measured by the tree spec as a record, not a gate),
+// and only with its own end witness: the walks are taken with walkToEndWitnessed, or
+// stopsToEndWitnessed with a move back, and judged by judgeWalk
+// (judgeWithGroupEnd around judgeExampleWalk). A walk that ended on "end of
+// group" logs its end witness in its row. Anything else after the last
+// expected stop still fails for good.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, cursorBounds, lastPhrase, stopsToEnd, untilQuiet, walkToEnd } from './vo_helpers.js';
-import { EXAMPLE_HEADING, judgeExampleWalk, runWalks, screenStops } from './c05_vo_walks.js';
+import { activateBrowser, cursorBounds, lastPhrase, stopsToEndWitnessed, untilQuiet, walkToEndWitnessed } from './vo_helpers.js';
+import { judgeWalk, record, runWalks, screenStops } from './c05_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
 
@@ -98,7 +109,7 @@ const EXAMPLES = {
 const tile = (slug) => slug.endsWith('expansion-tile');
 
 /**
- * walkToEnd (vo_helpers.js), with its first click made with the mouse at
+ * walkToEndWitnessed (vo_helpers.js), with its first click made with the mouse at
  * the "Example" heading's place instead of Playwright's checked click on
  * the heading, as walkFromBack's `clickAtPoint` does for FL-029.
  *
@@ -112,8 +123,9 @@ const tile = (slug) => slug.endsWith('expansion-tile');
  * (docs/evidence/probes/c05/voiceover-web-round2-fail.md.txt); its output
  * does not say which step was running.
  * The click is only there to bring keyboard focus into the page; focus is
- * then put on Back as walkToEnd does, and the walk is walkToEnd's, step for
- * step (stopsToEnd over VoiceOver's last phrase and cursor position).
+ * then put on Back as walkToEnd does, and the walk is walkToEndWitnessed's,
+ * step for step (stopsToEndWitnessed over VoiceOver's last phrase and cursor
+ * position, with one move back and one forward at the end, its end witness).
  */
 async function walkToEndClickingAtPoint(page, voiceOver, browserName, max = 40) {
   await activateBrowser(browserName);
@@ -128,30 +140,25 @@ async function walkToEndClickingAtPoint(page, voiceOver, browserName, max = 40) 
   if (!quiet) {
     throw new Error(`VoiceOver did not go quiet within 10 seconds of focusing Back; it last said "${phrase}"`);
   }
-  const step = async () => {
-    await voiceOver.next();
-    return { phrase: await lastPhrase(), position: await cursorBounds() };
-  };
-  return stopsToEnd(step, await cursorBounds(), max);
+  const read = async () => ({ phrase: await lastPhrase(), position: await cursorBounds() });
+  const step = async () => { await voiceOver.next(); return read(); };
+  const back = async () => { await voiceOver.previous(); return read(); };
+  return stopsToEndWitnessed(step, back, await cursorBounds(), max);
 }
 
 /**
  * Walks the screen until a walk is complete or wrong, at most three times,
- * logging each try as `<label>-walk-<n>` with its verdict: the stops after
- * the "Example" heading for a complete walk, every stop for any other.
+ * logging each try as `<label>-walk-<n>` with its verdict (record in
+ * c05_vo_walks.js): the stops after the "Example" heading for a complete
+ * walk, every stop for any other, and the end witness of a walk that ended
+ * on "end of group".
  */
 async function read(page, voiceOver, browserName, label, expected, screen, { clickAtPoint = false } = {}) {
-  const walk = clickAtPoint ? walkToEndClickingAtPoint : walkToEnd;
+  const walk = clickAtPoint ? walkToEndClickingAtPoint : walkToEndWitnessed;
   const { verdict, reason, walks } = await runWalks(
     () => walk(page, voiceOver, browserName, 40),
-    (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screen),
-    {
-      log: (walk, stops, judged) => {
-        const start = stops.indexOf(EXAMPLE_HEADING);
-        const shown = (judged.verdict === 'complete' ? stops.slice(start + 1) : stops).join(' / ') || '(nothing)';
-        console.log(`C05VO ${browserName} ${label}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
-      },
-    });
+    (stops, reachedEnd, taken) => judgeWalk(taken, label, expected, screen),
+    { log: (n, stops, judged, taken) => console.log(record(browserName, label, n, taken, judged)) });
   expect(verdict, `${label}, walk ${walks}: ${reason}`).toBe('complete');
 }
 

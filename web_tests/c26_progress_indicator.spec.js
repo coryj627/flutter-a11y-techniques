@@ -10,9 +10,11 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  EXAMPLE_HEADING, EXAMPLE_SCREENS, INDICATOR_WORDS, SPINNER_MS, SPINNER_READINGS, WALKS, judgeExampleWalk,
-  judgeSpinnerPassedOver, judgeSpinnerReading, judgeSpinnerRow, runWalks, screenStops,
+  EXAMPLE_HEADING, EXAMPLE_SCREENS, GROUP_END_EXAMPLES, INDICATOR_WORDS, SPINNER_MS, SPINNER_READINGS, WALKS,
+  judgeExampleWalk, judgeOptions, judgeSpinnerPassedOver, judgeSpinnerReading, judgeSpinnerRow, judgeWalkOf, runWalks,
+  screenStops, walkRecord,
 } from './vo/c26_vo_walks.js';
+import { END_OF_GROUP, GROUP_END_NOTE, witnessText } from './vo/vo_logic.js';
 
 const status = (page, slug) => byId(page, `c26-${slug}-status`);
 const { open } = technique('C26', { ready: status, settle: 900 });
@@ -284,6 +286,59 @@ for (const slug of Object.keys(EXAMPLE_SCREENS)) {
   });
 }
 
+// Which examples end inside a group on the web (GROUP_END_EXAMPLES in
+// vo/c26_vo_walks.js), kept as a record. It no longer decides where the
+// principal's decision of 2026-12-03 on "end of group" applies: by the
+// owner's decision of 2026-12-15 (choice A) the rule applies on every walk,
+// since the recordings of 2026-12-15 showed this measurement does not
+// predict where VoiceOver says "end of group". Measured here for every
+// example the walk covers, as V01's and S17's tree specs do, at rest, the
+// state the walk is taken in: in the semantics tree's document order, the
+// last element after the "Example" heading with a name of its own (its
+// aria-label or its own text), which must be the element the expected list
+// ends on in both browsers (C26's lists end on the status line, read as its
+// text), and whether it has an unnamed role="group" ancestor. Each
+// example's measurement is logged, and the recorded set must be exactly
+// those that do, so the record stays true.
+test('the last element after the "Example" heading of each example is measured, inside a group or not', async ({ page }) => {
+  const LAST = {
+    'good-linear': 'Not started', 'bad-no-role': 'Inbox not loaded', 'bad-cupertino-no-role': 'Inbox not loaded',
+    'bad-no-label': 'Not started', 'bad-silent-end': 'Not started', 'bad-adaptive': 'Inbox not loaded',
+    'bad-cupertino-bar': 'Not started',
+  };
+  expect(Object.keys(LAST)).toEqual(Object.keys(WALKS));
+  const inGroup = [];
+  for (const slug of Object.keys(WALKS)) {
+    for (const browser of ['chromium', 'webkit']) {
+      expect(WALKS[slug][browser].at(-1), `${slug} ${browser}: the list's last stop`).toBe(LAST[slug]);
+    }
+    await open(page, slug);
+    const found = await page.evaluate(() => {
+      const host = document.querySelector('flt-semantics-host');
+      const own = (e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join('');
+      const all = [...host.querySelectorAll('*')];
+      const headings = all.filter((e) => e.tagName === 'H2' && own(e) === 'Example');
+      if (headings.length !== 1) return { problem: `${headings.length} "Example" headings` };
+      const [heading] = headings;
+      const after = all.filter((e) => !heading.contains(e)
+        && (heading.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && (e.getAttribute('aria-label') || own(e)));
+      if (after.length === 0) return { problem: 'no named element after the heading' };
+      const last = after.at(-1);
+      let group = false;
+      for (let e = last.parentElement; e && e !== host; e = e.parentElement) {
+        if (e.getAttribute('role') === 'group' && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')) group = true;
+      }
+      return { name: last.getAttribute('aria-label') || own(last), group };
+    });
+    expect(found.problem, slug).toBeUndefined();
+    expect(found.name, `${slug}: the last element after the heading`).toBe(LAST[slug]);
+    console.log(`C26 web ${slug}: last element after the heading "${found.name}", inside a group: ${found.group}`);
+    if (found.group) inGroup.push(slug);
+  }
+  expect(inGroup.sort()).toEqual([...GROUP_END_EXAMPLES].sort());
+});
+
 // The judge of the VoiceOver walks, on made-up walks.
 test.describe('the VoiceOver walk judge', () => {
   const expected = WALKS['good-linear'].chromium;
@@ -352,6 +407,101 @@ test.describe('the VoiceOver walk judge', () => {
     expect(judgeExampleWalk(predicted, true, WALKS['bad-no-label'].chromium, screenOf).verdict).toBe('wrong');
     const linear = [...screen, EXAMPLE_HEADING, 'Upload report button', 'Report upload 0 progress indicator', 'Not started'];
     expect(judgeExampleWalk(linear, true, expected, screen).verdict).toBe('wrong');
+  });
+});
+
+// The decision of 2026-12-03 on "end of group", as C26's walk judge wires
+// it (judgeWalkOf, judgeOptions and walkRecord in vo/c26_vo_walks.js,
+// through the shared judgeWithGroupEnd and witnessText; the shared rule's
+// own edge cases are tested in vo_helpers.spec.js), on every walk by the
+// owner's decision of 2026-12-15 (choice A). Made-up walks shaped as
+// walkToEndWitnessed gives them, built on the recording of 2026-12-14
+// (docs/evidence/probes/c26/voiceover-web-2026-12-14-fail.md.txt), where
+// bad-no-label's walk in Chromium read "end of group" after its whole list.
+test.describe('the VoiceOver walk judge and "end of group"', () => {
+  const slug = 'bad-no-label';
+  const whole = [...screenStops(slug), EXAMPLE_HEADING, ...WALKS[slug].chromium];
+  const stops = [...whole, END_OF_GROUP];
+  const positions = stops.map((_, i) => `0, ${100 + 40 * i}, 300, ${130 + 40 * i}`);
+  const last = stops.length - 2;
+  const witness = {
+    back: { phrase: 'Not started', position: positions[last] },
+    forward: { phrase: END_OF_GROUP, position: positions[last + 1] },
+  };
+  const walk = { stops, positions, reachedEnd: true, witness };
+
+  test('the recorded walk, ended on a witnessed "end of group", is complete, with the note', () => {
+    const judged = judgeWalkOf(slug, 'chromium', walk);
+    expect(judged.verdict).toBe('complete');
+    expect(judged.reason).toContain(GROUP_END_NOTE);
+  });
+  test('the same walk with the rule turned off ({ endOfGroup: false }) is wrong', () => {
+    const judged = judgeWalkOf(slug, 'chromium', walk, { endOfGroup: false });
+    expect(judged).toEqual({ verdict: 'wrong', reason: '"end of group" was read after the last expected stop' });
+  });
+  test('every walk, any slug, an unknown one too, takes the rule (the owner\'s decision of 2026-12-15, choice A)', () => {
+    for (const s of [...Object.keys(WALKS), 'no-such-example', '', undefined]) {
+      expect(judgeOptions(s), String(s)).toEqual({ endOfGroup: true });
+    }
+  });
+  test('every example\'s walk, in both browsers, ended on a witnessed "end of group", is complete', () => {
+    for (const [s, byBrowser] of Object.entries(WALKS)) {
+      for (const [browser, expected] of Object.entries(byBrowser)) {
+        const all = [...screenStops(s), EXAMPLE_HEADING, ...expected, END_OF_GROUP];
+        const at = all.map((_, i) => `0, ${100 + 40 * i}, 300, ${130 + 40 * i}`);
+        const k = all.length - 2;
+        const w = {
+          back: { phrase: expected.at(-1), position: at[k] },
+          forward: { phrase: END_OF_GROUP, position: at[k + 1] },
+        };
+        const judged = judgeWalkOf(s, browser, { stops: all, positions: at, reachedEnd: true, witness: w });
+        expect(judged.verdict, `${s} ${browser}: ${judged.reason}`).toBe('complete');
+        expect(judged.reason).toContain(GROUP_END_NOTE);
+      }
+    }
+  });
+  test('"end of group" twice, mid-walk, or another phrase after the last expected stop is wrong', () => {
+    const twice = [...stops, END_OF_GROUP];
+    const twiceAt = [...positions, '0, 900, 300, 930'];
+    const twiceWitness = { back: { phrase: END_OF_GROUP, position: twiceAt.at(-2) }, forward: { phrase: END_OF_GROUP, position: twiceAt.at(-1) } };
+    expect(judgeWalkOf(slug, 'chromium', { stops: twice, positions: twiceAt, reachedEnd: true, witness: twiceWitness }).verdict).toBe('wrong');
+    const mid = [...whole];
+    mid.splice(whole.length - 1, 0, END_OF_GROUP);
+    const midAt = mid.map((_, i) => `0, ${100 + 40 * i}, 300, ${130 + 40 * i}`);
+    const midWitness = { back: { phrase: END_OF_GROUP, position: midAt.at(-2) }, forward: { phrase: 'Not started', position: midAt.at(-1) } };
+    expect(judgeWalkOf(slug, 'chromium', { stops: mid, positions: midAt, reachedEnd: true, witness: midWitness }).verdict).toBe('wrong');
+    const other = [...whole, 'Upload complete'];
+    const otherWitness = { back: { phrase: 'Not started', position: positions[last] }, forward: { phrase: 'Upload complete', position: positions[last + 1] } };
+    expect(judgeWalkOf(slug, 'chromium', { stops: other, positions, reachedEnd: true, witness: otherWitness }).verdict).toBe('wrong');
+  });
+  test('a failed witness is wrong', () => {
+    const elsewhere = { ...witness, back: { ...witness.back, position: positions[last - 1] } };
+    expect(judgeWalkOf(slug, 'chromium', { ...walk, witness: elsewhere }).verdict).toBe('wrong');
+    const otherWords = { ...witness, forward: { ...witness.forward, phrase: 'Not started' } };
+    expect(judgeWalkOf(slug, 'chromium', { ...walk, witness: otherWords }).verdict).toBe('wrong');
+    expect(judgeWalkOf(slug, 'chromium', { ...walk, witness: null }).verdict).toBe('wrong');
+  });
+  test('"end of group" after a wrong stop is still wrong', () => {
+    const wrong = [...stops];
+    wrong[last] = 'Upload complete';
+    const judged = judgeWalkOf(slug, 'chromium', { ...walk, stops: wrong, witness: { ...witness, back: { ...witness.back, phrase: 'Upload complete' } } });
+    expect(judged.verdict).toBe('wrong');
+    expect(judged.reason).not.toContain(GROUP_END_NOTE);
+  });
+  test('a walk with no "end of group" is judged as before', () => {
+    const plain = { stops: whole, positions: positions.slice(0, -1), reachedEnd: true, witness };
+    expect(judgeWalkOf(slug, 'chromium', plain)).toEqual(judgeExampleWalk(whole, true, WALKS[slug].chromium, screenStops(slug)));
+  });
+  test('the record line keeps its format and shows the witness when the walk ended on "end of group"', () => {
+    const judged = judgeWalkOf(slug, 'chromium', walk);
+    const line = walkRecord('chromium', slug, 1, walk, judged);
+    expect(line).toBe(`C26VO chromium ${slug}-walk-1 | ${[...WALKS[slug].chromium, END_OF_GROUP].join(' / ')} `
+      + `(complete: ${judged.reason}); end witness: ${witnessText(witness)}; `
+      + `recorded: "Not started" at ${positions[last]}, "${END_OF_GROUP}" at ${positions[last + 1]}`);
+    expect(line).toContain(`back "Not started" at ${positions[last]} / forward "end of group" at ${positions[last + 1]}`);
+    const plain = { stops: whole, positions: positions.slice(0, -1), reachedEnd: true, witness };
+    expect(walkRecord('chromium', slug, 1, plain, judgeWalkOf(slug, 'chromium', plain)))
+      .toBe(`C26VO chromium ${slug}-walk-1 | ${WALKS[slug].chromium.join(' / ')} (complete: the whole screen, every stop in its place)`);
   });
 });
 

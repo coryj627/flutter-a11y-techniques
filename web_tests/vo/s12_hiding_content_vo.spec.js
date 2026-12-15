@@ -20,6 +20,16 @@
 // capture, the cursor's position at each stop, its unresolved reads, and its
 // end witness, so every attempt is in the transcript.
 //
+// One final "end of group" after the whole expected list (END_OF_GROUP in
+// s12_vo_walks.js, the principal's decision of 2026-12-03, in V01's form) is
+// recorded and not judged, on every walk, by the owner's decision of
+// 2026-12-15 (choice A): judgeCollectedWalk's default, judgeOptions, gives
+// the rule to every walk, whatever the web tree spec measures around the
+// last element (GROUP_END_EXAMPLES, now a record). Its own end witness: the
+// move back reads exactly the last expected stop at exactly its recorded
+// position, the move forward exactly "end of group" at its own. Anything
+// else after the last expected stop still fails for good.
+//
 // VoiceOver's help message ("You are currently on ...") is left out only at
 // the position of a stop already judged whose spoken role is the one it
 // names (helpAfterStop); it stays in the logged row, and the web tree spec's
@@ -90,7 +100,8 @@ for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
         return latest;
       },
       // A failed end witness is wrong for good, and an unresolved read
-      // makes the walk incomplete (judgeCollectedWalk).
+      // makes the walk incomplete (judgeCollectedWalk, with the rule for
+      // "end of group" on every walk, judgeOptions).
       () => judgeCollectedWalk(latest, expected, screenStops(slug)),
       {
         log: (walk, stops, judged) => {

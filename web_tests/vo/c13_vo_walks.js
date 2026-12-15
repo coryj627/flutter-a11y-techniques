@@ -5,6 +5,20 @@
 // is another technique's). A C13 walk reads a screen whose message is shown,
 // and a banner's message sits above the screen's description, so the judge
 // takes the whole screen as one list.
+//
+// "end of group": the principal's decision of 2026-12-03, for every
+// technique's example screens, applied with the shared helpers in
+// vo_logic.js (END_OF_GROUP, stopsToEndWitnessed, groupEndOf,
+// judgeWithGroupEnd, GROUP_END_NOTE, witnessText; walkToEndWitnessed in
+// vo_helpers.js). On every walk judged against a whole expected list (the
+// owner's decision of 2026-12-15, choice A), one final "end of group"
+// straight after the last expected stop is recorded and not judged, with
+// its own end witness. Which examples end inside an unnamed group, as the
+// tree spec measures (GROUP_END_EXAMPLES), is kept as a record and no
+// longer decides it: the 2026-12-15 recording heard it after good-action,
+// which the tree measures outside one. Anything else after the last
+// expected stop is wrong, as before (judgeShownWalk).
+import { END_OF_GROUP, judgeWithGroupEnd, witnessText } from './vo_logic.js';
 
 /** The heading every example screen has, as VoiceOver reads it. */
 export const EXAMPLE_HEADING = 'heading level 2 Example';
@@ -86,18 +100,20 @@ export function judgeWalk(stops, reachedEnd, whole) {
 
 /**
  * Walks up to `tries` times with `walkOnce()`, which resolves to
- * `{ stops, reachedEnd }`, and judges each walk with
- * `judge(stops, reachedEnd)`. `log(walk, stops, judged)` is called for
- * every try. Stops at the first walk that is "wrong" or "complete" and
+ * `{ stops, reachedEnd }` (or a walk of stopsToEndWitnessed, with its
+ * positions and end witness), and judges each walk with
+ * `judge(stops, reachedEnd, taken)`, `taken` the whole walk.
+ * `log(walk, stops, judged, taken)` is called for every try. Stops at the first walk that is "wrong" or "complete" and
  * returns its verdict, with the number of walks made; if no try was either,
  * "incomplete". A wrong walk is never followed by another try.
  */
 export async function runWalks(walkOnce, judge, { tries = 3, log = () => {} } = {}) {
   let judged = { verdict: 'incomplete', reason: 'no walk was made' };
   for (let walk = 1; walk <= tries; walk++) {
-    const { stops, reachedEnd } = await walkOnce();
-    judged = judge(stops, reachedEnd);
-    log(walk, stops, judged);
+    const taken = await walkOnce();
+    const { stops, reachedEnd } = taken;
+    judged = judge(stops, reachedEnd, taken);
+    log(walk, stops, judged, taken);
     if (judged.verdict !== 'incomplete') return { ...judged, walks: walk };
   }
   return { ...judged, walks: tries };
@@ -156,6 +172,72 @@ export function shownWalk(slug, browserName) {
 
 /** The examples whose screen is walked with the message shown. */
 export const SHOWN_SLUGS = ['good-action', 'good-banner'];
+
+/**
+ * A record, not a gate: the examples walked whose last element after the
+ * "Example" heading is inside an unnamed `role="group"` element on the
+ * web, with the message shown, as web_tests/c13_snackbar.spec.js measures
+ * in Chromium. The bare "end of group" is VoiceOver leaving a group with
+ * no name; leaving a named one reads "end of <name> group".
+ *
+ * - good-banner: "Status: offline", inside the screen's column, an
+ *   unnamed group (PageScaffold, lib/app/widgets.dart). In the set.
+ * - good-action: Close, whose only group is the SnackBar's own, "Message
+ *   archived" (the SnackBar is not in the screen's column). Its list
+ *   already ends on VoiceOver's "end of Message archived group". Not in
+ *   the set, yet the recording of 2026-12-15
+ *   (docs/evidence/probes/c13/voiceover-web-2026-12-15-fail.md.txt) heard
+ *   a bare "end of group" after it, with its end witness holding.
+ *
+ * So the measurement does not predict where VoiceOver says "end of group",
+ * and, by the owner's decision of 2026-12-15 (choice A), it no longer
+ * decides the rule: judgeOptions gives every walk the rule. The tree spec
+ * still measures this set and asserts it equals what it measures.
+ */
+export const GROUP_END_EXAMPLES = new Set(['good-banner']);
+
+/**
+ * The options the walk judge takes for example `slug`: the rule on every
+ * walk, any slug (the owner's decision of 2026-12-15, choice A). The slug
+ * is still taken, so callers need not change, and no longer matters.
+ */
+export const judgeOptions = () => ({ endOfGroup: true });
+
+/**
+ * Judges one walk of stopsToEndWitnessed (`walk`: `{ stops, positions,
+ * reachedEnd, witness }`) of `slug`'s screen against `whole`, its expected
+ * list: judgeWalk, unchanged, through judgeWithGroupEnd, so that a final
+ * "end of group" straight after the last expected stop, with its end
+ * witness holding, is left out of what judgeWalk sees and noted in the
+ * reason (GROUP_END_NOTE), on every example (the principal's decision of
+ * 2026-12-03, on every walk by the owner's decision of 2026-12-15, choice
+ * A). A failed witness is wrong; "end of group" twice, mid-walk, or after
+ * any other stop is wrong as before. `options` defaults to
+ * judgeOptions(slug); `{ endOfGroup: false }` turns the rule off, so that
+ * a final "end of group" is a stop after the last expected one, wrong.
+ */
+export function judgeShownWalk(walk, slug, whole, options = judgeOptions(slug)) {
+  return judgeWithGroupEnd(walk, whole[whole.length - 1], options.endOfGroup,
+    (stops, reachedEnd) => judgeWalk(stops, reachedEnd, whole));
+}
+
+/**
+ * The VoiceOver record of try `n` of `slug`'s walk in `browserName`, as
+ * console lines, each "C13VO <browser> <row> | <text>". The first is the
+ * row it always had: the stops, then the verdict and its reason. When the
+ * walk ended on "end of group", two rows follow, so the evidence shows what
+ * was checked: `-walk-<n>-end`, the end witness (witnessText), and
+ * `-walk-<n>-positions`, the cursor's position at each stop.
+ */
+export function walkRecord(browserName, slug, n, walk, judged) {
+  const at = `C13VO ${browserName} ${slug}-walk-${n}`;
+  const lines = [`${at} | ${walk.stops.join(' / ') || '(nothing)'} (${judged.verdict}: ${judged.reason})`];
+  if (walk.stops[walk.stops.length - 1] === END_OF_GROUP) {
+    lines.push(`${at}-end | ${witnessText(walk.witness)}`);
+    lines.push(`${at}-positions | ${(walk.positions ?? []).join(' / ') || '(none)'}`);
+  }
+  return lines;
+}
 
 /**
  * Judges one after-action recording (FL-297): `before`, the phrase

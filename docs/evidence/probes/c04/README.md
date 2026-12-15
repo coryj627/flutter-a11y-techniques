@@ -250,3 +250,7 @@ TalkBack off; the JUnit summary is at the end of `android_320x640.txt`.
   stop per part, with no menu.
 - **Cupertino's link colours are under 4.5:1 on white** (`flutter_test.txt`,
   "contrast"). FL-242.
+
+## Web VoiceOver, 2026-12-15: the first run with the "end of group" rule
+
+`voiceover-web-2026-12-15-fail.md.txt` is the first whole run of `python3 tool/voiceover_web.py C04` after C04's walk judge applied the decision of 2026-12-03 on a final "end of group" (`judgeWithGroupEnd` in `web_tests/vo/vo_logic.js`). It failed: the `good-cupertino` test in Chromium failed after its walk was recorded as complete (`good-cupertino-walk-1`). This spec runs with no runner retries, so the recorder's "Retried" line lists the failed test, not a second attempt. The error was not kept: the spec's records carried no attempt and no aborted record, and Playwright kept no output. C04's spec now keeps and labels every attempt, with an aborted record that carries the error (`keepAttempts` in `web_tests/vo/vo_attempts.js`). Four walks there ended on a witnessed "end of group", recorded and not judged. C04's transcript stays the earlier one.

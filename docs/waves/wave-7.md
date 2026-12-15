@@ -67,6 +67,22 @@ limitation; none makes its platform "applies".
   above the Navigator, so C14's iOS test can see whether Escape arrived.
   Without the flag nothing is shown, and the semantics tree is unchanged;
   `test/app/key_log_test.dart` covers it.
+- **A final "end of group" on the older web VoiceOver walks**
+  (vo-end-of-group, approved by the owner). The decision of 2026-12-03
+  was applied to C04, C05, C06, C13, C26, S06, S11 and S12. A
+  shared opt-in walker records each stop's position and an end witness,
+  one move back and one forward (`stopsToEndWitnessed`,
+  `walkToEndWitnessed`, `groupEndOf`, `judgeWithGroupEnd`; the owner's
+  choice A of 2026-12-15). `stopsToEnd` and `walkToEnd` are unchanged.
+  The first recordings, on 2026-12-15, heard a bare "end of group" where
+  no unnamed group surrounds the last element: C13's `good-action`, and
+  S06's opened screens, whose tree has no group at all. So whether the
+  last element is in a group does not predict it. The owner's decision of
+  2026-12-15, choice A: on every walk of these eight techniques, one
+  witnessed "end of group" straight after the whole expected list is
+  recorded, not judged. The tree specs still measure which examples end
+  inside an unnamed group, as a record, not a gate. Anything else after
+  the last expected stop is still wrong.
 
 No dependency changed, and CI did not change.
 

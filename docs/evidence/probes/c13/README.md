@@ -272,3 +272,7 @@ nothing, and an empty line has no element. `bad-inline-banner`'s Go
 offline writes nothing. The device layers measured the same through the C13
 suites (the transcripts). `android_design_a_flake.txt`: one Android tree
 run that failed once on a launch and passed again.
+
+## Web VoiceOver, 2026-12-15: the first run with the "end of group" rule
+
+`voiceover-web-2026-12-15-fail.md.txt` is the first whole run of `python3 tool/voiceover_web.py C13` after C13's walk judge applied the decision of 2026-12-03 on a final "end of group". It failed on `good-action-walk-1` in Chromium: after the whole expected list, which ends on "end of Message archived group", VoiceOver said a bare "end of group". `good-action` is not marked (`GROUP_END_EXAMPLES` in `web_tests/vo/c13_vo_walks.js`), because the tree spec measures Close, its last element, inside no unnamed `role="group"` element: its only group is the message's own, named one. So the measure the rule is applied by did not predict where VoiceOver says "end of group". C13's spec runs with no runner retries, so the row in the file is that failed first walk; the recorder's "Retried" line lists the failed test, not a second attempt. C13's transcript stays the earlier one.

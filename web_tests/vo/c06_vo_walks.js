@@ -3,6 +3,24 @@
 // browser, so that web_tests/c06_disclosure.spec.js can test it on made-up
 // walks in CI. Copied from C05's c05_vo_walks.js, itself written after
 // C04's (not imported: those files are other techniques').
+//
+// "end of group": the principal's decision of 2026-12-03, after S17's sixth
+// web recording, for every technique's example screens, applied here with
+// the shared helpers in vo_logic.js (stopsToEndWitnessed, groupEndOf,
+// judgeWithGroupEnd, witnessText; walkToEndWitnessed in vo_helpers.js), on
+// every walk by the owner's decision of 2026-12-15 (choice A): on every
+// walk judged against a whole expected list, of any example, one final
+// "end of group" straight after the last expected stop is recorded and not
+// judged, with its own end witness: back, the last expected stop at
+// exactly its recorded position; forward, exactly "end of group" at its
+// own. Recordings that day showed that whether the last element is inside
+// a role="group" element on the web does not predict where VoiceOver says
+// "end of group", so that measurement (GROUP_END_EXAMPLES) is kept as a
+// record and no longer decides the rule. Anything else after the last
+// expected stop is wrong for good, as before: another phrase, "end of
+// group" twice, mid-walk, after a wrong stop, or with a failed witness.
+// judgeExampleWalk itself is unchanged.
+import { END_OF_GROUP, judgeWithGroupEnd, witnessText } from './vo_logic.js';
 
 /** The heading every example screen has, as VoiceOver reads it. */
 export const EXAMPLE_HEADING = 'heading level 2 Example';
@@ -86,10 +104,70 @@ export function judgeExampleWalk(stops, reachedEnd, expected, screen = []) {
 }
 
 /**
+ * The examples whose last element after the "Example" heading is inside an
+ * unnamed role="group" element on the web, closed and open alike: what
+ * web_tests/c06_disclosure.spec.js measures, a record. Its test checks that
+ * these are exactly the examples whose last element, the count, has such a
+ * group ancestor, closed and after a click has opened the control, and
+ * logs each example's measurement. It no longer decides the rule: by the
+ * owner's decision of 2026-12-15 (choice A), every walk may end on one
+ * witnessed "end of group" (above), whether or not its example is here.
+ */
+export const GROUP_END_EXAMPLES = new Set([
+  'good-material', 'bad-expansion-tile', 'bad-expand-icon', 'bad-cupertino-expansion-tile',
+]);
+
+/**
+ * The options judgeWalk takes for `slug`'s walks: `{ endOfGroup: true }`
+ * for every slug, known or not, by the owner's decision of 2026-12-15
+ * (choice A). `slug` is kept so that the call sites read as before.
+ */
+export const judgeOptions = (slug) => ({ endOfGroup: true });
+
+/**
+ * Judges one walk of `slug`'s screen, taken with stopsToEndWitnessed
+ * (`walk`: `{ stops, positions, reachedEnd, witness }`), against `expected`
+ * and `screen` as judgeExampleWalk does, through judgeWithGroupEnd: with
+ * `endOfGroup` (judgeOptions(slug)'s, true on every walk, by the owner's
+ * decision of 2026-12-15, choice A) a final "end of group" straight after
+ * the last expected stop, with its end witness holding, is taken off and
+ * noted in the reason (GROUP_END_NOTE); a failed witness is wrong; any
+ * other walk is judged by judgeExampleWalk as it stands. An explicit
+ * `{ endOfGroup: false }` turns the rule off, so that such an "end of
+ * group" is wrong.
+ */
+export function judgeWalk(walk, slug, expected, screen = [], { endOfGroup } = judgeOptions(slug)) {
+  const last = expected.length > 0 ? expected[expected.length - 1] : EXAMPLE_HEADING;
+  return judgeWithGroupEnd(walk, last, endOfGroup === true,
+    (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screen));
+}
+
+/**
+ * One walk's record, as the VoiceOver spec logs it: `C06VO <browser>
+ * <label>-walk-<n> | <stops> (<verdict>: <reason>)`, the stops after the
+ * "Example" heading for a complete walk, every stop for any other. A walk
+ * that ended on "end of group" also carries its end witness (witnessText)
+ * and the position of each stop shown, so that the transcript shows what
+ * was checked.
+ */
+export function walkRecord(browserName, label, n, walk, judged) {
+  const { stops } = walk;
+  const from = judged.verdict === 'complete' ? stops.indexOf(EXAMPLE_HEADING) + 1 : 0;
+  const shown = stops.slice(from);
+  let line = `C06VO ${browserName} ${label}-walk-${n} | ${shown.join(' / ') || '(nothing)'} (${judged.verdict}: ${judged.reason})`;
+  if (stops.length > 0 && stops[stops.length - 1] === END_OF_GROUP) {
+    const positions = Array.isArray(walk.positions) ? walk.positions.slice(from).join(' / ') : 'none';
+    line += `; end witness: ${witnessText(walk.witness)}; positions: ${positions}`;
+  }
+  return line;
+}
+
+/**
  * Walks up to `tries` times with `walkOnce()`, which resolves to
- * `{ stops, reachedEnd }`, and judges each walk with
- * `judge(stops, reachedEnd)`. `log(walk, stops, judged)` is called for
- * every try, so every attempt is kept. Stops at the first walk that is
+ * `{ stops, reachedEnd }` (and, for a walk taken with stopsToEndWitnessed,
+ * its positions and end witness), and judges each walk with
+ * `judge(stops, reachedEnd, walk)`. `log(n, stops, judged, walk)` is called
+ * for every try, so every attempt is kept. Stops at the first walk that is
  * "wrong" or "complete" and returns its verdict, with the number of walks
  * made; if no try was either, "incomplete". A wrong walk is never followed
  * by another try, so a later correct walk cannot hide it.
@@ -97,9 +175,9 @@ export function judgeExampleWalk(stops, reachedEnd, expected, screen = []) {
 export async function runWalks(walkOnce, judge, { tries = 3, log = () => {} } = {}) {
   let judged = { verdict: 'incomplete', reason: 'no walk was made' };
   for (let walk = 1; walk <= tries; walk++) {
-    const { stops, reachedEnd } = await walkOnce();
-    judged = judge(stops, reachedEnd);
-    log(walk, stops, judged);
+    const taken = await walkOnce();
+    judged = judge(taken.stops, taken.reachedEnd, taken);
+    log(walk, taken.stops, judged, taken);
     if (judged.verdict !== 'incomplete') return { ...judged, walks: walk };
   }
   return { ...judged, walks: tries };

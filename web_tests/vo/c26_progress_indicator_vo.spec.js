@@ -11,6 +11,15 @@
 // stop, or a walk that reached the end with any expected stop not read,
 // fails for good, and every try is logged.
 //
+// The walks are taken with walkToEndWitnessed, which also keeps each stop's
+// position and, at the end, an end witness (a move back, a move forward):
+// by the principal's decision of 2026-12-03, one final "end of group"
+// straight after the whole list is recorded and not judged, only with that
+// witness (judgeWalkOf, through the shared judgeWithGroupEnd), on every
+// example by the owner's decision of 2026-12-15 (choice A); which examples
+// end inside a group (GROUP_END_EXAMPLES) is measured as a record only. A
+// walk that ended on "end of group" has its witness in its record.
+//
 // The walk lists (WALKS in c26_vo_walks.js) are what the first recording
 // read, in both browsers (docs/evidence/probes/c26/
 // voiceover-web-round1-fail.md.txt). That recording failed six walks, the
@@ -29,10 +38,10 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import {
   activateBrowser, assertCaptureIsLive, cursorBounds, heardAfter, lastPhrase, untilQuiet, waitUntilQuiet,
-  walkToEnd,
+  walkToEndWitnessed,
 } from './vo_helpers.js';
 import {
-  EXAMPLE_HEADING, SPINNER_READINGS, WALKS, judgeExampleWalk, judgeSpinnerRow, runWalks, screenStops,
+  SPINNER_READINGS, WALKS, judgeSpinnerRow, judgeWalkOf, runWalks, walkRecord,
 } from './c26_vo_walks.js';
 
 const SPINNER_NAME = 'Loading inbox';
@@ -148,15 +157,9 @@ for (const [slug, byBrowser] of Object.entries(WALKS)) {
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
     await page.waitForTimeout(600);
     const { verdict, reason, walks } = await runWalks(
-      () => walkToEnd(page, voiceOver, browserName, 40),
-      (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screenStops(slug)),
-      {
-        log: (walk, stops, judged) => {
-          const begin = stops.indexOf(EXAMPLE_HEADING);
-          const shown = (judged.verdict === 'complete' ? stops.slice(begin + 1) : stops).join(' / ') || '(nothing)';
-          console.log(`C26VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
-        },
-      });
+      () => walkToEndWitnessed(page, voiceOver, browserName, 40),
+      (stops, reachedEnd, walk) => judgeWalkOf(slug, browserName, walk),
+      { log: (n, stops, judged, walk) => console.log(walkRecord(browserName, slug, n, walk, judged)) });
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
   });
 }

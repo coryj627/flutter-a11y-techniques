@@ -15,10 +15,21 @@
 // its place: a wrong stop, or a walk that reached the end with any expected
 // stop not read, fails the test for good, and every try is logged, so every
 // attempt is in the transcript.
+//
+// "end of group" (the principal's decision of 2026-12-03): each walk is
+// taken with walkToEndWitnessed, or stopsToEndWitnessed where this spec
+// makes its own step, and judged through judgeWithGroupEnd (judgeWalk in
+// c06_vo_walks.js): on every walk, of every example, by the owner's
+// decision of 2026-12-15 (choice A), one final "end of group" straight
+// after the last expected stop is recorded, not judged, only with its own
+// end witness, which the walk's record then carries. GROUP_END_EXAMPLES,
+// measured by the tree spec, is a record and no longer decides this.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, cursorBounds, lastPhrase, stopsToEnd, untilQuiet, walkToEnd } from './vo_helpers.js';
-import { EXAMPLE_HEADING, judgeExampleWalk, runWalks, screenStops } from './c06_vo_walks.js';
+import {
+  activateBrowser, cursorBounds, lastPhrase, stopsToEndWitnessed, untilQuiet, walkToEndWitnessed,
+} from './vo_helpers.js';
+import { judgeWalk, runWalks, screenStops, walkRecord } from './c06_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
 
@@ -63,15 +74,16 @@ const EXAMPLES = {
 };
 
 /**
- * walkToEnd (vo_helpers.js), with its first click made with the mouse at
+ * walkToEndWitnessed (vo_helpers.js), with its first click made with the mouse at
  * the "Example" heading's place instead of Playwright's checked click on
  * the heading, as C05's spec does, for the same reason: once a
  * `CupertinoExpansionTile` has been opened, an empty element the size of
  * the view lies over the page and takes pointer events (FL-029, as C05
  * found; asserted in the tree spec, "the empty element over the page"),
  * and a checked click on the heading is refused. The click only brings
- * keyboard focus into the page; focus is then put on Back as walkToEnd
- * does, and the walk is walkToEnd's, step for step.
+ * keyboard focus into the page; focus is then put on Back as
+ * walkToEndWitnessed does, and the walk is its own, step for step, with
+ * the end witness's move back made by `voiceOver.previous()`.
  */
 async function walkToEndClickingAtPoint(page, voiceOver, browserName, max = 40) {
   await activateBrowser(browserName);
@@ -86,30 +98,25 @@ async function walkToEndClickingAtPoint(page, voiceOver, browserName, max = 40) 
   if (!quiet) {
     throw new Error(`VoiceOver did not go quiet within 10 seconds of focusing Back; it last said "${phrase}"`);
   }
-  const step = async () => {
-    await voiceOver.next();
-    return { phrase: await lastPhrase(), position: await cursorBounds() };
-  };
-  return stopsToEnd(step, await cursorBounds(), max);
+  const read = async () => ({ phrase: await lastPhrase(), position: await cursorBounds() });
+  const step = async () => { await voiceOver.next(); return read(); };
+  const back = async () => { await voiceOver.previous(); return read(); };
+  return stopsToEndWitnessed(step, back, await cursorBounds(), max);
 }
 
 /**
- * Walks the screen until a walk is complete or wrong, at most three times,
- * logging each try as `<label>-walk-<n>` with its verdict: the stops after
- * the "Example" heading for a complete walk, every stop for any other.
+ * Walks `slug`'s screen until a walk is complete or wrong, at most three
+ * times, logging each try as `<label>-walk-<n>` with its verdict
+ * (walkRecord): the stops after the "Example" heading for a complete walk,
+ * every stop for any other, and, for a walk that ended on "end of group",
+ * its end witness and the stops' positions.
  */
-async function read(page, voiceOver, browserName, label, expected, screen, { clickAtPoint = false } = {}) {
-  const walk = clickAtPoint ? walkToEndClickingAtPoint : walkToEnd;
+async function read(page, voiceOver, browserName, slug, label, expected, screen, { clickAtPoint = false } = {}) {
+  const walk = clickAtPoint ? walkToEndClickingAtPoint : walkToEndWitnessed;
   const { verdict, reason, walks } = await runWalks(
     () => walk(page, voiceOver, browserName, 40),
-    (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screen),
-    {
-      log: (walk, stops, judged) => {
-        const start = stops.indexOf(EXAMPLE_HEADING);
-        const shown = (judged.verdict === 'complete' ? stops.slice(start + 1) : stops).join(' / ') || '(nothing)';
-        console.log(`C06VO ${browserName} ${label}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
-      },
-    });
+    (stops, reachedEnd, taken) => judgeWalk(taken, slug, expected, screen),
+    { log: (n, stops, judged, taken) => console.log(walkRecord(browserName, label, n, taken, judged)) });
   expect(verdict, `${label}, walk ${walks}: ${reason}`).toBe('complete');
 }
 
@@ -123,7 +130,7 @@ async function load(page, slug) {
 for (const [slug, { closed, open }] of Object.entries(EXAMPLES)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     await load(page, slug);
-    await read(page, voiceOver, browserName, slug, closed, screenStops(slug));
+    await read(page, voiceOver, browserName, slug, slug, closed, screenStops(slug));
     // bad-cupertino-expansion-tile: its open walk is made on a fresh load,
     // so that it is the first walk on that page, as C05's spec does after
     // its WebKit probe (docs/evidence/probes/c05/voiceover-web-round3-probe.md.txt:
@@ -138,7 +145,7 @@ for (const [slug, { closed, open }] of Object.entries(EXAMPLES)) {
     // The panel must be there before the walk, so a reading from before
     // the click cannot pass: the open walk expects the panel's text.
     await expect(page.getByText(PANEL_TEXT).or(page.getByRole('button', { name: new RegExp(PANEL_TEXT) }))).toHaveCount(1);
-    await read(page, voiceOver, browserName, `${slug}-open`, open, screenStops(slug),
+    await read(page, voiceOver, browserName, slug, `${slug}-open`, open, screenStops(slug),
       { clickAtPoint: slug === 'bad-cupertino-expansion-tile' });
   });
 }

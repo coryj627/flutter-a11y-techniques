@@ -14,7 +14,11 @@
 // tests assert it.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
-import { EXAMPLE_HEADING, EXAMPLE_SCREENS, judgeExampleWalk, runWalks, screenStops } from './vo/c04_vo_walks.js';
+import {
+  EXAMPLE_HEADING, EXAMPLE_SCREENS, EXAMPLES, GROUP_END_EXAMPLES, abortedRecord, judgeExampleWalk, judgeOptions, judgeWalk,
+  runWalks, screenStops, status, walkRecord,
+} from './vo/c04_vo_walks.js';
+import { END_OF_GROUP, GROUP_END_NOTE, withAttempt } from './vo/vo_logic.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
 const { open } = technique('C04', { ready: exampleHeading, settle: 600 });
@@ -280,6 +284,68 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
   }
 });
 
+// VoiceOver's final "end of group", the principal's decision of 2026-12-03
+// (groupEndOf in vo/vo_logic.js): one final "end of group" straight after
+// the whole expected list is recorded, not judged, on every walk (the
+// owner's decision of 2026-12-15, choice A), whatever the tree says. Where
+// the tree puts a group is kept as a record (GROUP_END_EXAMPLES in
+// vo/c04_vo_walks.js), not a gate: recordings on 2026-12-15 heard "end of
+// group" with no unnamed group around the last element. Measured here for
+// every example the walk covers, in the state its walk is taken in (the
+// screen opened, nothing done), as V01's tree spec does: in the semantics
+// tree's document order, the last element after the heading with a name of
+// its own (its aria-label or its own text), which must be the element the
+// expected list ends on (LAST), and whether it has an unnamed role="group"
+// ancestor, logged for each example. The record must be exactly the
+// examples that do.
+test.describe('the group measurement VoiceOver\'s "end of group" is recorded with', () => {
+  test('the examples whose last element after the "Example" heading is inside a group are the ones recorded', async ({ page }) => {
+    // The name of the element each expected list ends on: bad-out-of-order's
+    // list ends on VoiceOver's "end of Read about and first. group", after
+    // its last link; a link's stop is "link" and its name. Names are taken
+    // with their white space run together, as VoiceOver reads them
+    // (bad-merged's aria-label breaks the sentence over lines).
+    const LAST = {
+      'good-material': 'first.', 'good-cupertino': 'first.', 'good-custom': 'first.', 'bad-text-span': 'first.',
+      'bad-out-of-order': 'stand-alone links', 'bad-colour-only': 'first.',
+      'bad-merged': 'Read about links in text and stand-alone links first.',
+    };
+    expect(Object.keys(LAST)).toEqual(Object.keys(EXAMPLES));
+    for (const [slug, name] of Object.entries(LAST)) {
+      const ends = EXAMPLES[slug].at(-1);
+      if (slug === 'bad-out-of-order') expect(EXAMPLES[slug].at(-2), slug).toBe(`link ${name}`);
+      else expect([name, `link ${name}`], slug).toContain(ends);
+    }
+    const inGroup = [];
+    for (const slug of Object.keys(EXAMPLES)) {
+      await open(page, slug);
+      const found = await page.evaluate(() => {
+        const host = document.querySelector('flt-semantics-host');
+        const own = (e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join('');
+        const all = [...host.querySelectorAll('*')];
+        const headings = all.filter((e) => e.tagName === 'H2' && own(e) === 'Example');
+        if (headings.length !== 1) return { problem: `${headings.length} "Example" headings` };
+        const [heading] = headings;
+        const after = all.filter((e) => !heading.contains(e)
+          && (heading.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && (e.getAttribute('aria-label') || own(e)));
+        if (after.length === 0) return { problem: 'no named element after the heading' };
+        const last = after.at(-1);
+        let group = false;
+        for (let e = last.parentElement; e && e !== host; e = e.parentElement) {
+          if (e.getAttribute('role') === 'group' && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')) group = true;
+        }
+        return { name: (last.getAttribute('aria-label') || own(last)).replace(/\s+/g, ' ').trim(), group };
+      });
+      expect(found.problem, slug).toBeUndefined();
+      expect(found.name, `${slug}: the last element after the heading`).toBe(LAST[slug]);
+      console.log(`C04 web ${slug}: last element after the heading "${found.name}", inside a group: ${found.group}`);
+      if (found.group) inGroup.push(slug);
+    }
+    expect(inGroup.sort()).toEqual([...GROUP_END_EXAMPLES].sort());
+  });
+});
+
 // How the web VoiceOver spec judges one walk of an example screen
 // (judgeExampleWalk), and repeats one that fell short (runWalks). The walks
 // here are made up; VoiceOver is not used.
@@ -377,10 +443,187 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     expect(await runWalks(walkOnce, judge)).toMatchObject({ verdict: 'incomplete', walks: 3 });
   });
 
+  // The decision of 2026-12-03 on a final "end of group", as C04 wires it
+  // (judgeWalk, judgeOptions, walkRecord), on every walk by the owner's
+  // decision of 2026-12-15 (choice A). The shared rule's own edge cases are
+  // tested in vo_helpers.spec.js.
+  const positioned = (stops) => stops.map((_, i) => `0, ${i * 20}, 300, ${i * 20 + 18}`);
+  const witnessed = (stops, { back, forward } = {}) => {
+    const positions = positioned(stops);
+    const n = stops.length;
+    return {
+      stops, positions, reachedEnd: true,
+      witness: {
+        back: back ?? { phrase: stops[n - 2], position: positions[n - 2] },
+        forward: forward ?? { phrase: stops[n - 1], position: positions[n - 1] },
+      },
+    };
+  };
+  const endsInGroup = witnessed(screen(...expected, END_OF_GROUP));
+
+  test('every walk, any slug, an unknown one included, takes the rule on "end of group"', () => {
+    for (const slug of [...Object.keys(EXAMPLES), 'no-such-example', '', undefined]) {
+      expect(judgeOptions(slug), String(slug)).toEqual({ endOfGroup: true });
+    }
+    // The group measurement is a record, and does not decide the rule.
+    expect([...GROUP_END_EXAMPLES].sort()).toEqual(Object.keys(EXAMPLES).sort());
+  });
+
+  test('a walk on any example, ending on a witnessed "end of group", is complete, with the note', () => {
+    expect(judgeWalk(endsInGroup, expected, own, judgeOptions('good-material'))).toEqual({
+      verdict: 'complete', reason: `the whole screen, every stop in its place; ${GROUP_END_NOTE}`,
+    });
+    // bad-out-of-order's list ends on its own group's end; the screen's
+    // "end of group" comes after it.
+    const outOfOrder = EXAMPLES['bad-out-of-order'];
+    const ownOut = screenStops('bad-out-of-order');
+    const walk = witnessed([...ownOut, EXAMPLE_HEADING, ...outOfOrder, END_OF_GROUP]);
+    expect(judgeWalk(walk, outOfOrder, ownOut, judgeOptions('bad-out-of-order')).verdict).toBe('complete');
+  });
+
+  test('the same walk with the rule turned off explicitly is wrong', () => {
+    expect(judgeWalk(endsInGroup, expected, own, { endOfGroup: false })).toEqual({
+      verdict: 'wrong', reason: `"${END_OF_GROUP}" was read after the last expected stop`,
+    });
+    // judgeWalk's own default is off: the rule comes from judgeOptions.
+    expect(judgeWalk(endsInGroup, expected, own).verdict).toBe('wrong');
+  });
+
+  test('every example walked is complete with a witnessed "end of group", with its options', () => {
+    // No C04 example is measured outside a group (GROUP_END_EXAMPLES is
+    // every example), so this is every example's walk, under the rule
+    // because judgeOptions applies it on every walk.
+    for (const [slug, list] of Object.entries(EXAMPLES)) {
+      const walk = witnessed([...screenStops(slug), EXAMPLE_HEADING, ...list, END_OF_GROUP]);
+      expect(judgeWalk(walk, list, screenStops(slug), judgeOptions(slug)).verdict, slug).toBe('complete');
+    }
+  });
+
+  test('a final "end of group" whose end witness fails is wrong', () => {
+    const n = endsInGroup.stops.length;
+    const at = endsInGroup.positions;
+    for (const [what, walk] of [
+      ['no witness', { ...endsInGroup, witness: null }],
+      ['back at another position', witnessed(endsInGroup.stops, { back: { phrase: 'first.', position: at[n - 3] } })],
+      ['back reads another stop', witnessed(endsInGroup.stops, { back: { phrase: 'link stand-alone links', position: at[n - 2] } })],
+      ['forward reads another phrase', witnessed(endsInGroup.stops, { forward: { phrase: 'end of main', position: at[n - 1] } })],
+      ['forward at another position', witnessed(endsInGroup.stops, { forward: { phrase: END_OF_GROUP, position: at[n - 2] } })],
+    ]) {
+      const judged = judgeWalk(walk, expected, own, judgeOptions('good-material'));
+      expect(judged.verdict, what).toBe('wrong');
+      expect(judged.reason, what).toMatch(/end witness/);
+    }
+  });
+
+  test('"end of group" after a wrong stop is still wrong', () => {
+    // Straight after a stop that is not the last expected one: the rule
+    // does not apply, and the stop is wrong.
+    const misread = witnessed(screen('Read about', 'link links in text', 'and', 'link stand-alone links', 'first', END_OF_GROUP));
+    expect(judgeWalk(misread, expected, own, judgeOptions('good-material')).verdict).toBe('wrong');
+    // After the last expected stop, but with a wrong stop before it: the
+    // final "end of group" is taken off, and the walk is still wrong.
+    const wrongBefore = witnessed(screen('Read about', 'links in text', 'and', 'link stand-alone links', 'first.', END_OF_GROUP));
+    const judged = judgeWalk(wrongBefore, expected, own, judgeOptions('good-material'));
+    expect(judged.verdict).toBe('wrong');
+    expect(judged.reason).toContain('"links in text"');
+    // Mid-walk, between two expected stops, under the rule: wrong.
+    const midWalk = witnessed(screen('Read about', END_OF_GROUP, 'link links in text', 'and', 'link stand-alone links', 'first.'));
+    expect(judgeWalk(midWalk, expected, own, judgeOptions('good-material')).verdict).toBe('wrong');
+    // Twice: the first is after the last expected stop.
+    const twice = witnessed(screen(...expected, END_OF_GROUP, END_OF_GROUP));
+    expect(judgeWalk(twice, expected, own, judgeOptions('good-material')).verdict).toBe('wrong');
+  });
+
+  test('the record shows the end witness of a walk that ended on "end of group"', () => {
+    const judged = judgeWalk(endsInGroup, expected, own, judgeOptions('good-material'));
+    const n = endsInGroup.stops.length;
+    const at = endsInGroup.positions;
+    expect(walkRecord('chromium', 'good-material', 1, endsInGroup, judged)).toBe(
+      `C04VO chromium good-material-walk-1 [verdict right] | ${[...expected, END_OF_GROUP].join(' / ')} `
+      + `(complete: the whole screen, every stop in its place; ${GROUP_END_NOTE}; `
+      + `end witness: back "first." at ${at[n - 2]} / forward "${END_OF_GROUP}" at ${at[n - 1]}; `
+      + `recorded: "first." at ${at[n - 2]}, "${END_OF_GROUP}" at ${at[n - 1]})`);
+    const failed = { ...endsInGroup, witness: null };
+    expect(walkRecord('webkit', 'good-material', 2, failed, judgeWalk(failed, expected, own, judgeOptions('good-material'))))
+      .toMatch(/^C04VO webkit good-material-walk-2 \[verdict wrong\] \| .* \(wrong: .*; end witness: no witness; recorded: .*\)$/);
+    // Any other walk keeps the record it had.
+    const plain = witnessed(screen(...expected));
+    expect(walkRecord('chromium', 'good-material', 1, plain, judgeWalk(plain, expected, own, judgeOptions('good-material'))))
+      .toBe(`C04VO chromium good-material-walk-1 [verdict right] | ${expected.join(' / ')} (complete: the whole screen, every stop in its place)`);
+  });
+
+  test('runWalks hands the judge the whole walk, with its witness', async () => {
+    const { walkOnce } = sequence(endsInGroup);
+    expect(await runWalks(walkOnce, (stops, reachedEnd, walk) => judgeWalk(walk, expected, own, judgeOptions('good-material'))))
+      .toMatchObject({ verdict: 'complete', walks: 1 });
+  });
+
   test('every try of an example walk is logged', async () => {
     const { walkOnce } = sequence(short, short, right);
     const logged = [];
     await runWalks(walkOnce, judge, { log: (n, stops, judged) => logged.push([n, judged.verdict]) });
     expect(logged).toEqual([[1, 'incomplete'], [2, 'incomplete'], [3, 'complete']]);
+  });
+});
+
+// Every attempt of C04's web VoiceOver walk is kept, as C08's, C09's,
+// C10's, C11's and C14's are: each walk record carries its judge's status
+// in a field before " | " (status), the spec adds its attempt (withAttempt,
+// through keepAttempts' print), and an attempt that stops before it is done
+// prints an aborted record. tool/voiceover_web.py reads those fields with
+// RECORD and FIELD, copied here; tool/test_voiceover_web_c04.py runs the
+// tool itself on these records.
+test.describe('the C04 VoiceOver records carry their status and attempt', () => {
+  const RECORD = /^C04VO (\S+) (\S+)((?: \[[^\]]*\])*) \| (.*)$/;
+  const FIELD = /\[(attempt|verdict) ([^\]]+)\]|\[(aborted)\]/g;
+  const parsed = (line) => {
+    const m = line.match(RECORD);
+    if (!m) return null;
+    const fields = {};
+    for (const [, name, value, aborted] of m[3].matchAll(FIELD)) {
+      if (aborted) fields.aborted = true;
+      else fields[name] = value;
+    }
+    return { browser: m[1], key: m[2], fields, spoken: m[4] };
+  };
+  const expected = ['Read about', 'link links in text', 'and', 'link stand-alone links', 'first.'];
+  const own = screenStops('good-material');
+  const walkOf = (stops, reachedEnd = true) => ({ stops: [...own, EXAMPLE_HEADING, ...stops], reachedEnd });
+
+  test('the status field is the judge\'s verdict, "complete" read as right', () => {
+    expect(status({ verdict: 'complete', reason: 'r' })).toBe('right');
+    expect(status({ verdict: 'wrong', reason: 'r' })).toBe('wrong');
+    expect(status({ verdict: 'incomplete', reason: 'r' })).toBe('incomplete');
+    expect(() => status({ verdict: 'right', reason: 'r' })).toThrow();
+    expect(() => status({ verdict: 'maybe', reason: 'r' })).toThrow();
+  });
+
+  test('a record with its attempt is read by the tool\'s parser, its status and attempt in their fields', () => {
+    for (const [stops, reachedEnd, want] of [
+      [expected, true, 'right'],
+      [['Read about', 'links in text'], true, 'wrong'],
+      [['Read about'], false, 'incomplete'],
+    ]) {
+      const walk = walkOf(stops, reachedEnd);
+      const judged = judgeWalk(walk, expected, own, judgeOptions('good-cupertino'));
+      const line = withAttempt(walkRecord('chromium', 'good-cupertino', 1, walk, judged), 0);
+      expect(line).toMatch(/^C04VO chromium good-cupertino-walk-1 \[verdict \w+\] \[attempt 1\] \| /);
+      expect(parsed(line), line).toMatchObject({
+        browser: 'chromium', key: 'good-cupertino-walk-1', fields: { verdict: want, attempt: '1' },
+      });
+    }
+    // Speech that looks like a field is not read as one.
+    const odd = walkOf(['[verdict right] Read about'], true);
+    const line = withAttempt(walkRecord('webkit', 'good-material', 2, odd, judgeWalk(odd, expected, own, judgeOptions('good-material'))), 1);
+    expect(parsed(line).fields).toEqual({ verdict: 'wrong', attempt: '2' });
+  });
+
+  test('an aborted attempt has a record of its own, under the example\'s key, with the error\'s first line', () => {
+    const record = abortedRecord('chromium', 'good-cupertino', new Error('no phrase\nat x'));
+    expect(record).toBe('C04VO chromium good-cupertino [aborted] | no phrase');
+    expect(abortedRecord('webkit', 'bad-merged', 'the test timedOut')).toBe('C04VO webkit bad-merged [aborted] | the test timedOut');
+    expect(parsed(withAttempt(record, 0))).toEqual({
+      browser: 'chromium', key: 'good-cupertino', fields: { aborted: true, attempt: '1' }, spoken: 'no phrase',
+    });
   });
 });
