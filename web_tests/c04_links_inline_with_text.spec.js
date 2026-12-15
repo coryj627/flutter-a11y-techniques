@@ -520,10 +520,11 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     expect(walkRecord('chromium', 'good-material', 1, endsInGroup, judged)).toBe(
       `C04VO chromium good-material-walk-1 | ${[...expected, END_OF_GROUP].join(' / ')} `
       + `(complete: the whole screen, every stop in its place; ${GROUP_END_NOTE}; `
-      + `end witness: back "first." at ${at[n - 2]} / forward "${END_OF_GROUP}" at ${at[n - 1]})`);
+      + `end witness: back "first." at ${at[n - 2]} / forward "${END_OF_GROUP}" at ${at[n - 1]}; `
+      + `recorded: "first." at ${at[n - 2]}, "${END_OF_GROUP}" at ${at[n - 1]})`);
     const failed = { ...endsInGroup, witness: null };
     expect(walkRecord('webkit', 'good-material', 2, failed, judgeWalk(failed, expected, own, judgeOptions('good-material'))))
-      .toMatch(/^C04VO webkit good-material-walk-2 \| .* \(wrong: .*; end witness: no witness\)$/);
+      .toMatch(/^C04VO webkit good-material-walk-2 \| .* \(wrong: .*; end witness: no witness; recorded: .*\)$/);
     // Any other walk keeps the record it had.
     const plain = witnessed(screen(...expected));
     expect(walkRecord('chromium', 'good-material', 1, plain, judgeWalk(plain, expected, own, judgeOptions('good-material'))))

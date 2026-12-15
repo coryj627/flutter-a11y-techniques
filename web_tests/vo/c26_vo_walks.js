@@ -343,9 +343,9 @@ export const judgeOptions = (slug) => ({ endOfGroup: GROUP_END_EXAMPLES.has(slug
  * judged (its reason ends with GROUP_END_NOTE), and anything else is
  * judged as before.
  */
-export function judgeWalkOf(slug, browser, walk) {
+export function judgeWalkOf(slug, browser, walk, { endOfGroup = judgeOptions(slug).endOfGroup } = {}) {
   const expected = WALKS[slug][browser];
-  return judgeWithGroupEnd(walk, expected[expected.length - 1], judgeOptions(slug).endOfGroup,
+  return judgeWithGroupEnd(walk, expected[expected.length - 1], endOfGroup,
     (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screenStops(slug)));
 }
 
@@ -354,13 +354,18 @@ export function judgeWalkOf(slug, browser, walk) {
  * had: `C26VO <browser> <slug>-walk-<n> | <stops> (<verdict>: <reason>)`,
  * the stops after the "Example" heading for a complete walk, all of them
  * otherwise. A walk that ended on "end of group" also has its end witness
- * (witnessText), so that the record shows what was checked.
+ * (witnessText) and the positions recorded for the last expected stop and
+ * for "end of group", which the witness must match, so that the record
+ * shows what was checked.
  */
 export function walkRecord(browser, slug, n, walk, judged) {
   const { stops } = walk;
   const begin = stops.indexOf(EXAMPLE_HEADING);
   const shown = (judged.verdict === 'complete' ? stops.slice(begin + 1) : stops).join(' / ') || '(nothing)';
-  const end = stops[stops.length - 1] === END_OF_GROUP ? `; end witness: ${witnessText(walk.witness)}` : '';
+  const n = stops.length;
+  const end = stops[n - 1] === END_OF_GROUP
+    ? `; end witness: ${witnessText(walk.witness)}; recorded: "${stops[n - 2]}" at ${walk.positions?.[n - 2]}, "${END_OF_GROUP}" at ${walk.positions?.[n - 1]}`
+    : '';
   return `C26VO ${browser} ${slug}-walk-${n} | ${shown} (${judged.verdict}: ${judged.reason})${end}`;
 }
 

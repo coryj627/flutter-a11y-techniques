@@ -204,13 +204,18 @@ export function judgeWalk(walk, expected, screen = [], { endOfGroup = false } = 
  * before. A complete walk read the screen's own stops exactly as listed, so
  * only what follows the heading is shown; any other try is shown whole.
  * When the walk ended on "end of group", its end witness (witnessText) is
- * added after the reason, so the transcript shows what was checked.
+ * added after the reason, with the positions recorded for the last
+ * expected stop and for "end of group", which the witness must match, so
+ * the transcript shows what was checked.
  */
 export function walkRecord(browserName, slug, n, walk, judged) {
   const { stops } = walk;
   const start = stops.indexOf(EXAMPLE_HEADING);
   const shown = (judged.verdict === 'complete' ? stops.slice(start + 1) : stops).join(' / ') || '(nothing)';
-  const witness = stops.at(-1) === END_OF_GROUP ? `; end witness: ${witnessText(walk.witness)}` : '';
+  const n = stops.length;
+  const witness = stops.at(-1) === END_OF_GROUP
+    ? `; end witness: ${witnessText(walk.witness)}; recorded: "${stops[n - 2]}" at ${walk.positions?.[n - 2]}, "${END_OF_GROUP}" at ${walk.positions?.[n - 1]}`
+    : '';
   return `C04VO ${browserName} ${slug}-walk-${n} | ${shown} (${judged.verdict}: ${judged.reason}${witness})`;
 }
 

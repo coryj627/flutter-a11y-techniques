@@ -112,8 +112,10 @@ VOICEOVER_WEB_METHOD = (
     "element the web tree spec measures inside a role=\"group\" element (all four): its end "
     "witness's move back must read the last expected stop exactly, at exactly its recorded "
     "position, and its move forward exactly \"end of group\" at its own; any other phrase "
-    "after the list, \"end of group\" twice, mid-walk, after a lost read, or with the last "
-    "expected stop missing, help in its place, or another witness is wrong, so the row does "
-    "not show whether VoiceOver announces leaving the group. "
+    "after the list, \"end of group\" twice, mid-walk, a lost read after it, or with the "
+    "last expected stop missing, help in its place, or another witness is wrong; a lost "
+    "read between the last expected stop and \"end of group\" leaves the walk incomplete, "
+    "walked again and never passing. The row still shows the \"end of group\" read, and "
+    "its reason says it was recorded, not judged. "
     "No runner retries"
 )

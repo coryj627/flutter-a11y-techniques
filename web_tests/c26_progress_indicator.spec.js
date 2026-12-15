@@ -424,10 +424,6 @@ test.describe('the VoiceOver walk judge and "end of group"', () => {
     forward: { phrase: END_OF_GROUP, position: positions[last + 1] },
   };
   const walk = { stops, positions, reachedEnd: true, witness };
-  const unmarked = (fn) => {
-    GROUP_END_EXAMPLES.delete(slug);
-    try { return fn(); } finally { GROUP_END_EXAMPLES.add(slug); }
-  };
 
   test('the recorded walk, ended on a witnessed "end of group", is complete on a marked example, with the note', () => {
     expect(GROUP_END_EXAMPLES.has(slug)).toBe(true);
@@ -436,7 +432,7 @@ test.describe('the VoiceOver walk judge and "end of group"', () => {
     expect(judged.reason).toContain(GROUP_END_NOTE);
   });
   test('the same walk on an unmarked example is wrong', () => {
-    const judged = unmarked(() => judgeWalkOf(slug, 'chromium', walk));
+    const judged = judgeWalkOf(slug, 'chromium', walk, { endOfGroup: false });
     expect(judged).toEqual({ verdict: 'wrong', reason: '"end of group" was read after the last expected stop' });
   });
   test('a failed witness is wrong', () => {
@@ -461,7 +457,8 @@ test.describe('the VoiceOver walk judge and "end of group"', () => {
     const judged = judgeWalkOf(slug, 'chromium', walk);
     const line = walkRecord('chromium', slug, 1, walk, judged);
     expect(line).toBe(`C26VO chromium ${slug}-walk-1 | ${[...WALKS[slug].chromium, END_OF_GROUP].join(' / ')} `
-      + `(complete: ${judged.reason}); end witness: ${witnessText(witness)}`);
+      + `(complete: ${judged.reason}); end witness: ${witnessText(witness)}; `
+      + `recorded: "Not started" at ${positions[last]}, "${END_OF_GROUP}" at ${positions[last + 1]}`);
     expect(line).toContain(`back "Not started" at ${positions[last]} / forward "end of group" at ${positions[last + 1]}`);
     const plain = { stops: whole, positions: positions.slice(0, -1), reachedEnd: true, witness };
     expect(walkRecord('chromium', slug, 1, plain, judgeWalkOf(slug, 'chromium', plain)))
