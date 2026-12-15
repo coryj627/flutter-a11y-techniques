@@ -12,8 +12,8 @@
 import { test, expect } from '@playwright/test';
 import { byId, openExample } from './support/techniques.js';
 import {
-  EXAMPLE_HEADING, EXAMPLE_SCREENS, GROUP_END_EXAMPLES, SHOWN_SLUGS, judgeAfterAction, judgeShownWalk, judgeWalk,
-  runWalks, screenStops, shownWalk, walkRecord,
+  EXAMPLE_HEADING, EXAMPLE_SCREENS, GROUP_END_EXAMPLES, SHOWN_SLUGS, judgeAfterAction, judgeOptions, judgeShownWalk,
+  judgeWalk, runWalks, screenStops, shownWalk, walkRecord,
 } from './vo/c13_vo_walks.js';
 import { END_OF_GROUP, GROUP_END_NOTE } from './vo/vo_logic.js';
 
@@ -339,19 +339,22 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
   }
 });
 
-// The principal's decision of 2026-12-03 on "end of group" (END_OF_GROUP;
-// GROUP_END_EXAMPLES in vo/c13_vo_walks.js) applies only where the
-// example's last element is inside a group on the web. Measured here for
-// every example the VoiceOver spec walks, in the state it walks it in (the
-// message shown from the keyboard), as V01's tree spec does: in the
-// semantics tree's document order, the last element after the "Example"
-// heading with a name of its own (its aria-label or its own text), which
-// must be the element the expected list ends on (LAST), and whether it has
-// an unnamed role="group" ancestor: the bare "end of group" is VoiceOver
-// leaving a group with no name (a named one is "end of <name> group", which
-// good-action's list already ends on). The examples marked must be exactly
-// those that do.
-test.describe('the examples marked for "end of group"', () => {
+// A record, not a gate: which walked examples end inside an unnamed group
+// on the web (GROUP_END_EXAMPLES in vo/c13_vo_walks.js). The principal's
+// decision of 2026-12-03 on a final "end of group" (END_OF_GROUP) applies on
+// every walk, by the owner's decision of 2026-12-15 (choice A), whatever is
+// measured here: the recording of 2026-12-15 heard a bare "end of group"
+// after good-action's list, whose last element this measures outside one.
+// Measured for every example the VoiceOver spec walks, in the state it
+// walks it in (the message shown from the keyboard), as V01's tree spec
+// does: in the semantics tree's document order, the last element after the
+// "Example" heading with a name of its own (its aria-label or its own
+// text), which must be the element the expected list ends on (LAST), and
+// whether it has an unnamed role="group" ancestor (a named one is left
+// with "end of <name> group", which good-action's list already ends on).
+// Each measurement is logged, and the set recorded must be exactly those
+// measured inside one, so the record stays true.
+test.describe('the examples recorded as ending inside an unnamed group', () => {
   test('the last element after the "Example" heading of each walked example, and whether it is inside a group', async ({ page }) => {
     // good-action's list ends on VoiceOver's "end of Message archived
     // group", after its last element, Close; good-banner's on the line.
@@ -499,9 +502,11 @@ test.describe('the VoiceOver walks are judged on every walk', () => {
   });
 });
 
-// C13's wiring of the decision of 2026-12-03 (judgeShownWalk and
+// C13's wiring of the decision of 2026-12-03, on every walk by the owner's
+// decision of 2026-12-15, choice A (judgeOptions, judgeShownWalk and
 // walkRecord in vo/c13_vo_walks.js, through judgeWithGroupEnd). The shared
-// rule's own edge cases are tested in vo_helpers.spec.js. Made-up walks.
+// rule's own edge cases are tested in vo_helpers.spec.js. Made-up walks,
+// but for good-action's, which is the recording of 2026-12-15.
 test.describe('the VoiceOver walks with a final "end of group"', () => {
   const whole = shownWalk('good-banner', 'chromium');
   const last = whole.length - 1;
@@ -515,34 +520,73 @@ test.describe('the VoiceOver walks with a final "end of group"', () => {
     ...overrides,
   });
 
-  test('a marked example\'s walk ending on a witnessed "end of group" is complete, with the note', () => {
+  test('every walk, any slug, an unknown one too, takes the rule', () => {
+    for (const slug of [...SHOWN_SLUGS, ...Object.keys(EXAMPLE_SCREENS), 'no-such-example', undefined]) {
+      expect(judgeOptions(slug), String(slug)).toEqual({ endOfGroup: true });
+    }
+  });
+
+  test('a walk ending on a witnessed "end of group" is complete, with the note, on any example', () => {
     expect(GROUP_END_EXAMPLES.has('good-banner')).toBe(true);
-    expect(judgeShownWalk(walk(), 'good-banner', whole)).toEqual({
+    for (const slug of ['good-banner', 'good-message', 'no-such-example']) {
+      expect(judgeShownWalk(walk(), slug, whole), slug).toEqual({
+        verdict: 'complete', reason: `the whole screen, every stop in its place; ${GROUP_END_NOTE}`,
+      });
+    }
+  });
+
+  // good-action's walk 1 in Chromium in the recording of 2026-12-15
+  // (docs/evidence/probes/c13/voiceover-web-2026-12-15-fail.md.txt), judged
+  // wrong then: its last element, Close, is in no unnamed group as the tree
+  // measures (not in GROUP_END_EXAMPLES), yet VoiceOver read a bare "end of
+  // group" after "end of Message archived group", with its end witness
+  // holding. Under the owner's decision of 2026-12-15 it is complete.
+  const recordedAction = () => {
+    const action = shownWalk('good-action', 'chromium');
+    return {
+      action,
+      taken: {
+        stops: [...action, END_OF_GROUP],
+        positions: ['544, 153, 780, 181', '318, 215, 1006, 239', '318, 259, 1006, 287', '318, 311, 475, 343',
+          '318, 351, 390, 371', '22, 811, 1302, 859', '1164, 819, 1246, 851', '1260, 815, 1300, 855',
+          '22, 811, 1302, 859', '22, 139, 1302, 859'],
+        reachedEnd: true,
+        witness: {
+          back: { phrase: action.at(-1), position: '22, 811, 1302, 859' },
+          forward: { phrase: END_OF_GROUP, position: '22, 139, 1302, 859' },
+        },
+      },
+    };
+  };
+
+  test('good-action\'s recorded walk, measured outside an unnamed group, is complete with its witnessed "end of group"', () => {
+    expect(GROUP_END_EXAMPLES.has('good-action')).toBe(false);
+    const { action, taken } = recordedAction();
+    expect(action.at(-1)).toBe('end of Message archived group');
+    expect(taken.stops.length).toBe(taken.positions.length);
+    expect(judgeShownWalk(taken, 'good-action', action)).toEqual({
       verdict: 'complete', reason: `the whole screen, every stop in its place; ${GROUP_END_NOTE}`,
     });
-    // good-action's last element, Close, is in no unnamed group (its only
-    // group is the SnackBar's own, "Message archived", which its list
-    // already leaves): a bare "end of group" after it is wrong.
-    expect(GROUP_END_EXAMPLES.has('good-action')).toBe(false);
-    const action = shownWalk('good-action', 'webkit');
-    const at = action.map((_, i) => `p${i}`);
-    const actionWalk = {
-      stops: [...action, END_OF_GROUP], positions: [...at, 'pe'], reachedEnd: true,
-      witness: { back: { phrase: action.at(-1), position: at.at(-1) }, forward: { phrase: END_OF_GROUP, position: 'pe' } },
-    };
-    expect(judgeShownWalk(actionWalk, 'good-action', action).verdict).toBe('wrong');
+    expect(walkRecord('chromium', 'good-action', 1, taken, judgeShownWalk(taken, 'good-action', action))).toEqual([
+      `C13VO chromium good-action-walk-1 | ${taken.stops.join(' / ')} (complete: the whole screen, every stop in its place; ${GROUP_END_NOTE})`,
+      'C13VO chromium good-action-walk-1-end | back "end of Message archived group" at 22, 811, 1302, 859 / forward "end of group" at 22, 139, 1302, 859',
+      `C13VO chromium good-action-walk-1-positions | ${taken.positions.join(' / ')}`,
+    ]);
+  });
+
+  test('with the rule turned off, the same walk is wrong', () => {
+    for (const slug of ['good-banner', 'good-action']) {
+      const judged = judgeShownWalk(walk(), slug, whole, { endOfGroup: false });
+      expect(judged.verdict, slug).toBe('wrong');
+      expect(judged.reason, slug).toBe(`"${END_OF_GROUP}" was read after the last expected stop`);
+    }
+    const { action, taken } = recordedAction();
+    expect(judgeShownWalk(taken, 'good-action', action, { endOfGroup: false }).verdict).toBe('wrong');
   });
 
   test('a walk with no "end of group" is judged as before', () => {
     expect(judgeShownWalk(walk({ stops: whole, positions }), 'good-banner', whole))
       .toEqual({ verdict: 'complete', reason: 'the whole screen, every stop in its place' });
-  });
-
-  test('the same walk on an example not marked is wrong', () => {
-    expect(GROUP_END_EXAMPLES.has('good-message')).toBe(false);
-    const judged = judgeShownWalk(walk(), 'good-message', whole);
-    expect(judged.verdict).toBe('wrong');
-    expect(judged.reason).toBe(`"${END_OF_GROUP}" was read after the last expected stop`);
   });
 
   test('a failed witness is wrong', () => {
@@ -560,7 +604,7 @@ test.describe('the VoiceOver walks with a final "end of group"', () => {
     }
   });
 
-  test('"end of group" after a wrong stop is still wrong', () => {
+  test('"end of group" after a wrong stop, after another stop, twice, or mid-walk is still wrong', () => {
     const wrongStop = [...whole];
     wrongStop[2] = 'Go online';
     expect(judgeShownWalk(walk({ stops: [...wrongStop, END_OF_GROUP] }), 'good-banner', whole).verdict).toBe('wrong');
@@ -572,6 +616,12 @@ test.describe('the VoiceOver walks with a final "end of group"', () => {
     expect(judgeShownWalk(short, 'good-banner', whole).verdict).toBe('wrong');
     // Twice.
     expect(judgeShownWalk(walk({ stops: [...whole, END_OF_GROUP, END_OF_GROUP], positions: [...positions, eogAt, 'x'] }), 'good-banner', whole).verdict).toBe('wrong');
+    // Mid-walk, with the whole list after it.
+    const mid = [...whole.slice(0, 3), END_OF_GROUP, ...whole.slice(3)];
+    expect(judgeShownWalk(walk({ stops: mid, positions: [...positions.slice(0, 3), 'm', ...positions.slice(3)] }), 'good-banner', whole).verdict).toBe('wrong');
+    // On good-action, which the tree measures outside a group, as on any other.
+    const { action, taken } = recordedAction();
+    expect(judgeShownWalk({ ...taken, stops: [...taken.stops, END_OF_GROUP], positions: [...taken.positions, 'x'] }, 'good-action', action).verdict).toBe('wrong');
   });
 
   test('the record line shows the witness and the positions when the walk ends on "end of group", and is as before otherwise', () => {

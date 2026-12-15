@@ -10,11 +10,13 @@
 // read the whole screen, each stop in its place: a wrong stop, or a walk
 // that reached the end with any expected stop not read, fails the test for
 // good, and every try is logged, so every attempt is in the transcript.
-// On the example screen one final "end of group" after the whole expected
-// list is recorded, not judged, with its own end witness (the principal's
-// decision of 2026-12-03; GROUP_END_EXAMPLES in s06_vo_walks.js, measured
-// in web_tests/s06_screen_titles.spec.js). The opened screen's walk is
-// unchanged: its last element is in no group.
+// On every walk, the example screen's and the opened screen's, one final
+// "end of group" after the whole expected list is recorded, not judged,
+// with its own end witness (the principal's decision of 2026-12-03 for the
+// rule; the owner's decision of 2026-12-15, choice A, for every walk, after
+// the recording of that day read it on the opened screens, whose tree has
+// no group). GROUP_END_EXAMPLES in s06_vo_walks.js, measured in
+// web_tests/s06_screen_titles.spec.js, is a record, not a gate.
 //
 // The opening rows (`-opening`) are recorded, not judged: what VoiceOver
 // says in the six seconds after Enter opens the screen has not been
@@ -25,10 +27,11 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import {
-  activateBrowser, cursorBounds, heardAfter, lastPhrase, stopsToEnd, waitUntilQuiet, walkToEndWitnessed,
+  activateBrowser, cursorBounds, heardAfter, lastPhrase, stopsToEndWitnessed, waitUntilQuiet, walkToEndWitnessed,
 } from './vo_helpers.js';
 import {
-  exampleWalkRecord, judgeExampleWalkWitnessed, judgeOptions, judgeWalk, runWalks, screenStops,
+  exampleWalkRecord, judgeExampleWalkWitnessed, judgeOpenedWalkWitnessed, judgeOptions, openedWalkRecord,
+  runWalks, screenStops,
 } from './s06_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
@@ -58,17 +61,21 @@ const OPENED = {
   'bad-cupertino-unnamed': ['heading level 1 Orders', TEXT],
 };
 
-/** Walks the opened screen from its Back button, which has keyboard focus once it opens. */
+/**
+ * Walks the opened screen from its Back button, which has keyboard focus
+ * once it opens, keeping each stop's position and, at the end, the end
+ * witness: one move back (`voiceOver.previous()`) and one forward, each
+ * read the same way (stopsToEndWitnessed).
+ */
 async function walkOpened(page, voiceOver, browserName) {
   await activateBrowser(browserName);
   await page.bringToFront();
   await page.getByRole('button', { name: 'Back', exact: true }).first().focus();
   await waitUntilQuiet(page, 2000, 10000);
-  const step = async () => {
-    await voiceOver.next();
-    return { phrase: await lastPhrase(), position: await cursorBounds() };
-  };
-  return stopsToEnd(step, await cursorBounds(), 12);
+  const read = async () => ({ phrase: await lastPhrase(), position: await cursorBounds() });
+  const step = async () => { await voiceOver.next(); return read(); };
+  const back = async () => { await voiceOver.previous(); return read(); };
+  return stopsToEndWitnessed(step, back, await cursorBounds(), 12);
 }
 
 for (const [slug, expected] of Object.entries(EXAMPLES)) {
@@ -78,8 +85,8 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
     await page.waitForTimeout(600);
 
     // The example screen, walked whole, with each stop's position and an
-    // end witness (walkToEndWitnessed), for the decision of 2026-12-03 on
-    // a final "end of group" (judgeExampleWalkWitnessed in s06_vo_walks.js).
+    // end witness (walkToEndWitnessed), for the rule on a final "end of
+    // group" (judgeExampleWalkWitnessed in s06_vo_walks.js).
     const atRest = await runWalks(
       () => walkToEndWitnessed(page, voiceOver, browserName, 40),
       (stops, reachedEnd, walk) => judgeExampleWalkWitnessed(walk, expected, screenStops(slug), judgeOptions(slug)),
@@ -100,13 +107,15 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
     console.log(`S06VO ${browserName} ${slug}-opening | ${heard.join(' / ') || '(nothing)'} (recorded, not judged; document title "${await page.title()}")`);
     expect(heard.length, `${slug}: nothing was heard after Enter; the capture is not shown to be live`).toBeGreaterThan(0);
 
-    // The opened screen, walked whole from its Back button.
+    // The opened screen, walked whole from its Back button, with the end
+    // witness, under the same rule (the owner's decision of 2026-12-15,
+    // choice A; judgeOpenedWalkWitnessed in s06_vo_walks.js).
     const opened = await runWalks(
       () => walkOpened(page, voiceOver, browserName),
-      (stops, reachedEnd) => judgeWalk(stops, reachedEnd, OPENED[slug]),
+      (stops, reachedEnd, walk) => judgeOpenedWalkWitnessed(walk, OPENED[slug], judgeOptions(`${slug}-opened`)),
       {
-        log: (walk, stops, judged) => {
-          console.log(`S06VO ${browserName} ${slug}-opened-walk-${walk} | ${stops.join(' / ') || '(nothing)'} (${judged.verdict}: ${judged.reason})`);
+        log: (n, stops, judged, walk) => {
+          console.log(`S06VO ${browserName} ${openedWalkRecord(slug, n, walk, judged)}`);
         },
       });
     expect(opened.verdict, `${slug} opened, walk ${opened.walks}: ${opened.reason}`).toBe('complete');

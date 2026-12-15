@@ -5,12 +5,16 @@
 // is another technique's).
 //
 // "end of group": the principal's decision of 2026-12-03 (S17's sixth web
-// recording; V01's and S17's walk modules). On an example whose last
-// element is inside a group on the web, one final "end of group" straight
-// after the last expected stop is recorded and not judged, but only with
-// its own end witness: back, the last expected stop at exactly its recorded
-// position; forward, exactly "end of group" at its own. Anything else after
-// the last expected stop stays wrong. The shared helpers do it
+// recording; V01's and S17's walk modules) is the rule: one final "end of
+// group" straight after the last expected stop is recorded and not judged,
+// but only with its own end witness: back, the last expected stop at
+// exactly its recorded position; forward, exactly "end of group" at its
+// own. The owner's decision of 2026-12-15 (choice A) applies it to every
+// C05 walk judged against a whole expected list, whatever the walk's
+// label: the 2026-12-15 recordings heard "end of group" where no unnamed
+// group surrounds the last element (C13's good-action, S06's opened
+// screens), so where the last element sits does not decide it. Anything
+// else after the last expected stop stays wrong. The shared helpers do it
 // (walkToEndWitnessed, stopsToEndWitnessed, groupEndOf, judgeWithGroupEnd
 // and witnessText in vo_logic.js); judgeWalk below only wires C05's judge,
 // judgeExampleWalk, unchanged, into judgeWithGroupEnd.
@@ -134,10 +138,13 @@ export function judgeExampleWalk(stops, reachedEnd, expected, screen = []) {
 /**
  * The walks, by label (`<slug>` closed, `<slug>-open` after Shipping has
  * been opened), whose example's last element after the "Example" heading is
- * inside a role="group" element on the web, in the state the walk is taken
- * in: all eighteen. Measured, not assumed, by web_tests/c05_accordion.spec.js
- * (each one's last element is the count, "Presses: 0", inside the screen's
- * column, a group), which fails if this set and the page part ways.
+ * inside an unnamed role="group" element on the web, in the state the walk
+ * is taken in: all eighteen. Measured, not assumed, by
+ * web_tests/c05_accordion.spec.js (each one's last element is the count,
+ * "Presses: 0", inside the screen's column, a group), which fails if this
+ * set and the page part ways. A record only: by the owner's decision of
+ * 2026-12-15 (choice A) it no longer decides where the rule applies
+ * (judgeOptions).
  */
 const SLUGS = [
   'good-material', 'good-cupertino', 'good-custom', 'bad-no-state', 'bad-heading-on-button',
@@ -145,18 +152,24 @@ const SLUGS = [
 ];
 export const GROUP_END_EXAMPLES = new Set(SLUGS.flatMap((slug) => [slug, `${slug}-open`]));
 
-/** Whether the walk `label` is marked for "end of group" (GROUP_END_EXAMPLES). */
-export const judgeOptions = (label) => ({ endOfGroup: GROUP_END_EXAMPLES.has(label) });
+/**
+ * The options every walk is judged with: `{ endOfGroup: true }`, for any
+ * label, known or not, by the owner's decision of 2026-12-15 (choice A,
+ * above). The label is taken so callers need not change.
+ */
+export const judgeOptions = (_label) => ({ endOfGroup: true });
 
 /**
  * Judges one walk taken with walkToEndWitnessed or stopsToEndWitnessed
  * (`{ stops, positions, reachedEnd, witness }`) of the walk `label`:
  * judgeExampleWalk, as it is, through judgeWithGroupEnd (the decision of
  * 2026-12-03, above), with the last stop of `expected` as the last expected
- * stop and the walk's mark from GROUP_END_EXAMPLES.
+ * stop. `options` defaults to judgeOptions(label), the rule on; an explicit
+ * `{ endOfGroup: false }` turns it off (tested, so the off switch stays
+ * working).
  */
-export function judgeWalk(walk, label, expected, screen = []) {
-  return judgeWithGroupEnd(walk, expected.at(-1), judgeOptions(label).endOfGroup,
+export function judgeWalk(walk, label, expected, screen = [], options = judgeOptions(label)) {
+  return judgeWithGroupEnd(walk, expected.at(-1), options.endOfGroup,
     (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screen));
 }
 

@@ -260,17 +260,23 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
     });
   }
 
-  // The principal's decision of 2026-12-03 on "end of group" (END_OF_GROUP
-  // in vo/s12_vo_walks.js) applies only where the example's last element is
-  // inside a group on the web. Measured here for every example, as V01's and
-  // S17's tree specs do: in the semantics tree's document order, the last
-  // element after the "Example" heading with a name of its own (its
-  // aria-label or its own text), which must be the element the expected
-  // list ends on (LAST), and whether it has a role="group" ancestor. The
-  // examples marked (GROUP_END_EXAMPLES) must be exactly those that do. Each
-  // example is measured in the state its expected list is written for, the
-  // page as it opens (a panel hidden where it can be shown), not assumed.
-  test('the last element after the "Example" heading of each example marked for "end of group" is inside a group', async ({ page }) => {
+  // Where the last element sits, kept as a record. The principal's decision
+  // of 2026-12-03 on "end of group" (END_OF_GROUP in vo/s12_vo_walks.js)
+  // first applied only where the example's last element is inside a group
+  // on the web; by the owner's decision of 2026-12-15 (choice A) it applies
+  // on every walk (judgeOptions), since the recordings of 2026-12-15 read
+  // "end of group" where no unnamed group was measured around the last
+  // element, and this measurement no longer decides the rule. Measured here
+  // for every example, as V01's and S17's tree specs do: in the semantics
+  // tree's document order, the last element after the "Example" heading
+  // with a name of its own (its aria-label or its own text), which must be
+  // the element the expected list ends on (LAST), and whether it has an
+  // unnamed role="group" ancestor, logged for each example. The examples
+  // recorded (GROUP_END_EXAMPLES) must be exactly those that do, so that
+  // the record stays true. Each example is measured in the state its
+  // expected list is written for, the page as it opens (a panel hidden
+  // where it can be shown), not assumed.
+  test('the last element after the "Example" heading of each example, and whether it is inside a group, is recorded', async ({ page }) => {
     // The name of the element each expected list ends on, as the page
     // names it.
     const LAST = {
@@ -385,14 +391,17 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
   });
 
   // The principal's decision of 2026-12-03: one final "end of group", after
-  // the whole expected list, on a marked example, is recorded and not
-  // judged, with its end witness (back exactly the last expected stop at
+  // the whole expected list, is recorded and not judged, on every walk by
+  // the owner's decision of 2026-12-15 (choice A), with its end witness (back exactly the last expected stop at
   // exactly its recorded position, forward exactly "end of group" at its
   // own). Every other case stays wrong for good. V01's cases (S17's rule),
   // on bad-maintain, whose last stop is a text, "Copies: 0".
-  test('"end of group" once, after the whole list, on a marked example, with its witness: recorded, not judged', () => {
-    expect(judgeOptions('bad-maintain')).toEqual({ endOfGroup: true });
-    expect(judgeOptions('no-such-example')).toEqual({ endOfGroup: false });
+  test('"end of group" once, after the whole list, on every walk, with its witness: recorded, not judged', () => {
+    // Every example, an unknown one, and none get the rule (the owner's
+    // decision of 2026-12-15, choice A).
+    for (const slug of [...Object.keys(EXPECTED_STOPS), 'no-such-example', undefined]) {
+      expect(judgeOptions(slug), String(slug)).toEqual({ endOfGroup: true });
+    }
     const IN_GROUP_HELP = 'You are currently in a empty group.';
     const PAGE_BOUNDS = '22, 139, 1302, 859';
     const withEnd = [...whole, END_OF_GROUP];
@@ -401,13 +410,13 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
       back: { phrase: stops.at(-2), position: positions.at(-2), ...back },
       forward: { phrase: stops.at(-1), position: positions.at(-1), ...forward },
     });
-    const judge = (stops, { marked = true, positions = placed(stops), w = witness(stops, positions), gaps = [] } = {}) => judgeWalk(
-      stops, true, expected, own, positions, gaps, { endOfGroup: marked, witness: w });
-    // [what, verdict, stops, { marked, positions, w (the witness; null for none), gaps }]
+    const judge = (stops, { on = true, positions = placed(stops), w = witness(stops, positions), gaps = [] } = {}) => judgeWalk(
+      stops, true, expected, own, positions, gaps, { endOfGroup: on, witness: w });
+    // [what, verdict, stops, { on (endOfGroup), positions, w (the witness; null for none), gaps }]
     const cases = [
       ['the list, then "end of group", its witness right', 'complete', withEnd],
       ['the list alone', 'complete', whole],
-      ['the same on an example not marked', 'wrong', withEnd, { marked: false }],
+      ['the same with the rule turned off ({ endOfGroup: false })', 'wrong', withEnd, { on: false }],
       ['another phrase after the list ("end of list")', 'wrong', [...whole, 'end of list']],
       ['"end of group" twice', 'wrong', [...withEnd, END_OF_GROUP], { positions: [...placed(withEnd), '1, 2, 3, 4'] }],
       ['"end of group" mid-walk', 'wrong', [...whole.slice(0, n - 2), END_OF_GROUP, ...whole.slice(n - 2)]],
@@ -442,7 +451,7 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     ];
     for (const [what, verdict, stops, options] of cases) expect(judge(stops, options).verdict, what).toBe(verdict);
     expect(judge(withEnd).reason).toMatch(/; then "end of group", recorded, not judged$/);
-    // With no options, judgeWalk marks no example.
+    // With no options, judgeWalk has the rule off: the off switch.
     expect(judgeWalk(withEnd, true, expected, own, placed(withEnd)).verdict).toBe('wrong');
     // The witness alone.
     const p = placed(withEnd);
@@ -806,10 +815,15 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(walk.problem).toBeNull();
     expect(walk.reachedEnd).toBe(true);
     expect(judge(walk)).toMatchObject({ verdict: 'complete', reason: expect.stringMatching(/then "end of group", recorded, not judged$/) });
-    // On an example not marked (options given, or a copy of the list,
-    // which slugOf does not know), the same walk is wrong.
+    // With the rule turned off ({ endOfGroup: false }) the same walk is
+    // wrong; a copy of the list, which slugOf does not know, still gets the
+    // rule (the owner's decision of 2026-12-15, choice A), and so does an
+    // explicit judgeOptions of an unknown example.
     expect(judgeCollectedWalk(walk, expected, own, { endOfGroup: false }).verdict).toBe('wrong');
-    expect(judgeCollectedWalk(walk, [...expected], own).verdict).toBe('wrong');
+    expect(judgeCollectedWalk(walk, [...expected], own)).toMatchObject({ verdict: 'complete', reason: expect.stringMatching(/then "end of group", recorded, not judged$/) });
+    expect(judgeCollectedWalk(walk, [...expected], own, judgeOptions('no-such-example')).verdict).toBe('complete');
+    // The same walk without "end of group" is complete with the rule off.
+    expect(judgeCollectedWalk(await drive(screen), expected, own, { endOfGroup: false }).verdict).toBe('complete');
     // The witness: the move back must read exactly the last element at
     // exactly its position, and the move forward exactly "end of group" at
     // its own.

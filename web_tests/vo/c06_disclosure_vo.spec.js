@@ -19,10 +19,11 @@
 // "end of group" (the principal's decision of 2026-12-03): each walk is
 // taken with walkToEndWitnessed, or stopsToEndWitnessed where this spec
 // makes its own step, and judged through judgeWithGroupEnd (judgeWalk in
-// c06_vo_walks.js): on an example whose last element is inside a group on
-// the web (GROUP_END_EXAMPLES, measured by the tree spec), one final "end
-// of group" straight after the last expected stop is recorded, not judged,
-// only with its own end witness, which the walk's record then carries.
+// c06_vo_walks.js): on every walk, of every example, by the owner's
+// decision of 2026-12-15 (choice A), one final "end of group" straight
+// after the last expected stop is recorded, not judged, only with its own
+// end witness, which the walk's record then carries. GROUP_END_EXAMPLES,
+// measured by the tree spec, is a record and no longer decides this.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import {

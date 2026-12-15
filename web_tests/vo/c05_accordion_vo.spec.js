@@ -18,10 +18,11 @@
 // attempt is in the transcript.
 //
 // One final "end of group" straight after the last expected stop is
-// recorded and not judged, the principal's decision of 2026-12-03, on the
-// walks whose example ends inside a group on the web (GROUP_END_EXAMPLES in
-// c05_vo_walks.js, all eighteen, as the tree spec measures), and only with
-// its own end witness: the walks are taken with walkToEndWitnessed, or
+// recorded and not judged, the principal's decision of 2026-12-03, on every
+// walk, closed and open (the owner's decision of 2026-12-15, choice A; which
+// examples end inside a group on the web, GROUP_END_EXAMPLES in
+// c05_vo_walks.js, is measured by the tree spec as a record, not a gate),
+// and only with its own end witness: the walks are taken with walkToEndWitnessed, or
 // stopsToEndWitnessed with a move back, and judged by judgeWalk
 // (judgeWithGroupEnd around judgeExampleWalk). A walk that ended on "end of
 // group" logs its end witness in its row. Anything else after the last

@@ -250,15 +250,20 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
     });
   }
 
-  // The principal's decision of 2026-12-03 on "end of group" (END_OF_GROUP
-  // in vo/s11_vo_walks.js) applies only where the example's last element is
-  // inside a group on the web. Measured here for every example, as S17's
-  // and V01's tree specs do: in the semantics tree's document order, the
-  // last element after the "Example" heading with a name of its own (its
-  // aria-label or its own text), which must be the element the expected
-  // list ends on, and whether it has a role="group" ancestor. The examples
-  // marked (GROUP_END_EXAMPLES) must be exactly those that do.
-  test('the last element after the "Example" heading of each example marked for "end of group" is inside a group', async ({ page }) => {
+  // Where the example's last element sits on the web, a record for the
+  // rule on "end of group" (END_OF_GROUP in vo/s11_vo_walks.js; the
+  // principal's decision of 2026-12-03), not a gate: by the owner's decision
+  // of 2026-12-15 (choice A) the rule applies on every walk judged against
+  // a whole expected list, because recordings on 2026-12-15 showed this
+  // measurement does not predict where VoiceOver says "end of group".
+  // Measured for every example, as S17's and V01's tree specs do: in the
+  // semantics tree's document order, the last element after the "Example"
+  // heading with a name of its own (its aria-label or its own text), which
+  // must be the element the expected list ends on, and whether it has an
+  // unnamed role="group" ancestor; each measurement is logged, and the
+  // recorded set (GROUP_END_EXAMPLES) must be exactly those that do, so
+  // that the record stays true.
+  test('the last element after the "Example" heading of each example: whether it is inside a group, a record', async ({ page }) => {
     const inGroup = [];
     for (const [slug, expected] of Object.entries(EXPECTED_STOPS)) {
       await open(page, slug);
@@ -501,13 +506,18 @@ test.describe('the VoiceOver walks are made again only while incomplete', () => 
   });
 
   // The principal's decision of 2026-12-03: one final "end of group", after
-  // the whole expected list, on a marked example, is recorded and not
-  // judged, with its end witness (back the last expected stop at exactly its
-  // recorded position, forward "end of group"). Every other case stays
-  // wrong for good. V01's cases, without its text fields, on good-columns,
-  // whose last stop is a count.
-  test('"end of group" once, after the whole list, on a marked example, with its witness: recorded, not judged', () => {
-    expect(judgeOptions(VO_SLUG)).toEqual({ endOfGroup: true });
+  // the whole expected list, is recorded and not judged, with its end
+  // witness (back the last expected stop at exactly its recorded position,
+  // forward "end of group"); by the owner's decision of 2026-12-15 (choice
+  // A), on every walk (judgeOptions). Every other case stays wrong for
+  // good, and so does the same walk with the rule turned off by explicit
+  // options. V01's cases, without its text fields, on good-columns, whose
+  // last stop is a count.
+  test('"end of group" once, after the whole list, with its witness: recorded, not judged, on every walk', () => {
+    // Every example, and any other slug or none, gets the rule.
+    for (const slug of [...Object.keys(EXPECTED_STOPS), 'not-an-example', undefined]) {
+      expect(judgeOptions(slug), String(slug)).toEqual({ endOfGroup: true });
+    }
     const PAGE_BOUNDS = '22, 139, 1302, 859';
     const n = whole.length;
     const withEnd = [...whole, END_OF_GROUP];
@@ -521,7 +531,7 @@ test.describe('the VoiceOver walks are made again only while incomplete', () => 
     const cases = [
       ['the list, then "end of group", its witness right', 'complete', withEnd],
       ['the list alone', 'complete', whole],
-      ['the same on an example not marked', 'wrong', withEnd, { marked: false }],
+      ['the same with the rule turned off ({ endOfGroup: false })', 'wrong', withEnd, { marked: false }],
       ['another phrase after the list ("end of list")', 'wrong', [...whole, 'end of list']],
       ['"end of group" twice', 'wrong', [...withEnd, END_OF_GROUP], { positions: [...placed(withEnd), '1, 2, 3, 4'] }],
       ['"end of group" mid-walk', 'wrong', [...whole.slice(0, 5), END_OF_GROUP, ...whole.slice(5)]],
@@ -561,8 +571,11 @@ test.describe('the VoiceOver walks are made again only while incomplete', () => 
     ];
     for (const [what, verdict, stops, options] of cases) expect(judge(stops, options).verdict, what).toBe(verdict);
     expect(judge(withEnd).reason).toMatch(/; then "end of group", recorded, not judged$/);
-    // With no options, judgeWalk marks no example.
+    // judgeWalk itself takes the rule only from its options: with none, it
+    // is off; with judgeOptions', on.
     expect(judgeWalk(withEnd, true, expected, own, placed(withEnd)).verdict).toBe('wrong');
+    expect(judgeWalk(withEnd, true, expected, own, placed(withEnd), [],
+      { ...judgeOptions(VO_SLUG), witness: witness(withEnd, placed(withEnd)) }).verdict).toBe('complete');
     // The witness alone.
     const p = placed(withEnd);
     expect(groupEndWitnessHolds(witness(withEnd, p), withEnd, p)).toBe(true);
@@ -818,8 +831,9 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(judge(lost).verdict).toBe('incomplete');
   });
 
-  // "end of group" (the principal's decision of 2026-12-03), in the
-  // collector and the retry loop: a screen that says it once after its last
+  // "end of group" (the principal's decision of 2026-12-03; on every walk,
+  // the owner's decision of 2026-12-15, choice A), in the collector and the
+  // retry loop: a screen that says it once after its last
   // element, at the page's own bounds.
   test('"end of group" once after the last element: its own witness in the collector, and a wrong walk with it still ends the example', async () => {
     const PAGE_BOUNDS = '22, 139, 1302, 859';
@@ -831,10 +845,19 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(walk.witness).toEqual({ back: screen.at(-1), forward: eog });
     expect(walk.problem).toBeNull();
     expect(judge(walk)).toMatchObject({ verdict: 'complete', reason: expect.stringMatching(/then "end of group", recorded, not judged$/) });
-    // On an example not marked (options given, or a copy of the list,
-    // which slugOf does not know), the same walk is wrong.
+    // The owner's decision of 2026-12-15 (choice A): a copy of the list,
+    // which slugOf does not know, is judged with the rule too; with the rule
+    // turned off by explicit options, the same walk is wrong.
+    expect(judgeCollectedWalk(walk, [...expected], own).verdict).toBe('complete');
     expect(judgeCollectedWalk(walk, expected, own, { endOfGroup: false }).verdict).toBe('wrong');
-    expect(judgeCollectedWalk(walk, [...expected], own).verdict).toBe('wrong');
+    expect(judgeCollectedWalk(walk, [...expected], own, { endOfGroup: false }).verdict).toBe('wrong');
+    // Every example's own list, with its own screen, ends so too.
+    for (const [slug, list] of Object.entries(EXPECTED_STOPS)) {
+      const theirs = [...screenStops(slug), EXAMPLE_HEADING, ...list].map((phrase, i) => ({ phrase, position: at(i) }));
+      const theirsWalk = await drive([...theirs, eog]);
+      expect(judgeCollectedWalk(theirsWalk, list, screenStops(slug)).verdict, slug).toBe('complete');
+      expect(judgeCollectedWalk(theirsWalk, list, screenStops(slug), { endOfGroup: false }).verdict, slug).toBe('wrong');
+    }
     // The witness: the move back must read the last element at exactly its
     // position, and the move forward "end of group" at its own.
     const witnessed = (back, forward = eog) => {
@@ -1046,8 +1069,10 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     }
   });
 
-  // "end of group" (the principal's decision of 2026-12-03), from the rows
-  // alone: judgeTranscript must come to judgeWalk's verdict.
+  // "end of group" (the principal's decision of 2026-12-03; on every walk,
+  // the owner's decision of 2026-12-15, choice A), from the rows alone:
+  // judgeTranscript applies the same options (judgeOptions) and must come
+  // to judgeWalk's verdict.
   test('"end of group" once after the whole list, with its witness, passes the transcript; each other case fails it', () => {
     const PAGE_BOUNDS = '22, 139, 1302, 859';
     /** A walk's rows with `stops`, "end of group" at the page's bounds, and the end row `end` (by default its witness). */

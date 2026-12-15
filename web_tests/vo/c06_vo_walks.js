@@ -7,15 +7,19 @@
 // "end of group": the principal's decision of 2026-12-03, after S17's sixth
 // web recording, for every technique's example screens, applied here with
 // the shared helpers in vo_logic.js (stopsToEndWitnessed, groupEndOf,
-// judgeWithGroupEnd, witnessText; walkToEndWitnessed in vo_helpers.js). On
-// an example whose last element after the "Example" heading is inside a
-// role="group" element on the web, as web_tests/c06_disclosure.spec.js
-// measures in the state each walk is taken in (GROUP_END_EXAMPLES), one
-// final "end of group" straight after the last expected stop is recorded
-// and not judged, with its own end witness: back, the last expected stop at
+// judgeWithGroupEnd, witnessText; walkToEndWitnessed in vo_helpers.js), on
+// every walk by the owner's decision of 2026-12-15 (choice A): on every
+// walk judged against a whole expected list, of any example, one final
+// "end of group" straight after the last expected stop is recorded and not
+// judged, with its own end witness: back, the last expected stop at
 // exactly its recorded position; forward, exactly "end of group" at its
-// own. Anything else after the last expected stop is wrong for good, as
-// before. judgeExampleWalk itself is unchanged.
+// own. Recordings that day showed that whether the last element is inside
+// a role="group" element on the web does not predict where VoiceOver says
+// "end of group", so that measurement (GROUP_END_EXAMPLES) is kept as a
+// record and no longer decides the rule. Anything else after the last
+// expected stop is wrong for good, as before: another phrase, "end of
+// group" twice, mid-walk, after a wrong stop, or with a failed witness.
+// judgeExampleWalk itself is unchanged.
 import { END_OF_GROUP, judgeWithGroupEnd, witnessText } from './vo_logic.js';
 
 /** The heading every example screen has, as VoiceOver reads it. */
@@ -100,32 +104,41 @@ export function judgeExampleWalk(stops, reachedEnd, expected, screen = []) {
 }
 
 /**
- * The examples whose last element after the "Example" heading is inside a
- * role="group" element on the web, closed and open alike, so that their
- * walks may end on one final "end of group" (the decision of 2026-12-03,
- * above). Measured, not assumed: web_tests/c06_disclosure.spec.js checks
- * that these are exactly the examples whose last element, the count, has a
- * role="group" ancestor, closed and after a click has opened the control.
+ * The examples whose last element after the "Example" heading is inside an
+ * unnamed role="group" element on the web, closed and open alike: what
+ * web_tests/c06_disclosure.spec.js measures, a record. Its test checks that
+ * these are exactly the examples whose last element, the count, has such a
+ * group ancestor, closed and after a click has opened the control, and
+ * logs each example's measurement. It no longer decides the rule: by the
+ * owner's decision of 2026-12-15 (choice A), every walk may end on one
+ * witnessed "end of group" (above), whether or not its example is here.
  */
 export const GROUP_END_EXAMPLES = new Set([
   'good-material', 'bad-expansion-tile', 'bad-expand-icon', 'bad-cupertino-expansion-tile',
 ]);
 
-/** What the judge needs to know of `slug`: whether its last element is inside a group. */
-export const judgeOptions = (slug) => ({ endOfGroup: GROUP_END_EXAMPLES.has(slug) });
+/**
+ * The options judgeWalk takes for `slug`'s walks: `{ endOfGroup: true }`
+ * for every slug, known or not, by the owner's decision of 2026-12-15
+ * (choice A). `slug` is kept so that the call sites read as before.
+ */
+export const judgeOptions = (slug) => ({ endOfGroup: true });
 
 /**
  * Judges one walk of `slug`'s screen, taken with stopsToEndWitnessed
  * (`walk`: `{ stops, positions, reachedEnd, witness }`), against `expected`
- * and `screen` as judgeExampleWalk does, through judgeWithGroupEnd: on a
- * marked example a final "end of group" straight after the last expected
- * stop, with its end witness holding, is taken off and noted in the reason
- * (GROUP_END_NOTE); a failed witness is wrong; any other walk is judged by
- * judgeExampleWalk as it stands.
+ * and `screen` as judgeExampleWalk does, through judgeWithGroupEnd: with
+ * `endOfGroup` (judgeOptions(slug)'s, true on every walk, by the owner's
+ * decision of 2026-12-15, choice A) a final "end of group" straight after
+ * the last expected stop, with its end witness holding, is taken off and
+ * noted in the reason (GROUP_END_NOTE); a failed witness is wrong; any
+ * other walk is judged by judgeExampleWalk as it stands. An explicit
+ * `{ endOfGroup: false }` turns the rule off, so that such an "end of
+ * group" is wrong.
  */
-export function judgeWalk(walk, slug, expected, screen = []) {
+export function judgeWalk(walk, slug, expected, screen = [], { endOfGroup } = judgeOptions(slug)) {
   const last = expected.length > 0 ? expected[expected.length - 1] : EXAMPLE_HEADING;
-  return judgeWithGroupEnd(walk, last, judgeOptions(slug).endOfGroup,
+  return judgeWithGroupEnd(walk, last, endOfGroup === true,
     (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screen));
 }
 

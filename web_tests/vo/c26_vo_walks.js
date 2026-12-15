@@ -5,15 +5,20 @@
 // that file is another technique's), with C26's screens.
 //
 // "end of group": the principal's decision of 2026-12-03, after S17's sixth
-// web recording, for every technique's example screens. On an example
-// whose last element is inside a group on the web, as the tree spec
-// measures (GROUP_END_EXAMPLES), one final "end of group" straight after
-// the whole expected list is recorded and not judged, with its own end
-// witness: back, the last expected stop at exactly its recorded position,
-// forward, exactly "end of group" at its own. Anything else after the last
-// expected stop is wrong for good, as before. The rule is the shared one
-// (groupEndOf, judgeWithGroupEnd, witnessText in vo_logic.js), not
-// reimplemented here; judgeExampleWalk is unchanged and judges what it
+// web recording, for every technique's example screens: one final "end of
+// group" straight after the whole expected list is recorded and not
+// judged, with its own end witness: back, the last expected stop at
+// exactly its recorded position, forward, exactly "end of group" at its
+// own. By the owner's decision of 2026-12-15 (choice A), this applies on
+// every walk judged against a whole list, on every example: the
+// recordings of 2026-12-15 heard "end of group" where no unnamed group
+// surrounds the last element (C13's good-action, S06's opened screens), so
+// the tree spec's measurement (GROUP_END_EXAMPLES) is kept as a record and
+// no longer decides the rule. Anything else after the last expected stop
+// is wrong for good, as before: another phrase, "end of group" twice or
+// mid-walk, after a wrong stop, or with a failed witness. The rule is the
+// shared one (groupEndOf, judgeWithGroupEnd, witnessText in vo_logic.js),
+// not reimplemented here; judgeExampleWalk is unchanged and judges what it
 // leaves. C26's recording of 2026-12-14 read it after bad-no-label's whole
 // list in Chromium (docs/evidence/probes/c26/
 // voiceover-web-2026-12-14-fail.md.txt).
@@ -315,33 +320,40 @@ export function judgeExampleWalk(stops, reachedEnd, expected, screen = []) {
 }
 
 /**
- * The examples whose last element after the "Example" heading is inside a
- * role="group" element on the web, at rest, as measured by the tree spec
- * (web_tests/c26_progress_indicator.spec.js, "the last element after the
- * "Example" heading of each example marked for "end of group" is inside a
- * group"), which fails if this set is not exactly those examples. All
- * seven: each screen's last element is its status line, and every screen's
+ * The examples whose last element after the "Example" heading is inside an
+ * unnamed role="group" element on the web, at rest, as measured by the tree
+ * spec (web_tests/c26_progress_indicator.spec.js, "the last element after
+ * the "Example" heading of each example is measured, inside a group or
+ * not"), which fails if this set is not exactly those examples. All seven:
+ * each screen's last element is its status line, and every screen's
  * content is one group, the screen's column (PageScaffold,
- * lib/app/widgets.dart). Only bad-no-label's walk in Chromium has read
- * "end of group" so far (the recording of 2026-12-14); for a walk that
- * does not, the rule does not apply.
+ * lib/app/widgets.dart). A record only: by the owner's decision of
+ * 2026-12-15 (choice A) it no longer decides where the "end of group" rule
+ * applies (judgeOptions applies it on every walk), because the recordings
+ * of 2026-12-15 showed that the measurement does not predict where
+ * VoiceOver says "end of group".
  */
 export const GROUP_END_EXAMPLES = new Set([
   'good-linear', 'bad-no-role', 'bad-cupertino-no-role', 'bad-no-label', 'bad-silent-end', 'bad-adaptive',
   'bad-cupertino-bar',
 ]);
 
-/** How `slug`'s walk is judged beyond its list: whether the "end of group" rule applies. */
-export const judgeOptions = (slug) => ({ endOfGroup: GROUP_END_EXAMPLES.has(slug) });
+/**
+ * How a walk is judged beyond its list: the "end of group" rule (the
+ * decision of 2026-12-03) applies on every walk, whatever its slug, by the
+ * owner's decision of 2026-12-15 (choice A). `_slug` is kept so that
+ * callers need not change.
+ */
+export const judgeOptions = (_slug) => ({ endOfGroup: true });
 
 /**
  * Judges a walk of `slug`'s screen in `browser`, taken with
  * walkToEndWitnessed (`{ stops, positions, reachedEnd, witness }`):
  * judgeExampleWalk against WALKS and screenStops, through
  * judgeWithGroupEnd, so that a final, witnessed "end of group" after the
- * whole list on an example of GROUP_END_EXAMPLES is recorded and not
- * judged (its reason ends with GROUP_END_NOTE), and anything else is
- * judged as before.
+ * whole list is recorded and not judged (its reason ends with
+ * GROUP_END_NOTE), on every example (judgeOptions), and anything else is
+ * judged as before. `{ endOfGroup: false }` turns the rule off.
  */
 export function judgeWalkOf(slug, browser, walk, { endOfGroup = judgeOptions(slug).endOfGroup } = {}) {
   const expected = WALKS[slug][browser];

@@ -13,7 +13,8 @@
 // wrong stop, or a walk that reached the end with any expected stop not
 // read, fails for good, and every try is logged. The walks are taken with
 // walkToEndWitnessed and judged through judgeShownWalk: the principal's
-// decision of 2026-12-03 on a final "end of group", with its end witness
+// decision of 2026-12-03 on a final "end of group", applied on every walk
+// by the owner's decision of 2026-12-15 (choice A), with its end witness
 // logged on a row of its own (c13_vo_walks.js).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';

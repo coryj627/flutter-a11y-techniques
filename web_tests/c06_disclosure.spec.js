@@ -10,7 +10,8 @@
 import { test, expect } from '@playwright/test';
 import { technique } from './support/techniques.js';
 import {
-  EXAMPLE_HEADING, EXAMPLE_SCREENS, GROUP_END_EXAMPLES, judgeExampleWalk, judgeWalk, runWalks, screenStops, walkRecord,
+  EXAMPLE_HEADING, EXAMPLE_SCREENS, GROUP_END_EXAMPLES, judgeExampleWalk, judgeOptions, judgeWalk, runWalks, screenStops,
+  walkRecord,
 } from './vo/c06_vo_walks.js';
 import { END_OF_GROUP, GROUP_END_NOTE } from './vo/vo_logic.js';
 
@@ -475,7 +476,8 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     expect(logged).toEqual([[1, 'incomplete'], [2, 'incomplete'], [3, 'complete']]);
   });
 
-  // "end of group" (the principal's decision of 2026-12-03; judgeWalk in
+  // "end of group" (the principal's decision of 2026-12-03, on every walk
+  // by the owner's decision of 2026-12-15, choice A; judgeWalk in
   // c06_vo_walks.js, through the shared judgeWithGroupEnd): C06's wiring,
   // on made-up walks taken with stopsToEndWitnessed. The shared rule's own
   // edge cases are tested in web_tests/vo_helpers.spec.js.
@@ -490,18 +492,30 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
   };
   const marked = 'good-material';
 
-  test('a marked example: a walk ending on a witnessed "end of group" is complete, with the note', () => {
-    expect(GROUP_END_EXAMPLES.has(marked)).toBe(true);
+  test('a walk ending on a witnessed "end of group" is complete, with the note', () => {
     const judged = judgeWalk(groupWalk(), marked, expected, own);
     expect(judged.verdict).toBe('complete');
     expect(judged.reason).toBe(`the whole screen, every stop in its place; ${GROUP_END_NOTE}`);
   });
 
-  test('an unmarked example: the same walk is wrong', () => {
-    const unmarked = 'not-in-a-group';
-    expect(GROUP_END_EXAMPLES.has(unmarked)).toBe(false);
-    const judged = judgeWalk(groupWalk(), unmarked, expected, own);
+  test('every example, and an unknown one, is judged with the rule (the owner\'s decision of 2026-12-15, choice A)', () => {
+    for (const slug of [...ALL, 'not-an-example']) {
+      expect(judgeOptions(slug), slug).toEqual({ endOfGroup: true });
+      const judged = judgeWalk(groupWalk(), slug, expected, own);
+      expect(judged.verdict, slug).toBe('complete');
+    }
+  });
+
+  test('with the rule turned off explicitly, the same walk is wrong', () => {
+    const judged = judgeWalk(groupWalk(), marked, expected, own, { endOfGroup: false });
     expect(judged).toEqual({ verdict: 'wrong', reason: `"${END_OF_GROUP}" was read after the last expected stop` });
+  });
+
+  test('"end of group" mid-walk is still wrong', () => {
+    const walk = groupWalk(screen(expected[0], END_OF_GROUP, expected[1]));
+    walk.witness = null;
+    const judged = judgeWalk(walk, marked, expected, own);
+    expect(judged.verdict).toBe('wrong');
   });
 
   for (const [what, change] of [
@@ -511,7 +525,7 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     ['the move forward landed elsewhere', (w) => { w.witness.forward.position = at(0); }],
     ['no witness', (w) => { w.witness = null; }],
   ]) {
-    test(`a marked example: a failed end witness is wrong (${what})`, () => {
+    test(`a failed end witness is wrong (${what})`, () => {
       const walk = groupWalk();
       change(walk);
       const judged = judgeWalk(walk, marked, expected, own);
@@ -520,7 +534,7 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     });
   }
 
-  test('a marked example: "end of group" after a wrong stop is still wrong', () => {
+  test('"end of group" after a wrong stop, or twice, is still wrong', () => {
     const judged = judgeWalk(groupWalk(screen('Details button', expected[1], END_OF_GROUP)), marked, expected, own);
     expect(judged.verdict).toBe('wrong');
     // The rule takes the "end of group" off (it follows the last expected
@@ -530,7 +544,7 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     expect(twice.verdict).toBe('wrong');
   });
 
-  test('a marked example: a walk with no "end of group" is judged as before', () => {
+  test('a walk with no "end of group" is judged as before', () => {
     const walk = witnessed(screen(...expected), {
       back: { phrase: expected[0], position: at(own.length + 1) },
       forward: { phrase: expected[1], position: at(own.length + 2) },
@@ -565,15 +579,19 @@ test.describe('the VoiceOver example walks are judged on every walk', () => {
     expect(logged[0]).toContain('end witness: back');
   });
 
-  // Which examples may end on "end of group", measured, as V01's tree spec
-  // does, in the state each walk is taken in (closed, and after a click has
-  // opened the control): in the semantics tree's document order, the last
-  // element after the "Example" heading with a name of its own (its
-  // aria-label or its own text), which must be the element each expected
-  // list ends on, the count, and whether it has a role="group" ancestor.
-  // The examples marked (GROUP_END_EXAMPLES) must be exactly those that do,
-  // in both states.
-  test('the last element after the "Example" heading of each example marked for "end of group" is inside a group, closed and open', async ({ page }) => {
+  // A record, not a gate: measured, as V01's tree spec does, in the state
+  // each walk is taken in (closed, and after a click has opened the
+  // control): in the semantics tree's document order, the last element
+  // after the "Example" heading with a name of its own (its aria-label or
+  // its own text), which must be the element each expected list ends on,
+  // the count, and whether it has an unnamed role="group" ancestor, logged
+  // for each example. GROUP_END_EXAMPLES must be exactly the examples that
+  // do, in both states, so that the record stays true. It no longer decides
+  // where a final "end of group" is taken: by the owner's decision of
+  // 2026-12-15 (choice A), every walk may end on one (the tests above),
+  // since recordings that day showed this measurement does not predict
+  // where VoiceOver says it.
+  test('the last element after the "Example" heading of each example in GROUP_END_EXAMPLES is inside a group, closed and open (a record)', async ({ page }) => {
     const LAST = 'Presses: 0';
     const lastAfterHeading = () => page.evaluate(() => {
       const host = document.querySelector('flt-semantics-host');

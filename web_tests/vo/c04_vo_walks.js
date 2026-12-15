@@ -71,7 +71,7 @@ const IN_ORDER = ['Read about', FIRST, 'and', SECOND, 'first.'];
 // end of the screen, in order, one entry for each element its cursor stops
 // on. Because every stop is listed, the lists also show what is not spoken.
 // Kept here, not in the VoiceOver spec, so that the tree spec can measure
-// the element each list ends on (GROUP_END_EXAMPLES).
+// the element each list ends on (GROUP_END_EXAMPLES, a record).
 export const EXAMPLES = {
   // The sentence is read in its order, each link in its place, with its
   // role and name.
@@ -155,21 +155,28 @@ export function judgeExampleWalk(stops, reachedEnd, expected, screen = []) {
 /**
  * VoiceOver's final "end of group" (END_OF_GROUP), the principal's decision
  * of 2026-12-03 (S17's sixth web recording; the shared helpers
- * stopsToEndWitnessed, groupEndOf and judgeWithGroupEnd in vo_logic.js): on
- * an example whose last element after the "Example" heading is inside a
- * role="group" element on the web, one final "end of group" straight after
- * the last expected stop is recorded and not judged, but only with its own
- * end witness (one move back to the last expected stop at its recorded
- * position, one forward to "end of group" at its own). Anything else after
- * the last expected stop stays wrong.
+ * stopsToEndWitnessed, groupEndOf and judgeWithGroupEnd in vo_logic.js): one
+ * final "end of group" straight after the whole expected list is recorded
+ * and not judged, but only with its own end witness (one move back to the
+ * last expected stop at its recorded position, one forward to "end of
+ * group" at its own). Anything else after the last expected stop stays
+ * wrong: another phrase, "end of group" twice, mid-walk, after a wrong
+ * stop, or with a failed witness.
  *
- * The examples marked here are measured, not assumed: the tree spec
- * (web_tests/c04_links_inline_with_text.spec.js) finds, for every example
- * in the state its walk is taken in, the last named element after the
- * heading, checks it is the element the expected list ends on, and expects
- * the examples whose last element has a role="group" ancestor to be exactly
- * these. Every screen's content is one group, the screen's column
- * (PageScaffold, lib/app/widgets.dart).
+ * The owner's decision of 2026-12-15 (choice A) applies the rule on every
+ * walk judged against a whole expected list, any example: recordings that
+ * day heard "end of group" with no unnamed group around the last element
+ * (C13's good-action, S06's opened screens), so where the tree puts a group
+ * does not predict where VoiceOver says it.
+ *
+ * GROUP_END_EXAMPLES is kept as a record, not a gate: it is what the tree
+ * spec (web_tests/c04_links_inline_with_text.spec.js) measures, the
+ * examples whose last named element after the heading, in the state the
+ * walk is taken in, has an unnamed role="group" ancestor. The tree spec
+ * expects the measured set to equal it and logs each example's
+ * measurement. It no longer decides whether the rule applies. Every
+ * screen's content is one group, the screen's column (PageScaffold,
+ * lib/app/widgets.dart).
  */
 export const GROUP_END_EXAMPLES = new Set([
   // Measured 2026-12-15: every example's last element after the heading
@@ -179,15 +186,23 @@ export const GROUP_END_EXAMPLES = new Set([
   'bad-text-span', 'bad-out-of-order', 'bad-colour-only', 'bad-merged',
 ]);
 
-/** The options judgeWalk takes for `slug`'s walks. */
-export const judgeOptions = (slug) => ({ endOfGroup: GROUP_END_EXAMPLES.has(slug) });
+/**
+ * The options judgeWalk takes for any walk: the rule on a final "end of
+ * group" applies on every walk, whatever its slug (the owner's decision of
+ * 2026-12-15, choice A). `_slug` is kept so callers need not change;
+ * judgeWalk still takes explicit options, so `{ endOfGroup: false }` turns
+ * the rule off.
+ */
+export const judgeOptions = (_slug) => ({ endOfGroup: true });
 
 /**
  * Judges one walk taken with walkToEndWitnessed (`walk`: `{ stops,
  * positions, reachedEnd, witness }`) by the decision of 2026-12-03
  * (judgeWithGroupEnd) and judgeExampleWalk, unchanged. `endOfGroup` is
- * judgeOptions(slug)'s. On a marked example a witnessed final "end of
- * group" straight after the last expected stop is left out of what
+ * judgeOptions(slug)'s, true on every walk (the owner's decision of
+ * 2026-12-15, choice A); false, given explicitly, turns the rule off. With
+ * it, a witnessed final "end of group" straight after the last expected
+ * stop is left out of what
  * judgeExampleWalk sees, and GROUP_END_NOTE is added to the reason; a
  * failed witness is wrong; any other walk is judgeExampleWalk's as it
  * stands.
@@ -199,14 +214,29 @@ export function judgeWalk(walk, expected, screen = [], { endOfGroup = false } = 
 }
 
 /**
+ * A judged walk's status, as the record's `[verdict <status>]` field
+ * carries it for tool/voiceover_web.py, which reads that field instead of
+ * the speech: "complete" is the parser's "right"; "wrong" and "incomplete"
+ * are themselves. Anything else throws, so a record the parser cannot class
+ * is never printed.
+ */
+export function status(judged) {
+  const s = { complete: 'right', wrong: 'wrong', incomplete: 'incomplete' }[judged?.verdict];
+  if (!s) throw new Error(`not a verdict: ${judged?.verdict}`);
+  return s;
+}
+
+/**
  * The transcript record of try `n` of `slug`'s walk in `browserName`:
- * `C04VO <browser> <slug>-walk-<n> | <stops> (<verdict>: <reason>)`, as
- * before. A complete walk read the screen's own stops exactly as listed, so
- * only what follows the heading is shown; any other try is shown whole.
- * When the walk ended on "end of group", its end witness (witnessText) is
- * added after the reason, with the positions recorded for the last
- * expected stop and for "end of group", which the witness must match, so
- * the transcript shows what was checked.
+ * `C04VO <browser> <slug>-walk-<n> [verdict <status>] | <stops> (<verdict>:
+ * <reason>)`. The spec adds the attempt (withAttempt, through
+ * keepAttempts' print), so tool/voiceover_web.py keeps every attempt and
+ * fails the run on any walk judged wrong. A complete walk read the screen's
+ * own stops exactly as listed, so only what follows the heading is shown;
+ * any other try is shown whole. When the walk ended on "end of group", its
+ * end witness (witnessText) is added after the reason, with the positions
+ * recorded for the last expected stop and for "end of group", which the
+ * witness must match, so the transcript shows what was checked.
  */
 export function walkRecord(browserName, slug, n, walk, judged) {
   const { stops } = walk;
@@ -216,8 +246,17 @@ export function walkRecord(browserName, slug, n, walk, judged) {
   const witness = stops.at(-1) === END_OF_GROUP
     ? `; end witness: ${witnessText(walk.witness)}; recorded: "${stops[k - 2]}" at ${walk.positions?.[k - 2]}, "${END_OF_GROUP}" at ${walk.positions?.[k - 1]}`
     : '';
-  return `C04VO ${browserName} ${slug}-walk-${n} | ${shown} (${judged.verdict}: ${judged.reason}${witness})`;
+  return `C04VO ${browserName} ${slug}-walk-${n} [verdict ${status(judged)}] | ${shown} (${judged.verdict}: ${judged.reason}${witness})`;
 }
+
+/**
+ * The record of an attempt that stopped before it was done (keepAttempts
+ * in vo_attempts.js prints it, with the attempt), under the example's own
+ * key, with the error's first line: tool/voiceover_web.py lists it as
+ * incomplete. As C14's.
+ */
+export const abortedRecord = (browserName, slug, error) =>
+  `C04VO ${browserName} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]}`;
 
 /**
  * Walks up to `tries` times with `walkOnce()`, which resolves to a walk

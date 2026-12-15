@@ -14,10 +14,11 @@
 // The walks are taken with walkToEndWitnessed, which also keeps each stop's
 // position and, at the end, an end witness (a move back, a move forward):
 // by the principal's decision of 2026-12-03, one final "end of group"
-// straight after the whole list is recorded and not judged, on an example
-// measured to end inside a group (GROUP_END_EXAMPLES), only with that
-// witness (judgeWalkOf, through the shared judgeWithGroupEnd). A walk that
-// ended on "end of group" has its witness in its record.
+// straight after the whole list is recorded and not judged, only with that
+// witness (judgeWalkOf, through the shared judgeWithGroupEnd), on every
+// example by the owner's decision of 2026-12-15 (choice A); which examples
+// end inside a group (GROUP_END_EXAMPLES) is measured as a record only. A
+// walk that ended on "end of group" has its witness in its record.
 //
 // The walk lists (WALKS in c26_vo_walks.js) are what the first recording
 // read, in both browsers (docs/evidence/probes/c26/
