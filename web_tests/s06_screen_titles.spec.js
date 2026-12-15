@@ -5,7 +5,11 @@
 // release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
-import { EXAMPLE_HEADING, EXAMPLE_SCREENS, judgeExampleWalk, screenStops } from './vo/s06_vo_walks.js';
+import { END_OF_GROUP, GROUP_END_NOTE } from './vo/vo_logic.js';
+import {
+  EXAMPLE_HEADING, EXAMPLE_SCREENS, GROUP_END_EXAMPLES, exampleWalkRecord, judgeExampleWalk,
+  judgeExampleWalkWitnessed, judgeOptions, screenStops,
+} from './vo/s06_vo_walks.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
 const { open } = technique('S06', { ready: exampleHeading, settle: 600 });
@@ -240,6 +244,58 @@ test.describe('the VoiceOver walk judge (web_tests/vo/s06_vo_walks.js)', () => {
     }
   });
 
+  // The principal's decision of 2026-12-03 on "end of group"
+  // (GROUP_END_EXAMPLES in vo/s06_vo_walks.js) applies only where the
+  // example's last element is inside a group on the web. Measured here for
+  // every example the VoiceOver spec walks, as V01's tree spec does, in the
+  // state the walk is taken in (the example screen at rest, opened by its
+  // address): in the semantics tree's document order, the last element
+  // after the "Example" heading with a name of its own (its aria-label or
+  // its own text), which must be the element the expected list ends on
+  // ("Open orders button", the button named "Open orders"), and whether it
+  // has a role="group" ancestor. The examples marked must be exactly those
+  // that do. The opened screen's walk is not an example's; its last element,
+  // the text, is measured too, in no group, which is why that walk is
+  // judged as before.
+  test('the last element after the "Example" heading of each example marked for "end of group" is inside a group', async ({ page }) => {
+    const lastNamed = (afterHeading) => page.evaluate((afterHeading) => {
+      const host = document.querySelector('flt-semantics-host');
+      const own = (e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join('');
+      const all = [...host.querySelectorAll('*')];
+      let after = all.filter((e) => e.getAttribute('aria-label') || own(e));
+      if (afterHeading) {
+        const headings = all.filter((e) => e.tagName === 'H2' && own(e) === 'Example');
+        if (headings.length !== 1) return { problem: `${headings.length} "Example" headings` };
+        const [heading] = headings;
+        after = after.filter((e) => !heading.contains(e)
+          && (heading.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+      }
+      if (after.length === 0) return { problem: 'no named element' };
+      const last = after.at(-1);
+      let group = false;
+      for (let e = last.parentElement; e && e !== host; e = e.parentElement) {
+        if (e.getAttribute('role') === 'group' && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')) group = true;
+      }
+      return { name: last.getAttribute('aria-label') || own(last), group };
+    }, afterHeading);
+    const inGroup = [];
+    for (const slug of SLUGS) {
+      await open(page, slug);
+      const found = await lastNamed(true);
+      expect(found.problem, slug).toBeUndefined();
+      expect(found.name, `${slug}: the last element after the heading`).toBe('Open orders');
+      console.log(`S06 web ${slug}: last element after the heading "${found.name}", inside a group: ${found.group}`);
+      if (found.group) inGroup.push(slug);
+
+      await clickOpen(page, slug);
+      const opened = await lastNamed(false);
+      expect(opened.problem, `${slug} opened`).toBeUndefined();
+      expect(opened.name, `${slug} opened: the last element`).toBe(TEXT);
+      expect(opened.group, `${slug} opened: the text inside a group`).toBe(false);
+    }
+    expect(inGroup.sort()).toEqual([...GROUP_END_EXAMPLES].sort());
+  });
+
   const screen = screenStops('good-material');
   const expected = ['Open orders button'];
   test('a whole walk is complete', () => {
@@ -256,5 +312,75 @@ test.describe('the VoiceOver walk judge (web_tests/vo/s06_vo_walks.js)', () => {
   });
   test('a stop after the last is wrong', () => {
     expect(judgeExampleWalk([...screen, EXAMPLE_HEADING, ...expected, 'Back button'], true, expected, screen).verdict).toBe('wrong');
+  });
+
+  // The decision of 2026-12-03, as S06 wires it (judgeExampleWalkWitnessed,
+  // judgeOptions, exampleWalkRecord). The shared rule's own edge cases are
+  // tested in vo_helpers.spec.js.
+  const whole = [...screen, EXAMPLE_HEADING, ...expected];
+  const at = (i) => `0, ${i * 40}, 400, ${i * 40 + 30}`;
+  /** A walk from walkToEndWitnessed: `stops`, a position for each, and the end witness. */
+  const witnessed = (stops, witness) => ({
+    stops, positions: stops.map((_, i) => at(i)), reachedEnd: true, witness,
+  });
+  const n = whole.length;
+  const goodWitness = {
+    back: { phrase: expected.at(-1), position: at(n - 1) },
+    forward: { phrase: END_OF_GROUP, position: at(n) },
+  };
+  const endOfGroupWalk = () => witnessed([...whole, END_OF_GROUP], goodWitness);
+
+  test('every example is marked for "end of group" through judgeOptions', () => {
+    for (const slug of SLUGS) expect(judgeOptions(slug), slug).toEqual({ endOfGroup: GROUP_END_EXAMPLES.has(slug) });
+    expect(judgeOptions('no-such-example')).toEqual({ endOfGroup: false });
+  });
+  test('a marked example\'s walk ending on a witnessed "end of group" is complete, with the note', () => {
+    const judged = judgeExampleWalkWitnessed(endOfGroupWalk(), expected, screen, judgeOptions('bad-no-title'));
+    expect(judged.verdict).toBe('complete');
+    expect(judged.reason).toBe(`the whole screen, every stop in its place; ${GROUP_END_NOTE}`);
+  });
+  test('the same walk on an example not marked is wrong', () => {
+    const judged = judgeExampleWalkWitnessed(endOfGroupWalk(), expected, screen, { endOfGroup: false });
+    expect(judged).toEqual({ verdict: 'wrong', reason: `"${END_OF_GROUP}" was read after the last expected stop` });
+  });
+  test('a failed end witness is wrong', () => {
+    const fails = [
+      { ...goodWitness, back: { phrase: expected.at(-1), position: at(n - 2) } },
+      { ...goodWitness, back: { phrase: 'heading level 2 Example', position: at(n - 1) } },
+      { ...goodWitness, forward: { phrase: END_OF_GROUP, position: at(n - 1) } },
+      { ...goodWitness, forward: { phrase: '', position: at(n) } },
+    ];
+    for (const witness of fails) {
+      const judged = judgeExampleWalkWitnessed(witnessed([...whole, END_OF_GROUP], witness), expected, screen, { endOfGroup: true });
+      expect(judged.verdict, JSON.stringify(witness)).toBe('wrong');
+      expect(judged.reason).toMatch(/^the end witness after "end of group"/);
+    }
+    const none = { ...endOfGroupWalk(), witness: null };
+    expect(judgeExampleWalkWitnessed(none, expected, screen, { endOfGroup: true }).verdict).toBe('wrong');
+  });
+  test('"end of group" after a wrong stop is still wrong', () => {
+    const stops = [...screen, EXAMPLE_HEADING, 'Open orders', END_OF_GROUP];
+    const walk = witnessed(stops, {
+      back: { phrase: 'Open orders', position: at(n - 1) }, forward: { phrase: END_OF_GROUP, position: at(n) },
+    });
+    const judged = judgeExampleWalkWitnessed(walk, expected, screen, { endOfGroup: true });
+    expect(judged).toEqual({ verdict: 'wrong', reason: `stop ${n} was "Open orders" where "${expected.at(-1)}" was expected` });
+  });
+  test('a walk without "end of group" is judged as before, and its record is as before', () => {
+    const walk = witnessed([...whole], {
+      back: { phrase: 'heading level 2 Example', position: at(n - 2) }, forward: { phrase: expected.at(-1), position: at(n - 1) },
+    });
+    const judged = judgeExampleWalkWitnessed(walk, expected, screen, { endOfGroup: true });
+    expect(judged).toEqual({ verdict: 'complete', reason: 'the whole screen, every stop in its place' });
+    expect(exampleWalkRecord('good-material', 1, walk, judged))
+      .toBe('good-material-walk-1 | Open orders button (complete: the whole screen, every stop in its place)');
+  });
+  test('the record of a walk that ended on "end of group" shows the end witness and the positions', () => {
+    const walk = endOfGroupWalk();
+    const judged = judgeExampleWalkWitnessed(walk, expected, screen, { endOfGroup: true });
+    expect(exampleWalkRecord('bad-no-title', 1, walk, judged)).toBe(
+      `bad-no-title-walk-1 | Open orders button / end of group (complete: the whole screen, every stop in its place; ${GROUP_END_NOTE})`
+      + `; end witness: back "Open orders button" at ${at(n - 1)} / forward "end of group" at ${at(n)}`
+      + `; positions: ${[...whole, END_OF_GROUP].map((_, i) => at(i)).join(' / ')}`);
   });
 });

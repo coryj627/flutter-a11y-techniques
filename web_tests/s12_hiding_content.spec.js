@@ -297,7 +297,7 @@ test.describe('the stops the VoiceOver spec expects above each example', () => {
         const last = after.at(-1);
         let group = false;
         for (let e = last.parentElement; e && e !== host; e = e.parentElement) {
-          if (e.getAttribute('role') === 'group') group = true;
+          if (e.getAttribute('role') === 'group' && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')) group = true;
         }
         return { name: last.getAttribute('aria-label') || own(last), group };
       });

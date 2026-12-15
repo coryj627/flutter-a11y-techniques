@@ -10,6 +10,11 @@
 // read the whole screen, each stop in its place: a wrong stop, or a walk
 // that reached the end with any expected stop not read, fails the test for
 // good, and every try is logged, so every attempt is in the transcript.
+// On the example screen one final "end of group" after the whole expected
+// list is recorded, not judged, with its own end witness (the principal's
+// decision of 2026-12-03; GROUP_END_EXAMPLES in s06_vo_walks.js, measured
+// in web_tests/s06_screen_titles.spec.js). The opened screen's walk is
+// unchanged: its last element is in no group.
 //
 // The opening rows (`-opening`) are recorded, not judged: what VoiceOver
 // says in the six seconds after Enter opens the screen has not been
@@ -20,9 +25,11 @@
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import {
-  activateBrowser, cursorBounds, heardAfter, lastPhrase, stopsToEnd, waitUntilQuiet, walkToEnd,
+  activateBrowser, cursorBounds, heardAfter, lastPhrase, stopsToEnd, waitUntilQuiet, walkToEndWitnessed,
 } from './vo_helpers.js';
-import { EXAMPLE_HEADING, judgeExampleWalk, judgeWalk, runWalks, screenStops } from './s06_vo_walks.js';
+import {
+  exampleWalkRecord, judgeExampleWalkWitnessed, judgeOptions, judgeWalk, runWalks, screenStops,
+} from './s06_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
 
@@ -70,15 +77,15 @@ for (const [slug, expected] of Object.entries(EXAMPLES)) {
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
     await page.waitForTimeout(600);
 
-    // The example screen, walked whole.
+    // The example screen, walked whole, with each stop's position and an
+    // end witness (walkToEndWitnessed), for the decision of 2026-12-03 on
+    // a final "end of group" (judgeExampleWalkWitnessed in s06_vo_walks.js).
     const atRest = await runWalks(
-      () => walkToEnd(page, voiceOver, browserName, 40),
-      (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screenStops(slug)),
+      () => walkToEndWitnessed(page, voiceOver, browserName, 40),
+      (stops, reachedEnd, walk) => judgeExampleWalkWitnessed(walk, expected, screenStops(slug), judgeOptions(slug)),
       {
-        log: (walk, stops, judged) => {
-          const start = stops.indexOf(EXAMPLE_HEADING);
-          const shown = (judged.verdict === 'complete' ? stops.slice(start + 1) : stops).join(' / ') || '(nothing)';
-          console.log(`S06VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
+        log: (n, stops, judged, walk) => {
+          console.log(`S06VO ${browserName} ${exampleWalkRecord(slug, n, walk, judged)}`);
         },
       });
     expect(atRest.verdict, `${slug}, walk ${atRest.walks}: ${atRest.reason}`).toBe('complete');

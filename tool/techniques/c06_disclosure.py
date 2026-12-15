@@ -104,5 +104,11 @@ VOICEOVER_WEB_METHOD = (
     "that changes the position, or that speaks a different phrase, is a stop; two moves in a "
     "row that do neither are the end. Each example is walked closed, and again after a click "
     "has opened it (`-open` rows). Every stop is judged (web_tests/vo/c06_vo_walks.js); a "
-    "walk that fell short is tried again, up to three times, and every try is listed"
+    "walk that fell short is tried again, up to three times, and every try is listed. Every "
+    "example's last element after the \"Example\" heading is inside a group on the web, closed and "
+    "open (measured by web_tests/c06_disclosure.spec.js): one final \"end of group\" straight after "
+    "the last expected stop is recorded, not judged, only with its own end witness, one move back "
+    "to the last expected stop at its recorded position and one forward to \"end of group\" at its "
+    "own, which the row then shows with each stop's position (the principal's decision of "
+    "2026-12-03); anything else after the last expected stop is wrong"
 )

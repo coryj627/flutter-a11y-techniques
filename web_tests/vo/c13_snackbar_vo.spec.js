@@ -11,13 +11,18 @@
 // itself only when it was cut short before the end of the screen with
 // every stop right so far (runWalks and judgeWalk in c13_vo_walks.js); a
 // wrong stop, or a walk that reached the end with any expected stop not
-// read, fails for good, and every try is logged.
+// read, fails for good, and every try is logged. The walks are taken with
+// walkToEndWitnessed and judged through judgeShownWalk: the principal's
+// decision of 2026-12-03 on a final "end of group", with its end witness
+// logged on a row of its own (c13_vo_walks.js).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import {
-  activateBrowser, assertCaptureIsLive, heardAfter, waitUntilQuiet, walkToEnd,
+  activateBrowser, assertCaptureIsLive, heardAfter, waitUntilQuiet, walkToEndWitnessed,
 } from './vo_helpers.js';
-import { SHOWN_SLUGS, judgeAfterAction, judgeWalk, runWalks, shownWalk } from './c13_vo_walks.js';
+import {
+  SHOWN_SLUGS, judgeAfterAction, judgeShownWalk, runWalks, shownWalk, walkRecord,
+} from './c13_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
 
@@ -108,11 +113,11 @@ for (const slug of SHOWN_SLUGS) {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(1500);
     const { verdict, reason, walks } = await runWalks(
-      () => walkToEnd(page, voiceOver, browserName, 40),
-      (stops, reachedEnd) => judgeWalk(stops, reachedEnd, whole),
+      () => walkToEndWitnessed(page, voiceOver, browserName, 40),
+      (stops, reachedEnd, taken) => judgeShownWalk(taken, slug, whole),
       {
-        log: (walk, stops, judged) => {
-          console.log(`C13VO ${browserName} ${slug}-walk-${walk} | ${stops.join(' / ') || '(nothing)'} (${judged.verdict}: ${judged.reason})`);
+        log: (walk, stops, judged, taken) => {
+          for (const line of walkRecord(browserName, slug, walk, taken, judged)) console.log(line);
         },
       });
     if (slug === 'good-action') {

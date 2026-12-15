@@ -100,5 +100,11 @@ VOICEOVER_WEB_METHOD = (
     "that changes the position, or that speaks a different phrase, is a stop; two moves in a "
     "row that do neither are the end. Each example is walked closed, and again after a click "
     "has opened Shipping (`-open` rows). Every stop is judged (web_tests/vo/c05_vo_walks.js); "
-    "a walk that fell short is tried again, up to three times, and every try is listed"
+    "a walk that fell short is tried again, up to three times, and every try is listed. At the "
+    "end, one move back and one forward are the end witness. One final \"end of group\" straight "
+    "after the last expected stop is recorded, not judged (the principal's decision of "
+    "2026-12-03; every C05 walk ends inside a group on the web, as the tree spec measures), only "
+    "when the witness reads the last expected stop back at its recorded position and \"end of "
+    "group\" forward at its own; its row then shows the witness. Anything else after the last "
+    "expected stop is wrong"
 )

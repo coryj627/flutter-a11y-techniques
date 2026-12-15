@@ -82,5 +82,13 @@ VOICEOVER_WEB_METHOD = (
     "that reached the end with any expected stop not read, fails the test for "
     "good; only a walk cut short before the end with every stop right so far is "
     "walked again, up to three walks, each shown as its own row (`-walk-<n>`). "
+    "On an example whose last element after the heading is inside a "
+    "role=\"group\" element on the web, as the tree spec measures "
+    "(GROUP_END_EXAMPLES: every C04 example), one final \"end of group\" straight "
+    "after the last expected stop is recorded and not judged, but only with its "
+    "own end witness, one move back to the last expected stop at its recorded "
+    "position and one forward to \"end of group\" at its own, which the row "
+    "shows; anything else after the last expected stop stays wrong (the "
+    "principal's decision of 2026-12-03). "
     "No runner retries"
 )

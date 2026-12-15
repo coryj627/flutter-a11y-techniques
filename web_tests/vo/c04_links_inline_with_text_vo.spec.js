@@ -7,68 +7,33 @@
 // a failed test twice, and a retry that passes makes the run pass, so a wrong
 // reading on the first attempt would be hidden. Each test retries instead,
 // itself, only a walk cut short before the end of the screen with every stop
-// right so far (runWalks and judgeExampleWalk in c04_vo_walks.js). Every
-// walk must read the whole screen, the title and the description, the
+// right so far (runWalks, judgeWalk and judgeExampleWalk in
+// c04_vo_walks.js). Every walk must read the whole screen, the title and the description, the
 // "Example" heading, and every expected stop after it, each in its place:
 // a wrong stop, or a walk that reached the end with any expected stop not
 // read, fails the test for good, and every try is logged, so every attempt
-// is in the transcript.
+// is in the transcript. On an example whose last element is inside a group
+// on the web (GROUP_END_EXAMPLES), one final "end of group" after the last
+// expected stop is recorded and not judged, with its own end witness, which
+// the record shows (the principal's decision of 2026-12-03).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { walkToEnd } from './vo_helpers.js';
-import { EXAMPLE_HEADING, judgeExampleWalk, runWalks, screenStops } from './c04_vo_walks.js';
+import { walkToEndWitnessed } from './vo_helpers.js';
+import { EXAMPLES, judgeOptions, judgeWalk, runWalks, screenStops, walkRecord } from './c04_vo_walks.js';
 
 test.describe.configure({ retries: 0 });
-
-const FIRST = 'link links in text';
-const SECOND = 'link stand-alone links';
-const IN_ORDER = ['Read about', FIRST, 'and', SECOND, 'first.'];
-
-// slug -> everything VoiceOver speaks after the "Example" heading, to the
-// end of the screen, in order, one entry for each element its cursor stops
-// on. Because every stop is listed, the lists also show what is not spoken.
-const EXAMPLES = {
-  // The sentence is read in its order, each link in its place, with its
-  // role and name.
-  'good-material': IN_ORDER,
-  'good-cupertino': IN_ORDER,
-  'good-custom': IN_ORDER,
-  // Bad examples: the defect must be audible where the web shows it. An <a>
-  // with no href is read as a link (FL-032, as in C03's bad-no-address); the
-  // defect is the keyboard (see the tree spec).
-  'bad-text-span': ['Read about', FIRST, 'first.'],
-  // The sentence without its links, as a group, then the links inside it
-  // (FL-413, as in V13's first build).
-  'bad-out-of-order': [
-    'Read about and first. group',
-    FIRST,
-    SECOND,
-    'end of Read about and first. group',
-  ],
-  // The defect is in what is drawn, not in what is heard.
-  'bad-colour-only': IN_ORDER,
-  // One link, the whole sentence.
-  'bad-merged': ['link Read about links in text and stand-alone links first.'],
-};
 
 for (const [slug, expected] of Object.entries(EXAMPLES)) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     await page.goto(`/#/t/C04/${slug}`, { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
     await page.waitForTimeout(600);
+    // Walked with its end witness, and judged by the decision of 2026-12-03
+    // on a final "end of group" (judgeWalk, GROUP_END_EXAMPLES).
     const { verdict, reason, walks } = await runWalks(
-      () => walkToEnd(page, voiceOver, browserName, 40),
-      (stops, reachedEnd) => judgeExampleWalk(stops, reachedEnd, expected, screenStops(slug)),
-      {
-        log: (walk, stops, judged) => {
-          // A complete walk read the screen's own stops exactly as listed,
-          // so only what follows the heading is shown; any other try is
-          // shown whole.
-          const start = stops.indexOf(EXAMPLE_HEADING);
-          const shown = (judged.verdict === 'complete' ? stops.slice(start + 1) : stops).join(' / ') || '(nothing)';
-          console.log(`C04VO ${browserName} ${slug}-walk-${walk} | ${shown} (${judged.verdict}: ${judged.reason})`);
-        },
-      });
+      () => walkToEndWitnessed(page, voiceOver, browserName, 40),
+      (stops, reachedEnd, walk) => judgeWalk(walk, expected, screenStops(slug), judgeOptions(slug)),
+      { log: (n, stops, judged, walk) => console.log(walkRecord(browserName, slug, n, walk, judged)) });
     expect(verdict, `${slug}, walk ${walks}: ${reason}`).toBe('complete');
   });
 }
