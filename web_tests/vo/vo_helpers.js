@@ -3,9 +3,15 @@
 // stops the spec loading before anything else runs.
 import './voiceover_run_guard.js';
 import { execFile } from 'node:child_process';
-import { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet, withAttempt } from './vo_logic.js';
+import {
+  END_OF_GROUP, GROUP_END_NOTE, VO_HELP, groupEndOf, judgeWithGroupEnd, phraseForMove, runAppleScript, stopsToEnd,
+  stopsToEndWitnessed, untilQuiet, withAttempt, witnessText,
+} from './vo_logic.js';
 
-export { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet, withAttempt };
+export {
+  END_OF_GROUP, GROUP_END_NOTE, VO_HELP, groupEndOf, judgeWithGroupEnd, phraseForMove, runAppleScript, stopsToEnd,
+  stopsToEndWitnessed, untilQuiet, withAttempt, witnessText,
+};
 
 const APP_IDS = { chromium: 'com.google.chrome.for.testing', webkit: 'org.webkit.Playwright' };
 
@@ -110,6 +116,28 @@ export async function walkToEnd(page, voiceOver, browserName, max = 40, { logged
     return { phrase, position: await cursorBounds() };
   };
   return stopsToEnd(step, await cursorBounds(), max);
+}
+
+/**
+ * walkToEnd with stopsToEndWitnessed: the same start and the same moves
+ * forward, also keeping each stop's cursor position and, at the end, the
+ * end witness (one move back, one forward), for the judges that apply the
+ * decision of 2026-12-03 on "end of group" (groupEndOf). walkToEnd itself
+ * is unchanged.
+ */
+export async function walkToEndWitnessed(page, voiceOver, browserName, max = 40, { loggedForHelp = false } = {}) {
+  await startAtBack(page, browserName, false);
+  const read = async () => {
+    let phrase = await lastPhrase();
+    if (loggedForHelp && VO_HELP.test(phrase)) {
+      const logged = (await voiceOver.lastSpokenPhrase()).replace(/\s+/g, ' ').trim();
+      phrase = phraseForMove(phrase, logged);
+    }
+    return { phrase, position: await cursorBounds() };
+  };
+  const step = async () => { await voiceOver.next(); return read(); };
+  const back = async () => { await voiceOver.previous(); return read(); };
+  return stopsToEndWitnessed(step, back, await cursorBounds(), max);
 }
 
 // --- Announcements -------------------------------------------------------

@@ -1,7 +1,10 @@
 // The VoiceOver helpers must fail loudly. These checks need macOS (for
 // osascript) but not VoiceOver itself.
 import { test, expect } from '@playwright/test';
-import { VO_HELP, phraseForMove, runAppleScript, stopsToEnd, untilQuiet, withAttempt } from './vo/vo_logic.js';
+import {
+  END_OF_GROUP, GROUP_END_NOTE, VO_HELP, groupEndOf, judgeWithGroupEnd, phraseForMove, runAppleScript, stopsToEnd,
+  stopsToEndWitnessed, untilQuiet, withAttempt, witnessText,
+} from './vo/vo_logic.js';
 
 test.skip(process.platform !== 'darwin', 'osascript is macOS only');
 
@@ -188,4 +191,116 @@ test.describe('withAttempt', () => {
     expect(() => withAttempt('C16VO chromium x | y', undefined)).toThrow();
     expect(() => withAttempt('C16VO chromium x | y', -1)).toThrow();
   });
+});
+
+// stopsToEndWitnessed and groupEndOf: the decision of 2026-12-03 on a final
+// "end of group", for the walks that use the shared walker.
+const listed = (list) => {
+  let i = 0;
+  return async () => {
+    if (i >= list.length) throw new Error('no move left');
+    const [phrase, position] = list[i++];
+    return { phrase, position };
+  };
+};
+
+test('stopsToEndWitnessed gives stopsToEnd\'s stops and end, with positions and the witness', async () => {
+  const forward = [['One', 'a'], ['Two', 'b'], ['', 'c'], ['', 'c'], ['', 'c'], ['Two', 'b'], ['', 'c']];
+  const plain = await stopsToEnd(listed(forward.slice(0, 5)), 'start');
+  const walk = await stopsToEndWitnessed(listed([...forward.slice(0, 5), forward[6]]), listed([forward[5]]), 'start');
+  expect({ stops: walk.stops, reachedEnd: walk.reachedEnd }).toEqual(plain);
+  expect(walk).toEqual({
+    stops: ['One', 'Two', ''], positions: ['a', 'b', 'c'], reachedEnd: true,
+    witness: { back: { phrase: 'Two', position: 'b' }, forward: { phrase: '', position: 'c' } },
+  });
+});
+
+test('stopsToEndWitnessed that runs out of moves takes no witness', async () => {
+  let backs = 0;
+  const walk = await stopsToEndWitnessed(listed([['One', 'a'], ['Two', 'b'], ['Three', 'c']]),
+    async () => { backs++; return { phrase: 'x', position: 'y' }; }, 'start', 3);
+  expect(walk).toEqual({ stops: ['One', 'Two', 'Three'], positions: ['a', 'b', 'c'], reachedEnd: false, witness: null });
+  expect(backs).toBe(0);
+});
+
+test('stopsToEndWitnessed rejects when a move fails, as stopsToEnd does', async () => {
+  const failing = async () => { throw new Error('AppleScript failed'); };
+  await expect(stopsToEndWitnessed(failing, failing, 'start')).rejects.toThrow(/AppleScript failed/);
+  await expect(stopsToEndWitnessed(listed([['One', 'a'], ['One', 'a'], ['One', 'a']]), failing, 'start'))
+    .rejects.toThrow(/AppleScript failed/);
+});
+
+const eog = (overrides = {}) => ({
+  stops: ['Back button', 'Send button', END_OF_GROUP],
+  positions: ['p1', 'p2', 'p3'],
+  reachedEnd: true,
+  witness: { back: { phrase: 'Send button', position: 'p2' }, forward: { phrase: END_OF_GROUP, position: 'p3' } },
+  ...overrides,
+});
+const exact = (expected) => (stops, reachedEnd) => {
+  const same = stops.length === expected.length && stops.every((s, i) => s === expected[i]);
+  if (!same) return { verdict: 'wrong', reason: `read ${stops.join(' / ')}` };
+  return reachedEnd ? { verdict: 'complete', reason: 'every stop in its place' } : { verdict: 'incomplete', reason: 'cut short' };
+};
+const judge = exact(['Back button', 'Send button']);
+
+test('groupEndOf takes a witnessed final "end of group" off a marked example\'s walk', () => {
+  expect(groupEndOf(eog(), 'Send button', true)).toEqual({ stops: ['Back button', 'Send button'], positions: ['p1', 'p2'] });
+  expect(judgeWithGroupEnd(eog(), 'Send button', true, judge))
+    .toEqual({ verdict: 'complete', reason: `every stop in its place; ${GROUP_END_NOTE}` });
+  expect(GROUP_END_NOTE).toBe('then "end of group", recorded, not judged');
+});
+
+test('groupEndOf leaves every other walk to the technique\'s judge, so "end of group" there is wrong', () => {
+  const cases = {
+    'an example not marked': [eog(), false],
+    'no "end of group"': [eog({ stops: ['Back button', 'Send button'], positions: ['p1', 'p2'] }), true],
+    '"end of group" twice': [eog({ stops: ['Back button', 'Send button', END_OF_GROUP, END_OF_GROUP], positions: ['p1', 'p2', 'p3', 'p4'] }), true],
+    '"end of group" mid-walk': [eog({ stops: ['Back button', END_OF_GROUP, 'Send button'], positions: ['p1', 'p3', 'p2'] }), true],
+    'after another stop than the last expected one': [eog({ stops: ['Back button', END_OF_GROUP], positions: ['p1', 'p3'] }), true],
+    'another phrase after the last expected stop': [eog({ stops: ['Back button', 'Send button', 'end of list'] }), true],
+    '"end of group" alone': [eog({ stops: [END_OF_GROUP], positions: ['p3'] }), true],
+  };
+  for (const [name, [walk, marked]] of Object.entries(cases)) {
+    expect(groupEndOf(walk, 'Send button', marked), name).toBeNull();
+    const judged = judgeWithGroupEnd(walk, 'Send button', marked, judge);
+    if (name !== 'no "end of group"') expect(judged.verdict, name).toBe('wrong');
+    expect(judged.reason, name).not.toContain(GROUP_END_NOTE);
+  }
+});
+
+test('groupEndOf fails a final "end of group" whose end witness does not hold', () => {
+  const w = (back, forward) => ({ back: { phrase: back[0], position: back[1] }, forward: { phrase: forward[0], position: forward[1] } });
+  const cases = {
+    'no witness': eog({ witness: null }),
+    'the end not reached': eog({ reachedEnd: false, witness: null }),
+    'the end not reached, with a witness': eog({ reachedEnd: false }),
+    'no back side': eog({ witness: { forward: { phrase: END_OF_GROUP, position: 'p3' } } }),
+    'back at another position': eog({ witness: w(['Send button', 'p1'], [END_OF_GROUP, 'p3']) }),
+    'back at "end of group"\'s position': eog({ positions: ['p1', 'p3', 'p3'], witness: w(['Send button', 'p3'], [END_OF_GROUP, 'p3']) }),
+    'back empty': eog({ witness: w(['', 'p2'], [END_OF_GROUP, 'p3']) }),
+    'back another phrase': eog({ witness: w(['Back button', 'p2'], [END_OF_GROUP, 'p3']) }),
+    'back VoiceOver\'s help': eog({ witness: w(['You are currently on a button.', 'p2'], [END_OF_GROUP, 'p3']) }),
+    'forward another phrase': eog({ witness: w(['Send button', 'p2'], ['Send button', 'p3']) }),
+    'forward empty': eog({ witness: w(['Send button', 'p2'], ['', 'p3']) }),
+    'forward at another position': eog({ witness: w(['Send button', 'p2'], [END_OF_GROUP, 'p2']) }),
+    'no positions': eog({ positions: undefined }),
+    'positions one short': eog({ positions: ['p1', 'p2'] }),
+  };
+  for (const [name, walk] of Object.entries(cases)) {
+    const taken = groupEndOf(walk, 'Send button', true);
+    expect(taken?.problem, name).toBeTruthy();
+    expect(judgeWithGroupEnd(walk, 'Send button', true, judge), name).toEqual({ verdict: 'wrong', reason: taken.problem });
+  }
+});
+
+test('judgeWithGroupEnd still judges the rest of the walk with the technique\'s judge', () => {
+  const wrongBefore = eog({ stops: ['Close button', 'Send button', END_OF_GROUP] });
+  expect(judgeWithGroupEnd(wrongBefore, 'Send button', true, judge))
+    .toEqual({ verdict: 'wrong', reason: `read Close button / Send button; ${GROUP_END_NOTE}` });
+});
+
+test('witnessText shows both moves of the end witness', () => {
+  expect(witnessText(eog().witness)).toBe('back "Send button" at p2 / forward "end of group" at p3');
+  expect(witnessText(null)).toBe('no witness');
 });
