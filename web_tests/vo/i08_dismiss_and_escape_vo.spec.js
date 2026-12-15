@@ -10,7 +10,7 @@
 // key is pressed through the system here, as a person's is.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, READ_EVERY_MS, waitUntilQuiet } from './vo_helpers.js';
 
 const all = ['good-material', 'good-cupertino', 'good-widgets', 'bad-not-dismissible', 'bad-no-escape', 'bad-back-leaves'];
 const escapeCloses = ['good-material', 'good-cupertino', 'good-widgets', 'bad-back-leaves'];
@@ -28,7 +28,7 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
  * Runs `action`, then collects every new phrase VoiceOver is given for
- * `ms` milliseconds. The phrase from before the action is left out, so a
+ * `ms` milliseconds, reading every READ_EVERY_MS (vo_helpers.js). The phrase from before the action is left out, so a
  * stale phrase cannot pass for one the action caused; every read throws if
  * VoiceOver cannot be read.
  */
@@ -40,7 +40,7 @@ async function heardAfter(page, action, ms = 4000) {
   while (Date.now() < end) {
     const now = tidy(await lastPhrase());
     if (now && now !== before && now !== out[out.length - 1]) out.push(now);
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(READ_EVERY_MS);
   }
   return out;
 }

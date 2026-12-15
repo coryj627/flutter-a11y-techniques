@@ -136,3 +136,7 @@ How each platform was looked at, and the raw output:
 Widget tests (`flutter_test.txt`): the same roles, labels, and values as
 Android, iOS, and macOS; `.adaptive` with nothing as iOS and macOS. The
 default `semanticsValue` is the percentage with no "%", "40".
+
+## Web VoiceOver, 2026-12-14: the first run after the 50 ms reader
+
+`voiceover-web-2026-12-14-fail.md.txt` is the first whole run of `python3 tool/voiceover_web.py C26` after the shared `heardAfter` in `web_tests/vo/vo_helpers.js` began reading every 50 ms. It failed on one walk, `bad-no-label-walk-1` in Chromium, on both of Playwright's attempts: after the whole expected list, VoiceOver said one final "end of group". That walk does not use `heardAfter`. The principal's decision of 2026-12-03 treats that announcement as VoiceOver's own, recorded and not judged, on every technique's example screens (`END_OF_GROUP` in `web_tests/vo/v01_vo_walks.js`, with S17's end witness), but C26's walk judge was written before it and was not brought into line. The run was kept here rather than committed as the transcript, and C26's transcript stays the earlier one until its judge follows that rule.

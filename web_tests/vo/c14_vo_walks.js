@@ -164,17 +164,51 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
  * group's are Date and Size: Name is "2 of 2", Date "1 of 2", Size "2 of
  * 2", not 1, 2 and 3 of 3 (FL-776; the tree is asserted by C14's web spec,
  * and VoiceOver said "Name menu item (2 of 2) menu" in C14's second web
- * recording). Any other place fails, so a fix shows here.
+ * recording). The default places of the judges, and the ones their
+ * tests use; the walk itself judges against the places of the tree it
+ * reads (placesFromTree), since how many items the menu owns depends on
+ * frame timing. A fix of FL-776 shows in C14's web spec, which asserts the
+ * tree, not here.
  */
 export const POPUP_PLACES = { Name: '2 of 2', Date: '1 of 2', Size: '2 of 2' };
 
 /**
+ * The places Chromium's tree gives a PopupMenuButton's items, as the walk
+ * reads that tree (Accessibility.getFullAXTree) while the menu is open:
+ * `menu`, the menu's children, and `group`, the children of the items'
+ * group, each a list of shapes, "group" or "menuitem Name". An item's place
+ * is where it is among its parent's children, as VoiceOver says it: Name
+ * "2 of 2" when the menu's children are the group and Name. Which items
+ * the menu owns, and so the places, depends on frame timing (FL-776): none
+ * gives 1, 2 and 3 of 3, Name alone POPUP_PLACES, Name and Date 2 and 3 of
+ * 3 and Size 1 of 1. So the judge takes the places from the tree of the
+ * walk, never from an earlier one, and the record shows them. Null when an
+ * item is in neither list, or in both, or twice: the tree is not one the
+ * judge can place items in, and the walk is judged wrong.
+ */
+export function placesFromTree({ menu = [], group = [] } = {}) {
+  const places = {};
+  for (const name of ITEMS) {
+    const shape = `menuitem ${name}`;
+    const where = [menu, group].map((list) => list.filter((x) => x === shape).length);
+    if (where[0] + where[1] !== 1) return null;
+    const list = where[0] ? menu : group;
+    places[name] = `${list.indexOf(shape) + 1} of ${list.length}`;
+  }
+  return places;
+}
+
+/** The places as the record shows them: "Name 2 of 2, Date 1 of 2, Size 2 of 2". */
+export const placesText = (places) => (places ? ITEMS.map((n) => `${n} ${places[n]}`).join(', ') : 'not read');
+
+/**
  * An item's place, as VoiceOver may say it after the role, with or without
  * brackets: optional, but when said it must be the one the tree gives,
- * POPUP_PLACES in a PopupMenuButton's menu. An anchor's items are buttons,
+ * `places` in a PopupMenuButton's menu (placesFromTree; POPUP_PLACES when
+ * none is given). An anchor's items are buttons,
  * which have none.
  */
-const place = (name) => `(?: (?:\\(${POPUP_PLACES[name]}\\)|${POPUP_PLACES[name]}))?`;
+const place = (name, places = POPUP_PLACES) => `(?: (?:\\(${places[name]}\\)|${places[name]}))?`;
 
 /**
  * Sort's name. In bad-popup-child it is "Show menu Sort", its FL-401
@@ -205,7 +239,8 @@ export const BARRIER_FORM = /^Dismiss menu(?: group)?$/;
 export const sortForm = (slug) => new RegExp(`^${SORT_NAME(slug)}${POPUPS.includes(slug) ? ' collapsed' : ''} button$`);
 
 /** An item, `name`: a menu item in a PopupMenuButton's menu, a button in an anchor's (FL-776). */
-export const itemForm = (slug, name) => new RegExp(POPUPS.includes(slug) ? `^${name} menu item${place(name)}$` : `^${name} button$`);
+export const itemForm = (slug, name, places = POPUP_PLACES) =>
+  new RegExp(POPUPS.includes(slug) ? `^${name} menu item${place(name, places)}$` : `^${name} button$`);
 
 /**
  * A PopupMenuButton's menu announced as such: "menu", its label before it,
@@ -219,7 +254,7 @@ export const MENU_FORM = new RegExp(`^(?:Popup menu )?menu(?: with ${ITEMS.lengt
  * the menu container VoiceOver has entered, "menu", with the menu's own
  * count if it is said. Accepted on that move only.
  */
-export const enteringForm = (name) => new RegExp(`^${name} menu item${place(name)}(?: menu(?: with ${ITEMS.length} items| ${ITEMS.length} items)?)?$`);
+export const enteringForm = (name, places = POPUP_PLACES) => new RegExp(`^${name} menu item${place(name, places)}(?: menu(?: with ${ITEMS.length} items| ${ITEMS.length} items)?)?$`);
 
 /** Share, the control the capture check after Escape puts VoiceOver on. */
 export const SHARE_FORM = /^Share button$/;
@@ -330,18 +365,23 @@ export const walkOrder = (slug) => (AUTOFOCUS.includes(slug) ? ['Date', 'Size'] 
  * moves as walkOrder has items; each must say something, and every phrase
  * of the n-th move must be the n-th item of walkOrder read whole in the
  * example's role (itemForm): a stuck, reversed, merged or borrowed-role
- * reading, or anything else said, is wrong.
+ * reading, or anything else said, is wrong. In a PopupMenuButton's menu
+ * `places` are the items' places in Chromium's tree as the walk read it
+ * (placesFromTree), and a place said must be that one; null, a tree the
+ * items could not be placed in, makes the walk wrong.
  */
-export function judgeWalk(slug, moves) {
+export function judgeWalk(slug, moves, places = POPUP_PLACES) {
   { const mixed = mixedNotification(moves); if (mixed) return mixedVerdict(mixed); }
+  if (POPUPS.includes(slug) && !places) return wrong("the items' places could not be read from Chromium's tree");
   const order = walkOrder(slug);
   if (moves.length !== order.length) return wrong(`${moves.length} moves were made, not ${order.length}`);
   for (const [i, move] of moves.entries()) {
-    const bad = judgeMove(slug, i, move);
+    const bad = judgeMove(slug, i, move, places);
     if (bad) return bad;
   }
-  const placed = moves.flat().map(announcement).find((p) => / of 2\b/.test(p));
-  const gap = placed ? `; the measured gap: VoiceOver said the place Chromium's tree gives, not the item's own ("${placed}", FL-776)` : '';
+  const own = (name) => `${ITEMS.indexOf(name) + 1} of ${ITEMS.length}`;
+  const off = POPUPS.includes(slug) ? order.find((name) => places[name] !== own(name)) : undefined;
+  const gap = off ? `; the measured gap: the places are the ones Chromium's tree gives (${placesText(places)}), not the items' own (FL-776)` : '';
   return right(`read, one a move: ${order.join(', then ')}${gap}`);
 }
 
@@ -353,7 +393,7 @@ export function judgeWalk(slug, moves) {
  * uses it to keep a wrong move that a later step's failure would
  * otherwise lose (Codex, round 1 of the attempt records).
  */
-export function judgeMove(slug, i, move) {
+export function judgeMove(slug, i, move, places = POPUP_PLACES) {
   const order = walkOrder(slug);
   if (i >= order.length) return wrong(`${i + 1} moves were made, not ${order.length}`);
   const role = POPUPS.includes(slug) ? 'menu item' : 'button';
@@ -362,7 +402,8 @@ export function judgeMove(slug, i, move) {
   if (heard.length === 0) return wrong(`move ${n} said nothing`);
   // The first move into a PopupMenuButton's menu may name the menu
   // after the item, as measured; no other move may.
-  const forms = POPUPS.includes(slug) && i === 0 ? [enteringForm(order[i])] : [itemForm(slug, order[i])];
+  if (POPUPS.includes(slug) && !places) return wrong("the items' places could not be read from Chromium's tree");
+  const forms = POPUPS.includes(slug) && i === 0 ? [enteringForm(order[i], places)] : [itemForm(slug, order[i], places)];
   const other = firstOther(heard, forms);
   if (other) return wrong(`move ${n}: ${why(other, `${order[i]} as a ${role}`)}`);
   return null;
@@ -377,10 +418,10 @@ export function judgeMove(slug, i, move) {
  * which judgeWalk would find too. (Codex, rounds 1 and 2 of the attempt
  * records.)
  */
-export function walkSoFar(slug, moves) {
-  if (mixedNotification(moves)) return judgeWalk(slug, moves);
+export function walkSoFar(slug, moves, places = POPUP_PLACES) {
+  if (mixedNotification(moves)) return judgeWalk(slug, moves, places);
   for (const [i, move] of moves.entries()) {
-    const bad = judgeMove(slug, i, move);
+    const bad = judgeMove(slug, i, move, places);
     if (bad) return bad;
   }
   return null;
@@ -512,9 +553,14 @@ export const buttonRecord = (browser, slug, button, onButton) =>
 export const openedRecord = (browser, slug, opened, { isShown, focus }, opening) =>
   judgedRecord(browser, `${slug}-opened`, shownOf(opened), `shown: ${isShown}; focus on ${focus}`, opening);
 
-/** The record of the moves, each move's phrases kept apart, judged by judgeWalk. */
-export const movesRecord = (browser, slug, moves, walk) =>
-  judgedRecord(browser, `${slug}-moves`, moves.map((m, i) => `move ${i + 1}: ${shownOf(m)}`).join('; ') || '(no moves)', '', walk);
+/**
+ * The record of the moves, each move's phrases kept apart, judged by
+ * judgeWalk; `tree`, where given, the items' places and the menu's
+ * aria-owns as the walk read them in a PopupMenuButton's menu.
+ */
+export const movesRecord = (browser, slug, moves, walk, tree = null) =>
+  judgedRecord(browser, `${slug}-moves`, moves.map((m, i) => `move ${i + 1}: ${shownOf(m)}`).join('; ') || '(no moves)',
+    tree ? `places: ${placesText(tree.places)}; aria-owns: "${tree.owns}"` : '', walk);
 
 /**
  * The record of what was said after Escape, with what was then said on

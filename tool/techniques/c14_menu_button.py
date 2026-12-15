@@ -104,6 +104,11 @@ VOICEOVER_WEB_METHOD = (
     "activated with VoiceOver's own command (VO-Space); VoiceOver's last phrases are read "
     "over AppleScript for a few seconds after, with where DOM focus went. Then two moves: "
     "VoiceOver's own (VO-Right) in an anchor's menu, Tab in a PopupMenuButton's, whose arrow "
-    "keys do nothing; then Escape is pressed through the system keyboard, as a VoiceOver user "
-    "presses it, and the phrases after it are read, with whether the menu closed"
+    "keys do nothing; in a PopupMenuButton's menu, Chromium's accessibility tree is read before "
+    "the moves and after them, and an item's place, where VoiceOver says one, must be the one "
+    "that tree gives, since how many items the menu owns depends on frame timing (FL-776); the "
+    "places and the menu's aria-owns are recorded with the moves, and a tree that changed during "
+    "the walk makes it wrong. Then Escape is pressed through the system keyboard, as a VoiceOver "
+    "user presses it, and the phrases after it are read, with whether the menu closed. Every "
+    "speech capture reads VoiceOver's last phrase every 50 ms"
 )

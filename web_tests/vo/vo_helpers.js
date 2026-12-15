@@ -143,8 +143,19 @@ export async function waitUntilQuiet(page, quietMs = 4000, limitMs = 20000) {
 }
 
 /**
+ * The wait between reads of VoiceOver's last phrase in a capture: 50 ms.
+ * Only the last phrase can be read, so a phrase replaced within one wait
+ * is lost: at 200 ms C14's recording of 2026-12-10 missed a short
+ * "Dismiss menu" after Escape, and a whole phrase on Sort, until its
+ * captures read every 50 ms (docs/waves/wave-7.md). It was 150 ms here,
+ * and 200 ms in I03's and I08's own readers, until 2026-12-14.
+ */
+export const READ_EVERY_MS = 50;
+
+/**
  * Runs `action`, then collects each new phrase VoiceOver is given for
- * `listenMs`. `ignore` is the phrase from before the action.
+ * `listenMs`, reading every READ_EVERY_MS. `ignore` is the phrase from
+ * before the action.
  */
 export async function heardAfter(page, action, ignore, listenMs = 6000) {
   await action();
@@ -153,7 +164,7 @@ export async function heardAfter(page, action, ignore, listenMs = 6000) {
   while (Date.now() < end) {
     const now = await lastPhrase();
     if (now && now !== ignore && now !== heard[heard.length - 1]) heard.push(now);
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(READ_EVERY_MS);
   }
   return heard;
 }

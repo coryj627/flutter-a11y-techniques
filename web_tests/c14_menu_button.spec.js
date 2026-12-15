@@ -10,8 +10,8 @@ import { test, expect } from '@playwright/test';
 import { byId, openExample } from './support/techniques.js';
 import {
   ITEMS, SCREEN, announcement, focusAfterEscape, isHint, isNotification, itemForm, judgeButton, judgeOpening, judgeReturn,
-  abortedRecord, judgeWalk, mixedNotification, movesRecord, newPhrases, readsScreen, records, sortForm, speech, status,
-  walkOrder,
+  abortedRecord, judgeWalk, mixedNotification, movesRecord, newPhrases, placesFromTree, readsScreen, records, sortForm, speech,
+  status, walkOrder, walkSoFar,
 } from './vo/c14_vo_walks.js';
 import { withAttempt } from './vo/vo_logic.js';
 
@@ -752,8 +752,8 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
     ['bad-popup-child', [['Name, menu item, 2 of 2'], ['Date, menu item, 1 of 2']], 'right'],
     ['good-popup', [['Name menu item (2 of 2) menu'], ['Date menu item']], 'right'],
     ['good-popup', [['Name menu item 2 of 2 menu'], ['Date menu item (1 of 2)']], 'right'],
-    // The items' own places, which the tree does not give: a fix would
-    // show here first.
+    // The items' own places, which the measured tree (POPUP_PLACES, the
+    // judges' default) does not give.
     ['bad-popup-child', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'wrong'],
     ['good-popup', [['Name menu item (1 of 3) menu'], ['Date menu item']], 'wrong'],
     ['good-popup', [['Name menu item menu'], ['Date menu item (2 of 3)']], 'wrong'],
@@ -814,6 +814,74 @@ test.describe('the VoiceOver judge of the moves through the menu', () => {
       expect(judgeWalk(slug, moves).verdict).toBe(verdict);
     });
   }
+});
+
+test.describe("the VoiceOver judge's places, read from Chromium's tree (FL-776)", () => {
+  const mi = (...names) => names.map((n) => `menuitem ${n}`);
+  // The tree for each number of items the menu owns, first items first,
+  // each moved out of the items' group to after it, as C14's web spec
+  // asserts: none, Name (measured on the Mac), Name and Date, all three.
+  const trees = {
+    none: { menu: ['group'], group: mi('Name', 'Date', 'Size') },
+    name: { menu: ['group', ...mi('Name')], group: mi('Date', 'Size') },
+    nameDate: { menu: ['group', ...mi('Name', 'Date')], group: mi('Size') },
+    all: { menu: ['group', ...mi('Name', 'Date', 'Size')], group: [] },
+  };
+  test('the places of each tree', () => {
+    expect(placesFromTree(trees.none)).toEqual({ Name: '1 of 3', Date: '2 of 3', Size: '3 of 3' });
+    expect(placesFromTree(trees.name)).toEqual({ Name: '2 of 2', Date: '1 of 2', Size: '2 of 2' });
+    expect(placesFromTree(trees.nameDate)).toEqual({ Name: '2 of 3', Date: '3 of 3', Size: '1 of 1' });
+    // All three owned is not measured; the group is kept, empty, as the
+    // web spec's tree check expects.
+    expect(placesFromTree(trees.all)).toEqual({ Name: '2 of 4', Date: '3 of 4', Size: '4 of 4' });
+  });
+  test('a tree the items cannot be placed in gives no places', () => {
+    expect(placesFromTree({ menu: ['group'], group: mi('Name', 'Date') })).toBeNull();
+    expect(placesFromTree({ menu: ['group', ...mi('Name')], group: mi('Name', 'Date', 'Size') })).toBeNull();
+    expect(placesFromTree({ menu: [], group: [] })).toBeNull();
+    expect(placesFromTree(undefined)).toBeNull();
+  });
+  // [tree, moves, verdict]: a place said must be the one the walk's own
+  // tree gives, whichever that is.
+  const cases = [
+    ['none', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'right'],
+    ['none', [['Name menu item (1 of 3) menu'], ['Date menu item']], 'right'],
+    ['none', [['Name, menu item, 2 of 2'], ['Date, menu item, 1 of 2']], 'wrong'],
+    ['name', [['Name, menu item, 2 of 2'], ['Date, menu item, 1 of 2']], 'right'],
+    ['name', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'wrong'],
+    ['nameDate', [['Name, menu item, 2 of 3'], ['Date, menu item, 3 of 3']], 'right'],
+    ['nameDate', [['Name, menu item, 2 of 2'], ['Date, menu item, 1 of 2']], 'wrong'],
+    ['nameDate', [['Name, menu item, 2 of 3'], ['Date, menu item, 2 of 3']], 'wrong'],
+    ['all', [['Name, menu item, 2 of 4'], ['Date, menu item, 3 of 4']], 'right'],
+    ['all', [['Name, menu item, 1 of 3'], ['Date, menu item, 2 of 3']], 'wrong'],
+    // No place said is right with any tree.
+    ['nameDate', [['Name, menu item'], ['Date, menu item']], 'right'],
+  ];
+  for (const [tree, moves, verdict] of cases) {
+    test(`${tree}, ${JSON.stringify(moves)}: ${verdict}`, () => {
+      const places = placesFromTree(trees[tree]);
+      expect(judgeWalk('good-popup', moves, places).verdict).toBe(verdict);
+      expect(judgeWalk('bad-popup-child', moves, places).verdict).toBe(verdict);
+      expect(walkSoFar('good-popup', moves, places)?.verdict ?? 'right').toBe(verdict);
+    });
+  }
+  test('with no places read, a PopupMenuButton walk is wrong, and an anchor walk does not use them', () => {
+    expect(judgeWalk('good-popup', [['Name, menu item'], ['Date, menu item']], null).verdict).toBe('wrong');
+    expect(walkSoFar('good-popup', [['Name, menu item']], null).verdict).toBe('wrong');
+    expect(judgeWalk('good-anchor', [['Date, button'], ['Size, button']], null).verdict).toBe('right');
+  });
+  test("the gap names the tree's places only when they are not the items' own", () => {
+    const own = judgeWalk('good-popup', [['Name, menu item'], ['Date, menu item']], placesFromTree(trees.none));
+    expect(own.reason).not.toContain('measured gap');
+    const off = judgeWalk('good-popup', [['Name, menu item'], ['Date, menu item']], placesFromTree(trees.name));
+    expect(off.reason).toContain('Name 2 of 2, Date 1 of 2, Size 2 of 2');
+  });
+  test('the record shows the places and aria-owns read', () => {
+    const tree = { places: placesFromTree(trees.name), owns: 'flt-semantic-node-22' };
+    const walk = judgeWalk('good-popup', [['Name, menu item'], ['Date, menu item']], tree.places);
+    expect(movesRecord('chromium', 'good-popup', [['Name, menu item'], ['Date, menu item']], walk, tree))
+      .toContain('[places: Name 2 of 2, Date 1 of 2, Size 2 of 2; aria-owns: "flt-semantic-node-22"]');
+  });
 });
 
 test.describe('the VoiceOver judge of the return after Escape', () => {
