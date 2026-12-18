@@ -251,6 +251,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-674](#fl-674) | On the web a date picker opened from the keyboard puts the browser's focus on its first button while Flutter's focus stays on the dialog: Enter and Space there do nothing until a Tab | Web | Confirmed |
 | [FL-675](#fl-675) | `showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside | All | Observed |
 | [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
+| [FL-677](#fl-677) | `CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen | All | Confirmed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9278,6 +9279,36 @@ yet), **Fixed in x.y** (verified on that version).
   show focus on the hour and the minute while the browser reports focus on
   nothing.
 - Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-677
+
+**`CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "the 20th can be
+  chosen on the wheel (FL-677), and Book refuses it" and the F16 Android
+  tree test `theWheelReachesTheTwentiethAndBookRefusesIt`, where
+  `bad-cupertino-wheel`'s picker is given `selectableDayPredicate`
+  refusing January 20, 2027. Seen first in a widget test probe
+  (`docs/evidence/probes/f16/cupertino_predicate_test.dart.txt`): in date
+  mode a screen reader's increase on the 19th set the date to the 20th and
+  called `onDateTimeChanged` with it. (In date-and-time mode the day
+  column, "Tue Jan 19", had no increased value, and the probe stopped there;
+  not looked into.) Framework source read: `cupertino/date_picker.dart`, where only
+  `_CupertinoDatePickerDateTimeState` calls `_isSelectableDate`; the date
+  mode's day column (`_CupertinoDatePickerDateState`) checks only the
+  month's length and `minimumDate` and `maximumDate`. The parameter's
+  documentation, "full control over which [DateTime] can be selected",
+  names no mode. Found in F16.
+- WCAG: none directly (3.3.4 Error Prevention where the date matters).
+- What happens: the refused day is drawn and read like any other, can be
+  turned to with a finger or a screen reader's adjust, and is reported to
+  the app as chosen.
+- Effect: the app must check the date itself; `bad-cupertino-wheel`'s Book
+  does, and says "Booked: no. No ferry sails on Wednesday, January 20,
+  2027."
+- Workaround: check the date where it is used. In date-and-time mode the
+  source applies the parameter; not measured here.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->

@@ -470,6 +470,27 @@ class F16DateTimePickersTest : TechniqueTest("F16") {
         assertEquals("Chosen: Monday, February 15, 2027", line(slug, "chosen"))
     }
 
+    // The shared rule: no ferry sails on the 20th. The day wheel, turned with
+    // the scroll action five times, reaches the 20th, which the picker lets
+    // be chosen (FL-677); Book refuses it.
+    @Test
+    fun theWheelReachesTheTwentiethAndBookRefusesIt() {
+        val slug = "bad-cupertino-wheel"
+        open(slug)
+        fun waitLine(part: String, want: String) {
+            val end = System.currentTimeMillis() + 3_000
+            while (line(slug, part) != want && System.currentTimeMillis() < end) Thread.sleep(200)
+            assertEquals(want, line(slug, part))
+        }
+        for (day in 16..20) {
+            val bar = example(slug).filter { it.type() == SEEK_BAR }[1]
+            assertTrue(bar.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+            waitLine("chosen", "Chosen: ${listOf("Saturday", "Sunday", "Monday", "Tuesday", "Wednesday")[day - 16]}, January $day, 2027")
+        }
+        click(node("f16-$slug-book"), "Book")
+        waitLine("booked", "Booked: no. No ferry sails on Wednesday, January 20, 2027.")
+    }
+
     // FL-673: Tab goes from Back to Book, past the wheels; no key turns one;
     // Space on Book then books the date, the positive control.
     @Test

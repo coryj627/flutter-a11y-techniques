@@ -308,18 +308,30 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
   }
 
   // The defect: on the field (the second stop, after Back) Enter and Space
-  // open nothing. Then the positive control: a tap on the field opens the
-  // picker.
+  // open nothing. Each key in a launch of its own: two Tabs reach the
+  // field, the key is pressed, and nothing opens. Then, in the same launch,
+  // the stop is shown to have been the field all along: Shift+Tab reaches
+  // Back, and Enter there leaves the screen, a key that acts. Last, a tap
+  // on the field opens the picker.
   func testNoKeyOpensThePickerFromTheReadOnlyField() {
     let slug = "bad-read-only-field"
-    open(slug)
-    press(Self.tab, times: 2)
     for (what, key) in [("Enter", Self.enter), ("Space", Self.space)] {
+      open(slug)
+      warmUpModifiers(slug)
+      press(Self.tab, times: 2)
       press(key)
       sleep(1)
       XCTAssertFalse(pickerShown, "\(what) on the field")
       XCTAssertEqual(control(slug, "shown").label, "Picker shown: no", what)
+      XCTAssertTrue(control(slug, "field").exists, "\(what): the screen is still shown")
+      press(Self.tab, .shift)
+      press(Self.enter)
+      let deadline = Date().addingTimeInterval(5)
+      while control(slug, "field").exists && Date() < deadline { usleep(200_000) }
+      XCTAssertFalse(control(slug, "field").exists,
+                     "\(what): Shift+Tab, then Enter, pressed Back: the stop had been the field")
     }
+    open(slug)
     control(slug, "field").tap()
     expectPicker(true, "a tap on the field")
     XCTAssertTrue(element(labelled: Self.dateTitle).exists)
@@ -409,7 +421,13 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     print("F16VO good-date | opened: \(dateOpened.joined(separator: " / "))")
     print("F16VO good-date | moves: \(dateWalk.joined(separator: " / "))")
     XCTAssertEqual(dateButton, "Departure date: Friday, January 15, 2027 Button")
-    XCTAssertTrue(dateOpened.contains(Self.dateTitle), "the picker's name: \(dateOpened)")
+    // The picker's name is an utterance of its own, the title alone. The
+    // header, "09:30 Select departure time" in the time picker, is not it:
+    // the unnamed picker of the probe said only that (probes/f16/ios.txt).
+    func namesPicker(_ heard: [String], _ title: String) -> Bool { heard.contains(title) }
+    XCTAssertFalse(namesPicker(["09:30 \(Self.timeTitle)"], Self.timeTitle), "the header alone is not the name")
+    XCTAssertFalse(namesPicker(["\(Self.dateTitle) Fri, Jan 15"], Self.dateTitle), "the header alone is not the name")
+    XCTAssertTrue(namesPicker(dateOpened, Self.dateTitle), "the picker's name: \(dateOpened)")
     XCTAssertTrue(dateWalk.contains("\(Self.dateTitle) Fri, Jan 15"), "\(dateWalk)")
     XCTAssertTrue(dateWalk.contains("Switch to input Button"), "\(dateWalk)")
     // Whole utterances, as the first recording (2026-12-18) measured them:
@@ -440,7 +458,7 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     print("F16VO good-time | moves: \(timeRest.joined(separator: " / "))")
     // The simulator's clock gives 24-hour time ("09:30"); a 12-hour one, "9:30 AM".
     XCTAssertTrue(["Departure time: 09:30 Button", "Departure time: 9:30 AM Button"].contains(timeButton), timeButton)
-    XCTAssertTrue(timeOpened.contains(Self.timeTitle) || timeOpened.contains { $0.hasSuffix(Self.timeTitle) }, "\(timeOpened)")
+    XCTAssertTrue(namesPicker(timeOpened, Self.timeTitle), "the picker's name: \(timeOpened)")
     XCTAssertTrue(["Select hours 09\(Self.adjustable)", "Select hours 9\(Self.adjustable)"].contains(timeWalk.last ?? ""), "\(timeWalk)")
     XCTAssertTrue(timeChanged.contains("Select hours 10"), "\(timeChanged)")
     XCTAssertTrue(timeRest.contains("Select minutes 30\(Self.adjustable)"), "\(timeRest)")

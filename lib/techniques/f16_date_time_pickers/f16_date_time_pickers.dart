@@ -124,8 +124,11 @@ final f16DateTimePickers = Technique(
       title: 'A Cupertino date wheel as the only way to choose the date',
       variant: ExampleVariant.cupertino,
       defect:
-          'The wheels take no keyboard focus: Tab goes past them, and no key '
-          'changes the date.',
+          'Two limitations of the widget that cannot be separated: the wheels '
+          'take no keyboard focus, so Tab goes past them and no key changes '
+          'the date; and a screen reader hears each wheel by its value alone, '
+          '"January", "15", "2027", with nothing saying which part of the '
+          'date it sets.',
       builder: (_) => const BadCupertinoWheel(),
     ),
   ],

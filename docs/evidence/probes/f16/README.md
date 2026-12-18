@@ -32,6 +32,7 @@ December 31, 2027, January 20, 2027 not selectable, the time 9:30.
 | `flutter_test.txt` | Their output (`fvm flutter test test/probe/`) |
 | `probe_f16.spec.js.txt`, `f16probe.config.js.txt` | The Chromium probe: the accessibility tree (CDP), DOM focus after each key, at 1280 by 720 and, in its "portrait" group, 412 by 915 |
 | `web.txt`, `web_portrait.txt` | Their output |
+| `cupertino_predicate_test.dart.txt` | A widget test, run once (2026-12-18, round 1 of review): `CupertinoDatePicker` with `selectableDayPredicate` refusing January 20, 2027; in date mode an increase on the 19th set the 20th (`onDateTimeChanged` 2027-01-20) (FL-677); in date-and-time mode the day column "Tue Jan 19" had no increased value and the probe's increase found no node, so that case stopped with an error, not looked into. Its output: `F16PROBE CupertinoDatePickerMode.date after increase on the 19th: onDateTimeChanged last 2027-01-20 00:00:00.000` |
 | `web_fl484.txt` | FL-484 for the date picker, from a test run once in `web_tests/f16_date_time_pickers.spec.js` and then made the FL-484 test there: with the mouse resting on Next month for 1.5 seconds, the first Escape left the picker open in 5 of 5 runs and a second Escape 0.8 seconds later closed it; with the mouse off the controls, the first Escape closed it in 3 of 3 |
 | `ProbeF16UITests.swift.txt`, `ios_probe.sh.txt` | The iOS simulator probe: elements by type, label, value, selected and enabled; keys; VoiceOver's speech (iPhone 17, iOS 27.2) |
 | `ios.txt` | Its output, filtered to the probe's own lines |

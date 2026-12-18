@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/techniques/f16_date_time_pickers/examples.dart'
+    show noSailingNote;
 import 'package:flutter_a11y_techniques/techniques/f16_date_time_pickers/f16_date_time_pickers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -156,11 +158,11 @@ void main() {
               tester,
               meetsGuideline(labeledTapTargetGuideline),
             );
-            // The date picker shows a disabled day, whose text the
-            // contrast guideline checks too (FL-009).
-            if (!(picker && slug == 'good-date')) {
-              await expectLater(tester, meetsGuideline(textContrastGuideline));
-            }
+            // Every text, the open picker's included. The guideline itself
+            // leaves out a node that is disabled, as WCAG 1.4.3 does
+            // (flutter_test's MinimumTextContrastGuideline): the 20th, which
+            // cannot be chosen, is the only one.
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
           }
 
           await check(picker: false);
@@ -639,6 +641,50 @@ void main() {
       );
       handle.dispose();
     }, variant: _platforms);
+
+    // The shared rule: no ferry sails on the 20th. The picker is given
+    // selectableDayPredicate, but in date mode it lets the 20th be chosen
+    // (FL-677, written to fail once the picker refuses it); Book refuses it,
+    // and books the 21st.
+    testWidgets('the 20th can be chosen on the wheel (FL-677), and Book '
+        'refuses it', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, 'bad-cupertino-wheel');
+      expect(find.text(noSailingNote), findsOneWidget);
+      for (var day = 15; day < 20; day++) {
+        tester.semantics.performAction(
+          find.semantics.byValue('$day'),
+          SemanticsAction.increase,
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(
+        _line(tester, _id('bad-cupertino-wheel', 'chosen')),
+        'Chosen: Wednesday, January 20, 2027',
+      );
+      await tester.ensureVisible(byId(_id('bad-cupertino-wheel', 'book')));
+      await tester.pumpAndSettle();
+      await tester.tap(byId(_id('bad-cupertino-wheel', 'book')));
+      await tester.pumpAndSettle();
+      expect(
+        _line(tester, _id('bad-cupertino-wheel', 'booked')),
+        'Booked: no. No ferry sails on Wednesday, January 20, 2027.',
+      );
+      tester.semantics.performAction(
+        find.semantics.byValue('20'),
+        SemanticsAction.increase,
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(byId(_id('bad-cupertino-wheel', 'book')));
+      await tester.pumpAndSettle();
+      await tester.tap(byId(_id('bad-cupertino-wheel', 'book')));
+      await tester.pumpAndSettle();
+      expect(
+        _line(tester, _id('bad-cupertino-wheel', 'booked')),
+        'Booked: Thursday, January 21, 2027',
+      );
+      handle.dispose();
+    });
 
     // FL-673: the wheels take no focus. Tab goes from Back to Book; the
     // keys change nothing; Space on Book then books the date, the positive

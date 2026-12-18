@@ -285,9 +285,12 @@ class _BadDialOnlyState extends State<BadDialOnly> {
 
 // #region bad-cupertino-wheel
 /// A `CupertinoDatePicker` in date mode under its label, with the date it
-/// is set to below it, and a Book button that books that date. Screen
-/// readers adjust each wheel, but the wheels take no keyboard focus: Tab
-/// goes past them to Book, and no key turns them.
+/// is set to below it, and a Book button that books that date unless no
+/// ferry sails on it. Screen readers adjust each wheel, but the wheels take
+/// no keyboard focus: Tab goes past them to Book, and no key turns them;
+/// and each wheel is named only by its value. The picker is given
+/// `selectableDayPredicate`, but in date mode it lets the 20th be chosen
+/// all the same (FL-677), so Book checks the day too.
 class BadCupertinoWheel extends StatefulWidget {
   const BadCupertinoWheel({super.key});
 
@@ -298,13 +301,25 @@ class BadCupertinoWheel extends StatefulWidget {
 class _BadCupertinoWheelState extends State<BadCupertinoWheel> {
   DateTime _date = firstDeparture;
   DateTime? _booked;
+  DateTime? _refused;
+
+  void _book() => setState(() {
+    if (sailsOn(_date)) {
+      _booked = _date;
+      _refused = null;
+    } else {
+      _refused = _date;
+    }
+  });
 
   @override
   Widget build(BuildContext context) {
     final format = MaterialLocalizations.of(context).formatFullDate;
     final date = format(_date);
     final booked = _booked;
+    final refused = _refused;
     return exampleScreen(context, [
+      const Text(noSailingNote),
       const Text('Departure date'),
       SizedBox(
         height: 216,
@@ -313,6 +328,7 @@ class _BadCupertinoWheelState extends State<BadCupertinoWheel> {
           initialDateTime: firstDeparture,
           minimumDate: earliestDeparture,
           maximumDate: latestDeparture,
+          selectableDayPredicate: sailsOn,
           onDateTimeChanged: (date) => setState(() => _date = date),
         ),
       ),
@@ -320,13 +336,15 @@ class _BadCupertinoWheelState extends State<BadCupertinoWheel> {
       TestId(
         'f16-bad-cupertino-wheel-book',
         child: CupertinoButton.filled(
-          onPressed: () => setState(() => _booked = _date),
+          onPressed: _book,
           child: const Text('Book'),
         ),
       ),
       idText(
         'f16-bad-cupertino-wheel-booked',
-        'Booked: ${booked == null ? 'no' : format(booked)}',
+        refused != null
+            ? 'Booked: no. No ferry sails on ${format(refused)}.'
+            : 'Booked: ${booked == null ? 'no' : format(booked)}',
       ),
     ]);
   }

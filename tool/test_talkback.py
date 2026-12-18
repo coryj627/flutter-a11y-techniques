@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "F16", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -4379,3 +4379,52 @@ class C14BackRows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class F16WholeUtterances(unittest.TestCase):
+    """F16's rows are whole-utterance rows ("== A / B"), from the first
+    recording (docs/evidence/F16/talkback-android.md), and its walk is judged
+    whole (F16 is in STRICT). A reading a word match would pass must be
+    wrong: a row said twice, an added word, and another row's speech in its
+    place."""
+
+    def rows(self):
+        return [i for i in tb.EXPECT if i.startswith("f16-")]
+
+    def heard(self, ident):
+        (phrase,), _ = tb.EXPECT[ident]
+        self.assertTrue(phrase.startswith("== "), ident)
+        return [p.strip() for p in phrase[3:].split(" / ")]
+
+    def judge(self, speech):
+        cut, closed = {}, set()
+        spoken = tb.parse_speech(log_for(speech), cut, closed)
+        return tb.judge_walk(spoken, self.rows(), cut, closed)
+
+    def test_f16_is_strict_and_every_row_is_whole(self):
+        self.assertIn("F16", tb.STRICT)
+        rows = self.rows()
+        self.assertEqual(len(rows), 18)
+        for ident in rows:
+            must, _ = tb.EXPECT[ident]
+            self.assertEqual(len(must), 1, ident)
+            self.assertTrue(must[0].startswith("== "), ident)
+
+    def test_the_right_walk_is_right(self):
+        self.assertEqual(self.judge({i: self.heard(i) for i in self.rows()}), ("right", []))
+
+    def test_readings_a_word_match_would_pass_are_wrong(self):
+        rows = self.rows()
+        right = {i: self.heard(i) for i in rows}
+        for ident in rows:
+            for wrong in (right[ident] * 2,
+                          right[ident][:-1] + [right[ident][-1] + " extra"]):
+                speech = dict(right, **{ident: wrong})
+                self.assertEqual(self.judge(speech)[0], "wrong", f"{ident}: {wrong}")
+        # Another row's speech in its place: the hour's new value for the
+        # month's, the date button for the time button.
+        for ident, other in (("f16-bad-cupertino-wheel-month-changed", "f16-good-time-hour-changed"),
+                             ("f16-good-time-open", "f16-good-date-open"),
+                             ("f16-good-date-chosen", "f16-good-date-today")):
+            speech = dict(right, **{ident: right[other]})
+            self.assertEqual(self.judge(speech)[0], "wrong", ident)
