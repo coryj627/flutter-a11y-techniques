@@ -80,8 +80,8 @@ VOICEOVER_WEB_METHOD = (
     "label's group, so its slider is given DOM focus, which the cursor follows. Then VoiceOver's "
     "own activation (VO-Space, `opened`); in a DropdownButton's menu Down and Enter, passed to the "
     "page (`moved`, `chosen`); in the popup, Tab, which the browser takes to the slider "
-    "(`picker`); on a picker's slider Up, passed to the page (`adjusted`); Escape in the popup "
-    "(`closed`). Each row is judged by whole utterances, VoiceOver's hints taken out; a row where "
-    "nothing was heard is followed by a move of VoiceOver's cursor that must give fresh speech. "
-    "Every speech capture reads VoiceOver's last phrase every 50 ms"
+    "(`picker`). The pickers are read, not stepped. Each row is judged by whole utterances, "
+    "VoiceOver's hints taken out; a row where nothing was heard is followed by a move of "
+    "VoiceOver's cursor that must give fresh speech. Every speech capture reads VoiceOver's last "
+    "phrase every 50 ms"
 )

@@ -113,8 +113,10 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
     let button = control(slug, "control")
     XCTAssertEqual(button.elementType, .button)
     XCTAssertEqual(button.label, "Payment type\nCard")
-    button.tap()
-    waitFor("\(slug): a tap opens the popup") { picker.exists }
+    // The element is the label and the button merged; the button is its
+    // right-hand part, after the label.
+    button.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+    waitFor("\(slug): a tap on its button opens the popup") { picker.exists }
     XCTAssertEqual(picker.value as? String, "Card")
   }
 
@@ -230,9 +232,14 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
         target.doubleTap()
         sleep(3)
         opened = now()
-        picker.swipeUp()
-        sleep(3)
-        changed = now()
+        if picker.waitForExistence(timeout: 5) {
+          picker.swipeUp()
+          sleep(3)
+          changed = now()
+        } else {
+          print("F13DIAG \(slug): no picker after the double tap:\n\(app.debugDescription)")
+          changed = "(the popup did not open)"
+        }
       case "bad-select-only-menu":
         break
       default:

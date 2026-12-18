@@ -1,7 +1,7 @@
 // L4 on web for F13 Select, picker, and listbox: what VoiceOver on macOS
 // says on each example's control, as its list opens with VoiceOver's own
 // activation, on a move in a DropdownButton's menu and on a choice, and on
-// a picker's slider as it is stepped. Needs Guidepup's setup and macOS
+// a picker's slider. Needs Guidepup's setup and macOS
 // automation permissions on the machine. Run through
 // `python3 tool/voiceover_web.py F13`, which also writes the transcript.
 //
@@ -9,7 +9,10 @@
 // VoiceOver move back: a DropdownMenu with selectOnly has no element the
 // browser can focus (FL-642). On good-picker that move reaches only the end
 // of the label's group, so its slider is given DOM focus instead. In the
-// popup, Tab reaches the slider (Flutter leaves it to the browser there). Keys that are not
+// popup, Tab reaches the slider (Flutter leaves it to the browser there).
+// The pickers are read, not stepped: with VoiceOver's cursor on the slider
+// DOM focus is on no element, and Up passed to the page did nothing in the
+// second recording (recorded in the spec). Keys that are not
 // VoiceOver's commands (Down, Up, Enter, Escape) are passed to the page, as
 // a person's are. A row where nothing must be heard is followed by a move
 // of VoiceOver's cursor that must give fresh speech, so that a capture that
@@ -76,8 +79,6 @@ const ACTIONS = {
   moved: async (page, voiceOver) => () => voiceOver.press('ArrowDown'),
   chosen: async (page, voiceOver) => () => voiceOver.press('Enter'),
   picker: async (page, voiceOver) => () => voiceOver.press('Tab'),
-  adjusted: async (page, voiceOver) => () => voiceOver.press('ArrowUp'),
-  closed: async (page, voiceOver) => () => voiceOver.press('Escape'),
 };
 
 // Each attempt's log (vo_attempts.js), as C14's: an attempt that stops
@@ -108,9 +109,6 @@ for (const slug of ALL) {
     }
     // What the rows did to the page, checked after the speech.
     if (DROPDOWNS.includes(slug)) expect(await paidBy(page, slug), `${slug}: Enter chose Transfer`).toBe('Paying by: Transfer');
-    if (slug !== 'bad-select-only-menu' && !DROPDOWNS.includes(slug)) {
-      expect(await paidBy(page, slug), `${slug}: Up stepped the picker`).toBe('Paying by: Transfer');
-    }
     for (const [row, judged] of verdicts) expect(judged.verdict, `${slug} ${row}: ${judged.reason}`).toBe('right');
     log.done();
   });

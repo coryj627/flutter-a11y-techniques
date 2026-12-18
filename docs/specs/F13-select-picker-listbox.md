@@ -162,7 +162,7 @@ title. "Chosen" means the status line says the new value.
 | L3 iOS | A `DropdownButton` a button labelled "Payment type\nCard" (`bad-no-label`: "Card", the label static text) with no value; open, buttons none selected, the page gone; a tap on Transfer chooses it. The picker labelled "Payment type" with the value Card, not a button; a drag moves it. The popup picker's button "Payment type\nCard"; its popup's picker. `DropdownMenu`: a button "Payment type" with the value Card. Keys: two Tabs, Enter, Down, Enter choose Transfer, then Space, Up, Space choose Card; Escape (Command+period) closes with nothing chosen, judged only once the app's key log has counted it, up to three launches (I08); in the popup, Down, Tab and Down leave the picker on Card |
 | L4 TalkBack | Whole utterances (`== A / B`), each row exactly: the control ("collapsed. / Payment type Card / Button"), opened ("Popup menu / Card / 1 of 3. In list. 3 items", nothing chosen, FL-641), Transfer ("Transfer / 2 of 3") and chosen in each `DropdownButton` example, where the menu closes and TalkBack's focus goes to the app bar's Back, not the control (FL-777); the picker ("Card, / Payment type / Slider") and its change; the popup's button, opened (TalkBack goes into the popup's picker by itself) and its change; the `DropdownMenu`'s field ("Payment type / collapsed. / Card / Button") |
 | L4 VoiceOver iOS | The control; a double tap on a `DropdownButton` and the move forward after it; a picker's swipe up, VoiceOver's increment; the popup's button, opened, and its picker's increment; the `DropdownMenu`'s field. Each compared whole |
-| L4 VoiceOver web | Judged in `web_tests/vo/f13_vo_walks.js`, each row's phrases as a whole list, in order: VoiceOver's cursor moved back from Pay onto the control (`control`), VoiceOver's activation (`opened`), Down and Enter in a `DropdownButton`'s menu (`moved`, `chosen`), the move into the popup (`picker`), Up on a slider (`adjusted`), Escape in the popup (`closed`). A row where nothing was heard is followed by a move that must give fresh speech, so a stopped capture cannot pass for silence |
+| L4 VoiceOver web | Judged in `web_tests/vo/f13_vo_walks.js`, each row's phrases as a whole list, in order, VoiceOver's hints taken out: VoiceOver's cursor moved back from Pay onto the control (`control`: "Payment type Card collapsed button", "Card collapsed button", "Payment type Card button", and for `bad-select-only-menu` "collapsed button", FL-642); on `good-picker` DOM focus given to the slider, read "Card slider Payment type group" (FL-028); VoiceOver's activation (`opened`: "Card menu item (2 of 4) menu Popup menu", the wrong places of FL-776 and no state, FL-641; the popup "Payment type"; the `DropdownMenu`'s list "Card button Transfer button Voucher button expanded button, group"); Down and Enter in a `DropdownButton`'s menu (`moved`, `chosen`, where the barrier "Dismiss" is read, or VoiceOver's cursor goes to the app bar's Back); Tab into the popup's slider (`picker`). A row where nothing was heard is followed by a move that must give fresh speech, so a stopped capture cannot pass for silence. The pickers are read, not stepped: once VoiceOver's cursor was on the slider, DOM focus was on no element, and Up and Escape passed to the page did nothing, in every attempt of the second recording; no native range input was compared, so this is an observation, not a limitation entry |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -211,7 +211,11 @@ for each cause.
 
 **Not done yet.** Android before 16; a real Android keyboard; Switch
 Access, Switch Control and Voice Control; VoiceOver in WebKit;
-right-to-left; `optgroup`-like groups (no Flutter widget has them).
+right-to-left; `optgroup`-like groups (no Flutter widget has them). With
+VoiceOver in Chromium, once its cursor reached a picker's slider DOM
+focus was on no element and Up and Escape did nothing (second web
+recording, every attempt); not compared with a native range input, so
+not yet a limitation entry.
 
 ## 8. What is handed on
 

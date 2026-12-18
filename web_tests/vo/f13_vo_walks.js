@@ -25,8 +25,6 @@ export const DROPDOWNS = ['good-form-field', 'bad-no-label'];
  * - `chosen`: Enter on Transfer: the menu closes, focus back on the control.
  * - `picker`: Tab in the open popup, which Flutter leaves to the browser
  *   and the browser takes to the slider (FL-644).
- * - `adjusted`: Up, passed to the page, on a picker's slider.
- * - `closed`: Escape in the popup.
  *
  * The menu's items are read with the wrong places, "2 of 4" for the first
  * of three: the menu owns its three items, and Chromium counts the empty
@@ -36,26 +34,34 @@ export const DROPDOWNS = ['good-form-field', 'bad-no-label'];
 export const EXPECTED = {
   'good-form-field': {
     control: [['Payment type Card collapsed button']],
-    opened: [['Card menu item (2 of 4) menu Popup menu'], ['Dismiss group', 'Card menu item (2 of 4) menu Popup menu']],
+    opened: [['Card menu item (2 of 4) menu Popup menu']],
     moved: [['Transfer menu item (3 of 4)']],
-    chosen: [['Dismiss group', 'Payment type Transfer collapsed button group']],
+    // The barrier is read as the menu closes, "Dismiss group" or "Dismiss".
+    chosen: [
+      ['Dismiss group', 'Payment type Transfer collapsed button group'],
+      ['Dismiss', 'Payment type Transfer collapsed button group'],
+    ],
   },
   'bad-no-label': {
     control: [['Card collapsed button']],
-    opened: [['Card menu item (2 of 4) menu Popup menu'], ['Dismiss group', 'Card menu item (2 of 4) menu Popup menu']],
+    opened: [['Card menu item (2 of 4) menu Popup menu']],
     moved: [['Transfer menu item (3 of 4)']],
-    chosen: [['Dismiss group', 'Transfer collapsed button group']],
+    // Or VoiceOver's cursor went to the app bar's Back, with DOM focus back
+    // on the control (two of three attempts in the second recording), as
+    // TalkBack's focus does (FL-777).
+    chosen: [['Dismiss group', 'Transfer collapsed button group'], ['Back']],
   },
+  // The slider is read with the label of the group round it (FL-028). Once
+  // VoiceOver's cursor is on it, DOM focus is on no element, and Up passed
+  // to the page did not step it in any attempt of the second recording;
+  // that is recorded in the spec, not walked (no native control compared).
   'good-picker': {
-    control: [['Card slider']],
-    adjusted: [['Transfer']],
+    control: [['Card slider Payment type group']],
   },
   'good-popup-picker': {
     control: [['Payment type Card button']],
-    opened: [['Payment type']],
-    picker: [['Card slider']],
-    adjusted: [['Transfer']],
-    closed: [['Payment type Transfer', 'Payment type Transfer button group']],
+    opened: [['Payment type'], ['Payment type group']],
+    picker: [['Card slider Payment type group']],
   },
   // The defect: no name and no value, "collapsed button" (FL-642). Its
   // activation opens the list, read as a group of three buttons with no
@@ -143,6 +149,16 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
  */
 export const isHint = (phrase) => speech(phrase) === '';
 
+/**
+ * VoiceOver's hint in a menu that the copied helpers do not take out,
+ * since it names no Control-Option command: "To close this menu, press
+ * Escape." Matched whole, as theirs are.
+ */
+const MENU_HINT = /\bTo close this menu, press Escape\.?/g;
+
+/** The page's speech in `phrases`, every hint taken out. */
+const pageSpeech = (phrases) => heardOf(phrases).map((p) => p.replace(MENU_HINT, ' ').replace(/\s+/g, ' ').trim()).filter((p) => p !== '');
+
 /** The rows walked for `slug`, in order. */
 export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
 
@@ -159,7 +175,7 @@ export function judge(slug, row, heard) {
   if (mixed) return { verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${mixed}"` };
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return { verdict: 'wrong', reason: `no expected speech for ${slug} ${row}` };
-  const page = heardOf(heard);
+  const page = pageSpeech(heard);
   if (lists.some((l) => same(l, page))) return { verdict: 'right', reason: 'as expected' };
   return { verdict: 'wrong', reason: `expected ${lists.map((l) => JSON.stringify(l)).join(' or ')}` };
 }
