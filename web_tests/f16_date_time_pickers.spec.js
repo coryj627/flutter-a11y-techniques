@@ -12,6 +12,9 @@
 // its landscape layout, with another order of stops.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
+import {
+  DATE_TITLE as VO_DATE_TITLE, EXPECT, dialogForm, judgeFirst, judgeOpening, judgeWalk, newPhrases, pagePhrases, readsBehind,
+} from './vo/f16_vo_walks.js';
 
 const ready = (page, slug) => page.getByText('Ferry to Brier Island');
 const { open } = technique('F16', { ready, settle: 600 });
@@ -405,3 +408,58 @@ test.describe('bad-cupertino-wheel', () => {
 });
 
 
+
+// The web VoiceOver judges (web_tests/vo/f16_vo_walks.js), on made-up
+// phrases: each must pass what the recording measured and refuse what
+// differs, a name inside a longer phrase included.
+test.describe('the VoiceOver judges', () => {
+  const HINT = 'You are currently on a button. To click this button, press Control-Option-Space.';
+
+  test('judgeFirst takes the first phrase of the page, whole, and leaves out VoiceOver\'s hints', () => {
+    for (const [key, { first }] of Object.entries(EXPECT).filter(([, e]) => e.first)) {
+      for (const want of first) {
+        expect(judgeFirst(key, [want]).verdict, key).toBe('right');
+        expect(judgeFirst(key, [HINT, want]).verdict, key).toBe('right');
+        expect(judgeFirst(key, [`${want} extra`]).verdict, key).toBe('wrong');
+        expect(judgeFirst(key, [`Back, button`, want]).verdict, key).toBe('wrong');
+      }
+      expect(judgeFirst(key, []).verdict, key).toBe('wrong');
+      expect(judgeFirst(key, [HINT]).verdict, key).toBe('wrong');
+    }
+    expect(() => judgeFirst('no-such-row', ['x'])).toThrow();
+  });
+
+  test('judgeOpening needs the dialog named by its title, whole, and nothing of the screen behind', () => {
+    const named = `${VO_DATE_TITLE} dialog with 8 items`;
+    expect(judgeOpening(VO_DATE_TITLE, [named]).verdict).toBe('right');
+    expect(judgeOpening(VO_DATE_TITLE, ['Friday, January 15, 2027', named]).verdict).toBe('right');
+    expect(judgeOpening(VO_DATE_TITLE, ['Select date dialog with 8 items']).verdict).toBe('wrong');
+    expect(judgeOpening(VO_DATE_TITLE, [`Ferry ${named}`]).verdict).toBe('wrong');
+    expect(judgeOpening(VO_DATE_TITLE, ['Switch to input and 7 more items dialog']).verdict).toBe('wrong');
+    expect(judgeOpening(VO_DATE_TITLE, [named, 'Departure date: Friday, January 15, 2027, button']).verdict).toBe('wrong');
+    expect(judgeOpening(VO_DATE_TITLE, [HINT]).verdict).toBe('wrong');
+    expect(judgeOpening(VO_DATE_TITLE, []).verdict).toBe('wrong');
+  });
+
+  test('judgeWalk needs every phrase of its row, whole, and nothing of the screen behind', () => {
+    const { all } = EXPECT['good-date-moves'];
+    expect(judgeWalk('good-date-moves', [...all]).verdict).toBe('right');
+    expect(judgeWalk('good-date-moves', [HINT, ...all.slice().reverse()]).verdict).toBe('right');
+    expect(judgeWalk('good-date-moves', all.slice(1)).verdict).toBe('wrong');
+    expect(judgeWalk('good-date-moves', all.map((p) => `${p} more`)).verdict).toBe('wrong');
+    expect(judgeWalk('good-date-moves', [...all, 'Back, button']).verdict).toBe('wrong');
+    expect(judgeWalk('good-date-moves', []).verdict).toBe('wrong');
+  });
+
+  test('the helpers', () => {
+    expect(dialogForm('Select departure date dialog')).toEqual({ named: true, name: 'Select departure date' });
+    expect(dialogForm('Switch to input and 3 more items dialog')).toEqual({ named: false });
+    expect(dialogForm('dialog')).toEqual({ named: false });
+    expect(dialogForm('Next month, button')).toBeNull();
+    expect(readsBehind('Departure time: 9:30 AM, button')).toBe(true);
+    expect(readsBehind('Example, heading level 2')).toBe(true);
+    expect(readsBehind('Next month, button')).toBe(false);
+    expect(pagePhrases(['  a  b ', '', HINT])).toEqual(['a b']);
+    expect(newPhrases('old', ['old', '', 'new', 'new', 'old'])).toEqual(['new', 'old']);
+  });
+});
