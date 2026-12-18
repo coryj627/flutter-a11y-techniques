@@ -470,6 +470,13 @@ test.describe('the VoiceOver judges', () => {
     expect(judgeWalk('good-date-moves', all.map((p) => `${p} more`)).verdict).toBe('wrong');
     expect(judgeWalk('good-date-moves', [...all, 'Back, button']).verdict).toBe('wrong');
     expect(judgeWalk('good-date-moves', []).verdict).toBe('wrong');
+    // FL-678: a walk that reaches the year button is wrong, so the row
+    // fails once VoiceOver stops passing over it.
+    expect(judgeWalk('good-date-moves', [...all, 'Select year January 2027 button']).verdict).toBe('wrong');
+    const back = EXPECT['good-date-back'].all;
+    expect(judgeWalk('good-date-back', [...back]).verdict).toBe('right');
+    expect(judgeWalk('good-date-back', [back[0], 'Select year January 2027 button', back[1]]).verdict).toBe('wrong');
+    expect(judgeWalk('good-date-back', [back[0]]).verdict).toBe('wrong');
   });
 
   test('judgeUnannounced needs VoiceOver on the barrier, no dialog announced, and nothing of the screen behind', () => {

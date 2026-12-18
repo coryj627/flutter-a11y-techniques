@@ -75,19 +75,19 @@ test('voiceover reads good-date', async ({ page, voiceOver, browserName }) => {
   for (let i = 0; i < 6; i++) moves.push(...await heardAfter(page, () => voiceOver.next(), 1500));
   log.print(judgedRecord(browserName, 'good-date-moves', moves, '', judgeWalk('good-date-moves', moves)));
   // The year button, which the moves forward from Switch to input passed
-  // over: VoiceOver's cursor put on it, then one move back from Previous
-  // month, the control after it in the DOM.
+  // over (FL-678): VoiceOver's cursor put on it reads it, the positive
+  // control; then two moves back from Previous month, the control after it
+  // in the DOM, pass over it again.
   await waitUntilQuiet(page, 1500, 8000);
   const year = page.getByRole('button', { name: 'Select year January 2027', exact: true });
   const onYear = await heardAfter(page, () => year.focus(), 3000);
-  log.print(plainRecord(browserName, 'good-date-year', onYear, ''));
+  log.print(judgedRecord(browserName, 'good-date-year', onYear, '', judgeFirst('good-date-year', onYear)));
   await waitUntilQuiet(page, 1500, 8000);
   await heardAfter(page, () => page.getByRole('button', { name: 'Previous month', exact: true }).focus(), 2500);
   await waitUntilQuiet(page, 1500, 8000);
-  const back = await heardAfter(page, () => voiceOver.previous(), 2000);
-  log.print(plainRecord(browserName, 'good-date-back', back, ''));
-  const backAgain = await heardAfter(page, () => voiceOver.previous(), 2000);
-  log.print(plainRecord(browserName, 'good-date-back-again', backAgain, ''));
+  const back = [];
+  for (let i = 0; i < 2; i++) back.push(...await heardAfter(page, () => voiceOver.previous(), 2000));
+  log.print(judgedRecord(browserName, 'good-date-back', back, '', judgeWalk('good-date-back', back)));
   for (const [key, name] of [['good-date-chosen', '15, Friday, January 15, 2027'], ['good-date-today', '12, Tuesday, January 12, 2027, Today']]) {
     const day = page.getByRole('button', { name, exact: true });
     const heard = await heardAfter(page, () => day.focus(), 3000);

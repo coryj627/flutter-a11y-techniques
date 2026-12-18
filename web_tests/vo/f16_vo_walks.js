@@ -54,20 +54,39 @@ export function dialogForm(phrase) {
  * phrases each of which must be heard, in any order.
  */
 export const EXPECT = {
-  // VoiceOver reads a name and its role with no comma between them.
-  'good-date-open': { first: ['Departure date: Friday, January 15, 2027 button'] },
+  // VoiceOver reads a name and its role with no comma between them. The
+  // button is the first child of the example screen's unnamed group
+  // (role="group", no label; docs/evidence/probes/f16/web_opener_group.txt):
+  // VoiceOver adds "group" when its cursor comes into that group from
+  // outside it, which the second recording did and the first did not. Both
+  // are whole utterances; nothing else is.
+  'good-date-open': {
+    first: ['Departure date: Friday, January 15, 2027 button', 'Departure date: Friday, January 15, 2027 button group'],
+  },
   // The chosen day's state is aria-current, which VoiceOver reads as
   // "current item", not "selected" (FL-201).
   'good-date-chosen': { first: ['15, Friday, January 15, 2027 current item button'] },
   'good-date-today': { first: ['12, Tuesday, January 12, 2027, Today button'] },
   // From Switch to input, where VoiceOver is as the picker opens, six
   // moves reach the month buttons and the first days. Each month button is
-  // read twice, its name and its tooltip, then its name alone; the year
-  // button was not reached in the first recording (spec, section 7).
+  // read twice, its name and its tooltip, then its name alone. The year
+  // button, between the header and Previous month in the DOM, is passed
+  // over (FL-678): no phrase may name it, so the row fails once VoiceOver
+  // reaches it.
   'good-date-moves': {
     all: ['Previous month', 'Next month', '1, Friday, January 1, 2027 button'],
+    never: 'Select year',
   },
-  'good-time-open': { first: ['Departure time: 9:30 AM button'] },
+  // The positive control in the same launch: with VoiceOver's cursor put
+  // on it, the year button is read, so it is in what VoiceOver sees.
+  'good-date-year': { first: ['Select year January 2027 button'] },
+  // FL-678 the other way: from Previous month, one move back reads the
+  // header group's end, the next Switch to input; the year is passed over.
+  'good-date-back': {
+    all: ['end of Select departure date Fri, Jan 15 group', 'Switch to input Switch to input'],
+    never: 'Select year',
+  },
+  'good-time-open': { first: ['Departure time: 9:30 AM button', 'Departure time: 9:30 AM button group'] },
   // The hour, with VoiceOver's cursor put on it: the dialog's name, then
   // the slider, named by nothing but its value text (FL-028), then the
   // header's group.
@@ -145,6 +164,9 @@ export function judgeWalk(key, phrases) {
   if (page.length === 0) return { verdict: 'wrong', reason: 'the moves said nothing' };
   const behind = page.find(readsBehind);
   if (behind) return { verdict: 'wrong', reason: `the screen behind was read: "${behind}"` };
+  const never = EXPECT[key].never;
+  const reached = never && page.find((p) => p.includes(never));
+  if (reached) return { verdict: 'wrong', reason: `read "${reached}", which the row must pass over` };
   const missing = want.filter((w) => !page.includes(w));
   return missing.length === 0
     ? { verdict: 'right', reason: `read ${want.map((w) => `"${w}"`).join(', ')}` }

@@ -252,6 +252,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-675](#fl-675) | `showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside | All | Observed |
 | [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
 | [FL-677](#fl-677) | `CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen | All | Confirmed |
+| [FL-678](#fl-678) | Web VoiceOver's moves pass over the date picker's year button, which is in the tree | Web | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9309,6 +9310,34 @@ yet), **Fixed in x.y** (verified on that version).
   2027."
 - Workaround: check the date where it is used. In date-and-time mode the
   source applies the parameter; not measured here.
+- Upstream issue: not searched yet (D25).
+
+## FL-678
+
+**Web VoiceOver's moves pass over the date picker's year button, which is in the tree.**
+
+- Status: Observed, Flutter 3.47.5, VoiceOver on macOS in Chromium. Found
+  in F16: in `showDatePicker`'s calendar, VO-Right from Switch to input
+  reads the header group's end, then Previous month; VO-Left from Previous
+  month reads the header group's end, then Switch to input. The year
+  button ("Select year January 2027") is never read, in either direction,
+  in two recordings.
+- Controls: the year button is in the DOM between the header group and
+  Previous month, a `role="button"` named by its text, a direct child of
+  the dialog; VoiceOver reads it when its cursor is put on it
+  ("Select year January 2027 button"); the plain Tab order reaches it
+  (Switch to input, the year, Previous month); iOS VoiceOver reaches it by
+  swipes. Probe: `docs/evidence/probes/f16/web_year_button.txt`.
+- WCAG: 4.1.2 Name, Role, Value and 2.1.1 Keyboard for a VoiceOver user
+  who moves with VoiceOver's keys: the control that changes the year is
+  not found that way. Tab and the rotor's form controls are other ways.
+- Cause: not established. The year button's node is created after the
+  dialog's other nodes (a far higher node id), which may matter; not
+  followed.
+- Effect here: F16's web VoiceOver rows `good-date-moves` and
+  `good-date-back` require the year to be passed over and fail once it is
+  read; `good-date-year` is the positive control in the same launch.
+- Workaround: none applied.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->

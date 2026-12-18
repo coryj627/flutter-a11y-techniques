@@ -45,6 +45,7 @@ final f16DateTimePickers = Technique(
       'opened from the keyboard gives the browser\'s focus to a button that '
       'Enter and Space do not reach until a Tab (FL-674), the time picker '
       'gives it to nothing, so VoiceOver is not told it opened (FL-676), '
+      'VoiceOver\'s moves pass over the calendar\'s year button (FL-678), '
       'and with the mouse '
       'resting on a button with a tooltip the first Escape does not close '
       'the picker (FL-484). No parameter of the pickers fills these gaps.',

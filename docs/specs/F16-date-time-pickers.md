@@ -33,7 +33,7 @@ type.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Limitation ([FL-670](../flutter-limitations.md#fl-670), [FL-671](../flutter-limitations.md#fl-671), [FL-672](../flutter-limitations.md#fl-672), [FL-673](../flutter-limitations.md#fl-673)) | Limitation (the same) | Limitation (the same, and [FL-028](../flutter-limitations.md#fl-028), [FL-201](../flutter-limitations.md#fl-201), [FL-674](../flutter-limitations.md#fl-674), [FL-676](../flutter-limitations.md#fl-676), [FL-484](../flutter-limitations.md#fl-484)) |
+| Limitation ([FL-670](../flutter-limitations.md#fl-670), [FL-671](../flutter-limitations.md#fl-671), [FL-672](../flutter-limitations.md#fl-672), [FL-673](../flutter-limitations.md#fl-673)) | Limitation (the same) | Limitation (the same, and [FL-028](../flutter-limitations.md#fl-028), [FL-201](../flutter-limitations.md#fl-201), [FL-674](../flutter-limitations.md#fl-674), [FL-676](../flutter-limitations.md#fl-676), [FL-678](../flutter-limitations.md#fl-678), [FL-484](../flutter-limitations.md#fl-484)) |
 
 On every platform two requirements of the APG's date picker are unmet by
 Material's calendar, and no parameter of `showDatePicker` meets them: R4,
@@ -164,7 +164,7 @@ followed in the same launch by a key or an action that does act there.
 | L3 iOS | The buttons by type and label; the picker's element named by its title, the screen behind gone; 31 day buttons, the 15th selected, the 20th not enabled, no weekday letter; the keyboard by Space and the header, as section 6's first paragraph says; FL-671; Escape (Command+period, iOS 27 and later) with Space then opening the picker again from its button; the hour and minute with their values and no label; `bad-dial-only` and FL-672, its positive control by Tab and Space on Cancel; `bad-read-only-field`'s label and value; Enter and Space, each in a launch of its own after two Tabs, opening nothing, then Shift+Tab and Enter pressing Back, which shows the stop had been the field; a tap opening it; `bad-cupertino-wheel`'s three unlabelled wheels and FL-673 |
 | L4 TalkBack | The buttons; what TalkBack says as each picker opens; the chosen day, today, the 20th, Next month and the header; the hour, its new value after the scroll action, the minute and AM; the read-only field; each wheel and the month's new value |
 | L4 VoiceOver iOS | The buttons, what VoiceOver says as each picker opens, the date picker's parts forward to the 21st, the time picker's hour and its new value after a swipe up; the read-only field and what a double tap on it does; the wheels and the month's new value after a swipe up |
-| L4 VoiceOver web | Chromium only. Each row judged whole in `web_tests/vo/f16_vo_walks.js`: the buttons; the date picker named by its title as it opens with VoiceOver's activation, and nothing of the screen behind; the time picker announced as no dialog, VoiceOver on its barrier, "Dismiss" (FL-676); six moves that read the year, Previous month and Next month buttons; the chosen day and today, each where VoiceOver's cursor is put; the time picker's hour; the read-only field and what VoiceOver's activation of it does (recorded); a wheel |
+| L4 VoiceOver web | Chromium only. Each row judged whole in `web_tests/vo/f16_vo_walks.js`: the buttons; the date picker named by its title as it opens with VoiceOver's activation, and nothing of the screen behind; the time picker announced as no dialog, VoiceOver on its barrier, "Dismiss" (FL-676); six moves that read Previous month and Next month and pass over the year button (FL-678); the year button read where VoiceOver's cursor is put, and two moves back from Previous month that pass over it again; the openers read with or without VoiceOver's "group" for the screen's unnamed group (`docs/evidence/probes/f16/web_opener_group.txt`); the chosen day and today, each where VoiceOver's cursor is put; the time picker's hour; the read-only field and what VoiceOver's activation of it does (recorded); a wheel |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -235,8 +235,16 @@ VoiceOver.
   2027", and its name changes when the arrows cross into February. In the
   web VoiceOver walk from Switch to input, six moves read the header's
   group end, Previous month (its name and tooltip, then its name), Next
-  month, and the first days; the year button was not reached (observed in
-  the first recording, not judged).
+  month, and the first days; the year button is passed over
+  ([FL-678](../flutter-limitations.md#fl-678)). Followed up in review
+  round 1: the year button is in the DOM between the header and Previous
+  month, Tab reaches it, iOS VoiceOver reaches it by swipes, and web
+  VoiceOver reads it, "Select year January 2027 button", when its cursor
+  is put on it; but VO-Left from Previous month reads the header group's
+  end, then Switch to input. Not a walk bug: the same moves reach every
+  other control (`docs/evidence/probes/f16/web_year_button.txt`). Judged:
+  the moves forward and back must pass over it, and the cursor put on it
+  must read it.
 - **Keys** ([FL-671](../flutter-limitations.md#fl-671)): Tab goes Switch to
   input, the year, Previous month, Next month, the chosen day. The arrows
   move a day and a week, skip the 20th, and cross into February; Space
