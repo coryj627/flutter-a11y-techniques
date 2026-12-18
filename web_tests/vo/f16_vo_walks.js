@@ -114,6 +114,27 @@ export function judgeOpening(title, phrases) {
 }
 
 /**
+ * Judges what was said as the time picker opened (FL-676): the browser's
+ * focus goes to no element of it, and VoiceOver went to the barrier,
+ * "Dismiss" (once "Dismiss group"), the first phrase, whole; no phrase
+ * announces a dialog, named or not; nothing of the screen behind. Written
+ * to fail once the picker is announced.
+ */
+export const UNANNOUNCED_FIRST = ['Dismiss', 'Dismiss group'];
+
+export function judgeUnannounced(phrases) {
+  const page = pagePhrases(phrases);
+  if (page.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the picker opened' };
+  const behind = page.find(readsBehind);
+  if (behind) return { verdict: 'wrong', reason: `the screen behind was read: "${behind}"` };
+  const announced = page.find((p) => dialogForm(p));
+  if (announced) return { verdict: 'wrong', reason: `a dialog was announced: "${announced}" (FL-676 fixed?)` };
+  return UNANNOUNCED_FIRST.includes(page[0])
+    ? { verdict: 'right', reason: `no dialog announced; VoiceOver went to "${page[0]}" (FL-676)` }
+    : { verdict: 'wrong', reason: `read "${page[0]}", not ${UNANNOUNCED_FIRST.map((w) => `"${w}"`).join(' or ')}` };
+}
+
+/**
  * Judges a walk with VoiceOver's moves: something said, nothing of the
  * screen behind, and every one of the row's `all` heard, each whole.
  */

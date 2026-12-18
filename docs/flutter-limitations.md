@@ -250,6 +250,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-673](#fl-673) | `CupertinoDatePicker`'s and `CupertinoTimerPicker`'s wheels take no keyboard focus, and have no names | All | Confirmed |
 | [FL-674](#fl-674) | On the web a date picker opened from the keyboard puts the browser's focus on its first button while Flutter's focus stays on the dialog: Enter and Space there do nothing until a Tab | Web | Confirmed |
 | [FL-675](#fl-675) | `showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside | All | Observed |
+| [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9240,6 +9241,42 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: a screen reader user is not told what opened, nor that a day is
   a control; a keyboard user who has moved into the picker must Tab to
   Close.
+- Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-676
+
+**On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name.**
+
+- Status: Confirmed, Flutter 3.47.5, in Chromium: the F16 web test
+  "FL-676: as the time picker opens, and on the hour and the minute, the
+  browser's focus is on no element of it", where the date picker opened
+  the same way in the same launch puts it on Switch to input; and the F16
+  web VoiceOver transcript (`docs/evidence/F16/voiceover-web.md`,
+  `good-time-opened`), in two recordings on 2026-12-18. Engine source
+  read: `lib/web_ui/lib/src/engine/semantics/route.dart`, whose default
+  focus stops at the first node in traversal order whose role says it took
+  focus, and `incrementable.dart`, whose role says so for its
+  `<input type="range">`; the hour, a slider, is the first such node in the
+  time picker. Why the input then does not have the browser's focus was
+  not looked into. Found in F16.
+- WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the dialog is named,
+  but its name is not given as it opens).
+- What happens: after Enter on the button, or a click, or VoiceOver's
+  activation, `document.activeElement` is the `flutter-view`, not an
+  element of the picker, from 0.8 to 2.8 seconds later. The first two
+  Tabs give Flutter's focus to the two stops before AM (the hour and the
+  minute, whose focus the F16 widget test finds on no semantics node), and
+  the browser's focus stays on the `flutter-view`; the third Tab reaches
+  AM, whose element then has it. VoiceOver, after its
+  activation of the button, went to the barrier, "Dismiss" (once "Dismiss
+  group"), and said nothing of the dialog, whose element is named "Select
+  departure time" in Chromium's tree. TalkBack and VoiceOver on iOS are
+  moved into the picker and read its name.
+- Effect: on the web a screen reader user is not told the time picker
+  opened, and is left on its barrier; a keyboard user's first two Tabs
+  show focus on the hour and the minute while the browser reports focus on
+  nothing.
 - Workaround: none with the picker's parameters.
 - Upstream issue: not searched yet (D25).
 

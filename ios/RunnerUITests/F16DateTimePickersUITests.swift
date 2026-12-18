@@ -362,6 +362,9 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
+    // Every example's rows are printed even when an earlier check fails,
+    // so that one run records the whole transcript.
+    continueAfterFailure = true
     let voiceOver = XCUIDevice.shared.voiceOverService
     func current() -> String { VoiceOverWalk.normalized((try? voiceOver.currentSpeech().utterance) ?? VoiceOverWalk.silent) }
     func listen(_ seconds: Double) -> [String] {
@@ -408,11 +411,13 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     XCTAssertTrue(dateOpened.contains(Self.dateTitle), "the picker's name: \(dateOpened)")
     XCTAssertTrue(dateWalk.contains("\(Self.dateTitle) Fri, Jan 15"), "\(dateWalk)")
     XCTAssertTrue(dateWalk.contains("Switch to input Button"), "\(dateWalk)")
-    XCTAssertTrue(dateWalk.contains("Previous month Button"), "\(dateWalk)")
-    XCTAssertTrue(dateWalk.contains("Selected \(Self.jan15) Button") || dateWalk.contains("\(Self.jan15) Selected Button")
-                  || dateWalk.contains { $0.hasPrefix(Self.jan15) && $0.contains("Selected") }, "the chosen day: \(dateWalk)")
-    XCTAssertTrue(dateWalk.contains { $0.hasPrefix(Self.jan12) }, "today: \(dateWalk)")
-    XCTAssertTrue(dateWalk.contains { $0.hasPrefix(Self.jan20) && $0.contains("Dimmed") }, "the 20th: \(dateWalk)")
+    // Whole utterances, as the first recording (2026-12-18) measured them:
+    // the year and month buttons; the chosen day "selected"; today; the 20th
+    // "dimmed". No row or column is said (FL-670).
+    for want in ["Select year January 2027 Button", "Previous month Button", "Next month Button",
+                 "selected \(Self.jan15) Button", "\(Self.jan12) Button", "\(Self.jan20) dimmed Button"] {
+      XCTAssertTrue(dateWalk.contains(want), "\(want): \(dateWalk)")
+    }
     XCTAssertFalse(dateWalk.contains { $0.hasPrefix("Departure date") || $0.hasPrefix("Ferry") }, "\(dateWalk)")
 
     // good-time

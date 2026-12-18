@@ -13,7 +13,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  DATE_TITLE as VO_DATE_TITLE, EXPECT, dialogForm, judgeFirst, judgeOpening, judgeWalk, newPhrases, pagePhrases, readsBehind,
+  DATE_TITLE as VO_DATE_TITLE, EXPECT, dialogForm, judgeFirst, judgeOpening, judgeUnannounced, judgeWalk, newPhrases, pagePhrases, readsBehind,
 } from './vo/f16_vo_walks.js';
 
 const ready = (page, slug) => page.getByText('Ferry to Brier Island');
@@ -234,6 +234,27 @@ test.describe('good-date: the calendar', () => {
     expect(await focused(page)).toBe('Departure date: Friday, January 15, 2027');
   });
 
+  // FL-676: the time picker opens with the browser's focus on no element
+  // of it, and the first two Tabs (Flutter's focus on the hour, then the
+  // minute) leave it there; the third reaches AM. The control, in the same
+  // launch: the date picker opened the same way puts it on Switch to input.
+  test('FL-676: as the time picker opens, and on the hour and the minute, the browser\'s focus is on no element of it', async ({ page }) => {
+    await open(page, 'good-date');
+    await openByKeyboard(page, 'good-date');
+    expect(await focused(page)).toBe('Switch to input');
+    for (const slug of ['good-time', 'bad-dial-only']) {
+      await open(page, slug);
+      await openByKeyboard(page, slug);
+      expect(await focused(page), slug).toBe('flutter-view');
+      await press(page, 'Tab', 400);
+      expect(await focused(page), `${slug}: the hour`).toBe('flutter-view');
+      await press(page, 'Tab', 400);
+      expect(await focused(page), `${slug}: the minute`).toBe('flutter-view');
+      await press(page, 'Tab', 400);
+      expect(await focused(page), slug).toBe('AM');
+    }
+  });
+
   // FL-484, as C08 and I08 measured it: with the mouse resting on Next
   // month, whose tooltip then shows, the first Escape leaves the picker
   // open; a second Escape closes it (the positive control, the same key in
@@ -451,6 +472,17 @@ test.describe('the VoiceOver judges', () => {
     expect(judgeWalk('good-date-moves', []).verdict).toBe('wrong');
   });
 
+  test('judgeUnannounced needs VoiceOver on the barrier, no dialog announced, and nothing of the screen behind', () => {
+    expect(judgeUnannounced(['Dismiss']).verdict).toBe('right');
+    expect(judgeUnannounced(['Dismiss group', HINT]).verdict).toBe('right');
+    expect(judgeUnannounced(['Dismiss', 'Select departure time dialog with 6 items']).verdict).toBe('wrong');
+    expect(judgeUnannounced(['Select hours 9 slider and 5 more items dialog']).verdict).toBe('wrong');
+    expect(judgeUnannounced(['Dismiss button extra']).verdict).toBe('wrong');
+    expect(judgeUnannounced(['Dismiss', 'Departure time: 9:30 AM button']).verdict).toBe('wrong');
+    expect(judgeUnannounced([HINT]).verdict).toBe('wrong');
+    expect(judgeUnannounced([]).verdict).toBe('wrong');
+  });
+
   test('the helpers', () => {
     expect(dialogForm('Select departure date dialog')).toEqual({ named: true, name: 'Select departure date' });
     expect(dialogForm('Switch to input and 3 more items dialog')).toEqual({ named: false });
@@ -463,3 +495,4 @@ test.describe('the VoiceOver judges', () => {
     expect(newPhrases('old', ['old', '', 'new', 'new', 'old'])).toEqual(['new', 'old']);
   });
 });
+

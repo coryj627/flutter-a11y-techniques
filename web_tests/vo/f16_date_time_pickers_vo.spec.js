@@ -15,7 +15,7 @@ import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  DATE_TITLE, TIME_TITLE, abortedRecord, judgeFirst, judgeOpening, judgeWalk, judgedRecord, newPhrases, plainRecord,
+  DATE_TITLE, TIME_TITLE, abortedRecord, judgeFirst, judgeOpening, judgeUnannounced, judgeWalk, judgedRecord, newPhrases, plainRecord,
 } from './f16_vo_walks.js';
 
 const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
@@ -99,7 +99,7 @@ test('voiceover reads good-time', async ({ page, voiceOver, browserName }) => {
   await waitUntilQuiet(page, 2000, 10000);
   const opened = await heardAfter(page, () => voiceOver.act(), 6000);
   const shown = await waitShown(page, true);
-  log.print(judgedRecord(browserName, 'good-time-opened', opened, `shown: ${shown}`, judgeOpening(TIME_TITLE, opened)));
+  log.print(judgedRecord(browserName, 'good-time-opened', opened, `shown: ${shown}`, judgeUnannounced(opened)));
   expect(shown).toBe(true);
   await waitUntilQuiet(page, 1500, 8000);
   const hour = page.locator('input[type=range]').first();

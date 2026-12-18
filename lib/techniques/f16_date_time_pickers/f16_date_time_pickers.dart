@@ -43,7 +43,9 @@ final f16DateTimePickers = Technique(
       'the time picker\'s hour and minute are sliders with no name (FL-028), '
       'the chosen day is aria-current, not selected (FL-201), a picker '
       'opened from the keyboard gives the browser\'s focus to a button that '
-      'Enter and Space do not reach until a Tab (FL-674), and with the mouse '
+      'Enter and Space do not reach until a Tab (FL-674), the time picker '
+      'gives it to nothing, so VoiceOver is not told it opened (FL-676), '
+      'and with the mouse '
       'resting on a button with a tooltip the first Escape does not close '
       'the picker (FL-484). No parameter of the pickers fills these gaps.',
     ),

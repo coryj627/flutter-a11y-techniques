@@ -81,7 +81,9 @@ VOICEOVER_IOS_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "VoiceOver on macOS, in Chromium. VoiceOver's cursor is put on each example's button and "
     "VoiceOver's own activation (VO-Space) used; what VoiceOver says next is the `opened` row, "
-    "judged for the picker named by its title and nothing of the screen behind. In the date "
+    "judged for the date picker named by its title and nothing of the screen behind, and for the "
+    "time picker, whose opening the browser's focus does not follow (FL-676), for no dialog "
+    "announced and VoiceOver on its barrier, \"Dismiss\". In the date "
     "picker six moves forward (VO-Right) are recorded, then VoiceOver's cursor is put on the chosen "
     "day and on today, and Escape is sent; in the time picker the cursor is put on the hour. The "
     "read-only field is read, then VoiceOver's activation used on it, and the row records whether "
