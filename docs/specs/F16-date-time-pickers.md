@@ -308,6 +308,20 @@ four Tabs (Close, Save, the pencil, the start date), in the widget test and
 in Chromium; a `Dialog.fullscreen` with focus on a button closed on Escape
 ([FL-675](../flutter-limitations.md#fl-675)). Not built (section 5).
 
+### VoiceOver on iOS
+
+As the date picker opens VoiceOver says "Friday, January 15, 2027", then
+the picker's name, "Select departure date"; moving forward it reads the
+header, Switch to input, "Select year January 2027 Button", Previous
+month, Next month and each day: "selected 15, Friday, January 15, 2027
+Button", "12, Tuesday, January 12, 2027, Today Button", "20, Wednesday,
+January 20, 2027 dimmed Button". The time picker: "Select departure time"
+as it opens, then "Select hours 09 adjustable ...", and after a swipe up
+"Select hours 10". The read-only field is "Departure date Friday, January
+15, 2027", with no trait, and VoiceOver's double tap opens the picker.
+Each Cupertino wheel is read by its value, "January adjustable ...", and a
+swipe up says "February". (iPhone 17, iOS 27.2, 24-hour clock.)
+
 ### Test tools
 
 - The iOS simulator was found with VoiceOver left on by another run
@@ -315,4 +329,5 @@ in Chromium; a `Dialog.fullscreen` with focus on a button closed on Escape
   while hardware keys still reached the app. `setUp` now turns VoiceOver
   off for every test but the VoiceOver one.
 - A macOS notification banner was read in the middle of one web VoiceOver
-  row in the first recording; that row was recorded again.
+  row in the first recording; the row was recorded again, and the banner's
+  text is in no committed transcript.

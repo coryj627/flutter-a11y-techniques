@@ -47,6 +47,7 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
   private static let jan12 = "12, Tuesday, January 12, 2027, Today"
   private static let jan20 = "20, Wednesday, January 20, 2027"
 
+  private static let adjustable = " adjustable Swipe up or down with one finger to adjust the value."
   private static let enter = "\n"
   private static let space = XCUIKeyboardKey.space.rawValue
   private static let tab = XCUIKeyboardKey.tab.rawValue
@@ -437,11 +438,12 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     print("F16VO good-time | moves: \(timeWalk.joined(separator: " / "))")
     print("F16VO good-time | swipe up: \(timeChanged.joined(separator: " / "))")
     print("F16VO good-time | moves: \(timeRest.joined(separator: " / "))")
-    XCTAssertTrue(timeButton.hasPrefix("Departure time: ") && timeButton.hasSuffix(" Button"), timeButton)
+    // The simulator's clock gives 24-hour time ("09:30"); a 12-hour one, "9:30 AM".
+    XCTAssertTrue(["Departure time: 09:30 Button", "Departure time: 9:30 AM Button"].contains(timeButton), timeButton)
     XCTAssertTrue(timeOpened.contains(Self.timeTitle) || timeOpened.contains { $0.hasSuffix(Self.timeTitle) }, "\(timeOpened)")
-    XCTAssertTrue(timeWalk.last?.hasPrefix("Select hours") == true && timeWalk.last?.contains("adjustable") == true, "\(timeWalk)")
+    XCTAssertTrue(["Select hours 09\(Self.adjustable)", "Select hours 9\(Self.adjustable)"].contains(timeWalk.last ?? ""), "\(timeWalk)")
     XCTAssertTrue(timeChanged.contains("Select hours 10"), "\(timeChanged)")
-    XCTAssertTrue(timeRest.contains { $0.hasPrefix("Select minutes 30 adjustable") }, "\(timeRest)")
+    XCTAssertTrue(timeRest.contains("Select minutes 30\(Self.adjustable)"), "\(timeRest)")
 
     // bad-read-only-field
     open("bad-read-only-field")
@@ -454,7 +456,11 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     try voiceOver.disable()
     print("F16VO bad-read-only-field | field: \(field)")
     print("F16VO bad-read-only-field | double tap: \(fieldAfter.joined(separator: " / ")) | picker shown: \(opened ? "yes" : "no")")
-    XCTAssertTrue(field.hasPrefix("Departure date"), field)
+    // Its label and value, with no trait: nothing says it is a field or a
+    // button. VoiceOver's double tap, a tap, opens the picker: the defect is
+    // the keyboard's.
+    XCTAssertEqual(field, "Departure date Friday, January 15, 2027")
+    XCTAssertTrue(opened, "VoiceOver's double tap on the field opens the picker")
 
     // bad-cupertino-wheel
     open("bad-cupertino-wheel")
@@ -475,9 +481,10 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     print("F16VO bad-cupertino-wheel | moves: \(wheelWalk.joined(separator: " / "))")
     print("F16VO bad-cupertino-wheel | back to the month: \(back.joined(separator: " / "))")
     print("F16VO bad-cupertino-wheel | swipe up: \(wheelChanged.joined(separator: " / "))")
-    XCTAssertTrue(wheelWalk.contains { $0.hasPrefix("January adjustable") }, "\(wheelWalk)")
-    XCTAssertTrue(wheelWalk.contains { $0.hasPrefix("15 adjustable") }, "\(wheelWalk)")
-    XCTAssertTrue(wheelWalk.contains { $0.hasPrefix("2027 adjustable") }, "\(wheelWalk)")
+    // Each wheel read by its value alone (FL-673).
+    for want in ["January", "15", "2027"] {
+      XCTAssertTrue(wheelWalk.contains("\(want)\(Self.adjustable)"), "\(want): \(wheelWalk)")
+    }
     XCTAssertTrue(wheelChanged.contains("February"), "\(wheelChanged)")
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")
