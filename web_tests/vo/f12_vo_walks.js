@@ -118,6 +118,16 @@ export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/
 export const buttonForm = (name) => new RegExp(`^${name === null ? '' : `${name} `}button$`);
 
 /**
+ * Decrease read as its cursor first comes to it from the heading: its
+ * button form, and after it " group" where VoiceOver also names the
+ * unnamed role="group" element it enters (every example's Decrease has
+ * one around it, the screen's column; heard on the first attempt of
+ * good-material and good-cupertino in the second recording), as C14's
+ * BARRIER_FORM allows.
+ */
+const enteringForm = (name) => new RegExp(`^${name === null ? '' : `${name} `}button(?: group)?$`);
+
+/**
  * The button's name said again as a phrase of its own right after its
  * announcement: an IconButton's tooltip, which VoiceOver in Chromium reads
  * as a second item (FL-008).
@@ -168,7 +178,7 @@ export function judgeButton(slug, which, phrases) {
   const name = NAMES[slug][which === 'down' ? 0 : 1];
   const heard = heardOf(phrases);
   if (heard.length === 0) return incomplete('nothing was said');
-  const form = buttonForm(name);
+  const form = which === 'down' ? enteringForm(name) : buttonForm(name);
   for (const [i, p] of heard.entries()) {
     if (isOne(p, form)) continue;
     if (i > 0 && isOne(p, nameForm(name)) && isOne(heard[i - 1], form)) continue;

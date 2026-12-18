@@ -32,7 +32,8 @@ final f12StepperSpinbutton = Technique(
       'is a field and two buttons, three stops with no range and no '
       'adjustable trait, whose field the arrow keys do not change (FL-631). '
       'When the step button with keyboard focus is disabled at its limit, '
-      'focus goes to the control focused before it (FL-633). There is no '
+      'focus goes to the control focused before it (FL-633), and VoiceOver\'s '
+      'cursor can leave it for the screen\'s Back (FL-634). There is no '
       'workaround with the widgets\' own parameters.',
     ),
     AppPlatform.web: PlatformStatus.limitation(

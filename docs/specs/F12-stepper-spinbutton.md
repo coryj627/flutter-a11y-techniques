@@ -43,7 +43,7 @@ typed; and a step past a limit is not offered.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Limitation: no stepper or spin button widget, and the spin button role is not implemented ([FL-630](../flutter-limitations.md#fl-630)); the nearest is three stops with no range, which no screen reader can step and whose keys do not step it ([FL-631](../flutter-limitations.md#fl-631)); TalkBack does not say a filled field's label ([FL-015](../flutter-limitations.md#fl-015)); at a limit keyboard focus goes to the control before the disabled button ([FL-633](../flutter-limitations.md#fl-633)) | Limitation: FL-630, FL-631, FL-633 | Limitation: FL-630, FL-631 (a `textbox` and two buttons, no `aria-valuemin` or `aria-valuemax`); the field's value is not in the page until it is focused, and is stale after ([FL-632](../flutter-limitations.md#fl-632)); FL-633; Enter does not press a `CupertinoButton` ([FL-002](../flutter-limitations.md#fl-002)) |
+| Limitation: no stepper or spin button widget, and the spin button role is not implemented ([FL-630](../flutter-limitations.md#fl-630)); the nearest is three stops with no range, which no screen reader can step and whose keys do not step it ([FL-631](../flutter-limitations.md#fl-631)); TalkBack does not say a filled field's label ([FL-015](../flutter-limitations.md#fl-015)); at a limit keyboard focus goes to the control before the disabled button ([FL-633](../flutter-limitations.md#fl-633)) | Limitation: FL-630, FL-631, FL-633; VoiceOver's cursor can leave an `IconButton` disabled under it for the screen's Back: in `good-live-value`, after the value is spoken ([FL-634](../flutter-limitations.md#fl-634)) | Limitation: FL-630, FL-631 (a `textbox` and two buttons, no `aria-valuemin` or `aria-valuemax`); the field's value is not in the page until it is focused, and is stale after ([FL-632](../flutter-limitations.md#fl-632)); FL-633; Enter does not press a `CupertinoButton` ([FL-002](../flutter-limitations.md#fl-002)) |
 
 There is no documented parameter that gives one control, a range, a role
 or the keys, so no platform applies. No example adds a hand-built fill: a
@@ -132,8 +132,8 @@ in the same launch that keys arrive.
 | L3 Android | Classes and names (`Button`, `EditText` with the label as its hint only, FL-015); no `RangeInfo`, no `SeekBar`, no adjust action; at the maximum Increase not enabled, `good-cupertino`'s enabled and clickable (FL-001); the value text's live region; Tab order, the hand-off at the limit (FL-633), and the field's keys and typing, by `isFocused`, as L1 |
 | L3 iOS | Buttons, a text field named Quantity with value 4, or the text; no stepper, slider, increment or decrement arrow, picker or wheel; at the maximum Increase not enabled, `good-cupertino`'s enabled (FL-001); Space steps, and at the limit hands focus on (FL-633): in the examples without a field the next Space steps down, in the others a digit typed then is the field's; in the field the arrow keys, Home, End, Page Up and Page Down leave the value, and typing sets it. Return is not used: in the probe it pressed nothing in the simulator |
 | L4 TalkBack | Whole utterances (`== A / B`), judged whole (`STRICT`): Decrease and Increase ("Decrease quantity. Button"; a `CupertinoButton`'s "Decrease quantity / Button"; `bad-unnamed-buttons`' "Button"); the field "4 / Edit box / …" with no name (FL-015), or "Tickets: 4"; the click action on Increase to the maximum: "Tickets: 5" in `good-live-value`, silence in the others, each silent row followed by its liveness control; the field or the value again at 5. The Android test checks that TalkBack's focus stayed on Increase |
-| L4 VoiceOver iOS | Decrease, the field or the value, Increase; after a double tap on Increase to the maximum, all that VoiceOver says by itself: `good-live-value`'s "Tickets: 5", and nothing in the others (no value, and no "Back Button": the cursor stays, since `TestId`'s `MergeSemantics` keeps the button's node; a bare `IconButton` sent it to Back in the probe, FL-634); the field or the value again, with 5, which also shows the capture was live |
-| L4 VoiceOver web | Judged in `web_tests/vo/f12_vo_walks.js`, each phrase alone and whole, VoiceOver's hints left out, a capture mixed with a notification refused: Decrease and Increase given DOM focus, read as buttons (`bad-unnamed-buttons`' with no name); VoiceOver's own activation of Increase to the maximum: the value 5 (a field's read afterwards by focusing it, FL-632), DOM focus moved to Decrease, the control focused before Increase in this walk, the field examples included (FL-633), and Decrease read there, as a button or by the tooltip Flutter announces as an `IconButton` gets focus, which is also the proof that the capture was live; `good-live-value`'s "Tickets: 5" heard, the others' value not |
+| L4 VoiceOver iOS | Decrease, the field or the value, Increase; after a double tap on Increase to the maximum, all that VoiceOver says by itself: `good-live-value`'s "Tickets: 5", and nothing of the value in the others (R4), with "Back Button" last let pass, the cursor leaving the disabled button for Back (FL-634: heard in `good-live-value`, not in `good-material` or `good-cupertino`); the field or the value again, with 5, which also shows the capture was live |
+| L4 VoiceOver web | Judged in `web_tests/vo/f12_vo_walks.js`, each phrase alone and whole, VoiceOver's hints left out, a capture mixed with a notification refused: Decrease and Increase given DOM focus, read as buttons (`bad-unnamed-buttons`' with no name), Decrease with " group" after it where VoiceOver names the unnamed group its cursor enters; VoiceOver's own activation of Increase to the maximum: the value 5 (a field's read afterwards by focusing it, FL-632), DOM focus moved to Decrease, the control focused before Increase in this walk, the field examples included (FL-633), and Decrease read there, as a button or by the tooltip Flutter announces as an `IconButton` gets focus, which is also the proof that the capture was live; `good-live-value`'s "Tickets: 5" heard, the others' value not |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -152,11 +152,11 @@ and the control checks.
 - **Focus at a limit** (FL-633): disabling the focused button hands focus
   back to the control before it, with `IconButton`, `TextButton` and
   `CupertinoButton` alike; a plain HTML button drops focus to the page
-  instead. In the probe, VoiceOver on iOS left a bare `IconButton`
-  disabled under its cursor for the screen's Back (FL-634); a
-  `TextButton` and a `CupertinoButton` kept it, and so do the examples'
-  `IconButton`s, whose node `TestId`'s `MergeSemantics` keeps (the widget
-  tests' node ids, and the VoiceOver recording).
+  instead. VoiceOver on iOS can leave an `IconButton` disabled under its
+  cursor for the screen's Back (FL-634): in the probe a bare one did, with
+  and without a live region; in the examples `good-live-value`'s did,
+  after its value was spoken, and `good-material`'s did not; a
+  `TextButton` and a `CupertinoButton` kept the cursor.
 - **A live region announces each step** on every platform, and on the
   web is written when the screen opens too (FL-010).
 

@@ -9209,9 +9209,8 @@ yet), **Fixed in x.y** (verified on that version).
   the next Enter presses nothing, and the next Tab goes on to the control
   after it (`web.txt`, "plain HTML button"). Flutter differs in moving
   focus to a control, and back the way the user came. TalkBack's focus
-  stays on the disabled button (F12's TalkBack walk), and so does
-  VoiceOver's cursor on iOS in F12's examples (a bare `IconButton` sent it
-  to Back in the probe, FL-634).
+  stays on the disabled button (F12's TalkBack walk); VoiceOver's cursor
+  on iOS can go to the screen's Back (FL-634).
 - Effect: a keyboard user who presses Enter or Space repeatedly to reach
   a limit steps the value the other way once they reach it, with no
   warning, or, from a field, leaves every control.
@@ -9228,11 +9227,12 @@ yet), **Fixed in x.y** (verified on that version).
 
 **On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button.**
 
-- Status: Observed, Flutter 3.47.5, iOS 27 simulator, in the F12 probe
-  only (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04; the
-  control check in `ios_round2.txt`). F12's examples do not show it (below),
-  and F12's VoiceOver test on iOS asserts that nothing is said after the
-  step but `good-live-value`'s value, so it fails if they come to.
+- Status: Observed, Flutter 3.47.5, iOS 27 simulator. Found in the F12
+  probe (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04; the
+  control check in `ios_round2.txt`), and heard in F12's VoiceOver
+  recording on iOS in `good-live-value`, whose test lets "Back Button"
+  pass as the last thing said after the step, so it does not fail when
+  the cursor stays.
 - WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the control's state
   change should be read where the user is).
 - What happens: with VoiceOver's cursor on Increase, a bare `IconButton`
@@ -9247,21 +9247,25 @@ yet), **Fixed in x.y** (verified on that version).
   new ones (their ids changed, `flutter_test_round2.txt`), so that alone
   does not explain it; the `IconButton`, unlike the `TextButton`, is in a
   `Tooltip`. No cause is given.
-- In F12's examples each button is in `TestId`, whose `MergeSemantics`
-  keeps the button's node when it is disabled (its id the same, F12's
-  widget tests' first run), and the cursor stays (F12's first VoiceOver
-  recording, `good-material`).
+- In F12's examples, each button in `TestId`'s `MergeSemantics`, whose
+  node keeps its id when the button is disabled (a widget test run for
+  this), the cursor went to Back in `good-live-value`, after its live
+  region said "Tickets: 5", and stayed on Increase in `good-material`
+  (every recording) and `good-cupertino`
+  (`docs/evidence/probes/f12/voiceover-ios-round1-fail.md.txt`,
+  `voiceover-ios-round2-fail.md.txt`, and
+  `docs/evidence/F12/voiceover-ios.md`). So it is not the node's
+  replacement alone, nor the `Tooltip` alone; no cause is given.
 - Not the same on Android: TalkBack's focus stays on the disabled
   button (F12's TalkBack walk). On the web VoiceOver follows DOM focus,
   which FL-633 moves.
 - Effect: a VoiceOver user who reaches a limit is moved to the top of the
   screen and must find their place again.
-- Reproduce: the probe's n03 (`probe.dart.txt`) with VoiceOver on: put the
-  cursor on Increase, double tap until the maximum.
+- Reproduce: F12 `good-live-value`, or the probe's n03
+  (`probe.dart.txt`), with VoiceOver on: put the cursor on Increase,
+  double tap until the maximum.
 - Workaround: none through the button's parameters. Leaving it enabled at
-  the limit (probe n06) keeps the cursor but reports no limit;
-  `MergeSemantics` around the button kept it in F12's examples, which is
-  not what that widget is documented for, so it is not offered.
+  the limit (probe n06) keeps the cursor but reports no limit.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->

@@ -257,3 +257,18 @@ changed the tests, and the failed transcripts are kept here:
   before); after `good-live-value`'s value VoiceOver said only "Decrease
   tickets", the tooltip Flutter announces as an `IconButton` gets focus;
   and a field's value read from its `<input>` was empty, FL-632 itself.
+
+## The second evidence run (2026-12-18)
+
+Android, TalkBack, the iOS tree and the web tree passed. Kept:
+`voiceover-ios-round2-fail.md.txt`.
+
+- VoiceOver on iOS: `good-live-value`'s cursor went to Back after its
+  value ("Tickets: 5 / Back Button"), though its button's node keeps its
+  id; `good-material`'s and `good-cupertino`'s stayed. FL-634 is back in
+  F12's iOS status, and the test lets a last "Back Button" pass.
+- VoiceOver on the web: every row right on its last attempt, but the
+  first attempt of `good-material` and `good-cupertino` heard "Decrease
+  quantity button group": VoiceOver naming the unnamed `role="group"`
+  around every example's Decrease (checked in Chromium's DOM) as its
+  cursor enters it. Decrease's judge allows it.

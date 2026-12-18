@@ -354,6 +354,12 @@ test.describe('the web VoiceOver judge', () => {
     expect(judgeButton('good-material', 'down', ['Increase quantity button']).verdict).toBe('wrong');
     expect(judgeButton('good-material', 'up', ['Increase quantity button', 'Quantity edit text']).verdict).toBe('wrong');
     expect(judgeButton('good-material', 'up', []).verdict).toBe('incomplete');
+    // Decrease, the first control the walk focuses, may be read with the
+    // group VoiceOver enters; Increase may not, nor "group" alone.
+    expect(judgeButton('good-material', 'down', ['Decrease quantity button group', 'Decrease quantity']).verdict).toBe('right');
+    expect(judgeButton('good-material', 'up', ['Increase quantity button group']).verdict).toBe('wrong');
+    expect(judgeButton('good-material', 'down', ['Decrease quantity group']).verdict).toBe('wrong');
+    expect(judgeButton('bad-unnamed-buttons', 'down', ['button group']).verdict).toBe('right');
     // bad-unnamed-buttons' defect: "button" alone. A name makes it wrong.
     expect(judgeButton('bad-unnamed-buttons', 'up', ['button']).verdict).toBe('right');
     expect(judgeButton('bad-unnamed-buttons', 'up', ['Increase quantity button']).verdict).toBe('wrong');
