@@ -1,0 +1,43 @@
+// F17 probe (throwaway; kept as docs/evidence/probes/f17/probe_id_test.dart.txt):
+// does Semantics(identifier:) inside a segment's label stay on the segment's node?
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void _dump(SemanticsNode n, int d, StringBuffer o) {
+  final s = n.getSemanticsData();
+  o.writeln('${'  ' * d}#${n.id}${n.isMergedIntoParent ? ' (merged)' : ''} label="${s.label}" id=${s.identifier} flags=${s.flagsCollection.toStrings().join(',')}');
+  n.visitChildren((c) { _dump(c, d + 1, o); return true; });
+}
+
+Widget _id(String id, String text) => Semantics(identifier: id, child: Text(text));
+
+void main() {
+  final cases = <String, Widget Function(void Function(String))>{
+    'segmented-button': (set) => SegmentedButton<String>(selected: const {'week'}, onSelectionChanged: (v) => set(v.first), segments: [
+      for (final n in ['Day', 'Week', 'Month']) ButtonSegment(value: n.toLowerCase(), label: _id('x-${n.toLowerCase()}', n)),
+    ]),
+    'segmented-button-icon-tooltip': (set) => SegmentedButton<String>(selected: const {'a'}, onSelectionChanged: (v) => set(v.first), segments: [
+      for (final n in ['a', 'b']) ButtonSegment(value: n, tooltip: 'Align $n', icon: Semantics(identifier: 'x-$n', child: const Icon(Icons.abc))),
+    ]),
+    'cupertino': (set) => CupertinoSegmentedControl<String>(groupValue: 'week', onValueChanged: set, children: {
+      for (final n in ['Day', 'Week', 'Month']) n.toLowerCase(): _id('x-${n.toLowerCase()}', n),
+    }),
+    'sliding': (set) => CupertinoSlidingSegmentedControl<String>(groupValue: 'week', onValueChanged: (v) => set(v!), children: {
+      for (final n in ['Day', 'Week', 'Month']) n.toLowerCase(): _id('x-${n.toLowerCase()}', n),
+    }),
+  };
+  for (final e in cases.entries) {
+    testWidgets('F17ID ${e.key}', (t) async {
+      final h = t.ensureSemantics();
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: e.value((_) {})))));
+      await t.pumpAndSettle();
+      final o = StringBuffer('F17ID ${e.key}\n');
+      _dump(t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!, 0, o);
+      // ignore: avoid_print
+      print(o);
+      h.dispose();
+    });
+  }
+}

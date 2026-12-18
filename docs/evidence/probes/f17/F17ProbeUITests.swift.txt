@@ -1,0 +1,92 @@
+// F17 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f17/F17ProbeUITests.swift.txt): the element tree and
+// a VoiceOver walk of each probe fixture, then of native UIKit segmented
+// controls (SceneDelegate, -f17native).
+import XCTest
+
+final class F17ProbeUITests: XCTestCase {
+  let app = XCUIApplication()
+
+  private func tree(_ what: String) {
+    print("F17PROBE TREE \(what)")
+    for element in app.descendants(matching: .any).allElementsBoundByIndex {
+      let type = element.elementType
+      if type == .window || type == .application { continue }
+      if element.label.isEmpty && element.identifier.isEmpty && type == .other { continue }
+      print("F17PROBE EL type=\(type.rawValue) id=\(element.identifier) label=\(element.label.debugDescription) value=\(String(describing: element.value)) enabled=\(element.isEnabled) selected=\(element.isSelected)")
+    }
+  }
+
+  private func say(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+
+  /// VoiceOver on; the cursor put on `start` by a tap; seven moves forward;
+  /// then a double tap on `activate`, and what is said for six seconds
+  /// after, polled; then VoiceOver off.
+  private func walk(_ what: String, start: XCUIElement, activate: XCUIElement?) throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { return }
+    let voiceOver = XCUIDevice.shared.voiceOverService
+    try voiceOver.enable()
+    defer { try? voiceOver.disable() }
+    sleep(2)
+    start.tap()
+    sleep(2)
+    print("F17PROBE VO \(what) start: \(say((try? voiceOver.currentSpeech().utterance) ?? "(none)"))")
+    for _ in 0..<7 {
+      do {
+        print("F17PROBE VO \(what) fwd: \(say(try voiceOver.moveForward().utterance))")
+      } catch {
+        print("F17PROBE VO \(what) fwd: (error \(error))")
+      }
+    }
+    if let activate {
+      activate.tap()
+      sleep(2)
+      print("F17PROBE VO \(what) on target: \(say((try? voiceOver.currentSpeech().utterance) ?? "(none)"))")
+      activate.doubleTap()
+      var last = ""
+      let deadline = Date().addingTimeInterval(6)
+      while Date() < deadline {
+        let s = say((try? voiceOver.currentSpeech().utterance) ?? "(none)")
+        if s != last { print("F17PROBE VO \(what) after double tap: \(s)"); last = s }
+        usleep(100_000)
+      }
+    }
+    #endif
+  }
+
+  func testFixtures() throws {
+    for n in 1...20 {
+      let p = String(format: "p%02d", n)
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(p)")!)
+      let before = app.descendants(matching: .any)["\(p)-before"]
+      guard before.waitForExistence(timeout: 30) else { print("F17PROBE \(p) did not open"); continue }
+      sleep(1)
+      tree(p)
+      // The segment to choose: Day (or Bold, Align centre), never the chosen one.
+      let names = ["Day", "Bold", "Align centre"]
+      var target: XCUIElement? = nil
+      for name in names {
+        let e = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
+        if e.exists { target = e; break }
+      }
+      if p == "p07" { target = nil }
+      try walk(p, start: before, activate: target)
+      print("F17PROBE \(p) value after: \(app.descendants(matching: .any)["\(p)-value"].label)")
+    }
+  }
+
+  func testNative() throws {
+    app.terminate()
+    app.launchArguments = ["-f17native"]
+    app.launch()
+    let first = app.descendants(matching: .any)["n00 Before"].firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 30))
+    sleep(1)
+    tree("native")
+    let day = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Day")).firstMatch
+    try walk("native", start: first, activate: day)
+    tree("native after")
+  }
+}

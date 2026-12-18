@@ -1,0 +1,282 @@
+// L3 for F17 Segmented control on web: what Chromium's accessibility tree
+// and the DOM say of each example (the group and its name, each segment's
+// role, name and state), where Tab and the arrow keys go, and what Space,
+// Enter and a click choose. Keyboard focus is read from
+// document.activeElement after every key.
+// Spec: docs/specs/F17-segmented-control.md. Runs against the release build
+// in build/web.
+import { test, expect } from '@playwright/test';
+import { byId, technique } from './support/techniques.js';
+
+const { open } = technique('F17', { ready: (page, slug) => byId(page, `f17-${slug}-chosen`) });
+
+const VIEWS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
+const STYLES = [['bold', 'Bold'], ['italic', 'Italic'], ['underline', 'Underline']];
+const VIEW_BUTTONS = ['good-material', 'bad-group-unnamed'];
+const STYLE_BUTTONS = ['good-multi', 'bad-icons-unnamed'];
+const ALL = ['good-material', 'good-multi', 'good-cupertino', 'bad-icons-unnamed', 'bad-group-unnamed', 'bad-toggle-buttons'];
+
+const options = (slug) => (STYLE_BUTTONS.includes(slug) ? STYLES : slug === 'bad-toggle-buttons' ? VIEWS.slice(0, 3) : VIEWS);
+
+/**
+ * The element of the segment `value`: by the identifier inside its label in
+ * a SegmentedButton (it joins the segment's node), by its role and name in
+ * the others, whose segments have no identifier (FL-007).
+ */
+function segment(page, slug, value) {
+  if (VIEW_BUTTONS.includes(slug) || STYLE_BUTTONS.includes(slug)) return byId(page, `f17-${slug}-${value}`);
+  const name = options(slug).find(([v]) => v === value)[1];
+  const role = slug === 'bad-toggle-buttons' ? 'checkbox' : 'button';
+  return page.getByRole(role, { name, exact: true });
+}
+
+const chosenLine = (page, slug) => byId(page, `f17-${slug}-chosen`);
+
+/**
+ * Names the element that has DOM focus: 'back' for the app bar's Back, a
+ * segment's value, 'outside' when focus is on no element of the page's
+ * content, or a description of anything else.
+ */
+const stop = (page, slug, opts) => page.evaluate(([prefix, opts]) => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+  const owner = e.closest('[flt-semantics-identifier]');
+  const id = owner?.getAttribute('flt-semantics-identifier');
+  if (id && id.startsWith(prefix) && !id.endsWith('-group')) return id.slice(prefix.length);
+  const name = (e.getAttribute('aria-label') ?? e.textContent).trim();
+  if (e.getAttribute('role') === 'button' && name === 'Back') return 'back';
+  const found = opts.find(([, n]) => n === name);
+  if (found) return found[0];
+  return `other: ${e.tagName} ${e.getAttribute('role') ?? ''} ${name.slice(0, 30)}`;
+}, [`f17-${slug}-`, opts]);
+
+/** Presses `key` `n` times and names the stop after each. */
+async function keys(page, slug, key, n = 1) {
+  const stops = [];
+  for (let i = 0; i < n; i++) {
+    await page.keyboard.press(key);
+    // Flutter moves DOM focus on the next frame.
+    await page.waitForTimeout(300);
+    stops.push(await stop(page, slug, options(slug)));
+  }
+  return stops;
+}
+
+/** Opens the example and waits for Flutter to attach its keyboard handling. */
+async function openForKeys(page, slug) {
+  await open(page, slug);
+  await page.waitForTimeout(600);
+}
+
+/**
+ * Chromium's accessibility tree, the nodes that are not ignored, in order:
+ * role and name, with the ids of each node's children.
+ */
+async function tree(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  await cdp.detach();
+  return nodes.filter((n) => !n.ignored).map((n) => ({
+    id: n.nodeId, role: n.role?.value ?? '', name: n.name?.value ?? '', children: n.childIds ?? [],
+  }));
+}
+
+/** The roles and names under the node `root`, depth first. */
+function under(nodes, root) {
+  const byNode = new Map(nodes.map((n) => [n.id, n]));
+  const found = [];
+  const visit = (id) => {
+    const n = byNode.get(id);
+    if (!n) return;
+    if (['button', 'checkbox', 'radio', 'radiogroup', 'group'].includes(n.role)) found.push(`${n.role} ${n.name}`.trim());
+    n.children.forEach(visit);
+  };
+  root.children.forEach(visit);
+  return found;
+}
+
+test.describe('the group and its name', () => {
+  // The label and the control in Semantics(container: true): a group named
+  // by the label, holding the segments. good-cupertino's own radio group
+  // sits inside it with no name (FL-046).
+  for (const slug of ['good-material', 'good-multi', 'good-cupertino', 'bad-icons-unnamed', 'bad-toggle-buttons']) {
+    const label = STYLE_BUTTONS.includes(slug) ? 'Text style' : 'Calendar view';
+    test(`${slug}: a group named "${label}" holds the segments`, async ({ page }) => {
+      await open(page, slug);
+      const group = byId(page, `f17-${slug}-group`);
+      await expect(group).toHaveAttribute('role', 'group');
+      await expect(group).toHaveAccessibleName(label);
+      const nodes = await tree(page);
+      const groups = nodes.filter((n) => n.role === 'group' && n.name === label);
+      expect(groups).toHaveLength(1);
+      const role = slug === 'bad-toggle-buttons' ? 'checkbox' : 'button';
+      const names = options(slug).map(([, n]) => (slug === 'bad-icons-unnamed' ? role : `${role} ${n}`));
+      expect(under(nodes, groups[0])).toEqual([...(slug === 'good-cupertino' ? ['radiogroup'] : []), ...names]);
+      // No other element bears the label.
+      expect(nodes.filter((n) => n.name === label && !['StaticText', 'InlineTextBox'].includes(n.role))).toHaveLength(1);
+    });
+  }
+
+  // The defect of bad-group-unnamed: no element groups the segments, and
+  // "Calendar view" is a text before them that names nothing. Written to
+  // fail when a named group holds them.
+  test('bad-group-unnamed: no group holds the segments, and the label names nothing', async ({ page }) => {
+    await open(page, 'bad-group-unnamed');
+    const nodes = await tree(page);
+    // The screen's own unnamed group holds the whole page; no named group
+    // and no radio group are there.
+    expect(nodes.filter((n) => n.role === 'radiogroup' || (n.role === 'group' && n.name !== ''))).toEqual([]);
+    expect(nodes.filter((n) => n.name === 'Calendar view' && !['StaticText', 'InlineTextBox'].includes(n.role))).toEqual([]);
+    expect(nodes.filter((n) => n.role === 'StaticText' && n.name === 'Calendar view')).toHaveLength(1);
+    // The positive control: the tree was read, with the segments in it.
+    expect(nodes.filter((n) => n.role === 'button').map((n) => n.name)).toEqual(expect.arrayContaining(['Day', 'Week']));
+  });
+});
+
+test.describe('each segment: role, name and state (4.1.2)', () => {
+  // A segment chosen one at a time is a button with aria-current, never a
+  // radio with aria-checked (FL-680); a segment of several at once is the
+  // same, aria-current (FL-201). Written to fail when a segment gets
+  // another role or aria-checked, aria-pressed or aria-selected.
+  for (const slug of [...VIEW_BUTTONS, ...STYLE_BUTTONS, 'good-cupertino']) {
+    const on = STYLE_BUTTONS.includes(slug) ? 'italic' : 'week';
+    test(`${slug}: each segment is a button with aria-current, true only on the chosen one`, async ({ page }) => {
+      await open(page, slug);
+      expect(await page.getByRole('radio').count()).toBe(0);
+      for (const [value, name] of options(slug)) {
+        const el = segment(page, slug, value);
+        await expect(el).toHaveAttribute('role', 'button');
+        // The defect of bad-icons-unnamed: no name. Written to fail when a
+        // segment gets one.
+        await expect(el).toHaveAccessibleName(slug === 'bad-icons-unnamed' ? '' : name);
+        await expect(el).toHaveAttribute('aria-current', value === on ? 'true' : 'false');
+        for (const attr of ['aria-checked', 'aria-pressed', 'aria-selected']) {
+          expect(await el.getAttribute(attr), `${value} ${attr}`).toBeNull();
+        }
+      }
+    });
+  }
+
+  // The defect of bad-toggle-buttons: each segment is a checkbox, the role
+  // of a choice of several, for a choice of one. Written to fail when they
+  // are anything else.
+  test('bad-toggle-buttons: each segment is a checkbox, Week checked', async ({ page }) => {
+    await open(page, 'bad-toggle-buttons');
+    await expect(page.getByRole('checkbox')).toHaveCount(3);
+    for (const [value, name] of options('bad-toggle-buttons')) {
+      const el = segment(page, 'bad-toggle-buttons', value);
+      await expect(el).toHaveAttribute('role', 'checkbox');
+      await expect(el).toHaveAccessibleName(name);
+      await expect(el).toHaveAttribute('aria-checked', value === 'week' ? 'true' : 'false');
+    }
+    expect(await page.getByRole('radio').count()).toBe(0);
+  });
+
+  for (const slug of ALL) {
+    test(`${slug}: a click chooses a segment`, async ({ page }) => {
+      await open(page, slug);
+      if (STYLE_BUTTONS.includes(slug)) {
+        await segment(page, slug, 'bold').click();
+        await expect(chosenLine(page, slug)).toHaveText('Chosen: Bold, Italic');
+        await expect(segment(page, slug, 'bold')).toHaveAttribute('aria-current', 'true');
+        await segment(page, slug, 'italic').click();
+        await expect(chosenLine(page, slug)).toHaveText('Chosen: Bold');
+      } else {
+        await segment(page, slug, 'day').click();
+        await expect(chosenLine(page, slug)).toHaveText('Chosen: Day');
+        const attr = slug === 'bad-toggle-buttons' ? 'aria-checked' : 'aria-current';
+        await expect(segment(page, slug, 'day')).toHaveAttribute(attr, 'true');
+        await expect(segment(page, slug, 'week')).toHaveAttribute(attr, 'false');
+      }
+    });
+  }
+});
+
+test.describe('a disabled segment', () => {
+  test('good-material: Year is disabled and takes no focus', async ({ page }) => {
+    await open(page, 'good-material');
+    const year = segment(page, 'good-material', 'year');
+    await expect(year).toHaveAttribute('aria-disabled', 'true');
+    expect(await year.getAttribute('tabindex')).toBeNull();
+  });
+
+  // FL-682: Year, in disabledChildren, is not reported as disabled: no
+  // aria-disabled. It takes no focus, and a click does nothing. Written to
+  // fail when it is reported disabled.
+  test('good-cupertino: Year is not reported as disabled, and a click does nothing', async ({ page }) => {
+    await open(page, 'good-cupertino');
+    const year = segment(page, 'good-cupertino', 'year');
+    await expect(year).toHaveAttribute('role', 'button');
+    expect(await year.getAttribute('aria-disabled')).toBeNull();
+    await expect(year).toBeEnabled();
+    expect(await year.getAttribute('tabindex')).toBeNull();
+    await year.click();
+    await page.waitForTimeout(500);
+    await expect(chosenLine(page, 'good-cupertino')).toHaveText('Chosen: Week');
+    // The positive control, through the same path.
+    await segment(page, 'good-cupertino', 'month').click();
+    await expect(chosenLine(page, 'good-cupertino')).toHaveText('Chosen: Month');
+  });
+});
+
+test.describe('the keyboard', () => {
+  // A SegmentedButton: each enabled segment is a Tab stop, and the arrow
+  // keys do nothing to focus or to the choice (FL-681): the web's default
+  // shortcuts scroll. Space and Enter choose. Written to fail when the
+  // control becomes one stop or the arrow keys move.
+  for (const slug of [...VIEW_BUTTONS, ...STYLE_BUTTONS]) {
+    const multi = STYLE_BUTTONS.includes(slug);
+    const order = multi ? ['bold', 'italic', 'underline'] : ['day', 'week', 'month'];
+    test(`${slug}: Tab stops on each segment, and the arrow keys do nothing`, async ({ page }) => {
+      await openForKeys(page, slug);
+      expect(await keys(page, slug, 'Tab', 4)).toEqual(['back', ...order]);
+      const before = await chosenLine(page, slug).textContent();
+      expect(await keys(page, slug, 'ArrowLeft', 2)).toEqual([order[2], order[2]]);
+      expect(await keys(page, slug, 'ArrowRight')).toEqual([order[2]]);
+      expect(await keys(page, slug, 'ArrowDown')).toEqual([order[2]]);
+      expect(await chosenLine(page, slug).textContent()).toBe(before);
+      // The positive control: Shift+Tab still moves.
+      expect(await keys(page, slug, 'Shift+Tab')).toEqual([order[1]]);
+    });
+
+    test(`${slug}: Space and Enter choose the segment with focus`, async ({ page }) => {
+      await openForKeys(page, slug);
+      expect(await keys(page, slug, 'Tab', 2)).toEqual(['back', order[0]]);
+      await page.keyboard.press('Space');
+      await expect(chosenLine(page, slug)).toHaveText(multi ? 'Chosen: Bold, Italic' : 'Chosen: Day');
+      expect(await keys(page, slug, 'Tab', 2)).toEqual([order[1], order[2]]);
+      await page.keyboard.press('Enter');
+      await expect(chosenLine(page, slug)).toHaveText(multi ? 'Chosen: Bold, Italic, Underline' : 'Chosen: Month');
+    });
+  }
+
+  // good-cupertino: one Tab stop, on the chosen segment; the arrow keys
+  // choose and go round, past Year; Space and Enter on the chosen one change
+  // nothing; Shift+Tab leaves. As a radio group.
+  test('good-cupertino: one Tab stop, and the arrow keys choose and go round', async ({ page }) => {
+    const slug = 'good-cupertino';
+    await openForKeys(page, slug);
+    expect(await keys(page, slug, 'Tab', 2)).toEqual(['back', 'week']);
+    expect(await keys(page, slug, 'ArrowRight')).toEqual(['month']);
+    await expect(chosenLine(page, slug)).toHaveText('Chosen: Month');
+    expect(await keys(page, slug, 'ArrowRight')).toEqual(['day']);
+    await expect(chosenLine(page, slug)).toHaveText('Chosen: Day');
+    expect(await keys(page, slug, 'ArrowLeft')).toEqual(['month']);
+    expect(await keys(page, slug, 'ArrowDown')).toEqual(['day']);
+    expect(await keys(page, slug, 'ArrowUp')).toEqual(['month']);
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    await expect(chosenLine(page, slug)).toHaveText('Chosen: Month');
+    expect(await keys(page, slug, 'Shift+Tab')).toEqual(['back']);
+    expect(await keys(page, slug, 'Tab')).toEqual(['month']);
+  });
+
+  test('bad-toggle-buttons: Tab stops on each segment, and Space chooses', async ({ page }) => {
+    const slug = 'bad-toggle-buttons';
+    await openForKeys(page, slug);
+    expect(await keys(page, slug, 'Tab', 4)).toEqual(['back', 'day', 'week', 'month']);
+    await page.keyboard.press('Space');
+    await expect(chosenLine(page, slug)).toHaveText('Chosen: Month');
+  });
+});
