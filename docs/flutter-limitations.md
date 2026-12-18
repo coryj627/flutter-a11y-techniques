@@ -9090,7 +9090,12 @@ yet), **Fixed in x.y** (verified on that version).
   announced as one ("Drop down list", a `Spinner` or an exposed drop-down
   menu); SwiftUI's menu-style `Picker` is a pop-up button that VoiceOver
   reads with its label and its value.
-- What happens: TALKBACK_VO_WHAT. On the web a `DropdownButton` is
+- What happens: for `good-form-field` TalkBack says "collapsed. /
+  Payment type Card / Button", VoiceOver on iOS "Payment type Card
+  Button", and VoiceOver in Chromium "Payment type Card collapsed
+  button"; the merged `CupertinoPicker` of `good-picker` is "Card, /
+  Payment type / Slider" to TalkBack and "Payment type Card adjustable"
+  to VoiceOver on iOS. On the web a `DropdownButton` is
   `role=button aria-expanded=false` named "Payment type Card"; a
   `CupertinoPicker` is a `flt-semantics` element with the label and an
   unnamed `<input type="range" role="slider">` ([FL-028](#fl-028)).
@@ -9128,7 +9133,11 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens: a `DropdownButton`'s menu is a route with `role=menu`
   ("Popup menu") and items `menuitem`; the chosen item gets keyboard focus
   when the menu opens, and that is all that tells it apart. A
-  `DropdownMenu`'s entries are plain buttons. TALKBACK_VO_ITEMS
+  `DropdownMenu`'s entries are plain buttons. TalkBack reads the
+  chosen item "Card / 1 of 3. In list. 3 items", VoiceOver on iOS "Card
+  Button", and VoiceOver in Chromium "Card menu item (2 of 4) menu Popup
+  menu" (its places are wrong, [FL-776](#fl-776)); none says selected or
+  checked.
 - Effect: a screen reader user who opens the list cannot tell which value
   is chosen without closing it again.
 - Reproduce: F13 `good-form-field`, `bad-select-only-menu`.
@@ -9998,6 +10007,16 @@ yet), **Fixed in x.y** (verified on that version).
   hand-built fill would be a custom solution, and would not give the menu
   roles on iOS, whose engine maps neither role. `PopupMenuButton` has the
   roles (FL-777 for what it lacks).
+- The same in F13 (2026-12-18): a `DropdownButton`'s menu, on the web
+  `role=menu` with `menuitem` items, owned all three items in every F13
+  probe and recording on the Mac (`aria-owns` naming the three, probe
+  `web.txt`), so the menu's children are an empty group and then the
+  three: VoiceOver in Chromium read Card "menu item (2 of 4)" and Transfer
+  "(3 of 4)", not 1 and 2 of 3, in every attempt of F13's web recording
+  (`good-form-field`, `bad-no-label`). Its items do not fade in one by
+  one as `PopupMenuButton`'s do, but the places are wrong all the same.
+  Heard, not asserted by the F13 web spec; the web VoiceOver judge
+  accepts only the measured phrase, so a fix fails it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-777
@@ -10041,6 +10060,14 @@ yet), **Fixed in x.y** (verified on that version).
   APG pattern asks of the button is never true.
 - Reproduce: C14 `good-popup`.
 - Workaround: none; this is how a route works.
+- The same in F13 (2026-12-18): a `DropdownButton`'s menu is a route
+  too, and its button leaves the tree under it (F13's widget test,
+  Android test and web spec). After a choice made with TalkBack (the
+  click action on Transfer, as a double tap does), TalkBack said
+  "Dismiss / Out of list / collapsed", the screen's title, and "Back":
+  its focus went to the app bar's Back, not to the control, in
+  `good-form-field` and `bad-no-label`. Judged whole in F13's TalkBack
+  walk.
 - Upstream issue: not searched yet (D25).
 
 ## FL-778
