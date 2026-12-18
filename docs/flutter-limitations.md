@@ -244,6 +244,13 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-640](#fl-640) | No widget for choosing one value has the role of a select: a `DropdownButton` is a button whose name holds the value, a `DropdownMenu` a read-only text field, a `CupertinoPicker` an adjustable node with no role; `SemanticsRole.comboBox` cannot be used | All | Confirmed |
+| [FL-641](#fl-641) | The open list of a `DropdownButton` or a `DropdownMenu` does not say which item is chosen | All | Confirmed |
+| [FL-642](#fl-642) | On the web a `DropdownMenu` with `selectOnly` is a button with no name and no value, and the keyboard focus it takes is on no element | Web | Confirmed |
+| [FL-643](#fl-643) | A `DropdownMenu` moves a highlight through its list, not keyboard focus, and nothing says which entry is highlighted; its first keyboard stop is the trailing icon, which has no node | All | Confirmed |
+| [FL-644](#fl-644) | A `CupertinoPicker` takes no keyboard focus | All | Confirmed |
+| [FL-645](#fl-645) | A letter key does nothing in a `DropdownButton`'s open menu: there is no type-ahead | All | Confirmed |
+| [FL-646](#fl-646) | A disabled `DropdownMenuItem` is not marked disabled: it is a menu item and a button with no disabled state | All | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -346,6 +353,11 @@ yet), **Fixed in x.y** (verified on that version).
   same test. C14 does not add C01's `Actions` wrapper: it would be a fill
   outside the widget's own parameters, and the web is a limitation for
   C14 in any case ([FL-775](#fl-775), [FL-776](#fl-776)).
+- The same in F13 (2026-12-18): the button of `good-popup-picker`, a
+  `CupertinoButton` that opens a `CupertinoPicker` in
+  `showCupertinoModalPopup`, does not open on Enter on the web; Space
+  does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
+  Space as the positive control in the same test.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -1248,6 +1260,12 @@ yet), **Fixed in x.y** (verified on that version).
   name in the value text with `semanticFormatterCallback`, which makes it
   part of `aria-valuetext` and not a name, and would change what Android
   and iOS say.
+- The same in F13 (2026-12-18): a `CupertinoPicker` on the web is a
+  `flt-semantics` element with the label and an unnamed `<input
+  type="range">`, whether the label is merged into the picker's node or
+  not (the F13 probe's p07 and p12). Asserted by
+  `web_tests/f13_select_picker_listbox.spec.js` for `good-picker` and
+  `good-popup-picker`; part of [FL-640](#fl-640).
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -2276,6 +2294,8 @@ yet), **Fixed in x.y** (verified on that version).
   affected.
 - Workaround: none. Give every slider value words that make sense alone
   (`semanticFormatterCallback`), since those are all that is real.
+- The same in F13 (2026-12-18): a `CupertinoPicker`'s range input on the
+  web is a stand-in of the same kind; its value text is the chosen item.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -7543,6 +7563,12 @@ yet), **Fixed in x.y** (verified on that version).
   it. Neither anchor has a parameter for Back; the workaround above,
   `PopScope` and `onDismiss`, would be hand-built in a menu, so C14 does
   not apply it.
+- The same in F13 (2026-12-18): a `DropdownMenu`'s list is a
+  `MenuAnchor` overlay, and Back (the key and the global action) leaves
+  the screen with the list open. Asserted by the F13 widget test and
+  Android test for `bad-select-only-menu`, with Escape as the positive
+  control in the same launch. A `DropdownButton`'s menu and a
+  `showCupertinoModalPopup` are routes, and Back closes them.
 - Upstream issue: not searched yet (D25).
 
 ## FL-482
@@ -9030,6 +9056,198 @@ yet), **Fixed in x.y** (verified on that version).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
 
+## FL-640
+
+**No widget for choosing one value has the role of a select: a `DropdownButton` is a button whose name holds the value, a `DropdownMenu` a read-only text field, and a `CupertinoPicker` an adjustable node with no role. `SemanticsRole.comboBox` cannot be used.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (`docs/evidence/probes/f13/`, fixtures p01 to p13) and asserted
+  by every F13 layer: the widget test (no role on any control; a
+  `DropdownButton`'s label "Payment type\nCard" and an empty value), the
+  web spec (`role=button` with `aria-expanded`, no `combobox`, `listbox`
+  or `option` anywhere in Chromium's tree), the Android test (a
+  `DropdownButton` an `android.widget.Button` that cannot open a popup, a
+  picker an `android.widget.SeekBar`) and the iOS test (a button with no
+  value), and the TalkBack, VoiceOver on iOS and web
+  VoiceOver walks. Each is written to fail when Flutter gives a role.
+  Framework source read at the pin: `material/dropdown.dart`, where
+  `DropdownButton` wraps itself in `Semantics(button: true, expanded:)`
+  and shows the chosen item as its child, so the item's text becomes part
+  of the button's label; `material/dropdown_menu.dart`, where the field is
+  `Semantics(button: true, expanded:)` round a read-only `TextField`;
+  `cupertino/picker.dart`, where `_RenderCupertinoPickerSemantics` gives
+  the picker's node a value, an increased and a decreased value and the
+  increase and decrease actions, and nothing else. `SemanticsRole` has
+  `comboBox`, but no framework widget uses it, its debug check is
+  unimplemented (`semantics.dart`, `_DebugSemanticsRoleChecks`), and the
+  probe's p13, a `DropdownButtonFormField` in `Semantics(role:
+  SemanticsRole.comboBox)`, throws "Missing checks for role
+  SemanticsRole.comboBox" in a debug build; the web engine ignores the
+  role (`semantics.dart`, a TODO for flutter/flutter#159741). The Android
+  embedding would make it an `android.widget.Spinner`.
+- WCAG: 4.1.2 Name, Role, Value. A `select` is a combobox (MDN, the APG
+  select-only combobox example); the Android reference has a drop-down
+  announced as one ("Drop down list", a `Spinner` or an exposed drop-down
+  menu); SwiftUI's menu-style `Picker` is a pop-up button that VoiceOver
+  reads with its label and its value.
+- What happens: TALKBACK_VO_WHAT. On the web a `DropdownButton` is
+  `role=button aria-expanded=false` named "Payment type Card"; a
+  `CupertinoPicker` is a `flt-semantics` element with the label and an
+  unnamed `<input type="range" role="slider">` ([FL-028](#fl-028)).
+  Because the value is part of a `DropdownButton`'s name, the name changes
+  with every choice, and nothing is said in the value.
+- Effect: a screen reader user hears a button, not a list to choose from,
+  and cannot tell the control's name from its value: "Payment type Card".
+  With no label, as in `DropdownButton`'s own sample, the value is the
+  whole name.
+- Reproduce: F13 `good-form-field`, `good-picker`.
+- Workaround: none through the widgets' parameters. A role given by hand
+  with `Semantics(role: SemanticsRole.comboBox)` fails the framework's own
+  debug check.
+- Upstream issue: not searched yet (D25).
+
+## FL-641
+
+**The open list of a `DropdownButton` or a `DropdownMenu` does not say which item is chosen.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (p01 to p06, p10, p11) and asserted by the widget test (no
+  selected, checked or toggled state and no value on any item, as Android
+  and as iOS), the web spec (no `aria-selected`, `aria-checked` or
+  `aria-current` on any item), the Android test (no item checked or
+  selected) and the iOS test (no item selected), and heard in the
+  TalkBack, VoiceOver on iOS and web VoiceOver walks. Framework source
+  read: `material/dropdown.dart`, where each item of the menu is
+  `Semantics(role: SemanticsRole.menuItem)` round an `InkWell` with
+  `autofocus` on the chosen one, and no state; `material/dropdown_menu.dart`,
+  where each entry is a `MenuItemButton`.
+- WCAG: 4.1.2 Name, Role, Value. The APG Listbox pattern and the
+  select-only combobox example mark the chosen option `aria-selected`; a
+  `Spinner`'s list on Android is checked; SwiftUI's menu shows a
+  checkmark that VoiceOver reads as selected.
+- What happens: a `DropdownButton`'s menu is a route with `role=menu`
+  ("Popup menu") and items `menuitem`; the chosen item gets keyboard focus
+  when the menu opens, and that is all that tells it apart. A
+  `DropdownMenu`'s entries are plain buttons. TALKBACK_VO_ITEMS
+- Effect: a screen reader user who opens the list cannot tell which value
+  is chosen without closing it again.
+- Reproduce: F13 `good-form-field`, `bad-select-only-menu`.
+- Workaround: none through the widgets' parameters. `DropdownMenuItem`
+  and `DropdownMenuEntry` take a child or a label, not a state.
+- Upstream issue: not searched yet (D25).
+
+## FL-642
+
+**On the web a `DropdownMenu` with `selectOnly` is a button with no name and no value, and the keyboard focus it takes is on no element.**
+
+- Status: Confirmed, Flutter 3.47.5, web. Found in the F13 probe (p05,
+  p06) and asserted by the web spec and the web VoiceOver walk
+  (`bad-select-only-menu`). Framework source read:
+  `material/dropdown_menu.dart`, where the `TextField` that carries the
+  label and the value is in `ExcludeSemantics(excluding: isButton &&
+  kIsWeb)`, and the trailing `IconButton` that takes keyboard focus is in
+  `ExcludeSemantics`.
+- WCAG: 4.1.2 Name, Role, Value; 2.4.7 Focus Visible is not failed (the
+  field draws its focus), but the browser's focus is not where Flutter's
+  is.
+- What happens: the field is `role=button aria-expanded=false`, with no
+  `aria-label`, no text and no `tabindex`; neither "Payment type" nor
+  "Card" is on the page. Tab moves Flutter's focus to the trailing icon,
+  which has no element, so the browser's focus stays on the control
+  before it; Enter, the arrow keys and Escape still act on the field. Its
+  open list is three `role=button` elements. Off the web the field has
+  its label and its value (FL-640 for its role).
+- Effect: VoiceOver reads an unnamed button, and a keyboard user's
+  screen reader stays on the control before it while the keys act on
+  this one.
+- Reproduce: F13 `bad-select-only-menu` on the web.
+- Workaround: none through the widget's parameters: `selectOnly: false`
+  makes it an editable combo box (F15).
+- Upstream issue: not searched yet (D25).
+
+## FL-643
+
+**A `DropdownMenu` moves a highlight through its list, not keyboard focus, and nothing says which entry is highlighted; its first keyboard stop is the trailing icon, which has no node.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (p04 to p06) and asserted by the widget test as Android and as
+  iOS (`bad-select-only-menu`: Tab from Back puts focus on the
+  `IconButton`, which no node reports; Down moves the highlight while no
+  node has focus; Enter chooses Transfer) and the web spec. Framework
+  source read: `material/dropdown_menu.dart`, which keeps the highlighted
+  entry in `currentHighlight` and paints it, and puts the trailing
+  `IconButton` in `ExcludeSemantics`.
+- WCAG: 4.1.2 Name, Role, Value. The APG select-only combobox says which
+  option is current with `aria-activedescendant`; nothing in Flutter's
+  semantics does it.
+- What happens: as above.
+- Effect: a screen reader user hears nothing while the arrow keys move
+  through the list.
+- Reproduce: F13 `bad-select-only-menu`.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-644
+
+**A `CupertinoPicker` takes no keyboard focus.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (p07 to p09, p12) and asserted by the widget test (Tab goes from
+  Back to Pay; no focus action on the picker's node; in a popup, Down and
+  Tab leave the value as it was while Escape closes it, as Android and as
+  iOS), the Android and iOS tests, and the web spec. Framework source
+  read: neither `cupertino/picker.dart` nor
+  `widgets/list_wheel_scroll_view.dart` has a `Focus`, a shortcut or an
+  action.
+- WCAG: 2.1.1 Keyboard.
+- What happens: on a page, Tab goes past the picker on every platform.
+  In a popup with nothing else in it, on Android and iOS no key reaches
+  the picker. On the web Flutter leaves Tab to the browser there, and the
+  browser's Tab reaches the slider's range input, where the arrow keys
+  step it and the engine passes each step on; a screen reader's cursor,
+  which moves the browser's focus, reaches the input on a page too.
+  TalkBack's and VoiceOver's own gestures adjust the picker everywhere.
+- Effect: a keyboard user cannot choose a value with an inline picker,
+  and off the web cannot with a picker in a popup.
+- Reproduce: F13 `good-picker`, `good-popup-picker`.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-645
+
+**A letter key does nothing in a `DropdownButton`'s open menu: there is no type-ahead.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe and asserted by the widget test as Android and as iOS and the web
+  spec (`good-form-field`, `bad-no-label`: "v" and "t" leave focus on Card,
+  and Down then moves to Transfer).
+- WCAG: none failed. The APG Listbox pattern recommends type-ahead, and
+  the select-only combobox example has it; a native `select` has it.
+- What happens: as above. Home and End do nothing either
+  ([FL-782](#fl-782)).
+- Effect: small in a short list; a long one has to be walked item by item.
+- Reproduce: F13 `good-form-field`.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-646
+
+**A disabled `DropdownMenuItem` is not marked disabled: it is a menu item and a button with no disabled state.**
+
+- Status: Observed, Flutter 3.47.5, in a widget test as Android and as
+  iOS and in Chromium (the F13 probe's p10, `flutter_test.txt` and
+  `web.txt`); not asserted by an F13 example.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: the item `DropdownMenuItem(enabled: false)` has the
+  menu item role and the button flag, no enabled state and no tap or
+  focus action; on the web it is a `menuitem` with no `aria-disabled` and
+  no `tabindex`. The arrow keys skip it.
+- Effect: a screen reader user finds an item that does nothing when
+  activated, with nothing to say why.
+- Reproduce: the probe's p10.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 
 ## FL-700
@@ -9954,6 +10172,10 @@ yet), **Fixed in x.y** (verified on that version).
   until they press Escape or choose an item.
 - Reproduce: C14 `good-anchor`.
 - Workaround: none through the widgets' parameters.
+- The same in F13 (2026-12-18): in a `DropdownButton`'s menu (a route,
+  like `PopupMenuButton`'s) Tab moves to the next item and the menu stays
+  open. Asserted by the F13 widget test, Android test and web spec for
+  `good-form-field` and `bad-no-label`.
 - Upstream issue: not searched yet (D25).
 
 ## FL-782
@@ -9974,6 +10196,10 @@ yet), **Fixed in x.y** (verified on that version).
   by item.
 - Reproduce: C14 `good-anchor`.
 - Workaround: none through the widgets' parameters.
+- The same in F13 (2026-12-18): Home and End do nothing in a
+  `DropdownButton`'s menu either. Asserted by the F13 widget test, Android
+  test and web spec, with Down as the positive control in the same test;
+  no type-ahead either ([FL-645](#fl-645)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-783

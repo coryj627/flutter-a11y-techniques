@@ -35,7 +35,31 @@ named by its label, and reachable from the keyboard.
 
 ## 2. Platforms
 
-SECTION2
+| Android | iOS | Web |
+| --- | --- | --- |
+| Limitation: no widget has the role of a select: a `DropdownButton` is a button whose name holds the value, a picker a seek bar ([FL-640](../flutter-limitations.md#fl-640)); the open list does not say which item is chosen ([FL-641](../flutter-limitations.md#fl-641)); a picker takes no keyboard focus ([FL-644](../flutter-limitations.md#fl-644)) | Limitation: FL-640; no expanded state on iOS at all ([FL-260](../flutter-limitations.md#fl-260)); FL-641; FL-644 | Limitation: FL-640; FL-641; FL-644 on a page; a picker's slider has no name, the label is on the element round it ([FL-028](../flutter-limitations.md#fl-028)); Enter does not open the popup picker's `CupertinoButton` ([FL-002](../flutter-limitations.md#fl-002)) |
+
+The three good examples are Flutter's own widgets through their own
+documented parameters, with a picker merged with its visible label by
+`MergeSemantics`. What each meets, per widget and platform; "yes" is
+asserted by the widget test, and by the Android test, the iOS test or the
+web spec on its platform:
+
+| Requirement | `DropdownButtonFormField` (`good-form-field`) | `CupertinoPicker` (`good-picker`) | Picker in a popup (`good-popup-picker`) |
+| --- | --- | --- | --- |
+| R1: a name | Yes, on all three, as the start of a name that also holds the value (FL-640) | Android and iOS: yes. Web: on the element round an unnamed slider (FL-028) | Yes, on all three: the button's name is the label and the value; the picker in the popup is named as `good-picker` |
+| R2: says it is a list to choose from | No, on all three: a button (FL-640) | No: a seek bar (Android), an adjustable element (iOS), a slider (web) | No: a button, then a picker as `good-picker` |
+| R3: the value apart from the name | No: the value is in the name (FL-640) | Yes, on all three: the value | No for the button (FL-640); yes in the popup |
+| R4: open or not | Android and web: collapsed only, never expanded, since the button leaves the tree under the menu. iOS: no (FL-260) | Not applicable: nothing opens | No, on all three |
+| R5: the list and the chosen item | A menu of menu items on Android and the web, buttons on iOS; nothing says which is chosen, on all three (FL-641) | Not applicable | Not applicable |
+| R6: Enter and Space open on the chosen item; Down and Up move; Home, End, type-ahead | Open and move: yes, on all three. Home and End: no ([FL-782](../flutter-limitations.md#fl-782)); type-ahead: no ([FL-645](../flutter-limitations.md#fl-645)). Tab stays in the menu ([FL-781](../flutter-limitations.md#fl-781)) | No key reaches the picker on a page (FL-644) | Android and iOS: Enter and Space open the popup, and no key reaches the picker in it (FL-644). Web: Space opens it, not Enter (FL-002); the browser's Tab reaches the slider and the arrow keys step it |
+| R7: choose and close on the control; Escape closes | Yes, on all three; Back closes the menu | Not applicable | Escape and Back close the popup, on all three |
+| R8: a picker from the keyboard | Not applicable | No, on all three (FL-644) | Web only, in the popup |
+
+No platform applies: R2 is met by no widget anywhere, and there is no
+documented parameter that gives a select role
+(`Semantics(role: SemanticsRole.comboBox)` fails the framework's debug
+check, FL-640). No example adds a hand-built fill.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -122,12 +146,77 @@ Not built:
 
 ## 6. Assertions by layer
 
-SECTION6
+Where focus is, is read stop by stop: by the node whose semantics say it
+has focus (widget tests, Android), by `document.activeElement` (web), or
+by what a key does there (iOS). Each test that says a key does nothing
+reads again a second later, and shows in the same test that keys arrive.
+The open list is identified by its three items, the example's screen by
+its status line ("Paying by: …"), the technique's own screen by its
+title. "Chosen" means the status line says the new value.
+
+| Layer | What is asserted |
+| --- | --- |
+| L1 widget tests | Good: guidelines in light and dark, closed and open; 200% text at 320 by 640 with the last value chosen. As Android and as iOS: a `DropdownButton` a button labelled "Payment type\nCard" (`bad-no-label`: "Card", the label a node of its own) with an empty value, expanded false, no role; open, a `SemanticsRole.menu` "Popup menu" of `menuItem` buttons with no selected, checked or toggled state and no value (FL-641), the control out of the tree; the name follows the choice. A picker one node labelled "Payment type" with the value Card, the increased value Transfer, no role, no button flag, no slider flag; increase and decrease and a drag change the value. The popup picker's button "Payment type\nCard" with no expanded state; the popup's picker named and adjustable; `popRoute` closes it. `DropdownMenu` (off the web): a read-only text field and a button with its label and its value, and "Collapsed" as a hint on iOS; its entries with no role and no state. Keys: Enter and Space open on the chosen item; Down and Enter choose; Down and Up stop at the ends; Escape closes with nothing chosen and focus on the control; End, "v", "t" and Home do nothing (FL-782, FL-645) with Down as the control; Tab moves in the menu and it stays (FL-781); Tab goes from Back past a picker to Pay (FL-644); in the popup Down and Tab do nothing and Escape closes it; a `DropdownMenu`'s first stop is its trailing `IconButton`, which no node reports, and Down moves a highlight while no node has focus, then Enter chooses (FL-643). `popRoute` closes a `DropdownButton`'s menu, and leaves the screen with a `DropdownMenu`'s list open, after Escape has closed it once (FL-481) |
+| L3 web | A `DropdownButton` `role=button` named "Payment type Card" with `aria-expanded=false`, and no `combobox`, `listbox` or `option` in Chromium's tree (FL-640); its menu `menu` of `menuitem` with no `aria-selected`, `aria-checked` or `aria-current` (FL-641). Keys as on L1. A click on an item chooses it; the browser's Back closes the menu. Pickers: the label on the wrapper and an unnamed slider (FL-028); the mouse wheel moves the picker; Tab skips it both ways (FL-644); a programmatic `focus()` on the slider and ArrowUp step it, as a screen reader's cursor does. The popup: Enter on its button does nothing and Space opens it (FL-002); Down does nothing; the browser's Tab reaches the slider and ArrowUp, ArrowRight and ArrowDown step it; Escape and the browser's Back close it. `DropdownMenu`: the field `role=button` with `aria-expanded` and no name, text or `tabindex`, and neither "Payment type" nor "Card" on the page (FL-642); its entries plain buttons; the second Tab leaves DOM focus on Back while Enter, Down and Enter choose Transfer (FL-643); the browser's Back leaves the screen |
+| L3 Android | A `DropdownButton` an `android.widget.Button` with the description "Payment type\nCard" (`bad-no-label`: "Card", the label a `View` of its own), no text or hint, `canOpenPopup` false, collapsed on Android 16 and later; open, one `Spinner` that can open a popup, `MenuItem`s none checkable, checked or selected and with no state description, the control gone; a click on Transfer chooses it. The picker a `SeekBar` "Card, Payment type", scroll forward only at the start; the actions change the value. The popup picker a `Button` "Payment type\nCard" with an undefined expanded state; its popup's `SeekBar`; the global Back closes it. `DropdownMenu`: a `Button` with the text Card and the hint "Payment type", not editable, collapsed; the expand action opens it; its entries neither `MenuItem` nor checked. Keys by `isFocused`, as L1; Back key and global Back close a `DropdownButton`'s menu and leave the screen with a `DropdownMenu`'s open (after Escape closed it once) |
+| L3 iOS | A `DropdownButton` a button labelled "Payment type\nCard" (`bad-no-label`: "Card", the label static text) with no value; open, buttons none selected, the page gone; a tap on Transfer chooses it. The picker labelled "Payment type" with the value Card, not a button; a drag moves it. The popup picker's button "Payment type\nCard"; its popup's picker. `DropdownMenu`: a button "Payment type" with the value Card. Keys: two Tabs, Enter, Down, Enter choose Transfer, then Space, Up, Space choose Card; Escape (Command+period) closes with nothing chosen, judged only once the app's key log has counted it, up to three launches (I08); in the popup, Down, Tab and Down leave the picker on Card |
+| L4 TalkBack | Whole utterances (`== A / B`), judged whole (`STRICT`): the control, opened, Transfer and chosen in each `DropdownButton` example; the picker and its change; the popup's button, opened, its picker and its change; the `DropdownMenu`'s field |
+| L4 VoiceOver iOS | The control; a double tap on a `DropdownButton` and the move forward after it; a picker's swipe up, VoiceOver's increment; the popup's button, opened, and its picker's increment; the `DropdownMenu`'s field. Each compared whole |
+| L4 VoiceOver web | Judged in `web_tests/vo/f13_vo_walks.js`, each row's phrases as a whole list, in order: VoiceOver's cursor moved back from Pay onto the control (`control`), VoiceOver's activation (`opened`), Down and Enter in a `DropdownButton`'s menu (`moved`, `chosen`), the move into the popup (`picker`), Up on a slider (`adjusted`), Escape in the popup (`closed`). A row where nothing was heard is followed by a move that must give fresh speech, so a stopped capture cannot pass for silence |
 
 ## 7. What the build found (Flutter 3.47.5)
 
-SECTION7
+The probe that came first is in
+[evidence/probes/f13](../evidence/probes/f13/README.md), with the raw
+output of each platform, a table per requirement, and the SDK source read
+for each cause.
+
+- **No select role** (FL-640): a `DropdownButton` is a button whose name
+  holds its value; a `DropdownMenu` a read-only text field in a button; a
+  `CupertinoPicker` an adjustable node. `SemanticsRole.comboBox` exists
+  but no widget uses it, and its debug check throws (probe p13).
+- **The open list marks nothing chosen** (FL-641). A `DropdownButton`'s
+  menu is a route with the menu role ("Popup menu" to TalkBack) and menu
+  items; keyboard focus on the chosen one is all that tells it apart.
+- **`DropdownMenu` with `selectOnly`, the documented way to make a
+  select from it, is worse on the web** (FL-642): no name, no value, no
+  focusable element; its list moves a highlight, not focus (FL-643).
+- **`CupertinoPicker` takes no keyboard focus** (FL-644). On the web, in
+  a popup with nothing else to focus, Flutter leaves Tab to the browser,
+  which reaches the range input, and the arrow keys step it.
+- **`DropdownButton`'s keys**: Enter and Space open on the chosen item,
+  Down and Up move and stop at the ends, Enter and Space choose, Escape
+  closes; focus goes back to the control. Home, End and letters do
+  nothing (FL-782, FL-645); Tab stays in the menu (FL-781).
+- **Back**: a `DropdownButton`'s menu and `showCupertinoModalPopup` are
+  routes, and Back closes them; a `DropdownMenu`'s list is an overlay,
+  and Back leaves the screen (FL-481).
+- **A disabled item** is not marked disabled (FL-646, probe p10).
+- **Labels**: `InputDecoration(labelText:)` names a
+  `DropdownButtonFormField`; `Semantics(label:)` round a `DropdownButton`
+  (p02) gives the same name. A `CupertinoPicker` with a `Text` above it
+  is two nodes (p07); `MergeSemantics` makes one, named by the label
+  with the value as its value (p12, and the examples).
+
+**Not done yet.** Android before 16; a real Android keyboard; Switch
+Access, Switch Control and Voice Control; VoiceOver in WebKit;
+right-to-left; `optgroup`-like groups (no Flutter widget has them).
 
 ## 8. What is handed on
 
-SECTION8
+- **F14 Multi-selection list**: no widget marks an item of a list as
+  chosen (FL-641), and `SemanticsRole` has no `listbox` or `option`. A
+  `DropdownButton`'s menu items carry no state at all; a list of
+  `CheckboxListTile`s is the likely source material.
+- **F15 Combobox and autocomplete**: `DropdownMenu` without `selectOnly`
+  (probe p04) is an editable text field in a button, with its label and
+  its value off the web; with `selectOnly` on the web it loses both
+  (FL-642). Its list is a `MenuAnchor` overlay: the highlight is not
+  focus and nothing says which entry is highlighted (FL-643), its first
+  keyboard stop is the trailing icon, which has no node, Back pops the
+  screen under it (FL-481), and its entries are plain buttons with no
+  state. `SemanticsRole.comboBox` cannot be used (FL-640).
+- **F16 Date and time**: `CupertinoDatePicker` is built from the same
+  wheel as `CupertinoPicker`, so expect FL-644 and FL-028 there.
+- **I08**: the routes here close on Escape and Back; the overlay does not
+  close on Back.
