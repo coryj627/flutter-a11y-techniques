@@ -110,8 +110,8 @@ every platform; Home and End do nothing off the web ([FL-122](../../../flutter-l
 
 ### The pointer
 
-A tap on the track moves the nearer thumb there and gives it the focus:
-at 95% the end thumb goes to 100%, at 5% the start thumb to 0%, at 45%
+A tap on the track moves the nearer thumb there and gives it Flutter's
+keyboard focus (the focus line): at 95% the end thumb goes to 100%, at 5% the start thumb to 0%, at 45%
 in r01 the end thumb to 40% (Android, widget tests, web mouse click). A
 drag moves a thumb. In right to left (r11) the taps are mirrored. On the
 iOS simulator the probe's taps at 95% moved the end thumb in r01 and r04;

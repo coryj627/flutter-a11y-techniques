@@ -72,7 +72,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-026](#fl-026) | No semantics roles for grid, tree, treegrid, feed, separator, meter, or math | All | Confirmed |
 | [FL-027](#fl-027) | A progress indicator whose value has a percent sign reports an empty range on Android | Android | Confirmed (source read) |
 | [FL-028](#fl-028) | A slider has no accessible name on web | Web | Confirmed; fixed in 3.50 by its source, not verified |
-| [FL-029](#fl-029) | A Material `Slider` adds an empty full-screen element that takes pointer events on web | Web | Confirmed |
+| [FL-029](#fl-029) | A Material `Slider` or `RangeSlider` adds an empty full-screen element that takes pointer events on web | Web | Confirmed |
 | [FL-030](#fl-030) | A label on an `Image` inside a button does not name the button | Android, iOS | Confirmed (source read) |
 | [FL-031](#fl-031) | An `Image` left in a button's semantics makes the button an image as well | Android, iOS | Confirmed |
 | [FL-032](#fl-032) | `Semantics(link: true)` without `linkUrl` is a link on iOS only | Android, Web | Confirmed |
@@ -101,7 +101,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-123](#fl-123) | `Slider.label`, the text shown above the thumb, is added to the slider's name | All | Confirmed |
 | [FL-124](#fl-124) | A disabled slider is not a slider | All | Confirmed (source read) |
 | [FL-125](#fl-125) | On the web a slider's minimum, maximum, and current value are stand-ins | Web | Confirmed |
-| [FL-126](#fl-126) | A `RangeSlider` has two unnamed sliders on the web and one value on Android when merged | Android, iOS, Web | Observed |
+| [FL-126](#fl-126) | A `RangeSlider` merged with its text is one slider with the start thumb's value only | All | Confirmed |
 | [FL-127](#fl-127) | On the web a slider is disabled for half a second after any pointer event, and VoiceOver calls it "dimmed" | Web | Confirmed |
 | [FL-140](#fl-140) | Material helper text is not tied to its field; inside `MergeSemantics` it joins the field's name | All | Confirmed |
 | [FL-141](#fl-141) | Material helper text is cut to one line by default | All | Confirmed |
@@ -244,6 +244,10 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-620](#fl-620) | A `RangeSlider`'s thumbs have no name, and no parameter gives them one | All | Confirmed |
+| [FL-621](#fl-621) | A `RangeSlider`'s thumbs take keyboard focus and no key moves them | All | Confirmed |
+| [FL-622](#fl-622) | In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's | All (measured on iOS and in widget tests) | Confirmed (source read) |
+| [FL-623](#fl-623) | A slider's limits reach no platform | Android, Web | Confirmed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -1252,7 +1256,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-029
 
-**A Material `Slider` adds an empty full-screen element that takes pointer events on web.**
+**A Material `Slider` or `RangeSlider` adds an empty full-screen element that takes pointer events on web.**
 
 - Status: Confirmed, Flutter 3.47.5, web. First seen while recording
   VoiceOver for `/t/S01/bad-slider-name-web`; asserted by
@@ -1276,9 +1280,23 @@ yet), **Fixed in x.y** (verified on that version).
   there with and without `divisions`, with
   `showValueIndicator: ShowValueIndicator.never`, inside `Overlay.wrap`,
   for a disabled `Slider`, and for `Slider.adaptive` where it draws a
-  `CupertinoSlider`. A `CupertinoSlider` itself, a `RangeSlider`, and a
-  slider built on `Semantics` add none. Android and iOS have no such node
-  (F10 probe).
+  `CupertinoSlider`. A `CupertinoSlider` itself and a slider built on
+  `Semantics` add none. Android and iOS have no such node (F10 probe).
+- A `RangeSlider` adds one too (F11, 2026-12-18), which corrects what the
+  F10 probe recorded here: one empty element the size of the view on every
+  F11 probe fixture with a `RangeSlider`, the disabled one included, and
+  none on the app's home page (`docs/evidence/probes/f11/web.txt`).
+  Framework source read: `material/range_slider.dart` keeps an
+  `OverlayPortalController` for its value indicators always shown
+  (`..show()` in `initState`), as `Slider` does. Asserted by
+  `web_tests/f11_range_slider.spec.js` ("the empty element over the
+  page"): one on each F11 example, found by a hit test at the Back button,
+  and none on the F11 technique page. On the iOS simulator XCUITest lists
+  an element with no label the size of the screen among the elements of
+  the F11 probe fixtures that have a `Semantics` container round the range
+  slider (r02, r08, r09; `docs/evidence/probes/f11/ios.txt`); VoiceOver's
+  moves do not stop on it. Whether it is the same node, and whether it
+  affects touch exploration on iOS, was not established.
 - Effect, tested in F10: `document.elementFromPoint` anywhere on the page
   finds the empty element, not the control under the pointer, so
   anything that finds an element by position gets nothing: Playwright
@@ -2252,6 +2270,13 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: a disabled slider is announced as text, and the user is not
   told that there is a control here that is off. A native disabled
   `<input type="range">` is still a slider, marked disabled.
+- A disabled `RangeSlider` (F11 probe, fixture r06, 2026-12-18;
+  `docs/evidence/probes/f11/`): its thumbs keep the slider flag and their
+  values and lose the actions, as above. On the web there is then no
+  element for either thumb at all, not even text: the page has the group
+  of the label and nothing in it (`web.txt`, "tree r06"). On iOS each
+  thumb is read "20% dimmed", with no "adjustable" (`ios.txt`). Observed
+  in the probe only; F11 builds no disabled example.
 - Workaround: none in the SDK.
 - Upstream issue: not searched yet (D25).
 
@@ -2274,26 +2299,45 @@ yet), **Fixed in x.y** (verified on that version).
   slider's position as a proportion, gets a slider always in the middle of
   a range of three. Screen readers that speak `aria-valuetext` are not
   affected.
+- A `RangeSlider` (F11): each thumb's input has the same stand-ins, so
+  neither thumb's limit, which APG's multi-thumb slider sets from the
+  other thumb, reaches the page. Asserted by
+  `web_tests/f11_range_slider.spec.js` ("two thumbs"). Android gives no
+  limits at all ([FL-623](#fl-623)).
 - Workaround: none. Give every slider value words that make sense alone
   (`semanticFormatterCallback`), since those are all that is real.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
 
-**A `RangeSlider` has two unnamed sliders on the web and one value on Android when merged.**
+**A `RangeSlider` merged with its text is one slider with the start thumb's value only.**
 
-- Status: Observed, Flutter 3.47.5, in the F10 probe only (first probe
-  fixture 10, second probe fixture 02). No example and no test; the
-  range slider is not built in F10.
-- What happens: on the web an unmerged `RangeSlider` is two
-  `<input type="range">` elements, one per thumb, with no name and no
-  label on any element around them. Inside `MergeSemantics` with its text,
-  Android and iOS read one slider with the first thumb's value only
-  ("20%, Price"), and the web shows one slider.
-- Effect: the two values cannot both be read when the range slider is
-  joined to its text, and cannot be told apart when it is not.
-- Workaround: not looked for. To do in a technique that builds a range
-  slider.
+- Status: Confirmed, Flutter 3.47.5, all platforms. First seen in the F10
+  probe (first probe fixture 10, second probe fixture 02); measured in the
+  F11 probe on all three platforms (fixture r03,
+  `docs/evidence/probes/f11/`) and asserted by F11's `bad-merged` at every
+  layer: `test/techniques/f11_range_slider_test.dart`,
+  `web_tests/f11_range_slider.spec.js`, `F11RangeSliderTest.kt`,
+  `F11RangeSliderUITests.swift`, and the screen-reader transcripts in
+  `docs/evidence/F11/`.
+- What happens: inside `MergeSemantics` with its text, as a one-thumb
+  slider is joined to its label (F10), the two thumbs' nodes are merged
+  into one with the text. A merged node keeps one value and one set of
+  actions, and it keeps the start thumb's: the node is a slider named
+  "Price" with the value "$200", and increase and decrease move the start
+  thumb. The end thumb is in no node: no platform has its value, and a
+  screen reader cannot reach or adjust it. VoiceOver on iOS reads "Price
+  $200 adjustable" and the next element after it; on the web there is one
+  `<input type="range">`. A tap on the track still moves the end thumb,
+  and its new value is read nowhere.
+- Unmerged, a `RangeSlider` is two sliders with no name
+  ([FL-620](#fl-620)).
+- Effect: half of the control is lost to a screen-reader user, with
+  nothing to say so.
+- Workaround: do not merge a `RangeSlider`. Put its label beside it in a
+  `Semantics(container: true)` that does not merge (F11's
+  `good-material`), which names the node round the thumbs and keeps the
+  thumbs apart.
 - Upstream issue: not searched yet (D25).
 
 ## FL-127
@@ -9029,6 +9073,156 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
+
+## FL-620
+
+**A `RangeSlider`'s thumbs have no name, and no parameter gives them one.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F11
+  probe (`docs/evidence/probes/f11/`, every fixture on all three
+  platforms); asserted for every F11 example with two thumbs by
+  `test/techniques/f11_range_slider_test.dart` ("FL-620"),
+  `web_tests/f11_range_slider.spec.js` ("two thumbs"),
+  `F11RangeSliderTest.kt` and `F11RangeSliderUITests.swift`, and heard in
+  `docs/evidence/F11/`. Framework source read: `material/range_slider.dart`,
+  `assembleSemanticsNode`.
+- WCAG: 4.1.2 Name, Role, Value; 1.3.1 Info and Relationships.
+- What happens: `RangeSlider` makes one semantics node per thumb itself,
+  in its render object, and sets on each the slider flag, the value
+  (`semanticFormatterCallback`, or a percentage), the next and previous
+  values, the increase and decrease actions, focus, and a 48 by 48
+  rectangle round the thumb, and no label. It has no parameter for one:
+  `labels` (`RangeLabels`) are painted above the thumbs while they move
+  and are not put in the semantics, and `semanticFormatterCallback` is one
+  function for both thumbs, given only the value, so it cannot say which
+  thumb it formats. A `Semantics` widget round the slider can label only a
+  node round both thumbs: a visible label in a `Semantics(container:
+  true)` with it, as F11's good example has, names that node "Price", and
+  the thumbs stay unnamed. `MergeSemantics` folds the two thumbs into one
+  ([FL-126](#fl-126)).
+- Heard: TalkBack, "$200, Slider" and "$600, Slider" (see the F11
+  transcript); VoiceOver on iOS, "Price", then "$200 adjustable" and
+  "$600 adjustable"; on the web each thumb is an
+  `<input type="range" role="slider">` with an empty accessible name
+  inside a group named "Price", and VoiceOver in Chromium reads the
+  thumbs with their values and no name (`docs/evidence/F11/voiceover-web.md`).
+  Plain HTML with an `aria-label` on each input ("Minimum price",
+  "Maximum price", as APG's example) is read with the names (the F11 web
+  VoiceOver control, `plain-labelled-thumbs`), so the missing name is
+  Flutter's and not the browser's.
+- Effect: a screen-reader user hears two sliders that differ only by
+  their values, and has to work out from the numbers which is the
+  minimum and which the maximum, and speech input cannot address either
+  by name. When the thumbs meet ($600 and $600) nothing tells them apart.
+  The APG multi-thumb slider names each thumb ("Minimum price", "Maximum
+  price"); the Compose source has no name per thumb either, and asks for
+  a name on the whole control containing the visible label, which F11's
+  good example gives (on the group, not on a thumb).
+- Not the same as [FL-028](#fl-028): there a one-thumb slider's label is
+  on the element round the input on the web only; here there is no label
+  on either thumb on any platform. The 3.50 fix of FL-028, which copies
+  the wrapper's label onto the input, would not name a thumb: a thumb's
+  node has no label to copy.
+- Workaround: none in the SDK. Not tried: a slider built by hand from two
+  `Semantics(slider: true, label:, ...)` nodes, which would be a custom
+  solution and not `RangeSlider` (the owner's rule: no invented
+  mechanism).
+- Upstream issue: not searched yet (D25).
+
+## FL-621
+
+**A `RangeSlider`'s thumbs take keyboard focus and no key moves them.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F11
+  probe: widget tests as Android and as iOS, the iOS simulator with a
+  hardware keyboard, the Android emulator with `input keyevent`, and
+  Chromium (`docs/evidence/probes/f11/`). Asserted by
+  `test/techniques/f11_range_slider_test.dart` ("FL-621"),
+  `web_tests/f11_range_slider.spec.js` ("the keyboard"), and
+  `F11RangeSliderUITests.swift` (`testTheKeysMoveNoThumb`). Framework
+  source read: `material/range_slider.dart`.
+- WCAG: 2.1.1 Keyboard.
+- What happens: `RangeSlider` gives each thumb a `Focus` node of its own,
+  a zero-size box in a `Row`, so Tab reaches the start thumb and then the
+  end thumb, in that order in both directions of text, and Shift+Tab goes
+  back. It has no `Shortcuts` and no `Actions`, unlike `Slider`, which
+  maps the arrow keys to its value. So off the web a key pressed on a
+  thumb goes on to the app's directional focus: Left and Up move focus to
+  a control above or before the slider (Back in F11's examples), Right
+  and Down move it to one after the slider or leave it, and Home, End,
+  Page Up and Page Down do nothing. On the web the thumb's
+  `<input type="range">` has the focus: the arrow keys and Page Up and
+  Page Down do nothing, and Home and End move the thumb one step down
+  and up, because the browser sets the input to its stand-in minimum or
+  maximum ([FL-125](#fl-125)) and the engine turns any change into one
+  decrease or increase, as for a one-thumb slider with no keys
+  ([FL-122](#fl-122)). A tap on the track gives the thumb it moves the
+  focus.
+- Effect: a keyboard user can reach each thumb and not set it, except on
+  the web, one step at a time, with keys that should go to the ends.
+  APG's multi-thumb slider moves a thumb a step with the arrow keys, to
+  its limit with Home and End, and further with Page Up and Page Down.
+  The Compose source records the same gap for Compose's `RangeSlider`
+  ("not remediable").
+- Workaround: none in the SDK. A `CallbackShortcuts` round the slider
+  cannot tell which thumb has focus: the focus nodes are private to the
+  slider's state, and the only public signal is the focus flag in each
+  thumb's semantics node. Such a fill would be a custom solution.
+- Upstream issue: not searched yet (D25).
+
+## FL-622
+
+**In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's.**
+
+- Status: Confirmed (source read), Flutter 3.47.5. Measured in the F11
+  probe (fixture r11): in widget tests, the start thumb's node (20%) has
+  the rectangle on the left where the end thumb is drawn, and the end
+  thumb's (60%) the one on the right; on the iOS simulator XCUITest gives
+  the same frames (`docs/evidence/probes/f11/ios.txt`). Asserted by
+  `test/techniques/f11_range_slider_test.dart` ("FL-622"). Framework
+  source read: `material/range_slider.dart`, `assembleSemanticsNode`,
+  which builds a "left" rectangle round `_startThumbCenter` and a "right"
+  one round `_endThumbCenter`, and in right-to-left text gives the start
+  thumb the "right" one and the end thumb the "left" one;
+  `_startThumbCenter` is already placed for the text direction, so the
+  rectangles are swapped twice.
+- What happens: in a right-to-left layout the start thumb is drawn on the
+  right, and its node's rectangle is on the left, round the end thumb;
+  the end thumb's node is round the start thumb.
+- Effect: touch exploration (TalkBack's explore by touch, VoiceOver's
+  touch) on a thumb reads and adjusts the other one, and the screen
+  reader's focus outline is drawn round the wrong thumb. Not heard in F11,
+  whose examples are left to right; VoiceOver's swipe order on the iOS
+  probe read the end thumb first in right-to-left.
+- Workaround: none in the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-623
+
+**A slider's limits reach no platform.**
+
+- Status: Confirmed, Flutter 3.47.5, Android and web. Asserted by
+  `F11RangeSliderTest.kt` (each thumb's `rangeInfo` is null) and
+  `web_tests/f11_range_slider.spec.js` (each thumb's stand-in limits).
+  F10's Android test asserts the same for a one-thumb `Slider`. Framework
+  source read: `material/range_slider.dart` sets no `minValue` or
+  `maxValue` on a thumb's node; `SemanticsProperties` has them, and the
+  framework uses them for progress bars.
+- What happens: on Android a Flutter slider is a `SeekBar` with no
+  `RangeInfo`, so it has no minimum, maximum, or current value as
+  numbers, only the value text in its description. On the web the limits
+  are the engine's stand-ins, 0 and 2 round a current value of 1
+  ([FL-125](#fl-125)). For a `RangeSlider` this means a thumb's limit
+  set by the other thumb is given nowhere: the start thumb can go up to
+  the end thumb's value and stops there, and nothing tells assistive
+  technology so.
+- Effect: APG's multi-thumb slider gives each thumb `aria-valuemin` and
+  `aria-valuemax`, the other thumb's value as one of them, so that a
+  screen reader can say how far a thumb can go. A user of these thumbs
+  finds a thumb's limit only by moving it until it stops. iOS has no
+  limits for an adjustable element, so it is not affected.
+- Workaround: none in the SDK.
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 
