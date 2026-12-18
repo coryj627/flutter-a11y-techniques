@@ -85,6 +85,7 @@ example is added without a decision.
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
 | [F09 Switch](#f09-switch) | 4 | 1 | 1 | 2 |
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
+| [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
@@ -118,7 +119,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 173 | 52 | 14 | 107 |
+| All | 175 | 52 | 14 | 109 |
 
 ## C01 Button
 
@@ -358,6 +359,15 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
+## F16 Date and time pickers
+
+Flagged: none.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-date` | Nothing: `showDatePicker` through its documented parameters (`currentDate`, `selectableDayPredicate`, `helpText`, `fieldLabelText`, `errorFormatText`, `errorInvalidText`), opened from an `OutlinedButton.icon`; the dialog named by its title with `Semantics(namesRoute: true, label:)` given by the picker's `builder`, as C08's `good-material` names its dialog | `showDatePicker`, `OutlinedButton` | No parameter of the picker names its dialog on the web ([FL-700](flutter-limitations.md#fl-700)), filled with the documented property; no grid ([FL-670](flutter-limitations.md#fl-670)) and only the arrow keys ([FL-671](flutter-limitations.md#fl-671)) are left as they are | R1, R2, R3, R5, R6, R7: APG Date Picker Dialog, MDN input type=date, F02, F06, 4.1.2, 2.1.1 | not custom |
+| `good-time` | Nothing: `showTimePicker` with `helpText` and the same `builder`, its keyboard button left in, opened from an `OutlinedButton.icon` | `showTimePicker`, `OutlinedButton` | The dialog's name on the web ([FL-700](flutter-limitations.md#fl-700)); the dial's lack of keys ([FL-672](flutter-limitations.md#fl-672)) is met by the picker's own typed mode, not filled | R1, R2, R7, R8: MDN input type=time, iOS Date & Time Pickers, 4.1.2, 2.1.1 | not custom |
 
 ## I01 Focusable and clickable controls
 
