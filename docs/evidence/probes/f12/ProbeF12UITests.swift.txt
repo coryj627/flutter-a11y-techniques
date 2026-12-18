@@ -1,0 +1,164 @@
+// F12 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f12/ProbeF12UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL. The app writes on screen the value and what
+// has Flutter's keyboard focus; this reads them.
+//
+// testTree: the elements of the control, then after a tap on Increase, then
+// at the maximum. testKeys: Tab to Increase, the arrow keys there, then
+// Return four times, with the value and focus lines after each.
+// testVoiceOver: VoiceOver's cursor from "Before nNN" forward through the
+// control; a double tap at Increase and what VoiceOver says for 5 s after;
+// two more double taps to the maximum and what it says; then the moves
+// back over the control.
+import XCTest
+
+final class ProbeF12UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...7).map { String(format: "n%02d", $0) }
+
+  func log(_ s: String) { print("F12PROBE \(s)") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func state(_ id: String) -> String { "\(line("\(id)-value")) | \(line("\(id)-focus"))" }
+
+  func elements(_ id: String) -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      let ident = e.identifier
+      guard l.contains(id) || ident.hasPrefix(id) || e.elementType == .textField || e.elementType == .button else { return nil }
+      if ["value:", "focus:", "Before", "After", "probe"].contains(where: { l.contains($0) }) { return nil }
+      return "type=\(e.elementType.rawValue) label=\(l.debugDescription) value=\(String(describing: e.value)) placeholder=\(String(describing: e.placeholderValue)) id=\(ident) enabled=\(e.isEnabled) frame=\(e.frame)"
+    }
+  }
+
+  func increase(_ id: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "\(id) Increase")).firstMatch
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in elements(id) { log("\(id) start: \(e)") }
+      let up = increase(id)
+      if !up.exists { log("\(id) no element named \(id) Increase"); continue }
+      up.tap()
+      sleep(1)
+      log("\(id) after tap: \(state(id))")
+      for e in elements(id) { log("\(id) after tap: \(e)") }
+      up.tap(); usleep(700_000); up.tap(); sleep(1)
+      log("\(id) at max: \(state(id))")
+      for e in elements(id) { log("\(id) at max: \(e)") }
+    }
+  }
+
+  func key(_ k: String, _ m: XCUIElement.KeyModifierFlags = []) {
+    app.typeKey(k, modifierFlags: m)
+    usleep(700_000)
+  }
+
+  func testKeys() {
+    for id in ["n01", "n02", "n03", "n06"] {
+      open(id)
+      var on = false
+      for _ in 0..<10 {
+        key(XCUIKeyboardKey.tab.rawValue)
+        if line("\(id)-focus").hasSuffix("\(id) Increase") { on = true; break }
+      }
+      if !on { log("\(id) could not Tab to Increase: \(state(id))"); continue }
+      for (name, k) in [("Up", XCUIKeyboardKey.upArrow.rawValue), ("Home", XCUIKeyboardKey.home.rawValue)] {
+        key(k)
+        log("\(id) key \(name) on Increase: \(state(id))")
+        if !line("\(id)-focus").hasSuffix("\(id) Increase") { break }
+      }
+      open(id)
+      for _ in 0..<10 {
+        key(XCUIKeyboardKey.tab.rawValue)
+        if line("\(id)-focus").hasSuffix("\(id) Increase") { break }
+      }
+      for i in 1...4 {
+        key(XCUIKeyboardKey.return.rawValue)
+        log("\(id) Return on Increase #\(i): \(state(id))")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func forward() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    func backward() -> String {
+      do { return norm(try vo.moveBackward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    func listen(_ seconds: Double) -> String {
+      var heard: [String] = []
+      let end = Date().addingTimeInterval(seconds)
+      while Date() < end {
+        let s = current()
+        if heard.last != s { heard.append(s) }
+        usleep(150_000)
+      }
+      return heard.joined(separator: " / ")
+    }
+    defer { try? vo.disable() }
+    for id in ["n01", "n02", "n03", "n04", "n05", "n07"] {
+      open(id)
+      try vo.enable()
+      let before = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Before \(id)")).firstMatch
+      var start = ""
+      for _ in 0..<5 {
+        before.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); start = current() } while !start.contains("Before \(id)") && Date() < end
+        if start.contains("Before \(id)") { break }
+      }
+      log("VO \(id) cursor on Before: \(start)")
+      var walk: [String] = []
+      for _ in 0..<4 { walk.append(forward()) }
+      log("VO \(id) forward from Before: \(walk.joined(separator: " // "))")
+      let up = id == "n05" ? el("n05-adjustable") : increase(id)
+      if id == "n07" {
+        // n07's buttons have no name; use the frame of its up node.
+        let n = el("n07-up")
+        log("VO n07 double tap at the up node: \(n.exists)")
+        n.doubleTap()
+      } else {
+        up.tap()
+        usleep(1_500_000)
+        log("VO \(id) cursor on Increase: \(current())")
+        up.doubleTap()
+      }
+      log("VO \(id) after a double tap, 5 s: \(listen(5)) | \(state(id))")
+      if id != "n05" {
+        up.doubleTap(); usleep(1_500_000); up.doubleTap()
+        log("VO \(id) after two more double taps, 5 s: \(listen(5)) | \(state(id))")
+      }
+      var back: [String] = []
+      for _ in 0..<3 { back.append(backward()) }
+      log("VO \(id) back from there: \(back.joined(separator: " // "))")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

@@ -1,0 +1,215 @@
+// F12 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/f12/f12_probe.spec.js.txt with f12probe.config.js.txt).
+// For each fixture of lib/probe.dart, in Chromium: every semantics element of
+// the control (every attribute), the inputs, Chromium's accessibility tree for
+// them; then what each key does in the field and on Increase, with DOM focus
+// and the app's value line after each. Last, the same for a plain HTML
+// <input type="number"> as the comparison bar.
+import { test } from '@playwright/test';
+
+const ids = ['n01', 'n02', 'n03', 'n04', 'n05', 'n06', 'n07'];
+
+function log(...a) {
+  console.log('F12WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-value`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    const t = e.tagName.toLowerCase();
+    const label = e.getAttribute('aria-label') ?? (t === 'input' ? '' : (e.textContent ?? '')).trim();
+    return `${t}${e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : ''}${t === 'input' ? `[value=${e.value}]` : ''} "${label.slice(0, 40)}"`;
+  });
+
+const valueLine = async (page, id) => ((await byId(page, `${id}-value`).textContent()) ?? '?').trim();
+
+const elements = (page, id) =>
+  page.evaluate((id) => {
+    const out = [];
+    for (const e of document.querySelectorAll('flt-semantics, input, textarea')) {
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const label = e.getAttribute('aria-label') ?? '';
+      const ident = e.getAttribute('flt-semantics-identifier') ?? '';
+      const t = `${own} ${label} ${ident}`;
+      const tag = e.tagName.toLowerCase();
+      if (!(t.includes(id) || tag !== 'flt-semantics' || e.getAttribute('role'))) continue;
+      if (/value:|focus:|Before|After|probe/.test(t)) continue;
+      const attrs = [...e.attributes].filter((a) => a.name !== 'style').map((a) => `${a.name}=${JSON.stringify(a.value)}`).join(' ');
+      out.push(`<${tag} ${attrs}>${own ? ` text=${JSON.stringify(own)}` : ''}${tag === 'input' ? ` .value=${JSON.stringify(e.value)} .type=${e.type}` : ''}`);
+    }
+    return out;
+  }, id);
+
+async function axTree(page, filter) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const out = [];
+  for (const n of nodes) {
+    const name = n.name?.value ?? '';
+    const role = n.role?.value ?? '';
+    if (n.ignored) continue;
+    if (!filter(name, role)) continue;
+    const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+    out.push(`${role} "${name}" value=${JSON.stringify(n.value?.value)} ${props}`);
+  }
+  await client.detach();
+  return out;
+}
+
+const mine = (id) => (name, role) =>
+  (name.includes(id) || /spinbutton|slider|textbox|button|status/i.test(role)) && !/value:|focus:|Before|After|probe/.test(name);
+
+async function tabTo(page, id, target) {
+  await page.mouse.click(5, 400);
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(200);
+    if ((await active(page)).includes(target)) return true;
+  }
+  return false;
+}
+
+const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'];
+
+for (const id of ids) {
+  test(`${id}`, async ({ page }) => {
+    await fresh(page, id);
+    for (const e of await elements(page, id)) log(id, 'element:', e);
+    for (const n of await axTree(page, mine(id))) log(id, 'ax:', n);
+
+    // Tab order.
+    await page.mouse.click(5, 400);
+    const order = [];
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(200);
+      order.push(await active(page));
+    }
+    log(id, 'tab order:', order.join(' > '));
+
+    // Keys in the field.
+    await fresh(page, id);
+    if (await tabTo(page, id, 'input')) {
+      log(id, 'field focused:', await active(page), '|', await valueLine(page, id));
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(250);
+        log(id, `field ${k}:`, await active(page), '|', await valueLine(page, id));
+      }
+      await page.keyboard.press('End');
+      await page.keyboard.press('Backspace');
+      await page.keyboard.type('4');
+      await page.waitForTimeout(300);
+      log(id, 'field typed 4:', await active(page), '|', await valueLine(page, id));
+      for (const e of await elements(page, id)) log(id, 'typed element:', e);
+    } else {
+      log(id, 'field: Tab never reached an input');
+    }
+
+    // Keys on Increase, then Enter to the limit.
+    await fresh(page, id);
+    if (await tabTo(page, id, 'Increase')) {
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(250);
+        log(id, `on Increase ${k}:`, await active(page), '|', await valueLine(page, id));
+        if (!(await active(page)).includes('Increase')) await tabTo(page, id, 'Increase');
+      }
+      await fresh(page, id);
+      await tabTo(page, id, 'Increase');
+      for (let i = 1; i <= 5; i++) {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(400);
+        log(id, `Enter on Increase #${i}:`, await active(page), '|', await valueLine(page, id));
+      }
+      for (const e of await elements(page, id)) log(id, 'at max element:', e);
+      for (const n of await axTree(page, mine(id))) log(id, 'at max ax:', n);
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      log(id, 'Tab after max:', await active(page));
+    } else {
+      log(id, 'Tab never reached Increase');
+    }
+
+    // Live region: record what is written to Flutter's announcement element.
+    await fresh(page, id);
+    await page.evaluate(() => {
+      window.__said = [];
+      new MutationObserver(() => {
+        for (const e of document.querySelectorAll('flt-announcement-polite, flt-announcement-assertive')) {
+          if (e.textContent) window.__said.push(`${e.tagName.toLowerCase()}: ${e.textContent}`);
+        }
+      }).observe(document.body, { subtree: true, childList: true, characterData: true });
+    });
+    if (await tabTo(page, id, 'Increase')) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(800);
+      log(id, 'announcements after Enter on Increase:', JSON.stringify(await page.evaluate(() => window.__said)));
+      const live = await page.evaluate(() => [...document.querySelectorAll('[aria-live]')].map((e) => `${e.tagName.toLowerCase()} aria-live=${e.getAttribute('aria-live')} "${(e.textContent ?? '').trim()}"`));
+      log(id, 'aria-live elements:', JSON.stringify(live));
+    }
+  });
+}
+
+test('plain HTML input type=number', async ({ page }) => {
+  await page.setContent(`<label for="q">Quantity</label> <input id="q" type="number" min="1" max="5" value="2">
+    <button>After</button>`);
+  for (const n of await axTree(page, (name, role) => /spinbutton|button|LabelText/i.test(role) || name.includes('Quantity'))) log('html', 'ax:', n);
+  await page.focus('#q');
+  for (const k of keys) {
+    await page.keyboard.press(k);
+    log('html', `${k}:`, await page.evaluate(() => document.querySelector('#q').value));
+  }
+  await page.fill('#q', '5');
+  await page.focus('#q');
+  await page.keyboard.press('ArrowUp');
+  log('html', 'ArrowUp at max:', await page.evaluate(() => document.querySelector('#q').value));
+  for (const n of await axTree(page, (name, role) => /spinbutton/i.test(role))) log('html', 'ax at max:', n);
+});
+
+// Round 2: is the field's value in the page while the field has no focus?
+// Pointer clicks only, so focus never passes through the field.
+for (const id of ['n01', 'n02']) {
+  test(`${id} field value without focus`, async ({ page }) => {
+    await fresh(page, id);
+    const input = page.locator('input').first();
+    const read = async (when) => {
+      const ax = await axTree(page, (name, role) => role === 'textbox');
+      log(id, `round2 ${when}: input.value=${JSON.stringify(await input.inputValue())} | ${await valueLine(page, id)} | ax: ${ax.join(' ; ')}`);
+    };
+    await read('opened');
+    const up = page.locator(`[flt-semantics-identifier="${id}-up"]`);
+    const upButton = (await up.getAttribute('role')) ? up : up.locator('[role=button]');
+    await upButton.click();
+    await page.waitForTimeout(400);
+    await upButton.click();
+    await page.waitForTimeout(400);
+    await read('after two clicks on Increase');
+    await input.focus();
+    await page.waitForTimeout(400);
+    await read('field focused');
+    await page.locator('[role=button]').filter({ hasText: `After ${id}` }).focus();
+    await page.waitForTimeout(400);
+    await upButton.click({ force: true });
+    await page.waitForTimeout(400);
+    await read('field blurred, one more click on Increase');
+  });
+}
+
+test('plain HTML input set by script without focus', async ({ page }) => {
+  await page.setContent(`<label for="q">Quantity</label> <input id="q" type="number" min="1" max="5" value="2">
+    <button onclick="q.value = String(Number(q.value) + 1)">Increase</button>`);
+  await page.click('button');
+  log('html', 'round2 after a click on Increase:', await page.evaluate(() => q.value),
+    (await axTree(page, (name, role) => role === 'spinbutton')).join(' ; '));
+});
