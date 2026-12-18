@@ -1254,6 +1254,13 @@ yet), **Fixed in x.y** (verified on that version).
   name in the value text with `semanticFormatterCallback`, which makes it
   part of `aria-valuetext` and not a name, and would change what Android
   and iOS say.
+- Also in F16 (Flutter 3.47.5): the time picker's hour and minute are such
+  sliders, `<input type="range">` with no name and `aria-valuetext`
+  "Select hours 9" and "Select minutes 30", and each wheel of a
+  `CupertinoDatePicker`, with `aria-valuetext` "January", "15", "2027"
+  (`web_tests/f16_date_time_pickers.spec.js`, "FL-028" and the
+  `bad-cupertino-wheel` tests; `docs/evidence/F16/voiceover-web.md`:
+  "January slider"). The pickers have no parameter that names them.
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -2282,6 +2289,9 @@ yet), **Fixed in x.y** (verified on that version).
   affected.
 - Workaround: none. Give every slider value words that make sense alone
   (`semanticFormatterCallback`), since those are all that is real.
+- Also in F16 (Flutter 3.47.5): the time picker's hour and minute and
+  Cupertino's wheels have the same stand-in values on the web
+  (`docs/evidence/probes/f16/web.txt`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -3095,6 +3105,12 @@ yet), **Fixed in x.y** (verified on that version).
   `good-icon-button`). With `isSelected` kept beside `toggled`, TalkBack
   said the state three ways when it was on, "selected. checked. on. Bold.
   Switch" (`talkback-first-run.md.txt` in the C02 probe folder).
+- Also in F16 (Flutter 3.47.5): the chosen day of Material's calendar is
+  `Semantics(selected: true)`, and on the web `aria-current="true"`, every
+  other day `aria-current="false"`, with no `aria-selected`
+  (`web_tests/f16_date_time_pickers.spec.js`); VoiceOver says "15, Friday,
+  January 15, 2027 current item button" (`docs/evidence/F16/voiceover-web.md`).
+  On Android TalkBack says "selected" and on iOS the day is selected.
 - Upstream issue: not searched yet (D25).
 
 ## FL-202
@@ -7823,6 +7839,12 @@ yet), **Fixed in x.y** (verified on that version).
   before they open a sheet from the keyboard, as C08's do.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
+- Also in F16 (Flutter 3.47.5, web, Chromium): with the mouse resting for
+  a second and a half on the date picker's Next month, whose tooltip then
+  shows, the first Escape left the picker open in 5 of 5 runs and a second
+  Escape closed it; with the mouse off the controls the first Escape
+  closed it in 3 of 3 (`docs/evidence/probes/f16/web_fl484.txt`). Kept as
+  the F16 web test "FL-484: with the mouse resting on Next month ...".
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-500 to FL-599: Wave 5, visual preferences. Entries in this range go below, in id order. -->
@@ -9301,6 +9323,13 @@ yet), **Fixed in x.y** (verified on that version).
   `semanticLabel` is documented as the label "used by accessibility
   frameworks to announce screen transitions", which it is on Android; it
   is the web that does not use it for the dialog's name.
+- Also in F16 (Flutter 3.47.5): `showDatePicker`, `showTimePicker` and
+  `showDateRangePicker` name no route with their defaults; `helpText` is
+  the title drawn, not a name. The pickers' documented `builder` takes the
+  same fill, `Semantics(namesRoute: true, label:)` round the dialog: the
+  F16 widget, web and Android tests (the pane title "Select departure
+  date") and the transcripts. The range picker is not filled
+  ([FL-675](#fl-675)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-701
