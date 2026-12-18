@@ -359,6 +359,16 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
 
+## F13 Select, picker, and listbox
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-form-field` | Nothing: `DropdownButtonFormField` named by `InputDecoration(labelText:)` | `DropdownButtonFormField` | none: what it lacks is not filled ([FL-640](flutter-limitations.md#fl-640), [FL-641](flutter-limitations.md#fl-641)) | R1, R4, R6, R7: iOS Pickers, Android Views Dropdown selection menus, APG select-only combobox, MDN: select | not custom |
+| `good-picker` | The picker merged with the text above it (`MergeSemantics`), so that its node takes the text as its name; `itemExtent` from the text scaler so that rows grow with the text | `CupertinoPicker`, which has no label parameter | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644)) | R1, R3: iOS Pickers | borderline: as F08 `good-cupertino`: the merge is documented and the picker keeps its own value and adjust actions, but the labelled control is assembled by hand. |
+| `good-popup-picker` | The sample's `CupertinoButton` merged with the text before it (`MergeSemantics`); the popup sized to the picker instead of the sample's 216 pixels, and given the Cupertino text style for its label | `CupertinoPicker` in `showCupertinoModalPopup`, as `CupertinoPicker`'s own sample | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644), on the web [FL-002](flutter-limitations.md#fl-002)) | R1, R3, R7: iOS Pickers | borderline: as `good-picker`. |
+
 ## I01 Focusable and clickable controls
 
 Flagged: `good-cupertino`, `good-custom`.

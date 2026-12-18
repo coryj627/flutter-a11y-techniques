@@ -1,0 +1,323 @@
+// F13 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f13/probe.dart.txt): what Flutter's widgets for
+// choosing one value from a set give assistive technology, and what the
+// keyboard does with them. One fixture per route, `/p01` to `/p11`; `/`
+// lists them all.
+//
+// Each fixture is a Scaffold with a button "Before pNN", the control (named
+// "pNN Payment type" where it has a name of its own), a button "After pNN"
+// after room for a menu, then three lines the tests read: "pNN chosen: …"
+// (the value last chosen), "pNN open: …" (from the widget's own callbacks,
+// where it has them), and "pNN focus: …" (what has Flutter's keyboard
+// focus, updated on every change, and printed with `debugPrint`). The values
+// are "pNN Card", "pNN Transfer" and "pNN Voucher"; "pNN Card" is chosen
+// at the start.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const items = ['Card', 'Transfer', 'Voucher'];
+
+typedef Build = Widget Function(_FixtureState s);
+
+final Map<String, (String, Build)> fixtures = {
+  'p01': ('DropdownButton, as its sample (no label)', (s) => s.dropdown()),
+  'p02': (
+    'DropdownButton in Semantics(label:)',
+    (s) => s.dropdown(semanticsLabel: true),
+  ),
+  'p03': (
+    'DropdownButtonFormField, InputDecoration(labelText:)',
+    (s) => s.formField(),
+  ),
+  'p04': ('DropdownMenu, label, defaults', (s) => s.dropdownMenu()),
+  'p05': (
+    'DropdownMenu, label, selectOnly',
+    (s) => s.dropdownMenu(selectOnly: true),
+  ),
+  'p06': (
+    'DropdownMenu, label, selectOnly, requestFocusOnTap',
+    (s) => s.dropdownMenu(selectOnly: true, requestFocusOnTap: true),
+  ),
+  'p07': ('CupertinoPicker inline, Text label above', (s) => s.picker()),
+  'p08': (
+    'CupertinoPicker inline in Semantics(label:)',
+    (s) => s.picker(semanticsLabel: true),
+  ),
+  'p09': (
+    'CupertinoButton opening a CupertinoPicker in a modal popup (sample)',
+    (s) => s.popupPicker(),
+  ),
+  'p10': (
+    'DropdownButtonFormField, middle item disabled',
+    (s) => s.formField(disabledMiddle: true),
+  ),
+  'p11': (
+    'DropdownButtonFormField, no value, hint',
+    (s) => s.formField(noValue: true),
+  ),
+  'p12': (
+    'CupertinoPicker inline, MergeSemantics(Semantics(label:))',
+    (s) => s.picker(semanticsLabel: true, merge: true),
+  ),
+  'p13': (
+    'DropdownButtonFormField in Semantics(role: comboBox) (hand-built)',
+    (s) => Semantics(role: SemanticsRole.comboBox, child: s.formField()),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => fixtures.containsKey(name)
+              ? FixtureScreen(id: name)
+              : const HomeScreen(),
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('F13 probe home')),
+      body: ListView(
+        children: [
+          for (final MapEntry(key: id, value: (title, _)) in fixtures.entries)
+            ListTile(
+              title: Text('$id $title'),
+              onTap: () => Navigator.pushNamed(context, '/$id'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  late String chosen = widget.id == 'p11' ? 'none' : 'Card';
+  String open = 'no';
+  String focus = '-';
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    var text = node?.debugLabel ?? node.runtimeType.toString();
+    final ctx = node?.context;
+    if (ctx != null) {
+      String? found;
+      void visit(Element e) {
+        if (found != null) return;
+        final w = e.widget;
+        if (w is Text) found = w.data;
+        if (w is EditableText) found = 'field "${w.controller.text}"';
+        if (w is Icon) found = 'icon ${w.icon?.codePoint}';
+        e.visitChildren(visit);
+      }
+
+      (ctx as Element).visitChildren(visit);
+      String? kind;
+      for (final t in const [
+        'IconButton', 'TextField', 'MenuItemButton', 'TextButton',
+        'CupertinoButton', 'InkWell', 'DropdownButton<String>',
+      ]) {
+        ctx.visitAncestorElements((a) {
+          if (a.widget.runtimeType.toString() == t) {
+            kind = t;
+            return false;
+          }
+          return true;
+        });
+        if (kind != null) break;
+      }
+      text = '${kind ?? ctx.widget.runtimeType}: ${found ?? text}';
+      if (node is FocusScopeNode) text = 'scope ${node.debugLabel} ($text)';
+    }
+    if (mounted) setState(() => focus = text);
+    debugPrint('F13PROBE $id focus: $text');
+  }
+
+  void choose(String? item) {
+    setState(() => chosen = item ?? 'null');
+    debugPrint('F13PROBE $id chosen: $item');
+  }
+
+  void setOpen(String v) {
+    if (!mounted) return;
+    setState(() => open = v);
+    debugPrint('F13PROBE $id open: $v');
+  }
+
+  List<DropdownMenuItem<String>> dropdownItems({bool disabledMiddle = false}) =>
+      [
+        for (final i in items)
+          DropdownMenuItem(
+            value: i,
+            enabled: !(disabledMiddle && i == items[1]),
+            child: Text('$id $i'),
+          ),
+      ];
+
+  Widget dropdown({bool semanticsLabel = false}) {
+    Widget w = DropdownButton<String>(
+      value: chosen,
+      onTap: () => setOpen('yes (onTap)'),
+      onChanged: choose,
+      items: dropdownItems(),
+    );
+    if (semanticsLabel) w = Semantics(label: '$id Payment type', child: w);
+    return w;
+  }
+
+  Widget formField({bool disabledMiddle = false, bool noValue = false}) {
+    return DropdownButtonFormField<String>(
+      initialValue: noValue ? null : chosen,
+      hint: noValue ? Text('$id Choose one') : null,
+      decoration: InputDecoration(labelText: '$id Payment type'),
+      onTap: () => setOpen('yes (onTap)'),
+      onChanged: choose,
+      items: dropdownItems(disabledMiddle: disabledMiddle),
+    );
+  }
+
+  Widget dropdownMenu({bool selectOnly = false, bool? requestFocusOnTap}) {
+    return DropdownMenu<String>(
+      label: Text('$id Payment type'),
+      initialSelection: chosen,
+      selectOnly: selectOnly,
+      requestFocusOnTap: requestFocusOnTap,
+      onSelected: choose,
+      dropdownMenuEntries: [
+        for (final i in items) DropdownMenuEntry(value: i, label: '$id $i'),
+      ],
+    );
+  }
+
+  Widget picker({bool semanticsLabel = false, bool merge = false}) {
+    Widget w = SizedBox(
+      height: 150,
+      child: CupertinoPicker(
+        itemExtent: 32,
+        scrollController: FixedExtentScrollController(
+          initialItem: items.indexOf(chosen),
+        ),
+        onSelectedItemChanged: (i) => choose(items[i]),
+        children: [for (final i in items) Center(child: Text('$id $i'))],
+      ),
+    );
+    if (semanticsLabel) {
+      w = Semantics(label: '$id Payment type', child: w);
+      if (merge) w = MergeSemantics(child: w);
+    } else {
+      w = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text('$id Payment type'), w],
+      );
+    }
+    return w;
+  }
+
+  Widget popupPicker() {
+    return Row(
+      children: [
+        Text('$id Payment type: '),
+        CupertinoButton(
+          onPressed: () {
+            setOpen('yes');
+            showCupertinoModalPopup<void>(
+              context: context,
+              builder: (context) => Container(
+                height: 216,
+                padding: const EdgeInsets.only(top: 6),
+                color: CupertinoColors.systemBackground.resolveFrom(context),
+                child: SafeArea(
+                  top: false,
+                  child: CupertinoPicker(
+                    itemExtent: 32,
+                    scrollController: FixedExtentScrollController(
+                      initialItem: items.indexOf(chosen),
+                    ),
+                    onSelectedItemChanged: (i) => choose(items[i]),
+                    children: [
+                      for (final i in items) Center(child: Text('$id $i')),
+                    ],
+                  ),
+                ),
+              ),
+            ).then((_) => setOpen('no'));
+          },
+          child: Text('$id $chosen'),
+        ),
+      ],
+    );
+  }
+
+  Widget _id(String suffix, Widget child) => MergeSemantics(
+    child: Semantics(identifier: '$id-$suffix', child: child),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, build) = fixtures[id]!;
+    return Scaffold(
+      appBar: AppBar(title: Text('$id $title')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            TextButton(onPressed: () {}, child: Text('Before $id')),
+            build(this),
+            // Room for a menu, so that the next control is not the nearest
+            // one below the control for the arrow keys.
+            const SizedBox(height: 200),
+            TextButton(onPressed: () {}, child: Text('After $id')),
+            _id('chosen', Text('$id chosen: $chosen')),
+            _id('open', Text('$id open: $open')),
+            _id('focus', Text('$id focus: $focus')),
+          ],
+        ),
+      ),
+    );
+  }
+}

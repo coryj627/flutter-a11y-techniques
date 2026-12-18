@@ -1,0 +1,173 @@
+// F13 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f13/ProbeF13UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL. The app writes on screen whether the menu
+// is open, the item last chosen, and what has Flutter's keyboard focus; this
+// reads them.
+//
+// testTree: the elements of the button and the menu, closed and once a tap
+// on the button has opened it. testKeys: from keyboard focus on the button
+// (Tab after "Before mNN"), each key sequence, with Escape sent as
+// Command+period (I08), and the open, focus and chosen lines after each key.
+// testVoiceOver: VoiceOver's cursor on the button, what it says; a double tap
+// at it and what VoiceOver says then; the moves forward from there.
+import XCTest
+
+final class ProbeF13UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...12).map { String(format: "p%02d", $0) }
+
+  func log(_ s: String) { print("F13PROBE \(s)") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func elements(_ id: String) -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      guard l.contains("\(id) ") || l.lowercased().contains("menu") || (e.value as? String ?? "").contains("\(id) ") else { return nil }
+      if ["chosen", "open:", "focus:", "Before", "After", "Cupertino", "Dropdown"]
+        .contains(where: { l.contains($0) }) { return nil }
+      return "type=\(e.elementType.rawValue) label=\(l.debugDescription) value=\(String(describing: e.value)) id=\(e.identifier) selected=\(e.isSelected) enabled=\(e.isEnabled) frame=\(e.frame)"
+    }
+  }
+
+  // A popup menu's route takes the page's lines out of the tree while it is
+  // open, so each line is read only if it is there.
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func state(_ id: String) -> String {
+    "\(line("\(id)-open")) | \(line("\(id)-focus")) | \(line("\(id)-chosen"))"
+  }
+
+  func sortButton(_ id: String) -> XCUIElement {
+    let byLabel = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR value CONTAINS %@", "\(id) Card", "\(id) Payment type", "\(id) Card")).allElementsBoundByIndex
+    return byLabel.last(where: { !$0.label.contains("Payment type: ") || $0.label.contains("Card") }) ?? app.descendants(matching: .any)["nothing"]
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in elements(id) { log("\(id) closed: \(e)") }
+      let sort = sortButton(id)
+      if !sort.exists { log("\(id) no element for the control"); continue }
+      log("\(id) control: type=\(sort.elementType.rawValue) label=\(sort.label.debugDescription) value=\(String(describing: sort.value))")
+      sort.tap()
+      sleep(2)
+      log("\(id) after tap: \(state(id))")
+      for e in elements(id) { log("\(id) open by tap: \(e)") }
+    }
+  }
+
+  func key(_ k: String, _ m: XCUIElement.KeyModifierFlags = []) {
+    app.typeKey(k, modifierFlags: m)
+    usleep(700_000)
+  }
+
+  func focusButton(_ id: String) -> Bool {
+    for _ in 0..<10 {
+      key(XCUIKeyboardKey.tab.rawValue)
+      if line("\(id)-focus").hasSuffix("Before \(id)") {
+        key(XCUIKeyboardKey.tab.rawValue)
+        return true
+      }
+    }
+    return false
+  }
+
+  func testKeys() {
+    // "\n", as C04 and C05 send it: XCUIKeyboardKey.return ("\r") reached
+    // nothing in the first run (ios_run_attempt2.txt).
+    let enter = "\n"
+    let down = XCUIKeyboardKey.downArrow.rawValue
+    let up = XCUIKeyboardKey.upArrow.rawValue
+    let tab = XCUIKeyboardKey.tab.rawValue
+    let space = " "
+    let steps: [(String, [(String, XCUIElement.KeyModifierFlags)])] = [
+      ("Enter", [(enter, [])]),
+      ("Space", [(space, [])]),
+      ("Down (closed)", [(down, [])]),
+      ("Enter, Down, Down, Down, Down", [(enter, []), (down, []), (down, []), (down, []), (down, [])]),
+      ("Enter, Up", [(enter, []), (up, [])]),
+      ("Enter, Escape (Cmd+.)", [(enter, []), (".", .command)]),
+      ("Enter, Down, Escape (Cmd+.)", [(enter, []), (down, []), (".", .command)]),
+      ("Enter, Down, Enter", [(enter, []), (down, []), (enter, [])]),
+      ("Enter, Tab, Tab", [(enter, []), (tab, []), (tab, [])]),
+      ("Enter, Down, Space", [(enter, []), (down, []), (space, [])]),
+      ("Enter, v", [(enter, []), ("v", [])]),
+      ("Tab (past)", [(tab, [])]),
+    ]
+    for id in ["p01", "p03", "p04", "p05", "p06", "p07", "p09", "p12"] {
+      for (name, keys) in steps {
+        open(id)
+        if !focusButton(id) { log("\(id) \(name): could not Tab to the button (\(state(id)))"); continue }
+        var after: [String] = []
+        for (k, m) in keys {
+          key(k, m)
+          after.append("\(m.contains(.command) ? "Cmd+" : "")\(k == " " ? "Space" : k.debugDescription): \(state(id))")
+        }
+        log("\(id) \(name) -> \(after.joined(separator: "  //  "))")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    defer { try? vo.disable() }
+    for id in ["p01", "p03", "p05", "p07", "p08", "p09", "p12"] {
+      open(id)
+      try vo.enable()
+      let sort = sortButton(id)
+      var before = ""
+      for _ in 0..<5 {
+        sort.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); before = current() } while !before.contains("\(id) ") && Date() < end
+        if before.contains("\(id) ") { break }
+      }
+      log("VO \(id) cursor on the button, closed: \(before)")
+      if ["p07", "p08", "p12"].contains(id) {
+        // An adjustable picker: VoiceOver's swipe up is an increment.
+        sort.swipeUp()
+        var inc: [String] = []
+        let incEnd = Date().addingTimeInterval(4)
+        while Date() < incEnd { let s = current(); if inc.last != s { inc.append(s) }; usleep(200_000) }
+        log("VO \(id) swipe up at the picker (increment), 4 s: \(inc.joined(separator: " / ")) | \(state(id))")
+        log("VO \(id) after increment, current: \(current()) | \(state(id))")
+      }
+      sort.doubleTap()
+      var heard: [String] = []
+      let end = Date().addingTimeInterval(5)
+      while Date() < end {
+        let s = current()
+        if heard.last != s { heard.append(s) }
+        usleep(200_000)
+      }
+      log("VO \(id) speech after a double tap at the button, 5 s: \(heard.joined(separator: " / ")) | \(state(id))")
+      var walk: [String] = []
+      for _ in 0..<7 { walk.append(say()) }
+      log("VO \(id) moves forward from there: \(walk.joined(separator: " / "))")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

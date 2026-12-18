@@ -1,0 +1,264 @@
+// F13 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/f13/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures as Android and as iOS, and prints one line per reading, prefixed
+// F13FT: the nodes of the control and its menu, closed and open, and where
+// keyboard focus is, what is chosen, and how many "pNN Transfer" nodes are in
+// the semantics tree (1 or more: the menu or list is showing) after each key.
+import 'dart:ui' show CheckedState, Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('F13FT $s');
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isButton) 'button',
+    if (f.isExpanded != Tristate.none) 'expanded=${f.isExpanded.name}',
+    if (f.isSelected != Tristate.none) 'selected=${f.isSelected.name}',
+    if (f.isChecked != CheckedState.none) 'checked=${f.isChecked.name}',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.scopesRoute) 'scopesRoute',
+    if (f.namesRoute) 'namesRoute',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+    if (f.isTextField) 'textField',
+    if (f.isReadOnly) 'readOnly',
+    if (f.isInMutuallyExclusiveGroup) 'mutex',
+    if (f.hasImplicitScrolling) 'implicitScroll',
+  ].join(',');
+}
+
+String actions(SemanticsData d) => [
+  for (final a in SemanticsAction.values)
+    if (d.hasAction(a)) a.name,
+].join(',');
+
+List<SemanticsNode> nodes(WidgetTester tester) {
+  final out = <SemanticsNode>[];
+  void visit(SemanticsNode n) {
+    out.add(n);
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  return '#${n.id} role=${d.role.name} label="${d.label}" '
+      'tooltip="${d.tooltip}" value="${d.value}" inc="${d.increasedValue}" '
+      'dec="${d.decreasedValue}" hint="${d.hint}" '
+      '[${flags(d)}] {${actions(d)}} '
+      'controls=${d.controlsNodes} id="${d.identifier}" '
+      'parent=#${n.parent?.id}';
+}
+
+void dumpTree(WidgetTester tester, String id, String when) {
+  for (final n in nodes(tester)) {
+    final d = n.getSemanticsData();
+    final l = d.label + d.value;
+    final skip =
+        l.contains(' chosen:') ||
+        l.contains(' open:') ||
+        l.contains(' focus:') ||
+        l.contains('Before') ||
+        l.contains('After') ||
+        l.startsWith('$id Dropdown') ||
+        l.startsWith('$id Cupertino');
+    final mine =
+        (!skip && (l.contains('$id ') || d.tooltip.contains('$id '))) ||
+        d.role != SemanticsRole.none ||
+        d.flagsCollection.isExpanded != Tristate.none ||
+        d.flagsCollection.scopesRoute ||
+        d.hasAction(SemanticsAction.increase) ||
+        d.flagsCollection.isTextField;
+    if (mine) log('$id $when node: ${describe(n)}');
+  }
+}
+
+String line(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  if (f.evaluate().isEmpty) return '$what: (no line)';
+  return (f.evaluate().first.widget as Text).data!;
+}
+
+int shown(WidgetTester tester, String id) =>
+    nodes(tester)
+        .where((n) => n.getSemanticsData().label.contains('$id Transfer'))
+        .length;
+
+String state(WidgetTester tester, String id) =>
+    '${line(tester, id, 'focus')} | ${line(tester, id, 'chosen')} | '
+    'Transfer nodes: ${shown(tester, id)}';
+
+Future<void> key(
+  WidgetTester tester,
+  LogicalKeyboardKey k, {
+  bool alt = false,
+}) async {
+  if (alt) await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+  await tester.sendKeyEvent(k);
+  if (alt) await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+Future<void> open(WidgetTester tester, String id) async {
+  tester.binding.platformDispatcher.defaultRouteNameTestValue = '/$id';
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpAndSettle();
+  await tester.pumpWidget(const ProbeApp());
+  await tester.pumpAndSettle();
+}
+
+/// Tab from the start of the screen until keyboard focus is on "Before pNN",
+/// then Tab once more.
+Future<bool> focusControl(WidgetTester tester, String id) async {
+  for (var i = 0; i < 8; i++) {
+    await key(tester, LogicalKeyboardKey.tab);
+    if (line(tester, id, 'focus').endsWith('Before $id')) {
+      await key(tester, LogicalKeyboardKey.tab);
+      return true;
+    }
+  }
+  return false;
+}
+
+typedef Step = (LogicalKeyboardKey, bool);
+const LogicalKeyboardKey _enter = LogicalKeyboardKey.enter;
+const LogicalKeyboardKey _down = LogicalKeyboardKey.arrowDown;
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    final p = platform.name;
+    for (final id in fixtures.keys) {
+      testWidgets('$p $id', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final semantics = tester.ensureSemantics();
+        try {
+          await open(tester, id);
+          dumpTree(tester, id, '$p closed');
+
+          // A tap on the control's shown value.
+          final value = find.text('$id Card');
+          if (value.evaluate().isNotEmpty) {
+            await tester.tap(value.first, warnIfMissed: false);
+            await tester.pumpAndSettle();
+            log('$id $p tap: ${state(tester, id)}');
+            dumpTree(tester, id, '$p open by tap');
+            final transfer = find.text('$id Transfer');
+            if (transfer.evaluate().isNotEmpty) {
+              await tester.tap(transfer.last, warnIfMissed: false);
+              await tester.pumpAndSettle();
+              log('$id $p tap Transfer: ${state(tester, id)}');
+            }
+          }
+
+          final steps = <String, List<(LogicalKeyboardKey, bool)>>{
+            'Enter': [(_enter, false)],
+            'Space': [(LogicalKeyboardKey.space, false)],
+            'Down (closed)': [(_down, false)],
+            'Up (closed)': [(LogicalKeyboardKey.arrowUp, false)],
+            'Alt+Down (closed)': [(_down, true)],
+            'v (closed)': [(LogicalKeyboardKey.keyV, false)],
+            'Enter, Down': [(_enter, false), (_down, false)],
+            'Enter, Down, Down, Down': [
+              (_enter, false),
+              (_down, false),
+              (_down, false),
+              (_down, false),
+            ],
+            'Enter, Up': [(_enter, false), (LogicalKeyboardKey.arrowUp, false)],
+            'Enter, End': [(_enter, false), (LogicalKeyboardKey.end, false)],
+            'Enter, Down, Home': [
+              (_enter, false),
+              (_down, false),
+              (LogicalKeyboardKey.home, false),
+            ],
+            'Enter, v': [(_enter, false), (LogicalKeyboardKey.keyV, false)],
+            'Enter, Escape': [
+              (_enter, false),
+              (LogicalKeyboardKey.escape, false),
+            ],
+            'Enter, Down, Escape': [
+              (_enter, false),
+              (_down, false),
+              (LogicalKeyboardKey.escape, false),
+            ],
+            'Enter, Down, Enter (choose)': [
+              (_enter, false),
+              (_down, false),
+              (_enter, false),
+            ],
+            'Enter, Down, Space (choose)': [
+              (_enter, false),
+              (_down, false),
+              (LogicalKeyboardKey.space, false),
+            ],
+            'Enter, Tab': [(_enter, false), (LogicalKeyboardKey.tab, false)],
+            'Enter, Down, Tab': [
+              (_enter, false),
+              (_down, false),
+              (LogicalKeyboardKey.tab, false),
+            ],
+            'Tab (past the control)': [(LogicalKeyboardKey.tab, false)],
+          };
+          var first = true;
+          for (final MapEntry(key: name, value: keys) in steps.entries) {
+            await open(tester, id);
+            if (!await focusControl(tester, id)) {
+              log(
+                '$id $p $name: could not Tab to the control '
+                '(${state(tester, id)})',
+              );
+              continue;
+            }
+            if (first) {
+              log('$id $p on the control: ${state(tester, id)}');
+              first = false;
+            }
+            final after = <String>[];
+            for (final (k, alt) in keys) {
+              await key(tester, k, alt: alt);
+              after.add(
+                '${alt ? 'Alt+' : ''}${k.keyLabel}: '
+                '${state(tester, id)}',
+              );
+            }
+            log('$id $p $name -> ${after.join('  //  ')}');
+            if (name == 'Enter') dumpTree(tester, id, '$p open by Enter');
+          }
+          // popRoute (Back) with the menu open by Enter.
+          await open(tester, id);
+          if (await focusControl(tester, id)) {
+            await key(tester, _enter);
+            final before = shown(tester, id);
+            await tester.binding.handlePopRoute();
+            await tester.pumpAndSettle();
+            final screen = find
+                .textContaining('$id focus')
+                .evaluate()
+                .isNotEmpty;
+            log(
+              '$id $p Enter (Transfer nodes $before), popRoute -> screen '
+              '${screen ? 'still there' : 'gone'}: ${state(tester, id)}',
+            );
+          }
+        } finally {
+          semantics.dispose();
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+  }
+}
