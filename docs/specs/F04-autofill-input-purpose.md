@@ -174,11 +174,49 @@ and outside two groups), the method on each platform, and the raw output.
 
 ### Web
 
-To be completed from the probe and the spec.
+- FL-161 holds for every hint tried: `autocomplete="off"` before, while,
+  after typing, and after leaving, except the email field ("email", from
+  its keyboard type) and the obscured ones ("new-password" from the first
+  focus on). The first hint's token is written as `name` and `id` while
+  the field is edited, and stays.
+- `addressCity` and `addressState` have no web value and are written as
+  they are; a browser does not take them as tokens (a plain `<input>`
+  given them reads back ""). `good-address` gives the web
+  `address-level2` and `address-level1` instead, as the `autofillHints`
+  documentation advises for a hint a platform does not define. That
+  reaches `name` and `id`, but not `autocomplete` (FL-161). Since the
+  documentation names that way round the gap, it is not a limitation of
+  its own.
+- An `AutofillGroup` gives the page no `<form>` and no input for the
+  group's other fields (FL-600): the engine's form is placed only when the
+  semantics tree is off. So `good-new-account` and `bad-no-group` are the
+  same page.
+- Two fields with the same hint have the same `id` once both are edited.
+- Chromium's accessibility tree carries no autocomplete property, even
+  for plain HTML, so the DOM attribute is what the spec reads.
 
 ### Android
 
-To be completed from the probe.
+- The FlutterView is important for autofill and gives the autofill
+  framework a virtual child per field only while a field is edited: the
+  field, and every field of its group, the others 1 by 1 pixel. Nothing
+  before. A native `EditText` gives its hints at any time; for the
+  framework, which asks when editing starts, that comes to the same.
+- Every hint of a field is given, translated (`personName`,
+  `streetAddress`, `addressLocality`, `addressRegion`, `postalCode`,
+  `emailAddress`, `newPassword`, `smsOTPCode`, `personGivenName`,
+  `personFamilyName`). `streetAddressLine1`, `streetAddressLine2`, and
+  `streetAddressLevel2` are passed as they are; F04's examples do not use
+  them.
+- `autofillHints: null` gives no entry at all; an empty list gives an
+  entry with no hints.
+- `dumpsys autofill`'s session history, kept by the system outside the
+  app, agrees: one session for a whole group, one for each field in no
+  group, none for a field with autofill off. Google's autofill service was
+  the emulator's default, not enabled for the app; it was left as found.
+- `F04AutofillInputPurposeTest` asserts the structure for every field; it
+  does not read `dumpsys autofill`, whose history depends on the device's
+  autofill service.
 
 ### iOS
 

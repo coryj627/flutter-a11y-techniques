@@ -23,11 +23,20 @@ const LISTEN_MS = 1500;
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
-/** Moves VoiceOver forward once; the new phrases it said, and where it is. */
+/**
+ * Moves VoiceOver forward once; the new phrases it said, and where it is.
+ * On a text field VoiceOver follows the field's own speech at once with its
+ * help message, which is then its last phrase, so the field's speech is
+ * never the last phrase when it is read (F03's recordings, phraseForMove in
+ * vo_logic.js). Guidepup's record of the same move, read straight after it,
+ * has it, and is kept first when it is new; the reads that follow add
+ * whatever else is said.
+ */
 async function move(page, voiceOver) {
   const before = tidy(await lastPhrase());
   await voiceOver.next();
-  const reads = [];
+  const logged = tidy(await voiceOver.lastSpokenPhrase());
+  const reads = [logged];
   const end = Date.now() + LISTEN_MS;
   while (Date.now() < end) {
     reads.push(tidy(await lastPhrase()));

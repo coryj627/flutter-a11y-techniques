@@ -4,19 +4,23 @@
 // can test it on made-up phrases in CI, as C16's c16_vo_walks.js is.
 //
 // The walk starts on the Back button and moves VoiceOver forward to the end
-// of the screen. After each move VoiceOver's last phrase is read every 50 ms
-// for a second and a half (the spec), so a short phrase replaced by the next
-// one is still heard (docs/waves/wave-7.md); each new phrase is kept. A
+// of the screen. After each move Guidepup's record of the move is read, then
+// VoiceOver's last phrase every 50 ms for a second and a half (the spec), so
+// a short phrase replaced by the next one is still heard
+// (docs/waves/wave-7.md); each new phrase is kept. A
 // stop's phrases, VoiceOver's own help sentences taken out, must be exactly
 // one phrase, the whole announcement expected for that place, compared
 // whole: a name inside another phrase, or a name and a role in two phrases,
 // does not pass. Every stop between the "Example" heading and the change
 // count is listed, so a stop with no speech, or with the speech of the stop
-// before it, fails: an empty or stale capture cannot pass.
+// before it, fails: an empty or stale capture cannot pass. After the count,
+// the last element, only a repeat of the count, VoiceOver's help, or "end
+// of group" may come.
 //
 // The purpose of a field is not expected to be heard: a field with the
 // wrong hint, or none, is expected to read as a good one does. That is a
 // measurement, not a requirement.
+import { END_OF_GROUP } from './vo_logic.js';
 
 /** VoiceOver's heading for the example, which every walk passes. */
 export const EXAMPLE = 'heading level 2 Example';
@@ -104,7 +108,18 @@ export function judgeWalk(slug, stops, reachedEnd) {
   const heard = stops.map(heardOf);
   const start = heard.findIndex((h) => h.length === 1 && h[0] === EXAMPLE);
   if (start < 0) return { verdict: 'incomplete', reason: 'the walk never read the "Example" heading alone' };
-  const after = heard.slice(start + 1);
+  const walked = heard.slice(start + 1);
+  // The change count is the last element: after it VoiceOver can only stay
+  // there, saying nothing new, its help, the count again, or "end of group"
+  // (vo_logic.js, END_OF_GROUP). Those stops are recorded and not judged;
+  // anything else after the count is wrong.
+  const count = expected[expected.length - 1];
+  const at = walked.findIndex((h) => h.length === 1 && h[0] === count);
+  const after = at < 0 ? walked : walked.slice(0, at + 1);
+  if (at >= 0) {
+    const extra = walked.slice(at + 1).find((h) => h.some((p) => p !== count && p !== END_OF_GROUP));
+    if (extra) return { verdict: 'wrong', reason: `after the count VoiceOver said ${JSON.stringify(extra)}` };
+  }
   for (let i = 0; i < Math.max(after.length, expected.length); i++) {
     const want = expected[i];
     const got = after[i];

@@ -247,6 +247,23 @@ test.describe('the web VoiceOver judge', () => {
     expect(judgeWalk('bad-no-group', right('good-new-account'), true).verdict).toBe('wrong');
   });
 
+  test('after the count only a repeat of it, a hint, or "end of group" may come', () => {
+    const walk = right('good-one-time-code');
+    const SELECTABLE = 'You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.';
+    // The measured endings of the first recording: the count's help, then
+    // the count again; and "end of group" with a help message.
+    expect(judgeWalk('good-one-time-code', [...walk, [SELECTABLE], ['Changes: 0']], true).verdict).toBe('right');
+    expect(judgeWalk('good-one-time-code', [...walk, ['end of group', 'You are currently on a group, inside of web content.']], true).verdict)
+      .toBe('right');
+    expect(judgeWalk('good-one-time-code', [...walk, []], true).verdict).toBe('right');
+    // Anything else after the count is wrong, a field or a merged count.
+    expect(judgeWalk('good-one-time-code', [...walk, ['Verification code edit text']], true).verdict).toBe('wrong');
+    expect(judgeWalk('good-one-time-code', [...walk, ['Changes: 0 end of group']], true).verdict).toBe('wrong');
+    // A count before the fields does not end the walk early.
+    const early = [...walk.slice(0, 3), ['Changes: 0'], ...walk.slice(3)];
+    expect(judgeWalk('good-one-time-code', early, true).verdict).toBe('wrong');
+  });
+
   test('a walk that did not reach the end, or the heading, or heard a notification, is incomplete', () => {
     expect(judgeWalk('good-cupertino', right('good-cupertino'), false).verdict).toBe('incomplete');
     expect(judgeWalk('good-cupertino', right('good-cupertino').filter((s) => s[0] !== EXAMPLE), true).verdict)

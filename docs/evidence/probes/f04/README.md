@@ -120,4 +120,27 @@ autofill configuration with no hints. The button sends
 
 ### iOS
 
-To be completed.
+- While a field is edited, the view iOS edits for it (a 1 by 1 point
+  `FlutterTextInputView`) has the first hint as its text content type:
+  `name`, `street-address`, `address-level2` (`addressCity`),
+  `address-level1` (`addressState`), `postal-code`, `country-name`,
+  `address-line1`, `address-line2` (the first of p08's two),
+  `given-name`, `family-name`, `tel`, `one-time-code`, `new-password`,
+  `email`, `username`. Only the first hint counts: p10 (`addressCity`,
+  `streetAddressLevel2`) is `address-level2`.
+- A hint the engine does not translate is passed as it is, and is then no
+  content type iOS defines (`content_types.txt` has every raw value):
+  `streetAddressLevel2`, `birthday` (iOS's is `bday`), `newUsername`.
+  `username` and `url` are passed as they are too, and happen to be iOS's
+  own values.
+- p18 (`null`): content type `""`. p19 (empty list): `nil`, iOS's
+  default. Neither names a purpose.
+- A group with no password field (group A) gives iOS one view, the field
+  being edited. A group with a password (group B) gives a view for every
+  field of the group, each with its content type, the edited one first
+  responder, all `FlutterSecureTextInputView`s (the engine's autofill
+  context for password forms); a new password alone (p20) gives one. Once
+  p24 was edited, group B's three views stayed in the window with zero
+  frames.
+- The keyboard types matched the keyboards asked for (5 phone pad, 4
+  number pad, 7 email). Nothing was typed on iOS.

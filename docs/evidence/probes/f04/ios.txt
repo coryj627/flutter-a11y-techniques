@@ -1,0 +1,66 @@
+# F04 iOS probe: what the temporary native hook printed (AppDelegate.swift.txt), each time the set of text input views changed.
+# The probe app focused p01 to p24 in turn, one every 4 seconds. Simulator iPhone 17, iOS 27.2, 2026-12-18.
+
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="name" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="street-address" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="address-level2" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="address-level1" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="postal-code" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="country-name" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="address-line1" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="address-line2" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="streetAddressLevel2" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="address-level2" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="given-name" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="family-name" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="name" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="tel" secure=false keyboardType=5 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="one-time-code" secure=false keyboardType=4 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="birthday" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="newUsername" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterTextInputView contentType="nil" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=1
+  FlutterSecureTextInputView contentType="new-password" secure=true keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=3
+  FlutterSecureTextInputView contentType="email" secure=false keyboardType=7 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+  FlutterSecureTextInputView contentType="new-password" secure=true keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+  FlutterSecureTextInputView contentType="username" secure=false keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=3
+  FlutterSecureTextInputView contentType="email" secure=false keyboardType=7 firstResponder=false hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+  FlutterSecureTextInputView contentType="new-password" secure=true keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+  FlutterSecureTextInputView contentType="username" secure=false keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=3
+  FlutterSecureTextInputView contentType="email" secure=false keyboardType=7 firstResponder=false hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+  FlutterSecureTextInputView contentType="new-password" secure=true keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+  FlutterSecureTextInputView contentType="username" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=4
+  FlutterSecureTextInputView contentType="email" secure=false keyboardType=7 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+  FlutterSecureTextInputView contentType="new-password" secure=true keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+  FlutterSecureTextInputView contentType="username" secure=false keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+  FlutterTextInputView contentType="given-name" secure=false keyboardType=0 firstResponder=true hidden=false frame=(0.0, 0.0, 1.0, 1.0)
+F04PROBE IOS views=4
+  FlutterSecureTextInputView contentType="email" secure=false keyboardType=7 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+  FlutterSecureTextInputView contentType="new-password" secure=true keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+  FlutterSecureTextInputView contentType="username" secure=false keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+  FlutterTextInputView contentType="given-name" secure=false keyboardType=0 firstResponder=false hidden=false frame=(0.0, 0.0, 0.0, 0.0)
+dev.fluttera11y.flutterA11yTechniques: 30957

@@ -6,15 +6,20 @@
 // starts (engine source, FlutterTextInputPlugin.mm). No XCUITest query can
 // read a content type, and the app is not changed to expose one, so here the
 // purpose itself is not verified: a probe with a temporary native hook read
-// it (docs/evidence/probes/f04). What XCUITest can see is the one trace iOS
-// leaves outside the app: the "Passwords" button it puts above the keyboard
-// for a field it treats as part of a password form. That trace is checked
-// on every field. `bad-autofill-off` and `bad-wrong-hint` leave no trace,
-// and cannot be told apart from good fields here.
+// it (docs/evidence/probes/f04). What XCUITest can see is what iOS shows
+// outside the app for a password form while a field is edited (probe, round
+// 2): for good-new-account's new password, in a group with its email, the
+// "Use Strong Password?" offer in place of the keyboard; for bad-no-group's
+// new password, alone, only the "Passwords" button above the keyboard. That
+// is bad-no-group's defect as iOS shows it, with good-new-account as its
+// positive control in the same test. Nothing in the offer is ever tapped.
+// `bad-autofill-off` and `bad-wrong-hint` leave no trace, and cannot be told
+// apart from good fields here.
 //
 // Every field is looked at in a freshly opened example, so that a keyboard
 // left up by the field before cannot cover it: on iOS a tap outside a
-// Flutter field does not end editing (F03, FL-163).
+// Flutter field does not end editing (F03, FL-163). Nothing is typed into a
+// password field: no value is ever offered to iOS to save.
 import XCTest
 
 final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
@@ -30,14 +35,16 @@ final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
     open(slug, waitingFor: countElement(slug), file: file, line: line)
   }
 
-  /// A field, and whether iOS offers saved passwords above the keyboard
-  /// while it is edited.
+  /// A field, and what iOS shows while it is edited: the "Passwords"
+  /// button above the keyboard, or the offer of a strong password in place
+  /// of the keyboard.
   private struct Field {
     let slug: String
     let id: String
     let label: String
     var secure = false
     var passwords = false
+    var strongPassword = false
   }
 
   private static let fields: [Field] = [
@@ -46,9 +53,11 @@ final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
     Field(slug: "good-address", id: "f04-good-address-city", label: "City"),
     Field(slug: "good-address", id: "f04-good-address-region", label: "State or region"),
     Field(slug: "good-address", id: "f04-good-address-postal", label: "Postal code"),
-    Field(slug: "good-new-account", id: "f04-good-new-account-email", label: "Email", passwords: true),
+    Field(slug: "good-new-account", id: "f04-good-new-account-email", label: "Email"),
+    // In a group with an email, iOS takes the new password for a new
+    // account's and offers to make one.
     Field(slug: "good-new-account", id: "f04-good-new-account-password", label: "New password",
-          secure: true, passwords: true),
+          secure: true, strongPassword: true),
     Field(slug: "good-one-time-code", id: "f04-good-one-time-code-code", label: "Verification code"),
     Field(slug: "good-cupertino", id: "f04-good-cupertino-given", label: "Given name"),
     Field(slug: "good-cupertino", id: "f04-good-cupertino-family", label: "Family name"),
@@ -57,8 +66,10 @@ final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
     Field(slug: "bad-autofill-off", id: "f04-bad-autofill-off-postal", label: "Postal code"),
     // No trace of the defect: the content type is "name" (probe).
     Field(slug: "bad-wrong-hint", id: "f04-bad-wrong-hint-family", label: "Family name"),
-    // The defect: with no group, the email is not part of the password form.
-    Field(slug: "bad-no-group", id: "f04-bad-no-group-email", label: "Email", passwords: false),
+    Field(slug: "bad-no-group", id: "f04-bad-no-group-email", label: "Email"),
+    // The defect: alone, the new password gets no offer of a strong
+    // password, only the saved passwords. Written to fail if the offer
+    // comes.
     Field(slug: "bad-no-group", id: "f04-bad-no-group-password", label: "New password",
           secure: true, passwords: true),
   ]
@@ -69,6 +80,12 @@ final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
   /// Whether the QuickType bar has the button for saved passwords.
   private func offersPasswords() -> Bool {
     app.buttons.matching(NSPredicate(format: "label == %@", "Passwords")).count > 0
+  }
+
+  /// Whether iOS offers to make a strong password ("Use Strong Password?",
+  /// its button "Fill Strong Password").
+  private func offersStrongPassword() -> Bool {
+    app.buttons["GenerateStrongPasswordButton"].exists
   }
 
   func testEveryFieldIsATextFieldWithItsName() {
@@ -87,17 +104,23 @@ final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
     for field in Self.fields {
       open(field.slug)
       element(field.id).tap()
-      // Wait for editing to start: the keyboard, or with a hardware
-      // keyboard the field's focus; then for the QuickType bar to settle.
+      // Wait for what iOS shows for the field: the keyboard, or the offer
+      // of a strong password; for a field that gets the Passwords button,
+      // that too. Then a second more for anything that comes later.
       let deadline = Date().addingTimeInterval(8)
-      while Date() < deadline && !(app.keyboards.count > 0 || element(field.id).hasFocus) {
+      while Date() < deadline {
+        let shown = field.strongPassword ? offersStrongPassword() : app.keyboards.count > 0
+        if shown && (!field.passwords || offersPasswords()) { break }
         usleep(200_000)
       }
       sleep(1)
+      let keyboards = app.keyboards.count
       let passwords = offersPasswords()
-      print("F04TREE \(field.id) type=\(element(field.id).elementType.rawValue) keyboards=\(app.keyboards.count) passwords=\(passwords)")
-      XCTAssertEqual(app.keyboards.count, 1, "\(field.id): a keyboard")
-      XCTAssertEqual(passwords, field.passwords, "\(field.id): Passwords in the QuickType bar")
+      let strong = offersStrongPassword()
+      print("F04TREE \(field.id) type=\(element(field.id).elementType.rawValue) keyboards=\(keyboards) passwords=\(passwords) strongPassword=\(strong)")
+      XCTAssertEqual(strong, field.strongPassword, "\(field.id): the offer of a strong password")
+      XCTAssertEqual(keyboards, field.strongPassword ? 0 : 1, "\(field.id): a keyboard")
+      XCTAssertEqual(passwords, field.passwords, "\(field.id): Passwords above the keyboard")
       // While it is being edited an obscured field is a secure text field
       // (FL-042).
       XCTAssertEqual(element(field.id).elementType, field.secure ? .secureTextField : .textField, field.id)
@@ -105,9 +128,11 @@ final class F04AutofillInputPurposeUITests: XCTestCase, CountedTechniqueUITest {
     }
   }
 
-  func testTypingReachesEveryField() {
+  /// The passwords are left out: nothing is typed into one on iOS (see the
+  /// top of this file). The widget tests and the web spec type into them.
+  func testTypingReachesEveryFieldButThePasswords() {
     for slug in Self.slugs {
-      for field in Self.fields where field.slug == slug {
+      for field in Self.fields where field.slug == slug && !field.secure {
         // A fresh example for each field, so no keyboard covers the next.
         open(slug)
         element(field.id).tap()
