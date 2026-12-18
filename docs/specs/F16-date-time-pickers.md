@@ -172,4 +172,135 @@ the SDK has, measured in widget tests as Android and as iOS, in Chromium,
 on the Android emulator and on the iOS simulator with and without
 VoiceOver.
 
-(Filled in after the device layers; see below.)
+### The button and the dialog
+
+- The buttons are named by what they set and the value: TalkBack "Departure
+  date: Friday, January 15, 2027 / Button", VoiceOver on the web
+  "Departure date: Friday, January 15, 2027 button". After a date is
+  chosen the name says the new date (L1, L3 on every platform).
+- **No picker names its dialog by its parameters**, as C08 found for
+  every Material dialog ([FL-700](../flutter-limitations.md#fl-700)): with
+  the defaults (`p1`, `p4`) the route has no name and on the web the
+  dialog is `dialog ""`. `helpText` is the title drawn, not the name.
+  `Semantics(namesRoute: true, label:)` round the dialog, given by the
+  pickers' documented `builder`, names it: Android's pane title is "Select
+  departure date" (and "Select departure time", in `bad-dial-only` too);
+  TalkBack says it as the picker opens ("Friday, January 15, 2027 / Select
+  departure date / Select departure date Fri, Jan 15"); Chromium's tree has
+  one modal `dialog "Select departure date"`; VoiceOver on the web says
+  "Select departure date dialog with 5 items".
+- The screen behind is out of every tree while a picker is open, and focus
+  comes back to the button when it closes, by OK, Cancel or Escape (C08).
+- On iOS and Android the barrier is an element, "Dismiss", reached by
+  VoiceOver and listed by UI Automator, as for every Material dialog.
+- **FL-674, web.** Opened from the keyboard, the date picker puts the
+  browser's focus on Switch to input while Flutter's focus is on the
+  dialog: Enter and Space there do nothing until a Tab. C08's dialog put
+  the browser's focus on its title, a text, where the mismatch does not
+  show; here the first focusable node is a button.
+- **FL-484, web.** With the mouse resting on Next month for a second and a
+  half, the first Escape left the picker open in 5 of 5 runs, and a second
+  Escape closed it; with the mouse off the controls the first Escape closed
+  it in 3 of 3 (`docs/evidence/probes/f16/web_fl484.txt`). Kept as a web
+  test.
+
+### The calendar
+
+- **Days.** Each day is a button named by its day number and whole date,
+  "15, Friday, January 15, 2027", on every platform. The chosen day has the
+  selected state on Android and iOS (TalkBack: "selected. / 15, Friday,
+  January 15, 2027") and `aria-current="true"` on the web, every other day
+  `"false"`, no `aria-selected` ([FL-201](../flutter-limitations.md#fl-201)):
+  VoiceOver says "15, Friday, January 15, 2027 current item button". Today
+  carries ", Today" in its name ("12, Tuesday, January 12, 2027, Today").
+  The day `selectableDayPredicate` refuses is disabled, with no tap or
+  click action (TalkBack: "Button. disabled").
+- **No grid** ([FL-670](../flutter-limitations.md#fl-670)): no table, row,
+  cell or column header role on any platform; the weekday letters are
+  drawn and have no node; the days are a flat run of buttons in a group.
+- **Month and year.** Previous month and Next month are buttons; the year
+  button is named "Select year" and the month shown, "Select year\nJanuary
+  2027", and its name changes when the arrows cross into February. In the
+  web VoiceOver walk from Switch to input, six moves read the header's
+  group end, Previous month (its name and tooltip, then its name), Next
+  month, and the first days; the year button was not reached (observed in
+  the first recording, not judged).
+- **Keys** ([FL-671](../flutter-limitations.md#fl-671)): Tab goes Switch to
+  input, the year, Previous month, Next month, the chosen day. The arrows
+  move a day and a week, skip the 20th, and cross into February; Space
+  chooses (the header then says the day); Enter on a day chooses it and
+  does not close the picker. Home, End, Page Up, Page Down and Shift with
+  Page Up or Page Down move nothing, on L1, the web, Android and iOS.
+
+### Typing the date
+
+The pencil button, Switch to input, turns the calendar into one field
+labelled by `fieldLabelText`, "Departure date (mm/dd/yyyy)" (the format
+from `MaterialLocalizations.dateHelpText`), its value "01/15/2027" (on
+Android the label is the field's hint text). `errorFormatText` and
+`errorInvalidText` are shown under it on OK: "Enter the date as
+mm/dd/yyyy." and "No ferry sails on that date.", which on the web are in
+Chromium's tree as text after the field. How an error is conveyed beyond
+that is F06's. After Enter on Switch to input, focus stays on the same
+button, now Switch to calendar; the next Tab reaches the field.
+
+### The time picker
+
+- The dial is out of every tree. The hour and the minute are adjustable,
+  with no label and the value "Select hours 9", "Select minutes 30"
+  (iOS's 24-hour simulator: "Select hours 09"). Android: `SeekBar`s;
+  TalkBack says "Select hours 9 / Select hours 9 / Slider / "Swipe up" or
+  "Swipe down" to adjust", and after the scroll action only the new value,
+  "10 / Slider" (the node's `increasedValue`). The web: `<input
+  type="range">` with no name and `aria-valuetext` "Select hours 9"
+  ([FL-028](../flutter-limitations.md#fl-028)); VoiceOver says the dialog's
+  name, "Select hours 9 slider", and the header. AM and PM are radio
+  buttons ("checked. / AM / Radio button").
+- **No key changes the hour or the minute**
+  ([FL-672](../flutter-limitations.md#fl-672)): arrows, digits, Page Up and
+  Page Down, on L1, the web, Android and iOS. The keyboard button, "Switch
+  to text input mode", gives Hour and Minute fields (Android: hints "Hour",
+  "Minute", values "9", "30"), where a time is typed. With
+  `TimePickerEntryMode.dialOnly` the button is gone (`bad-dial-only`).
+
+### The read-only field
+
+A read-only `TextField` with `onTap` has no tap action in the semantics
+tree (`onTap` is documented as a pointer callback), so Enter and Space on
+it, and on the web the keyboard, open nothing; a tap does. On Android the
+engine gives a read-only text field the plain `View` class, not
+`EditText`, not editable, with the value as its text and the label as its
+hint; TalkBack says "Departure date / Friday, January 15, 2027", no role
+and no hint. On the web it is a read-only textbox whose value appears once
+it has focus; VoiceOver says "Friday, January 15, 2027 contents selected
+Departure date clickable text", and VoiceOver's activation, which clicks,
+opens the picker: the defect is the keyboard's, not VoiceOver's on the web.
+
+### Cupertino
+
+Each wheel of `CupertinoDatePicker` is adjustable with its value only:
+Android `SeekBar`s read "January / January / Slider / ...", the web
+sliders with no name ("January slider"), iOS adjustables with no label.
+Tab goes from Back to Book, past them, and no key turns them
+([FL-673](../flutter-limitations.md#fl-673)). The time and date-and-time
+modes and `CupertinoTimerPicker` were the same in the probe (`p8` to
+`p10`); the timer picker's wheels read "1hour", "30min.", "0sec." after a
+text "hour min. sec.".
+
+### The range picker
+
+`showDateRangePicker` (`p12`): a full-screen dialog with no name; its days
+have the tap action, selected or not, and no button flag, so they are no
+buttons on Android and iOS; Escape closes it at once but not after one to
+four Tabs (Close, Save, the pencil, the start date), in the widget test and
+in Chromium; a `Dialog.fullscreen` with focus on a button closed on Escape
+([FL-675](../flutter-limitations.md#fl-675)). Not built (section 5).
+
+### Test tools
+
+- The iOS simulator was found with VoiceOver left on by another run
+  (2026-12-18): every XCUITest tap then only moved VoiceOver's cursor,
+  while hardware keys still reached the app. `setUp` now turns VoiceOver
+  off for every test but the VoiceOver one.
+- A macOS notification banner was read in the middle of one web VoiceOver
+  row in the first recording; that row was recorded again.
