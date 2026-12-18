@@ -44,9 +44,6 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  /// The items of an open list: buttons named by a value.
-  private func item(_ value: String) -> XCUIElement { app.buttons.matching(identifier: "").matching(NSPredicate(format: "label == %@", value)).firstMatch }
-
   /// The list is shown: an element for each of its three values is.
   private func shown() -> Bool { Self.values.allSatisfy { app.buttons[$0].exists } }
 
@@ -150,7 +147,18 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  // Escape closes the menu with nothing chosen.
+  /// How many Escapes the app's key log has seen ("Last key: Escape,
+  /// Escapes: 1"), or nil when it cannot be read. The log is above every
+  /// route, so the menu, which takes the page out of the tree, leaves it in.
+  private var escapesLogged: Int? {
+    let log = element("key-log")
+    let text = log.exists ? log.label : ""
+    guard let range = text.range(of: #"Escapes: (\d+)$"#, options: .regularExpression) else { return nil }
+    return Int(text[range].dropFirst("Escapes: ".count))
+  }
+
+  // Escape closes the menu with nothing chosen. Escape is judged only in a
+  // launch where the key log counted it (I08), up to three launches.
   func testEscapeClosesTheMenu() {
     let slug = "good-form-field"
     for attempt in 1...3 {
@@ -159,17 +167,17 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
       press(Self.enter)
       waitFor("\(slug): Enter on the control") { shown() }
       press(Self.down)
-      let log = element("key-log")
-      let before = log.exists ? log.label : ""
+      guard let before = escapesLogged else { return XCTFail("\(slug): the key log cannot be read before Escape") }
       app.typeKey(".", modifierFlags: .command)
-      usleep(1_500_000)
-      let after = log.exists ? log.label : ""
-      if after == before {
-        print("F13KEYS launch \(attempt): Command+period did not arrive as Escape (\"\(after)\")")
+      let deadline = Date().addingTimeInterval(3)
+      while (escapesLogged ?? before) <= before && Date() < deadline { usleep(200_000) }
+      guard let after = escapesLogged else { return XCTFail("\(slug): the key log cannot be read after Escape") }
+      if after <= before {
+        print("F13KEYS launch \(attempt): set aside, Command+period did not arrive as Escape")
         continue
       }
-      expectPaidBy(slug, "Card", "\(slug): Escape after Down")
-      XCTAssertFalse(shown(), "\(slug): Escape closed the menu")
+      waitFor("\(slug): Escape closed the menu") { !shown() }
+      expectPaidBy(slug, "Card", "\(slug): Escape after Down chose nothing")
       return
     }
     XCTFail("\(slug): Command+period did not arrive as Escape in three launches")
@@ -246,11 +254,11 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
         expect(opened, "Card Button", "\(slug) opened")
         expect(then, "Transfer Button", "\(slug) then")
       case "good-picker":
-        expect(onControl, "Payment type Card Adjustable", "\(slug) control")
+        expect(onControl, "Payment type Card adjustable Swipe up or down with one finger to adjust the value.", "\(slug) control")
         expect(changed, "Transfer", "\(slug) changed")
       case "good-popup-picker":
         expect(onControl, "Payment type Card Button", "\(slug) control")
-        expect(opened, "Payment type Card Adjustable", "\(slug) opened")
+        expect(opened, "Payment type Card adjustable Swipe up or down with one finger to adjust the value.", "\(slug) opened")
         expect(changed, "Transfer", "\(slug) changed")
       default:
         expect(onControl, "Payment type Card Button Collapsed", "\(slug) control")
