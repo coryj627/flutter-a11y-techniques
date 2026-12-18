@@ -18,14 +18,16 @@ final f11RangeSlider = Technique(
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
       'Neither thumb of a RangeSlider has a name, and no parameter gives '
-      'one (FL-620): TalkBack says "\$200, Slider" and "\$600, Slider". Tab '
+      'one (FL-620): TalkBack says "\$200, Slider" and "\$600, Slider", '
+      'after "Price" on the label. Tab '
       'reaches each thumb, and no key moves it: the arrow keys move focus '
       'to other controls (FL-621). There is no workaround in the SDK. The '
       'values, the adjust actions and a tap on the track work.',
     ),
     AppPlatform.ios: PlatformStatus.limitation(
       'Neither thumb of a RangeSlider has a name, and no parameter gives '
-      'one (FL-620): VoiceOver says "\$200, adjustable" with no name. Tab '
+      'one (FL-620): VoiceOver says "Price", then "\$200 adjustable" and '
+      '"\$600 adjustable". Tab '
       'reaches each thumb, and no key moves it (FL-621). There is no '
       'workaround in the SDK. The values, the adjust actions and a tap on '
       'the track work.',

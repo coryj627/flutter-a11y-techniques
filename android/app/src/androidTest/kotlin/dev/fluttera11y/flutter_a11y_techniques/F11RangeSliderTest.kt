@@ -157,35 +157,41 @@ class F11RangeSliderTest : TechniqueTest("F11") {
      * L4. Moves TalkBack focus to the label's node and to each thumb, and
      * logs markers; tool/talkback.py reads the speech from logcat. To hear
      * what each thumb says after a change, focus goes to the count, the
-     * thumb is increased, and focus comes back to it. Skipped unless
+     * thumb is increased with its scroll forward action, which TalkBack's
+     * swipe up sends, and focus comes back to it. Skipped unless
      * TalkBack is running.
      */
     @Test
     fun talkBackWalk() {
-        fun afterIncrease(slug: String, i: Int) = Stop("f11-$slug-thumb$i-changed", {
-            node("f11-$slug-count").performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
-            Thread.sleep(3_000)
-            thumb(i).performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            Thread.sleep(2_000)
-        }) { thumb(i) }
+        // The count is a stop of its own before each increase: the increase
+        // runs in the next stop's `before`, so the live region's "Changes:
+        // N+1" it causes is credited to the count's row, and the thumb's row
+        // after it has only what TalkBack says on the thumb.
+        fun count(slug: String, i: Int) =
+            Stop("f11-$slug-count$i") { node("f11-$slug-count") }
+        fun afterIncrease(slug: String, i: Int, find: () -> AccessibilityNodeInfo) =
+            Stop("f11-$slug-thumb$i-changed", {
+                find().performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                Thread.sleep(3_000)
+            }, find)
         fun walk(slug: String) = slug to listOf(
             Stop(rangeId(slug)) { node(rangeId(slug)) },
             Stop("f11-$slug-thumb0") { thumb(0) },
             Stop("f11-$slug-thumb1") { thumb(1) },
-            afterIncrease(slug, 0),
-            afterIncrease(slug, 1),
+            count(slug, 0),
+            afterIncrease(slug, 0) { thumb(0) },
+            count(slug, 1),
+            afterIncrease(slug, 1) { thumb(1) },
         )
         val walk: List<Pair<String, List<Stop>>> = listOf(
             walk("good-material"),
             "bad-merged" to listOf(
                 Stop(rangeId("bad-merged")) { node(rangeId("bad-merged")) },
+                count("bad-merged", 0),
                 Stop("f11-bad-merged-range-changed", {
-                    node("f11-bad-merged-count").performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
-                    Thread.sleep(3_000)
                     node(rangeId("bad-merged")).performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                    Thread.sleep(2_000)
+                    Thread.sleep(3_000)
                 }) { node(rangeId("bad-merged")) },
-                Stop("f11-bad-merged-count") { node("f11-bad-merged-count") },
             ),
             walk("bad-percent-value"),
         )

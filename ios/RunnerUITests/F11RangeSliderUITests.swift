@@ -41,13 +41,25 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
     XCTAssertEqual(values(), expected, slug, file: file, line: line)
   }
 
-  /// A point on the track at `along` of the range slider's width, at the
-  /// height of the thumbs.
-  private func trackPoint(_ slug: String, _ along: CGFloat) -> XCUICoordinate {
-    let frame = range(slug).frame
-    let y = thumbs().first?.frame.midY ?? frame.maxY - 24
-    return app.coordinate(withNormalizedOffset: .zero)
-      .withOffset(CGVector(dx: frame.minX + frame.width * along, dy: y))
+  /// The screen point of `value` (0 to 1 of the range) on good-material's
+  /// track, found from its two thumbs at $200 and $600 (0.2 and 0.6): each
+  /// thumb's element is a square round its centre. The range element's own
+  /// frame is wider than the track, so it cannot place a tap. Every example
+  /// has the same layout, so the point serves bad-merged too, whose one
+  /// element does not show where its thumbs are.
+  private func trackPoint(_ value: CGFloat, file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
+    open("good-material", file: file, line: line)
+    let found = thumbs()
+    XCTAssertEqual(values(), ["$200", "$600"], "where the track is measured", file: file, line: line)
+    guard found.count == 2 else { return .zero }
+    let start = found[0].frame, end = found[1].frame
+    let perUnit = (end.midX - start.midX) / 0.4
+    return CGPoint(x: start.midX + (value - 0.2) * perUnit, y: start.midY)
+  }
+
+  private func tap(_ point: CGPoint) {
+    app.coordinate(withNormalizedOffset: .zero)
+      .withOffset(CGVector(dx: point.x, dy: point.y)).tap()
   }
 
   private let twoThumbs: [(slug: String, values: [String])] = [
@@ -75,17 +87,17 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   func testATapOnTheTrackMovesTheNearerThumb() {
+    let nearEnd = trackPoint(0.97), nearStart = trackPoint(0.03)
     open("good-material")
-    trackPoint("good-material", 0.97).tap()
+    tap(nearEnd)
     expectCount("good-material", 1)
     expectValues(["$200", "$1000"], "good-material")
-    trackPoint("good-material", 0.1).tap()
+    tap(nearStart)
     expectCount("good-material", 2)
-    XCTAssertEqual(values().last, "$1000")
-    XCTAssertNotEqual(values().first, "$200")
+    expectValues(["$0", "$1000"], "good-material")
   }
 
-  /// FL-621 with a hardware keyboard: no key moves a thumb. Left from a
+  /// FL-621 with a hardware keyboard: no key moves a thumb. Up from a
   /// thumb takes focus to Back, which shows that the keys arrive.
   func testTheKeysMoveNoThumb() {
     open("good-material")
@@ -104,31 +116,33 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
       }
     }
     // The positive control, through the same keys in the same launch
-    // sequence: from either thumb, Left takes focus to Back, and Space
-    // then presses Back, which leaves the example.
+    // sequence: from either thumb, Up takes focus to Back, the control
+    // above, and Space then presses Back, which leaves the example. (Left
+    // then Space on the end thumb did not press Back in the first run.)
     for tabs in 2...3 {
       open("good-material")
       for _ in 0..<tabs { app.typeKey(.tab, modifierFlags: []) }
       usleep(500_000)
-      app.typeKey(.leftArrow, modifierFlags: [])
+      app.typeKey(.upArrow, modifierFlags: [])
       usleep(500_000)
       app.typeKey(.space, modifierFlags: [])
       let gone = NSPredicate(format: "exists == false")
       let left = XCTNSPredicateExpectation(predicate: gone, object: countElement("good-material"))
-      XCTAssertEqual(XCTWaiter().wait(for: [left], timeout: 5), .completed, "Left then Space after \(tabs) Tabs leaves the example")
+      XCTAssertEqual(XCTWaiter().wait(for: [left], timeout: 5), .completed, "Up then Space after \(tabs) Tabs leaves the example")
     }
   }
 
   // Each bad example is asserted to have its named defect.
 
   func testBadMergedIsOneElementWithTheStartValue() {
+    let nearEnd = trackPoint(0.97)
     open("bad-merged")
     let merged = range("bad-merged")
     XCTAssertEqual(merged.label, "Price")
     XCTAssertEqual(merged.value as? String, "$200")
     XCTAssertEqual(values(), ["$200"])
     // The end thumb is there: a tap moves it, and no element reads it.
-    trackPoint("bad-merged", 0.97).tap()
+    tap(nearEnd)
     expectCount("bad-merged", 1)
     XCTAssertEqual(merged.value as? String, "$200")
     XCTAssertEqual(values(), ["$200"])
@@ -140,12 +154,18 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   // L4. Everything VoiceOver says between the "Example" heading and the
-  // change count. XCUIVoiceOverService returns at most the first 64
-  // characters of an utterance; `adjustable` cuts the expected text the
-  // same way.
+  // change count. With Xcode 27.1, XCUIVoiceOverService returned at most
+  // the first 64 characters of an utterance (F10's transcript); with Xcode
+  // 27.2 it returns the whole utterance (F11's). Each utterance must be the
+  // whole expected text, or exactly its first 64 characters.
   private static func adjustable(_ text: String) -> String {
-    let whole = "\(text) adjustable Swipe up or down with one finger to adjust the value."
-    return String(whole.prefix(64)).trimmingCharacters(in: .whitespaces)
+    "\(text) adjustable Swipe up or down with one finger to adjust the value."
+  }
+
+  private static func matches(_ spoken: [String], _ expected: [String]) -> Bool {
+    spoken.count == expected.count && zip(spoken, expected).allSatisfy { said, whole in
+      said == whole || said == String(whole.prefix(64)).trimmingCharacters(in: .whitespaces)
+    }
   }
 
   private let speech: [(slug: String, content: [String])] = [
@@ -165,7 +185,7 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
       let content = Self.exampleContent(spoken)
       print("F11VO \(example.slug) | \((content ?? spoken).joined(separator: " / "))")
       XCTAssertNotNil(content, "\(example.slug): the walk did not run from the heading to the count: \(spoken)")
-      XCTAssertEqual(content, example.content, example.slug)
+      XCTAssertTrue(Self.matches(content ?? [], example.content), "\(example.slug): \(content ?? []) is not \(example.content)")
     }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")

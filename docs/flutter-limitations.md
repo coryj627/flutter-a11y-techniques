@@ -9100,8 +9100,9 @@ yet), **Fixed in x.y** (verified on that version).
   true)` with it, as F11's good example has, names that node "Price", and
   the thumbs stay unnamed. `MergeSemantics` folds the two thumbs into one
   ([FL-126](#fl-126)).
-- Heard: TalkBack, "$200, Slider" and "$600, Slider" (see the F11
-  transcript); VoiceOver on iOS, "Price", then "$200 adjustable" and
+- Heard: TalkBack, "Price" on the label's node, then on each thumb its
+  value twice, "Slider" and the usage hint, and no name ("$200 / $200 /
+  Slider", `docs/evidence/F11/talkback-android.md`); VoiceOver on iOS, "Price", then "$200 adjustable" and
   "$600 adjustable"; on the web each thumb is an
   `<input type="range" role="slider">` with an empty accessible name
   inside a group named "Price", and VoiceOver in Chromium reads the
@@ -9147,17 +9148,20 @@ yet), **Fixed in x.y** (verified on that version).
   end thumb, in that order in both directions of text, and Shift+Tab goes
   back. It has no `Shortcuts` and no `Actions`, unlike `Slider`, which
   maps the arrow keys to its value. So off the web a key pressed on a
-  thumb goes on to the app's directional focus: Left and Up move focus to
-  a control above or before the slider (Back in F11's examples), Right
-  and Down move it to one after the slider or leave it, and Home, End,
-  Page Up and Page Down do nothing. On the web the thumb's
+  thumb goes on to the app's directional focus: Up moves focus to a
+  control above the slider (Back in F11's examples), the other arrow keys
+  to a control beside or below it, or nowhere, as the layout has them
+  (in the widget tests Left from either thumb goes to Back; on the iOS
+  simulator, Left and then Space on the end thumb did not press Back in
+  F11's first run), and Home, End, Page Up and Page Down do nothing. On the web the thumb's
   `<input type="range">` has the focus: the arrow keys and Page Up and
   Page Down do nothing, and Home and End move the thumb one step down
   and up, because the browser sets the input to its stand-in minimum or
   maximum ([FL-125](#fl-125)) and the engine turns any change into one
   decrease or increase, as for a one-thumb slider with no keys
-  ([FL-122](#fl-122)). A tap on the track gives the thumb it moves the
-  focus.
+  ([FL-122](#fl-122)). A tap on the track gives the thumb it moves
+  Flutter's focus (on the web, its input does not take the browser's
+  focus).
 - Effect: a keyboard user can reach each thumb and not set it, except on
   the web, one step at a time, with keys that should go to the ends.
   APG's multi-thumb slider moves a thumb a step with the arrow keys, to
