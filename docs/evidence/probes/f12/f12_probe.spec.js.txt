@@ -213,3 +213,48 @@ test('plain HTML input set by script without focus', async ({ page }) => {
   log('html', 'round2 after a click on Increase:', await page.evaluate(() => q.value),
     (await axTree(page, (name, role) => role === 'spinbutton')).join(' ; '));
 });
+
+// Round 2 control checks: a TextButton (n08) and IconButton (n03) reached by
+// Shift+Tab from After, then Enter to the limit; and a plain HTML button that
+// disables itself while focused.
+for (const id of ['n03', 'n08']) {
+  test(`${id} focus at the limit by Shift+Tab`, async ({ page }) => {
+    await fresh(page, id);
+    await tabTo(page, id, `After ${id}`);
+    await page.keyboard.press('Shift+Tab');
+    await page.waitForTimeout(300);
+    log(id, 'round2 by Shift+Tab:', await active(page));
+    for (let i = 1; i <= 5; i++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      log(id, `round2 by Shift+Tab, Enter #${i}:`, await active(page), '|', await valueLine(page, id));
+    }
+    await fresh(page, id);
+    await tabTo(page, id, `${id} Increase`);
+    for (let i = 1; i <= 5; i++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      log(id, `round2 by Tab, Enter #${i}:`, await active(page), '|', await valueLine(page, id));
+    }
+  });
+}
+
+test('plain HTML button that disables itself while focused', async ({ page }) => {
+  await page.setContent(`<button id="down">Decrease</button> <span id="v">2</span>
+    <button id="up">Increase</button> <button id="after">After</button>
+    <script>
+      let n = 2;
+      const show = () => { v.textContent = n; up.disabled = n >= 5; down.disabled = n <= 1; };
+      up.onclick = () => { n++; show(); };
+      down.onclick = () => { n--; show(); };
+    </script>`);
+  await page.focus('#down');
+  await page.keyboard.press('Tab');
+  for (let i = 1; i <= 5; i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    log('html', `round2 Enter #${i}:`, await page.evaluate(() => `${document.activeElement.tagName.toLowerCase()}#${document.activeElement.id} value ${v.textContent}`));
+  }
+  await page.keyboard.press('Tab');
+  log('html', 'round2 Tab after:', await page.evaluate(() => `${document.activeElement.tagName.toLowerCase()}#${document.activeElement.id}`));
+});

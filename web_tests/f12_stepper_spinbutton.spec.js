@@ -1,0 +1,339 @@
+// L3 for F12 Stepper / spinbutton on web: what Chromium's accessibility
+// tree says of each example (two buttons and a text box or a text, never a
+// spinbutton or a slider, no aria-valuemin or aria-valuemax), the field's
+// value in the page, the keys, where DOM focus goes when a step button is
+// disabled at its limit, and what Flutter writes to its live region
+// elements. Keyboard focus is read from document.activeElement after every
+// key.
+// Spec: docs/specs/F12-stepper-spinbutton.md. Runs against the release
+// build in build/web.
+import { test, expect } from '@playwright/test';
+import { byId, technique } from './support/techniques.js';
+
+// Every write to Flutter's live region elements from the moment the page
+// loads, the opening one included (FL-010): an observer on the document
+// that reads both elements whenever anything changes.
+const RECORD_ANNOUNCEMENTS = () => {
+  window.announced = [];
+  const last = { polite: '', assertive: '' };
+  const read = () => {
+    for (const politeness of ['polite', 'assertive']) {
+      const element = document.querySelector(`flt-announcement-${politeness}`);
+      if (!element) continue;
+      const text = element.textContent.replace(/\u00a0/g, ' ').trim();
+      if (text !== last[politeness]) {
+        last[politeness] = text;
+        window.announced.push({ politeness, text, at: performance.now() });
+      }
+    }
+  };
+  new MutationObserver(read).observe(document, { childList: true, characterData: true, subtree: true });
+};
+
+const { open: openPage } = technique('F12', { ready: (page, slug) => byId(page, `f12-${slug}-up`) });
+
+async function open(page, slug) {
+  await page.addInitScript(RECORD_ANNOUNCEMENTS);
+  await openPage(page, slug);
+  // Flutter attaches its keyboard handling on the next frames.
+  await page.waitForTimeout(600);
+}
+
+const ALL = ['good-material', 'good-cupertino', 'good-live-value', 'bad-unnamed-buttons', 'bad-silent-value'];
+const FIELDS = ['good-material', 'good-cupertino', 'bad-unnamed-buttons'];
+const VALUES = ['good-live-value', 'bad-silent-value'];
+const NAMES = {
+  'good-material': ['Decrease quantity', 'Increase quantity'],
+  'good-cupertino': ['Decrease quantity', 'Increase quantity'],
+  'good-live-value': ['Decrease tickets', 'Increase tickets'],
+  'bad-unnamed-buttons': ['', ''],
+  'bad-silent-value': ['Decrease tickets', 'Increase tickets'],
+};
+
+const part = (page, slug, name) => byId(page, `f12-${slug}-${name}`);
+/** A step button: the element with the button role at or inside its identifier. */
+const button = (page, slug, name) => part(page, slug, name).locator('xpath=descendant-or-self::*[@role="button"]').first();
+const input = (page, slug) => part(page, slug, 'field').locator('input');
+
+/** The texts written to the polite live region element, empty ones left out. */
+const politeTexts = (page) => page.evaluate(() => window.announced.filter((a) => a.politeness === 'polite' && a.text).map((a) => a.text));
+
+/**
+ * Names the element that has DOM focus: 'back' for the app bar's Back, a
+ * part of the example ('down', 'field', 'up'), 'outside' when focus is on
+ * no element of the page's content, or a description of anything else.
+ */
+const stop = (page, slug) => page.evaluate((prefix) => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+  const owner = e.closest('[flt-semantics-identifier]');
+  const id = owner?.getAttribute('flt-semantics-identifier');
+  if (id && id.startsWith(prefix)) return id.slice(prefix.length);
+  if (e.getAttribute('role') === 'button' && e.textContent.trim() === 'Back') return 'back';
+  return `other: ${e.tagName} ${e.getAttribute('role') ?? ''} ${e.textContent.trim().slice(0, 30)}`;
+}, `f12-${slug}-`);
+
+async function press(page, key) {
+  await page.keyboard.press(key);
+  // Flutter moves DOM focus on the next frame.
+  await page.waitForTimeout(300);
+}
+
+async function tabToPart(page, slug, name) {
+  for (let i = 0; i < 8; i++) {
+    if ((await stop(page, slug)) === name) return;
+    await press(page, 'Tab');
+  }
+  expect(await stop(page, slug)).toBe(name);
+}
+
+/** Chromium's accessibility tree, the nodes that are not ignored: role, name, value, and the range properties. */
+async function tree(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  await cdp.detach();
+  return nodes.filter((n) => !n.ignored).map((n) => {
+    const prop = (name) => n.properties?.find((p) => p.name === name)?.value?.value;
+    return {
+      role: n.role?.value ?? '', name: n.name?.value ?? '', value: n.value?.value,
+      valuemin: prop('valuemin'), valuemax: prop('valuemax'), disabled: prop('disabled') ?? false,
+    };
+  });
+}
+
+test.describe('what each example exposes (4.1.2)', () => {
+  for (const slug of ALL) {
+    test(`${slug}: two buttons and a ${FIELDS.includes(slug) ? 'text box' : 'text'}; no spinbutton, no slider, no range (FL-630, FL-631)`, async ({ page }) => {
+      await open(page, slug);
+      const [down, up] = NAMES[slug];
+      // The defect of bad-unnamed-buttons: no name. Written to fail when
+      // the buttons get one.
+      await expect(button(page, slug, 'down')).toHaveAccessibleName(down);
+      await expect(button(page, slug, 'up')).toHaveAccessibleName(up);
+      const nodes = await tree(page);
+      // The positive control: the tree was read, with the example in it.
+      expect(nodes.filter((n) => n.role === 'button').map((n) => n.name)).toEqual(expect.arrayContaining(['Back', down, up]));
+      expect(nodes.filter((n) => ['spinbutton', 'slider'].includes(n.role))).toEqual([]);
+      expect(nodes.filter((n) => n.valuemin !== undefined || n.valuemax !== undefined)).toEqual([]);
+      expect(await page.locator('[role=spinbutton], [aria-valuemin], [aria-valuemax], input[type=number], input[type=range]').count()).toBe(0);
+      if (FIELDS.includes(slug)) {
+        // TextInputType.number is a text input (FL-162).
+        await expect(input(page, slug)).toHaveAttribute('type', 'text');
+        await expect(input(page, slug)).toHaveAccessibleName('Quantity');
+        expect(nodes.filter((n) => n.role === 'textbox').map((n) => n.name)).toEqual(['Quantity']);
+      } else {
+        await expect(part(page, slug, 'value')).toHaveText('Tickets: 4');
+        expect(nodes.filter((n) => n.role === 'textbox')).toEqual([]);
+      }
+    });
+  }
+
+  // FL-632: the field's <input> holds no value until it is first focused,
+  // and keeps the value it had when it lost focus. Increase's
+  // aria-disabled, set at the maximum, is the positive control: the app's
+  // value changed while the page's did not. Written to fail when the
+  // <input> follows the value.
+  for (const slug of ['good-material', 'bad-unnamed-buttons']) {
+    test(`${slug}: the field's value is not in the page until it is focused, and stale after (FL-632)`, async ({ page }) => {
+      await open(page, slug);
+      await expect(input(page, slug)).toHaveValue('');
+      expect((await tree(page)).find((n) => n.role === 'textbox').value).toBeUndefined();
+      await button(page, slug, 'up').click();
+      await expect(button(page, slug, 'up')).toHaveAttribute('aria-disabled', 'true');
+      await expect(input(page, slug)).toHaveValue('');
+      await input(page, slug).focus();
+      await expect(input(page, slug)).toHaveValue('5');
+      await expect.poll(async () => (await tree(page)).find((n) => n.role === 'textbox').value).toBe('5');
+      await button(page, slug, 'down').click();
+      await button(page, slug, 'down').click();
+      await expect(button(page, slug, 'up')).not.toHaveAttribute('aria-disabled', 'true');
+      await expect(input(page, slug)).toHaveValue('5');
+      expect((await tree(page)).find((n) => n.role === 'textbox').value).toBe('5');
+      // Focused again, it takes the value the app has: 3.
+      await input(page, slug).focus();
+      await expect(input(page, slug)).toHaveValue('3');
+    });
+  }
+
+  test('good-cupertino: the field\'s value is not in the page until it is focused (FL-632)', async ({ page }) => {
+    await open(page, 'good-cupertino');
+    await expect(input(page, 'good-cupertino')).toHaveValue('');
+    await input(page, 'good-cupertino').focus();
+    await expect(input(page, 'good-cupertino')).toHaveValue('4');
+  });
+});
+
+test.describe('disabled at a limit', () => {
+  for (const slug of ['good-material', 'good-live-value', 'bad-unnamed-buttons', 'bad-silent-value']) {
+    test(`${slug}: Increase is disabled at the maximum and Decrease at the minimum`, async ({ page }) => {
+      await open(page, slug);
+      await expect(button(page, slug, 'up')).not.toHaveAttribute('aria-disabled', 'true');
+      await button(page, slug, 'up').click();
+      await expect(button(page, slug, 'up')).toHaveAttribute('aria-disabled', 'true');
+      expect((await tree(page)).find((n) => n.role === 'button' && n.name === NAMES[slug][1] && NAMES[slug][1] !== '')?.disabled ?? true).toBe(true);
+      for (let i = 0; i < 4; i++) await button(page, slug, 'down').click();
+      await expect(button(page, slug, 'down')).toHaveAttribute('aria-disabled', 'true');
+      await expect(button(page, slug, 'up')).not.toHaveAttribute('aria-disabled', 'true');
+    });
+  }
+
+  // FL-001: a disabled CupertinoButton says nothing of it. The positive
+  // control: the field, focused after the press, holds 5, the maximum.
+  test('good-cupertino: Increase at the maximum is not marked disabled (FL-001)', async ({ page }) => {
+    await open(page, 'good-cupertino');
+    await button(page, 'good-cupertino', 'up').click();
+    await input(page, 'good-cupertino').focus();
+    await expect(input(page, 'good-cupertino')).toHaveValue('5');
+    await expect(button(page, 'good-cupertino', 'up')).not.toHaveAttribute('aria-disabled', 'true');
+    const nodes = await tree(page);
+    expect(nodes.find((n) => n.role === 'button' && n.name === 'Increase quantity').disabled).toBe(false);
+  });
+});
+
+test.describe('keyboard', () => {
+  for (const slug of ALL) {
+    const order = FIELDS.includes(slug) ? ['back', 'down', 'field', 'up'] : ['back', 'down', 'up'];
+    test(`${slug}: Tab goes ${order.join(', ')}: three stops, not one`, async ({ page }) => {
+      await open(page, slug);
+      await page.locator('body').click({ position: { x: 1, y: 1 } });
+      const stops = [];
+      for (let i = 0; i < order.length; i++) {
+        await press(page, 'Tab');
+        stops.push(await stop(page, slug));
+      }
+      expect(stops).toEqual(order);
+    });
+  }
+
+  // FL-631: in the field the arrow keys, Home, End, Page Up and Page Down
+  // do not step the value: Increase, which the maximum would disable, stays
+  // enabled. The positive control: typing 5 disables it.
+  test('good-material: in the field no key steps the value; typing sets it (FL-631)', async ({ page }) => {
+    const slug = 'good-material';
+    await open(page, slug);
+    await input(page, slug).focus();
+    for (const key of ['ArrowUp', 'ArrowUp', 'PageUp', 'End', 'Home', 'ArrowDown', 'PageDown']) {
+      await press(page, key);
+      await expect(input(page, slug), key).toHaveValue('4');
+      await expect(button(page, slug, 'up'), key).not.toHaveAttribute('aria-disabled', 'true');
+      expect(await stop(page, slug), key).toBe('field');
+    }
+    await press(page, 'End');
+    await press(page, 'Backspace');
+    await page.keyboard.type('5');
+    await expect(button(page, slug, 'up')).toHaveAttribute('aria-disabled', 'true');
+    await expect(input(page, slug)).toHaveValue('5');
+  });
+
+  // On a step button the arrow keys, Home and End do nothing (FL-631):
+  // the value stays 4 (Increase enabled) and focus stays. The positive
+  // control: Enter there steps to the maximum.
+  test('good-material: on Increase the arrow keys, Home and End do not step the value (FL-631)', async ({ page }) => {
+    const slug = 'good-material';
+    await open(page, slug);
+    await tabToPart(page, slug, 'up');
+    for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']) {
+      await press(page, key);
+      await expect(button(page, slug, 'up'), key).not.toHaveAttribute('aria-disabled', 'true');
+      expect(await stop(page, slug), key).toBe('up');
+    }
+    await press(page, 'Enter');
+    await expect(button(page, slug, 'up')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  // FL-633: Enter on Increase reaches the maximum and disables it; DOM
+  // focus goes to the control focused before it. In the examples with a
+  // field that is the field; in the others it is Decrease, and the next
+  // Enter presses it. Written to fail when focus stays on Increase. The
+  // positive control is the first Enter, which steps with focus left on
+  // Increase.
+  for (const slug of ['good-material', 'good-live-value', 'bad-unnamed-buttons', 'bad-silent-value']) {
+    const field = FIELDS.includes(slug);
+    test(`${slug}: Enter on Increase at the limit hands focus to the ${field ? 'field' : 'Decrease button, which the next Enter presses'} (FL-633)`, async ({ page }) => {
+      await open(page, slug);
+      await button(page, slug, 'down').click();
+      await tabToPart(page, slug, 'up');
+      await press(page, 'Enter');
+      expect(await stop(page, slug)).toBe('up');
+      await expect(button(page, slug, 'up')).not.toHaveAttribute('aria-disabled', 'true');
+      await press(page, 'Enter');
+      await expect(button(page, slug, 'up')).toHaveAttribute('aria-disabled', 'true');
+      if (field) {
+        expect(await stop(page, slug)).toBe('field');
+        await expect(input(page, slug)).toHaveValue('5');
+      } else {
+        expect(await stop(page, slug)).toBe('down');
+        await expect(part(page, slug, 'value')).toHaveText('Tickets: 5');
+        await press(page, 'Enter');
+        await expect(part(page, slug, 'value')).toHaveText('Tickets: 4');
+        expect(await stop(page, slug)).toBe('down');
+      }
+    });
+  }
+
+  // FL-002: Enter does not press a CupertinoButton. Space does, and with
+  // it the same hand-off at the limit (FL-633): to the field.
+  test('good-cupertino: Enter on Increase does nothing (FL-002); Space steps to the limit and hands focus to the field (FL-633)', async ({ page }) => {
+    const slug = 'good-cupertino';
+    await open(page, slug);
+    await tabToPart(page, slug, 'up');
+    await press(page, 'Enter');
+    expect(await stop(page, slug)).toBe('up');
+    await press(page, 'Space');
+    expect(await stop(page, slug)).toBe('field');
+    await expect(input(page, slug)).toHaveValue('5');
+  });
+});
+
+test.describe('the value after a step (4.1.2, 4.1.3)', () => {
+  // The steps here are made with the keyboard. A pointer would hover the
+  // button and show its tooltip, which Flutter also writes to the polite
+  // live region element (RawTooltip calls SemanticsService.tooltip; C12's
+  // ground, not this technique's).
+  const stepKey = (slug) => (slug === 'good-cupertino' ? 'Space' : 'Enter');
+
+  // good-live-value's text is a live region: Flutter writes it to the
+  // polite live region element when the screen opens (FL-010) and after
+  // every step, then empties the element (FL-012's timer).
+  test('good-live-value: each step is written to the polite live region, and the opening value too (FL-010)', async ({ page }) => {
+    const slug = 'good-live-value';
+    await open(page, slug);
+    expect(await politeTexts(page)).toEqual(['Tickets: 4']);
+    await tabToPart(page, slug, 'down');
+    await press(page, 'Enter');
+    await expect(part(page, slug, 'value')).toHaveText('Tickets: 3');
+    await expect.poll(() => politeTexts(page)).toEqual(['Tickets: 4', 'Tickets: 3']);
+    await press(page, 'Tab');
+    expect(await stop(page, slug)).toBe('up');
+    await press(page, 'Enter');
+    await expect.poll(() => politeTexts(page)).toEqual(['Tickets: 4', 'Tickets: 3', 'Tickets: 4']);
+    // Each was emptied after it was written: the element ends empty.
+    await expect.poll(() => page.evaluate(() => window.announced.filter((a) => a.politeness === 'polite').at(-1).text)).toBe('');
+    const writes = await page.evaluate(() => window.announced.filter((a) => a.politeness === 'polite'));
+    expect(writes.map((a) => a.text)).toEqual(['Tickets: 4', '', 'Tickets: 3', '', 'Tickets: 4', '']);
+    // FL-012's timer: each emptied about 300 ms after it was written.
+    for (let i = 0; i < writes.length; i += 2) {
+      expect(writes[i + 1].at - writes[i].at).toBeGreaterThan(200);
+      expect(writes[i + 1].at - writes[i].at).toBeLessThan(1000);
+    }
+  });
+
+  // The defect of bad-silent-value, and the field examples: a step writes
+  // nothing. The positive control: the value on the page changed, in the
+  // same launch.
+  for (const slug of ['bad-silent-value', 'good-material', 'good-cupertino', 'bad-unnamed-buttons']) {
+    test(`${slug}: a step writes nothing to the live region elements`, async ({ page }) => {
+      await open(page, slug);
+      await tabToPart(page, slug, 'down');
+      await press(page, stepKey(slug));
+      await page.waitForTimeout(800);
+      if (VALUES.includes(slug)) {
+        await expect(part(page, slug, 'value')).toHaveText('Tickets: 3');
+      } else {
+        await input(page, slug).focus();
+        await expect(input(page, slug)).toHaveValue('3');
+      }
+      expect(await page.evaluate(() => window.announced.filter((a) => a.text))).toEqual([]);
+    });
+  }
+});

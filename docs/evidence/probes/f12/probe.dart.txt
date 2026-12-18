@@ -54,6 +54,10 @@ final Map<String, (String, Build)> fixtures = {
     'n01 with the step buttons kept enabled at the limits (they do nothing there)',
     (s) => s.material(disableAtLimit: false),
   ),
+  'n08': (
+    'n03 with TextButtons ("Decrease tickets", "Increase tickets") (control check)',
+    (s) => s.valueAndButtons(textButtons: true),
+  ),
   'n07': (
     'n01 with no tooltips on the step buttons (icons only)',
     (s) => s.material(tooltips: false),
@@ -254,8 +258,32 @@ class _FixtureState extends State<FixtureScreen> {
     );
   }
 
-  Widget valueAndButtons({bool live = false}) {
+  Widget valueAndButtons({bool live = false, bool textButtons = false}) {
     final valueText = Text('$id Tickets: $value');
+    if (textButtons) {
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            identifier: '$id-down',
+            child: TextButton(
+              focusNode: down,
+              onPressed: step(-1),
+              child: Text('$id Decrease tickets'),
+            ),
+          ),
+          Semantics(identifier: '$id-shown', child: valueText),
+          Semantics(
+            identifier: '$id-up',
+            child: TextButton(
+              focusNode: up,
+              onPressed: step(1),
+              child: Text('$id Increase tickets'),
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
       children: [
         Semantics(
@@ -300,10 +328,8 @@ class _FixtureState extends State<FixtureScreen> {
     );
   }
 
-  Widget line(String suffix, String text) => Semantics(
-    identifier: '$id-$suffix',
-    child: Text(text),
-  );
+  Widget line(String suffix, String text) =>
+      Semantics(identifier: '$id-$suffix', child: Text(text));
 
   @override
   Widget build(BuildContext context) {
