@@ -48,7 +48,10 @@ final f12StepperSpinbutton = Technique(
       'workaround with the widgets\' own parameters.',
     ),
   },
-  wcag: const [WcagCriterion('4.1.2', 'Name, Role, Value', 'name-role-value')],
+  wcag: const [
+    WcagCriterion('4.1.2', 'Name, Role, Value', 'name-role-value'),
+    WcagCriterion('4.1.3', 'Status Messages', 'status-messages'),
+  ],
   sources: const [
     SourceLink(
       'iOS SwiftUI: Steppers',

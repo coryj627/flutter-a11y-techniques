@@ -4,11 +4,13 @@
 // value in the page, the keys, where DOM focus goes when a step button is
 // disabled at its limit, and what Flutter writes to its live region
 // elements. Keyboard focus is read from document.activeElement after every
-// key.
+// key. Then the web VoiceOver judge (vo/f12_vo_walks.js), on made-up
+// phrases.
 // Spec: docs/specs/F12-stepper-spinbutton.md. Runs against the release
 // build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
+import { judgeButton, judgeStep, status } from './vo/f12_vo_walks.js';
 
 // Every write to Flutter's live region elements from the moment the page
 // loads, the opening one included (FL-010): an observer on the document
@@ -336,4 +338,48 @@ test.describe('the value after a step (4.1.2, 4.1.3)', () => {
       expect(await page.evaluate(() => window.announced.filter((a) => a.text))).toEqual([]);
     });
   }
+});
+
+// How the web VoiceOver spec judges what VoiceOver says
+// (vo/f12_vo_walks.js), on made-up phrases: no VoiceOver, no browser.
+test.describe('the web VoiceOver judge', () => {
+  const HINT = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space.';
+  const NOTE = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';
+
+  test('a step button is right only when read whole as itself', () => {
+    expect(judgeButton('good-material', 'down', ['Decrease quantity, button', HINT]).verdict).toBe('right');
+    // Its tooltip read again as a second item (FL-008).
+    expect(judgeButton('good-material', 'down', ['Decrease quantity button', 'Decrease quantity']).verdict).toBe('right');
+    expect(judgeButton('good-material', 'down', ['Decrease quantity']).verdict).toBe('wrong');
+    expect(judgeButton('good-material', 'down', ['Increase quantity button']).verdict).toBe('wrong');
+    expect(judgeButton('good-material', 'up', ['Increase quantity button', 'Quantity edit text']).verdict).toBe('wrong');
+    expect(judgeButton('good-material', 'up', []).verdict).toBe('incomplete');
+    // bad-unnamed-buttons' defect: "button" alone. A name makes it wrong.
+    expect(judgeButton('bad-unnamed-buttons', 'up', ['button']).verdict).toBe('right');
+    expect(judgeButton('bad-unnamed-buttons', 'up', ['Increase quantity button']).verdict).toBe('wrong');
+    // A notification read with page speech spoils the capture.
+    const mixed = judgeButton('good-material', 'down', [`Decrease quantity button ${NOTE}`]);
+    expect(status(mixed)).toBe('incomplete-notification');
+    expect(judgeButton('good-material', 'down', [NOTE, 'Decrease quantity button']).verdict).toBe('right');
+  });
+
+  test('after the step: the value, the focus hand-off, and nothing else', () => {
+    const atDown = { value: '5', focus: 'down' };
+    const atField = { value: '5', focus: 'field' };
+    expect(judgeStep('good-live-value', ['Tickets: 5', 'Decrease tickets, button'], atDown).verdict).toBe('right');
+    expect(judgeStep('good-live-value', ['Decrease tickets button'], atDown).verdict).toBe('wrong');
+    expect(judgeStep('good-live-value', ['Tickets: 5'], atDown).verdict).toBe('incomplete');
+    // bad-silent-value's defect: the value is not said. Said, it is wrong.
+    expect(judgeStep('bad-silent-value', ['Decrease tickets button'], atDown).verdict).toBe('right');
+    expect(judgeStep('bad-silent-value', ['Tickets: 5', 'Decrease tickets button'], atDown).verdict).toBe('wrong');
+    expect(judgeStep('bad-silent-value', [], atDown).verdict).toBe('incomplete');
+    // FL-633: focus must have gone to the control before Increase.
+    expect(judgeStep('bad-silent-value', ['Decrease tickets button'], { value: '5', focus: 'up' }).verdict).toBe('wrong');
+    expect(judgeStep('bad-silent-value', ['Decrease tickets button'], { value: '4', focus: 'down' }).verdict).toBe('wrong');
+    expect(judgeStep('good-material', ['Quantity edit text'], atField).verdict).toBe('right');
+    expect(judgeStep('good-material', ['5 Quantity edit text'], atField).verdict).toBe('right');
+    expect(judgeStep('good-material', ['Quantity edit text', 'Increase quantity button'], atField).verdict).toBe('wrong');
+    expect(judgeStep('good-material', ['Quantity edit text'], atDown).verdict).toBe('wrong');
+    expect(judgeStep('bad-unnamed-buttons', ['Quantity edit text'], atField).verdict).toBe('right');
+  });
 });

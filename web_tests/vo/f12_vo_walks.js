@@ -1,0 +1,255 @@
+// How web_tests/vo/f12_stepper_spinbutton_vo.spec.js judges what VoiceOver
+// says in each example: on Decrease and on Increase, each given DOM focus,
+// and after VoiceOver's own activation of Increase, which takes the value
+// to its maximum. Kept apart from the spec, with no VoiceOver and no
+// browser, so that web_tests/f12_stepper_spinbutton.spec.js can test it on
+// made-up phrases in CI, as C14's c14_vo_walks.js is.
+//
+// Each phrase is judged alone and whole: it must be one of the forms of an
+// element the row allows (buttonForm, FIELD_FORM, VALUE_FORM), so a name
+// in one phrase and a role in another cannot pass. VoiceOver's hints and
+// macOS notifications are handled by exact copies of C14's helpers
+// (HINT_SENTENCES to isHint), and every judge refuses a capture that mixes
+// a notification with page speech first.
+
+export const ALL = ['good-material', 'good-cupertino', 'good-live-value', 'bad-unnamed-buttons', 'bad-silent-value'];
+
+/** The examples with a number field; the others show a value text. */
+export const FIELDS = ['good-material', 'good-cupertino', 'bad-unnamed-buttons'];
+
+/** The step buttons' names. bad-unnamed-buttons' have none (its defect). */
+export const NAMES = {
+  'good-material': ['Decrease quantity', 'Increase quantity'],
+  'good-cupertino': ['Decrease quantity', 'Increase quantity'],
+  'good-live-value': ['Decrease tickets', 'Increase tickets'],
+  'bad-unnamed-buttons': [null, null],
+  'bad-silent-value': ['Decrease tickets', 'Increase tickets'],
+};
+
+// From here to isHint: copied whole from web_tests/vo/c14_vo_walks.js;
+// keep the two the same.
+
+/**
+ * VoiceOver's own hints, which it reads after a pause on an element: where
+ * the cursor is ("You are currently on a button, inside of web content.",
+ * "You are currently in a group."), and how to act on it ("To click this
+ * button, press Control-Option-Space."). Each is matched as a whole
+ * sentence, so that only the hint is removed from a phrase and any speech
+ * before or after it in the same phrase is still judged (Codex, round 4).
+ */
+const HINT_SENTENCES = [
+  // Where the cursor is, in its exact shape: the role VoiceOver names (its
+  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
+  // with or without its full stop. Bounded, so that page speech after a hint
+  // with no full stop is kept, and the hint's role word never lends a role
+  // to it (Codex, review round 5 of C09, and the C11 check after it).
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  // How to act, up to the exact key command, so that speech after a
+  // command with no full stop is kept (Codex, review round 5 of C09).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+];
+
+/**
+ * A macOS notification from Claude, the one app that notifies while a
+ * recording runs, as VoiceOver reads it: "Claude, <title>, <text> group To
+ * open the notifications menu, press Control-Option-N." Not the page's
+ * speech: left out whole, but only in that shape, from the app's name to
+ * the hint. Page speech before or after it leaves the phrase to be judged,
+ * its hint sentence alone taken out, and the match never crosses one
+ * notification's hint or sender into another's (Codex, review rounds 4 to 6 of C09).
+ */
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
+  ) ?? null;
+}
+// `notification` marks the capture as spoiled, not a reading of the page:
+// its record says so in a field of its own (status), which no speech can
+// fake. The verdict is unchanged. As C16's.
+const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
+
+// The notification hint anywhere else in a phrase: page speech may be
+// bundled with it, so such a phrase is not dropped but judged, with the
+// hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
+
+/**
+ * The page's speech in `phrase`: the phrase with VoiceOver's hint sentences
+ * taken out and trimmed, or '' for a hint alone or a notification.
+ */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
+
+/**
+ * Whether `phrase` is nothing but VoiceOver's hints (or a notification):
+ * its "button" never counts as Difficulty's or Close's role.
+ */
+export const isHint = (phrase) => speech(phrase) === '';
+
+/**
+ * The page's speech in `phrase` as one announcement to compare whole: its
+ * hints taken out (speech), commas and full stops as spaces, white space
+ * as one space. VoiceOver's last phrase comes with or without commas. As
+ * C14's.
+ */
+export const announcement = (raw) => speech(raw).replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/**
+ * A step button, read whole: "<name> button", or "button" alone for
+ * bad-unnamed-buttons' (its defect, FL-008's second item aside).
+ */
+export const buttonForm = (name) => new RegExp(`^${name === null ? '' : `${name} `}button$`);
+
+/**
+ * The button's name said again as a phrase of its own right after its
+ * announcement: an IconButton's tooltip, which VoiceOver in Chromium reads
+ * as a second item (FL-008).
+ */
+const nameForm = (name) => (name === null ? null : new RegExp(`^${name}$`));
+
+/**
+ * The field, read as VoiceOver follows DOM focus to it: its name and role,
+ * "Quantity edit text", with before them the value the <input> takes on
+ * focus (FL-632), "5", and VoiceOver's "Insertion at end of text" where it
+ * says it, as F01's recording measured for a filled field.
+ */
+export const FIELD_FORM = /^(?:5 (?:Insertion at end of text )?)?Quantity edit text$/;
+
+/** good-live-value's live region after the step, read whole. */
+export const VALUE_FORM = /^Tickets: 5$/;
+
+const isOne = (raw, form) => form !== null && form.test(announcement(raw));
+
+/**
+ * The newly heard phrases of a capture: each read that differs from the
+ * one before it, the first compared with `before`, what VoiceOver had said
+ * before the action; empty reads left out. As C14's.
+ */
+export function newPhrases(before, observations) {
+  const out = [];
+  let last = before;
+  for (const now of observations) {
+    if (!now) continue;
+    if (now !== last) out.push(now);
+    last = now;
+  }
+  return out;
+}
+
+const said = (phrases) => phrases.join(' / ') || '(nothing new)';
+const wrong = (reason) => ({ verdict: 'wrong', reason });
+const right = (reason) => ({ verdict: 'right', reason });
+const incomplete = (reason) => ({ verdict: 'incomplete', reason });
+
+/** A capture spoiled by a notification read with page speech, or null. */
+function spoiled(phrases) {
+  const p = mixedNotification(phrases);
+  return p === null ? null : mixedVerdict(p);
+}
+
+/**
+ * Judges what VoiceOver says when a step button, `which` ('down' or 'up'),
+ * is given DOM focus: at least one phrase, every phrase the button's
+ * announcement or, right after one, its name alone (FL-008), and at least
+ * one announcement. In bad-unnamed-buttons the announcement is "button"
+ * alone, its defect: written to fail when the buttons get a name.
+ */
+export function judgeButton(slug, which, phrases) {
+  { const s = spoiled(phrases); if (s) return s; }
+  const name = NAMES[slug][which === 'down' ? 0 : 1];
+  const heard = heardOf(phrases);
+  if (heard.length === 0) return incomplete('nothing was said');
+  const form = buttonForm(name);
+  for (const [i, p] of heard.entries()) {
+    if (isOne(p, form)) continue;
+    if (i > 0 && isOne(p, nameForm(name)) && isOne(heard[i - 1], form)) continue;
+    return wrong(`"${p}" is not ${name ?? 'a button with no name'} read as a button`);
+  }
+  return right(`read as ${name === null ? 'a button with no name' : `"${name} button"`}`);
+}
+
+/**
+ * Judges what VoiceOver says after its own activation of Increase, with
+ * what was read from the page then: `value`, the example's value, which
+ * must be the maximum, 5, and `focus`, the part of the example with DOM
+ * focus, which must be the control focused before Increase (FL-633): the
+ * field in the examples with one, Decrease in the others. VoiceOver
+ * follows DOM focus, so it must read that control (the field, FIELD_FORM,
+ * or Decrease, as on its own), which is also the proof that the capture
+ * was live. good-live-value's value must be heard (VALUE_FORM);
+ * bad-silent-value's must not be, its defect, written to fail when it is.
+ * Every phrase must be one of these; nothing else is let pass.
+ */
+export function judgeStep(slug, phrases, { value, focus }) {
+  { const s = spoiled(phrases); if (s) return s; }
+  if (value !== '5') return wrong(`the activation did not step to the maximum: the value is ${value}`);
+  const field = FIELDS.includes(slug);
+  const target = field ? 'field' : 'down';
+  if (focus !== target) return wrong(`DOM focus went to ${focus}, not ${target} (FL-633)`);
+  const heard = heardOf(phrases);
+  if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
+  const down = NAMES[slug][0];
+  const targetForms = field ? [FIELD_FORM] : [buttonForm(down)];
+  const allowed = [...targetForms, ...(slug === 'good-live-value' ? [VALUE_FORM] : [])];
+  for (const [i, p] of heard.entries()) {
+    if (allowed.some((f) => isOne(p, f))) continue;
+    if (!field && i > 0 && isOne(p, nameForm(down)) && isOne(heard[i - 1], buttonForm(down))) continue;
+    return wrong(`"${p}" was said, which is not ${field ? 'the field' : 'Decrease'}${slug === 'good-live-value' ? ' or the value' : ''}`);
+  }
+  if (!heard.some((p) => targetForms.some((f) => isOne(p, f)))) {
+    return incomplete(`${field ? 'the field' : 'Decrease'}, where DOM focus went, was not read: no proof the capture was live`);
+  }
+  if (slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
+  return right(slug === 'good-live-value'
+    ? 'the new value was said, and VoiceOver followed focus to Decrease (FL-633)'
+    : `the new value was not said; VoiceOver followed focus to ${field ? 'the field' : 'Decrease'} (FL-633)`);
+}
+
+/**
+ * The statuses a record may carry in its `[verdict …]` field, which
+ * tool/voiceover_web.py reads instead of the text after " | ". As C14's.
+ */
+export const STATUSES = ['right', 'wrong', 'incomplete', 'incomplete-notification'];
+
+/** The status of a judgement, for its record's `[verdict …]` field. */
+export function status(judged) {
+  const s = judged.notification ? 'incomplete-notification' : judged.verdict;
+  if (!STATUSES.includes(s)) throw new Error(`not a verdict: ${s}`);
+  return s;
+}
+
+/**
+ * One judged row's log record, `F12VO <browser> <key> [verdict <status>] |
+ * <what was heard> [<state>] (<verdict>: <reason>)`, as C14's.
+ */
+const judgedRecord = (browser, key, phrases, state, judged) =>
+  `F12VO ${browser} ${key} [verdict ${status(judged)}] | ${said(phrases)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
+
+/** The record of an attempt that stopped before it was done. As C14's. */
+export const abortedRecord = (browser, slug, error) =>
+  `F12VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]}`;
+
+/** The record of what was said on a step button, judged by judgeButton. */
+export const buttonRecord = (browser, slug, which, phrases, judged) =>
+  judgedRecord(browser, `${slug}-${which}`, phrases, '', judged);
+
+/** The record of what was said after the activation, judged by judgeStep. */
+export const stepRecord = (browser, slug, phrases, { value, focus }, judged) =>
+  judgedRecord(browser, `${slug}-step`, phrases, `value ${value}; focus on ${focus}`, judged);
