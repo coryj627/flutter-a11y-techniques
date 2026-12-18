@@ -420,7 +420,13 @@ class F16DateTimePickersTest : TechniqueTest("F16") {
         val field = node("f16-$slug-field")
         Log.i("F16TREE", "$slug | ${field.type()} desc \"${field.name()}\" text \"${field.text}\" hint \"${field.hintText}\" " +
             "editable ${field.isEditable} actions ${field.actionList.map { it.id }}")
-        assertEquals(EDIT_TEXT, field.type())
+        // The engine gives a read-only text field the plain View class,
+        // not EditText (BaseRoleConfigurator.configureTextField); its value
+        // is its text and its label the hint.
+        assertEquals("android.view.View", field.type())
+        assertFalse("not editable", field.isEditable)
+        assertEquals("Friday, January 15, 2027", field.text?.toString())
+        assertEquals("Departure date", field.hintText?.toString())
         assertFalse("no click action", field.hasClickAction())
     }
 

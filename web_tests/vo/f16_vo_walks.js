@@ -54,16 +54,29 @@ export function dialogForm(phrase) {
  * phrases each of which must be heard, in any order.
  */
 export const EXPECT = {
-  'good-date-open': { first: ['Departure date: Friday, January 15, 2027, button'] },
-  'good-date-chosen': { first: ['15, Friday, January 15, 2027, current item, button', '15, Friday, January 15, 2027, button, current item'] },
-  'good-date-today': { first: ['12, Tuesday, January 12, 2027, Today, button'] },
+  // VoiceOver reads a name and its role with no comma between them.
+  'good-date-open': { first: ['Departure date: Friday, January 15, 2027 button'] },
+  // The chosen day's state is aria-current, which VoiceOver reads as
+  // "current item", not "selected" (FL-201).
+  'good-date-chosen': { first: ['15, Friday, January 15, 2027 current item button'] },
+  'good-date-today': { first: ['12, Tuesday, January 12, 2027, Today button'] },
+  // From Switch to input, where VoiceOver is as the picker opens, six
+  // moves reach the month buttons and the first days. Each month button is
+  // read twice, its name and its tooltip, then its name alone; the year
+  // button was not reached in the first recording (spec, section 7).
   'good-date-moves': {
-    all: ['Select year January 2027, button', 'Previous month, button', 'Next month, button'],
+    all: ['Previous month', 'Next month', '1, Friday, January 1, 2027 button'],
   },
-  'good-time-open': { first: ['Departure time: 9:30 AM, button'] },
-  'good-time-hour': { first: ['Select hours 9, slider'] },
-  'bad-read-only-field-field': { first: ['Departure date, Friday, January 15, 2027, edit text'] },
-  'bad-cupertino-wheel-month': { first: ['January, slider'] },
+  'good-time-open': { first: ['Departure time: 9:30 AM button'] },
+  // The hour, with VoiceOver's cursor put on it: the dialog's name, then
+  // the slider, named by nothing but its value text (FL-028), then the
+  // header's group.
+  'good-time-hour': { first: ['Select departure time dialog Select hours 9 slider 9:30 AM Select departure time group'] },
+  // The read-only field: its value, "contents selected", its label, and
+  // "clickable text", not an edit field.
+  'bad-read-only-field-field': { first: ['Friday, January 15, 2027 contents selected Departure date clickable text'] },
+  // A wheel: a slider named by nothing but its value (FL-673).
+  'bad-cupertino-wheel-month': { first: ['January slider'] },
 };
 
 /**
