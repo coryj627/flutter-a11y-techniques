@@ -369,7 +369,7 @@ test.describe('bad-cupertino-wheel', () => {
   });
 
   // FL-673: Tab goes from Back to Book, past the wheels; the keys change
-  // nothing; Tab reaching Book is the positive control.
+  // nothing; Space on Book then books the date, the positive control.
   test('FL-673: Tab goes from Back to Book; no key turns a wheel', async ({ page }) => {
     await open(page, 'bad-cupertino-wheel');
     const chosen = byId(page, id('bad-cupertino-wheel', 'chosen'));
@@ -381,6 +381,8 @@ test.describe('bad-cupertino-wheel', () => {
       await press(page, key, 1000);
       await expect(chosen, key).toHaveText('Chosen: Friday, January 15, 2027');
     }
+    await press(page, 'Space', 600);
+    await expect(byId(page, id('bad-cupertino-wheel', 'booked'))).toHaveText('Booked: Friday, January 15, 2027');
   });
 });
 

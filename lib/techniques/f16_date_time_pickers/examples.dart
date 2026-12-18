@@ -285,8 +285,9 @@ class _BadDialOnlyState extends State<BadDialOnly> {
 
 // #region bad-cupertino-wheel
 /// A `CupertinoDatePicker` in date mode under its label, with the date it
-/// is set to below it. Screen readers adjust each wheel, but the wheels
-/// take no keyboard focus: Tab goes past them, and no key turns them.
+/// is set to below it, and a Book button that books that date. Screen
+/// readers adjust each wheel, but the wheels take no keyboard focus: Tab
+/// goes past them to Book, and no key turns them.
 class BadCupertinoWheel extends StatefulWidget {
   const BadCupertinoWheel({super.key});
 
@@ -296,10 +297,13 @@ class BadCupertinoWheel extends StatefulWidget {
 
 class _BadCupertinoWheelState extends State<BadCupertinoWheel> {
   DateTime _date = firstDeparture;
+  DateTime? _booked;
 
   @override
   Widget build(BuildContext context) {
-    final date = MaterialLocalizations.of(context).formatFullDate(_date);
+    final format = MaterialLocalizations.of(context).formatFullDate;
+    final date = format(_date);
+    final booked = _booked;
     return exampleScreen(context, [
       const Text('Departure date'),
       SizedBox(
@@ -313,13 +317,16 @@ class _BadCupertinoWheelState extends State<BadCupertinoWheel> {
         ),
       ),
       idText('f16-bad-cupertino-wheel-chosen', 'Chosen: $date'),
-      // A control after the wheels, for Tab to reach.
       TestId(
         'f16-bad-cupertino-wheel-book',
         child: CupertinoButton.filled(
-          onPressed: () {},
+          onPressed: () => setState(() => _booked = _date),
           child: const Text('Book'),
         ),
+      ),
+      idText(
+        'f16-bad-cupertino-wheel-booked',
+        'Booked: ${booked == null ? 'no' : format(booked)}',
       ),
     ]);
   }

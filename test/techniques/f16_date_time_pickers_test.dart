@@ -641,7 +641,8 @@ void main() {
     }, variant: _platforms);
 
     // FL-673: the wheels take no focus. Tab goes from Back to Book; the
-    // keys change nothing; Tab reaching Book is the positive control.
+    // keys change nothing; Space on Book then books the date, the positive
+    // control.
     testWidgets('FL-673: Tab goes from Back to Book, past the wheels, and '
         'no key turns them', (tester) async {
       final handle = tester.ensureSemantics();
@@ -668,6 +669,12 @@ void main() {
           reason: '$key',
         );
       }
+      // Space books the date: the stop was Book all along.
+      await _key(tester, LogicalKeyboardKey.space);
+      expect(
+        _line(tester, _id('bad-cupertino-wheel', 'booked')),
+        'Booked: Friday, January 15, 2027',
+      );
       await _key(tester, LogicalKeyboardKey.tab);
       expect(_stop(tester), 'Back');
       handle.dispose();

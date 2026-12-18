@@ -1,0 +1,169 @@
+// F16 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f16/ProbeF16UITests.swift.txt), against lib/probe.dart.
+//
+// testTree: for fixtures opened with a tap, every element with its type,
+// label, value and identifier (the calendar's days only for the 12th, the
+// 15th and the 20th). testKeys: Tab stops read from the status bar, the
+// arrow keys in the calendar and on the time dial, Command+period, and
+// Return and Space on the read-only field. testVoiceOver: what VoiceOver
+// says when a picker opens from a double tap, its moves forward, and a
+// swipe up on an adjustable element.
+import XCTest
+
+final class ProbeF16UITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func log(_ s: String) { print("F16PROBE \(s)") }
+
+  func labelled(_ l: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", l)).firstMatch
+  }
+
+  func start() {
+    app.terminate()
+    app.launch()
+    XCTAssertTrue(labelled("Behind").waitForExistence(timeout: 30))
+    sleep(1)
+  }
+
+  func status() -> String {
+    let kf = app.descendants(matching: .any)["kf"].label
+    let lg = app.descendants(matching: .any)["log"].label
+    return "\(kf) | \(lg)"
+  }
+
+  func elements() -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      let v = (e.value as? String) ?? ""
+      if l.isEmpty && v.isEmpty && e.identifier.isEmpty { return nil }
+      if l.range(of: #"^\d+, \w+day, "#, options: .regularExpression) != nil,
+         !(l.hasPrefix("12,") || l.hasPrefix("15,") || l.hasPrefix("20,")) { return nil }
+      if l.hasPrefix("open p") || l.hasPrefix("KF:") || l.hasPrefix("Log:") { return nil }
+      return "type=\(e.elementType.rawValue) label=\(l.debugDescription) value=\(v.debugDescription) id=\(e.identifier) enabled=\(e.isEnabled) selected=\(e.isSelected)"
+    }
+  }
+
+  func testTree() {
+    for id in ["p1", "p2", "p4", "p6", "p7", "p8", "p10", "p11", "p12", "p14"] {
+      start()
+      labelled("open \(id)").tap()
+      sleep(2)
+      log("\(id) elements:\n  \(elements().joined(separator: "\n  "))")
+    }
+  }
+
+  func key(_ k: String, _ flags: XCUIElement.KeyModifierFlags = []) -> String {
+    app.typeKey(k, modifierFlags: flags)
+    usleep(900_000)
+    return status()
+  }
+
+  func tabTo(_ label: String) -> Bool {
+    for _ in 0..<40 {
+      if status().hasPrefix("KF: node:\(label) ") { return true }
+      _ = key(XCUIKeyboardKey.tab.rawValue)
+    }
+    return false
+  }
+
+  func testKeys() {
+    start()
+    log("p2 reached: \(tabTo("open p2"))")
+    log("p2 Return: \(key("\n"))")
+    for _ in 0..<5 { log("p2 Tab: \(key(XCUIKeyboardKey.tab.rawValue))") }
+    for (n, k) in [("Right", XCUIKeyboardKey.rightArrow.rawValue), ("Down", XCUIKeyboardKey.downArrow.rawValue),
+                   ("Home", XCUIKeyboardKey.home.rawValue), ("End", XCUIKeyboardKey.end.rawValue),
+                   ("PageDown", XCUIKeyboardKey.pageDown.rawValue)] {
+      log("p2 \(n): \(key(k))")
+    }
+    log("p2 Space: \(key(" "))")
+    log("p2 Command+period: \(key(".", .command))")
+
+    start()
+    log("p6 reached: \(tabTo("open p6"))")
+    log("p6 Return: \(key("\n"))")
+    log("p6 Tab: \(key(XCUIKeyboardKey.tab.rawValue))")
+    log("p6 Up: \(key(XCUIKeyboardKey.upArrow.rawValue))")
+    log("p6 Right: \(key(XCUIKeyboardKey.rightArrow.rawValue))")
+    log("p6 9 typed: \(key("1"))")
+    log("p6 hour element: \(elements().filter { $0.contains("hour") || $0.contains("9") }.joined(separator: " ; "))")
+    log("p6 Command+period: \(key(".", .command))")
+
+    start()
+    labelled("open p7").tap()
+    sleep(2)
+    for _ in 0..<4 { log("p7 Tab: \(key(XCUIKeyboardKey.tab.rawValue))") }
+    log("p7 Down: \(key(XCUIKeyboardKey.downArrow.rawValue))")
+
+    start()
+    labelled("open p11").tap()
+    sleep(2)
+    for _ in 0..<2 { log("p11 Tab: \(key(XCUIKeyboardKey.tab.rawValue))") }
+    log("p11 Return: \(key("\n"))")
+    log("p11 Space: \(key(" "))")
+    log("p11 elements after keys: \(elements().filter { $0.contains("Departure") || $0.contains("Select") }.joined(separator: " ; "))")
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    func listen(_ seconds: Double) -> String {
+      var heard: [String] = []
+      let end = Date().addingTimeInterval(seconds)
+      while Date() < end {
+        let s = current()
+        if heard.last != s { heard.append(s) }
+        usleep(200_000)
+      }
+      return heard.joined(separator: " / ")
+    }
+    for (id, moves) in [("p2", 12), ("p4", 9), ("p7", 6), ("p10", 6), ("p11", 3)] {
+      start()
+      try vo.enable()
+      let open = labelled("open \(id)")
+      for _ in 0..<5 {
+        open.tap()
+        usleep(1_500_000)
+        if current().hasPrefix("open \(id)") { break }
+      }
+      open.doubleTap()
+      log("VO \(id) after double tap, 6 s: \(listen(6))")
+      var walk: [String] = []
+      for _ in 0..<moves { walk.append(say()) }
+      log("VO \(id) moves forward: \(walk.joined(separator: " / "))")
+      if id == "p4" || id == "p7" || id == "p10" {
+        // Back to the first adjustable element and swipe up on it.
+        for _ in 0..<moves {
+          let s = norm((try? vo.moveBackward().utterance) ?? "")
+          if s.contains("adjustable") { break }
+        }
+        log("VO \(id) on: \(current())")
+        app.swipeUp()
+        log("VO \(id) after swipe up, 3 s: \(listen(3)) | \(status())")
+      }
+      if id == "p11" {
+        // Back to the field and double tap.
+        for _ in 0..<moves {
+          let s = norm((try? vo.moveBackward().utterance) ?? "")
+          if s.contains("Departure") { break }
+        }
+        log("VO p11 on: \(current())")
+        labelled("open p11").exists ? () : ()
+        let field = app.textFields.firstMatch
+        field.doubleTap()
+        log("VO p11 after double tap, 4 s: \(listen(4)) | \(status())")
+      }
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

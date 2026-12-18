@@ -1,0 +1,361 @@
+// F16 probe in a widget test (throwaway; kept as
+// docs/evidence/probes/f16/probe_test.dart.txt).
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  final out = <String>[];
+  if (f.scopesRoute) out.add('scopesRoute');
+  if (f.namesRoute) out.add('namesRoute');
+  if (f.isHeader) out.add('header');
+  if (d.headingLevel != 0) out.add('level${d.headingLevel}');
+  if (f.isButton) out.add('button');
+  if (f.isTextField) out.add('textField');
+  if (f.isReadOnly) out.add('readOnly');
+  if (f.isSlider) out.add('slider');
+  if (f.isLiveRegion) out.add('live');
+  if (f.isSelected == Tristate.isTrue) out.add('selected');
+  if (f.isSelected == Tristate.isFalse) out.add('unselected');
+  if (f.isEnabled == Tristate.isFalse) out.add('disabled');
+  if (f.isFocused == Tristate.isTrue) out.add('focused');
+  if (f.isFocused == Tristate.isFalse) out.add('focusable');
+  if (d.role != SemanticsRole.none) out.add('role:${d.role.name}');
+  for (final a in [
+    SemanticsAction.tap,
+    SemanticsAction.increase,
+    SemanticsAction.decrease,
+    SemanticsAction.dismiss,
+    SemanticsAction.scrollLeft,
+    SemanticsAction.scrollRight,
+    SemanticsAction.scrollUp,
+    SemanticsAction.scrollDown,
+  ]) {
+    if (d.hasAction(a)) out.add(a.name);
+  }
+  return out.join(',');
+}
+
+String dump(WidgetTester tester) {
+  final lines = <String>[];
+  void visit(SemanticsNode n, int depth) {
+    final d = n.getSemanticsData();
+    final label = d.label.replaceAll('\n', ' ');
+    final fl = flags(d);
+    final extra = [
+      if (d.value.isNotEmpty) 'value="${d.value}"',
+      if (d.increasedValue.isNotEmpty) 'inc="${d.increasedValue}"',
+      if (d.decreasedValue.isNotEmpty) 'dec="${d.decreasedValue}"',
+      if (d.hint.isNotEmpty) 'hint="${d.hint}"',
+      if (d.tooltip.isNotEmpty) 'tooltip="${d.tooltip}"',
+      if (d.identifier.isNotEmpty) 'id=${d.identifier}',
+    ].join(' ');
+    if (label.isNotEmpty || fl.isNotEmpty || extra.isNotEmpty) {
+      lines.add('${'  ' * depth}#${n.id} [$fl] "$label" $extra');
+    }
+    n.visitChildren((c) {
+      visit(c, depth + 1);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+    0,
+  );
+  return lines.join('\n');
+}
+
+String routeName(WidgetTester tester) {
+  final root =
+      tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!;
+  SemanticsNode? lastRoute;
+  void findRoutes(SemanticsNode n) {
+    if (n.getSemanticsData().flagsCollection.scopesRoute) lastRoute = n;
+    n.visitChildren((c) {
+      findRoutes(c);
+      return true;
+    });
+  }
+
+  findRoutes(root);
+  if (lastRoute == null) return '(no route)';
+  String? name;
+  void findName(SemanticsNode n) {
+    if (name != null) return;
+    final d = n.getSemanticsData();
+    if (d.flagsCollection.namesRoute && d.label.isNotEmpty) {
+      name = d.label;
+      return;
+    }
+    n.visitChildren((c) {
+      findName(c);
+      return name == null;
+    });
+  }
+
+  findName(lastRoute!);
+  return name ?? '(none)';
+}
+
+String kf() => describeFocus(FocusManager.instance.primaryFocus);
+String lg() => probeLog.value.join(' | ');
+
+Future<bool> key(WidgetTester tester, LogicalKeyboardKey k,
+    {bool shift = false}) async {
+  if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  final handled = await tester.sendKeyEvent(k);
+  if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.pumpAndSettle();
+  return handled;
+}
+
+Future<String> tabs(WidgetTester tester, int n) async {
+  final stops = <String>[];
+  for (var i = 0; i < n; i++) {
+    await key(tester, LogicalKeyboardKey.tab);
+    stops.add(kf());
+  }
+  return stops.join(' > ');
+}
+
+Future<void> start(WidgetTester tester, TargetPlatform platform) async {
+  debugDefaultTargetPlatformOverride = platform;
+  probeLog.value = [];
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.625;
+  await tester.pumpWidget(const ProbeApp());
+  await tester.pumpAndSettle();
+}
+
+Future<void> openByTap(WidgetTester tester, String id) async {
+  await tester.tap(find.text('open $id'));
+  await tester.pumpAndSettle();
+}
+
+Future<bool> tabTo(WidgetTester tester, String target, {int max = 40}) async {
+  for (var i = 0; i < max; i++) {
+    if (kf() == target) return true;
+    await key(tester, LogicalKeyboardKey.tab);
+  }
+  return kf() == target;
+}
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    final pn = platform.name;
+    for (final id in ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p12', 'p15']) {
+      testWidgets('F16PROBE $pn $id dialog', (tester) async {
+        final handle = tester.ensureSemantics();
+        await start(tester, platform);
+        final f = fixtures.firstWhere((f) => f.id == id);
+        final out = StringBuffer('F16PROBE $pn $id ${f.what}\n');
+        await openByTap(tester, id);
+        out.writeln('open by tap: KF=${kf()}');
+        out.writeln('Behind in tree: '
+            '${find.semantics.byLabel('Behind').evaluate().isNotEmpty}');
+        out.writeln('route name: ${routeName(tester)}');
+        out.writeln(dump(tester));
+        out.writeln('Tab x14: ${await tabs(tester, 14)}');
+        final esc = await key(tester, LogicalKeyboardKey.escape);
+        out.writeln('Escape: handled=$esc KF=${kf()} log=${lg()}');
+        // Keyboard: open from the keyboard, then where is focus.
+        await tester.pumpWidget(const SizedBox());
+        await start(tester, platform);
+        final reached = await tabTo(tester, 'node:open $id');
+        out.writeln('keyboard reached open: $reached');
+        await key(tester, LogicalKeyboardKey.enter);
+        out.writeln('Enter: KF=${kf()} route=${routeName(tester)}');
+        await key(tester, LogicalKeyboardKey.escape);
+        out.writeln('Escape: KF=${kf()} log=${lg()}');
+        // ignore: avoid_print
+        print(out);
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
+    testWidgets('F16PROBE $pn p2 grid keys', (tester) async {
+      final handle = tester.ensureSemantics();
+      await start(tester, platform);
+      final out = StringBuffer('F16PROBE $pn p2 grid keys\n');
+      await tabTo(tester, 'node:open p2');
+      await key(tester, LogicalKeyboardKey.enter);
+      out.writeln('opened: KF=${kf()}');
+      // Tab until a day has focus.
+      String stop = kf();
+      for (var i = 0; i < 10 && !stop.contains('2027'); i++) {
+        await key(tester, LogicalKeyboardKey.tab);
+        stop = kf();
+      }
+      out.writeln('first day stop: $stop');
+      for (final k in [
+        ('Right', LogicalKeyboardKey.arrowRight, false),
+        ('Right', LogicalKeyboardKey.arrowRight, false),
+        ('Right', LogicalKeyboardKey.arrowRight, false),
+        ('Right', LogicalKeyboardKey.arrowRight, false),
+        ('Right', LogicalKeyboardKey.arrowRight, false),
+        ('Down', LogicalKeyboardKey.arrowDown, false),
+        ('Up', LogicalKeyboardKey.arrowUp, false),
+        ('Left', LogicalKeyboardKey.arrowLeft, false),
+        ('Home', LogicalKeyboardKey.home, false),
+        ('End', LogicalKeyboardKey.end, false),
+        ('PageDown', LogicalKeyboardKey.pageDown, false),
+        ('PageUp', LogicalKeyboardKey.pageUp, false),
+        ('Shift+PageDown', LogicalKeyboardKey.pageDown, true),
+        ('Down', LogicalKeyboardKey.arrowDown, false),
+        ('Down', LogicalKeyboardKey.arrowDown, false),
+        ('Down', LogicalKeyboardKey.arrowDown, false),
+      ]) {
+        final h = await key(tester, k.$2, shift: k.$3);
+        out.writeln('${k.$1}: handled=$h KF=${kf()}');
+      }
+      await key(tester, LogicalKeyboardKey.space);
+      out.writeln('Space: KF=${kf()}');
+      out.writeln(dump(tester));
+      await key(tester, LogicalKeyboardKey.enter);
+      out.writeln('Enter: KF=${kf()} log=${lg()}');
+      out.writeln('Tab x6: ${await tabs(tester, 6)}');
+      // OK by Tab.
+      final ok = await tabTo(tester, 'node:OK', max: 12);
+      out.writeln('reached OK: $ok');
+      if (ok) await key(tester, LogicalKeyboardKey.enter);
+      out.writeln('after OK: KF=${kf()} log=${lg()}');
+      // ignore: avoid_print
+      print(out);
+      handle.dispose();
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('F16PROBE $pn p4 dial keys and actions', (tester) async {
+      final handle = tester.ensureSemantics();
+      await start(tester, platform);
+      final out = StringBuffer('F16PROBE $pn p4 dial keys\n');
+      await tabTo(tester, 'node:open p4');
+      await key(tester, LogicalKeyboardKey.enter);
+      out.writeln('opened: KF=${kf()}');
+      for (var i = 0; i < 8; i++) {
+        await key(tester, LogicalKeyboardKey.tab);
+        final s = kf();
+        final up = await key(tester, LogicalKeyboardKey.arrowUp);
+        final right = await key(tester, LogicalKeyboardKey.arrowRight);
+        out.writeln('stop $s: Up handled=$up Right handled=$right KF after=${kf()}');
+      }
+      out.writeln(dump(tester));
+      // Semantics increase on the hour control.
+      final hour = find.semantics.byValue(RegExp(r'hour', caseSensitive: false));
+      out.writeln('hour nodes: ${hour.evaluate().length}');
+      if (hour.evaluate().isNotEmpty) {
+        final node = hour.evaluate().first;
+        tester.binding.renderViews.first.owner!.semanticsOwner!
+            .performAction(node.id, SemanticsAction.increase);
+        await tester.pumpAndSettle();
+        out.writeln('after increase: ${node.getSemanticsData().value}');
+      }
+      out.writeln(dump(tester));
+      // ignore: avoid_print
+      print(out);
+      handle.dispose();
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    for (final id in ['p7', 'p8', 'p9', 'p10', 'p13', 'p14']) {
+      testWidgets('F16PROBE $pn $id inline', (tester) async {
+        final handle = tester.ensureSemantics();
+        await start(tester, platform);
+        final f = fixtures.firstWhere((f) => f.id == id);
+        final out = StringBuffer('F16PROBE $pn $id ${f.what}\n');
+        await openByTap(tester, id);
+        out.writeln(dump(tester));
+        out.writeln('Tab x8: ${await tabs(tester, 8)}');
+        for (final k in [
+          LogicalKeyboardKey.arrowUp,
+          LogicalKeyboardKey.arrowDown,
+          LogicalKeyboardKey.arrowRight,
+        ]) {
+          final h = await key(tester, k);
+          out.writeln('${k.keyLabel}: handled=$h KF=${kf()} log=${lg()}');
+        }
+        // Increase every adjustable node once.
+        final adjustable = <SemanticsNode>[];
+        void visit(SemanticsNode n) {
+          if (n.getSemanticsData().hasAction(SemanticsAction.increase)) {
+            adjustable.add(n);
+          }
+          n.visitChildren((c) {
+            visit(c);
+            return true;
+          });
+        }
+
+        visit(tester.binding.renderViews.first.owner!.semanticsOwner!
+            .rootSemanticsNode!);
+        for (final n in adjustable) {
+          final before = n.getSemanticsData().value;
+          tester.binding.renderViews.first.owner!.semanticsOwner!
+              .performAction(n.id, SemanticsAction.increase);
+          await tester.pumpAndSettle();
+          out.writeln(
+              'increase #${n.id}: "$before" -> "${n.getSemanticsData().value}" log=${lg()}');
+        }
+        if (id == 'p14') {
+          await tester.enterText(find.byType(TextField), '13/45/2027');
+          await tester.pumpAndSettle();
+          out.writeln('typed bad:');
+          out.writeln(dump(tester));
+          await tester.enterText(find.byType(TextField), '01/20/2027');
+          await tester.pumpAndSettle();
+          out.writeln('typed unselectable:');
+          out.writeln(dump(tester));
+        }
+        // ignore: avoid_print
+        print(out);
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
+    testWidgets('F16PROBE $pn p11 read-only field', (tester) async {
+      final handle = tester.ensureSemantics();
+      await start(tester, platform);
+      final out = StringBuffer('F16PROBE $pn p11 read-only field\n');
+      await openByTap(tester, 'p11');
+      out.writeln(dump(tester));
+      final stops = await tabs(tester, 2);
+      out.writeln('Tab x2: $stops');
+      await tester.pumpWidget(const SizedBox());
+      await start(tester, platform);
+      await openByTap(tester, 'p11');
+      // Tab to the field.
+      for (var i = 0; i < 6 && !kf().contains('p11'); i++) {
+        await key(tester, LogicalKeyboardKey.tab);
+      }
+      out.writeln('field focus: KF=${kf()} log=${lg()}');
+      final e = await key(tester, LogicalKeyboardKey.enter);
+      out.writeln('Enter: handled=$e KF=${kf()} log=${lg()} route=${routeName(tester)}');
+      final s = await key(tester, LogicalKeyboardKey.space);
+      out.writeln('Space: handled=$s KF=${kf()} log=${lg()} route=${routeName(tester)}');
+      // Semantics tap on the field.
+      final field = find.semantics.byLabel(RegExp('p11 Departure'));
+      if (field.evaluate().isNotEmpty) {
+        final n = field.evaluate().first;
+        out.writeln('field node: ${flags(n.getSemanticsData())}');
+        tester.binding.renderViews.first.owner!.semanticsOwner!
+            .performAction(n.id, SemanticsAction.tap);
+        await tester.pumpAndSettle();
+        out.writeln('semantics tap: log=${lg()} route=${routeName(tester)}');
+      }
+      // ignore: avoid_print
+      print(out);
+      handle.dispose();
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+}
