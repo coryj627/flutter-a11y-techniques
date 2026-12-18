@@ -41,12 +41,14 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
     XCTAssertEqual(values(), expected, slug, file: file, line: line)
   }
 
-  /// The screen point of `value` (0 to 1 of the range) on good-material's
-  /// track, found from its two thumbs at $200 and $600 (0.2 and 0.6): each
-  /// thumb's element is a square round its centre. The range element's own
-  /// frame is wider than the track, so it cannot place a tap. Every example
-  /// has the same layout, so the point serves bad-merged too, whose one
-  /// element does not show where its thumbs are.
+  /// Where `value` (0 to 1 of the range) is on the track: x on the screen,
+  /// and y as an offset from the top of the change count, which is just
+  /// below the slider in every example. Found on good-material from its
+  /// two thumbs at $200 and $600 (0.2 and 0.6): each thumb's element is a
+  /// square round its centre. The range element's own frame is wider than
+  /// the track, so it cannot place a tap, and the text above the example
+  /// differs between examples, so a y on the screen would not serve
+  /// bad-merged, whose one element does not show where its thumbs are.
   private func trackPoint(_ value: CGFloat, file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
     open("good-material", file: file, line: line)
     let found = thumbs()
@@ -54,12 +56,15 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
     guard found.count == 2 else { return .zero }
     let start = found[0].frame, end = found[1].frame
     let perUnit = (end.midX - start.midX) / 0.4
-    return CGPoint(x: start.midX + (value - 0.2) * perUnit, y: start.midY)
+    return CGPoint(x: start.midX + (value - 0.2) * perUnit,
+                   y: start.midY - countElement("good-material").frame.minY)
   }
 
-  private func tap(_ point: CGPoint) {
+  /// Taps `point` from trackPoint on `slug`'s track.
+  private func tap(_ point: CGPoint, on slug: String) {
+    let y = countElement(slug).frame.minY + point.y
     app.coordinate(withNormalizedOffset: .zero)
-      .withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+      .withOffset(CGVector(dx: point.x, dy: y)).tap()
   }
 
   private let twoThumbs: [(slug: String, values: [String])] = [
@@ -87,12 +92,14 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   func testATapOnTheTrackMovesTheNearerThumb() {
-    let nearEnd = trackPoint(0.97), nearStart = trackPoint(0.03)
+    // Near each end, past the last step's midpoint: 0.99 and 0.01 of the
+    // range, which has 20 steps.
+    let nearEnd = trackPoint(0.99), nearStart = trackPoint(0.01)
     open("good-material")
-    tap(nearEnd)
+    tap(nearEnd, on: "good-material")
     expectCount("good-material", 1)
     expectValues(["$200", "$1000"], "good-material")
-    tap(nearStart)
+    tap(nearStart, on: "good-material")
     expectCount("good-material", 2)
     expectValues(["$0", "$1000"], "good-material")
   }
@@ -135,14 +142,14 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
   // Each bad example is asserted to have its named defect.
 
   func testBadMergedIsOneElementWithTheStartValue() {
-    let nearEnd = trackPoint(0.97)
+    let nearEnd = trackPoint(0.99)
     open("bad-merged")
     let merged = range("bad-merged")
     XCTAssertEqual(merged.label, "Price")
     XCTAssertEqual(merged.value as? String, "$200")
     XCTAssertEqual(values(), ["$200"])
     // The end thumb is there: a tap moves it, and no element reads it.
-    tap(nearEnd)
+    tap(nearEnd, on: "bad-merged")
     expectCount("bad-merged", 1)
     XCTAssertEqual(merged.value as? String, "$200")
     XCTAssertEqual(values(), ["$200"])

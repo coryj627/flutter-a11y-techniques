@@ -91,12 +91,12 @@ for (const slug of [...ALL, ...PLAIN]) {
     log.print(record(browserName, `${slug}-start`, start, onStart));
     await waitUntilQuiet(page, 2000, 10000);
 
+    // The walk goes on to the count even after a wrong move, so that the
+    // record shows everything VoiceOver read on the way.
     const moves = [];
     for (let i = 0; i < 5 && !reachedCount(moves); i++) {
       const { phrases } = await captureAfter(page, () => voiceOver.next(), 1500);
       moves.push(phrases);
-      const sofar = judgeMoves(slug, moves);
-      if (sofar.verdict === 'wrong') break;
     }
     const walk = judgeMoves(slug, moves);
     log.print(record(browserName, `${slug}-moves`, moves.map((m) => m.join(' + ') || '(nothing)'), walk));
