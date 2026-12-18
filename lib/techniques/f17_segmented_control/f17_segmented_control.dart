@@ -15,13 +15,22 @@ final f17SegmentedControl = Technique(
       'name, a role, and its state.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
-      'Pending the probe and the measurements.',
+      'A segment chosen one at a time is a Button that is selected, never a '
+      'RadioButton: nothing says only one can be chosen (FL-680). A '
+      'Cupertino segment in disabledChildren is reported enabled (FL-682).',
     ),
     AppPlatform.ios: PlatformStatus.limitation(
-      'Pending the probe and the measurements.',
+      'Each segment is a button, selected or not, with no position: '
+      'VoiceOver says "Day Button" where a native segmented control says '
+      '"Day Button 1 of 3" (FL-680). A Cupertino segment in '
+      'disabledChildren is not read as dimmed (FL-682).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
-      'Pending the probe and the measurements.',
+      'Each segment is a button with aria-current, never a radio (FL-680); '
+      'a one-choice SegmentedButton is a Tab stop per segment and its '
+      'arrow keys do nothing (FL-681); a Cupertino segment in '
+      'disabledChildren has no aria-disabled (FL-682); the Cupertino '
+      "control's radio group has no name (FL-046).",
     ),
   },
   wcag: const [WcagCriterion('4.1.2', 'Name, Role, Value', 'name-role-value')],

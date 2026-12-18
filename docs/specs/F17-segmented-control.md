@@ -116,18 +116,11 @@ which the label's text names.
 | `good-multi` | Material | Several styles at once, icon segments named by tooltip | `SegmentedButton<String>(multiSelectionEnabled: true, emptySelectionAllowed: true)`, each `ButtonSegment` an `icon` with a `tooltip` | R1, R2, R4, R5 (R3 as FL-201) |
 | `good-cupertino` | Cupertino | One view at a time, by the radio group's keyboard, Year disabled | `CupertinoSlidingSegmentedControl<String>` with `disabledChildren: {'year'}`, each child padded to a 48-point target, in `Semantics(container: true)` with its label | R1 (a group round its unnamed radio group), R2, R4, R5 (R3, R6: limitation) |
 
-### Custom solutions
-
-None. Each good example is Flutter's widget through its documented
-parameters, with Flutter's own `Semantics(container: true)` round the
-label and the control. The table is this technique's part of the register
-of custom solutions, [custom-solutions.md](../custom-solutions.md).
-
-| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| `good-material` | Nothing: a `SegmentedButton` with text segments and a disabled `ButtonSegment`, in `Semantics(container: true)` with its visible label | `SegmentedButton` | none filled: the radio role and position (FL-680) and the radio group's keyboard (FL-681) are left as limitations | R1 to R6: iOS Segmented Controls, APG Radio Group, Flutter's SegmentedButton documentation, 4.1.2 | not custom |
-| `good-multi` | Nothing: a multi-select `SegmentedButton` whose icon segments are named by `ButtonSegment.tooltip`, in the same container | `SegmentedButton` | none filled: the pressed state (FL-201) is left as it is | R1 to R5: iOS Segmented Controls, APG Button, Flutter's SegmentedButton documentation, 4.1.2 | not custom |
-| `good-cupertino` | Nothing: a `CupertinoSlidingSegmentedControl` with `disabledChildren`, its children padded, in the same container | `CupertinoSlidingSegmentedControl` | none filled: the radio role (FL-680), the disabled state (FL-682) and the radio group's own name (FL-046) are left as limitations | R1 to R6: iOS Segmented Controls, APG Radio Group, Flutter's CupertinoSlidingSegmentedControl documentation, 4.1.2 | not custom |
+No example is a custom solution: each is Flutter's widget through its
+documented parameters, with Flutter's own `Semantics(container: true)`
+round the label and the control. The register of custom solutions,
+[custom-solutions.md](../custom-solutions.md#f17-segmented-control),
+lists each as not custom, with what it leaves as a limitation.
 
 ### Bad
 
