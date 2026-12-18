@@ -5,10 +5,11 @@
 // automation permissions on the machine. Run through
 // `python3 tool/voiceover_web.py F13`, which also writes the transcript.
 //
-// The control is reached the same way in every example: DOM focus on Pay,
-// the button after the control, then one VoiceOver move back. A
-// DropdownMenu with selectOnly has no element the browser can focus
-// (FL-642), so this is the one way that reaches all five. Keys that are not
+// The control is reached from DOM focus on Pay, the button after it, by one
+// VoiceOver move back: a DropdownMenu with selectOnly has no element the
+// browser can focus (FL-642). On good-picker that move reaches only the end
+// of the label's group, so its slider is given DOM focus instead. In the
+// popup, Tab reaches the slider (Flutter leaves it to the browser there). Keys that are not
 // VoiceOver's commands (Down, Up, Enter, Escape) are passed to the page, as
 // a person's are. A row where nothing must be heard is followed by a move
 // of VoiceOver's cursor that must give fresh speech, so that a capture that
@@ -66,12 +67,15 @@ const ACTIONS = {
   control: async (page, voiceOver, slug) => {
     await part(page, slug, 'next').focus();
     await waitUntilQuiet(page, 2000, 10000);
+    // One move back from Pay reaches only the end of the picker's group, so
+    // the slider is given DOM focus, which VoiceOver's cursor follows.
+    if (slug === 'good-picker') return () => page.locator('input[type=range]').focus();
     return () => voiceOver.previous();
   },
   opened: async (page, voiceOver) => () => voiceOver.act(),
   moved: async (page, voiceOver) => () => voiceOver.press('ArrowDown'),
   chosen: async (page, voiceOver) => () => voiceOver.press('Enter'),
-  picker: async (page, voiceOver) => () => voiceOver.next(),
+  picker: async (page, voiceOver) => () => voiceOver.press('Tab'),
   adjusted: async (page, voiceOver) => () => voiceOver.press('ArrowUp'),
   closed: async (page, voiceOver) => () => voiceOver.press('Escape'),
 };

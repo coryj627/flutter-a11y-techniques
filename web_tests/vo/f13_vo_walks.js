@@ -14,28 +14,37 @@ export const DROPDOWNS = ['good-form-field', 'bad-no-label'];
 
 /**
  * slug -> row -> the lists of phrases that are right, each list exactly as
- * heard. A row missing from an example is not walked for it.
+ * heard in the recordings, VoiceOver's hints taken out (speech). A row
+ * missing from an example is not walked for it.
  *
- * - `control`: VoiceOver's cursor moved back onto the control from Pay.
+ * - `control`: VoiceOver's cursor moved back onto the control from Pay; on
+ *   `good-picker`, DOM focus given to its slider, which the cursor follows
+ *   (one move back from Pay reaches only the end of the label's group).
  * - `opened`: VoiceOver's activation (VO-Space) on the control.
  * - `moved`: Down, passed to the page, in a DropdownButton's open menu.
  * - `chosen`: Enter on Transfer: the menu closes, focus back on the control.
- * - `picker`: VoiceOver's next move in the open popup.
+ * - `picker`: Tab in the open popup, which Flutter leaves to the browser
+ *   and the browser takes to the slider (FL-644).
  * - `adjusted`: Up, passed to the page, on a picker's slider.
  * - `closed`: Escape in the popup.
+ *
+ * The menu's items are read with the wrong places, "2 of 4" for the first
+ * of three: the menu owns its three items, and Chromium counts the empty
+ * group they leave as its first child (FL-776). Nothing says which item is
+ * chosen (FL-641), and the control says no role of a select (FL-640).
  */
 export const EXPECTED = {
   'good-form-field': {
     control: [['Payment type Card collapsed button']],
-    opened: [['Card menu item 1 of 3']],
-    moved: [['Transfer menu item 2 of 3']],
-    chosen: [['Payment type Transfer collapsed button']],
+    opened: [['Card menu item (2 of 4) menu Popup menu'], ['Dismiss group', 'Card menu item (2 of 4) menu Popup menu']],
+    moved: [['Transfer menu item (3 of 4)']],
+    chosen: [['Dismiss group', 'Payment type Transfer collapsed button group']],
   },
   'bad-no-label': {
     control: [['Card collapsed button']],
-    opened: [['Card menu item 1 of 3']],
-    moved: [['Transfer menu item 2 of 3']],
-    chosen: [['Transfer collapsed button']],
+    opened: [['Card menu item (2 of 4) menu Popup menu'], ['Dismiss group', 'Card menu item (2 of 4) menu Popup menu']],
+    moved: [['Transfer menu item (3 of 4)']],
+    chosen: [['Dismiss group', 'Transfer collapsed button group']],
   },
   'good-picker': {
     control: [['Card slider']],
@@ -43,16 +52,96 @@ export const EXPECTED = {
   },
   'good-popup-picker': {
     control: [['Payment type Card button']],
-    opened: [[]],
+    opened: [['Payment type']],
     picker: [['Card slider']],
     adjusted: [['Transfer']],
-    closed: [['Payment type Transfer button']],
+    closed: [['Payment type Transfer', 'Payment type Transfer button group']],
   },
+  // The defect: no name and no value, "collapsed button" (FL-642). Its
+  // activation opens the list, read as a group of three buttons with no
+  // state (FL-641).
   'bad-select-only-menu': {
     control: [['collapsed button']],
-    opened: [[]],
+    opened: [['Card button Transfer button Voucher button expanded button, group']],
   },
 };
+
+// From here to isHint: copied whole from web_tests/vo/c14_vo_walks.js,
+// itself a copy of C11's; keep them the same.
+
+/**
+ * VoiceOver's own hints, which it reads after a pause on an element: where
+ * the cursor is ("You are currently on a button, inside of web content.",
+ * "You are currently in a group."), and how to act on it ("To click this
+ * button, press Control-Option-Space."). Each is matched as a whole
+ * sentence, so that only the hint is removed from a phrase and any speech
+ * before or after it in the same phrase is still judged (Codex, round 4).
+ */
+const HINT_SENTENCES = [
+  // Where the cursor is, in its exact shape: the role VoiceOver names (its
+  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
+  // with or without its full stop. Bounded, so that page speech after a hint
+  // with no full stop is kept, and the hint's role word never lends a role
+  // to it (Codex, review round 5 of C09, and the C11 check after it).
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  // How to act, up to the exact key command, so that speech after a
+  // command with no full stop is kept (Codex, review round 5 of C09).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+];
+
+/**
+ * A macOS notification from Claude, the one app that notifies while a
+ * recording runs, as VoiceOver reads it: "Claude, <title>, <text> group To
+ * open the notifications menu, press Control-Option-N." Not the page's
+ * speech: left out whole, but only in that shape, from the app's name to
+ * the hint. Page speech before or after it leaves the phrase to be judged,
+ * its hint sentence alone taken out, and the match never crosses one
+ * notification's hint or sender into another's (Codex, review rounds 4 to 6 of C09).
+ */
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
+  ) ?? null;
+}
+// `notification` marks the capture as spoiled, not a reading of the page:
+// its record says so in a field of its own (status), which no speech can
+// fake. The verdict is unchanged. As C16's.
+const mixedVerdict = (p) => ({ verdict: 'wrong', notification: true, reason: `a notification was read together with page speech, record again: "${p}"` });
+
+// The notification hint anywhere else in a phrase: page speech may be
+// bundled with it, so such a phrase is not dropped but judged, with the
+// hint sentence alone taken out (as C09's judge, Codex round 4 of C09).
+
+/**
+ * The page's speech in `phrase`: the phrase with VoiceOver's hint sentences
+ * taken out and trimmed, or '' for a hint alone or a notification.
+ */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
+
+/**
+ * Whether `phrase` is nothing but VoiceOver's hints (or a notification):
+ * its "button" never counts as Difficulty's or Close's role.
+ */
+export const isHint = (phrase) => speech(phrase) === '';
 
 /** The rows walked for `slug`, in order. */
 export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
@@ -60,14 +149,18 @@ export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
- * The judgement of what was heard at `row` of `slug`: right when the
- * phrases are exactly one of the expected lists; wrong otherwise, with the
- * lists that would have been right.
+ * The judgement of what was heard at `row` of `slug`: right when the page's
+ * speech (hints taken out) is exactly one of the expected lists; wrong
+ * otherwise, with the lists that would have been right. A capture in which
+ * a notification was read with page speech is wrong, to be recorded again.
  */
 export function judge(slug, row, heard) {
+  const mixed = mixedNotification(heard);
+  if (mixed) return { verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${mixed}"` };
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return { verdict: 'wrong', reason: `no expected speech for ${slug} ${row}` };
-  if (lists.some((l) => same(l, heard))) return { verdict: 'right', reason: 'as expected' };
+  const page = heardOf(heard);
+  if (lists.some((l) => same(l, page))) return { verdict: 'right', reason: 'as expected' };
   return { verdict: 'wrong', reason: `expected ${lists.map((l) => JSON.stringify(l)).join(' or ')}` };
 }
 

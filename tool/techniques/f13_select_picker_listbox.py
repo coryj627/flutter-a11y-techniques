@@ -64,11 +64,13 @@ VOICEOVER_IOS_METHOD = (
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "DOM focus is put on Pay, the button after the control, and VoiceOver's cursor moved back one "
-    "element onto the control (`control`), the one way that reaches all five, since a DropdownMenu "
-    "with selectOnly has no element the browser can focus (FL-642). Then VoiceOver's own activation "
-    "(VO-Space, `opened`); in a DropdownButton's menu Down and Enter, passed to the page "
-    "(`moved`, `chosen`); in the popup, VoiceOver's next move (`picker`); on a picker's slider Up, "
-    "passed to the page (`adjusted`); Escape in the popup (`closed`). Each row is judged by whole "
-    "utterances; a row where nothing was heard is followed by a move of VoiceOver's cursor that "
-    "must give fresh speech. Every speech capture reads VoiceOver's last phrase every 50 ms"
+    "element onto the control (`control`), since a DropdownMenu with selectOnly has no element the "
+    "browser can focus (FL-642); on the inline picker that move reaches only the end of the "
+    "label's group, so its slider is given DOM focus, which the cursor follows. Then VoiceOver's "
+    "own activation (VO-Space, `opened`); in a DropdownButton's menu Down and Enter, passed to the "
+    "page (`moved`, `chosen`); in the popup, Tab, which the browser takes to the slider "
+    "(`picker`); on a picker's slider Up, passed to the page (`adjusted`); Escape in the popup "
+    "(`closed`). Each row is judged by whole utterances, VoiceOver's hints taken out; a row where "
+    "nothing was heard is followed by a move of VoiceOver's cursor that must give fresh speech. "
+    "Every speech capture reads VoiceOver's last phrase every 50 ms"
 )
