@@ -1,0 +1,493 @@
+# XCUITest elements and VoiceOver probe of each fixture (F17ProbeUITests.swift.txt), iPhone 17 simulator, iOS 27, debug build, 2026-12-18.
+# 'native' is a UISegmentedControl (Day, Week, Month; Week selected, Month disabled; id n01) and an icon one (n02), from SceneDelegate.swift.txt.
+# The VoiceOver walk: tap Before, moveForward seven times, tap the target segment, XCUITest doubleTap() on it, then VoiceOver's current speech for six seconds.
+F17PROBE TREE p01
+F17PROBE EL type=48 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p01-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p01 SegmentedButton single" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p01-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p01-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p01 start: Before Button
+F17PROBE VO p01 fwd: View
+F17PROBE VO p01 fwd: Day Button
+F17PROBE VO p01 fwd: selected Week Button
+F17PROBE VO p01 fwd: Month Button
+F17PROBE VO p01 fwd: After Button
+F17PROBE VO p01 fwd: Value: week
+F17PROBE VO p01 fwd: Value: week
+F17PROBE VO p01 on target: Day Button
+F17PROBE VO p01 after double tap: Day Button
+F17PROBE p01 value after: Value: day
+F17PROBE TREE p02
+F17PROBE EL type=48 id=p02-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p02 SegmentedButton single, named container" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p02-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p02-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p02 start: Before Button
+F17PROBE VO p02 fwd: View
+F17PROBE VO p02 fwd: Day Button
+F17PROBE VO p02 fwd: selected Week Button
+F17PROBE VO p02 fwd: Month Button
+F17PROBE VO p02 fwd: After Button
+F17PROBE VO p02 fwd: Value: week
+F17PROBE VO p02 fwd: Value: week
+F17PROBE VO p02 on target: Day Button
+F17PROBE VO p02 after double tap: Day Button
+F17PROBE p02 value after: Value: day
+F17PROBE TREE p03
+F17PROBE EL type=48 id=p03-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p03 SegmentedButton single, text inside a container" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p03-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p03-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p03 start: Before Button
+F17PROBE VO p03 fwd: View
+F17PROBE VO p03 fwd: Day Button
+F17PROBE VO p03 fwd: selected Week Button
+F17PROBE VO p03 fwd: Month Button
+F17PROBE VO p03 fwd: After Button
+F17PROBE VO p03 fwd: Value: week
+F17PROBE VO p03 fwd: Value: week
+F17PROBE VO p03 on target: Day Button
+F17PROBE VO p03 after double tap: Day Button
+F17PROBE p03 value after: Value: day
+F17PROBE TREE p04
+F17PROBE EL type=48 id= label="Style" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Bold" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Italic" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Underline" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p04-value label="Value: i" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p04 SegmentedButton multi" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p04-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p04-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p04 start: Before Button
+F17PROBE VO p04 fwd: Style
+F17PROBE VO p04 fwd: Bold Button
+F17PROBE VO p04 fwd: selected Italic Button
+F17PROBE VO p04 fwd: Underline Button
+F17PROBE VO p04 fwd: After Button
+F17PROBE VO p04 fwd: Value: i
+F17PROBE VO p04 fwd: Value: i
+F17PROBE VO p04 on target: Bold Button
+F17PROBE VO p04 after double tap: Bold Button
+F17PROBE p04 value after: Value: b, i
+F17PROBE TREE p05
+F17PROBE EL type=9 id= label="Align left" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Align right" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p05-value label="Value: left" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p05 SegmentedButton icons, tooltip" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p05-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p05-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p05 start: Before Button
+F17PROBE VO p05 fwd: selected Align left Button
+F17PROBE VO p05 fwd: Align centre Button
+F17PROBE VO p05 fwd: Align right Button
+F17PROBE VO p05 fwd: After Button
+F17PROBE VO p05 fwd: Value: left
+F17PROBE VO p05 fwd: Value: left
+F17PROBE VO p05 fwd: Value: left
+F17PROBE VO p05 on target: Align centre Button
+F17PROBE VO p05 after double tap: Align centre Button
+F17PROBE p05 value after: Value: center
+F17PROBE TREE p06
+F17PROBE EL type=9 id= label="Align left" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Align right" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p06-value label="Value: left" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p06 SegmentedButton icons, semanticLabel" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p06-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p06-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p06 start: Before Button
+F17PROBE VO p06 fwd: selected Align left Button
+F17PROBE VO p06 fwd: Align centre Button
+F17PROBE VO p06 fwd: Align right Button
+F17PROBE VO p06 fwd: After Button
+F17PROBE VO p06 fwd: Value: left
+F17PROBE VO p06 fwd: Value: left
+F17PROBE VO p06 fwd: Value: left
+F17PROBE VO p06 on target: Align centre Button
+F17PROBE VO p06 after double tap: Align centre Button
+F17PROBE p06 value after: Value: center
+F17PROBE TREE p07
+F17PROBE EL type=9 id= label="" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p07-value label="Value: left" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p07 SegmentedButton icons, unnamed" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p07-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p07-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p07 start: Before Button
+F17PROBE VO p07 fwd: selected Button
+F17PROBE VO p07 fwd: Button
+F17PROBE VO p07 fwd: Button
+F17PROBE VO p07 fwd: After Button
+F17PROBE VO p07 fwd: Value: left
+F17PROBE VO p07 fwd: Value: left
+F17PROBE VO p07 fwd: Value: left
+F17PROBE p07 value after: Value: left
+F17PROBE TREE p08
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=false selected=false
+F17PROBE EL type=48 id=p08-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p08 SegmentedButton, Month disabled" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p08-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p08-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p08 start: Before Button
+F17PROBE VO p08 fwd: Day Button
+F17PROBE VO p08 fwd: selected Week Button
+F17PROBE VO p08 fwd: Month dimmed Button
+F17PROBE VO p08 fwd: After Button
+F17PROBE VO p08 fwd: Value: week
+F17PROBE VO p08 fwd: Value: week
+F17PROBE VO p08 fwd: Value: week
+F17PROBE VO p08 on target: Day Button
+F17PROBE VO p08 after double tap: Day Button
+F17PROBE p08 value after: Value: day
+F17PROBE TREE p09
+F17PROBE EL type=48 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p09-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p09 CupertinoSegmentedControl" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p09-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p09-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p09 start: Before Button
+F17PROBE VO p09 fwd: View
+F17PROBE VO p09 fwd: Day Button
+F17PROBE VO p09 fwd: selected Week Button
+F17PROBE VO p09 fwd: Month Button
+F17PROBE VO p09 fwd: After Button
+F17PROBE VO p09 fwd: Value: week
+F17PROBE VO p09 fwd: Value: week
+F17PROBE VO p09 on target: Day Button
+F17PROBE VO p09 after double tap: Day Button
+F17PROBE p09 value after: Value: day
+F17PROBE TREE p10
+F17PROBE EL type=48 id=p10-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p10 CupertinoSegmentedControl, named container" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p10-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p10-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE VO p10 start: Before Button
+F17PROBE VO p10 fwd: View
+F17PROBE VO p10 fwd: Day Button
+F17PROBE VO p10 fwd: selected Week Button
+F17PROBE VO p10 fwd: Month Button
+F17PROBE VO p10 fwd: After Button
+F17PROBE VO p10 fwd: Value: week
+F17PROBE VO p10 fwd: Value: week
+F17PROBE VO p10 on target: Day Button
+F17PROBE VO p10 after double tap: Day Button
+F17PROBE p10 value after: Value: day
+F17PROBE TREE p11
+F17PROBE EL type=48 id=p11-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p11 CupertinoSegmentedControl, Month disabled" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p11-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p11-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p11 start: Before Button
+F17PROBE VO p11 fwd: Day Button
+F17PROBE VO p11 fwd: selected Week Button
+F17PROBE VO p11 fwd: Month Button
+F17PROBE VO p11 fwd: After Button
+F17PROBE VO p11 fwd: Value: week
+F17PROBE VO p11 fwd: Value: week
+F17PROBE VO p11 fwd: Value: week
+F17PROBE VO p11 on target: Day Button
+F17PROBE VO p11 after double tap: Day Button
+F17PROBE p11 value after: Value: day
+F17PROBE TREE p12
+F17PROBE EL type=48 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p12-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p12 CupertinoSlidingSegmentedControl" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p12-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p12-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p12 start: Before Button
+F17PROBE VO p12 fwd: View
+F17PROBE VO p12 fwd: Day Button
+F17PROBE VO p12 fwd: selected Week Button
+F17PROBE VO p12 fwd: Month Button
+F17PROBE VO p12 fwd: After Button
+F17PROBE VO p12 fwd: Value: week
+F17PROBE VO p12 fwd: Value: week
+F17PROBE VO p12 on target: Day Button
+F17PROBE VO p12 after double tap: Day Button
+F17PROBE p12 value after: Value: day
+F17PROBE TREE p13
+F17PROBE EL type=48 id=p13-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p13 CupertinoSlidingSegmentedControl, Month disabled" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p13-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p13-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p13 start: Before Button
+F17PROBE VO p13 fwd: Day Button
+F17PROBE VO p13 fwd: selected Week Button
+F17PROBE VO p13 fwd: Month Button
+F17PROBE VO p13 fwd: After Button
+F17PROBE VO p13 fwd: Value: week
+F17PROBE VO p13 fwd: Value: week
+F17PROBE VO p13 fwd: Value: week
+F17PROBE VO p13 on target: Day Button
+F17PROBE VO p13 after double tap: Day Button
+F17PROBE p13 value after: Value: day
+F17PROBE TREE p14
+F17PROBE EL type=48 id=p14-value label="Value: left" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p14 CupertinoSlidingSegmentedControl icons" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p14-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Align left" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Align right" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p14-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p14 start: Before Button
+F17PROBE VO p14 fwd: selected Align left Button
+F17PROBE VO p14 fwd: Align centre Button
+F17PROBE VO p14 fwd: Align right Button
+F17PROBE VO p14 fwd: After Button
+F17PROBE VO p14 fwd: Value: left
+F17PROBE VO p14 fwd: Value: left
+F17PROBE VO p14 fwd: Value: left
+F17PROBE VO p14 on target: Align centre Button
+F17PROBE VO p14 after double tap: Align centre Button
+F17PROBE p14 value after: Value: center
+F17PROBE TREE p15
+F17PROBE EL type=40 id= label="Day" value=Optional(0) enabled=true selected=false
+F17PROBE EL type=40 id= label="Week" value=Optional(1) enabled=true selected=false
+F17PROBE EL type=40 id= label="Month" value=Optional(0) enabled=true selected=false
+F17PROBE EL type=48 id=p15-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p15 ToggleButtons single" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p15-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p15-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p15 start: Before Button
+F17PROBE VO p15 fwd: Day Switch button off Double tap to toggle setting.
+F17PROBE VO p15 fwd: Week Switch button on Double tap to toggle setting.
+F17PROBE VO p15 fwd: Month Switch button off Double tap to toggle setting.
+F17PROBE VO p15 fwd: After Button
+F17PROBE VO p15 fwd: Value: week
+F17PROBE VO p15 fwd: Value: week
+F17PROBE VO p15 fwd: Value: week
+F17PROBE VO p15 on target: Day Switch button off Double tap to toggle setting.
+F17PROBE VO p15 after double tap: Day Switch button off Double tap to toggle setting.
+F17PROBE p15 value after: Value: day
+F17PROBE TREE p16
+F17PROBE EL type=40 id= label="Bold" value=Optional(0) enabled=true selected=false
+F17PROBE EL type=40 id= label="Italic" value=Optional(1) enabled=true selected=false
+F17PROBE EL type=40 id= label="Underline" value=Optional(0) enabled=true selected=false
+F17PROBE EL type=48 id=p16-value label="Value: i" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p16 ToggleButtons multi" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p16-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p16-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p16 start: Before Button
+F17PROBE VO p16 fwd: Bold Switch button off Double tap to toggle setting.
+F17PROBE VO p16 fwd: Italic Switch button on Double tap to toggle setting.
+F17PROBE VO p16 fwd: Underline Switch button off Double tap to toggle setting.
+F17PROBE VO p16 fwd: After Button
+F17PROBE VO p16 fwd: Value: i
+F17PROBE VO p16 fwd: Value: i
+F17PROBE VO p16 fwd: Value: i
+F17PROBE VO p16 on target: Bold Switch button off Double tap to toggle setting.
+F17PROBE VO p16 after double tap: Bold Switch button off Double tap to toggle setting.
+F17PROBE p16 value after: Value: b, i
+F17PROBE TREE p17
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p17-value label="Value: none" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p17 SegmentedButton single, none chosen" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p17-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p17-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p17 start: Before Button
+F17PROBE VO p17 fwd: Day Button
+F17PROBE VO p17 fwd: Week Button
+F17PROBE VO p17 fwd: Month Button
+F17PROBE VO p17 fwd: After Button
+F17PROBE VO p17 fwd: Value: none
+F17PROBE VO p17 fwd: Value: none
+F17PROBE VO p17 fwd: Value: none
+F17PROBE VO p17 on target: Day Button
+F17PROBE VO p17 after double tap: Day Button
+F17PROBE p17 value after: Value: day
+F17PROBE TREE p18
+F17PROBE EL type=48 id=p18-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p18 CupertinoSlidingSegmentedControl, named container" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p18-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id= label="View" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p18-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE VO p18 start: Before Button
+F17PROBE VO p18 fwd: View
+F17PROBE VO p18 fwd: Day Button
+F17PROBE VO p18 fwd: selected Week Button
+F17PROBE VO p18 fwd: Month Button
+F17PROBE VO p18 fwd: After Button
+F17PROBE VO p18 fwd: Value: week
+F17PROBE VO p18 fwd: Value: week
+F17PROBE VO p18 on target: Day Button
+F17PROBE VO p18 after double tap: Day Button
+F17PROBE p18 value after: Value: day
+F17PROBE TREE p19
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p19-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p19 SegmentedButton single, checked in label" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p19-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p19-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p19 start: Before Button
+F17PROBE VO p19 fwd: Day Button
+F17PROBE VO p19 fwd: selected Week Button
+F17PROBE VO p19 fwd: Month Button
+F17PROBE VO p19 fwd: After Button
+F17PROBE VO p19 fwd: Value: week
+F17PROBE VO p19 fwd: Value: week
+F17PROBE VO p19 fwd: Value: week
+F17PROBE VO p19 on target: Day Button
+F17PROBE VO p19 after double tap: Day Button
+F17PROBE p19 value after: Value: day
+F17PROBE TREE p20
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id=p20-value label="Value: week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Back" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="p20 SegmentedButton single, plain" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p20-before label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=1 id=p20-after label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="After" value=Optional() enabled=true selected=false
+F17PROBE VO p20 start: Before Button
+F17PROBE VO p20 fwd: Day Button
+F17PROBE VO p20 fwd: selected Week Button
+F17PROBE VO p20 fwd: Month Button
+F17PROBE VO p20 fwd: After Button
+F17PROBE VO p20 fwd: Value: week
+F17PROBE VO p20 fwd: Value: week
+F17PROBE VO p20 fwd: Value: week
+F17PROBE VO p20 on target: Day Button
+F17PROBE VO p20 after double tap: Day Button
+F17PROBE p20 value after: Value: day
+Test Case '-[RunnerUITests.F17ProbeUITests testFixtures]' passed (852.369 seconds).
+F17PROBE TREE native
+F17PROBE EL type=9 id= label="n00 Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=37 id=n01 label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=37 id=n02 label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="n03 After" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="n00 Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=false selected=false
+F17PROBE EL type=9 id= label="n02 Align left" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="n02 Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="n02 Align right" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="n03 After" value=Optional() enabled=true selected=false
+F17PROBE EL type=43 id=text.alignleft label="n02 Align left" value=Optional() enabled=true selected=false
+F17PROBE EL type=43 id=text.aligncenter label="n02 Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=43 id=text.alignright label="n02 Align right" value=Optional() enabled=true selected=false
+F17PROBE VO native start: n00 Before Button
+F17PROBE VO native fwd: Day Button 1 of 3
+F17PROBE VO native fwd: selected Week Button 2 of 3
+F17PROBE VO native fwd: Month dimmed Button 3 of 3
+F17PROBE VO native fwd: selected n02 Align left Button 1 of 3
+F17PROBE VO native fwd: n02 Align centre Button 2 of 3
+F17PROBE VO native fwd: n02 Align right Button 3 of 3
+F17PROBE VO native fwd: n03 After Button
+F17PROBE VO native on target: Day Button 1 of 3
+F17PROBE VO native after double tap: Day Button 1 of 3
+F17PROBE TREE native after
+F17PROBE EL type=9 id= label="n00 Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=37 id=n01 label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=37 id=n02 label="" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="n03 After" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="n00 Before" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Day" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="Week" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="Month" value=Optional() enabled=false selected=false
+F17PROBE EL type=9 id= label="n02 Align left" value=Optional() enabled=true selected=true
+F17PROBE EL type=9 id= label="n02 Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=9 id= label="n02 Align right" value=Optional() enabled=true selected=false
+F17PROBE EL type=48 id= label="n03 After" value=Optional() enabled=true selected=false
+F17PROBE EL type=43 id=text.alignleft label="n02 Align left" value=Optional() enabled=true selected=false
+F17PROBE EL type=43 id=text.aligncenter label="n02 Align centre" value=Optional() enabled=true selected=false
+F17PROBE EL type=43 id=text.alignright label="n02 Align right" value=Optional() enabled=true selected=false
+Test Case '-[RunnerUITests.F17ProbeUITests testNative]' passed (43.055 seconds).

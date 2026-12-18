@@ -1,0 +1,172 @@
+# Spec: F17 Segmented control
+
+Status: Draft 1 (2026-12-18), written with the build. Wave 6, remaining
+forms. Flutter pin: 3.47.5.
+
+A segmented control is a row of segments that sets a value in place: a
+calendar's view (Day, Week, Month, Year), a text's style (Bold, Italic,
+Underline). Choosing a segment changes a value; nothing else on the screen
+is swapped for it. Left to others:
+
+| Left out | Owner |
+| --- | --- |
+| Tabs: a row of segments each of which shows its own panel (`TabBar`, `CupertinoTabBar`). The boundary: a segment that only sets a value is F17; one that switches the content below it to a panel of its own is tabs, with the tab role and `aria-controls` | A later technique (tabs) |
+| A single toggle button, and toggle buttons in general | [C02 Toggle button](C02-toggle-button.md) |
+| Radio buttons with labels beside them | [F08 Radio group](F08-radio-group.md) |
+| A toolbar's row of actions | [C16 Toolbar](C16-toolbar.md) |
+| Target size and text scaling in general | V13, [V05 Text scaling](V05-text-scaling.md) |
+
+## 1. Rule
+
+The segments are one group, named by its visible label. Each segment has a
+name, including an icon-only one, a role, and its chosen state, and says
+whether one or several can be chosen; a disabled segment is reported as
+disabled. The keyboard reaches and operates the control as its model asks:
+a radio group for one choice, toggle buttons for several. A change is
+perceivable without moving focus.
+
+## 2. Platforms
+
+| Android | iOS | Web |
+| --- | --- | --- |
+| Limitation ([FL-680](../flutter-limitations.md#fl-680), [FL-682](../flutter-limitations.md#fl-682)) | Limitation ([FL-680](../flutter-limitations.md#fl-680), [FL-682](../flutter-limitations.md#fl-682)) | Limitation ([FL-680](../flutter-limitations.md#fl-680), [FL-681](../flutter-limitations.md#fl-681), [FL-682](../flutter-limitations.md#fl-682), [FL-046](../flutter-limitations.md#fl-046)) |
+
+The statuses follow the owner's standing rule: a requirement that no
+documented parameter meets makes the platform a limitation. They are for
+the principal to confirm with the owner before merge.
+
+- **Every platform**: a segment chosen one at a time is a button that is
+  selected, never a radio button: nothing says that only one can be
+  chosen, and no position is given (R2, R3;
+  [FL-680](../flutter-limitations.md#fl-680)). A Cupertino segment in
+  `disabledChildren` is not reported disabled (R6;
+  [FL-682](../flutter-limitations.md#fl-682)). `ButtonSegment(enabled:
+  false)` is reported disabled, so `good-material` meets R6.
+- **Web**: the chosen state is written as `aria-current`, read as
+  "current item" ([FL-680](../flutter-limitations.md#fl-680),
+  [FL-201](../flutter-limitations.md#fl-201)); a Cupertino control's own
+  radio group has no name ([FL-046](../flutter-limitations.md#fl-046));
+  and a one-choice `SegmentedButton` has a Tab stop per segment with arrow
+  keys that do nothing ([FL-681](../flutter-limitations.md#fl-681)).
+- **Android and iOS**: the same `SegmentedButton` keyboard, with arrow
+  keys that move focus without choosing
+  ([FL-681](../flutter-limitations.md#fl-681)); APG's keyboard model is
+  a web document, so on these platforms it is recorded, not counted in the
+  status.
+
+Keyboard: a hardware keyboard on Android and iOS, the browser's on the
+web. Screen readers: TalkBack, VoiceOver on iOS, VoiceOver on macOS in
+Chromium.
+
+## 3. WCAG 2.2 success criteria
+
+| Criterion | Why it applies |
+| --- | --- |
+| [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) | Each segment is a user interface component: its name and role can be programmatically determined, its chosen state can be set and is notified when it changes. `bad-icons-unnamed`'s segments have no name; `bad-toggle-buttons`' have the role of a choice of several |
+
+The inventory maps 4.1.2 only. The group's name (`bad-group-unnamed`) is a
+relationship shown visually, which the iOS document files under 1.3.1; it
+is asserted here as R1 and listed under 4.1.2 in the catalog, as F08 does
+for its group.
+
+## 4. Source requirements
+
+| # | Requirement | Source |
+| --- | --- | --- |
+| R1 | The segments are one group, and the group has a name, its visible label, which VoiceOver reads on first entering it | [iOS SwiftUI: Segmented Controls](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/SegmentedControls.md) (a `Picker` with `.pickerStyle(.segmented)`, given `.accessibilityElement(children: .contain)` and `.accessibilityLabel` of the visible heading), [APG Radio Group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) (`radiogroup` with a visible label by `aria-labelledby`, or `aria-label`) |
+| R2 | Each segment has a name, an icon-only segment included, and a role | iOS SwiftUI: Segmented Controls (each segment's text or `accessibilityLabel`), APG Radio Group (role `radio`), [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) (toggle buttons) |
+| R3 | Each segment exposes whether it is chosen; one choice is a radio group (`aria-checked`), several are toggle buttons (`aria-pressed`), so that which applies is conveyed; a position ("2 of 4") where the platform gives one | APG Radio Group, APG Button (toggle button), iOS SwiftUI: Segmented Controls (VoiceOver's "selected" and position for a native segmented picker) |
+| R4 | One choice, by the radio group's keyboard: Tab into the group lands on the chosen segment; the arrow keys move the choice and go round; Space chooses the focused segment; Tab leaves. Several: each segment a Tab stop, Space and Enter toggle | APG Radio Group (keyboard interaction), APG Button (keyboard interaction) |
+| R5 | A change is perceivable without moving focus: the chosen state is announced on the segment that was activated | APG Radio Group (`aria-checked` updated), iOS SwiftUI: Segmented Controls |
+| R6 | A disabled segment is reported as disabled | APG Radio Group and APG Button (`aria-disabled`), 4.1.2 (state) |
+
+Which model each Flutter widget follows:
+
+| Widget | Choices | Model it follows | Measured |
+| --- | --- | --- | --- |
+| `SegmentedButton` | One (default) | Radio group by its behaviour (choosing one clears the others), but exposed as selected buttons with a Tab stop each | R3 and R4 unmet (FL-680, FL-681) |
+| `SegmentedButton(multiSelectionEnabled: true)` | Several | Toggle buttons: a Tab stop per segment, Space and Enter toggle; state as selected, not pressed (FL-201) | R4 met; R3 as FL-201 |
+| `CupertinoSegmentedControl`, `CupertinoSlidingSegmentedControl` | One | Radio group: built on `RadioGroup`, one Tab stop, arrow keys choose and go round; segments exposed as selected buttons | R4 met; R3 unmet (FL-680); R6 unmet (FL-682) |
+| `ToggleButtons` | One or several, by the app | Toggle buttons exposed as checkboxes (FL-200), a Tab stop each | Wrong role for one choice (`bad-toggle-buttons`) |
+
+Flutter references for the mechanisms used:
+
+- [`SegmentedButton`](https://api.flutter.dev/flutter/material/SegmentedButton-class.html) (`segments`, `selected`, `onSelectionChanged`, `multiSelectionEnabled`, `emptySelectionAllowed`, `showSelectedIcon`), [`ButtonSegment`](https://api.flutter.dev/flutter/material/ButtonSegment-class.html) (`label`, `icon`, `tooltip`, `enabled`)
+- [`CupertinoSlidingSegmentedControl`](https://api.flutter.dev/flutter/cupertino/CupertinoSlidingSegmentedControl-class.html) (`groupValue`, `onValueChanged`, `children`, `disabledChildren`), [`CupertinoSegmentedControl`](https://api.flutter.dev/flutter/cupertino/CupertinoSegmentedControl-class.html)
+- [`ToggleButtons`](https://api.flutter.dev/flutter/material/ToggleButtons-class.html)
+- [`Semantics.container`](https://api.flutter.dev/flutter/widgets/Semantics/container.html), for the group named by its visible label
+
+Radix comparison bar: Radix's Toggle Group (`type="single"`: radio-like,
+roving focus; `type="multiple"`: toggle buttons) and Radio Group.
+
+## 5. Examples
+
+Every example is a visible label above a control, and a line under it that
+says what is chosen ("Chosen: Week"), so that people and tests can see what
+a tap or a key chose. The views are Day, Week, Month and Year, Week chosen;
+the styles are Bold, Italic and Underline, Italic chosen. In the good
+examples the label and the control are in one `Semantics(container: true)`,
+which the label's text names.
+
+### Good
+
+| Slug | Variant | What it shows | Mechanism | Reqs |
+| --- | --- | --- | --- | --- |
+| `good-material` | Material | One view at a time, Year disabled | `SegmentedButton<String>` of four `ButtonSegment`s with text labels, Year `enabled: false`, in `Semantics(container: true)` with its label | R1, R2, R6, R5 (R3, R4: limitation) |
+| `good-multi` | Material | Several styles at once, icon segments named by tooltip | `SegmentedButton<String>(multiSelectionEnabled: true, emptySelectionAllowed: true)`, each `ButtonSegment` an `icon` with a `tooltip` | R1, R2, R4, R5 (R3 as FL-201) |
+| `good-cupertino` | Cupertino | One view at a time, by the radio group's keyboard, Year disabled | `CupertinoSlidingSegmentedControl<String>` with `disabledChildren: {'year'}`, each child padded to a 48-point target, in `Semantics(container: true)` with its label | R1 (a group round its unnamed radio group), R2, R4, R5 (R3, R6: limitation) |
+
+### Custom solutions
+
+None. Each good example is Flutter's widget through its documented
+parameters, with Flutter's own `Semantics(container: true)` round the
+label and the control. The table is this technique's part of the register
+of custom solutions, [custom-solutions.md](../custom-solutions.md).
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `SegmentedButton` with text segments and a disabled `ButtonSegment`, in `Semantics(container: true)` with its visible label | `SegmentedButton` | none filled: the radio role and position (FL-680) and the radio group's keyboard (FL-681) are left as limitations | R1 to R6: iOS Segmented Controls, APG Radio Group, Flutter's SegmentedButton documentation, 4.1.2 | not custom |
+| `good-multi` | Nothing: a multi-select `SegmentedButton` whose icon segments are named by `ButtonSegment.tooltip`, in the same container | `SegmentedButton` | none filled: the pressed state (FL-201) is left as it is | R1 to R5: iOS Segmented Controls, APG Button, Flutter's SegmentedButton documentation, 4.1.2 | not custom |
+| `good-cupertino` | Nothing: a `CupertinoSlidingSegmentedControl` with `disabledChildren`, its children padded, in the same container | `CupertinoSlidingSegmentedControl` | none filled: the radio role (FL-680), the disabled state (FL-682) and the radio group's own name (FL-046) are left as limitations | R1 to R6: iOS Segmented Controls, APG Radio Group, Flutter's CupertinoSlidingSegmentedControl documentation, 4.1.2 | not custom |
+
+### Bad
+
+| Slug | Defect | Violates | Fails |
+| --- | --- | --- | --- |
+| `bad-icons-unnamed` | `good-multi` with no `tooltip`: each segment is an icon with no name, and a screen reader says only "button" | R2 | 4.1.2 |
+| `bad-group-unnamed` | `good-material` with no container: "Calendar view" is a text of its own before the segments, which are in no group, and nothing names them | R1 | 4.1.2 (1.3.1) |
+| `bad-toggle-buttons` | `ToggleButtons` used for one view at a time: each segment is a checkbox (a switch on iOS), which says several can be chosen | R3 | 4.1.2 |
+
+Not built, and why:
+
+- **`CupertinoSegmentedControl`.** Its tree, keyboard and disabled segment
+  are the same as `CupertinoSlidingSegmentedControl`'s in every fixture
+  of the probe (p09 to p11 against p12, p13); the sliding control is the
+  current iOS look. Measured, not built.
+- **A one-choice `SegmentedButton` with `emptySelectionAllowed`.** It
+  differs only in Enter on the chosen segment clearing it (probe, p17).
+- **A radio-group `SegmentedButton`.** A `Semantics(checked:)` inside
+  each segment makes it a radio button on Android and the web (probe,
+  p19), but it is a hand-built state beside the widget's own selected
+  state; framework widget first, so not built (FL-680).
+- **A bad example with a Tab stop per segment.** That is
+  `good-material`'s limitation (FL-681), not a defect an app adds.
+- **A bad disabled segment.** `good-cupertino` already shows the
+  Cupertino control's unreported disabled segment, as a limitation
+  (FL-682).
+
+## 6. Assertions by layer
+
+| Layer | What is asserted |
+| --- | --- |
+| L1 widget tests | Guidelines in light and dark and 200% text at 320 by 640 for the good examples; a tap and the semantics tap choose; the group one node named by its label holding the segments (with the unnamed radio group in `good-cupertino`, FL-046); `bad-group-unnamed`'s label a node of its own beside the segments; each one-choice segment a named button, selected or not, in an exclusive group, with no checked state (FL-680); each multi segment a button selected or not in no exclusive group (FL-201), named by its tooltip; `bad-icons-unnamed`'s segments with no label, tooltip, value or hint; `bad-toggle-buttons`' checkboxes; `good-material`'s Year disabled; `good-cupertino`'s Year with no enabled state and a tap that does nothing, with Month as the positive control (FL-682); the keyboard: a Tab stop per `SegmentedButton` segment and arrow keys that move without choosing (FL-681), Space and Enter; `good-cupertino` one stop with arrow keys that choose and go round past Year; `bad-toggle-buttons`' Tab stops. Run as Android and as iOS |
+| L3 web | The named group and what it holds (with the unnamed `radiogroup` in `good-cupertino`); `bad-group-unnamed` with no named group and its label naming nothing; each segment `role="button"` with `aria-current` and no `aria-checked`, `aria-pressed` or `aria-selected`, and no radio anywhere (FL-680); `bad-icons-unnamed` unnamed; `bad-toggle-buttons` checkboxes; a click on each example; Year `aria-disabled` in `good-material` and not in `good-cupertino`, where a click does nothing (FL-682); the keyboard as in L1, the arrow keys doing nothing in the `SegmentedButton`s (FL-681); and the VoiceOver judge on made-up phrases |
+| L3 Android | The group a node named by its label, no button, holding the segments (and an unnamed `RadioGroup` in `good-cupertino`); `bad-group-unnamed`'s label holding nothing; each segment a `Button`, selected or not, not checkable (FL-680, FL-201), `bad-icons-unnamed` unnamed; `bad-toggle-buttons` `CheckBox`es; a click; Year not enabled in `good-material`, enabled and clickable in `good-cupertino` with a click that does nothing (FL-682); the keyboard as in L1 |
+| L3 iOS | Each segment's type, label, selected state and value (`bad-toggle-buttons` switches); the group an element named by its label, `bad-group-unnamed`'s a static text; a tap; Year not enabled in `good-material` and enabled in `good-cupertino` with a tap that does nothing; the keyboard, each stop named by what Space chooses |
+| L4 TalkBack | The group, each segment, and the first segment chosen with TalkBack's focus on it, whole utterances |
+| L4 VoiceOver iOS | The first segment, the move back to the group, each move forward, and the first segment chosen by a double tap with the cursor on it |
+| L4 VoiceOver web | The first segment given focus, the move back, each move forward, and the first segment chosen with VO-Space, each phrase judged whole (`web_tests/vo/f17_vo_walks.js`), with a move after the change as the proof the capture was live |
+
+## 7. What the build found (Flutter 3.47.5)
+
+**Not done yet.** Written after the device runs.

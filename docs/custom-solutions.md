@@ -85,6 +85,7 @@ example is added without a decision.
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
 | [F09 Switch](#f09-switch) | 4 | 1 | 1 | 2 |
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
+| [F17 Segmented control](#f17-segmented-control) | 3 | 0 | 0 | 3 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
@@ -118,7 +119,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 173 | 52 | 14 | 107 |
+| All | 176 | 52 | 14 | 110 |
 
 ## C01 Button
 
@@ -358,6 +359,16 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
+## F17 Segmented control
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `SegmentedButton` of text `ButtonSegment`s, Year `enabled: false`, in `Semantics(container: true)` round it and its visible label, which names the group | `SegmentedButton` | none filled: the radio role and position ([FL-680](flutter-limitations.md#fl-680)) and the radio group's keyboard ([FL-681](flutter-limitations.md#fl-681)) are left as limitations | R1 to R6: iOS Segmented Controls, APG Radio Group, Flutter's SegmentedButton documentation, 4.1.2 | not custom |
+| `good-multi` | Nothing: a multi-select `SegmentedButton` whose icon segments are named by `ButtonSegment.tooltip`, in the same container | `SegmentedButton` | none filled: the pressed state ([FL-201](flutter-limitations.md#fl-201)) is left as it is | R1 to R5: iOS Segmented Controls, APG Button, Flutter's SegmentedButton documentation, 4.1.2 | not custom |
+| `good-cupertino` | Nothing: a `CupertinoSlidingSegmentedControl` with `disabledChildren`, its children padded to a 48-point target, in the same container | `CupertinoSlidingSegmentedControl` | none filled: the radio role ([FL-680](flutter-limitations.md#fl-680)), the disabled state ([FL-682](flutter-limitations.md#fl-682)) and the radio group's own name ([FL-046](flutter-limitations.md#fl-046)) are left as limitations | R1 to R6: iOS Segmented Controls, APG Radio Group, Flutter's CupertinoSlidingSegmentedControl documentation, 4.1.2 | not custom |
 
 ## I01 Focusable and clickable controls
 

@@ -7,6 +7,7 @@
 // in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
+import * as walks from './vo/f17_vo_walks.js';
 
 const { open } = technique('F17', { ready: (page, slug) => byId(page, `f17-${slug}-chosen`) });
 
@@ -278,5 +279,58 @@ test.describe('the keyboard', () => {
     expect(await keys(page, slug, 'Tab', 4)).toEqual(['back', 'day', 'week', 'month']);
     await page.keyboard.press('Space');
     await expect(chosenLine(page, slug)).toHaveText('Chosen: Month');
+  });
+});
+
+// The judge of the VoiceOver walk (web_tests/vo/f17_vo_walks.js), on
+// made-up phrases: no VoiceOver, no browser page.
+test.describe('the VoiceOver judge', () => {
+  test('each place accepts its measured forms whole, and nothing more', async () => {
+    for (const slug of walks.ALL) {
+      const first = walks.segmentForm(slug, 0, false);
+      expect(walks.judgeStart(slug, [first]).verdict, slug).toBe('right');
+      expect(walks.judgeStart(slug, [`${first}. You are currently on a button, inside of web content.`]).verdict, slug).toBe('right');
+      // Another element's words in the same phrase.
+      expect(walks.judgeStart(slug, [`${first} Back button`]).verdict, slug).toBe('wrong');
+      expect(walks.judgeStart(slug, []).verdict, slug).toBe('wrong');
+      expect(walks.judgeBack(slug, walks.backForms(slug)).verdict, slug).toBe('right');
+      expect(walks.judgeBack(slug, ['Example heading level 2']).verdict, slug).toBe('wrong');
+      const moves = walks.segments(slug).slice(1).map((_, k) => walks.moveForms(slug, k + 1).slice(0, 1));
+      expect(walks.judgeMoves(slug, moves).verdict, slug).toBe('right');
+      expect(walks.judgeMoves(slug, moves.slice(1)).verdict, slug).toBe('incomplete');
+      expect(walks.judgeMoves(slug, [...moves.slice(0, -1), ['Chosen: Week']]).verdict, slug).toBe('wrong');
+    }
+  });
+
+  test('a radio button, a position or "dimmed" is wrong anywhere', async () => {
+    for (const phrase of ['Day radio button', 'Day button 1 of 4', 'Year dimmed button']) {
+      expect(walks.judgeStart('good-material', [phrase]).verdict, phrase).toBe('wrong');
+    }
+  });
+
+  test('a notification spoils a capture; it is never right', async () => {
+    const note = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';
+    const first = walks.segmentForm('good-material', 0, false);
+    expect(walks.status(walks.judgeStart('good-material', [note]))).toBe('incomplete-notification');
+    expect(walks.status(walks.judgeStart('good-material', [`${first} Claude, Done`]))).toBe('incomplete-notification');
+    // A whole notification beside the page's speech is left out.
+    expect(walks.judgeStart('good-material', [note, first]).verdict).toBe('right');
+  });
+
+  test('the change is judged only when the segment was chosen and the capture was live', async () => {
+    for (const slug of walks.ALL) {
+      const multi = slug === 'good-multi' || slug === 'bad-icons-unnamed';
+      const chosen = multi ? 'Chosen: Bold, Italic' : 'Chosen: Day';
+      const said = walks.changeForms(slug);
+      expect(walks.judgeChange(slug, said.slice(0, 1), chosen, true).verdict, slug).toBe('right');
+      expect(walks.judgeChange(slug, said.slice(0, 1), multi ? 'Chosen: Italic' : 'Chosen: Week', true).verdict, slug).toBe('incomplete');
+      expect(walks.judgeChange(slug, said.slice(0, 1), chosen, false).verdict, slug).toBe('incomplete');
+    }
+  });
+
+  test('records carry their status before the speech', async () => {
+    const line = walks.record('chromium', 'good-material-start', ['x (right: y)'], { verdict: 'wrong', reason: 'z' });
+    expect(line).toMatch(/^F17VO chromium good-material-start \[verdict wrong\] \| /);
+    expect(walks.newPhrases('a', ['a', '', 'b', 'b', 'c'])).toEqual(['b', 'c']);
   });
 });

@@ -9077,7 +9077,10 @@ yet), **Fixed in x.y** (verified on that version).
     reads `aria-current="true"` as "current item" (FL-201), the wording
     for the current page of a set.
   - iOS: a button with the selected trait on the chosen one, as for a
-    radio button ([FL-047](#fl-047)).
+    radio button ([FL-047](#fl-047)). VoiceOver reads "Day Button",
+    "selected Week Button". A native `UISegmentedControl` in the same app
+    reads "Day Button 1 of 3", "selected Week Button 2 of 3": UIKit gives
+    the position, and Flutter has nothing that does (probe, `ios.txt`).
 - What the user gets: a row of buttons, one of them selected. Nothing says
   that the row is one choice, that choosing one clears the other, or where
   a segment is in the row: no radio role (the APG radio group's), no
@@ -9146,8 +9149,10 @@ yet), **Fixed in x.y** (verified on that version).
   it does nothing, but nothing exposes that:
   - Android: the `Button` is `enabled`, `clickable` and `focusable`.
   - Web: `role="button"` with no `aria-disabled`, and no tabindex.
-  - iOS: XCUITest reports it enabled, and VoiceOver reads it as the other
-    segments.
+  - iOS: XCUITest reports it enabled, and VoiceOver reads "Month Button",
+    as the other segments; a `SegmentedButton`'s disabled segment is
+    "Month dimmed Button", and a native `UISegmentedControl`'s "Month
+    dimmed Button 3 of 3" (probe, `ios.txt`).
   - The semantics node has no enabled state at all, and keeps the tap
     action, which does nothing.
 - What the user gets: a screen reader user hears a segment like the others,

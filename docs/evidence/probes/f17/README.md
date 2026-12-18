@@ -58,7 +58,13 @@ Files:
   `"false"`, the engine's `Selectable` writing `selected` that way on any
   role but row and tab. `ToggleButtons`: `role="checkbox"` with
   `aria-checked`. p19: `role="radio"` with `aria-checked`.
-- iOS (`ios.txt`): see below.
+- iOS (`ios.txt`): each segment a button, the chosen one selected;
+  VoiceOver reads "Day Button", "selected Week Button", "Month Button" for
+  every `SegmentedButton` and Cupertino fixture. A native
+  `UISegmentedControl` in the same app reads "Day Button 1 of 3",
+  "selected Week Button 2 of 3", "Month dimmed Button 3 of 3": the
+  position is the platform's, and Flutter gives none. `ToggleButtons`:
+  "Day Switch button off" (FL-035).
 - Nothing in any fixture gives a position ("2 of 3") or says that only one
   can be chosen, on Android or the web.
 
@@ -98,7 +104,9 @@ Files:
 - Cupertino, `disabledChildren` (p11, p13): the segment cannot take focus
   and a tap does nothing, but it has no enabled state at all, so nothing
   reports it disabled: Android `enabled`, `clickable` and `focusable`; web
-  no `aria-disabled` (and no tabindex); the widget tree keeps its tap
+  no `aria-disabled` (and no tabindex); iOS enabled, read "Month Button"
+  where the `SegmentedButton`'s is "Month dimmed Button" and the native
+  control's "Month dimmed Button 3 of 3"; the widget tree keeps its tap
   action.
 
 ### The keyboard (FL-681)
@@ -117,3 +125,13 @@ Files:
 - `ToggleButtons` (p15, p16): each segment a Tab stop; arrows move focus
   (Android, iOS); Space chooses.
 - On the web, Tab past the last control goes to the document (FL-421).
+
+### A change, with VoiceOver's cursor on the segment (iOS)
+
+- XCUITest's `doubleTap()` on a segment with VoiceOver's cursor on it
+  chose it in every fixture ("Value: day" after), and VoiceOver's current
+  speech stayed what it had said on the segment before ("Day Button"),
+  for Flutter's controls and for the native `UISegmentedControl` alike
+  ("Day Button 1 of 3"). XCUITest's double tap is a tap at the element,
+  not VoiceOver's own gesture (C05), so this does not show what
+  VoiceOver's double tap announces.
