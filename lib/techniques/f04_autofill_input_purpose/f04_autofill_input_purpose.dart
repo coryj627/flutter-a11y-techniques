@@ -29,10 +29,9 @@ final f04AutofillInputPurpose = Technique(
       'The hints do not reach the page: every field that is not obscured '
       'has autocomplete="off" whatever its hint, except an email field, '
       'which has "email" from its keyboard type (limitation FL-161). A new '
-      'password gets "new-password" only once it has been focused. The '
-      'city and state hints would not be tokens even if they arrived '
-      '(limitation FL-600), and an autofill group gives the page no form '
-      '(limitation FL-601). There is no workaround in the SDK.',
+      'password gets "new-password" only once it has been focused. An '
+      'autofill group gives the page no form, so the browser sees each '
+      'field alone (limitation FL-600). There is no workaround in the SDK.',
     ),
   },
   wcag: const [

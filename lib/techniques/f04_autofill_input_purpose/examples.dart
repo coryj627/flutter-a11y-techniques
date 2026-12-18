@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -74,6 +75,11 @@ Widget _field({
 /// A delivery address. Each field names what it collects about the user
 /// with an autofill hint, and `AutofillGroup` tells the platform the fields
 /// belong together, so it can offer to fill in the whole address at once.
+///
+/// `AutofillHints.addressCity` and `addressState` have no web value, and an
+/// untranslated hint is passed on as it is, which is no `autocomplete`
+/// token. As the `autofillHints` documentation advises for such a hint, the
+/// web is given the HTML token itself.
 class GoodAddress extends StatelessWidget {
   const GoodAddress({super.key});
 
@@ -108,7 +114,9 @@ class GoodAddress extends StatelessWidget {
               _field(
                 id: 'f04-good-address-city',
                 label: 'City',
-                autofillHints: const [AutofillHints.addressCity],
+                autofillHints: [
+                  kIsWeb ? 'address-level2' : AutofillHints.addressCity,
+                ],
                 capitalization: TextCapitalization.words,
                 action: TextInputAction.next,
                 changed: changed,
@@ -116,7 +124,9 @@ class GoodAddress extends StatelessWidget {
               _field(
                 id: 'f04-good-address-region',
                 label: 'State or region',
-                autofillHints: const [AutofillHints.addressState],
+                autofillHints: [
+                  kIsWeb ? 'address-level1' : AutofillHints.addressState,
+                ],
                 capitalization: TextCapitalization.words,
                 action: TextInputAction.next,
                 changed: changed,

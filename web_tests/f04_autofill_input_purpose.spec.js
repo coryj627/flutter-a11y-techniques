@@ -15,6 +15,9 @@
 // DOM is the only place the purpose can be read.
 import { test, expect } from '@playwright/test';
 import { byId, technique, tabTo } from './support/techniques.js';
+import {
+  EXAMPLE, EXPECTED, abortedRecord, heardOf, isHint, judgeWalk, newPhrases, record,
+} from './vo/f04_vo_walks.js';
 
 // Flutter attaches its text editing a moment after the tree appears.
 const { open, expectCount } = technique('F04', { countLabel: 'Changes', settle: 600 });
@@ -59,10 +62,10 @@ const FIELDS = {
   'good-address': [
     { id: 'f04-good-address-name', name: 'Full name', before: OFF, editing: named(OFF, 'name') },
     { id: 'f04-good-address-street', name: 'Street address', before: OFF, editing: named(OFF, 'street-address') },
-    // FL-600: AutofillHints.addressCity and addressState have no web token;
-    // the hint is written as it is, which is no token at all.
-    { id: 'f04-good-address-city', name: 'City', before: OFF, editing: named(OFF, 'addressCity') },
-    { id: 'f04-good-address-region', name: 'State or region', before: OFF, editing: named(OFF, 'addressState') },
+    // AutofillHints.addressCity and addressState have no web value, so the
+    // example gives the web the HTML tokens themselves.
+    { id: 'f04-good-address-city', name: 'City', before: OFF, editing: named(OFF, 'address-level2') },
+    { id: 'f04-good-address-region', name: 'State or region', before: OFF, editing: named(OFF, 'address-level1') },
     { id: 'f04-good-address-postal', name: 'Postal code', before: OFF, editing: named(OFF, 'postal-code') },
   ],
   'good-new-account': [
@@ -143,37 +146,33 @@ test.describe('every field', () => {
   });
 });
 
-// FL-600: the token Flutter writes for a hint it does not translate is not
-// one a browser knows. A plain `<input>` given each field's token as its
-// `autocomplete` shows how the browser reads it: an unknown token reads
-// back as "" (the IDL attribute). Postal code's is the control, a token the
-// browser knows. Written to fail when Flutter writes `address-level2` and
-// `address-level1` for the city and the state.
-test('good-address: the city and state tokens are not autocomplete tokens; the postal code token is (FL-600)', async ({ page }) => {
+// Every token a field is given is one the browser knows: a plain `<input>`
+// given the token as its `autocomplete` reads it back (the IDL attribute),
+// where an unknown token reads back as "". The control is the raw hint
+// `addressCity`, which Flutter would write for AutofillHints.addressCity on
+// the web (docs/evidence/probes/f04/web.txt), read the same way.
+test('every token written is one the browser knows; the untranslated addressCity is not', async ({ page }) => {
+  const reads = (token) => page.evaluate((t) => {
+    const probe = document.createElement('input');
+    probe.setAttribute('autocomplete', t);
+    return probe.autocomplete;
+  }, token);
   await open(page, 'good-address');
-  const read = {};
-  for (const part of ['city', 'region', 'postal']) {
-    const box = input(page, `f04-good-address-${part}`);
-    await edit(page, box);
-    read[part] = await box.evaluate((el) => {
-      const probe = document.createElement('input');
-      probe.setAttribute('autocomplete', el.name);
-      return { token: el.name, browserReads: probe.autocomplete };
-    });
+  expect(await reads('addressCity'), 'control').toBe('');
+  for (const [slug, fields] of Object.entries(FIELDS)) {
+    for (const field of fields) {
+      if (field.editing.name === undefined) continue;
+      expect(await reads(field.editing.name), `${slug} ${field.id}`).toBe(field.editing.name);
+    }
   }
-  expect(read).toEqual({
-    city: { token: 'addressCity', browserReads: '' },
-    region: { token: 'addressState', browserReads: '' },
-    postal: { token: 'postal-code', browserReads: 'postal-code' },
-  });
 });
 
-// FL-601: with the semantics tree on, an AutofillGroup gives the page no
+// FL-600: with the semantics tree on, an AutofillGroup gives the page no
 // form and no inputs for the group's other fields, so the browser sees each
 // field alone: a group and no group look the same. The control is a plain
 // form on a page of its own, which the same count finds. Written to fail
 // when a form appears.
-test.describe('autofill groups (FL-601)', () => {
+test.describe('autofill groups (FL-600)', () => {
   test('control: the count finds a plain HTML form and its inputs', async ({ page }) => {
     await page.setContent('<form><input autocomplete="email"><input type="password" autocomplete="new-password"></form><input>');
     expect(await formsAndLooseInputs(page)).toEqual({ forms: 1, loose: 3 });
@@ -196,4 +195,78 @@ test.describe('autofill groups (FL-601)', () => {
       }
     });
   }
+});
+
+// How the web VoiceOver spec judges a walk (vo/f04_vo_walks.js), on made-up
+// phrases: it must refuse a merged, stale, empty, short, notified or
+// unrelated walk, and take the right one, its positive control.
+test.describe('the web VoiceOver judge', () => {
+  const HINT = 'You are currently on a text field, inside of web content. To enter text in this field, type.';
+  const NOTE = 'Claude, Build finished group, To open the notifications menu, press Control-Option-N.';
+  const BEFORE = [['heading level 1 Address fields that name their purpose'], ['Good example for Autofill and input purpose. Material.']];
+  const right = (slug) => [...BEFORE, [EXAMPLE], ...EXPECTED[slug].map((p) => [p])];
+
+  test('every example\'s right walk is right, with or without hints', () => {
+    for (const slug of Object.keys(EXPECTED)) {
+      expect(judgeWalk(slug, right(slug), true).verdict, slug).toBe('right');
+      const hinted = right(slug).map((stop) => [...stop, HINT]);
+      expect(judgeWalk(slug, hinted, true).verdict, `${slug} with hints`).toBe('right');
+    }
+  });
+
+  test('a hint is only VoiceOver\'s own sentences', () => {
+    expect(isHint(HINT)).toBe(true);
+    expect(isHint('Full name edit text')).toBe(false);
+    expect(isHint(`Full name edit text. ${HINT}`)).toBe(false);
+    expect(heardOf(['  Full name   edit text ', HINT, ''])).toEqual(['Full name edit text']);
+  });
+
+  test('a stop that is not exactly its phrase is wrong', () => {
+    const walk = right('good-address');
+    const at = walk.findIndex((s) => s[0] === 'City edit text');
+    const variants = {
+      merged: ['City edit text State or region edit text'],
+      split: ['City', 'edit text'],
+      extra: ['City edit text', 'Changes: 0'],
+      empty: [],
+      stale: ['Street address edit text'],
+      other: ['Town edit text'],
+      'name only': ['City'],
+    };
+    for (const [name, stop] of Object.entries(variants)) {
+      const walkWith = walk.map((s, i) => (i === at ? stop : s));
+      expect(judgeWalk('good-address', walkWith, true).verdict, name).toBe('wrong');
+    }
+  });
+
+  test('a stop missing or added is wrong', () => {
+    const walk = right('bad-no-group');
+    expect(judgeWalk('bad-no-group', walk.slice(0, -1), true).verdict).toBe('wrong');
+    expect(judgeWalk('bad-no-group', [...walk, ['Back button']], true).verdict).toBe('wrong');
+    // good-new-account's walk is not bad-no-group's.
+    expect(judgeWalk('bad-no-group', right('good-new-account'), true).verdict).toBe('wrong');
+  });
+
+  test('a walk that did not reach the end, or the heading, or heard a notification, is incomplete', () => {
+    expect(judgeWalk('good-cupertino', right('good-cupertino'), false).verdict).toBe('incomplete');
+    expect(judgeWalk('good-cupertino', right('good-cupertino').filter((s) => s[0] !== EXAMPLE), true).verdict)
+      .toBe('incomplete');
+    expect(judgeWalk('good-cupertino', [], true).verdict).toBe('incomplete');
+    const noted = right('good-cupertino').map((s, i) => (i === 4 ? [...s, NOTE] : s));
+    expect(judgeWalk('good-cupertino', noted, true).verdict).toBe('incomplete-notification');
+  });
+
+  test('new phrases keep each change, and drop empty reads and the phrase from before', () => {
+    expect(newPhrases('Back button', ['Back button', '', 'City edit text', 'City edit text', HINT, '']))
+      .toEqual(['City edit text', HINT]);
+    expect(newPhrases('x', ['', ''])).toEqual([]);
+  });
+
+  test('records carry the slug and verdict before the speech', () => {
+    const stops = [['City edit text', HINT], []];
+    expect(record('webkit', 'good-address', stops, { verdict: 'wrong' }))
+      .toBe(`F04VO webkit good-address [verdict wrong] | City edit text + ${HINT} / (nothing)`);
+    expect(abortedRecord('chromium', 'bad-wrong-hint', 'Error:  timed\nout'))
+      .toBe('F04VO chromium bad-wrong-hint [aborted] | Error: timed out');
+  });
 });

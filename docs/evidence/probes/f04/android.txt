@@ -1,0 +1,1193 @@
+# F04 Android probe: summary (generated from the raw log below by summ.py.txt)
+
+settings autofill_service=com.google.android.gms/.autofill.service.AutofillService accounts=0
+VIEW importantForAutofill=1 isImportantForAutofill=true autofillType=0 afm.isEnabled=false afm.hasEnabledAutofillServices=false afm.isAutofillSupported=true | native EditText importantForAutofill=1 hints=[postalCode] structure=[nativeEditText autofillType=1, nativeEditText autofillHints=[postalCode], nativeEditText autofillValue=, nativeEditText dimens=0,0 0x0, nativeEditText hint=null, nativeEditText inputType=0x20001]
+  STRUCTURE nothing focused: 0 entries; being edited: []; all: []
+FOCUS p01 focused=true
+IME p01 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p01: 7 entries; being edited: ['[personName]']; all: ['(no hints)', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[personName]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]']
+FOCUS p02 focused=true
+IME p02 inputType=0x8071 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p02: 10 entries; being edited: ['[streetAddress]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p03 focused=true
+IME p03 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p03: 10 entries; being edited: ['[addressLocality]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p04 focused=true
+IME p04 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p04: 10 entries; being edited: ['[addressRegion]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p05 focused=true
+IME p05 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p05: 10 entries; being edited: ['[postalCode]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+---- dumpsys autofill p05
+  STRUCTURE p05 after the keyboard went away: 10 entries; being edited: ['[postalCode]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p06 focused=true
+IME p06 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p06: 10 entries; being edited: ['[addressCountry]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p07 focused=true
+IME p07 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p07: 10 entries; being edited: ['[streetAddressLine1]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p08 focused=true
+IME p08 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p08: 10 entries; being edited: ['[streetAddressLine2, extendedAddress]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p09 focused=true
+IME p09 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p09: 10 entries; being edited: ['[streetAddressLevel2]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p10 focused=true
+IME p10 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p10: 10 entries; being edited: ['[addressLocality, streetAddressLevel2]']; all: ['[addressCountry]', '[addressLocality, streetAddressLevel2]', '[addressLocality]', '[addressRegion]', '[personName]', '[postalCode]', '[streetAddressLevel2]', '[streetAddressLine1]', '[streetAddressLine2, extendedAddress]', '[streetAddress]']
+FOCUS p11 focused=true
+IME p11 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p11: 1 entries; being edited: ['[personGivenName]']; all: ['[personGivenName]']
+FOCUS p12 focused=true
+IME p12 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p12: 1 entries; being edited: ['[personFamilyName]']; all: ['[personFamilyName]']
+FOCUS p13 focused=true
+IME p13 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p13: 1 entries; being edited: ['[personName]']; all: ['[personName]']
+FOCUS p14 focused=true
+IME p14 inputType=0x3 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p14: 1 entries; being edited: ['[phoneNumber]']; all: ['[phoneNumber]']
+FOCUS p15 focused=true
+IME p15 inputType=0x2 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p15: 1 entries; being edited: ['[smsOTPCode]']; all: ['[smsOTPCode]']
+FOCUS p16 focused=true
+IME p16 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p16: 1 entries; being edited: ['[birthDateFull]']; all: ['[birthDateFull]']
+FOCUS p17 focused=true
+IME p17 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p17: 1 entries; being edited: ['[newUsername]']; all: ['[newUsername]']
+FOCUS p18 focused=true
+IME p18 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p18: 0 entries; being edited: []; all: []
+---- dumpsys autofill p18
+FOCUS p19 focused=true
+IME p19 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p19: 1 entries; being edited: [None]; all: ['(no hints)']
+FOCUS p20 focused=true
+IME p20 inputType=0x80081 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p20: 1 entries; being edited: ['[newPassword]']; all: ['[newPassword]']
+FOCUS p21 focused=true
+IME p21 inputType=0x8021 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p21: 3 entries; being edited: ['[emailAddress]']; all: ['[emailAddress]', '[newPassword]', '[username]']
+FOCUS p22 focused=true
+IME p22 inputType=0x80081 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p22: 3 entries; being edited: ['[newPassword]']; all: ['[emailAddress]', '[newPassword]', '[username]']
+---- dumpsys autofill p22
+FOCUS p23 focused=true
+IME p23 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p23: 3 entries; being edited: ['[username]']; all: ['[emailAddress]', '[newPassword]', '[username]']
+FOCUS p24 focused=true
+IME p24 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+  STRUCTURE p24: 1 entries; being edited: ['[personGivenName]']; all: ['[personGivenName]']
+---- dumpsys autofill p21 typed
+after finish windows=[3:null, 1:Flutter A11Y Techniques]
+---- dumpsys autofill after finishAutofillContext
+  STRUCTURE after finishAutofillContext: 3 entries; being edited: ['[emailAddress]']; all: ['[emailAddress]', '[newPassword]', '[username]']
+
+# Raw log (adb logcat -s F04PROBE; one line of another engineer's lock message, interleaved by the terminal, removed)
+
+settings autofill_service=com.google.android.gms/.autofill.service.AutofillService accounts=0
+VIEW importantForAutofill=1 isImportantForAutofill=true autofillType=0 afm.isEnabled=false afm.hasEnabledAutofillServices=false afm.isAutofillSupported=true | native EditText importantForAutofill=1 hints=[postalCode] structure=[nativeEditText autofillType=1, nativeEditText autofillHints=[postalCode], nativeEditText autofillValue=, nativeEditText dimens=0,0 0x0, nativeEditText hint=null, nativeEditText inputType=0x20001]
+---- autofill nothing focused (0 calls)
+FOCUS p01 focused=true
+IME p01 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p01 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=73,404 934x64
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p02 focused=true
+IME p02 inputType=0x8071 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p02 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=73,551 934x64
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p03 focused=true
+IME p03 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p03 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=73,698 934x64
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p04 focused=true
+IME p04 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p04 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=73,845 934x64
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p05 focused=true
+IME p05 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p05 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=73,992 934x64
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+---- dumpsys autofill p05
+AFM Name resolver: SecureSettingsServiceNamer: prop=autofill_service
+AFM 0: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Service at 0:
+AFM Service Label: Google
+AFM Name resolver: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Disabled by UserManager: false
+AFM Service UID: 10207
+AFM Autofill Service Info:
+AFM Component: ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService}
+AFM Default component: com.google.android.gms/.autofill.service.AutofillService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService (enabled)
+AFM RemoteAugmentedAutofillService:
+AFM ServiceConnector:
+AFM Intent { act=android.service.autofill.augmented.AugmentedAutofillService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService }
+AFM RemoteAugmentedAutofillServiceInfo: ServiceInfo{6c0dc17 com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService}
+AFM mFieldClassificationService for system detection
+AFM Default component: com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService (enabled)
+AFM mRemoteFieldClassificationService: null
+AFM mRemoteFieldClassificationServiceInfo: null
+AFM No sessions
+AFM Implementation: com.google.android.ext.services/android.ext.services.autofill.AutofillFieldClassificationServiceImpl
+AFM FrameworkResourcesServiceNamer: resId=17040006, numberTemps=0, enabledDefaults=0
+AFM showsSaveUi: false
+AFM Augmented Service Idle Unbind Timeout: 0
+AFM Augmented Service Request Timeout: 5000
+AFM 2026-12-18T12:46:36.700497 - aug:id=1159686053 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-195245923@1159686053 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:46:36.583468 - id=1159686053 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-195245923 b=Rect(73, 404 - 1007, 468) hc=false f=0 aa=false
+AFM 2026-12-18T12:42:32.956190 - aug:id=1692233071 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i-1081707188@1692233071 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:42:32.944146 - id=1692233071 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i-1081707188 b=Rect(210, 530 - 546, 594) hc=false f=0 aa=false
+AFM 2026-12-18T12:42:27.615326 - aug:id=1298885229 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i1252576288@1298885229 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:42:27.602252 - id=1298885229 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i1252576288 b=Rect(210, 530 - 546, 594) hc=false f=0 aa=false
+AFM 2026-12-18T12:42:05.612400 - aug:id=81999315 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i83167651@81999315 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:42:05.594207 - id=81999315 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i83167651 b=Rect(218, 531 - 498, 584) hc=false f=0 aa=false
+AFM 2026-12-18T12:42:00.214964 - aug:id=810508716 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i-2103271831@810508716 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:42:00.202997 - id=810508716 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i-2103271831 b=Rect(218, 531 - 498, 584) hc=false f=0 aa=false
+AFM 2026-12-18T12:41:51.127098 - aug:id=439276351 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i2007427318@439276351 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:41:51.111400 - id=439276351 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i2007427318 b=Rect(210, 530 - 546, 594) hc=false f=0 aa=false
+AFM 2026-12-18T12:41:45.855306 - aug:id=1584886698 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i-1204000314@1584886698 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:41:45.743418 - id=1584886698 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i-1204000314 b=Rect(210, 530 - 546, 594) hc=false f=0 aa=false
+AFM 3.jp.naver.line.android: (whole package)
+AFM Service packages: {0=com.google.android.as}
+---- autofill p05 after the keyboard went away (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=73,992 934x64
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p06 focused=true
+IME p06 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p06 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=73,1139 934x64
+AUTOFILL root/child9 autofillValue=
+FOCUS p07 focused=true
+IME p07 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p07 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=73,1286 934x64
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p08 focused=true
+IME p08 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p08 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p09 focused=true
+IME p09 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p09 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=73,1425 934x64
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p10 focused=true
+IME p10 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p10 (60 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2119226018
+AUTOFILL root/child0 autofillHints=[streetAddressLine2, extendedAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1351492703
+AUTOFILL root/child1 autofillHints=[addressLocality, streetAddressLevel2]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=73,1425 934x64
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=-1198135116
+AUTOFILL root/child2 autofillHints=[addressLocality]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child3 virtualId=-1064895170
+AUTOFILL root/child3 autofillHints=[streetAddressLine1]
+AUTOFILL root/child3 autofillType=1
+AUTOFILL root/child3 dimens=0,0 1x1
+AUTOFILL root/child3 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child4 virtualId=-604280510
+AUTOFILL root/child4 autofillHints=[streetAddressLevel2]
+AUTOFILL root/child4 autofillType=1
+AUTOFILL root/child4 dimens=0,0 1x1
+AUTOFILL root/child4 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child5 virtualId=-195245923
+AUTOFILL root/child5 autofillHints=[personName]
+AUTOFILL root/child5 autofillType=1
+AUTOFILL root/child5 dimens=0,0 1x1
+AUTOFILL root/child5 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child6 virtualId=531973282
+AUTOFILL root/child6 autofillHints=[streetAddress]
+AUTOFILL root/child6 autofillType=1
+AUTOFILL root/child6 dimens=0,0 1x1
+AUTOFILL root/child6 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child7 virtualId=701090942
+AUTOFILL root/child7 autofillHints=[addressRegion]
+AUTOFILL root/child7 autofillType=1
+AUTOFILL root/child7 dimens=0,0 1x1
+AUTOFILL root/child7 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child8 virtualId=1304139654
+AUTOFILL root/child8 autofillHints=[postalCode]
+AUTOFILL root/child8 autofillType=1
+AUTOFILL root/child8 dimens=0,0 1x1
+AUTOFILL root/child8 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child9 virtualId=2003390209
+AUTOFILL root/child9 autofillHints=[addressCountry]
+AUTOFILL root/child9 autofillType=1
+AUTOFILL root/child9 dimens=0,0 1x1
+AUTOFILL root/child9 autofillValue=
+FOCUS p11 focused=true
+IME p11 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p11 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-1952350412
+AUTOFILL root/child0 autofillHints=[personGivenName]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p12 focused=true
+IME p12 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p12 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=1186906806
+AUTOFILL root/child0 autofillHints=[personFamilyName]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p13 focused=true
+IME p13 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p13 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2116660546
+AUTOFILL root/child0 autofillHints=[personName]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p14 focused=true
+IME p14 inputType=0x3 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p14 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-619254572
+AUTOFILL root/child0 autofillHints=[phoneNumber]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p15 focused=true
+IME p15 inputType=0x2 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p15 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-1509009984
+AUTOFILL root/child0 autofillHints=[smsOTPCode]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p16 focused=true
+IME p16 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p16 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=377890740
+AUTOFILL root/child0 autofillHints=[birthDateFull]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p17 focused=true
+IME p17 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p17 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-1520181659
+AUTOFILL root/child0 autofillHints=[newUsername]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p18 focused=true
+IME p18 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p18 (0 calls)
+---- dumpsys autofill p18
+AFM Name resolver: SecureSettingsServiceNamer: prop=autofill_service
+AFM 0: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Service at 0:
+AFM Service Label: Google
+AFM Name resolver: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Disabled by UserManager: false
+AFM Service UID: 10207
+AFM Autofill Service Info:
+AFM Component: ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService}
+AFM Default component: com.google.android.gms/.autofill.service.AutofillService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService (enabled)
+AFM RemoteAugmentedAutofillService:
+AFM ServiceConnector:
+AFM Intent { act=android.service.autofill.augmented.AugmentedAutofillService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService }
+AFM RemoteAugmentedAutofillServiceInfo: ServiceInfo{6c0dc17 com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService}
+AFM mFieldClassificationService for system detection
+AFM Default component: com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService (enabled)
+AFM mRemoteFieldClassificationService: null
+AFM mRemoteFieldClassificationServiceInfo: null
+AFM No sessions
+AFM Implementation: com.google.android.ext.services/android.ext.services.autofill.AutofillFieldClassificationServiceImpl
+AFM FrameworkResourcesServiceNamer: resId=17040006, numberTemps=0, enabledDefaults=0
+AFM showsSaveUi: false
+AFM Augmented Service Idle Unbind Timeout: 0
+AFM Augmented Service Request Timeout: 5000
+AFM 2026-12-18T12:47:35.328814 - aug:id=624794817 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1520181659@624794817 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:35.305367 - id=624794817 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1520181659 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:31.685202 - aug:id=201574573 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i377890740@201574573 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:31.674085 - id=201574573 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i377890740 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:28.047626 - aug:id=2067109060 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1509009984@2067109060 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:28.022936 - id=2067109060 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1509009984 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:24.415332 - aug:id=1119910288 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-619254572@1119910288 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:24.402562 - id=1119910288 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-619254572 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:20.764706 - aug:id=998815745 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2116660546@998815745 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:20.752023 - id=998815745 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2116660546 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:17.141303 - aug:id=2023827490 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1186906806@2023827490 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:17.131307 - id=2023827490 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1186906806 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:13.504481 - aug:id=423899652 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1952350412@423899652 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:13.475333 - id=423899652 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1952350412 b=Rect(73, 1625 - 1007, 1689) hc=false f=0 aa=false
+AFM 2026-12-18T12:46:36.700497 - aug:id=1159686053 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-195245923@1159686053 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:46:36.583468 - id=1159686053 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-195245923 b=Rect(73, 404 - 1007, 468) hc=false f=0 aa=false
+AFM 2026-12-18T12:42:32.956190 - aug:id=1692233071 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i-1081707188@1692233071 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:42:32.944146 - id=1692233071 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i-1081707188 b=Rect(210, 530 - 546, 594) hc=false f=0 aa=false
+AFM 2026-12-18T12:42:27.615326 - aug:id=1298885229 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741824:i1252576288@1298885229 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:42:27.602252 - id=1298885229 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741824:i1252576288 b=Rect(210, 530 - 546, 594) hc=false f=0 aa=false
+AFM 3.jp.naver.line.android: (whole package)
+AFM Service packages: {0=com.google.android.as}
+FOCUS p19 focused=true
+IME p19 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p19 (5 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=1059408629
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p20 focused=true
+IME p20 inputType=0x80081 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p20 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2115593610
+AUTOFILL root/child0 autofillHints=[newPassword]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1336 934x64
+AUTOFILL root/child0 autofillValue=
+FOCUS p21 focused=true
+IME p21 inputType=0x8021 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p21 (18 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2103087040
+AUTOFILL root/child0 autofillHints=[emailAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1425 934x64
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1905520603
+AUTOFILL root/child1 autofillHints=[username]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=1900633684
+AUTOFILL root/child2 autofillHints=[newPassword]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+FOCUS p22 focused=true
+IME p22 inputType=0x80081 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p22 (18 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2103087040
+AUTOFILL root/child0 autofillHints=[emailAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1905520603
+AUTOFILL root/child1 autofillHints=[username]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=1900633684
+AUTOFILL root/child2 autofillHints=[newPassword]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=73,1336 934x64
+AUTOFILL root/child2 autofillValue=
+---- dumpsys autofill p22
+AFM Name resolver: SecureSettingsServiceNamer: prop=autofill_service
+AFM 0: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Service at 0:
+AFM Service Label: Google
+AFM Name resolver: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Disabled by UserManager: false
+AFM Service UID: 10207
+AFM Autofill Service Info:
+AFM Component: ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService}
+AFM Default component: com.google.android.gms/.autofill.service.AutofillService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService (enabled)
+AFM RemoteAugmentedAutofillService:
+AFM ServiceConnector:
+AFM Intent { act=android.service.autofill.augmented.AugmentedAutofillService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService }
+AFM RemoteAugmentedAutofillServiceInfo: ServiceInfo{6c0dc17 com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService}
+AFM mFieldClassificationService for system detection
+AFM Default component: com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService (enabled)
+AFM mRemoteFieldClassificationService: null
+AFM mRemoteFieldClassificationServiceInfo: null
+AFM No sessions
+AFM Implementation: com.google.android.ext.services/android.ext.services.autofill.AutofillFieldClassificationServiceImpl
+AFM FrameworkResourcesServiceNamer: resId=17040006, numberTemps=0, enabledDefaults=0
+AFM showsSaveUi: false
+AFM Augmented Service Idle Unbind Timeout: 0
+AFM Augmented Service Request Timeout: 5000
+AFM 2026-12-18T12:47:49.894392 - aug:id=1847739394 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2103087040@1847739394 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:49.873785 - id=1847739394 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2103087040 b=Rect(73, 1746 - 1007, 1810) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:46.262438 - aug:id=632383756 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2115593610@632383756 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:46.246935 - id=632383756 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2115593610 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:42.605062 - aug:id=1808949917 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1059408629@1808949917 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:42.588411 - id=1808949917 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1059408629 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:35.328814 - aug:id=624794817 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1520181659@624794817 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:35.305367 - id=624794817 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1520181659 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:31.685202 - aug:id=201574573 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i377890740@201574573 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:31.674085 - id=201574573 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i377890740 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:28.047626 - aug:id=2067109060 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1509009984@2067109060 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:28.022936 - id=2067109060 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1509009984 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:24.415332 - aug:id=1119910288 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-619254572@1119910288 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:24.402562 - id=1119910288 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-619254572 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:20.764706 - aug:id=998815745 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2116660546@998815745 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:20.752023 - id=998815745 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2116660546 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:17.141303 - aug:id=2023827490 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1186906806@2023827490 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:17.131307 - id=2023827490 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1186906806 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:13.504481 - aug:id=423899652 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1952350412@423899652 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:13.475333 - id=423899652 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1952350412 b=Rect(73, 1625 - 1007, 1689) hc=false f=0 aa=false
+AFM 3.jp.naver.line.android: (whole package)
+AFM Service packages: {0=com.google.android.as}
+FOCUS p23 focused=true
+IME p23 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p23 (18 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2103087040
+AUTOFILL root/child0 autofillHints=[emailAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=0,0 1x1
+AUTOFILL root/child0 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1905520603
+AUTOFILL root/child1 autofillHints=[username]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=73,1425 934x64
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=1900633684
+AUTOFILL root/child2 autofillHints=[newPassword]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=
+FOCUS p24 focused=true
+IME p24 inputType=0x8001 imeOptions=0x2000006 privateImeOptions=null
+---- autofill p24 (6 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=1977994580
+AUTOFILL root/child0 autofillHints=[personGivenName]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=49,1435 982x54
+AUTOFILL root/child0 autofillValue=
+---- dumpsys autofill p21 typed
+AFM Name resolver: SecureSettingsServiceNamer: prop=autofill_service
+AFM 0: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Service at 0:
+AFM Service Label: Google
+AFM Name resolver: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Disabled by UserManager: false
+AFM Service UID: 10207
+AFM Autofill Service Info:
+AFM Component: ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService}
+AFM Default component: com.google.android.gms/.autofill.service.AutofillService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService (enabled)
+AFM RemoteAugmentedAutofillService:
+AFM ServiceConnector:
+AFM Intent { act=android.service.autofill.augmented.AugmentedAutofillService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService }
+AFM RemoteAugmentedAutofillServiceInfo: ServiceInfo{6c0dc17 com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService}
+AFM mFieldClassificationService for system detection
+AFM Default component: com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService (enabled)
+AFM mRemoteFieldClassificationService: null
+AFM mRemoteFieldClassificationServiceInfo: null
+AFM No sessions
+AFM Implementation: com.google.android.ext.services/android.ext.services.autofill.AutofillFieldClassificationServiceImpl
+AFM FrameworkResourcesServiceNamer: resId=17040006, numberTemps=0, enabledDefaults=0
+AFM showsSaveUi: false
+AFM Augmented Service Idle Unbind Timeout: 0
+AFM Augmented Service Request Timeout: 5000
+AFM 2026-12-18T12:48:04.438491 - aug:id=540347603 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2103087040@540347603 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:48:04.423805 - id=540347603 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2103087040 b=Rect(73, 1746 - 1007, 1810) hc=false f=0 aa=false
+AFM 2026-12-18T12:48:00.809635 - aug:id=1806239614 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1977994580@1806239614 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:48:00.791146 - id=1806239614 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1977994580 b=Rect(49, 2174 - 1031, 2228) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:49.894392 - aug:id=1847739394 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2103087040@1847739394 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:49.873785 - id=1847739394 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2103087040 b=Rect(73, 1746 - 1007, 1810) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:46.262438 - aug:id=632383756 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2115593610@632383756 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:46.246935 - id=632383756 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2115593610 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:42.605062 - aug:id=1808949917 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1059408629@1808949917 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:42.588411 - id=1808949917 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1059408629 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:35.328814 - aug:id=624794817 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1520181659@624794817 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:35.305367 - id=624794817 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1520181659 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:31.685202 - aug:id=201574573 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i377890740@201574573 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:31.674085 - id=201574573 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i377890740 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:28.047626 - aug:id=2067109060 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1509009984@2067109060 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:28.022936 - id=2067109060 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1509009984 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:24.415332 - aug:id=1119910288 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-619254572@1119910288 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:24.402562 - id=1119910288 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-619254572 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:20.764706 - aug:id=998815745 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2116660546@998815745 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:20.752023 - id=998815745 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2116660546 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 3.jp.naver.line.android: (whole package)
+AFM Service packages: {0=com.google.android.as}
+after finish windows=[3:null, 1:Flutter A11Y Techniques]
+---- dumpsys autofill after finishAutofillContext
+AFM Name resolver: SecureSettingsServiceNamer: prop=autofill_service
+AFM 0: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Service at 0:
+AFM Service Label: Google
+AFM Name resolver: defaultService=com.google.android.gms/.autofill.service.AutofillService
+AFM Disabled by UserManager: false
+AFM Service UID: 10207
+AFM Autofill Service Info:
+AFM Component: ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService}
+AFM Default component: com.google.android.gms/.autofill.service.AutofillService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService (enabled)
+AFM RemoteAugmentedAutofillService:
+AFM ServiceConnector:
+AFM Intent { act=android.service.autofill.augmented.AugmentedAutofillService xflg=0x4 cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService }
+AFM RemoteAugmentedAutofillServiceInfo: ServiceInfo{6c0dc17 com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService}
+AFM mFieldClassificationService for system detection
+AFM Default component: com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService
+AFM defaultName=com.google.android.as/com.google.android.apps.miphone.aiai.app.AutofillFieldClassificationService (enabled)
+AFM mRemoteFieldClassificationService: null
+AFM mRemoteFieldClassificationServiceInfo: null
+AFM No sessions
+AFM Implementation: com.google.android.ext.services/android.ext.services.autofill.AutofillFieldClassificationServiceImpl
+AFM FrameworkResourcesServiceNamer: resId=17040006, numberTemps=0, enabledDefaults=0
+AFM showsSaveUi: false
+AFM Augmented Service Idle Unbind Timeout: 0
+AFM Augmented Service Request Timeout: 5000
+AFM 2026-12-18T12:48:04.438491 - aug:id=540347603 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2103087040@540347603 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:48:04.423805 - id=540347603 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2103087040 b=Rect(73, 1746 - 1007, 1810) hc=false f=0 aa=false
+AFM 2026-12-18T12:48:00.809635 - aug:id=1806239614 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1977994580@1806239614 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:48:00.791146 - id=1806239614 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1977994580 b=Rect(49, 2174 - 1031, 2228) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:49.894392 - aug:id=1847739394 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2103087040@1847739394 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:49.873785 - id=1847739394 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2103087040 b=Rect(73, 1746 - 1007, 1810) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:46.262438 - aug:id=632383756 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2115593610@632383756 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:46.246935 - id=632383756 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2115593610 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:42.605062 - aug:id=1808949917 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i1059408629@1808949917 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:42.588411 - id=1808949917 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i1059408629 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:35.328814 - aug:id=624794817 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1520181659@624794817 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:35.305367 - id=624794817 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1520181659 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:31.685202 - aug:id=201574573 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i377890740@201574573 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:31.674085 - id=201574573 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i377890740 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:28.047626 - aug:id=2067109060 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-1509009984@2067109060 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:28.022936 - id=2067109060 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-1509009984 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:24.415332 - aug:id=1119910288 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-619254572@1119910288 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:24.402562 - id=1119910288 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-619254572 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 2026-12-18T12:47:20.764706 - aug:id=998815745 u=10373 m=1 a=dev.fluttera11y.flutter_a11y_techniques/.MainActivity f=1073741825:i-2116660546@998815745 s=ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService} w=false i=null
+AFM 2026-12-18T12:47:20.752023 - id=998815745 uid=10373 a={dev.fluttera11y.flutter_a11y_techniques/dev.fluttera11y.flutter_a11y_techniques.MainActivity} s=com.google.android.gms u=0 i=1073741825:i-2116660546 b=Rect(73, 1572 - 1007, 1636) hc=false f=0 aa=false
+AFM 3.jp.naver.line.android: (whole package)
+AFM Service packages: {0=com.google.android.as}
+---- autofill after finishAutofillContext (18 calls)
+AUTOFILL root addChildCount 1
+AUTOFILL root/child0 virtualId=-2103087040
+AUTOFILL root/child0 autofillHints=[emailAddress]
+AUTOFILL root/child0 autofillType=1
+AUTOFILL root/child0 dimens=73,1746 934x64
+AUTOFILL root/child0 autofillValue=ada@example.com
+AUTOFILL root addChildCount 1
+AUTOFILL root/child1 virtualId=-1905520603
+AUTOFILL root/child1 autofillHints=[username]
+AUTOFILL root/child1 autofillType=1
+AUTOFILL root/child1 dimens=0,0 1x1
+AUTOFILL root/child1 autofillValue=
+AUTOFILL root addChildCount 1
+AUTOFILL root/child2 virtualId=1900633684
+AUTOFILL root/child2 autofillHints=[newPassword]
+AUTOFILL root/child2 autofillType=1
+AUTOFILL root/child2 dimens=0,0 1x1
+AUTOFILL root/child2 autofillValue=

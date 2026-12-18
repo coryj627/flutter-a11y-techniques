@@ -1,0 +1,24 @@
+import re,sys
+lines=open(sys.argv[1]).read().splitlines()
+cur=None; entries={}; out=[]
+def flush():
+    if cur is None: return
+    cs=list(entries.values())
+    current=[e.get('hints') for e in cs if not e.get('dimens','x 1x1').endswith('1x1')]
+    out.append(f"  STRUCTURE {cur}: {len(cs)} entries; being edited: {current}; all: {sorted(e.get('hints','(no hints)') for e in cs)}")
+for l in lines:
+    m=re.match(r'---- autofill (.*) \((\d+) calls\)',l)
+    if m:
+        flush(); cur=m.group(1); entries={}; continue
+    m=re.match(r'AUTOFILL root/child(\d+) (\w+)',l)
+    if m and cur is not None:
+        d=entries.setdefault(m.group(1),{})
+        if m.group(2)=='autofillHints': d['hints']=l.split('autofillHints=')[1]
+        if m.group(2)=='dimens': d['dimens']=l.split('dimens=')[1]
+        continue
+    if l.startswith('AUTOFILL'): continue
+    flush(); cur=None; entries={}
+    if l.startswith('AFM'): continue
+    out.append(l)
+flush()
+print("\n".join(out))
