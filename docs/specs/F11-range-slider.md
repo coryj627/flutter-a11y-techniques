@@ -159,7 +159,7 @@ Not built, and why:
 | L3 web | The group "Price" holding two sliders with no name, their value texts, and stand-in limits (FL-620, FL-125); a change through each input moving its thumb only; Tab and Shift+Tab between the thumbs; on each thumb the arrow keys and Page Up and Down changing nothing and leaving focus there, then End and Home moving it one step (FL-621); a click near each end of the track moving the nearer thumb; the inputs disabled straight after a pointer event, a change then lost, and accepted once they are enabled again (FL-127); the empty element over the page on every example, found by a hit test at Back, and none on the technique page (FL-029); `bad-merged`'s one slider and no $600 or $1000 anywhere after its end thumb moves; `bad-percent-value`'s percentages; the shown range not in the page; and the VoiceOver judges on made-up phrases |
 | L3 Android | In the two-thumb examples two `SeekBar`s inside the label's node "Price", each described by its value alone (FL-620), with no `RangeInfo` (FL-623), enabled and focusable; each thumb moved by its own scroll actions; a tap near each end of the track; `bad-merged` one `SeekBar` "$200, Price", its action moving the start thumb, a tap moving the end thumb, which no node reads; `bad-percent-value`'s percentages |
 | L3 iOS | The label's element "Price"; two elements with no label and the thumbs' values, each a 48-point square; no `XCUIElementTypeSlider`; a tap near each end of the track; with a hardware keyboard, no key moving either thumb, and Up then Space on each thumb pressing Back as the positive control; `bad-merged` one element "Price" with $200, a tap moving the end thumb, which no element reads; `bad-percent-value`'s percentages |
-| L4 TalkBack | The label, then each thumb read as its value and "Slider" with no name, then each thumb after one increase, as whole utterances; `bad-merged` "$200, Price" as one slider, and after an increase "$250" |
+| L4 TalkBack | "Price" on the label's node, then each thumb read as its value, twice, "Slider" and the usage hint, with no name; the count, focused while each thumb is increased with its scroll action, saying its new value; each thumb then read with its new value; all as whole utterances. `bad-merged` "$200, / $200, / Price / Slider" as one slider, and after an increase "$250," the same way |
 | L4 VoiceOver iOS | From the "Example" heading to the count: "Price", then each thumb as its value and "adjustable" with no name; `bad-merged` "Price $200 adjustable" and then the count |
 | L4 VoiceOver web | The start thumb given focus, VoiceOver's moves from it to the count, and Tab to the end thumb, each phrase judged whole (`web_tests/vo/f11_vo_walks.js`), with plain HTML controls in the same shape, unnamed and named |
 
@@ -219,9 +219,15 @@ focus line). A drag moves a thumb too.
 - VoiceOver on iOS reads "Price", then "$200 adjustable" and "$600
   adjustable", with nothing that tells them apart; `bad-merged` "Price
   $200 adjustable", then the count.
-- VoiceOver on macOS in Chromium: see the transcript,
-  `docs/evidence/F11/voiceover-web.md`. The plain HTML control with names
-  on its inputs is read with them, so the missing names are Flutter's.
+- VoiceOver on macOS in Chromium reads the start thumb "$200 slider
+  Price group" when it takes focus, then on its moves "$600 slider", "end
+  of Price group" and the count; Tab from the start thumb reads "$600
+  slider". `bad-merged` has no second thumb: from "$200 slider Price
+  group" the next move is "end of Price group". Plain HTML in the same
+  shape is read the same way, and with an `aria-label` on each input
+  "$200 Minimum price slider Price group" and "$600 Maximum price slider",
+  so the missing names are Flutter's (`docs/evidence/F11/voiceover-web.md`).
+  No thumb was read "dimmed" (FL-127) in this recording.
 
 ### Found on the way
 

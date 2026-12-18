@@ -9105,12 +9105,15 @@ yet), **Fixed in x.y** (verified on that version).
   Slider", `docs/evidence/F11/talkback-android.md`); VoiceOver on iOS, "Price", then "$200 adjustable" and
   "$600 adjustable"; on the web each thumb is an
   `<input type="range" role="slider">` with an empty accessible name
-  inside a group named "Price", and VoiceOver in Chromium reads the
-  thumbs with their values and no name (`docs/evidence/F11/voiceover-web.md`).
-  Plain HTML with an `aria-label` on each input ("Minimum price",
-  "Maximum price", as APG's example) is read with the names (the F11 web
-  VoiceOver control, `plain-labelled-thumbs`), so the missing name is
-  Flutter's and not the browser's.
+  inside a group named "Price", and VoiceOver in Chromium reads "$200
+  slider Price group" on the start thumb and "$600 slider" on the end
+  thumb (`docs/evidence/F11/voiceover-web.md`). Plain HTML with an
+  `aria-label` on each input ("Minimum price", "Maximum price", as APG's
+  example) is read "$200 Minimum price slider Price group" and "$600
+  Maximum price slider" (the F11 web VoiceOver control,
+  `plain-labelled-thumbs`), and plain HTML in Flutter's shape, with no
+  names, as Flutter's thumbs are, so the missing name is Flutter's and not
+  the browser's.
 - Effect: a screen-reader user hears two sliders that differ only by
   their values, and has to work out from the numbers which is the
   minimum and which the maximum, and speech input cannot address either
