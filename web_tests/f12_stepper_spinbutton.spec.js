@@ -365,21 +365,28 @@ test.describe('the web VoiceOver judge', () => {
 
   test('after the step: the value, the focus hand-off, and nothing else', () => {
     const atDown = { value: '5', focus: 'down' };
-    const atField = { value: '5', focus: 'field' };
     expect(judgeStep('good-live-value', ['Tickets: 5', 'Decrease tickets, button'], atDown).verdict).toBe('right');
+    // Decrease's name alone: Flutter's announcement of its tooltip as it
+    // gets focus, the first recording's only reading of it.
+    expect(judgeStep('good-live-value', ['Tickets: 5', 'Decrease tickets'], atDown).verdict).toBe('right');
     expect(judgeStep('good-live-value', ['Decrease tickets button'], atDown).verdict).toBe('wrong');
     expect(judgeStep('good-live-value', ['Tickets: 5'], atDown).verdict).toBe('incomplete');
+    expect(judgeStep('good-live-value', ['Tickets: 5', 'Increase tickets'], atDown).verdict).toBe('wrong');
     // bad-silent-value's defect: the value is not said. Said, it is wrong.
     expect(judgeStep('bad-silent-value', ['Decrease tickets button'], atDown).verdict).toBe('right');
     expect(judgeStep('bad-silent-value', ['Tickets: 5', 'Decrease tickets button'], atDown).verdict).toBe('wrong');
     expect(judgeStep('bad-silent-value', [], atDown).verdict).toBe('incomplete');
-    // FL-633: focus must have gone to the control before Increase.
+    // FL-633: focus must have gone to the control before Increase, which
+    // in this walk is Decrease, the field examples included.
     expect(judgeStep('bad-silent-value', ['Decrease tickets button'], { value: '5', focus: 'up' }).verdict).toBe('wrong');
+    expect(judgeStep('good-material', ['Decrease quantity'], { value: '5', focus: 'field' }).verdict).toBe('wrong');
     expect(judgeStep('bad-silent-value', ['Decrease tickets button'], { value: '4', focus: 'down' }).verdict).toBe('wrong');
-    expect(judgeStep('good-material', ['Quantity edit text'], atField).verdict).toBe('right');
-    expect(judgeStep('good-material', ['5 Quantity edit text'], atField).verdict).toBe('right');
-    expect(judgeStep('good-material', ['Quantity edit text', 'Increase quantity button'], atField).verdict).toBe('wrong');
-    expect(judgeStep('good-material', ['Quantity edit text'], atDown).verdict).toBe('wrong');
-    expect(judgeStep('bad-unnamed-buttons', ['Quantity edit text'], atField).verdict).toBe('right');
+    // The fields' value is not said (R4).
+    expect(judgeStep('good-material', ['Decrease quantity'], atDown).verdict).toBe('right');
+    expect(judgeStep('good-material', ['5 Quantity edit text', 'Decrease quantity'], atDown).verdict).toBe('wrong');
+    expect(judgeStep('good-cupertino', ['Decrease quantity button'], atDown).verdict).toBe('right');
+    // bad-unnamed-buttons' Decrease: "button" alone; its name would be wrong.
+    expect(judgeStep('bad-unnamed-buttons', ['button'], atDown).verdict).toBe('right');
+    expect(judgeStep('bad-unnamed-buttons', ['Decrease quantity button'], atDown).verdict).toBe('wrong');
   });
 });

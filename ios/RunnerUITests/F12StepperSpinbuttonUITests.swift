@@ -87,7 +87,10 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
         XCTAssertEqual(field.label, "Quantity", slug)
         XCTAssertEqual(field.value as? String, "4", slug)
       } else {
-        XCTAssertEqual(part(slug, "value").elementType, .staticText, slug)
+        // A Text, in good-live-value inside Semantics(liveRegion:): read
+        // as static text or as "other" (good-live-value, first recording).
+        // What VoiceOver reads is asserted by testVoiceOverSpeech.
+        XCTAssertTrue([.staticText, .other].contains(part(slug, "value").elementType), slug)
         XCTAssertEqual(part(slug, "value").label, "Tickets: 4", slug)
       }
       // FL-630, FL-631: nothing on the screen is a stepper, a slider or
@@ -110,7 +113,10 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
       // FL-001: a disabled CupertinoButton is reported enabled.
       XCTAssertEqual(part(slug, "up").isEnabled, slug == "good-cupertino", "\(slug) up at the maximum")
       XCTAssertTrue(part(slug, "down").isEnabled, "\(slug) down at the maximum")
-      part(slug, "up").tap()
+      // A tap at the button's centre: XCUITest will not tap() a disabled
+      // element, and the tap is the same for good-cupertino's, which is
+      // enabled (FL-001) and does nothing.
+      part(slug, "up").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
       usleep(500_000)
       XCTAssertEqual(shown(slug), "5", "\(slug): a tap at the maximum")
     }
@@ -121,7 +127,9 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
   /// that is Decrease, and the next Space presses it: the value goes 3, 4,
   /// 5, then back to 4. In the examples with a field it is the field: the
   /// next Space goes into the field, where the digits-only formatter drops
-  /// it, and a digit typed then is the field's. Written to fail when focus
+  /// it, and a digit typed then is the field's, put after the 5 (Delete
+  /// first did not remove the 5 in the first recording, so none is sent).
+  /// Written to fail when focus
   /// stays on Increase. good-cupertino's button is never disabled in the
   /// tree (FL-001), but Flutter's focus moves just the same.
   func testSpaceAtTheLimitHandsFocusToTheControlBefore() {
@@ -139,11 +147,11 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
       press(Self.space)
       if Self.fields.contains(slug) {
         waitShown(slug, "5")
-        app.typeKey(XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
+        usleep(500_000)
         app.typeKey("2", modifierFlags: [])
         usleep(700_000)
-        print("F12KEYS \(slug) | after the maximum, Space, Delete, 2: \(shown(slug))")
-        waitShown(slug, "2")
+        print("F12KEYS \(slug) | after the maximum, Space, 2: \(shown(slug))")
+        waitShown(slug, "52")
       } else {
         print("F12KEYS \(slug) | after the maximum, Space: \(shown(slug))")
         waitShown(slug, "4")
@@ -227,14 +235,15 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
         XCTAssertEqual(onMiddle, "Tickets: 4", slug)
         XCTAssertEqual(onMiddleAgain, "Tickets: 5", slug)
       }
-      // After the step: good-live-value's live region is spoken, and
-      // bad-silent-value's value, and the fields', are not (R4). Then
-      // VoiceOver's cursor leaves a disabled IconButton for the screen's
-      // Back (FL-634); a CupertinoButton is never disabled (FL-001) and
-      // the cursor stays. Written to fail when either changes.
-      let spokenValue = afterStep.filter { $0.hasPrefix("Tickets") || $0.hasPrefix("Quantity") }
-      XCTAssertEqual(spokenValue, slug == "good-live-value" ? ["Tickets: 5"] : [], slug)
-      XCTAssertEqual(afterStep.last ?? onUp, slug == "good-cupertino" ? onUp : "Back Button", slug)
+      // After the step, all that VoiceOver says by itself: good-live-value's
+      // live region, and nothing in the others: bad-silent-value's value,
+      // and the fields', are not spoken (R4). Nothing else either: in the
+      // probe a bare IconButton disabled under the cursor sent it to the
+      // screen's Back, which VoiceOver said ("Back Button", FL-634); here
+      // the buttons are in TestId's MergeSemantics, which keeps their node,
+      // and the cursor stays (first recording). The silence is live: the
+      // value is read again from the same capture just after.
+      XCTAssertEqual(afterStep, slug == "good-live-value" ? ["Tickets: 5"] : [], slug)
     }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")

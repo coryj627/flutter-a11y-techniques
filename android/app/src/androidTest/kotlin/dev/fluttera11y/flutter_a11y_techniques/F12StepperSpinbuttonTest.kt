@@ -214,9 +214,12 @@ class F12StepperSpinbuttonTest : TechniqueTest("F12") {
     fun tabStopsAtEachPart_threeStopsNotOne() {
         for (slug in ALL) {
             openForKeys(slug)
-            val order = if (slug in FIELDS) listOf("back", "down", "field", "up") else listOf("back", "down", "up")
+            // The first Tab can be used up leaving touch mode (C03 to C14):
+            // Tab until Back has focus, then name every stop after it.
+            tabTo(slug, "back", max = 3)
+            val order = if (slug in FIELDS) listOf("down", "field", "up") else listOf("down", "up")
             val stops = order.map { key("TAB"); stop(slug) }
-            assertEquals("$slug: Tab order", order, stops)
+            assertEquals("$slug: Tab order after Back", order, stops)
         }
     }
 

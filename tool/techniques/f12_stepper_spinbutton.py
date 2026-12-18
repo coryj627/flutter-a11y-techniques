@@ -48,6 +48,11 @@ TALKBACK_EXPECT = {
     # The step buttons, each with TalkBack's focus put on it.
     **{f"f12-{slug}-down": ([_button(slug, _NAMES[slug][0])], []) for slug in _NAMES},
     **{f"f12-{slug}-up": ([_button(slug, _NAMES[slug][1])], []) for slug in _NAMES},
+    # bad-unnamed-buttons' Increase: its role alone, or with what TalkBack's
+    # own text recognition read off the "+" icon, as it read C01's and S22's
+    # unlabelled "X" (first recording, 2026-12-18). Either way Flutter gives
+    # it no name, the defect. Decrease's "−" was not recognised.
+    "f12-bad-unnamed-buttons-up": (['== Button || == Button / Detected: Text, "+".'], []),
     # The field, which starts at 4: its value and role, no name (FL-015).
     **{f"f12-{slug}-field": ([f"== 4 / {_EDIT_BOX}"], []) for slug in _FIELDS},
     # The value text.
@@ -92,6 +97,7 @@ VOICEOVER_WEB_METHOD = (
     "VoiceOver's cursor is put on Decrease, then on Increase, by giving each DOM focus "
     "(`down`, `up`); then Increase is activated with VoiceOver's own command (VO-Space), which "
     "takes the value from 4 to its maximum, 5, and VoiceOver's phrases over the next five "
-    "seconds are read, with the value and where DOM focus went (`step`). Every speech capture "
+    "seconds are read, with where DOM focus went and then the value, a field's read by giving "
+    "it DOM focus, since its `<input>` is empty until then (FL-632) (`step`). Every speech capture "
     "reads VoiceOver's last phrase every 50 ms"
 )

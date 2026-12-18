@@ -9,6 +9,7 @@
 // DOM focus. Then VoiceOver's own activation (VO-Space) presses Increase:
 // what it says over the next five seconds is read, with the value and
 // where DOM focus went, which VoiceOver follows. Judged in f12_vo_walks.js.
+// The value of a field is read last, by focusing it (FL-632).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, assertCaptureIsLive, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
@@ -55,13 +56,21 @@ const focusOn = (page, slug) =>
 
 /**
  * The example's value: the number in "Tickets: N", or the field's
- * <input> value, which is the app's only while the field has focus
- * (FL-632); after the activation it has focus in the examples with a
- * field (FL-633), and the judge requires that.
+ * <input> value, which is the app's only once the field has had focus
+ * (FL-632): so the field is given DOM focus to read it, after the capture
+ * and after DOM focus was read.
  */
 async function valueOf(page, slug) {
   if (!FIELDS.includes(slug)) return (await part(page, slug, 'value').textContent()).trim().replace(/^Tickets: /, '');
-  return part(page, slug, 'field').locator('input').inputValue();
+  const input = part(page, slug, 'field').locator('input');
+  await input.focus();
+  const end = Date.now() + 2000;
+  let value = await input.inputValue();
+  while (value === '' && Date.now() < end) {
+    await page.waitForTimeout(100);
+    value = await input.inputValue();
+  }
+  return value;
 }
 
 // Each attempt's log (vo_attempts.js), as C14's.
@@ -86,7 +95,8 @@ for (const slug of ALL) {
       await waitUntilQuiet(page, 2000, 10000);
     }
     const stepped = await heardAfter(page, () => voiceOver.act(), 5000);
-    const state = { value: await valueOf(page, slug), focus: await focusOn(page, slug) };
+    const focus = await focusOn(page, slug);
+    const state = { value: await valueOf(page, slug), focus };
     const step = judgeStep(slug, stepped, state);
     log.print(stepRecord(browserName, slug, stepped, state, step));
     // A second proof that capture is live, after the row that must not

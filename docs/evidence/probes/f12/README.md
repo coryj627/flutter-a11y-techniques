@@ -192,3 +192,68 @@ does not give Home and End either.
 A `Semantics(role: SemanticsRole.spinButton, …)` in a widget test throws
 `FlutterError: Missing checks for role SemanticsRole.spinButton` (last
 line of `flutter_test.txt`).
+
+## Round 2: control checks for focus at a limit
+
+Asked for at the checkpoint: is the hand-off of focus at a limit one
+widget's, and what does a control that is not Flutter's do? Fixture n08 is
+n03 with `TextButton`s ("n08 Decrease tickets", "n08 Increase tickets") in
+place of the `IconButton`s.
+
+- Widget tests, as Android and as iOS (`probe_round2_test.dart.txt`,
+  `flutter_test_round2.txt`), n02 (`CupertinoButton`), n03 (`IconButton`)
+  and n08 (`TextButton`): Increase reached by Tab, then Enter five times;
+  and reached by Shift+Tab from "After nNN", then Enter five times. In
+  every case, at the maximum focus went to the control that had it before
+  Increase: by Tab, the field (n02) or Decrease (n03, n08), whose next
+  Enters stepped down (n03, n08: 5, 4, 3); by Shift+Tab, "After nNN". The
+  semantics node id of Increase changed when it was disabled, for all
+  three widgets (n03 and n08 #12 to #9, n02 #10 to #7). The framework's
+  `FocusNode.canRequestFocus` setter, given false while the node has
+  focus, calls `unfocus(disposition:
+  UnfocusDisposition.previouslyFocusedChild)` (`focus_manager.dart`).
+- Web, Chromium (`web.txt`, "round2" lines): n03 and n08 alike, by Tab
+  to Decrease and then down, by Shift+Tab to "After nNN".
+- Plain HTML, Chromium (`web.txt`, "html round2"): a `<button>` that sets
+  `disabled` on itself at the maximum, with focus on it. DOM focus went to
+  `body`; the next two Enters pressed nothing (the value stayed 5); the
+  next Tab went to the button after it, `#after`.
+- VoiceOver on iOS (`ios_round2.txt`), n03, n08 and n02: the cursor on
+  Increase, three double taps to the maximum. With the `IconButton` (n03)
+  VoiceOver then said "Back Button" and stayed on Back; with the
+  `TextButton` (n08) and the `CupertinoButton` (n02) the cursor stayed on
+  Increase, and moving back from it reached the value or the field. So the
+  jump to Back (FL-634) is the `IconButton`'s, not every disabled
+  button's. Keyboard focus, in the same runs, was on no control the probe
+  names (`_ModalScopeState` focus scope) for all three: VoiceOver's double
+  tap does not give the button keyboard focus.
+
+## The first evidence run (2026-12-18), kept as measurements
+
+`python3 tool/evidence.py F12` failed on its first run; what it measured
+changed the tests, and the failed transcripts are kept here:
+`talkback-android-round1-fail.md.txt`, `voiceover-ios-round1-fail.md.txt`,
+`voiceover-web-round1-fail.md.txt`, and the iOS tree test's failures in
+`ios-round1-fail.txt`.
+
+- TalkBack: every row right but `bad-unnamed-buttons`' Increase, read
+  "Button / Detected: Text, "+"." with TalkBack's own text recognition of
+  the icon, as C01's and S22's unlabelled "X". The row allows both.
+- Android tree: the first Tab was used up leaving touch mode, as in C03 to
+  C14; the Tab order test now Tabs to Back first.
+- iOS tree: `good-live-value`'s value text is "other", not static text,
+  in `Semantics(liveRegion:)`; XCUITest will not `tap()` a disabled
+  button (a coordinate tap is used); after the hand-off to the field,
+  Delete did not remove the 5, and the digit typed went after it ("52").
+- VoiceOver on iOS: in `good-material` the cursor stayed on Increase,
+  where the probe's bare `IconButton` (n01, n03) sent it to Back (FL-634).
+  The examples' buttons are in `TestId`'s `MergeSemantics`, and their
+  semantics node keeps its id when they are disabled (a widget test run
+  for this: 12 to 12, 11 to 11, ..., for all five examples), where the
+  probe's changed (12 to 9).
+- VoiceOver on the web: after VoiceOver's activation DOM focus was on
+  Decrease in every example, the field ones too, since the walk gives
+  Decrease DOM focus just before Increase (FL-633: the control focused
+  before); after `good-live-value`'s value VoiceOver said only "Decrease
+  tickets", the tooltip Flutter announces as an `IconButton` gets focus;
+  and a field's value read from its `<input>` was empty, FL-632 itself.

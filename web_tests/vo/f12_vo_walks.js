@@ -6,7 +6,7 @@
 // made-up phrases in CI, as C14's c14_vo_walks.js is.
 //
 // Each phrase is judged alone and whole: it must be one of the forms of an
-// element the row allows (buttonForm, FIELD_FORM, VALUE_FORM), so a name
+// element the row allows (buttonForm, nameForm, VALUE_FORM), so a name
 // in one phrase and a role in another cannot pass. VoiceOver's hints and
 // macOS notifications are handled by exact copies of C14's helpers
 // (HINT_SENTENCES to isHint), and every judge refuses a capture that mixes
@@ -124,14 +124,6 @@ export const buttonForm = (name) => new RegExp(`^${name === null ? '' : `${name}
  */
 const nameForm = (name) => (name === null ? null : new RegExp(`^${name}$`));
 
-/**
- * The field, read as VoiceOver follows DOM focus to it: its name and role,
- * "Quantity edit text", with before them the value the <input> takes on
- * focus (FL-632), "5", and VoiceOver's "Insertion at end of text" where it
- * says it, as F01's recording measured for a filled field.
- */
-export const FIELD_FORM = /^(?:5 (?:Insertion at end of text )?)?Quantity edit text$/;
-
 /** good-live-value's live region after the step, read whole. */
 export const VALUE_FORM = /^Tickets: 5$/;
 
@@ -189,37 +181,39 @@ export function judgeButton(slug, which, phrases) {
  * Judges what VoiceOver says after its own activation of Increase, with
  * what was read from the page then: `value`, the example's value, which
  * must be the maximum, 5, and `focus`, the part of the example with DOM
- * focus, which must be the control focused before Increase (FL-633): the
- * field in the examples with one, Decrease in the others. VoiceOver
- * follows DOM focus, so it must read that control (the field, FIELD_FORM,
- * or Decrease, as on its own), which is also the proof that the capture
- * was live. good-live-value's value must be heard (VALUE_FORM);
- * bad-silent-value's must not be, its defect, written to fail when it is.
- * Every phrase must be one of these; nothing else is let pass.
+ * focus, which must be the control focused before Increase (FL-633). In
+ * this walk that is Decrease in every example, the field ones included:
+ * the walk gives Decrease DOM focus just before Increase (first
+ * recording). VoiceOver follows DOM focus, so it must read Decrease, which
+ * is also the proof that the capture was live: as on its own, or by its
+ * name alone, which is Flutter's announcement of an `IconButton`'s tooltip
+ * when the button gets focus (`RawTooltip` calls
+ * `SemanticsService.tooltip`), the only reading of it heard in the first
+ * recording. good-live-value's value must be heard (VALUE_FORM);
+ * bad-silent-value's must not be, its defect, written to fail when it is;
+ * nor the fields' (R4). Every phrase must be one of these; nothing else is
+ * let pass.
  */
 export function judgeStep(slug, phrases, { value, focus }) {
   { const s = spoiled(phrases); if (s) return s; }
   if (value !== '5') return wrong(`the activation did not step to the maximum: the value is ${value}`);
-  const field = FIELDS.includes(slug);
-  const target = field ? 'field' : 'down';
-  if (focus !== target) return wrong(`DOM focus went to ${focus}, not ${target} (FL-633)`);
+  if (focus !== 'down') return wrong(`DOM focus went to ${focus}, not Decrease (FL-633)`);
   const heard = heardOf(phrases);
   if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
   const down = NAMES[slug][0];
-  const targetForms = field ? [FIELD_FORM] : [buttonForm(down)];
-  const allowed = [...targetForms, ...(slug === 'good-live-value' ? [VALUE_FORM] : [])];
-  for (const [i, p] of heard.entries()) {
+  const downForms = [buttonForm(down), ...(down === null ? [] : [nameForm(down)])];
+  const allowed = [...downForms, ...(slug === 'good-live-value' ? [VALUE_FORM] : [])];
+  for (const p of heard) {
     if (allowed.some((f) => isOne(p, f))) continue;
-    if (!field && i > 0 && isOne(p, nameForm(down)) && isOne(heard[i - 1], buttonForm(down))) continue;
-    return wrong(`"${p}" was said, which is not ${field ? 'the field' : 'Decrease'}${slug === 'good-live-value' ? ' or the value' : ''}`);
+    return wrong(`"${p}" was said, which is not Decrease${slug === 'good-live-value' ? ' or the value' : ''}`);
   }
-  if (!heard.some((p) => targetForms.some((f) => isOne(p, f)))) {
-    return incomplete(`${field ? 'the field' : 'Decrease'}, where DOM focus went, was not read: no proof the capture was live`);
+  if (!heard.some((p) => downForms.some((f) => isOne(p, f)))) {
+    return incomplete('Decrease, where DOM focus went, was not read: no proof the capture was live');
   }
   if (slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
   return right(slug === 'good-live-value'
     ? 'the new value was said, and VoiceOver followed focus to Decrease (FL-633)'
-    : `the new value was not said; VoiceOver followed focus to ${field ? 'the field' : 'Decrease'} (FL-633)`);
+    : 'the new value was not said; VoiceOver followed focus to Decrease (FL-633)');
 }
 
 /**

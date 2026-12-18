@@ -9209,8 +9209,9 @@ yet), **Fixed in x.y** (verified on that version).
   the next Enter presses nothing, and the next Tab goes on to the control
   after it (`web.txt`, "plain HTML button"). Flutter differs in moving
   focus to a control, and back the way the user came. TalkBack's focus
-  stays on the disabled button (F12's TalkBack walk). VoiceOver on iOS
-  is FL-634.
+  stays on the disabled button (F12's TalkBack walk), and so does
+  VoiceOver's cursor on iOS in F12's examples (a bare `IconButton` sent it
+  to Back in the probe, FL-634).
 - Effect: a keyboard user who presses Enter or Space repeatedly to reach
   a limit steps the value the other way once they reach it, with no
   warning, or, from a field, leaves every control.
@@ -9227,33 +9228,40 @@ yet), **Fixed in x.y** (verified on that version).
 
 **On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button.**
 
-- Status: Observed, Flutter 3.47.5, iOS 27 simulator. Found in the F12
-  probe (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04) and
-  asserted by F12's VoiceOver test on iOS, written to fail when the
-  cursor stays.
+- Status: Observed, Flutter 3.47.5, iOS 27 simulator, in the F12 probe
+  only (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04; the
+  control check in `ios_round2.txt`). F12's examples do not show it (below),
+  and F12's VoiceOver test on iOS asserts that nothing is said after the
+  step but `good-live-value`'s value, so it fails if they come to.
 - WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the control's state
   change should be read where the user is).
-- What happens: with VoiceOver's cursor on Increase, a double tap steps
-  the value to its maximum, where `onPressed: null` disables the
-  `IconButton`. VoiceOver then says "Back Button": its cursor is on the
-  screen's Back. Moving back from there stays on Back. In
-  `good-live-value` the live region is spoken first ("Tickets: 5"), then
-  "Back Button".
-- With a `CupertinoButton` (F12 `good-cupertino`, probe n02), whose
-  semantics are not disabled (FL-001), the cursor stays on Increase. In
-  the widget tests the disabled button's semantics node is replaced by a
-  new one (its id changed, `flutter_test_round2.txt`), but so is the
-  `CupertinoButton`'s, so that alone does not explain it; no cause is
-  given.
+- What happens: with VoiceOver's cursor on Increase, a bare `IconButton`
+  in a `Semantics(identifier:)`, a double tap steps the value to its
+  maximum, where `onPressed: null` disables the button. VoiceOver then
+  says "Back Button": its cursor is on the screen's Back. Moving back from
+  there stays on Back. With a live region beside it (n04) the value is
+  spoken first ("Tickets: 5"), then "Back Button".
+- With a `TextButton` (probe n08) or a `CupertinoButton` (probe n02) in
+  its place, the cursor stays on Increase (`ios_round2.txt`). The disabled
+  `IconButton`'s and `TextButton`'s semantics nodes are both replaced by
+  new ones (their ids changed, `flutter_test_round2.txt`), so that alone
+  does not explain it; the `IconButton`, unlike the `TextButton`, is in a
+  `Tooltip`. No cause is given.
+- In F12's examples each button is in `TestId`, whose `MergeSemantics`
+  keeps the button's node when it is disabled (its id the same, F12's
+  widget tests' first run), and the cursor stays (F12's first VoiceOver
+  recording, `good-material`).
 - Not the same on Android: TalkBack's focus stays on the disabled
   button (F12's TalkBack walk). On the web VoiceOver follows DOM focus,
   which FL-633 moves.
 - Effect: a VoiceOver user who reaches a limit is moved to the top of the
   screen and must find their place again.
-- Reproduce: F12 `good-material` with VoiceOver on: put the cursor on
-  Increase, double tap.
+- Reproduce: the probe's n03 (`probe.dart.txt`) with VoiceOver on: put the
+  cursor on Increase, double tap until the maximum.
 - Workaround: none through the button's parameters. Leaving it enabled at
-  the limit (probe n06) keeps the cursor but reports no limit.
+  the limit (probe n06) keeps the cursor but reports no limit;
+  `MergeSemantics` around the button kept it in F12's examples, which is
+  not what that widget is documented for, so it is not offered.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
