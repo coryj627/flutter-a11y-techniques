@@ -244,6 +244,12 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-670](#fl-670) | Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree | All | Confirmed |
+| [FL-671](#fl-671) | In Material's calendar only the arrow keys move between days: Home, End, Page Up, Page Down and Shift with Page Up or Page Down do nothing | All | Confirmed |
+| [FL-672](#fl-672) | The time picker's dial is out of the tree and takes no keys: its hour and minute take keyboard focus, but no key changes them | All | Confirmed |
+| [FL-673](#fl-673) | `CupertinoDatePicker`'s and `CupertinoTimerPicker`'s wheels take no keyboard focus, and have no names | All | Confirmed |
+| [FL-674](#fl-674) | On the web a date picker opened from the keyboard puts the browser's focus on its first button while Flutter's focus stays on the dialog: Enter and Space there do nothing until a Tab | Web | Confirmed |
+| [FL-675](#fl-675) | `showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside | All | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9029,6 +9035,191 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
+
+## FL-670
+
+**Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "FL-670: the
+  weekday headers are not in the tree, and no node is a grid", the F16 web
+  test "FL-670: no grid, row or column header, and no weekday letter in
+  the tree" (Chromium), and the F16 Android and iOS tree tests (no node or
+  element labelled with a weekday letter). Seen first in the F16 probe
+  (`docs/evidence/probes/f16/`, fixtures `p1`, `p2`, `p13`). Framework
+  source read: `material/calendar_date_picker.dart`, where the weekday
+  header is wrapped in `ExcludeSemantics` and each day is a
+  `Semantics(button: true, selected:, excludeSemantics: true)` in a
+  `GridView` with no table semantics. Found in F16.
+- WCAG: 1.3.1 Info and Relationships; the APG's date picker, F16 R4.
+- What happens: the calendar's days are buttons in a plain group, one
+  after another, on every platform: on the web `role="button"` elements
+  in a `group` with no name, on Android `Button` nodes, on iOS buttons.
+  Nothing says which row or column a day is in, no screen reader table
+  command moves by week, and the letters S, M, T, W, T, F, S over the
+  columns are drawn but have no node. Each day's name carries what the
+  grid would: "15, Friday, January 15, 2027", "12, Tuesday, January 12,
+  2027, Today".
+- Effect: a screen reader user hears each date in full, so nothing is
+  lost about a day; but they move through the month one day at a time, as
+  a list of 28 to 31 buttons, and cannot move by week or read a column.
+- Workaround: none with the picker's parameters. A calendar with table
+  semantics would be hand-built, a custom solution; F16 builds none.
+- Upstream issue: not searched yet (D25).
+
+## FL-671
+
+**In Material's calendar only the arrow keys move between days: Home, End, Page Up, Page Down and Shift with Page Up or Page Down do nothing.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "FL-671: Home,
+  End, Page Up, Page Down and Shift with Page Up or Page Down move
+  nothing; an arrow key then does", the F16 web test of the same keys
+  (Chromium), the Android tree test
+  `homeEndAndPageKeysMoveNothingInTheCalendar`, and the iOS tree test
+  `testHomeEndAndPageKeysMoveNothingInTheCalendar`, where a stop is named
+  by what Space chooses. Seen first in the F16 probe (`p2`, widget tests,
+  `web_portrait.txt`, `ios.txt`). Framework source read:
+  `material/calendar_date_picker.dart`, whose day grid maps only the four
+  arrow keys to moves (`DirectionalFocusIntent`). In the widget test
+  Page Up and Page Down were reported handled, by something else (not
+  looked into), and focus did not move. Found in F16.
+- WCAG: 2.1.1 Keyboard (no failure: every day can still be reached);
+  the APG's date picker, F16 R6.
+- What happens: in a month, the arrow keys move focus a day and a week,
+  skip a day that cannot be chosen, and cross into the next or the
+  previous month, which the month and year button then names ("Select
+  year February 2027"). Space or Enter on a day chooses it. Home and End
+  (to the start and end of the week), Page Up and Page Down (a month),
+  and Shift with Page Up and Page Down (a year) leave focus where it is.
+- Effect: a keyboard user moves a month at a time only with Tab to Next
+  month and Enter, or by pressing Down four or five times, and a year at
+  a time only through the year button; the date picker's usual keys do
+  nothing, with no sign of it.
+- Workaround: none with the picker's parameters. The picker's typed
+  mode (its pencil button) lets a date be typed instead, which F16's good
+  example keeps.
+- Upstream issue: not searched yet (D25).
+
+## FL-672
+
+**The time picker's dial is out of the tree and takes no keys: its hour and minute take keyboard focus, but no key changes them.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "FL-672: on the
+  hour, the arrow keys, digits, Page Up and Page Down change nothing;
+  Space on PM does", the same in the F16 web test (Chromium), the Android
+  tree test `noKeyChangesTheTimeInTheDialOnlyPicker`, and the iOS tree
+  test `testNoKeyChangesTheTimeInTheDialOnlyPicker`. Seen first in the
+  F16 probe (`p4`, `p6`). Framework source read:
+  `material/time_picker.dart`, where the dial's `GestureDetector` has
+  `excludeFromSemantics: true`, and the hour and the minute above it are
+  `InkWell`s that take focus and act on a tap, with
+  `Semantics(value:, increasedValue:, decreasedValue:, onIncrease:,
+  onDecrease:)` and no key binding. Found in F16.
+- WCAG: 2.1.1 Keyboard, where the dial is the only way to set the time;
+  F16 R8.
+- What happens: Tab goes to the hour, the minute, AM and PM (in 12-hour
+  time), the keyboard button, Cancel and OK. On the hour and the minute
+  the arrow keys move focus between them, and no key, an arrow, a digit,
+  Page Up or Page Down, changes the time. A screen reader can change them:
+  each is adjustable ("Select hours 9", increase to 10), and TalkBack's
+  and VoiceOver's adjust gestures move them. On the web each is an
+  `<input type="range">` with no name (FL-028) and stand-in values
+  (FL-125), whose `aria-valuetext` is "Select hours 9".
+- Effect: with `TimePickerEntryMode.dialOnly`, which hides the keyboard
+  button, a keyboard user cannot set the time at all (F16
+  `bad-dial-only`).
+- Workaround, in the SDK: leave the keyboard button, the default
+  `TimePickerEntryMode.dial`, or start in `TimePickerEntryMode.input`:
+  the time is then typed in Hour and Minute fields. F16 `good-time` does.
+- Upstream issue: not searched yet (D25).
+
+## FL-673
+
+**`CupertinoDatePicker`'s and `CupertinoTimerPicker`'s wheels take no keyboard focus, and have no names.**
+
+- Status: Confirmed, Flutter 3.47.5, for `CupertinoDatePicker` in date
+  mode: the F16 widget test "FL-673: Tab goes from Back to Book, past the
+  wheels, and no key turns them", the same in the F16 web test, the
+  Android tree test `theKeyboardPassesTheWheels` and the iOS tree test
+  `testTheKeyboardPassesTheWheels`; and their tests of the wheels' names.
+  Observed for the time and date-and-time modes and for
+  `CupertinoTimerPicker` in the F16 probe (`p8`, `p9`, `p10`). Framework
+  source read: `cupertino/date_picker.dart` and `cupertino/picker.dart`,
+  where each column is a `CupertinoPicker` whose `ListWheelScrollView`
+  has no `Focus` and whose `Semantics` gives a value and increase and
+  decrease actions, and no label. Found in F16.
+- WCAG: 2.1.1 Keyboard; 4.1.2 Name, Role, Value; F16 R9.
+- What happens: Tab goes from the control before the picker to the
+  control after it, and no key turns a wheel. A screen reader adjusts
+  each wheel, which is read by its value only: "January", "15", "2027"
+  in date mode; "9 o'clock", "30 minutes", "AM" in time mode; "Fri Jan
+  15" in date-and-time mode; and "1hour", "30min.", "0sec." in the timer
+  picker, after a text node "hour min. sec.". On the web each wheel is an
+  `<input type="range">` with no name and stand-in values (FL-028,
+  FL-125).
+- Effect: a keyboard user cannot choose a date or a time with a Cupertino
+  picker; a screen reader user hears values with nothing saying which
+  part of the date each is.
+- Workaround: none with the pickers' parameters. A Material picker, or a
+  text field, is reachable from the keyboard.
+- Upstream issue: not searched yet (D25).
+
+## FL-674
+
+**On the web a date picker opened from the keyboard puts the browser's focus on its first button while Flutter's focus stays on the dialog: Enter and Space there do nothing until a Tab.**
+
+- Status: Confirmed, Flutter 3.47.5, in Chromium: the F16 web test
+  "FL-674: as it opens, DOM focus is on Switch to input and Enter and
+  Space there do nothing; Enter on it after Tab switches". Seen first in
+  the F16 probe (`web_portrait.txt`, `p2`: after Enter on the button, DOM
+  focus on Switch to input and Flutter's focus on the dialog's scope; the
+  first Tab left DOM focus where it was and gave Flutter's focus to the
+  same button). Engine source read, as for FL-702:
+  `lib/_engine/engine/semantics/route.dart`, where a route that no node
+  asks focus for gives the browser's focus to its first focusable node;
+  the framework is not told, so its focus stays on the route. Found in
+  F16.
+- WCAG: 2.4.3 Focus Order; 2.1.1 Keyboard (no failure: a Tab reaches the
+  button).
+- What happens: the date picker opens from the keyboard with the
+  browser's focus on its pencil button, Switch to input, which a screen
+  reader reads; Flutter draws no focus on it, and its keyboard focus is
+  on the dialog itself. Keys go to Flutter's focus, so Enter and Space do
+  nothing. The first Tab moves Flutter's focus onto Switch to input, where
+  the browser's focus already is, and Enter then switches to typing. A
+  click, and VoiceOver's activation, which clicks, act on the button.
+- Effect: a keyboard user who presses Enter or Space on what the browser
+  says has focus gets nothing; the first Tab seems to do nothing.
+- Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-675
+
+**`showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside.**
+
+- Status: Observed, Flutter 3.47.5, in the F16 probe
+  (`docs/evidence/probes/f16/`, fixture `p12`): widget tests as Android
+  and as iOS (`flutter_test.txt`, `range_test.dart.txt`) and Chromium
+  (`web.txt`). Found in F16; not built as an example (F16's spec,
+  section 5).
+- WCAG: 4.1.2 Name, Role, Value; 2.1.2 No Keyboard Trap is not failed
+  (Tab reaches Close, which closes it).
+- What happens:
+  - The dialog's node is focusable with the dialog role and no name, and
+    the route has none, as FL-700 says of other dialogs; on the web
+    `dialog ""`.
+  - Each day is a node with the tap action, selected or not, and no
+    button flag ("Start date 15, Friday, January 15, 2027", "End date 18,
+    Monday, January 18, 2027"): no button on Android or iOS.
+  - Escape right after it opens closes it. After one to four Tabs (Close,
+    Save, the pencil button, the start date), Escape was not handled and
+    the picker stayed open, in the widget test and in Chromium. A
+    `Dialog.fullscreen` with focus on a button, the control, closed on
+    Escape.
+- Effect: a screen reader user is not told what opened, nor that a day is
+  a control; a keyboard user who has moved into the picker must Tab to
+  Close.
+- Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 
