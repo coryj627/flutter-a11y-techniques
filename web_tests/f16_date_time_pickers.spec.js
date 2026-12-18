@@ -218,9 +218,10 @@ test.describe('good-date: the calendar', () => {
   });
 
   test('Escape closes it, choosing nothing, with focus back on the button', async ({ page }) => {
-    await page.mouse.move(640, 700);
+    // The mouse rests where no control is: on a control with a tooltip it
+    // takes the first Escape (FL-484, below).
+    await page.mouse.move(5, 900);
     await open(page, 'good-date');
-    await page.mouse.move(640, 700);
     await openByKeyboard(page, 'good-date');
     await tabToName(page, JAN15);
     await press(page, 'ArrowRight', 600);
@@ -228,6 +229,23 @@ test.describe('good-date: the calendar', () => {
     await press(page, 'Escape', 1000);
     expect(await dialogs(page)).toHaveLength(0);
     expect(await focused(page)).toBe('Departure date: Friday, January 15, 2027');
+  });
+
+  // FL-484, as C08 and I08 measured it: with the mouse resting on Next
+  // month, whose tooltip then shows, the first Escape leaves the picker
+  // open; a second Escape closes it (the positive control, the same key in
+  // the same picker).
+  test('FL-484: with the mouse resting on Next month, the first Escape leaves the picker open and a second closes it', async ({ page }) => {
+    await open(page, 'good-date');
+    await openByKeyboard(page, 'good-date');
+    const box = await page.getByRole('button', { name: 'Next month', exact: true }).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(1500);
+    await press(page, 'Escape', 1000);
+    expect(await dialogs(page)).toHaveLength(1);
+    await press(page, 'Escape', 2500);
+    expect(await dialogs(page)).toHaveLength(0);
+    await page.mouse.move(5, 900);
   });
 
   test('typing the date: the field\'s label gives the format; a wrong date shows its error; a date typed and OK set the button', async ({ page }) => {
@@ -385,4 +403,5 @@ test.describe('bad-cupertino-wheel', () => {
     await expect(byId(page, id('bad-cupertino-wheel', 'booked'))).toHaveText('Booked: Friday, January 15, 2027');
   });
 });
+
 

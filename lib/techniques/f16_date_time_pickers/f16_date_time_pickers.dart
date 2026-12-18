@@ -16,15 +16,36 @@ final f16DateTimePickers = Technique(
       'day, today and the days that cannot be chosen told apart; and every '
       'part can be used from the keyboard, the time by typing it.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(),
-    AppPlatform.ios: PlatformStatus.applies(),
+    AppPlatform.android: PlatformStatus.limitation(
+      'The Material calendar is no grid: it has no grid, row or column '
+      'header roles, and the weekday letters over its columns are out of '
+      'the tree; each day\'s name says its weekday (FL-670). Of the APG date '
+      'picker\'s keys only the arrows move between days: Home, End, Page Up, '
+      'Page Down and Shift with Page Up or Page Down do nothing (FL-671). The '
+      'time picker\'s dial takes no keys, so the keyboard sets the time only '
+      'by typing it (FL-672), and Cupertino\'s wheels take no keyboard focus '
+      'at all (FL-673). No parameter of the pickers fills these gaps.',
+    ),
+    AppPlatform.ios: PlatformStatus.limitation(
+      'The Material calendar is no grid: it has no grid, row or column '
+      'header roles, and the weekday letters over its columns are out of '
+      'the tree; each day\'s name says its weekday (FL-670). Of the APG date '
+      'picker\'s keys only the arrows move between days: Home, End, Page Up, '
+      'Page Down and Shift with Page Up or Page Down do nothing (FL-671). The '
+      'time picker\'s dial takes no keys, so the keyboard sets the time only '
+      'by typing it (FL-672), and Cupertino\'s wheels take no keyboard focus '
+      'at all (FL-673). No parameter of the pickers fills these gaps.',
+    ),
     AppPlatform.web: PlatformStatus.limitation(
-      'The time picker\'s hour and minute are sliders with no name on the '
-      'web (limitation FL-028, fixed in Flutter 3.50 according to its '
-      'source), and, as for every dialog, while a tooltip still counts as '
-      'open after a mouse hover Flutter takes Escape for the tooltip before '
-      'it reaches the picker (FL-484). No parameter of the pickers fills '
-      'either gap.',
+      'As on Android and iOS: no grid (FL-670), only the arrow keys in the '
+      'calendar (FL-671), no key on the time picker\'s dial (FL-672), and '
+      'Cupertino\'s wheels out of keyboard reach (FL-673). On the web also: '
+      'the time picker\'s hour and minute are sliders with no name (FL-028), '
+      'the chosen day is aria-current, not selected (FL-201), a picker '
+      'opened from the keyboard gives the browser\'s focus to a button that '
+      'Enter and Space do not reach until a Tab (FL-674), and with the mouse '
+      'resting on a button with a tooltip the first Escape does not close '
+      'the picker (FL-484). No parameter of the pickers fills these gaps.',
     ),
   },
   wcag: const [
@@ -98,7 +119,7 @@ final f16DateTimePickers = Technique(
     ),
     TechniqueExample.bad(
       slug: 'bad-cupertino-wheel',
-      title: 'A Cupertino date wheel',
+      title: 'A Cupertino date wheel as the only way to choose the date',
       variant: ExampleVariant.cupertino,
       defect:
           'The wheels take no keyboard focus: Tab goes past them, and no key '
