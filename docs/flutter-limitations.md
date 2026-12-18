@@ -1295,8 +1295,12 @@ yet), **Fixed in x.y** (verified on that version).
   an element with no label the size of the screen among the elements of
   the F11 probe fixtures that have a `Semantics` container round the range
   slider (r02, r08, r09; `docs/evidence/probes/f11/ios.txt`); VoiceOver's
-  moves do not stop on it. Whether it is the same node, and whether it
-  affects touch exploration on iOS, was not established.
+  moves do not stop on it. On the Android emulator UI Automator lists an
+  `android.view.View` the size of the screen, not important for
+  accessibility, among the nodes of every F11 probe fixture
+  (`docs/evidence/probes/f11/android-tree.txt`); TalkBack does not stop on
+  it. Whether these are the same node, and whether they affect touch
+  exploration on iOS or Android, was not established.
 - Effect, tested in F10: `document.elementFromPoint` anywhere on the page
   finds the empty element, not the control under the pointer, so
   anything that finds an element by position gets nothing: Playwright
