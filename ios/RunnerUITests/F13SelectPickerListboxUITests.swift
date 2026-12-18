@@ -61,10 +61,9 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  /// The picker on the screen: the one adjustable element with the label.
-  private var picker: XCUIElement {
-    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND value != nil AND value != ''", "Payment type")).firstMatch
-  }
+  /// The picker on the screen: the element labelled "Payment type" alone
+  /// (the popup's button is "Payment type", a line break and the value).
+  private var picker: XCUIElement { element(labelled: "Payment type") }
 
   // What each control is (4.1.2). A DropdownButton is a button whose label
   // holds the value, with no value of its own (FL-640); the items of its

@@ -24,29 +24,40 @@ TALKBACK_EXPECT = {
     **{f"f13-{slug}-opened": (["== Popup menu / Card / 1 of 3. In list. 3 items"], [])
        for slug in ("good-form-field", "bad-no-label")},
     **{f"f13-{slug}-transfer": (["== Transfer / 2 of 3"], []) for slug in ("good-form-field", "bad-no-label")},
-    # Transfer chosen: the menu closes; TalkBack is back on the control.
-    "f13-good-form-field-chosen": (["== Out of list / collapsed. / Payment type Transfer / Button"], []),
-    "f13-bad-no-label-chosen": (["== Out of list / collapsed. / Transfer / Button"], []),
+    # Transfer chosen: the menu closes, and TalkBack says "collapsed" and
+    # the screen's title, and its focus goes to the app bar's Back, not to
+    # the control, which was out of the tree under the menu (FL-777).
+    "f13-good-form-field-chosen": (
+        ["== Dismiss / Out of list / collapsed / DropdownButtonFormField with a label / Back"], []),
+    "f13-bad-no-label-chosen": (
+        ["== Dismiss / Out of list / collapsed / DropdownButton with its label beside it / Back"], []),
     # A CupertinoPicker merged with its label: a slider whose name is the
-    # value and the label; a swipe up says the new value.
-    "f13-good-picker-picker": (["== Card, Payment type / Slider"], []),
-    "f13-good-picker-changed": (["== Transfer, Payment type"], []),
+    # value and then the label, which TalkBack reads in pieces (the value
+    # twice as its focus arrives); a swipe up says the new value.
+    "f13-good-picker-picker": (
+        ['== Card, / Card, /  / Payment type / Slider / "Swipe up" or "Swipe down" to adjust'], []),
+    "f13-good-picker-changed": (["== Transfer, /  / Payment type / Slider"], []),
+    # The popup's button: the label and the value as one name. As the popup
+    # opens TalkBack goes to its picker by itself.
     "f13-good-popup-picker-control": (["== Payment type Card / Button"], []),
-    "f13-good-popup-picker-opened": (["== Card, Payment type / Slider"], []),
-    "f13-good-popup-picker-picker": (["== Card, Payment type / Slider"], []),
-    "f13-good-popup-picker-changed": (["== Transfer, Payment type"], []),
-    # A DropdownMenu with selectOnly, off the web: its value, its role and
-    # its label as a hint; the defect is on the web.
-    "f13-bad-select-only-menu-control": (["== collapsed. / Card / Button / Payment type"], []),
+    "f13-good-popup-picker-opened": (
+        ['== Card, /  / Payment type / Slider / Card, /  / Payment type / Slider'
+         ' / "Swipe up" or "Swipe down" to adjust'], []),
+    "f13-good-popup-picker-changed": (["== Transfer, /  / Payment type / Slider"], []),
+    # A DropdownMenu with selectOnly, off the web: its label (the hint),
+    # its state, its value and its role; the defect is on the web.
+    "f13-bad-select-only-menu-control": (
+        ["== Payment type / collapsed. / Card / Button / Actions available, use Tap with 3 fingers to view"], []),
 }
 
 TALKBACK_METHOD = (
     "Every step is a row, with a marker logged before it, and TalkBack is given six seconds after "
     "it. In a DropdownButton's example TalkBack's focus is put on the control (`control`), which is "
     "activated with the click action, as a double tap does (`opened`); TalkBack's focus is put on "
-    "Transfer (`transfer`), which is activated (`chosen`). On a picker, TalkBack's focus is put on "
-    "its slider (`picker`) and the scroll forward action is made, as a swipe up does (`changed`); "
-    "the popup picker's button is focused and activated first. Speech is read from TalkBack's "
+    "Transfer (`transfer`), which is activated (`chosen`). On the inline picker, TalkBack's focus is "
+    "put on its slider (`picker`) and the scroll forward action is made, as a swipe up does "
+    "(`changed`); the popup picker's button is focused and activated (`control`, `opened`), "
+    "TalkBack goes to the popup's picker by itself, and the action is made (`changed`). Speech is read from TalkBack's "
     "verbose log"
 )
 

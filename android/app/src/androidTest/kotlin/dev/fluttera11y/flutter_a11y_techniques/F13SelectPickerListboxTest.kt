@@ -80,14 +80,19 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
         }
     }
 
-    /** The items of the open list, by their names, in order. */
-    private fun items(slug: String): List<AccessibilityNodeInfo> =
-        screen(slug).filter { it.name() in VALUES && it.hasClickAction() }
+    /**
+     * The items of the open list, in order: the clickable nodes named by a
+     * value, other than the control (`bad-no-label`'s is named "Card").
+     */
+    private fun isItem(n: AccessibilityNodeInfo) =
+        n.name() in VALUES && n.hasClickAction() && n.viewIdResourceName.isNullOrEmpty()
+
+    private fun items(slug: String): List<AccessibilityNodeInfo> = screen(slug).filter(::isItem)
 
     /** "list" (its three items), "screen" (the status line and no item), "technique", or "other". */
     private fun showing(slug: String): String {
         val nodes = screen(slug)
-        val shown = nodes.filter { it.name() in VALUES && it.hasClickAction() }.map { it.name() }
+        val shown = nodes.filter(::isItem).map { it.name() }
         val status = nodes.any { it.viewIdResourceName == "f13-$slug-status" }
         return when {
             shown == VALUES -> "list"
@@ -143,7 +148,7 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
         if (node.name() == "Back") return "back"
         val id = node.viewIdResourceName.orEmpty()
         if (id.startsWith("f13-$slug-")) return id.removePrefix("f13-$slug-")
-        if (node.name() in VALUES) return node.name()
+        if (isItem(node)) return node.name()
         return "other: $id ${node.name()}"
     }
 
@@ -444,20 +449,26 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
         }
     }
 
-    // The first stop is the trailing icon, which has no node; Enter opens,
-    // Down moves a highlight while no node has focus, and Enter chooses
-    // (FL-643).
+    // The first stop is the trailing icon, which has no node (FL-643): after
+    // Tab from Back no node of the field reports focus; Android leaves the
+    // flag on Back, which Flutter's focus has left, since Enter then opens
+    // the list and does not go back. Down moves a highlight while still no
+    // node has focus, and Enter chooses.
     @Test
     fun aSelectOnlyMenusKeyboardStopHasNoNode() {
         val slug = "bad-select-only-menu"
         open(slug)
         appInFront(slug)
         assertTrue(tabTo(slug, "back"))
-        assertEquals(slug, listOf("none"), walk(slug, 1) { key("TAB") })
+        key("TAB")
+        val after = stop(slug)
+        Log.i("F13", "after Tab from Back, the stop read is $after")
+        assertTrue("$slug: a node of the field has focus (FL-643): $after", after == "back" || after == "none")
         key("ENTER")
-        assertEquals(slug, "list", showingWhen(slug, "list"))
+        assertEquals("$slug: Enter acted on the field, not on Back", "list", showingWhen(slug, "list"))
         key("DPAD_DOWN")
-        assertEquals(slug, "none", stop(slug))
+        val moved = stop(slug)
+        assertTrue("$slug: an entry has focus (FL-643): $moved", moved == "back" || moved == "none")
         key("ENTER")
         assertEquals(slug, "screen", showingWhen(slug, "screen"))
         assertEquals(slug, "Transfer", paidBy(slug, "Transfer"))
@@ -469,8 +480,9 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
      * [STEP_MILLIS] after each: TalkBack's focus on the control (`control`),
      * its click action as a double tap does (`opened`), focus on Transfer in
      * a DropdownButton's menu and its click action (`transfer`, `chosen`);
-     * on a picker's SeekBar, its scroll forward action, as a swipe up does
-     * (`picker`, `changed`).
+     * on a picker's SeekBar, TalkBack's focus and its scroll forward action,
+     * as a swipe up does (`picker`, `changed`); in the popup TalkBack's
+     * focus goes to the picker as it opens, and only the action is made.
      */
     @Test
     fun talkBackWalk() {
@@ -483,7 +495,7 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
         fun seekBar() = (listOfNotNull(automation.rootInActiveWindow) + automation.windows.mapNotNull { it.root })
             .flatMap { nodesOf(it) }.first { it.type() == SEEK_BAR }
         fun item(name: String) = (listOfNotNull(automation.rootInActiveWindow) + automation.windows.mapNotNull { it.root })
-            .flatMap { nodesOf(it) }.first { it.name() == name && it.hasClickAction() }
+            .flatMap { nodesOf(it) }.first { it.name() == name && isItem(it) }
         for (slug in listOf("good-form-field", "good-picker", "good-popup-picker", "bad-no-label", "bad-select-only-menu")) {
             openExampleInAnyWindow(slug) { it.viewIdResourceName == "f13-$slug-status" }
             Thread.sleep(8_000)
@@ -501,10 +513,11 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
                     step("$slug-picker") { talkBackFocus("picker") { seekBar() } }
                     step("$slug-changed") { assertTrue(seekBar().performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) }
                 }
+                // TalkBack goes into the popup's picker by itself as it
+                // opens, so its focus is not put there.
                 "good-popup-picker" -> {
                     step("$slug-control") { talkBackFocus("control") { nodeInAnyWindow(id) } }
                     step("$slug-opened") { assertTrue(nodeInAnyWindow(id).performAction(AccessibilityNodeInfo.ACTION_CLICK)) }
-                    step("$slug-picker") { talkBackFocus("picker") { seekBar() } }
                     step("$slug-changed") { assertTrue(seekBar().performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) }
                 }
                 "bad-select-only-menu" -> {
