@@ -102,6 +102,13 @@ steps, at $200 to $600, with `RangeLabels` showing each thumb's price
 while it moves, and a line "Changes: N" that counts every change, so that
 a test can tell that an action, a key or a tap reached the slider.
 
+The tests find the slider by a `Semantics(identifier:, container: true)`
+round it and its label, and not by `TestId`, the guide's locator:
+`TestId` is a `MergeSemantics`, which folds the two thumbs into one node
+([FL-126](../flutter-limitations.md#fl-126)); that is `bad-merged`'s
+defect. The identifier is on the node round the thumbs, not inside the
+slider (FL-007).
+
 ### Good
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
