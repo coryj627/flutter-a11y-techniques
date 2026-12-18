@@ -242,8 +242,8 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
       // value's value, and the fields', are not spoken (R4). The one other
       // utterance let pass is "Back Button", last: VoiceOver's cursor
       // leaving the disabled IconButton for the screen's Back (FL-634),
-      // which was heard in good-live-value, after its value, and not in
-      // good-material or good-cupertino (second recording). Where the
+      // which was heard in good-live-value, after its value, and in
+      // bad-silent-value, and not in the examples with a field. Where the
       // cursor went is in the transcript. The silence is live: the value is
       // read again from the same capture just after.
       let spoken = afterStep.last == "Back Button" ? Array(afterStep.dropLast()) : afterStep

@@ -272,3 +272,10 @@ Android, TalkBack, the iOS tree and the web tree passed. Kept:
   quantity button group": VoiceOver naming the unnamed `role="group"`
   around every example's Decrease (checked in Chromium's DOM) as its
   cursor enters it. Decrease's judge allows it.
+
+## The third evidence run (2026-12-18)
+
+Every layer passed (`docs/evidence/F12/`). VoiceOver on iOS went to Back
+after the step in `good-live-value` and `bad-silent-value`, the two
+examples with a value text, and stayed on Increase in the three with a
+field.

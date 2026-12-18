@@ -9230,9 +9230,9 @@ yet), **Fixed in x.y** (verified on that version).
 - Status: Observed, Flutter 3.47.5, iOS 27 simulator. Found in the F12
   probe (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04; the
   control check in `ios_round2.txt`), and heard in F12's VoiceOver
-  recording on iOS in `good-live-value`, whose test lets "Back Button"
-  pass as the last thing said after the step, so it does not fail when
-  the cursor stays.
+  recording on iOS in `good-live-value` and `bad-silent-value`, whose
+  test lets "Back Button" pass as the last thing said after the step, so
+  it does not fail when the cursor stays.
 - WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the control's state
   change should be read where the user is).
 - What happens: with VoiceOver's cursor on Increase, a bare `IconButton`
@@ -9249,19 +9249,22 @@ yet), **Fixed in x.y** (verified on that version).
   `Tooltip`. No cause is given.
 - In F12's examples, each button in `TestId`'s `MergeSemantics`, whose
   node keeps its id when the button is disabled (a widget test run for
-  this), the cursor went to Back in `good-live-value`, after its live
-  region said "Tickets: 5", and stayed on Increase in `good-material`
-  (every recording) and `good-cupertino`
-  (`docs/evidence/probes/f12/voiceover-ios-round1-fail.md.txt`,
-  `voiceover-ios-round2-fail.md.txt`, and
-  `docs/evidence/F12/voiceover-ios.md`). So it is not the node's
-  replacement alone, nor the `Tooltip` alone; no cause is given.
+  this), the cursor went to Back in the two with a value text between
+  the buttons, `good-live-value` (after its live region said "Tickets:
+  5", on both recordings that reached it) and `bad-silent-value`, and
+  stayed on Increase in the three with a field, `good-material` (every
+  recording), `good-cupertino` and `bad-unnamed-buttons`
+  (`docs/evidence/F12/voiceover-ios.md`, and the failed recordings
+  `docs/evidence/probes/f12/voiceover-ios-round1-fail.md.txt` and
+  `voiceover-ios-round2-fail.md.txt`). In the probe a field example (n01)
+  went to Back too. So it is not the node's replacement alone, nor the
+  `Tooltip` alone; no cause is given.
 - Not the same on Android: TalkBack's focus stays on the disabled
   button (F12's TalkBack walk). On the web VoiceOver follows DOM focus,
   which FL-633 moves.
 - Effect: a VoiceOver user who reaches a limit is moved to the top of the
   screen and must find their place again.
-- Reproduce: F12 `good-live-value`, or the probe's n03
+- Reproduce: F12 `good-live-value` or `bad-silent-value`, or the probe's n03
   (`probe.dart.txt`), with VoiceOver on: put the cursor on Increase,
   double tap until the maximum.
 - Workaround: none through the button's parameters. Leaving it enabled at
