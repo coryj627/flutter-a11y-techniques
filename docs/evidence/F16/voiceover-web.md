@@ -22,7 +22,7 @@ Result: PASS (4 passed (2.4m))
 | `good-date-today` | 12, Tuesday, January 12, 2027, Today button (right: read "12, Tuesday, January 12, 2027, Today button") |
 | `good-date-escape` | Departure date: Friday, January 15, 2027 button [closed: true; focus on f16-good-date-open] |
 | `good-time-open` | Departure time: 9:30 AM button (right: read "Departure time: 9:30 AM button") |
-| `good-time-opened` | Dismiss / You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow. [shown: true] (right: no dialog announced; VoiceOver went to "Dismiss" (FL-676)) |
+| `good-time-opened` | Dismiss / You are currently on a group, inside of web content. To interact with items in this group, press Control-Option-Shift-Down Arrow. To exit this web area, press Control-Option-Shift-Up Arrow. [shown: true] (right: no dialog announced; VoiceOver went to "Dismiss" (FL-676)) |
 | `good-time-hour` | Select departure time dialog Select hours 9 slider 9:30 AM Select departure time group (right: read "Select departure time dialog Select hours 9 slider 9:30 AM Select departure time group") |
 | `bad-read-only-field-field` | Friday, January 15, 2027 contents selected Departure date clickable text (right: read "Friday, January 15, 2027 contents selected Departure date clickable text") |
 | `bad-read-only-field-act` | Select departure date dialog with 5 items Switch to input button Select departure date Fri, Jan 15 group / Switch to input Switch to input / Switch to input / You are currently on a button. To click this button, press Control-Option-Space. [picker shown: true] |

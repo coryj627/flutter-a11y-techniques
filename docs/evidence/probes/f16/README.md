@@ -35,8 +35,8 @@ December 31, 2027, January 20, 2027 not selectable, the time 9:30.
 | `web_fl484.txt` | FL-484 for the date picker, from a test run once in `web_tests/f16_date_time_pickers.spec.js` and then made the FL-484 test there: with the mouse resting on Next month for 1.5 seconds, the first Escape left the picker open in 5 of 5 runs and a second Escape 0.8 seconds later closed it; with the mouse off the controls, the first Escape closed it in 3 of 3 |
 | `ProbeF16UITests.swift.txt`, `ios_probe.sh.txt` | The iOS simulator probe: elements by type, label, value, selected and enabled; keys; VoiceOver's speech (iPhone 17, iOS 27.2) |
 | `ios.txt` | Its output, filtered to the probe's own lines |
-| `probe_android.py.txt` | The Android emulator probe: UI Automator dumps and keys with `input keyevent` |
-| `android-tree.txt` | Its output, where it ran (see the spec, section 7) |
+| `probe_android.py.txt` | The Android emulator probe: UI Automator dumps and keys with `input keyevent`. It waited for the device lock for hours and was stopped unrun; the Android tree test measured the same things |
+| `android-tree.txt` | The Android tree's `F16TREE` lines, logged by `F16DateTimePickersTest` in the final evidence run (class, name, state and actions of each part), copied from its logcat |
 
 `flutter_test.txt` and `web_portrait.txt` were captured a second time on
 2026-12-18: the first copies came from a scratch folder that another
