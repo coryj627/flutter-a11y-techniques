@@ -261,6 +261,15 @@ test.describe('the web VoiceOver judges', () => {
     expect(judgeMoves('good-material', [['$600 slider'], []]).verdict).toBe('wrong');
     expect(judgeMoves('good-material', [['$600 slider', 'Back button'], ['Changes: 0']]).verdict).toBe('wrong');
     // bad-merged: no second thumb; a reading of $600 anywhere is wrong.
+    // VoiceOver's hint on a text element alone, as in F11's full run on
+    // the plain control: the text's words were not captured, so the walk
+    // is incomplete, and never right; with page speech, the hint is taken
+    // out and the speech judged.
+    const textHint = 'You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.';
+    expect(judgeMoves('good-material', [['$600 slider'], ['end of Price group'], [textHint], ['Changes: 0']]).verdict).toBe('incomplete');
+    expect(judgeMoves('bad-merged', [['end of Price group'], [textHint]]).verdict).toBe('incomplete');
+    expect(judgeMoves('good-material', [['$600 slider'], [`Changes: 0 ${textHint}`]]).verdict).toBe('right');
+    expect(judgeMoves('good-material', [['$600 slider'], [`Back button ${textHint}`]]).verdict).toBe('wrong');
     expect(judgeMoves('bad-merged', [['end of Price group'], ['Changes: 0']]).verdict).toBe('right');
     expect(judgeMoves('bad-merged', [['Changes: 0']]).verdict).toBe('right');
     expect(judgeMoves('bad-merged', [['$600 slider'], ['Changes: 0']]).verdict).toBe('wrong');

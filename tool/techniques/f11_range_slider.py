@@ -78,6 +78,8 @@ VOICEOVER_WEB_METHOD = (
     "announcement the place permits (web_tests/vo/f11_vo_walks.js): a thumb as its value and "
     "\"slider\", \"dimmed\" allowed before \"slider\" for Flutter's thumbs (FL-127), each also with "
     "the group entered after it (\"Price group\"); the group alone; \"end of Price group\"; and the "
-    "count. The `plain-` rows are a control: plain HTML in the shape Flutter gives the thumbs, "
-    "unnamed, and with the names APG's example gives them"
+    "count. A move that heard only VoiceOver's hint on a text element (\"You are currently on a "
+    "selectable text\"), and not the text, makes the walk incomplete, to be walked again. The "
+    "`plain-` rows are a control: plain HTML in the shape Flutter gives the thumbs, unnamed, and "
+    "with the names APG's example gives them"
 )

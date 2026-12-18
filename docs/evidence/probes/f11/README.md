@@ -137,3 +137,17 @@ and drags.
   accessibility, among each fixture's nodes; on iOS an element with no
   label the size of the screen in r02, r08 and r09. TalkBack and
   VoiceOver did not stop on them.
+
+## The web VoiceOver hint on a text element (after the build)
+
+`voiceover-web-full-run-fail.md.txt` is the web VoiceOver transcript of
+F11's first full `tool/evidence.py F11` run (2026-12-18), kept because it
+changed the judge. In two attempts, `bad-merged` and the plain HTML
+control `plain-flutter-shape`, one move heard only VoiceOver's hint "You
+are currently on a selectable text, inside of web content", and the next
+move read the count; the retry of each read the count straight away. The
+judge's hint pattern, copied from C11, left "text, inside of web content"
+as speech, and judged the move wrong. It now takes that hint out, as
+C16's does, and a move that heard only it makes the walk incomplete, not
+right: the text's own words were not captured. That it happened on the
+plain HTML control shows it is VoiceOver's capture and not Flutter.

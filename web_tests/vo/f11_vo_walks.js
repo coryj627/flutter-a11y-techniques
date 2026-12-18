@@ -46,7 +46,20 @@ export const THUMBS = {
  */
 const mayBeDimmed = (slug) => !slug.startsWith('plain-');
 
+/**
+ * VoiceOver's hint on a text element, "You are currently on a selectable
+ * text, inside of web content.", whose two-word role the generic hint
+ * below does not know, so that "text, inside of web content." would be
+ * left as speech: C16's C16_HINTS, met again in F11's full run on the
+ * change count. Taken out first.
+ */
+const TEXT_HINT = /You are currently on (?:a|an) selectable text(?:, inside of (?:web content|web area))?\.?/g;
+
+/** Whether `phrase` has VoiceOver's hint on a text element (TEXT_HINT). */
+const hasTextHint = (phrase) => new RegExp(TEXT_HINT.source).test(phrase);
+
 const HINT_SENTENCES = [
+  TEXT_HINT,
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
 ];
@@ -136,7 +149,9 @@ export function movePlaces(slug) {
  * Judges the moves forward (each an array of phrases) against movePlaces:
  * each move's page speech is one place's forms, whole, in order, the
  * optional one passed over or not, and the last move is the count. A move
- * with no page speech is wrong; a move that reads a later place before an
+ * with no page speech is wrong, except one that heard only VoiceOver's hint
+ * on a text element, which makes the walk incomplete; a move that reads a
+ * later place before an
  * earlier required one is wrong. Fewer moves than places, with every one
  * right, is incomplete.
  */
@@ -147,6 +162,14 @@ export function judgeMoves(slug, moves) {
     const mixed = mixedNotification(move);
     if (mixed) return spoiled(mixed);
     const heard = heardOf(move);
+    // A move that heard only VoiceOver's hint on a text element reached a
+    // text whose own words the capture did not get (seen in F11's full run
+    // on the plain HTML control as well as on Flutter's page, the count
+    // read on the next move): where the walk is is not known, so the walk
+    // is incomplete, never right, and only a retry can rescue it.
+    if (heard.length === 0 && move.some(hasTextHint)) {
+      return { verdict: 'incomplete', reason: `move ${n + 1} heard only VoiceOver's hint on a text element, not the text: ${moves.map((m) => said(m)).join(' | ')}` };
+    }
     if (heard.length === 0) return wrong(`move ${n + 1} said nothing`);
     let matched = -1;
     for (let k = at; k < places.length; k++) {
