@@ -14,27 +14,74 @@ _STYLES = (("bold", "Bold"), ("italic", "Italic"), ("underline", "Underline"))
 # tool/talkback.py: marker -> (phrases that must be spoken, phrases that
 # must not be). Every row is a whole-utterance form ("== A / B" in
 # tool/talkback.py's said()): the row's utterances exactly, in order, with
-# TalkBack's usage hint allowed once at the end. F17 is in talkback.py's
-# STRICT set, so any other speech under a marker fails the row.
+# TalkBack's usage hint ("Double-tap to activate") allowed once at the end.
+# F17 is in talkback.py's STRICT set. The forms are those F17's first
+# TalkBack run measured.
+_TOGGLE_HINT = "Double-tap to toggle"
+_SLUGS = ("good-material", "good-multi", "good-cupertino", "bad-icons-unnamed", "bad-group-unnamed",
+          "bad-toggle-buttons")
+_LABEL = {slug: "Text style" if slug in ("good-multi", "bad-icons-unnamed") else "Calendar view"
+          for slug in _SLUGS}
+# What bad-icons-unnamed's icons were read as by TalkBack's own text
+# detection, which may or may not run: it guesses at the drawing, and no
+# name of the app's is in it.
+_DETECTED = {"bold": "B", "italic": "I", "underline": "IC"}
+
+
+def _view(slug, value, name):
+    """A one-choice segment with a text label: its name and role as two
+    utterances, "selected." first on the chosen one (FL-680); Year, in a
+    SegmentedButton, "Year / Button. disabled"; in good-cupertino as the
+    others (FL-682)."""
+    if value == "year" and slug != "good-cupertino":
+        return "== Year / Button. disabled"
+    return f"== {'selected. / ' if value == 'week' else ''}{name} / Button"
+
+
+def _style(value, name):
+    """good-multi's segment, named by its tooltip: one utterance."""
+    return f"== {'selected. ' if value == 'italic' else ''}{name}. Button"
+
+
+def _unnamed(value):
+    """bad-icons-unnamed's segment: its role alone, never a name; TalkBack's
+    text detection may add its guess. Its state is not read on Italic: the
+    first run said only "Button" there too."""
+    return f'== Button || == Button / Detected: Text, "{_DETECTED[value]}".'
+
+
+def _checkbox(value, name):
+    """bad-toggle-buttons' segment: a check box, the role of a choice of
+    several."""
+    return f"== {'checked. / ' if value == 'week' else ''}{name} / Check box / {_TOGGLE_HINT}"
+
+
 TALKBACK_EXPECT = {
-    # Placeholder forms, replaced by what the first run measured.
-    **{f"f17-{slug}-group": ([f"== {label}"], [])
-       for slug, label in (("good-material", "Calendar view"), ("good-multi", "Text style"),
-                           ("good-cupertino", "Calendar view"), ("bad-icons-unnamed", "Text style"),
-                           ("bad-group-unnamed", "Calendar view"),
-                           ("bad-toggle-buttons", "Calendar view"))},
-    **{f"f17-{slug}-{value}": ([f"== {name} / Button"], [])
+    # The group: its visible label alone, with no role. In bad-group-unnamed
+    # this is the label's text node, which TalkBack reads the same: on
+    # Android that defect is in the tree, not in the speech.
+    **{f"f17-{slug}-group": ([f"== {_LABEL[slug]}"], []) for slug in _SLUGS},
+    **{f"f17-{slug}-{value}": ([_view(slug, value, name)], [])
        for slug in ("good-material", "good-cupertino", "bad-group-unnamed") for value, name in _VIEWS},
-    **{f"f17-{slug}-{value}": ([f"== {name} / Button"], [])
-       for slug in ("good-multi",) for value, name in _STYLES},
-    **{f"f17-bad-icons-unnamed-{value}": (["== Button"], []) for value, _ in _STYLES},
-    **{f"f17-bad-toggle-buttons-{value}": ([f"== {name} / Check box"], []) for value, name in _VIEWS[:3]},
-    **{f"f17-{slug}-refocus": (["== ?"], []) for slug in (
-        "good-material", "good-multi", "good-cupertino", "bad-icons-unnamed", "bad-group-unnamed",
-        "bad-toggle-buttons")},
-    **{f"f17-{slug}-change": (["== ?"], []) for slug in (
-        "good-material", "good-multi", "good-cupertino", "bad-icons-unnamed", "bad-group-unnamed",
-        "bad-toggle-buttons")},
+    **{f"f17-good-multi-{value}": ([_style(value, name)], []) for value, name in _STYLES},
+    **{f"f17-bad-icons-unnamed-{value}": ([_unnamed(value)], []) for value, _ in _STYLES},
+    **{f"f17-bad-toggle-buttons-{value}": ([_checkbox(value, name)], []) for value, name in _VIEWS[:3]},
+    # The first segment again, before the change.
+    **{f"f17-{slug}-refocus": ([_view(slug, "day", "Day")], [])
+       for slug in ("good-material", "good-cupertino", "bad-group-unnamed")},
+    "f17-good-multi-refocus": ([_style("bold", "Bold")], []),
+    "f17-bad-icons-unnamed-refocus": ([_unnamed("bold")], []),
+    "f17-bad-toggle-buttons-refocus": ([_checkbox("day", "Day")], []),
+    # The first segment chosen with TalkBack's focus on it: TalkBack says
+    # "selected" for a SegmentedButton's segment (after its name, for a
+    # text segment), only the name for good-cupertino's, and "checked" for
+    # bad-toggle-buttons' check box.
+    "f17-good-material-change": (["== Day / selected"], []),
+    "f17-bad-group-unnamed-change": (["== Day / selected"], []),
+    "f17-good-multi-change": (["== selected"], []),
+    "f17-bad-icons-unnamed-change": (["== selected"], []),
+    "f17-good-cupertino-change": (["== Day"], []),
+    "f17-bad-toggle-buttons-change": (["== checked"], []),
 }
 
 TALKBACK_METHOD = (

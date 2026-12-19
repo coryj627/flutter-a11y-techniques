@@ -236,7 +236,23 @@ one off, since a segment given focus again was read again by the first
 VO-Right; the walk was changed to go from the move back's place, and the
 judge to the measured forms.
 
-TalkBack (`docs/evidence/F17/talkback-android.md`): written after the run.
+TalkBack (`docs/evidence/F17/talkback-android.md`, whole utterances; the
+expectations were written from the first run,
+`docs/evidence/probes/f17/talkback-first-run.md.txt`, whose walk had
+failed only to find the Cupertino segments): the group is its label
+alone, "Calendar view", with no role, and `bad-group-unnamed`'s text node
+is read the same, so on Android that defect is in the tree, not in the
+speech. A text segment is "Day / Button", the chosen one "selected. /
+Week / Button", never a radio button (FL-680); Year is "Year / Button.
+disabled" in the `SegmentedButton`s and "Year / Button" in
+`good-cupertino` (FL-682). `good-multi`'s segments are "Bold. Button" and
+"selected. Italic. Button", one utterance each, from the tooltip.
+`bad-icons-unnamed`'s are "Button", to which TalkBack's own text detection
+added a guess at the drawing ("Detected: Text, "B"."); no name of the
+app's. `bad-toggle-buttons`' are "Day / Check box". Choosing the first
+segment with TalkBack's focus on it was announced: "Day / selected" in the
+one-choice `SegmentedButton`s, "selected" in the multi-choice ones, "Day"
+alone in `good-cupertino`, and "checked" for the check box.
 
 ### Not built, and the open question
 
