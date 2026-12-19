@@ -1281,7 +1281,6 @@ yet), **Fixed in x.y** (verified on that version).
   (`web_tests/f16_date_time_pickers.spec.js`, "FL-028" and the
   `bad-cupertino-wheel` tests; `docs/evidence/F16/voiceover-web.md`:
   "January slider"). The pickers have no parameter that names them.
-- Upstream issue: not searched yet (D25).
 - The same in F18 (2026-12-18): each of F18's four sliders, a
   `Slider` merged with the text "Rating" (but `bad-unlabelled`'s), has an
   `<input type="range">` with an empty accessible name in Chromium
@@ -2361,7 +2360,6 @@ yet), **Fixed in x.y** (verified on that version).
 - Also in F16 (Flutter 3.47.5): the time picker's hour and minute and
   Cupertino's wheels have the same stand-in values on the web
   (`docs/evidence/probes/f16/web.txt`).
-- Upstream issue: not searched yet (D25).
 - The same in F18 (2026-12-18): each F18 slider's input has the
   stand-ins 0, 1 and 2, and its rating only in `aria-valuetext`, "3 of 5
   stars" (`web_tests/f18_rating_control.spec.js`). And with no value

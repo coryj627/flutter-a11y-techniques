@@ -281,7 +281,6 @@ Nothing flagged.
 ## F01 Text fields and labels
 
 
-
 Nothing flagged.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
@@ -367,8 +366,6 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 
 ## F11 Multi-thumb (range) slider
 
-## F18 Rating control
-
 Nothing flagged.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
@@ -395,6 +392,13 @@ Flagged: none.
 | --- | --- | --- | --- | --- | --- |
 | `good-date` | Nothing: `showDatePicker` through its documented parameters (`currentDate`, `selectableDayPredicate`, `helpText`, `fieldLabelText`, `errorFormatText`, `errorInvalidText`), opened from an `OutlinedButton.icon`; the dialog named by its title with `Semantics(namesRoute: true, label:)` given by the picker's `builder`, as C08's `good-material` names its dialog | `showDatePicker`, `OutlinedButton` | No parameter of the picker names its dialog on the web ([FL-700](flutter-limitations.md#fl-700)), filled with the documented property; no grid ([FL-670](flutter-limitations.md#fl-670)) and only the arrow keys ([FL-671](flutter-limitations.md#fl-671)) are left as they are | R1, R2, R3, R5, R6, R7: APG Date Picker Dialog, MDN input type=date, F02, F06, 4.1.2, 2.1.1 | not custom |
 | `good-time` | Nothing: `showTimePicker` with `helpText` and the same `builder`, its keyboard button left in, opened from an `OutlinedButton.icon` | `showTimePicker`, `OutlinedButton` | The dialog's name on the web ([FL-700](flutter-limitations.md#fl-700)); the dial's lack of keys ([FL-672](flutter-limitations.md#fl-672)) is met by the picker's own typed mode, not filled | R1, R2, R7, R8: MDN input type=time, iOS Date & Time Pickers, 4.1.2, 2.1.1 | not custom |
+
+## F18 Rating control
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
 | `good-slider` | Nothing: a `Slider` with `divisions` and `semanticFormatterCallback`, merged with its text (`MergeSemantics`, through `TestId`), the visible value in `ExcludeSemantics` | `Slider`; Flutter has no rating widget ([FL-690](flutter-limitations.md#fl-690)) | none | R1, R2, R3, R4, R5: Android View: RatingBar Controls, APG Rating Radio Group, APG Slider | not custom |
 | `good-radio` | Nothing: `RadioGroup` round a `Text` and five `RadioListTile`s, as F08 `good-group` | `RadioGroup`, `RadioListTile`; no rating widget ([FL-690](flutter-limitations.md#fl-690)) | None filled (`RadioGroup` has no label parameter, [FL-046](flutter-limitations.md#fl-046); the text inside names it) | R1, R2, R3, R4, R5: Android View: RatingBar Controls, APG Rating Radio Group, APG Slider | not custom |
 
