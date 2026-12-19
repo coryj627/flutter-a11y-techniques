@@ -365,7 +365,7 @@ class TheMoveAfterTheChangeIsJudged(unittest.TestCase):
 
 
 # The walk with every call it awaits counted, failing at call `fail`
-# (0: none), on good-material, as `run` but in one node process for every
+# (0: none), on good-material or `slug`, as `run` but in one node process for every
 # `fail` in turn; each run's attempt lines, the calls by name, and the call
 # at which the observation `observe` was made: the read that returned the
 # phrase `bad`, or, for silence, the last call of step `step`'s capture
@@ -393,9 +393,9 @@ async function once(failAt) {
     return last;
   };
   const wait = async () => { call('wait'); poll += 1; clock += 50; };
-  const log = begin('chromium', 'good-material');
+  const log = begin('chromium', __SLUG__);
   try {
-    await w.walk({ browser: 'chromium', slug: 'good-material', log, readPhrase, wait, now: () => clock,
+    await w.walk({ browser: 'chromium', slug: __SLUG__, log, readPhrase, wait, now: () => clock,
       quiet: async () => call('quiet'), focusFirst: act('focus'), previous: act('previous'), next: act('next'),
       act: act('act'), readChosen: async () => { call('chosen'); return __CHOSEN__; } });
     await hook({}, { status: 'passed' });
@@ -403,9 +403,11 @@ async function once(failAt) {
     await hook({}, { status: 'failed', error: { message: e.message } });
   }
   console.log = original;
-  // The capture of the next step reads the phrase from before its action
-  // first: the silent capture's last call is the one before that read.
-  if (observe.bad === undefined) seen = (actionAt[observe.step + 1] ?? n + 2) - 2;
+  // The capture's end: the last wait before the next step's action.
+  if (observe.bad === undefined) {
+    const next = actionAt[observe.step + 1] ?? n + 1;
+    seen = calls.lastIndexOf('wait', next - 2) + 1;
+  }
   return { lines: out, calls, seen, n };
 }
 const full = await once(0);
@@ -415,11 +417,11 @@ console.log(JSON.stringify({ full, runs: runs.map((r, i) => ({ k: i + 1, lines: 
 """
 
 
-def sweep(steps, observe, chosen="Chosen: Day"):
+def sweep(steps, observe, chosen="Chosen: Day", slug="good-material"):
     code = (SWEEP.replace("__WALKS__", json.dumps(WALKS))
             .replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
             .replace("__STEPS__", json.dumps(steps)).replace("__OBSERVE__", json.dumps(observe))
-            .replace("__CHOSEN__", json.dumps(chosen)))
+            .replace("__CHOSEN__", json.dumps(chosen)).replace("__SLUG__", json.dumps(slug)))
     return json.loads(node(code)[0])
 
 
@@ -437,19 +439,19 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
     walk that ends prints the row wrong too, never weaker than what was
     held (Codex, F12 round 4)."""
 
-    def check(self, steps, observe, key, **kw):
-        got = sweep(steps, observe, **kw)
+    def check(self, steps, observe, key, slug="good-material", **kw):
+        got = sweep(steps, observe, slug=slug, **kw)
         seen = got["full"]["seen"]
         self.assertIsNotNone(seen)
         early = [r["k"] for r in got["runs"] if r["k"] <= seen and is_wrong(r["lines"])]
         missing = [r["k"] for r in got["runs"] if r["k"] > seen and not is_wrong(r["lines"])]
         self.assertEqual(early, [], "a wrong record before its observation")
         self.assertEqual(missing, [], "an await whose failure lost the wrong record")
-        row = next(l for l in got["full"]["lines"] if f"good-material-{key} " in l)
+        row = next(l for l in got["full"]["lines"] if f"{slug}-{key} " in l)
         self.assertIn("[verdict wrong]", row, "the walk that ends printed it weaker than held")
         after = next(r for r in got["runs"] if r["k"] == seen + 1)
         lines = [l.replace("] | ", "] [attempt 1] | ", 1) for l in after["lines"]]
-        text, status = generate("F17", lines + retry_lines(), returncode=0, failed=["good-material"])
+        text, status = generate("F17", lines + retry_lines(), returncode=0, failed=[slug])
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertEqual(status, 1)
 
@@ -487,6 +489,49 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
     def test_a_wrong_move_after_the_change(self):
         self.check(with_steps(LIVE=["Example heading level 2"]),
                    {"step": LIVE, "bad": "Example heading level 2"}, "change")
+
+    # good-multi, whose segments are named by their tooltips: VoiceOver
+    # reads the first segment given focus with the group it enters, then
+    # the tooltip's text, and each move as the name twice, then once.
+    # Codex, F17 round 3: the tooltip's phrases are allowed only besides
+    # the announcement, never in its place.
+    MULTI = [
+        ["Bold button Text style group", "Bold", HINT],
+        ["Text style group"],
+        ["Bold Bold", "Bold", HINT],
+        ["Italic Italic", "Italic"],
+        ["Underline Underline", "Underline"],
+        ["Bold button Text style group"],
+        [],
+        ["Text style group"],
+    ]
+
+    def multi(self, **changes):
+        steps = [list(x) for x in self.MULTI]
+        for i, said in changes.items():
+            steps[int(i[1:])] = said
+        return steps
+
+    def test_good_multi_right_is_never_wrong(self):
+        got = sweep(self.MULTI, {"step": 7, "bad": "never said"}, chosen="Chosen: Bold, Italic", slug="good-multi")
+        self.assertEqual([r["k"] for r in got["runs"] if is_wrong(r["lines"])], [])
+        self.assertEqual(verdicts([l.replace("] | ", "] [attempt 1] | ", 1) for l in got["full"]["lines"]]),
+                         ["right", "right", "right", "right"])
+
+    def test_good_multi_a_first_segment_heard_only_as_its_tooltip(self):
+        self.check(self.multi(s0=["Bold", HINT]), {"step": 0}, "start", slug="good-multi",
+                   chosen="Chosen: Bold, Italic")
+
+    def test_good_multi_a_first_segment_heard_only_as_its_name_twice(self):
+        self.check(self.multi(s0=["Bold Bold", "Bold"]), {"step": 0}, "start", slug="good-multi",
+                   chosen="Chosen: Bold, Italic")
+
+    def test_good_multi_a_move_heard_only_as_its_tooltip(self):
+        self.check(self.multi(s3=["Italic"]), {"step": 3}, "moves", slug="good-multi",
+                   chosen="Chosen: Bold, Italic")
+
+    def test_a_dimmed_year_heard_only_as_the_hint(self):
+        self.check(with_steps(MOVE4=["You are currently on a button. This item is dimmed."]), {"step": MOVE4}, "moves")
 
     def test_a_right_walk_is_never_wrong_and_a_stopped_one_is_rescued(self):
         got = sweep(RIGHT, {"step": LIVE, "bad": "never said"})

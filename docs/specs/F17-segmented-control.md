@@ -257,7 +257,10 @@ accepts only after "Year dimmed button" in the two `SegmentedButton`
 examples with a disabled Year, and rejects anywhere else; the third only
 on `good-multi`'s first segment given focus, read with "Bold Bold" between
 its announcement and "Bold" on two attempts, as on the first recording's
-second attempt, which the judge now accepts there and nowhere else. Every
+second attempt, which the judge now accepts there and nowhere else, and
+only after "Bold button Text style group", which it requires: a phrase
+allowed besides an announcement (the tooltip's "Bold", the name twice,
+the dimmed hint) never stands in for it. Every
 capture is judged and held as each phrase arrives, and the "Chosen:" line
 as soon as it is read, before anything else is awaited, so wrong speech
 in an attempt that stops fails the run even when a retry passes

@@ -82,11 +82,28 @@ export const YEAR_HINT = 'This item is dimmed';
 const isDimmedYear = (slug, i) => segments(slug)[i] === 'Year' && slug !== 'good-cupertino';
 
 /**
- * The phrase a move to segment `i` must have read, besides any of its
- * other forms: the announcement itself where a hint may come with it
- * (YEAR_HINT, which alone does not say where VoiceOver is), else null.
+ * The phrase a move to segment `i` must have read, where the move's forms
+ * also allow a phrase that may only come with it (Codex, F17 round 3):
+ * Year's announcement, which YEAR_HINT alone does not replace; in
+ * good-multi, the name twice, which every recording heard before the
+ * name alone, the tooltip's text. Else null: the move has one form.
  */
-const neededOn = (slug, i) => (isDimmedYear(slug, i) ? 'Year dimmed button' : null);
+function neededOn(slug, i) {
+  if (isDimmedYear(slug, i)) return 'Year dimmed button';
+  if (slug === 'good-multi') return `${segments(slug)[i]} ${segments(slug)[i]}`;
+  return null;
+}
+
+/**
+ * The phrase the first segment given focus must have read, where its forms
+ * also allow phrases that may only come with it: in good-multi, the
+ * announcement with the group VoiceOver enters (R1), "Bold button Text
+ * style group", which every recording heard before the tooltip's phrases
+ * ("Bold Bold", "Bold"); those never stand in for it (Codex, F17 round 3).
+ * bad-group-unnamed's two forms are alternatives, each the announcement
+ * (each heard alone in one recording), so nothing more is needed.
+ */
+const neededAtStart = (slug) => (slug === 'good-multi' ? startForms(slug)[0] : null);
 
 /** The one-phrase announcement of segment `i`, as segmentPhrases' first. */
 export const segmentForm = (slug, i, on) => segmentPhrases(slug, i, on)[0];
@@ -226,7 +243,7 @@ export function judgeAgainst(phrases, forms, what, { silentOk = false, needs = n
   return { verdict: 'right', reason: `${what}: ${forms.map((f2) => `"${f2}"`).join(' or ')}` };
 }
 
-export const judgeStart = (slug, phrases) => judgeAgainst(phrases, startForms(slug), 'the first segment');
+export const judgeStart = (slug, phrases) => judgeAgainst(phrases, startForms(slug), 'the first segment', { needs: neededAtStart(slug) });
 export const judgeBack = (slug, phrases) => judgeAgainst(phrases, backForms(slug), 'the move back');
 
 /**

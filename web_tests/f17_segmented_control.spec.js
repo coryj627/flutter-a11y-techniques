@@ -320,6 +320,20 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.moveForms('good-multi', 1)).toEqual(['Italic Italic', 'Italic']);
     expect(walks.judgeStart('good-multi', ['Bold button Text style group', 'Bold Bold', 'Bold']).verdict).toBe('right');
     expect(walks.judgeStart('good-multi', ['Bold button Text style group', 'Italic Italic']).verdict).toBe('wrong');
+    // The tooltip's phrases come only besides the announcement with the
+    // group VoiceOver enters, never in its place (Codex, F17 round 3).
+    expect(walks.judgeStart('good-multi', ['Bold']).verdict).toBe('wrong');
+    expect(walks.judgeStart('good-multi', ['Bold Bold', 'Bold']).verdict).toBe('wrong');
+    expect(walks.judgeStart('good-multi', ['Bold button Text style group']).verdict).toBe('right');
+    // A move is the name twice, then the name: the name alone is not enough.
+    expect(walks.judgeMoves('good-multi', [['Bold Bold', 'Bold'], ['Italic'], ['Underline Underline', 'Underline']]).verdict)
+      .toBe('wrong');
+    expect(walks.judgeMoves('good-multi', [['Bold Bold'], ['Italic Italic'], ['Underline Underline']]).verdict).toBe('right');
+    // bad-group-unnamed's two measured announcements are alternatives, each
+    // the name and role.
+    expect(walks.judgeStart('bad-group-unnamed', ['Day button']).verdict).toBe('right');
+    expect(walks.judgeStart('bad-group-unnamed', ['Day button group']).verdict).toBe('right');
+    expect(walks.judgeStart('bad-group-unnamed', ['group']).verdict).toBe('wrong');
     // "<name> <name>" is measured only on good-multi, whose segments are
     // named by their tooltips: wrong on any other example's first segment.
     expect(walks.judgeStart('good-material', ['Day button Calendar view group', 'Day Day']).verdict).toBe('wrong');
