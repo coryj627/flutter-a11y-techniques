@@ -310,6 +310,8 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.moveForms('good-material', 3)).toEqual(['Year dimmed button']);
     expect(walks.moveForms('good-cupertino', 3)).toEqual(['Year button']);
     expect(walks.moveForms('good-multi', 1)).toEqual(['Italic Italic', 'Italic']);
+    expect(walks.judgeStart('good-multi', ['Bold button Text style group', 'Bold Bold', 'Bold']).verdict).toBe('right');
+    expect(walks.judgeStart('good-multi', ['Bold button Text style group', 'Italic Italic']).verdict).toBe('wrong');
     expect(walks.moveForms('bad-icons-unnamed', 1)).toEqual(['current item button']);
     expect(walks.moveForms('bad-toggle-buttons', 1)).toEqual(['Week checked checkbox']);
     expect(walks.judgeMoves('good-material', [['Day button'], ['Week button'], ['Month button'], ['Year dimmed button']]).verdict).toBe('wrong');

@@ -81,12 +81,13 @@ export function backForms(slug) {
  * group VoiceOver enters, "<announcement> <label> group"; in
  * `bad-group-unnamed` the announcement alone, or with the screen's
  * unnamed group, "Day button group"; and in `good-multi` the tooltip's
- * text after it, "Bold".
+ * text after it, "Bold", at times after "Bold Bold" as on a move (the
+ * first recording's second attempt and the third recording's first two).
  */
 export function startForms(slug) {
   const name = segments(slug)[0];
   if (slug === 'bad-group-unnamed') return ['Day button', 'Day button group'];
-  if (slug === 'good-multi') return [`${name} button ${groupLabel(slug)} group`, name];
+  if (slug === 'good-multi') return [`${name} button ${groupLabel(slug)} group`, `${name} ${name}`, name];
   return [`${segmentForm(slug, 0, false)} ${groupLabel(slug)} group`];
 }
 
