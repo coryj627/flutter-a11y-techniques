@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "F05", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "F05", "F12", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -1213,6 +1213,68 @@ class C16WholeUtterances(unittest.TestCase):
         verdict, reasons = tb.judge_walk(rows, expected)
         self.assertEqual(verdict, "wrong")
         self.assertTrue(any(r.startswith("c16-bad-unnamed-print:") for r in reasons), reasons)
+
+
+class F12WholeUtterances(unittest.TestCase):
+    """F12's rows are whole-utterance forms, and its click rows are silent
+    but for good-live-value's: a word match would let a step button pass
+    with a name read apart from its role, or bad-silent-value's click row
+    pass with the value spoken. The cases are those, and the committed
+    transcript, which must still be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "F12", "talkback-android.md")
+    HINT = "Double-tap to activate"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(f12-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_f12_is_strict(self):
+        self.assertIn("F12", tb.STRICT)
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("f12-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        self.assertEqual(tb.judge_walk(rows, expected, closed=set(expected))[0], "right")
+
+    def test_a_named_step_button_is_one_utterance(self):
+        row = "f12-good-material-up"
+        self.assertEqual(tb.problems(row, ["Increase quantity. Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["Increase quantity", "Button", self.HINT]))
+        self.assertTrue(tb.problems(row, ["Button", self.HINT]))
+        self.assertTrue(tb.problems(row, ["Decrease quantity. Button", self.HINT]))
+
+    def test_the_unnamed_step_button_is_its_role_alone(self):
+        row = "f12-bad-unnamed-buttons-down"
+        self.assertEqual(tb.problems(row, ["Button", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["Decrease quantity. Button", self.HINT]))
+
+    def test_the_field_has_no_name(self):
+        row = "f12-good-material-field"
+        field = ["4", "Edit box", "Double-tap to edit text. Actions available, use Tap with 3 fingers to view"]
+        self.assertEqual(tb.problems(row, field), [])
+        self.assertTrue(tb.problems(row, ["Quantity"] + field))
+
+    def test_only_the_live_value_speaks_after_a_click(self):
+        self.assertEqual(tb.problems("f12-good-live-value-click", ["Tickets: 5"]), [])
+        self.assertTrue(tb.problems("f12-good-live-value-click", []))
+        for slug in ("good-material", "good-cupertino", "bad-unnamed-buttons", "bad-silent-value"):
+            self.assertTrue(tb.is_silent(f"f12-{slug}-click"), slug)
+        self.assertFalse(tb.is_silent("f12-good-live-value-click"))
+
+    def test_a_spoken_value_in_bad_silent_value_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("f12-")]
+        rows["f12-bad-silent-value-click"] = ["Tickets: 5"]
+        verdict, reasons = tb.judge_walk(rows, expected, closed=set(expected))
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("f12-bad-silent-value-click") for r in reasons), reasons)
 
 
 class S16WholeUtterances(unittest.TestCase):

@@ -72,7 +72,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-026](#fl-026) | No semantics roles for grid, tree, treegrid, feed, separator, meter, or math | All | Confirmed |
 | [FL-027](#fl-027) | A progress indicator whose value has a percent sign reports an empty range on Android | Android | Confirmed (source read) |
 | [FL-028](#fl-028) | A slider has no accessible name on web | Web | Confirmed; fixed in 3.50 by its source, not verified |
-| [FL-029](#fl-029) | A Material `Slider` adds an empty full-screen element that takes pointer events on web | Web | Confirmed |
+| [FL-029](#fl-029) | A Material `Slider` or `RangeSlider` adds an empty full-screen element that takes pointer events on web | Web | Confirmed |
 | [FL-030](#fl-030) | A label on an `Image` inside a button does not name the button | Android, iOS | Confirmed (source read) |
 | [FL-031](#fl-031) | An `Image` left in a button's semantics makes the button an image as well | Android, iOS | Confirmed |
 | [FL-032](#fl-032) | `Semantics(link: true)` without `linkUrl` is a link on iOS only | Android, Web | Confirmed |
@@ -101,7 +101,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-123](#fl-123) | `Slider.label`, the text shown above the thumb, is added to the slider's name | All | Confirmed |
 | [FL-124](#fl-124) | A disabled slider is not a slider | All | Confirmed (source read) |
 | [FL-125](#fl-125) | On the web a slider's minimum, maximum, and current value are stand-ins | Web | Confirmed |
-| [FL-126](#fl-126) | A `RangeSlider` has two unnamed sliders on the web and one value on Android when merged | Android, iOS, Web | Observed |
+| [FL-126](#fl-126) | A `RangeSlider` merged with its text is one slider with the start thumb's value only | All | Confirmed |
 | [FL-127](#fl-127) | On the web a slider is disabled for half a second after any pointer event, and VoiceOver calls it "dimmed" | Web | Confirmed |
 | [FL-140](#fl-140) | Material helper text is not tied to its field; inside `MergeSemantics` it joins the field's name | All | Confirmed |
 | [FL-141](#fl-141) | Material helper text is cut to one line by default | All | Confirmed |
@@ -244,6 +244,15 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-620](#fl-620) | A `RangeSlider`'s thumbs have no name, and no parameter gives them one | All | Confirmed |
+| [FL-621](#fl-621) | A `RangeSlider`'s thumbs take keyboard focus and no key moves them | All | Confirmed |
+| [FL-622](#fl-622) | In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's | All (measured on iOS and in widget tests) | Confirmed (source read) |
+| [FL-623](#fl-623) | A slider's limits reach no platform | Android, Web | Confirmed |
+| [FL-630](#fl-630) | Flutter has no stepper or spin button widget, and its spin button role is not implemented: no widget sets a number by stepping it as one control | All | Confirmed |
+| [FL-631](#fl-631) | A number field between two step buttons, the nearest thing Flutter's widgets give to a spin button, reports no minimum or maximum, cannot be stepped by a screen reader, and takes none of the keys that step a spin button | All | Confirmed |
+| [FL-632](#fl-632) | On the web a text field's `<input>` has no value until the field is first focused, and keeps the value it had when it lost focus: a value set by the app is not in the page | Web | Confirmed |
+| [FL-633](#fl-633) | When the button that has keyboard focus is disabled, Flutter moves keyboard focus to the control focused before it, so the next Enter or Space presses that control: at a stepper's limit, the other step button | All | Confirmed |
+| [FL-634](#fl-634) | On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button | iOS | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -299,6 +308,7 @@ yet), **Fixed in x.y** (verified on that version).
   Verified on all three platforms in `/t/C01/good-cupertino` ("Delete dimmed
   Button", "Button. disabled", `aria-disabled="true"`). The stray tap action
   remains but does nothing.
+- Also in F12 (2026-12-18): `good-cupertino`'s Increase, disabled at its maximum, is enabled with its tap action on Android and iOS and has no `aria-disabled` on the web; asserted by every F12 tree layer. Flutter's keyboard focus still leaves it (FL-633).
 - Upstream issue: none found in three searches of flutter/flutter on
   2026-11-12. To be filed.
 
@@ -346,6 +356,7 @@ yet), **Fixed in x.y** (verified on that version).
   same test. C14 does not add C01's `Actions` wrapper: it would be a fill
   outside the widget's own parameters, and the web is a limitation for
   C14 in any case ([FL-775](#fl-775), [FL-776](#fl-776)).
+- Also in F12 (2026-12-18): Enter does nothing on `good-cupertino`'s step buttons on the web, and Space presses them; asserted by F12's web spec.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -532,6 +543,7 @@ yet), **Fixed in x.y** (verified on that version).
   TalkBack walks wait for the screen's own speech to finish.
 - Workaround: none applied. Not adding the live region until there is
   something to announce avoids it, at the cost of the first message.
+- Also in F12 (2026-12-18): `good-live-value`'s "Tickets: 4" is written to `flt-announcement-polite` when the screen opens, before any step; asserted by F12's web spec.
 - Upstream issue: not searched yet.
 
 ## FL-011
@@ -613,6 +625,7 @@ yet), **Fixed in x.y** (verified on that version).
   records every value the element is given.
 - Workaround: none applied. To be examined in I12 Announcements with a real
   screen reader.
+- Also in F12 (2026-12-18): F12's web spec asserts the timer for each step of `good-live-value`: the value written, then the element emptied 200 to 1000 ms later.
 - Upstream issue: not searched yet.
 
 ## FL-013
@@ -756,6 +769,7 @@ yet), **Fixed in x.y** (verified on that version).
   error. Found in F06 and asserted by `f06-good-form-email-filled` in
   `docs/evidence/F06/talkback-android.md`; see [FL-180](#fl-180) for why
   nothing else on the field carries the error.
+- Also in F12 (2026-12-18): a number field labelled Quantity, filled with 4, is read by TalkBack as "4 / Edit box" with no name; the label is the `EditText`'s hint only. Asserted by F12's Android test and TalkBack walk.
 - The same in F05, for a value the app filled in. A field given its text
   by `initialValue` or by its controller, never focused, is read the same
   way: "ORD-0042", "Edit box" (F05 probe,
@@ -1263,7 +1277,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-029
 
-**A Material `Slider` adds an empty full-screen element that takes pointer events on web.**
+**A Material `Slider` or `RangeSlider` adds an empty full-screen element that takes pointer events on web.**
 
 - Status: Confirmed, Flutter 3.47.5, web. First seen while recording
   VoiceOver for `/t/S01/bad-slider-name-web`; asserted by
@@ -1287,9 +1301,27 @@ yet), **Fixed in x.y** (verified on that version).
   there with and without `divisions`, with
   `showValueIndicator: ShowValueIndicator.never`, inside `Overlay.wrap`,
   for a disabled `Slider`, and for `Slider.adaptive` where it draws a
-  `CupertinoSlider`. A `CupertinoSlider` itself, a `RangeSlider`, and a
-  slider built on `Semantics` add none. Android and iOS have no such node
-  (F10 probe).
+  `CupertinoSlider`. A `CupertinoSlider` itself and a slider built on
+  `Semantics` add none. Android and iOS have no such node (F10 probe).
+- A `RangeSlider` adds one too (F11, 2026-12-18), which corrects what the
+  F10 probe recorded here: one empty element the size of the view on every
+  F11 probe fixture with a `RangeSlider`, the disabled one included, and
+  none on the app's home page (`docs/evidence/probes/f11/web.txt`).
+  Framework source read: `material/range_slider.dart` keeps an
+  `OverlayPortalController` for its value indicators always shown
+  (`..show()` in `initState`), as `Slider` does. Asserted by
+  `web_tests/f11_range_slider.spec.js` ("the empty element over the
+  page"): one on each F11 example, found by a hit test at the Back button,
+  and none on the F11 technique page. On the iOS simulator XCUITest lists
+  an element with no label the size of the screen among the elements of
+  the F11 probe fixtures that have a `Semantics` container round the range
+  slider (r02, r08, r09; `docs/evidence/probes/f11/ios.txt`); VoiceOver's
+  moves do not stop on it. On the Android emulator UI Automator lists an
+  `android.view.View` the size of the screen, not important for
+  accessibility, among the nodes of every F11 probe fixture
+  (`docs/evidence/probes/f11/android-tree.txt`); TalkBack does not stop on
+  it. Whether these are the same node, and whether they affect touch
+  exploration on iOS or Android, was not established.
 - Effect, tested in F10: `document.elementFromPoint` anywhere on the page
   finds the empty element, not the control under the pointer, so
   anything that finds an element by position gets nothing: Playwright
@@ -2263,6 +2295,13 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: a disabled slider is announced as text, and the user is not
   told that there is a control here that is off. A native disabled
   `<input type="range">` is still a slider, marked disabled.
+- A disabled `RangeSlider` (F11 probe, fixture r06, 2026-12-18;
+  `docs/evidence/probes/f11/`): its thumbs keep the slider flag and their
+  values and lose the actions, as above. On the web there is then no
+  element for either thumb at all, not even text: the page has the group
+  of the label and nothing in it (`web.txt`, "tree r06"). On iOS each
+  thumb is read "20% dimmed", with no "adjustable" (`ios.txt`). Observed
+  in the probe only; F11 builds no disabled example.
 - Workaround: none in the SDK.
 - Upstream issue: not searched yet (D25).
 
@@ -2285,26 +2324,45 @@ yet), **Fixed in x.y** (verified on that version).
   slider's position as a proportion, gets a slider always in the middle of
   a range of three. Screen readers that speak `aria-valuetext` are not
   affected.
+- A `RangeSlider` (F11): each thumb's input has the same stand-ins, so
+  neither thumb's limit, which APG's multi-thumb slider sets from the
+  other thumb, reaches the page. Asserted by
+  `web_tests/f11_range_slider.spec.js` ("two thumbs"). Android gives no
+  limits at all ([FL-623](#fl-623)).
 - Workaround: none. Give every slider value words that make sense alone
   (`semanticFormatterCallback`), since those are all that is real.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
 
-**A `RangeSlider` has two unnamed sliders on the web and one value on Android when merged.**
+**A `RangeSlider` merged with its text is one slider with the start thumb's value only.**
 
-- Status: Observed, Flutter 3.47.5, in the F10 probe only (first probe
-  fixture 10, second probe fixture 02). No example and no test; the
-  range slider is not built in F10.
-- What happens: on the web an unmerged `RangeSlider` is two
-  `<input type="range">` elements, one per thumb, with no name and no
-  label on any element around them. Inside `MergeSemantics` with its text,
-  Android and iOS read one slider with the first thumb's value only
-  ("20%, Price"), and the web shows one slider.
-- Effect: the two values cannot both be read when the range slider is
-  joined to its text, and cannot be told apart when it is not.
-- Workaround: not looked for. To do in a technique that builds a range
-  slider.
+- Status: Confirmed, Flutter 3.47.5, all platforms. First seen in the F10
+  probe (first probe fixture 10, second probe fixture 02); measured in the
+  F11 probe on all three platforms (fixture r03,
+  `docs/evidence/probes/f11/`) and asserted by F11's `bad-merged` at every
+  layer: `test/techniques/f11_range_slider_test.dart`,
+  `web_tests/f11_range_slider.spec.js`, `F11RangeSliderTest.kt`,
+  `F11RangeSliderUITests.swift`, and the screen-reader transcripts in
+  `docs/evidence/F11/`.
+- What happens: inside `MergeSemantics` with its text, as a one-thumb
+  slider is joined to its label (F10), the two thumbs' nodes are merged
+  into one with the text. A merged node keeps one value and one set of
+  actions, and it keeps the start thumb's: the node is a slider named
+  "Price" with the value "$200", and increase and decrease move the start
+  thumb. The end thumb is in no node: no platform has its value, and a
+  screen reader cannot reach or adjust it. VoiceOver on iOS reads "Price
+  $200 adjustable" and the next element after it; on the web there is one
+  `<input type="range">`. A tap on the track still moves the end thumb,
+  and its new value is read nowhere.
+- Unmerged, a `RangeSlider` is two sliders with no name
+  ([FL-620](#fl-620)).
+- Effect: half of the control is lost to a screen-reader user, with
+  nothing to say so.
+- Workaround: do not merge a `RangeSlider`. Put its label beside it in a
+  `Semantics(container: true)` that does not merge (F11's
+  `good-material`), which names the node round the thumbs and keeps the
+  thumbs apart.
 - Upstream issue: not searched yet (D25).
 
 ## FL-127
@@ -7288,6 +7346,7 @@ yet), **Fixed in x.y** (verified on that version).
   taking focus away. Not applied in the I04 examples, which keep the
   default and its documented on-screen keyboard behaviour; where focus
   should go after an action is I03's subject.
+- Also in F12 (2026-12-18): at a stepper's limit keyboard focus is handed to its field (FL-633), so a keyboard user's next Enter is this done action and takes focus off every control.
 - Upstream issue: not searched yet (D25).
 
 ## FL-463
@@ -9040,6 +9099,429 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
+
+## FL-620
+
+**A `RangeSlider`'s thumbs have no name, and no parameter gives them one.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F11
+  probe (`docs/evidence/probes/f11/`, every fixture on all three
+  platforms); asserted for every F11 example with two thumbs by
+  `test/techniques/f11_range_slider_test.dart` ("FL-620"),
+  `web_tests/f11_range_slider.spec.js` ("two thumbs"),
+  `F11RangeSliderTest.kt` and `F11RangeSliderUITests.swift`, and heard in
+  `docs/evidence/F11/`. Framework source read: `material/range_slider.dart`,
+  `assembleSemanticsNode`.
+- WCAG: 4.1.2 Name, Role, Value; 1.3.1 Info and Relationships.
+- What happens: `RangeSlider` makes one semantics node per thumb itself,
+  in its render object, and sets on each the slider flag, the value
+  (`semanticFormatterCallback`, or a percentage), the next and previous
+  values, the increase and decrease actions, focus, and a 48 by 48
+  rectangle round the thumb, and no label. It has no parameter for one:
+  `labels` (`RangeLabels`) are painted above the thumbs while they move
+  and are not put in the semantics, and `semanticFormatterCallback` is one
+  function for both thumbs, given only the value, so it cannot say which
+  thumb it formats. A `Semantics` widget round the slider can label only a
+  node round both thumbs: a visible label in a `Semantics(container:
+  true)` with it, as F11's good example has, names that node "Price", and
+  the thumbs stay unnamed. `MergeSemantics` folds the two thumbs into one
+  ([FL-126](#fl-126)).
+- Heard: TalkBack, "Price" on the label's node, then on each thumb its
+  value twice, "Slider" and the usage hint, and no name ("$200 / $200 /
+  Slider", `docs/evidence/F11/talkback-android.md`); VoiceOver on iOS, "Price", then "$200 adjustable" and
+  "$600 adjustable"; on the web each thumb is an
+  `<input type="range" role="slider">` with an empty accessible name
+  inside a group named "Price", and VoiceOver in Chromium reads "$200
+  slider Price group" on the start thumb and "$600 slider" on the end
+  thumb (`docs/evidence/F11/voiceover-web.md`). Plain HTML with an
+  `aria-label` on each input ("Minimum price", "Maximum price", as APG's
+  example) is read "$200 Minimum price slider Price group" and "$600
+  Maximum price slider" (the F11 web VoiceOver control,
+  `plain-labelled-thumbs`), and plain HTML in Flutter's shape, with no
+  names, as Flutter's thumbs are, so the missing name is Flutter's and not
+  the browser's.
+- Effect: a screen-reader user hears two sliders that differ only by
+  their values, and has to work out from the numbers which is the
+  minimum and which the maximum, and speech input cannot address either
+  by name. When the thumbs meet ($600 and $600) nothing tells them apart.
+  The APG multi-thumb slider names each thumb ("Minimum price", "Maximum
+  price"); the Compose source has no name per thumb either, and asks for
+  a name on the whole control containing the visible label, which F11's
+  good example gives (on the group, not on a thumb).
+- Not the same as [FL-028](#fl-028): there a one-thumb slider's label is
+  on the element round the input on the web only; here there is no label
+  on either thumb on any platform. The 3.50 fix of FL-028, which copies
+  the wrapper's label onto the input, would not name a thumb: a thumb's
+  node has no label to copy.
+- Workaround: none in the SDK. Not tried: a slider built by hand from two
+  `Semantics(slider: true, label:, ...)` nodes, which would be a custom
+  solution and not `RangeSlider` (the owner's rule: no invented
+  mechanism).
+- Upstream issue: not searched yet (D25).
+
+## FL-621
+
+**A `RangeSlider`'s thumbs take keyboard focus and no key moves them.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F11
+  probe: widget tests as Android and as iOS, the iOS simulator with a
+  hardware keyboard, the Android emulator with `input keyevent`, and
+  Chromium (`docs/evidence/probes/f11/`). Asserted by
+  `test/techniques/f11_range_slider_test.dart` ("FL-621"),
+  `web_tests/f11_range_slider.spec.js` ("the keyboard"), and
+  `F11RangeSliderUITests.swift` (`testTheKeysMoveNoThumb`). Framework
+  source read: `material/range_slider.dart`.
+- WCAG: 2.1.1 Keyboard.
+- What happens: `RangeSlider` gives each thumb a `Focus` node of its own,
+  a zero-size box in a `Row`, so Tab reaches the start thumb and then the
+  end thumb, in that order in both directions of text, and Shift+Tab goes
+  back. It has no `Shortcuts` and no `Actions`, unlike `Slider`, which
+  maps the arrow keys to its value. So off the web a key pressed on a
+  thumb goes on to the app's directional focus: Up moves focus to a
+  control above the slider (Back in F11's examples), the other arrow keys
+  to a control beside or below it, or nowhere, as the layout has them
+  (in the widget tests Left from either thumb goes to Back; on the iOS
+  simulator, Left and then Space on the end thumb did not press Back in
+  F11's first run), and Home, End, Page Up and Page Down do nothing. On the web the thumb's
+  `<input type="range">` has the focus: the arrow keys and Page Up and
+  Page Down do nothing, and Home and End move the thumb one step down
+  and up, because the browser sets the input to its stand-in minimum or
+  maximum ([FL-125](#fl-125)) and the engine turns any change into one
+  decrease or increase, as for a one-thumb slider with no keys
+  ([FL-122](#fl-122)). A tap on the track gives the thumb it moves
+  Flutter's focus (on the web, its input does not take the browser's
+  focus).
+- Effect: a keyboard user can reach each thumb and not set it, except on
+  the web, one step at a time, with keys that should go to the ends.
+  APG's multi-thumb slider moves a thumb a step with the arrow keys, to
+  its limit with Home and End, and further with Page Up and Page Down.
+  The Compose source records the same gap for Compose's `RangeSlider`
+  ("not remediable").
+- Workaround: none in the SDK. A `CallbackShortcuts` round the slider
+  cannot tell which thumb has focus: the focus nodes are private to the
+  slider's state, and the only public signal is the focus flag in each
+  thumb's semantics node. Such a fill would be a custom solution.
+- Upstream issue: not searched yet (D25).
+
+## FL-622
+
+**In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's.**
+
+- Status: Confirmed (source read), Flutter 3.47.5. Measured in the F11
+  probe (fixture r11): in widget tests, the start thumb's node (20%) has
+  the rectangle on the left where the end thumb is drawn, and the end
+  thumb's (60%) the one on the right; on the iOS simulator XCUITest gives
+  the same frames (`docs/evidence/probes/f11/ios.txt`). Asserted by
+  `test/techniques/f11_range_slider_test.dart` ("FL-622"). Framework
+  source read: `material/range_slider.dart`, `assembleSemanticsNode`,
+  which builds a "left" rectangle round `_startThumbCenter` and a "right"
+  one round `_endThumbCenter`, and in right-to-left text gives the start
+  thumb the "right" one and the end thumb the "left" one;
+  `_startThumbCenter` is already placed for the text direction, so the
+  rectangles are swapped twice.
+- What happens: in a right-to-left layout the start thumb is drawn on the
+  right, and its node's rectangle is on the left, round the end thumb;
+  the end thumb's node is round the start thumb.
+- Effect, expected from the rectangles and not measured: touch
+  exploration (TalkBack's explore by touch, VoiceOver's touch) on a thumb
+  would find the other thumb's node, read it and adjust it, and the screen
+  reader's focus outline would be drawn round the wrong thumb. Not heard
+  in F11, whose examples are left to right; VoiceOver's swipe order on the iOS
+  probe read the end thumb first in right-to-left.
+- Workaround: none in the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-623
+
+**A slider's limits reach no platform.**
+
+- Status: Confirmed, Flutter 3.47.5, Android and web. Asserted by
+  `F11RangeSliderTest.kt` (each thumb's `rangeInfo` is null) and
+  `web_tests/f11_range_slider.spec.js` (each thumb's stand-in limits).
+  F10's Android test asserts the same for a one-thumb `Slider`. Framework
+  source read: `material/range_slider.dart` sets no `minValue` or
+  `maxValue` on a thumb's node; `SemanticsProperties` has them, and the
+  framework uses them for progress bars.
+- What happens: on Android a Flutter slider is a `SeekBar` with no
+  `RangeInfo`, so it has no minimum, maximum, or current value as
+  numbers, only the value text in its description. On the web the limits
+  are the engine's stand-ins, 0 and 2 round a current value of 1
+  ([FL-125](#fl-125)). For a `RangeSlider` this means a thumb's limit
+  set by the other thumb is given nowhere: the start thumb can go up to
+  the end thumb's value and stops there, and nothing tells assistive
+  technology so.
+- Effect: APG's multi-thumb slider gives each thumb `aria-valuemin` and
+  `aria-valuemax`, the other thumb's value as one of them, so that a
+  screen reader can say how far a thumb can go. A user of these thumbs
+  finds a thumb's limit only by moving it until it stops. iOS has no
+  limits for an adjustable element, so it is not affected.
+- Workaround: none in the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-630
+
+**Flutter has no stepper or spin button widget, and its spin button role is not implemented: no widget sets a number by stepping it as one control.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F12
+  probe (`docs/evidence/probes/f12/`, SDK source read and fixtures n01 to
+  n07) and asserted by F12's widget test "FL-630:
+  SemanticsRole.spinButton throws", and by every F12 layer that reads the
+  tree: no node is a spin button, a slider, or adjustable, on any
+  example. Each is written to fail when Flutter gives one.
+- WCAG: 4.1.2 Name, Role, Value. The APG Spinbutton pattern is one
+  control with the `spinbutton` role, its value, minimum and maximum
+  (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`), stepped with Up
+  and Down; HTML's `<input type="number">` is a spin button in Chromium's
+  tree; SwiftUI's `Stepper` takes its visible label as its name (the iOS
+  Steppers source). On iOS and Android the platform's counterpart of the
+  role is one adjustable control that VoiceOver's swipe up and down, or
+  TalkBack's adjust actions, step.
+- What Flutter ships (source read): no stepper or spin button in
+  Material, Cupertino or the widgets layer. Material's `Stepper` is a
+  multi-step wizard, not a number control. Cupertino has no counterpart
+  of UIKit's `UIStepper` or SwiftUI's `Stepper`; `CupertinoPicker` is a
+  wheel. The only framework controls with increase and decrease actions
+  are the sliders, `CupertinoPicker`, and the time picker's private hour
+  and minute controls.
+- `SemanticsRole.spinButton` exists and is not implemented: the
+  framework's role checks map it to `_unimplemented`, and in a debug build
+  `SemanticsNode` throws "Missing checks for role
+  SemanticsRole.spinButton" (`semantics/semantics.dart`, lines 196 and
+  4092; F12's widget test). The web engine falls back to the node's flags
+  ("TODO(chunhtai)", flutter/flutter#159741); Android's bridge gives its
+  `SPIN_BUTTON` role the generic configurator; the iOS engine has no
+  mention of it.
+- Tried, and why it is not offered: a hand-built adjustable node,
+  `Semantics(label:, value:, increasedValue:, decreasedValue:,
+  onIncrease:, onDecrease:)` over a value between two buttons, with the
+  row excluded (fixture n05). It is one node, and on iOS an adjustable
+  element that VoiceOver steps ("n05 Tickets 2 adjustable Swipe up or
+  down with one finger to adjust the value."). On Android it is a
+  `SeekBar` (TalkBack "2, n05 Tickets, Slider"), and on the web an
+  unnamed `<input type="range">` with a stand-in range of 0 to 2 (FL-028,
+  FL-125): a slider, not a spin button, on two of three platforms, and
+  hand-built, which the project does not offer as a good example. Its
+  excluded buttons kept keyboard focus with no node (FL-350).
+- Effect: a screen reader user gets two buttons and a field or a text,
+  three stops, where the pattern is one control they can step without
+  moving; what each example leaves unmet is FL-631.
+- Reproduce: any F12 example; the probe's fixtures.
+- Workaround: none through any widget's parameters. This is why F12 is a
+  limitation on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-631
+
+**A number field between two step buttons, the nearest thing Flutter's widgets give to a spin button, reports no minimum or maximum, cannot be stepped by a screen reader, and takes none of the keys that step a spin button.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F12
+  probe (fixtures n01 to n04, n06, n07) and asserted by F12's widget,
+  web, Android and iOS tests on every example, each written to fail when
+  Flutter changes it.
+- WCAG: 4.1.2 Name, Role, Value; the APG Spinbutton pattern's keyboard
+  (Up and Down step, Home and End go to the minimum and maximum, Page Up
+  and Page Down step further, optional).
+- What happens, for a `TextField` with `keyboardType:
+  TextInputType.number` and `FilteringTextInputFormatter.digitsOnly`, or
+  a `CupertinoTextField` with the same, between two `IconButton`s or
+  `CupertinoButton`s, and for a value text between two buttons:
+  - Range: no node has a minimum or a maximum. `SemanticsProperties` has
+    `minValue` and `maxValue`, but only the progress bar role reads them
+    (the web's `progress_bar.dart`, Android's
+    `ProgressBarRoleConfigurator.java`; no iOS file reads them), and a
+    text field or a button takes neither. On the web the field is a
+    `textbox` with no `aria-valuemin` or `aria-valuemax`; on Android an
+    `EditText` with no `RangeInfo`; on iOS a text field.
+  - Role: a text field and two buttons, or a text and two buttons: no
+    spin button role, no adjustable trait, no increase or decrease action
+    (FL-630). TalkBack's volume keys and adjust gestures, and VoiceOver's
+    swipe up and down, have nothing to act on.
+  - Keys: in the field Up, Down, Home, End, Page Up and Page Down move
+    the caret and never change the value (widget tests as Android and as
+    iOS, Android `input keyevent`, Chromium, iOS simulator). On a step
+    button Up and Down move keyboard focus to the nearest control up or
+    down (widget, Android, iOS), as on any button, and on the web they do
+    nothing.
+  - Typing: what is typed sets the value, but nothing keeps it in range
+    or marks it out of range: "4a9" becomes 49 with a maximum of 5, and
+    the field reports no invalid state. A `TextInputFormatter` that
+    clamps would change what the user typed with no announcement; none is
+    built.
+- The comparison bar: `<input type="number" min="1" max="5">` in
+  Chromium is `spinbutton "Quantity" value=2 valuemin=1 valuemax=5`, and
+  ArrowUp and ArrowDown step it; Home, End, Page Up and Page Down did
+  nothing there either (`docs/evidence/probes/f12/web.txt`).
+- Effect: a screen reader user hears a field and two buttons, not one
+  control with a range; they cannot step it in place, and learn the
+  limits only by meeting them. A keyboard user must Tab between three
+  stops and press a button to step.
+- Reproduce: any F12 example.
+- Workaround: none through the widgets' parameters. A hand-built
+  adjustable node is a slider on Android and the web (FL-630).
+- Upstream issue: not searched yet (D25).
+
+## FL-632
+
+**On the web a text field's `<input>` has no value until the field is first focused, and keeps the value it had when it lost focus: a value set by the app is not in the page.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium). Found in the F12
+  probe (round 2 of `docs/evidence/probes/f12/web.txt`) and asserted by
+  F12's web test "the field's value is not in the page until it is
+  focused, and stale after", written to fail when the `<input>` follows
+  the value. Engine source read: the semantics text field
+  (`semantics/text_field.dart`) never writes the node's value into its
+  `<input>`; the text editing strategy does, and only while the field is
+  being edited.
+- WCAG: 4.1.2 Name, Role, Value (the value is part of what must be
+  programmatically determinable).
+- What happens: F12 `good-material`'s field shows 4 when the screen
+  opens; its `<input>` has `value=""` and Chromium's `textbox` has no
+  value. After Increase is clicked the screen shows 5 and the `<input>`
+  is still empty. Focused, it takes "5"; blurred, and stepped twice to 3,
+  it keeps "5" while 3 is shown, and Chromium's tree says 5. Focused
+  again it takes 3. The same in `good-cupertino` and
+  `bad-unnamed-buttons`. Not seen in F01's fields, which the user fills
+  by typing, focused.
+- The control: a plain `<input type="number">` whose value a script sets
+  is at once `spinbutton "Quantity" value=3` in Chromium's tree
+  (`web.txt`, the comparison bar).
+- Effect: a screen reader that reads the page without focusing the field
+  (VoiceOver's cursor, a virtual buffer) reads it empty, or with an old
+  value, wherever the app sets a field's text from code: a stepper's
+  buttons, a reset, a value loaded later.
+- Reproduce: F12 `good-material` on the web.
+- Workaround: none found through the widget's parameters.
+- The same in F05 (Redundant entry): a value the app carries forward or
+  copies is not in the page until the field is focused, so it is not
+  offered as WCAG 3.3.7 asks to anything that reads the page without
+  moving focus. Found in the F05 probe (`docs/evidence/probes/f05/web.txt`,
+  fixtures p01 to p11, Chromium and WebKit, Playwright's builds, on macOS),
+  asserted by `web_tests/f05_redundant_entry.spec.js` (written to fail
+  when the value is in the page before focus).
+  - Every field whose text the app set reads empty, as the `<input>`'s
+    `value` and as the value in Chromium's accessibility tree: a
+    `TextFormField` with `initialValue`, a field whose controller's text
+    was set before the first frame, a `CupertinoTextField` with a
+    controller, a field filled through its controller when a checkbox or
+    a switch is ticked ("Billing address same as shipping address"), and
+    a field on a pushed route given the earlier route's text as
+    `initialValue`. A typed field has its value until its element is made
+    again: after the route above it was popped, the field typed into on
+    the first route read empty too. The control, a plain
+    `<input value="ORD-0042">`, has its value in both browsers.
+  - Focus, by the element's `focus()`, Tab or a click, writes the value at
+    once in Chromium and about 50 ms later in WebKit, and it stays once
+    focus has left.
+  - What VoiceOver on macOS says (`web_tests/vo/f05_vo_walks.js`, rows
+    `billing`, `order` and `again`; `docs/evidence/F05/voiceover-web.md`):
+    its cursor gives the field focus, which writes the value, but in
+    Chromium only after VoiceOver has read the field. On its first visit
+    it says "Billing street address edit text" for the copied billing
+    street address and "Order number edit text" for the carried order
+    number, the same words as F05's bad example, whose field is empty. On
+    a second visit (VO-Left, then VO-Right back onto the field), and in
+    WebKit on the first visit, it reads the value: "12 Test Lane contents
+    selected Billing street address edit text", "ORD-0042 contents
+    selected Order number edit text".
+  - Why it matters for 3.3.7: the filled field is how the earlier entry
+    is offered, so a user who hears it empty is led to type again what the
+    app already holds. F05's web status is a limitation for this reason.
+- Upstream issue: not searched yet (D25).
+
+## FL-633
+
+**When the button that has keyboard focus is disabled, Flutter moves keyboard focus to the control focused before it, so the next Enter or Space presses that control: at a stepper's limit, the other step button.**
+
+- Status: Confirmed, Flutter 3.47.5: widget tests as Android and as iOS,
+  Android (`input keyevent`), and the web (Chromium); asserted by F12's
+  widget, web, Android and iOS tests on every example, each written to
+  fail when focus stays. Framework source read: a disabled button's
+  `FocusNode` gets `canRequestFocus = false`, whose setter calls
+  `unfocus(disposition: UnfocusDisposition.previouslyFocusedChild)`
+  (`widgets/focus_manager.dart`, `FocusNode.canRequestFocus`).
+- WCAG: 2.4.3 Focus Order is the nearest: nothing the user did asked
+  for focus to move, and it moves to a control that acts.
+- What happens: Enter on Increase steps the value to its maximum, where
+  `onPressed: null` disables it. Keyboard focus goes to the control that
+  had it before Increase: reached by Tab from Decrease, Decrease, and the
+  next Enter presses Decrease and steps the value back down (F12
+  `good-live-value`, `bad-silent-value`: 4, 5, then 4); reached by Tab
+  from the field, the field (F12 `good-material`, `good-cupertino`,
+  `bad-unnamed-buttons`), whose next Enter is its done action, which
+  takes focus off every control (FL-461); reached by Shift+Tab from the
+  control after it, that control. On the web DOM focus moves the same
+  way, and VoiceOver's cursor follows it.
+- Not one widget's: the same with `IconButton`, `TextButton`, and
+  `CupertinoButton`, whose semantics report no disabled state (FL-001)
+  but whose focus node is changed all the same
+  (`docs/evidence/probes/f12/flutter_test_round2.txt`, fixtures n02, n03,
+  n08; `web.txt`, n03 and n08).
+- The control: a plain HTML `<button>` that sets `disabled` on itself
+  while focused, in Chromium, loses focus to the page (`document.body`);
+  the next Enter presses nothing, and the next Tab goes on to the control
+  after it (`web.txt`, "plain HTML button"). Flutter differs in moving
+  focus to a control, and back the way the user came. TalkBack's focus
+  stays on the disabled button (F12's TalkBack walk); VoiceOver's cursor
+  on iOS can go to the screen's Back (FL-634).
+- Effect: a keyboard user who presses Enter or Space repeatedly to reach
+  a limit steps the value the other way once they reach it, with no
+  warning, or, from a field, leaves every control.
+- Measured alternative: leaving the step buttons enabled at the limits,
+  doing nothing there (probe fixture n06), keeps focus on Increase on
+  every platform, but then nothing reports the limit: the button stays
+  enabled in every tree.
+- Reproduce: F12 `good-live-value`: Tab to Increase, Enter twice.
+- Workaround: none through the buttons' parameters. Leaving a button
+  enabled (n06) trades this for no disabled state at the limit.
+- Upstream issue: not searched yet (D25).
+
+## FL-634
+
+**On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button.**
+
+- Status: Observed, Flutter 3.47.5, iOS 27 simulator. Found in the F12
+  probe (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04; the
+  control check in `ios_round2.txt`), and heard in F12's VoiceOver
+  recording on iOS in `good-live-value` and `bad-silent-value`, whose
+  test lets "Back Button" pass as the last thing said after the step, so
+  it does not fail when the cursor stays.
+- WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the control's state
+  change should be read where the user is).
+- What happens: with VoiceOver's cursor on Increase, a bare `IconButton`
+  in a `Semantics(identifier:)`, a double tap steps the value to its
+  maximum, where `onPressed: null` disables the button. VoiceOver then
+  says "Back Button": its cursor is on the screen's Back. Moving back from
+  there stays on Back. With a live region beside it (n04) the value is
+  spoken first ("Tickets: 5"), then "Back Button".
+- With a `TextButton` (probe n08) or a `CupertinoButton` (probe n02) in
+  its place, the cursor stays on Increase (`ios_round2.txt`). The disabled
+  `IconButton`'s and `TextButton`'s semantics nodes are both replaced by
+  new ones (their ids changed, `flutter_test_round2.txt`), so that alone
+  does not explain it; the `IconButton`, unlike the `TextButton`, is in a
+  `Tooltip`. No cause is given.
+- In F12's examples, each button in `TestId`'s `MergeSemantics`, whose
+  node keeps its id when the button is disabled (a widget test run for
+  this), the cursor went to Back in the two with a value text between
+  the buttons, `good-live-value` (after its live region said "Tickets:
+  5", on both recordings that reached it) and `bad-silent-value`, and
+  stayed on Increase in the three with a field, `good-material` (every
+  recording), `good-cupertino` and `bad-unnamed-buttons`
+  (`docs/evidence/F12/voiceover-ios.md`, and the failed recordings
+  `docs/evidence/probes/f12/voiceover-ios-round1-fail.md.txt` and
+  `voiceover-ios-round2-fail.md.txt`). In the probe a field example (n01)
+  went to Back too. So it is not the node's replacement alone, nor the
+  `Tooltip` alone; no cause is given.
+- Not the same on Android: TalkBack's focus stays on the disabled
+  button (F12's TalkBack walk). On the web VoiceOver follows DOM focus,
+  which FL-633 moves.
+- Effect: a VoiceOver user who reaches a limit is moved to the top of the
+  screen and must find their place again.
+- Reproduce: F12 `good-live-value` or `bad-silent-value`, or the probe's n03
+  (`probe.dart.txt`), with VoiceOver on: put the cursor on Increase,
+  double tap until the maximum.
+- Workaround: none through the button's parameters. Leaving it enabled at
+  the limit (probe n06) keeps the cursor but reports no limit.
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 

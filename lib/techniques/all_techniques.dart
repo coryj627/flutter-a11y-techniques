@@ -26,6 +26,8 @@ import 'f07_checkbox/f07_checkbox.dart';
 import 'f08_radio_group/f08_radio_group.dart';
 import 'f09_switch/f09_switch.dart';
 import 'f10_slider/f10_slider.dart';
+import 'f11_range_slider/f11_range_slider.dart';
+import 'f12_stepper_spinbutton/f12_stepper_spinbutton.dart';
 import 'i01_focusable_controls/i01_focusable_controls.dart';
 import 'i02_focus_order/i02_focus_order.dart';
 import 'i03_focus_management/i03_focus_management.dart';
@@ -88,6 +90,8 @@ final List<Technique> allTechniques = [
   f08RadioGroup,
   f09Switch,
   f10Slider,
+  f11RangeSlider,
+  f12StepperSpinbutton,
   i01FocusableControls,
   i02FocusOrder,
   i03FocusManagement,

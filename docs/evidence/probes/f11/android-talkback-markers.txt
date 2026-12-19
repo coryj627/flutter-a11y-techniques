@@ -1,0 +1,53 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 12:55:09.096  2744  2744 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:55:09.099  2744  2744 I flutter : F11PROBE r01 focus: other FocusScopeNode
+r01 node0:  | android.widget.Button | desc="Before r01" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r01 node1:  | android.view.View | desc="r01 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r01 node2:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back]
+r01 node3:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back]
+12-18 12:55:41.792  2744  2744 I flutter : F11PROBE r01 changed: 0.3 to 0.6
+r01 thumb0 after forward: r01 values: 30% to 60% | r01 changes: 1 | r01 focus: other FocusScopeNode
+12-18 12:55:50.813  2744  2744 I flutter : F11PROBE r01 changed: 0.3 to 0.7
+r01 thumb1 after forward: r01 values: 30% to 70% | r01 changes: 2 | r01 focus: other FocusScopeNode
+12-18 12:55:56.123  2744  2744 I flutter : F11PROBE r02 focus: other FocusScopeNode
+12-18 12:55:56.126  2744  2744 I flutter : F11PROBE r02 focus: other FocusScopeNode
+r02 node0:  | android.widget.Button | desc="Before r02" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 457 - 1038, 583) [a11yfocus,click]
+r02 node1:  | android.view.View | desc="r02 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 625 - 1038, 804) [a11yfocus]
+r02 node2:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 678 - 345, 804) [a11yfocus,click,fwd,back]
+r02 node3:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 678 - 689, 804) [a11yfocus,click,fwd,back]
+12-18 12:56:28.367  2744  2744 I flutter : F11PROBE r02 changed: 0.3 to 0.6
+r02 thumb0 after forward: r02 values: 30% to 60% | r02 changes: 1 | r02 focus: other FocusScopeNode
+12-18 12:56:37.382  2744  2744 I flutter : F11PROBE r02 changed: 0.3 to 0.7
+r02 thumb1 after forward: r02 values: 30% to 70% | r02 changes: 2 | r02 focus: other FocusScopeNode
+12-18 12:56:42.854  2744  2744 I flutter : F11PROBE r03 focus: other FocusScopeNode
+12-18 12:56:42.861  2744  2744 I flutter : F11PROBE r03 focus: other FocusScopeNode
+r03 node0:  | android.widget.Button | desc="Before r03" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r03 node1:  | android.widget.SeekBar | desc="20%, r03 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=1 Rect(42, 573 - 1038, 751) [a11yfocus,click,fwd,back]
+12-18 12:57:05.241  2744  2744 I flutter : F11PROBE r03 changed: 0.3 to 0.6
+r03 thumb0 after forward: r03 values: 30% to 60% | r03 changes: 1 | r03 focus: other FocusScopeNode
+12-18 12:57:10.535  2744  2744 I flutter : F11PROBE r04 focus: other FocusScopeNode
+12-18 12:57:10.538  2744  2744 I flutter : F11PROBE r04 focus: other FocusScopeNode
+r04 node0:  | android.widget.Button | desc="Before r04" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r04 node1:  | android.view.View | desc="r04 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r04 node2:  | android.widget.SeekBar | desc="$200" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back]
+r04 node3:  | android.widget.SeekBar | desc="$600" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back]
+12-18 12:57:42.770  2744  2744 I flutter : F11PROBE r04 changed: 250.0 to 600.0
+r04 thumb0 after forward: r04 values: $250 to $600 | r04 changes: 1 | r04 focus: other FocusScopeNode
+12-18 12:57:51.788  2744  2744 I flutter : F11PROBE r04 changed: 250.0 to 650.0
+r04 thumb1 after forward: r04 values: $250 to $650 | r04 changes: 2 | r04 focus: other FocusScopeNode
+12-18 12:57:57.094  2744  2744 I flutter : F11PROBE r06 focus: other FocusScopeNode
+12-18 12:57:57.096  2744  2744 I flutter : F11PROBE r06 focus: other FocusScopeNode
+r06 node0:  | android.widget.Button | desc="Before r06" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r06 node1:  | android.view.View | desc="r06 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r06 node2:  | android.view.View | desc="20%" text="" state="" hint="" enabled=false focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click]
+r06 node3:  | android.view.View | desc="60%" text="" state="" hint="" enabled=false focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click]
+12-18 12:58:25.648  2744  2744 I flutter : F11PROBE r09 focus: other FocusScopeNode
+12-18 12:58:25.650  2744  2744 I flutter : F11PROBE r09 focus: other FocusScopeNode
+r09 node0:  | android.widget.Button | desc="Before r09" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 457 - 1038, 583) [a11yfocus,click]
+r09 node1: r09-range | android.view.View | desc="r09 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=1 Rect(42, 625 - 1038, 804) [a11yfocus]
+r09 node2:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 678 - 345, 804) [a11yfocus,click,fwd,back]
+r09 node3:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 678 - 689, 804) [a11yfocus,click,fwd,back]
+12-18 12:58:57.914  2744  2744 I flutter : F11PROBE r09 changed: 0.3 to 0.6
+r09 thumb0 after forward: r09 values: 30% to 60% | r09 changes: 1 | r09 focus: other FocusScopeNode
+12-18 12:59:06.937  2744  2744 I flutter : F11PROBE r09 changed: 0.3 to 0.7
+r09 thumb1 after forward: r09 values: 30% to 70% | r09 changes: 2 | r09 focus: other FocusScopeNode
