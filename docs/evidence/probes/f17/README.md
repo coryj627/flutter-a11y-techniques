@@ -39,6 +39,9 @@ Files:
 | `f17_probe.spec.js.txt`, `f17probe.config.js.txt`, `web.txt` | Chromium: each fixture's elements (role, `aria-*`, tabindex) and the keyboard |
 | `android_probe.sh.txt`, `android-tree.txt` | `uiautomator dump` of each fixture on the API 35 emulator |
 | `F17ProbeUITests.swift.txt`, `SceneDelegate.swift.txt`, `ios.txt` | iOS 27 simulator: each fixture's XCUITest elements, a VoiceOver walk and a double tap on a segment; and a native `UISegmentedControl` (the probe's scene delegate) walked the same way |
+| `talkback-first-run.md.txt` | The first TalkBack run of the F17 tests, whose rows were placeholders; its walk stopped at `good-cupertino`'s first segment, which the test then looked for wrongly. The TalkBack rows were written from it |
+| `voiceover-ios-first-run.md.txt` | The first VoiceOver run on iOS, recorded before the test judged it; the judgements were written from it |
+| `voiceover-web-first-run.md.txt` | The first web VoiceOver recording, judged against guessed forms: the moves were one off (a segment given focus again was read again by the first VO-Right), `good-multi`'s tooltip segments were read "Bold Bold", "Bold", and the change was silent. The walk and the judge were changed to what it measured |
 
 ## What was seen
 
