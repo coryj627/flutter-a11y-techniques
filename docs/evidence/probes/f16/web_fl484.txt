@@ -1,0 +1,9 @@
+ZZ hover Next month: after first Escape dialogs=1; after second 0
+ZZ hover Next month: after first Escape dialogs=1; after second 0
+ZZ hover Next month: after first Escape dialogs=1; after second 0
+ZZ hover Next month: after first Escape dialogs=1; after second 0
+ZZ hover Next month: after first Escape dialogs=1; after second 0
+ZZ mouse off: after first Escape dialogs=0
+ZZ mouse off: after first Escape dialogs=0
+ZZ mouse off: after first Escape dialogs=0
+  1 passed (45.6s)

@@ -1,0 +1,259 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 12:41:00.323 21805 21805 I flutter : F12PROBE n01 focus: Root Focus Scope
+12-18 12:41:00.325 21805 21805 I flutter : F12PROBE n01 focus: _ModalScopeState<dynamic> Focus Scope
+n01 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n01 start node: n01-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n01 start node:  | android.widget.Button | desc="n01 Decrease quantity" text="" hint="" tooltip="n01 Decrease quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n01 start node: n01-field | android.widget.EditText | desc="" text="2" hint="n01 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n01 start node: n01-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n01 start node:  | android.widget.Button | desc="n01 Increase quantity" text="" hint="" tooltip="n01 Increase quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:02.571 21805 21805 I flutter : F12PROBE n01 value: 3
+n01 click Increase: true
+n01 after click: n01 value: 3 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+n01 after click node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n01 after click node: n01-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n01 after click node:  | android.widget.Button | desc="n01 Decrease quantity" text="" hint="" tooltip="n01 Decrease quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n01 after click node: n01-field | android.widget.EditText | desc="" text="3" hint="n01 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n01 after click node: n01-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n01 after click node:  | android.widget.Button | desc="n01 Increase quantity" text="" hint="" tooltip="n01 Increase quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:03.581 21805 21805 I flutter : F12PROBE n01 value: 4
+12-18 12:41:04.387 21805 21805 I flutter : F12PROBE n01 value: 5
+n01 at max: n01 value: 5 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+n01 at max node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n01 at max node: n01-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n01 at max node:  | android.widget.Button | desc="n01 Decrease quantity" text="" hint="" tooltip="n01 Decrease quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n01 at max node: n01-field | android.widget.EditText | desc="" text="5" hint="n01 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n01 at max node: n01-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n01 at max node:  | android.widget.Button | desc="n01 Increase quantity" text="" hint="" tooltip="n01 Increase quantity" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+12-18 12:41:05.554 21805 21805 I flutter : F12PROBE n02 focus: Root Focus Scope
+12-18 12:41:05.558 21805 21805 I flutter : F12PROBE n02 focus: _ModalScopeState<dynamic> Focus Scope
+n02 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n02 start node: n02-down | android.widget.Button | desc="n02 Decrease quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 201, 626) [a11yfocus,click]
+n02 start node: n02-field | android.widget.EditText | desc="" text="2" hint="n02 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(201, 513 - 516, 602) [a11yfocus,click]
+n02 start node: n02-up | android.widget.Button | desc="n02 Increase quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(516, 489 - 674, 626) [a11yfocus,click]
+12-18 12:41:07.792 21805 21805 I flutter : F12PROBE n02 value: 3
+n02 click Increase: true
+n02 after click: n02 value: 3 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+n02 after click node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n02 after click node: n02-down | android.widget.Button | desc="n02 Decrease quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 201, 626) [a11yfocus,click]
+n02 after click node: n02-field | android.widget.EditText | desc="" text="3" hint="n02 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(201, 513 - 516, 602) [a11yfocus,click]
+n02 after click node: n02-up | android.widget.Button | desc="n02 Increase quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(516, 489 - 674, 626) [a11yfocus,click]
+12-18 12:41:08.802 21805 21805 I flutter : F12PROBE n02 value: 4
+12-18 12:41:09.610 21805 21805 I flutter : F12PROBE n02 value: 5
+n02 at max: n02 value: 5 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+n02 at max node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n02 at max node: n02-down | android.widget.Button | desc="n02 Decrease quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 201, 626) [a11yfocus,click]
+n02 at max node: n02-field | android.widget.EditText | desc="" text="5" hint="n02 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(201, 513 - 516, 602) [a11yfocus,click]
+n02 at max node: n02-up | android.widget.Button | desc="n02 Increase quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(516, 489 - 674, 626) [a11yfocus,click]
+12-18 12:41:10.688 21805 21805 I flutter : F12PROBE n03 focus: Root Focus Scope
+12-18 12:41:10.691 21805 21805 I flutter : F12PROBE n03 focus: _ModalScopeState<dynamic> Focus Scope
+n03 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n03 start node: n03-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus]
+n03 start node:  | android.widget.Button | desc="n03 Decrease tickets" text="" hint="" tooltip="n03 Decrease tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus,click]
+n03 start node: n03-shown | android.view.View | desc="n03 Tickets: 2" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 525 - 405, 578) [a11yfocus]
+n03 start node: n03-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+n03 start node:  | android.widget.Button | desc="n03 Increase tickets" text="" hint="" tooltip="n03 Increase tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus,click]
+12-18 12:41:12.911 21805 21805 I flutter : F12PROBE n03 value: 3
+n03 click Increase: true
+n03 after click: n03 value: 3 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+n03 after click node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n03 after click node: n03-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus]
+n03 after click node:  | android.widget.Button | desc="n03 Decrease tickets" text="" hint="" tooltip="n03 Decrease tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus,click]
+n03 after click node: n03-shown | android.view.View | desc="n03 Tickets: 3" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 525 - 405, 578) [a11yfocus]
+n03 after click node: n03-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+n03 after click node:  | android.widget.Button | desc="n03 Increase tickets" text="" hint="" tooltip="n03 Increase tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus,click]
+12-18 12:41:13.918 21805 21805 I flutter : F12PROBE n03 value: 4
+12-18 12:41:14.722 21805 21805 I flutter : F12PROBE n03 value: 5
+n03 at max: n03 value: 5 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+n03 at max node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n03 at max node: n03-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus]
+n03 at max node:  | android.widget.Button | desc="n03 Decrease tickets" text="" hint="" tooltip="n03 Decrease tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus,click]
+n03 at max node: n03-shown | android.view.View | desc="n03 Tickets: 5" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 525 - 405, 578) [a11yfocus]
+n03 at max node: n03-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+n03 at max node:  | android.widget.Button | desc="n03 Increase tickets" text="" hint="" tooltip="n03 Increase tickets" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+12-18 12:41:15.819 21805 21805 I flutter : F12PROBE n04 focus: Root Focus Scope
+12-18 12:41:15.821 21805 21805 I flutter : F12PROBE n04 focus: _ModalScopeState<dynamic> Focus Scope
+n04 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n04 start node: n04-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus]
+n04 start node:  | android.widget.Button | desc="n04 Decrease tickets" text="" hint="" tooltip="n04 Decrease tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus,click]
+n04 start node: n04-shown | android.view.View | desc="n04 Tickets: 2" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=1 Rect(168, 525 - 405, 578) [a11yfocus]
+n04 start node: n04-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+n04 start node:  | android.widget.Button | desc="n04 Increase tickets" text="" hint="" tooltip="n04 Increase tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus,click]
+12-18 12:41:18.042 21805 21805 I flutter : F12PROBE n04 value: 3
+n04 click Increase: true
+n04 after click: n04 value: 3 | n04 focus: _ModalScopeState<dynamic> Focus Scope
+n04 after click node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n04 after click node: n04-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus]
+n04 after click node:  | android.widget.Button | desc="n04 Decrease tickets" text="" hint="" tooltip="n04 Decrease tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus,click]
+n04 after click node: n04-shown | android.view.View | desc="n04 Tickets: 3" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=1 Rect(168, 525 - 405, 578) [a11yfocus]
+n04 after click node: n04-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+n04 after click node:  | android.widget.Button | desc="n04 Increase tickets" text="" hint="" tooltip="n04 Increase tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus,click]
+12-18 12:41:19.052 21805 21805 I flutter : F12PROBE n04 value: 4
+12-18 12:41:19.869 21805 21805 I flutter : F12PROBE n04 value: 5
+n04 at max: n04 value: 5 | n04 focus: _ModalScopeState<dynamic> Focus Scope
+n04 at max node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n04 at max node: n04-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus]
+n04 at max node:  | android.widget.Button | desc="n04 Decrease tickets" text="" hint="" tooltip="n04 Decrease tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 168, 615) [a11yfocus,click]
+n04 at max node: n04-shown | android.view.View | desc="n04 Tickets: 5" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=1 Rect(168, 525 - 405, 578) [a11yfocus]
+n04 at max node: n04-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+n04 at max node:  | android.widget.Button | desc="n04 Increase tickets" text="" hint="" tooltip="n04 Increase tickets" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(405, 489 - 531, 615) [a11yfocus]
+12-18 12:41:20.958 21805 21805 I flutter : F12PROBE n05 focus: Root Focus Scope
+12-18 12:41:20.960 21805 21805 I flutter : F12PROBE n05 focus: _ModalScopeState<dynamic> Focus Scope
+n05 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n05 start node: n05-adjustable | android.widget.SeekBar | desc="2, n05 Tickets" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 1038, 615) [a11yfocus,scrollForward,scrollBackward]
+n05 no clickable Increase node
+12-18 12:41:23.505 21805 21805 I flutter : F12PROBE n06 focus: Root Focus Scope
+12-18 12:41:23.509 21805 21805 I flutter : F12PROBE n06 focus: _ModalScopeState<dynamic> Focus Scope
+n06 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n06 start node: n06-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n06 start node:  | android.widget.Button | desc="n06 Decrease quantity" text="" hint="" tooltip="n06 Decrease quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n06 start node: n06-field | android.widget.EditText | desc="" text="2" hint="n06 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n06 start node: n06-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n06 start node:  | android.widget.Button | desc="n06 Increase quantity" text="" hint="" tooltip="n06 Increase quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:25.728 21805 21805 I flutter : F12PROBE n06 value: 3
+n06 click Increase: true
+n06 after click: n06 value: 3 | n06 focus: _ModalScopeState<dynamic> Focus Scope
+n06 after click node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n06 after click node: n06-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n06 after click node:  | android.widget.Button | desc="n06 Decrease quantity" text="" hint="" tooltip="n06 Decrease quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n06 after click node: n06-field | android.widget.EditText | desc="" text="3" hint="n06 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n06 after click node: n06-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n06 after click node:  | android.widget.Button | desc="n06 Increase quantity" text="" hint="" tooltip="n06 Increase quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:26.753 21805 21805 I flutter : F12PROBE n06 value: 4
+12-18 12:41:27.567 21805 21805 I flutter : F12PROBE n06 value: 5
+n06 at max: n06 value: 5 | n06 focus: _ModalScopeState<dynamic> Focus Scope
+n06 at max node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n06 at max node: n06-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n06 at max node:  | android.widget.Button | desc="n06 Decrease quantity" text="" hint="" tooltip="n06 Decrease quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n06 at max node: n06-field | android.widget.EditText | desc="" text="5" hint="n06 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n06 at max node: n06-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n06 at max node:  | android.widget.Button | desc="n06 Increase quantity" text="" hint="" tooltip="n06 Increase quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:28.699 21805 21805 I flutter : F12PROBE n07 focus: Root Focus Scope
+12-18 12:41:28.702 21805 21805 I flutter : F12PROBE n07 focus: _ModalScopeState<dynamic> Focus Scope
+n07 start node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n07 start node: n07-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n07 start node:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n07 start node: n07-field | android.widget.EditText | desc="" text="2" hint="n07 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n07 start node: n07-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n07 start node:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:30.937 21805 21805 I flutter : F12PROBE n07 value: 3
+n07 click Increase: true
+n07 after click: n07 value: 3 | n07 focus: _ModalScopeState<dynamic> Focus Scope
+n07 after click node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n07 after click node: n07-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n07 after click node:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n07 after click node: n07-field | android.widget.EditText | desc="" text="3" hint="n07 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n07 after click node: n07-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n07 after click node:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus,click]
+12-18 12:41:31.947 21805 21805 I flutter : F12PROBE n07 value: 4
+12-18 12:41:32.753 21805 21805 I flutter : F12PROBE n07 value: 5
+n07 at max: n07 value: 5 | n07 focus: _ModalScopeState<dynamic> Focus Scope
+n07 at max node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n07 at max node: n07-down | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus]
+n07 at max node:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 499 - 168, 625) [a11yfocus,click]
+n07 at max node: n07-field | android.widget.EditText | desc="" text="5" hint="n07 Quantity" tooltip="" state="" range=none enabled=true editable=true inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(168, 489 - 588, 636) [a11yfocus,click]
+n07 at max node: n07-up | android.view.View | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=false focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+n07 at max node:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(588, 499 - 714, 625) [a11yfocus]
+12-18 12:41:33.844 21805 21805 I flutter : F12PROBE n05 focus: Root Focus Scope
+12-18 12:41:33.846 21805 21805 I flutter : F12PROBE n05 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:41:36.061 21805 21805 I flutter : F12PROBE n05 value: 3
+n05 scrollForward: true
+n05 after scrollForward: n05 value: 3 | n05 focus: _ModalScopeState<dynamic> Focus Scope
+n05 after scrollForward node:  | android.widget.Button | desc="Back" text="" hint="" tooltip="Back" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(11, 153 - 137, 279) [a11yfocus,click]
+n05 after scrollForward node: n05-adjustable | android.widget.SeekBar | desc="3, n05 Tickets" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=false live=0 Rect(42, 489 - 1038, 615) [a11yfocus,scrollForward,scrollBackward]
+12-18 12:41:41.274 22363 22363 I flutter : F12PROBE n01 focus: Root Focus Scope
+12-18 12:41:41.277 22363 22363 I flutter : F12PROBE n01 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:41:43.545 22363 22363 I flutter : F12PROBE n01 focus: FocusNode
+12-18 12:41:44.268 22363 22363 I flutter : F12PROBE n01 focus: Before n01
+12-18 12:41:44.990 22363 22363 I flutter : F12PROBE n01 focus: n01 Decrease
+12-18 12:41:45.726 22363 22363 I flutter : F12PROBE n01 focus: n01 field
+12-18 12:41:46.465 22363 22363 I flutter : F12PROBE n01 focus: n01 Increase
+12-18 12:41:47.183 22363 22363 I flutter : F12PROBE n01 focus: Before n01
+n01 key DPAD_UP on Increase: n01 value: 2 | n01 focus: Before n01
+12-18 12:41:48.244 22363 22363 I flutter : F12PROBE n01 focus: Root Focus Scope
+12-18 12:41:48.246 22363 22363 I flutter : F12PROBE n01 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:41:48.933 22363 22363 I flutter : F12PROBE n01 focus: FocusNode
+12-18 12:41:49.649 22363 22363 I flutter : F12PROBE n01 focus: Before n01
+12-18 12:41:50.373 22363 22363 I flutter : F12PROBE n01 focus: n01 Decrease
+12-18 12:41:51.105 22363 22363 I flutter : F12PROBE n01 focus: n01 field
+12-18 12:41:51.840 22363 22363 I flutter : F12PROBE n01 focus: n01 Increase
+12-18 12:41:52.564 22363 22363 I flutter : F12PROBE n01 value: 3
+n01 Enter on Increase #1: n01 value: 3 | n01 focus: n01 Increase
+12-18 12:41:53.289 22363 22363 I flutter : F12PROBE n01 value: 4
+n01 Enter on Increase #2: n01 value: 4 | n01 focus: n01 Increase
+12-18 12:41:54.003 22363 22363 I flutter : F12PROBE n01 value: 5
+12-18 12:41:54.014 22363 22363 I flutter : F12PROBE n01 focus: n01 field
+n01 Enter on Increase #3: n01 value: 5 | n01 focus: n01 field
+12-18 12:41:54.735 22363 22363 I flutter : F12PROBE n01 focus: _ModalScopeState<dynamic> Focus Scope
+n01 Enter on Increase #4: n01 value: 5 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:41:55.793 22363 22363 I flutter : F12PROBE n02 focus: Root Focus Scope
+12-18 12:41:55.795 22363 22363 I flutter : F12PROBE n02 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:41:58.028 22363 22363 I flutter : F12PROBE n02 focus: FocusNode
+12-18 12:41:58.749 22363 22363 I flutter : F12PROBE n02 focus: Before n02
+12-18 12:41:59.470 22363 22363 I flutter : F12PROBE n02 focus: n02 Decrease
+12-18 12:42:00.196 22363 22363 I flutter : F12PROBE n02 focus: n02 field
+12-18 12:42:00.937 22363 22363 I flutter : F12PROBE n02 focus: n02 Increase
+12-18 12:42:01.657 22363 22363 I flutter : F12PROBE n02 focus: Before n02
+n02 key DPAD_UP on Increase: n02 value: 2 | n02 focus: Before n02
+12-18 12:42:02.670 22363 22363 I flutter : F12PROBE n02 focus: Root Focus Scope
+12-18 12:42:02.673 22363 22363 I flutter : F12PROBE n02 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:42:03.396 22363 22363 I flutter : F12PROBE n02 focus: FocusNode
+12-18 12:42:04.131 22363 22363 I flutter : F12PROBE n02 focus: Before n02
+12-18 12:42:04.846 22363 22363 I flutter : F12PROBE n02 focus: n02 Decrease
+12-18 12:42:05.588 22363 22363 I flutter : F12PROBE n02 focus: n02 field
+12-18 12:42:06.318 22363 22363 I flutter : F12PROBE n02 focus: n02 Increase
+12-18 12:42:07.050 22363 22363 I flutter : F12PROBE n02 value: 3
+n02 Enter on Increase #1: n02 value: 3 | n02 focus: n02 Increase
+12-18 12:42:07.769 22363 22363 I flutter : F12PROBE n02 value: 4
+n02 Enter on Increase #2: n02 value: 4 | n02 focus: n02 Increase
+12-18 12:42:08.482 22363 22363 I flutter : F12PROBE n02 value: 5
+12-18 12:42:08.498 22363 22363 I flutter : F12PROBE n02 focus: n02 field
+n02 Enter on Increase #3: n02 value: 5 | n02 focus: n02 field
+12-18 12:42:09.214 22363 22363 I flutter : F12PROBE n02 focus: _ModalScopeState<dynamic> Focus Scope
+n02 Enter on Increase #4: n02 value: 5 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:42:10.238 22363 22363 I flutter : F12PROBE n03 focus: Root Focus Scope
+12-18 12:42:10.242 22363 22363 I flutter : F12PROBE n03 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:42:12.466 22363 22363 I flutter : F12PROBE n03 focus: FocusNode
+12-18 12:42:13.186 22363 22363 I flutter : F12PROBE n03 focus: Before n03
+12-18 12:42:13.898 22363 22363 I flutter : F12PROBE n03 focus: n03 Decrease
+12-18 12:42:14.615 22363 22363 I flutter : F12PROBE n03 focus: n03 Increase
+12-18 12:42:15.334 22363 22363 I flutter : F12PROBE n03 focus: Before n03
+n03 key DPAD_UP on Increase: n03 value: 2 | n03 focus: Before n03
+12-18 12:42:16.459 22363 22363 I flutter : F12PROBE n03 focus: Root Focus Scope
+12-18 12:42:16.463 22363 22363 I flutter : F12PROBE n03 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:42:17.072 22363 22363 I flutter : F12PROBE n03 focus: FocusNode
+12-18 12:42:17.802 22363 22363 I flutter : F12PROBE n03 focus: Before n03
+12-18 12:42:18.516 22363 22363 I flutter : F12PROBE n03 focus: n03 Decrease
+12-18 12:42:19.233 22363 22363 I flutter : F12PROBE n03 focus: n03 Increase
+12-18 12:42:19.957 22363 22363 I flutter : F12PROBE n03 value: 3
+n03 Enter on Increase #1: n03 value: 3 | n03 focus: n03 Increase
+12-18 12:42:20.677 22363 22363 I flutter : F12PROBE n03 value: 4
+n03 Enter on Increase #2: n03 value: 4 | n03 focus: n03 Increase
+12-18 12:42:21.394 22363 22363 I flutter : F12PROBE n03 value: 5
+12-18 12:42:21.414 22363 22363 I flutter : F12PROBE n03 focus: n03 Decrease
+n03 Enter on Increase #3: n03 value: 5 | n03 focus: n03 Decrease
+12-18 12:42:22.115 22363 22363 I flutter : F12PROBE n03 value: 4
+n03 Enter on Increase #4: n03 value: 4 | n03 focus: n03 Decrease
+12-18 12:42:23.180 22363 22363 I flutter : F12PROBE n06 focus: Root Focus Scope
+12-18 12:42:23.182 22363 22363 I flutter : F12PROBE n06 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:42:25.443 22363 22363 I flutter : F12PROBE n06 focus: FocusNode
+12-18 12:42:26.158 22363 22363 I flutter : F12PROBE n06 focus: Before n06
+12-18 12:42:26.875 22363 22363 I flutter : F12PROBE n06 focus: n06 Decrease
+12-18 12:42:27.597 22363 22363 I flutter : F12PROBE n06 focus: n06 field
+12-18 12:42:28.325 22363 22363 I flutter : F12PROBE n06 focus: n06 Increase
+12-18 12:42:29.044 22363 22363 I flutter : F12PROBE n06 focus: Before n06
+n06 key DPAD_UP on Increase: n06 value: 2 | n06 focus: Before n06
+12-18 12:42:30.093 22363 22363 I flutter : F12PROBE n06 focus: Root Focus Scope
+12-18 12:42:30.096 22363 22363 I flutter : F12PROBE n06 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:42:30.782 22363 22363 I flutter : F12PROBE n06 focus: FocusNode
+12-18 12:42:31.502 22363 22363 I flutter : F12PROBE n06 focus: Before n06
+12-18 12:42:32.214 22363 22363 I flutter : F12PROBE n06 focus: n06 Decrease
+12-18 12:42:32.939 22363 22363 I flutter : F12PROBE n06 focus: n06 field
+12-18 12:42:33.677 22363 22363 I flutter : F12PROBE n06 focus: n06 Increase
+12-18 12:42:34.407 22363 22363 I flutter : F12PROBE n06 value: 3
+n06 Enter on Increase #1: n06 value: 3 | n06 focus: n06 Increase
+12-18 12:42:35.124 22363 22363 I flutter : F12PROBE n06 value: 4
+n06 Enter on Increase #2: n06 value: 4 | n06 focus: n06 Increase
+12-18 12:42:35.841 22363 22363 I flutter : F12PROBE n06 value: 5
+n06 Enter on Increase #3: n06 value: 5 | n06 focus: n06 Increase
+n06 Enter on Increase #4: n06 value: 5 | n06 focus: n06 Increase
