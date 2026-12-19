@@ -1,0 +1,493 @@
+// What VoiceOver on macOS must say at each row of F05's web walks, what the
+// page must show after it, the walk itself, and the log records the spec
+// prints. Used by f05_redundant_entry_vo.spec.js, which passes in every call
+// the walk awaits (VoiceOver, the page, the clock), so that
+// tool/test_voiceover_web_f05.py runs this same walk with stand-ins and
+// fails each await in turn. No VoiceOver here, so it can be read on its own.
+//
+// Every row is judged by whole utterances: the new phrases VoiceOver was
+// given after the row's action, in order, must be exactly one of the row's
+// expected lists. A word match would let extra speech pass: the order
+// number is both a field's value and the start of its own speech.
+//
+// Wrong is final. Each row's verdict so far (judgeSoFar) is held on every
+// new phrase, before anything else is awaited, and the row's whole verdict
+// as soon as its capture ends, so that a wrong phrase is printed, and fails
+// the run, even when a later read of the page or a later row throws and a
+// retry then passes (Codex, F11 rounds 1 and 2, F12, F13, F17).
+//
+// The page is judged with the speech: after each row the spec reads, one
+// browser call each, whether the box or switch is checked, the value the
+// page has for the row's field, what has DOM focus, and the change count;
+// each is compared with what the row must leave (STATE), and a wrong
+// reading is held before the next read. A row is right only when its
+// speech and every reading are right. Every capture is judged: no row may
+// be silent, so there is no liveness capture.
+
+export const ALL = ['good-same-as-shipping', 'good-steps', 'good-cupertino', 'bad-asks-again'];
+
+/** The examples with a shipping and a billing address. */
+export const ADDRESSES = ['good-same-as-shipping', 'good-cupertino'];
+
+/**
+ * slug -> row -> the lists of phrases that are right, each list exactly as
+ * heard in the recordings of that example and row, VoiceOver's hints taken
+ * out (speech). Every list is one heard on the example and row it is
+ * written under, in a recording committed in docs/evidence/F05/voiceover-web.md
+ * (or, for the first recording, docs/evidence/probes/f05/), and on no other.
+ *
+ * - `ticked`: VoiceOver's activation (VO-Space) on the box or the switch,
+ *   which has DOM focus, after the shipping address was typed.
+ * - `billing`: one VO-Right from the box or the switch, onto the billing
+ *   street address, which the tick filled in.
+ * - `opened`: VoiceOver's activation on Next, which has DOM focus, after the
+ *   order number was typed: the second step opens.
+ * - `title`: one VO-Right from where the second step put VoiceOver.
+ * - `order`: one more VO-Right, onto the second step's order number.
+ */
+export const EXPECTED = {
+  'good-same-as-shipping': {
+    ticked: [['checked']],
+    billing: [['12 Test Lane Billing street address edit text']],
+  },
+  'good-cupertino': {
+    ticked: [['on']],
+    billing: [['12 Test Lane Billing street address edit text']],
+  },
+  'good-steps': {
+    opened: [['Back button']],
+    title: [['heading level 1 Step 2 of 2: Confirm your return']],
+    order: [['ORD-0042 Order number edit text']],
+  },
+  // The defect: the second step's order number is empty.
+  'bad-asks-again': {
+    opened: [['Back button']],
+    title: [['heading level 1 Step 2 of 2: Confirm your return']],
+    order: [['Order number edit text']],
+  },
+};
+
+/**
+ * slug -> row -> what the page must show once the row's speech is
+ * captured, as the spec reads it (OBSERVED, in order): `checked`, the box's
+ * or switch's aria-checked ("(none)" where the example has none on the
+ * screen); `value`, the value the page has for the row's field, the billing
+ * street address or the second step's order number ("(none)" where it is
+ * not on the screen); `focus`, what has DOM focus (a part of the example,
+ * 'Back', or 'outside' for no element); `count`, the change count's text
+ * ("(no count)" on the second step, which has none).
+ *
+ * A field the app filled in has no value in the page until it is focused
+ * (FL-610): the billing street address after the tick, and the carried
+ * order number, read "" until VoiceOver's cursor or Tab gives them focus.
+ */
+export const OBSERVED = ['checked', 'value', 'focus', 'count'];
+const TYPED = `Changes: ${'12 Test Lane'.length + 'TE1 1ST'.length}`;
+export const STATE = {
+  'good-same-as-shipping': {
+    ticked: { checked: 'true', value: '', focus: 'same', count: TYPED },
+    billing: { checked: 'true', value: '12 Test Lane', focus: 'bill-street', count: TYPED },
+  },
+  'good-cupertino': {
+    ticked: { checked: 'true', value: '', focus: 'same', count: TYPED },
+    billing: { checked: 'true', value: '12 Test Lane', focus: 'bill-street', count: TYPED },
+  },
+  'good-steps': {
+    opened: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
+    title: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
+    order: { checked: '(none)', value: 'ORD-0042', focus: 'confirm-order', count: '(no count)' },
+  },
+  'bad-asks-again': {
+    opened: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
+    title: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
+    order: { checked: '(none)', value: '', focus: 'confirm-order', count: '(no count)' },
+  },
+};
+
+/** The field whose value the `value` reading reads, by example. */
+export const FIELD = {
+  'good-same-as-shipping': 'bill-street',
+  'good-cupertino': 'bill-street',
+  'good-steps': 'confirm-order',
+  'bad-asks-again': 'confirm-order',
+};
+
+// From here to isHint: copied whole from web_tests/vo/c14_vo_walks.js
+// (through F13's copy); keep them the same.
+
+/**
+ * VoiceOver's own hints, which it reads after a pause on an element: where
+ * the cursor is ("You are currently on a button, inside of web content.",
+ * "You are currently in a group."), and how to act on it ("To click this
+ * button, press Control-Option-Space."). Each is matched as a whole
+ * sentence, so that only the hint is removed from a phrase and any speech
+ * before or after it in the same phrase is still judged (Codex, round 4).
+ */
+const HINT_SENTENCES = [
+  // Where the cursor is, in its exact shape: the role VoiceOver names (its
+  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
+  // with or without its full stop. Bounded, so that page speech after a hint
+  // with no full stop is kept, and the hint's role word never lends a role
+  // to it (Codex, review round 5 of C09, and the C11 check after it).
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  // How to act, up to the exact key command, so that speech after a
+  // command with no full stop is kept (Codex, review round 5 of C09).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+];
+
+/**
+ * A macOS notification from Claude, the one app that notifies while a
+ * recording runs, as VoiceOver reads it: "Claude, <title>, <text> group To
+ * open the notifications menu, press Control-Option-N." Not the page's
+ * speech: left out whole, but only in that shape, from the app's name to
+ * the hint. Page speech before or after it leaves the phrase to be judged,
+ * its hint sentence alone taken out, and the match never crosses one
+ * notification's hint or sender into another's (Codex, review rounds 4 to 6 of C09).
+ */
+export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
+
+/**
+ * The first phrase in `lists` (arrays of phrases, nested or not) that holds a
+ * notification's hint or its sender ("Claude, ", with or without the hint;
+ * Codex, round 8 of C09) but is not a notification alone: page speech and a
+ * notification read together, which cannot be told apart safely, since the
+ * notification's own text can lend a role or a state. Every judge refuses
+ * such a capture, and the example is to be recorded again (Codex, the C11
+ * check after round 6 of C09).
+ */
+export function mixedNotification(...lists) {
+  return lists.flat(Infinity).find(
+    (p) => typeof p === 'string' && /To open the notifications menu, press Control-Option-N|\bClaude, /.test(p) && !isNotification(p),
+  ) ?? null;
+}
+
+/**
+ * The page's speech in `phrase`: the phrase with VoiceOver's hint sentences
+ * taken out and trimmed, or '' for a hint alone or a notification.
+ */
+export function speech(phrase) {
+  if (isNotification(phrase)) return '';
+  let out = phrase;
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
+export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
+
+/**
+ * Whether `phrase` is nothing but VoiceOver's hints (or a notification).
+ */
+export const isHint = (phrase) => speech(phrase) === '';
+
+/**
+ * VoiceOver's hint on a text field that the copied helpers do not take out,
+ * since it names no Control-Option command: "To enter text in this field,
+ * type." (F04's recordings). Matched whole, and taken out only on the rows
+ * where a committed F05 recording heard it (FIELD_HINT_ROWS): where the
+ * cursor lands on a field. Anywhere else it stays in the phrase, which is
+ * then wrong.
+ */
+const FIELD_HINT = /\bTo enter text in this field, type\.?/g;
+export const FIELD_HINT_ROWS = {
+  'good-same-as-shipping': ['billing'],
+  'good-cupertino': ['billing'],
+  'good-steps': ['order'],
+  'bad-asks-again': ['order'],
+};
+const fieldHintAllowed = (slug, row) => FIELD_HINT_ROWS[slug]?.includes(row) ?? false;
+
+/** The page's speech in `phrases` at `row` of `slug`, every hint allowed there taken out. */
+export function pageSpeech(slug, row, phrases) {
+  const out = heardOf(phrases);
+  if (!fieldHintAllowed(slug, row)) return out;
+  return out.map((p) => p.replace(FIELD_HINT, ' ').replace(/\s+/g, ' ').trim()).filter((p) => p !== '');
+}
+
+/** The rows walked for `slug`, in order. */
+export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
+
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
+const wrong = (reason) => ({ verdict: 'wrong', reason });
+const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
+
+/**
+ * What is already final in the phrases of a capture at `row` of `slug`,
+ * however it goes on: wrong, with its reason, or null. A phrase with a
+ * notification read together with page speech (mixedNotification) cannot
+ * be judged, so it is set aside; the clean page speech is wrong if a phrase
+ * of it is in none of the row's lists, or if the clean page speech before
+ * the first such phrase is the start of none of them. Either stays true as
+ * phrases are added, so a wrong verdict never turns into anything else.
+ */
+function finalWrong(slug, row, phrases) {
+  const lists = EXPECTED[slug]?.[row];
+  if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
+  const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
+  const clean = pageSpeech(slug, row, phrases.filter((p) => mixedNotification([p]) === null));
+  const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
+  if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
+  const before = pageSpeech(slug, row, firstMixed === -1 ? phrases : phrases.slice(0, firstMixed));
+  if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
+  return null;
+}
+
+/**
+ * The verdict on a capture at `row` of `slug` that has not ended, for the
+ * record held on every new phrase: wrong where finalWrong says so, and
+ * otherwise incomplete, since speech still missing is judged only when the
+ * capture ends (judge).
+ */
+export function judgeSoFar(slug, row, phrases) {
+  return finalWrong(slug, row, phrases)
+    ?? { verdict: 'incomplete', reason: `the capture did not end: ${shownOf(phrases)}` };
+}
+
+/**
+ * The judgement of what was heard at `row` of `slug`, once the capture has
+ * ended: wrong where finalWrong says so; incomplete-notification where a
+ * notification was read together with page speech, to be recorded again;
+ * right when the page's speech is exactly one of the expected lists; wrong
+ * otherwise (speech missing, hints alone, or nothing heard).
+ */
+export function judge(slug, row, heard) {
+  const final = finalWrong(slug, row, heard);
+  if (final) return final;
+  const mixed = mixedNotification(heard);
+  if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
+  const lists = EXPECTED[slug][row];
+  if (lists.some((l) => same(l, pageSpeech(slug, row, heard)))) return { verdict: 'right', reason: 'as expected' };
+  return wrong(heard.length === 0 ? `nothing was heard; expected ${shownLists(lists)}` : `expected ${shownLists(lists)}`);
+}
+
+/**
+ * The page's readings so far at `row` of `slug` (`seen`, name -> value, in
+ * the order of OBSERVED), judged: wrong at the first reading that is not
+ * the one STATE gives, or that STATE does not give at all; otherwise null.
+ * A wrong reading stays wrong whatever is read after it.
+ */
+export function judgeState(slug, row, seen) {
+  const expected = STATE[slug]?.[row];
+  for (const [name, value] of Object.entries(seen)) {
+    if (!expected || !(name in expected)) return wrong(`no expected ${name} for ${slug} ${row}, read ${JSON.stringify(value)}`);
+    if (value !== expected[name]) return wrong(`${name}: ${JSON.stringify(value)}, expected ${JSON.stringify(expected[name])}`);
+  }
+  return null;
+}
+
+/**
+ * A row's verdict from its speech's judgement and its readings so far:
+ * wrong if the speech is wrong, then wrong if a reading is wrong, and
+ * otherwise the speech's verdict. When the readings are not all done
+ * (`done` false), a verdict that is not wrong is held as incomplete: right
+ * speech then a failure may be rescued by a retry.
+ */
+export function rowVerdict(slug, row, judged, seen, done) {
+  if (judged.verdict === 'wrong') return judged;
+  const state = judgeState(slug, row, seen);
+  if (state) return state;
+  if (done || judged.verdict === 'incomplete-notification') return judged;
+  return { verdict: 'incomplete', reason: `the row did not end: speech ${judged.verdict}, ${Object.keys(seen).length} of ${OBSERVED.length} readings done` };
+}
+
+/** The readings for a record: `checked: x; value: "y"; focus: z; count`. */
+export const stateText = (seen) => Object.entries(seen)
+  .map(([k, v]) => (k === 'value' ? `value: ${JSON.stringify(v)}` : `${k}: ${v}`)).join('; ');
+
+const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
+
+/**
+ * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
+ * awaits `wait()` in turn until `ms` have passed. `before` is the phrase
+ * read just before the action, the baseline. Returns `{ phrases, last }`:
+ * the new phrases, each change from the phrase read before it (the first
+ * compared with `before`), empty reads and a phrase repeated straight after
+ * itself left out; and the last phrase read. Only the leading unchanged
+ * baseline is left out: a later return to it is new speech and kept.
+ * `onPhrase(phrases)` is called on every new phrase, synchronously, before
+ * the next wait or read, so that a wrong phrase is held even if the polling
+ * or a later read throws.
+ */
+export async function capture({ readPhrase, wait, action, ms, before, onPhrase = () => {}, now = Date.now }) {
+  await action();
+  const out = [];
+  let last = before;
+  const end = now() + ms;
+  while (now() < end) {
+    const phrase = tidy(await readPhrase());
+    if (phrase && phrase !== last && phrase !== out[out.length - 1]) {
+      out.push(phrase);
+      onPhrase([...out]);
+    }
+    if (phrase) last = phrase;
+    await wait();
+  }
+  return { phrases: out, last };
+}
+
+const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
+
+/** How a phrase heard after a row's capture ended is shown in its record. */
+export const LATE = '[late] ';
+
+/**
+ * The fault in `late`, phrases heard after the capture of a row ended and
+ * before the next row's action (or the walk's end), or null: anything but
+ * VoiceOver's hints is page speech that came after the row's window, and
+ * wrong; a notification read together with page speech is wrong too, as it
+ * cannot be told apart (mixedNotification).
+ */
+export function lateFault(slug, row, late) {
+  const mixed = mixedNotification(late);
+  if (mixed) return wrong(`then, late, a notification with page speech: "${mixed}"`);
+  const stray = pageSpeech(slug, row, late)[0];
+  return stray === undefined ? null : wrong(`then, late, "${stray}"`);
+}
+
+/**
+ * One row of a walk: `action`, then the capture (capture) from `before`,
+ * the row's verdict so far held under the row's name on every new phrase
+ * (judgeSoFar), its verdict held as soon as the capture ends (rowVerdict),
+ * then each of the page's readings (`observe`, name -> read function, in
+ * the order of OBSERVED) read in turn and the verdict held again after
+ * each, before the next read. Returns the row, to be finished (finishRow)
+ * once the phrase after it has been read: the record held then is the
+ * row's whole verdict, but for speech that may still come late.
+ */
+export async function walkRow({
+  browser, slug, row, log, readPhrase, wait, action, ms, before, observe, now = Date.now,
+}) {
+  const { phrases: heard, last } = await capture({
+    readPhrase,
+    wait,
+    action,
+    ms,
+    before,
+    now,
+    onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar))),
+  });
+  const judged = judge(slug, row, heard);
+  const seen = {};
+  const hold = (done) => log.hold(row, rowRecord(browser, slug, row, heard, stateText(seen), rowVerdict(slug, row, judged, seen, done)));
+  hold(false);
+  for (const name of OBSERVED) {
+    seen[name] = await observe[name]();
+    hold(false);
+  }
+  hold(true);
+  return { browser, slug, row, heard, judged, seen, last };
+}
+
+/**
+ * Finishes a row walked by walkRow with `read`, the first phrase read after
+ * its readings: if it differs from the row's last phrase it came after the
+ * row's window and is kept, marked late (LATE); page speech there is wrong
+ * (lateFault). Prints the row's record, which forgets the held one, and
+ * returns its verdict. Synchronous: called before anything else is awaited.
+ */
+export function finishRow(log, done, read) {
+  const { browser, slug, row, heard, judged, seen, last } = done;
+  const late = read && read !== last ? [read] : [];
+  const verdict = rowVerdict(slug, row, judged, seen, true);
+  const final = verdict.verdict === 'wrong' ? verdict : (lateFault(slug, row, late) ?? verdict);
+  log.print(rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), final), row);
+  return final;
+}
+
+/** How long each row is listened to: the second step's opening takes longer. */
+export const listenMs = (row) => (row === 'opened' ? 6000 : 3000);
+
+/**
+ * The walk of one example: for each of its rows, `prepare(row)` (which puts
+ * the page where the row starts and returns the row's action), then the
+ * phrase VoiceOver last said, which is the row's baseline and also finishes
+ * the row before (finishRow), then the row (walkRow); after the last row
+ * one more read finishes it. Returns [row, verdict] pairs. Every call the
+ * walk awaits is one of the functions passed in, so that
+ * tool/test_voiceover_web_f05.py can fail each in turn
+ * (EveryAwaitOfTheWalkFails). Only the first row's `prepare` acts on the
+ * page (the spec's); a later row's speech between rows is the row before's.
+ */
+export async function walkAll({ browser, slug, log, prepare, readPhrase, wait, observe, now = Date.now }) {
+  const verdicts = [];
+  let previous = null;
+  for (const row of rowsOf(slug)) {
+    const action = await prepare(row);
+    const before = tidy(await readPhrase());
+    if (previous) verdicts.push([previous.row, finishRow(log, previous, before)]);
+    previous = await walkRow({ browser, slug, row, log, readPhrase, wait, action, ms: listenMs(row), before, observe, now });
+  }
+  if (previous) verdicts.push([previous.row, finishRow(log, previous, tidy(await readPhrase()))]);
+  return verdicts;
+}
+
+/**
+ * Each reading of the page after a row (OBSERVED), for Playwright's `page`.
+ * Each is one `evaluate`, one browser call, so that no reading has an answer
+ * that a second call could lose (Codex, F13 round 2).
+ */
+export const observeOf = (page, slug) => ({
+  checked: () => page.evaluate((id) => {
+    const found = document.querySelectorAll(`[flt-semantics-identifier="${id}"]`);
+    if (found.length === 0) return '(none)';
+    if (found.length > 1) return `(${found.length} controls)`;
+    const e = found[0].matches('[aria-checked]') ? found[0] : found[0].querySelector('[aria-checked]');
+    return e ? e.getAttribute('aria-checked') : '(no state)';
+  }, `f05-${slug}-same`),
+  value: () => page.evaluate((id) => {
+    const found = document.querySelectorAll(`[flt-semantics-identifier="${id}"] input`);
+    if (found.length === 0) return '(none)';
+    if (found.length > 1) return `(${found.length} inputs)`;
+    return found[0].value;
+  }, `f05-${slug}-${FIELD[slug]}`),
+  focus: () => page.evaluate((prefix) => {
+    const e = document.activeElement;
+    if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+    const id = e.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier');
+    if (id?.startsWith(prefix)) return id.slice(prefix.length);
+    return (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) || e.tagName;
+  }, `f05-${slug}-`),
+  count: () => page.evaluate((id) => {
+    const found = document.querySelectorAll(`[flt-semantics-identifier="${id}"]`);
+    if (found.length === 0) return '(no count)';
+    if (found.length > 1) return `(${found.length} counts)`;
+    return found[0].textContent.replace(/\s+/g, ' ').trim();
+  }, `f05-${slug}-count`),
+});
+
+/**
+ * One row's record: `F05VO <browser> <slug>-<row> [verdict <status>] |
+ * <heard> [<state>] (<verdict>: <reason>)`. The status is a field before
+ * the separator, which tool/voiceover_web.py reads; the speech after it
+ * cannot change how the row is classed.
+ */
+export const rowRecord = (browser, slug, row, heard, state, judged) =>
+  `F05VO ${browser} ${slug}-${row} [verdict ${judged.verdict}] | ${shownOf(heard)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
+
+// Why an attempt stopped, in fixed words: an error's own message can quote
+// what VoiceOver said or what the page showed, which an aborted record must
+// not carry (as F12's).
+const ABORTS = [
+  [/^VoiceOver capture is not live\b/, () => 'VoiceOver capture is not live (speech not recorded)'],
+  [/^VoiceOver did not go quiet\b/, () => 'VoiceOver did not go quiet (speech not recorded)'],
+  [/^AppleScript failed\b/, () => 'AppleScript failed (its output not recorded)'],
+  [/^(\w+(?:\.\w+)*): Timeout (\d+)ms exceeded\b/, (m) => `${m[1]}: Timeout ${m[2]}ms exceeded`],
+  [/^Test timeout of (\d+)ms exceeded\b/, (m) => `Test timeout of ${m[1]}ms exceeded`],
+  [/^the test (failed|timedOut|interrupted|passed)$/, (m) => `the test ${m[1]}`],
+];
+
+/** Why an attempt stopped, from its error message, as ABORTS words it. */
+export function abortReason(error) {
+  // Playwright colours its messages: the codes are taken out before matching.
+  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '');
+  for (const [pattern, words] of ABORTS) {
+    const m = message.match(pattern);
+    if (m) return words(m);
+  }
+  return 'stopped on an error not recorded here (it may quote speech; see the run log)';
+}
+
+/** The record of an attempt that stopped, with why in fixed words (abortReason). */
+export const abortedRecord = (browser, slug, error) =>
+  `F05VO ${browser} ${slug} [aborted] | ${abortReason(error)}`;
