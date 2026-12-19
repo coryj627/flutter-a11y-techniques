@@ -216,6 +216,13 @@ test.describe('the web VoiceOver judge', () => {
 
   test('a hint is only VoiceOver\'s own sentences', () => {
     expect(isHint(HINT)).toBe(true);
+    // A password input's, as F04's first recording heard it.
+    const SECURE = 'You are currently on a text field, inside of web content. To enter text in this field, type. '
+      + 'This is a secure text field. Text typed into this field will not be displayed and will not be spoken by '
+      + 'VoiceOver. To exit this web area, press Control-Option-Shift-Up Arrow.';
+    expect(isHint(SECURE)).toBe(true);
+    expect(judgeWalk('bad-no-group', right('bad-no-group').map((stop) => [...stop, SECURE]), true).verdict).toBe('right');
+    expect(isHint('This is a secure text field. New password')).toBe(false);
     expect(isHint('Full name edit text')).toBe(false);
     expect(isHint(`Full name edit text. ${HINT}`)).toBe(false);
     expect(heardOf(['  Full name   edit text ', HINT, ''])).toEqual(['Full name edit text']);

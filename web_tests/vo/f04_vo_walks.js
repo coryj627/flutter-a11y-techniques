@@ -53,10 +53,13 @@ export const SLUGS = Object.keys(EXPECTED);
 /**
  * VoiceOver's help sentences, which it says after a control on its own:
  * "You are currently on a text field, inside of web content. To enter text
- * in this field, type. …". A phrase made only of these is a hint, not the
- * page's speech, and is taken out.
+ * in this field, type. …", and on a password input also "This is a secure
+ * text field. Text typed into this field will not be displayed and will not
+ * be spoken by VoiceOver." (F04's first recording). A phrase made only of
+ * these is a hint, not the page's speech, and is taken out.
  */
-const HINT_SENTENCE = /^(?:You are currently (?:on|in) [^.]*\.|To [^.]*, (?:press|type)[^.]*\.|To [^.]*\.)$/;
+const HINT_SENTENCE = new RegExp('^(?:You are currently (?:on|in) [^.]*\\.|To [^.]*\\.|This is a secure text field\\.'
+  + '|Text typed into this field will not be displayed and will not be spoken by VoiceOver\\.)$');
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 

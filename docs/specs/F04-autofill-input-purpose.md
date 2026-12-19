@@ -46,9 +46,10 @@ could save tells it when the form is done.
 - **iOS.** The first hint becomes the text content type of the view iOS
   edits for the field. A probe with a temporary native hook read it for
   every hint used here (section 7). No XCUITest query reads a content
-  type and the app exposes none, so the suite verifies only the trace
-  iOS leaves above the keyboard (the "Passwords" button for a password
-  form). The catalog says "applies" with that note; whether the owner
+  type and the app exposes none, so the suite verifies only what iOS
+  shows for a password form: the offer of a strong password for a new
+  account's password in a group, and the "Passwords" button for one
+  alone. The catalog says "applies" with that note; whether the owner
   wants "not verified" instead is an open question for review.
 - **Web.** The hints do not reach the page
   ([FL-161](../flutter-limitations.md#fl-161)): every field that is not
@@ -157,7 +158,7 @@ Not built, with the reason:
 | L1 widget tests | Every field: one text field node with its label, identifier, semantics input type, and obscured flag, before and while editing; what it sends the platform when editing starts (`TextInput.setClient`): its hints, obscured, and the hints of every field of its group, or no group. Typing is counted; Tab reaches every field. `good-new-account`: Create account calls `TextInput.finishAutofillContext(true)`; leaving `good-address` finishes it too, as `AutofillGroup` does by default. Guidelines in light and dark, and 200% text at 320 by 640. Bad: no autofill configuration (with good-address's postal code as the control); `name` on a family name; no group |
 | L3 web | Every field: role `textbox`, its name, and `type`, `inputmode`, `autocomplete`, `name`, `id` before editing, while editing, after typing, and after leaving (FL-161 on every field, written to fail when a hint reaches `autocomplete`); Tab order; Enter on a Next field moves on; every token written is one the browser knows, with the untranslated `addressCity` as the control; no `<form>` and no other input for any group (FL-600), with a plain HTML form as the control. The password is `type="password"` and what is typed is not in the page |
 | L3 Android | Every field: `EditText`, editable, its label as hint text, the password flag. While editing: the hints given to the autofill framework, translated, and the group's other fields, or none; nothing before editing. The FlutterView is important for autofill. `bad-autofill-off`: no entry at all, with good-address's postal code as the control in the same launch. `bad-no-group`: each field alone, with good-new-account's two fields as the control. Create account acts |
-| L3 iOS | Every field: a text field with its label; while editing, a keyboard, the field's type (a secure text field for the password, FL-042), and whether iOS offers "Passwords" above the keyboard: yes for the fields of `good-new-account` and for both passwords; no for `bad-no-group`'s email, its defect. Typing is counted. Create account acts. The content type itself is not readable (section 7) |
+| L3 iOS | Every field: a text field with its label; while editing, the field's type (a secure text field for the password, FL-042) and what iOS shows: the keyboard, or for `good-new-account`'s new password the offer of a strong password in its place; the "Passwords" button above the keyboard only for `bad-no-group`'s new password, which gets no offer, its defect, with `good-new-account` as the control. Typing is counted in every field but the passwords. Create account acts. The content type itself is not readable (section 7) |
 | L4 TalkBack | Every field on arrival, whole utterances |
 | L4 VoiceOver iOS | Every utterance between the "Example" heading and the change count |
 | L4 VoiceOver web | Every stop between the "Example" heading and the change count, in Chromium and WebKit, each exactly its phrase |
@@ -220,12 +221,55 @@ and outside two groups), the method on each platform, and the raw output.
 
 ### iOS
 
-To be completed from the probe.
+- While a field is edited, the view iOS edits for it has the first hint
+  as its text content type: `name`, `street-address`, `address-level2`,
+  `address-level1`, `postal-code`, `given-name`, `family-name`,
+  `one-time-code`, `email`, `new-password` (probe, `ios.txt`). Only the
+  first hint counts, as the `autofillHints` documentation says.
+- A hint with no iOS value is passed as it is and is then no content type
+  iOS defines: `birthday` (iOS's is `bday`), `newUsername`,
+  `streetAddressLevel2`. The documented way round, a different string per
+  platform, applies; F04's examples do not need it on iOS.
+- `autofillHints: null` gives the content type `""`; an empty list leaves
+  iOS's default, `nil`. Neither names a purpose.
+- A group with a password gives iOS a view for every field of the group,
+  each with its content type (the engine's autofill context for password
+  forms); a group with none, such as the address, gives only the field
+  being edited. So on iOS `AutofillGroup` matters only for password forms.
+- What iOS shows outside the app (probe, round 2, `ios_round2.txt`):
+  editing `good-new-account`'s new password, in a group with the email,
+  iOS offers "Use Strong Password?" with "Fill Strong Password", in place
+  of the keyboard; editing `bad-no-group`'s new password, alone, it shows
+  the keyboard with only the "Passwords" button above it. The email gets
+  neither in either example. That is the one difference between a good
+  and a bad example that XCUITest can see, and the iOS test asserts it on
+  every field. The offer was never tapped, and nothing was typed into a
+  password field on iOS.
+- No XCUITest query reads a content type, so `bad-autofill-off` and
+  `bad-wrong-hint` look like good fields to the suite; the probe read
+  `""` and `name` for them by source and by the hook's readings of the
+  same hints (p18, p13).
 
 ### The screen readers
 
-To be completed from the recordings.
+No screen reader says anything about a field's purpose. TalkBack reads
+each field as "<label> / Edit box" with its hint, and a password with
+"password." before the role; VoiceOver on iOS reads "<label> Text field
+Double tap to edit."; VoiceOver on the web reads "<label> edit text", or
+"secure text field" for a password, in Chromium and WebKit. The bad
+examples read exactly as the good ones. On the web VoiceOver follows a
+field's own speech at once with its help message, which is then its last
+phrase, so the web spec also reads Guidepup's record of each move, as
+F03's walk does.
 
 ## 8. What is handed on
 
-- F05 Redundant entry: section 8 of the doc.
+- F05 Redundant entry (3.3.7): both Android references pair 1.3.5 with
+  filling a field from data the app already has (copying a billing
+  address to shipping). F05 can reuse `AutofillGroup`, the hints, and the
+  layer tests here; it should not type into a new password inside a group
+  on iOS, which brings up the strong-password offer, nor call
+  `finishAutofillContext` after typing on a device, which could offer to
+  save what was typed.
+- F03's doc still calls F04 "not built yet" and lists "a wrong hint" as
+  not covered; F04 now covers it. F03's files are left to its owner.
