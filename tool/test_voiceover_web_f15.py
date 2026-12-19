@@ -321,6 +321,68 @@ class LateSpeech(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "needs node")
+class LateMixedNotification(unittest.TestCase):
+    """A notification read together with page speech after a row's capture
+    spoils that row: it is printed incomplete-notification before the
+    walk's next await, the walk does not end right, and an existing wrong
+    is never weakened (Codex, F15 round 1)."""
+
+    def records(self, lines, row):
+        return [l for l in first_attempt(lines) if f"{SLUG}-{row} " in l]
+
+    def check_spoiled(self, row):
+        got = sweep({"late": {row: MIXED}, "observe": {"row": None, "kind": "none"}, "failAt": -1})
+        printed = self.records(got["lines"], row)
+        self.assertEqual(len(printed), 2, printed)
+        self.assertIn("[verdict right]", printed[0])
+        self.assertIn("[verdict incomplete-notification]", printed[1])
+        self.assertIn("heard after the capture ended", printed[1])
+        self.assertEqual(got["error"], "a row was not right")
+        self.assertFalse(any("[verdict wrong]" in l for l in first_attempt(got["lines"])))
+        text, _ = tool(got["lines"])
+        self.assertIn("incomplete-notification", text)
+        return got
+
+    def test_between_rows(self):
+        self.check_spoiled("typed")
+
+    def test_after_the_final_row(self):
+        self.check_spoiled("chosen")
+
+    def test_printed_before_the_next_await(self):
+        full = sweep({"late": {"typed": MIXED}, "observe": {"row": None, "kind": "none"}, "failAt": -1})
+        calls = full["calls"]
+        rows = list(expected())
+        # The read before the action of the row after `typed`.
+        actions = [i for i, c in enumerate(calls) if c == "action"]
+        late = actions[rows.index("typed") + 1] - 1
+        self.assertEqual(calls[late], "read")
+        for fail, printed in ((late, False), (late + 1, True)):
+            with self.subTest(fail_at=calls[fail]):
+                got = sweep({"late": {"typed": MIXED}, "observe": {"row": None, "kind": "none"}, "failAt": fail})
+                spoiled = [l for l in self.records(got["lines"], "typed") if "[verdict incomplete-notification]" in l]
+                self.assertEqual(bool(spoiled), printed, got["lines"])
+
+    def test_a_wrong_row_stays_wrong(self):
+        got = sweep({"phrases": {"narrowed": ["Back button"]}, "late": {"narrowed": MIXED},
+                     "observe": {"row": None, "kind": "none"}, "failAt": -1})
+        printed = self.records(got["lines"], "narrowed")
+        self.assertTrue(printed and all("[verdict wrong]" in l for l in printed), printed)
+        text, status = tool(got["lines"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+
+    def test_late_wrong_speech_after_a_spoiled_row_is_wrong(self):
+        node_out = node(
+            "const log = { print: (l) => console.log(l) };\n"
+            "const done = { verdict: { verdict: 'incomplete-notification', reason: 'r' }, heard: ['lo', "
+            + json.dumps(MIXED) + "], last: " + json.dumps(MIXED) + ", seen: {} };\n"
+            "const v = w.lateSpeech({ browser: 'chromium', slug: 'good-autocomplete', row: 'narrowed', done, "
+            "phrase: 'Back button', log });\n"
+            "console.log(JSON.stringify(v));\n")
+        self.assertEqual(node_out["verdict"], "wrong")
+
+
+@unittest.skipUnless(NODE, "needs node")
 class WrongIsFinal(unittest.TestCase):
     def test_a_stray_phrase_is_wrong_so_far_whatever_follows(self):
         right = expected()["field"]["said"]

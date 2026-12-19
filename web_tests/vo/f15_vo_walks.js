@@ -18,8 +18,10 @@
 // then passes (Codex, F11 to F13). Speech that VoiceOver gives after a
 // row's capture has ended, while the page is read or before the next
 // row's action, is not taken as the next row's starting point: it is
-// judged with the row it followed (lateSpeech), and a row it makes wrong
-// is printed wrong again.
+// judged with the row it followed (lateSpeech): a row it makes wrong is
+// printed wrong again, and a row it spoils (a notification read together
+// with page speech) is printed incomplete-notification, so that the
+// attempt is recorded again.
 //
 // A row whose expected list is empty must be silent: right only when
 // nothing at all is heard. Every walk's first row (`field`) must hear the
@@ -329,17 +331,29 @@ export async function walkRow({
  * Speech that came after a row's capture ended: `phrase`, read before the
  * next row's action (or after the last row), when it differs from the last
  * phrase of the row's capture. It is judged with that row (`done`, as
- * walkRow returned it): if the row's speech with it is wrong, the row is
- * printed wrong again and its verdict becomes wrong. A hint alone changes
- * nothing. Returns the row's verdict.
+ * walkRow returned it), and the row printed again, at once, before the
+ * walk's next await, when that makes its verdict worse: wrong if the row's
+ * speech with it is wrong; incomplete-notification if it is a notification
+ * read together with page speech, which cannot be judged, so that the
+ * attempt is recorded again (Codex, F15 round 1). A row already wrong
+ * stays as it is, and a row already spoiled is printed again only if the
+ * late speech makes it wrong. A hint alone changes nothing. Returns the
+ * row's verdict.
  */
 export function lateSpeech({ browser, slug, row, done, phrase, log }) {
   const p = tidy(phrase);
   if (!p || p === done.last || isHint(p)) return done.verdict;
+  if (done.verdict.verdict === 'wrong') return done.verdict;
   const heard = [...done.heard, p];
   const judged = judge(slug, row, heard);
-  if (judged.verdict !== 'wrong' || done.verdict.verdict === 'wrong') return done.verdict;
-  const verdict = { verdict: 'wrong', reason: `heard after the capture ended: ${judged.reason}` };
+  let verdict;
+  if (judged.verdict === 'wrong') {
+    verdict = { verdict: 'wrong', reason: `heard after the capture ended: ${judged.reason}` };
+  } else if (judged.verdict === 'incomplete-notification' && done.verdict.verdict !== 'incomplete-notification') {
+    verdict = { verdict: 'incomplete-notification', reason: `heard after the capture ended: ${judged.reason}` };
+  } else {
+    return done.verdict;
+  }
   log.print(rowRecord(browser, slug, row, heard, stateText(done.seen), verdict));
   return verdict;
 }
