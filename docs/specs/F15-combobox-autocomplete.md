@@ -223,8 +223,13 @@ box), and the SDK source read for each cause.
   app bar's Back (FL-668).
 - **`MergeSemantics` round a `DropdownMenu`**, as the project's `TestId`
   builds it, adds keyboard stops on the web, one on no element (FL-666,
-  probe `p12`); `good-dropdown-menu` puts its identifier on a container
-  instead.
+  probe `p12`).
+- **`MergeSemantics` round an `Autocomplete`**, as `TestId` builds it,
+  hides its suggestions from TalkBack and VoiceOver on Android and iOS:
+  the node `OverlayPortal` hangs the list from is merged and never sent
+  (FL-669; the second device run, `device-testid.txt` in the probe
+  folder, and a widget test). Every example puts its identifier on a
+  semantics container round the field instead.
 - **Default focus settings of a `DropdownMenu`**: with its defaults the
   field takes no focus off the web and the first stop is the trailing
   icon, which has no node (FL-643, recorded in F13; probe `p06`, where
@@ -249,6 +254,9 @@ to London directly).
   field with an overlay; expect FL-481 (Back) and FL-461 (Enter) there.
 - **F04 Autofill**: the platform's own suggestions are not a Flutter
   overlay, and none of the above is measured for them.
-- **Any field with an overlay list**: put a test identifier on a
-  semantics container, not `MergeSemantics`, round a `DropdownMenu`
-  (FL-666); give `DropdownMenu` one list of entries (FL-667).
+- **Any widget that shows an overlay** (a field with a list, a menu
+  anchor, a tooltip): put a test identifier on a semantics container,
+  not `TestId`'s `MergeSemantics`, round it. Off the web the overlay's
+  nodes are lost under `MergeSemantics` (FL-669), and on the web a
+  `DropdownMenu` gains keyboard stops (FL-666). Give `DropdownMenu` one
+  list of entries (FL-667).

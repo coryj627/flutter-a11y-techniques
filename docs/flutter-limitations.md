@@ -253,6 +253,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-666](#fl-666) | On the web, `MergeSemantics` round a `DropdownMenu` adds a keyboard stop on no element before its field, and a second stop on the field | Web | Observed |
 | [FL-667](#fl-667) | A `DropdownMenu` given a new list of entries when it rebuilds forgets the entry the arrow keys reached: Enter then chooses nothing | All | Confirmed |
 | [FL-668](#fl-668) | After a suggestion is chosen with a screen reader, the suggestion leaves the tree and the screen reader's focus goes to the app bar's Back, not to the field that now holds the choice | Android, iOS | Observed |
+| [FL-669](#fl-669) | Off the web, `MergeSemantics` round a widget whose list is an overlay, such as `Autocomplete`, hides the list's nodes from TalkBack and VoiceOver | Android, iOS | Confirmed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9317,6 +9318,44 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none through the widgets' parameters. F13 saw the same
   after a choice in a `DropdownButton`'s menu, a route, recorded there
   under FL-777.
+- Upstream issue: not searched yet (D25).
+
+## FL-669
+
+**Off the web, `MergeSemantics` round a widget whose list is an overlay, such as `Autocomplete`, hides the list's nodes from TalkBack and VoiceOver.**
+
+- Status: Confirmed, Flutter 3.47.5. Framework source read:
+  `widgets/overlay.dart` (`OverlayPortal` wraps its child in
+  `Semantics(traversalParentIdentifier:)` and marks the overlay's root
+  with the same object as `traversalChildIdentifier`) and
+  `semantics/semantics.dart` (`SemanticsNode._addToUpdate`: off the web
+  the overlay's nodes are sent as children, in traversal order, of the
+  node that carries the traversal parent identifier, and a node that
+  merges its descendants lists none of them as children, so a node merged
+  into it is never sent). F15's widget test "the test identifier
+  round the field (FL-669)" shows the node merged under
+  `MergeSemantics` and not under a semantics container. Observed on the
+  Android emulator and the iOS simulator in F15's second device run, with
+  this project's `TestId` round an `Autocomplete`
+  (`docs/evidence/probes/f15/device-testid.txt`): its suggestions were in
+  neither tree, while its own "Search results found" said the list was
+  open; the same `Autocomplete` with no `MergeSemantics` round it had its
+  suggestions in both (the probe's `p02`). Found in F15.
+- WCAG: 4.1.2 Name, Role, Value; 1.3.1 Info and Relationships.
+- What happens: `MergeSemantics` folds the field and the node the
+  overlay hangs from into one node. On the web the tree is built from the
+  hit-test order, which still holds the overlay's nodes, and the
+  suggestions are there; on Android and iOS they are not sent under any
+  node, so TalkBack and VoiceOver cannot reach them.
+- Effect: a screen reader user hears that suggestions were found and
+  cannot move to one.
+- Reproduce: `MergeSemantics(child: Autocomplete<String>(...))`, type a
+  letter that has suggestions, read the tree with TalkBack or
+  VoiceOver.
+- Workaround, in the SDK: no `MergeSemantics` round a widget that shows
+  an overlay. F15 puts the test identifier on a semantics container
+  round each field (`Semantics(container: true, explicitChildNodes:
+  true, identifier:)`) instead of `TestId`.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->

@@ -140,3 +140,13 @@ is `Autocomplete` with options that are not buttons.
 - Engine, web, `semantics/text_field.dart`: a text field's role is made
   `blank`, with no `Expandable` behaviour, so it never has
   `aria-expanded` (FL-665).
+
+## After the probe: `TestId` round `Autocomplete` on Android and iOS
+
+The examples first had `TestId` round their `Autocomplete`. In F15's
+second device run its suggestions were in neither the Android nor the
+iOS tree, while its own announcement said the list was open; the
+`DropdownMenu`, in a semantics container, had its suggestions in both.
+The failures, the cause in the framework source, and the widget test that
+pins it are in `device-testid.txt` (FL-669). The examples now put the
+identifier on a semantics container round every field.
