@@ -253,6 +253,34 @@ class RightSpeechThenAFailureIsRescued(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "needs node")
+class TheChosenLineIsHeldOnceRead(unittest.TestCase):
+    """The walk's one observation that is not speech: the "Chosen:" line,
+    read after the change. A line that does not read the first segment
+    chosen is incomplete in judgeChange, never wrong (VoiceOver's press may
+    not have reached the page), so it cannot fail the run; it is held as
+    soon as it is read, so that an attempt stopped by the liveness capture
+    shows it, and judged the same as on a walk that ends."""
+
+    def test_a_line_not_chosen_then_the_liveness_capture_fails_is_held_with_it(self):
+        lines = first_attempt(run(RIGHT, ("action", LIVE), chosen="Chosen: Week"))
+        held = next(l for l in lines if "good-material-change" in l)
+        self.assertIn("[verdict incomplete]", held)
+        self.assertIn("; then Chosen: Week (incomplete:", held)
+        self.assertIn('the segment was not chosen: "Chosen: Week"', held)
+
+    def test_a_line_not_chosen_on_a_walk_that_ends_is_judged_the_same(self):
+        lines = first_attempt(run(RIGHT, ("none",), chosen="Chosen: Week"))
+        row = next(l for l in lines if "good-material-change" in l)
+        self.assertIn("[verdict incomplete]", row)
+        self.assertIn('the segment was not chosen: "Chosen: Week"', row)
+
+    def test_a_chosen_line_then_the_liveness_capture_fails_is_incomplete_and_rescued(self):
+        text, status = run_tool(RIGHT, ("poll", LIVE))
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertIn("then Chosen: Day", section(text, "good-material-change"))
+
+
+@unittest.skipUnless(NODE, "needs node")
 class SpeechThatReturnsToTheBaselineIsKept(unittest.TestCase):
     """Codex, F11 round 2, as an addendum to F17's round 1: only the
     unchanged phrase from before the action is left out; speech that moves

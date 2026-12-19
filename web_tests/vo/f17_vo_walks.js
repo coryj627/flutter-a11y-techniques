@@ -256,7 +256,11 @@ export function judgeMoves(slug, moves, { lastOpen = false } = {}) {
  * Judges the change: what VoiceOver said when the first segment was
  * chosen with its cursor on it (`phrases`), given that the line "Chosen:"
  * read `chosen` afterwards and that a move after the capture was heard
- * (`live`), which shows the capture was working. Speech that is final
+ * (`live`), which shows the capture was working; `live` null while that
+ * capture has not ended, which leaves the row incomplete at best. A line
+ * that does not read the first segment chosen is incomplete, never wrong:
+ * VoiceOver's press may not have reached the page, and the tree tests
+ * prove the segment can be chosen. Speech that is final
  * wrong (an announcement where none is measured, FL-680; anything but
  * "checked" for the checkbox) is wrong first, whatever is read after: a
  * wrong verdict is final, so the spec holds it before it reads the line.
@@ -267,6 +271,7 @@ export function judgeChange(slug, phrases, chosen, live) {
   if (f) return f;
   const expected = MULTI.includes(slug) ? 'Chosen: Bold, Italic' : 'Chosen: Day';
   if (chosen !== expected) return incomplete(`the segment was not chosen: "${chosen}", record again`);
+  if (live === null) return incomplete(`${chosen}; the capture after the change did not end`);
   if (!live) return incomplete('no move after the capture was heard: the capture may not have been live, record again');
   if (forms.length === 0) return { verdict: 'right', reason: 'nothing was said for the change (FL-680), and the move after it was heard' };
   return judgeAgainst(phrases, forms, 'the change');
@@ -348,9 +353,13 @@ export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {
  * (moves); the first segment given focus again; VO-Space on it (change);
  * the "Chosen:" line read; one VO-Left, to show the capture was live.
  *
- * Every capture is judged and held on every new phrase, and after it
- * ends, before anything else is awaited; each row is printed whole, in
- * place of what is held, as soon as it can be judged whole. Returns the
+ * Every observation is judged and held before the next await: each
+ * capture on every new phrase and again when it ends, the "Chosen:" line
+ * as soon as it is read; each row is printed whole, in place of what is
+ * held, as soon as it can be judged whole. Two captures are not judged:
+ * the first segment given focus again before the change (its speech was
+ * never measured as a row) and the move after the change, whose only use
+ * is that something was heard (`live`). Returns the
  * four judgements for the spec's assertions.
  */
 export async function walk({
@@ -382,6 +391,7 @@ export async function walk({
   const { phrases: change } = await cap(act, 3000, hold('change'));
   holdCapture({ browser, slug, key: 'change', phrases: change, log });
   const chosen = tidy((await readChosen()) ?? '');
+  log.hold('change', record(browser, `${slug}-change`, change, heldOf(judgeChange(slug, change, chosen, null), 'the walk did not end'), `; then ${chosen}`));
   const { phrases: after } = await cap(previous, 2000);
   const onChange = judgeChange(slug, change, chosen, after.length > 0);
   log.print(record(browser, `${slug}-change`, change, onChange, `; then ${chosen}; a move after: ${after.join(' / ') || '(nothing)'}`), 'change');
