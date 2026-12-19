@@ -551,6 +551,15 @@ class GuidepupLogsOneRead(unittest.TestCase):
     several joined, or empty when the read was its entry before."""
 
     GUIDEPUP = os.path.join(voiceover_web.WEB_TESTS, "node_modules", "@guidepup", "guidepup", "package.json")
+    FIXTURE = os.path.join(voiceover_web.WEB_TESTS, "node_modules", "@guidepup", "playwright", "lib", "voiceOverTest.js")
+
+    @classmethod
+    def setUpClass(cls):
+        # Guidepup is installed where the walk is recorded (npm ci in
+        # web_tests); a job that installs no web dependencies has nothing
+        # of it to read.
+        if not (os.path.exists(cls.GUIDEPUP) and os.path.exists(cls.FIXTURE)):
+            raise unittest.SkipTest("needs web_tests/node_modules/@guidepup")
 
     def run_client(self, reads, actions):
         code = (ONE_READ.replace("__GUIDEPUP__", json.dumps(self.GUIDEPUP))
@@ -566,8 +575,7 @@ class GuidepupLogsOneRead(unittest.TestCase):
         self.assertEqual(got["out"], ["A", "", "B"])
 
     def test_the_spec_runs_under_the_initial_capture(self):
-        fixture = os.path.join(voiceover_web.WEB_TESTS, "node_modules", "@guidepup", "playwright", "lib", "voiceOverTest.js")
-        with open(fixture) as f:
+        with open(self.FIXTURE) as f:
             self.assertIn('voiceOverStartOptions: { capture: "initial" }', f.read())
         with open(os.path.join(VO, "f05_redundant_entry_vo.spec.js")) as f:
             spec = f.read()
