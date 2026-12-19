@@ -35,10 +35,13 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     // A run that stopped inside another technique's VoiceOver test can
     // leave VoiceOver on in the simulator (seen 2026-12-18: every tap then
     // only moved VoiceOver's cursor). Every test here but the VoiceOver one
-    // needs it off; that one turns it on and off itself.
+    // needs it off; that one turns it on and off itself. The service is in
+    // the iOS 27 SDK only, so an older Xcode must not compile this at all.
+    #if compiler(>=6.4)
     if #available(iOS 27.0, *), !name.contains("testVoiceOverSpeech") {
       try? XCUIDevice.shared.voiceOverService.disable()
     }
+    #endif
   }
 
   private static let dateTitle = "Select departure date"
