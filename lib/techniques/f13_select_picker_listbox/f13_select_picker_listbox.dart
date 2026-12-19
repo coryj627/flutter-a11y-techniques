@@ -38,8 +38,9 @@ final f13SelectPickerListbox = Technique(
       'No widget for choosing one value is a combobox: DropdownButton is a '
       'button whose name holds the value (FL-640). The open list is a menu '
       'that marks no item as chosen (FL-641). A CupertinoPicker takes no '
-      'keyboard focus (FL-644), and its slider has no name (FL-028). Enter '
-      'does not activate the CupertinoButton that opens a picker in a popup '
+      'keyboard focus (FL-644), and its slider has no name (FL-028); with '
+      'VoiceOver on, its slider does not keep DOM focus, as a native range '
+      'input does (FL-647). Enter does not activate the CupertinoButton that opens a picker in a popup '
       '(FL-002). There is no workaround with the widgets\' own parameters.',
     ),
   },

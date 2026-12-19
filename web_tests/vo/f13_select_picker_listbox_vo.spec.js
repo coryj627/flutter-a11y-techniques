@@ -74,7 +74,9 @@ const PLAIN_HTML = {
 /** The action of each row. */
 const ACTIONS = {
   control: async (page, voiceOver, slug) => {
-    await part(page, slug, 'next').focus();
+    // Pay: the example's part, or on the plain control its button.
+    const pay = PLAIN.includes(slug) ? page.getByRole('button', { name: 'Pay', exact: true }) : part(page, slug, 'next');
+    await pay.focus();
     await waitUntilQuiet(page, 2000, 10000);
     // One move back from Pay reaches only the end of the picker's group, so
     // the slider is given DOM focus, which VoiceOver's cursor follows.

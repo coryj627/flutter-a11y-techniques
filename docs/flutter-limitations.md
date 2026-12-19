@@ -251,6 +251,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-644](#fl-644) | A `CupertinoPicker` takes no keyboard focus | All | Confirmed |
 | [FL-645](#fl-645) | A letter key does nothing in a `DropdownButton`'s open menu: there is no type-ahead | All | Confirmed |
 | [FL-646](#fl-646) | A disabled `DropdownMenuItem` is not marked disabled: it is a menu item and a button with no disabled state | All | Observed |
+| [FL-647](#fl-647) | On the web, with VoiceOver on, a `CupertinoPicker`'s range input does not keep DOM focus: given focus, or reached by Tab, it leaves focus on no element, where a native range input keeps it | Web | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9264,6 +9265,34 @@ yet), **Fixed in x.y** (verified on that version).
   activated, with nothing to say why.
 - Reproduce: the probe's p10.
 - Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-647
+
+**On the web, with VoiceOver on, a `CupertinoPicker`'s range input does not keep DOM focus: given focus, or reached by Tab, it leaves focus on no element, where a native range input keeps it.**
+
+- Status: Observed, Flutter 3.47.5, web, Chromium with VoiceOver on
+  macOS 27.2.1. Asserted by F13's web VoiceOver walk
+  (`docs/evidence/F13/voiceover-web.md`), which reads DOM focus after
+  each row and judges it: `good-picker` after its range input is given
+  focus, and `good-popup-picker` after Tab in the open popup, read
+  "outside" (no element), while `plain-range`, a native
+  `<input type=range>` in a group named "Payment type" walked the same
+  way, reads "slider" both times. Without VoiceOver the same moves leave
+  focus on Flutter's range input (`web_tests/f13_select_picker_listbox.spec.js`).
+  Why focus leaves it was not found.
+- WCAG: 2.1.1 Keyboard, where keys are to reach the slider.
+- What happens: VoiceOver reads the slider ("Card slider Payment type
+  group"), but by the time the page is read DOM focus is on no element.
+- Effect: keys passed to the page do not reach the picker: in F13's
+  first web recording, Up passed to the page in the open popup did not
+  step it, in all three attempts
+  (`docs/evidence/probes/f13/web-voiceover-first-recording-popup.md`).
+  VoiceOver's own slider commands were not tried.
+- Reproduce: F13 `good-picker` and `good-popup-picker`, web, with
+  VoiceOver (`python3 tool/voiceover_web.py F13`), against its
+  `plain-range` control.
+- Workaround: none known.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
