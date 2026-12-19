@@ -51,6 +51,11 @@ How each platform was looked at, and the raw output:
   Command+period, I08) and `testVoiceOver`. `testVoiceOver` stopped at
   p07, where its double tap found no element; the popup (p09) was not
   measured with VoiceOver here, and is in the F13 VoiceOver test.
+- Web, VoiceOver: `web-voiceover-first-recording-popup.md`, the popup
+  picker's rows of F13's first web VoiceOver recording, kept because the
+  walk that made them (Up and Escape passed to the page in the open
+  popup) is no longer run: Up did not step the picker, Escape closed the
+  popup.
 
 ## Results, per requirement (section 4 of the spec)
 

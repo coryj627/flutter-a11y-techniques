@@ -10,39 +10,28 @@
 // browser can focus (FL-642). On good-picker that move reaches only the end
 // of the label's group, so its slider is given DOM focus instead. In the
 // popup, Tab reaches the slider (Flutter leaves it to the browser there).
-// The pickers are read, not stepped: with VoiceOver's cursor on the slider
-// DOM focus is on no element, and Up passed to the page did nothing in the
-// second recording (recorded in the spec). Keys that are not
+// The pickers are read, not stepped: in the first recording, Up passed to
+// the page in the open popup did not step its picker
+// (docs/evidence/probes/f13/web-voiceover-first-recording-popup.md; see the
+// spec's "Not done yet"). Keys that are not
 // VoiceOver's commands (Down, Up, Enter, Escape) are passed to the page, as
-// a person's are. A row where nothing must be heard is followed by a move
-// of VoiceOver's cursor that must give fresh speech, so that a capture that
-// stopped cannot pass for silence.
+// a person's are. A row where nothing was heard is followed by a move of
+// VoiceOver's cursor that must give fresh speech, so that a capture that
+// stopped is not judged as silence.
+//
+// Each row's verdict so far is held (vo_attempts.js) on every new phrase,
+// before the next read, and its whole verdict as soon as its capture ends,
+// before the page is read for its record: an attempt that stops prints
+// what it heard, and a wrong phrase fails the run even when a retry passes.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, assertCaptureIsLive, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, DROPDOWNS, abortedRecord, judge, newPhrases, rowRecord, rowsOf } from './f13_vo_walks.js';
+import { ALL, DROPDOWNS, abortedRecord, rowsOf, walkRow } from './f13_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="f13-${slug}-${name}"]`);
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
-
-/**
- * Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS
- * (50 ms) for `ms` milliseconds, and returns the new phrases. Every read
- * throws if VoiceOver cannot be read.
- */
-async function heardAfter(page, action, ms = 4000) {
-  const before = tidy(await lastPhrase());
-  await action();
-  const observations = [];
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(READ_EVERY_MS);
-  }
-  return newPhrases(before, observations);
-}
 
 /** What the status line says, or "(no status)" where it is not on the page. */
 const paidBy = async (page, slug) =>
@@ -99,17 +88,24 @@ for (const slug of ALL) {
     const verdicts = [];
     for (const row of rowsOf(slug)) {
       const action = await ACTIONS[row](page, voiceOver, slug);
-      const heard = await heardAfter(page, action, row === 'opened' ? 6000 : 3000);
-      const judged = judge(slug, row, heard);
-      // Silence is believed only once a move of the cursor is heard.
-      let state = await stateOf(page, slug);
-      if (heard.length === 0) state += `; capture live: "${await assertCaptureIsLive(page, voiceOver)}"`;
-      log.print(rowRecord(browserName, slug, row, heard, state, judged));
+      const judged = await walkRow({
+        browser: browserName,
+        slug,
+        row,
+        log,
+        readPhrase: lastPhrase,
+        wait: () => page.waitForTimeout(READ_EVERY_MS),
+        action,
+        ms: row === 'opened' ? 6000 : 3000,
+        readState: () => stateOf(page, slug),
+        proveLive: () => assertCaptureIsLive(page, voiceOver),
+      });
       verdicts.push([row, judged]);
     }
     // What the rows did to the page, checked after the speech.
-    if (DROPDOWNS.includes(slug)) expect(await paidBy(page, slug), `${slug}: Enter chose Transfer`).toBe('Paying by: Transfer');
-    for (const [row, judged] of verdicts) expect(judged.verdict, `${slug} ${row}: ${judged.reason}`).toBe('right');
+    const chosen = DROPDOWNS.includes(slug) ? await paidBy(page, slug) : null;
     log.done();
+    if (chosen !== null) expect(chosen, `${slug}: Enter chose Transfer`).toBe('Paying by: Transfer');
+    for (const [row, judged] of verdicts) expect(judged.verdict, `${slug} ${row}: ${judged.reason}`).toBe('right');
   });
 }

@@ -6,6 +6,13 @@
 // given after the row's action, in order, must be exactly one of the row's
 // expected lists. A word match would let extra speech pass: "Card" is both
 // the value and a word of the status line.
+//
+// Wrong is final. The spec holds each row's verdict so far (judgeSoFar) on
+// every new phrase, before anything else is awaited, and the row's whole
+// verdict as soon as its capture ends, so that a wrong phrase is printed,
+// and fails the run, even when a later read of the page or a later row
+// throws and a retry then passes (Codex, F11 rounds 1 and 2, F12, F17).
+// tool/test_voiceover_web_f13.py tests that through tool/voiceover_web.py.
 
 export const ALL = ['good-form-field', 'good-picker', 'good-popup-picker', 'bad-no-label', 'bad-select-only-menu'];
 
@@ -14,9 +21,12 @@ export const DROPDOWNS = ['good-form-field', 'bad-no-label'];
 
 /**
  * slug -> row -> the lists of phrases that are right, each list exactly as
- * heard in the recordings, VoiceOver's hints taken out (speech); for the
- * `chosen` row, the control's new name, judged by judgeChosen. A row
- * missing from an example is not walked for it.
+ * heard in the recordings of that example and row, VoiceOver's hints taken
+ * out (speech). A row missing from an example is not walked for it. Every
+ * list is one heard on the example and row it is written under, in a
+ * recording committed in docs/evidence/F13/voiceover-web.md (or, for the
+ * first recording, docs/evidence/probes/f13/), and on no other. A form
+ * heard only in a recording that was not committed is not allowed.
  *
  * - `control`: VoiceOver's cursor moved back onto the control from Pay; on
  *   `good-picker`, DOM focus given to its slider, which the cursor follows
@@ -37,24 +47,29 @@ export const EXPECTED = {
     control: [['Payment type Card collapsed button']],
     opened: [['Card menu item (2 of 4) menu Popup menu']],
     moved: [['Transfer menu item (3 of 4)']],
-    chosen: 'Payment type Transfer',
+    // As the menu closes VoiceOver reads its barrier, then the control with
+    // its new value.
+    chosen: [['Dismiss group', 'Payment type Transfer collapsed button group']],
   },
   'bad-no-label': {
     control: [['Card collapsed button']],
     opened: [['Card menu item (2 of 4) menu Popup menu']],
     moved: [['Transfer menu item (3 of 4)']],
-    chosen: 'Transfer',
+    // The barrier, then the control, with or without "group": both were
+    // heard, in different attempts of the same walk.
+    chosen: [
+      ['Dismiss group', 'Transfer collapsed button group'],
+      ['Dismiss group', 'Transfer collapsed button'],
+    ],
   },
-  // The slider is read with the label of the group round it (FL-028). Once
-  // VoiceOver's cursor is on it, DOM focus is on no element, and Up passed
-  // to the page did not step it in any attempt of the second recording;
-  // that is recorded in the spec, not walked (no native control compared).
+  // The slider is read with the label of the group round it (FL-028). The
+  // pickers are read, not stepped (see the spec's "Not done yet").
   'good-picker': {
     control: [['Card slider Payment type group']],
   },
   'good-popup-picker': {
     control: [['Payment type Card button']],
-    opened: [['Payment type'], ['Payment type group']],
+    opened: [['Payment type']],
     picker: [['Card slider Payment type group']],
   },
   // The defect: no name and no value, "collapsed button" (FL-642). Its
@@ -146,73 +161,154 @@ export const isHint = (phrase) => speech(phrase) === '';
 /**
  * VoiceOver's hint in a menu that the copied helpers do not take out,
  * since it names no Control-Option command: "To close this menu, press
- * Escape." Matched whole, as theirs are.
+ * Escape." Matched whole, as theirs are, and taken out only on the rows
+ * where it was heard: in a DropdownButton's open menu (MENU_HINT_ROWS).
+ * Anywhere else it stays in the phrase, which is then wrong.
  */
 const MENU_HINT = /\bTo close this menu, press Escape\.?/g;
+const MENU_HINT_ROWS = { 'good-form-field': ['opened', 'moved'], 'bad-no-label': ['opened', 'moved'] };
+const menuHintAllowed = (slug, row) => MENU_HINT_ROWS[slug]?.includes(row) ?? false;
 
-/** The page's speech in `phrases`, every hint taken out. */
-const pageSpeech = (phrases) => heardOf(phrases).map((p) => p.replace(MENU_HINT, ' ').replace(/\s+/g, ' ').trim()).filter((p) => p !== '');
+/** The page's speech in `phrases` at `row` of `slug`, every hint allowed there taken out. */
+export function pageSpeech(slug, row, phrases) {
+  const out = heardOf(phrases);
+  if (!menuHintAllowed(slug, row)) return out;
+  return out.map((p) => p.replace(MENU_HINT, ' ').replace(/\s+/g, ' ').trim()).filter((p) => p !== '');
+}
 
 /** The rows walked for `slug`, in order. */
 export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
+const wrong = (reason) => ({ verdict: 'wrong', reason });
 
 /**
- * The judgement of what was heard at `row` of `slug`: right when the page's
- * speech (hints taken out) is exactly one of the expected lists; wrong
- * otherwise, with the lists that would have been right. A capture in which
- * a notification was read with page speech is wrong, to be recorded again.
+ * What is already final in the phrases of a capture at `row` of `slug`,
+ * however it goes on: wrong, with its reason, or null. A phrase with a
+ * notification read together with page speech (mixedNotification) cannot
+ * be judged, so it is set aside; the clean page speech is wrong if a phrase
+ * of it is in none of the row's lists, or if the clean page speech before
+ * the first such phrase is the start of none of them. Either stays true as
+ * phrases are added, so a wrong verdict never turns into anything else.
+ */
+function finalWrong(slug, row, phrases) {
+  const lists = EXPECTED[slug]?.[row];
+  if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
+  const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
+  const clean = pageSpeech(slug, row, phrases.filter((p) => mixedNotification([p]) === null));
+  const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
+  if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
+  const before = pageSpeech(slug, row, firstMixed === -1 ? phrases : phrases.slice(0, firstMixed));
+  if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
+  return null;
+}
+
+const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
+
+/**
+ * The verdict on a capture at `row` of `slug` that has not ended, for the
+ * record the spec holds on every new phrase: wrong where finalWrong says
+ * so, and otherwise incomplete, since speech still missing is judged only
+ * when the capture ends (judge).
+ */
+export function judgeSoFar(slug, row, phrases) {
+  return finalWrong(slug, row, phrases)
+    ?? { verdict: 'incomplete', reason: `the capture did not end: ${shownOf(phrases)}` };
+}
+
+/**
+ * The judgement of what was heard at `row` of `slug`, once the capture has
+ * ended: wrong where finalWrong says so; incomplete-notification where a
+ * notification was read together with page speech, to be recorded again;
+ * right when the page's speech is exactly one of the expected lists; wrong
+ * otherwise (speech missing, or nothing heard).
  */
 export function judge(slug, row, heard) {
+  const final = finalWrong(slug, row, heard);
+  if (final) return final;
   const mixed = mixedNotification(heard);
-  if (mixed) return { verdict: 'wrong', reason: `a notification was read together with page speech, record again: "${mixed}"` };
-  const lists = EXPECTED[slug]?.[row];
-  if (!lists) return { verdict: 'wrong', reason: `no expected speech for ${slug} ${row}` };
-  const page = pageSpeech(heard);
-  if (typeof lists === 'string') return judgeChosen(lists, page);
-  if (lists.some((l) => same(l, page))) return { verdict: 'right', reason: 'as expected' };
-  return { verdict: 'wrong', reason: `expected ${lists.map((l) => JSON.stringify(l)).join(' or ')}` };
+  if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
+  const lists = EXPECTED[slug][row];
+  if (lists.some((l) => same(l, pageSpeech(slug, row, heard)))) return { verdict: 'right', reason: 'as expected' };
+  return wrong(heard.length === 0 ? `nothing was heard; expected ${shownLists(lists)}` : `expected ${shownLists(lists)}`);
 }
 
 /**
- * The `chosen` row of a DropdownButton, whose control's new name is
- * `name`: each phrase compared whole against the forms it may take, in
- * order. As the menu closes VoiceOver may read its barrier, "Dismiss" or
- * "Dismiss group", once; then either the control, its name, "collapsed
- * button", and "group" or not, or the app bar's Back, where its cursor went
- * in some attempts with DOM focus back on the control, as TalkBack's focus
- * does (FL-777). Which of these, and whether "group" is said, varied
- * between attempts of the same walk; each form was heard. Nothing else may
- * be said, and nothing may come after the control or Back.
+ * The verdict to hold for a row whose capture has ended, until its record
+ * is printed: its judgement where that is wrong on speech heard, and
+ * otherwise incomplete. Right speech then a failure is incomplete, and may
+ * be rescued by a retry; a capture that heard nothing is not believed wrong
+ * until VoiceOver is shown to be heard (assertCaptureIsLive).
  */
-function judgeChosen(name, page) {
-  const barrier = ['Dismiss', 'Dismiss group'];
-  const landing = [`${name} collapsed button`, `${name} collapsed button group`, 'Back'];
-  const rest = barrier.includes(page[0]) ? page.slice(1) : page;
-  if (rest.length === 1 && landing.includes(rest[0])) return { verdict: 'right', reason: 'as expected' };
-  return {
-    verdict: 'wrong',
-    reason: `expected one of ${JSON.stringify(barrier)} or nothing, then one of ${JSON.stringify(landing)}`,
-  };
+export function heldVerdict(judged, heard) {
+  if (judged.verdict === 'wrong' && heard.length > 0) return judged;
+  if (judged.verdict === 'incomplete-notification') return judged;
+  return { verdict: 'incomplete', reason: `the row's record was not printed: ${judged.verdict}, ${judged.reason}` };
 }
 
+const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
+
 /**
- * The new phrases in `observations`, the last phrase read every 50 ms
- * after an action: each change from the one before, `before` (the phrase
- * before the action) and empty phrases left out.
+ * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
+ * awaits `wait()` in turn until `ms` have passed, and returns the new
+ * phrases: each change from the phrase read before it (the first compared
+ * with the phrase from before the action), empty phrases and a phrase
+ * repeated straight after itself left out. `onPhrase(phrases)` is called on every new
+ * phrase, synchronously, before the next wait or read: the spec holds the
+ * row's verdict there, so that a wrong phrase is kept even if the polling
+ * or a later read throws. Kept here, VoiceOver and the page passed in, so
+ * that tool/test_voiceover_web_f13.py can make the polling fail.
  */
-export function newPhrases(before, observations) {
+export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
+  const before = tidy(await readPhrase());
+  await action();
   const out = [];
   let last = before;
-  for (const now of observations) {
-    if (now && now !== last && now !== out[out.length - 1]) out.push(now);
-    last = now;
+  const end = now() + ms;
+  while (now() < end) {
+    const phrase = tidy(await readPhrase());
+    if (phrase && phrase !== last && phrase !== out[out.length - 1]) {
+      out.push(phrase);
+      onPhrase([...out]);
+    }
+    last = phrase;
+    await wait();
   }
   return out;
 }
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
+
+/**
+ * One row of a walk, as the spec runs it: `action`, then the capture
+ * (capture), the row's verdict so far held under the row's name on every
+ * new phrase (judgeSoFar), its whole verdict held as soon as the capture
+ * ends (judge, heldVerdict), then `readState()` for the record, and where
+ * nothing was heard `proveLive()` (assertCaptureIsLive), and the record
+ * printed, which forgets the held one. Returns the judgement. Whatever
+ * throws after a wrong phrase arrives, the attempt's afterEach prints the
+ * held wrong record (vo_attempts.js). VoiceOver and the page are passed in,
+ * so that tool/test_voiceover_web_f13.py can make each step fail.
+ */
+export async function walkRow({
+  browser, slug, row, log, readPhrase, wait, action, ms, readState, proveLive, now = Date.now,
+}) {
+  const heard = await capture({
+    readPhrase,
+    wait,
+    action,
+    ms,
+    now,
+    onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar))),
+  });
+  const judged = judge(slug, row, heard);
+  log.hold(row, rowRecord(browser, slug, row, heard, '', heldVerdict(judged, heard)));
+  let state = await readState();
+  if (heard.length === 0) state += `; capture live: "${await proveLive()}"`;
+  log.print(rowRecord(browser, slug, row, heard, state, judged), row);
+  return judged;
+}
 
 /**
  * One row's record: `F13VO <browser> <slug>-<row> [verdict <status>] |
