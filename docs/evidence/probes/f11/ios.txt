@@ -1,0 +1,99 @@
+r01 element: type=9 label="Before r01" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+r01 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 48.0)
+r01 element: type=1 label="" value=Optional(20%) id= enabled=true frame=(81.59999593098958, 246.0, 47.999999999999986, 48.0)
+r01 element: type=1 label="" value=Optional(60%) id= enabled=true frame=(208.80000813802084, 246.0, 48.00000000000003, 48.0)
+r02 element: type=9 label="Before r02" value=Optional() id= enabled=true frame=(16.0, 182.0, 370.0, 48.0)
+r02 element: type=1 label="r02 Price" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 68.0)
+r02 element: type=1 label="" value=Optional() id= enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+r02 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 0.0, 0.0)
+r03 element: type=9 label="Before r03" value=Optional() id= enabled=true frame=(16.0, 182.0, 370.0, 48.0)
+r03 element: type=1 label="r03 Price" value=Optional(20%) id= enabled=true frame=(16.0, 246.0, 370.0, 68.0)
+r03 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 0.0, 0.0)
+r04 element: type=9 label="Before r04" value=Optional() id= enabled=true frame=(16.0, 182.0, 370.0, 48.0)
+r04 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 266.0, 370.0, 48.0)
+r04 element: type=1 label="" value=Optional($200) id= enabled=true frame=(81.59999593098958, 266.0, 47.999999999999986, 48.0)
+r04 element: type=1 label="" value=Optional($600) id= enabled=true frame=(208.80000813802084, 266.0, 48.00000000000003, 48.0)
+r05 element: type=9 label="Before r05" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+r05 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 48.0)
+r05 element: type=1 label="" value=Optional($200) id= enabled=true frame=(81.59999593098958, 246.0, 47.999999999999986, 48.0)
+r05 element: type=1 label="" value=Optional($600) id= enabled=true frame=(208.80000813802084, 246.0, 48.00000000000003, 48.0)
+r06 element: type=9 label="Before r06" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+r06 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 48.0)
+r06 element: type=1 label="" value=Optional(20%) id= enabled=false frame=(81.59999593098958, 246.0, 47.999999999999986, 48.0)
+r06 element: type=1 label="" value=Optional(60%) id= enabled=false frame=(208.80000813802084, 246.0, 48.00000000000003, 48.0)
+r07 element: type=9 label="Before r07" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+r07 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 48.0)
+r07 element: type=1 label="" value=Optional(40%) id= enabled=true frame=(145.19999186197916, 246.0, 48.0, 48.0)
+r07 element: type=1 label="" value=Optional(50%) id= enabled=true frame=(177.0, 246.0, 48.0, 48.0)
+r08 element: type=9 label="Before r08" value=Optional() id= enabled=true frame=(16.0, 182.0, 370.0, 48.0)
+r08 element: type=1 label="r08 Price" value=Optional() id=r08-range enabled=true frame=(16.0, 246.0, 370.0, 68.0)
+r08 element: type=1 label="" value=Optional() id= enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+r08 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 0.0, 0.0)
+r09 element: type=9 label="Before r09" value=Optional() id= enabled=true frame=(16.0, 182.0, 370.0, 48.0)
+r09 element: type=1 label="r09 Price" value=Optional() id=r09-range enabled=true frame=(16.0, 246.0, 370.0, 68.0)
+r09 element: type=1 label="" value=Optional() id= enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+r10 element: type=9 label="Before r10" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+r10 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 48.0)
+r10 element: type=1 label="" value=Optional(20%) id= enabled=true frame=(80.40000406901042, 246.0, 48.000000000000014, 48.0)
+r10 element: type=1 label="" value=Optional(60%) id= enabled=true frame=(209.19999186197916, 246.0, 47.99999999999997, 48.0)
+r11 element: type=9 label="Before r11" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+r11 element: type=1 label="" value=Optional() id= enabled=true frame=(16.0, 246.0, 370.0, 48.0)
+r11 element: type=1 label="" value=Optional(60%) id= enabled=true frame=(272.3999837239583, 246.0, 48.0, 48.0)
+r11 element: type=1 label="" value=Optional(20%) id= enabled=true frame=(145.19999186197916, 246.0, 48.0, 48.0)
+r12 element: type=9 label="Before r12" value=Optional() id= enabled=true frame=(16.0, 162.0, 370.0, 48.0)
+Test Case '-[RunnerUITests.ProbeF11UITests testTree]' passed (86.893 seconds).
+r01 tap at 0.95: r01 values: 20% to 100% | r01 changes: 1 | r01 focus: end thumb | ["Optional(20%)", "Optional(100%)"]
+r01 tap at 0.05: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: other FocusScopeNode | ["Optional(20%)", "Optional(60%)"]
+r04 tap at 0.95: r04 values: $200 to $1000 | r04 changes: 1 | r04 focus: end thumb | ["Optional($200)", "Optional($1000)"]
+r04 tap at 0.05: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: other FocusScopeNode | ["Optional($200)", "Optional($600)"]
+r07 tap at 0.95: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: other FocusScopeNode | ["Optional(40%)", "Optional(50%)"]
+r07 tap at 0.05: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: other FocusScopeNode | ["Optional(40%)", "Optional(50%)"]
+r11 tap at 0.95: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: other FocusScopeNode | ["Optional(60%)", "Optional(20%)"]
+r11 tap at 0.05: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: other FocusScopeNode | ["Optional(60%)", "Optional(20%)"]
+Test Case '-[RunnerUITests.ProbeF11UITests testTaps]' passed (111.602 seconds).
+r01 reached Before: true
+r01 Tab 1: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+r01 Tab 2: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+r01 Tab 3: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After
+r01 Tab x1 then Right: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+r01 Tab x2 then Right: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+r01 Tab x1 then Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+r01 Tab x2 then Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+r01 Tab x1 then Left: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+r01 Tab x2 then Left: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+r01 Tab x1 then Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+r01 Tab x2 then Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+r01 Tab x1 then Home: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+r01 Tab x2 then Home: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+r01 Tab x1 then End: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+r01 Tab x2 then End: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+r12 reached Before: true
+r12 Tab 1: r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+r12 Tab 2: r12 values: 40% | r12 changes: 0 | r12 focus: After
+r12 Tab 3: r12 values: 40% | r12 changes: 0 | r12 focus: other FocusNode
+r12 Tab x1 then Right: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+r12 Tab x1 then Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+r12 Tab x1 then Left: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+r12 Tab x1 then Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+r12 Tab x1 then Home: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+r12 Tab x1 then End: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+Test Case '-[RunnerUITests.ProbeF11UITests testKeys]' passed (225.867 seconds).
+VO r01 cursor on Before: Before r01 Button
+VO r01 moves forward: r01 Price / 20% adjustable Swipe up or down with one finger to adjust the value. / 60% adjustable Swipe up or down with one finger to adjust the value. / After r01 Button
+VO r02 cursor on Before: Before r02 Button
+VO r02 moves forward: r02 Price / 20% adjustable Swipe up or down with one finger to adjust the value. / 60% adjustable Swipe up or down with one finger to adjust the value. / After r02 Button
+VO r03 cursor on Before: Before r03 Button
+VO r03 moves forward: r03 Price 20% adjustable Swipe up or down with one finger to adjust the value. / After r03 Button
+VO r04 cursor on Before: Before r04 Button
+VO r04 moves forward: r04 Price / $200 adjustable Swipe up or down with one finger to adjust the value. / $600 adjustable Swipe up or down with one finger to adjust the value. / After r04 Button
+VO r05 cursor on Before: Before r05 Button
+VO r05 moves forward: r05 Price / $200 adjustable Swipe up or down with one finger to adjust the value. / $600 adjustable Swipe up or down with one finger to adjust the value. / After r05 Button
+VO r06 cursor on Before: Before r06 Button
+VO r06 moves forward: r06 Price / 20% dimmed / 60% dimmed / After r06 Button
+VO r09 cursor on Before: Before r09 Button
+VO r09 moves forward: r09 Price / 20% adjustable Swipe up or down with one finger to adjust the value. / 60% adjustable Swipe up or down with one finger to adjust the value. / After r09 Button
+VO r11 cursor on Before: Before r11 Button
+VO r11 moves forward: r11 Price / 60% adjustable Swipe up or down with one finger to adjust the value. / 20% adjustable Swipe up or down with one finger to adjust the value. / After r11 Button
+VO r12 cursor on Before: Before r12 Button
+VO r12 moves forward: r12 Volume 40% adjustable Swipe up or down with one finger to adjust the value. / After r12 Button
+Test Case '-[RunnerUITests.ProbeF11UITests testVoiceOver]' passed (192.252 seconds).

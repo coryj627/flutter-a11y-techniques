@@ -1,0 +1,255 @@
+
+Running 23 tests using 3 workers
+
+F11WEB r01 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r01 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r01 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="60%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r01 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r03 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-12" aria-label="r03 Price" aria-owns="flt-semantic-node-31"> < <flt-semantics id="flt-semantic-node-11"> < <flt-semantics id="flt-semantic-node-27" role="group"> < <flt-semantics id="flt-semantic-node-4">
+F11WEB r02 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r02 Price" aria-owns="flt-semantic-node-31"> < <flt-semantics id="flt-semantic-node-11">
+F11WEB r02 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="60%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-15"> < <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r02 Price" aria-owns="flt-semantic-node-31"> < <flt-semantics id="flt-semantic-node-11">
+F11WEB r02 ax group name="r02 Price" value="" owns="flt-semantic-node-31" | parent generic ""
+F11WEB r02 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r02 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r03 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic "r03 Price"
+F11WEB r01 ax group name="r01 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r01 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r01 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r03 empty full-page elements 1
+F11WEB r02 empty full-page elements 1
+F11WEB r01 empty full-page elements 1
+F11WEB r02 label element <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r02 Price" aria-owns="flt-semantic-node-31"> text="" children=1
+F11WEB r03 label element <flt-semantics id="flt-semantic-node-12" aria-label="r03 Price" aria-owns="flt-semantic-node-31"> text="" children=1
+F11WEB r01 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r01 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+  ✓   3 f11_probe.spec.js:94:3 › tree r03 (1.6s)
+  ✓   1 f11_probe.spec.js:94:3 › tree r02 (1.6s)
+  ✓   2 f11_probe.spec.js:94:3 › tree r01 (1.7s)
+F11WEB r05 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="$200" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r05 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r05 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="$600" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r05 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r04 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="$200" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r04 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r04 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="$600" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r04 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r05 ax group name="r05 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r05 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r05 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r05 empty full-page elements 1
+F11WEB r06 ax group name="r06 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r05 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r05 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+F11WEB r06 empty full-page elements 1
+F11WEB r06 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r06 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+F11WEB r04 ax group name="r04 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r04 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r04 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r04 empty full-page elements 1
+F11WEB r04 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r04 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+  ✓   6 f11_probe.spec.js:94:3 › tree r06 (1.5s)
+  ✓   5 f11_probe.spec.js:94:3 › tree r05 (1.5s)
+  ✓   4 f11_probe.spec.js:94:3 › tree r04 (1.5s)
+F11WEB r07 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="40%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r07 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r07 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="50%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r07 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r09 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-15"> < <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-13" aria-owns="flt-semantic-node-32"> < <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r09 Price" flt-semantics-identifier="r09-range">
+F11WEB r09 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="60%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-16"> < <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-13" aria-owns="flt-semantic-node-32"> < <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r09 Price" flt-semantics-identifier="r09-range">
+F11WEB r07 ax group name="r07 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r07 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r07 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r07 empty full-page elements 1
+F11WEB r07 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r07 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+F11WEB r09 ax group name="r09 Price" value=""  | parent generic ""
+F11WEB r09 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r09 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r08 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r08 Price" flt-semantics-identifier="r08-range" aria-owns="flt-semantic-node-31"> < <flt-semantics id="flt-semantic-node-11">
+F11WEB r08 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="60%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-15"> < <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r08 Price" flt-semantics-identifier="r08-range" aria-owns="flt-semantic-node-31"> < <flt-semantics id="flt-semantic-node-11">
+F11WEB r09 empty full-page elements 1
+F11WEB r09 label element <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r09 Price" flt-semantics-identifier="r09-range"> text="" children=1
+F11WEB r08 ax group name="r08 Price" value="" owns="flt-semantic-node-31" | parent generic ""
+F11WEB r08 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r08 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+  ✓   7 f11_probe.spec.js:94:3 › tree r07 (1.5s)
+F11WEB r08 empty full-page elements 1
+F11WEB r08 label element <flt-semantics id="flt-semantic-node-12" role="group" aria-label="r08 Price" flt-semantics-identifier="r08-range" aria-owns="flt-semantic-node-31"> text="" children=1
+  ✓   9 f11_probe.spec.js:94:3 › tree r09 (1.5s)
+  ✓   8 f11_probe.spec.js:94:3 › tree r08 (1.5s)
+F11WEB r11 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="60%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r11 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r11 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r11 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r11 ax group name="r11 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r11 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r11 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r11 empty full-page elements 1
+F11WEB r11 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r11 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+  ✓  11 f11_probe.spec.js:94:3 › tree r11 (1.4s)
+F11WEB r12 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="40%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-12" aria-label="r12 Volume" flt-semantics-identifier="r12-single"> < <flt-semantics id="flt-semantic-node-11"> < <flt-semantics id="flt-semantic-node-26" role="group"> < <flt-semantics id="flt-semantic-node-4">
+F11WEB r10 input 0: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-13"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r10 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r10 input 1: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="60%" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> disabled=false value=1 min=0 max=2 | up: <flt-semantics id="flt-semantic-node-14"> < <flt-semantics id="flt-semantic-node-12"> < <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r10 Price" aria-owns="flt-semantic-node-30"> < <flt-semantics id="flt-semantic-node-26" role="group">
+F11WEB r12 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic "r12 Volume"
+F11WEB r10 ax group name="r10 Price" value="" owns="flt-semantic-node-30" | parent group ""
+F11WEB r10 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r10 ax slider name="" value="1" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1" | parent generic ""
+F11WEB r12 empty full-page elements 1
+F11WEB r10 empty full-page elements 1
+F11WEB r10 label element <flt-semantics id="flt-semantic-node-11" role="group" aria-label="r10 Price" aria-owns="flt-semantic-node-30"> text="" children=1
+  ✓  10 f11_probe.spec.js:94:3 › tree r10 (1.5s)
+  ✓  12 f11_probe.spec.js:94:3 › tree r12 (1.4s)
+F11WEB r04 at Before: DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'
+F11WEB r01 at Before: DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'
+F11WEB r07 at Before: DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'
+F11WEB r04 Tab 1: DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'
+F11WEB r01 Tab 1: DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'
+F11WEB r07 Tab 1: DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'
+F11WEB r04 Tab 2: DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb
+F11WEB r01 Tab 2: DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+F11WEB r07 Tab 2: DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb
+F11WEB r04 Tab 3: DOM: input[type=range][role=slider] "" valuetext=$600 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb
+F11WEB r01 Tab 3: DOM: input[type=range][role=slider] "" valuetext=60% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+F11WEB r07 Tab 3: DOM: input[type=range][role=slider] "" valuetext=50% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb
+F11WEB r01 Shift+Tab 1: DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+F11WEB r04 Shift+Tab 1: DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb
+F11WEB r07 Shift+Tab 1: DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb
+F11WEB r01 Shift+Tab 2: DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'
+F11WEB r07 Shift+Tab 2: DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'
+F11WEB r04 Shift+Tab 2: DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'
+F11WEB r01 Shift+Tab 3: DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'
+F11WEB r04 Shift+Tab 3: DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'
+F11WEB r07 Shift+Tab 3: DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'
+F11WEB r07 thumb 1 ArrowRight: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 1 ArrowRight: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 ArrowRight: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 2 ArrowRight: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11WEB r07 thumb 2 ArrowRight: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11WEB r04 thumb 2 ArrowRight: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11WEB r04 thumb 1 ArrowUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r07 thumb 1 ArrowUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 ArrowUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r07 thumb 2 ArrowUp: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11WEB r04 thumb 2 ArrowUp: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11WEB r01 thumb 2 ArrowUp: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11WEB r04 thumb 1 ArrowLeft: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r07 thumb 1 ArrowLeft: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 ArrowLeft: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 2 ArrowLeft: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11WEB r07 thumb 2 ArrowLeft: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11WEB r04 thumb 2 ArrowLeft: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11WEB r07 thumb 1 ArrowDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 ArrowDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 1 ArrowDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 2 ArrowDown: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11WEB r07 thumb 2 ArrowDown: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11WEB r04 thumb 2 ArrowDown: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11WEB r04 thumb 1 Home: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 Home: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r07 thumb 1 Home: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 2 Home: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$150 | r04 values: $150 to $600 | r04 changes: 1 | r04 focus: start thumb]
+F11WEB r01 thumb 2 Home: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=10% | r01 values: 10% to 60% | r01 changes: 1 | r01 focus: start thumb]
+F11WEB r07 thumb 2 Home: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=30% | r07 values: 30% to 50% | r07 changes: 1 | r07 focus: start thumb]
+F11WEB r07 thumb 1 End: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 End: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 1 End: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 2 End: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=30% | r01 values: 30% to 60% | r01 changes: 1 | r01 focus: start thumb]
+F11WEB r07 thumb 2 End: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=50% | r07 values: 50% to 50% | r07 changes: 1 | r07 focus: start thumb]
+F11WEB r04 thumb 2 End: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$250 | r04 values: $250 to $600 | r04 changes: 1 | r04 focus: start thumb]
+F11WEB r01 thumb 1 PageUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r07 thumb 1 PageUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 1 PageUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 2 PageUp: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11WEB r04 thumb 2 PageUp: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11WEB r07 thumb 2 PageUp: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11WEB r07 thumb 1 PageDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 1 PageDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Instance of 'minified:BU']
+F11WEB r01 thumb 1 PageDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Instance of 'minified:BU']
+F11WEB r04 thumb 2 PageDown: from [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=$200 | r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11WEB r07 thumb 2 PageDown: from [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=40% | r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11WEB r01 thumb 2 PageDown: from [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+  ✓  14 f11_probe.spec.js:110:3 › keys r04 (1.2m)
+  ✓  15 f11_probe.spec.js:110:3 › keys r07 (1.2m)
+  ✓  13 f11_probe.spec.js:110:3 › keys r01 (1.2m)
+F11WEB r01 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r01 click at 0.95: DOM: flutter-view "" valuetext=null | r01 values: 20% to 100% | r01 changes: 1 | r01 focus: end thumb
+F11WEB r01 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r12 at Before: DOM: flt-semantics[role=button] "" valuetext=null | r12 values: 40% | r12 changes: 0 | r12 focus: Instance of 'minified:BU'
+F11WEB r11 at Before: DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'
+F11WEB r01 click at 0.05: DOM: flutter-view "" valuetext=null | r01 values: 0% to 60% | r01 changes: 1 | r01 focus: start thumb
+F11WEB r12 Tab 1: DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+F11WEB r11 Tab 1: DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'
+F11WEB r12 Tab 2: DOM: flt-semantics[role=button] "" valuetext=null | r12 values: 40% | r12 changes: 0 | r12 focus: Instance of 'minified:BU'
+F11WEB r11 Tab 2: DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb
+F11WEB r12 Tab 3: DOM: body "" valuetext=null | r12 values: 40% | r12 changes: 0 | r12 focus: Instance of 'minified:BU'
+F11WEB r11 Tab 3: DOM: input[type=range][role=slider] "" valuetext=60% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11WEB r12 Shift+Tab 1: DOM: flt-semantics[role=button] "" valuetext=null | r12 values: 40% | r12 changes: 0 | r12 focus: Instance of 'minified:BU'
+F11WEB r11 Shift+Tab 1: DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb
+F11WEB r01 disabled before move [false,false]
+F11WEB r01 disabled straight after move [true,true]
+F11WEB r11 Shift+Tab 2: DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'
+F11WEB r12 Shift+Tab 2: DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+F11WEB r11 Shift+Tab 3: DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'
+F11WEB r12 Shift+Tab 3: DOM: flt-semantics[role=button] "" valuetext=null | r12 values: 40% | r12 changes: 0 | r12 focus: Instance of 'minified:BU'
+F11WEB r01 disabled 1.5 s after move [false,false]
+  ✓  18 f11_probe.spec.js:138:3 › pointer r01 (6.5s)
+F11WEB r04 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r04 click at 0.95: DOM: flutter-view "" valuetext=null | r04 values: $200 to $950 | r04 changes: 1 | r04 focus: end thumb
+F11WEB r11 thumb 1 ArrowRight: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r12 thumb 1 ArrowRight: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=50% | r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11WEB r04 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r04 click at 0.05: DOM: flutter-view "" valuetext=null | r04 values: $50 to $600 | r04 changes: 1 | r04 focus: start thumb
+F11WEB r04 disabled before move [false,false]
+F11WEB r04 disabled straight after move [true,true]
+F11WEB r04 disabled 1.5 s after move [false,false]
+  ✓  19 f11_probe.spec.js:138:3 › pointer r04 (6.4s)
+F11WEB r12 thumb 1 ArrowUp: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=50% | r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11WEB r11 thumb 2 ArrowRight: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+  ✘  20 f11_probe.spec.js:138:3 › pointer r06 (1.4s)
+F11WEB r07 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r07 click at 0.95: DOM: flutter-view "" valuetext=null | r07 values: 40% to 100% | r07 changes: 1 | r07 focus: end thumb
+F11WEB r12 thumb 1 ArrowLeft: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=30% | r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11WEB r11 thumb 1 ArrowUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r07 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r07 click at 0.05: DOM: flutter-view "" valuetext=null | r07 values: 0% to 50% | r07 changes: 1 | r07 focus: start thumb
+F11WEB r07 disabled before move [false,false]
+F11WEB r07 disabled straight after move [true,true]
+F11WEB r07 disabled 1.5 s after move [false,false]
+  ✓  21 f11_probe.spec.js:138:3 › pointer r07 (6.5s)
+F11WEB r12 thumb 1 ArrowDown: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=30% | r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11WEB r11 thumb 2 ArrowUp: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11WEB r11 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r11 click at 0.95: DOM: flutter-view "" valuetext=null | r11 values: 0% to 60% | r11 changes: 1 | r11 focus: start thumb
+F11WEB r11 slider element box {"x":16,"y":168,"width":1248,"height":48}
+F11WEB r11 click at 0.05: DOM: flutter-view "" valuetext=null | r11 values: 20% to 100% | r11 changes: 1 | r11 focus: end thumb
+F11WEB r12 thumb 1 Home: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=30% | r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11WEB r11 thumb 1 ArrowLeft: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r11 disabled before move [false,false]
+F11WEB r11 disabled straight after move [true,true]
+F11WEB r11 disabled 1.5 s after move [false,false]
+  ✓  22 f11_probe.spec.js:138:3 › pointer r11 (6.5s)
+F11WEB plain ax group name="Price" value="" labelledby=undefined | parent none ""
+F11WEB plain ax slider name="Minimum price" value="20" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=100 valuetext="20" labelledby=undefined | parent LabelText ""
+F11WEB plain ax slider name="Maximum price" value="60" invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=100 valuetext="60" labelledby=undefined | parent LabelText ""
+  ✓  23 f11_probe.spec.js:165:1 › plain HTML two thumbs (62ms)
+F11WEB r12 thumb 1 End: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=50% | r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11WEB r11 thumb 2 ArrowLeft: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11WEB r12 thumb 1 PageUp: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11WEB r11 thumb 1 ArrowDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r12 thumb 1 PageDown: from [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [DOM: input[type=range][role=slider] "" valuetext=40% | r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+  ✓  17 f11_probe.spec.js:110:3 › keys r12 (37.0s)
+F11WEB r11 thumb 2 ArrowDown: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11WEB r11 thumb 1 Home: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r11 thumb 2 Home: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=10% | r11 values: 10% to 60% | r11 changes: 1 | r11 focus: start thumb]
+F11WEB r11 thumb 1 End: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r11 thumb 2 End: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=30% | r11 values: 30% to 60% | r11 changes: 1 | r11 focus: start thumb]
+F11WEB r11 thumb 1 PageUp: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r11 thumb 2 PageUp: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11WEB r11 thumb 1 PageDown: from [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU'] to [DOM: flt-semantics[role=button] "" valuetext=null | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Instance of 'minified:BU']
+F11WEB r11 thumb 2 PageDown: from [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [DOM: input[type=range][role=slider] "" valuetext=20% | r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+  ✓  16 f11_probe.spec.js:110:3 › keys r11 (1.2m)
+
+
+  1) f11_probe.spec.js:138:3 › pointer r06 ─────────────────────────────────────────────────────────
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'parentElement')
+        at eval (eval at evaluate (:370:30), <anonymous>:3:22)
+        at UtilityScript.evaluate (<anonymous>:372:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:370:30), <anonymous>:3:22)
+        at UtilityScript.evaluate (<anonymous>:372:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a5c71dfa231547857/web_tests/f11_probe.spec.js:142:30
+
+    Error Context: test-results/f11_probe-pointer-r06/error-context.md
+
+  1 failed
+    f11_probe.spec.js:138:3 › pointer r06 ──────────────────────────────────────────────────────────
+  22 passed (2.5m)

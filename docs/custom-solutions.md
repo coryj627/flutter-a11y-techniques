@@ -86,6 +86,7 @@ example is added without a decision.
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
 | [F09 Switch](#f09-switch) | 4 | 1 | 1 | 2 |
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
+| [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
@@ -119,7 +120,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 173 | 52 | 14 | 107 |
+| All | 174 | 52 | 14 | 108 |
 
 ## C01 Button
 
@@ -370,6 +371,14 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
+## F11 Multi-thumb (range) slider
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `RangeSlider` through its documented parameters (`divisions`, `labels`, `semanticFormatterCallback`), and `Semantics(identifier:, container: true)` round it and its label | `RangeSlider` | none filled: the thumbs' names ([FL-620](flutter-limitations.md#fl-620)), their keys ([FL-621](flutter-limitations.md#fl-621)) and their limits ([FL-125](flutter-limitations.md#fl-125), [FL-623](flutter-limitations.md#fl-623)) are left as limitations | R1, R2, R3, R6: APG Slider (Multi-Thumb), Compose Slider and RangeSlider Controls, Flutter's RangeSlider documentation, 4.1.2, 2.5.7 | not custom |
 
 ## I01 Focusable and clickable controls
 
