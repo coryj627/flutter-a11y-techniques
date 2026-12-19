@@ -85,6 +85,7 @@ example is added without a decision.
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
 | [F09 Switch](#f09-switch) | 4 | 1 | 1 | 2 |
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
+| [F15 Combobox and autocomplete](#f15-combobox-and-autocomplete) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
@@ -118,7 +119,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 173 | 52 | 14 | 107 |
+| All | 175 | 52 | 14 | 109 |
 
 ## C01 Button
 
@@ -358,6 +359,15 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
+## F15 Combobox and autocomplete
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-autocomplete` | Nothing: `Autocomplete` with its field built by `fieldViewBuilder`, a `TextFormField` with `InputDecoration(labelText:)` and `onEditingComplete`, as their documentation describes | `Autocomplete` | None filled (no combo box role, open state or active option, [FL-660](flutter-limitations.md#fl-660), [FL-661](flutter-limitations.md#fl-661), [FL-662](flutter-limitations.md#fl-662); left as they are) | R1 to R8: APG Combobox, iOS Search Suggestions, Android View Autocomplete input controls, Android Compose Exposed dropdown menus, MDN: datalist | not custom |
+| `good-dropdown-menu` | Nothing: `DropdownMenu(label:, requestFocusOnTap: true, enableFilter: true, showTrailingIcon: false)` | `DropdownMenu` | None filled ([FL-660](flutter-limitations.md#fl-660), [FL-662](flutter-limitations.md#fl-662), [FL-665](flutter-limitations.md#fl-665) left as they are) | R1 to R8: APG Combobox, iOS Search Suggestions, Android View Autocomplete input controls, Android Compose Exposed dropdown menus, MDN: datalist | not custom |
 
 ## I01 Focusable and clickable controls
 

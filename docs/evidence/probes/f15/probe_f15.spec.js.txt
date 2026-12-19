@@ -1,0 +1,309 @@
+// F15 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/f15/probe_f15.spec.js.txt with
+// probe_f15.config.js.txt). For each fixture of lib/probe.dart, in
+// Chromium: the field's and the list's elements (every attribute) and
+// Chromium's accessibility tree for them, closed, after typing "l", after
+// Down; where DOM focus is after each key; what Flutter wrote to its
+// announcement elements; the browser's Back with the list open. Then the
+// controls: a plain <input list> with a <datalist>, and the APG's list
+// autocomplete combobox markup, read the same way.
+import { test } from '@playwright/test';
+
+const ids = (process.env.F15_IDS ?? 'p01,p02,p03,p04,p05,p06,p07,p08,p09,p10').split(',');
+const CITIES = ['Lisbon', 'London', 'Lyon', 'Madrid', 'Paris', 'Prague', 'Rome', 'Vienna'];
+
+function log(...a) {
+  console.log('F15WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+const printed = {};
+function listen(page) {
+  page.on('console', (m) => {
+    const match = /F15PROBE (p\d\d) (open|focus|chosen|text): (.*)$/.exec(m.text());
+    if (match) printed[`${match[1]}-${match[2]}`] = match[3];
+  });
+}
+
+/** Records every text Flutter (or the page) puts in an aria-live element. */
+async function watchAnnouncements(page) {
+  await page.evaluate(() => {
+    window.__heard = [];
+    const seen = (el) => {
+      const t = (el.textContent ?? '').trim();
+      if (t) window.__heard.push(`${el.tagName.toLowerCase()}${el.getAttribute('aria-live') ? `[aria-live=${el.getAttribute('aria-live')}]` : ''}: ${t}`);
+    };
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (!el) continue;
+        const live = el.closest('[aria-live], flt-announcement-polite, flt-announcement-assertive');
+        if (live) seen(live);
+      }
+    }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label'] });
+  });
+}
+
+const heard = async (page) => {
+  const h = await page.evaluate(() => {
+    const out = window.__heard ?? [];
+    window.__heard = [];
+    return out;
+  });
+  return h.length ? h.join(' || ') : '(nothing)';
+};
+
+async function fresh(page, id) {
+  for (const k of Object.keys(printed)) delete printed[k];
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-focus`).waitFor();
+  await page.waitForTimeout(900);
+  await watchAnnouncements(page);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    if (e === document.body) return 'body';
+    const attrs = ['role', 'aria-label', 'aria-expanded', 'aria-activedescendant', 'aria-controls', 'aria-autocomplete']
+      .filter((a) => e.hasAttribute(a)).map((a) => `${a}=${e.getAttribute(a)}`).join(' ');
+    return `${e.tagName.toLowerCase()} [${attrs}] value="${e.value ?? ''}" text="${(e.textContent ?? '').trim().slice(0, 30)}"`;
+  });
+
+const state = async (page, id) =>
+  `DOM: ${await active(page)} | flutter focus: ${printed[`${id}-focus`] ?? '-'} | chosen: ${printed[`${id}-chosen`] ?? '-'} | text: ${printed[`${id}-text`] ?? '-'} | open: ${printed[`${id}-open`] ?? '-'} | London elements: ${await page.locator('flt-semantics').filter({ hasText: /^London$/ }).count()}`;
+
+/** Every element that belongs to the field or its list, with every attribute. */
+const elements = (page, id) =>
+  page.evaluate(({ id, cities }) => {
+    const out = [];
+    for (const e of document.querySelectorAll('flt-semantics, input, textarea, [role]')) {
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const label = e.getAttribute('aria-label') ?? '';
+      const t = `${own} ${label}`;
+      const role = e.getAttribute('role') ?? '';
+      const mine = (t.includes(`${id} Destination`) || cities.some((c) => t.trim() === c) || /suggestions/.test(t))
+        || /combobox|listbox|option|textbox|searchbox|dialog|menu/.test(role)
+        || e.hasAttribute('aria-expanded') || e.hasAttribute('aria-live') || ['INPUT', 'TEXTAREA'].includes(e.tagName);
+      if (!mine) continue;
+      const attrs = [...e.attributes].filter((a) => a.name !== 'style').map((a) => `${a.name}=${a.value}`).join(' ');
+      out.push(`<${e.tagName.toLowerCase()} ${attrs}> own text "${own}"`);
+    }
+    return out;
+  }, { id, cities: CITIES });
+
+/** Chromium's accessibility tree: the field, its list and anything named for it. */
+async function axTree(page, id) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const out = [];
+  for (const n of nodes) {
+    if (n.ignored) continue;
+    const name = n.name?.value ?? '';
+    const role = n.role?.value ?? '';
+    const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value ?? p.value?.relatedNodes?.map((r) => r.backendDOMNodeId))}`).join(' ');
+    const mine = name.includes(`${id ?? ''} Destination`) || name.includes('Destination') || CITIES.includes(name)
+      || /combobox|listbox|option|textbox|searchbox|dialog|menu|status|alert/i.test(role) || /focused=true/.test(props);
+    if (!mine || /chosen|open:|focus:|text:|Before|After/.test(name)) continue;
+    const value = n.value?.value !== undefined ? ` value=${JSON.stringify(n.value.value)}` : '';
+    out.push(`${role} "${name}"${value} ${props}`);
+  }
+  await client.detach();
+  return out;
+}
+
+/** Tab from the page until DOM focus is on the field (the stop after "Before pNN"). */
+async function focusField(page, id) {
+  await page.mouse.click(5, 300);
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(150);
+    if ((await active(page)).includes(`Before ${id}`)) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(400);
+      // A DropdownMenu's first Tab stop after Before is its trailing icon
+      // on the web (logged in 'Tab order'); the field is reached by a
+      // click on it.
+      if (!(await active(page)).startsWith('input') && id !== 'p07') {
+        await page.locator('input').first().click();
+        await page.waitForTimeout(500);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+async function tabOrder(page, id) {
+  await page.mouse.click(5, 300);
+  const out = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(200);
+    out.push(await active(page));
+  }
+  log(id, 'Tab order:', out.join('  ->  '));
+}
+
+const steps = {
+  Down: ['ArrowDown'],
+  'Down, Down': ['ArrowDown', 'ArrowDown'],
+  Up: ['ArrowUp'],
+  'Down, Enter': ['ArrowDown', 'Enter'],
+  Enter: ['Enter'],
+  Escape: ['Escape'],
+  'Escape, Escape': ['Escape', 'Escape'],
+  'Down, Tab': ['ArrowDown', 'Tab'],
+  'Alt+Down': ['Alt+ArrowDown'],
+  'Down, Enter, Tab': ['ArrowDown', 'Enter', 'Tab'],
+  'Down, Enter, Shift+Tab': ['ArrowDown', 'Enter', 'Shift+Tab'],
+  'Down, Enter, x': ['ArrowDown', 'Enter', 'x'],
+};
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    listen(page);
+    await page.setViewportSize({ width: 800, height: 1000 });
+    await fresh(page, id);
+    for (const e of await elements(page, id)) log(id, 'closed', e);
+    for (const e of await axTree(page, id)) log(id, 'closed ax', e);
+    await tabOrder(page, id);
+    await fresh(page, id);
+    // Into the field from the keyboard; SearchAnchor's bar opens its view on Enter.
+    const ok = await focusField(page, id);
+    log(id, 'on the field:', ok, await state(page, id));
+    if (id === 'p07') {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(800);
+      log(id, 'Enter on the bar:', await state(page, id), 'heard:', await heard(page));
+      for (const e of await elements(page, id)) log(id, 'view open', e);
+    }
+    for (const t of ['l', 'o', 'Backspace', 'x', 'Backspace']) {
+      if (t === 'Backspace') await page.keyboard.press('Backspace');
+      else await page.keyboard.type(t);
+      await page.waitForTimeout(700);
+      log(id, `key ${t}:`, await state(page, id), 'heard:', await heard(page));
+      if (t === 'l') {
+        for (const e of await elements(page, id)) log(id, 'typed l', e);
+        for (const e of await axTree(page, id)) log(id, 'typed l ax', e);
+      }
+    }
+    for (const [name, keys] of Object.entries(steps)) {
+      await fresh(page, id);
+      if (!(await focusField(page, id))) {
+        log(id, name, 'could not Tab to the field:', await state(page, id));
+        continue;
+      }
+      if (id === 'p07') {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(800);
+      }
+      await page.keyboard.type('l');
+      await page.waitForTimeout(700);
+      await heard(page);
+      const after = [];
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(600);
+        after.push(`${k}: ${await state(page, id)} heard: ${await heard(page)}`);
+      }
+      log(id, `typed l, ${name} ->`, after.join('  //  '));
+      if (name === 'Down') {
+        for (const e of await elements(page, id)) log(id, 'after Down', e);
+        for (const e of await axTree(page, id)) log(id, 'after Down ax', e);
+      }
+    }
+    // A click on London.
+    await fresh(page, id);
+    if (await focusField(page, id)) {
+      if (id === 'p07') {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(800);
+      }
+      await page.keyboard.type('l');
+      await page.waitForTimeout(700);
+      const london = page.locator('flt-semantics').filter({ hasText: /^London$/ }).last();
+      if (await london.count()) {
+        await london.click();
+        await page.waitForTimeout(700);
+        log(id, 'typed l, click London ->', await state(page, id));
+      } else log(id, 'typed l: no London element to click');
+    }
+    // The browser's Back with the list open.
+    await fresh(page, id);
+    if (await focusField(page, id)) {
+      if (id === 'p07') {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(800);
+      }
+      await page.keyboard.type('l');
+      await page.waitForTimeout(700);
+      await page.goBack();
+      await page.waitForTimeout(1200);
+      const still = await byId(page, `${id}-focus`).count();
+      log(id, 'typed l, browser Back ->', still ? `screen still there: ${await state(page, id)}` : `screen gone, URL ${page.url()}`);
+    }
+  });
+}
+
+const DATALIST = `
+<button>Before</button>
+<label for="dest">Destination</label>
+<input id="dest" list="cities" autocomplete="off">
+<datalist id="cities">${CITIES.map((c) => `<option value="${c}"></option>`).join('')}</datalist>
+<button>After</button>`;
+
+// The APG's list autocomplete combobox, reduced to its markup and the
+// script that keeps its attributes (www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/).
+const APG = `
+<button>Before</button>
+<label id="lbl" for="cb">Destination</label>
+<input id="cb" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lb">
+<ul id="lb" role="listbox" aria-label="Destinations" hidden></ul>
+<div id="status" role="status"></div>
+<button>After</button>
+<script>
+const cities = ${JSON.stringify(CITIES)};
+const cb = document.getElementById('cb'); const lb = document.getElementById('lb');
+let shown = []; let active = -1;
+function render() {
+  lb.innerHTML = shown.map((c, i) => '<li role="option" id="o' + i + '" aria-selected="' + (i === active) + '">' + c + '</li>').join('');
+  lb.hidden = shown.length === 0;
+  cb.setAttribute('aria-expanded', String(shown.length > 0));
+  if (active >= 0) cb.setAttribute('aria-activedescendant', 'o' + active); else cb.removeAttribute('aria-activedescendant');
+}
+cb.addEventListener('input', () => {
+  const t = cb.value.toLowerCase();
+  shown = t ? cities.filter((c) => c.toLowerCase().includes(t)) : []; active = -1; render();
+  document.getElementById('status').textContent = shown.length + ' results available.';
+});
+cb.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' && shown.length) { active = (active + 1) % shown.length; render(); e.preventDefault(); }
+  if (e.key === 'ArrowUp' && shown.length) { active = active <= 0 ? shown.length - 1 : active - 1; render(); e.preventDefault(); }
+  if (e.key === 'Enter' && active >= 0) { cb.value = shown[active]; shown = []; active = -1; render(); }
+  if (e.key === 'Escape') { shown = []; active = -1; render(); }
+});
+</script>`;
+
+for (const [name, html] of [['datalist', DATALIST], ['apg', APG]]) {
+  test(`control ${name}`, async ({ page }) => {
+    await page.setContent(html);
+    await watchAnnouncements(page);
+    for (const e of await axTree(page, null)) log(name, 'closed ax', e);
+    await page.locator('input').focus();
+    await page.keyboard.type('l');
+    await page.waitForTimeout(500);
+    log(name, 'typed l:', await active(page), 'heard:', await heard(page));
+    for (const e of await axTree(page, null)) log(name, 'typed l ax', e);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(500);
+    log(name, 'Down:', await active(page));
+    for (const e of await axTree(page, null)) log(name, 'after Down ax', e);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    log(name, 'Escape:', await active(page));
+  });
+}

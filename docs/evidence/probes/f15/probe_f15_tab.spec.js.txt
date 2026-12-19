@@ -1,0 +1,19 @@
+// Throwaway: Flutter's focus and DOM focus after each Tab in the probe's
+// DropdownMenu fixtures (p04 and p11, which has showTrailingIcon: false).
+import { test } from '@playwright/test';
+for (const id of (process.env.F15_IDS ?? 'p04,p11').split(',')) {
+  test(id, async ({ page }) => {
+    const printed = [];
+    page.on('console', (m) => { if (/F15PROBE .* focus:/.test(m.text())) printed.push(m.text()); });
+    await page.goto(`/#/${id}`);
+    await page.locator(`[flt-semantics-identifier="${id}-focus"]`).waitFor();
+    await page.waitForTimeout(800);
+    for (let i = 0; i < 6; i++) {
+      printed.length = 0;
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(600);
+      const dom = await page.evaluate(() => { const e = document.activeElement; return `${e.tagName} role=${e.getAttribute('role')} label=${e.getAttribute('aria-label')} text=${e.children.length > 3 ? '' : e.textContent.slice(0, 20)}`; });
+      console.log('F15TAB', id, i, 'DOM:', dom, '| flutter:', printed.join(' ; ') || '(no change)');
+    }
+  });
+}
