@@ -1,0 +1,373 @@
+// F16 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f16/probe.dart.txt): what Flutter's date and time
+// pickers are to each platform: the dialog's role and name, the calendar
+// grid's nodes, the time dial, the Cupertino wheels, the keyboard, and where
+// focus goes when the picker closes.
+//
+// Every fixture is a button "open pN" on the probe screen. Dialog fixtures
+// open the picker; inline fixtures push a page with the picker and a button
+// "After". A button "Behind" comes first on the screen. A status bar under
+// the Navigator, which no barrier hides, shows:
+//   "KF: ..."   the node with Flutter's keyboard focus, by its first text;
+//   "Log: ..."  what the fixtures did ("pN -> value" when a picker returns).
+//
+// Dates are fixed: today is Tuesday 12 January 2027, the initial date
+// Friday 15 January 2027, and Wednesday 20 January 2027 cannot be chosen.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+final ValueNotifier<List<String>> probeLog = ValueNotifier<List<String>>([]);
+
+void log(String text) {
+  final all = [...probeLog.value, text];
+  probeLog.value = all.length > 4 ? all.sublist(all.length - 4) : all;
+}
+
+final DateTime today = DateTime(2027, 1, 12);
+final DateTime initial = DateTime(2027, 1, 15);
+final DateTime first = DateTime(2026, 1, 1);
+final DateTime last = DateTime(2027, 12, 31);
+bool selectable(DateTime d) => !(d.year == 2027 && d.month == 1 && d.day == 20);
+const TimeOfDay initialTime = TimeOfDay(hour: 9, minute: 30);
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'F16 probe',
+      home: const ProbeScreen(),
+      builder: (context, child) => Column(
+        children: [
+          Expanded(child: child!),
+          const Material(child: StatusBar()),
+        ],
+      ),
+    );
+  }
+}
+
+String? firstText(Element element) {
+  String? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final w = e.widget;
+    if (w is Text && w.data != null) {
+      found = w.data;
+    } else if (w is Tooltip && w.message != null) {
+      found = 'tooltip:${w.message}';
+    } else if (w is Semantics && w.properties.label != null) {
+      found = w.properties.label;
+    } else {
+      e.visitChildren(visit);
+    }
+  }
+
+  visit(element);
+  return found;
+}
+
+String describeFocus(FocusNode? node) {
+  if (node == null) return 'none';
+  final kind = node is FocusScopeNode ? 'scope' : 'node';
+  final ctx = node.context;
+  final text = ctx is Element ? firstText(ctx) : null;
+  return '$kind:${text ?? node.debugLabel ?? '?'}';
+}
+
+class StatusBar extends StatefulWidget {
+  const StatusBar({super.key});
+
+  @override
+  State<StatusBar> createState() => _StatusBarState();
+}
+
+class _StatusBarState extends State<StatusBar> {
+  String _kf = 'none';
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+    probeLog.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    probeLog.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  void _focus() {
+    final next = describeFocus(FocusManager.instance.primaryFocus);
+    if (next != _kf) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _kf = next);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(identifier: 'kf', child: Text('KF: $_kf')),
+          Semantics(
+            identifier: 'log',
+            child: Text('Log: ${probeLog.value.join(' | ')}'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class Fixture {
+  const Fixture(this.id, this.what, this.open);
+  final String id;
+  final String what;
+  final void Function(BuildContext context) open;
+}
+
+Widget named(String label, Widget? child) =>
+    Semantics(namesRoute: true, label: label, child: child);
+
+Future<void> date(
+  BuildContext context,
+  String id, {
+  DatePickerEntryMode mode = DatePickerEntryMode.calendar,
+  TransitionBuilder? builder,
+}) async {
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: initial,
+    firstDate: first,
+    lastDate: last,
+    currentDate: today,
+    selectableDayPredicate: selectable,
+    initialEntryMode: mode,
+    builder: builder,
+  );
+  log('$id -> ${picked == null ? 'null' : '${picked.year}-${picked.month}-${picked.day}'}');
+}
+
+Future<void> time(
+  BuildContext context,
+  String id, {
+  TimePickerEntryMode mode = TimePickerEntryMode.dial,
+  TransitionBuilder? builder,
+}) async {
+  final picked = await showTimePicker(
+    context: context,
+    initialTime: initialTime,
+    initialEntryMode: mode,
+    builder: builder,
+  );
+  log('$id -> ${picked == null ? 'null' : '${picked.hour}:${picked.minute}'}');
+}
+
+void page(BuildContext context, String id, Widget picker) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        appBar: AppBar(title: Text('$id page')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text('$id label'),
+            picker,
+            TextButton(onPressed: () {}, child: Text('$id After')),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+final List<Fixture> fixtures = [
+  Fixture('p1', 'showDatePicker calendar, defaults',
+      (c) => date(c, 'p1')),
+  Fixture('p2', 'showDatePicker calendar, builder Semantics(namesRoute, label)',
+      (c) => date(c, 'p2', builder: (c, child) => named('Select date', child))),
+  Fixture('p3', 'showDatePicker input mode',
+      (c) => date(c, 'p3', mode: DatePickerEntryMode.input)),
+  Fixture('p4', 'showTimePicker dial, defaults', (c) => time(c, 'p4')),
+  Fixture('p5', 'showTimePicker input mode',
+      (c) => time(c, 'p5', mode: TimePickerEntryMode.input)),
+  Fixture('p6', 'showTimePicker dialOnly',
+      (c) => time(c, 'p6', mode: TimePickerEntryMode.dialOnly)),
+  Fixture('p7', 'CupertinoDatePicker date, inline', (c) => page(
+        c,
+        'p7',
+        SizedBox(
+          height: 216,
+          child: CupertinoDatePicker(
+            mode: CupertinoDatePickerMode.date,
+            initialDateTime: initial,
+            minimumDate: first,
+            maximumDate: last,
+            onDateTimeChanged: (d) =>
+                log('p7 -> ${d.year}-${d.month}-${d.day}'),
+          ),
+        ),
+      )),
+  Fixture('p8', 'CupertinoDatePicker time, inline', (c) => page(
+        c,
+        'p8',
+        SizedBox(
+          height: 216,
+          child: CupertinoDatePicker(
+            mode: CupertinoDatePickerMode.time,
+            initialDateTime: DateTime(2027, 1, 15, 9, 30),
+            onDateTimeChanged: (d) => log('p8 -> ${d.hour}:${d.minute}'),
+          ),
+        ),
+      )),
+  Fixture('p9', 'CupertinoDatePicker dateAndTime, inline', (c) => page(
+        c,
+        'p9',
+        SizedBox(
+          height: 216,
+          child: CupertinoDatePicker(
+            initialDateTime: DateTime(2027, 1, 15, 9, 30),
+            onDateTimeChanged: (d) =>
+                log('p9 -> ${d.month}-${d.day} ${d.hour}:${d.minute}'),
+          ),
+        ),
+      )),
+  Fixture('p10', 'CupertinoTimerPicker, inline', (c) => page(
+        c,
+        'p10',
+        SizedBox(
+          height: 216,
+          child: CupertinoTimerPicker(
+            initialTimerDuration: const Duration(minutes: 90),
+            onTimerDurationChanged: (d) => log('p10 -> ${d.inMinutes}m'),
+          ),
+        ),
+      )),
+  Fixture('p11', 'read-only TextField, onTap opens showDatePicker',
+      (c) => page(c, 'p11', const ReadOnlyField())),
+  Fixture('p12', 'showDateRangePicker', (c) async {
+    final r = await showDateRangePicker(
+      context: c,
+      firstDate: first,
+      lastDate: last,
+      currentDate: today,
+      initialDateRange: DateTimeRange(start: initial, end: DateTime(2027, 1, 18)),
+    );
+    log('p12 -> ${r == null ? 'null' : '${r.start.day}-${r.end.day}'}');
+  }),
+  Fixture('p13', 'CalendarDatePicker, inline', (c) => page(
+        c,
+        'p13',
+        CalendarDatePicker(
+          initialDate: initial,
+          firstDate: first,
+          lastDate: last,
+          currentDate: today,
+          selectableDayPredicate: selectable,
+          onDateChanged: (d) => log('p13 -> ${d.year}-${d.month}-${d.day}'),
+        ),
+      )),
+  Fixture('p14', 'InputDatePickerFormField, inline', (c) => page(
+        c,
+        'p14',
+        Form(
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: InputDatePickerFormField(
+            initialDate: initial,
+            firstDate: first,
+            lastDate: last,
+            selectableDayPredicate: selectable,
+            onDateSubmitted: (d) => log('p14 -> ${d.year}-${d.month}-${d.day}'),
+          ),
+        ),
+      )),
+  Fixture('p15', 'showTimePicker input, builder named', (c) => time(c, 'p15',
+      builder: (c, child) => named('Select time', child))),
+];
+
+class ReadOnlyField extends StatefulWidget {
+  const ReadOnlyField({super.key});
+
+  @override
+  State<ReadOnlyField> createState() => _ReadOnlyFieldState();
+}
+
+class _ReadOnlyFieldState extends State<ReadOnlyField> {
+  final TextEditingController _c = TextEditingController(text: '01/15/2027');
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _c,
+      readOnly: true,
+      decoration: const InputDecoration(
+        labelText: 'p11 Departure date',
+        suffixIcon: Icon(Icons.calendar_today),
+      ),
+      onTap: () async {
+        log('p11 onTap');
+        final d = await showDatePicker(
+          context: context,
+          initialDate: initial,
+          firstDate: first,
+          lastDate: last,
+          currentDate: today,
+        );
+        if (d != null) _c.text = '${d.month}/${d.day}/${d.year}';
+        log('p11 -> ${d?.day}');
+      },
+    );
+  }
+}
+
+class ProbeScreen extends StatelessWidget {
+  const ProbeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('F16 probe')),
+      body: ListView(
+        padding: const EdgeInsets.all(8),
+        children: [
+          TextButton(onPressed: () => log('Behind pressed'), child: const Text('Behind')),
+          Wrap(
+            spacing: 4,
+            children: [
+              for (final f in fixtures)
+                Builder(
+                  builder: (c) => OutlinedButton(
+                    onPressed: () => f.open(c),
+                    child: Text('open ${f.id}'),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
