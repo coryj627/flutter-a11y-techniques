@@ -1,0 +1,71 @@
+// F04 probe (throwaway, not committed): each field's <input> before focus,
+// while focused, after typing, and after focus left; the forms and inputs on
+// the page; the Chromium accessibility properties; and plain HTML controls.
+import { test } from '@playwright/test';
+
+const ATTRS = ['type', 'inputmode', 'autocomplete', 'name', 'id', 'aria-label'];
+const IDS = Array.from({ length: 24 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+
+async function attrs(page, id) {
+  return page.evaluate(([id, ATTRS]) => {
+    const el = document.querySelector(`[flt-semantics-identifier="${id}"] input, [flt-semantics-identifier="${id}"] textarea`);
+    if (!el) return `no input`;
+    const parts = [el.tagName.toLowerCase()];
+    for (const a of ATTRS) if (el.hasAttribute(a)) parts.push(`${a}=${JSON.stringify(el.getAttribute(a))}`);
+    parts.push(`inForm=${!!el.form}`, `focused=${document.activeElement === el}`);
+    return parts.join(' ');
+  }, [id, ATTRS]);
+}
+
+const others = (page) => page.evaluate(() => {
+  const forms = [...document.querySelectorAll('form')].map((f) => `form(${f.querySelectorAll('input').length} inputs)`);
+  const loose = [...document.querySelectorAll('input,textarea')]
+    .filter((el) => !el.closest('flt-semantics'))
+    .map((el) => `${el.tagName.toLowerCase()} name=${el.name} autocomplete=${el.getAttribute('autocomplete')}`);
+  return `forms=[${forms.join(', ')}] inputsOutsideSemantics=[${loose.join(', ')}]`;
+});
+
+async function ax(page, browserName, title, pattern = /^p\d\d /) {
+  if (browserName !== 'chromium') return;
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  for (const n of nodes) {
+    const name = n.name?.value ?? '';
+    if (n.ignored || !pattern.test(name)) continue;
+    const props = (n.properties || []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+    console.log(`F04PROBE AX ${title} role=${n.role?.value} name=${JSON.stringify(name)} ${props}`);
+  }
+  await cdp.detach();
+}
+
+test('probe', async ({ page, browserName }) => {
+  await page.goto('/');
+  await page.locator('[flt-semantics-identifier="p01"]').waitFor();
+  await page.waitForTimeout(1000);
+  await ax(page, browserName, 'before');
+  for (const id of IDS) {
+    const before = await attrs(page, id);
+    const input = page.locator(`[flt-semantics-identifier="${id}"] input`);
+    await input.scrollIntoViewIfNeeded();
+    await input.click();
+    await page.waitForTimeout(400);
+    const focused = await attrs(page, id);
+    const pageNow = await others(page);
+    await page.keyboard.type('ab', { delay: 40 });
+    await page.waitForTimeout(200);
+    const typed = await attrs(page, id);
+    await page.locator('[flt-semantics-identifier="p25"]').focus();
+    await page.waitForTimeout(300);
+    const after = await attrs(page, id);
+    console.log(`F04PROBE WEB ${browserName} ${id}\n  before:  ${before}\n  focused: ${focused}\n  typed:   ${typed}\n  after:   ${after}\n  page while focused: ${pageNow}`);
+  }
+  await ax(page, browserName, 'after');
+  console.log(`F04PROBE WEB ${browserName} end ${await others(page)}`);
+  // Plain HTML controls: what the accessibility tree has for autocomplete.
+  await page.setContent(`<form><label>c1 City <input autocomplete="address-level2" name="city"></label>
+    <label>c2 Email <input type="email" autocomplete="email"></label>
+    <label>c3 Off <input autocomplete="off"></label>
+    <label>c4 Bad token <input autocomplete="addressCity"></label></form>`);
+  console.log(`F04PROBE HTML ${browserName} ${await page.evaluate(() => [...document.querySelectorAll('input')].map((i) => `${i.getAttribute('autocomplete')}->${i.autocomplete}`).join(' '))}`);
+  await ax(page, browserName, 'html', /^c\d /);
+});

@@ -1,0 +1,3 @@
+import UIKit
+let all: [UITextContentType] = [.name, .namePrefix, .givenName, .middleName, .familyName, .nameSuffix, .nickname, .jobTitle, .organizationName, .location, .fullStreetAddress, .streetAddressLine1, .streetAddressLine2, .addressCity, .addressState, .addressCityAndState, .sublocality, .countryName, .postalCode, .telephoneNumber, .emailAddress, .URL, .creditCardNumber, .username, .password, .newPassword, .oneTimeCode, .birthdate, .creditCardSecurityCode]
+for c in all { print("UITextContentType \(c.rawValue)") }

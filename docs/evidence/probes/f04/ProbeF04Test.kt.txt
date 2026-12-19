@@ -1,0 +1,196 @@
+// Throwaway F04 probe. Not committed; kept as docs/evidence/probes/f04/ProbeF04Test.kt.txt.
+// Runs against `-Ptarget=lib/probe.dart`.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.graphics.Matrix
+import android.os.Bundle
+import android.os.LocaleList
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewStructure
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import android.view.autofill.AutofillId
+import android.view.autofill.AutofillManager
+import android.view.autofill.AutofillValue
+import android.widget.EditText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import io.flutter.embedding.android.FlutterView
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Records what Flutter gives the autofill framework, as an autofill service would see it. */
+private class Recorder(val name: String, val parentId: AutofillId?, val out: MutableList<String>) : ViewStructure() {
+    private val children = mutableListOf<Recorder>()
+    private fun log(s: String) = out.add("$name $s")
+    override fun addChildCount(num: Int): Int { log("addChildCount $num"); return 0 }
+    override fun asyncCommit() {}
+    override fun asyncNewChild(index: Int): ViewStructure = newChild(index)
+    override fun getAutofillId(): AutofillId? = parentId
+    override fun getChildCount(): Int = children.size
+    override fun getExtras(): Bundle = Bundle()
+    override fun getHint(): CharSequence? = null
+    override fun getText(): CharSequence? = null
+    override fun getTextSelectionEnd(): Int = 0
+    override fun getTextSelectionStart(): Int = 0
+    override fun hasExtras(): Boolean = false
+    override fun newChild(index: Int): ViewStructure =
+        Recorder("$name/child$index", null, out).also { children.add(it) }
+    override fun newHtmlInfoBuilder(tagName: String): HtmlInfo.Builder? = null
+    override fun setAccessibilityFocused(state: Boolean) {}
+    override fun setActivated(state: Boolean) {}
+    override fun setAlpha(alpha: Float) {}
+    override fun setAutofillHints(hints: Array<out String>?) { log("autofillHints=${hints?.toList()}") }
+    override fun setAutofillId(id: AutofillId) {}
+    override fun setAutofillId(parentId: AutofillId, virtualId: Int) { log("virtualId=$virtualId") }
+    override fun setAutofillOptions(options: Array<out CharSequence>?) {}
+    override fun setAutofillType(type: Int) { log("autofillType=$type") }
+    override fun setAutofillValue(value: AutofillValue?) { log("autofillValue=${value?.textValue}") }
+    override fun setCheckable(state: Boolean) {}
+    override fun setChecked(state: Boolean) {}
+    override fun setChildCount(num: Int) {}
+    override fun setClassName(className: String?) {}
+    override fun setClickable(state: Boolean) {}
+    override fun setContentDescription(contentDescription: CharSequence?) {}
+    override fun setContextClickable(state: Boolean) {}
+    override fun setDataIsSensitive(sensitive: Boolean) {}
+    override fun setDimens(left: Int, top: Int, scrollX: Int, scrollY: Int, width: Int, height: Int) {
+        log("dimens=$left,$top ${width}x$height")
+    }
+    override fun setElevation(elevation: Float) {}
+    override fun setEnabled(state: Boolean) {}
+    override fun setFocusable(state: Boolean) {}
+    override fun setFocused(state: Boolean) {}
+    override fun setHint(hint: CharSequence?) { log("hint=$hint") }
+    override fun setHtmlInfo(htmlInfo: HtmlInfo) {}
+    override fun setId(id: Int, packageName: String?, typeName: String?, entryName: String?) {}
+    override fun setInputType(inputType: Int) { log("inputType=0x${Integer.toHexString(inputType)}") }
+    override fun setLocaleList(localeList: LocaleList?) {}
+    override fun setLongClickable(state: Boolean) {}
+    override fun setOpaque(opaque: Boolean) {}
+    override fun setSelected(state: Boolean) {}
+    override fun setText(text: CharSequence?) {}
+    override fun setText(text: CharSequence?, selectionStart: Int, selectionEnd: Int) {}
+    override fun setTextLines(charOffsets: IntArray?, baselines: IntArray?) {}
+    override fun setTextStyle(size: Float, fgColor: Int, bgColor: Int, style: Int) {}
+    override fun setTransformation(matrix: Matrix?) {}
+    override fun setVisibility(visibility: Int) {}
+    override fun setWebDomain(domain: String?) {}
+}
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF04Test : TechniqueTest("F03") {
+    private val tag = "F04PROBE"
+
+    private fun shell(command: String): String {
+        val pfd = automation.executeShellCommand(command)
+        return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText()
+    }
+
+    private fun flutterView(): FlutterView {
+        var found: FlutterView? = null
+        inst.runOnMainSync {
+            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).first()
+            fun find(v: View) {
+                if (v is FlutterView) found = v
+                if (v is ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i))
+            }
+            find(activity.window.decorView)
+        }
+        return found!!
+    }
+
+    private fun autofill(title: String) {
+        val out = mutableListOf<String>()
+        val view = flutterView()
+        inst.runOnMainSync {
+            view.onProvideAutofillVirtualStructure(Recorder("root", view.autofillId, out), 0)
+        }
+        Log.i(tag, "---- autofill $title (${out.size} calls)")
+        for (line in out) Log.i(tag, "AUTOFILL $line")
+    }
+
+    private fun editor(title: String) {
+        val lines = shell("dumpsys input_method").lines().map { it.trim() }
+        for ((i, l) in lines.withIndex()) {
+            if (l.startsWith("inputType=") && (i + 1..minOf(i + 6, lines.size - 1)).any {
+                    lines[it].startsWith("packageName=${inst.targetContext.packageName} ") }) {
+                Log.i(tag, "IME $title $l")
+                break
+            }
+        }
+    }
+
+    private fun autofillDump(title: String) {
+        Log.i(tag, "---- dumpsys autofill $title")
+        for (l in shell("dumpsys autofill").lines()) {
+            val t = l.trim()
+            if (t.isEmpty()) continue
+            if (t.contains("Session") || t.contains("ViewState") || t.contains("id:") || t.contains("hints") ||
+                t.contains("mCurrentViewId") || t.contains("state:") || t.contains("Service") ||
+                t.contains("flutter") || t.contains("Disabled") || t.contains("mFlags") || t.contains("Response") ||
+                t.contains("mHasCallback") || t.contains("Dataset") || t.contains("Save") || t.contains("sessions"))
+                Log.i(tag, "AFM $t")
+        }
+    }
+
+    private fun imeUp() = automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+    private fun closeKeyboard() {
+        if (!imeUp()) return
+        device.pressBack()
+        Thread.sleep(1_500)
+    }
+
+    @Test
+    fun probe() {
+        val intent = inst.targetContext.packageManager.getLaunchIntentForPackage(inst.targetContext.packageName)!!
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        inst.targetContext.startActivity(intent)
+        Thread.sleep(8_000)
+        Log.i(tag, "settings autofill_service=" + shell("settings get secure autofill_service").trim() +
+            " accounts=" + shell("dumpsys account").lines().count { it.trim().startsWith("Account {") })
+        val view = flutterView()
+        var info = ""
+        inst.runOnMainSync {
+            val afm = inst.targetContext.getSystemService(AutofillManager::class.java)
+            info = "importantForAutofill=${view.importantForAutofill} isImportantForAutofill=${view.isImportantForAutofill} " +
+                "autofillType=${view.autofillType} afm.isEnabled=${afm?.isEnabled} " +
+                "afm.hasEnabledAutofillServices=${afm?.hasEnabledAutofillServices()} " +
+                "afm.isAutofillSupported=${afm?.isAutofillSupported}"
+            // A native control: an EditText with the postal code hint, not focused, not attached.
+            val e = EditText(inst.targetContext)
+            e.setAutofillHints(View.AUTOFILL_HINT_POSTAL_CODE)
+            val out = mutableListOf<String>()
+            e.onProvideAutofillStructure(Recorder("nativeEditText", null, out), 0)
+            info += " | native EditText importantForAutofill=${e.importantForAutofill} hints=${e.autofillHints?.toList()} structure=$out"
+        }
+        Log.i(tag, "VIEW $info")
+        autofill("nothing focused")
+        val ids = (1..24).map { "p" + it.toString().padStart(2, '0') }
+        for (id in ids) {
+            node(id).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            Thread.sleep(2_000)
+            Log.i(tag, "FOCUS $id focused=${node(id).isFocused}")
+            editor(id)
+            autofill(id)
+            if (id == "p05" || id == "p18" || id == "p22") autofillDump(id)
+            closeKeyboard()
+            if (id == "p05") autofill("$id after the keyboard went away")
+        }
+        // Type fake values into the account group, then finish the context.
+        node("p21").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(1_500)
+        inst.sendStringSync("ada@example.com")
+        closeKeyboard()
+        autofillDump("p21 typed")
+        node("p25").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(3_000)
+        Log.i(tag, "after finish windows=" + automation.windows.map { "${it.type}:${it.title}" })
+        autofillDump("after finishAutofillContext")
+        autofill("after finishAutofillContext")
+    }
+}

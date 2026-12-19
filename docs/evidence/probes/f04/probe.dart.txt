@@ -1,0 +1,230 @@
+// F04 probe (throwaway, not committed): autofill hints and input purpose.
+// Kept as docs/evidence/probes/f04/probe.dart.txt.
+//
+// Every fixture's label starts with its number ("p01 Name"), and each
+// carries the identifier `pNN` on a plain `Semantics` around it. Built with
+// `--dart-define=PROBE_CYCLE=true`, the screen gives each field focus in
+// turn, four seconds apiece, and prints "F04PROBE FOCUS pNN" as it does, so
+// that a native hook can log what the platform was told for each.
+import 'dart:async';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+const _cycle = bool.fromEnvironment('PROBE_CYCLE');
+
+void main() {
+  runApp(const MaterialApp(home: ProbeScreen()));
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+final _nodes = <String, FocusNode>{};
+FocusNode _node(String id) => _nodes.putIfAbsent(id, FocusNode.new);
+
+Widget _id(String id, Widget child) =>
+    Semantics(key: ValueKey(id), identifier: id, child: child);
+
+Widget _field(
+  String id,
+  String label, {
+  TextInputType? keyboardType,
+  Iterable<String>? autofillHints = const <String>[],
+  bool obscure = false,
+}) => _id(
+  id,
+  TextField(
+    focusNode: _node(id),
+    keyboardType: keyboardType,
+    autofillHints: autofillHints,
+    obscureText: obscure,
+    decoration: InputDecoration(
+      labelText: '$id $label',
+      border: const OutlineInputBorder(),
+      isDense: true,
+    ),
+  ),
+);
+
+class ProbeScreen extends StatefulWidget {
+  const ProbeScreen({super.key});
+
+  @override
+  State<ProbeScreen> createState() => _ProbeScreenState();
+}
+
+class _ProbeScreenState extends State<ProbeScreen> {
+  int _finished = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_cycle) unawaited(_run());
+  }
+
+  Future<void> _run() async {
+    await Future<void>.delayed(const Duration(seconds: 6));
+    for (final id in _nodes.keys.toList()) {
+      debugPrint('F04PROBE FOCUS $id');
+      _nodes[id]!.requestFocus();
+      await Future<void>.delayed(const Duration(seconds: 4));
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    debugPrint('F04PROBE DONE');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = SizedBox(height: 8);
+    return Scaffold(
+      appBar: AppBar(title: const Text('F04 probe')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Group A: an address, in one AutofillGroup'),
+            AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _field('p01', 'Name', autofillHints: const [AutofillHints.name]),
+                  gap,
+                  _field(
+                    'p02',
+                    'Street address',
+                    keyboardType: TextInputType.streetAddress,
+                    autofillHints: const [AutofillHints.fullStreetAddress],
+                  ),
+                  gap,
+                  _field('p03', 'City', autofillHints: const [AutofillHints.addressCity]),
+                  gap,
+                  _field('p04', 'State', autofillHints: const [AutofillHints.addressState]),
+                  gap,
+                  _field('p05', 'Postal code', autofillHints: const [AutofillHints.postalCode]),
+                  gap,
+                  _field('p06', 'Country', autofillHints: const [AutofillHints.countryName]),
+                  gap,
+                  _field(
+                    'p07',
+                    'Address line 1',
+                    autofillHints: const [AutofillHints.streetAddressLine1],
+                  ),
+                  gap,
+                  _field(
+                    'p08',
+                    'Address line 2 (two hints)',
+                    autofillHints: const [
+                      AutofillHints.streetAddressLine2,
+                      AutofillHints.postalAddressExtended,
+                    ],
+                  ),
+                  gap,
+                  _field(
+                    'p09',
+                    'City as level 2',
+                    autofillHints: const [AutofillHints.streetAddressLevel2],
+                  ),
+                  gap,
+                  _field(
+                    'p10',
+                    'City, two hints',
+                    autofillHints: const [
+                      AutofillHints.addressCity,
+                      AutofillHints.streetAddressLevel2,
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            gap,
+            const Text('No group'),
+            _field('p11', 'Given name', autofillHints: const [AutofillHints.givenName]),
+            gap,
+            _field('p12', 'Family name', autofillHints: const [AutofillHints.familyName]),
+            gap,
+            _field('p13', 'Family name, hint name', autofillHints: const [AutofillHints.name]),
+            gap,
+            _field(
+              'p14',
+              'Phone',
+              keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumber],
+            ),
+            gap,
+            _field(
+              'p15',
+              'Code',
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+            ),
+            gap,
+            _field('p16', 'Birthday', autofillHints: const [AutofillHints.birthday]),
+            gap,
+            _field('p17', 'New username', autofillHints: const [AutofillHints.newUsername]),
+            gap,
+            _field('p18', 'Postal code, hints null', autofillHints: null),
+            gap,
+            _field('p19', 'Postal code, hints empty'),
+            gap,
+            _field(
+              'p20',
+              'New password alone',
+              obscure: true,
+              autofillHints: const [AutofillHints.newPassword],
+            ),
+            gap,
+            const Text('Group B: an account, in one AutofillGroup'),
+            AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _field(
+                    'p21',
+                    'Email',
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                  ),
+                  gap,
+                  _field(
+                    'p22',
+                    'New password',
+                    obscure: true,
+                    autofillHints: const [AutofillHints.newPassword],
+                  ),
+                  gap,
+                  _field('p23', 'Username', autofillHints: const [AutofillHints.username]),
+                ],
+              ),
+            ),
+            gap,
+            _id(
+              'p24',
+              Semantics(
+                label: 'p24 Cupertino given name',
+                child: CupertinoTextField(
+                  focusNode: _node('p24'),
+                  autofillHints: const [AutofillHints.givenName],
+                ),
+              ),
+            ),
+            gap,
+            _id(
+              'p25',
+              ElevatedButton(
+                onPressed: () {
+                  TextInput.finishAutofillContext();
+                  setState(() => _finished++);
+                },
+                child: Text('p25 Finish autofill ($_finished)'),
+              ),
+            ),
+            if (kIsWeb) const Text('web'),
+          ],
+        ),
+      ),
+    );
+  }
+}

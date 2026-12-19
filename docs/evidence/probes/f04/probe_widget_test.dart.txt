@@ -1,0 +1,28 @@
+// F04 probe (throwaway, not committed): what each probe field sends the
+// platform when editing starts. Kept as docs/evidence/probes/f04/probe_widget_test.dart.txt.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('probe', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: ProbeScreen()));
+    for (var i = 1; i <= 24; i++) {
+      final id = 'p${i.toString().padLeft(2, '0')}';
+      final f = find.descendant(of: find.byKey(ValueKey(id)), matching: find.byType(EditableText));
+      await tester.showKeyboard(f);
+      await tester.pump();
+      final a = Map<String, dynamic>.from(tester.testTextInput.setClientArgs!);
+      final fields = (a['fields'] as List?)?.map((e) => (e as Map)['autofill']?['hints']).toList();
+      print('F04PROBE WIDGET $id inputType=${(a['inputType'] as Map)['name']} obscure=${a['obscureText']} '
+          'autofill=${a['autofill'] == null ? 'null' : jsonEncode((a['autofill'] as Map)['hints'])} fields=$fields');
+    }
+    await tester.tap(find.byKey(const ValueKey('p25')));
+    await tester.pump();
+    print('F04PROBE WIDGET finish calls=${tester.testTextInput.log.where((c) => c.method == 'TextInput.finishAutofillContext').map((c) => '${c.method} ${c.arguments}').toList()}');
+  });
+}
