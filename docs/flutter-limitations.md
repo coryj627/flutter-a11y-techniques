@@ -9058,7 +9058,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-640
 
-**No widget for choosing one value has the role of a select: a `DropdownButton` is a button whose name holds the value, a `DropdownMenu` a read-only text field, and a `CupertinoPicker` an adjustable node with no role. `SemanticsRole.comboBox` cannot be used.**
+**No widget for choosing one value has the role of a select: a `DropdownButton` is a button whose name holds the value, a `DropdownMenu` a read-only text field, a `CupertinoPicker` an adjustable node with no role; `SemanticsRole.comboBox` cannot be used.**
 
 - Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
   probe (`docs/evidence/probes/f13/`, fixtures p01 to p13) and asserted
