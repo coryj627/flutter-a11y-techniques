@@ -87,6 +87,7 @@ example is added without a decision.
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
 | [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
+| [F14 Multi-selection list](#f14-multi-selection-list) | 1 | 0 | 0 | 1 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
@@ -382,6 +383,18 @@ not filled ([FL-631](flutter-limitations.md#fl-631)).
 | `good-material` | Nothing: `TextField` with `keyboardType: TextInputType.number`, `FilteringTextInputFormatter.digitsOnly` and `labelText`, between `IconButton`s with `tooltip`, `onPressed: null` at a limit | none (FL-630); the nearest is a number `TextField` and two `IconButton`s | none ([FL-631](flutter-limitations.md#fl-631), [FL-633](flutter-limitations.md#fl-633)) | R6, R7: APG Spinbutton, MDN input type=number | not custom |
 | `good-cupertino` | Nothing is built: `Semantics(label:)` on the `CupertinoTextField`, its visible label in `ExcludeSemantics`, as F01; `CupertinoButton`s whose `Icon` has a `semanticLabel` | none (FL-630); the nearest is a `CupertinoTextField` and two `CupertinoButton`s | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R6: APG Spinbutton, MDN input type=number | not custom |
 | `good-live-value` | Nothing: a `Text` in `Semantics(liveRegion: true)`, a documented property applied as its API documentation describes, between `IconButton`s with `tooltip` | none (FL-630) | none (FL-631, FL-633) | R4, R7: APG Spinbutton | not custom |
+
+## F14 Multi-selection list
+
+Nothing flagged. The list is S08's: the roles that `SemanticsRole.list` and
+`SemanticsRole.listItem` document, through `Semantics(role:)`, named with
+`Semantics(label:)` and the visible label in `ExcludeSemantics`; each item is
+a `CheckboxListTile` used through its own parameters. No widget makes a
+listbox, and none is built ([FL-650](flutter-limitations.md#fl-650)).
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-checkbox-list` | Nothing: `Semantics(role: SemanticsRole.list, label:, explicitChildNodes: true)` round a `Column`, `Semantics(role: SemanticsRole.listItem, explicitChildNodes: true)` round each `CheckboxListTile`, the visible label in `ExcludeSemantics` | `CheckboxListTile`, `SemanticsRole.list`, `SemanticsRole.listItem`; none for a listbox | None filled (no listbox, [FL-650](flutter-limitations.md#fl-650); not one Tab stop, [FL-791](flutter-limitations.md#fl-791)) | R1, R3, R4, R6: iOS Multi-selection lists, APG Listbox, MDN: select | not custom |
 
 ## F16 Date and time pickers
 
