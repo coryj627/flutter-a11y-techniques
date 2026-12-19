@@ -494,7 +494,17 @@ test.describe('the web VoiceOver judge', () => {
   test('an aborted record quotes no speech', () => {
     const error = new Error(`VoiceOver capture is not live: last phrase stayed "${NOTE}" after moving the cursor\nat x`);
     const record = abortedRecord('chromium', 'bad-silent-value', error);
-    expect(record).toBe('F12VO chromium bad-silent-value [aborted] | VoiceOver capture is not live: last phrase stayed "(speech not recorded)" after moving the cursor');
+    expect(record).toBe('F12VO chromium bad-silent-value [aborted] | VoiceOver capture is not live (speech not recorded)');
+    // Quotes inside the phrase, and line breaks, change nothing: no text of
+    // the error is copied (Codex, F12 round 5).
+    for (const phrase of ['a "ZEBRA" b "QUOKKA" c', "it's 'ZEBRA'", 'Done\nZEBRA\nQUOKKA']) {
+      for (const message of [`VoiceOver capture is not live: last phrase stayed "${phrase}" after moving the cursor`,
+        `VoiceOver did not go quiet within 10 seconds of focusing Back; it last said "${phrase}"`,
+        `AppleScript failed: ${phrase}`, `${phrase}: anything`]) {
+        const line = abortedRecord('chromium', 'bad-silent-value', message);
+        expect(line).not.toMatch(/ZEBRA|QUOKKA/);
+      }
+    }
   });
 
   // Codex, F12 round 2: every reading is held, judged so far, before the

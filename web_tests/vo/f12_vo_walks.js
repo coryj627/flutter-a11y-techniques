@@ -388,14 +388,36 @@ const judgedRecord = (browser, key, phrases, state, judged) =>
 
 /** The record of an attempt that stopped before it was done. As C14's. */
 /**
- * The record of an attempt that stopped: the error's first line, with any
- * quoted text taken out, since that may be speech no judge has read
- * (assertCaptureIsLive quotes VoiceOver's last phrase, the app's or not:
- * Codex, F12 round 4).
+ * Why an attempt stopped, in fixed words only: no part of the error's text
+ * is copied, except the method name and numbers of a Playwright timeout,
+ * since an error may quote what VoiceOver said (assertCaptureIsLive and
+ * waitUntilQuiet quote its last phrase, a failed AppleScript read its
+ * output), and a quote cannot be cut out of free text safely: the phrase
+ * may hold quotes or line breaks itself (Codex, F12 rounds 4 and 5).
  */
+const ABORTS = [
+  [/^VoiceOver capture is not live\b/, () => 'VoiceOver capture is not live (speech not recorded)'],
+  [/^VoiceOver did not go quiet\b/, () => 'VoiceOver did not go quiet (speech not recorded)'],
+  [/^AppleScript failed\b/, () => 'AppleScript failed (its output not recorded)'],
+  [/^(\w+(?:\.\w+)*): Timeout (\d+)ms exceeded\b/, (m) => `${m[1]}: Timeout ${m[2]}ms exceeded`],
+  [/^Test timeout of (\d+)ms exceeded\b/, (m) => `Test timeout of ${m[1]}ms exceeded`],
+  [/^the test (failed|timedOut|interrupted|passed)$/, (m) => `the test ${m[1]}`],
+];
+
+/** Why an attempt stopped, from its error message, as ABORTS words it. */
+export function abortReason(error) {
+  // Playwright colours its messages: the codes are taken out before matching.
+  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '');
+  for (const [pattern, words] of ABORTS) {
+    const m = message.match(pattern);
+    if (m) return words(m);
+  }
+  return 'stopped on an error not recorded here (it may quote speech; see the run log)';
+}
+
+/** The record of an attempt that stopped, with why in fixed words (abortReason). */
 export const abortedRecord = (browser, slug, error) =>
-  `F12VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]
-    .replace(/"[^"]*"/g, '"(speech not recorded)"')}`;
+  `F12VO ${browser} ${slug} [aborted] | ${abortReason(error)}`;
 
 /** The record of what was said on a step button, judged by judgeButton. */
 export const buttonRecord = (browser, slug, which, phrases, judged) =>

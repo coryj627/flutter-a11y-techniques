@@ -306,6 +306,101 @@ class APrintedVerdictIsNeverWeakerThanAHeldOne(unittest.TestCase):
         self.assertIn("good-material-step", text)
 
 
+# Phrases VoiceOver might have said, each with words found nowhere else.
+QUOTED_PHRASES = [
+    'Claude, Done, "ZEBRA QUOKKA" finished "MARMOT" group',
+    "Claude, it's 'ZEBRA' and 'QUOKKA' MARMOT",
+    "Claude, Done\nZEBRA QUOKKA\nMARMOT group",
+]
+SECRET_WORDS = ["ZEBRA", "QUOKKA", "MARMOT"]
+
+
+def stopped_by(messages):
+    """Lines of one first attempt on bad-silent-value per message in
+    `messages`, each stopped with that error message, through keepAttempts
+    and F12's abortedRecord, then a passing retry of every example."""
+    code = (f"import * as w from {json.dumps(os.path.join(VO, 'f12_vo_walks.js'))};\n"
+            f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
+            "let hook = null; let retry = 0;\n"
+            "const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };\n"
+            "const begin = keepAttempts(test, w.abortedRecord);\n"
+            "const right = { verdict: 'right', reason: 'r' };\n"
+            f"for (const message of {json.dumps(messages)}) {{\n"
+            "  begin('chromium', 'bad-silent-value');\n"
+            "  await hook({}, { status: 'failed', error: { message } });\n"
+            "  retry += 1;\n"
+            "}\n"
+            f"for (const slug of {json.dumps(SLUGS)}) {{\n"
+            "  const log = begin('chromium', slug);\n"
+            "  log.print(w.buttonRecord('chromium', slug, 'down', ['x button'], right));\n"
+            "  log.print(w.buttonRecord('chromium', slug, 'up', ['x button'], right));\n"
+            "  log.print(w.stepRecord('chromium', slug, ['x button'], { value: '5', focus: 'down' }, right), 'step');\n"
+            "  log.done();\n"
+            "  await hook({}, { status: 'passed' });\n"
+            "}\n")
+    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                         check=True)
+    return out.stdout.splitlines()
+
+
+@unittest.skipUnless(NODE, "needs node")
+class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
+    """Codex, F12 rounds 4 and 5: an error that quotes what VoiceOver said
+    (assertCaptureIsLive, waitUntilQuiet, a failed AppleScript read of the
+    last phrase) stops an attempt; none of that speech may reach the
+    transcript, whatever quotes or line breaks it holds. The messages are
+    built as web_tests/vo/vo_helpers.js and vo_logic.js build them."""
+
+    def transcript(self, message):
+        text, _ = generate("F12", stopped_by([message]), returncode=0, failed=["bad-silent-value"])
+        return text
+
+    def assert_no_speech(self, text):
+        for word in SECRET_WORDS:
+            self.assertNotIn(word, text)
+
+    def test_a_liveness_failure_quotes_no_speech(self):
+        for phrase in QUOTED_PHRASES:
+            with self.subTest(phrase=phrase):
+                text = self.transcript(f'VoiceOver capture is not live: last phrase stayed "{phrase}" '
+                                       "after moving the cursor")
+                self.assert_no_speech(text)
+                self.assertIn("VoiceOver capture is not live (speech not recorded)", text)
+
+    def test_a_wait_for_quiet_quotes_no_speech(self):
+        for phrase in QUOTED_PHRASES:
+            with self.subTest(phrase=phrase):
+                text = self.transcript("VoiceOver did not go quiet within 10 seconds of focusing Back; "
+                                       f'it last said "{phrase}"')
+                self.assert_no_speech(text)
+                self.assertIn("VoiceOver did not go quiet (speech not recorded)", text)
+
+    def test_a_failed_applescript_read_quotes_nothing_it_returned(self):
+        for phrase in QUOTED_PHRASES:
+            with self.subTest(phrase=phrase):
+                text = self.transcript(f"AppleScript failed: {phrase}")
+                self.assert_no_speech(text)
+                self.assertIn("AppleScript failed (its output not recorded)", text)
+
+    def test_an_unknown_error_is_not_quoted(self):
+        for phrase in QUOTED_PHRASES:
+            with self.subTest(phrase=phrase):
+                text = self.transcript(f"{phrase}: something else went wrong")
+                self.assert_no_speech(text)
+                self.assertIn("stopped on an error not recorded here", text)
+
+    def test_a_playwright_timeout_is_kept_as_its_fixed_words(self):
+        # Positive control: the record still says why the attempt stopped.
+        text = self.transcript("\u001b[31mlocator.focus: Timeout 30000ms exceeded.\u001b[39m\n"
+                               "Call log: waiting for locator('[flt-semantics-identifier=\"f12-x\"]')")
+        self.assertIn("locator.focus: Timeout 30000ms exceeded", text)
+        self.assertNotIn("Call log", text)
+        text = self.transcript("Test timeout of 180000ms exceeded.")
+        self.assertIn("Test timeout of 180000ms exceeded", text)
+        text = self.transcript("the test timedOut")
+        self.assertIn("the test timedOut", text)
+
+
 def records_of(script):
     """The lines a node script prints with F12's walks module as `w`."""
     code = f"import * as w from {json.dumps(os.path.join(VO, 'f12_vo_walks.js'))};\n" + script
