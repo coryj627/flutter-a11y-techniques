@@ -246,6 +246,7 @@ yet), **Fixed in x.y** (verified on that version).
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
 | [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
 | [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
+| [FL-692](#fl-692) | On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is | Android | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9135,6 +9136,37 @@ yet), **Fixed in x.y** (verified on that version).
   `Slider` with `semanticFormatterCallback` (F18 `good-slider`, F10
   `good-value-text`). F18 has no Cupertino example for this reason and
   for [FL-120](#fl-120).
+- Upstream issue: not searched yet (D25).
+
+## FL-692
+
+**On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is.**
+
+- Status: Observed, Flutter 3.47.5, Android 17 emulator (TalkBack off).
+  Found in F18 (`F18RatingControlTest`,
+  `tabReachesEachSliderAndTheArrowKeysMoveItAStar`).
+- WCAG: 2.4.7 Focus Visible (for an accessibility service that follows
+  keyboard focus), 4.1.2 Name, Role, Value.
+- What happens: keys sent with `input keyevent`. The first Tab puts
+  keyboard focus on the app bar's Back button, which reports `isFocused`.
+  The second Tab puts it on the slider: the Right arrow then moves the
+  slider a star, which the count of changes shows, in each of F18's four
+  sliders. But the slider's node (`android.widget.SeekBar`) does not
+  report `isFocused`, and Back still does: after every one of seven more
+  Tabs, Back was the one node that reported focus (first run, 2026-12-19).
+  In the same suite a `RadioListTile` in a `RadioGroup` reports its focus
+  (`tabReachesTheCheckedRadioButtonAndTheArrowKeysMoveTheRating`), so the
+  gap is the slider's. In the widget tests the slider's semantics node
+  has `isFocused` true with the same keys
+  (`test/techniques/f18_rating_control_test.dart`).
+- Effect: an accessibility service or a test that follows keyboard focus
+  through the accessibility tree is told focus is on Back while the keys
+  move the slider. The keys themselves work.
+- Workaround: none in the SDK found. The test shows Tab's reach by the
+  key path (Right after n Tabs changes the rating), as XCUITest must on
+  iOS.
+- Not looked into: whether TalkBack's own keyboard navigation is affected,
+  and other focusable widgets on Android.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->

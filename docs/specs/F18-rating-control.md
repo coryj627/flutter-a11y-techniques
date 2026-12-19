@@ -1,6 +1,6 @@
 # Spec: F18 Rating control
 
-Status: Draft 2 (2026-12-19). Flutter pin: 3.47.5.
+Status: Draft 3 (2026-12-19). Flutter pin: 3.47.5.
 
 A rating that can be set. A rating that is only shown is
 [S10 Content group replacement](../techniques/S10.md); a slider in general
@@ -23,7 +23,8 @@ and the keyboard can change it, and the new value is reported.
 Flutter has no rating widget ([FL-690](../flutter-limitations.md#fl-690)).
 On Android and iOS the slider (`good-slider`) meets every requirement. On
 the web it has no name ([FL-028](../flutter-limitations.md#fl-028)), as in
-F10; there the radio group (`good-radio`) meets every requirement.
+F10; there the radio group (`good-radio`) meets every requirement. Each
+requirement is driven on each platform by a device test (section 7).
 
 ## 3. WCAG 2.2 success criteria
 
@@ -128,36 +129,59 @@ probed only.
 Probe: `docs/evidence/probes/f18/` (README there). Transcripts:
 `docs/evidence/F18/`.
 
+### Requirement by platform
+
+Each cell names the example and the test that drove it.
+
+| Req | Android (`good-slider`) | iOS (`good-slider`) | Web (`good-radio`) |
+| --- | --- | --- | --- |
+| R1 name | `SeekBar` described "3 of 5 stars, Rating" (`everySliderIsASeekBar…`); TalkBack "… / Rating / Slider" (`talkBackWalk`) | label "Rating" (`testEverySliderHasItsLabelAndValue…`); VoiceOver "Rating 3 of 5 stars adjustable" | `radiogroup` named "Rating" (web spec); VoiceOver "… Rating radio group" (web walk, start) |
+| R2 role | `SeekBar`; TalkBack "Slider" | adjustable; VoiceOver "adjustable" | `radiogroup` and `radio`; VoiceOver "radio button, 3 of 5" |
+| R3 value in stars | "3 of 5 stars", no percentage; TalkBack the same | value "3 of 5 stars"; VoiceOver the same | each radio named "N stars", `aria-checked`; VoiceOver "3 stars selected" |
+| R4 a screen reader changes it, the new value reported | the adjust action TalkBack's swipe sends, on the focused slider, focus kept: TalkBack "4 of 5 stars, / / Rating / Slider", then "3 of 5 stars, …" (`talkBackWalk`, `-up`, `-down`) | `swipeUp()` then `swipeDown()`, VoiceOver's adjust gestures, cursor kept: "4 of 5 stars", "3 of 5 stars" (`testVoiceOverSpeech`) | VO-Space on "3 stars": VoiceOver "selected", the count 2 and "3 stars" checked (web walk, activate) |
+| R5 Tab and arrow keys | `input keyevent`: two Tabs, then Right, Left, Up, Down each move it a star (`tabReachesEachSliderAndTheArrowKeysMoveItAStar`) | `typeKey`: two Tabs, then the arrows each move it a star (`testTabReachesEachSlider…`) | Tab to "3 stars", the arrows move and check (web spec); Right with VoiceOver on: "4 stars selected radio button, 4 of 5" (web walk, change) |
+
+`good-radio` on Android and iOS: Tab reaches the checked button and the
+arrows move the rating on both (the keyboard tests); TalkBack says
+"checked" after the click its double-tap sends, with focus kept. It is not
+what the statuses rest on: TalkBack says no state for an unchecked radio
+button (FL-045), and iOS reads radio buttons as buttons (FL-047).
+
+### Findings
+
 - No rating widget in the SDK (FL-690). `Slider` with `divisions` and
   `semanticFormatterCallback` gives a rating its value in stars on all
   three platforms; `RadioGroup` with `RadioListTile` gives a named group of
   star counts. Both are used as the framework documents them; neither is a
   custom solution.
-- Android: each slider a `SeekBar` with "3 of 5 stars, Rating", no
-  RangeInfo; TalkBack read it and the new value after the scroll action.
-  The radio group is a `RadioGroup` named "Rating"; TalkBack says
-  "checked." for the chosen star and no state for the others (FL-045).
-  `bad-no-value`'s stars are `Button`s with no state.
-- iOS: each slider adjustable, label "Rating", value "3 of 5 stars";
-  VoiceOver's adjust gesture (`swipeUp()`) moved it and VoiceOver said
-  "4 of 5 stars". The radio buttons are buttons, "selected 3 stars
-  Button" and "4 stars Button Not selected" (FL-047); iOS rests on the
-  slider. Taps through an element's own coordinate took five seconds to
-  send and did not reach Flutter in the first run; the tests tap through
-  the app's coordinates at the control's own frame.
+- Android: TalkBack announces the focused slider's change, the new value
+  and then the name and role, with its focus kept on it. On the keyboard,
+  the slider's focus is not reported to the accessibility tree: Back stays
+  the focused node while the arrows move the slider (FL-692). The test
+  shows Tab's reach by the key path and asserts the stale focus, so it
+  fails when Flutter changes it.
+- iOS: VoiceOver says the new value after each adjust gesture. XCUITest
+  cannot see Flutter's keyboard focus; two Tabs and then an arrow key
+  change the rating. Taps through an element's own coordinate did not
+  reach Flutter in the first run; the tests tap through the app's
+  coordinates at the control's own frame.
 - Web: the slider's input has no name (FL-028), stand-in numbers (FL-125),
   and Home and End move it one star (FL-122). Under VoiceOver its input
-  lost DOM focus before the key every time (FL-127); the walk gives focus
-  again and records that it did. The radio group meets every requirement;
-  Tab from it, as the screen's last control, goes on to the next radio
-  button (FL-421).
+  had lost DOM focus before the key in every slider walk (FL-127); the walk
+  reads that, records it and gives focus again on sliders only. On the
+  radio group focus stayed, as required. VO-Space on a radio button is
+  answered "selected". Tab from the group, as the screen's last control,
+  goes on to the next radio button (FL-421).
+- `bad-no-value` (round 2, the slider with an empty value): TalkBack
+  "Rating / Rating / Slider", then "Rating / Slider" after each change;
+  VoiceOver on iOS "Rating adjustable …", then an empty utterance after
+  each adjust gesture; VoiceOver on the web "1 slider Rating group" and "1
+  slider", the stand-in number (FL-125).
 - `CupertinoSlider` is read "60%" with no way to word it (FL-691) and takes
   no focus (FL-120): no Cupertino example. `CupertinoRadio` in the probe
   did not change on VoiceOver's double tap on iOS (one observation, r05);
   not built, not pursued.
-- `IconButton(isSelected:)` on stars 1 to the rating (probe r06) says
-  "selected" on three buttons, which is not a value: not built.
-- Dropped: none of the planned examples. Not built: a Cupertino and a
-  widgets-layer example (section 5).
-- Limitation statuses: none. Android and iOS apply through `good-slider`,
-  the web through `good-radio`.
+- Dropped: none of the planned examples. Rebuilt: `bad-no-value` (section
+  5). Not built: a Cupertino and a widgets-layer example.
+- Limitation statuses: none. Every requirement is met and driven on each
+  platform by the example named above.

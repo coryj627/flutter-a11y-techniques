@@ -122,13 +122,16 @@ export const FORMS = {
     ],
   },
   // The slider's value is empty, and the browser gives the stand-in
-  // number instead (FL-125).
+  // number instead (FL-125): "1 slider Rating group", "1 slider" (F18
+  // recording, 2026-12-19).
   'bad-no-value': namedSlider('1', '1'),
   'good-radio': {
     start: row(['3 stars selected radio button, 3 of 5 Rating radio group']),
     change: row(['4 stars selected radio button, 4 of 5']),
     back: row(['3 stars Not selected radio button, 3 of 5'], [HINT.radio(3)]),
-    activate: row(['3 stars selected radio button, 3 of 5']),
+    // VO-Space on "3 stars", which the move back has just read: VoiceOver
+    // says its new state alone (F18 recording, 2026-12-19, every attempt).
+    activate: row(['selected']),
     moves: [
       row(['4 stars Not selected radio button, 4 of 5'], [HINT.radio(4)]),
       row(['5 stars Not selected radio button, 5 of 5'], [HINT.radio(5)]),

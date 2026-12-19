@@ -17,14 +17,27 @@ def _slider(value, name):
     its role, and its hint, which TalkBack said on some sliders and not on
     others in the F18 probe (`docs/evidence/probes/f18/android-talkback.md`,
     r01 without, r02 with): both forms are whole rows. With no value
-    (bad-no-value), the name and the role."""
+    (bad-no-value), its name twice in the value's place, and its role
+    (F18 recording, 2026-12-19)."""
     if not value:
-        head = f"{name} / Slider"
+        head = f"{name} / {name} / Slider"
     elif name:
         head = f"{value}, / {value}, /  / {name} / Slider"
     else:
         head = f"{value} / {value} / Slider"
     return f"== {head} || == {head} / {_ADJUST}"
+
+
+def _changed(value, name):
+    """What TalkBack said, with its focus kept on the slider, after the
+    adjust action changed it (F18 recording, 2026-12-19): the new value
+    once, then the name and role, no hint. With no value, the name and
+    role alone."""
+    if not value:
+        return f"== {name} / Slider"
+    if name:
+        return f"== {value}, /  / {name} / Slider"
+    return f"== {value} / Slider"
 
 
 # slug -> (name, value at 3 stars, at 4): the four sliders.
@@ -43,8 +56,8 @@ TALKBACK_EXPECT = {
     # (scroll forward) and back (scroll backward): what TalkBack says of
     # the focused control's change.
     **{f"f18-{slug}-rating": ([_slider(start, name)], []) for slug, (name, start, _) in _SLIDERS.items()},
-    **{f"f18-{slug}-rating-up": ([f"== {up}" if up else "== "], []) for slug, (name, _, up) in _SLIDERS.items()},
-    **{f"f18-{slug}-rating-down": ([f"== {start}" if start else "== "], []) for slug, (name, start, _) in _SLIDERS.items()},
+    **{f"f18-{slug}-rating-up": ([_changed(up, name)], []) for slug, (name, _, up) in _SLIDERS.items()},
+    **{f"f18-{slug}-rating-down": ([_changed(start, name)], []) for slug, (name, start, _) in _SLIDERS.items()},
     # The change count after the changes: plain text, the liveness control.
     **{f"f18-{slug}-count": (["== Changes: 2"], []) for slug in _SLIDERS},
     "f18-good-radio-count": (["== Changes: 1"], []),

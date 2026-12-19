@@ -82,11 +82,14 @@ class F18RatingControlTest : TechniqueTest("F18") {
     }
 
     private fun tabTo(slug: String, part: String, max: Int = 8) {
+        val seen = mutableListOf<String>()
         for (i in 0 until max) {
-            if (stop(slug) == part) return
+            val at = stop(slug)
+            seen += at
+            if (at == part) return
             key("TAB")
         }
-        assertEquals("$slug: Tab to $part", part, stop(slug))
+        assertEquals("$slug: Tab to $part, through $seen", part, stop(slug))
     }
 
     /** Opens [slug] and waits for the app's window to be the active one: a key sent to another acts there. */
@@ -99,16 +102,42 @@ class F18RatingControlTest : TechniqueTest("F18") {
             automation.rootInActiveWindow?.packageName?.toString())
     }
 
+    /**
+     * Opens [slug] afresh, presses Tab n times and then the Right arrow,
+     * for n = 1 to 5, until the count shows the rating changed. Returns n
+     * and the node that reported keyboard focus just before the Right
+     * arrow, or null if no number of Tabs reached the control.
+     */
+    private fun tabsToTheControl(slug: String): Pair<Int, String>? {
+        for (n in 1..5) {
+            openForKeys(slug)
+            repeat(n) { key("TAB") }
+            val at = stop(slug)
+            key("DPAD_RIGHT")
+            Thread.sleep(500)
+            val count = node("f18-$slug-count")
+            if (count.name().ifEmpty { count.text?.toString().orEmpty() } == "Changes: 1") return n to at
+        }
+        return null
+    }
+
+    /**
+     * Tab's reach is shown by the key path, as on iOS: the Right arrow
+     * after n Tabs changes the rating. Two Tabs, Back and then the slider,
+     * as on iOS. The node that reports keyboard focus then is still Back,
+     * not the slider (FL-692): asserted, so that the test fails when
+     * Flutter reports the slider's focus.
+     */
     @Test
     fun tabReachesEachSliderAndTheArrowKeysMoveItAStar() {
         for ((slug, descriptions) in sliders) {
-            val (start, up, down) = descriptions
-            openForKeys(slug)
-            tabTo(slug, "rating")
-            assertEquals(slug, start, slider(slug).name())
-            key("DPAD_RIGHT")
-            waitForCount(slug, 1)
-            waitFor("$slug after Right", up) { slider(slug).name() }
+            val (_, up, down) = descriptions
+            val reached = tabsToTheControl(slug)
+            assertTrue("$slug: Tab reaches the slider", reached != null)
+            val (tabs, focused) = reached!!
+            assertEquals("$slug: Tabs to the slider", 2, tabs)
+            assertEquals("$slug: the node reported focused with the slider's keyboard focus (FL-692)", "other:  Back", focused)
+            waitFor("$slug after Tab and Right", up) { slider(slug).name() }
             key("DPAD_LEFT")
             waitForCount(slug, 2)
             waitFor("$slug after Left", down) { slider(slug).name() }
@@ -118,7 +147,6 @@ class F18RatingControlTest : TechniqueTest("F18") {
             key("DPAD_DOWN")
             waitForCount(slug, 4)
             waitFor("$slug after Down", down) { slider(slug).name() }
-            assertEquals("$slug: focus stays on the slider", "rating", stop(slug))
         }
     }
 
@@ -205,7 +233,8 @@ class F18RatingControlTest : TechniqueTest("F18") {
         fun check(moment: String) {
             assertEquals(moment, "Rating", slider("bad-no-value").name())
             assertTrue(moment, slider("bad-no-value").stateDescription.isNullOrEmpty())
-            assertEquals(moment, 0, all().count { it.name().contains("star") })
+            // Every node but the defect text, which quotes the stars.
+            assertEquals(moment, 0, all().count { it.name().contains("star") && !it.name().startsWith("Defect") })
         }
         check("before")
         // The positive control: the adjust action reaches the app and

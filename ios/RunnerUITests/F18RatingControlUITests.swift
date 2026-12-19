@@ -279,9 +279,12 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
       expectCount(slug, 2)
     case "bad-no-value":
       // The defect: the name and the role, and no value, before and after
-      // the changes, which the count shows were made.
+      // the changes, which the count shows were made. After each adjust
+      // gesture VoiceOver's current speech is an empty utterance (F18
+      // recording, 2026-12-19): the empty value, said. Not "no speech",
+      // which is an error reading it.
       XCTAssertTrue(Self.adjustable("Rating").contains(heard.on), "\(slug): \(heard.on)")
-      XCTAssertEqual(heard.change, [VoiceOverWalk.silent, VoiceOverWalk.silent], slug)
+      XCTAssertEqual(heard.change, ["", ""], slug)
       XCTAssertTrue(Self.adjustable("Rating").contains(heard.again), "\(slug): \(heard.again)")
       expectCount(slug, 2)
     case "good-radio":
