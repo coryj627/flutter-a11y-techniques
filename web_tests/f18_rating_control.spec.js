@@ -4,8 +4,8 @@
 //
 // A Material slider is a `flt-semantics` element that carries the label,
 // with an `<input type="range" role="slider">` inside it that takes focus
-// and has the value (FL-028). The radio buttons of good-radio and the star
-// buttons of bad-no-value are found by their identifiers.
+// and has the value (FL-028). The radio buttons of good-radio are found by
+// their identifiers.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 
@@ -17,11 +17,12 @@ const option = (page, slug, n) => byId(page, `f18-${slug}-${n}`);
 const stars = (n) => (n === 1 ? '1 star' : `${n} stars`);
 
 // slug -> [the label on the wrapper (null for none), the value at 3 stars,
-// at 4, at 2].
+// at 4, at 2]. bad-no-value's value is empty at every rating.
 const SLIDERS = {
   'good-slider': ['Rating', '3 of 5 stars', '4 of 5 stars', '2 of 5 stars'],
   'bad-percent': ['Rating', '60%', '80%', '40%'],
   'bad-unlabelled': [null, '3 of 5 stars', '4 of 5 stars', '2 of 5 stars'],
+  'bad-no-value': ['Rating', '', '', ''],
 };
 
 /** The number of stars whose radio button is checked; fails unless exactly one is. */
@@ -52,9 +53,14 @@ test.describe('the sliders', () => {
       await expect(slider(page, slug)).not.toHaveAttribute('aria-label', /.*/);
       await expect(slider(page, slug)).toHaveAttribute('aria-valuetext', start);
       // The range is a stand-in (FL-125): 0 to 2, at 1, not 0 to 5 at 3.
-      await expect(slider(page, slug)).toHaveAttribute('aria-valuemin', '0');
+      // With no value either side, bad-no-value's stand-in is 1 to 1, so
+      // the browser has no step to offer a screen reader's adjust command
+      // (FL-125), and the accessible value falls back to the stand-in "1".
+      const [min, max] = slug === 'bad-no-value' ? ['1', '1'] : ['0', '2'];
+      await expect(slider(page, slug)).toHaveAttribute('aria-valuemin', min);
       await expect(slider(page, slug)).toHaveAttribute('aria-valuenow', '1');
-      await expect(slider(page, slug)).toHaveAttribute('aria-valuemax', '2');
+      await expect(slider(page, slug)).toHaveAttribute('aria-valuemax', max);
+      if (slug === 'bad-no-value') return;
       // A change through the input, as a screen reader's adjust command
       // makes it, moves the rating one star.
       await slider(page, slug).focus();
@@ -81,12 +87,17 @@ test.describe('the sliders', () => {
       // browser's input, whose stand-in range is reset to the middle of
       // three after every change (FL-125), so each moves one star, as F10
       // measured. Written to fail if End and Home reach 5 and 0.
+      // bad-no-value's stand-in range is 1 to 1, which the browser's End
+      // and Home cannot move: they change nothing there.
+      const ends = slug === 'bad-no-value' ? 0 : 1;
       await page.keyboard.press('End');
-      await expectCount(page, slug, ++changes);
-      await expect(slider(page, slug), 'End moves one star, not to 5').toHaveAttribute('aria-valuetext', start);
+      changes += ends;
+      await expectCount(page, slug, changes);
+      if (ends) await expect(slider(page, slug), 'End moves one star, not to 5').toHaveAttribute('aria-valuetext', start);
       await page.keyboard.press('Home');
-      await expectCount(page, slug, ++changes);
-      await expect(slider(page, slug), 'Home moves one star, not to 0').toHaveAttribute('aria-valuetext', down);
+      changes += ends;
+      await expectCount(page, slug, changes);
+      if (ends) await expect(slider(page, slug), 'Home moves one star, not to 0').toHaveAttribute('aria-valuetext', down);
       expect(await slider(page, slug).evaluate((e) => e === document.activeElement), 'focus stays on the slider').toBe(true);
     });
   }
@@ -151,36 +162,24 @@ test.describe('good-radio', () => {
 });
 
 test.describe('bad-no-value', () => {
-  test('five buttons "1 star" to "5 stars", none checked, pressed, or current, before and after a click', async ({ page }) => {
+  test('the slider has no value at any rating; the browser reads the stand-in "1" (FL-125)', async ({ page }) => {
     await open(page, 'bad-no-value');
-    const expectNoState = async () => {
-      await expect(page.getByRole('button', { name: /star/ })).toHaveCount(5);
-      for (let n = 1; n <= 5; n++) {
-        const button = option(page, 'bad-no-value', n).locator('xpath=descendant-or-self::*[@role="button"]').first();
-        await expect(button).toHaveAccessibleName(stars(n));
-        for (const attr of ['aria-checked', 'aria-pressed', 'aria-current', 'aria-selected', 'aria-valuetext']) {
-          await expect(button, attr).not.toHaveAttribute(attr, /.*/);
-        }
-      }
-      await expect(page.getByRole('radio')).toHaveCount(0);
-      await expect(page.getByRole('slider')).toHaveCount(0);
+    const cdp = await page.context().newCDPSession(page);
+    const value = async () => {
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const sliders = nodes.filter((n) => n.role?.value === 'slider');
+      expect(sliders).toHaveLength(1);
+      return String(sliders[0].value?.value ?? '');
     };
-    await expectNoState();
-    // Positive control, through the same path: the click did change the
-    // rating, which only the drawing shows.
-    await option(page, 'bad-no-value', 4).click();
+    expect(await value()).toBe('1');
+    // Positive control through the keys the walk uses: the rating changes,
+    // and what the browser reads does not.
+    expect(await tabTo(page, slider(page, 'bad-no-value')), 'Tab reaches the slider').toBe(true);
+    await page.keyboard.press('ArrowRight');
     await expectCount(page, 'bad-no-value', 1);
-    await expectNoState();
-  });
-
-  test('each star is a Tab stop of its own, and Enter presses it', async ({ page }) => {
-    await open(page, 'bad-no-value');
-    const first = option(page, 'bad-no-value', 1).locator('xpath=descendant-or-self::*[@role="button"]').first();
-    const second = option(page, 'bad-no-value', 2).locator('xpath=descendant-or-self::*[@role="button"]').first();
-    expect(await tabTo(page, first), 'Tab reaches "1 star"').toBe(true);
-    await page.keyboard.press('Tab');
-    await expect(second).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expectCount(page, 'bad-no-value', 1);
+    await expect(slider(page, 'bad-no-value')).toHaveAttribute('aria-valuetext', '');
+    expect(await value()).toBe('1');
+    await expect(wrapper(page, 'bad-no-value').getByText(/star/)).toHaveCount(0);
+    await expect(wrapper(page, 'bad-no-value')).toHaveAttribute('aria-label', 'Rating');
   });
 });

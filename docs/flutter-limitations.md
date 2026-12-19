@@ -1250,11 +1250,14 @@ yet), **Fixed in x.y** (verified on that version).
   name in the value text with `semanticFormatterCallback`, which makes it
   part of `aria-valuetext` and not a name, and would change what Android
   and iOS say.
-- The same in F18 (2026-12-18): each of F18's three sliders, a
-  `Slider` with `semanticFormatterCallback` merged with the text "Rating",
-  has an `<input type="range">` with an empty accessible name in Chromium
+- The same in F18 (2026-12-18): each of F18's four sliders, a
+  `Slider` merged with the text "Rating" (but `bad-unlabelled`'s), has an
+  `<input type="range">` with an empty accessible name in Chromium
   (`web_tests/f18_rating_control.spec.js`, "the sliders"). F18's web
-  status rests on its radio group, `good-radio`, whose name arrives.
+  status rests on its radio group, `good-radio`, whose name arrives. So on
+  the web F18's `bad-percent` and `bad-no-value` carry this gap beside
+  their own defect, which the widget does not let them separate; their
+  defect texts say so.
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -2214,9 +2217,10 @@ yet), **Fixed in x.y** (verified on that version).
   well. Verified in the widget tests and on the web. The same for a
   custom slider through `FocusableActionDetector` (F10 `good-custom`).
   Page Up and Page Down, which the APG makes optional, are not built.
-- The same in F18 (2026-12-18): the three F18 sliders have no Home or
-  End keys, and on the web End and Home move them one star (the F18
-  widget and web tests). F18's sources do not ask for those keys, and the
+- The same in F18 (2026-12-18): the four F18 sliders have no Home or
+  End keys, and on the web End and Home move three of them one star (the
+  F18 widget and web tests; `bad-no-value`'s stand-in range, in FL-125,
+  lets them move nothing). F18's sources do not ask for those keys, and the
   `CallbackShortcuts` of F10 is not added, so that the examples stay the
   framework's own.
 - Upstream issue: not searched yet (D25).
@@ -2294,7 +2298,14 @@ yet), **Fixed in x.y** (verified on that version).
   (`semanticFormatterCallback`), since those are all that is real.
 - The same in F18 (2026-12-18): each F18 slider's input has the
   stand-ins 0, 1 and 2, and its rating only in `aria-valuetext`, "3 of 5
-  stars" (`web_tests/f18_rating_control.spec.js`).
+  stars" (`web_tests/f18_rating_control.spec.js`). And with no value
+  (2026-12-19): `bad-no-value`'s `semanticFormatterCallback` returns the
+  empty string, so its increased and decreased values are empty too, and
+  the engine makes the stand-in range 1 to 1; Chromium, given an empty
+  `aria-valuetext`, reads the stand-in "1" as the value
+  (`docs/evidence/probes/f18/r10-empty-formatter-web.txt`). The arrow keys
+  still reach Flutter's `Slider` and move it; the browser's own End and
+  Home move nothing.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -2370,6 +2381,10 @@ yet), **Fixed in x.y** (verified on that version).
   pointer events, but the disabling itself was not read at that moment.
   The walk now gives focus again before the key. Without a screen reader
   (`web_tests/f18_rating_control.spec.js`) focus stays and the key works.
+  The walk reads where focus is before the key, in one browser call, and
+  says in the change's record when it had left the slider; it gives focus
+  again only on a slider. On the radio group (`good-radio`) focus must
+  not have moved, and the change is wrong if it has.
 - Upstream issue: not searched yet (D25).
 
 ## FL-140
@@ -9083,7 +9098,7 @@ yet), **Fixed in x.y** (verified on that version).
   stars, with `numStars`, `stepSize` and `rating`, which TalkBack reads as
   a rating with its value. Flutter has nothing like it. A row of star
   icons is what many apps draw, and Flutter's buttons give it no value or
-  state that says which star is the rating (F18 `bad-no-value`).
+  state that says which star is the rating (F18 probe, fixture r07).
 - Effect: a rating built the way it looks, from stars, has no rating
   semantics unless it is written by hand, which is a custom solution.
 - Workaround, in the SDK: two framework widgets carry a rating with their

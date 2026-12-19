@@ -239,11 +239,11 @@ class _BadUnlabelledState extends State<BadUnlabelled> with _Rating {
 // #endregion
 
 // #region bad-no-value
-/// Five star buttons, as many apps draw a rating: each an `IconButton`
-/// named by its tooltip, "1 star" to "5 stars", and the stars up to the
-/// rating filled. The filling is the only sign of the rating: no button
-/// says it is the one chosen, so a screen reader hears five buttons and
-/// never the rating.
+/// The slider of `good-slider`, joined to its text, with the rating drawn
+/// as a row of stars and `semanticFormatterCallback` giving every value
+/// the empty string, as a developer might to stop the percentage being
+/// read. The slider keeps its name, its role and its keys; the stars are
+/// the only sign of the rating, and a screen reader is given no value.
 class BadNoValue extends StatefulWidget {
   const BadNoValue({super.key});
 
@@ -257,19 +257,33 @@ class _BadNoValueState extends State<BadNoValue> with _Rating {
     return _Demo(
       slug: 'bad-no-value',
       builder: (context, changed) => [
-        const Text('Rating'),
-        Wrap(
-          children: [
-            for (var stars = 1; stars <= _stars; stars++)
-              TestId(
-                'f18-bad-no-value-$stars',
-                child: IconButton(
-                  tooltip: _starText(stars),
-                  icon: Icon(stars <= rating ? Icons.star : Icons.star_border),
-                  onPressed: () => rate(stars, changed),
+        TestId(
+          'f18-bad-no-value-rating',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Rating'),
+              Slider(
+                value: rating.toDouble(),
+                max: _stars.toDouble(),
+                divisions: _stars,
+                semanticFormatterCallback: (_) => '',
+                onChanged: (value) => rate(value.round(), changed),
+              ),
+              ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var star = 1; star <= _stars; star++)
+                      Icon(
+                        key: ValueKey<String>('f18-bad-no-value-star-$star'),
+                        star <= rating ? Icons.star : Icons.star_border,
+                      ),
+                  ],
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ],
     );

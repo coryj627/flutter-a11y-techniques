@@ -66,7 +66,10 @@ final f18RatingControl = Technique(
       slug: 'bad-percent',
       title: 'Rating slider read as a percentage',
       variant: ExampleVariant.material,
-      defect: 'The screen says "3 of 5 stars" and a screen reader says "60%".',
+      defect:
+          'The screen says "3 of 5 stars" and a screen reader says "60%". On '
+          'the web the slider has no name either, a limitation of the widget '
+          '(FL-028) that cannot be separated from it.',
       builder: (_) => const BadPercent(),
     ),
     TechniqueExample.bad(
@@ -80,12 +83,14 @@ final f18RatingControl = Technique(
     ),
     TechniqueExample.bad(
       slug: 'bad-no-value',
-      title: 'Star buttons that never say the rating',
+      title: 'Rating slider that reports no value',
       variant: ExampleVariant.material,
       defect:
-          'Only the filled stars show the rating: a screen reader hears five '
-          'buttons, "1 star" to "5 stars", and no button says it is the one '
-          'chosen.',
+          'Only the drawn stars show the rating: a screen reader hears '
+          '"Rating" and "slider" and never how many stars are chosen. On the '
+          'web the slider has no name either, a limitation of the widget '
+          '(FL-028) that cannot be separated from it, and the browser reads '
+          'its stand-in number "1" (FL-125).',
       builder: (_) => const BadNoValue(),
     ),
   ],

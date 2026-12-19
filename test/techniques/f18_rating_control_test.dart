@@ -17,30 +17,47 @@ int _count(WidgetTester tester, String slug) =>
 
 const _good = ['good-slider', 'good-radio'];
 
-/// The examples whose rating is a Material `Slider`: its name, and its
-/// value at 3 stars, one star up, and one star down.
+/// The examples whose rating is a Material `Slider`, and the name each
+/// gives it.
 const _sliders = {
-  'good-slider': ('Rating', '3 of 5 stars', '4 of 5 stars', '2 of 5 stars'),
-  'bad-percent': ('Rating', '60%', '80%', '40%'),
-  'bad-unlabelled': ('', '3 of 5 stars', '4 of 5 stars', '2 of 5 stars'),
+  'good-slider': 'Rating',
+  'bad-percent': 'Rating',
+  'bad-unlabelled': '',
+  'bad-no-value': 'Rating',
 };
 
-/// The values of each slider at 0 and at 5 stars.
-const _ends = {
-  'good-slider': ('0 of 5 stars', '5 of 5 stars'),
-  'bad-percent': ('0%', '100%'),
-  'bad-unlabelled': ('0 of 5 stars', '5 of 5 stars'),
+/// What each slider says for a rating of [stars]: in stars, as a
+/// percentage (bad-percent), or nothing (bad-no-value).
+String _value(String slug, int stars) => switch (slug) {
+  'bad-percent' => '${stars * 20}%',
+  'bad-no-value' => '',
+  _ => '$stars of 5 stars',
 };
 
 String _slider(String slug) => 'f18-$slug-rating';
 
 SemanticsData _data(String slug) => dataById(_slider(slug));
 
+/// The rating the screen shows: the text "N of 5 stars", or in
+/// bad-no-value the number of filled stars. The positive control for a
+/// value that says nothing.
+int _shown(WidgetTester tester, String slug) {
+  if (slug == 'bad-no-value') {
+    return tester.widgetList(find.byIcon(Icons.star)).length;
+  }
+  // The value line alone, not the defect text that quotes it.
+  final text = tester.widget<Text>(
+    find.byWidgetPredicate(
+      (w) => w is Text && RegExp(r'^\d of 5 stars$').hasMatch(w.data ?? ''),
+    ),
+  );
+  return int.parse(text.data!.split(' ').first);
+}
+
 /// The text of a star count: "1 star", "2 stars".
 String _stars(int n) => n == 1 ? '1 star' : '$n stars';
 
-/// The identifier of the control for `n` stars in `good-radio` and
-/// `bad-no-value`.
+/// The identifier of the radio button for `n` stars in `good-radio`.
 String _option(String slug, int n) => 'f18-$slug-$n';
 
 void main() {
@@ -91,42 +108,46 @@ void main() {
   });
 
   group('the sliders', () {
-    for (final MapEntry(key: slug, value: (name, value, up, down))
-        in _sliders.entries) {
+    for (final MapEntry(key: slug, value: name) in _sliders.entries) {
       final named = name.isEmpty ? 'with no name' : 'named "$name"';
-      testWidgets('$slug: one slider $named at $value, with the '
-          'values either side', (tester) async {
+      final said = _value(slug, 3).isEmpty
+          ? 'with no value'
+          : 'at ${_value(slug, 3)}';
+      testWidgets('$slug: one slider $named $said, with the values either '
+          'side', (tester) async {
         final handle = tester.ensureSemantics();
         await _open(tester, slug);
         final data = _data(slug);
         expect(data.flagsCollection.isSlider, isTrue);
         expect(data.label, name);
-        expect(data.value, value);
-        expect(data.increasedValue, up);
-        expect(data.decreasedValue, down);
+        expect(data.value, _value(slug, 3));
+        expect(data.increasedValue, _value(slug, 4));
+        expect(data.decreasedValue, _value(slug, 2));
         expect(data.hasAction(SemanticsAction.increase), isTrue);
         expect(data.hasAction(SemanticsAction.decrease), isTrue);
         expect(
           semanticsNodes(tester).where((n) => n.flagsCollection.isSlider),
           hasLength(1),
         );
+        expect(_shown(tester, slug), 3);
         handle.dispose();
       });
 
-      testWidgets('$slug: the increase and decrease actions move it a star '
-          'and report the new value', (tester) async {
+      testWidgets('$slug: the increase and decrease actions move it a star', (
+        tester,
+      ) async {
         final handle = tester.ensureSemantics();
         await _open(tester, slug);
         tester.semantics.increase(nodeById(_slider(slug)));
         await tester.pumpAndSettle();
-        expect(_data(slug).value, up);
-        expect(find.text('4 of 5 stars'), findsOneWidget);
+        expect(_data(slug).value, _value(slug, 4));
+        expect(_shown(tester, slug), 4);
         tester.semantics.decrease(nodeById(_slider(slug)));
         await tester.pumpAndSettle();
         tester.semantics.decrease(nodeById(_slider(slug)));
         await tester.pumpAndSettle();
-        expect(_data(slug).value, down);
-        expect(find.text('2 of 5 stars'), findsOneWidget);
+        expect(_data(slug).value, _value(slug, 2));
+        expect(_shown(tester, slug), 2);
         expect(_count(tester, slug), 3);
         handle.dispose();
       });
@@ -136,24 +157,22 @@ void main() {
         final handle = tester.ensureSemantics();
         await _open(tester, slug);
         await tabTo(tester, _slider(slug));
-        final (first, last) = _ends[slug]!;
         for (final (key, expected) in [
-          (LogicalKeyboardKey.arrowRight, up),
-          (LogicalKeyboardKey.arrowLeft, value),
-          (LogicalKeyboardKey.arrowUp, up),
-          (LogicalKeyboardKey.arrowDown, value),
-          (LogicalKeyboardKey.arrowDown, down),
+          (LogicalKeyboardKey.arrowRight, 4),
+          (LogicalKeyboardKey.arrowLeft, 3),
+          (LogicalKeyboardKey.arrowUp, 4),
+          (LogicalKeyboardKey.arrowDown, 3),
+          (LogicalKeyboardKey.arrowDown, 2),
           // A Material Slider has no Home or End keys (FL-122): neither
           // moves it. Written so that a fix shows.
-          (LogicalKeyboardKey.end, down),
-          (LogicalKeyboardKey.home, down),
+          (LogicalKeyboardKey.end, 2),
+          (LogicalKeyboardKey.home, 2),
         ]) {
           await tester.sendKeyEvent(key);
           await tester.pumpAndSettle();
-          expect(_data(slug).value, expected, reason: '$key');
+          expect(_shown(tester, slug), expected, reason: '$key');
+          expect(_data(slug).value, _value(slug, expected), reason: '$key');
         }
-        expect(first, isNot(down));
-        expect(last, isNot(down));
         expect(
           _data(slug).flagsCollection.isFocused,
           Tristate.isTrue,
@@ -174,11 +193,12 @@ void main() {
         final rect = tester.getRect(track);
         await tester.tapAt(Offset(rect.right - 2, rect.center.dy));
         await tester.pumpAndSettle();
-        final (first, last) = _ends[slug]!;
-        expect(_data(slug).value, last);
+        expect(_shown(tester, slug), 5);
+        expect(_data(slug).value, _value(slug, 5));
         await tester.drag(track, const Offset(-2000, 0));
         await tester.pumpAndSettle();
-        expect(_data(slug).value, first);
+        expect(_shown(tester, slug), 0);
+        expect(_data(slug).value, _value(slug, 0));
         handle.dispose();
       });
     }
@@ -306,58 +326,37 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('bad-no-value: five buttons "1 star" to "5 stars", none '
-        'with a checked, selected, or toggled state, and nothing with a '
-        'value, before and after a tap', (tester) async {
+    testWidgets('bad-no-value: the slider has its name and no value, '
+        'before and after a change, while the drawn stars change', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await _open(tester, 'bad-no-value');
-      void expectNoState() {
-        for (var n = 1; n <= 5; n++) {
-          final data = dataById(_option('bad-no-value', n));
-          expect(data.tooltip, _stars(n));
-          expect(data.flagsCollection.isButton, isTrue);
-          expect(data.flagsCollection.isChecked, CheckedState.none);
-          expect(data.flagsCollection.isSelected, Tristate.none);
-          expect(data.flagsCollection.isToggled, Tristate.none);
-          expect(data.value, isEmpty);
-        }
+      void expectNoValue() {
+        final data = _data('bad-no-value');
+        expect(data.label, 'Rating');
+        expect(data.value, isEmpty);
+        expect(data.increasedValue, isEmpty);
+        expect(data.decreasedValue, isEmpty);
         expect(
+          // Every node but the defect text, which quotes the stars.
           semanticsNodes(tester).where(
             (n) =>
-                n.label.contains('of 5') ||
-                n.value.isNotEmpty ||
-                n.flagsCollection.isSlider,
+                !n.label.startsWith('Defect:') &&
+                (n.label.contains('star') || n.value.isNotEmpty),
           ),
           isEmpty,
         );
       }
 
-      expectNoState();
+      expectNoValue();
+      expect(_shown(tester, 'bad-no-value'), 3);
+      tester.semantics.increase(nodeById(_slider('bad-no-value')));
+      await tester.pumpAndSettle();
       // Positive control: the rating did change, on the screen only.
-      expect(find.byIcon(Icons.star), findsNWidgets(3));
-      await tester.tap(byId(_option('bad-no-value', 4)));
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.star), findsNWidgets(4));
+      expect(_shown(tester, 'bad-no-value'), 4);
       expect(_count(tester, 'bad-no-value'), 1);
-      expectNoState();
-      handle.dispose();
-    });
-
-    testWidgets('bad-no-value: each star is a Tab stop of its own, which '
-        'Enter presses', (tester) async {
-      final handle = tester.ensureSemantics();
-      await _open(tester, 'bad-no-value');
-      await tabTo(tester, _option('bad-no-value', 1));
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
-      expect(
-        dataById(_option('bad-no-value', 2)).flagsCollection.isFocused,
-        Tristate.isTrue,
-      );
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.star), findsNWidgets(2));
-      expect(_count(tester, 'bad-no-value'), 1);
+      expectNoValue();
       handle.dispose();
     });
   });

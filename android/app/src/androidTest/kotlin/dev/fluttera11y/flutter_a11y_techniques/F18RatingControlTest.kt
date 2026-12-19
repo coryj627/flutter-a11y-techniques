@@ -4,10 +4,16 @@
 // Flutter has no rating widget (FL-690). The good examples are a Material
 // slider whose value is worded in stars, an android.widget.SeekBar whose
 // content description is "3 of 5 stars, Rating", and a RadioGroup of five
-// RadioListTiles. The keyboard is checked in the widget tests and on the
-// web, as for F10.
+// RadioListTiles. bad-no-value is the same slider with an empty value.
+//
+// The keyboard: keys are sent with `input keyevent`, as F12's. Every
+// keyboard stop is named by the one node that reports isFocused, which
+// follows Flutter's keyboard focus (docs/evidence/probes/i01/README.md).
+// The count of changes is the positive control for each key: it shows the
+// key reached the app.
 package dev.fluttera11y.flutter_a11y_techniques
 
+import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -21,7 +27,6 @@ import org.junit.runner.RunWith
 private const val SEEK_BAR = "android.widget.SeekBar"
 private const val RADIO_BUTTON = "android.widget.RadioButton"
 private const val RADIO_GROUP = "android.widget.RadioGroup"
-private const val BUTTON = "android.widget.Button"
 
 @RunWith(AndroidJUnit4::class)
 class F18RatingControlTest : TechniqueTest("F18") {
@@ -55,7 +60,80 @@ class F18RatingControlTest : TechniqueTest("F18") {
         "good-slider" to Triple("3 of 5 stars, Rating", "4 of 5 stars, Rating", "3 of 5 stars, Rating"),
         "bad-percent" to Triple("60%, Rating", "80%, Rating", "60%, Rating"),
         "bad-unlabelled" to Triple("3 of 5 stars", "4 of 5 stars", "3 of 5 stars"),
+        "bad-no-value" to Triple("Rating", "Rating", "Rating"),
     )
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(700)
+    }
+
+    /**
+     * The node with keyboard focus, from one read of the screen: the last
+     * part of an F18 identifier, "none", or "other: ...". Fails if two
+     * nodes have it.
+     */
+    private fun stop(slug: String): String {
+        val focused = all().filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+        if (focused.isEmpty()) return "none"
+        assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
+        val id = focused.single().viewIdResourceName.orEmpty()
+        return if (id.startsWith("f18-$slug-")) id.removePrefix("f18-$slug-") else "other: $id ${focused.single().name()}"
+    }
+
+    private fun tabTo(slug: String, part: String, max: Int = 8) {
+        for (i in 0 until max) {
+            if (stop(slug) == part) return
+            key("TAB")
+        }
+        assertEquals("$slug: Tab to $part", part, stop(slug))
+    }
+
+    /** Opens [slug] and waits for the app's window to be the active one: a key sent to another acts there. */
+    private fun openForKeys(slug: String) {
+        open(slug)
+        val end = System.currentTimeMillis() + 5_000
+        while (automation.rootInActiveWindow?.packageName?.toString() != inst.targetContext.packageName &&
+            System.currentTimeMillis() < end) Thread.sleep(250)
+        assertEquals("$slug: the active window's app", inst.targetContext.packageName,
+            automation.rootInActiveWindow?.packageName?.toString())
+    }
+
+    @Test
+    fun tabReachesEachSliderAndTheArrowKeysMoveItAStar() {
+        for ((slug, descriptions) in sliders) {
+            val (start, up, down) = descriptions
+            openForKeys(slug)
+            tabTo(slug, "rating")
+            assertEquals(slug, start, slider(slug).name())
+            key("DPAD_RIGHT")
+            waitForCount(slug, 1)
+            waitFor("$slug after Right", up) { slider(slug).name() }
+            key("DPAD_LEFT")
+            waitForCount(slug, 2)
+            waitFor("$slug after Left", down) { slider(slug).name() }
+            key("DPAD_UP")
+            waitForCount(slug, 3)
+            waitFor("$slug after Up", up) { slider(slug).name() }
+            key("DPAD_DOWN")
+            waitForCount(slug, 4)
+            waitFor("$slug after Down", down) { slider(slug).name() }
+            assertEquals("$slug: focus stays on the slider", "rating", stop(slug))
+        }
+    }
+
+    @Test
+    fun tabReachesTheCheckedRadioButtonAndTheArrowKeysMoveTheRating() {
+        openForKeys("good-radio")
+        tabTo("good-radio", "3")
+        var changes = 0
+        for ((name, expected) in listOf("DPAD_RIGHT" to 4, "DPAD_RIGHT" to 5, "DPAD_LEFT" to 4, "DPAD_UP" to 3, "DPAD_DOWN" to 4)) {
+            key(name)
+            waitForCount("good-radio", ++changes)
+            waitForChecked(expected)
+            assertEquals("good-radio: focus follows the rating after $name", "$expected", stop("good-radio"))
+        }
+    }
 
     @Test
     fun everySliderIsASeekBarWithItsValueAndTheAdjustActionsChangeIt() {
@@ -122,73 +200,69 @@ class F18RatingControlTest : TechniqueTest("F18") {
     }
 
     @Test
-    fun badNoValueStarsAreButtonsWithNoStateBeforeAndAfterAClick() {
+    fun badNoValueSaysNoRatingBeforeOrAfterAChange() {
         open("bad-no-value")
-        assertEquals(0, ofType(SEEK_BAR).size + ofType(RADIO_BUTTON).size)
         fun check(moment: String) {
-            for (n in 1..5) {
-                val star = node("f18-bad-no-value-$n")
-                assertEquals("$moment star $n", BUTTON, star.type())
-                assertEquals("$moment star $n", stars(n), star.name())
-                assertFalse("$moment star $n", star.isCheckable)
-                assertFalse("$moment star $n", star.isChecked)
-                assertFalse("$moment star $n", star.isSelected)
-                assertTrue("$moment star $n", star.stateDescription.isNullOrEmpty())
-            }
+            assertEquals(moment, "Rating", slider("bad-no-value").name())
+            assertTrue(moment, slider("bad-no-value").stateDescription.isNullOrEmpty())
+            assertEquals(moment, 0, all().count { it.name().contains("star") })
         }
         check("before")
-        // The positive control: the click reaches the app and changes the
-        // rating, which the count shows, and the tree still has no state.
-        assertTrue(node("f18-bad-no-value-4").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        // The positive control: the adjust action reaches the app and
+        // changes the rating, which the count shows; the tree still says
+        // none.
+        assertTrue(slider("bad-no-value").performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
         waitForCount("bad-no-value", 1)
         check("after")
     }
 
     /**
      * L4. Moves TalkBack focus to each element and logs markers;
-     * tool/talkback.py reads the speech from logcat. A `-changed` stop is
-     * read after a change made with TalkBack's focus on the count. Skipped
-     * unless TalkBack is running.
+     * tool/talkback.py reads the speech from logcat. Skipped unless
+     * TalkBack is running.
+     *
+     * A change is made with TalkBack's focus kept on the control: the
+     * marker is logged, the adjust action TalkBack's swipe sends (or, on a
+     * radio button, the click its double-tap sends) is performed on the
+     * focused node, and what TalkBack says next is that row. TalkBack's
+     * focus is then checked to be still on the control, and the count is
+     * the change's positive control. The count is then a stop of its own,
+     * the walk's liveness control.
      */
     @Test
     fun talkBackWalk() {
-        // TalkBack's focus goes to the count, a stop of its own, so that
-        // what it says there is not credited to the stop before; the
-        // change is made with its focus there, and the element is focused
-        // again.
-        fun changed(slug: String, marker: String, change: () -> Unit, find: () -> AccessibilityNodeInfo) = listOf(
-            Stop("f18-$slug-count") { node("f18-$slug-count") },
-            Stop("$marker-changed", {
-                change()
-                Thread.sleep(2_000)
-            }, find),
-        )
-        fun sliderWalk(slug: String) = slug to listOf(
-            Stop("f18-$slug-rating") { slider(slug) },
-        ) + changed(slug, "f18-$slug-rating", {
-            slider(slug).performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-        }) { slider(slug) }
-        fun option(slug: String, n: Int) = node("f18-$slug-$n")
-        val walk: List<Pair<String, List<Stop>>> = listOf(
-            sliderWalk("good-slider"),
-            sliderWalk("bad-percent"),
-            "bad-unlabelled" to listOf(
-                Stop("f18-bad-unlabelled-text") { named("Rating") },
-                Stop("f18-bad-unlabelled-rating") { slider("bad-unlabelled") },
-            ),
-            "good-radio" to listOf(
-                Stop("f18-good-radio-3") { option("good-radio", 3) },
-                Stop("f18-good-radio-4") { option("good-radio", 4) },
-            ) + changed("good-radio", "f18-good-radio-4", {
-                option("good-radio", 4).performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            }) { option("good-radio", 4) },
-            "bad-no-value" to listOf(
-                Stop("f18-bad-no-value-3") { option("bad-no-value", 3) },
-                Stop("f18-bad-no-value-4") { option("bad-no-value", 4) },
-            ) + changed("bad-no-value", "f18-bad-no-value-4", {
-                option("bad-no-value", 4).performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            }) { option("bad-no-value", 4) },
-        )
-        talkBackWalk(walk, open = ::open, dwellMillis = { 6_000 })
+        assumeTalkBack()
+        fun mark(marker: String) = Log.i(talkBackTag, "FOCUS $marker")
+        fun focus(marker: String, find: () -> AccessibilityNodeInfo) {
+            mark(marker)
+            talkBackFocus(marker, find)
+            Thread.sleep(6_000)
+        }
+        fun kept(slug: String, marker: String, action: Int, count: Int, find: () -> AccessibilityNodeInfo) {
+            mark(marker)
+            assertTrue(marker, find().performAction(action))
+            Thread.sleep(6_000)
+            waitForCount(slug, count)
+            assertTrue("$marker: TalkBack's focus stays on the control", find().isAccessibilityFocused)
+        }
+        fun option(n: Int) = node("f18-good-radio-$n")
+        for (slug in listOf("good-slider", "bad-percent", "bad-unlabelled", "bad-no-value", "good-radio")) {
+            open(slug)
+            // Let TalkBack finish announcing the new screen first.
+            Thread.sleep(8_000)
+            if (slug == "good-radio") {
+                focus("f18-good-radio-3") { option(3) }
+                focus("f18-good-radio-4") { option(4) }
+                kept(slug, "f18-good-radio-4-activated", AccessibilityNodeInfo.ACTION_CLICK, 1) { option(4) }
+                waitForChecked(4)
+            } else {
+                if (slug == "bad-unlabelled") focus("f18-bad-unlabelled-text") { named("Rating") }
+                focus("f18-$slug-rating") { slider(slug) }
+                kept(slug, "f18-$slug-rating-up", AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, 1) { slider(slug) }
+                kept(slug, "f18-$slug-rating-down", AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, 2) { slider(slug) }
+            }
+            focus("f18-$slug-count") { node("f18-$slug-count") }
+            Log.i(talkBackTag, "END $slug")
+        }
     }
 }

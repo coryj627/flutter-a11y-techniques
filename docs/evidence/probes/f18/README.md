@@ -47,6 +47,7 @@ APG rating radio group's shape.
 | r07 `IconButton`s, no state | no state; five Tab stops; arrows move focus only | five buttons, no state | five `Button`s, no state; "3 stars. Button" | "3 stars Button", before and after a double tap |
 | r08 `SegmentedButton` | label "N", tooltip "N stars", in a mutually exclusive group | button "3 stars 3" with `aria-current` | "selected. / 3 / Button. 3 stars" | "selected 3 3 stars Button" |
 | r09 slider, no text | no label | no name | "3 of 5 stars / 3 of 5 stars / Slider" | not reached (the probe stopped at r08, below) |
+| r10 slider, formatter `''` (round 2) | value "" either side | stand-in range 1 to 1, `aria-valuetext` "", accessible value "1" (FL-125); arrows move it (`r10-empty-formatter-web.txt`) | measured in the F18 tests | measured in the F18 tests |
 | h01 plain range input | — | slider "Rating", `aria-valuetext` | — | — |
 | h02 plain radio group | — | `radiogroup` "Rating", radios checked, arrows | — | — |
 
@@ -58,7 +59,10 @@ work there; the F18 iOS tests find them by identifier.
 
 What was chosen from this: `good-slider` (r01) and `good-radio` (r04 with
 `RadioListTile`, as F08 `good-group`) as the good examples; r02 as
-`bad-percent`, r09 as `bad-unlabelled`, r07 as `bad-no-value`. r03 and
+`bad-percent`, r09 as `bad-unlabelled`, r07 as `bad-no-value` in round 1. Codex's
+round 1 review found r07 carried three defects (no group name, arrows that
+move focus only, no state), and round 2 rebuilt `bad-no-value` as r10, the
+slider with an empty value, which keeps the name and the keys. r03 and
 r05 are why there is no Cupertino example (FL-691, FL-120). r06 was not
 built: three "selected" buttons do not say which one is the rating. r08
 is F17's widget.

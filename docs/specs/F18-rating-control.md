@@ -78,13 +78,29 @@ HTML, `docs/evidence/probes/f18/`).
 | --- | --- | --- | --- |
 | `bad-percent` | The screen says "3 of 5 stars" and a screen reader says "60%" | R3 | 4.1.2 |
 | `bad-unlabelled` | The slider has no name: a screen reader says "3 of 5 stars" and "slider", and nothing says what is rated | R1 | 4.1.2 |
-| `bad-no-value` | Only the filled stars show the rating: a screen reader hears five buttons, "1 star" to "5 stars", and no button says it is the one chosen | R3 (and R2: buttons, not a control that holds a value; one defect, the missing state, seen from two sides) | 4.1.2 |
+| `bad-no-value` | The slider of `good-slider` with `semanticFormatterCallback` returning the empty string: only the drawn stars show the rating, and a screen reader is given no value | R3 | 4.1.2 |
 
-`bad-no-value`'s buttons are each a Tab stop that Enter presses, so the
-keyboard can set the rating (R5 holds), and each has a name. Its text
-"Rating" is beside the buttons, as in the many apps that draw a row of
-stars; the row has no group to carry a name. The defect judged is the
-missing state.
+Each bad example is `good-slider` with one thing changed, and keeps every
+other requirement: the tests assert, on each layer, its name (but
+`bad-unlabelled`'s), its slider role, its increase and decrease actions,
+and Tab and the arrow keys moving it a star, with the count of changes as
+the positive control.
+
+On the web the slider's input has no name in any example
+([FL-028](../flutter-limitations.md#fl-028)), so there `bad-percent` and
+`bad-no-value` carry a second gap, the missing name, which is the widget's
+and cannot be separated from it; their single-defect claim holds on
+Android and iOS. `bad-no-value` on the web also has a stand-in range of 1
+to 1, so the browser reads the stand-in number "1" as its value and its
+End and Home keys do nothing
+([FL-125](../flutter-limitations.md#fl-125)); its arrow keys still reach
+Flutter and move it. The defect texts say this.
+
+The first `bad-no-value` (round 1) was a row of star `IconButton`s. Codex
+found it carried three defects (no group name, arrows that moved focus
+without changing the rating, probe r07, and no state); a row of buttons
+cannot take the radio group's keys without a hand-built shortcut, so the
+example became the slider with no value, framework widgets only.
 
 No Cupertino example: `CupertinoSlider` cannot word its value, which is
 always a percentage ([FL-691](../flutter-limitations.md#fl-691)), and takes
@@ -99,13 +115,13 @@ probed only.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | The example list and that none is a custom solution; the guidelines in light and dark, and at 200% text on a 320 by 640 screen, for the good examples. Each slider: its flags, label, value, increased and decreased values, its increase and decrease actions, the arrow keys a star at a time with focus staying (Home and End do nothing, FL-122), a tap at the track's end and a drag. `good-slider`'s visible value is not a node. `good-radio`: a radio group named "Rating", five options named and one checked, a tap, Tab to the checked option, the arrows with focus following, Tab out of the group. Each bad example's defect, with a positive control: `bad-no-value` has no state before or after a tap, while its filled star icons go from 3 to 4. |
-| L3 web | Each slider is one `<input type="range">` with no accessible name (FL-028), `aria-valuetext`, stand-in numbers (FL-125), changed by an input event and by the arrow keys; End and Home move one star (FL-122, FL-125). `good-radio`: a `radiogroup` named "Rating", five radios, `aria-checked`, a click, Tab to the checked radio, the arrows; Tab from the group goes on to the next radio in the document (FL-421). `bad-no-value`: five buttons with no checked, pressed, current, selected or value attribute before and after a click that the count shows arrived. |
-| L3 Android | Each slider a `SeekBar` with its description, no RangeInfo, changed by the scroll actions (the actions TalkBack's swipes send). `good-radio`: a `RadioGroup` named "Rating" holding five `RadioButton`s, one checked, ACTION_CLICK checks another. `bad-no-value`: five `Button`s, not checkable, checked or selected, no state description, before and after a click. |
-| L3 iOS | Each slider an element of type Other with its label and value; a tap from its own frame sets it. `good-radio`: five buttons, one selected; a tap selects another. `bad-no-value`: five buttons, none selected, no value, before and after a tap. |
-| L4 TalkBack | Whole utterances ("=="): each slider on arriving and after the adjust action TalkBack's swipe sends; `bad-unlabelled`'s text and slider apart; `good-radio`'s checked and unchecked options and an option after ACTION_CLICK; `bad-no-value`'s stars before and after ACTION_CLICK. |
-| L4 VoiceOver iOS | The cursor put on the control by a tap; on a slider `app.swipeUp()`, VoiceOver's adjust gesture with its cursor on an adjustable element; on a radio button or star, a move to the next and a double tap; then the control read again. |
-| L4 VoiceOver web | Chromium. The control given DOM focus, one key (Right arrow, or Enter on the star; focus given again first if it has left the control, FL-127, and the record says which), one move back, then VO-Right moves, each with the phrase Guidepup logged for it taken as heard first; every phrase of every capture judged whole against the forms the committed recording heard there, held before the next await; the move back is the change's liveness and must read the page as measured. Fault-injection tests in `tool/test_voiceover_web_f18.py`. |
+| L1 widget tests | The example list and that none is a custom solution; the guidelines in light and dark, and at 200% text on a 320 by 640 screen, for the good examples. Each of the four sliders: its flags, label, value, increased and decreased values, its increase and decrease actions, Tab to it and the arrow keys a star at a time with focus staying (Home and End do nothing, FL-122), a tap at the track's end and a drag, each checked against the rating drawn (the value line, or `bad-no-value`'s filled stars). `good-slider`'s visible value is not a node. `good-radio`: a radio group named "Rating", five options named and one checked, a tap, Tab to the checked option, the arrows with focus following, Tab out of the group. Each bad example's defect, with a positive control: `bad-no-value` has its name and an empty value before and after the increase action, while its filled stars go from 3 to 4. |
+| L3 web | Each slider is one `<input type="range">` with no accessible name (FL-028), `aria-valuetext`, stand-in numbers (FL-125), changed by an input event and by the arrow keys after Tab; End and Home move one star (FL-122, FL-125), except on `bad-no-value`, whose stand-in range is 1 to 1. `good-radio`: a `radiogroup` named "Rating", five radios, `aria-checked`, a click, Tab to the checked radio, the arrows; Tab from the group goes on to the next radio in the document (FL-421). `bad-no-value`: the browser's accessible value is the stand-in "1" before and after an arrow key that the count shows arrived, its `aria-valuetext` empty, its wrapper named "Rating". |
+| L3 Android | Each slider a `SeekBar` with its description, no RangeInfo, changed by the scroll actions (the actions TalkBack's swipes send). Keys sent with `input keyevent`: Tab reaches each slider (the one node reporting focus) and the arrow keys move it a star, focus staying; Tab reaches `good-radio`'s checked button and the arrows move the rating with focus following; the count is each key's positive control. `good-radio`: a `RadioGroup` named "Rating" holding five `RadioButton`s, one checked, ACTION_CLICK checks another. `bad-no-value`: its description "Rating" and no state description before and after a scroll action that the count shows arrived. |
+| L3 iOS | Each slider an element of type Other with its label and value; a tap from its own frame sets it. Keys sent with `app.typeKey`: Tab n times and the Right arrow, for n from 1, until the count changes, shows Tab's reach; then the arrow keys move the rating a star (the value, and on `good-radio` the selected button). `good-radio`: five buttons, one selected; a tap selects another. `bad-no-value`: label "Rating" and no value before and after a tap that the count shows arrived. |
+| L4 TalkBack | Whole utterances ("=="): each slider on arriving, then, with TalkBack's focus kept on it, after the adjust action TalkBack's swipe sends, up and back (focus checked to be still there); `bad-unlabelled`'s text apart; `good-radio`'s checked and unchecked options and, with focus kept, after ACTION_CLICK (what its double-tap sends); the count after the changes. |
+| L4 VoiceOver iOS | The cursor put on the control by a tap; on a slider `app.swipeUp()` and then `app.swipeDown()`, VoiceOver's adjust gestures with its cursor on an adjustable element, with what it says after each; on a radio button, a move to the next and a double tap; then the control read again. |
+| L4 VoiceOver web | Chromium. The control given DOM focus; where focus is read before the key (on `good-radio` it must not have moved; on a slider, lost focus is FL-127, recorded, and focus given again); the Right arrow; the "Changes:" line and the control's value read in one call; one move back; on `good-radio`, VO-Space on "3 stars", VoiceOver's own activation, with the state read again; then VO-Right moves. Every phrase judged whole against the forms the committed recording heard there; every observation held before the next await. Fault-injection tests in `tool/test_voiceover_web_f18.py`, an every-await sweep of the real walk among them. |
 
 ## 7. What the build found (Flutter 3.47.5)
 
