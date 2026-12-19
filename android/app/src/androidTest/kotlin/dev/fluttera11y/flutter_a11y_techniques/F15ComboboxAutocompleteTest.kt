@@ -12,6 +12,8 @@
 package dev.fluttera11y.flutter_a11y_techniques
 
 import android.accessibilityservice.AccessibilityService
+import android.graphics.Point
+import android.graphics.Rect
 import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
@@ -208,14 +210,45 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
     private fun onThisDevice(state: String): String? = if (Build.VERSION.SDK_INT < 36) null else state
 
     /**
-     * Once the soft keyboard is up, scrolls the screen to its end, so that
-     * the room for the list under the field is in view: the field brings
-     * itself into view at the keyboard's edge, with its list below it, out
-     * of view and so out of the tree. Moves no focus.
+     * Room for the list in the TalkBack walk (see roomForTheList), where a
+     * one-finger drag is TalkBack's own gesture: the screen is scrolled to
+     * its end with the scroll action, as TalkBack's scrolling does. Right
+     * on a screen as tall as the local emulator's; the walk does not run
+     * on CI.
      */
-    private fun roomForTheList() {
+    private fun roomForTheListWithTalkBack() {
         Thread.sleep(1_500)
         scrollToEnd()
+    }
+
+    /**
+     * Once the soft keyboard is up, drags the screen up from the status
+     * line, the text just above the field, until that line is at the top
+     * of the scrolling view, so that the field is near the top and the room
+     * for the list under it is in view: the field brings itself into view
+     * at the keyboard's edge, with its list below it, out of view and so
+     * out of the tree. Scrolling to the end does the same on a tall screen,
+     * but on CI's 320 by 640 emulator it carried the field itself out of
+     * view, and so out of the tree. The drag holds still at its end, so that
+     * it does not fling. Moves no focus; a drag that cannot go so far stops
+     * at the end of the screen.
+     */
+    private fun roomForTheList(slug: String) {
+        Thread.sleep(1_500)
+        val nodes = screen(slug)
+        val view = nodes.firstOrNull { it.isScrollable } ?: return
+        val status = nodes.firstOrNull { it.viewIdResourceName == "f15-$slug-status" } ?: return
+        val v = Rect().also { view.getBoundsInScreen(it) }
+        val s = Rect().also { status.getBoundsInScreen(it) }
+        val to = v.top + s.height() / 2 + 1
+        if (s.centerY() > to) {
+            val from = Point(s.centerX(), s.centerY())
+            val end = Point(s.centerX(), to)
+            device.swipe(arrayOf(from, end, end, end, end), 40)
+        }
+        device.waitForIdle()
+        Thread.sleep(500)
+        Log.i("F15Room", "$slug: room for the list: status line from ${s.top} to the view's top ${v.top}")
     }
 
     /**
@@ -226,7 +259,7 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
         revealed("f15-$slug-field")
         assertTrue("$slug: click on the field", field(slug).performAction(AccessibilityNodeInfo.ACTION_CLICK))
         assertEquals("$slug: the field takes focus", "field", stopWhen(slug, "field"))
-        roomForTheList()
+        roomForTheList(slug)
         inst.sendStringSync(text)
         val end = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < end && text(slug) != text) Thread.sleep(100)
@@ -383,7 +416,15 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
                         left = true
                         break
                     }
-                    assertEquals("$slug: Back ($how) $press left the screen with the list closed", FOR_L, shown(slug))
+                    // Still open: the suggestions in view are the first of
+                    // them, in order. With the keyboard down the screen
+                    // grows and its scroll position may move the field
+                    // down, so on a short screen (CI's, 320 by 640) the
+                    // last suggestion can be below its end; a closed list
+                    // shows none.
+                    val now = shown(slug)
+                    assertTrue("$slug: Back ($how) $press left the screen with the list closed: $now",
+                        now.isNotEmpty() && FOR_L.take(now.size) == now)
                     assertEquals("$slug: Back ($how) $press chose", "not chosen", goingTo(slug))
                 }
                 assertTrue("$slug: two Backs ($how) left the screen", left)
@@ -415,7 +456,7 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
             step("field") { talkBackFocus("$slug field") { field(slug) } }
             step("editing") {
                 assertTrue("$slug: click on the field", field(slug).performAction(AccessibilityNodeInfo.ACTION_CLICK))
-                roomForTheList()
+                roomForTheListWithTalkBack()
             }
             step("typed") { inst.sendStringSync("l") }
             assertEquals("$slug: typed", "l", text(slug))
