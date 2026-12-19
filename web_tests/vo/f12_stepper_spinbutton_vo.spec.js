@@ -15,7 +15,7 @@ import { expect } from '@playwright/test';
 import { activateBrowser, assertCaptureIsLive, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, FIELDS, abortedRecord, buttonRecord, judgeButton, judgeStep, newPhrases, stepRecord,
+  ALL, FIELDS, abortedRecord, buttonRecord, judgeButton, newPhrases, recordStep,
 } from './f12_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="f12-${slug}-${name}"]`);
@@ -95,10 +95,15 @@ for (const slug of ALL) {
       await waitUntilQuiet(page, 2000, 10000);
     }
     const stepped = await heardAfter(page, () => voiceOver.act(), 5000);
-    const focus = await focusOn(page, slug);
-    const state = { value: await valueOf(page, slug), focus };
-    const step = judgeStep(slug, stepped, state);
-    log.print(stepRecord(browserName, slug, stepped, state, step));
+    // The speech is judged and held before the page is read (recordStep):
+    // a read that fails cannot hide a wrong capture.
+    const step = await recordStep({
+      browser: browserName, slug, phrases: stepped, log,
+      readState: async () => {
+        const focus = await focusOn(page, slug);
+        return { value: await valueOf(page, slug), focus };
+      },
+    });
     // A second proof that capture is live, after the row that must not
     // hear the value.
     if (slug === 'bad-silent-value') await assertCaptureIsLive(page, voiceOver);

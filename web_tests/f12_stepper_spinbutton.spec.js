@@ -10,7 +10,7 @@
 // build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { judgeButton, judgeStep, status } from './vo/f12_vo_walks.js';
+import { judgeButton, judgeStep, judgeStepSpeech, recordStep, status } from './vo/f12_vo_walks.js';
 
 // Every write to Flutter's live region elements from the moment the page
 // loads, the opening one included (FL-010): an observer on the document
@@ -394,5 +394,46 @@ test.describe('the web VoiceOver judge', () => {
     // bad-unnamed-buttons' Decrease: "button" alone; its name would be wrong.
     expect(judgeStep('bad-unnamed-buttons', ['button'], atDown).verdict).toBe('right');
     expect(judgeStep('bad-unnamed-buttons', ['Decrease quantity button'], atDown).verdict).toBe('wrong');
+  });
+
+  // The name alone is the tooltip Flutter announces for an IconButton; a
+  // CupertinoButton has none, and was never heard name-only (Codex, F12
+  // round 1, finding 3). Its Decrease must be read whole as a button.
+  test('the name alone passes only for an IconButton with a tooltip', () => {
+    const atDown = { value: '5', focus: 'down' };
+    expect(judgeStep('good-cupertino', ['Decrease quantity'], atDown).verdict).toBe('wrong');
+    expect(judgeStep('good-cupertino', ['Decrease quantity button'], atDown).verdict).toBe('right');
+    expect(judgeButton('good-cupertino', 'down', ['Decrease quantity button', 'Decrease quantity']).verdict).toBe('wrong');
+    expect(judgeButton('good-cupertino', 'up', ['Increase quantity button', 'Increase quantity']).verdict).toBe('wrong');
+    expect(judgeButton('good-material', 'down', ['Decrease quantity button', 'Decrease quantity']).verdict).toBe('right');
+    expect(judgeStep('good-material', ['Decrease quantity'], atDown).verdict).toBe('right');
+    expect(judgeStep('bad-silent-value', ['Decrease tickets'], atDown).verdict).toBe('right');
+  });
+
+  // Codex, F12 round 1, finding 1: the speech is judged on its own as soon
+  // as it is captured, and a wrong verdict is held, so a read of the page
+  // that fails after it cannot turn a wrong attempt into an aborted one.
+  test('a wrong step capture is held before the page is read', async () => {
+    const lines = [];
+    const log = { held: new Map(), hold(k, l) { this.held.set(k, l); }, print(l, k) { this.held.delete(k); lines.push(l); } };
+    const fails = async () => { throw new Error('the page could not be read'); };
+    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Increase tickets'], readState: fails, log }))
+      .rejects.toThrow('the page could not be read');
+    expect(lines).toEqual([]);
+    expect(log.held.get('step')).toMatch(/^F12VO chromium good-live-value-step \[verdict wrong\] \| .*\[value not read; focus on not read\]/);
+    // Right speech and a failed read: held as incomplete, never right.
+    log.held.clear();
+    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readState: fails, log })).rejects.toThrow();
+    expect(log.held.get('step')).toMatch(/\[verdict incomplete\]/);
+    // A read that works prints the full verdict in place of the held one.
+    log.held.clear();
+    const step = await recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readState: async () => ({ value: '5', focus: 'down' }), log });
+    expect(step.verdict).toBe('right');
+    expect(log.held.size).toBe(0);
+    expect(lines[0]).toMatch(/\[verdict right\]/);
+    // The speech alone: wrong for a phrase that is not allowed, whatever the page.
+    expect(judgeStepSpeech('bad-silent-value', ['Tickets: 5', 'Decrease tickets button']).verdict).toBe('wrong');
+    expect(judgeStepSpeech('good-live-value', ['Decrease tickets']).verdict).toBe('wrong');
+    expect(judgeStepSpeech('good-material', []).verdict).toBe('incomplete');
   });
 });

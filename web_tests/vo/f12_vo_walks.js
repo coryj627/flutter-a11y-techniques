@@ -14,6 +14,15 @@
 
 export const ALL = ['good-material', 'good-cupertino', 'good-live-value', 'bad-unnamed-buttons', 'bad-silent-value'];
 
+/**
+ * The examples whose step buttons are IconButtons with a tooltip, which
+ * Flutter announces by itself as the button gets focus (`RawTooltip` calls
+ * `SemanticsService.tooltip`): only for these may a button's name be heard
+ * alone (FL-008). good-cupertino's CupertinoButtons have no tooltip, and
+ * their names were never heard alone; bad-unnamed-buttons' have none.
+ */
+export const TOOLTIPS = ['good-material', 'good-live-value', 'bad-silent-value'];
+
 /** The examples with a number field; the others show a value text. */
 export const FIELDS = ['good-material', 'good-cupertino', 'bad-unnamed-buttons'];
 
@@ -181,10 +190,46 @@ export function judgeButton(slug, which, phrases) {
   const form = which === 'down' ? enteringForm(name) : buttonForm(name);
   for (const [i, p] of heard.entries()) {
     if (isOne(p, form)) continue;
-    if (i > 0 && isOne(p, nameForm(name)) && isOne(heard[i - 1], form)) continue;
+    if (TOOLTIPS.includes(slug) && i > 0 && isOne(p, nameForm(name)) && isOne(heard[i - 1], form)) continue;
     return wrong(`"${p}" is not ${name ?? 'a button with no name'} read as a button`);
   }
   return right(`read as ${name === null ? 'a button with no name' : `"${name} button"`}`);
+}
+
+/**
+ * What may be heard after the activation, Decrease's readings apart:
+ * VoiceOver follows DOM focus to Decrease, the control focused before
+ * Increase in this walk (FL-633), and reads it as on its own, or, for an
+ * IconButton (TOOLTIPS), by its name alone, the tooltip Flutter announces
+ * as the button gets focus, the only reading of it heard in the first
+ * recording. good-live-value's value (VALUE_FORM) is the only other
+ * phrase let pass.
+ */
+const downForms = (slug) => {
+  const down = NAMES[slug][0];
+  return [buttonForm(down), ...(TOOLTIPS.includes(slug) ? [nameForm(down)] : [])];
+};
+
+/**
+ * Judges what VoiceOver says after its own activation of Increase from the
+ * speech alone, before anything is read from the page, so that the verdict
+ * stands whatever a read after it does (Codex, F12 round 1): every phrase
+ * must be Decrease (downForms) or, in good-live-value, the new value; in
+ * good-live-value the value must be heard; bad-silent-value's value must
+ * not be, its defect, nor the fields' (R4). Nothing heard is incomplete.
+ * Decrease not heard is left to judgeStep, which knows where focus went.
+ */
+export function judgeStepSpeech(slug, phrases) {
+  { const s = spoiled(phrases); if (s) return s; }
+  const heard = heardOf(phrases);
+  if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
+  const allowed = [...downForms(slug), ...(slug === 'good-live-value' ? [VALUE_FORM] : [])];
+  for (const p of heard) {
+    if (allowed.some((f) => isOne(p, f))) continue;
+    return wrong(`"${p}" was said, which is not Decrease${slug === 'good-live-value' ? ' or the value' : ''}`);
+  }
+  if (slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
+  return right('the speech is Decrease and the value as allowed');
 }
 
 /**
@@ -194,36 +239,42 @@ export function judgeButton(slug, which, phrases) {
  * focus, which must be the control focused before Increase (FL-633). In
  * this walk that is Decrease in every example, the field ones included:
  * the walk gives Decrease DOM focus just before Increase (first
- * recording). VoiceOver follows DOM focus, so it must read Decrease, which
- * is also the proof that the capture was live: as on its own, or by its
- * name alone, which is Flutter's announcement of an `IconButton`'s tooltip
- * when the button gets focus (`RawTooltip` calls
- * `SemanticsService.tooltip`), the only reading of it heard in the first
- * recording. good-live-value's value must be heard (VALUE_FORM);
- * bad-silent-value's must not be, its defect, written to fail when it is;
- * nor the fields' (R4). Every phrase must be one of these; nothing else is
- * let pass.
+ * recording). VoiceOver follows DOM focus, so it must read Decrease
+ * (downForms), which is also the proof that the capture was live. The
+ * speech is judged first, by judgeStepSpeech.
  */
 export function judgeStep(slug, phrases, { value, focus }) {
-  { const s = spoiled(phrases); if (s) return s; }
+  const speech = judgeStepSpeech(slug, phrases);
+  if (speech.verdict !== 'right') return speech;
   if (value !== '5') return wrong(`the activation did not step to the maximum: the value is ${value}`);
   if (focus !== 'down') return wrong(`DOM focus went to ${focus}, not Decrease (FL-633)`);
-  const heard = heardOf(phrases);
-  if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
-  const down = NAMES[slug][0];
-  const downForms = [buttonForm(down), ...(down === null ? [] : [nameForm(down)])];
-  const allowed = [...downForms, ...(slug === 'good-live-value' ? [VALUE_FORM] : [])];
-  for (const p of heard) {
-    if (allowed.some((f) => isOne(p, f))) continue;
-    return wrong(`"${p}" was said, which is not Decrease${slug === 'good-live-value' ? ' or the value' : ''}`);
-  }
-  if (!heard.some((p) => downForms.some((f) => isOne(p, f)))) {
+  if (!heardOf(phrases).some((p) => downForms(slug).some((f) => isOne(p, f)))) {
     return incomplete('Decrease, where DOM focus went, was not read: no proof the capture was live');
   }
-  if (slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
   return right(slug === 'good-live-value'
     ? 'the new value was said, and VoiceOver followed focus to Decrease (FL-633)'
     : 'the new value was not said; VoiceOver followed focus to Decrease (FL-633)');
+}
+
+/**
+ * The step row, as the spec records it: the speech is judged alone at
+ * once (judgeStepSpeech), and held under 'step' (vo_attempts.js) as wrong,
+ * or as spoiled, or else as incomplete, the page not read; then
+ * `readState()` reads the value and DOM focus, and the full verdict
+ * (judgeStep) is printed in place of the held record. If the read throws,
+ * the attempt stops and its afterEach prints the held record: a wrong
+ * capture stays wrong, and a passing retry cannot hide it.
+ */
+export async function recordStep({ browser, slug, phrases, readState, log }) {
+  const speech = judgeStepSpeech(slug, phrases);
+  const held = speech.verdict === 'wrong' || speech.notification
+    ? speech
+    : incomplete('the page was not read after the capture');
+  log.hold('step', stepRecord(browser, slug, phrases, { value: 'not read', focus: 'not read' }, held));
+  const state = await readState();
+  const step = judgeStep(slug, phrases, state);
+  log.print(stepRecord(browser, slug, phrases, state, step), 'step');
+  return step;
 }
 
 /**
