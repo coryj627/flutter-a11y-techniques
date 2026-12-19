@@ -63,6 +63,15 @@ export const TEXT_HELP = [
   'You are currently on a selectable text, inside of web content. To exit this web area, press '
     + 'Control-Option-Shift-Up Arrow.',
 ];
+/**
+ * On a button, heard once, late, on good-new-account's Create account in
+ * WebKit in the fifth recording
+ * (docs/evidence/probes/f04/voiceover_web_button_help.log.txt).
+ */
+export const BUTTON_HELP = [
+  'You are currently on a button, inside of web content. To click this button, press Control-Option-Space. '
+    + 'To exit this web area, press Control-Option-Shift-Up Arrow.',
+];
 /** With "end of group", after the count (bad-autofill-off, Chromium). */
 export const GROUP_HELP = [
   'You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.',
@@ -80,8 +89,8 @@ const stop = (speech, help = [], helpAlone = false) => ({ speech, help, helpAlon
 const field = (name) => stop(`${name} edit text`, FIELD_HELP);
 /** A password input, which VoiceOver reads as a secure text field (F03). */
 const secure = (name) => stop(`${name} secure text field`, SECURE_HELP);
-/** A button: no help was heard on one. */
-const button = (name) => stop(`${name} button`);
+/** A button, with a button's help. */
+const button = (name) => stop(`${name} button`, BUTTON_HELP);
 /** Text in the example. */
 const text = (words) => stop(words, TEXT_HELP, true);
 

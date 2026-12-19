@@ -16,7 +16,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, technique, tabTo } from './support/techniques.js';
 import {
-  EXPECTED, FIELD_HELP, GROUP_HELP, LATE, SECURE_HELP, TEXT_HELP, abortedRecord, holdWalk, judgeSoFar,
+  BUTTON_HELP, EXPECTED, FIELD_HELP, GROUP_HELP, LATE, SECURE_HELP, TEXT_HELP, abortedRecord, holdWalk, judgeSoFar,
   judgeWalk, newPhrases, record, speechOf,
 } from './vo/f04_vo_walks.js';
 
@@ -253,6 +253,13 @@ test.describe('the web VoiceOver judge', () => {
     expect(verdict('good-new-account', swap('good-new-account', 'Create account button', FIELD))).toBe('wrong');
     expect(verdict('good-address', swap('good-address', 'Changes: 0', FIELD))).toBe('wrong');
     expect(verdict('good-address', swap('good-address', 'heading level 2 Example', TEXT))).toBe('wrong');
+    // A button's help, as WebKit gave it late: on the button only.
+    expect(verdict('good-new-account', at('good-new-account', 'Create account button',
+      ['Create account button', `${LATE}${BUTTON_HELP[0]}`]))).toBe('right');
+    expect(verdict('good-new-account', swap('good-new-account', 'Create account button', BUTTON_HELP[0]))).toBe('right');
+    expect(verdict('good-new-account', swap('good-new-account', 'Email edit text', BUTTON_HELP[0]))).toBe('wrong');
+    expect(verdict('good-new-account', swap('good-new-account', 'Accounts created: 0', BUTTON_HELP[0]))).toBe('wrong');
+    expect(verdict('good-new-account', at('good-new-account', 'Create account button', [BUTTON_HELP[0]]))).toBe('wrong');
     // The same help on its own kind of stop: right.
     expect(verdict('bad-no-group', swap('bad-no-group', 'New password secure text field', SECURE))).toBe('right');
     // Help that was never heard, of any kind, is speech.

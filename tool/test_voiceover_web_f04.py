@@ -173,6 +173,9 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.assertEqual(got["nextCall"], next_call)
         self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
         self.assertEqual(got["early"], [], "a wrong record before its observation")
+        # Not weakened later: the walk run to its end prints it wrong too.
+        printed = [l for l in got["fullLines"] if "[verdict" in l]
+        self.assertTrue(printed and "[verdict wrong]" in printed[-1], printed)
         text, status = tool(got["lines"])
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertEqual(status, 1)
