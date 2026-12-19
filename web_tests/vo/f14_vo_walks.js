@@ -194,7 +194,6 @@ export const pageSpeech = (slug, row, phrases) => heardOf(phrases);
 export const rowsOf = (slug) => (EXPECTED[slug] ? ROWS : []);
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
 const wrong = (reason) => ({ verdict: 'wrong', reason });
 const shownLists = (lists) => (lists.length ? lists.map((l) => JSON.stringify(l)).join(' or ') : '(no form recorded yet)');
 
@@ -202,23 +201,54 @@ const shownLists = (lists) => (lists.length ? lists.map((l) => JSON.stringify(l)
 export const silenceAllowed = (slug, row) => (EXPECTED[slug]?.[row] ?? []).some((l) => l.length === 0);
 
 /**
+ * Whether the clean page speech of a capture, split at each phrase that
+ * holds a notification read together with page speech (`segments`, in
+ * order), can still be part of `form`: the first segment at the form's
+ * start, each segment a contiguous run of the form, in order, each after
+ * the one before; a notification phrase may hide any number of the form's
+ * phrases, none included. Adding phrases only lengthens the last segment or
+ * adds segments, so once no form fits, none ever will (Codex, F14 round 1).
+ */
+export function fits(form, segments) {
+  const at = (start, seg) => seg.every((p, k) => form[start + k] === p);
+  const place = (i, from) => {
+    if (i === segments.length) return true;
+    const seg = segments[i];
+    if (i === 0) return at(0, seg) && place(1, seg.length);
+    for (let start = from; start + seg.length <= form.length; start++) {
+      if (at(start, seg) && place(i + 1, start + seg.length)) return true;
+    }
+    return false;
+  };
+  return place(0, 0);
+}
+
+/**
  * What is already final in the phrases of a capture at `row` of `slug`,
  * however it goes on: wrong, with its reason, or null. A phrase with a
  * notification read together with page speech (mixedNotification) cannot
- * be judged, so it is set aside; the clean page speech is wrong if a phrase
- * of it is in none of the row's lists, or if the clean page speech before
- * the first such phrase is the start of none of them. Either stays true as
- * phrases are added, so a wrong verdict never turns into anything else.
+ * be judged, so it splits the clean page speech into segments, every one of
+ * them still judged: the capture is wrong when a clean phrase is in none of
+ * the row's lists, or when the segments, in order and with every repeat,
+ * fit none of them (fits). A notification never weakens a wrong verdict
+ * and never hides the clean speech on either side of it; and either test,
+ * once failed, stays failed as phrases are added, so a wrong verdict never
+ * turns into anything else.
  */
 function finalWrong(slug, row, phrases) {
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
-  const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
-  const clean = pageSpeech(slug, row, phrases.filter((p) => mixedNotification([p]) === null));
-  const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
+  const segments = [[]];
+  for (const p of phrases) {
+    if (mixedNotification([p]) !== null) segments.push([]);
+    else segments[segments.length - 1].push(...pageSpeech(slug, row, [p]));
+  }
+  const stray = segments.flat().find((p) => !lists.some((l) => l.includes(p)));
   if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
-  const before = pageSpeech(slug, row, firstMixed === -1 ? phrases : phrases.slice(0, firstMixed));
-  if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
+  if (!lists.some((l) => fits(l, segments))) {
+    const shown = segments.map((seg) => JSON.stringify(seg)).join(' then, after a notification, ');
+    return wrong(`${shown} fits none of ${shownLists(lists)}`);
+  }
   return null;
 }
 

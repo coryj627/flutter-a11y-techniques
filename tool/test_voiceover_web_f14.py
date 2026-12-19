@@ -185,6 +185,11 @@ class WrongSpeechThenAFailureFails(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertIn("| 1 | wrong |", retried(text))
 
+    def test_expected_then_a_notification_then_expected_then_the_polling_fails(self):
+        r = right(SLUG, "first")
+        heard = [*r, MIXED, *r]
+        self.assert_fails(row("first", heard, fail="wait"), " / ".join(heard))
+
     def test_a_wrong_row_printed_then_a_later_row_fails(self):
         script = row("first", [WRONG]) + row("next", right(SLUG, "next"), fail="wait")
         self.assert_fails(script, WRONG)
@@ -353,6 +358,50 @@ class WrongIsFinal(unittest.TestCase):
             self.assertEqual(judge_so_far(SLUG, "first", [WRONG, *tail]), "wrong", tail)
             self.assertEqual(judge(SLUG, "first", [WRONG, *tail]), "wrong", tail)
 
+    def test_clean_speech_on_both_sides_of_a_notification_that_fits_no_form_is_wrong(self):
+        # Codex, F14 round 1: every spoken row allows one utterance, so the
+        # expected utterance, a notification read with page speech, and the
+        # expected utterance again cannot fit any form, whatever follows.
+        for slug in DATA["all"]:
+            for r in spoken_rows(slug):
+                r0 = right(slug, r)
+                with self.subTest(slug=slug, row=r):
+                    for tail in ([], [HINT], [MIXED], r0):
+                        heard = [*r0, MIXED, *r0, *tail]
+                        self.assertEqual(judge_so_far(slug, r, heard), "wrong", tail)
+                        self.assertEqual(judge(slug, r, heard), "wrong", tail)
+
+    def test_a_notification_never_makes_a_fitting_capture_wrong(self):
+        # The mirror rule: wrong only when nothing later could make it fit.
+        for slug in DATA["all"]:
+            for r in spoken_rows(slug):
+                r0 = right(slug, r)
+                with self.subTest(slug=slug, row=r):
+                    for heard in ([*r0, MIXED], [MIXED, *r0], [MIXED], [*r0, MIXED, MIXED]):
+                        self.assertEqual(judge_so_far(slug, r, heard), "incomplete", heard)
+                        self.assertEqual(judge(slug, r, heard), "incomplete-notification", heard)
+
+    def test_the_clean_speech_must_fit_a_form_in_order_and_with_multiplicity(self):
+        # fits(list, segments): the clean speech between notifications
+        # (segments) placed in order in one form, the first segment at its
+        # start, each segment contiguous, a notification covering any gap.
+        cases = [
+            (["a", "b", "c"], [["a"], ["c"]], True),
+            (["a", "b", "c"], [["a"], ["b", "c"]], True),
+            (["a", "b", "c"], [[], ["b"]], True),
+            (["a", "b", "c"], [["a", "b", "c"]], True),
+            (["a"], [["a"], ["a"]], False),
+            (["a", "b"], [["b"]], False),
+            (["a", "b", "c"], [["a"], ["c", "b"]], False),
+            (["a", "b", "c"], [["a", "c"]], False),
+            (["a", "b", "a"], [["a"], ["a"]], True),
+            ([], [[], []], True),
+            ([], [[], ["a"]], False),
+        ]
+        for form, segments, want in cases:
+            out = node(f"console.log(w.fits({json.dumps(form)}, {json.dumps(segments)}));").strip()
+            self.assertEqual(out, "true" if want else "false", (form, segments))
+
     def test_whole_utterances_only(self):
         for slug in DATA["all"]:
             for r in spoken_rows(slug):
@@ -519,7 +568,7 @@ function run(failAt) {
   log.hold = (k, l) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realHold(k, l); };
   log.print = (l, k) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realPrint(l, k); };
   const calls = []; let firstWrong = null; let seen = null;
-  let clock = 0; let row = null; let reads = 0;
+  let clock = 0; let row = null; let reads = 0; let matches = 0;
   const count = (name, value) => async () => {
     if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
     calls.push(name);
@@ -534,7 +583,7 @@ function run(failAt) {
     readPhrase: () => count('read', () => {
       const said = ['before', ...phrases(row)];
       const p = said[Math.min(reads, said.length - 1)];
-      if (seen === null && isBad(row, 'phrase', p)) seen = calls.length - 1;
+      if (seen === null && isBad(row, 'phrase', p) && ++matches === (sc.observe.nth ?? 1)) seen = calls.length - 1;
       return p;
     })(),
     wait: () => count('wait', () => { reads += 1; clock += 50; })(),
@@ -621,6 +670,16 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 with self.subTest(slug=slug, row=r):
                     self.check({"slug": slug, "phrases": {r: [WRONG]},
                                 "observe": {"row": r, "kind": "phrase", "what": WRONG}}, "wait")
+
+    def test_expected_then_a_notification_then_expected_on_each_row_of_each_example(self):
+        # Codex, F14 round 1: wrong when the second clean utterance is read,
+        # the notification between them notwithstanding.
+        for slug in DATA["all"]:
+            for r in spoken_rows(slug):
+                r0 = right(slug, r)
+                with self.subTest(slug=slug, row=r):
+                    self.check({"slug": slug, "phrases": {r: [*r0, MIXED, *r0]},
+                                "observe": {"row": r, "kind": "phrase", "what": r0[-1], "nth": 2}}, "wait")
 
     def test_a_silent_row_where_speech_is_required(self):
         for slug in DATA["all"]:
