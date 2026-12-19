@@ -301,8 +301,9 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 /**
  * Runs `action`, then reads the last phrase with `readPhrase()` and awaits
  * `wait()` in turn until `ms` have passed, and returns the phrase from
- * before the action and each new phrase after it, a phrase repeated
- * straight after itself kept once. `onPhrase(phrases)` is called on every
+ * before the action and each new phrase after it: every change of the
+ * reading, the phrase from before the action left out only until the
+ * reading first changes, a phrase repeated straight after itself kept once. `onPhrase(phrases)` is called on every
  * new phrase, synchronously, before the next wait or read: the spec holds
  * its verdict there, so that a wrong phrase is kept even if the polling or
  * a later read throws (Codex, F11 round 2). Kept here, with VoiceOver and
@@ -313,13 +314,20 @@ export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {
   const before = tidy(await readPhrase());
   await action();
   const phrases = [];
+  // Each reading is compared with the reading before it, as F12's capture
+  // does, starting from the phrase before the action: so only that phrase,
+  // while it is unchanged, is left out, and VoiceOver coming back to it
+  // later (the start thumb read again after Tab) is kept (Codex, F11 round
+  // 2). An empty reading is no phrase, and does not count as a change.
+  let last = before;
   const end = now() + ms;
   while (now() < end) {
     const phrase = tidy(await readPhrase());
-    if (phrase !== '' && phrase !== before && phrase !== phrases[phrases.length - 1]) {
+    if (phrase !== '' && phrase !== last) {
       phrases.push(phrase);
       onPhrase([...phrases]);
     }
+    if (phrase !== '') last = phrase;
     await wait();
   }
   return { before, phrases };

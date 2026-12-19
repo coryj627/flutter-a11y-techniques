@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  abortedRecord, judgeMoves, judgeSoFar, judgeStart, judgeTab, reachedCount, record,
+  abortedRecord, capture, judgeMoves, judgeSoFar, judgeStart, judgeTab, reachedCount, record,
 } from './vo/f11_vo_walks.js';
 
 const { open, expectCount } = technique('F11', { countLabel: 'Changes' });
@@ -231,6 +231,32 @@ test.describe('bad examples have their defect', () => {
 // The judges of the web VoiceOver spec (web_tests/vo/f11_vo_walks.js), on
 // made-up phrases: whole announcements only.
 test.describe('the web VoiceOver judges', () => {
+  test('a capture leaves out the phrase from before the action only while it is unchanged', async () => {
+    // Codex, F11 round 2: after Tab, the end thumb, then the start thumb
+    // again; the return to the phrase from before must be kept, and the
+    // capture is wrong.
+    const run = async (said) => {
+      let polls = 0;
+      const seen = [];
+      const out = await capture({
+        readPhrase: async () => said[Math.min(polls, said.length - 1)],
+        wait: async () => { polls += 1; },
+        now: () => polls,
+        ms: said.length,
+        action: async () => {},
+        onPhrase: (phrases) => seen.push(phrases),
+      });
+      return { ...out, seen };
+    };
+    const back = await run(['$200 slider', '$600 slider', '$200 slider']);
+    expect(back.phrases).toEqual(['$600 slider', '$200 slider']);
+    expect(back.seen).toEqual([['$600 slider'], ['$600 slider', '$200 slider']]);
+    expect(judgeTab('good-material', back.phrases).verdict).toBe('wrong');
+    expect(judgeSoFar('good-material', 'tab', back.seen[1]).verdict).toBe('wrong');
+    const unchanged = await run(['$200 slider', '$200 slider', '', '$600 slider', '$600 slider']);
+    expect(unchanged.phrases).toEqual(['$600 slider']);
+  });
+
   test('a thumb is read whole, with no name, or the capture is wrong', () => {
     expect(judgeStart('good-material', ['$200 dimmed slider']).verdict).toBe('right');
     expect(judgeStart('good-material', ['$200 slider Price group']).verdict).toBe('right');

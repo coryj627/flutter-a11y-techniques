@@ -22,6 +22,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
+# The walks file under test; F11_WALKS names another copy, for a mutation
+# check (the default is the spec's own).
+WALKS = os.environ.get("F11_WALKS") or os.path.join(VO, "f11_vo_walks.js")
+
 SLUGS = ["good-material", "bad-merged", "bad-percent-value", "plain-flutter-shape",
          "plain-labelled-thumbs"]
 TEXT_HINT = ("You are currently on a selectable text, inside of web content. To exit this web "
@@ -33,8 +37,7 @@ def run(first_attempt):
     right, then the script `first_attempt`, with `w` (f11_vo_walks.js) and
     `log` from keepAttempts, then the attempt's end as a failed test; then a
     second attempt in which every row of every walk is right."""
-    walks = os.path.join(VO, "f11_vo_walks.js")
-    code = (f"import * as w from {json.dumps(walks)};\n"
+    code = (f"import * as w from {json.dumps(WALKS)};\n"
             f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
             "let hook = null; let retry = 0;\n"
             "const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };\n"
@@ -194,6 +197,71 @@ class AWrongPhraseSurvivesAPollingFailure(unittest.TestCase):
         text, status = run_tool(polling_fails_after(["Price group"], hold))
         self.assertTrue(result(text).startswith("Result: PASS"), result(text))
         self.assertEqual(status, 0)
+
+
+def capture_script(baseline, phrases, hold, fail):
+    """F11's capture with VoiceOver's phrase `baseline` before the action,
+    then `phrases`, one a poll, each new one held by `hold`; with `fail`,
+    the polling wait throws after the last, and otherwise the capture ends
+    there (its clock runs out) and `result` is what it returned."""
+    return ("let polls = 0; let result = null;\n"
+            f"const said = [{json.dumps(baseline)}, ...{json.dumps(phrases)}];\n"
+            "const readPhrase = async () => said[Math.min(polls, said.length - 1)];\n"
+            "const wait = async () => { polls += 1; "
+            + ("if (polls >= said.length) throw new Error('page.waitForTimeout: the page closed'); };\n" if fail
+               else "};\n")
+            # The clock is the number of polls: the first poll reads the
+            # baseline again, then one phrase a poll.
+            + "const now = () => polls;\n"
+            "try {\n"
+            f"  result = await w.capture({{ readPhrase, wait, action: async () => {{}}, ms: said.length, now, onPhrase: {hold} }});\n"
+            "} catch (e) {}\n")
+
+
+def node(script):
+    code = f"import * as w from {json.dumps(WALKS)};\n" + script
+    return subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                          check=True).stdout
+
+
+@unittest.skipUnless(NODE, "needs node")
+class AReturnToTheBaselineIsCaptured(unittest.TestCase):
+    """Codex, F11 round 2: the phrase from before the action is left out
+    only while it is unchanged; VoiceOver coming back to it later, the
+    start thumb read again after Tab, is a phrase of the capture."""
+
+    TAB = "(phrases) => w.holdCapture({ browser: 'chromium', slug: 'good-material', key: 'tab', phrases, log })"
+    SEQUENCE = ("$200 slider", ["$600 slider", "$200 slider"])
+
+    def test_the_capture_keeps_the_return_and_tab_is_judged_wrong(self):
+        out = node("const log = { hold() {} };\n"
+                   + capture_script(self.SEQUENCE[0], self.SEQUENCE[1], self.TAB, fail=False)
+                   + "console.log(JSON.stringify(result.phrases));\n"
+                   "console.log(w.judgeTab('good-material', result.phrases).verdict);\n")
+        phrases, verdict = out.strip().splitlines()
+        self.assertEqual(json.loads(phrases), ["$600 slider", "$200 slider"])
+        self.assertEqual(verdict, "wrong")
+
+    def test_the_unchanged_baseline_alone_is_left_out(self):
+        out = node("const log = { hold() {} };\n"
+                   + capture_script("$200 slider", ["$200 slider", "$600 slider", "$600 slider"], self.TAB,
+                                    fail=False)
+                   + "console.log(JSON.stringify(result.phrases));\n")
+        self.assertEqual(json.loads(out), ["$600 slider"])
+
+    def test_the_return_then_a_polling_failure_then_a_passing_retry_fails(self):
+        text, status = run_tool(capture_script(self.SEQUENCE[0], self.SEQUENCE[1], self.TAB, fail=True))
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn("| 1 | wrong | $600 slider / $200 slider", retried(text))
+
+    def test_a_move_back_to_the_start_thumb_then_a_polling_failure_fails(self):
+        move = ("(sofar) => w.holdMoves({ browser: 'chromium', slug: 'good-material', "
+                "moves: [sofar], log })")
+        text, status = run_tool(capture_script("$200 slider Price group", ["$600 slider", "$200 slider Price group"],
+                                               move, fail=True))
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
 
 
 if __name__ == "__main__":
