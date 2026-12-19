@@ -144,3 +144,14 @@ autofill configuration with no hints. The button sends
   frames.
 - The keyboard types matched the keyboards asked for (5 phone pad, 4
   number pad, 7 email). Nothing was typed on iOS.
+- Round 2, on the catalog's own examples, read what iOS shows outside the
+  app while each field of `good-new-account` and `bad-no-group` is edited
+  (`ProbeF04UITests.swift.txt`, a throwaway XCUITest run under the device
+  lock; its output trimmed in `ios_round2.txt`). With the new password in
+  a group with the email, iOS shows "Use Strong Password?" with "Fill
+  Strong Password" (`GenerateStrongPasswordButton`) and a Close button in
+  place of the keyboard. With the new password alone, it shows the
+  keyboard and only a "Passwords" button above it. Neither email gets
+  either. Nothing in what iOS showed was tapped, and nothing was typed into
+  a password, so nothing was offered for saving. The iOS suite asserts
+  this (`F04AutofillInputPurposeUITests.testEveryFieldWhileEdited`).
