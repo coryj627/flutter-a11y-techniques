@@ -137,7 +137,7 @@ layer's part, is in the Material and Cupertino examples.
 | --- | --- | --- | --- |
 | `bad-autofill-off` | A postal code with `autofillHints: null`, which turns autofill off: the field sends the platform no autofill configuration at all | R1, R5 | 1.3.5 on Android and iOS. On the web the good example fails it too (FL-161) |
 | `bad-wrong-hint` | A family name field with `AutofillHints.name`, the full name's hint | R2 | 1.3.5 on Android and iOS (F107's failure, as the platform's attribute). On the web the good example fails it too (FL-161) |
-| `bad-no-group` | Email and new password, each with its hint, with no `AutofillGroup`: the platform is told about one field at a time | R4 | None as written: each field names its purpose. It is the defect the Android Compose reference's `commit()` and MDN's form note are about |
+| `bad-no-group` | Email and new password, each with its hint, with no `AutofillGroup`: the platform is told about one field at a time. Seen on Android (one entry, one autofill session per field) and on iOS (no strong-password offer for the new password); not on the web, where a group changes nothing (FL-600) | R4 | None as written: each field names its purpose. It is the defect the Android Compose reference's `commit()` and MDN's form note are about |
 
 Not built, with the reason:
 

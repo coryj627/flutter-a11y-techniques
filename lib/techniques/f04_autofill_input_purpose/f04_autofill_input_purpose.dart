@@ -21,9 +21,9 @@ final f04AutofillInputPurpose = Technique(
           'Each hint becomes the text content type of the view iOS edits, '
           'which a probe with a temporary native hook read for every hint '
           'used here. No test in the suite can read a content type: the '
-          'iOS tests see only the Passwords button iOS adds above the '
-          'keyboard for a password field, so the purpose is not verified by '
-          'the suite.',
+          'iOS tests see only what iOS shows for a password form (the offer '
+          'of a strong password, or the Passwords button), so the purpose '
+          'of the other fields is not verified by the suite.',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'The hints do not reach the page: every field that is not obscured '
