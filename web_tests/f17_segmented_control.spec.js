@@ -297,7 +297,10 @@ test.describe('the VoiceOver judge', () => {
       expect(walks.judgeBack(slug, ['Example heading level 2']).verdict, slug).toBe('wrong');
       const moves = walks.segments(slug).map((_, k) => walks.moveForms(slug, k));
       expect(walks.judgeMoves(slug, moves).verdict, slug).toBe('right');
-      expect(walks.judgeMoves(slug, moves.slice(1)).verdict, slug).toBe('incomplete');
+      // Fewer moves than segments, each right so far: incomplete; each
+      // move one off, however many: wrong (a wrong move is final).
+      expect(walks.judgeMoves(slug, moves.slice(0, -1)).verdict, slug).toBe('incomplete');
+      expect(walks.judgeMoves(slug, moves.slice(1)).verdict, slug).toBe('wrong');
       expect(walks.judgeMoves(slug, [...moves.slice(0, -1), ['Chosen: Week']]).verdict, slug).toBe('wrong');
       // The moves one off, as the first recording's were: wrong.
       expect(walks.judgeMoves(slug, [...moves.slice(1), moves[0]]).verdict, slug).toBe('wrong');
@@ -307,19 +310,42 @@ test.describe('the VoiceOver judge', () => {
   test('the chosen segment is read with its state, the others without', async () => {
     expect(walks.moveForms('good-material', 1)).toEqual(['Week current item button']);
     expect(walks.moveForms('good-material', 0)).toEqual(['Day button']);
-    expect(walks.moveForms('good-material', 3)).toEqual(['Year dimmed button']);
+    expect(walks.moveForms('good-material', 3)).toEqual(['Year dimmed button', 'This item is dimmed']);
     expect(walks.moveForms('good-cupertino', 3)).toEqual(['Year button']);
     expect(walks.moveForms('good-multi', 1)).toEqual(['Italic Italic', 'Italic']);
     expect(walks.judgeStart('good-multi', ['Bold button Text style group', 'Bold Bold', 'Bold']).verdict).toBe('right');
     expect(walks.judgeStart('good-multi', ['Bold button Text style group', 'Italic Italic']).verdict).toBe('wrong');
+    // "<name> <name>" is measured only on good-multi, whose segments are
+    // named by their tooltips: wrong on any other example's first segment.
+    expect(walks.judgeStart('good-material', ['Day button Calendar view group', 'Day Day']).verdict).toBe('wrong');
+    expect(walks.judgeStart('good-cupertino', ['Day button Calendar view group', 'Day Day']).verdict).toBe('wrong');
+    expect(walks.judgeStart('bad-icons-unnamed', ['button Text style group', 'Bold Bold']).verdict).toBe('wrong');
+    expect(walks.judgeMoves('good-material', [['Day Day'], ['Week current item button'], ['Month button'],
+      ['Year dimmed button']]).verdict).toBe('wrong');
     expect(walks.moveForms('bad-icons-unnamed', 1)).toEqual(['current item button']);
     expect(walks.moveForms('bad-toggle-buttons', 1)).toEqual(['Week checked checkbox']);
     expect(walks.judgeMoves('good-material', [['Day button'], ['Week button'], ['Month button'], ['Year dimmed button']]).verdict).toBe('wrong');
-    // VoiceOver's hint after a disabled button is left out, as its others are.
-    expect(walks.judgeMoves('good-material', [['Day button'], ['Week current item button'], ['Month button'],
-      ['Year dimmed button', 'You are currently on a button. This item is dimmed.']]).verdict).toBe('right');
-    expect(walks.judgeMoves('good-material', [['Day button'], ['Week current item button'], ['Month button'],
-      ['Year dimmed button', 'This item is dimmed. Day button']]).verdict).toBe('wrong');
+    // VoiceOver's hint after a disabled button, "This item is dimmed.", is
+    // accepted only on a SegmentedButton's Year, where it was measured, and
+    // only with Year's announcement.
+    const dimmed = 'You are currently on a button. This item is dimmed.';
+    for (const slug of ['good-material', 'bad-group-unnamed']) {
+      expect(walks.judgeMoves(slug, [['Day button'], ['Week current item button'], ['Month button'],
+        ['Year dimmed button', dimmed]]).verdict, slug).toBe('right');
+      expect(walks.judgeMoves(slug, [['Day button'], ['Week current item button'], ['Month button'],
+        [dimmed]]).verdict, slug).toBe('wrong');
+      expect(walks.judgeMoves(slug, [['Day button'], ['Week current item button'], ['Month button'],
+        ['Year dimmed button', 'This item is dimmed. Day button']]).verdict, slug).toBe('wrong');
+    }
+    // On an enabled segment, on good-cupertino's Year (not reported
+    // disabled, FL-682), on the first segment, or on the change: wrong.
+    expect(walks.judgeMoves('good-material', [['Day button', dimmed], ['Week current item button'], ['Month button'],
+      ['Year dimmed button']]).verdict).toBe('wrong');
+    expect(walks.judgeMoves('good-cupertino', [['Day button'], ['Week current item button'], ['Month button'],
+      ['Year button', dimmed]]).verdict).toBe('wrong');
+    expect(walks.judgeStart('good-material', ['Day button Calendar view group', dimmed]).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', [dimmed], 'Chosen: Day', true).verdict).toBe('wrong');
+    expect(walks.judgeChange('bad-toggle-buttons', ['checked', dimmed], 'Chosen: Day', true).verdict).toBe('wrong');
   });
 
   test('a radio button, a position or "dimmed" is wrong anywhere', async () => {
@@ -352,6 +378,27 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.judgeChange('good-material', ['You are currently on a button.'], 'Chosen: Day', true).verdict).toBe('right');
     // The checkbox says "checked", the positive control.
     expect(walks.judgeChange('bad-toggle-buttons', [], 'Chosen: Day', true).verdict).toBe('wrong');
+  });
+
+  test('wrong speech stays wrong whatever follows it', async () => {
+    const note = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';
+    const mixed = 'Day button Claude, Done';
+    // A wrong phrase, then a notification read with page speech: still wrong.
+    expect(walks.status(walks.judgeStart('good-material', ['Day radio button', mixed]))).toBe('wrong');
+    expect(walks.status(walks.judgeMoves('good-material', [[mixed], ['Back button'], ['Month button'],
+      ['Year dimmed button']]))).toBe('wrong');
+    // An announced change stays wrong when the segment was not chosen or
+    // the capture after it was not heard.
+    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Week', true).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Day', false).verdict).toBe('wrong');
+    // A capture still running: only what is already wrong counts.
+    expect(walks.judgeSoFar('good-material', 'start', ['You are currently on a button.']).verdict).toBe('incomplete');
+    expect(walks.judgeSoFar('good-material', 'start', ['Back button']).verdict).toBe('wrong');
+    expect(walks.judgeSoFar('good-material', 'change', ['Day current item button']).verdict).toBe('wrong');
+    expect(walks.status(walks.judgeSoFar('good-material', 'back', [note]))).toBe('incomplete-notification');
+    expect(walks.judgeMoves('good-material', [['Day button'], ['You are currently on a button.']], { lastOpen: true }).verdict)
+      .toBe('incomplete');
+    expect(walks.judgeMoves('good-material', [['Day button'], ['Back button']], { lastOpen: true }).verdict).toBe('wrong');
   });
 
   test('records carry their status before the speech', async () => {

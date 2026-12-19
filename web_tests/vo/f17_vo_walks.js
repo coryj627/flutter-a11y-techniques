@@ -54,18 +54,39 @@ const MULTI = ['good-multi', 'bad-icons-unnamed'];
  * - `bad-icons-unnamed`'s: "button", "current item button";
  * - `bad-toggle-buttons`': "<name> checked checkbox" or "<name> unchecked
  *   checkbox".
- * Year, disabled, was not reached in the first recording: "Year dimmed
- * button" in `good-material` and `bad-group-unnamed` (aria-disabled), and
- * "Year button" in `good-cupertino` (FL-682).
+ * Year, disabled, was not reached in the first recording; the second and
+ * third heard "Year dimmed button" in `good-material` and
+ * `bad-group-unnamed` (aria-disabled), then VoiceOver's hint "This item is
+ * dimmed." (YEAR_HINT), and "Year button" in `good-cupertino` (FL-682).
  */
 export function segmentPhrases(slug, i, on) {
   const name = segments(slug)[i];
   if (slug === 'bad-toggle-buttons') return [`${name} ${on ? 'checked' : 'unchecked'} checkbox`];
   if (slug === 'good-multi') return [`${name} ${name}`, name];
   if (slug === 'bad-icons-unnamed') return [on ? 'current item button' : 'button'];
-  if (name === 'Year' && slug !== 'good-cupertino') return ['Year dimmed button'];
+  if (isDimmedYear(slug, i)) return ['Year dimmed button', YEAR_HINT];
   return [`${name}${on ? ' current item' : ''} button`];
 }
+
+/**
+ * VoiceOver's hint after a disabled button, as F17's second recording
+ * heard it on Year after "Year dimmed button", a phrase of its own ("You
+ * are currently on a button. This item is dimmed."). Accepted only there
+ * (segmentPhrases), never as a hint taken out everywhere: on an enabled
+ * segment, on good-cupertino's Year (which FL-682 says is not reported
+ * disabled) or on the change it would be wrong (Codex, F17 round 1).
+ */
+export const YEAR_HINT = 'This item is dimmed';
+
+/** Whether segment `i` of `slug` is a SegmentedButton's disabled Year. */
+const isDimmedYear = (slug, i) => segments(slug)[i] === 'Year' && slug !== 'good-cupertino';
+
+/**
+ * The phrase a move to segment `i` must have read, besides any of its
+ * other forms: the announcement itself where a hint may come with it
+ * (YEAR_HINT, which alone does not say where VoiceOver is), else null.
+ */
+const neededOn = (slug, i) => (isDimmedYear(slug, i) ? 'Year dimmed button' : null);
 
 /** The one-phrase announcement of segment `i`, as segmentPhrases' first. */
 export const segmentForm = (slug, i, on) => segmentPhrases(slug, i, on)[0];
@@ -113,10 +134,6 @@ export const changeForms = (slug) => (slug === 'bad-toggle-buttons' ? ['checked'
 const HINT_SENTENCES = [
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|selectable text|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
-  // F17's own: the hint VoiceOver reads after a disabled button, measured
-  // on Year in F17's second recording ("You are currently on a button.
-  // This item is dimmed.").
-  /\bThis item is dimmed\.?/g,
 ];
 
 /** A macOS notification as VoiceOver reads it, whole. Copied from C16. */
@@ -171,33 +188,67 @@ function spoiled(phrases) {
   return null;
 }
 
+const wrong = (reason) => ({ verdict: 'wrong', reason });
+const incomplete = (reason) => ({ verdict: 'incomplete', reason });
+const isWrong = (j) => j.verdict === 'wrong' && !j.notification;
+const formsOf = (forms) => forms.map((f) => `"${f}"`).join(', ');
+
 /**
- * Judges `phrases` against `forms`: at least one phrase of page speech
- * (unless `silentOk`), and every phrase one of the forms.
+ * What is already final in `phrases`, however the capture goes on: wrong
+ * for a phrase read clean (no notification in it) that contradicts the
+ * page or is none of `forms` (any page speech at all, where `forms` is
+ * empty); else the notification's verdict if one spoiled the capture; else
+ * null. More phrases never turn a wrong verdict into another, so the spec
+ * may hold it as soon as the phrase arrives (holdCapture, holdMoves).
  */
-export function judgeAgainst(phrases, forms, what, { silentOk = false } = {}) {
-  const bad = spoiled(phrases);
-  if (bad) return bad;
-  const c = contradiction(phrases);
-  if (c) return { verdict: 'wrong', reason: c };
+function faults(phrases, forms, what) {
+  const clean = phrases.filter((p) => mixedNotification([p]) === null);
+  const c = contradiction(clean);
+  if (c) return wrong(c);
+  for (const p of clean) {
+    if (speech(p) === '' || isOneOf(p, forms)) continue;
+    return forms.length === 0 ? wrong(`${what} was announced: "${speech(p)}"`) : wrong(`${what}: "${speech(p)}" is none of ${formsOf(forms)}`);
+  }
+  return spoiled(phrases);
+}
+
+/**
+ * Judges a complete capture, `phrases`, against `forms`: nothing final
+ * wrong (faults), at least one phrase of page speech (unless `silentOk`),
+ * and `needs`, if given, among them.
+ */
+export function judgeAgainst(phrases, forms, what, { silentOk = false, needs = null } = {}) {
+  const f = faults(phrases, forms, what);
+  if (f) return f;
   const heard = phrases.filter((p) => speech(p) !== '');
-  if (heard.length === 0) {
-    return silentOk ? { verdict: 'right', reason: `${what}: nothing was said` } : { verdict: 'wrong', reason: `${what}: nothing was said` };
-  }
-  for (const p of heard) {
-    if (!isOneOf(p, forms)) return { verdict: 'wrong', reason: `${what}: "${speech(p)}" is none of ${forms.map((f) => `"${f}"`).join(', ')}` };
-  }
-  return { verdict: 'right', reason: `${what}: ${forms.map((f) => `"${f}"`).join(' or ')}` };
+  if (heard.length === 0) return silentOk ? { verdict: 'right', reason: `${what}: nothing was said` } : wrong(`${what}: nothing was said`);
+  if (needs !== null && !heard.some((p) => isOneOf(p, [needs]))) return wrong(`${what}: "${needs}" was not read`);
+  return { verdict: 'right', reason: `${what}: ${forms.map((f2) => `"${f2}"`).join(' or ')}` };
 }
 
 export const judgeStart = (slug, phrases) => judgeAgainst(phrases, startForms(slug), 'the first segment');
 export const judgeBack = (slug, phrases) => judgeAgainst(phrases, backForms(slug), 'the move back');
-export function judgeMoves(slug, moves) {
-  if (moves.length !== segments(slug).length) return { verdict: 'incomplete', reason: `${moves.length} moves` };
-  for (const [k, move] of moves.entries()) {
-    const j = judgeAgainst(move, moveForms(slug, k), `move ${k + 1}`);
-    if (j.verdict !== 'right') return j;
-  }
+
+/**
+ * Judges the moves (each an array of phrases): each move one of its
+ * segment's forms (moveForms), in order. With `lastOpen`, the last move is
+ * a capture still running, judged only for what is already final (faults):
+ * missing speech is judged when the capture ends. Any wrong move makes the
+ * walk wrong, whatever the other moves read, so a wrong verdict is final;
+ * else a notification spoils it; else fewer moves than segments, or an
+ * open move, is incomplete.
+ */
+export function judgeMoves(slug, moves, { lastOpen = false } = {}) {
+  const n = segments(slug).length;
+  const judged = moves.map((move, k) => {
+    if (k >= n) return wrong(`move ${k + 1}: more moves than segments`);
+    const what = `move ${k + 1}`;
+    if (lastOpen && k === moves.length - 1) return faults(move, moveForms(slug, k), what) ?? incomplete(`${what} did not end`);
+    return judgeAgainst(move, moveForms(slug, k), what, { needs: neededOn(slug, k) });
+  });
+  const bad = judged.find(isWrong) ?? judged.find((j) => j.notification);
+  if (bad) return bad;
+  if (lastOpen || moves.length < n) return incomplete(`${moves.length} moves${lastOpen ? ', the last not ended' : ''}`);
   return { verdict: 'right', reason: 'each move read the next segment as measured' };
 }
 
@@ -205,23 +256,137 @@ export function judgeMoves(slug, moves) {
  * Judges the change: what VoiceOver said when the first segment was
  * chosen with its cursor on it (`phrases`), given that the line "Chosen:"
  * read `chosen` afterwards and that a move after the capture was heard
- * (`live`), which shows the capture was working.
+ * (`live`), which shows the capture was working. Speech that is final
+ * wrong (an announcement where none is measured, FL-680; anything but
+ * "checked" for the checkbox) is wrong first, whatever is read after: a
+ * wrong verdict is final, so the spec holds it before it reads the line.
  */
 export function judgeChange(slug, phrases, chosen, live) {
-  const expected = MULTI.includes(slug) ? 'Chosen: Bold, Italic' : 'Chosen: Day';
-  if (chosen !== expected) return { verdict: 'incomplete', reason: `the segment was not chosen: "${chosen}", record again` };
-  if (!live) return { verdict: 'incomplete', reason: 'no move after the capture was heard: the capture may not have been live, record again' };
   const forms = changeForms(slug);
-  if (forms.length === 0) {
-    // Written to fail when VoiceOver starts to announce the change.
-    const bad = spoiled(phrases);
-    if (bad) return bad;
-    const heard = heardOf(phrases);
-    return heard.length === 0
-      ? { verdict: 'right', reason: 'nothing was said for the change (FL-680), and the move after it was heard' }
-      : { verdict: 'wrong', reason: `the change was announced: "${heard.join(' / ')}"` };
-  }
+  const f = faults(phrases, forms, 'the change');
+  if (f) return f;
+  const expected = MULTI.includes(slug) ? 'Chosen: Bold, Italic' : 'Chosen: Day';
+  if (chosen !== expected) return incomplete(`the segment was not chosen: "${chosen}", record again`);
+  if (!live) return incomplete('no move after the capture was heard: the capture may not have been live, record again');
+  if (forms.length === 0) return { verdict: 'right', reason: 'nothing was said for the change (FL-680), and the move after it was heard' };
   return judgeAgainst(phrases, forms, 'the change');
+}
+
+/**
+ * A capture still running (`key` start, back or change), judged only for
+ * what is already final (faults): wrong, or a notification's verdict;
+ * otherwise incomplete, since missing speech is judged when it ends.
+ */
+export function judgeSoFar(slug, key, phrases) {
+  const forms = { start: startForms, back: backForms, change: changeForms }[key](slug);
+  const what = { start: 'the first segment', back: 'the move back', change: 'the change' }[key];
+  return faults(phrases, forms, what) ?? incomplete(`${what}: the capture did not end: ${shownOf(phrases)}`);
+}
+
+/** What is held for an attempt that stops: a wrong or spoiled verdict as it is, anything else incomplete. */
+const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplete(`${why}: ${judged.reason}`));
+
+/**
+ * Holds judgeSoFar's verdict on `phrases` under `key` (keepAttempts'
+ * `log.hold`, vo_attempts.js), for the attempt's afterEach to print if the
+ * attempt stops before the row is printed whole. The walk calls it on
+ * every new phrase, before the next read or wait (capture's onPhrase).
+ */
+export function holdCapture({ browser, slug, key, phrases, log }) {
+  log.hold(key, record(browser, `${slug}-${key}`, phrases, heldOf(judgeSoFar(slug, key, phrases), 'the walk did not end')));
+}
+
+/**
+ * Holds the moves so far, judged (judgeMoves), under 'moves': the walk
+ * calls it on every new phrase of a move's capture, with the capture so far
+ * as an open last move, and after each completed capture, always before
+ * the next await. If anything later throws (the polling, the next move, a
+ * read of the page), afterEach prints it, so a wrong move fails the run
+ * even when a retry passes (Codex, F17 round 1, as F11's holdMoves).
+ */
+export function holdMoves({ browser, slug, moves, open = false, log }) {
+  const judged = judgeMoves(slug, moves, { lastOpen: open });
+  log.hold('moves', movesRecord(browser, slug, moves, heldOf(judged, `the walk did not end after move ${moves.length}`)));
+  return judged;
+}
+
+const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
+
+/**
+ * Reads the last phrase with `readPhrase()` (before), runs `action`, then
+ * reads it and awaits `wait()` in turn until `ms` have passed (by `now`).
+ * Returns the phrase from before and each new phrase after the action: a
+ * phrase that differs from the one read before it, so that only the
+ * unchanged phrase from before is left out, and speech that moves on and
+ * comes back to it is kept (Codex, F11 round 2). `onPhrase(phrases)` is
+ * called on every new phrase, synchronously, before the next wait or read,
+ * so that the walk's hold sees it even if the polling then throws.
+ */
+export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
+  const before = tidy(await readPhrase());
+  await action();
+  const phrases = [];
+  let last = before;
+  const end = now() + ms;
+  while (now() < end) {
+    const phrase = tidy(await readPhrase());
+    if (phrase !== '' && phrase !== last) {
+      phrases.push(phrase);
+      onPhrase([...phrases]);
+    }
+    if (phrase !== '') last = phrase;
+    await wait();
+  }
+  return { before, phrases };
+}
+
+/**
+ * The walk of one example, as the spec runs it with VoiceOver and the page
+ * (passed in, so that tool/test_voiceover_web_f17.py can run the same walk
+ * with stand-ins that fail at any step): the first segment given focus
+ * (start); one VO-Left (back); from there VO-Right to each segment in turn
+ * (moves); the first segment given focus again; VO-Space on it (change);
+ * the "Chosen:" line read; one VO-Left, to show the capture was live.
+ *
+ * Every capture is judged and held on every new phrase, and after it
+ * ends, before anything else is awaited; each row is printed whole, in
+ * place of what is held, as soon as it can be judged whole. Returns the
+ * four judgements for the spec's assertions.
+ */
+export async function walk({
+  browser, slug, log, readPhrase, wait, now = Date.now, quiet, focusFirst, previous, next, act, readChosen,
+}) {
+  const cap = (action, ms, onPhrase) => capture({ readPhrase, wait, action, ms, onPhrase, now });
+  const hold = (key) => (phrases) => holdCapture({ browser, slug, key, phrases, log });
+
+  const { phrases: start } = await cap(focusFirst, 3000, hold('start'));
+  const onStart = judgeStart(slug, start);
+  log.print(record(browser, `${slug}-start`, start, onStart), 'start');
+  await quiet();
+
+  const { phrases: back } = await cap(previous, 2000, hold('back'));
+  const onBack = judgeBack(slug, back);
+  log.print(record(browser, `${slug}-back`, back, onBack), 'back');
+
+  const moves = [];
+  for (let i = 0; i < segments(slug).length; i++) {
+    const { phrases } = await cap(next, 2000, (sofar) => holdMoves({ browser, slug, moves: [...moves, sofar], open: true, log }));
+    moves.push(phrases);
+    holdMoves({ browser, slug, moves, log });
+  }
+  const onMoves = judgeMoves(slug, moves);
+  log.print(movesRecord(browser, slug, moves, onMoves), 'moves');
+
+  await cap(focusFirst, 2000);
+  await quiet();
+  const { phrases: change } = await cap(act, 3000, hold('change'));
+  holdCapture({ browser, slug, key: 'change', phrases: change, log });
+  const chosen = tidy((await readChosen()) ?? '');
+  const { phrases: after } = await cap(previous, 2000);
+  const onChange = judgeChange(slug, change, chosen, after.length > 0);
+  log.print(record(browser, `${slug}-change`, change, onChange, `; then ${chosen}; a move after: ${after.join(' / ') || '(nothing)'}`), 'change');
+  log.done();
+  return { onStart, onBack, onMoves, onChange };
 }
 
 /** Phrases in `observations` that differ from the one before. Copied from C16. */

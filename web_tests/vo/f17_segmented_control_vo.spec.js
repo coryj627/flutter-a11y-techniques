@@ -8,36 +8,23 @@
 // cursor follows (`<slug>-start`); one VO-Left reads what comes before it
 // (`<slug>-back`); from there VO-Right goes to each segment in turn, the
 // first included (`<slug>-moves`); then the first segment is given
-// focus once more and chosen with VO-Space (`<slug>-change`), and one VO-Left
-// after that capture shows that capture was live. Judged in f17_vo_walks.js.
+// focus once more and chosen with VO-Space (`<slug>-change`), the line
+// "Chosen:" is read, and one VO-Left after that capture shows that capture
+// was live. Run and judged in f17_vo_walks.js (walk).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet, withAttempt } from './vo_helpers.js';
-import {
-  ALL, abortedRecord, judgeBack, judgeChange, judgeMoves, judgeStart, movesRecord, newPhrases, record, segments, values,
-} from './f17_vo_walks.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
+import { keepAttempts } from './vo_attempts.js';
+import { ALL, abortedRecord, segments, values, walk } from './f17_vo_walks.js';
 
-const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
-
-/**
- * The wait between reads of VoiceOver's last phrase: 50 ms. Only the last
- * phrase can be read, so a phrase replaced within one wait is lost
- * (docs/waves/wave-7.md).
- */
-const READ_EVERY_MS = 50;
-
-/** Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS for `ms`; the new phrases. */
-async function heardAfter(page, action, ms = 3000) {
-  const before = tidy(await lastPhrase());
-  await action();
-  const observations = [];
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(READ_EVERY_MS);
-  }
-  return newPhrases(before, observations);
-}
+// Every capture reads VoiceOver's last phrase every READ_EVERY_MS (50 ms):
+// only the last phrase can be read, so a phrase replaced within one wait is
+// lost (docs/waves/wave-7.md). The walk itself, its captures, judging and
+// holds, is `walk` in f17_vo_walks.js, which tool/test_voiceover_web_f17.py
+// runs with stand-ins that fail at each step: every capture is judged and
+// held (keepAttempts' log.hold) on every new phrase and when it ends, before
+// anything else is awaited, so an attempt that stops prints what it heard,
+// and wrong speech fails the run even when a retry passes.
 
 /**
  * The element of segment `i` of `slug`: by its identifier in a
@@ -52,20 +39,12 @@ function segment(page, slug, i) {
 
 const chosenLine = (page, slug) => page.locator(`[flt-semantics-identifier="f17-${slug}-chosen"]`);
 
-let current = null;
-test.afterEach(async ({}, testInfo) => {
-  if (current && !current.done) {
-    const why = testInfo.error?.message ?? `the test ${testInfo.status}`;
-    console.log(withAttempt(abortedRecord(current.browserName, current.slug, why), current.attempt));
-  }
-  current = null;
-});
+const begin = keepAttempts(test, abortedRecord);
 
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
-    current = { browserName, slug, attempt: test.info().retry, done: false };
-    const print = (line) => console.log(withAttempt(line, current.attempt));
+    const log = begin(browserName, slug);
     await page.goto(`/#/t/F17/${slug}`, { waitUntil: 'load' });
     await expect(chosenLine(page, slug)).toBeVisible();
     await activateBrowser(browserName);
@@ -75,32 +54,19 @@ for (const slug of ALL) {
     await waitUntilQuiet(page, 2000, 10000);
     const first = segment(page, slug, 0);
 
-    const start = await heardAfter(page, () => first.focus(), 3000);
-    const onStart = judgeStart(slug, start);
-    print(record(browserName, `${slug}-start`, start, onStart));
-    await waitUntilQuiet(page, 2000, 10000);
-
-    const back = await heardAfter(page, () => voiceOver.previous(), 2000);
-    const onBack = judgeBack(slug, back);
-    print(record(browserName, `${slug}-back`, back, onBack));
-
-    // From the move back's place, VO-Right reaches each segment in turn,
-    // the first included.
-    const moves = [];
-    for (let i = 0; i < segments(slug).length; i++) moves.push(await heardAfter(page, () => voiceOver.next(), 2000));
-    const onMoves = judgeMoves(slug, moves);
-    print(movesRecord(browserName, slug, moves, onMoves));
-
-    await heardAfter(page, () => first.focus(), 2000);
-    await waitUntilQuiet(page, 2000, 10000);
-    const change = await heardAfter(page, () => voiceOver.act(), 3000);
-    const chosen = tidy((await chosenLine(page, slug).textContent()) ?? '');
-    // The positive control, in the same walk: a move is heard, so the
-    // capture above was live.
-    const after = await heardAfter(page, () => voiceOver.previous(), 2000);
-    const onChange = judgeChange(slug, change, chosen, after.length > 0);
-    print(record(browserName, `${slug}-change`, change, onChange, `; then ${chosen}; a move after: ${after.join(' / ') || '(nothing)'}`));
-    current.done = true;
+    const { onStart, onBack, onMoves, onChange } = await walk({
+      browser: browserName,
+      slug,
+      log,
+      readPhrase: lastPhrase,
+      wait: () => page.waitForTimeout(READ_EVERY_MS),
+      quiet: () => waitUntilQuiet(page, 2000, 10000),
+      focusFirst: () => first.focus(),
+      previous: () => voiceOver.previous(),
+      next: () => voiceOver.next(),
+      act: () => voiceOver.act(),
+      readChosen: () => chosenLine(page, slug).textContent(),
+    });
     expect(onStart.verdict, `${slug}: the first segment: ${onStart.reason}`).toBe('right');
     expect(onBack.verdict, `${slug}: the move back: ${onBack.reason}`).toBe('right');
     expect(onMoves.verdict, `${slug}: the moves: ${onMoves.reason}`).toBe('right');
