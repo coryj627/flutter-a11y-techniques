@@ -435,6 +435,8 @@ test.describe('bad-cupertino-wheel', () => {
 // differs, a name inside a longer phrase included.
 test.describe('the VoiceOver judges', () => {
   const HINT = 'You are currently on a button. To click this button, press Control-Option-Space.';
+  const NOTIFICATION = 'Mail, New message, Hello group To open the notifications menu, press Control-Option-N.';
+  const want0 = (key) => EXPECT[key].first[0];
 
   test('judgeFirst takes the first phrase of the page, whole, and leaves out VoiceOver\'s hints', () => {
     for (const [key, { first }] of Object.entries(EXPECT).filter(([, e]) => e.first)) {
@@ -444,8 +446,13 @@ test.describe('the VoiceOver judges', () => {
         expect(judgeFirst(key, [`${want} extra`]).verdict, key).toBe('wrong');
         expect(judgeFirst(key, [`Back, button`, want]).verdict, key).toBe('wrong');
       }
-      expect(judgeFirst(key, []).verdict, key).toBe('wrong');
-      expect(judgeFirst(key, [HINT]).verdict, key).toBe('wrong');
+      // Nothing, or VoiceOver's hints alone, is not a reading of the page:
+      // incomplete, never right (Codex, F16 round 2 addendum).
+      expect(judgeFirst(key, []).verdict, key).toBe('incomplete');
+      expect(judgeFirst(key, [HINT]).verdict, key).toBe('incomplete');
+      expect(judgeFirst(key, [NOTIFICATION]).verdict, key).toBe('incomplete-notification');
+      expect(judgeFirst(key, [NOTIFICATION, want0(key)]).verdict, key).toBe('incomplete-notification');
+      expect(judgeFirst(key, ['Back button', NOTIFICATION]).verdict, key).toBe('wrong');
     }
     expect(() => judgeFirst('no-such-row', ['x'])).toThrow();
   });
@@ -458,8 +465,11 @@ test.describe('the VoiceOver judges', () => {
     expect(judgeOpening(VO_DATE_TITLE, [`Ferry ${named}`]).verdict).toBe('wrong');
     expect(judgeOpening(VO_DATE_TITLE, ['Switch to input and 7 more items dialog']).verdict).toBe('wrong');
     expect(judgeOpening(VO_DATE_TITLE, [named, 'Departure date: Friday, January 15, 2027, button']).verdict).toBe('wrong');
-    expect(judgeOpening(VO_DATE_TITLE, [HINT]).verdict).toBe('wrong');
-    expect(judgeOpening(VO_DATE_TITLE, []).verdict).toBe('wrong');
+    expect(judgeOpening(VO_DATE_TITLE, [HINT]).verdict).toBe('incomplete');
+    expect(judgeOpening(VO_DATE_TITLE, []).verdict).toBe('incomplete');
+    expect(judgeOpening(VO_DATE_TITLE, [NOTIFICATION]).verdict).toBe('incomplete-notification');
+    expect(judgeOpening(VO_DATE_TITLE, [named, NOTIFICATION]).verdict).toBe('incomplete-notification');
+    expect(judgeOpening(VO_DATE_TITLE, ['Back button', NOTIFICATION]).verdict).toBe('wrong');
   });
 
   test('judgeWalk needs every phrase of its row, whole, and nothing of the screen behind', () => {
@@ -469,7 +479,9 @@ test.describe('the VoiceOver judges', () => {
     expect(judgeWalk('good-date-moves', all.slice(1)).verdict).toBe('wrong');
     expect(judgeWalk('good-date-moves', all.map((p) => `${p} more`)).verdict).toBe('wrong');
     expect(judgeWalk('good-date-moves', [...all, 'Back, button']).verdict).toBe('wrong');
-    expect(judgeWalk('good-date-moves', []).verdict).toBe('wrong');
+    expect(judgeWalk('good-date-moves', []).verdict).toBe('incomplete');
+    expect(judgeWalk('good-date-moves', [HINT]).verdict).toBe('incomplete');
+    expect(judgeWalk('good-date-moves', [...all, NOTIFICATION]).verdict).toBe('incomplete-notification');
     // FL-678: a walk that reaches the year button is wrong, so the row
     // fails once VoiceOver stops passing over it.
     expect(judgeWalk('good-date-moves', [...all, 'Select year January 2027 button']).verdict).toBe('wrong');
@@ -486,8 +498,9 @@ test.describe('the VoiceOver judges', () => {
     expect(judgeUnannounced(['Select hours 9 slider and 5 more items dialog']).verdict).toBe('wrong');
     expect(judgeUnannounced(['Dismiss button extra']).verdict).toBe('wrong');
     expect(judgeUnannounced(['Dismiss', 'Departure time: 9:30 AM button']).verdict).toBe('wrong');
-    expect(judgeUnannounced([HINT]).verdict).toBe('wrong');
-    expect(judgeUnannounced([]).verdict).toBe('wrong');
+    expect(judgeUnannounced([HINT]).verdict).toBe('incomplete');
+    expect(judgeUnannounced([]).verdict).toBe('incomplete');
+    expect(judgeUnannounced([NOTIFICATION]).verdict).toBe('incomplete-notification');
   });
 
   test('the helpers', () => {
@@ -499,6 +512,9 @@ test.describe('the VoiceOver judges', () => {
     expect(readsBehind('Example, heading level 2')).toBe(true);
     expect(readsBehind('Next month, button')).toBe(false);
     expect(pagePhrases(['  a  b ', '', HINT])).toEqual(['a b']);
+    // A hint sentence is taken out of a phrase, the page's speech around it kept.
+    expect(pagePhrases([`January slider ${HINT}`])).toEqual(['January slider']);
+    expect(pagePhrases([NOTIFICATION, 'Claude, Done, x group'])).toEqual([]);
     expect(newPhrases('old', ['old', '', 'new', 'new', 'old'])).toEqual(['new', 'old']);
   });
 });

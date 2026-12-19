@@ -9,17 +9,71 @@
 // phrase is judged alone, never the phrases joined. VoiceOver's own hints
 // ("You are currently on ...", "To ... press Control-Option-...") are left
 // out before judging: they are VoiceOver's, not the page's.
+//
+// Wrong is final (Codex, F16 round 2, as F13's walkRow). The spec runs every
+// row through walkRow: the row's verdict so far (judgeSoFar) is held on every
+// new phrase, before the next read, wait or move; its whole verdict as soon
+// as its last capture ends, before the page is read; and each observation of
+// the page after it (shown, closed, focus) is checked as it is read, a wrong
+// one printed as the row's wrong record at once. So a wrong phrase or a wrong
+// observation is printed, and fails the run, even when a later step throws
+// and a retry then passes. tool/test_voiceover_web_f16.py tests that through
+// tool/voiceover_web.py.
 
 export const DATE_TITLE = 'Select departure date';
 export const TIME_TITLE = 'Select departure time';
 
-const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
+const tidy = (phrase) => String(phrase ?? '').replace(/\s+/g, ' ').trim();
 
-/** Whether `phrase` is one of VoiceOver's own hints. */
-export const isHint = (phrase) => /^You are currently on\b/.test(phrase) || /\bpress Control-Option\b/.test(phrase);
+/**
+ * VoiceOver's own hints, which it reads after a pause on an element: where
+ * the cursor is ("You are currently on a button, inside of web content.")
+ * and how to act on it ("To click this button, press Control-Option-Space.").
+ * Each is matched as a whole sentence, so that only the hint is taken out of
+ * a phrase and page speech before or after it in the same phrase is still
+ * judged. Copied from web_tests/vo/c14_vo_walks.js.
+ */
+const HINT_SENTENCES = [
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+];
 
-/** The phrases with VoiceOver's hints and empty phrases left out, each tidied. */
-export const pagePhrases = (phrases) => phrases.map(tidy).filter((p) => p !== '' && !isHint(p));
+/**
+ * Whether `phrase` holds a macOS notification: its hint ("To open the
+ * notifications menu, press Control-Option-N") or the sender that notifies
+ * while a recording runs ("Claude, "). From any app, alone or read together
+ * with page speech, it cannot be told apart from the page's speech safely,
+ * so such a phrase is never judged as the page's: the capture is spoiled,
+ * incomplete-notification, to be recorded again (as C14's
+ * mixedNotification, widened to every sender).
+ */
+export const holdsNotification = (phrase) => /To open the notifications menu|\bClaude, /.test(phrase);
+
+/** The page's speech in `phrase`: VoiceOver's hint sentences taken out, tidied ('' for a hint alone). */
+export function speech(phrase) {
+  let out = tidy(phrase);
+  for (const re of HINT_SENTENCES) out = out.replace(re, ' ');
+  return tidy(out);
+}
+
+/** Whether `phrase` is nothing but VoiceOver's hints. */
+export const isHint = (phrase) => speech(phrase) === '';
+
+/**
+ * The page's speech in `phrases`, in order: hint sentences taken out,
+ * phrases left empty dropped, and every phrase holding a notification
+ * dropped (spoiled tells whether there was one).
+ */
+export const pagePhrases = (phrases) => phrases.filter((p) => !holdsNotification(tidy(p))).map(speech).filter((p) => p !== '');
+
+/** The page's speech in `phrases` before the first phrase holding a notification. */
+const pageBeforeNotification = (phrases) => {
+  const at = phrases.findIndex((p) => holdsNotification(tidy(p)));
+  return pagePhrases(at === -1 ? phrases : phrases.slice(0, at));
+};
+
+/** Whether a phrase of `phrases` holds a notification. */
+export const spoiled = (phrases) => phrases.some((p) => holdsNotification(tidy(p)));
 
 /**
  * The texts of an example's screen, which VoiceOver must not read while a
@@ -47,13 +101,6 @@ export function dialogForm(phrase) {
 }
 
 /**
- * What each row must hear, measured in the first recording
- * (docs/evidence/F16/voiceover-web.md, and the spec's section 7): for a
- * row read where VoiceOver's cursor is put, `first`, the whole phrases one
- * of which must be the first the page gives; for a walk, `all`, whole
- * phrases each of which must be heard, in any order.
- */
-/**
  * The first control read on an example screen, `phrase`, with and without
  * VoiceOver's "group" after it. Each such control is a child of the
  * screen's unnamed group (role="group", no label;
@@ -64,13 +111,31 @@ export function dialogForm(phrase) {
  */
 const enteringScreen = (phrase) => [phrase, `${phrase} group`];
 
+/**
+ * What each row must hear, measured in the recordings
+ * (docs/evidence/F16/voiceover-web.md, and the spec's section 7), by kind:
+ * `first`, for a row read where VoiceOver's cursor is put or comes, the
+ * whole phrases one of which must be the first the page gives; `all`, for a
+ * walk of moves, whole phrases each of which must be heard, in any order,
+ * and `never`, text no phrase may hold; `opening`, for a picker opened with
+ * VoiceOver's activation, the title a phrase must name the dialog by;
+ * `unannounced`, for the time picker, whose opening VoiceOver is not told
+ * of (FL-676). What the page must show after the speech (shown, closed,
+ * focus) is checked by the spec, through walkRow's `checks`.
+ */
 export const EXPECT = {
   // VoiceOver reads a name and its role with no comma between them.
   'good-date-open': { first: enteringScreen('Departure date: Friday, January 15, 2027 button') },
+  // VoiceOver's activation of the button: the dialog named by its title,
+  // nothing of the screen behind; the picker shown.
+  'good-date-opened': { opening: DATE_TITLE },
   // The chosen day's state is aria-current, which VoiceOver reads as
   // "current item", not "selected" (FL-201).
   'good-date-chosen': { first: ['15, Friday, January 15, 2027 current item button'] },
   'good-date-today': { first: ['12, Tuesday, January 12, 2027, Today button'] },
+  // Escape: the picker closed, focus back on its button, which VoiceOver
+  // reads, as in every recording, without "group".
+  'good-date-escape': { first: ['Departure date: Friday, January 15, 2027 button'] },
   // From Switch to input, where VoiceOver is as the picker opens, six
   // moves reach the month buttons and the first days. Each month button is
   // read twice, its name and its tooltip, then its name alone. The year
@@ -91,6 +156,8 @@ export const EXPECT = {
     never: 'Select year',
   },
   'good-time-open': { first: enteringScreen('Departure time: 9:30 AM button') },
+  // The time picker opens with no dialog announced (FL-676); the picker shown.
+  'good-time-opened': { unannounced: true },
   // The hour, with VoiceOver's cursor put on it: the dialog's name, then
   // the slider, named by nothing but its value text (FL-028), then the
   // header's group.
@@ -100,90 +167,177 @@ export const EXPECT = {
   'bad-read-only-field-field': {
     first: enteringScreen('Friday, January 15, 2027 contents selected Departure date clickable text'),
   },
+  // VoiceOver's activation of the field, a click, opens the picker, named
+  // as from the button (the keyboard's defect is judged in the tree spec).
+  'bad-read-only-field-act': { opening: DATE_TITLE },
   // A wheel: a slider named by nothing but its value (FL-673).
   'bad-cupertino-wheel-month': { first: enteringScreen('January slider') },
 };
 
+/** The rows the spec walks for each example, in order: every row is judged. */
+export const ROWS = {
+  'good-date': ['good-date-open', 'good-date-opened', 'good-date-moves', 'good-date-year', 'good-date-back',
+    'good-date-chosen', 'good-date-today', 'good-date-escape'],
+  'good-time': ['good-time-open', 'good-time-opened', 'good-time-hour'],
+  'bad-read-only-field': ['bad-read-only-field-field', 'bad-read-only-field-act'],
+  'bad-cupertino-wheel': ['bad-cupertino-wheel-month'],
+};
+
+const right = (reason) => ({ verdict: 'right', reason });
+const wrong = (reason) => ({ verdict: 'wrong', reason });
+const unfinished = (phrases) => ({ verdict: 'incomplete', reason: `the capture did not end: ${shownOf(phrases)}` });
+const listed = (want) => want.map((w) => `"${w}"`).join(' or ');
+
 /**
- * Judges a row read where VoiceOver's cursor was put: the first phrase the
- * page gave must be, whole, one of the row's `first`. Returns `{ verdict,
- * reason }`, the verdict "right" or "wrong".
+ * What a finished capture that is not already wrong cannot be judged right
+ * on: a phrase holding a notification (incomplete-notification, to record
+ * again), or no speech of the page at all, nothing or VoiceOver's hints
+ * alone (incomplete: the capture is not shown live, so silence proves
+ * nothing). Null when the page's speech can be judged.
  */
-export function judgeFirst(key, phrases) {
-  const want = EXPECT[key]?.first;
-  if (!want) throw new Error(`no expectation for ${key}`);
-  const page = pagePhrases(phrases);
-  if (page.length === 0) return { verdict: 'wrong', reason: 'nothing was said' };
-  return want.includes(page[0])
-    ? { verdict: 'right', reason: `read "${page[0]}"` }
-    : { verdict: 'wrong', reason: `read "${page[0]}", not ${want.map((w) => `"${w}"`).join(' or ')}` };
+function ending(phrases) {
+  if (spoiled(phrases)) {
+    return { verdict: 'incomplete-notification', reason: `a notification was read, record again: ${shownOf(phrases)}` };
+  }
+  if (pagePhrases(phrases).length === 0) {
+    return { verdict: 'incomplete', reason: `no speech of the page was heard, so the capture is not shown live: ${shownOf(phrases)}` };
+  }
+  return null;
 }
 
 /**
- * Judges what was said as a picker opened, with VoiceOver's activation of
- * its button: something from the page, nothing of the screen behind, and
- * a phrase that names the dialog by `title`, whole; any phrase that names a
- * dialog must name it by `title`.
+ * A `first` row: the first phrase the page gave must be, whole, one of
+ * `want`. Once a first phrase is heard, it decides; with none yet, the row
+ * is unfinished until the capture has `ended`, and then wrong.
  */
-export function judgeOpening(title, phrases) {
+function firstAt(want, phrases, ended) {
+  const first = pageBeforeNotification(phrases)[0];
+  if (first !== undefined && !want.includes(first)) return wrong(`read "${first}", not ${listed(want)}`);
+  if (!ended) return unfinished(phrases);
+  return ending(phrases) ?? right(`read "${first}"`);
+}
+
+/**
+ * A picker opened with VoiceOver's activation: nothing of the screen
+ * behind and no dialog named but by `title`, each wrong at once; a phrase
+ * that names the dialog by `title`, whole, judged once the capture ended.
+ */
+function openingAt(title, phrases, ended) {
   const page = pagePhrases(phrases);
-  if (page.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the picker opened' };
   const behind = page.find(readsBehind);
-  if (behind) return { verdict: 'wrong', reason: `the screen behind was read: "${behind}"` };
+  if (behind) return wrong(`the screen behind was read: "${behind}"`);
   const naming = page.map(dialogForm).filter((f) => f?.named);
   const other = naming.find((f) => f.name !== title);
-  if (other) return { verdict: 'wrong', reason: `the dialog was named "${other.name}", not "${title}"` };
-  return naming.length > 0
-    ? { verdict: 'right', reason: `the dialog was named "${title}"` }
-    : { verdict: 'wrong', reason: `no phrase named the dialog "${title}": ${page.join(' / ')}` };
+  if (other) return wrong(`the dialog was named "${other.name}", not "${title}"`);
+  if (!ended) return unfinished(phrases);
+  const end = ending(phrases);
+  if (end) return end;
+  return naming.length > 0 ? right(`the dialog was named "${title}"`)
+    : wrong(`no phrase named the dialog "${title}": ${page.join(' / ')}`);
 }
 
 /**
- * Judges what was said as the time picker opened (FL-676): the browser's
- * focus goes to no element of it, and VoiceOver went to the barrier,
- * "Dismiss" (once "Dismiss group"), the first phrase, whole; no phrase
- * announces a dialog, named or not; nothing of the screen behind. Written
- * to fail once the picker is announced.
+ * What was said as the time picker opened (FL-676): the browser's focus
+ * goes to no element of it, and VoiceOver went to the barrier, "Dismiss"
+ * (once "Dismiss group"), the first phrase, whole; no phrase announces a
+ * dialog, named or not; nothing of the screen behind. Written to fail once
+ * the picker is announced.
  */
 export const UNANNOUNCED_FIRST = ['Dismiss', 'Dismiss group'];
 
-export function judgeUnannounced(phrases) {
+function unannouncedAt(phrases, ended) {
   const page = pagePhrases(phrases);
-  if (page.length === 0) return { verdict: 'wrong', reason: 'nothing was said as the picker opened' };
   const behind = page.find(readsBehind);
-  if (behind) return { verdict: 'wrong', reason: `the screen behind was read: "${behind}"` };
+  if (behind) return wrong(`the screen behind was read: "${behind}"`);
   const announced = page.find((p) => dialogForm(p));
-  if (announced) return { verdict: 'wrong', reason: `a dialog was announced: "${announced}" (FL-676 fixed?)` };
-  return UNANNOUNCED_FIRST.includes(page[0])
-    ? { verdict: 'right', reason: `no dialog announced; VoiceOver went to "${page[0]}" (FL-676)` }
-    : { verdict: 'wrong', reason: `read "${page[0]}", not ${UNANNOUNCED_FIRST.map((w) => `"${w}"`).join(' or ')}` };
+  if (announced) return wrong(`a dialog was announced: "${announced}" (FL-676 fixed?)`);
+  const first = pageBeforeNotification(phrases)[0];
+  if (first !== undefined && !UNANNOUNCED_FIRST.includes(first)) return wrong(`read "${first}", not ${listed(UNANNOUNCED_FIRST)}`);
+  if (!ended) return unfinished(phrases);
+  return ending(phrases) ?? right(`no dialog announced; VoiceOver went to "${first}" (FL-676)`);
 }
 
 /**
- * Judges a walk with VoiceOver's moves: something said, nothing of the
- * screen behind, and every one of the row's `all` heard, each whole.
+ * A walk of VoiceOver's moves: nothing of the screen behind and no phrase
+ * holding `never`, each wrong at once; something said and every one of
+ * `all` heard, each whole, judged once the last move's capture ended.
  */
-export function judgeWalk(key, phrases) {
-  const want = EXPECT[key]?.all;
-  if (!want) throw new Error(`no expectation for ${key}`);
+function walkAt({ all, never }, phrases, ended) {
   const page = pagePhrases(phrases);
-  if (page.length === 0) return { verdict: 'wrong', reason: 'the moves said nothing' };
   const behind = page.find(readsBehind);
-  if (behind) return { verdict: 'wrong', reason: `the screen behind was read: "${behind}"` };
-  const never = EXPECT[key].never;
+  if (behind) return wrong(`the screen behind was read: "${behind}"`);
   const reached = never && page.find((p) => p.includes(never));
-  if (reached) return { verdict: 'wrong', reason: `read "${reached}", which the row must pass over` };
-  const missing = want.filter((w) => !page.includes(w));
-  return missing.length === 0
-    ? { verdict: 'right', reason: `read ${want.map((w) => `"${w}"`).join(', ')}` }
-    : { verdict: 'wrong', reason: `never read: ${missing.map((w) => `"${w}"`).join(', ')}` };
+  if (reached) return wrong(`read "${reached}", which the row must pass over`);
+  if (!ended) return unfinished(phrases);
+  const end = ending(phrases);
+  if (end) return end;
+  const missing = all.filter((w) => !page.includes(w));
+  return missing.length === 0 ? right(`read ${all.map((w) => `"${w}"`).join(', ')}`)
+    : wrong(`never read: ${missing.map((w) => `"${w}"`).join(', ')}`);
+}
+
+function judgeAt(key, phrases, ended) {
+  const e = EXPECT[key];
+  if (!e) throw new Error(`no expectation for ${key}`);
+  if (e.first) return firstAt(e.first, phrases, ended);
+  if (e.opening) return openingAt(e.opening, phrases, ended);
+  if (e.unannounced) return unannouncedAt(phrases, ended);
+  if (e.all) return walkAt(e, phrases, ended);
+  throw new Error(`no kind for ${key}`);
+}
+
+/**
+ * The verdict on a capture at row `key` that has not ended, for the record
+ * the spec holds on every new phrase: wrong where nothing that follows can
+ * make it right, otherwise incomplete. A wrong one never turns into
+ * anything else (judge checks the same first).
+ */
+export const judgeSoFar = (key, phrases) => judgeAt(key, phrases, false);
+
+/**
+ * The judgement of row `key` once its capture has ended: right, wrong, or
+ * incomplete (ending) where it cannot be judged.
+ */
+export const judge = (key, phrases) => judgeAt(key, phrases, true);
+
+/** Judges a `first` row (the web spec's judge tests call it). */
+export function judgeFirst(key, phrases) {
+  const want = EXPECT[key]?.first;
+  if (!want) throw new Error(`no expectation for ${key}`);
+  return firstAt(want, phrases, true);
+}
+
+/** Judges what was said as a picker opened, for a dialog titled `title`. */
+export const judgeOpening = (title, phrases) => openingAt(title, phrases, true);
+
+/** Judges what was said as the time picker opened (FL-676). */
+export const judgeUnannounced = (phrases) => unannouncedAt(phrases, true);
+
+/** Judges a walk row. */
+export function judgeWalk(key, phrases) {
+  if (!EXPECT[key]?.all) throw new Error(`no expectation for ${key}`);
+  return walkAt(EXPECT[key], phrases, true);
+}
+
+/**
+ * The verdict to hold for a row whose capture has ended, until its record
+ * is printed: its judgement where that is wrong on speech heard, and
+ * otherwise incomplete. Right speech then a failure is incomplete, and may
+ * be rescued by a retry; a capture that heard nothing is not believed wrong
+ * until the row is finished (its printed record is).
+ */
+export function heldVerdict(judged, heard) {
+  if (judged.verdict === 'wrong' && pagePhrases(heard).length > 0) return judged;
+  if (judged.verdict === 'incomplete-notification') return judged;
+  return { verdict: 'incomplete', reason: `the row's record was not printed: ${judged.verdict}, ${judged.reason}` };
 }
 
 /**
  * The phrases an action caused, from `observations`, the successive reads
  * of VoiceOver's last phrase after it, given `before`, the read just before
- * it: speech left unchanged from before is dropped; once something else
- * has been heard, a return to it is kept (as C08's newPhrases).
+ * it: only the leading reads unchanged from before are left out; once
+ * something else has been heard, a return to it is kept (as C08's
+ * newPhrases). Empty reads and a phrase held over several reads count once.
  */
 export function newPhrases(before, observations) {
   const out = [];
@@ -194,6 +348,81 @@ export function newPhrases(before, observations) {
     last = now;
   }
   return out;
+}
+
+/**
+ * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
+ * awaits `wait()` in turn until `ms` have passed, and returns the new
+ * phrases, as newPhrases. `onPhrase(phrases)` is called on every new
+ * phrase, synchronously, before the next wait or read: walkRow holds the
+ * row's verdict there, so that a wrong phrase is kept even if the polling
+ * or a later read throws. VoiceOver and the page are passed in, so that
+ * tool/test_voiceover_web_f16.py can make each step fail.
+ */
+export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
+  const before = tidy(await readPhrase());
+  await action();
+  const out = [];
+  let last = before;
+  const end = now() + ms;
+  while (now() < end) {
+    const phrase = tidy(await readPhrase());
+    if (phrase && phrase !== last) {
+      out.push(phrase);
+      onPhrase([...out]);
+    }
+    if (phrase) last = phrase;
+    await wait();
+  }
+  return out;
+}
+
+/**
+ * One row of a walk, as the spec runs it: each of `actions` in turn (one,
+ * or a move each for a walk), each followed by its capture, the row's
+ * verdict so far held under its key on every new phrase (judgeSoFar); its
+ * whole verdict held as soon as the last capture ends (judge, heldVerdict),
+ * and where it cannot be judged (a notification, or no page speech) printed
+ * as incomplete and an error thrown; then each of `checks`, `{ name, read, want }`, an observation of the
+ * page: read, and if it is not `want`, the row's wrong record printed at
+ * once, before anything else is awaited, and an error thrown, which fails
+ * the test; otherwise the held record updated with it. Last, the record is
+ * printed, which forgets the held one. Returns the judgement. Whatever
+ * throws after a wrong phrase arrives, the attempt's afterEach prints the
+ * held wrong record (vo_attempts.js).
+ */
+export async function walkRow({ browser, key, log, readPhrase, wait, actions, ms, checks = [], now = Date.now }) {
+  const hold = (phrases, state, verdict) => log.hold(key, rowRecord(browser, key, phrases, state, verdict));
+  const heard = [];
+  for (const action of actions) {
+    const got = await capture({
+      readPhrase, wait, action, ms, now,
+      onPhrase: (mine) => { const sofar = [...heard, ...mine]; hold(sofar, '', judgeSoFar(key, sofar)); },
+    });
+    heard.push(...got);
+  }
+  const judged = judge(key, heard);
+  hold(heard, '', heldVerdict(judged, heard));
+  if (judged.verdict.startsWith('incomplete')) {
+    // Not a reading of the page: printed as what it is, and the test made
+    // to fail, so that the walk is recorded again (a passing test with an
+    // incomplete row would let the run pass).
+    log.print(rowRecord(browser, key, heard, '', judged), key);
+    throw new Error(`${key}: ${judged.reason}`);
+  }
+  const states = [];
+  for (const { name, read, want } of checks) {
+    const value = await read();
+    states.push(`${name}: ${value}`);
+    if (value !== want) {
+      const failed = wrong(`${name} was ${value}, not ${want}` + (judged.verdict === 'wrong' ? `; and ${judged.reason}` : ''));
+      log.print(rowRecord(browser, key, heard, states.join('; '), failed), key);
+      throw new Error(failed.reason);
+    }
+    hold(heard, states.join('; '), heldVerdict(judged, heard));
+  }
+  log.print(judgedRecord(browser, key, heard, states.join('; '), judged), key);
+  return judged;
 }
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
@@ -209,9 +438,9 @@ export function judgedRecord(browser, key, phrases, state, judged) {
   return `F16VO ${browser} ${key} [verdict ${judged.verdict}] | ${shownOf(phrases)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
 }
 
-/** A row that is recorded, not judged: what was heard and what the page showed. */
-export const plainRecord = (browser, key, phrases, state) =>
-  `F16VO ${browser} ${key} | ${shownOf(phrases)}${state ? ` [${state}]` : ''}`;
+/** A row's record with any status, the held ones included (incomplete). */
+export const rowRecord = (browser, key, phrases, state, judged) =>
+  `F16VO ${browser} ${key} [verdict ${judged.verdict}] | ${shownOf(phrases)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
 
 /** The record of an attempt that stopped before it was done. */
 export const abortedRecord = (browser, slug, error) =>
