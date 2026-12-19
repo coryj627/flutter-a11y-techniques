@@ -16,7 +16,8 @@
 import { test, expect } from '@playwright/test';
 import { byId, technique, tabTo } from './support/techniques.js';
 import {
-  EXAMPLE, EXPECTED, abortedRecord, heardOf, isHint, judgeWalk, newPhrases, record,
+  EXAMPLE, EXPECTED, FIELD_HELP, GROUP_HELP, SECURE_HELP, TEXT_HELP, abortedRecord, holdWalk, judgeSoFar,
+  judgeWalk, newPhrases, record, speechOf, walkToEnd,
 } from './vo/f04_vo_walks.js';
 
 // Flutter attaches its text editing a moment after the tree appears.
@@ -139,8 +140,9 @@ test.describe('every field', () => {
     const password = input(page, 'f04-good-new-account-password');
     await edit(page, password);
     await page.keyboard.type('fake-pw-1', { delay: 30 });
+    // The value reached the input, and the input hides it.
+    await expect(password).toHaveValue('fake-pw-1');
     await expect(password).toHaveAttribute('type', 'password');
-    await expect(page.getByText('fake-pw-1')).toHaveCount(0);
     await byId(page, 'f04-good-new-account-create').click();
     await expect(byId(page, 'f04-good-new-account-created')).toHaveText('Accounts created: 1');
   });
@@ -176,6 +178,8 @@ test.describe('autofill groups (FL-600)', () => {
   test('control: the count finds a plain HTML form and its inputs', async ({ page }) => {
     await page.setContent('<form><input autocomplete="email"><input type="password" autocomplete="new-password"></form><input>');
     expect(await formsAndLooseInputs(page)).toEqual({ forms: 1, loose: 3 });
+    // And an input in it has its form, as the editing check below reads it.
+    expect(await page.locator('input').first().evaluate((el) => el.form !== null)).toBe(true);
   });
 
   for (const [slug, ids] of [
@@ -201,47 +205,70 @@ test.describe('autofill groups (FL-600)', () => {
 // phrases: it must refuse a merged, stale, empty, short, notified or
 // unrelated walk, and take the right one, its positive control.
 test.describe('the web VoiceOver judge', () => {
-  const HINT = 'You are currently on a text field, inside of web content. To enter text in this field, type.';
+  const [FIELD] = FIELD_HELP;
+  const [SECURE] = SECURE_HELP;
+  const [TEXT] = TEXT_HELP;
+  const [GROUP] = GROUP_HELP;
   const NOTE = 'Claude, Build finished group, To open the notifications menu, press Control-Option-N.';
   const BEFORE = [['heading level 1 Address fields that name their purpose'], ['Good example for Autofill and input purpose. Material.']];
   const right = (slug) => [...BEFORE, [EXAMPLE], ...EXPECTED[slug].map((p) => [p])];
+  /** Each stop with the help heard on its kind of stop. */
+  const helped = (slug) => right(slug).map((stop) => {
+    const [p] = stop;
+    if (p.endsWith(' secure text field')) return [p, SECURE];
+    if (p.endsWith(' edit text')) return [p, FIELD];
+    if (p.startsWith('Changes:') || p.startsWith('Accounts created:')) return [p, TEXT];
+    return stop;
+  });
+  const verdict = (slug, stops, end = true) => judgeWalk(slug, stops, end).verdict;
 
-  test('every example\'s right walk is right, with or without hints', () => {
+  test('every example\'s right walk is right, with or without its help', () => {
     for (const slug of Object.keys(EXPECTED)) {
-      expect(judgeWalk(slug, right(slug), true).verdict, slug).toBe('right');
-      const hinted = right(slug).map((stop) => [...stop, HINT]);
-      expect(judgeWalk(slug, hinted, true).verdict, `${slug} with hints`).toBe('right');
+      expect(verdict(slug, right(slug)), slug).toBe('right');
+      expect(verdict(slug, helped(slug)), `${slug} with help`).toBe('right');
+      // Both forms of a field's help, as Chromium gave them.
+      const both = helped(slug).map((s) => (s[1] === FIELD ? [...s, FIELD_HELP[1]] : s));
+      expect(verdict(slug, both), `${slug} with both forms`).toBe('right');
     }
   });
 
-  test('a hint is only VoiceOver\'s own sentences', () => {
-    expect(isHint(HINT)).toBe(true);
-    // A password input's, as F04's first recording heard it.
-    const SECURE = 'You are currently on a text field, inside of web content. To enter text in this field, type. '
-      + 'This is a secure text field. Text typed into this field will not be displayed and will not be spoken by '
-      + 'VoiceOver. To exit this web area, press Control-Option-Shift-Up Arrow.';
-    expect(isHint(SECURE)).toBe(true);
-    expect(judgeWalk('bad-no-group', right('bad-no-group').map((stop) => [...stop, SECURE]), true).verdict).toBe('right');
-    expect(isHint('This is a secure text field. New password')).toBe(false);
-    expect(isHint('Full name edit text')).toBe(false);
-    expect(isHint(`Full name edit text. ${HINT}`)).toBe(false);
-    expect(heardOf(['  Full name   edit text ', HINT, ''])).toEqual(['Full name edit text']);
+  test('help is taken out only on the kind of stop it was heard on', () => {
+    expect(speechOf(['  Full name   edit text ', FIELD, ''], FIELD_HELP)).toEqual(['Full name edit text']);
+    // A field's help on a password, a password's on a field, text's on a
+    // field, a field's on a button or on the count: each is speech there.
+    const swap = (slug, at, help) => right(slug).map((s) => (s[0] === at ? [s[0], help] : s));
+    expect(verdict('bad-no-group', swap('bad-no-group', 'New password secure text field', FIELD))).toBe('wrong');
+    expect(verdict('bad-no-group', swap('bad-no-group', 'Email edit text', SECURE))).toBe('wrong');
+    expect(verdict('good-address', swap('good-address', 'City edit text', TEXT))).toBe('wrong');
+    expect(verdict('good-new-account', swap('good-new-account', 'Create account button', FIELD))).toBe('wrong');
+    expect(verdict('good-address', swap('good-address', 'Changes: 0', FIELD))).toBe('wrong');
+    // The same help on its own kind of stop: right.
+    expect(verdict('bad-no-group', swap('bad-no-group', 'New password secure text field', SECURE))).toBe('right');
+    // Help that was never heard, of any kind, is speech.
+    expect(verdict('good-address', swap('good-address', 'City edit text', 'You are currently on a text field.'))).toBe('wrong');
   });
 
-  test('a stop where only the help was caught is incomplete, unless another stop is wrong', () => {
-    const SELECTABLE = 'You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.';
+  test('a stop on text where only its help was caught is incomplete, unless another stop is wrong', () => {
     const walk = right('good-new-account');
     const at = walk.findIndex((s) => s[0] === 'Accounts created: 0');
-    const missed = walk.map((s, i) => (i === at ? [SELECTABLE] : s));
-    expect(judgeWalk('good-new-account', missed, true).verdict).toBe('incomplete');
-    // Nothing at all is not help: still wrong.
-    expect(judgeWalk('good-new-account', walk.map((s, i) => (i === at ? [] : s)), true).verdict).toBe('wrong');
-    // A plainly wrong stop elsewhere wins.
+    const missed = walk.map((s, i) => (i === at ? [TEXT] : s));
+    expect(verdict('good-new-account', missed)).toBe('incomplete');
+    // Nothing at all is not help: wrong.
+    expect(verdict('good-new-account', walk.map((s, i) => (i === at ? [] : s)))).toBe('wrong');
+    // Only on text, where it was heard: a field or a button with its help
+    // alone is wrong.
     const email = walk.findIndex((s) => s[0] === 'Email edit text');
-    const both = missed.map((s, i) => (i === email ? ['Email'] : s));
-    expect(judgeWalk('good-new-account', both, true).verdict).toBe('wrong');
+    expect(verdict('good-new-account', walk.map((s, i) => (i === email ? [FIELD] : s)))).toBe('wrong');
+    const create = walk.findIndex((s) => s[0] === 'Create account button');
+    expect(verdict('good-new-account', walk.map((s, i) => (i === create ? [TEXT] : s)))).toBe('wrong');
+    // A plainly wrong stop elsewhere, before or after it, wins.
+    expect(verdict('good-new-account', missed.map((s, i) => (i === email ? ['Email'] : s)))).toBe('wrong');
+    expect(verdict('good-new-account', [...missed, ['Back button']])).toBe('wrong');
     // A missing stop is still wrong.
-    expect(judgeWalk('good-new-account', missed.filter((_, i) => i !== email), true).verdict).toBe('wrong');
+    expect(verdict('good-new-account', missed.filter((_, i) => i !== email))).toBe('wrong');
+    // The count's stop with its help alone, then the count again: incomplete.
+    const ending = right('good-one-time-code');
+    expect(verdict('good-one-time-code', [...ending.slice(0, -1), [TEXT], ['Changes: 0']])).toBe('incomplete');
   });
 
   test('a stop that is not exactly its phrase is wrong', () => {
@@ -258,54 +285,128 @@ test.describe('the web VoiceOver judge', () => {
     };
     for (const [name, stop] of Object.entries(variants)) {
       const walkWith = walk.map((s, i) => (i === at ? stop : s));
-      expect(judgeWalk('good-address', walkWith, true).verdict, name).toBe('wrong');
+      expect(verdict('good-address', walkWith), name).toBe('wrong');
     }
   });
 
   test('a stop missing or added is wrong', () => {
     const walk = right('bad-no-group');
-    expect(judgeWalk('bad-no-group', walk.slice(0, -1), true).verdict).toBe('wrong');
-    expect(judgeWalk('bad-no-group', [...walk, ['Back button']], true).verdict).toBe('wrong');
+    expect(verdict('bad-no-group', walk.slice(0, -1))).toBe('wrong');
+    expect(verdict('bad-no-group', [...walk, ['Back button']])).toBe('wrong');
     // good-new-account's walk is not bad-no-group's.
-    expect(judgeWalk('bad-no-group', right('good-new-account'), true).verdict).toBe('wrong');
+    expect(verdict('bad-no-group', right('good-new-account'))).toBe('wrong');
   });
 
-  test('after the count only a repeat of it, a hint, or "end of group" may come', () => {
+  test('after the count only the count, its help, or one "end of group" with a group\'s help may come', () => {
     const walk = right('good-one-time-code');
-    const SELECTABLE = 'You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.';
-    // The measured endings of the first recording: the count's help, then
-    // the count again; and "end of group" with a help message.
-    expect(judgeWalk('good-one-time-code', [...walk, [SELECTABLE], ['Changes: 0']], true).verdict).toBe('right');
-    expect(judgeWalk('good-one-time-code', [...walk, ['end of group', 'You are currently on a group, inside of web content.']], true).verdict)
-      .toBe('right');
-    expect(judgeWalk('good-one-time-code', [...walk, []], true).verdict).toBe('right');
-    // Anything else after the count is wrong, a field or a merged count.
-    expect(judgeWalk('good-one-time-code', [...walk, ['Verification code edit text']], true).verdict).toBe('wrong');
-    expect(judgeWalk('good-one-time-code', [...walk, ['Changes: 0 end of group']], true).verdict).toBe('wrong');
+    // The measured endings: the count's help, then the count again; and
+    // "end of group" with a group's help.
+    expect(verdict('good-one-time-code', [...walk, [TEXT], ['Changes: 0']])).toBe('right');
+    expect(verdict('good-one-time-code', [...walk, ['end of group', GROUP]])).toBe('right');
+    // Anything else after the count is wrong: a field, a merged count,
+    // nothing at all, a second "end of group", a group's help with the
+    // count or alone, a field's help.
+    for (const [name, extra] of Object.entries({
+      field: [['Verification code edit text']],
+      merged: [['Changes: 0 end of group']],
+      nothing: [[]],
+      'two group ends': [['end of group'], ['end of group']],
+      'group help on the count': [['Changes: 0', GROUP]],
+      'group help alone': [[GROUP]],
+      'field help': [[FIELD]],
+    })) {
+      expect(verdict('good-one-time-code', [...walk, ...extra]), name).toBe('wrong');
+    }
+    // "end of group" before the count is wrong: it is allowed only after it.
+    expect(verdict('good-one-time-code', [...walk.slice(0, -1), ['end of group'], walk[walk.length - 1]])).toBe('wrong');
     // A count before the fields does not end the walk early.
     const early = [...walk.slice(0, 3), ['Changes: 0'], ...walk.slice(3)];
-    expect(judgeWalk('good-one-time-code', early, true).verdict).toBe('wrong');
+    expect(verdict('good-one-time-code', early)).toBe('wrong');
   });
 
   test('a walk that did not reach the end, or the heading, or heard a notification, is incomplete', () => {
-    expect(judgeWalk('good-cupertino', right('good-cupertino'), false).verdict).toBe('incomplete');
-    expect(judgeWalk('good-cupertino', right('good-cupertino').filter((s) => s[0] !== EXAMPLE), true).verdict)
-      .toBe('incomplete');
-    expect(judgeWalk('good-cupertino', [], true).verdict).toBe('incomplete');
+    expect(verdict('good-cupertino', right('good-cupertino'), false)).toBe('incomplete');
+    expect(verdict('good-cupertino', right('good-cupertino').filter((s) => s[0] !== EXAMPLE))).toBe('incomplete');
+    expect(verdict('good-cupertino', [])).toBe('incomplete');
     const noted = right('good-cupertino').map((s, i) => (i === 4 ? [...s, NOTE] : s));
-    expect(judgeWalk('good-cupertino', noted, true).verdict).toBe('incomplete-notification');
+    expect(verdict('good-cupertino', noted)).toBe('incomplete-notification');
+    // A notification in place of a stop's speech: incomplete-notification.
+    expect(verdict('good-cupertino', right('good-cupertino').map((s, i) => (i === 4 ? [NOTE] : s))))
+      .toBe('incomplete-notification');
+  });
+
+  test('a wrong walk stays wrong whatever else happened', () => {
+    const walk = right('good-cupertino');
+    const bad = walk.map((s, i) => (i === 3 ? ['Given name'] : s));
+    // Not reaching the end, a later notification, a later stop with only help.
+    expect(verdict('good-cupertino', bad, false)).toBe('wrong');
+    expect(verdict('good-cupertino', bad.map((s, i) => (i === 5 ? [...s, NOTE] : s)))).toBe('wrong');
+    expect(verdict('good-cupertino', [...bad.slice(0, -1), [TEXT], ['Changes: 0']])).toBe('wrong');
+  });
+
+  test('a walk still going is wrong only once nothing later can undo it', () => {
+    const walk = right('good-address');
+    const at = walk.findIndex((s) => s[0] === 'City edit text');
+    // Right so far, the last stop still empty or a part of the stop: pending.
+    expect(judgeSoFar('good-address', walk.slice(0, at)).verdict).toBe('pending');
+    expect(judgeSoFar('good-address', [...walk.slice(0, at), []]).verdict).toBe('pending');
+    expect(judgeSoFar('good-address', [...walk.slice(0, at), [FIELD]]).verdict).toBe('pending');
+    // Missing stops are not judged until the walk is over.
+    expect(judgeSoFar('good-address', walk.slice(0, -1)).verdict).toBe('pending');
+    // A wrong phrase, on the growing stop or on one before it: wrong.
+    expect(judgeSoFar('good-address', [...walk.slice(0, at), ['Town edit text']]).verdict).toBe('wrong');
+    expect(judgeSoFar('good-address', [...walk.slice(0, at), ['City edit text', 'x']]).verdict).toBe('wrong');
+    expect(judgeSoFar('good-address', [...walk.slice(0, at), [], ['State or region edit text']]).verdict).toBe('wrong');
+    // Before the heading anything may come.
+    expect(judgeSoFar('good-address', [['Back button'], ['anything']]).verdict).toBe('pending');
+  });
+
+  test('holdWalk holds a wrong walk\'s record under "walk", and nothing else', () => {
+    const held = new Map();
+    const log = { hold: (key, line) => held.set(key, line) };
+    const walk = right('good-address');
+    holdWalk({ browser: 'chromium', slug: 'good-address', stops: walk.slice(0, 5), log });
+    expect(held.size).toBe(0);
+    holdWalk({ browser: 'chromium', slug: 'good-address', stops: [...walk.slice(0, 4), ['Town edit text']], log });
+    expect(held.get('walk')).toMatch(/^F04VO chromium good-address \[verdict wrong\] \| .* \/ Town edit text$/);
+  });
+
+  test('walkToEnd keeps stopsToEnd\'s stops and passes each new stop on as it grows', async () => {
+    // Moves: each a list of phrases and where the cursor ends.
+    const script = [
+      [['Back'], 1], [['A', 'help'], 2], [['A', 'help'], 2], [['B'], 3], [[], 3], [[], 3],
+    ];
+    let n = 0;
+    const seen = [];
+    const walk = await walkToEnd({
+      start: 0,
+      move: async (onPhrase) => {
+        const [phrases, position] = script[n++];
+        for (let k = 1; k <= phrases.length; k++) onPhrase(phrases.slice(0, k));
+        return { phrases, position };
+      },
+      onStops: (stops) => seen.push(JSON.stringify(stops)),
+    });
+    expect(walk).toEqual({ stops: [['Back'], ['A', 'help'], ['B']], reachedEnd: true });
+    // The repeat of A at the same place is never passed on as a stop; B is,
+    // while it is heard and after its move.
+    expect(seen).toEqual([
+      '[["Back"]]',
+      '[["Back"],["A"]]', '[["Back"],["A","help"]]', '[["Back"],["A","help"]]',
+      '[["Back"],["A","help"],["B"]]', '[["Back"],["A","help"],["B"]]',
+    ]);
   });
 
   test('new phrases keep each change, and drop empty reads and the phrase from before', () => {
-    expect(newPhrases('Back button', ['Back button', '', 'City edit text', 'City edit text', HINT, '']))
-      .toEqual(['City edit text', HINT]);
+    expect(newPhrases('Back button', ['Back button', '', 'City edit text', 'City edit text', FIELD, '']))
+      .toEqual(['City edit text', FIELD]);
     expect(newPhrases('x', ['', ''])).toEqual([]);
   });
 
   test('records carry the slug and verdict before the speech', () => {
-    const stops = [['City edit text', HINT], []];
+    const stops = [['City edit text', FIELD], []];
     expect(record('webkit', 'good-address', stops, { verdict: 'wrong' }))
-      .toBe(`F04VO webkit good-address [verdict wrong] | City edit text + ${HINT} / (nothing)`);
+      .toBe(`F04VO webkit good-address [verdict wrong] | City edit text + ${FIELD} / (nothing)`);
     expect(abortedRecord('chromium', 'bad-wrong-hint', 'Error:  timed\nout'))
       .toBe('F04VO chromium bad-wrong-hint [aborted] | Error: timed out');
   });
