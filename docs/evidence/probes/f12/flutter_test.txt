@@ -1,0 +1,479 @@
+# fvm flutter test test/probe_f12_test.dart, Flutter 3.47.5, 2026-12-18
+F12FT android n01: Material: number TextField between two IconButtons
+F12FT n01 android start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-down"
+F12FT n01 android start node: #6 role=none label="" tooltip="n01 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n01 android start node: #7 role=none label="n01 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n01-field"
+F12FT n01 android start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-up"
+F12FT n01 android start node: #9 role=none label="" tooltip="n01 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n01 android start node: #14 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n01 tab order: FocusNode > Before n01 > n01 Decrease > n01 field > n01 Increase > After n01 > FocusNode
+F12FT android n01 field focused: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT android n01 field Up: n01 value: 2 | n01 focus: n01 field | text="2" caret=0-0
+F12FT android n01 field Down: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT android n01 field Home: n01 value: 2 | n01 focus: n01 field | text="2" caret=0-0
+F12FT android n01 field End: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT android n01 field PageUp: n01 value: 2 | n01 focus: n01 field | text="2" caret=0-0
+F12FT android n01 field PageDown: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT android n01 field typed 4: n01 value: 4 | n01 focus: n01 field | text="4" caret=1-1
+F12FT android n01 field typed 4a9: n01 value: 49 | n01 focus: n01 field | text="49" caret=2-2
+F12FT n01 android typed node: #20 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-down"
+F12FT n01 android typed node: #21 role=none label="" tooltip="n01 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n01 android typed node: #22 role=none label="n01 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n01-field"
+F12FT n01 android typed node: #23 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-up"
+F12FT n01 android typed node: #24 role=none label="" tooltip="n01 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n01 android typed node: #29 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n01 on Increase Up: n01 value: 2 | n01 focus: Before n01 | text="2" caret=1-1
+F12FT android n01 on Increase Down: n01 value: 2 | n01 focus: After n01 | text="2" caret=1-1
+F12FT android n01 on Increase Home: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT android n01 on Increase End: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT android n01 on Increase PageUp: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT android n01 on Increase PageDown: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT android n01 Enter on Increase #1: n01 value: 3 | n01 focus: n01 Increase | text="3" caret=-1--1
+F12FT android n01 Enter on Increase #2: n01 value: 4 | n01 focus: n01 Increase | text="4" caret=-1--1
+F12FT android n01 Enter on Increase #3: n01 value: 5 | n01 focus: n01 field | text="5" caret=1-1
+F12FT android n01 Enter on Increase #4: n01 value: 5 | n01 focus: n01 field | text="5" caret=1-1
+F12FT android n01 Enter on Increase #5: n01 value: 5 | n01 focus: n01 field | text="5" caret=1-1
+F12FT n01 android at max node: #50 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-down"
+F12FT n01 android at max node: #51 role=none label="" tooltip="n01 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n01 android at max node: #52 role=none label="n01 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n01-field"
+F12FT n01 android at max node: #53 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-up"
+F12FT n01 android at max node: #54 role=none label="" tooltip="n01 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n01 android at max node: #59 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n01 Tab after max: n01 value: 5 | n01 focus: After n01 | text="5" caret=1-1
+F12FT android n01 Tab again: n01 value: 5 | n01 focus: FocusNode | text="5" caret=1-1
+F12FT android n02: Cupertino: number CupertinoTextField between two CupertinoButtons
+F12FT n02 android start node: #5 role=none label="n02 Decrease quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse] {tap,focus} id="n02-down"
+F12FT n02 android start node: #6 role=none label="n02 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n02-field"
+F12FT n02 android start node: #7 role=none label="n02 Increase quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse] {tap,focus} id="n02-up"
+F12FT n02 android start node: #12 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n02 tab order: FocusNode > Before n02 > n02 Decrease > n02 field > n02 Increase > After n02 > FocusNode
+F12FT android n02 field focused: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT android n02 field Up: n02 value: 2 | n02 focus: n02 field | text="2" caret=0-0
+F12FT android n02 field Down: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT android n02 field Home: n02 value: 2 | n02 focus: n02 field | text="2" caret=0-0
+F12FT android n02 field End: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT android n02 field PageUp: n02 value: 2 | n02 focus: n02 field | text="2" caret=0-0
+F12FT android n02 field PageDown: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT android n02 field typed 4: n02 value: 4 | n02 focus: n02 field | text="4" caret=1-1
+F12FT android n02 field typed 4a9: n02 value: 49 | n02 focus: n02 field | text="49" caret=2-2
+F12FT n02 android typed node: #18 role=none label="n02 Decrease quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button] {tap} id="n02-down"
+F12FT n02 android typed node: #19 role=none label="n02 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n02-field"
+F12FT n02 android typed node: #20 role=none label="n02 Increase quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button] {tap} id="n02-up"
+F12FT n02 android typed node: #25 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n02 on Increase Up: n02 value: 2 | n02 focus: Before n02 | text="2" caret=1-1
+F12FT android n02 on Increase Down: n02 value: 2 | n02 focus: After n02 | text="2" caret=1-1
+F12FT android n02 on Increase Home: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT android n02 on Increase End: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT android n02 on Increase PageUp: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT android n02 on Increase PageDown: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT android n02 Enter on Increase #1: n02 value: 3 | n02 focus: n02 Increase | text="3" caret=-1--1
+F12FT android n02 Enter on Increase #2: n02 value: 4 | n02 focus: n02 Increase | text="4" caret=-1--1
+F12FT android n02 Enter on Increase #3: n02 value: 5 | n02 focus: n02 field | text="5" caret=1-1
+F12FT android n02 Enter on Increase #4: n02 value: 5 | n02 focus: n02 field | text="5" caret=1-1
+F12FT android n02 Enter on Increase #5: n02 value: 5 | n02 focus: n02 field | text="5" caret=1-1
+F12FT n02 android at max node: #44 role=none label="n02 Decrease quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse] {tap,focus} id="n02-down"
+F12FT n02 android at max node: #45 role=none label="n02 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n02-field"
+F12FT n02 android at max node: #46 role=none label="n02 Increase quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button] {tap} id="n02-up"
+F12FT n02 android at max node: #51 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n02 Tab after max: n02 value: 5 | n02 focus: After n02 | text="5" caret=1-1
+F12FT android n02 Tab again: n02 value: 5 | n02 focus: FocusNode | text="5" caret=1-1
+F12FT android n03: Value text between two IconButtons (no field)
+F12FT n03 android start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-down"
+F12FT n03 android start node: #6 role=none label="" tooltip="n03 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n03 android start node: #7 role=none label="n03 Tickets: 2" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-shown"
+F12FT n03 android start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-up"
+F12FT n03 android start node: #9 role=none label="" tooltip="n03 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n03 android start node: #14 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n03 tab order: FocusNode > Before n03 > n03 Decrease > n03 Increase > After n03 > FocusNode > Before n03
+F12FT android n03 on Increase Up: n03 value: 2 | n03 focus: Before n03 | no field
+F12FT android n03 on Increase Down: n03 value: 2 | n03 focus: After n03 | no field
+F12FT android n03 on Increase Home: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT android n03 on Increase End: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT android n03 on Increase PageUp: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT android n03 on Increase PageDown: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT android n03 Enter on Increase #1: n03 value: 3 | n03 focus: n03 Increase | no field
+F12FT android n03 Enter on Increase #2: n03 value: 4 | n03 focus: n03 Increase | no field
+F12FT android n03 Enter on Increase #3: n03 value: 5 | n03 focus: n03 Decrease | no field
+F12FT android n03 Enter on Increase #4: n03 value: 4 | n03 focus: n03 Decrease | no field
+F12FT android n03 Enter on Increase #5: n03 value: 3 | n03 focus: n03 Decrease | no field
+F12FT n03 android at max node: #35 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-down"
+F12FT n03 android at max node: #36 role=none label="" tooltip="n03 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+F12FT n03 android at max node: #37 role=none label="n03 Tickets: 3" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-shown"
+F12FT n03 android at max node: #38 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-up"
+F12FT n03 android at max node: #39 role=none label="" tooltip="n03 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n03 android at max node: #44 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n03 Tab after max: n03 value: 3 | n03 focus: n03 Increase | no field
+F12FT android n03 Tab again: n03 value: 3 | n03 focus: After n03 | no field
+F12FT android n04: n03 with the value text in Semantics(liveRegion: true)
+F12FT n04 android start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-down"
+F12FT n04 android start node: #6 role=none label="" tooltip="n04 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n04 android start node: #7 role=none label="n04 Tickets: 2" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [liveRegion] {} id="n04-shown"
+F12FT n04 android start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-up"
+F12FT n04 android start node: #9 role=none label="" tooltip="n04 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n04 android start node: #14 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n04 tab order: FocusNode > Before n04 > n04 Decrease > n04 Increase > After n04 > FocusNode > Before n04
+F12FT android n04 on Increase Up: n04 value: 2 | n04 focus: Before n04 | no field
+F12FT android n04 on Increase Down: n04 value: 2 | n04 focus: After n04 | no field
+F12FT android n04 on Increase Home: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT android n04 on Increase End: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT android n04 on Increase PageUp: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT android n04 on Increase PageDown: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT android n04 Enter on Increase #1: n04 value: 3 | n04 focus: n04 Increase | no field
+F12FT android n04 Enter on Increase #2: n04 value: 4 | n04 focus: n04 Increase | no field
+F12FT android n04 Enter on Increase #3: n04 value: 5 | n04 focus: n04 Decrease | no field
+F12FT android n04 Enter on Increase #4: n04 value: 4 | n04 focus: n04 Decrease | no field
+F12FT android n04 Enter on Increase #5: n04 value: 3 | n04 focus: n04 Decrease | no field
+F12FT n04 android at max node: #35 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-down"
+F12FT n04 android at max node: #36 role=none label="" tooltip="n04 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+F12FT n04 android at max node: #37 role=none label="n04 Tickets: 3" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [liveRegion] {} id="n04-shown"
+F12FT n04 android at max node: #38 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-up"
+F12FT n04 android at max node: #39 role=none label="" tooltip="n04 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n04 android at max node: #44 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n04 Tab after max: n04 value: 3 | n04 focus: n04 Increase | no field
+F12FT android n04 Tab again: n04 value: 3 | n04 focus: After n04 | no field
+F12FT android n05: n03 inside Semantics(value:, increasedValue:, onIncrease:) (hand-built adjustable, measured only)
+F12FT n05 android start node: #5 role=none label="n05 Tickets" tooltip="" value="2" inc="3" dec="1" min="null" max="null" hint="" inputType=none [] {increase,decrease} id="n05-adjustable"
+F12FT n05 android start node: #10 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n05 tab order: FocusNode > Before n05 > n05 Decrease > n05 Increase > After n05 > FocusNode > Before n05
+F12FT android n05 on Increase Up: n05 value: 2 | n05 focus: Before n05 | no field
+F12FT android n05 on Increase Down: n05 value: 2 | n05 focus: After n05 | no field
+F12FT android n05 on Increase Home: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT android n05 on Increase End: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT android n05 on Increase PageUp: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT android n05 on Increase PageDown: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT android n05 Enter on Increase #1: n05 value: 3 | n05 focus: n05 Increase | no field
+F12FT android n05 Enter on Increase #2: n05 value: 4 | n05 focus: n05 Increase | no field
+F12FT android n05 Enter on Increase #3: n05 value: 5 | n05 focus: n05 Decrease | no field
+F12FT android n05 Enter on Increase #4: n05 value: 4 | n05 focus: n05 Decrease | no field
+F12FT android n05 Enter on Increase #5: n05 value: 3 | n05 focus: n05 Decrease | no field
+F12FT n05 android at max node: #27 role=none label="n05 Tickets" tooltip="" value="3" inc="4" dec="2" min="null" max="null" hint="" inputType=none [] {increase,decrease} id="n05-adjustable"
+F12FT n05 android at max node: #32 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n05 Tab after max: n05 value: 3 | n05 focus: n05 Increase | no field
+F12FT android n05 Tab again: n05 value: 3 | n05 focus: After n05 | no field
+F12FT android n05 semantic increase on #38: n05 value: 3 | n05 focus: _ModalScopeState<dynamic> Focus Scope | no field
+F12FT n05 android after increase node: #38 role=none label="n05 Tickets" tooltip="" value="3" inc="4" dec="2" min="null" max="null" hint="" inputType=none [] {increase,decrease} id="n05-adjustable"
+F12FT n05 android after increase node: #43 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n06: n01 with the step buttons kept enabled at the limits (they do nothing there)
+F12FT n06 android start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-down"
+F12FT n06 android start node: #6 role=none label="" tooltip="n06 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n06 android start node: #7 role=none label="n06 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n06-field"
+F12FT n06 android start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-up"
+F12FT n06 android start node: #9 role=none label="" tooltip="n06 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n06 android start node: #14 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n06 tab order: FocusNode > Before n06 > n06 Decrease > n06 field > n06 Increase > After n06 > FocusNode
+F12FT android n06 field focused: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT android n06 field Up: n06 value: 2 | n06 focus: n06 field | text="2" caret=0-0
+F12FT android n06 field Down: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT android n06 field Home: n06 value: 2 | n06 focus: n06 field | text="2" caret=0-0
+F12FT android n06 field End: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT android n06 field PageUp: n06 value: 2 | n06 focus: n06 field | text="2" caret=0-0
+F12FT android n06 field PageDown: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT android n06 field typed 4: n06 value: 4 | n06 focus: n06 field | text="4" caret=1-1
+F12FT android n06 field typed 4a9: n06 value: 49 | n06 focus: n06 field | text="49" caret=2-2
+F12FT n06 android typed node: #20 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-down"
+F12FT n06 android typed node: #21 role=none label="" tooltip="n06 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n06 android typed node: #22 role=none label="n06 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n06-field"
+F12FT n06 android typed node: #23 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-up"
+F12FT n06 android typed node: #24 role=none label="" tooltip="n06 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n06 android typed node: #29 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n06 on Increase Up: n06 value: 2 | n06 focus: Before n06 | text="2" caret=1-1
+F12FT android n06 on Increase Down: n06 value: 2 | n06 focus: After n06 | text="2" caret=1-1
+F12FT android n06 on Increase Home: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT android n06 on Increase End: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT android n06 on Increase PageUp: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT android n06 on Increase PageDown: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT android n06 Enter on Increase #1: n06 value: 3 | n06 focus: n06 Increase | text="3" caret=-1--1
+F12FT android n06 Enter on Increase #2: n06 value: 4 | n06 focus: n06 Increase | text="4" caret=-1--1
+F12FT android n06 Enter on Increase #3: n06 value: 5 | n06 focus: n06 Increase | text="5" caret=-1--1
+F12FT android n06 Enter on Increase #4: n06 value: 5 | n06 focus: n06 Increase | text="5" caret=-1--1
+F12FT android n06 Enter on Increase #5: n06 value: 5 | n06 focus: n06 Increase | text="5" caret=-1--1
+F12FT n06 android at max node: #50 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-down"
+F12FT n06 android at max node: #51 role=none label="" tooltip="n06 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n06 android at max node: #52 role=none label="n06 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n06-field"
+F12FT n06 android at max node: #53 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-up"
+F12FT n06 android at max node: #54 role=none label="" tooltip="n06 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isTrue,enabled=isTrue] {tap,focus} id=""
+F12FT n06 android at max node: #59 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n06 Tab after max: n06 value: 5 | n06 focus: After n06 | text="5" caret=-1--1
+F12FT android n06 Tab again: n06 value: 5 | n06 focus: FocusNode | text="5" caret=-1--1
+F12FT android n07: n01 with no tooltips on the step buttons (icons only)
+F12FT n07 android start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-down"
+F12FT n07 android start node: #6 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n07 android start node: #7 role=none label="n07 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n07-field"
+F12FT n07 android start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-up"
+F12FT n07 android start node: #9 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n07 android start node: #14 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n07 tab order: FocusNode > Before n07 > n07 Decrease > n07 field > n07 Increase > After n07 > FocusNode
+F12FT android n07 field focused: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT android n07 field Up: n07 value: 2 | n07 focus: n07 field | text="2" caret=0-0
+F12FT android n07 field Down: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT android n07 field Home: n07 value: 2 | n07 focus: n07 field | text="2" caret=0-0
+F12FT android n07 field End: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT android n07 field PageUp: n07 value: 2 | n07 focus: n07 field | text="2" caret=0-0
+F12FT android n07 field PageDown: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT android n07 field typed 4: n07 value: 4 | n07 focus: n07 field | text="4" caret=1-1
+F12FT android n07 field typed 4a9: n07 value: 49 | n07 focus: n07 field | text="49" caret=2-2
+F12FT n07 android typed node: #20 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-down"
+F12FT n07 android typed node: #21 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n07 android typed node: #22 role=none label="n07 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n07-field"
+F12FT n07 android typed node: #23 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-up"
+F12FT n07 android typed node: #24 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n07 android typed node: #29 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n07 on Increase Up: n07 value: 2 | n07 focus: Before n07 | text="2" caret=1-1
+F12FT android n07 on Increase Down: n07 value: 2 | n07 focus: After n07 | text="2" caret=1-1
+F12FT android n07 on Increase Home: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT android n07 on Increase End: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT android n07 on Increase PageUp: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT android n07 on Increase PageDown: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT android n07 Enter on Increase #1: n07 value: 3 | n07 focus: n07 Increase | text="3" caret=-1--1
+F12FT android n07 Enter on Increase #2: n07 value: 4 | n07 focus: n07 Increase | text="4" caret=-1--1
+F12FT android n07 Enter on Increase #3: n07 value: 5 | n07 focus: n07 field | text="5" caret=1-1
+F12FT android n07 Enter on Increase #4: n07 value: 5 | n07 focus: n07 field | text="5" caret=1-1
+F12FT android n07 Enter on Increase #5: n07 value: 5 | n07 focus: n07 field | text="5" caret=1-1
+F12FT n07 android at max node: #50 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-down"
+F12FT n07 android at max node: #51 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT n07 android at max node: #52 role=none label="n07 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n07-field"
+F12FT n07 android at max node: #53 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-up"
+F12FT n07 android at max node: #54 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n07 android at max node: #59 role=none label="Back" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap,focus} id=""
+F12FT android n07 Tab after max: n07 value: 5 | n07 focus: After n07 | text="5" caret=1-1
+F12FT android n07 Tab again: n07 value: 5 | n07 focus: FocusNode | text="5" caret=1-1
+F12FT iOS n01: Material: number TextField between two IconButtons
+F12FT n01 iOS start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-down"
+F12FT n01 iOS start node: #6 role=none label="" tooltip="n01 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n01 iOS start node: #7 role=none label="n01 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n01-field"
+F12FT n01 iOS start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-up"
+F12FT n01 iOS start node: #9 role=none label="" tooltip="n01 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n01 iOS start node: #14 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n01 tab order: FocusNode > Before n01 > n01 Decrease > n01 field > n01 Increase > After n01 > FocusNode
+F12FT iOS n01 field focused: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT iOS n01 field Up: n01 value: 2 | n01 focus: n01 field | text="2" caret=0-0
+F12FT iOS n01 field Down: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT iOS n01 field Home: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT iOS n01 field End: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT iOS n01 field PageUp: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT iOS n01 field PageDown: n01 value: 2 | n01 focus: n01 field | text="2" caret=1-1
+F12FT iOS n01 field typed 4: n01 value: 4 | n01 focus: n01 field | text="4" caret=1-1
+F12FT iOS n01 field typed 4a9: n01 value: 49 | n01 focus: n01 field | text="49" caret=2-2
+F12FT n01 iOS typed node: #20 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-down"
+F12FT n01 iOS typed node: #21 role=none label="" tooltip="n01 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n01 iOS typed node: #22 role=none label="n01 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n01-field"
+F12FT n01 iOS typed node: #23 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-up"
+F12FT n01 iOS typed node: #24 role=none label="" tooltip="n01 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n01 iOS typed node: #29 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n01 on Increase Up: n01 value: 2 | n01 focus: Before n01 | text="2" caret=1-1
+F12FT iOS n01 on Increase Down: n01 value: 2 | n01 focus: After n01 | text="2" caret=1-1
+F12FT iOS n01 on Increase Home: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT iOS n01 on Increase End: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT iOS n01 on Increase PageUp: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT iOS n01 on Increase PageDown: n01 value: 2 | n01 focus: n01 Increase | text="2" caret=1-1
+F12FT iOS n01 Enter on Increase #1: n01 value: 3 | n01 focus: n01 Increase | text="3" caret=-1--1
+F12FT iOS n01 Enter on Increase #2: n01 value: 4 | n01 focus: n01 Increase | text="4" caret=-1--1
+F12FT iOS n01 Enter on Increase #3: n01 value: 5 | n01 focus: n01 field | text="5" caret=1-1
+F12FT iOS n01 Enter on Increase #4: n01 value: 5 | n01 focus: n01 field | text="5" caret=1-1
+F12FT iOS n01 Enter on Increase #5: n01 value: 5 | n01 focus: n01 field | text="5" caret=1-1
+F12FT n01 iOS at max node: #50 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-down"
+F12FT n01 iOS at max node: #51 role=none label="" tooltip="n01 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n01 iOS at max node: #52 role=none label="n01 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n01-field"
+F12FT n01 iOS at max node: #53 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n01-up"
+F12FT n01 iOS at max node: #54 role=none label="" tooltip="n01 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n01 iOS at max node: #59 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n01 Tab after max: n01 value: 5 | n01 focus: After n01 | text="5" caret=1-1
+F12FT iOS n01 Tab again: n01 value: 5 | n01 focus: FocusNode | text="5" caret=1-1
+F12FT iOS n02: Cupertino: number CupertinoTextField between two CupertinoButtons
+F12FT n02 iOS start node: #5 role=none label="n02 Decrease quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse] {tap} id="n02-down"
+F12FT n02 iOS start node: #6 role=none label="n02 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n02-field"
+F12FT n02 iOS start node: #7 role=none label="n02 Increase quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse] {tap} id="n02-up"
+F12FT n02 iOS start node: #12 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n02 tab order: FocusNode > Before n02 > n02 Decrease > n02 field > n02 Increase > After n02 > FocusNode
+F12FT iOS n02 field focused: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT iOS n02 field Up: n02 value: 2 | n02 focus: n02 field | text="2" caret=0-0
+F12FT iOS n02 field Down: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT iOS n02 field Home: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT iOS n02 field End: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT iOS n02 field PageUp: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT iOS n02 field PageDown: n02 value: 2 | n02 focus: n02 field | text="2" caret=1-1
+F12FT iOS n02 field typed 4: n02 value: 4 | n02 focus: n02 field | text="4" caret=1-1
+F12FT iOS n02 field typed 4a9: n02 value: 49 | n02 focus: n02 field | text="49" caret=2-2
+F12FT n02 iOS typed node: #18 role=none label="n02 Decrease quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button] {tap} id="n02-down"
+F12FT n02 iOS typed node: #19 role=none label="n02 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n02-field"
+F12FT n02 iOS typed node: #20 role=none label="n02 Increase quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button] {tap} id="n02-up"
+F12FT n02 iOS typed node: #25 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n02 on Increase Up: n02 value: 2 | n02 focus: Before n02 | text="2" caret=1-1
+F12FT iOS n02 on Increase Down: n02 value: 2 | n02 focus: After n02 | text="2" caret=1-1
+F12FT iOS n02 on Increase Home: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT iOS n02 on Increase End: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT iOS n02 on Increase PageUp: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT iOS n02 on Increase PageDown: n02 value: 2 | n02 focus: n02 Increase | text="2" caret=1-1
+F12FT iOS n02 Enter on Increase #1: n02 value: 3 | n02 focus: n02 Increase | text="3" caret=-1--1
+F12FT iOS n02 Enter on Increase #2: n02 value: 4 | n02 focus: n02 Increase | text="4" caret=-1--1
+F12FT iOS n02 Enter on Increase #3: n02 value: 5 | n02 focus: n02 field | text="5" caret=1-1
+F12FT iOS n02 Enter on Increase #4: n02 value: 5 | n02 focus: n02 field | text="5" caret=1-1
+F12FT iOS n02 Enter on Increase #5: n02 value: 5 | n02 focus: n02 field | text="5" caret=1-1
+F12FT n02 iOS at max node: #44 role=none label="n02 Decrease quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse] {tap} id="n02-down"
+F12FT n02 iOS at max node: #45 role=none label="n02 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n02-field"
+F12FT n02 iOS at max node: #46 role=none label="n02 Increase quantity" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button] {tap} id="n02-up"
+F12FT n02 iOS at max node: #51 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n02 Tab after max: n02 value: 5 | n02 focus: After n02 | text="5" caret=1-1
+F12FT iOS n02 Tab again: n02 value: 5 | n02 focus: FocusNode | text="5" caret=1-1
+F12FT iOS n03: Value text between two IconButtons (no field)
+F12FT n03 iOS start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-down"
+F12FT n03 iOS start node: #6 role=none label="" tooltip="n03 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n03 iOS start node: #7 role=none label="n03 Tickets: 2" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-shown"
+F12FT n03 iOS start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-up"
+F12FT n03 iOS start node: #9 role=none label="" tooltip="n03 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n03 iOS start node: #14 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n03 tab order: FocusNode > Before n03 > n03 Decrease > n03 Increase > After n03 > FocusNode > Before n03
+F12FT iOS n03 on Increase Up: n03 value: 2 | n03 focus: Before n03 | no field
+F12FT iOS n03 on Increase Down: n03 value: 2 | n03 focus: After n03 | no field
+F12FT iOS n03 on Increase Home: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT iOS n03 on Increase End: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT iOS n03 on Increase PageUp: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT iOS n03 on Increase PageDown: n03 value: 2 | n03 focus: n03 Increase | no field
+F12FT iOS n03 Enter on Increase #1: n03 value: 3 | n03 focus: n03 Increase | no field
+F12FT iOS n03 Enter on Increase #2: n03 value: 4 | n03 focus: n03 Increase | no field
+F12FT iOS n03 Enter on Increase #3: n03 value: 5 | n03 focus: n03 Decrease | no field
+F12FT iOS n03 Enter on Increase #4: n03 value: 4 | n03 focus: n03 Decrease | no field
+F12FT iOS n03 Enter on Increase #5: n03 value: 3 | n03 focus: n03 Decrease | no field
+F12FT n03 iOS at max node: #35 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-down"
+F12FT n03 iOS at max node: #36 role=none label="" tooltip="n03 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isTrue,enabled=isTrue] {tap} id=""
+F12FT n03 iOS at max node: #37 role=none label="n03 Tickets: 3" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-shown"
+F12FT n03 iOS at max node: #38 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n03-up"
+F12FT n03 iOS at max node: #39 role=none label="" tooltip="n03 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n03 iOS at max node: #44 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n03 Tab after max: n03 value: 3 | n03 focus: n03 Increase | no field
+F12FT iOS n03 Tab again: n03 value: 3 | n03 focus: After n03 | no field
+F12FT iOS n04: n03 with the value text in Semantics(liveRegion: true)
+F12FT n04 iOS start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-down"
+F12FT n04 iOS start node: #6 role=none label="" tooltip="n04 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n04 iOS start node: #7 role=none label="n04 Tickets: 2" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [liveRegion] {} id="n04-shown"
+F12FT n04 iOS start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-up"
+F12FT n04 iOS start node: #9 role=none label="" tooltip="n04 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n04 iOS start node: #14 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n04 tab order: FocusNode > Before n04 > n04 Decrease > n04 Increase > After n04 > FocusNode > Before n04
+F12FT iOS n04 on Increase Up: n04 value: 2 | n04 focus: Before n04 | no field
+F12FT iOS n04 on Increase Down: n04 value: 2 | n04 focus: After n04 | no field
+F12FT iOS n04 on Increase Home: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT iOS n04 on Increase End: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT iOS n04 on Increase PageUp: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT iOS n04 on Increase PageDown: n04 value: 2 | n04 focus: n04 Increase | no field
+F12FT iOS n04 Enter on Increase #1: n04 value: 3 | n04 focus: n04 Increase | no field
+F12FT iOS n04 Enter on Increase #2: n04 value: 4 | n04 focus: n04 Increase | no field
+F12FT iOS n04 Enter on Increase #3: n04 value: 5 | n04 focus: n04 Decrease | no field
+F12FT iOS n04 Enter on Increase #4: n04 value: 4 | n04 focus: n04 Decrease | no field
+F12FT iOS n04 Enter on Increase #5: n04 value: 3 | n04 focus: n04 Decrease | no field
+F12FT n04 iOS at max node: #35 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-down"
+F12FT n04 iOS at max node: #36 role=none label="" tooltip="n04 Decrease tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isTrue,enabled=isTrue] {tap} id=""
+F12FT n04 iOS at max node: #37 role=none label="n04 Tickets: 3" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [liveRegion] {} id="n04-shown"
+F12FT n04 iOS at max node: #38 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n04-up"
+F12FT n04 iOS at max node: #39 role=none label="" tooltip="n04 Increase tickets" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n04 iOS at max node: #44 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n04 Tab after max: n04 value: 3 | n04 focus: n04 Increase | no field
+F12FT iOS n04 Tab again: n04 value: 3 | n04 focus: After n04 | no field
+F12FT iOS n05: n03 inside Semantics(value:, increasedValue:, onIncrease:) (hand-built adjustable, measured only)
+F12FT n05 iOS start node: #5 role=none label="n05 Tickets" tooltip="" value="2" inc="3" dec="1" min="null" max="null" hint="" inputType=none [] {increase,decrease} id="n05-adjustable"
+F12FT n05 iOS start node: #10 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n05 tab order: FocusNode > Before n05 > n05 Decrease > n05 Increase > After n05 > FocusNode > Before n05
+F12FT iOS n05 on Increase Up: n05 value: 2 | n05 focus: Before n05 | no field
+F12FT iOS n05 on Increase Down: n05 value: 2 | n05 focus: After n05 | no field
+F12FT iOS n05 on Increase Home: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT iOS n05 on Increase End: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT iOS n05 on Increase PageUp: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT iOS n05 on Increase PageDown: n05 value: 2 | n05 focus: n05 Increase | no field
+F12FT iOS n05 Enter on Increase #1: n05 value: 3 | n05 focus: n05 Increase | no field
+F12FT iOS n05 Enter on Increase #2: n05 value: 4 | n05 focus: n05 Increase | no field
+F12FT iOS n05 Enter on Increase #3: n05 value: 5 | n05 focus: n05 Decrease | no field
+F12FT iOS n05 Enter on Increase #4: n05 value: 4 | n05 focus: n05 Decrease | no field
+F12FT iOS n05 Enter on Increase #5: n05 value: 3 | n05 focus: n05 Decrease | no field
+F12FT n05 iOS at max node: #27 role=none label="n05 Tickets" tooltip="" value="3" inc="4" dec="2" min="null" max="null" hint="" inputType=none [] {increase,decrease} id="n05-adjustable"
+F12FT n05 iOS at max node: #32 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n05 Tab after max: n05 value: 3 | n05 focus: n05 Increase | no field
+F12FT iOS n05 Tab again: n05 value: 3 | n05 focus: After n05 | no field
+F12FT iOS n05 semantic increase on #38: n05 value: 3 | n05 focus: _ModalScopeState<dynamic> Focus Scope | no field
+F12FT n05 iOS after increase node: #38 role=none label="n05 Tickets" tooltip="" value="3" inc="4" dec="2" min="null" max="null" hint="" inputType=none [] {increase,decrease} id="n05-adjustable"
+F12FT n05 iOS after increase node: #43 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n06: n01 with the step buttons kept enabled at the limits (they do nothing there)
+F12FT n06 iOS start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-down"
+F12FT n06 iOS start node: #6 role=none label="" tooltip="n06 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n06 iOS start node: #7 role=none label="n06 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n06-field"
+F12FT n06 iOS start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-up"
+F12FT n06 iOS start node: #9 role=none label="" tooltip="n06 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n06 iOS start node: #14 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n06 tab order: FocusNode > Before n06 > n06 Decrease > n06 field > n06 Increase > After n06 > FocusNode
+F12FT iOS n06 field focused: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT iOS n06 field Up: n06 value: 2 | n06 focus: n06 field | text="2" caret=0-0
+F12FT iOS n06 field Down: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT iOS n06 field Home: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT iOS n06 field End: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT iOS n06 field PageUp: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT iOS n06 field PageDown: n06 value: 2 | n06 focus: n06 field | text="2" caret=1-1
+F12FT iOS n06 field typed 4: n06 value: 4 | n06 focus: n06 field | text="4" caret=1-1
+F12FT iOS n06 field typed 4a9: n06 value: 49 | n06 focus: n06 field | text="49" caret=2-2
+F12FT n06 iOS typed node: #20 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-down"
+F12FT n06 iOS typed node: #21 role=none label="" tooltip="n06 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n06 iOS typed node: #22 role=none label="n06 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n06-field"
+F12FT n06 iOS typed node: #23 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-up"
+F12FT n06 iOS typed node: #24 role=none label="" tooltip="n06 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n06 iOS typed node: #29 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n06 on Increase Up: n06 value: 2 | n06 focus: Before n06 | text="2" caret=1-1
+F12FT iOS n06 on Increase Down: n06 value: 2 | n06 focus: After n06 | text="2" caret=1-1
+F12FT iOS n06 on Increase Home: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT iOS n06 on Increase End: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT iOS n06 on Increase PageUp: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT iOS n06 on Increase PageDown: n06 value: 2 | n06 focus: n06 Increase | text="2" caret=1-1
+F12FT iOS n06 Enter on Increase #1: n06 value: 3 | n06 focus: n06 Increase | text="3" caret=-1--1
+F12FT iOS n06 Enter on Increase #2: n06 value: 4 | n06 focus: n06 Increase | text="4" caret=-1--1
+F12FT iOS n06 Enter on Increase #3: n06 value: 5 | n06 focus: n06 Increase | text="5" caret=-1--1
+F12FT iOS n06 Enter on Increase #4: n06 value: 5 | n06 focus: n06 Increase | text="5" caret=-1--1
+F12FT iOS n06 Enter on Increase #5: n06 value: 5 | n06 focus: n06 Increase | text="5" caret=-1--1
+F12FT n06 iOS at max node: #50 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-down"
+F12FT n06 iOS at max node: #51 role=none label="" tooltip="n06 Decrease quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n06 iOS at max node: #52 role=none label="n06 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n06-field"
+F12FT n06 iOS at max node: #53 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n06-up"
+F12FT n06 iOS at max node: #54 role=none label="" tooltip="n06 Increase quantity" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isTrue,enabled=isTrue] {tap} id=""
+F12FT n06 iOS at max node: #59 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n06 Tab after max: n06 value: 5 | n06 focus: After n06 | text="5" caret=-1--1
+F12FT iOS n06 Tab again: n06 value: 5 | n06 focus: FocusNode | text="5" caret=-1--1
+F12FT iOS n07: n01 with no tooltips on the step buttons (icons only)
+F12FT n07 iOS start node: #5 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-down"
+F12FT n07 iOS start node: #6 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n07 iOS start node: #7 role=none label="n07 Quantity" tooltip="" value="2" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isFalse,enabled=isTrue] {tap,focus} id="n07-field"
+F12FT n07 iOS start node: #8 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-up"
+F12FT n07 iOS start node: #9 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n07 iOS start node: #14 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n07 tab order: FocusNode > Before n07 > n07 Decrease > n07 field > n07 Increase > After n07 > FocusNode
+F12FT iOS n07 field focused: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT iOS n07 field Up: n07 value: 2 | n07 focus: n07 field | text="2" caret=0-0
+F12FT iOS n07 field Down: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT iOS n07 field Home: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT iOS n07 field End: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT iOS n07 field PageUp: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT iOS n07 field PageDown: n07 value: 2 | n07 focus: n07 field | text="2" caret=1-1
+F12FT iOS n07 field typed 4: n07 value: 4 | n07 focus: n07 field | text="4" caret=1-1
+F12FT iOS n07 field typed 4a9: n07 value: 49 | n07 focus: n07 field | text="49" caret=2-2
+F12FT n07 iOS typed node: #20 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-down"
+F12FT n07 iOS typed node: #21 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n07 iOS typed node: #22 role=none label="n07 Quantity" tooltip="" value="49" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n07-field"
+F12FT n07 iOS typed node: #23 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-up"
+F12FT n07 iOS typed node: #24 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n07 iOS typed node: #29 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n07 on Increase Up: n07 value: 2 | n07 focus: Before n07 | text="2" caret=1-1
+F12FT iOS n07 on Increase Down: n07 value: 2 | n07 focus: After n07 | text="2" caret=1-1
+F12FT iOS n07 on Increase Home: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT iOS n07 on Increase End: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT iOS n07 on Increase PageUp: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT iOS n07 on Increase PageDown: n07 value: 2 | n07 focus: n07 Increase | text="2" caret=1-1
+F12FT iOS n07 Enter on Increase #1: n07 value: 3 | n07 focus: n07 Increase | text="3" caret=-1--1
+F12FT iOS n07 Enter on Increase #2: n07 value: 4 | n07 focus: n07 Increase | text="4" caret=-1--1
+F12FT iOS n07 Enter on Increase #3: n07 value: 5 | n07 focus: n07 field | text="5" caret=1-1
+F12FT iOS n07 Enter on Increase #4: n07 value: 5 | n07 focus: n07 field | text="5" caret=1-1
+F12FT iOS n07 Enter on Increase #5: n07 value: 5 | n07 focus: n07 field | text="5" caret=1-1
+F12FT n07 iOS at max node: #50 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-down"
+F12FT n07 iOS at max node: #51 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT n07 iOS at max node: #52 role=none label="n07 Quantity" tooltip="" value="5" inc="" dec="" min="null" max="null" hint="" inputType=text [textField,focused=isTrue,enabled=isTrue] {tap,moveCursorBackwardByCharacter,setSelection,moveCursorBackwardByWord,setText,focus} id="n07-field"
+F12FT n07 iOS at max node: #53 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [] {} id="n07-up"
+F12FT n07 iOS at max node: #54 role=none label="" tooltip="" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,enabled=isFalse] {} id=""
+F12FT n07 iOS at max node: #59 role=none label="" tooltip="Back" value="" inc="" dec="" min="null" max="null" hint="" inputType=none [button,focused=isFalse,enabled=isTrue] {tap} id=""
+F12FT iOS n07 Tab after max: n07 value: 5 | n07 focus: After n07 | text="5" caret=1-1
+F12FT iOS n07 Tab again: n07 value: 5 | n07 focus: FocusNode | text="5" caret=1-1
+F12FT spinButton role: exception=FlutterError Missing checks for role SemanticsRole.spinButton
+00:03 +15: All tests passed!

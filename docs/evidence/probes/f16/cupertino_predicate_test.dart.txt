@@ -1,0 +1,31 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final mode in [CupertinoDatePickerMode.date, CupertinoDatePickerMode.dateAndTime]) {
+    testWidgets('F16PROBE predicate $mode', (tester) async {
+      final handle = tester.ensureSemantics();
+      DateTime? got;
+      await tester.pumpWidget(CupertinoApp(home: Center(child: SizedBox(height: 300, child: CupertinoDatePicker(
+        mode: mode,
+        initialDateTime: DateTime(2027, 1, 19, 9, 30),
+        selectableDayPredicate: (d) => !(d.year == 2027 && d.month == 1 && d.day == 20),
+        onDateTimeChanged: (d) => got = d,
+      )))));
+      await tester.pumpAndSettle();
+      final target = mode == CupertinoDatePickerMode.date ? '19' : null;
+      final nodes = <String>[];
+      void visit(SemanticsNode n) { if (n.value.isNotEmpty) nodes.add('"${n.value}" inc="${n.increasedValue}"'); n.visitChildren((c) { visit(c); return true; }); }
+      visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+      // ignore: avoid_print
+      print('F16PROBE $mode adjustables: $nodes');
+      final day = find.semantics.byValue(target ?? RegExp(r'Tue Jan 19|Jan 19'));
+      tester.semantics.performAction(day, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+      // ignore: avoid_print
+      print('F16PROBE $mode after increase on the 19th: onDateTimeChanged last $got');
+      handle.dispose();
+    });
+  }
+}
