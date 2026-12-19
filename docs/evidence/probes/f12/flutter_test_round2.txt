@@ -1,0 +1,74 @@
+# fvm flutter test test/probe_f12_round2_test.dart (probe_round2_test.dart.txt), Flutter 3.47.5, 2026-12-18: the control checks for focus at a limit, n02 (CupertinoButton), n03 (IconButton), n08 (TextButton), as Android and as iOS. 'Increase node #' is the semantics node id of Increase.
+android n02 by Tab: n02 focus: n02 Increase, Increase node #10
+android n02 by Tab, Enter #1: n02 value: 3 | n02 focus: n02 Increase | Increase node #10
+android n02 by Tab, Enter #2: n02 value: 4 | n02 focus: n02 Increase | Increase node #10
+android n02 by Tab, Enter #3: n02 value: 5 | n02 focus: n02 field | Increase node #7
+android n02 by Tab, Enter #4: n02 value: 5 | n02 focus: n02 field | Increase node #7
+android n02 by Tab, Enter #5: n02 value: 5 | n02 focus: n02 field | Increase node #7
+android n02 by Shift+Tab: n02 focus: n02 Increase
+android n02 by Shift+Tab, Enter #1: n02 value: 3 | n02 focus: n02 Increase
+android n02 by Shift+Tab, Enter #2: n02 value: 4 | n02 focus: n02 Increase
+android n02 by Shift+Tab, Enter #3: n02 value: 5 | n02 focus: After n02
+android n02 by Shift+Tab, Enter #4: n02 value: 5 | n02 focus: After n02
+android n02 by Shift+Tab, Enter #5: n02 value: 5 | n02 focus: After n02
+android n03 by Tab: n03 focus: n03 Increase, Increase node #12
+android n03 by Tab, Enter #1: n03 value: 3 | n03 focus: n03 Increase | Increase node #12
+android n03 by Tab, Enter #2: n03 value: 4 | n03 focus: n03 Increase | Increase node #12
+android n03 by Tab, Enter #3: n03 value: 5 | n03 focus: n03 Decrease | Increase node #9
+android n03 by Tab, Enter #4: n03 value: 4 | n03 focus: n03 Decrease | Increase node #9
+android n03 by Tab, Enter #5: n03 value: 3 | n03 focus: n03 Decrease | Increase node #9
+android n03 by Shift+Tab: n03 focus: n03 Increase
+android n03 by Shift+Tab, Enter #1: n03 value: 3 | n03 focus: n03 Increase
+android n03 by Shift+Tab, Enter #2: n03 value: 4 | n03 focus: n03 Increase
+android n03 by Shift+Tab, Enter #3: n03 value: 5 | n03 focus: After n03
+android n03 by Shift+Tab, Enter #4: n03 value: 5 | n03 focus: After n03
+android n03 by Shift+Tab, Enter #5: n03 value: 5 | n03 focus: After n03
+android n08 by Tab: n08 focus: n08 Increase, Increase node #12
+android n08 by Tab, Enter #1: n08 value: 3 | n08 focus: n08 Increase | Increase node #12
+android n08 by Tab, Enter #2: n08 value: 4 | n08 focus: n08 Increase | Increase node #12
+android n08 by Tab, Enter #3: n08 value: 5 | n08 focus: n08 Decrease | Increase node #9
+android n08 by Tab, Enter #4: n08 value: 4 | n08 focus: n08 Decrease | Increase node #9
+android n08 by Tab, Enter #5: n08 value: 3 | n08 focus: n08 Decrease | Increase node #9
+android n08 by Shift+Tab: n08 focus: n08 Increase
+android n08 by Shift+Tab, Enter #1: n08 value: 3 | n08 focus: n08 Increase
+android n08 by Shift+Tab, Enter #2: n08 value: 4 | n08 focus: n08 Increase
+android n08 by Shift+Tab, Enter #3: n08 value: 5 | n08 focus: After n08
+android n08 by Shift+Tab, Enter #4: n08 value: 5 | n08 focus: After n08
+android n08 by Shift+Tab, Enter #5: n08 value: 5 | n08 focus: After n08
+iOS n02 by Tab: n02 focus: n02 Increase, Increase node #10
+iOS n02 by Tab, Enter #1: n02 value: 3 | n02 focus: n02 Increase | Increase node #10
+iOS n02 by Tab, Enter #2: n02 value: 4 | n02 focus: n02 Increase | Increase node #10
+iOS n02 by Tab, Enter #3: n02 value: 5 | n02 focus: n02 field | Increase node #7
+iOS n02 by Tab, Enter #4: n02 value: 5 | n02 focus: n02 field | Increase node #7
+iOS n02 by Tab, Enter #5: n02 value: 5 | n02 focus: n02 field | Increase node #7
+iOS n02 by Shift+Tab: n02 focus: n02 Increase
+iOS n02 by Shift+Tab, Enter #1: n02 value: 3 | n02 focus: n02 Increase
+iOS n02 by Shift+Tab, Enter #2: n02 value: 4 | n02 focus: n02 Increase
+iOS n02 by Shift+Tab, Enter #3: n02 value: 5 | n02 focus: After n02
+iOS n02 by Shift+Tab, Enter #4: n02 value: 5 | n02 focus: After n02
+iOS n02 by Shift+Tab, Enter #5: n02 value: 5 | n02 focus: After n02
+iOS n03 by Tab: n03 focus: n03 Increase, Increase node #12
+iOS n03 by Tab, Enter #1: n03 value: 3 | n03 focus: n03 Increase | Increase node #12
+iOS n03 by Tab, Enter #2: n03 value: 4 | n03 focus: n03 Increase | Increase node #12
+iOS n03 by Tab, Enter #3: n03 value: 5 | n03 focus: n03 Decrease | Increase node #9
+iOS n03 by Tab, Enter #4: n03 value: 4 | n03 focus: n03 Decrease | Increase node #9
+iOS n03 by Tab, Enter #5: n03 value: 3 | n03 focus: n03 Decrease | Increase node #9
+iOS n03 by Shift+Tab: n03 focus: n03 Increase
+iOS n03 by Shift+Tab, Enter #1: n03 value: 3 | n03 focus: n03 Increase
+iOS n03 by Shift+Tab, Enter #2: n03 value: 4 | n03 focus: n03 Increase
+iOS n03 by Shift+Tab, Enter #3: n03 value: 5 | n03 focus: After n03
+iOS n03 by Shift+Tab, Enter #4: n03 value: 5 | n03 focus: After n03
+iOS n03 by Shift+Tab, Enter #5: n03 value: 5 | n03 focus: After n03
+iOS n08 by Tab: n08 focus: n08 Increase, Increase node #12
+iOS n08 by Tab, Enter #1: n08 value: 3 | n08 focus: n08 Increase | Increase node #12
+iOS n08 by Tab, Enter #2: n08 value: 4 | n08 focus: n08 Increase | Increase node #12
+iOS n08 by Tab, Enter #3: n08 value: 5 | n08 focus: n08 Decrease | Increase node #9
+iOS n08 by Tab, Enter #4: n08 value: 4 | n08 focus: n08 Decrease | Increase node #9
+iOS n08 by Tab, Enter #5: n08 value: 3 | n08 focus: n08 Decrease | Increase node #9
+iOS n08 by Shift+Tab: n08 focus: n08 Increase
+iOS n08 by Shift+Tab, Enter #1: n08 value: 3 | n08 focus: n08 Increase
+iOS n08 by Shift+Tab, Enter #2: n08 value: 4 | n08 focus: n08 Increase
+iOS n08 by Shift+Tab, Enter #3: n08 value: 5 | n08 focus: After n08
+iOS n08 by Shift+Tab, Enter #4: n08 value: 5 | n08 focus: After n08
+iOS n08 by Shift+Tab, Enter #5: n08 value: 5 | n08 focus: After n08
+00:01 +6: All tests passed!

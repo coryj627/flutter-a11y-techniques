@@ -1,0 +1,152 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,name=iPhone 17" "-only-testing:RunnerUITests/ProbeF16UITests/testTree" -derivedDataPath ../build/ios_uitest
+F16PROBE p1 elements:
+  type=48 label="Dismiss" value="" id= enabled=true selected=false
+  type=9 label="Select year\nJanuary 2027" value="" id= enabled=true selected=false
+  type=9 label="Cancel" value="" id= enabled=true selected=false
+  type=9 label="OK" value="" id= enabled=true selected=false
+  type=1 label="Select date\nFri, Jan 15" value="" id= enabled=true selected=false
+  type=9 label="Previous month" value="" id= enabled=true selected=false
+  type=9 label="Next month" value="" id= enabled=true selected=false
+  type=9 label="Switch to input" value="" id= enabled=true selected=false
+  type=9 label="12, Tuesday, January 12, 2027, Today" value="" id= enabled=true selected=false
+  type=9 label="15, Friday, January 15, 2027" value="" id= enabled=true selected=true
+  type=9 label="20, Wednesday, January 20, 2027" value="" id= enabled=false selected=false
+F16PROBE p2 elements:
+  type=48 label="Dismiss" value="" id= enabled=true selected=false
+  type=1 label="Select date" value="" id= enabled=true selected=false
+  type=9 label="Select year\nJanuary 2027" value="" id= enabled=true selected=false
+  type=9 label="Cancel" value="" id= enabled=true selected=false
+  type=9 label="OK" value="" id= enabled=true selected=false
+  type=1 label="Select date\nFri, Jan 15" value="" id= enabled=true selected=false
+  type=9 label="Previous month" value="" id= enabled=true selected=false
+  type=9 label="Next month" value="" id= enabled=true selected=false
+  type=9 label="Switch to input" value="" id= enabled=true selected=false
+  type=9 label="12, Tuesday, January 12, 2027, Today" value="" id= enabled=true selected=false
+  type=9 label="15, Friday, January 15, 2027" value="" id= enabled=true selected=true
+  type=9 label="20, Wednesday, January 20, 2027" value="" id= enabled=false selected=false
+F16PROBE p4 elements:
+  type=48 label="Dismiss" value="" id= enabled=true selected=false
+  type=9 label="Switch to text input mode" value="" id= enabled=true selected=false
+  type=9 label="Cancel" value="" id= enabled=true selected=false
+  type=9 label="OK" value="" id= enabled=true selected=false
+  type=1 label="09:30\nSelect time" value="" id= enabled=true selected=false
+  type=1 label="" value="Select hours 09" id= enabled=true selected=false
+  type=1 label="" value="Select minutes 30" id= enabled=true selected=false
+F16PROBE p6 elements:
+  type=48 label="Dismiss" value="" id= enabled=true selected=false
+  type=9 label="Cancel" value="" id= enabled=true selected=false
+  type=9 label="OK" value="" id= enabled=true selected=false
+  type=1 label="09:30\nSelect time" value="" id= enabled=true selected=false
+  type=1 label="" value="Select hours 09" id= enabled=true selected=false
+  type=1 label="" value="Select minutes 30" id= enabled=true selected=false
+F16PROBE p7 elements:
+  type=9 label="Back" value="" id= enabled=true selected=false
+  type=48 label="p7 page" value="" id= enabled=true selected=false
+  type=48 label="p7 label" value="" id= enabled=true selected=false
+  type=1 label="" value="January" id= enabled=true selected=false
+  type=1 label="" value="15" id= enabled=true selected=false
+  type=1 label="" value="2027" id= enabled=true selected=false
+  type=9 label="p7 After" value="" id= enabled=true selected=false
+F16PROBE p8 elements:
+  type=9 label="Back" value="" id= enabled=true selected=false
+  type=48 label="p8 page" value="" id= enabled=true selected=false
+  type=48 label="p8 label" value="" id= enabled=true selected=false
+  type=1 label="" value="9 o\'clock" id= enabled=true selected=false
+  type=1 label="" value="30 minutes" id= enabled=true selected=false
+  type=1 label="" value="AM" id= enabled=true selected=false
+  type=9 label="p8 After" value="" id= enabled=true selected=false
+F16PROBE p10 elements:
+  type=9 label="Back" value="" id= enabled=true selected=false
+  type=48 label="p10 page" value="" id= enabled=true selected=false
+  type=48 label="p10 label" value="" id= enabled=true selected=false
+  type=1 label="hour\nmin.\nsec." value="" id= enabled=true selected=false
+  type=1 label="" value="1hour" id= enabled=true selected=false
+  type=1 label="" value="30min." id= enabled=true selected=false
+  type=1 label="" value="0sec." id= enabled=true selected=false
+  type=9 label="p10 After" value="" id= enabled=true selected=false
+F16PROBE p11 elements:
+  type=9 label="Back" value="" id= enabled=true selected=false
+  type=48 label="p11 page" value="" id= enabled=true selected=false
+  type=48 label="p11 label" value="" id= enabled=true selected=false
+  type=1 label="p11 Departure date" value="01/15/2027" id= enabled=true selected=false
+  type=9 label="p11 After" value="" id= enabled=true selected=false
+F16PROBE p12 elements:
+  type=48 label="Dismiss" value="" id= enabled=true selected=false
+  type=9 label="Close" value="" id= enabled=true selected=false
+  type=9 label="Save" value="" id= enabled=true selected=false
+  type=48 label="Select range Jan 15 to Jan 18, 2027" value="" id= enabled=true selected=false
+  type=9 label="Switch to input" value="" id= enabled=true selected=false
+  type=48 label="12, Saturday, December 12, 2026" value="" id= enabled=true selected=false
+  type=48 label="15, Tuesday, December 15, 2026" value="" id= enabled=true selected=false
+  type=48 label="20, Sunday, December 20, 2026" value="" id= enabled=true selected=false
+  type=48 label="12, Tuesday, January 12, 2027, Today" value="" id= enabled=true selected=false
+  type=1 label="Start date 15, Friday, January 15, 2027" value="" id= enabled=true selected=true
+  type=1 label="End date 18, Monday, January 18, 2027" value="" id= enabled=true selected=true
+  type=48 label="20, Wednesday, January 20, 2027" value="" id= enabled=true selected=false
+  type=48 label="12, Friday, February 12, 2027" value="" id= enabled=true selected=false
+  type=48 label="15, Monday, February 15, 2027" value="" id= enabled=true selected=false
+  type=48 label="20, Saturday, February 20, 2027" value="" id= enabled=true selected=false
+  type=48 label="12, Friday, March 12, 2027" value="" id= enabled=true selected=false
+  type=48 label="15, Monday, March 15, 2027" value="" id= enabled=true selected=false
+  type=48 label="20, Saturday, March 20, 2027" value="" id= enabled=true selected=false
+F16PROBE p14 elements:
+  type=9 label="Back" value="" id= enabled=true selected=false
+  type=48 label="p14 page" value="" id= enabled=true selected=false
+  type=48 label="p14 label" value="" id= enabled=true selected=false
+  type=9 label="p14 After" value="" id= enabled=true selected=false
+  type=49 label="Enter Date" value="01/15/2027" id= enabled=true selected=false
+Test Case '-[RunnerUITests.ProbeF16UITests testTree]' passed (127.366 seconds).
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,name=iPhone 17" "-only-testing:RunnerUITests/ProbeF16UITests/testKeys" -derivedDataPath ../build/ios_uitest
+F16PROBE p2 reached: true
+F16PROBE p2 Return: KF: scope:Select date | Log: 
+F16PROBE p2 Tab: KF: node:? | Log: 
+F16PROBE p2 Tab: KF: node:January 2027 | Log: 
+F16PROBE p2 Tab: KF: node:? | Log: 
+F16PROBE p2 Tab: KF: node:? | Log: 
+F16PROBE p2 Tab: KF: node:15, Friday, January 15, 2027 | Log: 
+F16PROBE p2 Right: KF: node:16, Saturday, January 16, 2027 | Log: 
+F16PROBE p2 Down: KF: node:23, Saturday, January 23, 2027 | Log: 
+F16PROBE p2 Home: KF: node:23, Saturday, January 23, 2027 | Log: 
+F16PROBE p2 End: KF: node:23, Saturday, January 23, 2027 | Log: 
+F16PROBE p2 PageDown: KF: node:23, Saturday, January 23, 2027 | Log: 
+F16PROBE p2 Space: KF: node:23, Saturday, January 23, 2027 | Log: 
+F16PROBE p2 Command+period: KF: node:open p2 | Log: p2 -> null
+F16PROBE p6 reached: true
+F16PROBE p6 Return: KF: scope:09:30 | Log: 
+F16PROBE p6 Tab: KF: node:09 | Log: 
+F16PROBE p6 Up: KF: node:09 | Log: 
+F16PROBE p6 Right: KF: node:30 | Log: 
+F16PROBE p6 9 typed: KF: node:30 | Log: 
+F16PROBE p6 hour element: type=9 label="Cancel" value="" id= enabled=true selected=false ; type=9 label="OK" value="" id= enabled=true selected=false ; type=1 label="09:30\nSelect time" value="" id= enabled=true selected=false ; type=1 label="" value="Select hours 09" id= enabled=true selected=false
+F16PROBE p6 Command+period: KF: node:open p6 | Log: p6 -> null
+F16PROBE p7 Tab: KF: node:? | Log: 
+F16PROBE p7 Tab: KF: node:p7 After | Log: 
+F16PROBE p7 Tab: KF: node:? | Log: 
+F16PROBE p7 Tab: KF: node:p7 After | Log: 
+F16PROBE p7 Down: KF: node:p7 After | Log: 
+F16PROBE p11 Tab: KF: node:? | Log: 
+F16PROBE p11 Tab: KF: node:? | Log: 
+F16PROBE p11 Return: KF: node:? | Log: 
+F16PROBE p11 Space: KF: node:? | Log: 
+F16PROBE p11 elements after keys: type=1 label="p11 Departure date" value="01/15/2027" id= enabled=true selected=false
+Test Case '-[RunnerUITests.ProbeF16UITests testKeys]' passed (82.812 seconds).
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,name=iPhone 17" "-only-testing:RunnerUITests/ProbeF16UITests/testVoiceOver" -derivedDataPath ../build/ios_uitest
+F16PROBE VO p2 after double tap, 6 s: open p2 Button / Friday, January 15, 2027 / Select date
+F16PROBE VO p2 moves forward: Select date Fri, Jan 15 / Switch to input Button / Select year January 2027 Button / Previous month Button / Next month Button / 1, Friday, January 1, 2027 Button / 2, Saturday, January 2, 2027 Button / 3, Sunday, January 3, 2027 Button / 4, Monday, January 4, 2027 Button / 5, Tuesday, January 5, 2027 Button / 6, Wednesday, January 6, 2027 Button / 7, Thursday, January 7, 2027 Button
+F16PROBE VO p4 after double tap, 6 s: open p4 Button / 09:30 Select time
+F16PROBE VO p4 moves forward: Select hours 09 adjustable Swipe up or down with one finger to adjust the value. / Select minutes 30 adjustable Swipe up or down with one finger to adjust the value. / Switch to text input mode Button / Cancel Button / OK Button / Dismiss / KF: scope:09:30 / Log: / Log:
+F16PROBE VO p4 on: Select minutes 30 adjustable Swipe up or down with one finger to adjust the value.
+F16PROBE VO p4 after swipe up, 3 s: Select minutes 31 | KF: scope:09:30 | Log: 
+F16PROBE VO p7 after double tap, 6 s: open p7 Button / Back Button
+F16PROBE VO p7 moves forward: p7 page / p7 label / January adjustable Swipe up or down with one finger to adjust the value. / 15 adjustable Swipe up or down with one finger to adjust the value. / 2027 adjustable Swipe up or down with one finger to adjust the value. / p7 After Button
+F16PROBE VO p7 on: 2027 adjustable Swipe up or down with one finger to adjust the value.
+F16PROBE VO p7 after swipe up, 3 s: 2027 | KF: scope:p7 label | Log: 
+F16PROBE VO p10 after double tap, 6 s: open p10 Button / Back Button
+F16PROBE VO p10 moves forward: p10 page / p10 label / hour min. sec. / 1hour adjustable Swipe up or down with one finger to adjust the value. / 30min. adjustable Swipe up or down with one finger to adjust the value. / 0sec. adjustable Swipe up or down with one finger to adjust the value.
+F16PROBE VO p10 on: 30min. adjustable Swipe up or down with one finger to adjust the value.
+F16PROBE VO p10 after swipe up, 3 s: 31min. | KF: scope:p10 label | Log: p10 -> 91m
+F16PROBE VO p11 after double tap, 6 s: open p11 Button / Back Button
+F16PROBE VO p11 moves forward: p11 page / p11 label / p11 Departure date 01/15/2027
+F16PROBE VO p11 on: Back Button
+Test Case '-[RunnerUITests.ProbeF16UITests testVoiceOver]' failed (180.038 seconds).
