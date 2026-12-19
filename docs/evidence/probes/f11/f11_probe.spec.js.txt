@@ -1,0 +1,180 @@
+// F11 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/f11/f11_probe.spec.js.txt with f11probe.config.js.txt).
+// For each fixture of lib/probe.dart, in Chromium: every slider input with
+// its attributes and the attributes of the elements around it; Chromium's
+// accessibility tree for the sliders and their groups; the empty elements
+// the size of the page (FL-029); DOM focus and Flutter's focus after each
+// Tab; the values after each key on each thumb; a click on the track; the
+// input's disabled property around a mouse move (FL-127). Then a plain HTML
+// copy of the APG pattern for comparison.
+import { test } from '@playwright/test';
+
+const ids = ['r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12'];
+
+function log(...a) {
+  console.log('F11WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-focus`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    return `${e.tagName.toLowerCase()}${e.getAttribute('type') ? `[type=${e.getAttribute('type')}]` : ''}${e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : ''} "${(e.getAttribute('aria-label') ?? '').slice(0, 30)}" valuetext=${e.getAttribute('aria-valuetext')}`;
+  });
+
+const line = async (page, id, what) => ((await byId(page, `${id}-${what}`).textContent()) ?? '?').trim();
+
+const state = async (page, id) =>
+  `DOM: ${await active(page)} | ${await line(page, id, 'values')} | ${await line(page, id, 'changes')} | ${await line(page, id, 'focus')}`;
+
+const attrs = (e) => [...e.attributes].map((a) => `${a.name}="${a.value}"`).join(' ');
+
+const inputs = (page) =>
+  page.evaluate(() => {
+    const attrs = (e) => [...e.attributes].filter((a) => a.name !== 'style').map((a) => `${a.name}="${a.value}"`).join(' ');
+    return [...document.querySelectorAll('input[type=range]')].map((i, n) => {
+      const up = [];
+      let p = i.parentElement;
+      for (let k = 0; k < 4 && p; k++, p = p.parentElement) up.push(`<${p.tagName.toLowerCase()} ${attrs(p)}>`);
+      return `input ${n}: <input ${attrs(i)}> disabled=${i.disabled} value=${i.value} min=${i.min} max=${i.max} | up: ${up.join(' < ')}`;
+    });
+  });
+
+async function axSliders(page) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const byNode = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  for (const n of nodes) {
+    const role = n.role?.value;
+    if (role === 'slider' || (role === 'group' && n.name?.value)) {
+      const parent = byNode.get(n.parentId);
+      const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+      out.push(`${role} name="${n.name?.value ?? ''}" value="${n.value?.value ?? ''}" ${props} | parent ${parent?.role?.value} "${parent?.name?.value ?? ''}"`);
+    }
+  }
+  return out;
+}
+
+const emptyFull = (page) =>
+  page.evaluate(() => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    return [...document.querySelectorAll('flt-semantics')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return e.children.length === 0 && !e.getAttribute('role') && !e.getAttribute('aria-label') && !e.textContent.trim() && r.width >= w - 1 && r.height >= h - 1;
+    }).length;
+  });
+
+/** Tab from the page's start until Flutter's focus is on Before, then n more Tabs. */
+async function tabTo(page, id, n) {
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(250);
+    if ((await line(page, id, 'focus')).endsWith('Before')) break;
+  }
+  for (let i = 0; i < n; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(300);
+  }
+}
+
+test.describe.configure({ mode: 'parallel' });
+
+for (const id of ids) {
+  test(`tree ${id}`, async ({ page }) => {
+    await fresh(page, id);
+    for (const l of await inputs(page)) log(id, l);
+    for (const l of await axSliders(page)) log(id, 'ax', l);
+    log(id, 'empty full-page elements', await emptyFull(page));
+    const own = await page.evaluate((id) => {
+      const attrs = (e) => [...e.attributes].filter((a) => a.name !== 'style').map((a) => `${a.name}="${a.value}"`).join(' ');
+      return [...document.querySelectorAll('flt-semantics')]
+        .filter((e) => (e.getAttribute('aria-label') ?? '').includes(`${id} P`) || [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.includes(`${id} P`)) || (e.getAttribute('flt-semantics-identifier') ?? '').endsWith('-range'))
+        .map((e) => `<flt-semantics ${attrs(e)}> text="${[...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('')}" children=${e.children.length}`);
+    }, id);
+    for (const l of own) log(id, 'label element', l);
+  });
+}
+
+for (const id of ['r01', 'r04', 'r07', 'r11', 'r12']) {
+  test(`keys ${id}`, async ({ page }) => {
+    await fresh(page, id);
+    await tabTo(page, id, 0);
+    log(id, 'at Before:', await state(page, id));
+    for (let i = 1; i <= 3; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(300);
+      log(id, `Tab ${i}:`, await state(page, id));
+    }
+    for (let i = 1; i <= 3; i++) {
+      await page.keyboard.press('Shift+Tab');
+      await page.waitForTimeout(300);
+      log(id, `Shift+Tab ${i}:`, await state(page, id));
+    }
+    for (const key of ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']) {
+      for (const n of id === 'r12' ? [1] : [1, 2]) {
+        await fresh(page, id);
+        await tabTo(page, id, n);
+        const from = await state(page, id);
+        await page.keyboard.press(key);
+        await page.waitForTimeout(400);
+        log(id, `thumb ${n} ${key}: from [${from}] to [${await state(page, id)}]`);
+      }
+    }
+  });
+}
+
+for (const id of ['r01', 'r04', 'r06', 'r07', 'r11']) {
+  test(`pointer ${id}`, async ({ page }) => {
+    for (const along of [0.95, 0.05]) {
+      await fresh(page, id);
+      // The RangeSlider's own element: the one holding both inputs.
+      const box = await page.evaluate(() => {
+        const i = document.querySelectorAll('input[type=range]');
+        let p = i[0].parentElement;
+        while (p && !p.contains(i[1])) p = p.parentElement;
+        const r = p.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      });
+      log(id, 'slider element box', JSON.stringify(box));
+      await page.mouse.click(box.x + box.width * along, box.y + box.height / 2);
+      await page.waitForTimeout(600);
+      log(id, `click at ${along}:`, await state(page, id));
+    }
+    // FL-127: the inputs' disabled property around a mouse move.
+    await fresh(page, id);
+    log(id, 'disabled before move', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('input[type=range]')].map((i) => i.disabled))));
+    await page.mouse.move(10, 10);
+    await page.mouse.move(20, 20);
+    log(id, 'disabled straight after move', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('input[type=range]')].map((i) => i.disabled))));
+    await page.waitForTimeout(1500);
+    log(id, 'disabled 1.5 s after move', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('input[type=range]')].map((i) => i.disabled))));
+  });
+}
+
+test('home page, no slider', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('r01 RangeSlider').waitFor().catch(() => {});
+  await page.waitForTimeout(2000);
+  log('home', 'empty full-page elements', await emptyFull(page));
+});
+
+test('plain HTML two thumbs', async ({ page }) => {
+  await page.setContent(`<!doctype html><html lang="en"><body>
+    <div role="group" aria-labelledby="h">
+      <span id="h">Price</span>
+      <label>Minimum price <input type="range" min="0" max="100" step="10" value="20" aria-valuetext="20%"></label>
+      <label>Maximum price <input type="range" min="0" max="100" step="10" value="60" aria-valuetext="60%"></label>
+    </div></body></html>`);
+  for (const l of await axSliders(page)) log('plain', 'ax', l);
+});

@@ -1,0 +1,1744 @@
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a5c71dfa231547857/test/probe_f11_test.dart
+00:00 +0: android tree
+F11PROBE r01 focus: Root Focus Scope
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r01 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r01 node: #1 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r01 node: #2 parent=#1 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r01 node: #3 parent=#2 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r01 node: #4 parent=#3 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r01 node: #11 parent=#26 label="r01 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r01 node: #12 parent=#11 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r01 node: #13 parent=#12 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r01 node: #14 parent=#12 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r02 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r02 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r02 node: #30 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r02 node: #31 parent=#30 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r02 node: #32 parent=#31 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r02 node: #33 parent=#32 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r02 node: #40 parent=#56 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT android r02 node: #41 parent=#40 label="r02 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r02 node: #42 parent=#41 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r02 node: #43 parent=#42 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r02 node: #44 parent=#42 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r03 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r03 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r03 node: #60 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r03 node: #61 parent=#60 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r03 node: #62 parent=#61 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r03 node: #63 parent=#62 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r03 node: #70 parent=#86 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT android r03 node: #71 parent=#70 label="r03 Price" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r03 node: #72 parent=#71 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r03 node: #73 parent=#72 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r03 node: #74 parent=#72 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r04 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r04 node: #90 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r04 node: #91 parent=#90 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r04 node: #92 parent=#91 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r04 node: #93 parent=#92 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r04 node: #100 parent=#115 label="r04 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r04 node: #101 parent=#100 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r04 node: #102 parent=#101 label="" value="$200" inc="$250" dec="$150" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r04 node: #103 parent=#101 label="" value="$600" inc="$650" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r05 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r05 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r05 node: #119 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r05 node: #120 parent=#119 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r05 node: #121 parent=#120 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r05 node: #122 parent=#121 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r05 node: #129 parent=#144 label="r05 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r05 node: #130 parent=#129 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r05 node: #131 parent=#130 label="" value="$200" inc="$250" dec="$150" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r05 node: #132 parent=#130 label="" value="$600" inc="$650" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r06 node: #148 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r06 node: #149 parent=#148 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r06 node: #150 parent=#149 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r06 node: #151 parent=#150 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r06 node: #158 parent=#173 label="r06 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r06 node: #159 parent=#158 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r06 node: #160 parent=#159 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r06 node: #161 parent=#159 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r07 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r07 node: #177 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r07 node: #178 parent=#177 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r07 node: #179 parent=#178 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r07 node: #180 parent=#179 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r07 node: #187 parent=#202 label="r07 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r07 node: #188 parent=#187 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r07 node: #189 parent=#188 label="" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+F11FT android r07 node: #190 parent=#188 label="" value="50%" inc="60%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r08 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r08 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r08 node: #206 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r08 node: #207 parent=#206 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r08 node: #208 parent=#207 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r08 node: #209 parent=#208 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r08 node: #216 parent=#232 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT android r08 node: #217 parent=#216 label="r08 Price" value="" inc="" dec="" hint="" [] {} id="r08-range" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r08 node: #218 parent=#217 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r08 node: #219 parent=#218 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r08 node: #220 parent=#218 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r09 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r09 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r09 node: #236 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r09 node: #237 parent=#236 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r09 node: #238 parent=#237 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r09 node: #239 parent=#238 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r09 node: #246 parent=#263 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT android r09 node: #247 parent=#246 label="r09 Price" value="" inc="" dec="" hint="" [] {} id="r09-range" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r09 node: #248 parent=#247 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r09 node: #249 parent=#248 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r09 node: #250 parent=#249 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r09 node: #251 parent=#249 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r10 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r10 node: #267 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r10 node: #268 parent=#267 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r10 node: #269 parent=#268 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r10 node: #270 parent=#269 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r10 node: #277 parent=#292 label="r10 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r10 node: #278 parent=#277 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r10 node: #279 parent=#278 label="" value="20%" inc="25%" dec="15%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(66.3, 0.0, 114.3, 48.0) dir=TextDirection.ltr
+F11FT android r10 node: #280 parent=#278 label="" value="60%" inc="65%" dec="55%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.9, 0.0, 246.9, 48.0) dir=TextDirection.ltr
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r11 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r11 node: #296 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r11 node: #297 parent=#296 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r11 node: #298 parent=#297 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r11 node: #299 parent=#298 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r11 node: #306 parent=#321 label="r11 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.rtl
+F11FT android r11 node: #307 parent=#306 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT android r11 node: #308 parent=#307 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11FT android r11 node: #309 parent=#307 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(263.9, 0.0, 311.9, 48.0) dir=TextDirection.rtl
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r12 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT android r12 node: #325 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT android r12 node: #326 parent=#325 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r12 node: #327 parent=#326 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT android r12 node: #328 parent=#327 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT android r12 node: #335 parent=#350 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT android r12 node: #336 parent=#335 label="r12 Volume" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease,focus} id="r12-single" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r12 node: #337 parent=#336 label="r12 Volume" value="" inc="" dec="" hint="" [] {} id="r12-single" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT android r12 node: #338 parent=#337 label="" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease,focus} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+00:00 +1: android tab and keys
+F11PROBE r01 focus: Root Focus Scope
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11FT android r01 Tab 1: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT android r01 Tab 2: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT android r01 Tab 3: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+F11PROBE r01 focus: After
+F11FT android r01 Tab 4: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: Before
+F11FT android r01 Tab x2 then Arrow Right: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11PROBE r01 focus: Before
+F11FT android r01 Tab x3 then Arrow Right: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: Before
+F11FT android r01 Tab x2 then Arrow Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11PROBE r01 focus: Before
+F11FT android r01 Tab x3 then Arrow Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT android r01 Tab x2 then Arrow Left: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT android r01 Tab x3 then Arrow Left: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: After
+F11FT android r01 Tab x2 then Arrow Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11PROBE r01 focus: After
+F11FT android r01 Tab x3 then Arrow Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT android r01 Tab x2 then Home: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT android r01 Tab x3 then Home: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT android r01 Tab x2 then End: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT android r01 Tab x3 then End: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT android r01 Tab x2 then Page Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT android r01 Tab x3 then Page Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT android r01 Tab x2 then Page Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT android r01 Tab x3 then Page Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: After
+F11FT android r01 Shift+Tab 1 from After: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After
+F11PROBE r01 focus: end thumb
+F11FT android r01 Shift+Tab 2 from After: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+F11PROBE r01 focus: start thumb
+F11FT android r01 Shift+Tab 3 from After: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11FT android r04 Tab 1: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT android r04 Tab 2: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT android r04 Tab 3: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb
+F11PROBE r04 focus: After
+F11FT android r04 Tab 4: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: Before
+F11FT android r04 Tab x2 then Arrow Right: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11PROBE r04 focus: Before
+F11FT android r04 Tab x3 then Arrow Right: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: Before
+F11FT android r04 Tab x2 then Arrow Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11PROBE r04 focus: Before
+F11FT android r04 Tab x3 then Arrow Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT android r04 Tab x2 then Arrow Left: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT android r04 Tab x3 then Arrow Left: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: After
+F11FT android r04 Tab x2 then Arrow Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11PROBE r04 focus: After
+F11FT android r04 Tab x3 then Arrow Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT android r04 Tab x2 then Home: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT android r04 Tab x3 then Home: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT android r04 Tab x2 then End: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT android r04 Tab x3 then End: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT android r04 Tab x2 then Page Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT android r04 Tab x3 then Page Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT android r04 Tab x2 then Page Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT android r04 Tab x3 then Page Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: After
+F11FT android r04 Shift+Tab 1 from After: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After
+F11PROBE r04 focus: end thumb
+F11FT android r04 Shift+Tab 2 from After: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb
+F11PROBE r04 focus: start thumb
+F11FT android r04 Shift+Tab 3 from After: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11FT android r07 Tab 1: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT android r07 Tab 2: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT android r07 Tab 3: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb
+F11PROBE r07 focus: After
+F11FT android r07 Tab 4: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: Before
+F11FT android r07 Tab x2 then Arrow Right: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11PROBE r07 focus: Before
+F11FT android r07 Tab x3 then Arrow Right: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: Before
+F11FT android r07 Tab x2 then Arrow Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11PROBE r07 focus: Before
+F11FT android r07 Tab x3 then Arrow Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT android r07 Tab x2 then Arrow Left: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT android r07 Tab x3 then Arrow Left: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: After
+F11FT android r07 Tab x2 then Arrow Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11PROBE r07 focus: After
+F11FT android r07 Tab x3 then Arrow Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT android r07 Tab x2 then Home: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT android r07 Tab x3 then Home: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT android r07 Tab x2 then End: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT android r07 Tab x3 then End: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT android r07 Tab x2 then Page Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT android r07 Tab x3 then Page Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT android r07 Tab x2 then Page Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT android r07 Tab x3 then Page Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: After
+F11FT android r07 Shift+Tab 1 from After: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After
+F11PROBE r07 focus: end thumb
+F11FT android r07 Shift+Tab 2 from After: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb
+F11PROBE r07 focus: start thumb
+F11FT android r07 Shift+Tab 3 from After: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11FT android r11 Tab 1: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT android r11 Tab 2: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT android r11 Tab 3: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11PROBE r11 focus: After
+F11FT android r11 Tab 4: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT android r11 Tab x2 then Arrow Right: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT android r11 Tab x3 then Arrow Right: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: Before
+F11FT android r11 Tab x2 then Arrow Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11PROBE r11 focus: Before
+F11FT android r11 Tab x3 then Arrow Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: Before
+F11FT android r11 Tab x2 then Arrow Left: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11PROBE r11 focus: Before
+F11FT android r11 Tab x3 then Arrow Left: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: After
+F11FT android r11 Tab x2 then Arrow Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11PROBE r11 focus: After
+F11FT android r11 Tab x3 then Arrow Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT android r11 Tab x2 then Home: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT android r11 Tab x3 then Home: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT android r11 Tab x2 then End: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT android r11 Tab x3 then End: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT android r11 Tab x2 then Page Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT android r11 Tab x3 then Page Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT android r11 Tab x2 then Page Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT android r11 Tab x3 then Page Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: After
+F11FT android r11 Shift+Tab 1 from After: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After
+F11PROBE r11 focus: end thumb
+F11FT android r11 Shift+Tab 2 from After: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11PROBE r11 focus: start thumb
+F11FT android r11 Shift+Tab 3 from After: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11FT android r12 Tab 1: r12 values: 40% | r12 changes: 0 | r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT android r12 Tab 2: r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab 3: r12 values: 40% | r12 changes: 0 | r12 focus: After
+F11PROBE r12 focus: Before
+F11FT android r12 Tab 4: r12 values: 40% | r12 changes: 0 | r12 focus: Before
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.5
+F11FT android r12 Tab x2 then Arrow Right: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then Arrow Right: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.5
+F11FT android r12 Tab x2 then Arrow Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11PROBE r12 focus: single slider
+F11FT android r12 Tab x3 then Arrow Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.30000000000000004
+F11FT android r12 Tab x2 then Arrow Left: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then Arrow Left: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.30000000000000004
+F11FT android r12 Tab x2 then Arrow Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then Arrow Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT android r12 Tab x2 then Home: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then Home: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT android r12 Tab x2 then End: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then End: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT android r12 Tab x2 then Page Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then Page Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT android r12 Tab x2 then Page Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT android r12 Tab x3 then Page Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: After
+F11FT android r12 Shift+Tab 1 from After: r12 values: 40% | r12 changes: 0 | r12 focus: After
+F11PROBE r12 focus: single slider
+F11FT android r12 Shift+Tab 2 from After: r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+F11PROBE r12 focus: Before
+F11FT android r12 Shift+Tab 3 from After: r12 values: 40% | r12 changes: 0 | r12 focus: Before
+00:02 +2: android pointer and actions
+F11PROBE r01 focus: Root Focus Scope
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.2 to 1.0
+F11PROBE r01 focus: end thumb
+F11FT android r01 tap at 0.95 of the slider: r01 values: 20% to 100% | r01 changes: 1 | r01 focus: end thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.0 to 0.6
+F11PROBE r01 focus: start thumb
+F11FT android r01 tap at 0.05 of the slider: r01 values: 0% to 60% | r01 changes: 1 | r01 focus: start thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.2 to 0.4
+F11PROBE r01 focus: end thumb
+F11FT android r01 tap at 0.45 of the slider: r01 values: 20% to 40% | r01 changes: 1 | r01 focus: end thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.2 to 0.7
+F11PROBE r01 focus: end thumb
+F11PROBE r01 changed: 0.2 to 1.0
+F11FT android r01 drag from 0.62 right: r01 values: 20% to 100% | r01 changes: 2 | r01 focus: end thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r01 slider nodes: 2
+F11PROBE r01 changed: 0.3 to 0.6
+F11FT android r01 slider 0 increase: r01 values: 30% to 60% | r01 changes: 1 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #129 parent=#128 label="" value="30%" inc="40%" dec="20%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11PROBE r01 changed: 0.19999999999999998 to 0.6
+F11FT android r01 slider 0 decrease: r01 values: 20% to 60% | r01 changes: 2 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #129 parent=#128 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(100.2, 0.0, 148.2, 48.0) dir=TextDirection.ltr
+F11PROBE r01 changed: 0.2 to 0.7
+F11FT android r01 slider 1 increase: r01 values: 20% to 70% | r01 changes: 3 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #130 parent=#128 label="" value="70%" inc="80%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r01 changed: 0.2 to 0.6
+F11FT android r01 slider 1 decrease: r01 values: 20% to 60% | r01 changes: 4 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #130 parent=#128 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(231.2, 0.0, 279.2, 48.0) dir=TextDirection.ltr
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.3 to 0.6
+F11PROBE r01 changed: 0.4 to 0.6
+F11PROBE r01 changed: 0.5 to 0.6
+F11PROBE r01 changed: 0.6 to 0.6
+F11FT android r01 after 12 start increases: r01 values: 60% to 60% | r01 changes: 4 | r01 focus: _ModalScopeState<dynamic> Focus Scope node #158 parent=#157 label="" value="60%" inc="60%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11FT android r01 after 12 start increases: r01 values: 60% to 60% | r01 changes: 4 | r01 focus: _ModalScopeState<dynamic> Focus Scope node #159 parent=#157 label="" value="60%" inc="70%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 200.0 to 1000.0
+F11PROBE r04 focus: end thumb
+F11FT android r04 tap at 0.95 of the slider: r04 values: $200 to $1000 | r04 changes: 1 | r04 focus: end thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 0.0 to 600.0
+F11PROBE r04 focus: start thumb
+F11FT android r04 tap at 0.05 of the slider: r04 values: $0 to $600 | r04 changes: 1 | r04 focus: start thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 200.0 to 450.0
+F11PROBE r04 focus: end thumb
+F11FT android r04 tap at 0.45 of the slider: r04 values: $200 to $450 | r04 changes: 1 | r04 focus: end thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 200.0 to 700.0
+F11PROBE r04 focus: end thumb
+F11PROBE r04 changed: 200.0 to 1000.0
+F11FT android r04 drag from 0.62 right: r04 values: $200 to $1000 | r04 changes: 2 | r04 focus: end thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r04 slider nodes: 2
+F11PROBE r04 changed: 250.0 to 600.0
+F11FT android r04 slider 0 increase: r04 values: $250 to $600 | r04 changes: 1 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #303 parent=#302 label="" value="$250" inc="$300" dec="$200" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 changed: 200.0 to 600.0
+F11FT android r04 slider 0 decrease: r04 values: $200 to $600 | r04 changes: 2 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #303 parent=#302 label="" value="$200" inc="$250" dec="$150" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(83.9, 0.0, 131.9, 48.0) dir=TextDirection.ltr
+F11PROBE r04 changed: 200.0 to 650.0
+F11FT android r04 slider 1 increase: r04 values: $200 to $650 | r04 changes: 3 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #304 parent=#302 label="" value="$650" inc="$700" dec="$600" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 changed: 200.0 to 600.0
+F11FT android r04 slider 1 decrease: r04 values: $200 to $600 | r04 changes: 4 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #304 parent=#302 label="" value="$600" inc="$650" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(214.8, 0.0, 262.8, 48.0) dir=TextDirection.ltr
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 250.0 to 600.0
+F11PROBE r04 changed: 300.0 to 600.0
+F11PROBE r04 changed: 350.0 to 600.0
+F11PROBE r04 changed: 400.0 to 600.0
+F11PROBE r04 changed: 450.0 to 600.0
+F11PROBE r04 changed: 500.0 to 600.0
+F11PROBE r04 changed: 550.0 to 600.0
+F11PROBE r04 changed: 600.0 to 600.0
+F11FT android r04 after 12 start increases: r04 values: $600 to $600 | r04 changes: 8 | r04 focus: _ModalScopeState<dynamic> Focus Scope node #332 parent=#331 label="" value="$600" inc="$600" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(182.1, 0.0, 230.1, 48.0) dir=TextDirection.ltr
+F11FT android r04 after 12 start increases: r04 values: $600 to $600 | r04 changes: 8 | r04 focus: _ModalScopeState<dynamic> Focus Scope node #333 parent=#331 label="" value="$600" inc="$650" dec="$600" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 tap at 0.95 of the slider: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 tap at 0.05 of the slider: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 tap at 0.45 of the slider: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 drag from 0.62 right: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 slider nodes: 2
+F11FT android r06 slider 0 has no increase
+F11FT android r06 slider 0 has no decrease
+F11FT android r06 slider 1 has no increase
+F11FT android r06 slider 1 has no decrease
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r06 after 12 start increases: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope node #506 parent=#505 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT android r06 after 12 start increases: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope node #507 parent=#505 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.4 to 1.0
+F11PROBE r07 focus: end thumb
+F11FT android r07 tap at 0.95 of the slider: r07 values: 40% to 100% | r07 changes: 1 | r07 focus: end thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.0 to 0.5
+F11PROBE r07 focus: start thumb
+F11FT android r07 tap at 0.05 of the slider: r07 values: 0% to 50% | r07 changes: 1 | r07 focus: start thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r07 tap at 0.45 of the slider: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.4 to 0.7
+F11PROBE r07 focus: end thumb
+F11PROBE r07 changed: 0.4 to 1.0
+F11FT android r07 drag from 0.62 right: r07 values: 40% to 100% | r07 changes: 2 | r07 focus: end thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r07 slider nodes: 2
+F11PROBE r07 changed: 0.5 to 0.5
+F11FT android r07 slider 0 increase: r07 values: 50% to 50% | r07 changes: 1 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #651 parent=#650 label="" value="50%" inc="50%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+F11PROBE r07 changed: 0.4 to 0.5
+F11FT android r07 slider 0 decrease: r07 values: 40% to 50% | r07 changes: 2 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #651 parent=#650 label="" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r07 changed: 0.4 to 0.6
+F11FT android r07 slider 1 increase: r07 values: 40% to 60% | r07 changes: 3 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #652 parent=#650 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r07 changed: 0.4 to 0.5
+F11FT android r07 slider 1 decrease: r07 values: 40% to 50% | r07 changes: 4 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #652 parent=#650 label="" value="50%" inc="60%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.5 to 0.5
+F11FT android r07 after 12 start increases: r07 values: 50% to 50% | r07 changes: 1 | r07 focus: _ModalScopeState<dynamic> Focus Scope node #680 parent=#679 label="" value="50%" inc="50%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+F11FT android r07 after 12 start increases: r07 values: 50% to 50% | r07 changes: 1 | r07 focus: _ModalScopeState<dynamic> Focus Scope node #681 parent=#679 label="" value="50%" inc="60%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.2 to 1.0
+F11PROBE r10 focus: end thumb
+F11FT android r10 tap at 0.95 of the slider: r10 values: 20% to 100% | r10 changes: 1 | r10 focus: end thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.0 to 0.6
+F11PROBE r10 focus: start thumb
+F11FT android r10 tap at 0.05 of the slider: r10 values: 0% to 60% | r10 changes: 1 | r10 focus: start thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.2 to 0.4427586206896552
+F11PROBE r10 focus: end thumb
+F11FT android r10 tap at 0.45 of the slider: r10 values: 20% to 44% | r10 changes: 1 | r10 focus: end thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.2 to 0.6977241379310344
+F11PROBE r10 focus: end thumb
+F11PROBE r10 changed: 0.2 to 0.9808275862068964
+F11FT android r10 drag from 0.62 right: r10 values: 20% to 98% | r10 changes: 2 | r10 focus: end thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r10 slider nodes: 2
+F11PROBE r10 changed: 0.25 to 0.6
+F11FT android r10 slider 0 increase: r10 values: 25% to 60% | r10 changes: 1 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #825 parent=#824 label="" value="25%" inc="30%" dec="20%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(82.9, 0.0, 130.9, 48.0) dir=TextDirection.ltr
+F11PROBE r10 changed: 0.2 to 0.6
+F11FT android r10 slider 0 decrease: r10 values: 20% to 60% | r10 changes: 2 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #825 parent=#824 label="" value="20%" inc="25%" dec="15%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(66.3, 0.0, 114.3, 48.0) dir=TextDirection.ltr
+F11PROBE r10 changed: 0.2 to 0.65
+F11FT android r10 slider 1 increase: r10 values: 20% to 65% | r10 changes: 3 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #826 parent=#824 label="" value="65%" inc="70%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(215.4, 0.0, 263.4, 48.0) dir=TextDirection.ltr
+F11PROBE r10 changed: 0.2 to 0.6
+F11FT android r10 slider 1 decrease: r10 values: 20% to 60% | r10 changes: 4 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #826 parent=#824 label="" value="60%" inc="65%" dec="55%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.9, 0.0, 246.9, 48.0) dir=TextDirection.ltr
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.25 to 0.6
+F11PROBE r10 changed: 0.3 to 0.6
+F11PROBE r10 changed: 0.35 to 0.6
+F11PROBE r10 changed: 0.4 to 0.6
+F11PROBE r10 changed: 0.45 to 0.6
+F11PROBE r10 changed: 0.5 to 0.6
+F11PROBE r10 changed: 0.55 to 0.6
+F11FT android r10 after 12 start increases: r10 values: 55% to 60% | r10 changes: 7 | r10 focus: _ModalScopeState<dynamic> Focus Scope node #854 parent=#853 label="" value="55%" inc="55%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(182.3, 0.0, 230.3, 48.0) dir=TextDirection.ltr
+F11FT android r10 after 12 start increases: r10 values: 55% to 60% | r10 changes: 7 | r10 focus: _ModalScopeState<dynamic> Focus Scope node #855 parent=#853 label="" value="60%" inc="65%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.9, 0.0, 246.9, 48.0) dir=TextDirection.ltr
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.0 to 0.6
+F11PROBE r11 focus: start thumb
+F11FT android r11 tap at 0.95 of the slider: r11 values: 0% to 60% | r11 changes: 1 | r11 focus: start thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.2 to 1.0
+F11PROBE r11 focus: end thumb
+F11FT android r11 tap at 0.05 of the slider: r11 values: 20% to 100% | r11 changes: 1 | r11 focus: end thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: end thumb
+F11FT android r11 tap at 0.45 of the slider: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.3 to 0.6
+F11PROBE r11 focus: start thumb
+F11PROBE r11 changed: 0.0 to 0.6
+F11FT android r11 drag from 0.62 right: r11 values: 0% to 60% | r11 changes: 2 | r11 focus: start thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT android r11 slider nodes: 2
+F11PROBE r11 changed: 0.3 to 0.6
+F11FT android r11 slider 0 increase: r11 values: 30% to 60% | r11 changes: 1 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #999 parent=#998 label="" value="30%" inc="40%" dec="20%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11PROBE r11 changed: 0.19999999999999998 to 0.6
+F11FT android r11 slider 0 decrease: r11 values: 20% to 60% | r11 changes: 2 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #999 parent=#998 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11PROBE r11 changed: 0.2 to 0.7
+F11FT android r11 slider 1 increase: r11 values: 20% to 70% | r11 changes: 3 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #1000 parent=#998 label="" value="70%" inc="80%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(263.9, 0.0, 311.9, 48.0) dir=TextDirection.rtl
+F11PROBE r11 changed: 0.2 to 0.6
+F11FT android r11 slider 1 decrease: r11 values: 20% to 60% | r11 changes: 4 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #1000 parent=#998 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(263.9, 0.0, 311.9, 48.0) dir=TextDirection.rtl
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.3 to 0.6
+F11PROBE r11 changed: 0.4 to 0.6
+F11PROBE r11 changed: 0.5 to 0.6
+F11PROBE r11 changed: 0.6 to 0.6
+F11FT android r11 after 12 start increases: r11 values: 60% to 60% | r11 changes: 4 | r11 focus: _ModalScopeState<dynamic> Focus Scope node #1028 parent=#1027 label="" value="60%" inc="60%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11FT android r11 after 12 start increases: r11 values: 60% to 60% | r11 changes: 4 | r11 focus: _ModalScopeState<dynamic> Focus Scope node #1029 parent=#1027 label="" value="60%" inc="70%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.rtl
+00:02 +3: iOS tree
+F11PROBE r01 focus: Root Focus Scope
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r01 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r01 node: #1 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r01 node: #2 parent=#1 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r01 node: #3 parent=#2 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r01 node: #4 parent=#3 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r01 node: #11 parent=#26 label="r01 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r01 node: #12 parent=#11 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r01 node: #13 parent=#12 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r01 node: #14 parent=#12 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r02 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r02 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r02 node: #30 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r02 node: #31 parent=#30 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r02 node: #32 parent=#31 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r02 node: #33 parent=#32 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r02 node: #40 parent=#56 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT iOS r02 node: #41 parent=#40 label="r02 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r02 node: #42 parent=#41 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r02 node: #43 parent=#42 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r02 node: #44 parent=#42 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r03 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r03 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r03 node: #60 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r03 node: #61 parent=#60 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r03 node: #62 parent=#61 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r03 node: #63 parent=#62 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r03 node: #70 parent=#86 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT iOS r03 node: #71 parent=#70 label="r03 Price" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r03 node: #72 parent=#71 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r03 node: #73 parent=#72 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r03 node: #74 parent=#72 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r04 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r04 node: #90 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r04 node: #91 parent=#90 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r04 node: #92 parent=#91 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r04 node: #93 parent=#92 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r04 node: #100 parent=#115 label="r04 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r04 node: #101 parent=#100 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r04 node: #102 parent=#101 label="" value="$200" inc="$250" dec="$150" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r04 node: #103 parent=#101 label="" value="$600" inc="$650" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r05 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r05 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r05 node: #119 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r05 node: #120 parent=#119 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r05 node: #121 parent=#120 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r05 node: #122 parent=#121 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r05 node: #129 parent=#144 label="r05 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r05 node: #130 parent=#129 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r05 node: #131 parent=#130 label="" value="$200" inc="$250" dec="$150" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r05 node: #132 parent=#130 label="" value="$600" inc="$650" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r06 node: #148 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r06 node: #149 parent=#148 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r06 node: #150 parent=#149 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r06 node: #151 parent=#150 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r06 node: #158 parent=#173 label="r06 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r06 node: #159 parent=#158 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r06 node: #160 parent=#159 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r06 node: #161 parent=#159 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r07 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r07 node: #177 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r07 node: #178 parent=#177 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r07 node: #179 parent=#178 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r07 node: #180 parent=#179 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r07 node: #187 parent=#202 label="r07 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r07 node: #188 parent=#187 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r07 node: #189 parent=#188 label="" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+F11FT iOS r07 node: #190 parent=#188 label="" value="50%" inc="60%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r08 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r08 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r08 node: #206 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r08 node: #207 parent=#206 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r08 node: #208 parent=#207 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r08 node: #209 parent=#208 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r08 node: #216 parent=#232 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT iOS r08 node: #217 parent=#216 label="r08 Price" value="" inc="" dec="" hint="" [] {} id="r08-range" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r08 node: #218 parent=#217 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r08 node: #219 parent=#218 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r08 node: #220 parent=#218 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r09 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r09 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r09 node: #236 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r09 node: #237 parent=#236 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r09 node: #238 parent=#237 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r09 node: #239 parent=#238 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r09 node: #246 parent=#263 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT iOS r09 node: #247 parent=#246 label="r09 Price" value="" inc="" dec="" hint="" [] {} id="r09-range" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r09 node: #248 parent=#247 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r09 node: #249 parent=#248 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r09 node: #250 parent=#249 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r09 node: #251 parent=#249 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r10 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r10 node: #267 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r10 node: #268 parent=#267 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r10 node: #269 parent=#268 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r10 node: #270 parent=#269 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r10 node: #277 parent=#292 label="r10 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r10 node: #278 parent=#277 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r10 node: #279 parent=#278 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(66.3, 0.0, 114.3, 48.0) dir=TextDirection.ltr
+F11FT iOS r10 node: #280 parent=#278 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.9, 0.0, 246.9, 48.0) dir=TextDirection.ltr
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r11 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r11 node: #296 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r11 node: #297 parent=#296 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r11 node: #298 parent=#297 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r11 node: #299 parent=#298 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r11 node: #306 parent=#321 label="r11 Price" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.rtl
+F11FT iOS r11 node: #307 parent=#306 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 48.0) dir=null
+F11FT iOS r11 node: #308 parent=#307 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11FT iOS r11 node: #309 parent=#307 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(263.9, 0.0, 311.9, 48.0) dir=TextDirection.rtl
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r12 node: #0 parent=#null label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0) dir=null
+F11FT iOS r12 node: #325 parent=#0 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=TextDirection.ltr
+F11FT iOS r12 node: #326 parent=#325 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r12 node: #327 parent=#326 label="" value="" inc="" dec="" hint="" [] {} id="" children=2 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 914.3) dir=null
+F11FT iOS r12 node: #328 parent=#327 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 411.4, 858.3) dir=null
+F11FT iOS r12 node: #335 parent=#350 label="" value="" inc="" dec="" hint="" [] {} id="" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=null
+F11FT iOS r12 node: #336 parent=#335 label="r12 Volume" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease,focus} id="r12-single" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r12 node: #337 parent=#336 label="r12 Volume" value="" inc="" dec="" hint="" [] {} id="r12-single" children=1 rect=Rect.fromLTRB(0.0, 0.0, 379.4, 68.0) dir=TextDirection.ltr
+F11FT iOS r12 node: #338 parent=#337 label="" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease,focus} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+00:03 +4: iOS tab and keys
+F11PROBE r01 focus: Root Focus Scope
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11FT iOS r01 Tab 1: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Tab 2: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Tab 3: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+F11PROBE r01 focus: After
+F11FT iOS r01 Tab 4: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: Before
+F11FT iOS r01 Tab x2 then Arrow Right: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11PROBE r01 focus: Before
+F11FT iOS r01 Tab x3 then Arrow Right: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: Before
+F11FT iOS r01 Tab x2 then Arrow Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11PROBE r01 focus: Before
+F11FT iOS r01 Tab x3 then Arrow Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Tab x2 then Arrow Left: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Tab x3 then Arrow Left: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: After
+F11FT iOS r01 Tab x2 then Arrow Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11PROBE r01 focus: After
+F11FT iOS r01 Tab x3 then Arrow Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Tab x2 then Home: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Tab x3 then Home: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Tab x2 then End: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Tab x3 then End: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Tab x2 then Page Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Tab x3 then Page Up: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Tab x2 then Page Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r01 tapped Before: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: Before
+F11PROBE r01 focus: start thumb
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Tab x3 then Page Down: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 focus: After
+F11FT iOS r01 Shift+Tab 1 from After: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 Shift+Tab 2 from After: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 Shift+Tab 3 from After: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11FT iOS r04 Tab 1: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Tab 2: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Tab 3: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb
+F11PROBE r04 focus: After
+F11FT iOS r04 Tab 4: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: Before
+F11FT iOS r04 Tab x2 then Arrow Right: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11PROBE r04 focus: Before
+F11FT iOS r04 Tab x3 then Arrow Right: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: Before
+F11FT iOS r04 Tab x2 then Arrow Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11PROBE r04 focus: Before
+F11FT iOS r04 Tab x3 then Arrow Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: Before]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Tab x2 then Arrow Left: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Tab x3 then Arrow Left: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: After
+F11FT iOS r04 Tab x2 then Arrow Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11PROBE r04 focus: After
+F11FT iOS r04 Tab x3 then Arrow Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Tab x2 then Home: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Tab x3 then Home: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Tab x2 then End: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Tab x3 then End: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Tab x2 then Page Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Tab x3 then Page Up: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Tab x2 then Page Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r04 tapped Before: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: Before
+F11PROBE r04 focus: start thumb
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Tab x3 then Page Down: from [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb] to [r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb]
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 focus: After
+F11FT iOS r04 Shift+Tab 1 from After: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: After
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 Shift+Tab 2 from After: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: end thumb
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 Shift+Tab 3 from After: r04 values: $200 to $600 | r04 changes: 0 | r04 focus: start thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11FT iOS r07 Tab 1: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Tab 2: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Tab 3: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb
+F11PROBE r07 focus: After
+F11FT iOS r07 Tab 4: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: Before
+F11FT iOS r07 Tab x2 then Arrow Right: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11PROBE r07 focus: Before
+F11FT iOS r07 Tab x3 then Arrow Right: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: Before
+F11FT iOS r07 Tab x2 then Arrow Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11PROBE r07 focus: Before
+F11FT iOS r07 Tab x3 then Arrow Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: Before]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Tab x2 then Arrow Left: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Tab x3 then Arrow Left: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: After
+F11FT iOS r07 Tab x2 then Arrow Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11PROBE r07 focus: After
+F11FT iOS r07 Tab x3 then Arrow Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Tab x2 then Home: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Tab x3 then Home: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Tab x2 then End: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Tab x3 then End: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Tab x2 then Page Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Tab x3 then Page Up: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Tab x2 then Page Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r07 tapped Before: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: Before
+F11PROBE r07 focus: start thumb
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Tab x3 then Page Down: from [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb] to [r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb]
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: After
+F11FT iOS r07 Shift+Tab 1 from After: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: After
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 Shift+Tab 2 from After: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: end thumb
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 Shift+Tab 3 from After: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: start thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11FT iOS r11 Tab 1: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Tab 2: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Tab 3: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11PROBE r11 focus: After
+F11FT iOS r11 Tab 4: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Tab x2 then Arrow Right: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Tab x3 then Arrow Right: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: Before
+F11FT iOS r11 Tab x2 then Arrow Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11PROBE r11 focus: Before
+F11FT iOS r11 Tab x3 then Arrow Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: Before
+F11FT iOS r11 Tab x2 then Arrow Left: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11PROBE r11 focus: Before
+F11FT iOS r11 Tab x3 then Arrow Left: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: Before]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: After
+F11FT iOS r11 Tab x2 then Arrow Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11PROBE r11 focus: After
+F11FT iOS r11 Tab x3 then Arrow Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Tab x2 then Home: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Tab x3 then Home: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Tab x2 then End: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Tab x3 then End: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Tab x2 then Page Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Tab x3 then Page Up: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Tab x2 then Page Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r11 tapped Before: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: Before
+F11PROBE r11 focus: start thumb
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Tab x3 then Page Down: from [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb] to [r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb]
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: After
+F11FT iOS r11 Shift+Tab 1 from After: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: After
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 Shift+Tab 2 from After: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 Shift+Tab 3 from After: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: start thumb
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11FT iOS r12 Tab 1: r12 values: 40% | r12 changes: 0 | r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Tab 2: r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab 3: r12 values: 40% | r12 changes: 0 | r12 focus: After
+F11PROBE r12 focus: Before
+F11FT iOS r12 Tab 4: r12 values: 40% | r12 changes: 0 | r12 focus: Before
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.5
+F11FT iOS r12 Tab x2 then Arrow Right: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then Arrow Right: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.5
+F11FT iOS r12 Tab x2 then Arrow Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Tab x3 then Arrow Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.30000000000000004
+F11FT iOS r12 Tab x2 then Arrow Left: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then Arrow Left: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 changed: 0.30000000000000004
+F11FT iOS r12 Tab x2 then Arrow Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then Arrow Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Tab x2 then Home: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then Home: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Tab x2 then End: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then End: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Tab x2 then Page Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then Page Up: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Tab x2 then Page Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT r12 tapped Before: r12 values: 40% | r12 changes: 0 | r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: Before
+F11PROBE r12 focus: single slider
+F11PROBE r12 focus: After
+F11FT iOS r12 Tab x3 then Page Down: from [r12 values: 40% | r12 changes: 0 | r12 focus: After] to [r12 values: 40% | r12 changes: 0 | r12 focus: After]
+F11PROBE r12 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r12 focus: After
+F11FT iOS r12 Shift+Tab 1 from After: r12 values: 40% | r12 changes: 0 | r12 focus: After
+F11PROBE r12 focus: single slider
+F11FT iOS r12 Shift+Tab 2 from After: r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+F11PROBE r12 focus: Before
+F11FT iOS r12 Shift+Tab 3 from After: r12 values: 40% | r12 changes: 0 | r12 focus: Before
+00:04 +5: iOS pointer and actions
+F11PROBE r01 focus: Root Focus Scope
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.2 to 1.0
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 tap at 0.95 of the slider: r01 values: 20% to 100% | r01 changes: 1 | r01 focus: end thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.0 to 0.6
+F11PROBE r01 focus: start thumb
+F11FT iOS r01 tap at 0.05 of the slider: r01 values: 0% to 60% | r01 changes: 1 | r01 focus: start thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.2 to 0.4
+F11PROBE r01 focus: end thumb
+F11FT iOS r01 tap at 0.45 of the slider: r01 values: 20% to 40% | r01 changes: 1 | r01 focus: end thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.2 to 0.7
+F11PROBE r01 focus: end thumb
+F11PROBE r01 changed: 0.2 to 1.0
+F11FT iOS r01 drag from 0.62 right: r01 values: 20% to 100% | r01 changes: 2 | r01 focus: end thumb
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r01 slider nodes: 2
+F11PROBE r01 changed: 0.3 to 0.6
+F11FT iOS r01 slider 0 increase: r01 values: 30% to 60% | r01 changes: 1 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #129 parent=#128 label="" value="30%" inc="40%" dec="20%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11PROBE r01 changed: 0.19999999999999998 to 0.6
+F11FT iOS r01 slider 0 decrease: r01 values: 20% to 60% | r01 changes: 2 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #129 parent=#128 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(100.2, 0.0, 148.2, 48.0) dir=TextDirection.ltr
+F11PROBE r01 changed: 0.2 to 0.7
+F11FT iOS r01 slider 1 increase: r01 values: 20% to 70% | r01 changes: 3 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #130 parent=#128 label="" value="70%" inc="80%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r01 changed: 0.2 to 0.6
+F11FT iOS r01 slider 1 decrease: r01 values: 20% to 60% | r01 changes: 4 | r01 focus: _ModalScopeState<dynamic> Focus Scope node now #130 parent=#128 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(231.2, 0.0, 279.2, 48.0) dir=TextDirection.ltr
+F11PROBE r01 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r01 changed: 0.3 to 0.6
+F11PROBE r01 changed: 0.4 to 0.6
+F11PROBE r01 changed: 0.5 to 0.6
+F11PROBE r01 changed: 0.6 to 0.6
+F11FT iOS r01 after 12 start increases: r01 values: 60% to 60% | r01 changes: 4 | r01 focus: _ModalScopeState<dynamic> Focus Scope node #158 parent=#157 label="" value="60%" inc="60%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11FT iOS r01 after 12 start increases: r01 values: 60% to 60% | r01 changes: 4 | r01 focus: _ModalScopeState<dynamic> Focus Scope node #159 parent=#157 label="" value="60%" inc="70%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 200.0 to 1000.0
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 tap at 0.95 of the slider: r04 values: $200 to $1000 | r04 changes: 1 | r04 focus: end thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 0.0 to 600.0
+F11PROBE r04 focus: start thumb
+F11FT iOS r04 tap at 0.05 of the slider: r04 values: $0 to $600 | r04 changes: 1 | r04 focus: start thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 200.0 to 450.0
+F11PROBE r04 focus: end thumb
+F11FT iOS r04 tap at 0.45 of the slider: r04 values: $200 to $450 | r04 changes: 1 | r04 focus: end thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 200.0 to 700.0
+F11PROBE r04 focus: end thumb
+F11PROBE r04 changed: 200.0 to 1000.0
+F11FT iOS r04 drag from 0.62 right: r04 values: $200 to $1000 | r04 changes: 2 | r04 focus: end thumb
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r04 slider nodes: 2
+F11PROBE r04 changed: 250.0 to 600.0
+F11FT iOS r04 slider 0 increase: r04 values: $250 to $600 | r04 changes: 1 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #303 parent=#302 label="" value="$250" inc="$300" dec="$200" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 changed: 200.0 to 600.0
+F11FT iOS r04 slider 0 decrease: r04 values: $200 to $600 | r04 changes: 2 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #303 parent=#302 label="" value="$200" inc="$250" dec="$150" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(83.9, 0.0, 131.9, 48.0) dir=TextDirection.ltr
+F11PROBE r04 changed: 200.0 to 650.0
+F11FT iOS r04 slider 1 increase: r04 values: $200 to $650 | r04 changes: 3 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #304 parent=#302 label="" value="$650" inc="$700" dec="$600" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r04 changed: 200.0 to 600.0
+F11FT iOS r04 slider 1 decrease: r04 values: $200 to $600 | r04 changes: 4 | r04 focus: _ModalScopeState<dynamic> Focus Scope node now #304 parent=#302 label="" value="$600" inc="$650" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(214.8, 0.0, 262.8, 48.0) dir=TextDirection.ltr
+F11PROBE r04 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r04 changed: 250.0 to 600.0
+F11PROBE r04 changed: 300.0 to 600.0
+F11PROBE r04 changed: 350.0 to 600.0
+F11PROBE r04 changed: 400.0 to 600.0
+F11PROBE r04 changed: 450.0 to 600.0
+F11PROBE r04 changed: 500.0 to 600.0
+F11PROBE r04 changed: 550.0 to 600.0
+F11PROBE r04 changed: 600.0 to 600.0
+F11FT iOS r04 after 12 start increases: r04 values: $600 to $600 | r04 changes: 8 | r04 focus: _ModalScopeState<dynamic> Focus Scope node #332 parent=#331 label="" value="$600" inc="$600" dec="$550" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(182.1, 0.0, 230.1, 48.0) dir=TextDirection.ltr
+F11FT iOS r04 after 12 start increases: r04 values: $600 to $600 | r04 changes: 8 | r04 focus: _ModalScopeState<dynamic> Focus Scope node #333 parent=#331 label="" value="$600" inc="$650" dec="$600" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 tap at 0.95 of the slider: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 tap at 0.05 of the slider: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 tap at 0.45 of the slider: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 drag from 0.62 right: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 slider nodes: 2
+F11FT iOS r06 slider 0 has no increase
+F11FT iOS r06 slider 0 has no decrease
+F11FT iOS r06 slider 1 has no increase
+F11FT iOS r06 slider 1 has no decrease
+F11PROBE r06 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r06 after 12 start increases: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope node #506 parent=#505 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(67.5, 0.0, 115.5, 48.0) dir=TextDirection.ltr
+F11FT iOS r06 after 12 start increases: r06 values: 20% to 60% | r06 changes: 0 | r06 focus: _ModalScopeState<dynamic> Focus Scope node #507 parent=#505 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isFalse] {} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.4 to 1.0
+F11PROBE r07 focus: end thumb
+F11FT iOS r07 tap at 0.95 of the slider: r07 values: 40% to 100% | r07 changes: 1 | r07 focus: end thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.0 to 0.5
+F11PROBE r07 focus: start thumb
+F11FT iOS r07 tap at 0.05 of the slider: r07 values: 0% to 50% | r07 changes: 1 | r07 focus: start thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r07 tap at 0.45 of the slider: r07 values: 40% to 50% | r07 changes: 0 | r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.4 to 0.7
+F11PROBE r07 focus: end thumb
+F11PROBE r07 changed: 0.4 to 1.0
+F11FT iOS r07 drag from 0.62 right: r07 values: 40% to 100% | r07 changes: 2 | r07 focus: end thumb
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r07 slider nodes: 2
+F11PROBE r07 changed: 0.5 to 0.5
+F11FT iOS r07 slider 0 increase: r07 values: 50% to 50% | r07 changes: 1 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #651 parent=#650 label="" value="50%" inc="50%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+F11PROBE r07 changed: 0.4 to 0.5
+F11FT iOS r07 slider 0 decrease: r07 values: 40% to 50% | r07 changes: 2 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #651 parent=#650 label="" value="40%" inc="50%" dec="30%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r07 changed: 0.4 to 0.6
+F11FT iOS r07 slider 1 increase: r07 values: 40% to 60% | r07 changes: 3 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #652 parent=#650 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r07 changed: 0.4 to 0.5
+F11FT iOS r07 slider 1 decrease: r07 values: 40% to 50% | r07 changes: 4 | r07 focus: _ModalScopeState<dynamic> Focus Scope node now #652 parent=#650 label="" value="50%" inc="60%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.5, 0.0, 246.5, 48.0) dir=TextDirection.ltr
+F11PROBE r07 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r07 changed: 0.5 to 0.5
+F11FT iOS r07 after 12 start increases: r07 values: 50% to 50% | r07 changes: 1 | r07 focus: _ModalScopeState<dynamic> Focus Scope node #680 parent=#679 label="" value="50%" inc="50%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.ltr
+F11FT iOS r07 after 12 start increases: r07 values: 50% to 50% | r07 changes: 1 | r07 focus: _ModalScopeState<dynamic> Focus Scope node #681 parent=#679 label="" value="50%" inc="60%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.2 to 1.0
+F11PROBE r10 focus: end thumb
+F11FT iOS r10 tap at 0.95 of the slider: r10 values: 20% to 100% | r10 changes: 1 | r10 focus: end thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.0 to 0.6
+F11PROBE r10 focus: start thumb
+F11FT iOS r10 tap at 0.05 of the slider: r10 values: 0% to 60% | r10 changes: 1 | r10 focus: start thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.2 to 0.4427586206896552
+F11PROBE r10 focus: end thumb
+F11FT iOS r10 tap at 0.45 of the slider: r10 values: 20% to 44% | r10 changes: 1 | r10 focus: end thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.2 to 0.6977241379310344
+F11PROBE r10 focus: end thumb
+F11PROBE r10 changed: 0.2 to 0.9808275862068964
+F11FT iOS r10 drag from 0.62 right: r10 values: 20% to 98% | r10 changes: 2 | r10 focus: end thumb
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r10 slider nodes: 2
+F11PROBE r10 changed: 0.3 to 0.6
+F11FT iOS r10 slider 0 increase: r10 values: 30% to 60% | r10 changes: 1 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #825 parent=#824 label="" value="30%" inc="40%" dec="20%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(99.4, 0.0, 147.4, 48.0) dir=TextDirection.ltr
+F11PROBE r10 changed: 0.19999999999999998 to 0.6
+F11FT iOS r10 slider 0 decrease: r10 values: 20% to 60% | r10 changes: 2 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #825 parent=#824 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(66.3, 0.0, 114.3, 48.0) dir=TextDirection.ltr
+F11PROBE r10 changed: 0.19999999999999998 to 0.7
+F11FT iOS r10 slider 1 increase: r10 values: 20% to 70% | r10 changes: 3 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #826 parent=#824 label="" value="70%" inc="80%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(232.0, 0.0, 280.0, 48.0) dir=TextDirection.ltr
+F11PROBE r10 changed: 0.19999999999999998 to 0.6
+F11FT iOS r10 slider 1 decrease: r10 values: 20% to 60% | r10 changes: 4 | r10 focus: _ModalScopeState<dynamic> Focus Scope node now #826 parent=#824 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.9, 0.0, 246.9, 48.0) dir=TextDirection.ltr
+F11PROBE r10 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r10 changed: 0.3 to 0.6
+F11PROBE r10 changed: 0.4 to 0.6
+F11PROBE r10 changed: 0.5 to 0.6
+F11FT iOS r10 after 12 start increases: r10 values: 50% to 60% | r10 changes: 3 | r10 focus: _ModalScopeState<dynamic> Focus Scope node #854 parent=#853 label="" value="50%" inc="50%" dec="40%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.ltr
+F11FT iOS r10 after 12 start increases: r10 values: 50% to 60% | r10 changes: 3 | r10 focus: _ModalScopeState<dynamic> Focus Scope node #855 parent=#853 label="" value="60%" inc="70%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(198.9, 0.0, 246.9, 48.0) dir=TextDirection.ltr
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.0 to 0.6
+F11PROBE r11 focus: start thumb
+F11FT iOS r11 tap at 0.95 of the slider: r11 values: 0% to 60% | r11 changes: 1 | r11 focus: start thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.2 to 1.0
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 tap at 0.05 of the slider: r11 values: 20% to 100% | r11 changes: 1 | r11 focus: end thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 focus: end thumb
+F11FT iOS r11 tap at 0.45 of the slider: r11 values: 20% to 60% | r11 changes: 0 | r11 focus: end thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.3 to 0.6
+F11PROBE r11 focus: start thumb
+F11PROBE r11 changed: 0.0 to 0.6
+F11FT iOS r11 drag from 0.62 right: r11 values: 0% to 60% | r11 changes: 2 | r11 focus: start thumb
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11FT iOS r11 slider nodes: 2
+F11PROBE r11 changed: 0.3 to 0.6
+F11FT iOS r11 slider 0 increase: r11 values: 30% to 60% | r11 changes: 1 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #999 parent=#998 label="" value="30%" inc="40%" dec="20%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11PROBE r11 changed: 0.19999999999999998 to 0.6
+F11FT iOS r11 slider 0 decrease: r11 values: 20% to 60% | r11 changes: 2 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #999 parent=#998 label="" value="20%" inc="30%" dec="10%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11PROBE r11 changed: 0.2 to 0.7
+F11FT iOS r11 slider 1 increase: r11 values: 20% to 70% | r11 changes: 3 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #1000 parent=#998 label="" value="70%" inc="80%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(263.9, 0.0, 311.9, 48.0) dir=TextDirection.rtl
+F11PROBE r11 changed: 0.2 to 0.6
+F11FT iOS r11 slider 1 decrease: r11 values: 20% to 60% | r11 changes: 4 | r11 focus: _ModalScopeState<dynamic> Focus Scope node now #1000 parent=#998 label="" value="60%" inc="70%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(263.9, 0.0, 311.9, 48.0) dir=TextDirection.rtl
+F11PROBE r11 focus: _ModalScopeState<dynamic> Focus Scope
+F11PROBE r11 changed: 0.3 to 0.6
+F11PROBE r11 changed: 0.4 to 0.6
+F11PROBE r11 changed: 0.5 to 0.6
+F11PROBE r11 changed: 0.6 to 0.6
+F11FT iOS r11 after 12 start increases: r11 values: 60% to 60% | r11 changes: 4 | r11 focus: _ModalScopeState<dynamic> Focus Scope node #1028 parent=#1027 label="" value="60%" inc="60%" dec="50%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(133.0, 0.0, 181.0, 48.0) dir=TextDirection.rtl
+F11FT iOS r11 after 12 start increases: r11 values: 60% to 60% | r11 changes: 4 | r11 focus: _ModalScopeState<dynamic> Focus Scope node #1029 parent=#1027 label="" value="60%" inc="70%" dec="60%" hint="" [slider,focused=isFalse,enabled=isTrue] {increase,decrease} id="" children=0 rect=Rect.fromLTRB(165.7, 0.0, 213.7, 48.0) dir=TextDirection.rtl
+00:04 +6: All tests passed!
