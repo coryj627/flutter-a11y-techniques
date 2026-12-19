@@ -15,14 +15,12 @@ import { expect } from '@playwright/test';
 import { activateBrowser, assertCaptureIsLive, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, FIELDS, abortedRecord, buttonRecord, judgeButton, newPhrases, recordStep,
+  ALL, FIELDS, abortedRecord, buttonRecord, captureHeld, holdButton, holdStep, judgeButton, recordStep,
 } from './f12_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="f12-${slug}-${name}"]`);
 /** A step button: the element with the button role at or inside its identifier. */
 const button = (page, slug, name) => part(page, slug, name).locator('xpath=descendant-or-self::*[@role="button"]').first();
-
-const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
  * The wait between reads of VoiceOver's last phrase: 50 ms, in every
@@ -32,17 +30,17 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
  */
 const READ_EVERY_MS = 50;
 
-/** Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS for `ms`, and returns the new phrases. */
-async function heardAfter(page, action, ms = 3000) {
-  const before = tidy(await lastPhrase());
-  await action();
-  const observations = [];
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    observations.push(tidy(await lastPhrase()));
-    await page.waitForTimeout(READ_EVERY_MS);
-  }
-  return newPhrases(before, observations);
+/**
+ * Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS
+ * for `ms`, and returns the new phrases. Through captureHeld, which hands
+ * the phrases so far to `onPhrases` after every read, before the next
+ * wait: the row's verdict so far is held before anything that may throw.
+ */
+async function heardAfter(page, action, onPhrases, ms = 3000) {
+  return captureHeld({
+    before: await lastPhrase(), act: action, read: lastPhrase,
+    wait: (t) => page.waitForTimeout(t), ms, every: READ_EVERY_MS, onPhrases,
+  });
 }
 
 /** The part of the example with DOM focus, 'outside' for none of the page's content, or "(none)". */
@@ -89,12 +87,13 @@ for (const slug of ALL) {
     await waitUntilQuiet(page, 2000, 10000);
     const results = {};
     for (const which of ['down', 'up']) {
-      const phrases = await heardAfter(page, () => button(page, slug, which).focus(), 3000);
+      const phrases = await heardAfter(page, () => button(page, slug, which).focus(),
+        holdButton(log, browserName, slug, which), 3000);
       results[which] = judgeButton(slug, which, phrases);
-      log.print(buttonRecord(browserName, slug, which, phrases, results[which]));
+      log.print(buttonRecord(browserName, slug, which, phrases, results[which]), which);
       await waitUntilQuiet(page, 2000, 10000);
     }
-    const stepped = await heardAfter(page, () => voiceOver.act(), 5000);
+    const stepped = await heardAfter(page, () => voiceOver.act(), holdStep(log, browserName, slug), 5000);
     // The speech is judged and held before the page is read (recordStep):
     // a read that fails cannot hide a wrong capture.
     const step = await recordStep({

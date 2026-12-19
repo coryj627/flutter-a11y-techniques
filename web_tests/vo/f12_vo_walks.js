@@ -218,8 +218,10 @@ const downForms = (slug) => {
  * good-live-value the value must be heard; bad-silent-value's value must
  * not be, its defect, nor the fields' (R4). Nothing heard is incomplete.
  * Decrease not heard is left to judgeStep, which knows where focus went.
+ * With `complete: false`, during the capture, speech still to come (the
+ * live value) is not asked for: only what was heard is judged.
  */
-export function judgeStepSpeech(slug, phrases) {
+export function judgeStepSpeech(slug, phrases, { complete = true } = {}) {
   { const s = spoiled(phrases); if (s) return s; }
   const heard = heardOf(phrases);
   if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
@@ -228,7 +230,7 @@ export function judgeStepSpeech(slug, phrases) {
     if (allowed.some((f) => isOne(p, f))) continue;
     return wrong(`"${p}" was said, which is not Decrease${slug === 'good-live-value' ? ' or the value' : ''}`);
   }
-  if (slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
+  if (complete && slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
   return right('the speech is Decrease and the value as allowed');
 }
 
@@ -275,6 +277,50 @@ export async function recordStep({ browser, slug, phrases, readState, log }) {
   const step = judgeStep(slug, phrases, state);
   log.print(stepRecord(browser, slug, phrases, state, step), 'step');
   return step;
+}
+
+/** A phrase as read from VoiceOver, its runs of white space as one. */
+export const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
+
+/**
+ * What a row's capture so far is held as: its judge's verdict when that is
+ * final whatever comes later, a phrase that may not be heard (wrong) or a
+ * notification read with page speech (spoiled), and otherwise incomplete,
+ * the capture not done. Missing speech is judged only when it is done.
+ */
+const soFar = (judged) => (judged.verdict === 'wrong' || judged.notification
+  ? judged
+  : incomplete('the capture did not finish'));
+
+/** The onPhrases of a button row's capture: holds its verdict so far under `which`. */
+export const holdButton = (log, browser, slug, which) => (phrases) =>
+  log.hold(which, buttonRecord(browser, slug, which, phrases, soFar(judgeButton(slug, which, phrases))));
+
+/** The onPhrases of the step's capture: holds its speech-only verdict so far under 'step'. */
+export const holdStep = (log, browser, slug) => (phrases) =>
+  log.hold('step', stepRecord(browser, slug, phrases, { value: 'not read', focus: 'not read' },
+    soFar(judgeStepSpeech(slug, phrases, { complete: false }))));
+
+/**
+ * One capture: `act()`, then VoiceOver's last phrase read with `read()`
+ * every `every` ms for `ms`, and the new phrases since `before` returned.
+ * After each read, and before anything else is awaited, `onPhrases` gets
+ * the phrases so far, synchronously, so the row's verdict so far is held
+ * (holdButton, holdStep) before a wait or a read that may throw (Codex,
+ * F12 round 2: "Tickets: 5" heard in bad-silent-value, then the wait threw
+ * and the attempt left only an aborted record). `now` is for the tests.
+ */
+export async function captureHeld({ before, act, read, wait, ms, every, onPhrases, now = Date.now }) {
+  const first = tidy(before);
+  await act();
+  const observations = [];
+  const end = now() + ms;
+  while (now() < end) {
+    observations.push(tidy(await read()));
+    onPhrases(newPhrases(first, observations));
+    await wait(every);
+  }
+  return newPhrases(first, observations);
 }
 
 /**

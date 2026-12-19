@@ -10,7 +10,7 @@
 // build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { judgeButton, judgeStep, judgeStepSpeech, recordStep, status } from './vo/f12_vo_walks.js';
+import { captureHeld, holdStep, judgeButton, judgeStep, judgeStepSpeech, recordStep, status } from './vo/f12_vo_walks.js';
 
 // Every write to Flutter's live region elements from the moment the page
 // loads, the opening one included (FL-010): an observer on the document
@@ -438,6 +438,26 @@ test.describe('the web VoiceOver judge', () => {
     expect(judgeButton('good-material', 'down', ['Decrease quantity button', 'Decrease quantity']).verdict).toBe('right');
     expect(judgeStep('good-material', ['Decrease quantity'], atDown).verdict).toBe('right');
     expect(judgeStep('bad-silent-value', ['Decrease tickets'], atDown).verdict).toBe('right');
+  });
+
+  // Codex, F12 round 2: every reading is held, judged so far, before the
+  // wait that follows it, so a wait that throws cannot drop what was heard.
+  test('a forbidden phrase is held as soon as it is read, before the next wait', async () => {
+    const log = { held: new Map(), hold(k, l) { this.held.set(k, l); }, print() {} };
+    const readings = ['Decrease tickets button', 'Tickets: 5'];
+    let r = 0;
+    let waits = 0;
+    await expect(captureHeld({
+      before: 'Example', act: async () => {}, read: async () => readings[r++], ms: 60000, every: 50,
+      wait: async () => { if (++waits === 2) throw new Error('closed'); },
+      onPhrases: holdStep(log, 'chromium', 'bad-silent-value'),
+    })).rejects.toThrow('closed');
+    expect(log.held.get('step')).toMatch(/^F12VO chromium bad-silent-value-step \[verdict wrong\] \| Decrease tickets button \/ Tickets: 5 /);
+    // The live value still to come is not asked for mid-capture.
+    holdStep(log, 'chromium', 'good-live-value')(['Decrease tickets']);
+    expect(log.held.get('step')).toMatch(/\[verdict incomplete\]/);
+    expect(judgeStepSpeech('good-live-value', ['Decrease tickets'], { complete: false }).verdict).toBe('right');
+    expect(judgeStepSpeech('good-live-value', ['Decrease tickets']).verdict).toBe('wrong');
   });
 
   // Codex, F12 round 1, finding 1: the speech is judged on its own as soon

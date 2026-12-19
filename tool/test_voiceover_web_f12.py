@@ -24,11 +24,12 @@ from test_voiceover_web_attempt_records import NODE, VO, generate, result, retri
 SLUGS = ["good-material", "good-cupertino", "good-live-value", "bad-unnamed-buttons", "bad-silent-value"]
 
 
-def run(first_attempt):
-    """The lines of a first attempt on good-live-value, run by the script
+def run(first_attempt, slug="good-live-value", buttons=True):
+    """The lines of a first attempt on `slug`, run by the script
     `first_attempt` with `log` from keepAttempts and stopped with a failed
     read, then a second attempt with every row of every example right, each
-    printed through F12's record functions."""
+    printed through F12's record functions. With `buttons`, the attempt's
+    two button rows are printed right first."""
     walks = os.path.join(VO, "f12_vo_walks.js")
     code = (f"import * as w from {json.dumps(walks)};\n"
             f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
@@ -38,9 +39,10 @@ def run(first_attempt):
             "const begin = keepAttempts(test, w.abortedRecord);\n"
             "const right = { verdict: 'right', reason: 'r' };\n"
             "const fails = async () => { throw new Error('the page could not be read'); };\n"
-            "let log = begin('chromium', 'good-live-value');\n"
-            "log.print(w.buttonRecord('chromium', 'good-live-value', 'down', ['Decrease tickets button'], right));\n"
-            "log.print(w.buttonRecord('chromium', 'good-live-value', 'up', ['Increase tickets button'], right));\n"
+            f"let log = begin('chromium', {json.dumps(slug)});\n"
+            + (f"log.print(w.buttonRecord('chromium', {json.dumps(slug)}, 'down', ['x button'], right));\n"
+               f"log.print(w.buttonRecord('chromium', {json.dumps(slug)}, 'up', ['x button'], right));\n"
+               if buttons else "")
             + first_attempt +
             "await hook({}, { status: 'failed', error: { message: 'the page could not be read' } });\n"
             "retry = 1;\n"
@@ -98,6 +100,59 @@ class AWrongStepCaptureSurvivesAFailedRead(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: PASS"), result(text))
         self.assertEqual(status, 0)
         self.assertIn("| 1 | incomplete | Tickets: 5 / Decrease tickets", retried(text))
+
+
+def polled(slug, key, readings, fail_at):
+    """A first-attempt capture through F12's own capture loop (captureHeld):
+    VoiceOver's last phrase reads `readings` in turn, and the wait between
+    reads throws on its `fail_at`-th call, as page.waitForTimeout did in
+    Codex's reproduction. Row `key`: 'down', 'up' or 'step'."""
+    hold = (f"w.holdStep(log, 'chromium', {json.dumps(slug)})" if key == "step"
+            else f"w.holdButton(log, 'chromium', {json.dumps(slug)}, {json.dumps(key)})")
+    return ("{\n"
+            f"  const readings = {json.dumps(readings)}; let r = 0; let waits = 0;\n"
+            "  try {\n"
+            "    await w.captureHeld({ before: 'Example heading level 2', act: async () => {},\n"
+            "      read: async () => readings[Math.min(r++, readings.length - 1)],\n"
+            f"      wait: async () => {{ if (++waits === {fail_at}) throw new Error('Target page, context or browser has been closed'); }},\n"
+            f"      ms: 60000, every: 50, onPhrases: {hold} }});\n"
+            "  } catch (e) {}\n"
+            "}\n")
+
+
+@unittest.skipUnless(NODE, "needs node")
+class SpeechHeardBeforeAFailedPollIsHeld(unittest.TestCase):
+    """Codex, F12 round 2: speech captured, then the wait between reads of
+    VoiceOver threw, before the row was judged. The capture loop now holds
+    each row's verdict so far after every observation, before it waits."""
+
+    def test_the_forbidden_value_then_a_failed_poll_then_a_passing_retry_fails(self):
+        script = polled("bad-silent-value", "step", ["Decrease tickets button", "Tickets: 5"], fail_at=2)
+        text, status = generate("F12", run(script, slug="bad-silent-value"), returncode=0,
+                                failed=["bad-silent-value"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn("| 1 | wrong | Decrease tickets button / Tickets: 5", retried(text))
+
+    def test_a_wrong_button_reading_then_a_failed_poll_then_a_passing_retry_fails(self):
+        script = polled("good-cupertino", "down", ["Decrease quantity button", "Decrease quantity"], fail_at=2)
+        text, status = generate("F12", run(script, slug="good-cupertino", buttons=False), returncode=0,
+                                failed=["good-cupertino"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertIn("### `good-cupertino-down` (chromium)", retried(text))
+
+    def test_a_live_value_not_yet_said_then_a_failed_poll_is_incomplete_and_rescued(self):
+        # Missing required speech is judged only once the capture is done.
+        script = polled("good-live-value", "step", ["Decrease tickets"], fail_at=2)
+        text, status = generate("F12", run(script), returncode=0, failed=["good-live-value"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertIn("| 1 | incomplete | Decrease tickets", retried(text))
+
+    def test_right_speech_so_far_then_a_failed_poll_is_incomplete_and_rescued(self):
+        script = polled("bad-silent-value", "step", ["Decrease tickets button"], fail_at=3)
+        text, status = generate("F12", run(script, slug="bad-silent-value"), returncode=0,
+                                failed=["bad-silent-value"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
 
 
 if __name__ == "__main__":
