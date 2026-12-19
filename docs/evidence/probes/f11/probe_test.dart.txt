@@ -1,0 +1,240 @@
+// F11 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/f11/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures as Android and as iOS, and prints one line per reading, prefixed
+// F11FT: the semantics nodes of each fixture; keyboard focus after each Tab
+// from "Before rNN"; the values and focus after each key on each thumb; a tap
+// on the track near each end; the semantics increase and decrease actions on
+// each thumb.
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('F11FT $s');
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isSlider) 'slider',
+    if (f.isButton) 'button',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+  ].join(',');
+}
+
+String actions(SemanticsData d) => [
+  for (final a in SemanticsAction.values)
+    if (d.hasAction(a)) a.name,
+].join(',');
+
+List<SemanticsNode> nodes(WidgetTester tester) {
+  final out = <SemanticsNode>[];
+  void visit(SemanticsNode n) {
+    out.add(n);
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  final parent = n.parent;
+  return '#${n.id} parent=#${parent?.id} label="${d.label}" '
+      'value="${d.value}" inc="${d.increasedValue}" dec="${d.decreasedValue}" '
+      'hint="${d.hint}" [${flags(d)}] {${actions(d)}} id="${d.identifier}" '
+      'children=${n.childrenCount} rect=${n.rect} dir=${d.textDirection}';
+}
+
+/// The nodes of the fixture: sliders, anything labelled with the id that is
+/// not one of the probe's own lines, and identified nodes.
+List<SemanticsNode> fixtureNodes(WidgetTester tester, String id) => [
+  for (final n in nodes(tester))
+    if (n.getSemanticsData().flagsCollection.isSlider ||
+        (n.getSemanticsData().label.contains('$id Price') ||
+            n.getSemanticsData().label.contains('$id Volume')) ||
+        n.getSemanticsData().identifier.endsWith('-range') ||
+        n.getSemanticsData().identifier.endsWith('-single') ||
+        (n.childrenCount > 0 &&
+            nodesUnder(n).any((c) => c.getSemanticsData().flagsCollection.isSlider) &&
+            n.getSemanticsData().label.isEmpty &&
+            n.childrenCount <= 3))
+      n,
+];
+
+List<SemanticsNode> nodesUnder(SemanticsNode n) {
+  final out = <SemanticsNode>[];
+  n.visitChildren((c) {
+    out.add(c);
+    out.addAll(nodesUnder(c));
+    return true;
+  });
+  return out;
+}
+
+String line(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  return f.evaluate().isEmpty ? '(no $what)' : (tester.widget<Text>(f).data!);
+}
+
+String state(WidgetTester tester, String id) =>
+    '${line(tester, id, 'values')} | ${line(tester, id, 'changes')} | ${line(tester, id, 'focus')}';
+
+Future<void> open(WidgetTester tester, String id) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.625;
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      home: FixtureScreen(id: id),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+  await tester.sendKeyEvent(k);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tabFromBefore(WidgetTester tester, String id, int n) async {
+  await tester.tap(find.text('Before $id'));
+  await tester.pumpAndSettle();
+  log('$id tapped Before: ${state(tester, id)}');
+  for (var i = 0; i < n; i++) {
+    await key(tester, LogicalKeyboardKey.tab);
+  }
+}
+
+void main() {
+  final ids = fixtures.keys.toList();
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    group(platform.name, () {
+      testWidgets('tree', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final handle = tester.ensureSemantics();
+        for (final id in ids) {
+          await open(tester, id);
+          for (final n in fixtureNodes(tester, id)) {
+            log('${platform.name} $id node: ${describe(n)}');
+          }
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+
+      testWidgets('tab and keys', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final handle = tester.ensureSemantics();
+        for (final id in ['r01', 'r04', 'r07', 'r11', 'r12']) {
+          await open(tester, id);
+          await tabFromBefore(tester, id, 0);
+          for (var i = 1; i <= 4; i++) {
+            await key(tester, LogicalKeyboardKey.tab);
+            log('${platform.name} $id Tab $i: ${state(tester, id)}');
+          }
+          for (final k in [
+            LogicalKeyboardKey.arrowRight,
+            LogicalKeyboardKey.arrowUp,
+            LogicalKeyboardKey.arrowLeft,
+            LogicalKeyboardKey.arrowDown,
+            LogicalKeyboardKey.home,
+            LogicalKeyboardKey.end,
+            LogicalKeyboardKey.pageUp,
+            LogicalKeyboardKey.pageDown,
+          ]) {
+            for (final thumb in [2, 3]) {
+              await open(tester, id);
+              await tabFromBefore(tester, id, thumb);
+              final at = state(tester, id);
+              await key(tester, k);
+              log('${platform.name} $id Tab x$thumb then ${k.keyLabel}: from [$at] to [${state(tester, id)}]');
+            }
+          }
+          // Shift+Tab from After.
+          await open(tester, id);
+          await tester.tap(find.text('After $id'));
+          await tester.pumpAndSettle();
+          for (var i = 1; i <= 3; i++) {
+            await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+            await tester.pumpAndSettle();
+            log('${platform.name} $id Shift+Tab $i from After: ${state(tester, id)}');
+          }
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+
+      testWidgets('pointer and actions', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final handle = tester.ensureSemantics();
+        for (final id in ['r01', 'r04', 'r06', 'r07', 'r10', 'r11']) {
+          for (final along in [0.95, 0.05, 0.45]) {
+            await open(tester, id);
+            final r = tester.getRect(find.byType(RangeSlider));
+            await tester.tapAt(Offset(r.left + r.width * along, r.center.dy));
+            await tester.pumpAndSettle();
+            log('${platform.name} $id tap at $along of the slider: ${state(tester, id)}');
+          }
+          // A drag of the end thumb's track position to the far right.
+          await open(tester, id);
+          final r = tester.getRect(find.byType(RangeSlider));
+          await tester.dragFrom(
+            Offset(r.left + r.width * 0.62, r.center.dy),
+            Offset(r.width * 0.3, 0),
+          );
+          await tester.pumpAndSettle();
+          log('${platform.name} $id drag from 0.62 right: ${state(tester, id)}');
+          // Semantics actions on each thumb.
+          await open(tester, id);
+          final sliders = nodes(tester)
+              .where((n) => n.getSemanticsData().flagsCollection.isSlider)
+              .toList();
+          log('${platform.name} $id slider nodes: ${sliders.length}');
+          final owner = tester.binding.pipelineOwner.semanticsOwner!;
+          for (final (i, n) in sliders.indexed) {
+            for (final a in [SemanticsAction.increase, SemanticsAction.decrease]) {
+              final d = n.getSemanticsData();
+              if (!d.hasAction(a)) {
+                log('${platform.name} $id slider $i has no ${a.name}');
+                continue;
+              }
+              owner.performAction(n.id, a);
+              await tester.pumpAndSettle();
+              final after = nodes(tester).firstWhere((m) => m.id == n.id);
+              log('${platform.name} $id slider $i ${a.name}: ${state(tester, id)} node now ${describe(after)}');
+            }
+          }
+          // Increase the start thumb until it stops, and decrease the end.
+          await open(tester, id);
+          for (var i = 0; i < 12; i++) {
+            final s = nodes(tester)
+                .where((n) => n.getSemanticsData().flagsCollection.isSlider)
+                .toList();
+            if (s.isEmpty || !s.first.getSemanticsData().hasAction(SemanticsAction.increase)) break;
+            owner.performAction(s.first.id, SemanticsAction.increase);
+            await tester.pumpAndSettle();
+          }
+          for (final n in nodes(tester).where((n) => n.getSemanticsData().flagsCollection.isSlider)) {
+            log('${platform.name} $id after 12 start increases: ${state(tester, id)} node ${describe(n)}');
+          }
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    });
+  }
+}
