@@ -26,6 +26,9 @@ WALKS = os.path.join(VO, "f15_vo_walks.js")
 ATTEMPTS = os.path.join(VO, "vo_attempts.js")
 HINT = "You are currently on a text field, inside of web content."
 MIXED = "Claude, Review complete, Cancel button"
+# A late phrase that holds only hints once they are stripped, one of them
+# a notification's: still a notification read together with page speech.
+HINT_NOTE = HINT + " To open the notifications menu, press Control-Option-N."
 SLUG = "good-autocomplete"
 
 
@@ -325,13 +328,17 @@ class LateMixedNotification(unittest.TestCase):
     """A notification read together with page speech after a row's capture
     spoils that row: it is printed incomplete-notification before the
     walk's next await, the walk does not end right, and an existing wrong
-    is never weakened (Codex, F15 round 1)."""
+    is never weakened (Codex, F15 round 1). The same for a phrase that is
+    nothing but hints once they are stripped, one of them a notification's
+    (Codex, F15 round 2)."""
+
+    FRAGMENTS = (MIXED, HINT_NOTE)
 
     def records(self, lines, row):
         return [l for l in first_attempt(lines) if f"{SLUG}-{row} " in l]
 
-    def check_spoiled(self, row):
-        got = sweep({"late": {row: MIXED}, "observe": {"row": None, "kind": "none"}, "failAt": -1})
+    def check_spoiled(self, row, fragment):
+        got = sweep({"late": {row: fragment}, "observe": {"row": None, "kind": "none"}, "failAt": -1})
         printed = self.records(got["lines"], row)
         self.assertEqual(len(printed), 2, printed)
         self.assertIn("[verdict right]", printed[0])
@@ -341,35 +348,47 @@ class LateMixedNotification(unittest.TestCase):
         self.assertFalse(any("[verdict wrong]" in l for l in first_attempt(got["lines"])))
         text, _ = tool(got["lines"])
         self.assertIn("incomplete-notification", text)
-        return got
 
     def test_between_rows(self):
-        self.check_spoiled("typed")
+        for fragment in self.FRAGMENTS:
+            with self.subTest(fragment=fragment):
+                self.check_spoiled("typed", fragment)
 
     def test_after_the_final_row(self):
-        self.check_spoiled("chosen")
+        for fragment in self.FRAGMENTS:
+            with self.subTest(fragment=fragment):
+                self.check_spoiled("chosen", fragment)
 
     def test_printed_before_the_next_await(self):
-        full = sweep({"late": {"typed": MIXED}, "observe": {"row": None, "kind": "none"}, "failAt": -1})
-        calls = full["calls"]
         rows = list(expected())
-        # The read before the action of the row after `typed`.
-        actions = [i for i, c in enumerate(calls) if c == "action"]
-        late = actions[rows.index("typed") + 1] - 1
-        self.assertEqual(calls[late], "read")
-        for fail, printed in ((late, False), (late + 1, True)):
-            with self.subTest(fail_at=calls[fail]):
-                got = sweep({"late": {"typed": MIXED}, "observe": {"row": None, "kind": "none"}, "failAt": fail})
-                spoiled = [l for l in self.records(got["lines"], "typed") if "[verdict incomplete-notification]" in l]
-                self.assertEqual(bool(spoiled), printed, got["lines"])
+        for row in ("typed", "chosen"):
+            for fragment in self.FRAGMENTS:
+                full = sweep({"late": {row: fragment}, "observe": {"row": None, "kind": "none"}, "failAt": -1})
+                calls = full["calls"]
+                actions = [i for i, c in enumerate(calls) if c == "action"]
+                # The read before the next row's action, or the walk's last read.
+                late = actions[rows.index(row) + 1] - 1 if row != rows[-1] else len(calls) - 1
+                self.assertEqual(calls[late], "read")
+                # After the final row's late read there is no further await.
+                cases = [(late, False)] + ([(late + 1, True)] if late + 1 < len(calls) else [])
+                for fail, printed in cases:
+                    with self.subTest(row=row, fragment=fragment, fail_at=fail):
+                        got = sweep({"late": {row: fragment}, "observe": {"row": None, "kind": "none"},
+                                     "failAt": fail})
+                        spoiled = [l for l in self.records(got["lines"], row)
+                                   if "[verdict incomplete-notification]" in l]
+                        self.assertEqual(bool(spoiled), printed, got["lines"])
 
     def test_a_wrong_row_stays_wrong(self):
-        got = sweep({"phrases": {"narrowed": ["Back button"]}, "late": {"narrowed": MIXED},
-                     "observe": {"row": None, "kind": "none"}, "failAt": -1})
-        printed = self.records(got["lines"], "narrowed")
-        self.assertTrue(printed and all("[verdict wrong]" in l for l in printed), printed)
-        text, status = tool(got["lines"])
-        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        for row in ("narrowed", "chosen"):
+            for fragment in self.FRAGMENTS:
+                with self.subTest(row=row, fragment=fragment):
+                    got = sweep({"phrases": {row: ["Back button"]}, "late": {row: fragment},
+                                 "observe": {"row": None, "kind": "none"}, "failAt": -1})
+                    printed = self.records(got["lines"], row)
+                    self.assertTrue(printed and all("[verdict wrong]" in l for l in printed), printed)
+                    text, status = tool(got["lines"])
+                    self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
 
     def test_late_wrong_speech_after_a_spoiled_row_is_wrong(self):
         node_out = node(
@@ -380,6 +399,15 @@ class LateMixedNotification(unittest.TestCase):
             "phrase: 'Back button', log });\n"
             "console.log(JSON.stringify(v));\n")
         self.assertEqual(node_out["verdict"], "wrong")
+
+    def test_the_same_fragment_inside_a_capture_is_spoiled(self):
+        # In a capture the phrases are judged unstripped: judge and
+        # judgeSoFar never take the notification's words for a hint.
+        right = expected()["typed"]["said"]
+        self.assertEqual(judge(SLUG, "typed", [*right, HINT_NOTE]), "incomplete-notification")
+        self.assertEqual(judge(SLUG, "narrowed", ["lo", HINT_NOTE]), "incomplete-notification")
+        self.assertEqual(judge_so_far(SLUG, "narrowed", ["lo", HINT_NOTE]), "incomplete")
+        self.assertEqual(judge(SLUG, "narrowed", ["Back button", HINT_NOTE]), "wrong")
 
 
 @unittest.skipUnless(NODE, "needs node")

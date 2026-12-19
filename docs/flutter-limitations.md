@@ -9093,8 +9093,10 @@ yet), **Fixed in x.y** (verified on that version).
   and Compose's exposed drop-down menu say they open a list; on iOS
   UIKit's search suggestions are a list of their own under the search
   field.
-- What happens: the field is a text field and nothing more. A screen
-  reader says nothing to tell the user that typing offers suggestions.
+- What happens: the field is a text field and nothing more. Its role
+  says nothing to tell the user that typing offers suggestions; only the
+  `DropdownMenu`'s field hints at a list, by its state ("collapsed" from
+  TalkBack, the hint "Collapsed" from VoiceOver on iOS, FL-661).
 - Effect: a screen reader user learns of the suggestions only by finding
   them, from the announcement that some were found where it is sent, or,
   for a `DropdownMenu` with TalkBack, from the suggestions read as the

@@ -342,7 +342,11 @@ export async function walkRow({
  */
 export function lateSpeech({ browser, slug, row, done, phrase, log }) {
   const p = tidy(phrase);
-  if (!p || p === done.last || isHint(p)) return done.verdict;
+  if (!p || p === done.last) return done.verdict;
+  // A hint alone changes nothing, but only once it is known not to hold a
+  // notification's words: isHint strips the notification hint's sentence
+  // too, so it is asked second (Codex, F15 round 2).
+  if (mixedNotification([p]) === null && isHint(p)) return done.verdict;
   if (done.verdict.verdict === 'wrong') return done.verdict;
   const heard = [...done.heard, p];
   const judged = judge(slug, row, heard);
