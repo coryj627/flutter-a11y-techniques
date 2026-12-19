@@ -158,9 +158,13 @@ first, marked `[logged]` in the record. A wrong one is held before the
 polling starts. Help in the entry is taken out sentence by sentence, and
 page speech after it is judged. An entry with a notification in it is
 kept whole, so the notification rules come first. Polling then starts
-from what the log ended on: only its first read may match the log's last
-phrase and not count; every change after that is new speech, a return to
-the phrase from before the action included. The row's phrases are the
+from what the log ended on: only its first read may match it and not
+count, and only when it is the log's last phrase, or the help the log
+ended on read whole (help sentences joined again, nothing else); logged
+page phrases are never joined into one (Codex, F05 round 3). Every change
+after that is new speech, a return to the phrase from before the action
+included. The phrase from before the action is left out of the log only
+when the log starts with all of it, exactly. The row's phrases are the
 logged ones then the polled ones, never recomputed, and a wrong verdict,
 once held, is never replaced (Codex, F05 round 2).
 

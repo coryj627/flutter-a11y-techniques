@@ -412,7 +412,8 @@ const JOIN = /\.\s+/;
  * out, and one with anything else spoils the row (mixedNotification).
  * The phrase from before the action, `before`, which Guidepup can log as
  * new before the action's own speech, is left out when the entry starts
- * with it: it is not the action's speech.
+ * with the whole of it, split the same way, each phrase exactly: it is
+ * not the action's speech.
  */
 export function loggedPhrases(logged, before) {
   const entry = tidy(logged ?? '');
@@ -421,22 +422,36 @@ export function loggedPhrases(logged, before) {
     ? [text] : text.split(JOIN).map(tidy).filter((p) => p !== ''));
   const parts = split(entry);
   const old = before ? split(tidy(before)) : [];
-  const same = old.length > 0 && old.every((p, i) => p.replace(/\.$/, '') === parts[i]?.replace(/\.$/, ''));
+  const same = old.length > 0 && old.every((p, i) => p === parts[i]);
   return same ? parts.slice(old.length) : parts;
 }
 
+/** Whether `phrase` is VoiceOver's help and nothing else: no page speech, no notification. */
+const helpOnly = (phrase) => !isNotification(phrase) && speech(phrase) === '';
+
 /**
  * The forms VoiceOver's last phrase can take when the polling starts after
- * an action whose log gave `logged` (loggedPhrases): the last logged phrase,
- * or the last few joined again with ". " (a help split into sentences is
- * one phrase to VoiceOver). Empty with nothing logged. The boundary between
- * the log and the polling is resolved once, on the first read (capture);
- * the row's phrases are the logged ones then the polled ones, never
- * recomputed, so a phrase held wrong stays in the row.
+ * an action whose log gave `logged` (loggedPhrases), so that a first read
+ * equal to one is the same utterance and not new: the last logged phrase
+ * itself; or, where the log ends in help, a run of its last phrases that
+ * are all help and nothing else, joined again with ". " (one help phrase
+ * that the split cut into sentences). Page phrases are never joined: two
+ * of them joined are not one utterance that was logged, and a first read
+ * that holds them is new speech (Codex, F05 round 3). Guidepup keeps only
+ * its joined entry, not where VoiceOver's phrases began, so nothing longer
+ * can be proved the same. Empty with nothing logged.
  */
 export function logTails(logged) {
-  return logged.map((_, k) => logged.slice(logged.length - k - 1).join('. '));
+  if (logged.length === 0) return [];
+  const out = [logged[logged.length - 1]];
+  for (let k = 2; k <= logged.length; k++) {
+    const run = logged.slice(logged.length - k);
+    if (!run.every(helpOnly)) break;
+    out.push(run.join('. '));
+  }
+  return out;
 }
+
 
 /** How a phrase heard after a row's capture ended is shown in its record. */
 export const LATE = '[late] ';
