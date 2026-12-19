@@ -388,8 +388,118 @@ class TheSpecRunsEveryRowThroughWalkRow(unittest.TestCase):
     def test_the_escape_row_checks_closure_then_focus(self):
         src = self.source()
         escape = src[src.index("row('good-date-escape'"):src.index("log.done()", src.index("row('good-date-escape'"))]
-        self.assertLess(escape.index("name: 'closed', want: true"), escape.index("name: 'focus'"))
-        self.assertIn("want: 'f16-good-date-open'", escape)
+        self.assertLess(escape.index("closedCheck(pickerObserver(page))"),
+                        escape.index("focusCheck({ snapshot: () => page.evaluate(focusInPage) })"))
+
+    def test_every_observation_is_one_browser_snapshot(self):
+        # Codex, F16 round 3: the picker's state and focus each come from one
+        # page.evaluate a read, through the helpers the tests above run.
+        src = self.source()
+        self.assertEqual(src.count("page.evaluate("), 2)
+        self.assertIn("snapshot: () => page.evaluate(pickerButtonsInPage)", src)
+        self.assertIn("snapshot: () => page.evaluate(focusInPage)", src)
+        for gone in ("waitShown", "pickerShown", "name: 'OK'", "name: 'Cancel'", "read:"):
+            self.assertNotIn(gone, src, gone)
+
+
+def observed(key, check, snapshots, ms=1000, slug="good-date", speech=None):
+    """A node statement running walkRow on row `key` with its speech right
+    and one check of the page made by the spec's own observation helpers
+    (pickerCheck, focusCheck), whose one browser call per read is the next
+    of `snapshots`: a value, or "throw" (the read fails). Polls come 200 ms
+    apart on a clock that the helper's sleep moves; the polling deadline is
+    `ms` (Codex, F16 round 3)."""
+    speech = speech or RIGHT.get(key, ["x"])
+    return (
+        "await (async () => {\n"
+        f"  const snaps = {json.dumps(snapshots)}; let n = 0; let clock = 0;\n"
+        "  let said = ['before']; let polls = 0;\n"
+        "  const browser = async () => { const s = snaps[Math.min(n, snaps.length - 1)]; n += 1;\n"
+        "    if (n > snaps.length) throw new Error('read past the script: the helper read again after its deadline');\n"
+        "    if (s === 'throw') throw new Error('page.evaluate: the page closed'); return s; };\n"
+        "  const sleep = async (t) => { clock += t; };\n"
+        f"  const check = w.{check}({{ snapshot: browser, sleep, now: () => clock, ms: {ms} }});\n"
+        "  await w.walkRow({ browser: 'chromium', key: " + json.dumps(key) + ", log,\n"
+        "    readPhrase: async () => said[Math.min(polls, said.length - 1)],\n"
+        "    wait: async () => { polls += 1; clock += 50; },\n"
+        f"    actions: [async () => {{ said = ['before', ...{json.dumps(speech)}]; polls = 1; }}],\n"
+        f"    ms: 50 * ({len(speech)} + 3), now: () => clock, checks: [check] }});\n"
+        "})();\n")
+
+
+BOTH = {"ok": True, "cancel": True}
+NONE = {"ok": False, "cancel": False}
+CANCEL_ONLY = {"ok": False, "cancel": True}
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheRealObservationHelpers(unittest.TestCase):
+    """The spec's own helpers for what the page shows: each read is one
+    browser snapshot; at the polling deadline the last snapshot is the
+    observation, never read again; "closed" needs both buttons gone, and
+    "shown" both there (Codex, F16 round 3)."""
+
+    def assert_fails(self, script, key, slug="good-date"):
+        text, status = run_tool(script, slug)
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn(f"### `{key}` (chromium)", retried(text))
+        self.assertIn("| 1 | wrong |", retried(text))
+
+    def assert_rescued(self, script, key):
+        text, status = run_tool(script)
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertIn("| 1 | incomplete |", retried(text))
+        self.assertNotIn("| 1 | wrong |", retried(text))
+
+    def test_still_shown_at_the_deadline_then_a_read_failure_is_wrong(self):
+        # Six polls 200 ms apart reach the 1 s deadline with the picker still
+        # shown; a seventh read would throw, but none is made.
+        self.assert_fails(observed("good-date-escape", "closedCheck", [BOTH] * 6 + ["throw"]), "good-date-escape")
+
+    def test_ok_gone_and_cancel_left_is_not_closed(self):
+        self.assert_fails(observed("good-date-escape", "closedCheck", [CANCEL_ONLY] * 6), "good-date-escape")
+        self.assert_fails(observed("good-date-escape", "closedCheck", [BOTH, CANCEL_ONLY, CANCEL_ONLY, CANCEL_ONLY,
+                                                                        CANCEL_ONLY, CANCEL_ONLY, "throw"]),
+                          "good-date-escape")
+
+    def test_one_button_is_not_shown(self):
+        self.assert_fails(observed("good-date-opened", "shownCheck", [CANCEL_ONLY] * 6 + ["throw"]), "good-date-opened")
+
+    def test_a_read_failure_before_the_deadline_is_incomplete(self):
+        self.assert_rescued(observed("good-date-escape", "closedCheck", [BOTH, "throw"]), "good-date-escape")
+        self.assert_rescued(observed("good-date-opened", "shownCheck", ["throw"]), "good-date-opened")
+
+    def test_closed_and_shown_when_the_page_gets_there(self):
+        lines = run(observed("good-date-escape", "closedCheck", [BOTH, BOTH, NONE])
+                    + observed("good-date-opened", "shownCheck", [NONE, BOTH]))
+        lines = [l for l in lines if "[attempt 1]" in l]
+        self.assertTrue(lines[0].startswith("F16VO chromium good-date-escape [verdict right] [attempt 1]"), lines)
+        self.assertIn("[closed: true]", lines[0])
+        self.assertTrue(lines[1].startswith("F16VO chromium good-date-opened [verdict right] [attempt 1]"), lines)
+        self.assertIn("[shown: true]", lines[1])
+
+    def test_focus_is_one_read(self):
+        self.assert_fails(observed("good-date-escape", "focusCheck", ["(none)", "throw"]), "good-date-escape")
+        self.assert_fails(observed("good-date-escape", "focusCheck", ["f16-good-time-open", "throw"]),
+                          "good-date-escape")
+        lines = [l for l in run(observed("good-date-escape", "focusCheck", ["f16-good-date-open", "throw"]))
+                 if "[attempt 1]" in l]
+        self.assertIn("[focus: f16-good-date-open]", lines[0])
+        self.assertIn("[verdict right]", lines[0])
+
+    def test_the_page_snapshot_reads_both_buttons_at_once(self):
+        # pickerButtonsInPage runs in the page (page.evaluate); here under a
+        # stand-in document: a button's name is its aria-label, else its text.
+        def snap(buttons):
+            return node(
+                "(() => { globalThis.document = { querySelectorAll: () => " + json.dumps(buttons)
+                + ".map(([label, text]) => ({ getAttribute: (a) => a === 'aria-label' ? label : null, textContent: text })) };"
+                " return w.pickerButtonsInPage(); })()")
+        self.assertEqual(snap([[None, "OK"], [None, " Cancel "]]), BOTH)
+        self.assertEqual(snap([["Cancel", ""], [None, "Switch to input"]]), CANCEL_ONLY)
+        self.assertEqual(snap([[None, "OK button"], [None, "Cancelled"]]), NONE)
+        self.assertEqual(snap([]), NONE)
 
 
 @unittest.skipUnless(NODE, "needs node")

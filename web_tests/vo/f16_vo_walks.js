@@ -438,6 +438,63 @@ export function judgedRecord(browser, key, phrases, state, judged) {
   return `F16VO ${browser} ${key} [verdict ${judged.verdict}] | ${shownOf(phrases)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
 }
 
+/**
+ * Which of the picker's two buttons, OK and Cancel, the page has, read in
+ * one go: run in the page by page.evaluate, so that one browser call gives
+ * both (Codex, F16 round 3). A button's name is its aria-label, else its
+ * text, tidied, compared whole. Self-contained: page.evaluate sends its
+ * source alone.
+ */
+export function pickerButtonsInPage() {
+  const names = [...document.querySelectorAll('[role="button"]')]
+    .map((b) => String(b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim());
+  return { ok: names.includes('OK'), cancel: names.includes('Cancel') };
+}
+
+/**
+ * Where the browser's focus is: the identifier of the nearest element with
+ * one round document.activeElement, or "(none)". One browser call, run in
+ * the page by page.evaluate.
+ */
+export function focusInPage() {
+  return document.activeElement?.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier') ?? '(none)';
+}
+
+const POLL_MS = 200;
+
+/**
+ * Reads `snapshot()` (one browser call), every 200 ms with `sleep`, until
+ * `done(snapshot)` or the deadline `ms` after the first read, and returns
+ * the last snapshot: at the deadline the snapshot last read is the
+ * observation, never read again, so a later failure cannot replace it.
+ */
+async function pollFor({ snapshot, sleep, now = Date.now, ms }, done) {
+  const end = now() + ms;
+  for (;;) {
+    const seen = await snapshot();
+    if (done(seen) || now() >= end) return seen;
+    await sleep(POLL_MS);
+  }
+}
+
+const bothShown = (b) => b.ok && b.cancel;
+const bothGone = (b) => !b.ok && !b.cancel;
+
+/**
+ * The checks of walkRow on the picker, from snapshots of pickerButtonsInPage:
+ * shown needs both buttons there, closed both gone; one without the other is
+ * neither (Codex, F16 round 3: OK gone with Cancel left is not closed).
+ */
+export const shownCheck = (observe) => ({
+  name: 'shown', want: true, read: async () => bothShown(await pollFor(observe, bothShown)),
+});
+export const closedCheck = (observe) => ({
+  name: 'closed', want: true, read: async () => bothGone(await pollFor(observe, bothGone)),
+});
+
+/** walkRow's check that focus came back to the good date picker's button: one snapshot of focusInPage. */
+export const focusCheck = ({ snapshot }) => ({ name: 'focus', want: 'f16-good-date-open', read: () => snapshot() });
+
 /** A row's record with any status, the held ones included (incomplete). */
 export const rowRecord = (browser, key, phrases, state, judged) =>
   `F16VO ${browser} ${key} [verdict ${judged.verdict}] | ${shownOf(phrases)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;

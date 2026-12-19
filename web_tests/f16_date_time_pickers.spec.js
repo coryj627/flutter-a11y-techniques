@@ -13,7 +13,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  DATE_TITLE as VO_DATE_TITLE, EXPECT, dialogForm, judgeFirst, judgeOpening, judgeUnannounced, judgeWalk, newPhrases, pagePhrases, readsBehind,
+  DATE_TITLE as VO_DATE_TITLE, EXPECT, dialogForm, focusInPage, judgeFirst, pickerButtonsInPage, judgeOpening, judgeUnannounced, judgeWalk, newPhrases, pagePhrases, readsBehind,
 } from './vo/f16_vo_walks.js';
 
 const ready = (page, slug) => page.getByText('Ferry to Brier Island');
@@ -232,6 +232,24 @@ test.describe('good-date: the calendar', () => {
     await press(page, 'Escape', 1000);
     expect(await dialogs(page)).toHaveLength(0);
     expect(await focused(page)).toBe('Departure date: Friday, January 15, 2027');
+  });
+
+  // The web VoiceOver spec's observation helpers (vo/f16_vo_walks.js), each
+  // one page.evaluate, against the real page: both buttons while the
+  // picker is open, as the role locators count them; neither once it has
+  // closed; focus back on the button's identifier.
+  test('the VoiceOver spec\'s snapshots read the picker\'s buttons and focus as the page has them', async ({ page }) => {
+    await page.mouse.move(5, 900);
+    await open(page, 'good-date');
+    expect(await page.evaluate(pickerButtonsInPage)).toEqual({ ok: false, cancel: false });
+    await openByKeyboard(page, 'good-date');
+    expect(await page.evaluate(pickerButtonsInPage)).toEqual({ ok: true, cancel: true });
+    expect(await page.getByRole('button', { name: 'OK', exact: true }).count()).toBe(1);
+    expect(await page.getByRole('button', { name: 'Cancel', exact: true }).count()).toBe(1);
+    await tabToName(page, JAN15);
+    await press(page, 'Escape', 1000);
+    expect(await page.evaluate(pickerButtonsInPage)).toEqual({ ok: false, cancel: false });
+    expect(await page.evaluate(focusInPage)).toBe('f16-good-date-open');
   });
 
   // FL-676: the time picker opens with the browser's focus on no element

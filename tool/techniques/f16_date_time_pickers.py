@@ -97,5 +97,7 @@ VOICEOVER_WEB_METHOD = (
     "of the page is checked as it is read, so a wrong reading is printed even when a later step "
     "throws (tool/test_voiceover_web_f16.py). Every capture of speech is a row's and judged. A row "
     "with no speech of the page (nothing, or VoiceOver's hints alone) or with a phrase holding a "
-    "macOS notification is incomplete, never right, and its walk is recorded again"
+    "macOS notification is incomplete, never right, and its walk is recorded again. The picker is "
+    "shown when OK and Cancel are both there and closed when both are gone, each read in one "
+    "snapshot of the page, the last read kept at the polling deadline; focus is one read"
 )

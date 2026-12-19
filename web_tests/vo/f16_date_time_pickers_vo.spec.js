@@ -14,7 +14,9 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { abortedRecord, walkRow } from './f16_vo_walks.js';
+import {
+  abortedRecord, closedCheck, focusCheck, focusInPage, pickerButtonsInPage, shownCheck, walkRow,
+} from './f16_vo_walks.js';
 
 // Wrong is final (Codex, F16 round 2): every row goes through walkRow,
 // which holds the row's verdict on every new phrase and as soon as its
@@ -31,15 +33,14 @@ const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
 /** The wait between reads of VoiceOver's last phrase (docs/waves/wave-7.md). */
 const READ_EVERY_MS = 50;
 
-const pickerShown = async (page) =>
-  (await page.getByRole('button', { name: 'OK', exact: true }).count()) === 1 &&
-  (await page.getByRole('button', { name: 'Cancel', exact: true }).count()) === 1;
-
-async function waitShown(page, shown) {
-  const end = Date.now() + 5000;
-  while ((await pickerShown(page)) !== shown && Date.now() < end) await page.waitForTimeout(200);
-  return pickerShown(page);
-}
+/**
+ * The picker's buttons as the page shows them, one browser call a read,
+ * polled for up to 5 s, the last read kept at the deadline (shownCheck,
+ * closedCheck); where focus is, one browser call (focusCheck).
+ */
+const pickerObserver = (page) => ({
+  snapshot: () => page.evaluate(pickerButtonsInPage), sleep: (ms) => page.waitForTimeout(ms), ms: 5000,
+});
 
 /** Loads `slug`, puts keyboard focus in the page with a real click, and waits for VoiceOver to be quiet. */
 async function start(page, browserName, slug, ready) {
@@ -58,9 +59,6 @@ const voice = (page) => ({ readPhrase: () => lastPhrase(), wait: () => page.wait
 const rowOf = (page, browserName, log) => (key, actions, ms, checks = []) =>
   walkRow({ browser: browserName, key, log, ...voice(page), actions, ms, checks });
 
-/** The picker shown, as an observation of walkRow. */
-const shownCheck = (page) => ({ name: 'shown', want: true, read: () => waitShown(page, true) });
-
 const begin = keepAttempts(test, abortedRecord);
 
 test('voiceover reads good-date', async ({ page, voiceOver, browserName }) => {
@@ -70,7 +68,7 @@ test('voiceover reads good-date', async ({ page, voiceOver, browserName }) => {
   await start(page, browserName, 'good-date', 'f16-good-date-open');
   await row('good-date-open', [() => byId(page, 'f16-good-date-open').focus()], 3000);
   await waitUntilQuiet(page, 2000, 10000);
-  await row('good-date-opened', [() => voiceOver.act()], 6000, [shownCheck(page)]);
+  await row('good-date-opened', [() => voiceOver.act()], 6000, [shownCheck(pickerObserver(page))]);
   await row('good-date-moves', Array.from({ length: 6 }, () => () => voiceOver.next()), 1500);
   // The year button, which the moves forward from Switch to input passed
   // over (FL-678): VoiceOver's cursor put on it reads it, the positive
@@ -91,13 +89,8 @@ test('voiceover reads good-date', async ({ page, voiceOver, browserName }) => {
   // Escape: the picker closed, then focus back on its button, each checked
   // as it is read.
   await row('good-date-escape', [() => voiceOver.press('Escape')], 3000, [
-    { name: 'closed', want: true, read: async () => !(await waitShown(page, false)) },
-    {
-      name: 'focus',
-      want: 'f16-good-date-open',
-      read: () => page.evaluate(() =>
-        document.activeElement?.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier') ?? '(none)'),
-    },
+    closedCheck(pickerObserver(page)),
+    focusCheck({ snapshot: () => page.evaluate(focusInPage) }),
   ]);
   log.done();
 });
@@ -109,7 +102,7 @@ test('voiceover reads good-time', async ({ page, voiceOver, browserName }) => {
   await start(page, browserName, 'good-time', 'f16-good-time-open');
   await row('good-time-open', [() => byId(page, 'f16-good-time-open').focus()], 3000);
   await waitUntilQuiet(page, 2000, 10000);
-  await row('good-time-opened', [() => voiceOver.act()], 6000, [shownCheck(page)]);
+  await row('good-time-opened', [() => voiceOver.act()], 6000, [shownCheck(pickerObserver(page))]);
   await waitUntilQuiet(page, 1500, 8000);
   await row('good-time-hour', [() => page.locator('input[type=range]').first().focus()], 3000);
   log.done();
@@ -124,7 +117,7 @@ test('voiceover reads bad-read-only-field', async ({ page, voiceOver, browserNam
   await waitUntilQuiet(page, 2000, 10000);
   // VoiceOver's activation of the field is a click, which opens the picker;
   // the keyboard's defect is judged in the tree spec.
-  await row('bad-read-only-field-act', [() => voiceOver.act()], 5000, [shownCheck(page)]);
+  await row('bad-read-only-field-act', [() => voiceOver.act()], 5000, [shownCheck(pickerObserver(page))]);
   log.done();
 });
 
