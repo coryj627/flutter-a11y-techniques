@@ -253,10 +253,16 @@ one off, since a segment given focus again was read again by the first
 VO-Right; the walk was changed to go from the move back's place, and the
 judge to the measured forms. The second failed only on VoiceOver's own
 hint after a disabled button ("This item is dimmed."), which the judge now
-leaves out as it does VoiceOver's other hints; the third only on
-`good-multi`'s first segment given focus, read with "Bold Bold" between
+accepts only after "Year dimmed button" in the two `SegmentedButton`
+examples with a disabled Year, and rejects anywhere else; the third only
+on `good-multi`'s first segment given focus, read with "Bold Bold" between
 its announcement and "Bold" on two attempts, as on the first recording's
-second attempt, which the judge now accepts. Why VoiceOver reads a
+second attempt, which the judge now accepts there and nowhere else. Every
+capture is judged and held as each phrase arrives, and the "Chosen:" line
+as soon as it is read, before anything else is awaited, so wrong speech
+in an attempt that stops fails the run even when a retry passes
+(`tool/test_voiceover_web_f17.py` runs the walk with stand-ins that fail
+at each step). Why VoiceOver reads a
 tooltip-named segment's name twice and no role on a move was not found;
 it was not compared with plain HTML.
 
