@@ -179,6 +179,36 @@ test.describe('disabled at a limit', () => {
     });
   }
 
+  // A typed value beyond a limit: the step out is disabled and the step
+  // back goes to the limit, so no button moves the value against its name
+  // (Codex, F12 round 1, finding 2). Both directions; the field is read
+  // focused (FL-632). good-cupertino's disabled button is not marked
+  // (FL-001): the click on it is the check.
+  for (const slug of FIELDS) {
+    for (const [typed, outward, inward, after] of [['49', 'up', 'down', '5'], ['0', 'down', 'up', '1']]) {
+      test(`${slug}: typed ${typed}, the step out is disabled and the step in goes to ${after}`, async ({ page }) => {
+        await open(page, slug);
+        await input(page, slug).focus();
+        await press(page, 'End');
+        await press(page, 'Backspace');
+        await page.keyboard.type(typed);
+        await expect(input(page, slug)).toHaveValue(typed);
+        if (slug !== 'good-cupertino') {
+          await expect(button(page, slug, outward)).toHaveAttribute('aria-disabled', 'true');
+        }
+        await expect(button(page, slug, inward)).not.toHaveAttribute('aria-disabled', 'true');
+        // A pointer click at its centre, which Playwright would refuse on an
+        // element marked aria-disabled without force.
+        await button(page, slug, outward).click({ force: true });
+        await input(page, slug).focus();
+        await expect(input(page, slug), 'the step out').toHaveValue(typed);
+        await button(page, slug, inward).click();
+        await input(page, slug).focus();
+        await expect(input(page, slug), 'the step in').toHaveValue(after);
+      });
+    }
+  }
+
   // FL-001: a disabled CupertinoButton says nothing of it. The positive
   // control: the field, focused after the press, holds 5, the maximum.
   test('good-cupertino: Increase at the maximum is not marked disabled (FL-001)', async ({ page }) => {

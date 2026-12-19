@@ -47,12 +47,15 @@ class _SteppedState extends State<_Stepped> {
     super.dispose();
   }
 
-  /// What a step button does, or null to disable it at its limit.
+  /// What a step button does, or null to disable it: at its limit, or
+  /// beyond it, where a value was typed out of range (49, 0). The step back
+  /// from beyond a limit goes to that limit. So a button never moves the
+  /// value against its name.
   VoidCallback? step(int by) {
     final current = value;
     if (current == null) return null;
+    if (by > 0 ? current >= stepMax : current <= stepMin) return null;
     final next = (current + by).clamp(stepMin, stepMax);
-    if (next == current) return null;
     return () {
       setState(() => value = next);
       if (widget.field) text.text = '$next';

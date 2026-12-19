@@ -280,6 +280,36 @@ class F12StepperSpinbuttonTest : TechniqueTest("F12") {
     }
 
     /**
+     * A value typed beyond a limit: the step out past it is disabled (a
+     * click on it, which good-cupertino's keeps, FL-001, leaves the value),
+     * and the step back goes to the limit, so no button moves the value
+     * against its name (Codex, F12 round 1, finding 2). Both directions.
+     */
+    @Test
+    fun aValueTypedBeyondALimit_theStepOutIsDisabled_theStepInGoesToTheLimit() {
+        for (slug in FIELDS) {
+            for ((typed, outward, inward, after) in listOf(
+                listOf("49", "up", "down", "5"), listOf("0", "down", "up", "1"))) {
+                openForKeys(slug)
+                tabTo(slug, "field")
+                key("MOVE_END")
+                key("DEL")
+                inst.sendStringSync(typed)
+                waitShown(slug, typed)
+                if (slug != "good-cupertino") {
+                    assertFalse("$slug typed $typed: $outward enabled", byId(slug, outward).isEnabled)
+                }
+                assertTrue("$slug typed $typed: $inward enabled", byId(slug, inward).isEnabled)
+                byId(slug, outward).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                Thread.sleep(800)
+                assertEquals("$slug typed $typed: after the step out", typed, shown(slug))
+                click(slug, inward)
+                waitShown(slug, after)
+            }
+        }
+    }
+
+    /**
      * L4. Skips unless TalkBack is running. In each example TalkBack's focus
      * is put on Decrease, the field or the value, and Increase; then the
      * click action on Increase, as a double tap does, with TalkBack's focus

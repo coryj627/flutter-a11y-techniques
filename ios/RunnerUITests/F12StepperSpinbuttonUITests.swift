@@ -160,8 +160,10 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
   }
 
   /// FL-631: in the field the arrow keys, Home, End, Page Up and Page Down
-  /// do not step the value. The positive control, in the same launch: a
-  /// digit typed sets it.
+  /// do not step the value. The positive controls, in the same launch: a
+  /// digit typed sets it, and then a digit sent the same way as the keys,
+  /// with app.typeKey, is added to it, so the keys were delivered to the
+  /// field (Codex, F12 round 1, finding 4).
   func testInTheFieldNoKeyStepsTheValue_typingSetsIt() {
     for slug in ["good-material", "good-cupertino"] {
       open(slug)
@@ -175,6 +177,34 @@ final class F12StepperSpinbuttonUITests: XCTestCase, TechniqueUITest {
       app.typeKey(XCUIKeyboardKey.end.rawValue, modifierFlags: [])
       part(slug, "field").typeText(XCUIKeyboardKey.delete.rawValue + "2")
       waitShown(slug, "2")
+      app.typeKey("3", modifierFlags: [])
+      waitShown(slug, "23")
+    }
+  }
+
+  /// A value typed beyond a limit: the step out past it is disabled (a
+  /// tap on it, which good-cupertino's takes, FL-001, leaves the value),
+  /// and the step back goes to the limit, so no button moves the value
+  /// against its name (Codex, F12 round 1, finding 2). Both directions.
+  func testAValueTypedBeyondALimit_theStepOutIsDisabled_theStepInGoesToTheLimit() {
+    for slug in Self.fields {
+      for (typed, outward, inward, after) in [("49", "up", "down", "5"), ("0", "down", "up", "1")] {
+        open(slug)
+        part(slug, "field").tap()
+        usleep(1_000_000)
+        app.typeKey(XCUIKeyboardKey.end.rawValue, modifierFlags: [])
+        part(slug, "field").typeText(XCUIKeyboardKey.delete.rawValue + typed)
+        waitShown(slug, typed)
+        if slug != "good-cupertino" {
+          XCTAssertFalse(part(slug, outward).isEnabled, "\(slug) typed \(typed): \(outward)")
+        }
+        XCTAssertTrue(part(slug, inward).isEnabled, "\(slug) typed \(typed): \(inward)")
+        part(slug, outward).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        usleep(500_000)
+        XCTAssertEqual(shown(slug), typed, "\(slug) typed \(typed): after the step out")
+        part(slug, inward).tap()
+        waitShown(slug, after)
+      }
     }
   }
 

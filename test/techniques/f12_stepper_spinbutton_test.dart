@@ -504,6 +504,50 @@ void main() {
       handle.dispose();
     }, variant: _platforms);
 
+    // A typed value beyond a limit: the step out past it is disabled, and
+    // the step back steps toward the range, so neither button acts against
+    // its name (Codex, F12 round 1, finding 2: 49 then Increase once gave
+    // 5, and 0 then Decrease gave 1). Written for both directions.
+    for (final slug in _fields) {
+      for (final (typed, outward, inward, after) in [
+        ('49', 'up', 'down', '$stepMax'),
+        ('0', 'down', 'up', '$stepMin'),
+      ]) {
+        testWidgets('$slug: typed $typed, the step out is disabled and the '
+            'step in goes to $after', (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug);
+          await tester.enterText(
+            find.descendant(
+              of: byId(_id(slug, 'field')),
+              matching: find.byType(EditableText),
+            ),
+            typed,
+          );
+          await tester.pumpAndSettle();
+          expect(_shown(tester, slug), typed);
+          if (slug != 'good-cupertino') {
+            // A disabled CupertinoButton reports no state (FL-001).
+            expect(
+              dataById(_id(slug, outward)).flagsCollection.isEnabled,
+              Tristate.isFalse,
+            );
+          }
+          expect(
+            dataById(_id(slug, inward)).hasAction(SemanticsAction.tap),
+            isTrue,
+          );
+          await tester.tap(byId(_id(slug, outward)), warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(_shown(tester, slug), typed, reason: 'the step out');
+          await tester.tap(byId(_id(slug, inward)));
+          await tester.pumpAndSettle();
+          expect(_shown(tester, slug), after, reason: 'the step in');
+          handle.dispose();
+        }, variant: _platforms);
+      }
+    }
+
     // On a step button Up and Down move focus to the nearest control up or
     // down, as on any button; they do not step (FL-631).
     for (final slug in ['good-material', 'good-live-value']) {
