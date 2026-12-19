@@ -303,8 +303,8 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
  * `wait()` in turn until `ms` have passed, and returns the phrase from
  * before the action and each new phrase after it: every change of the
  * reading, the phrase from before the action left out only until the
- * reading first changes, a phrase repeated straight after itself kept once. `onPhrase(phrases)` is called on every
- * new phrase, synchronously, before the next wait or read: the spec holds
+ * reading first changes, a phrase repeated straight after itself kept
+ * once. `onPhrase(phrases)` is called on every new phrase, synchronously, before the next wait or read: the spec holds
  * its verdict there, so that a wrong phrase is kept even if the polling or
  * a later read throws (Codex, F11 round 2). Kept here, with VoiceOver and
  * the page passed in, so that tool/test_voiceover_web_f11.py can make the
@@ -331,6 +331,54 @@ export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {
     await wait();
   }
   return { before, phrases };
+}
+
+/**
+ * One attempt's walk on `slug`, as the spec runs it, with the page and
+ * VoiceOver passed in: `readPhrase` (VoiceOver's last phrase), `wait` (the
+ * polling interval), `focusStart` (DOM focus to the start thumb), `next`
+ * (VO-Right), `pressTab`, `settle` (wait until VoiceOver is quiet), `now`
+ * (the clock). Every observation is VoiceOver's speech: the start thumb's
+ * capture, each move's, Tab's. Each is held, judged so far, on every new
+ * phrase (holdCapture, holdMoves), and its record printed or held as soon
+ * as its capture is complete, before the next await; so that whichever
+ * await throws, what was already wrong is printed by the attempt's
+ * afterEach and fails the run, even when a retry passes (Codex, F11 rounds
+ * 1 to 3). Kept here so that tool/test_voiceover_web_f11.py can make each
+ * await fail in turn. Ends the attempt (log.done) and returns the three
+ * verdicts for the spec to assert.
+ */
+export async function walk({ browser, slug, log, readPhrase, wait, focusStart, next, pressTab, settle, now = Date.now }) {
+  const captureAfter = (action, ms, onPhrase) => capture({ readPhrase, wait, action, ms, onPhrase, now });
+  const hold = (key) => (phrases) => holdCapture({ browser, slug, key, phrases, log });
+
+  const { before, phrases: start } = await captureAfter(focusStart, 3000, hold('start'));
+  const onStart = judgeStart(slug, start, before);
+  log.print(record(browser, `${slug}-start`, start, onStart), 'start');
+  await settle();
+
+  // The walk goes on to the count even after a wrong move, so that the
+  // record shows everything VoiceOver read on the way.
+  const moves = [];
+  for (let i = 0; i < 5 && !reachedCount(moves); i++) {
+    const { phrases } = await captureAfter(next, 1500,
+      (sofar) => holdMoves({ browser, slug, moves: [...moves, sofar], log }));
+    moves.push(phrases);
+    holdMoves({ browser, slug, moves, log });
+  }
+  const onMoves = judgeMoves(slug, moves);
+  log.print(record(browser, `${slug}-moves`, moves.map((m) => m.join(' + ') || '(nothing)'), onMoves), 'moves');
+
+  let onTab = null;
+  if (THUMBS[slug].length > 1) {
+    await focusStart();
+    await settle();
+    const { phrases: tab } = await captureAfter(pressTab, 3000, hold('tab'));
+    onTab = judgeTab(slug, tab);
+    log.print(record(browser, `${slug}-tab`, tab, onTab), 'tab');
+  }
+  log.done();
+  return { onStart, onMoves, onTab };
 }
 
 /** A transcript record: `F11VO <browser> <key> [verdict <status>] | <spoken> (<status>: <reason>)`. */

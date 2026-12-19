@@ -264,5 +264,186 @@ class AReturnToTheBaselineIsCaptured(unittest.TestCase):
         self.assertEqual(status, 1)
 
 
+# The spec's walk (walk() in f11_vo_walks.js) on good-material against a
+# stand-in for the page and VoiceOver: each action (focusStart, next,
+# pressTab) starts a scene, whose phrases VoiceOver says one a poll; every
+# call the walk awaits (read, wait, focusStart, next, pressTab, settle) is
+# traced, and the call numbered `failAt` throws instead.
+SWEEP = r"""
+import * as w from __WALKS__;
+import { keepAttempts } from __ATTEMPTS__;
+
+function stage(scn, failAt) {
+  const trace = [];
+  let spoken = 'Example heading level 2';
+  let scene = []; let at = 0; let clock = 0;
+  const queues = { focusStart: [...scn.focus], next: [...scn.moves], pressTab: [...scn.tab] };
+  const call = (name, phrase) => {
+    trace.push({ name, phrase });
+    if (trace.length === failAt) throw new Error(`injected failure at call ${failAt} (${name})`);
+  };
+  const act = (name) => async () => { call(name); scene = queues[name].shift() ?? []; at = 0; };
+  return { trace, env: {
+    readPhrase: async () => { call('read', spoken); return spoken; },
+    wait: async () => { call('wait'); clock += 50; if (at < scene.length) spoken = scene[at++]; },
+    focusStart: act('focusStart'), next: act('next'), pressTab: act('pressTab'),
+    // Waiting until VoiceOver is quiet: it finishes the scene.
+    settle: async () => { call('settle'); if (at < scene.length) { spoken = scene[scene.length - 1]; at = scene.length; } },
+    now: () => clock,
+  } };
+}
+
+// The call after which the scenario's wrong observation is complete: the
+// read in which VoiceOver's phrase became `bad` after the nth `after`
+// action (a change from the read before, so not the phrase from before the
+// action still unchanged), or, for silence (no `bad`), the last polling
+// wait of that action's capture (a read after it is the next capture's
+// phrase from before its action).
+function observedAt(trace, { after, nth = 1, bad }) {
+  let seen = 0; let i = 0;
+  for (; i < trace.length; i++) if (trace[i].name === after && ++seen === nth) break;
+  let prev = trace.slice(0, i).reverse().find((t) => t.name === 'read')?.phrase;
+  let lastWait = null;
+  for (let j = i + 1; j < trace.length; j++) {
+    const t = trace[j];
+    if (bad !== undefined && t.name === 'read' && t.phrase === bad && t.phrase !== prev) return j + 1;
+    if (t.name === 'read') prev = t.phrase;
+    if (t.name === 'wait') lastWait = j + 1;
+    if (t.name !== 'read' && t.name !== 'wait') break;
+  }
+  return bad === undefined ? lastWait : null;
+}
+
+async function attempt(scn, failAt, retry, slug = 'good-material') {
+  const lines = []; const out = console.log; console.log = (l) => lines.push(l);
+  let hook = null;
+  const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };
+  const log0 = keepAttempts(test, w.abortedRecord)('chromium', slug);
+  const { trace, env } = stage(scn, failAt);
+  let firstWrong = null;
+  const note = (l) => { if (firstWrong === null && l.includes('[verdict wrong]')) firstWrong = trace.length; };
+  const log = { print(l, k) { note(l); log0.print(l, k); }, hold(k, l) { note(l); log0.hold(k, l); }, done() { log0.done(); } };
+  let status = 'passed'; let error;
+  try {
+    const v = await w.walk({ browser: 'chromium', slug, log, ...env });
+    if ([v.onStart, v.onMoves, v.onTab].some((x) => x && x.verdict !== 'right')) {
+      status = 'failed'; error = { message: 'a verdict was not right' };
+    }
+  } catch (e) { status = 'failed'; error = { message: e.message }; }
+  await hook({}, { status, error });
+  console.log = out;
+  return { lines, trace, firstWrong };
+}
+
+const RIGHT = { focus: [['$200 slider Price group'], ['$200 slider']],
+                moves: [['$600 slider'], ['end of Price group'], ['Changes: 0']], tab: [['$600 slider']] };
+const scn = { ...RIGHT, ...__SCENARIO__ };
+const full = await attempt(scn, 0, 0);
+const n = full.trace.length;
+const seen = scn.observe ? observedAt(full.trace, scn.observe) : n + 1;
+const missing = []; const early = [];
+for (let k = 1; k <= n; k++) {
+  const r = await attempt(scn, k, 0);
+  const wrong = r.lines.some((l) => l.includes('[verdict wrong]'));
+  if (k > seen && !wrong) missing.push(k);
+  if (k <= seen && wrong) early.push(k);
+}
+// The next await after the observation fails; then a retry in which every
+// walk is right.
+const failNext = scn.failNext ?? Math.min(seen + 1, n + 1);
+const lines = [...(await attempt(scn, failNext, 0)).lines];
+for (const slug of __SLUGS__) {
+  const thumbs = w.THUMBS[slug];
+  const one = (i) => `${thumbs[i][0]}${thumbs[i][1] ? ` ${thumbs[i][1]}` : ''} slider`;
+  const right = { focus: [[one(0)], [one(0)]],
+                  moves: thumbs.length > 1 ? [[one(1)], ['end of Price group'], ['Changes: 0']] : [['end of Price group'], ['Changes: 0']],
+                  tab: thumbs.length > 1 ? [[one(1)]] : [] };
+  lines.push(...(await attempt(right, 0, 1, slug)).lines);
+}
+console.log(JSON.stringify({ n, seen, firstWrong: full.firstWrong, missing, early, failNext,
+                             nextCall: full.trace[seen]?.name ?? null, lines }));
+"""
+
+
+def sweep(scenario):
+    code = (SWEEP.replace("__WALKS__", json.dumps(WALKS))
+            .replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
+            .replace("__SCENARIO__", json.dumps(scenario)).replace("__SLUGS__", json.dumps(SLUGS)))
+    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EveryAwaitOfTheWalkFails(unittest.TestCase):
+    """Codex, F11 round 3 (from F12's): every observation the web
+    VoiceOver walk makes is VoiceOver's speech, read in three captures (the
+    start thumb, each move, Tab). For each, a wrong one, a stray phrase or
+    silence, is held or printed before the next call the walk awaits, so
+    that a failure at any later await still prints it wrong and fails the
+    run when a retry passes; a failure at or before it prints nothing
+    wrong. The real walk() is run, failing at each of its awaits in turn."""
+
+    def check(self, scenario, next_call):
+        got = sweep(scenario)
+        self.assertIsNotNone(got["seen"])
+        self.assertEqual(got["firstWrong"], got["seen"], "held before the next await")
+        self.assertEqual(got["nextCall"], next_call)
+        self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
+        self.assertEqual(got["early"], [], "a wrong record before its observation")
+        text, status = generate("F11", got["lines"], returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        return got
+
+    def test_a_stray_phrase_on_the_start_thumb(self):
+        self.check({"focus": [["Back button"], ["$200 slider"]], "observe": {"after": "focusStart", "bad": "Back button"}},
+                   "wait")
+
+    def test_silence_on_the_start_thumb(self):
+        self.check({"focus": [[], ["$200 slider"]], "observe": {"after": "focusStart"}}, "settle")
+
+    def test_a_stray_phrase_on_a_move(self):
+        self.check({"moves": [["$600 slider"], ["Back button"], ["Changes: 0"]],
+                    "observe": {"after": "next", "nth": 2, "bad": "Back button"}}, "wait")
+
+    def test_a_silent_move(self):
+        self.check({"moves": [["$600 slider"], [], ["end of Price group"], ["Changes: 0"]],
+                    "observe": {"after": "next", "nth": 2}}, "read")
+
+    def test_a_silent_last_move(self):
+        # The walk's whole record is printed before the start thumb is
+        # given focus again for Tab.
+        # Moves 2 to 4 are unknown (VoiceOver's hint alone, a notification),
+        # so the walk is wrong only when move 5 ends silent.
+        self.check({"moves": [["$600 slider"], [TEXT_HINT], ["Claude, Done end of Price group"], [TEXT_HINT], []],
+                    "observe": {"after": "next", "nth": 5}}, "focusStart")
+
+    def test_the_start_thumb_again_after_tab(self):
+        # VoiceOver reads the start thumb when it is given focus again, so
+        # that is the phrase from before Tab; reading it again after the
+        # end thumb is the return Codex's F11 round 2 found dropped.
+        got = self.check({"tab": [["$600 slider", "$200 slider"]], "observe": {"after": "pressTab", "bad": "$200 slider"}},
+                   "wait")
+        self.assertIn("F11VO chromium good-material-tab [verdict wrong] [attempt 1] | $600 slider / $200 slider",
+                      "\n".join(got["lines"]))
+
+    def test_silence_after_tab(self):
+        got = sweep({"tab": [[]], "observe": {"after": "pressTab"}})
+        self.assertEqual(got["firstWrong"], got["seen"])
+        self.assertEqual(got["seen"], got["n"], "nothing is awaited after Tab's record")
+        text, _ = generate("F11", got["lines"], returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+
+    def test_a_right_walk_is_never_wrong_and_a_stopped_one_is_rescued(self):
+        got = sweep({"failNext": 200})
+        self.assertIsNone(got["firstWrong"])
+        self.assertEqual(got["early"], [], "a right walk printed wrong when an await failed")
+        self.assertGreater(got["n"], 300)
+        text, status = generate("F11", got["lines"], returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertEqual(status, 0)
+        self.assertIn("[aborted]", "\n".join(got["lines"]))
+
+
 if __name__ == "__main__":
     unittest.main()
