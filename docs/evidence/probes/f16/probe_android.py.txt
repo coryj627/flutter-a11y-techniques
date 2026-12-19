@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+# Throwaway: F16 probe on the Android emulator, run under the device lock.
+# Kept as docs/evidence/probes/f16/probe_android.py.txt. Installs the probe
+# apk, opens fixtures by tapping their buttons, and dumps UI Automator's
+# view of the window: every node with class, text, content-desc, flags,
+# pane title where it has one; then keys sent with `input keyevent`.
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG = 'dev.fluttera11y.flutter_a11y_techniques'
+out = []
+
+
+def sh(*args):
+    return subprocess.run(['adb', 'shell', *args], capture_output=True, text=True).stdout
+
+
+def dump():
+    for _ in range(3):
+        sh('uiautomator', 'dump', '/sdcard/ui.xml')
+        x = sh('cat', '/sdcard/ui.xml')
+        if x.strip().startswith('<?xml'):
+            return ET.fromstring(x[x.index('<?xml'):])
+        time.sleep(1)
+    raise SystemExit('no dump')
+
+
+def lines(root):
+    res = []
+
+    def visit(n, d):
+        a = n.attrib
+        if n.tag == 'node':
+            flags = [k for k in ('clickable', 'focusable', 'focused', 'checkable', 'checked',
+                                 'selected', 'scrollable', 'long-clickable')
+                     if a.get(k) == 'true']
+            if a.get('enabled') == 'false':
+                flags.append('DISABLED')
+            text, desc = a.get('text', ''), a.get('content-desc', '')
+            cls = a.get('class', '').split('.')[-1]
+            if text or desc or flags or cls not in ('View', 'FrameLayout'):
+                res.append(f"{'  ' * d}{cls} text={text!r} desc={desc!r} [{','.join(flags)}] {a.get('bounds')}")
+        for c in n:
+            visit(c, d + 1)
+
+    visit(root, 0)
+    return res
+
+
+def find(root, label):
+    for n in root.iter('node'):
+        if n.attrib.get('text') == label or n.attrib.get('content-desc') == label:
+            return n
+    return None
+
+
+def tap(label):
+    root = dump()
+    n = find(root, label)
+    if n is None:
+        out.append(f'!! no node {label}')
+        return False
+    x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.attrib['bounds']))
+    sh('input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(2)
+    return True
+
+
+def status(root):
+    kf = [n.attrib.get('content-desc') or n.attrib.get('text') for n in root.iter('node')
+          if (n.attrib.get('content-desc') or n.attrib.get('text') or '').startswith(('KF:', 'Log:'))]
+    return ' | '.join(kf)
+
+
+def restart():
+    sh('am', 'force-stop', PKG)
+    sh('monkey', '-p', PKG, '1')
+    time.sleep(6)
+
+
+def key(k):
+    sh('input', 'keyevent', k)
+    time.sleep(1)
+    return status(dump())
+
+
+def main():
+    subprocess.run(['adb', 'install', '-r', 'build/probe_apk/app-debug.apk'], check=True)
+    for fid in ['p2', 'p1', 'p4', 'p6', 'p7', 'p10', 'p11', 'p12']:
+        restart()
+        out.append(f'=== {fid}')
+        tap(f'open {fid}')
+        root = dump()
+        out.extend(lines(root))
+        win = sh('dumpsys', 'accessibility')
+        m = re.findall(r'paneTitle[^,]*', win)
+        if fid in ('p2', 'p1', 'p4'):
+            out.append('keys: ' + ' > '.join(key('KEYCODE_TAB') for _ in range(8)))
+            out.append('Escape: ' + key('KEYCODE_ESCAPE'))
+        if fid == 'p11':
+            out.append('Tab: ' + key('KEYCODE_TAB'))
+            out.append('Tab: ' + key('KEYCODE_TAB'))
+            out.append('Enter: ' + key('KEYCODE_ENTER'))
+            out.append('Space: ' + key('KEYCODE_SPACE'))
+            tap('p11 Departure date\n01/15/2027') or tap('01/15/2027')
+            out.append('after tap: ' + status(dump()))
+        if fid in ('p7', 'p10'):
+            out.append('Tab x4: ' + ' > '.join(key('KEYCODE_TAB') for _ in range(4)))
+            out.append('Down: ' + key('KEYCODE_DPAD_DOWN'))
+    open('docs/evidence/probes/f16/android-tree.txt', 'w').write('\n'.join(out) + '\n')
+    print('\n'.join(out))
+
+
+if __name__ == '__main__':
+    main()

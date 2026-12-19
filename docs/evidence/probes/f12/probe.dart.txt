@@ -1,0 +1,362 @@
+// F12 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f12/probe.dart.txt): what Flutter's own widgets give
+// assistive technology for a control that sets a number by stepping it, and
+// what the keyboard does with them. One fixture per route, `/n01` to `/n07`;
+// `/` lists them all.
+//
+// Flutter 3.47.5 has no stepper or spin button widget (Material's `Stepper`
+// is a multi-step wizard). Each fixture is the closest thing the SDK's
+// widgets give: a number field and a pair of step buttons, or a value and a
+// pair of step buttons. Quantity runs from 1 to 5 and starts at 2; a step
+// button is disabled (onPressed: null) at its limit.
+//
+// Each fixture is a Scaffold with a button "Before nNN", the control, a
+// button "After nNN", then two lines the tests read: "nNN value: …" and
+// "nNN focus: …" (what has Flutter's keyboard focus, from each focus node's
+// debugLabel, updated on every change and printed with debugPrint).
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const minValue = 1;
+const maxValue = 5;
+
+typedef Build = Widget Function(_FixtureState s);
+
+final Map<String, (String, Build)> fixtures = {
+  'n01': (
+    'Material: number TextField between two IconButtons',
+    (s) => s.material(),
+  ),
+  'n02': (
+    'Cupertino: number CupertinoTextField between two CupertinoButtons',
+    (s) => s.cupertino(),
+  ),
+  'n03': (
+    'Value text between two IconButtons (no field)',
+    (s) => s.valueAndButtons(),
+  ),
+  'n04': (
+    'n03 with the value text in Semantics(liveRegion: true)',
+    (s) => s.valueAndButtons(live: true),
+  ),
+  'n05': (
+    'n03 inside Semantics(value:, increasedValue:, onIncrease:) (hand-built adjustable, measured only)',
+    (s) => s.adjustable(),
+  ),
+  'n06': (
+    'n01 with the step buttons kept enabled at the limits (they do nothing there)',
+    (s) => s.material(disableAtLimit: false),
+  ),
+  'n08': (
+    'n03 with TextButtons ("Decrease tickets", "Increase tickets") (control check)',
+    (s) => s.valueAndButtons(textButtons: true),
+  ),
+  'n07': (
+    'n01 with no tooltips on the step buttons (icons only)',
+    (s) => s.material(tooltips: false),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => fixtures.containsKey(name)
+              ? FixtureScreen(id: name)
+              : const HomeScreen(),
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('F12 probe home')),
+      body: ListView(
+        children: [
+          for (final MapEntry(key: id, value: (title, _)) in fixtures.entries)
+            ListTile(
+              title: Text('$id $title'),
+              onTap: () => Navigator.pushNamed(context, '/$id'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  int value = 2;
+  String focus = '-';
+  late final TextEditingController field = TextEditingController(
+    text: '$value',
+  );
+  late final FocusNode down = FocusNode(debugLabel: '$id Decrease');
+  late final FocusNode up = FocusNode(debugLabel: '$id Increase');
+  late final FocusNode text = FocusNode(debugLabel: '$id field');
+  late final FocusNode before = FocusNode(debugLabel: 'Before $id');
+  late final FocusNode after = FocusNode(debugLabel: 'After $id');
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    field.dispose();
+    down.dispose();
+    up.dispose();
+    text.dispose();
+    before.dispose();
+    after.dispose();
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    final label = node?.debugLabel ?? node.runtimeType.toString();
+    if (label == focus) return;
+    debugPrint('F12PROBE $id focus: $label');
+    if (mounted) setState(() => focus = label);
+  }
+
+  void setValue(int v, {bool fromField = false}) {
+    setState(() => value = v);
+    if (!fromField) field.text = '$v';
+    debugPrint('F12PROBE $id value: $v');
+  }
+
+  VoidCallback? step(int by, {bool disableAtLimit = true}) {
+    final next = value + by;
+    final inRange = next >= minValue && next <= maxValue;
+    if (!inRange) return disableAtLimit ? null : () {};
+    return () => setValue(next);
+  }
+
+  Widget numberField({bool cupertino = false}) {
+    final formatters = [FilteringTextInputFormatter.digitsOnly];
+    void changed(String s) {
+      final v = int.tryParse(s);
+      if (v != null) setValue(v, fromField: true);
+    }
+
+    if (cupertino) {
+      return Semantics(
+        identifier: '$id-field',
+        label: '$id Quantity',
+        child: CupertinoTextField(
+          controller: field,
+          focusNode: text,
+          keyboardType: TextInputType.number,
+          inputFormatters: formatters,
+          onChanged: changed,
+        ),
+      );
+    }
+    return Semantics(
+      identifier: '$id-field',
+      child: TextField(
+        controller: field,
+        focusNode: text,
+        keyboardType: TextInputType.number,
+        inputFormatters: formatters,
+        onChanged: changed,
+        decoration: InputDecoration(
+          labelText: '$id Quantity',
+          border: const OutlineInputBorder(),
+        ),
+      ),
+    );
+  }
+
+  Widget material({bool disableAtLimit = true, bool tooltips = true}) {
+    return Row(
+      children: [
+        Semantics(
+          identifier: '$id-down',
+          child: IconButton(
+            focusNode: down,
+            tooltip: tooltips ? '$id Decrease quantity' : null,
+            onPressed: step(-1, disableAtLimit: disableAtLimit),
+            icon: const Icon(Icons.remove),
+          ),
+        ),
+        SizedBox(width: 160, child: numberField()),
+        Semantics(
+          identifier: '$id-up',
+          child: IconButton(
+            focusNode: up,
+            tooltip: tooltips ? '$id Increase quantity' : null,
+            onPressed: step(1, disableAtLimit: disableAtLimit),
+            icon: const Icon(Icons.add),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget cupertino() {
+    return Row(
+      children: [
+        Semantics(
+          identifier: '$id-down',
+          child: CupertinoButton(
+            focusNode: down,
+            onPressed: step(-1),
+            child: Icon(
+              CupertinoIcons.minus,
+              semanticLabel: '$id Decrease quantity',
+            ),
+          ),
+        ),
+        SizedBox(width: 120, child: numberField(cupertino: true)),
+        Semantics(
+          identifier: '$id-up',
+          child: CupertinoButton(
+            focusNode: up,
+            onPressed: step(1),
+            child: Icon(
+              CupertinoIcons.plus,
+              semanticLabel: '$id Increase quantity',
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget valueAndButtons({bool live = false, bool textButtons = false}) {
+    final valueText = Text('$id Tickets: $value');
+    if (textButtons) {
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            identifier: '$id-down',
+            child: TextButton(
+              focusNode: down,
+              onPressed: step(-1),
+              child: Text('$id Decrease tickets'),
+            ),
+          ),
+          Semantics(identifier: '$id-shown', child: valueText),
+          Semantics(
+            identifier: '$id-up',
+            child: TextButton(
+              focusNode: up,
+              onPressed: step(1),
+              child: Text('$id Increase tickets'),
+            ),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Semantics(
+          identifier: '$id-down',
+          child: IconButton(
+            focusNode: down,
+            tooltip: '$id Decrease tickets',
+            onPressed: step(-1),
+            icon: const Icon(Icons.remove),
+          ),
+        ),
+        Semantics(
+          identifier: '$id-shown',
+          liveRegion: live ? true : null,
+          child: valueText,
+        ),
+        Semantics(
+          identifier: '$id-up',
+          child: IconButton(
+            focusNode: up,
+            tooltip: '$id Increase tickets',
+            onPressed: step(1),
+            icon: const Icon(Icons.add),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget adjustable() {
+    final canUp = value < maxValue;
+    final canDown = value > minValue;
+    return Semantics(
+      identifier: '$id-adjustable',
+      label: '$id Tickets',
+      value: '$value',
+      increasedValue: canUp ? '${value + 1}' : null,
+      decreasedValue: canDown ? '${value - 1}' : null,
+      onIncrease: canUp ? () => setValue(value + 1) : null,
+      onDecrease: canDown ? () => setValue(value - 1) : null,
+      child: ExcludeSemantics(child: valueAndButtons()),
+    );
+  }
+
+  Widget line(String suffix, String text) =>
+      Semantics(identifier: '$id-$suffix', child: Text(text));
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('$id probe')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            TextButton(
+              focusNode: before,
+              onPressed: () {},
+              child: Text('Before $id'),
+            ),
+            fixtures[id]!.$2(this),
+            TextButton(
+              focusNode: after,
+              onPressed: () {},
+              child: Text('After $id'),
+            ),
+            line('value', '$id value: $value'),
+            line('focus', '$id focus: $focus'),
+          ],
+        ),
+      ),
+    );
+  }
+}
