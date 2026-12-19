@@ -1,0 +1,452 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 12:50:19.079 29914 29914 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:50:19.081 29914 29914 I flutter : F11PROBE r01 focus: other FocusScopeNode
+r01 node:  | android.widget.Button | desc="Before r01" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r01 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r01 node:  | android.view.View | desc="r01 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r01 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r01 node:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back]
+r01 node:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back]
+r01 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r01 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r01 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:21.582 29914 29914 I flutter : F11PROBE r02 focus: other FocusScopeNode
+12-18 12:50:21.584 29914 29914 I flutter : F11PROBE r02 focus: other FocusScopeNode
+r02 node:  | android.widget.Button | desc="Before r02" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 457 - 1038, 583) [a11yfocus,click]
+r02 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 583 - 1038, 625) [a11yfocus]
+r02 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 625 - 1038, 804) [a11yfocus]
+r02 node:  | android.view.View | desc="r02 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 625 - 1038, 804) [a11yfocus]
+r02 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 678 - 1038, 804) [a11yfocus]
+r02 node:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 678 - 345, 804) [a11yfocus,click,fwd,back]
+r02 node:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 678 - 689, 804) [a11yfocus,click,fwd,back]
+r02 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r02 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 804 - 1038, 846) [a11yfocus]
+r02 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 846 - 1038, 972) [a11yfocus]
+12-18 12:50:24.081 29914 29914 I flutter : F11PROBE r03 focus: other FocusScopeNode
+12-18 12:50:24.083 29914 29914 I flutter : F11PROBE r03 focus: other FocusScopeNode
+r03 node:  | android.widget.Button | desc="Before r03" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r03 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r03 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 573 - 1038, 751) [a11yfocus]
+r03 node:  | android.widget.SeekBar | desc="20%, r03 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=1 Rect(42, 573 - 1038, 751) [a11yfocus,click,fwd,back]
+r03 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r03 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r03 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:26.569 29914 29914 I flutter : F11PROBE r04 focus: other FocusScopeNode
+12-18 12:50:26.571 29914 29914 I flutter : F11PROBE r04 focus: other FocusScopeNode
+r04 node:  | android.widget.Button | desc="Before r04" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r04 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r04 node:  | android.view.View | desc="r04 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r04 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r04 node:  | android.widget.SeekBar | desc="$200" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back]
+r04 node:  | android.widget.SeekBar | desc="$600" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back]
+r04 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r04 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r04 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:29.073 29914 29914 I flutter : F11PROBE r05 focus: other FocusScopeNode
+12-18 12:50:29.076 29914 29914 I flutter : F11PROBE r05 focus: other FocusScopeNode
+r05 node:  | android.widget.Button | desc="Before r05" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r05 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r05 node:  | android.view.View | desc="r05 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r05 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r05 node:  | android.widget.SeekBar | desc="$200" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back]
+r05 node:  | android.widget.SeekBar | desc="$600" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back]
+r05 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r05 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r05 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:31.589 29914 29914 I flutter : F11PROBE r06 focus: other FocusScopeNode
+12-18 12:50:31.592 29914 29914 I flutter : F11PROBE r06 focus: other FocusScopeNode
+r06 node:  | android.widget.Button | desc="Before r06" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r06 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r06 node:  | android.view.View | desc="r06 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r06 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r06 node:  | android.view.View | desc="20%" text="" state="" hint="" enabled=false focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click]
+r06 node:  | android.view.View | desc="60%" text="" state="" hint="" enabled=false focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click]
+r06 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r06 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r06 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:34.104 29914 29914 I flutter : F11PROBE r07 focus: other FocusScopeNode
+12-18 12:50:34.107 29914 29914 I flutter : F11PROBE r07 focus: other FocusScopeNode
+r07 node:  | android.widget.Button | desc="Before r07" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r07 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r07 node:  | android.view.View | desc="r07 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r07 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r07 node:  | android.widget.SeekBar | desc="40%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(391, 625 - 517, 751) [a11yfocus,click,fwd,back]
+r07 node:  | android.widget.SeekBar | desc="50%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(477, 625 - 603, 751) [a11yfocus,click,fwd,back]
+r07 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r07 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r07 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:36.595 29914 29914 I flutter : F11PROBE r08 focus: other FocusScopeNode
+12-18 12:50:36.597 29914 29914 I flutter : F11PROBE r08 focus: other FocusScopeNode
+r08 node:  | android.widget.Button | desc="Before r08" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r08 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r08 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 573 - 1038, 751) [a11yfocus]
+r08 node: r08-range | android.view.View | desc="r08 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r08 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r08 node:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back]
+r08 node:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back]
+r08 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r08 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r08 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:39.078 29914 29914 I flutter : F11PROBE r09 focus: other FocusScopeNode
+12-18 12:50:39.080 29914 29914 I flutter : F11PROBE r09 focus: other FocusScopeNode
+r09 node:  | android.widget.Button | desc="Before r09" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 457 - 1038, 583) [a11yfocus,click]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 583 - 1038, 625) [a11yfocus]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 625 - 1038, 804) [a11yfocus]
+r09 node: r09-range | android.view.View | desc="r09 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=1 Rect(42, 625 - 1038, 804) [a11yfocus]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 678 - 1038, 804) [a11yfocus]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 678 - 1038, 804) [a11yfocus]
+r09 node:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 678 - 345, 804) [a11yfocus,click,fwd,back]
+r09 node:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 678 - 689, 804) [a11yfocus,click,fwd,back]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 804 - 1038, 846) [a11yfocus]
+r09 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 846 - 1038, 972) [a11yfocus]
+12-18 12:50:41.606 29914 29914 I flutter : F11PROBE r10 focus: other FocusScopeNode
+12-18 12:50:41.609 29914 29914 I flutter : F11PROBE r10 focus: other FocusScopeNode
+r10 node:  | android.widget.Button | desc="Before r10" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r10 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r10 node:  | android.view.View | desc="r10 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r10 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r10 node:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(216, 625 - 342, 751) [a11yfocus,click,fwd,back]
+r10 node:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(564, 625 - 690, 751) [a11yfocus,click,fwd,back]
+r10 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r10 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r10 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:44.067 29914 29914 I flutter : F11PROBE r11 focus: other FocusScopeNode
+12-18 12:50:44.069 29914 29914 I flutter : F11PROBE r11 focus: other FocusScopeNode
+r11 node:  | android.widget.Button | desc="Before r11" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r11 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r11 node:  | android.view.View | desc="r11 Price" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=2 Rect(42, 573 - 1038, 751) [a11yfocus]
+r11 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(0, 0 - 1080, 2424) [a11yfocus]
+r11 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+r11 node:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(735, 625 - 861, 751) [a11yfocus,click,fwd,back]
+r11 node:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(391, 625 - 517, 751) [a11yfocus,click,fwd,back]
+r11 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r11 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:46.558 29914 29914 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:50:46.560 29914 29914 I flutter : F11PROBE r12 focus: other FocusScopeNode
+r12 node:  | android.widget.Button | desc="Before r12" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 405 - 1038, 531) [a11yfocus,click]
+r12 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 531 - 1038, 573) [a11yfocus]
+r12 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 573 - 1038, 751) [a11yfocus]
+r12 node: r12-single | android.widget.SeekBar | desc="40%, r12 Volume" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(42, 573 - 1038, 751) [a11yfocus,click,fwd,back]
+r12 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=0 Rect(42, 751 - 1038, 793) [a11yfocus]
+r12 node:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=1 Rect(42, 793 - 1038, 919) [a11yfocus]
+12-18 12:50:52.233 30380 30380 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:50:52.235 30380 30380 I flutter : F11PROBE r01 focus: other FocusScopeNode
+r01 seekbars: 2
+12-18 12:50:54.471 30380 30380 I flutter : F11PROBE r01 changed: 0.3 to 0.6
+r01 seekbar 0 forward=true at once:  | android.widget.SeekBar | desc="30%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="30%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back] | r01 values: 30% to 60% | r01 changes: 1 | r01 focus: other FocusScopeNode
+12-18 12:50:55.009 30380 30380 I flutter : F11PROBE r01 changed: 0.19999999999999998 to 0.6
+r01 seekbar 0 backward=true at once:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(305, 625 - 431, 751) [a11yfocus,click,fwd,back] | r01 values: 20% to 60% | r01 changes: 2 | r01 focus: other FocusScopeNode
+12-18 12:50:55.623 30380 30380 I flutter : F11PROBE r01 changed: 0.2 to 0.7
+r01 seekbar 1 forward=true at once:  | android.widget.SeekBar | desc="70%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="70%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | r01 values: 20% to 70% | r01 changes: 3 | r01 focus: other FocusScopeNode
+12-18 12:50:56.244 30380 30380 I flutter : F11PROBE r01 changed: 0.2 to 0.6
+r01 seekbar 1 backward=true at once:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(649, 625 - 775, 751) [a11yfocus,click,fwd,back] | r01 values: 20% to 60% | r01 changes: 4 | r01 focus: other FocusScopeNode
+12-18 12:50:56.864 30380 30380 I flutter : F11PROBE r01 changed: 0.3 to 0.6
+r01 start forward 0 = true: [30%, 60%] | r01 values: 30% to 60% | r01 changes: 5 | r01 focus: other FocusScopeNode
+12-18 12:50:56.974 30380 30380 I flutter : F11PROBE r01 changed: 0.4 to 0.6
+r01 start forward 1 = true: [40%, 60%] | r01 values: 40% to 60% | r01 changes: 6 | r01 focus: other FocusScopeNode
+12-18 12:50:57.082 30380 30380 I flutter : F11PROBE r01 changed: 0.5 to 0.6
+r01 start forward 2 = true: [50%, 60%] | r01 values: 50% to 60% | r01 changes: 7 | r01 focus: other FocusScopeNode
+12-18 12:50:57.192 30380 30380 I flutter : F11PROBE r01 changed: 0.6 to 0.6
+r01 start forward 3 = true: [60%, 60%] | r01 values: 60% to 60% | r01 changes: 8 | r01 focus: other FocusScopeNode
+r01 start forward 4 = true: [60%, 60%] | r01 values: 60% to 60% | r01 changes: 8 | r01 focus: other FocusScopeNode
+r01 start forward 5 = true: [60%, 60%] | r01 values: 60% to 60% | r01 changes: 8 | r01 focus: other FocusScopeNode
+r01 start forward 6 = true: [60%, 60%] | r01 values: 60% to 60% | r01 changes: 8 | r01 focus: other FocusScopeNode
+r01 start forward 7 = true: [60%, 60%] | r01 values: 60% to 60% | r01 changes: 8 | r01 focus: other FocusScopeNode
+12-18 12:51:09.719 30380 30380 I flutter : F11PROBE r04 focus: other FocusScopeNode
+12-18 12:51:09.721 30380 30380 I flutter : F11PROBE r04 focus: other FocusScopeNode
+r04 seekbars: 2
+12-18 12:51:11.947 30380 30380 I flutter : F11PROBE r04 changed: 250.0 to 600.0
+r04 seekbar 0 forward=true at once:  | android.widget.SeekBar | desc="$250" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="$250" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back] | r04 values: $250 to $600 | r04 changes: 1 | r04 focus: other FocusScopeNode
+12-18 12:51:12.561 30380 30380 I flutter : F11PROBE r04 changed: 200.0 to 600.0
+r04 seekbar 0 backward=true at once:  | android.widget.SeekBar | desc="$250" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(219, 625 - 345, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="$200" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(262, 625 - 388, 751) [a11yfocus,click,fwd,back] | r04 values: $200 to $600 | r04 changes: 2 | r04 focus: other FocusScopeNode
+12-18 12:51:13.182 30380 30380 I flutter : F11PROBE r04 changed: 200.0 to 650.0
+r04 seekbar 1 forward=true at once:  | android.widget.SeekBar | desc="$650" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="$650" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | r04 values: $200 to $650 | r04 changes: 3 | r04 focus: other FocusScopeNode
+12-18 12:51:13.795 30380 30380 I flutter : F11PROBE r04 changed: 200.0 to 600.0
+r04 seekbar 1 backward=true at once:  | android.widget.SeekBar | desc="$600" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="$600" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(606, 625 - 732, 751) [a11yfocus,click,fwd,back] | r04 values: $200 to $600 | r04 changes: 4 | r04 focus: other FocusScopeNode
+12-18 12:51:14.404 30380 30380 I flutter : F11PROBE r04 changed: 250.0 to 600.0
+r04 start forward 0 = true: [$250, $600] | r04 values: $250 to $600 | r04 changes: 5 | r04 focus: other FocusScopeNode
+12-18 12:51:14.512 30380 30380 I flutter : F11PROBE r04 changed: 300.0 to 600.0
+r04 start forward 1 = true: [$300, $600] | r04 values: $300 to $600 | r04 changes: 6 | r04 focus: other FocusScopeNode
+12-18 12:51:14.618 30380 30380 I flutter : F11PROBE r04 changed: 350.0 to 600.0
+r04 start forward 2 = true: [$350, $600] | r04 values: $350 to $600 | r04 changes: 7 | r04 focus: other FocusScopeNode
+12-18 12:51:14.726 30380 30380 I flutter : F11PROBE r04 changed: 400.0 to 600.0
+r04 start forward 3 = true: [$400, $600] | r04 values: $400 to $600 | r04 changes: 8 | r04 focus: other FocusScopeNode
+12-18 12:51:14.833 30380 30380 I flutter : F11PROBE r04 changed: 450.0 to 600.0
+r04 start forward 4 = true: [$450, $600] | r04 values: $450 to $600 | r04 changes: 9 | r04 focus: other FocusScopeNode
+12-18 12:51:14.940 30380 30380 I flutter : F11PROBE r04 changed: 500.0 to 600.0
+r04 start forward 5 = true: [$500, $600] | r04 values: $500 to $600 | r04 changes: 10 | r04 focus: other FocusScopeNode
+12-18 12:51:15.045 30380 30380 I flutter : F11PROBE r04 changed: 550.0 to 600.0
+r04 start forward 6 = true: [$550, $600] | r04 values: $550 to $600 | r04 changes: 11 | r04 focus: other FocusScopeNode
+12-18 12:51:15.153 30380 30380 I flutter : F11PROBE r04 changed: 600.0 to 600.0
+r04 start forward 7 = true: [$600, $600] | r04 values: $600 to $600 | r04 changes: 12 | r04 focus: other FocusScopeNode
+12-18 12:51:15.552 30380 30380 I flutter : F11PROBE r06 focus: other FocusScopeNode
+12-18 12:51:15.554 30380 30380 I flutter : F11PROBE r06 focus: other FocusScopeNode
+r06 seekbars: 0
+r06 start forward 0 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 1 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 2 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 3 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 4 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 5 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 6 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+r06 start forward 7 = null: [] | r06 values: 20% to 60% | r06 changes: 0 | r06 focus: other FocusScopeNode
+12-18 12:51:42.402 30380 30380 I flutter : F11PROBE r07 focus: other FocusScopeNode
+12-18 12:51:42.404 30380 30380 I flutter : F11PROBE r07 focus: other FocusScopeNode
+r07 seekbars: 2
+12-18 12:51:44.783 30380 30380 I flutter : F11PROBE r07 changed: 0.5 to 0.5
+r07 seekbar 0 forward=true at once:  | android.widget.SeekBar | desc="50%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(391, 625 - 517, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="50%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(391, 625 - 517, 751) [a11yfocus,click,fwd,back] | r07 values: 50% to 50% | r07 changes: 1 | r07 focus: other FocusScopeNode
+12-18 12:51:45.394 30380 30380 I flutter : F11PROBE r07 changed: 0.4 to 0.5
+r07 seekbar 0 backward=true at once:  | android.widget.SeekBar | desc="40%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(391, 625 - 517, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="40%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(477, 625 - 603, 751) [a11yfocus,click,fwd,back] | r07 values: 40% to 50% | r07 changes: 2 | r07 focus: other FocusScopeNode
+12-18 12:51:46.008 30380 30380 I flutter : F11PROBE r07 changed: 0.4 to 0.6
+r07 seekbar 1 forward=true at once:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(477, 625 - 603, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(477, 625 - 603, 751) [a11yfocus,click,fwd,back] | r07 values: 40% to 60% | r07 changes: 3 | r07 focus: other FocusScopeNode
+12-18 12:51:46.621 30380 30380 I flutter : F11PROBE r07 changed: 0.4 to 0.5
+r07 seekbar 1 backward=true at once:  | android.widget.SeekBar | desc="50%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(477, 625 - 603, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="50%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(563, 625 - 689, 751) [a11yfocus,click,fwd,back] | r07 values: 40% to 50% | r07 changes: 4 | r07 focus: other FocusScopeNode
+12-18 12:51:47.232 30380 30380 I flutter : F11PROBE r07 changed: 0.5 to 0.5
+r07 start forward 0 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 1 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 2 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 3 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 4 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 5 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 6 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+r07 start forward 7 = true: [50%, 50%] | r07 values: 50% to 50% | r07 changes: 5 | r07 focus: other FocusScopeNode
+12-18 12:52:09.062 30380 30380 I flutter : F11PROBE r10 focus: other FocusScopeNode
+12-18 12:52:09.064 30380 30380 I flutter : F11PROBE r10 focus: other FocusScopeNode
+r10 seekbars: 2
+12-18 12:52:11.286 30380 30380 I flutter : F11PROBE r10 changed: 0.25 to 0.6
+r10 seekbar 0 forward=true at once:  | android.widget.SeekBar | desc="25%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(216, 625 - 342, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="25%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(260, 625 - 386, 751) [a11yfocus,click,fwd,back] | r10 values: 25% to 60% | r10 changes: 1 | r10 focus: other FocusScopeNode
+12-18 12:52:11.908 30380 30380 I flutter : F11PROBE r10 changed: 0.2 to 0.6
+r10 seekbar 0 backward=true at once:  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(260, 625 - 386, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="20%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(216, 625 - 342, 751) [a11yfocus,click,fwd,back] | r10 values: 20% to 60% | r10 changes: 2 | r10 focus: other FocusScopeNode
+12-18 12:52:12.528 30380 30380 I flutter : F11PROBE r10 changed: 0.2 to 0.65
+r10 seekbar 1 forward=true at once:  | android.widget.SeekBar | desc="65%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(564, 625 - 690, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="65%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(608, 625 - 733, 751) [a11yfocus,click,fwd,back] | r10 values: 20% to 65% | r10 changes: 3 | r10 focus: other FocusScopeNode
+12-18 12:52:13.140 30380 30380 I flutter : F11PROBE r10 changed: 0.2 to 0.6
+r10 seekbar 1 backward=true at once:  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(608, 625 - 733, 751) [a11yfocus,click,fwd,back] | then  | android.widget.SeekBar | desc="60%" text="" state="" hint="" enabled=true focusable=true focused=false importantForA11y=true children=0 Rect(564, 625 - 690, 751) [a11yfocus,click,fwd,back] | r10 values: 20% to 60% | r10 changes: 4 | r10 focus: other FocusScopeNode
+12-18 12:52:13.750 30380 30380 I flutter : F11PROBE r10 changed: 0.25 to 0.6
+r10 start forward 0 = true: [25%, 60%] | r10 values: 25% to 60% | r10 changes: 5 | r10 focus: other FocusScopeNode
+12-18 12:52:13.860 30380 30380 I flutter : F11PROBE r10 changed: 0.3 to 0.6
+r10 start forward 1 = true: [30%, 60%] | r10 values: 30% to 60% | r10 changes: 6 | r10 focus: other FocusScopeNode
+12-18 12:52:13.965 30380 30380 I flutter : F11PROBE r10 changed: 0.35 to 0.6
+r10 start forward 2 = true: [35%, 60%] | r10 values: 35% to 60% | r10 changes: 7 | r10 focus: other FocusScopeNode
+12-18 12:52:14.073 30380 30380 I flutter : F11PROBE r10 changed: 0.4 to 0.6
+r10 start forward 3 = true: [40%, 60%] | r10 values: 40% to 60% | r10 changes: 8 | r10 focus: other FocusScopeNode
+12-18 12:52:14.183 30380 30380 I flutter : F11PROBE r10 changed: 0.45 to 0.6
+r10 start forward 4 = true: [45%, 60%] | r10 values: 45% to 60% | r10 changes: 9 | r10 focus: other FocusScopeNode
+12-18 12:52:14.289 30380 30380 I flutter : F11PROBE r10 changed: 0.5 to 0.6
+r10 start forward 5 = true: [50%, 60%] | r10 values: 50% to 60% | r10 changes: 10 | r10 focus: other FocusScopeNode
+12-18 12:52:14.395 30380 30380 I flutter : F11PROBE r10 changed: 0.55 to 0.6
+r10 start forward 6 = true: [55%, 60%] | r10 values: 55% to 60% | r10 changes: 11 | r10 focus: other FocusScopeNode
+r10 start forward 7 = true: [55%, 60%] | r10 values: 55% to 60% | r10 changes: 11 | r10 focus: other FocusScopeNode
+12-18 12:52:20.962 31356 31356 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:52:20.964 31356 31356 I flutter : F11PROBE r01 focus: other FocusScopeNode
+r01 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+12-18 12:52:23.329 31356 31356 I flutter : F11PROBE r01 changed: 0.2 to 1.0
+12-18 12:52:23.331 31356 31356 I flutter : F11PROBE r01 focus: end thumb
+r01 tap at 0.95: r01 values: 20% to 100% | r01 changes: 1 | r01 focus: end thumb | [20%, 100%]
+12-18 12:52:25.136 31356 31356 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:52:25.138 31356 31356 I flutter : F11PROBE r01 focus: other FocusScopeNode
+r01 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+12-18 12:52:26.134 31356 31356 I flutter : F11PROBE r01 changed: 0.0 to 0.6
+12-18 12:52:26.136 31356 31356 I flutter : F11PROBE r01 focus: start thumb
+r01 tap at 0.05: r01 values: 0% to 60% | r01 changes: 1 | r01 focus: start thumb | [0%, 60%]
+12-18 12:52:27.911 31356 31356 I flutter : F11PROBE r04 focus: other FocusScopeNode
+12-18 12:52:27.913 31356 31356 I flutter : F11PROBE r04 focus: other FocusScopeNode
+r04 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+12-18 12:52:30.250 31356 31356 I flutter : F11PROBE r04 changed: 200.0 to 1000.0
+12-18 12:52:30.252 31356 31356 I flutter : F11PROBE r04 focus: end thumb
+r04 tap at 0.95: r04 values: $200 to $1000 | r04 changes: 1 | r04 focus: end thumb | [$200, $1000]
+12-18 12:52:32.084 31356 31356 I flutter : F11PROBE r04 focus: other FocusScopeNode
+12-18 12:52:32.086 31356 31356 I flutter : F11PROBE r04 focus: other FocusScopeNode
+r04 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 678 - 1038, 804) [a11yfocus]
+12-18 12:52:33.082 31356 31356 I flutter : F11PROBE r04 changed: 0.0 to 600.0
+12-18 12:52:33.084 31356 31356 I flutter : F11PROBE r04 focus: start thumb
+r04 tap at 0.05: r04 values: $0 to $600 | r04 changes: 1 | r04 focus: start thumb | [$0, $600]
+12-18 12:52:34.920 31356 31356 I flutter : F11PROBE r07 focus: other FocusScopeNode
+12-18 12:52:34.923 31356 31356 I flutter : F11PROBE r07 focus: other FocusScopeNode
+r07 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+12-18 12:52:37.321 31356 31356 I flutter : F11PROBE r07 changed: 0.4 to 1.0
+12-18 12:52:37.326 31356 31356 I flutter : F11PROBE r07 focus: end thumb
+r07 tap at 0.95: r07 values: 40% to 100% | r07 changes: 1 | r07 focus: end thumb | [40%, 100%]
+12-18 12:52:39.153 31356 31356 I flutter : F11PROBE r07 focus: other FocusScopeNode
+12-18 12:52:39.155 31356 31356 I flutter : F11PROBE r07 focus: other FocusScopeNode
+r07 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 678 - 1038, 804) [a11yfocus]
+12-18 12:52:40.185 31356 31356 I flutter : F11PROBE r07 changed: 0.0 to 0.5
+12-18 12:52:40.186 31356 31356 I flutter : F11PROBE r07 focus: start thumb
+r07 tap at 0.05: r07 values: 0% to 50% | r07 changes: 1 | r07 focus: start thumb | [0%, 50%]
+12-18 12:52:42.001 31356 31356 I flutter : F11PROBE r11 focus: other FocusScopeNode
+12-18 12:52:42.003 31356 31356 I flutter : F11PROBE r11 focus: other FocusScopeNode
+r11 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 625 - 1038, 751) [a11yfocus]
+12-18 12:52:44.364 31356 31356 I flutter : F11PROBE r11 changed: 0.0 to 0.6
+12-18 12:52:44.367 31356 31356 I flutter : F11PROBE r11 focus: start thumb
+r11 tap at 0.95: r11 values: 0% to 60% | r11 changes: 1 | r11 focus: start thumb | [60%, 0%]
+12-18 12:52:46.224 31356 31356 I flutter : F11PROBE r11 focus: other FocusScopeNode
+12-18 12:52:46.227 31356 31356 I flutter : F11PROBE r11 focus: other FocusScopeNode
+r11 range parent:  | android.view.View | desc="" text="" state="" hint="" enabled=true focusable=false focused=false importantForA11y=false children=2 Rect(42, 678 - 1038, 804) [a11yfocus]
+12-18 12:52:47.284 31356 31356 I flutter : F11PROBE r11 changed: 0.2 to 1.0
+12-18 12:52:47.287 31356 31356 I flutter : F11PROBE r11 focus: end thumb
+r11 tap at 0.05: r11 values: 20% to 100% | r11 changes: 1 | r11 focus: end thumb | [100%, 20%]
+12-18 12:52:52.313 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:52:52.315 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:52:55.278 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:52:56.000 31759 31759 I flutter : F11PROBE r01 focus: Before
+r01 reached Before: true
+12-18 12:52:56.720 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+r01 Tab 1: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb
+12-18 12:52:57.433 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+r01 Tab 2: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb
+12-18 12:52:58.147 31759 31759 I flutter : F11PROBE r01 focus: After
+r01 Tab 3: r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After
+12-18 12:52:59.187 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:52:59.189 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:52:59.881 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:00.600 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:01.315 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:02.035 31759 31759 I flutter : F11PROBE r01 focus: Before
+r01 Tab x1 then DPAD_RIGHT: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+12-18 12:53:03.027 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:03.029 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:03.771 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:04.486 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:05.206 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:05.919 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+12-18 12:53:06.640 31759 31759 I flutter : F11PROBE r01 focus: Before
+r01 Tab x2 then DPAD_RIGHT: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+12-18 12:53:07.619 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:07.621 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:08.375 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:09.090 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:09.815 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:10.532 31759 31759 I flutter : F11PROBE r01 focus: Before
+r01 Tab x1 then DPAD_UP: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+12-18 12:53:11.535 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:11.538 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:12.272 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:12.990 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:13.710 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:14.419 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+12-18 12:53:15.136 31759 31759 I flutter : F11PROBE r01 focus: Before
+r01 Tab x2 then DPAD_UP: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: Before]
+12-18 12:53:16.111 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:16.113 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:16.873 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:17.590 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:18.318 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+r01 Tab x1 then DPAD_LEFT: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+12-18 12:53:20.024 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:20.027 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:20.770 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:21.495 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:22.216 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:22.934 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+r01 Tab x2 then DPAD_LEFT: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+12-18 12:53:24.643 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:24.646 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:25.379 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:26.096 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:26.810 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:27.538 31759 31759 I flutter : F11PROBE r01 focus: After
+r01 Tab x1 then DPAD_DOWN: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+12-18 12:53:28.517 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:28.519 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:29.273 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:29.990 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:30.723 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:31.436 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+12-18 12:53:32.156 31759 31759 I flutter : F11PROBE r01 focus: After
+r01 Tab x2 then DPAD_DOWN: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: After]
+12-18 12:53:33.147 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:33.149 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:33.911 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:34.636 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:35.348 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+r01 Tab x1 then MOVE_HOME: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+12-18 12:53:37.045 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:37.047 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:37.798 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:38.514 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:39.229 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:39.943 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+r01 Tab x2 then MOVE_HOME: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+12-18 12:53:41.662 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:41.664 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:42.420 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:43.151 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:43.868 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+r01 Tab x1 then MOVE_END: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+12-18 12:53:45.568 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:45.570 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:46.325 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:47.038 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:47.756 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:48.466 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+r01 Tab x2 then MOVE_END: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+12-18 12:53:50.164 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:50.166 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:50.919 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:51.632 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:52.353 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+r01 Tab x1 then PAGE_UP: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: start thumb]
+12-18 12:53:54.054 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:54.056 31759 31759 I flutter : F11PROBE r01 focus: other FocusScopeNode
+12-18 12:53:54.847 31759 31759 I flutter : F11PROBE r01 focus: other FocusNode
+12-18 12:53:55.562 31759 31759 I flutter : F11PROBE r01 focus: Before
+12-18 12:53:56.278 31759 31759 I flutter : F11PROBE r01 focus: start thumb
+12-18 12:53:56.988 31759 31759 I flutter : F11PROBE r01 focus: end thumb
+r01 Tab x2 then PAGE_UP: from [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb] to [r01 values: 20% to 60% | r01 changes: 0 | r01 focus: end thumb]
+12-18 12:53:58.681 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:53:58.683 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:00.933 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:01.648 31759 31759 I flutter : F11PROBE r12 focus: Before
+r12 reached Before: true
+12-18 12:54:02.382 31759 31759 I flutter : F11PROBE r12 focus: single slider
+r12 Tab 1: r12 values: 40% | r12 changes: 0 | r12 focus: single slider
+12-18 12:54:03.097 31759 31759 I flutter : F11PROBE r12 focus: After
+r12 Tab 2: r12 values: 40% | r12 changes: 0 | r12 focus: After
+12-18 12:54:03.817 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+r12 Tab 3: r12 values: 40% | r12 changes: 0 | r12 focus: other FocusNode
+12-18 12:54:04.791 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:04.794 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:05.551 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:06.268 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:06.981 31759 31759 I flutter : F11PROBE r12 focus: single slider
+12-18 12:54:07.697 31759 31759 I flutter : F11PROBE r12 changed: 0.5
+r12 Tab x1 then DPAD_RIGHT: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+12-18 12:54:08.717 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:08.719 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:09.434 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:10.151 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:10.876 31759 31759 I flutter : F11PROBE r12 focus: single slider
+12-18 12:54:11.603 31759 31759 I flutter : F11PROBE r12 changed: 0.5
+r12 Tab x1 then DPAD_UP: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 50% | r12 changes: 1 | r12 focus: single slider]
+12-18 12:54:12.626 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:12.629 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:13.342 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:14.057 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:14.782 31759 31759 I flutter : F11PROBE r12 focus: single slider
+12-18 12:54:15.495 31759 31759 I flutter : F11PROBE r12 changed: 0.30000000000000004
+r12 Tab x1 then DPAD_LEFT: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+12-18 12:54:16.472 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:16.476 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:17.229 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:17.946 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:18.660 31759 31759 I flutter : F11PROBE r12 focus: single slider
+12-18 12:54:19.372 31759 31759 I flutter : F11PROBE r12 changed: 0.30000000000000004
+r12 Tab x1 then DPAD_DOWN: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 30% | r12 changes: 1 | r12 focus: single slider]
+12-18 12:54:20.353 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:20.355 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:21.102 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:21.815 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:22.544 31759 31759 I flutter : F11PROBE r12 focus: single slider
+r12 Tab x1 then MOVE_HOME: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+12-18 12:54:24.246 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:24.248 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:24.992 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:25.711 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:26.425 31759 31759 I flutter : F11PROBE r12 focus: single slider
+r12 Tab x1 then MOVE_END: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]
+12-18 12:54:28.142 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:28.144 31759 31759 I flutter : F11PROBE r12 focus: other FocusScopeNode
+12-18 12:54:28.864 31759 31759 I flutter : F11PROBE r12 focus: other FocusNode
+12-18 12:54:29.578 31759 31759 I flutter : F11PROBE r12 focus: Before
+12-18 12:54:30.291 31759 31759 I flutter : F11PROBE r12 focus: single slider
+r12 Tab x1 then PAGE_UP: from [r12 values: 40% | r12 changes: 0 | r12 focus: single slider] to [r12 values: 40% | r12 changes: 0 | r12 focus: single slider]

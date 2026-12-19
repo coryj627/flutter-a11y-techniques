@@ -1,0 +1,205 @@
+// F11 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f11/ProbeF11Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). The app writes on screen the two values
+// ("rNN values: …"), how many changes there were ("rNN changes: N"), and
+// what has Flutter's keyboard focus ("rNN focus: …"); this reads them.
+//
+// tree(): every node of each fixture with class, description, text, state,
+// range, actions and bounds. actions(): the scroll actions on each SeekBar,
+// and on the start one until it stops. taps(): a tap on the track near each
+// end. keys(): from Before, Tab with `input keyevent`, then each key on each
+// thumb. talkBack(): with TalkBack on, TalkBack focus on each node of the
+// fixture in order, then the scroll action on each thumb while it has focus.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF11Test : TechniqueTest("F11") {
+    private val tag = "F11PROBE"
+    private val ids = (1..12).map { "r%02d".format(it) }
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        collect(automation.rootInActiveWindow, out)
+        return out
+    }
+
+    private fun byId(id: String) = appNodes().firstOrNull { it.viewIdResourceName == id }
+    private fun textOf(id: String) = byId(id)?.let { it.contentDescription ?: it.text }?.toString() ?: "(no $id)"
+    private fun state(id: String) = "${textOf("$id-values")} | ${textOf("$id-changes")} | ${textOf("$id-focus")}"
+    private fun seekBars() = appNodes().filter { it.className == "android.widget.SeekBar" }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val range = n.rangeInfo?.let { " range=${it.min}..${it.max} now=${it.current}" } ?: ""
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> "fwd"
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> "back"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                AccessibilityNodeInfo.ACTION_CLEAR_FOCUS -> "clearfocus"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                android.R.id.accessibilityActionSetProgress -> "setProgress"
+                else -> a.id.toString()
+            }
+        }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "state=\"${q(n.stateDescription)}\" hint=\"${q(n.hintText)}\" enabled=${n.isEnabled} focusable=${n.isFocusable} " +
+            "focused=${n.isFocused} importantForA11y=${n.isImportantForAccessibility} children=${n.childCount} $r$range [$actions]"
+    }
+
+    /** The nodes from the Before button to the After button, in tree order. */
+    private fun fixtureNodes(id: String): List<AccessibilityNodeInfo> {
+        val all = appNodes()
+        val from = all.indexOfFirst { it.viewIdResourceName == "$id-before" }
+        val to = all.indexOfFirst { it.viewIdResourceName == "$id-after" }
+        return if (from >= 0 && to > from) all.subList(from + 1, to) else all
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            for (n in fixtureNodes(id)) log("$id node: ${describe(n)}")
+        }
+    }
+
+    private fun waitChanges(id: String, before: String) {
+        val end = System.currentTimeMillis() + 3_000
+        while (System.currentTimeMillis() < end && textOf("$id-changes") == before) Thread.sleep(100)
+    }
+
+    @Test
+    fun actions() {
+        for (id in listOf("r01", "r04", "r06", "r07", "r10")) {
+            launch(id)
+            val bars = seekBars()
+            log("$id seekbars: ${bars.size}")
+            for (i in bars.indices) {
+                for (action in listOf(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
+                    val c = textOf("$id-changes")
+                    val ok = seekBars()[i].performAction(action)
+                    val atOnce = describe(seekBars()[i])
+                    waitChanges(id, c)
+                    Thread.sleep(500)
+                    log("$id seekbar $i ${if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) "forward" else "backward"}=$ok at once: $atOnce | then ${describe(seekBars()[i])} | ${state(id)}")
+                }
+            }
+            for (k in 0 until 8) {
+                val c = textOf("$id-changes")
+                val ok = seekBars().firstOrNull()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                waitChanges(id, c)
+                log("$id start forward $k = $ok: ${seekBars().map { it.contentDescription }} | ${state(id)}")
+            }
+        }
+    }
+
+    @Test
+    fun taps() {
+        for (id in listOf("r01", "r04", "r07", "r11")) {
+            for (along in listOf(0.95, 0.05)) {
+                launch(id)
+                // The range slider's node: the SeekBars' parent.
+                val parent = seekBars().first().parent
+                val r = Rect().also { parent.getBoundsInScreen(it) }
+                log("$id range parent: ${describe(parent)}")
+                device.click(r.left + (r.width() * along).toInt(), r.centerY())
+                Thread.sleep(1_500)
+                log("$id tap at $along: ${state(id)} | ${seekBars().map { it.contentDescription }}")
+            }
+        }
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(700)
+    }
+
+    private fun toBefore(id: String): Boolean {
+        for (i in 0 until 10) {
+            key("TAB")
+            if (textOf("$id-focus").endsWith("Before")) return true
+        }
+        return false
+    }
+
+    @Test
+    fun keys() {
+        for (id in listOf("r01", "r12")) {
+            launch(id)
+            log("$id reached Before: ${toBefore(id)}")
+            for (i in 1..3) {
+                key("TAB")
+                log("$id Tab $i: ${state(id)}")
+            }
+            for (k in listOf("DPAD_RIGHT", "DPAD_UP", "DPAD_LEFT", "DPAD_DOWN", "MOVE_HOME", "MOVE_END", "PAGE_UP")) {
+                for (n in if (id == "r12") listOf(1) else listOf(1, 2)) {
+                    launch(id)
+                    toBefore(id)
+                    repeat(n) { key("TAB") }
+                    val from = state(id)
+                    key(k)
+                    log("$id Tab x$n then $k: from [$from] to [${state(id)}]")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in listOf("r01", "r02", "r03", "r04", "r06", "r09")) {
+            launch(id)
+            Thread.sleep(6_000)
+            val nodes = fixtureNodes(id).filter { it.isVisibleToUser && (it.isFocusable || !it.contentDescription.isNullOrEmpty() || !it.text.isNullOrEmpty() || it.className == "android.widget.SeekBar") }
+            for ((i, n) in nodes.withIndex()) {
+                Log.i(talkBackTag, "FOCUS f11-$id-node$i")
+                log("$id node$i: ${describe(n)}")
+                n.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                Thread.sleep(5_000)
+            }
+            val bars = seekBars()
+            for (i in bars.indices) {
+                seekBars()[i].performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                Thread.sleep(4_000)
+                Log.i(talkBackTag, "FOCUS f11-$id-thumb$i-forward")
+                seekBars()[i].performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                Thread.sleep(5_000)
+                log("$id thumb$i after forward: ${state(id)}")
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}
