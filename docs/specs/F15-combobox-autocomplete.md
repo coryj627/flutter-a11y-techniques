@@ -224,9 +224,10 @@ box), and the SDK source read for each cause.
   takes the first Back: on the local Android 17 emulator one Escape
   closes the list, while on CI's Android 15 emulator (320 by 640) the
   list was still open after it, with the keyboard down. The Android test
-  reads whether the first Escape hid the keyboard and checks it against
-  each of those two devices; where it did, the list must still be open
-  and a second Escape must close it. **Back** leaves the screen with the
+  reads whether the first Escape hid the keyboard, which the device's
+  keyboard decides, and requires that it either did that or closed the
+  list; where it hid the keyboard, the list must still be open and a
+  second Escape must close it. **Back** leaves the screen with the
   list open: both are overlays (FL-481). On Android the first Back hides
   the soft keyboard, the list still open.
 - **A screen reader's choice**: the click action, as a double tap does,

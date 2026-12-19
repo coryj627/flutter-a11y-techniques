@@ -381,10 +381,12 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
     // soft keyboard is up, it may take the first Escape and hide itself,
     // as it does Back: on CI's Android 15 emulator the list was still open
     // after it, fewer suggestions in view as after Back, while on the local
-    // Android 17 emulator one Escape closes the list. So whether the first
-    // Escape hid the keyboard is read, and checked against what each of
-    // those devices does; where it did, the list must still be open and a
-    // second Escape must close it.
+    // Android 17 emulator one Escape closes the list. Which keyboard a
+    // device has decides it, not only its Android version, so whether the
+    // first Escape hid the keyboard is read and logged, not expected by
+    // version: the first Escape must do one or the other, and where it hid
+    // the keyboard the list must still be open and a second Escape must
+    // close it.
     @Test
     fun escapeClosesTheList() {
         for (slug in ALL) {
@@ -396,12 +398,8 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
             val first = shownWhen(slug, emptyList())
             val keyboardTookIt = !keyboardUp()
             Log.i("F15Escape", "$slug: Android ${Build.VERSION.SDK_INT}: after the first Escape the list shows $first, the keyboard ${if (keyboardTookIt) "hidden" else "up"}")
-            val expected = when {
-                Build.VERSION.SDK_INT == 35 -> true
-                Build.VERSION.SDK_INT >= 37 -> false
-                else -> keyboardTookIt
-            }
-            assertEquals("$slug: the first Escape hid the soft keyboard (list after it: $first)", expected, keyboardTookIt)
+            assertTrue("$slug: the first Escape hid the soft keyboard or closed the list (list after it: $first)",
+                keyboardTookIt || first.isEmpty())
             if (keyboardTookIt) {
                 assertTrue("$slug: the list is still open after the Escape that hid the keyboard: $first",
                     first.isNotEmpty() && FOR_L.take(first.size) == first)
