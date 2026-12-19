@@ -175,10 +175,11 @@ class GoodPicker extends StatelessWidget {
 // #region good-popup-picker
 /// The picker in a popup, as `CupertinoPicker`'s own sample builds it: a
 /// `CupertinoButton` that shows the chosen value opens the wheel in
-/// `showCupertinoModalPopup`. Unlike the sample's, the popup takes the
-/// height of the picker, which grows with the text. `MergeSemantics` makes the visible label and
-/// the button one button, named "Payment type" with the value after it. The
-/// popup closes on a tap outside it, on Back, and on Escape.
+/// `showCupertinoModalPopup`. Unlike the sample's, the button shows the
+/// label too, before the value, so that its name is "Payment type" with the
+/// value after it, and the whole of it is the button; and the popup takes
+/// the height of the picker, which grows with the text. The popup closes on
+/// a tap outside it, on Back, and on Escape.
 class GoodPopupPicker extends StatelessWidget {
   const GoodPopupPicker({super.key});
 
@@ -187,34 +188,27 @@ class GoodPopupPicker extends StatelessWidget {
     slug: 'good-popup-picker',
     control: (context, form, choose) => TestId(
       form.id('control'),
-      child: MergeSemantics(
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            const Text('Payment type'),
-            CupertinoButton(
-              onPressed: () => showCupertinoModalPopup<void>(
-                context: context,
-                builder: (context) => Container(
-                  padding: const EdgeInsets.only(top: 6),
-                  color: CupertinoColors.systemBackground.resolveFrom(context),
-                  // A popup has no Material under it: its label takes the
-                  // Cupertino text style the picker's items have.
-                  child: DefaultTextStyle(
-                    style: CupertinoTheme.of(context).textTheme.textStyle,
-                    child: SafeArea(
-                      top: false,
-                      child: _NamedPicker(
-                        selected: form.paidBy,
-                        choose: choose,
-                      ),
-                    ),
-                  ),
-                ),
+      child: CupertinoButton(
+        onPressed: () => showCupertinoModalPopup<void>(
+          context: context,
+          builder: (context) => Container(
+            padding: const EdgeInsets.only(top: 6),
+            color: CupertinoColors.systemBackground.resolveFrom(context),
+            // A popup has no Material under it: its label takes the
+            // Cupertino text style the picker's items have.
+            child: DefaultTextStyle(
+              style: CupertinoTheme.of(context).textTheme.textStyle,
+              child: SafeArea(
+                top: false,
+                child: _NamedPicker(selected: form.paidBy, choose: choose),
               ),
-              child: Text(form.paidBy),
             ),
-          ],
+          ),
+        ),
+        child: Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [const Text('Payment type'), Text(form.paidBy)],
         ),
       ),
     ),

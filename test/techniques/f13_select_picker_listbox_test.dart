@@ -359,6 +359,14 @@ void main() {
       // No expanded state: nothing says that it opens a list (FL-640).
       expect(control.flagsCollection.isExpanded, Tristate.none);
       expect(_picker(tester), isNull);
+      // The tap action, which TalkBack's double tap performs, opens it.
+      expect(control.hasAction(SemanticsAction.tap), isTrue);
+      tester.semantics.tap(nodeById(_id('good-popup-picker', 'control')));
+      await tester.pumpAndSettle();
+      expect(_picker(tester), isNotNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(_picker(tester), isNull);
       await _tapPopupButton(tester);
       final picker = _picker(tester)!;
       expect(picker.label, 'Payment type');

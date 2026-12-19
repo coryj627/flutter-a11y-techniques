@@ -103,8 +103,8 @@ chosen at the start; and a button, Pay. No good example is a custom
 solution: each is a Flutter widget through its own documented
 parameters, and the register,
 [custom-solutions.md](../custom-solutions.md#f13-select-picker-and-listbox),
-lists `good-form-field` as not custom and the two pickers, merged with
-their visible label, as borderline.
+lists `good-form-field` and `good-popup-picker`'s button as not custom,
+and the picker, merged with its visible label, as borderline.
 
 ### Good
 
@@ -112,7 +112,7 @@ their visible label, as borderline.
 | --- | --- | --- | --- | --- |
 | `good-form-field` | Material | `DropdownButtonFormField` with a label | `DropdownButtonFormField(initialValue:, decoration: InputDecoration(labelText: 'Payment type'), items:, onChanged:)` | R1 (the label is the start of a name that holds the value too, FL-640), R4 (not on iOS, FL-260), R6 (not Home, End or type-ahead, FL-782, FL-645), R7, on all three |
 | `good-picker` | Cupertino | `CupertinoPicker` named by its label | `CupertinoPicker` in a `MergeSemantics` with the `Text` above it; rows from the text scaler | R1 and R3 on Android and iOS (on the web the label is on the element round the slider, FL-028); not R8 (FL-644) |
-| `good-popup-picker` | Cupertino | `CupertinoPicker` in a popup | The sample's `CupertinoButton` showing the value, in a `MergeSemantics` with its label, opening the picker of `good-picker` in `showCupertinoModalPopup` | R1 (label and value one name, FL-640), R3 in the popup, R7 (Escape and Back close it); R8 only on the web, in the popup (FL-644); Enter does not open it on the web (FL-002) |
+| `good-popup-picker` | Cupertino | `CupertinoPicker` in a popup | The sample's `CupertinoButton`, showing the label and then the value, opening the picker of `good-picker` in `showCupertinoModalPopup` | R1 (label and value one name, FL-640), R3 in the popup, R7 (Escape and Back close it); R8 only on the web, in the popup (FL-644); Enter does not open it on the web (FL-002) |
 
 ### Bad
 

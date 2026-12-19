@@ -16,7 +16,9 @@ Result: FAIL
 | `good-form-field` | control: Payment type Card Button / opened: Card Button / then: Transfer Button / changed:  |
 | `bad-no-label` | control: Card Button / opened: Card Button / then: Transfer Button / changed:  |
 | `good-picker` | control: Payment type Card adjustable Swipe up or down with one finger to adjust the value. / opened:  / then:  / changed: Transfer |
+| `good-popup-picker` | control: Payment type Card Button / opened: Payment type Card Button / then:  / changed: (the popup did not open) |
+| `bad-select-only-menu` | control: Payment type Card Button Collapsed / opened:  / then:  / changed:  |
 
 ## Failures
 
-- Failed to swipe up Any (First Match): No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate 'label == "Payment type" AND value != nil AND value != ""'`, given input App element pid: 57937
+- XCTAssertTrue failed - good-popup-picker opened: "Payment type Card Button", not "Payment type Card adjustable Swipe up or down with one finger to adjust the value."

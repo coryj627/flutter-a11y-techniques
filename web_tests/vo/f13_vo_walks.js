@@ -14,7 +14,8 @@ export const DROPDOWNS = ['good-form-field', 'bad-no-label'];
 
 /**
  * slug -> row -> the lists of phrases that are right, each list exactly as
- * heard in the recordings, VoiceOver's hints taken out (speech). A row
+ * heard in the recordings, VoiceOver's hints taken out (speech); for the
+ * `chosen` row, the control's new name, judged by judgeChosen. A row
  * missing from an example is not walked for it.
  *
  * - `control`: VoiceOver's cursor moved back onto the control from Pay; on
@@ -36,20 +37,13 @@ export const EXPECTED = {
     control: [['Payment type Card collapsed button']],
     opened: [['Card menu item (2 of 4) menu Popup menu']],
     moved: [['Transfer menu item (3 of 4)']],
-    // The barrier is read as the menu closes, "Dismiss group" or "Dismiss".
-    chosen: [
-      ['Dismiss group', 'Payment type Transfer collapsed button group'],
-      ['Dismiss', 'Payment type Transfer collapsed button group'],
-    ],
+    chosen: 'Payment type Transfer',
   },
   'bad-no-label': {
     control: [['Card collapsed button']],
     opened: [['Card menu item (2 of 4) menu Popup menu']],
     moved: [['Transfer menu item (3 of 4)']],
-    // Or VoiceOver's cursor went to the app bar's Back, with DOM focus back
-    // on the control (two of three attempts in the second recording), as
-    // TalkBack's focus does (FL-777).
-    chosen: [['Dismiss group', 'Transfer collapsed button group'], ['Back']],
+    chosen: 'Transfer',
   },
   // The slider is read with the label of the group round it (FL-028). Once
   // VoiceOver's cursor is on it, DOM focus is on no element, and Up passed
@@ -176,8 +170,31 @@ export function judge(slug, row, heard) {
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return { verdict: 'wrong', reason: `no expected speech for ${slug} ${row}` };
   const page = pageSpeech(heard);
+  if (typeof lists === 'string') return judgeChosen(lists, page);
   if (lists.some((l) => same(l, page))) return { verdict: 'right', reason: 'as expected' };
   return { verdict: 'wrong', reason: `expected ${lists.map((l) => JSON.stringify(l)).join(' or ')}` };
+}
+
+/**
+ * The `chosen` row of a DropdownButton, whose control's new name is
+ * `name`: each phrase compared whole against the forms it may take, in
+ * order. As the menu closes VoiceOver may read its barrier, "Dismiss" or
+ * "Dismiss group", once; then either the control, its name, "collapsed
+ * button", and "group" or not, or the app bar's Back, where its cursor went
+ * in some attempts with DOM focus back on the control, as TalkBack's focus
+ * does (FL-777). Which of these, and whether "group" is said, varied
+ * between attempts of the same walk; each form was heard. Nothing else may
+ * be said, and nothing may come after the control or Back.
+ */
+function judgeChosen(name, page) {
+  const barrier = ['Dismiss', 'Dismiss group'];
+  const landing = [`${name} collapsed button`, `${name} collapsed button group`, 'Back'];
+  const rest = barrier.includes(page[0]) ? page.slice(1) : page;
+  if (rest.length === 1 && landing.includes(rest[0])) return { verdict: 'right', reason: 'as expected' };
+  return {
+    verdict: 'wrong',
+    reason: `expected one of ${JSON.stringify(barrier)} or nothing, then one of ${JSON.stringify(landing)}`,
+  };
 }
 
 /**
