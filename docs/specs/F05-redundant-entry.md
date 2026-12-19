@@ -150,21 +150,29 @@ hints, or nothing, is wrong.
 Required speech differs by browser where the recordings of 2026-12-19
 heard it differ; each browser's list is accepted only in that browser.
 On a move onto a text field VoiceOver replaces its reading with its help
-before its last phrase can be read. Guidepup reads VoiceOver's speech
-while each action is awaited, so after every action its log entry is read
-at once, split at Guidepup's ". " joins, the phrase from before the action
-left out if the entry starts with it, and its phrases judged as the row's
-first, marked `[logged]` in the record. A wrong one is held before the
-polling starts. Help in the entry is taken out sentence by sentence, and
-page speech after it is judged. An entry with a notification in it is
-kept whole, so the notification rules come first. Polling then starts
-from what the log ended on: only its first read may match it and not
-count, and only when it is the log's last phrase, or the help the log
-ended on read whole (help sentences joined again, nothing else); logged
-page phrases are never joined into one (Codex, F05 round 3). Every change
-after that is new speech, a return to the phrase from before the action
-included. The phrase from before the action is left out of the log only
-when the log starts with all of it, exactly. The row's phrases are the
+before its last phrase can be read. Guidepup, started with
+@guidepup/playwright's "initial" capture, reads VoiceOver's last phrase
+once, 50 ms after each action, and logs it: the entry is one of
+VoiceOver's phrases, never several joined, or empty (a committed test runs
+Guidepup's own client to show it: `GuidepupLogsOneRead` in
+`tool/test_voiceover_web_f05.py`). After every action the entry is read at
+once and judged as the row's first phrases, marked `[logged]` in the
+record; a wrong one is held before the polling starts. It is left out only
+when it is exactly the whole phrase from before the action (VoiceOver had
+not spoken yet at Guidepup's read); an entry that only starts with that
+phrase is one utterance and is judged whole, never cut (Codex, F05 round
+4). It is split at ". " only to take VoiceOver's help apart from page
+speech: help is taken out sentence by sentence and every piece of page
+speech is judged. An entry with a notification in it is kept whole, so the
+notification rules come first. Polling then starts from what the log
+ended on: only its first read may match it and not count, and only when
+it is the whole entry, or the help the entry ended on read whole (help
+sentences joined again, nothing else); a piece of page speech alone, or
+page pieces joined other than as the whole entry, are new speech (Codex,
+F05 rounds 3 and 4). Every change after that is new speech, a return to
+the phrase from before the action included. A phrase VoiceOver says twice
+in a row, identically, cannot be told from no change by any reader of its
+last phrase; such a repeat is not counted. The row's phrases are the
 logged ones then the polled ones, never recomputed, and a wrong verdict,
 once held, is never replaced (Codex, F05 round 2).
 

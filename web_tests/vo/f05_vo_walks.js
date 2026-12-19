@@ -51,10 +51,11 @@ export const ADDRESSES = ['good-same-as-shipping', 'good-cupertino'];
  *
  * On a move onto a text field VoiceOver replaces its reading of the field
  * with its help at once, before a read of its last phrase can see it (F06's
- * walk, and the form techniques'). Guidepup reads VoiceOver's speech while
- * each action is awaited and logs it: that log is read right after every
- * action and its phrases are the row's first (loggedPhrases), judged and
- * held before the polling starts, and shown in the record marked LOGGED.
+ * walk, and the form techniques'). Guidepup reads VoiceOver's last phrase
+ * once, 50 ms after each action, and logs it: that entry is read right
+ * after every action and its phrases are the row's first (loggedPhrases),
+ * judged and held before the polling starts, and shown in the record
+ * marked LOGGED.
  */
 const both = (lists) => ({ chromium: lists, webkit: lists });
 const CHROMIUM_EMPTY = 'Billing street address edit text';
@@ -395,35 +396,39 @@ const shownLogged = (logged, phrases) => phrases.map((p, i) => (i < logged.lengt
 /** How a phrase from Guidepup's log of an action is shown in its row's record. */
 export const LOGGED = '[logged] ';
 
-/** Guidepup's join of the phrases it logs, and a phrase's own sentences. */
+/** A full stop then space: between a phrase's own sentences, VoiceOver's help among them. */
 const JOIN = /\.\s+/;
 
 /**
  * The phrases Guidepup logged for an action, from `logged`, its log entry.
- * Guidepup reads VoiceOver's last phrase while the action is awaited and
- * joins each new one with ". " (VoiceOverClient.js, pollForSpokenPhrases),
- * which cannot be told from a full stop inside a phrase, so the entry is
- * split at every ". ": no phrase the examples say has one inside it, and
- * each of VoiceOver's hint sentences is matched with or without its full
- * stop, so help still comes out sentence by sentence and only help comes
- * out (pageSpeech); page speech after a help in the same entry is judged.
- * An entry with a notification's sender or hint in it is kept whole, so
- * that the notification rules come first: a notification alone is left
- * out, and one with anything else spoils the row (mixedNotification).
- * The phrase from before the action, `before`, which Guidepup can log as
- * new before the action's own speech, is left out when the entry starts
- * with the whole of it, split the same way, each phrase exactly: it is
- * not the action's speech.
+ * With the "initial" capture @guidepup/playwright starts VoiceOver with,
+ * Guidepup reads VoiceOver's last phrase once, 50 ms after the action, and
+ * stops (VoiceOverClient.js, pollForSpokenPhrases): the entry is that one
+ * read, or empty when it was the phrase Guidepup logged before. It is one
+ * of VoiceOver's phrases, never several joined, and a real utterance
+ * boundary (tool/test_voiceover_web_f05.py, GuidepupLogsOneRead). It is
+ * split at every ". " only to take VoiceOver's help apart from page
+ * speech: no phrase the examples say has one inside it, and each of
+ * VoiceOver's hint sentences is matched with or without its full stop, so
+ * help still comes out sentence by sentence and only help comes out
+ * (pageSpeech); every piece of page speech is judged. An entry with a
+ * notification's sender or hint in it is kept whole, so that the
+ * notification rules come first: a notification alone is left out, and
+ * one with anything else spoils the row (mixedNotification).
+ * The phrase from before the action, `before`, which Guidepup logs when
+ * VoiceOver has not spoken yet at its read (its last entry was another
+ * phrase), is left out only when the entry is exactly the whole of it:
+ * VoiceOver's last phrase unchanged, the same rule as the polling's. An
+ * entry that only starts with it is one utterance that repeats its words,
+ * and is judged whole, never cut (Codex, F05 round 4).
  */
 export function loggedPhrases(logged, before) {
   const entry = tidy(logged ?? '');
   if (!entry) return [];
   const split = (text) => (/\bClaude, |To open the notifications menu/.test(text)
     ? [text] : text.split(JOIN).map(tidy).filter((p) => p !== ''));
-  const parts = split(entry);
-  const old = before ? split(tidy(before)) : [];
-  const same = old.length > 0 && old.every((p, i) => p === parts[i]);
-  return same ? parts.slice(old.length) : parts;
+  if (before && entry === tidy(before)) return [];
+  return split(entry);
 }
 
 /** Whether `phrase` is VoiceOver's help and nothing else: no page speech, no notification. */
@@ -431,27 +436,29 @@ const helpOnly = (phrase) => !isNotification(phrase) && speech(phrase) === '';
 
 /**
  * The forms VoiceOver's last phrase can take when the polling starts after
- * an action whose log gave `logged` (loggedPhrases), so that a first read
- * equal to one is the same utterance and not new: the last logged phrase
- * itself; or, where the log ends in help, a run of its last phrases that
- * are all help and nothing else, joined again with ". " (one help phrase
- * that the split cut into sentences). Page phrases are never joined: two
- * of them joined are not one utterance that was logged, and a first read
- * that holds them is new speech (Codex, F05 round 3). Guidepup keeps only
- * its joined entry, not where VoiceOver's phrases began, so nothing longer
- * can be proved the same. Empty with nothing logged.
+ * an action whose log entry was `entry`, split into `logged`
+ * (loggedPhrases), so that a first read equal to one is the same utterance
+ * and not new: the whole entry, which is one read of VoiceOver's last
+ * phrase (loggedPhrases); or, where the entry ends in help, a run of its
+ * last pieces that are all help and nothing else, joined again with ". "
+ * (the help left after VoiceOver dropped what came before it, which may
+ * pass unseen; only help is discounted). A piece of page speech is never
+ * offered on its own, nor page pieces joined other than as the whole
+ * entry: neither is an utterance that was logged, and a first read that
+ * holds one is new speech (Codex, F05 rounds 3 and 4). Empty with nothing
+ * logged.
  */
-export function logTails(logged) {
+export function logTails(logged, entry) {
   if (logged.length === 0) return [];
-  const out = [logged[logged.length - 1]];
-  for (let k = 2; k <= logged.length; k++) {
+  const out = [tidy(entry)];
+  for (let k = 1; k <= logged.length; k++) {
     const run = logged.slice(logged.length - k);
     if (!run.every(helpOnly)) break;
-    out.push(run.join('. '));
+    const joined = run.join('. ');
+    if (!out.includes(joined)) out.push(joined);
   }
   return out;
 }
-
 
 /** How a phrase heard after a row's capture ended is shown in its record. */
 export const LATE = '[late] ';
@@ -489,6 +496,7 @@ export async function walkRow({
   browser, slug, row, log, readPhrase, readLogged, wait, action, ms, before, observe, now = Date.now,
 }) {
   let logged = [];
+  let entry = '';
   // A wrong record, once held, is the row's for good (Wrong is final): no
   // later hold or print replaces it.
   let wrongRecord = null;
@@ -505,10 +513,11 @@ export async function walkRow({
     wait,
     action: async () => {
       await action();
-      logged = loggedPhrases(await readLogged(), before);
+      entry = tidy((await readLogged()) ?? '');
+      logged = loggedPhrases(entry, before);
       if (logged.length) held(logged);
     },
-    tails: () => logTails(logged),
+    tails: () => logTails(logged, entry),
     ms,
     before,
     now,

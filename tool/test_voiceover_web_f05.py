@@ -22,6 +22,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import voiceover_web  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
 WALKS = os.path.join(VO, "f05_vo_walks.js")
@@ -115,10 +116,9 @@ function run(failAt) {
     readLogged: () => count('logged', () => {
       if (seen === null && isBad(row, 'logged')) seen = calls.length - 1;
       const entry = sc.logged?.[row] ?? '';
-      // VoiceOver's last phrase is then what Guidepup saw last (`vo`, or the
-      // entry's last phrase), unless the entry was only the baseline.
-      const tail = w.loggedPhrases(entry, current).at(-1);
-      if (tail !== undefined) current = sc.vo?.[row] ?? tail;
+      // VoiceOver's last phrase is then what Guidepup read (`vo`, or the
+      // whole entry, one read), unless the entry was only the baseline.
+      if (w.loggedPhrases(entry, current).length) current = sc.vo?.[row] ?? entry.replace(/\s+/g, ' ').trim();
       return entry;
     })(),
     wait: () => count('wait', () => { clock += 50; if (queue.length) current = queue.shift(); })(),
@@ -267,14 +267,38 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.assertIn("[logged] group / [logged] Back button / group", line)
 
     def test_a_first_poll_joining_logged_page_phrases_is_new_speech(self):
-        # Codex, round 3: "group" and "Back button" logged, then the first
-        # poll reads "group. Back button" and button help: not the last
-        # logged utterance, so new, and wrong, whatever fails after it.
+        # Codex, round 3: "group. Back button" and button help logged (one
+        # read), then the first poll reads "group. Back button": not the
+        # logged utterance, which went on to the help, so new, and wrong,
+        # whatever fails after it.
         joined = "group. Back button"
-        got = self.check({"slug": "good-steps", "logged": {"opened": joined}, "vo": {"opened": joined},
+        got = self.check({"slug": "good-steps", "logged": {"opened": joined + ". " + BUTTON_HELP},
+                          "vo": {"opened": joined},
                           "phrases": {"opened": [BUTTON_HELP]},
                           "observe": {"row": "opened", "kind": "phrase", "what": joined}}, "wait")
         line = next(l for l in got["full"] if "good-steps-opened [verdict" in l)
+        self.assertIn("[verdict wrong]", line)
+
+    def test_a_first_poll_of_the_whole_logged_entry_is_not_new(self):
+        # Guidepup's entry is one read of VoiceOver's last phrase; the first
+        # poll reads the same phrase: the same utterance, not counted again.
+        entry = "Order number edit text. " + FIELD_HELP
+        got = sweep({"slug": "bad-asks-again", "browser": "webkit", "logged": {"order": entry},
+                     "vo": {"order": entry}, "phrases": {"order": []}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+        line = next(l for l in got["full"] if "bad-asks-again-order [verdict" in l)
+        self.assertIn("[verdict right]", line)
+        self.assertEqual(line.count("Order number edit text"), 1, line)
+
+    def test_a_first_poll_of_one_logged_page_piece_is_new(self):
+        # Codex, round 4: a piece of the logged utterance alone was not
+        # logged; read first by the polling it is new speech, here a second
+        # reading of the field, and wrong.
+        got = self.check({"slug": "bad-asks-again", "browser": "webkit",
+                          "logged": {"order": FIELD_HELP + ". Order number edit text"},
+                          "vo": {"order": "Order number edit text"}, "phrases": {"order": []},
+                          "observe": {"row": "order", "kind": "phrase", "what": "Order number edit text"}}, "wait")
+        line = next(l for l in got["full"] if "bad-asks-again-order [verdict" in l)
         self.assertIn("[verdict wrong]", line)
 
     def test_a_first_poll_of_the_logged_help_whole_is_not_new(self):
@@ -382,13 +406,28 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.assertIn("[logged] 12 Test Lane", line)
 
     def test_the_baseline_logged_is_not_the_actions_speech(self):
-        # Guidepup's entry starting with the phrase from before the action:
-        # in the stand-in, the `title` row's last phrase.
+        # Guidepup's entry exactly the phrase from before the action (in the
+        # stand-in, the `title` row's last phrase): VoiceOver had not spoken
+        # yet at Guidepup's read.
         title = want("good-steps", "title")[0]
-        for logged in (title, title + ". " + want("good-steps", "order")[0]):
-            with self.subTest(logged=logged):
-                got = sweep({"slug": "good-steps", "logged": {"order": logged}, "observe": {"row": None, "kind": "none"}})
-                self.assertIsNone(got["firstWrong"])
+        got = sweep({"slug": "good-steps", "logged": {"order": title}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+
+    def test_an_entry_that_starts_with_the_baseline_is_judged_whole(self):
+        # Codex, round 4: one utterance, the heading from before the action
+        # then the empty field, logged, and VoiceOver's help in its place
+        # before the polling: extra page speech, wrong, held before the
+        # first poll, so a later failure and a passing retry still FAIL.
+        title = want("bad-asks-again", "title")[0]
+        for browser in ("chromium", "webkit"):
+            with self.subTest(browser=browser):
+                got = self.check({"slug": "bad-asks-again", "browser": browser,
+                                  "logged": {"order": title + ". Order number edit text"},
+                                  "vo": {"order": FIELD_HELP}, "phrases": {"order": [FIELD_HELP]},
+                                  "observe": {"row": "order", "kind": "logged"}}, "read")
+                line = next(l for l in got["full"] if "bad-asks-again-order [verdict" in l)
+                self.assertIn("[verdict wrong]", line)
+                self.assertIn(f"[logged] {title} / [logged] Order number edit text", line)
 
     def test_a_logged_notification_alone_is_left_out_and_mixed_spoils(self):
         got = sweep({"slug": "good-steps", "logged": {"order": NOTE}, "observe": {"row": None, "kind": "none"}})
@@ -406,9 +445,10 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
 
 @unittest.skipUnless(NODE, "needs node")
 class GuidepupsLogIsSplitAndMerged(unittest.TestCase):
-    """Guidepup's entry is split at its joins, the baseline it re-logged is
-    left out, a notification keeps the entry whole, and a polled phrase that
-    repeats the end of the log is counted once."""
+    """Guidepup's entry, one read, is split at full stops to take help
+    apart, left out only when it is exactly the baseline, kept whole with a
+    notification in it, and a first poll equal to the whole entry, or to
+    the help it ended on, is counted once."""
 
     def phrases(self, logged, before="B"):
         return call(WALKS, f"w.loggedPhrases({json.dumps(logged)}, {json.dumps(before)})")
@@ -423,33 +463,43 @@ class GuidepupsLogIsSplitAndMerged(unittest.TestCase):
         self.assertEqual(self.phrases(""), [])
         self.assertEqual(self.phrases(None), [])
 
-    def test_the_baseline_is_left_out_only_at_the_start(self):
+    def test_the_baseline_is_left_out_only_whole(self):
         self.assertEqual(self.phrases("B", "B"), [])
-        self.assertEqual(self.phrases("B. A", "B"), ["A"])
+        self.assertEqual(self.phrases(" B ", "B"), [])
+        self.assertEqual(self.phrases("B. A", "B"), ["B", "A"])
         self.assertEqual(self.phrases("A. B", "B"), ["A", "B"])
-        self.assertEqual(self.phrases(FIELD_HELP + ". A", FIELD_HELP), ["A"])
+        self.assertEqual(self.phrases("B.", "B"), ["B."])
+        self.assertEqual(self.phrases(FIELD_HELP + ". A", FIELD_HELP),
+                         [*self.phrases(FIELD_HELP, "x"), "A"])
+        self.assertEqual(self.phrases(FIELD_HELP, FIELD_HELP), [])
 
     def test_a_notification_keeps_the_entry_whole(self):
         self.assertEqual(self.phrases(NOTE), [NOTE])
         self.assertEqual(self.phrases("Order number edit text. " + NOTE), ["Order number edit text. " + NOTE])
 
     def test_the_tails_of_the_log(self):
-        # The last phrase, then runs of help only; page phrases never joined.
-        pieces = call(WALKS, f"w.loggedPhrases({json.dumps('Back button. ' + BUTTON_HELP)}, 'x')")
+        # The whole entry, then runs of help only; no page piece alone and
+        # page pieces never joined but as the whole entry.
+        entry = "Back button. " + BUTTON_HELP
+        pieces = call(WALKS, f"w.loggedPhrases({json.dumps(entry)}, 'x')")
         self.assertEqual(pieces[0], "Back button")
-        got = call(WALKS, f"[w.logTails([]), w.logTails(['A']), w.logTails(['group', 'Back button']),"
-                          f" w.logTails({json.dumps(pieces)}), w.logTails(['A', 'You are currently on a button', 'B'])]")
+        mixed = "A. You are currently on a button. B"
+        got = call(WALKS, f"[w.logTails([], ''), w.logTails(['A'], 'A'),"
+                          f" w.logTails(['group', 'Back button'], 'group. Back button'),"
+                          f" w.logTails({json.dumps(pieces)}, {json.dumps(entry)}),"
+                          f" w.logTails(['A', 'You are currently on a button', 'B'], {json.dumps(mixed)})]")
         self.assertEqual(got[0], [])
         self.assertEqual(got[1], ["A"])
-        self.assertEqual(got[2], ["Back button"])
+        self.assertEqual(got[2], ["group. Back button"])
+        self.assertEqual(got[3][0], entry)
         self.assertEqual(got[3][-1], BUTTON_HELP)
-        self.assertNotIn("Back button. " + BUTTON_HELP, got[3])
-        self.assertTrue(all("Back button" not in t for t in got[3]), got[3])
-        self.assertEqual(got[4], ["B"])
+        self.assertTrue(all("Back button" not in t for t in got[3][1:]), got[3])
+        self.assertEqual(got[4], [mixed])
 
     def test_a_notification_is_never_joined_as_help(self):
-        got = call(WALKS, f"w.logTails([{json.dumps(NOTE)}, 'You are currently on a button'])")
-        self.assertEqual(got, ["You are currently on a button"])
+        entry = NOTE + ". You are currently on a button"
+        got = call(WALKS, f"w.logTails([{json.dumps(NOTE)}, 'You are currently on a button'], {json.dumps(entry)})")
+        self.assertEqual(got, [entry, "You are currently on a button"])
 
     def capture(self, reads, before, tails):
         code = (f"import * as w from {json.dumps(WALKS)};\n"
@@ -469,6 +519,60 @@ class GuidepupsLogIsSplitAndMerged(unittest.TestCase):
         self.assertEqual(self.capture(["", "A", "H"], "B", ["A"]), ["H"])
         # With nothing logged the baseline is the seed, as before.
         self.assertEqual(self.capture(["B", "H", "B"], "B", []), ["H", "B"])
+
+
+# Guidepup's own client, as installed, with VoiceOver's reads stood in for:
+# each action is run as the spec's are, under the "initial" capture, and
+# the log entry printed. VoiceOver's last phrase changes at every read.
+ONE_READ = r"""
+import { createRequire } from 'node:module';
+const require = createRequire(__GUIDEPUP__);
+const dir = './lib/macOS/VoiceOver/';
+const reads = __READS__;
+let n = 0;
+require(dir + 'lastSpokenPhrase.js').lastSpokenPhrase = async () => reads[Math.min(n++, reads.length - 1)];
+require(dir + 'itemText.js').itemText = async () => 'item';
+const { VoiceOverClient } = require(dir + 'VoiceOverClient.js');
+const client = new VoiceOverClient({ capture: 'initial' });
+const out = [];
+for (let i = 0; i < __ACTIONS__; i++) {
+  await client.enqueueAndTap(async () => {});
+  out.push(await client.lastSpokenPhrase());
+}
+console.log(JSON.stringify({ out, reads: n }));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class GuidepupLogsOneRead(unittest.TestCase):
+    """What the walk's boundary rests on (loggedPhrases): with the capture
+    the spec's VoiceOver is started with, Guidepup reads VoiceOver's last
+    phrase once after each action, so its entry is one phrase, never
+    several joined, or empty when the read was its entry before."""
+
+    GUIDEPUP = os.path.join(voiceover_web.WEB_TESTS, "node_modules", "@guidepup", "guidepup", "package.json")
+
+    def run_client(self, reads, actions):
+        code = (ONE_READ.replace("__GUIDEPUP__", json.dumps(self.GUIDEPUP))
+                .replace("__READS__", json.dumps(reads)).replace("__ACTIONS__", str(actions)))
+        return json.loads(node(code).splitlines()[-1])
+
+    def test_each_entry_is_one_read(self):
+        got = self.run_client(["A", "B", "C", "D"], 3)
+        self.assertEqual(got, {"out": ["A", "B", "C"], "reads": 3})
+
+    def test_a_read_equal_to_the_entry_before_logs_nothing(self):
+        got = self.run_client(["A", "A", "B"], 3)
+        self.assertEqual(got["out"], ["A", "", "B"])
+
+    def test_the_spec_runs_under_the_initial_capture(self):
+        fixture = os.path.join(voiceover_web.WEB_TESTS, "node_modules", "@guidepup", "playwright", "lib", "voiceOverTest.js")
+        with open(fixture) as f:
+            self.assertIn('voiceOverStartOptions: { capture: "initial" }', f.read())
+        with open(os.path.join(VO, "f05_redundant_entry_vo.spec.js")) as f:
+            spec = f.read()
+        self.assertNotIn("voiceOverStartOptions", spec)
+        self.assertNotIn("capture:", spec)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -727,7 +831,8 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
 
     def test_reading_the_log_after_the_polling_loses_a_wrong_logged_phrase(self):
         got = self.run_mutant(
-            "      logged = loggedPhrases(await readLogged(), before);\n      if (logged.length) held(logged);\n",
+            "      entry = tidy((await readLogged()) ?? '');\n      logged = loggedPhrases(entry, before);\n"
+            "      if (logged.length) held(logged);\n",
             "",
             {"slug": "good-steps", "browser": "webkit", "logged": {"order": "Order number edit text"},
              "observe": {"row": "order", "kind": "logged"}})
@@ -751,7 +856,7 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
 
     def test_keeping_the_relogged_baseline_makes_a_right_row_wrong(self):
         got = self.run_mutant(
-            "  return same ? parts.slice(old.length) : parts;", "  return parts;",
+            "  if (before && entry === tidy(before)) return [];\n", "",
             {"slug": "good-steps", "logged": {"order": want("good-steps", "title")[0]},
              "observe": {"row": None, "kind": "none"}})
         self.assertIsNotNone(got["firstWrong"])
@@ -765,33 +870,71 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
         self.assertIsNone(got["firstWrong"])
 
     def test_joining_page_phrases_into_a_tail_hides_new_speech(self):
+        # Offering the logged page speech joined, not the whole entry, as a
+        # tail discounts a first poll that reads it.
         joined = "group. Back button"
         got = self.run_mutant(
-            "    if (!run.every(helpOnly)) break;\n", "",
-            {"slug": "good-steps", "logged": {"opened": joined}, "vo": {"opened": joined},
+            "  const out = [tidy(entry)];", "  const out = [tidy(entry), logged.filter((p) => !helpOnly(p)).join('. ')];",
+            {"slug": "good-steps", "logged": {"opened": joined + ". " + BUTTON_HELP}, "vo": {"opened": joined},
              "phrases": {"opened": [BUTTON_HELP]}, "observe": {"row": "opened", "kind": "phrase", "what": joined}})
+        self.assertIsNone(got["firstWrong"])
+
+    def test_offering_page_pieces_in_the_help_runs_hides_new_speech(self):
+        # Without the help-only check the runs reach page pieces.
+        got = self.run_mutant(
+            "    if (!run.every(helpOnly)) break;\n", "",
+            {"slug": "good-steps", "logged": {"opened": "group. Back button"}, "vo": {"opened": "Back button"},
+             "phrases": {"opened": [BUTTON_HELP]}, "observe": {"row": "opened", "kind": "phrase", "what": "Back button"}})
         self.assertIsNone(got["firstWrong"])
 
     def test_a_loose_baseline_match_drops_speech(self):
         # Matching the baseline without its full stop would drop a logged
         # phrase that only looks like it.
         got = self.run_mutant(
-            "  const same = old.length > 0 && old.every((p, i) => p === parts[i]);",
-            "  const same = old.length > 0 && old.every((p, i) => p.replace(/\\.$/, '') === parts[i]?.replace(/\\.$/, ''));",
+            "  if (before && entry === tidy(before)) return [];",
+            "  if (before && entry.replace(/\\.$/, '') === tidy(before).replace(/\\.$/, '')) return [];",
             {"slug": "good-steps", "logged": {"order": "heading level 1 Step 2 of 2: Confirm your return."},
              "observe": {"row": "order", "kind": "logged"}})
         self.assertIsNone(got["firstWrong"])
 
+    def test_cutting_the_baseline_off_the_start_of_an_entry_hides_speech(self):
+        # Codex, round 4: the round 3 rule, the baseline left out when the
+        # entry starts with it, split at ". ", passes the combined heading
+        # and empty field replaced by help before the polling.
+        title = want("bad-asks-again", "title")[0]
+        got = self.run_mutant(
+            "  if (before && entry === tidy(before)) return [];\n  return split(entry);",
+            "  const parts = split(entry);\n  const old = before ? split(tidy(before)) : [];\n"
+            "  const same = old.length > 0 && old.every((p, i) => p === parts[i]);\n"
+            "  return same ? parts.slice(old.length) : parts;",
+            {"slug": "bad-asks-again", "logged": {"order": title + ". Order number edit text"},
+             "vo": {"order": FIELD_HELP}, "phrases": {"order": [FIELD_HELP]},
+             "observe": {"row": "order", "kind": "logged"}})
+        self.assertIsNone(got["firstWrong"])
+        line = next(l for l in got["full"] if "bad-asks-again-order [verdict" in l)
+        self.assertIn("[verdict right]", line)
+
+    def test_offering_a_page_piece_as_a_tail_hides_new_speech(self):
+        # The round 3 tail, the entry's last piece whatever it is, discounts
+        # a second reading of the field read first by the polling.
+        got = self.run_mutant(
+            "  const out = [tidy(entry)];", "  const out = [tidy(entry), logged[logged.length - 1]];",
+            {"slug": "bad-asks-again", "browser": "webkit",
+             "logged": {"order": FIELD_HELP + ". Order number edit text"},
+             "vo": {"order": "Order number edit text"}, "phrases": {"order": []},
+             "observe": {"row": "order", "kind": "phrase", "what": "Order number edit text"}})
+        self.assertIsNone(got["firstWrong"])
+
     OVERLAP = ("function ov(l, p) { for (let k = Math.min(l.length, p.length); k > 0; k--) "
                "{ if (l.slice(-k).every((x, i) => x === p[i])) return [...l, ...p.slice(k)]; } return [...l, ...p]; }\n"
-               "export function logTails(logged) {")
+               "export function logTails(logged, entry) {")
     REPEAT = {"slug": "good-steps", "logged": {"opened": "group. Back button"},
               "phrases": {"opened": ["group", "Back button"]},
               "observe": {"row": "opened", "kind": "phrase", "what": "group"}}
 
     def overlap_mutant(self, *more):
         return self.run_mutant(
-            "export function logTails(logged) {", self.OVERLAP, self.REPEAT,
+            "export function logTails(logged, entry) {", self.OVERLAP, self.REPEAT,
             ("onPhrase: (sofar) => held([...logged, ...sofar]),", "onPhrase: (sofar) => held(ov(logged, sofar)),"),
             ("  const heard = [...logged, ...polled];", "  const heard = ov(logged, polled);"), *more)
 
