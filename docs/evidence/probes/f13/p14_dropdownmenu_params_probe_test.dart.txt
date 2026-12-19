@@ -1,0 +1,75 @@
+import 'dart:ui' show Tristate;
+
+// F13 probe p14: does a documented DropdownMenu parameter remove FL-643
+// (first keyboard stop is the trailing icon, with no node; the highlight
+// moves, not focus) or FL-481 (popRoute leaves the screen with the list
+// open) for a selectOnly menu? Prints F13P14 lines.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _menu({bool? requestFocusOnTap, bool showTrailingIcon = true}) => MaterialApp(
+      home: Scaffold(
+        body: Column(children: [
+          TextButton(onPressed: () {}, child: const Text('Before')),
+          DropdownMenu<String>(
+            selectOnly: true,
+            label: const Text('Payment type'),
+            initialSelection: 'Card',
+            requestFocusOnTap: requestFocusOnTap,
+            showTrailingIcon: showTrailingIcon,
+            dropdownMenuEntries: const [
+              DropdownMenuEntry(value: 'Card', label: 'Card'),
+              DropdownMenuEntry(value: 'Transfer', label: 'Transfer'),
+            ],
+          ),
+        ]),
+      ),
+    );
+
+String _focus(WidgetTester tester) {
+  final f = FocusManager.instance.primaryFocus;
+  final focused = <String>[];
+  void visit(SemanticsNode n) {
+    final d = n.getSemanticsData();
+    if (d.flagsCollection.isFocused == Tristate.isTrue) {
+      focused.add('"${d.label}${d.value.isEmpty ? '' : ' = ${d.value}'}" ${d.flagsCollection.isButton ? 'button' : ''}${d.flagsCollection.isTextField ? 'textField' : ''}'.replaceAll('\n', ' | '));
+    }
+    n.visitChildren((c) { visit(c); return true; });
+  }
+  visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+  return 'focus node ${f?.debugLabel ?? f.runtimeType} (${f?.context?.widget.runtimeType}); semantics nodes marked focused: ${focused.isEmpty ? 'none' : focused.join(', ')}';
+}
+
+void main() {
+  for (final (name, rfot, icon) in [
+    ('default', null, true),
+    ('requestFocusOnTap: true', true, true),
+    ('showTrailingIcon: false', null, false),
+    ('requestFocusOnTap: true, showTrailingIcon: false', true, false),
+  ]) {
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets('p14 $name ${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final h = tester.ensureSemantics();
+        await tester.pumpWidget(_menu(requestFocusOnTap: rfot, showTrailingIcon: icon));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        debugPrint('F13P14 $name ${platform.name} | stop after Before: ${_focus(tester)}');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        debugPrint('F13P14 $name ${platform.name} | open, after Down: ${_focus(tester)}');
+        final popped = await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        debugPrint('F13P14 $name ${platform.name} | popRoute handled by the app: $popped; list still built: ${find.text('Transfer').evaluate().length > 1}');
+        h.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}
