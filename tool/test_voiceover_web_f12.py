@@ -238,6 +238,74 @@ class EachObservationIsHeldBeforeTheNextAwait(unittest.TestCase):
         self.assertIn("### `good-cupertino-down` (chromium)", retried(text))
 
 
+HINT_ONLY = "You are currently on a button. To click this button, press Control-Option-Space."
+
+
+@unittest.skipUnless(NODE, "needs node")
+class APrintedVerdictIsNeverWeakerThanAHeldOne(unittest.TestCase):
+    """Codex, F12 round 4: with no page speech (none, or VoiceOver's hint
+    alone) the speech is incomplete, but focus off Decrease or a value
+    other than 5, observed on their own, are wrong, and stay wrong when the
+    row is printed, whatever comes after: a failed read, a failed next
+    await, or nothing."""
+
+    def check(self, script, slug="good-material"):
+        text, status = generate("F12", run(script, slug=slug), returncode=0, failed=[slug])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn("| 1 | wrong | ", retried(text))
+
+    def test_no_page_speech_and_focus_lost_with_the_value_read(self):
+        for phrases in ([], [HINT_ONLY]):
+            with self.subTest(phrases=phrases):
+                self.check(read_step("good-material", phrases, "async () => 'outside'", "async () => '5'",
+                                     then_fails=True))
+
+    def test_no_page_speech_and_focus_lost_then_a_failed_value_read(self):
+        for phrases in ([], [HINT_ONLY]):
+            with self.subTest(phrases=phrases):
+                self.check(read_step("good-material", phrases, "async () => 'outside'", "fails"))
+
+    def test_no_page_speech_and_a_wrong_value_then_a_failed_next_await(self):
+        for phrases in ([], [HINT_ONLY]):
+            with self.subTest(phrases=phrases):
+                self.check(read_step("good-material", phrases, "async () => 'down'", "async () => '4'",
+                                     then_fails=True))
+
+    def test_no_page_speech_and_a_wrong_value_on_a_finished_row(self):
+        for phrases in ([], [HINT_ONLY]):
+            with self.subTest(phrases=phrases):
+                self.check(read_step("good-material", phrases, "async () => 'down'", "async () => '4'"))
+
+    def test_a_completed_walk_with_focus_lost_and_no_retry_fails(self):
+        # One attempt for each example, none retried; good-material's step
+        # had no page speech and focus off Decrease.
+        code = (f"import * as w from {json.dumps(os.path.join(VO, 'f12_vo_walks.js'))};\n"
+                f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
+                "let hook = null; const retry = 0;\n"
+                "const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };\n"
+                "const begin = keepAttempts(test, w.abortedRecord);\n"
+                "const right = { verdict: 'right', reason: 'r' };\n"
+                f"for (const slug of {json.dumps(SLUGS)}) {{\n"
+                "  const log = begin('chromium', slug);\n"
+                "  log.print(w.buttonRecord('chromium', slug, 'down', ['x button'], right));\n"
+                "  log.print(w.buttonRecord('chromium', slug, 'up', ['x button'], right));\n"
+                "  if (slug === 'good-material') {\n"
+                f"    await w.recordStep({{ browser: 'chromium', slug, phrases: [{json.dumps(HINT_ONLY)}],\n"
+                "      readFocus: async () => 'outside', readValue: async () => '5', log });\n"
+                "  } else {\n"
+                "    log.print(w.stepRecord('chromium', slug, ['x button'], { value: '5', focus: 'down' }, right), 'step');\n"
+                "  }\n"
+                "  log.done();\n"
+                "  await hook({}, { status: 'passed' });\n"
+                "}\n")
+        out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                             check=True).stdout.splitlines()
+        text, status = generate("F12", out, returncode=0)
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertIn("good-material-step", text)
+
+
 def records_of(script):
     """The lines a node script prints with F12's walks module as `w`."""
     code = f"import * as w from {json.dumps(os.path.join(VO, 'f12_vo_walks.js'))};\n" + script

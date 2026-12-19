@@ -39,6 +39,15 @@
 //   assertCaptureIsLive             speech, focus, value       printed (judgeStep) before it;
 //   (bad-silent-value)                                         its own phrases, the cursor
 //                                                              moving back, are not judged
+//                                                              and not recorded (an aborted
+//                                                              record quotes no speech)
+//
+// Round 4: a verdict printed or held last is never weaker than one held
+// before it. Every judge reads the clean phrases first, so a wrong one is
+// wrong even beside a phrase mixed with a notification; the step's focus
+// and value, observed apart from the speech, are judged before an
+// incomplete or spoiled speech verdict. "Nothing was said" means no page
+// speech: a hint or a notification alone is incomplete, never live.
 //
 // No change count or other live text is read: the value text is read once,
 // as the value.

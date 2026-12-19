@@ -10,7 +10,9 @@
 // build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { captureHeld, holdStep, judgeButton, judgeStep, judgeStepSpeech, recordStep, status } from './vo/f12_vo_walks.js';
+import {
+  abortedRecord, captureHeld, holdStep, judgeButton, judgeStep, judgeStepFocus, judgeStepSpeech, recordStep, status,
+} from './vo/f12_vo_walks.js';
 
 // Every write to Flutter's live region elements from the moment the page
 // loads, the opening one included (FL-010): an observer on the document
@@ -438,6 +440,61 @@ test.describe('the web VoiceOver judge', () => {
     expect(judgeButton('good-material', 'down', ['Decrease quantity button', 'Decrease quantity']).verdict).toBe('right');
     expect(judgeStep('good-material', ['Decrease quantity'], atDown).verdict).toBe('right');
     expect(judgeStep('bad-silent-value', ['Decrease tickets'], atDown).verdict).toBe('right');
+  });
+
+  // Codex, F12 round 4: a verdict printed last can never be weaker than one
+  // already held. Focus and value are observed apart from the speech, so
+  // their failures come before an incomplete or spoiled speech verdict; a
+  // clean phrase that may not be heard is wrong even beside a phrase mixed
+  // with a notification.
+  test('wrong is final: focus, value and clean phrases before incomplete or spoiled speech', () => {
+    const HINT_ONLY = 'You are currently on a button. To click this button, press Control-Option-Space.';
+    for (const phrases of [[], [HINT_ONLY]]) {
+      expect(judgeStep('good-material', phrases, { value: '5', focus: 'outside' }).verdict).toBe('wrong');
+      expect(judgeStep('good-material', phrases, { value: '4', focus: 'down' }).verdict).toBe('wrong');
+      expect(judgeStep('good-material', phrases, { value: '5', focus: 'down' }).verdict).toBe('incomplete');
+    }
+    const spoiledStep = judgeStep('good-material', [`Decrease quantity ${NOTE}`], { value: '5', focus: 'outside' });
+    expect(spoiledStep.verdict).toBe('wrong');
+    expect(status(spoiledStep)).toBe('wrong');
+    // A clean phrase that may not be heard stays wrong beside a mixed one.
+    const mixedThenWrong = judgeButton('good-material', 'down', [`Decrease quantity button ${NOTE}`, 'Increase quantity button']);
+    expect(status(mixedThenWrong)).toBe('wrong');
+    const wrongThenMixed = judgeStepSpeech('bad-silent-value', ['Tickets: 5', `Decrease tickets button ${NOTE}`]);
+    expect(status(wrongThenMixed)).toBe('wrong');
+    // A notification mixed in, and nothing clean wrong: spoiled, as before.
+    expect(status(judgeButton('good-material', 'down', [`Decrease quantity button ${NOTE}`, 'Decrease quantity']))).toBe('incomplete-notification');
+  });
+
+  // Codex, F12 round 4, the rule itself: over every speech shape, focus and
+  // value, the verdict printed last (judgeStep) is never weaker than one
+  // held before it (judgeStepSpeech, judgeStepFocus): wrong stays wrong, a
+  // notification stays at least spoiled.
+  test('the printed step verdict is never weaker than a held one', () => {
+    const HINT_ONLY = 'You are currently on a button. To click this button, press Control-Option-Space.';
+    const shapes = [[], [HINT_ONLY], ['Decrease quantity'], ['Increase quantity button'], [`Decrease quantity ${NOTE}`],
+      [`Decrease quantity ${NOTE}`, 'Increase quantity button'], ['Decrease quantity', NOTE]];
+    const rank = (j) => (j.notification ? 2 : j.verdict === 'wrong' ? 3 : 1);
+    for (const phrases of shapes) {
+      for (const focus of ['down', 'outside']) {
+        for (const value of ['5', '4']) {
+          const last = judgeStep('good-material', phrases, { value, focus });
+          for (const held of [judgeStepSpeech('good-material', phrases), judgeStepFocus('good-material', phrases, focus)]) {
+            if (rank(held) >= 2) expect([phrases, focus, value, rank(last)]).toEqual([phrases, focus, value, Math.max(rank(last), rank(held))]);
+            if (held.verdict === 'wrong' && !held.notification) expect(last.verdict).toBe('wrong');
+          }
+        }
+      }
+    }
+  });
+
+  // Codex, F12 round 4 (a): an aborted record carries no speech, which no
+  // judge has read: assertCaptureIsLive's error quotes VoiceOver's last
+  // phrase, which may be anything VoiceOver said, the app's or not.
+  test('an aborted record quotes no speech', () => {
+    const error = new Error(`VoiceOver capture is not live: last phrase stayed "${NOTE}" after moving the cursor\nat x`);
+    const record = abortedRecord('chromium', 'bad-silent-value', error);
+    expect(record).toBe('F12VO chromium bad-silent-value [aborted] | VoiceOver capture is not live: last phrase stayed "(speech not recorded)" after moving the cursor');
   });
 
   // Codex, F12 round 2: every reading is held, judged so far, before the

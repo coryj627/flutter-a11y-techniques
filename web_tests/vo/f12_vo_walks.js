@@ -103,6 +103,16 @@ export function speech(phrase) {
   return out.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Each phrase with page speech in `phrases`: `p`, its speech, hints taken
+ * out, and `mixed`, whether the raw phrase holds a notification read with
+ * page speech (mixedNotification), which no judge can read safely. Phrases
+ * with no page speech (a hint alone, a notification alone) are dropped.
+ */
+const pageItems = (phrases) => phrases
+  .map((raw) => ({ p: speech(raw), mixed: mixedNotification([raw]) !== null }))
+  .filter(({ p }) => p !== '');
+
 /** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
 export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
@@ -183,16 +193,21 @@ function spoiled(phrases) {
  * alone, its defect: written to fail when the buttons get a name.
  */
 export function judgeButton(slug, which, phrases) {
-  { const s = spoiled(phrases); if (s) return s; }
   const name = NAMES[slug][which === 'down' ? 0 : 1];
-  const heard = heardOf(phrases);
-  if (heard.length === 0) return incomplete('nothing was said');
+  const items = pageItems(phrases);
   const form = which === 'down' ? enteringForm(name) : buttonForm(name);
-  for (const [i, p] of heard.entries()) {
-    if (isOne(p, form)) continue;
-    if (TOOLTIPS.includes(slug) && i > 0 && isOne(p, nameForm(name)) && isOne(heard[i - 1], form)) continue;
+  // Wrong is final: every clean phrase is judged first, so one that may not
+  // be heard is wrong even beside a phrase mixed with a notification, which
+  // cannot be judged (Codex, F12 round 4). A name alone right after a mixed
+  // phrase is not judged either: what came before it is not known.
+  for (const [i, { p, mixed }] of items.entries()) {
+    if (mixed || isOne(p, form)) continue;
+    if (TOOLTIPS.includes(slug) && i > 0 && isOne(p, nameForm(name))
+      && (items[i - 1].mixed || isOne(items[i - 1].p, form))) continue;
     return wrong(`"${p}" is not ${name ?? 'a button with no name'} read as a button`);
   }
+  { const s = spoiled(phrases); if (s) return s; }
+  if (items.length === 0) return incomplete('nothing was said');
   return right(`read as ${name === null ? 'a button with no name' : `"${name} button"`}`);
 }
 
@@ -222,14 +237,16 @@ const downForms = (slug) => {
  * live value) is not asked for: only what was heard is judged.
  */
 export function judgeStepSpeech(slug, phrases, { complete = true } = {}) {
-  { const s = spoiled(phrases); if (s) return s; }
-  const heard = heardOf(phrases);
-  if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
+  const items = pageItems(phrases);
   const allowed = [...downForms(slug), ...(slug === 'good-live-value' ? [VALUE_FORM] : [])];
-  for (const p of heard) {
-    if (allowed.some((f) => isOne(p, f))) continue;
+  // Wrong is final: the clean phrases first, a mixed one left unjudged.
+  for (const { p, mixed } of items) {
+    if (mixed || allowed.some((f) => isOne(p, f))) continue;
     return wrong(`"${p}" was said, which is not Decrease${slug === 'good-live-value' ? ' or the value' : ''}`);
   }
+  { const s = spoiled(phrases); if (s) return s; }
+  const heard = items.map(({ p }) => p);
+  if (heard.length === 0) return incomplete('nothing was said: no proof the capture was live');
   if (complete && slug === 'good-live-value' && !heard.some((p) => isOne(p, VALUE_FORM))) return wrong('the new value, "Tickets: 5", was not said');
   return right('the speech is Decrease and the value as allowed');
 }
@@ -246,10 +263,15 @@ export function judgeStepSpeech(slug, phrases, { complete = true } = {}) {
  * speech is judged first, by judgeStepSpeech.
  */
 export function judgeStep(slug, phrases, { value, focus }) {
+  // Wrong is final, and a printed verdict is never weaker than one held:
+  // a clean wrong phrase, then the value and focus, observed apart from the
+  // speech, before an incomplete or spoiled speech verdict (Codex, F12
+  // round 4).
   const speech = judgeStepSpeech(slug, phrases);
-  if (speech.verdict !== 'right') return speech;
+  if (speech.verdict === 'wrong' && !speech.notification) return speech;
   if (value !== '5') return wrong(`the activation did not step to the maximum: the value is ${value}`);
   if (focus !== 'down') return wrong(`DOM focus went to ${focus}, not Decrease (FL-633)`);
+  if (speech.verdict !== 'right') return speech;
   if (!heardOf(phrases).some((p) => downForms(slug).some((f) => isOne(p, f)))) {
     return incomplete('Decrease, where DOM focus went, was not read: no proof the capture was live');
   }
@@ -265,8 +287,9 @@ export function judgeStep(slug, phrases, { value, focus }) {
  */
 export function judgeStepFocus(slug, phrases, focus) {
   const speech = judgeStepSpeech(slug, phrases);
-  if (speech.verdict === 'wrong' || speech.notification) return speech;
+  if (speech.verdict === 'wrong' && !speech.notification) return speech;
   if (focus !== 'down') return wrong(`DOM focus went to ${focus}, not Decrease (FL-633)`);
+  if (speech.notification) return speech;
   return incomplete('the value was not read');
 }
 
@@ -364,8 +387,15 @@ const judgedRecord = (browser, key, phrases, state, judged) =>
   `F12VO ${browser} ${key} [verdict ${status(judged)}] | ${said(phrases)}${state ? ` [${state}]` : ''} (${judged.verdict}: ${judged.reason})`;
 
 /** The record of an attempt that stopped before it was done. As C14's. */
+/**
+ * The record of an attempt that stopped: the error's first line, with any
+ * quoted text taken out, since that may be speech no judge has read
+ * (assertCaptureIsLive quotes VoiceOver's last phrase, the app's or not:
+ * Codex, F12 round 4).
+ */
 export const abortedRecord = (browser, slug, error) =>
-  `F12VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]}`;
+  `F12VO ${browser} ${slug} [aborted] | ${String(error?.message ?? error).split('\n')[0]
+    .replace(/"[^"]*"/g, '"(speech not recorded)"')}`;
 
 /** The record of what was said on a step button, judged by judgeButton. */
 export const buttonRecord = (browser, slug, which, phrases, judged) =>
