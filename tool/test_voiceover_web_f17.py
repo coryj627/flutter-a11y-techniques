@@ -313,5 +313,215 @@ class SpeechThatReturnsToTheBaselineIsKept(unittest.TestCase):
         self.assertIn("| 1 | wrong |", section(text, "good-material-moves"), retried(text))
 
 
+NOTIFICATION = "Claude, Done group, To open the notifications menu, press Control-Option-N."
+GROUP_HINT = "You are currently on a group, inside of web content."
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheMoveAfterTheChangeIsJudged(unittest.TestCase):
+    """Codex, F17 round 2, finding 2: the move after the change (VO-Left
+    from the first segment) shows the change's capture was live only when
+    it reads what the move back read there in F17's recordings (backForms:
+    "Calendar view group"); a notification alone or VoiceOver's hint alone
+    is not live, and anything else is wrong, held before the walk ends."""
+
+    def change_row(self, lines):
+        return next(l for l in first_attempt(lines) if "good-material-change" in l)
+
+    def test_a_notification_alone_is_not_live(self):
+        row = self.change_row(run(with_steps(LIVE=[NOTIFICATION]), ("none",)))
+        self.assertIn("[verdict incomplete-notification]", row)
+
+    def test_a_hint_alone_is_not_live(self):
+        row = self.change_row(run(with_steps(LIVE=[GROUP_HINT]), ("none",)))
+        self.assertIn("[verdict incomplete]", row)
+
+    def test_nothing_is_not_live(self):
+        row = self.change_row(run(with_steps(LIVE=[]), ("none",)))
+        self.assertIn("[verdict incomplete]", row)
+
+    def test_the_group_with_its_hint_is_live(self):
+        row = self.change_row(run(with_steps(LIVE=["Calendar view group", GROUP_HINT]), ("none",)))
+        self.assertIn("[verdict right]", row)
+
+    def test_a_not_live_change_is_rescued_by_the_retry(self):
+        for live in ([NOTIFICATION], [GROUP_HINT], []):
+            text, status = run_tool(with_steps(LIVE=live), ("none",))
+            self.assertTrue(result(text).startswith("Result: PASS"), (live, result(text)))
+
+    def test_a_wrong_move_after_the_change_is_wrong(self):
+        row = self.change_row(run(with_steps(LIVE=["Example heading level 2"]), ("none",)))
+        self.assertIn("[verdict wrong]", row)
+
+    def test_a_wrong_move_after_the_change_then_the_polling_fails_fails_the_run(self):
+        text, status = run_tool(with_steps(LIVE=["Example heading level 2"]), ("poll", LIVE))
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn("| 1 | wrong |", section(text, "good-material-change"), retried(text))
+
+    def test_a_wrong_move_after_the_change_stays_wrong_when_the_segment_was_not_chosen(self):
+        row = self.change_row(run(with_steps(LIVE=["Example heading level 2"]), ("none",), chosen="Chosen: Week"))
+        self.assertIn("[verdict wrong]", row)
+
+
+# The walk with every call it awaits counted, failing at call `fail`
+# (0: none), on good-material, as `run` but in one node process for every
+# `fail` in turn; each run's attempt lines, the calls by name, and the call
+# at which the observation `observe` was made: the read that returned the
+# phrase `bad`, or, for silence, the last call of step `step`'s capture
+# (the wait that ends it).
+SWEEP = r"""
+import * as w from __WALKS__;
+import { keepAttempts } from __ATTEMPTS__;
+const steps = __STEPS__;
+const observe = __OBSERVE__;
+async function once(failAt) {
+  let hook = null;
+  const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry: 0 }) };
+  const begin = keepAttempts(test, w.abortedRecord);
+  const out = [];
+  const original = console.log; console.log = (l) => out.push(l);
+  let n = 0; let step = -1; let poll = 0; let clock = 0; let last = ''; let seen = null;
+  const calls = []; const actionAt = [];
+  const call = (name) => { n += 1; calls.push(name); if (n === failAt) throw new Error(`call ${n} (${name}) failed`); };
+  const act = (name) => async () => { call(name); step += 1; poll = 0; actionAt.push(n); };
+  const readPhrase = async () => {
+    call('read');
+    const said = steps[step] ?? [];
+    if (step >= 0 && said.length > 0) last = said[Math.min(poll, said.length - 1)];
+    if (observe.bad !== undefined && last === observe.bad && step === observe.step && seen === null) seen = n;
+    return last;
+  };
+  const wait = async () => { call('wait'); poll += 1; clock += 50; };
+  const log = begin('chromium', 'good-material');
+  try {
+    await w.walk({ browser: 'chromium', slug: 'good-material', log, readPhrase, wait, now: () => clock,
+      quiet: async () => call('quiet'), focusFirst: act('focus'), previous: act('previous'), next: act('next'),
+      act: act('act'), readChosen: async () => { call('chosen'); return __CHOSEN__; } });
+    await hook({}, { status: 'passed' });
+  } catch (e) {
+    await hook({}, { status: 'failed', error: { message: e.message } });
+  }
+  console.log = original;
+  // The capture of the next step reads the phrase from before its action
+  // first: the silent capture's last call is the one before that read.
+  if (observe.bad === undefined) seen = (actionAt[observe.step + 1] ?? n + 2) - 2;
+  return { lines: out, calls, seen, n };
+}
+const full = await once(0);
+const runs = [];
+for (let k = 1; k <= full.n; k++) runs.push(await once(k));
+console.log(JSON.stringify({ full, runs: runs.map((r, i) => ({ k: i + 1, lines: r.lines })) }));
+"""
+
+
+def sweep(steps, observe, chosen="Chosen: Day"):
+    code = (SWEEP.replace("__WALKS__", json.dumps(WALKS))
+            .replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
+            .replace("__STEPS__", json.dumps(steps)).replace("__OBSERVE__", json.dumps(observe))
+            .replace("__CHOSEN__", json.dumps(chosen)))
+    return json.loads(node(code)[0])
+
+
+def is_wrong(lines):
+    return any("[verdict wrong]" in l for l in lines)
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EveryAwaitOfTheWalkFails(unittest.TestCase):
+    """The sweep, proved rather than listed (Codex, F17 round 2, after
+    F11's test of the same name): the real walk() is run failing at each of
+    the calls it awaits in turn. For each observation that is wrong, a
+    failure at any call after it prints it wrong, and fails the run when a
+    retry passes; a failure at or before it prints nothing wrong; and the
+    walk that ends prints the row wrong too, never weaker than what was
+    held (Codex, F12 round 4)."""
+
+    def check(self, steps, observe, key, **kw):
+        got = sweep(steps, observe, **kw)
+        seen = got["full"]["seen"]
+        self.assertIsNotNone(seen)
+        early = [r["k"] for r in got["runs"] if r["k"] <= seen and is_wrong(r["lines"])]
+        missing = [r["k"] for r in got["runs"] if r["k"] > seen and not is_wrong(r["lines"])]
+        self.assertEqual(early, [], "a wrong record before its observation")
+        self.assertEqual(missing, [], "an await whose failure lost the wrong record")
+        row = next(l for l in got["full"]["lines"] if f"good-material-{key} " in l)
+        self.assertIn("[verdict wrong]", row, "the walk that ends printed it weaker than held")
+        after = next(r for r in got["runs"] if r["k"] == seen + 1)
+        lines = [l.replace("] | ", "] [attempt 1] | ", 1) for l in after["lines"]]
+        text, status = generate("F17", lines + retry_lines(), returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+
+    def test_a_wrong_first_segment(self):
+        self.check(with_steps(START=["Day radio button Calendar view group"]),
+                   {"step": START, "bad": "Day radio button Calendar view group"}, "start")
+
+    def test_a_wrong_move_back(self):
+        self.check(with_steps(BACK=["Example heading level 2"]),
+                   {"step": BACK, "bad": "Example heading level 2"}, "back")
+
+    def test_a_wrong_phrase_in_a_move(self):
+        self.check(with_steps(MOVE2=["Week current item button", "Back button"]),
+                   {"step": MOVE2, "bad": "Back button"}, "moves")
+
+    def test_a_silent_move(self):
+        self.check(with_steps(MOVE3=[]), {"step": MOVE3}, "moves")
+
+    def test_a_move_back_to_the_phrase_from_before(self):
+        self.check(with_steps(MOVE1=["Day button"], MOVE2=["Week current item button", "Day button"]),
+                   {"step": MOVE2, "bad": "Day button"}, "moves")
+
+    def test_the_dimmed_hint_on_an_enabled_segment(self):
+        dimmed = "You are currently on a button. This item is dimmed."
+        self.check(with_steps(MOVE3=["Month button", dimmed]), {"step": MOVE3, "bad": dimmed}, "moves")
+
+    def test_an_announced_change(self):
+        self.check(with_steps(CHANGE=["Day current item button"]),
+                   {"step": CHANGE, "bad": "Day current item button"}, "change")
+
+    def test_an_announced_change_of_a_segment_not_chosen(self):
+        self.check(with_steps(CHANGE=["Day current item button"]),
+                   {"step": CHANGE, "bad": "Day current item button"}, "change", chosen="Chosen: Week")
+
+    def test_a_wrong_move_after_the_change(self):
+        self.check(with_steps(LIVE=["Example heading level 2"]),
+                   {"step": LIVE, "bad": "Example heading level 2"}, "change")
+
+    def test_a_right_walk_is_never_wrong_and_a_stopped_one_is_rescued(self):
+        got = sweep(RIGHT, {"step": LIVE, "bad": "never said"})
+        self.assertEqual([r["k"] for r in got["runs"] if is_wrong(r["lines"])], [])
+        self.assertEqual(verdicts([l.replace("] | ", "] [attempt 1] | ", 1) for l in got["full"]["lines"]]),
+                         ["right", "right", "right", "right"])
+        self.assertGreater(got["full"]["n"], 300)
+        mid = got["runs"][len(got["runs"]) // 2]
+        lines = [l.replace("] | ", "] [attempt 1] | ", 1) for l in mid["lines"]]
+        self.assertTrue(any("[aborted]" in l for l in lines), lines)
+        text, status = generate("F17", lines + retry_lines(), returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+
+    def test_the_first_segment_given_focus_again_is_not_captured(self):
+        # Codex, F17 round 2, finding 1: no committed recording has what
+        # VoiceOver says there, so it is not captured or judged. Between
+        # that focus and VO-Space the walk only waits for quiet and reads
+        # the phrase from before the change's capture.
+        calls = sweep(RIGHT, {"step": LIVE, "bad": "never said"})["full"]["calls"]
+        second_focus = [i for i, c in enumerate(calls) if c == "focus"][1]
+        act = calls.index("act")
+        self.assertEqual(calls[second_focus + 1:act], ["quiet", "read"])
+
+
+def retry_lines():
+    """A second attempt in which every row of every example is right."""
+    code = (f"import * as w from {json.dumps(WALKS)};\n"
+            "const right = { verdict: 'right', reason: 'r' };\n"
+            f"for (const slug of {json.dumps(SLUGS)}) {{\n"
+            "  for (const key of ['start', 'back', 'moves', 'change']) {\n"
+            "    console.log(w.record('chromium', `${slug}-${key}`, ['x'], right).replace('] | ', '] [attempt 2] | '));\n"
+            "  }\n"
+            "}\n")
+    return node(code)
+
+
 if __name__ == "__main__":
     unittest.main()

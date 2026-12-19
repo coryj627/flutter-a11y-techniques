@@ -253,26 +253,50 @@ export function judgeMoves(slug, moves, { lastOpen = false } = {}) {
 }
 
 /**
+ * Judges the move after the change, VO-Left from the first segment, which
+ * shows the change's capture was live: as F17's recordings heard it, it
+ * reads what the move back read from the same place (backForms: "Calendar
+ * view group", or bad-group-unnamed's text). Anything else read clean is
+ * wrong; a notification is incomplete-notification; nothing, or
+ * VoiceOver's hint alone, is incomplete: not live (Codex, F17 round 2).
+ * With `open`, the capture is still running: only what is already final.
+ */
+export function judgeLive(slug, phrases, { open = false } = {}) {
+  const what = 'the move after the change';
+  const f = faults(phrases, backForms(slug), what);
+  if (f) return f;
+  if (open) return incomplete(`${what} did not end`);
+  if (heardOf(phrases).length === 0) return incomplete(`${what} read no page speech: the capture may not have been live, record again`);
+  return { verdict: 'right', reason: `${what}: ${shownOf(heardOf(phrases))}` };
+}
+
+/**
  * Judges the change: what VoiceOver said when the first segment was
  * chosen with its cursor on it (`phrases`), given that the line "Chosen:"
- * read `chosen` afterwards and that a move after the capture was heard
- * (`live`), which shows the capture was working; `live` null while that
- * capture has not ended, which leaves the row incomplete at best. A line
- * that does not read the first segment chosen is incomplete, never wrong:
- * VoiceOver's press may not have reached the page, and the tree tests
- * prove the segment can be chosen. Speech that is final
- * wrong (an announcement where none is measured, FL-680; anything but
- * "checked" for the checkbox) is wrong first, whatever is read after: a
- * wrong verdict is final, so the spec holds it before it reads the line.
+ * read `chosen` afterwards and the judgement of the move after it, `live`
+ * (judgeLive), which shows the capture was working; `live` null before
+ * that move. A line that does not read the first segment chosen is
+ * incomplete, never wrong: VoiceOver's press may not have reached the
+ * page, and the tree tests prove the segment can be chosen.
+ *
+ * What is already wrong comes first, whatever else is read: speech that
+ * is final wrong (an announcement where none is measured, FL-680; anything
+ * but "checked" for the checkbox), then a wrong move after the change; a
+ * wrong verdict is final, so the walk holds it before its next await, and
+ * the row the walk prints at its end is never weaker than one it held
+ * (Codex, F12 round 4). Then a notification, the line, and liveness.
  */
 export function judgeChange(slug, phrases, chosen, live) {
   const forms = changeForms(slug);
   const f = faults(phrases, forms, 'the change');
+  if (f && isWrong(f)) return f;
+  if (live && isWrong(live)) return live;
   if (f) return f;
+  if (live?.notification) return live;
   const expected = MULTI.includes(slug) ? 'Chosen: Bold, Italic' : 'Chosen: Day';
   if (chosen !== expected) return incomplete(`the segment was not chosen: "${chosen}", record again`);
   if (live === null) return incomplete(`${chosen}; the capture after the change did not end`);
-  if (!live) return incomplete('no move after the capture was heard: the capture may not have been live, record again');
+  if (live.verdict !== 'right') return incomplete(live.reason);
   if (forms.length === 0) return { verdict: 'right', reason: 'nothing was said for the change (FL-680), and the move after it was heard' };
   return judgeAgainst(phrases, forms, 'the change');
 }
@@ -348,18 +372,17 @@ export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {
 /**
  * The walk of one example, as the spec runs it with VoiceOver and the page
  * (passed in, so that tool/test_voiceover_web_f17.py can run the same walk
- * with stand-ins that fail at any step): the first segment given focus
- * (start); one VO-Left (back); from there VO-Right to each segment in turn
- * (moves); the first segment given focus again; VO-Space on it (change);
- * the "Chosen:" line read; one VO-Left, to show the capture was live.
+ * with stand-ins that fail at any of the calls it awaits): the first
+ * segment given focus (start); one VO-Left (back); from there VO-Right to
+ * each segment in turn (moves); the first segment given focus again, its
+ * speech not captured; VO-Space on it (change); the "Chosen:" line read;
+ * one VO-Left, judged (judgeLive), to show the change's capture was live.
  *
  * Every observation is judged and held before the next await: each
  * capture on every new phrase and again when it ends, the "Chosen:" line
  * as soon as it is read; each row is printed whole, in place of what is
- * held, as soon as it can be judged whole. Two captures are not judged:
- * the first segment given focus again before the change (its speech was
- * never measured as a row) and the move after the change, whose only use
- * is that something was heard (`live`). Returns the
+ * held, as soon as it can be judged whole. Every capture is judged; the
+ * first segment given focus again is not captured. Returns the
  * four judgements for the spec's assertions.
  */
 export async function walk({
@@ -386,15 +409,22 @@ export async function walk({
   const onMoves = judgeMoves(slug, moves);
   log.print(movesRecord(browser, slug, moves, onMoves), 'moves');
 
-  await cap(focusFirst, 2000);
+  // Given focus again, the first segment's speech is not captured: no
+  // recording has it, so there is nothing to judge it by (Codex, F17
+  // round 2); the change's capture starts from whatever was said there.
+  await focusFirst();
   await quiet();
   const { phrases: change } = await cap(act, 3000, hold('change'));
   holdCapture({ browser, slug, key: 'change', phrases: change, log });
   const chosen = tidy((await readChosen()) ?? '');
-  log.hold('change', record(browser, `${slug}-change`, change, heldOf(judgeChange(slug, change, chosen, null), 'the walk did not end'), `; then ${chosen}`));
-  const { phrases: after } = await cap(previous, 2000);
-  const onChange = judgeChange(slug, change, chosen, after.length > 0);
-  log.print(record(browser, `${slug}-change`, change, onChange, `; then ${chosen}; a move after: ${after.join(' / ') || '(nothing)'}`), 'change');
+  const changeRecord = (judged, after) => record(browser, `${slug}-change`, change, judged,
+    `; then ${chosen}${after ? `; a move after: ${after.join(' / ') || '(nothing)'}` : ''}`);
+  const holdChange = (after, live) => log.hold('change', changeRecord(
+    heldOf(judgeChange(slug, change, chosen, live), 'the walk did not end'), after));
+  holdChange(null, null);
+  const { phrases: after } = await cap(previous, 2000, (sofar) => holdChange(sofar, judgeLive(slug, sofar, { open: true })));
+  const onChange = judgeChange(slug, change, chosen, judgeLive(slug, after));
+  log.print(changeRecord(onChange, after), 'change');
   log.done();
   return { onStart, onBack, onMoves, onChange };
 }

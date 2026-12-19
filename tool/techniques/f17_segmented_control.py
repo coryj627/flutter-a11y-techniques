@@ -108,8 +108,9 @@ VOICEOVER_IOS_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "the first segment is given DOM focus, which VoiceOver's cursor follows (start); VO-Left once "
     "(back); from there VO-Right to each segment in turn, the first included (moves); then the "
-    "first segment is given focus again and chosen with VO-Space (change), and one VO-Left after "
-    "that capture shows the capture was live. VoiceOver's last phrase is read every 50 ms, and "
-    "each phrase is judged whole against the forms measured in the first recording "
-    "(web_tests/vo/f17_vo_walks.js)"
+    "first segment is given focus again (what VoiceOver says there is not captured) and chosen "
+    "with VO-Space (change), the line \"Chosen:\" is read, and one VO-Left after that capture, "
+    "judged to read the group as the move back did, shows the capture was live. VoiceOver's last "
+    "phrase is read every 50 ms, and each phrase is judged whole against the forms measured in "
+    "F17's recordings (web_tests/vo/f17_vo_walks.js)"
 )

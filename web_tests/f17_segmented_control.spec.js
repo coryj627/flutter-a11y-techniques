@@ -285,6 +285,11 @@ test.describe('the keyboard', () => {
 // The judge of the VoiceOver walk (web_tests/vo/f17_vo_walks.js), on
 // made-up phrases: no VoiceOver, no browser page.
 test.describe('the VoiceOver judge', () => {
+  // The move after the change, as F17's recordings heard it, and with
+  // nothing heard.
+  const live = (slug) => walks.judgeLive(slug, walks.backForms(slug));
+  const notLive = (slug) => walks.judgeLive(slug, []);
+
   test('each place accepts its measured forms whole, and nothing more', async () => {
     for (const slug of walks.ALL) {
       const start = walks.startForms(slug);
@@ -344,8 +349,8 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.judgeMoves('good-cupertino', [['Day button'], ['Week current item button'], ['Month button'],
       ['Year button', dimmed]]).verdict).toBe('wrong');
     expect(walks.judgeStart('good-material', ['Day button Calendar view group', dimmed]).verdict).toBe('wrong');
-    expect(walks.judgeChange('good-material', [dimmed], 'Chosen: Day', true).verdict).toBe('wrong');
-    expect(walks.judgeChange('bad-toggle-buttons', ['checked', dimmed], 'Chosen: Day', true).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', [dimmed], 'Chosen: Day', live('good-material')).verdict).toBe('wrong');
+    expect(walks.judgeChange('bad-toggle-buttons', ['checked', dimmed], 'Chosen: Day', live('bad-toggle-buttons')).verdict).toBe('wrong');
   });
 
   test('a radio button, a position or "dimmed" is wrong anywhere', async () => {
@@ -368,16 +373,16 @@ test.describe('the VoiceOver judge', () => {
       const multi = slug === 'good-multi' || slug === 'bad-icons-unnamed';
       const chosen = multi ? 'Chosen: Bold, Italic' : 'Chosen: Day';
       const said = walks.changeForms(slug);
-      expect(walks.judgeChange(slug, said, chosen, true).verdict, slug).toBe('right');
-      expect(walks.judgeChange(slug, said, multi ? 'Chosen: Italic' : 'Chosen: Week', true).verdict, slug).toBe('incomplete');
-      expect(walks.judgeChange(slug, said, chosen, false).verdict, slug).toBe('incomplete');
+      expect(walks.judgeChange(slug, said, chosen, live(slug)).verdict, slug).toBe('right');
+      expect(walks.judgeChange(slug, said, multi ? 'Chosen: Italic' : 'Chosen: Week', live(slug)).verdict, slug).toBe('incomplete');
+      expect(walks.judgeChange(slug, said, chosen, notLive(slug)).verdict, slug).toBe('incomplete');
     }
     // Nothing is said for a segment whose state is aria-current (FL-680):
     // an announcement makes the row wrong, to be looked at again.
-    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Day', true).verdict).toBe('wrong');
-    expect(walks.judgeChange('good-material', ['You are currently on a button.'], 'Chosen: Day', true).verdict).toBe('right');
+    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Day', live('good-material')).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', ['You are currently on a button.'], 'Chosen: Day', live('good-material')).verdict).toBe('right');
     // The checkbox says "checked", the positive control.
-    expect(walks.judgeChange('bad-toggle-buttons', [], 'Chosen: Day', true).verdict).toBe('wrong');
+    expect(walks.judgeChange('bad-toggle-buttons', [], 'Chosen: Day', live('bad-toggle-buttons')).verdict).toBe('wrong');
   });
 
   test('wrong speech stays wrong whatever follows it', async () => {
@@ -389,8 +394,8 @@ test.describe('the VoiceOver judge', () => {
       ['Year dimmed button']]))).toBe('wrong');
     // An announced change stays wrong when the segment was not chosen or
     // the capture after it was not heard.
-    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Week', true).verdict).toBe('wrong');
-    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Day', false).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Week', live('good-material')).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Day', notLive('good-material')).verdict).toBe('wrong');
     // A capture still running: only what is already wrong counts.
     expect(walks.judgeSoFar('good-material', 'start', ['You are currently on a button.']).verdict).toBe('incomplete');
     expect(walks.judgeSoFar('good-material', 'start', ['Back button']).verdict).toBe('wrong');
@@ -399,6 +404,31 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.judgeMoves('good-material', [['Day button'], ['You are currently on a button.']], { lastOpen: true }).verdict)
       .toBe('incomplete');
     expect(walks.judgeMoves('good-material', [['Day button'], ['Back button']], { lastOpen: true }).verdict).toBe('wrong');
+  });
+
+  test('the move after the change shows the capture was live only when it reads the group', async () => {
+    const note = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';
+    for (const slug of walks.ALL) {
+      expect(live(slug).verdict, slug).toBe('right');
+      expect(walks.judgeLive(slug, [...walks.backForms(slug), 'You are currently on a group, inside of web content.']).verdict, slug)
+        .toBe('right');
+      expect(walks.judgeLive(slug, ['You are currently on a group, inside of web content.']).verdict, slug).toBe('incomplete');
+      expect(walks.status(walks.judgeLive(slug, [note])), slug).toBe('incomplete-notification');
+      expect(walks.judgeLive(slug, ['Example heading level 2']).verdict, slug).toBe('wrong');
+    }
+    const said = [];
+    expect(walks.judgeChange('good-material', said, 'Chosen: Day', walks.judgeLive('good-material', [note])).verdict).not.toBe('right');
+    expect(walks.judgeChange('good-material', said, 'Chosen: Day', walks.judgeLive('good-material', ['You are currently on a group.'])).verdict)
+      .toBe('incomplete');
+    // A wrong move after the change is wrong, whatever the line read, and
+    // after a change capture that a notification spoiled: never weaker
+    // than what was held (Codex, F12 round 4).
+    expect(walks.judgeChange('good-material', ['Day button Claude, Done'], 'Chosen: Day',
+      walks.judgeLive('good-material', ['Example heading level 2'])).verdict).toBe('wrong');
+    expect(walks.status(walks.judgeChange('good-material', ['Day button Claude, Done'], 'Chosen: Day', live('good-material'))))
+      .toBe('incomplete-notification');
+    expect(walks.judgeChange('good-material', said, 'Chosen: Week', walks.judgeLive('good-material', ['Example heading level 2'])).verdict)
+      .toBe('wrong');
   });
 
   test('records carry their status before the speech', async () => {

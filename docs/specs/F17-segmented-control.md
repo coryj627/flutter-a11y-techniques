@@ -174,7 +174,7 @@ the name, have none and are found by their names.
 | L3 iOS | Each segment's type, label, selected state and value (`bad-toggle-buttons` switches); the group an element named by its label, `bad-group-unnamed`'s a static text; a tap; Year not enabled in `good-material` and enabled in `good-cupertino` with a tap that does nothing; the keyboard, each stop named by what Space chooses |
 | L4 TalkBack | The group, each segment, and the first segment chosen with TalkBack's focus on it, whole utterances |
 | L4 VoiceOver iOS | The first segment, the move back to the group, each move forward, and the first segment chosen by a double tap with the cursor on it |
-| L4 VoiceOver web | The first segment given focus, the move back, each move forward, and the first segment chosen with VO-Space, each phrase judged whole (`web_tests/vo/f17_vo_walks.js`), with a move after the change as the proof the capture was live |
+| L4 VoiceOver web | The first segment given focus, the move back, each move forward, and the first segment chosen with VO-Space, each phrase judged whole (`web_tests/vo/f17_vo_walks.js`), with a move after the change, judged to read the group as the move back did, as the proof the capture was live; the first segment given focus again before the change is not captured, as no recording has its speech |
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -262,7 +262,10 @@ capture is judged and held as each phrase arrives, and the "Chosen:" line
 as soon as it is read, before anything else is awaited, so wrong speech
 in an attempt that stops fails the run even when a retry passes
 (`tool/test_voiceover_web_f17.py` runs the walk with stand-ins that fail
-at each step). Why VoiceOver reads a
+at each of the calls it awaits in turn). The move after the change counts
+as proof the capture was live only when it reads the group, as the move
+back did; a notification or VoiceOver's hint alone leaves the row
+incomplete. Why VoiceOver reads a
 tooltip-named segment's name twice and no role on a move was not found;
 it was not compared with plain HTML.
 
