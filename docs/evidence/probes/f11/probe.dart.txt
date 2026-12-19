@@ -1,0 +1,308 @@
+// F11 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f11/probe.dart.txt): what Flutter's RangeSlider gives
+// assistive technology, the keyboard and a pointer.
+// One fixture per route, `/r01` to `/r12`; `/` lists them all.
+//
+// Each fixture is a Scaffold with a button "Before rNN", the range slider,
+// a button "After rNN", then three lines the tests read: "rNN values: …"
+// (the two values), "rNN changes: N" (how many times onChanged was called)
+// and "rNN focus: …" (what has Flutter's keyboard focus, updated on every
+// change: "start thumb", "end thumb", or a button's name).
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+typedef Build = Widget Function(FixtureState s);
+
+final Map<String, (String, Build)> fixtures = {
+  'r01': ('RangeSlider, text above, not joined', (s) => s.plain()),
+  'r02': (
+    'Semantics(container, label) round a RangeSlider, text excluded',
+    (s) => s.groupLabel(),
+  ),
+  'r03': ('MergeSemantics round the text and a RangeSlider', (s) => s.merged()),
+  'r04': (
+    'semanticFormatterCallback in dollars, 0 to 1000 by 50',
+    (s) => s.dollars(labels: false),
+  ),
+  'r05': ('r04 with RangeLabels', (s) => s.dollars(labels: true)),
+  'r06': ('disabled RangeSlider', (s) => s.plain(enabled: false)),
+  'r07': ('thumbs one step apart, 40% and 50%', (s) => s.plain()),
+  'r08': (
+    'Semantics(identifier, container) round a RangeSlider',
+    (s) => s.identified(label: false),
+  ),
+  'r09': (
+    'Semantics(identifier, container, label, explicitChildNodes)',
+    (s) => s.identified(label: true),
+  ),
+  'r10': ('RangeSlider with no divisions', (s) => s.plain(divisions: null)),
+  'r11': ('RangeSlider, right to left', (s) => s.rtl()),
+  'r12': ('Material Slider, joined to its text (control)', (s) => s.singleSlider()),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => fixtures.containsKey(name)
+              ? FixtureScreen(id: name)
+              : const HomeScreen(),
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('F11 probe home')),
+      body: ListView(
+        children: [
+          for (final e in fixtures.entries)
+            ListTile(
+              title: Text('${e.key} ${e.value.$1}'),
+              onTap: () => Navigator.of(context).pushNamed('/${e.key}'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => FixtureState();
+}
+
+class FixtureState extends State<FixtureScreen> {
+  late RangeValues values = switch (widget.id) {
+    'r04' || 'r05' => const RangeValues(200, 600),
+    'r07' => const RangeValues(0.4, 0.5),
+    _ => const RangeValues(0.2, 0.6),
+  };
+  double single = 0.4;
+  int changes = 0;
+  String focus = 'none';
+  final before = FocusNode(debugLabel: 'Before');
+  final after = FocusNode(debugLabel: 'After');
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focusChanged);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focusChanged);
+    before.dispose();
+    after.dispose();
+    super.dispose();
+  }
+
+  void _focusChanged() {
+    final f = FocusManager.instance.primaryFocus;
+    var text = f == null
+        ? 'none'
+        : f == before
+        ? 'Before'
+        : f == after
+        ? 'After'
+        : 'other ${f.runtimeType}';
+    final context = f?.context;
+    if (f != null && context != null) {
+      final inRange =
+          context.findAncestorWidgetOfExactType<RangeSlider>() != null;
+      if (inRange) {
+        final thumbs = (f.parent?.children ?? const <FocusNode>[])
+            .where(
+              (n) =>
+                  n.context?.findAncestorWidgetOfExactType<RangeSlider>() !=
+                  null,
+            )
+            .toList();
+        text = '${thumbs.indexOf(f) == 0 ? 'start' : 'end'} thumb';
+      } else if (context.findAncestorWidgetOfExactType<Slider>() != null) {
+        text = 'single slider';
+      }
+    }
+    debugPrint('F11PROBE $id focus: $text');
+    if (mounted && text != focus) setState(() => focus = text);
+  }
+
+  void changed(RangeValues v) {
+    debugPrint('F11PROBE $id changed: ${v.start} to ${v.end}');
+    setState(() {
+      values = v;
+      changes++;
+    });
+  }
+
+  String pct(double x) => '${(x * 100).round()}%';
+
+  String get valuesText => switch (id) {
+    'r04' || 'r05' => '\$${values.start.round()} to \$${values.end.round()}',
+    'r12' => pct(single),
+    _ => '${pct(values.start)} to ${pct(values.end)}',
+  };
+
+  Widget slider({int? divisions = 10, bool enabled = true}) => RangeSlider(
+    values: values,
+    divisions: divisions,
+    onChanged: enabled ? changed : null,
+  );
+
+  Widget plain({int? divisions = 10, bool enabled = true}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('$id Price'),
+      slider(divisions: divisions, enabled: enabled),
+    ],
+  );
+
+  Widget groupLabel() => Semantics(
+    container: true,
+    label: '$id Price',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(child: Text('$id Price')),
+        slider(),
+      ],
+    ),
+  );
+
+  Widget merged() => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [Text('$id Price'), slider()],
+    ),
+  );
+
+  Widget dollars({required bool labels}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('$id Price'),
+      RangeSlider(
+        values: values,
+        max: 1000,
+        divisions: 20,
+        labels: labels
+            ? RangeLabels(
+                '\$${values.start.round()}',
+                '\$${values.end.round()}',
+              )
+            : null,
+        semanticFormatterCallback: (v) => '\$${v.round()}',
+        onChanged: changed,
+      ),
+    ],
+  );
+
+  Widget identified({required bool label}) => Semantics(
+    identifier: '$id-range',
+    container: true,
+    explicitChildNodes: label,
+    label: label ? '$id Price' : null,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (label) ExcludeSemantics(child: Text('$id Price')),
+        if (!label) Text('$id Price'),
+        slider(),
+      ],
+    ),
+  );
+
+  Widget rtl() =>
+      Directionality(textDirection: TextDirection.rtl, child: plain());
+
+  Widget singleSlider() => MergeSemantics(
+    child: Semantics(
+      identifier: '$id-single',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$id Volume'),
+          Slider(
+            value: single,
+            divisions: 10,
+            onChanged: (v) {
+              debugPrint('F11PROBE $id changed: $v');
+              setState(() {
+                single = v;
+                changes++;
+              });
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget line(String what, String text) => Semantics(
+    identifier: '$id-$what',
+    container: true,
+    child: Text(text),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, build) = fixtures[id]!;
+    return Scaffold(
+      appBar: AppBar(title: Text('$id probe')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('$id: $title'),
+          const SizedBox(height: 8),
+          Semantics(
+            identifier: '$id-before',
+            child: FilledButton(
+              focusNode: before,
+              onPressed: () {},
+              child: Text('Before $id'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          build(this),
+          const SizedBox(height: 16),
+          Semantics(
+            identifier: '$id-after',
+            child: FilledButton(
+              focusNode: after,
+              onPressed: () {},
+              child: Text('After $id'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          line('values', '$id values: $valuesText'),
+          line('changes', '$id changes: $changes'),
+          line('focus', '$id focus: $focus'),
+        ],
+      ),
+    );
+  }
+}

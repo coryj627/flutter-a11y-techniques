@@ -1,0 +1,153 @@
+// F11 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f11/ProbeF11UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL. The app writes on screen the two values,
+// the number of changes and what has Flutter's keyboard focus; this reads
+// them.
+//
+// testTree: every element between "Before rNN" and "After rNN". testTaps: a
+// tap on the track near each end. testKeys: from Before, Tab, then each key
+// on each thumb. testVoiceOver: VoiceOver's cursor on Before, then the moves
+// forward to After.
+import XCTest
+
+final class ProbeF11UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...12).map { String(format: "r%02d", $0) }
+
+  func log(_ s: String) { print("F11PROBE \(s)") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func state(_ id: String) -> String {
+    "\(line("\(id)-values")) | \(line("\(id)-changes")) | \(line("\(id)-focus"))"
+  }
+
+  func describe(_ e: XCUIElement) -> String {
+    "type=\(e.elementType.rawValue) label=\(e.label.debugDescription) value=\(String(describing: e.value)) id=\(e.identifier) enabled=\(e.isEnabled) frame=\(e.frame)"
+  }
+
+  /// The elements after Before and before After, in the order XCUITest lists them.
+  func fixture(_ id: String) -> [XCUIElement] {
+    let all = app.descendants(matching: .any).allElementsBoundByIndex
+    guard let from = all.firstIndex(where: { $0.identifier == "\(id)-before" }),
+          let to = all.firstIndex(where: { $0.identifier == "\(id)-after" }), to > from else { return all }
+    return Array(all[(from + 1)..<to])
+  }
+
+  func thumbs(_ id: String) -> [XCUIElement] {
+    fixture(id).filter { e in
+      let v = (e.value as? String) ?? ""
+      return v.hasSuffix("%") || v.hasPrefix("$")
+    }
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in fixture(id) { log("\(id) element: \(describe(e))") }
+    }
+  }
+
+  func testTaps() {
+    for id in ["r01", "r04", "r07", "r11"] {
+      for along in [0.95, 0.05] {
+        open(id)
+        guard let t = thumbs(id).first else { log("\(id) no thumb"); continue }
+        let width = app.windows.firstMatch.frame.width
+        let x = 16 + (width - 32) * along
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: t.frame.midY)).tap()
+        sleep(2)
+        log("\(id) tap at \(along): \(state(id)) | \(thumbs(id).map { String(describing: $0.value) })")
+      }
+    }
+  }
+
+  func key(_ k: String, _ m: XCUIElement.KeyModifierFlags = []) {
+    app.typeKey(k, modifierFlags: m)
+    usleep(700_000)
+  }
+
+  func toBefore(_ id: String) -> Bool {
+    for _ in 0..<10 {
+      key(XCUIKeyboardKey.tab.rawValue)
+      if line("\(id)-focus").hasSuffix("Before") { return true }
+    }
+    return false
+  }
+
+  func testKeys() {
+    let keys: [(String, String)] = [
+      ("Right", XCUIKeyboardKey.rightArrow.rawValue), ("Up", XCUIKeyboardKey.upArrow.rawValue),
+      ("Left", XCUIKeyboardKey.leftArrow.rawValue), ("Down", XCUIKeyboardKey.downArrow.rawValue),
+      ("Home", XCUIKeyboardKey.home.rawValue), ("End", XCUIKeyboardKey.end.rawValue),
+    ]
+    for id in ["r01", "r12"] {
+      open(id)
+      log("\(id) reached Before: \(toBefore(id))")
+      for i in 1...3 {
+        key(XCUIKeyboardKey.tab.rawValue)
+        log("\(id) Tab \(i): \(state(id))")
+      }
+      for (name, k) in keys {
+        for n in id == "r12" ? [1] : [1, 2] {
+          open(id)
+          _ = toBefore(id)
+          for _ in 0..<n { key(XCUIKeyboardKey.tab.rawValue) }
+          let from = state(id)
+          key(k)
+          log("\(id) Tab x\(n) then \(name): from [\(from)] to [\(state(id))]")
+        }
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    defer { try? vo.disable() }
+    for id in ["r01", "r02", "r03", "r04", "r05", "r06", "r09", "r11", "r12"] {
+      open(id)
+      try vo.enable()
+      let before = el("\(id)-before")
+      var at = ""
+      for _ in 0..<5 {
+        before.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); at = current() } while !at.contains("Before \(id)") && Date() < end
+        if at.contains("Before \(id)") { break }
+      }
+      log("VO \(id) cursor on Before: \(at)")
+      var walk: [String] = []
+      for _ in 0..<6 {
+        let s = say()
+        walk.append(s)
+        if s.contains("After \(id)") { break }
+      }
+      log("VO \(id) moves forward: \(walk.joined(separator: " / "))")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

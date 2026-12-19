@@ -1,0 +1,39 @@
+// The F11 probe of VoiceOver's adjust gesture on iOS (2026-12-18), run as a
+// method of F11RangeSliderUITests with
+// `xcodebuild test -only-testing:RunnerUITests/F11RangeSliderUITests/testProbeVoiceOverSwipeAdjust`
+// under tool/with_devices.py. What it printed is ios-adjust.txt.
+
+  // PROBE (not kept): does a synthesized one-finger swipe reach VoiceOver
+  // as its adjust gesture on a thumb?
+  func testProbeVoiceOverSwipeAdjust() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    open("good-material")
+    try vo.enable()
+    defer { try? vo.disable() }
+    func say(_ s: String) { print("F11PROBE \(s) | values \(values()) | \(countElement("good-material").label)") }
+    var last = ""
+    for _ in 0..<20 {
+      last = VoiceOverWalk.normalized((try? vo.moveForward().utterance) ?? "(none)")
+      if last.hasPrefix("$200") { break }
+    }
+    say("on start thumb: \(last)")
+    app.swipeUp()
+    sleep(2)
+    say("after app.swipeUp: \((try? vo.currentSpeech().utterance) ?? "(none)")")
+    let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+    mid.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+    sleep(2)
+    say("after press-drag up: \((try? vo.currentSpeech().utterance) ?? "(none)")")
+    app.swipeDown()
+    sleep(2)
+    say("after app.swipeDown: \((try? vo.currentSpeech().utterance) ?? "(none)")")
+    last = VoiceOverWalk.normalized((try? vo.moveForward().utterance) ?? "(none)")
+    say("moved to: \(last)")
+    app.swipeUp()
+    sleep(2)
+    say("end thumb after app.swipeUp: \((try? vo.currentSpeech().utterance) ?? "(none)")")
+    #endif
+  }
+
