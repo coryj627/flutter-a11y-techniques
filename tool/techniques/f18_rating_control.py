@@ -34,6 +34,9 @@ TALKBACK_EXPECT = {
     # bad-percent's defect: the value is a percentage.
     "f18-bad-percent-rating": ([_slider("60%", "Rating")], []),
     "f18-bad-percent-rating-changed": ([_slider("80%", "Rating")], []),
+    # The change count, focused before each change: plain text.
+    **{f"f18-{slug}-count": (["== Changes: 0"], [])
+       for slug in ("good-slider", "bad-percent", "good-radio", "bad-no-value")},
     # bad-unlabelled's defect: the slider has no name; the text is apart.
     "f18-bad-unlabelled-text": (["== Rating"], []),
     "f18-bad-unlabelled-rating": ([_slider("3 of 5 stars", None)], []),
@@ -52,8 +55,8 @@ TALKBACK_EXPECT = {
 TALKBACK_METHOD = (
     "TalkBack's focus is put on each element in turn with ACTION_ACCESSIBILITY_FOCUS; a marker is "
     "logged before each, and what TalkBack says in the next six seconds is credited to it. A "
-    "`-changed` row is read after a change made with TalkBack's focus elsewhere (on the change "
-    "count): the adjust action TalkBack's swipe sends (ACTION_SCROLL_FORWARD) on a slider, "
+    "`-changed` row is read after a change made with TalkBack's focus on the change count, "
+    "which is a row of its own (`-count`): the adjust action TalkBack's swipe sends (ACTION_SCROLL_FORWARD) on a slider, "
     "ACTION_CLICK (what its double-tap sends) on a radio button or a star; then the element is "
     "focused again. Speech is read from TalkBack's verbose log"
 )
@@ -62,7 +65,7 @@ VOICEOVER_IOS_METHOD = (
     "with VoiceOver on, `tap()` on the rating's control, at the centre of its own frame, moves "
     "VoiceOver's cursor there; on a slider `swipeUp()`, which VoiceOver takes as its adjust "
     "gesture with its cursor on an adjustable element, then `moveBackward()` and `moveForward()` "
-    "to read it again; on a radio button or a star `doubleTap()` on the option one star up, "
+    "to read it again; on a radio button or a star `moveForward()` to the option one star up and `doubleTap()` at the centre of its own frame, "
     "then a move away and back",
     "Spoken: on the control / after the change / read again",
 )
@@ -70,8 +73,10 @@ VOICEOVER_IOS_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "the rating's control is given DOM focus, which VoiceOver's cursor follows (the slider, the "
     "checked radio button \"3 stars\", or bad-no-value's \"4 stars\" button); one key with focus "
-    "there (the Right arrow, or Enter on the star); the change count is read; one move back with "
-    "VO-Left, and then VO-Right moves. Every phrase of every capture is judged whole against the "
+    "there (the Right arrow, or Enter on the star), focus first given again if it has left the "
+    "control, as a slider's input loses it when VoiceOver's pointer events disable it (FL-127), "
+    "which the change's record says; the change count is read; one move back with VO-Left, and "
+    "then VO-Right moves, each with the phrase Guidepup logged for it taken as heard first. Every phrase of every capture is judged whole against the "
     "forms F18's web recording heard at that place (FORMS in web_tests/vo/f18_vo_walks.js), "
     "nothing taken out first. The move back is also the change's liveness: it must read the page "
     "as measured, not only a hint or a notification, or the change is incomplete"

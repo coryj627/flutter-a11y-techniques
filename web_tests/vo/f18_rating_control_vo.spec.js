@@ -18,8 +18,10 @@
 //   waitUntilQuiet (first)          speech, only to wait for   - (no row yet; not a
 //                                   quiet                      capture)
 //   capture: readPhrase() (before)  nothing (the baseline)     -
-//   capture: action (focus, key,    the rows printed so far    -
-//   VO-Left, VO-Right)
+//   capture: action (focus; the     the rows printed so far    -
+//   focus check, refocus and key;   (the phrase Guidepup logged
+//   VO-Left or VO-Right and the     for a move is taken as
+//   phrase Guidepup logged)         heard, and judged, first)
 //   capture: readPhrase()           the phrases so far         -
 //   capture: wait()                 the phrase just read       onPhrase: the row's verdict
 //                                                              so far, before the wait
@@ -77,10 +79,27 @@ for (const slug of ALL) {
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       quiet: () => waitUntilQuiet(page, 2000, 10000),
       focusControl: () => control(page, slug).focus(),
-      press: () => page.keyboard.press(changeKey(slug)),
+      press: async () => {
+        // A slider's input is disabled for half a second after a pointer
+        // event, and VoiceOver's moves send some (FL-127); a disabled
+        // input loses DOM focus, so the key would reach nothing. Focus is
+        // given again if it has left the control, and the record says so.
+        const kept = await control(page, slug).evaluate((el) => el === document.activeElement);
+        if (!kept) await control(page, slug).focus();
+        await page.keyboard.press(changeKey(slug));
+        return { note: kept ? 'focus was on the control' : 'focus had left the control and was given again' };
+      },
       readCount: () => countLine(page, slug).textContent(),
-      previous: () => voiceOver.previous(),
-      next: () => voiceOver.next(),
+      // A VO move resolves once VoiceOver has spoken; the phrase Guidepup
+      // logged for it is taken as heard during the move.
+      previous: async () => {
+        await voiceOver.previous();
+        return { heard: [await voiceOver.lastSpokenPhrase()] };
+      },
+      next: async () => {
+        await voiceOver.next();
+        return { heard: [await voiceOver.lastSpokenPhrase()] };
+      },
     });
     expect(onStart.verdict, `${slug}: the control given focus: ${onStart.reason}`).toBe('right');
     expect(onChange.verdict, `${slug}: the change: ${onChange.reason}`).toBe('right');

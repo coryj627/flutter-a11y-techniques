@@ -60,14 +60,15 @@ def names(slug):
     return ["START", "CHANGE", "BACK", *[f"MOVE{i + 1}" for i in range(n)]]
 
 
-def run(slug, steps, fail, count="Changes: 1"):
+def run(slug, steps, fail, count="Changes: 1", heard=None):
     """The lines of a first attempt on `slug` in which VoiceOver says
     `steps[i]` after the walk's action i, one phrase a poll, and which fails
     at `fail`: ("action", i), the action i throws; ("poll", i), the polling
     throws once step i's phrases have all been read; ("count",), the read
     of the "Changes:" line throws; ("none",), nothing throws. Then the
     attempt's end as a failed test, and a second attempt in which every row
-    of every example is right."""
+    of every example is right. `heard`, by step, is what the action
+    returns as heard while it ran (Guidepup's logged phrase of a VO move)."""
     code = (f"import * as w from {json.dumps(WALKS)};\n"
             f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
             "let hook = null; let retry = 0;\n"
@@ -76,10 +77,14 @@ def run(slug, steps, fail, count="Changes: 1"):
             "const right = { verdict: 'right', reason: 'r' };\n"
             f"const steps = {json.dumps(steps)};\n"
             f"const fail = {json.dumps(list(fail))};\n"
+            f"const heard = {json.dumps({str(k): v for k, v in (heard or {}).items()})};\n"
             "let step = -1; let poll = 0; let clock = 0; let last = 'Example heading level 2';\n"
             "const act = async () => {\n"
             "  step += 1; poll = 0;\n"
             "  if (fail[0] === 'action' && fail[1] === step) throw new Error(`action ${step} failed`);\n"
+            "  if (!heard[step]) return undefined;\n"
+            "  last = heard[step][heard[step].length - 1];\n"
+            "  return { heard: heard[step] };\n"
             "};\n"
             "const readPhrase = async () => {\n"
             "  const said = steps[step] ?? [];\n"
@@ -241,7 +246,8 @@ class WrongSpeechThenAFailureFailsTheRun(unittest.TestCase):
     def test_a_hint_heard_where_no_recording_heard_one_is_wrong(self):
         # Hints are accepted only in the row where a recording heard them.
         s = "good-slider"
-        hint = "You are currently on a slider. To begin interacting with this slider, press Control-Option-Shift-Down Arrow."
+        hint = ("You are currently on a slider. To start interacting with the slider, "
+                "press Control-Option-Shift-Down Arrow.")
         text, status = run_tool(s, with_steps(s, MOVE2=right_steps(s)[at(s, "MOVE2")] + [hint]),
                                 ("action", at(s, "MOVE3")))
         self.assert_fails(text, status, "good-slider-moves")
@@ -330,15 +336,67 @@ class LivenessMustBeThePagesOwnSpeech(unittest.TestCase):
     def test_a_silent_change_with_a_wrong_move_back_is_not_right(self):
         self.assertEqual(self.change_verdict("bad-no-value", [WRONG]), "incomplete")
 
-    def test_a_hint_only_move_back_is_incomplete_for_both_rows_where_a_hint_was_heard(self):
-        f = forms("bad-no-value")["f"]["back"]
-        for hint in f.get("hints", []):
-            lines = run("bad-no-value", with_steps("bad-no-value", BACK=[hint]), ("none",))
-            self.assertIn("[verdict incomplete]", row(lines, "bad-no-value-back")[-1])
-            self.assertIn("[verdict incomplete]", row(lines, "bad-no-value-change")[-1])
+    def test_a_hint_only_move_back_leaves_the_move_back_and_the_change_incomplete(self):
+        # good-radio's move back, where the recording heard VoiceOver's hint.
+        s = "good-radio"
+        hints = forms(s)["f"]["back"]["hints"]
+        self.assertTrue(hints)
+        for hint in hints:
+            lines = run(s, with_steps(s, BACK=[hint]), ("none",))
+            self.assertIn("[verdict incomplete]", row(lines, f"{s}-back")[-1])
+            self.assertIn("[verdict incomplete]", row(lines, f"{s}-change")[-1])
 
     def test_a_silent_change_with_a_right_move_back_is_right(self):
         self.assertEqual(self.change_verdict("bad-no-value", right_steps("bad-no-value")[2]), "right")
+
+
+@unittest.skipUnless(NODE, "needs node")
+class PhrasesLoggedForAMoveAreJudged(unittest.TestCase):
+    """A VO move resolves once VoiceOver has spoken, so the walk takes the
+    phrase Guidepup logged for it as heard during the move, judged as any
+    other."""
+
+    def test_the_logged_announcement_with_the_hint_after_it_is_right(self):
+        s = "good-radio"
+        back = forms(s)["f"]["back"]
+        lines = run(s, with_steps(s, BACK=back["hints"]), ("none",),
+                    heard={at(s, "BACK"): [back["needs"]]})
+        self.assertIn("[verdict right]", row(lines, f"{s}-back")[-1])
+        self.assertIn("[verdict right]", row(lines, f"{s}-change")[-1])
+
+    def test_a_wrong_logged_phrase_is_wrong(self):
+        s = "good-radio"
+        lines = run(s, right_steps(s), ("none",), heard={at(s, "MOVE1"): [WRONG]})
+        self.assertIn("[verdict wrong]", row(lines, f"{s}-moves")[-1])
+
+    def test_a_wrong_logged_phrase_then_the_polling_fails_fails_the_run(self):
+        s = "good-slider"
+        text, status = generate("F18", run(s, right_steps(s), ("poll", at(s, "BACK")),
+                                           heard={at(s, "BACK"): [WRONG]}),
+                                returncode=0, failed=[s])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertIn("| 1 | wrong |", section(text, f"{s}-back"))
+
+    def test_a_wrong_logged_phrase_alone_is_held_before_the_first_poll(self):
+        # Nothing more is read after the move, and the first wait fails:
+        # the wrong logged phrase must already be held.
+        s = "good-radio"
+        text, status = generate("F18", run(s, with_steps(s, MOVE1=[]), ("poll", at(s, "MOVE1")),
+                                           heard={at(s, "MOVE1"): [WRONG]}),
+                                returncode=0, failed=[s])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertIn("| 1 | wrong |", section(text, f"{s}-moves"))
+
+    def test_capture_takes_a_heard_phrase_once(self):
+        code = (f"import * as w from {json.dumps(WALKS)};\n"
+                "let clock = 0; let reads = 0;\n"
+                "const out = await w.capture({ readPhrase: async () => (reads++ === 0 ? 'A' : 'B'),\n"
+                "  wait: async () => { clock += 50; }, action: async () => ({ heard: ['B'], note: 'n' }),\n"
+                "  ms: 200, now: () => clock });\n"
+                "console.log(JSON.stringify(out));\n")
+        out = json.loads(node(code)[0])
+        self.assertEqual(out["phrases"], ["B"])
+        self.assertEqual(out["note"], "n")
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -354,7 +412,7 @@ class SpeechThatReturnsToTheBaselineIsKept(unittest.TestCase):
                 "  wait: async () => { i += 1; clock += 50; }, action: async () => { i = 1; },\n"
                 "  ms: 300, now: () => clock });\n"
                 "console.log(JSON.stringify(out));\n")
-        self.assertEqual(json.loads(node(code)[0]), {"before": "A", "phrases": ["B", "A"]})
+        self.assertEqual(json.loads(node(code)[0]), {"before": "A", "phrases": ["B", "A"], "note": ""})
 
     def test_a_move_that_returns_to_the_phrase_from_before_is_wrong(self):
         s = "good-radio"

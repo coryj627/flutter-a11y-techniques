@@ -38,15 +38,19 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
     XCTAssertEqual(read(), expected, what, file: file, line: line)
   }
 
-  /// The point at `along` of the slider's track, from the slider's own
-  /// frame: its track is the bottom 48 points of the element, which holds
-  /// the "Rating" text above it where that is merged in.
-  private func trackPoint(_ slug: String, _ along: CGFloat) -> XCUICoordinate {
-    let e = slider(slug)
+  /// Taps `e` at `along` of its own frame's width, halfway down it, through
+  /// the app's coordinates: a tap through the element's own coordinate
+  /// took five seconds to send and did not reach Flutter in the first run.
+  /// A slider's track is halfway down its frame: the slider alone in
+  /// bad-unlabelled, and in the others the text above it and the value
+  /// below it, the same height, merged in.
+  private func point(_ e: XCUIElement, along: CGFloat = 0.5) -> XCUICoordinate {
     let frame = e.frame
-    return e.coordinate(withNormalizedOffset: .zero)
-      .withOffset(CGVector(dx: frame.width * along, dy: frame.height - 24))
+    return app.coordinate(withNormalizedOffset: .zero)
+      .withOffset(CGVector(dx: frame.minX + frame.width * along, dy: frame.midY))
   }
+
+  private func tap(_ e: XCUIElement, along: CGFloat = 0.5) { point(e, along: along).tap() }
 
   // slug -> (label, value at the start).
   private let start: [(slug: String, label: String, value: String)] = [
@@ -63,7 +67,7 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
       XCTAssertEqual(e.label, example.label, example.slug)
       XCTAssertEqual(value(e), example.value, example.slug)
       XCTAssertTrue(e.isEnabled, example.slug)
-      trackPoint(example.slug, 0.99).tap()
+      tap(e, along: 0.99)
       expect(example.slug, example.slug == "bad-percent" ? "100%" : "5 of 5 stars") { value(slider(example.slug)) }
       expectCount(example.slug, 1)
     }
@@ -77,8 +81,7 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
       XCTAssertEqual(e.label, stars(n), "option \(n)")
       XCTAssertEqual(e.isSelected, n == 3, "option \(n)")
     }
-    let four = option("good-radio", 4)
-    four.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    tap(option("good-radio", 4))
     expectCount("good-radio", 1)
     let deadline = Date().addingTimeInterval(5)
     while !option("good-radio", 4).isSelected && Date() < deadline { usleep(100_000) }
@@ -106,7 +109,7 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
     }
     check("before")
     // The positive control: the tap reaches the app, which the count shows.
-    option("bad-no-value", 4).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    tap(option("bad-no-value", 4))
     expectCount("bad-no-value", 1)
     check("after")
   }
@@ -114,8 +117,8 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
   // L4. With VoiceOver on, a tap moves its cursor to the control, which it
   // reads (on a radio button or a star, "3 stars"). On a slider, app.swipeUp() is VoiceOver's adjust gesture with
   // the cursor on an adjustable element (measured in F11); on a radio button
-  // or a star, the cursor is moved to the option one star up and
-  // doubleTap() activates it. Then the cursor moves back and forward again,
+  // or a star, the cursor is moved to the option one star up and a double
+  // tap on that option activates it. Then the cursor moves back and forward again,
   // to read the control after the change.
   private static func adjustable(_ text: String) -> [String] {
     let whole = "\(text) adjustable Swipe up or down with one finger to adjust the value."
@@ -134,8 +137,8 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
     let voiceOver = XCUIDevice.shared.voiceOverService
-    func said(_ read: () throws -> XCUIVoiceOverUtterance) -> String {
-      VoiceOverWalk.normalized((try? read().utterance) ?? VoiceOverWalk.silent)
+    func said(_ read: () throws -> String) -> String {
+      VoiceOverWalk.normalized((try? read()) ?? VoiceOverWalk.silent)
     }
     for slug in ["good-slider", "bad-percent", "bad-unlabelled", "good-radio", "bad-no-value"] {
       open(slug)
@@ -145,24 +148,26 @@ final class F18RatingControlUITests: XCTestCase, CountedTechniqueUITest {
       var heard = Heard()
       let isSlider = Self.sliders.contains(slug)
       let target = isSlider ? slider(slug) : option(slug, 3)
-      target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      tap(target)
       sleep(2)
-      heard.on = said { try voiceOver.currentSpeech() }
+      heard.on = said { try voiceOver.currentSpeech().utterance }
       if isSlider {
         app.swipeUp()
         sleep(3)
-        heard.change = [said { try voiceOver.currentSpeech() }]
+        heard.change = [said { try voiceOver.currentSpeech().utterance }]
       } else {
         // The option one star up, then a double tap on it. What VoiceOver
         // says right after the double tap is not read: in the F18 probe the
         // current speech was still the move's. The new state is read when
         // the cursor comes back to the option.
-        heard.change = [said { try voiceOver.moveForward() }]
-        app.doubleTap()
+        heard.change = [said { try voiceOver.moveForward().utterance }]
+        // With VoiceOver on, a double tap activates the element under its
+        // cursor; it is placed on that option's own frame, as in the probe.
+        point(option(slug, 4)).doubleTap()
         sleep(3)
       }
-      _ = said { try voiceOver.moveBackward() }
-      heard.again = said { try voiceOver.moveForward() }
+      _ = said { try voiceOver.moveBackward().utterance }
+      heard.again = said { try voiceOver.moveForward().utterance }
       try voiceOver.disable()
       print("F18VO \(slug) | on: \(heard.on) / change: \(heard.change.joined(separator: " / ")) / again: \(heard.again)")
       check(slug, heard)

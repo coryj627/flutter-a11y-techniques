@@ -1,21 +1,25 @@
 // How web_tests/vo/f18_rating_control_vo.spec.js runs and judges what
 // VoiceOver says in each example of F18 Rating control. Kept apart from the
 // spec, with no VoiceOver and no browser, so that
-// tool/test_voiceover_web_f18.py can run the same walk with stand-ins that
-// fail at any step, and web_tests/f18_rating_control.spec.js can test the
-// judges on made-up phrases in CI.
+// tool/test_voiceover_web_f18.py can run the same walk and judges with
+// stand-ins that say chosen phrases and fail at any step.
 //
 // The walk of one example, in order:
 //   start   the rating's control given DOM focus, which VoiceOver's cursor
 //           follows: the slider, the checked radio button ("3 stars"), or
 //           bad-no-value's "4 stars" button;
 //   change  one key with DOM focus there: the Right arrow on a slider or a
-//           radio button, Enter on the star button;
+//           radio button, Enter on the star button. If DOM focus has left
+//           the control (a slider's input is disabled, and so loses focus,
+//           after the pointer events VoiceOver's moves send, FL-127), it is
+//           given again first, and the record says which;
 //   count   the "Changes:" line read from the page;
 //   back    one VO-Left, which also shows that the capture of the change
 //           was live: it must read the page's own speech (FORMS), not only
 //           a hint or a notification;
 //   moves   VO-Right, MOVES[slug] times.
+// A VO move resolves only once VoiceOver has spoken, so the phrase Guidepup
+// logged for it is taken as the first phrase heard, then the poll goes on.
 //
 // Every phrase is judged alone and whole: it must be exactly one of the
 // forms its place permits (FORMS), each the speech F18's web recording
@@ -51,56 +55,75 @@ export const CHANGED = 'Changes: 1';
  * `silent` marks a row where no page speech is measured, which then needs
  * the move back to have read the page.
  */
+// VoiceOver's hints, as F18's web recordings heard them (2026-12-19). A
+// slider's change is read as the slider again with its new value, "4 of 5
+// stars slider", then its hint (second recording, every attempt).
+const HINT = {
+  slider: 'You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.',
+  group: 'You are currently on a group.',
+  text: 'You are currently on a selectable text.',
+  button: 'You are currently on a button. To click this button, press Control-Option-Space.',
+  radio: (n) => `You are currently on a radio button, ${n} of 5. To select this option, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.`,
+  selectedRadio: (n) => `You are currently on a selected radio button, ${n} of 5.`,
+};
+
+const row = (forms, hints = []) => ({ forms, hints, needs: forms[0] });
+
+/** A star button of bad-no-value: "4 stars button", then its text alone, "4 stars", may follow. */
+const star = (n, hints = []) => ({ forms: [`${n} stars button`, `${n} stars`], hints, needs: `${n} stars button` });
+
 export const FORMS = {
   'good-slider': {
-    start: { forms: ['3 of 5 stars slider Rating group'], needs: '3 of 5 stars slider Rating group' },
-    change: { forms: ['4 of 5 stars'], needs: '4 of 5 stars' },
-    back: { forms: ['Rating group'], needs: 'Rating group' },
+    start: row(['3 of 5 stars slider Rating group'], [HINT.slider]),
+    change: row(['4 of 5 stars slider'], [HINT.slider]),
+    back: row(['Rating group'], [HINT.group]),
     moves: [
-      { forms: ['4 of 5 stars slider'], needs: '4 of 5 stars slider' },
-      { forms: ['end of Rating group'], needs: 'end of Rating group' },
-      { forms: ['Changes: 1'], needs: 'Changes: 1' },
+      row(['4 of 5 stars slider'], [HINT.slider]),
+      row(['end of Rating group'], [HINT.group]),
+      row(['Changes: 1'], [HINT.text]),
     ],
   },
   'bad-percent': {
-    start: { forms: ['60% slider Rating group'], needs: '60% slider Rating group' },
-    change: { forms: ['80%'], needs: '80%' },
-    back: { forms: ['Rating group'], needs: 'Rating group' },
+    start: row(['60% slider Rating group'], [HINT.slider]),
+    change: row(['80% slider'], [HINT.slider]),
+    back: row(['Rating group'], [HINT.group]),
     moves: [
-      { forms: ['80% slider'], needs: '80% slider' },
-      { forms: ['end of Rating group'], needs: 'end of Rating group' },
-      { forms: ['Changes: 1'], needs: 'Changes: 1' },
+      row(['80% slider'], [HINT.slider]),
+      row(['end of Rating group'], [HINT.group]),
+      row(['Changes: 1'], [HINT.text]),
     ],
   },
   'bad-unlabelled': {
-    start: { forms: ['3 of 5 stars slider'], needs: '3 of 5 stars slider' },
-    change: { forms: ['4 of 5 stars'], needs: '4 of 5 stars' },
-    back: { forms: ['Rating'], needs: 'Rating' },
+    // "group" after it, as the committed recording heard it. The first
+    // recording, not kept, also heard it without "group"; that form is
+    // not accepted until a committed recording has it.
+    start: row(['3 of 5 stars slider group'], [HINT.slider]),
+    change: row(['4 of 5 stars slider'], [HINT.slider]),
+    back: row(['Rating'], [HINT.text]),
     moves: [
-      { forms: ['4 of 5 stars slider'], needs: '4 of 5 stars slider' },
-      { forms: ['Changes: 1'], needs: 'Changes: 1' },
+      row(['4 of 5 stars slider'], [HINT.slider]),
+      row(['Changes: 1'], [HINT.text]),
     ],
   },
   'good-radio': {
-    start: { forms: ['3 stars selected radio button 3 of 5 Rating radio group'], needs: '3 stars selected radio button 3 of 5 Rating radio group' },
-    change: { forms: ['4 stars selected radio button 4 of 5'], needs: '4 stars selected radio button 4 of 5' },
-    back: { forms: ['3 stars radio button 3 of 5'], needs: '3 stars radio button 3 of 5' },
+    start: row(['3 stars selected radio button, 3 of 5 Rating radio group']),
+    change: row(['4 stars selected radio button, 4 of 5']),
+    back: row(['3 stars Not selected radio button, 3 of 5'], [HINT.radio(3)]),
     moves: [
-      { forms: ['4 stars selected radio button 4 of 5'], needs: '4 stars selected radio button 4 of 5' },
-      { forms: ['5 stars radio button 5 of 5'], needs: '5 stars radio button 5 of 5' },
-      { forms: ['end of Rating radio group'], needs: 'end of Rating radio group' },
-      { forms: ['Changes: 1'], needs: 'Changes: 1' },
+      row(['4 stars selected radio button, 4 of 5'], [HINT.selectedRadio(4)]),
+      row(['5 stars Not selected radio button, 5 of 5'], [HINT.radio(5)]),
+      row(['end of Rating radio group']),
+      row(['Changes: 1'], [HINT.text]),
     ],
   },
   'bad-no-value': {
-    start: { forms: ['4 stars button'], needs: '4 stars button' },
+    // Given focus, the button is read in the group its tooltip makes,
+    // then its text alone, as recorded ("4 stars button" alone, heard in
+    // the first recording, not kept, is not accepted here).
+    start: { forms: ['4 stars button group', '4 stars'], hints: [HINT.button], needs: '4 stars button group' },
     change: { forms: [], silent: true },
-    back: { forms: ['3 stars button'], needs: '3 stars button' },
-    moves: [
-      { forms: ['4 stars button'], needs: '4 stars button' },
-      { forms: ['5 stars button'], needs: '5 stars button' },
-      { forms: ['Changes: 1'], needs: 'Changes: 1' },
-    ],
+    back: star(3),
+    moves: [star(4), star(5), row(['Changes: 1'], [HINT.text])],
   },
 };
 
@@ -238,28 +261,37 @@ const tidyAll = (phrases) => phrases.map(tidy);
 /**
  * Reads the last phrase with `readPhrase()` (before), runs `action`, then
  * reads it and awaits `wait()` in turn until `ms` have passed (by `now`).
- * Returns the phrase from before and each new phrase after the action: a
- * phrase that differs from the one read before it, so that only the
- * unchanged phrase from before is left out, and speech that moves on and
- * comes back to it is kept. `onPhrase(phrases)` is called on every new
- * phrase, synchronously, before the next wait or read.
+ * `action` may return `{ heard, note }`: `heard`, the phrases VoiceOver
+ * said while the action ran, as Guidepup logged them for a VO move (which
+ * resolves only once VoiceOver has spoken, so the poll that follows can
+ * start after the announcement, with only VoiceOver's hint left to read);
+ * `note`, a line for the row's record. Returns the phrase from before, the
+ * note, and each new phrase, heard ones first: a phrase that differs from
+ * the one before it, so that only the unchanged phrase from before the
+ * action is left out, and speech that moves on and comes back to it is
+ * kept. `onPhrase(phrases)` is called on every new phrase, synchronously,
+ * before the next wait or read.
  */
 export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
   const before = tidy(await readPhrase());
-  await action();
+  const done = (await action()) ?? {};
   const phrases = [];
   let last = before;
-  const end = now() + ms;
-  while (now() < end) {
-    const phrase = tidy(await readPhrase());
+  const take = (raw) => {
+    const phrase = tidy(raw ?? '');
     if (phrase !== '' && phrase !== last) {
       phrases.push(phrase);
       onPhrase([...phrases]);
     }
     if (phrase !== '') last = phrase;
+  };
+  for (const phrase of done.heard ?? []) take(phrase);
+  const end = now() + ms;
+  while (now() < end) {
+    take(await readPhrase());
     await wait();
   }
-  return { before, phrases };
+  return { before, phrases, note: done.note ?? '' };
 }
 
 /**
@@ -287,9 +319,10 @@ export async function walk({
   log.print(record(browser, `${slug}-start`, start, onStart), 'start');
   await quiet();
 
-  const { phrases: change } = await cap(press, 3000, holdRow('change'));
+  const { phrases: change, note } = await cap(press, 3000, holdRow('change'));
+  const noted = note ? `; ${note}` : '';
   const holdChange = (count, back, extra) => log.hold('change', record(browser, `${slug}-change`, change,
-    heldOf(judgeChange(slug, change, count, back), 'the walk did not end'), extra));
+    heldOf(judgeChange(slug, change, count, back), 'the walk did not end'), `${noted}${extra}`));
   holdChange(null, null, '');
   const count = tidy((await readCount()) ?? '');
   holdChange(count, null, `; then ${count}`);
@@ -301,7 +334,7 @@ export async function walk({
   const onBack = judgeBack(slug, back);
   log.print(record(browser, `${slug}-back`, back, onBack), 'back');
   const onChange = judgeChange(slug, change, count, onBack);
-  log.print(record(browser, `${slug}-change`, change, onChange, `; then ${count}; the move back: ${onBack.verdict}`), 'change');
+  log.print(record(browser, `${slug}-change`, change, onChange, `${noted}; then ${count}; the move back: ${onBack.verdict}`), 'change');
 
   const moves = [];
   for (let i = 0; i < MOVES[slug]; i++) {

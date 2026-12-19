@@ -152,19 +152,22 @@ class F18RatingControlTest : TechniqueTest("F18") {
      */
     @Test
     fun talkBackWalk() {
-        fun changed(slug: String, marker: String, change: () -> Unit, find: () -> AccessibilityNodeInfo) =
+        // TalkBack's focus goes to the count, a stop of its own, so that
+        // what it says there is not credited to the stop before; the
+        // change is made with its focus there, and the element is focused
+        // again.
+        fun changed(slug: String, marker: String, change: () -> Unit, find: () -> AccessibilityNodeInfo) = listOf(
+            Stop("f18-$slug-count") { node("f18-$slug-count") },
             Stop("$marker-changed", {
-                node("f18-$slug-count").performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
-                Thread.sleep(3_000)
                 change()
                 Thread.sleep(2_000)
-            }, find)
+            }, find),
+        )
         fun sliderWalk(slug: String) = slug to listOf(
             Stop("f18-$slug-rating") { slider(slug) },
-            changed(slug, "f18-$slug-rating", {
-                slider(slug).performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            }) { slider(slug) },
-        )
+        ) + changed(slug, "f18-$slug-rating", {
+            slider(slug).performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+        }) { slider(slug) }
         fun option(slug: String, n: Int) = node("f18-$slug-$n")
         val walk: List<Pair<String, List<Stop>>> = listOf(
             sliderWalk("good-slider"),
@@ -176,17 +179,15 @@ class F18RatingControlTest : TechniqueTest("F18") {
             "good-radio" to listOf(
                 Stop("f18-good-radio-3") { option("good-radio", 3) },
                 Stop("f18-good-radio-4") { option("good-radio", 4) },
-                changed("good-radio", "f18-good-radio-4", {
-                    option("good-radio", 4).performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                }) { option("good-radio", 4) },
-            ),
+            ) + changed("good-radio", "f18-good-radio-4", {
+                option("good-radio", 4).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }) { option("good-radio", 4) },
             "bad-no-value" to listOf(
                 Stop("f18-bad-no-value-3") { option("bad-no-value", 3) },
                 Stop("f18-bad-no-value-4") { option("bad-no-value", 4) },
-                changed("bad-no-value", "f18-bad-no-value-4", {
-                    option("bad-no-value", 4).performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                }) { option("bad-no-value", 4) },
-            ),
+            ) + changed("bad-no-value", "f18-bad-no-value-4", {
+                option("bad-no-value", 4).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }) { option("bad-no-value", 4) },
         )
         talkBackWalk(walk, open = ::open, dwellMillis = { 6_000 })
     }

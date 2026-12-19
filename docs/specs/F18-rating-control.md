@@ -1,6 +1,6 @@
 # Spec: F18 Rating control
 
-Status: Draft 1 (2026-12-18). Flutter pin: 3.47.5.
+Status: Draft 2 (2026-12-19). Flutter pin: 3.47.5.
 
 A rating that can be set. A rating that is only shown is
 [S10 Content group replacement](../techniques/S10.md); a slider in general
@@ -105,10 +105,43 @@ probed only.
 | L3 iOS | Each slider an element of type Other with its label and value; a tap from its own frame sets it. `good-radio`: five buttons, one selected; a tap selects another. `bad-no-value`: five buttons, none selected, no value, before and after a tap. |
 | L4 TalkBack | Whole utterances ("=="): each slider on arriving and after the adjust action TalkBack's swipe sends; `bad-unlabelled`'s text and slider apart; `good-radio`'s checked and unchecked options and an option after ACTION_CLICK; `bad-no-value`'s stars before and after ACTION_CLICK. |
 | L4 VoiceOver iOS | The cursor put on the control by a tap; on a slider `app.swipeUp()`, VoiceOver's adjust gesture with its cursor on an adjustable element; on a radio button or star, a move to the next and a double tap; then the control read again. |
-| L4 VoiceOver web | Chromium. The control given DOM focus, one key (Right arrow, or Enter on the star), one move back, then VO-Right moves; every phrase of every capture judged whole against the forms the committed recording heard there, held before the next await; the move back is the change's liveness and must read the page as measured. Fault-injection tests in `tool/test_voiceover_web_f18.py`. |
+| L4 VoiceOver web | Chromium. The control given DOM focus, one key (Right arrow, or Enter on the star; focus given again first if it has left the control, FL-127, and the record says which), one move back, then VO-Right moves, each with the phrase Guidepup logged for it taken as heard first; every phrase of every capture judged whole against the forms the committed recording heard there, held before the next await; the move back is the change's liveness and must read the page as measured. Fault-injection tests in `tool/test_voiceover_web_f18.py`. |
 
 ## 7. What the build found (Flutter 3.47.5)
 
-<!-- Written after the device runs. -->
+Probe: `docs/evidence/probes/f18/` (README there). Transcripts:
+`docs/evidence/F18/`.
 
-**Not done yet.** The device measurements.
+- No rating widget in the SDK (FL-690). `Slider` with `divisions` and
+  `semanticFormatterCallback` gives a rating its value in stars on all
+  three platforms; `RadioGroup` with `RadioListTile` gives a named group of
+  star counts. Both are used as the framework documents them; neither is a
+  custom solution.
+- Android: each slider a `SeekBar` with "3 of 5 stars, Rating", no
+  RangeInfo; TalkBack read it and the new value after the scroll action.
+  The radio group is a `RadioGroup` named "Rating"; TalkBack says
+  "checked." for the chosen star and no state for the others (FL-045).
+  `bad-no-value`'s stars are `Button`s with no state.
+- iOS: each slider adjustable, label "Rating", value "3 of 5 stars";
+  VoiceOver's adjust gesture (`swipeUp()`) moved it and VoiceOver said
+  "4 of 5 stars". The radio buttons are buttons, "selected 3 stars
+  Button" and "4 stars Button Not selected" (FL-047); iOS rests on the
+  slider. Taps through an element's own coordinate took five seconds to
+  send and did not reach Flutter in the first run; the tests tap through
+  the app's coordinates at the control's own frame.
+- Web: the slider's input has no name (FL-028), stand-in numbers (FL-125),
+  and Home and End move it one star (FL-122). Under VoiceOver its input
+  lost DOM focus before the key every time (FL-127); the walk gives focus
+  again and records that it did. The radio group meets every requirement;
+  Tab from it, as the screen's last control, goes on to the next radio
+  button (FL-421).
+- `CupertinoSlider` is read "60%" with no way to word it (FL-691) and takes
+  no focus (FL-120): no Cupertino example. `CupertinoRadio` in the probe
+  did not change on VoiceOver's double tap on iOS (one observation, r05);
+  not built, not pursued.
+- `IconButton(isSelected:)` on stars 1 to the rating (probe r06) says
+  "selected" on three buttons, which is not a value: not built.
+- Dropped: none of the planned examples. Not built: a Cupertino and a
+  widgets-layer example (section 5).
+- Limitation statuses: none. Android and iOS apply through `good-slider`,
+  the web through `good-radio`.

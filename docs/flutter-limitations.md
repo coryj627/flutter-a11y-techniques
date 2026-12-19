@@ -2358,6 +2358,18 @@ yet), **Fixed in x.y** (verified on that version).
   event is lost (measured as above). First noticed in S01
   ([FL-028](#fl-028)).
 - Workaround: none in the SDK.
+- The same in F18 (2026-12-19), with the keyboard: in F18's web
+  VoiceOver walk (Chromium) each slider's input was given DOM focus, and
+  after VoiceOver had read it and been quiet for two seconds focus had
+  left the input every time: in each of the three sliders in the
+  committed recording (`docs/evidence/F18/voiceover-web.md`, "focus had
+  left the control"), and in all nine attempts of an earlier one. In the
+  first recording, which pressed the Right arrow without giving focus
+  again, the key changed nothing in any attempt. A
+  disabled input cannot keep focus, which fits the input being disabled by
+  pointer events, but the disabling itself was not read at that moment.
+  The walk now gives focus again before the key. Without a screen reader
+  (`web_tests/f18_rating_control.spec.js`) focus stays and the key works.
 - Upstream issue: not searched yet (D25).
 
 ## FL-140
