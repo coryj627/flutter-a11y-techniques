@@ -191,7 +191,8 @@ function stopFault(want, phrases, growing) {
 /**
  * The fault in one stop after the count, or null: the count again with its
  * help, its help alone, or one "end of group" with a group's help; with
- * `growing`, no speech yet is no fault.
+ * `growing`, no speech yet, or a group's help with no speech yet, is no
+ * fault.
  */
 function tailFault(count, phrases, growing) {
   const all = phrases.map(tidy).filter((p) => p !== '' && !isNotification(p));
@@ -200,7 +201,10 @@ function tailFault(count, phrases, growing) {
   if (heard.length > 1) return JSON.stringify(heard);
   if (heard.length === 1 && heard[0] !== count && heard[0] !== END_OF_GROUP) return JSON.stringify(heard);
   // A group's help only with "end of group"; text's help with the count,
-  // or alone.
+  // or alone. While the stop grows, a group's help with no speech yet may
+  // still be followed by "end of group", so it is no fault yet: a held
+  // wrong must be one that nothing later in the stop can mend.
+  if (growing && heard.length === 0 && helps.every((p) => GROUP_HELP.includes(p))) return null;
   const fits = heard[0] === END_OF_GROUP ? GROUP_HELP : TEXT_HELP;
   const misfit = helps.find((p) => !fits.includes(p));
   if (misfit) return `help of another kind${heard.length ? ` with "${heard[0]}"` : ' alone'}: ${JSON.stringify(misfit)}`;

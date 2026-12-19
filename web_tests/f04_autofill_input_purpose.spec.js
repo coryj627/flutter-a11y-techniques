@@ -16,7 +16,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, technique, tabTo } from './support/techniques.js';
 import {
-  BUTTON_HELP, EXPECTED, FIELD_HELP, GROUP_HELP, LATE, SECURE_HELP, TEXT_HELP, abortedRecord, holdWalk, judgeSoFar,
+  BUTTON_HELP, EXPECTED, EXPECTED_STOPS, FIELD_HELP, GROUP_HELP, LATE, SECURE_HELP, TEXT_HELP, abortedRecord, holdWalk, judgeSoFar,
   judgeWalk, newPhrases, record, speechOf,
 } from './vo/f04_vo_walks.js';
 
@@ -385,6 +385,64 @@ test.describe('the web VoiceOver judge', () => {
     expect(judgeSoFar('good-address', [...walk.slice(0, city), []], false).verdict).toBe('wrong');
     expect(judgeSoFar('good-address', [...walk.slice(0, city), [FIELD]], false).verdict).toBe('wrong');
     expect(judgeSoFar('good-address', [...walk.slice(0, city), ['City edit text']], false).verdict).toBe('pending');
+    // Codex, F04 round 2: after the count, a group's help alone may still be
+    // followed by "end of group" while its stop grows; done without it, it
+    // is wrong. Help of both kinds can never fit, growing or not.
+    const [G, T] = [GROUP_HELP[0], TEXT_HELP[0]];
+    expect(judgeSoFar('good-address', [...walk, [G]]).verdict).toBe('pending');
+    expect(judgeSoFar('good-address', [...walk, [NOTE, G]]).verdict).toBe('pending');
+    expect(judgeSoFar('good-address', [...walk, [G, 'end of group']]).verdict).toBe('pending');
+    expect(judgeSoFar('good-address', [...walk, [G]], false).verdict).toBe('wrong');
+    expect(judgeWalk('good-address', [...walk, [G]], true).verdict).toBe('wrong');
+    expect(judgeWalk('good-address', [...walk, [G, 'end of group']], true).verdict).toBe('right');
+    for (const tail of [[G, T], [T, G], [G, NOTE, T]]) {
+      expect(judgeSoFar('good-address', [...walk, tail]).verdict, JSON.stringify(tail)).toBe('wrong');
+    }
+    expect(judgeSoFar('good-address', [...walk, ['Changes: 0', G]]).verdict).toBe('wrong');
+    expect(judgeSoFar('good-address', [...walk, ['end of group', T]]).verdict).toBe('wrong');
+  });
+
+  test('a held wrong is definitive: nothing later in the walk turns it back', () => {
+    // Codex, F04 round 2, the mirror of "wrong is final", checked over every
+    // stop of every walk: whatever a growing stop has heard (up to two
+    // phrases from a vocabulary of the walk's phrases, every help, "end of
+    // group", a notification and a stray), if the walk so far is wrong then
+    // one more phrase in that stop, the stop completing, a late phrase, a
+    // further stop and the walk's end all leave it wrong.
+    const NOTICE = 'Claude, Build finished group, To open the notifications menu, press Control-Option-N.';
+    const helps = [...FIELD_HELP, ...SECURE_HELP, ...TEXT_HELP, ...GROUP_HELP, ...BUTTON_HELP];
+    const failures = [];
+    let wrongs = 0;
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      const walk = right(slug);
+      const count = walk[walk.length - 1];
+      const vocab = [...new Set([...EXPECTED[slug], ...helps, 'end of group', NOTICE, 'Back button'])];
+      const seqs = [[], ...vocab.map((a) => [a]), ...vocab.flatMap((a) => vocab.map((b) => [a, b]))];
+      const prefixes = [...walk.map((_, i) => walk.slice(0, i)), walk, [...walk, ['end of group', GROUP_HELP[0]]],
+        [...walk, count]];
+      for (const prefix of prefixes) {
+        for (const seq of seqs) {
+          const stops = [...prefix, seq];
+          if (judgeSoFar(slug, stops).verdict !== 'wrong') continue;
+          wrongs += 1;
+          const later = [
+            ...vocab.map((x) => [`+ ${x}`, judgeSoFar(slug, [...prefix, [...seq, x]])]),
+            ['done', judgeSoFar(slug, stops, false)],
+            ['late help', judgeSoFar(slug, [...prefix, [...seq, `${LATE}${GROUP_HELP[0]}`]], false)],
+            ['then a stop', judgeSoFar(slug, [...stops, count])],
+            ['ended', judgeWalk(slug, stops, true)],
+            ['cut short', judgeWalk(slug, stops, false)],
+          ];
+          for (const [what, judged] of later) {
+            if (judged.verdict !== 'wrong') {
+              failures.push(`${slug} after ${prefix.length} stops, ${JSON.stringify(seq)}, ${what}: ${judged.verdict}`);
+            }
+          }
+        }
+      }
+    }
+    expect(failures.slice(0, 10)).toEqual([]);
+    expect(wrongs).toBeGreaterThan(10000);
   });
 
   test('holdWalk holds a wrong walk\'s record under "walk", and nothing else', () => {

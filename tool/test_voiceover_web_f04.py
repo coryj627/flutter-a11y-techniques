@@ -226,6 +226,12 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.check({"moves": RIGHT, "late": {str(len(RIGHT) + 1): "Back button"},
                     "observe": {"kind": "late", "nth": len(RIGHT) + 1}}, "next")
 
+    def test_a_group_help_alone_when_its_stop_completes(self):
+        # Codex, F04 round 2: a group's help may wait for "end of group" while
+        # its stop grows; when the stop is done without it, it is wrong.
+        n = len(RIGHT) + 1
+        self.check({"moves": RIGHT + [[GROUP_HELP]], "observe": {"kind": "stop", "nth": n}}, "read")
+
 
 @unittest.skipUnless(NODE, "needs node")
 class ARightWalkIsNeverWrong(unittest.TestCase):
@@ -247,6 +253,25 @@ class ARightWalkIsNeverWrong(unittest.TestCase):
         self.assertEqual(got["early"], [])
         self.assertIn("[verdict right]", "\n".join(got["fullLines"]))
         self.assertIn("[late] " + FIELD_HELP, "\n".join(got["fullLines"]))
+
+    def test_a_group_help_before_end_of_group_is_never_wrong_and_rescued(self):
+        # Codex, F04 round 2: the group's help first, then "end of group" in
+        # the same stop. No failure at any await prints it wrong, and a
+        # failure at the await between the two is rescued by the retry.
+        n = len(RIGHT) + 1
+        got = sweep({"moves": RIGHT + [[GROUP_HELP, "end of group"]],
+                     "observe": {"kind": "phrase", "nth": n, "bad": GROUP_HELP}})
+        self.assertIsNotNone(got["seen"])
+        self.assertIsNone(got["firstWrong"])
+        self.assertIn("[verdict right]", "\n".join(got["fullLines"]))
+        self.assertEqual(got["early"], [], "printed wrong when an await failed")
+        self.assertEqual(got["missing"], list(range(got["seen"] + 1, got["n"] + 1)),
+                         "printed wrong when an await failed")
+        self.assertEqual(got["failNext"], got["seen"] + 1)
+        text, status = tool(got["lines"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertEqual(status, 0)
+        self.assertIn("[aborted]", "\n".join(got["lines"]))
 
     def test_the_measured_endings_are_right(self):
         for ending in ([[TEXT_HELP], ["Changes: 0"]], [["end of group", GROUP_HELP]]):
