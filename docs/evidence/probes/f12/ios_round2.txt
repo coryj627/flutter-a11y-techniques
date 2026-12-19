@@ -1,0 +1,24 @@
+# F12 probe, round 2: VoiceOver on iOS, control check (n03 IconButton, n08 TextButton, n02 CupertinoButton).
+# Run 2026-12-18 under the device lock, iPhone 17 simulator, Flutter 3.47.5, from ProbeF12UITests.swift.txt testVoiceOverControl.
+
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testVoiceOverControl
+F12PROBE VO n03 cursor on Before: Before n03 Button
+F12PROBE VO n03 forward from Before: n03 Decrease tickets Button // n03 Tickets: 2 // n03 Increase tickets Button // After n03 Button
+F12PROBE VO n03 cursor on Increase: n03 Increase tickets Button
+F12PROBE VO n03 after a double tap, 5 s: n03 Increase tickets Button | n03 value: 3 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n03 after two more double taps, 5 s: n03 Increase tickets Button / Back Button | n03 value: 5 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n03 back from there: Back Button // Back Button // Back Button
+F12PROBE VO n08 cursor on Before: Before n08 Button
+F12PROBE VO n08 forward from Before: n08 Decrease tickets Button // n08 Tickets: 2 // n08 Increase tickets Button // After n08 Button
+F12PROBE VO n08 cursor on Increase: n08 Increase tickets Button
+F12PROBE VO n08 after a double tap, 5 s: n08 Increase tickets Button | n08 value: 3 | n08 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n08 after two more double taps, 5 s: n08 Increase tickets Button | n08 value: 5 | n08 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n08 back from there: n08 Tickets: 5 // n08 Decrease tickets Button // Before n08 Button
+F12PROBE VO n02 cursor on Before: Before n02 Button
+F12PROBE VO n02 forward from Before: n02 Decrease quantity Button // n02 Quantity 2 Text field Double tap to edit. // n02 Increase quantity Button // After n02 Button
+F12PROBE VO n02 cursor on Increase: n02 Increase quantity Button
+F12PROBE VO n02 after a double tap, 5 s: n02 Increase quantity Button | n02 value: 3 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n02 after two more double taps, 5 s: n02 Increase quantity Button | n02 value: 5 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n02 back from there: n02 Quantity 5 Text field Double tap to edit. // n02 Decrease quantity Button // Before n02 Button
+Test Case '-[RunnerUITests.ProbeF12UITests testVoiceOverControl]' passed (138.704 seconds).

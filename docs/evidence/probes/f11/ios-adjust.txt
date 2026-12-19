@@ -1,0 +1,9 @@
+iPhone 17 simulator, iOS 27.2, Xcode 27.2, Flutter 3.47.5, good-material, 2026-12-18. "values" are the thumbs' values read by XCUITest after each step; the last field is the change count.
+Test Case '-[RunnerUITests.F11RangeSliderUITests testProbeVoiceOverSwipeAdjust]' started.
+F11PROBE on start thumb: $200 adjustable Swipe up or down with one finger to adjust the value. | values ["$200", "$600"] | Changes: 0
+F11PROBE after app.swipeUp: Changes: 1 | values ["$250", "$600"] | Changes: 1
+F11PROBE after press-drag up: Changes: 1 | values ["$250", "$600"] | Changes: 1
+F11PROBE after app.swipeDown: Changes: 2 | values ["$200", "$600"] | Changes: 2
+F11PROBE moved to: Changes: 2 | values ["$200", "$600"] | Changes: 2
+F11PROBE end thumb after app.swipeUp: Changes: 3 | values ["$250", "$600"] | Changes: 3
+Test Case '-[RunnerUITests.F11RangeSliderUITests testProbeVoiceOverSwipeAdjust]' passed (47.923 seconds).

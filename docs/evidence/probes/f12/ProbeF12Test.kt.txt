@@ -1,0 +1,216 @@
+// F12 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f12/ProbeF12Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). The app writes on screen the value
+// ("nNN value: …") and what has Flutter's keyboard focus ("nNN focus: …");
+// this reads them from the tree.
+//
+// tree(): every node of the control, then after the click action on
+// Increase, then at the maximum (two more clicks). keys(): Tab to Increase
+// with `input keyevent`, then Enter four times, the value and focus lines
+// after each. talkBack(): with TalkBack on, TalkBack focus on Decrease, the
+// field or value, and Increase; the click action on Increase, with focus
+// left on it, and what TalkBack says then; the field again; for the
+// adjustable node, the scroll-forward action (TalkBack's adjust).
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF12Test : TechniqueTest("F12") {
+    private val tag = "F12PROBE"
+    private val ids = (1..7).map { "n%02d".format(it) }
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) collect(w.root, out)
+        return out
+    }
+
+    private fun byId(id: String): AccessibilityNodeInfo? = appNodes().firstOrNull { it.viewIdResourceName == id }
+
+    private fun textOf(id: String): String = byId(id)?.let { it.name().ifEmpty { it.text?.toString() ?: "" } } ?: "(no node $id)"
+
+    private fun state(id: String) = "${textOf("$id-value")} | ${textOf("$id-focus")}"
+
+    private fun label(n: AccessibilityNodeInfo) = "${n.contentDescription ?: ""} ${n.text ?: ""} ${n.tooltipText ?: ""} ${n.hintText ?: ""}"
+
+    private fun mine(id: String, n: AccessibilityNodeInfo): Boolean {
+        val l = label(n)
+        if (Regex("value:|focus:|Before|After|probe").containsMatchIn(l)) return false
+        return l.contains(id) || n.viewIdResourceName?.startsWith(id) == true ||
+            n.type().contains("Button") || n.type().contains("EditText") || n.type().contains("SeekBar")
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> "scrollForward"
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> "scrollBackward"
+                AccessibilityNodeInfo.ACTION_SET_TEXT -> "setText"
+                AccessibilityNodeInfo.ACTION_SET_SELECTION -> "setSelection"
+                AccessibilityNodeInfo.ACTION_LONG_CLICK -> "longclick"
+                android.R.id.accessibilityActionSetProgress -> "setProgress"
+                else -> a.id.toString()
+            }
+        }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val range = n.rangeInfo?.let { "range=${it.type}:${it.min}..${it.max}@${it.current}" } ?: "range=none"
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "hint=\"${q(n.hintText)}\" tooltip=\"${q(n.tooltipText)}\" state=\"${q(n.stateDescription)}\" $range " +
+            "enabled=${n.isEnabled} editable=${n.isEditable} inputType=${n.inputType} focusable=${n.isFocusable} focused=${n.isFocused} " +
+            "a11yFocused=${n.isAccessibilityFocused} live=${n.liveRegion} $r [$actions]"
+    }
+
+    private fun dump(id: String, when_: String) {
+        for (n in appNodes()) if (mine(id, n)) log("$id $when_ node: ${describe(n)}")
+    }
+
+    private fun named(id: String, part: String): AccessibilityNodeInfo? =
+        appNodes().firstOrNull { label(it).contains("$id $part") && (it.hasClickAction() || it.type().contains("EditText") || it.type().contains("SeekBar")) }
+
+    private fun increase(id: String) = named(id, "Increase") ?: byId("$id-up")?.let { n ->
+        if (n.hasClickAction()) n else (0 until n.childCount).map { n.getChild(it) }.firstOrNull { it?.hasClickAction() == true }
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            dump(id, "start")
+            val up = increase(id)
+            if (up == null) {
+                log("$id no clickable Increase node")
+                continue
+            }
+            log("$id click Increase: ${up.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            Thread.sleep(1_000)
+            log("$id after click: ${state(id)}")
+            dump(id, "after click")
+            for (i in 1..2) {
+                increase(id)?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                Thread.sleep(800)
+            }
+            log("$id at max: ${state(id)}")
+            dump(id, "at max")
+        }
+        launch("n05")
+        val adj = byId("n05-adjustable")
+        log("n05 scrollForward: ${adj?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}")
+        Thread.sleep(1_000)
+        log("n05 after scrollForward: ${state("n05")}")
+        dump("n05", "after scrollForward")
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(700)
+    }
+
+    @Test
+    fun keys() {
+        for (id in listOf("n01", "n02", "n03", "n06")) {
+            launch(id)
+            var on = false
+            for (i in 0 until 10) {
+                key("TAB")
+                if (textOf("$id-focus").endsWith("$id Increase")) { on = true; break }
+            }
+            if (!on) { log("$id could not Tab to Increase (${state(id)})"); continue }
+            for (k in listOf("DPAD_UP", "MOVE_HOME", "PAGE_UP")) {
+                key(k)
+                log("$id key $k on Increase: ${state(id)}")
+                if (!textOf("$id-focus").endsWith("$id Increase")) break
+            }
+            launch(id)
+            for (i in 0 until 10) {
+                key("TAB")
+                if (textOf("$id-focus").endsWith("$id Increase")) break
+            }
+            for (i in 1..4) {
+                key("ENTER")
+                log("$id Enter on Increase #$i: ${state(id)}")
+            }
+        }
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in listOf("n01", "n02", "n03", "n04", "n05", "n07")) {
+            launch(id)
+            Thread.sleep(5_000)
+            if (id == "n05") {
+                Log.i(talkBackTag, "FOCUS $id-adjustable")
+                talkBackFocus("$id adjustable") { byId("$id-adjustable")!! }
+                Thread.sleep(3_000)
+                Log.i(talkBackTag, "FOCUS $id-adjust-forward")
+                log("$id scrollForward: ${byId("$id-adjustable")?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}")
+                Thread.sleep(3_000)
+                log("$id after adjust: ${state(id)}")
+                Log.i(talkBackTag, "END $id")
+                continue
+            }
+            Log.i(talkBackTag, "FOCUS $id-down")
+            talkBackFocus("$id down") { byId("$id-down")!!.let { n -> if (n.hasClickAction()) n else n.getChild(0) } }
+            Thread.sleep(3_000)
+            val middle = byId("$id-field") ?: byId("$id-shown")
+            if (middle != null) {
+                Log.i(talkBackTag, "FOCUS $id-middle")
+                talkBackFocus("$id middle") { (byId("$id-field") ?: byId("$id-shown"))!! }
+                Thread.sleep(3_000)
+            }
+            Log.i(talkBackTag, "FOCUS $id-up")
+            talkBackFocus("$id up") { increase(id)!! }
+            Thread.sleep(3_000)
+            Log.i(talkBackTag, "FOCUS $id-click-up")
+            log("$id click: ${increase(id)?.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            Thread.sleep(4_000)
+            log("$id after click: ${state(id)}; a11y focus on: ${appNodes().firstOrNull { it.isAccessibilityFocused }?.let { describe(it) }}")
+            Log.i(talkBackTag, "FOCUS $id-click-up-to-max")
+            increase(id)?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            Thread.sleep(1_500)
+            increase(id)?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            Thread.sleep(4_000)
+            log("$id at max: ${state(id)}; a11y focus on: ${appNodes().firstOrNull { it.isAccessibilityFocused }?.let { describe(it) }}")
+            if (middle != null) {
+                Log.i(talkBackTag, "FOCUS $id-middle-after")
+                talkBackFocus("$id middle after") { (byId("$id-field") ?: byId("$id-shown"))!! }
+                Thread.sleep(3_000)
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}

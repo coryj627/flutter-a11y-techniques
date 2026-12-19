@@ -85,6 +85,8 @@ example is added without a decision.
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
 | [F09 Switch](#f09-switch) | 4 | 1 | 1 | 2 |
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
+| [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
+| [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
@@ -119,7 +121,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 175 | 52 | 14 | 109 |
+| All | 179 | 52 | 14 | 113 |
 
 ## C01 Button
 
@@ -277,6 +279,7 @@ Nothing flagged.
 
 ## F01 Text fields and labels
 
+
 Nothing flagged.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
@@ -359,6 +362,26 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
+## F11 Multi-thumb (range) slider
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `RangeSlider` through its documented parameters (`divisions`, `labels`, `semanticFormatterCallback`), and `Semantics(identifier:, container: true)` round it and its label | `RangeSlider` | none filled: the thumbs' names ([FL-620](flutter-limitations.md#fl-620)), their keys ([FL-621](flutter-limitations.md#fl-621)) and their limits ([FL-125](flutter-limitations.md#fl-125), [FL-623](flutter-limitations.md#fl-623)) are left as limitations | R1, R2, R3, R6: APG Slider (Multi-Thumb), Compose Slider and RangeSlider Controls, Flutter's RangeSlider documentation, 4.1.2, 2.5.7 | not custom |
+
+## F12 Stepper / spinbutton
+
+Nothing flagged. None of the three is a spin button: Flutter has none
+([FL-630](flutter-limitations.md#fl-630)), and what each leaves unmet is
+not filled ([FL-631](flutter-limitations.md#fl-631)).
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `TextField` with `keyboardType: TextInputType.number`, `FilteringTextInputFormatter.digitsOnly` and `labelText`, between `IconButton`s with `tooltip`, `onPressed: null` at a limit | none (FL-630); the nearest is a number `TextField` and two `IconButton`s | none ([FL-631](flutter-limitations.md#fl-631), [FL-633](flutter-limitations.md#fl-633)) | R6, R7: APG Spinbutton, MDN input type=number | not custom |
+| `good-cupertino` | Nothing is built: `Semantics(label:)` on the `CupertinoTextField`, its visible label in `ExcludeSemantics`, as F01; `CupertinoButton`s whose `Icon` has a `semanticLabel` | none (FL-630); the nearest is a `CupertinoTextField` and two `CupertinoButton`s | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R6: APG Spinbutton, MDN input type=number | not custom |
+| `good-live-value` | Nothing: a `Text` in `Semantics(liveRegion: true)`, a documented property applied as its API documentation describes, between `IconButton`s with `tooltip` | none (FL-630) | none (FL-631, FL-633) | R4, R7: APG Spinbutton | not custom |
 
 ## F16 Date and time pickers
 
