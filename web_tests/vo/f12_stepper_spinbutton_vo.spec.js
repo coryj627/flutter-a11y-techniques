@@ -10,6 +10,38 @@
 // what it says over the next five seconds is read, with the value and
 // where DOM focus went, which VoiceOver follows. Judged in f12_vo_walks.js.
 // The value of a field is read last, by focusing it (FL-632).
+//
+// Every await in this spec and in f12_vo_walks.js, what has been observed
+// before it, and where anything already wrong is held (Codex, F12 rounds
+// 1 to 3; the rule: once observed, whatever is already definitively wrong
+// is held, through keepAttempts' hold or print, before the next await).
+// Regressions: tool/test_voiceover_web_f12.py.
+//
+//   await                           observed before it         held where
+//   page.goto, expect visible,      nothing judged             -
+//   activateBrowser, bringToFront,
+//   the heading's click
+//   waitUntilQuiet (first)          speech, only to wait for   - (not judged:
+//                                   quiet                      no row yet)
+//   heardAfter: lastPhrase()        nothing (the baseline)     -
+//   heardAfter: act() (focus,       nothing yet                -
+//   VO-Space)
+//   captureHeld: read()             the phrases so far         -
+//   captureHeld: wait()             the reading just taken     onPhrases: holdButton /
+//                                                              holdStep, before the wait
+//   waitUntilQuiet (after a         the button row's speech    printed (judgeButton,
+//   button row)                                                log.print) before it
+//   recordStep: readFocus()         the step's speech          held (judgeStepSpeech)
+//   recordStep: readValue()         speech and DOM focus       held (judgeStepFocus)
+//   valueOf: focus(), inputValue(), an empty <input> only      - (empty is expected until
+//   waitForTimeout() in its poll    (FL-632); a non-empty      focus; a non-empty value
+//                                   value ends the poll        ends the loop, no await)
+//   assertCaptureIsLive             speech, focus, value       printed (judgeStep) before it;
+//   (bad-silent-value)                                         its own phrases, the cursor
+//                                                              moving back, are not judged
+//
+// No change count or other live text is read: the value text is read once,
+// as the value.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, assertCaptureIsLive, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
@@ -98,10 +130,8 @@ for (const slug of ALL) {
     // a read that fails cannot hide a wrong capture.
     const step = await recordStep({
       browser: browserName, slug, phrases: stepped, log,
-      readState: async () => {
-        const focus = await focusOn(page, slug);
-        return { value: await valueOf(page, slug), focus };
-      },
+      readFocus: () => focusOn(page, slug),
+      readValue: () => valueOf(page, slug),
     });
     // A second proof that capture is live, after the row that must not
     // hear the value.

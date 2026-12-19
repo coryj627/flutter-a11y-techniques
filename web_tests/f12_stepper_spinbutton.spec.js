@@ -467,20 +467,25 @@ test.describe('the web VoiceOver judge', () => {
     const lines = [];
     const log = { held: new Map(), hold(k, l) { this.held.set(k, l); }, print(l, k) { this.held.delete(k); lines.push(l); } };
     const fails = async () => { throw new Error('the page could not be read'); };
-    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Increase tickets'], readState: fails, log }))
+    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Increase tickets'], readFocus: fails, readValue: fails, log }))
       .rejects.toThrow('the page could not be read');
     expect(lines).toEqual([]);
     expect(log.held.get('step')).toMatch(/^F12VO chromium good-live-value-step \[verdict wrong\] \| .*\[value not read; focus on not read\]/);
     // Right speech and a failed read: held as incomplete, never right.
     log.held.clear();
-    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readState: fails, log })).rejects.toThrow();
+    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readFocus: fails, readValue: fails, log })).rejects.toThrow();
     expect(log.held.get('step')).toMatch(/\[verdict incomplete\]/);
     // A read that works prints the full verdict in place of the held one.
     log.held.clear();
-    const step = await recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readState: async () => ({ value: '5', focus: 'down' }), log });
+    const step = await recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readFocus: async () => 'down', readValue: async () => '5', log });
     expect(step.verdict).toBe('right');
     expect(log.held.size).toBe(0);
     expect(lines[0]).toMatch(/\[verdict right\]/);
+    // Codex, F12 round 3: focus is judged and held before the value is
+    // read, so a wrong focus survives a value read that throws.
+    log.held.clear();
+    await expect(recordStep({ browser: 'chromium', slug: 'good-live-value', phrases: ['Tickets: 5', 'Decrease tickets'], readFocus: async () => 'outside', readValue: fails, log })).rejects.toThrow();
+    expect(log.held.get('step')).toMatch(/\[verdict wrong\] \| .*\[value not read; focus on outside\] \(wrong: DOM focus went to outside/);
     // The speech alone: wrong for a phrase that is not allowed, whatever the page.
     expect(judgeStepSpeech('bad-silent-value', ['Tickets: 5', 'Decrease tickets button']).verdict).toBe('wrong');
     expect(judgeStepSpeech('good-live-value', ['Decrease tickets']).verdict).toBe('wrong');

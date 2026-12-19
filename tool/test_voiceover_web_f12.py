@@ -63,7 +63,7 @@ def step(phrases):
     """A first-attempt step capture of `phrases` whose page read then fails."""
     return ("try {\n"
             f"  await w.recordStep({{ browser: 'chromium', slug: 'good-live-value', phrases: {json.dumps(phrases)}, "
-            "readState: fails, log });\n"
+            "readFocus: fails, readValue: fails, log });\n"
             "} catch (e) {}\n")
 
 
@@ -179,6 +179,63 @@ class SpeechHeardBeforeAFailedPollIsHeld(unittest.TestCase):
                                 failed=["bad-silent-value"])
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertIn("| 1 | wrong | Decrease tickets button / Increase tickets button", retried(text))
+
+
+def read_step(slug, phrases, focus, value, then_fails=False):
+    """A first-attempt step row through recordStep: `focus` and `value` are
+    JS expressions for the reads (`fails` throws); with `then_fails`, the
+    await after the row (assertCaptureIsLive, the next capture) throws."""
+    return ("try {\n"
+            f"  await w.recordStep({{ browser: 'chromium', slug: {json.dumps(slug)}, phrases: {json.dumps(phrases)},\n"
+            f"    readFocus: {focus}, readValue: {value}, log }});\n"
+            + ("  await fails();\n" if then_fails else "") +
+            "} catch (e) {}\n")
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EachObservationIsHeldBeforeTheNextAwait(unittest.TestCase):
+    """Codex, F12 round 3, and the sweep after it: for each kind of
+    observation in the web VoiceOver walk, something already wrong, then a
+    failure of the next await, then a passing retry, is Result FAIL.
+    Speech before a failed poll is SpeechHeardBeforeAFailedPollIsHeld;
+    speech before a failed page read is AWrongStepCaptureSurvivesAFailedRead."""
+
+    def fail(self, script, slug):
+        text, status = generate("F12", run(script, slug=slug), returncode=0, failed=[slug])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        return text
+
+    def test_a_wrong_focus_then_a_failed_value_read_then_a_passing_retry_fails(self):
+        text = self.fail(read_step("good-material", ["Decrease quantity"], "async () => 'outside'", "fails"),
+                         "good-material")
+        self.assertIn("| 1 | wrong | Decrease quantity [value not read; focus on outside]", retried(text))
+
+    def test_a_right_focus_then_a_failed_value_read_is_incomplete_and_rescued(self):
+        text, status = generate("F12", run(read_step("good-material", ["Decrease quantity"],
+                                                     "async () => 'down'", "fails"), slug="good-material"),
+                                returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertIn("| 1 | incomplete | Decrease quantity [value not read; focus on down]", retried(text))
+
+    def test_a_wrong_value_then_a_failed_next_await_then_a_passing_retry_fails(self):
+        # The value is the last read; its verdict is printed before the next
+        # await (bad-silent-value's assertCaptureIsLive).
+        text = self.fail(read_step("bad-silent-value", ["Decrease tickets button"], "async () => 'down'",
+                                   "async () => '4'", then_fails=True), "bad-silent-value")
+        self.assertIn("| 1 | wrong | Decrease tickets button [value 4; focus on down]", retried(text))
+
+    def test_a_wrong_button_row_then_a_failed_wait_then_a_passing_retry_fails(self):
+        # A button row's verdict is printed before waitUntilQuiet.
+        script = ("try {\n"
+                  "  log.print(w.buttonRecord('chromium', 'good-cupertino', 'down', ['Decrease quantity'],\n"
+                  "    w.judgeButton('good-cupertino', 'down', ['Decrease quantity'])), 'down');\n"
+                  "  await fails();\n"
+                  "} catch (e) {}\n")
+        text, status = generate("F12", run(script, slug="good-cupertino", buttons=False), returncode=0,
+                                failed=["good-cupertino"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertIn("### `good-cupertino-down` (chromium)", retried(text))
 
 
 def records_of(script):

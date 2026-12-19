@@ -259,23 +259,43 @@ export function judgeStep(slug, phrases, { value, focus }) {
 }
 
 /**
- * The step row, as the spec records it: the speech is judged alone at
- * once (judgeStepSpeech), and held under 'step' (vo_attempts.js) as wrong,
- * or as spoiled, or else as incomplete, the page not read; then
- * `readState()` reads the value and DOM focus, and the full verdict
- * (judgeStep) is printed in place of the held record. If the read throws,
- * the attempt stops and its afterEach prints the held record: a wrong
- * capture stays wrong, and a passing retry cannot hide it.
+ * The step row so far, once DOM focus has been read and before the value
+ * is: the speech's verdict if it is wrong or spoiled, wrong if focus is
+ * not on Decrease (FL-633), and otherwise incomplete, the value not read.
  */
-export async function recordStep({ browser, slug, phrases, readState, log }) {
+export function judgeStepFocus(slug, phrases, focus) {
+  const speech = judgeStepSpeech(slug, phrases);
+  if (speech.verdict === 'wrong' || speech.notification) return speech;
+  if (focus !== 'down') return wrong(`DOM focus went to ${focus}, not Decrease (FL-633)`);
+  return incomplete('the value was not read');
+}
+
+/**
+ * The step row, as the spec records it, each observation held before the
+ * next await (Codex, F12 rounds 1 and 3):
+ *
+ * 1. the speech, judged alone (judgeStepSpeech) and held under 'step' as
+ *    wrong, as spoiled, or else as incomplete, the page not read;
+ * 2. `readFocus()`, then judged with the speech (judgeStepFocus) and held
+ *    again, a wrong focus as wrong, before the value is read;
+ * 3. `readValue()`, then the full verdict (judgeStep) printed in place of
+ *    the held record.
+ *
+ * If a read throws, the attempt stops and its afterEach prints the record
+ * held last: whatever was already wrong stays wrong, and a passing retry
+ * cannot hide it.
+ */
+export async function recordStep({ browser, slug, phrases, readFocus, readValue, log }) {
   const speech = judgeStepSpeech(slug, phrases);
   const held = speech.verdict === 'wrong' || speech.notification
     ? speech
     : incomplete('the page was not read after the capture');
   log.hold('step', stepRecord(browser, slug, phrases, { value: 'not read', focus: 'not read' }, held));
-  const state = await readState();
-  const step = judgeStep(slug, phrases, state);
-  log.print(stepRecord(browser, slug, phrases, state, step), 'step');
+  const focus = await readFocus();
+  log.hold('step', stepRecord(browser, slug, phrases, { value: 'not read', focus }, judgeStepFocus(slug, phrases, focus)));
+  const value = await readValue();
+  const step = judgeStep(slug, phrases, { value, focus });
+  log.print(stepRecord(browser, slug, phrases, { value, focus }, step), 'step');
   return step;
 }
 
