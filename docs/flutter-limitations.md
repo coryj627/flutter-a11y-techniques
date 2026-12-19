@@ -9088,6 +9088,13 @@ yet), **Fixed in x.y** (verified on that version).
   `SegmentedButton`, whose segments are selected buttons too
   ([FL-201](#fl-201)). The radio group of a Cupertino control has no name
   ([FL-046](#fl-046)) and holds buttons, not radio buttons.
+- A change is not announced on the web: with VoiceOver's cursor on a
+  segment that is not chosen, VO-Space chose it and VoiceOver said nothing
+  more, in every `SegmentedButton` and Cupertino example (the state is
+  `aria-current`, which VoiceOver does not announce when it changes); for
+  `ToggleButtons`' checkbox in the same run it said "checked" (F17
+  `voiceover-web.md`, the `-change` rows). The user has to move away and
+  back to hear "current item".
 - No parameter changes it: `SegmentedButton`, `ButtonSegment` and the
   Cupertino controls have nothing for the segment's role or state. A
   `Semantics(checked:)` put inside each segment's label merges into the

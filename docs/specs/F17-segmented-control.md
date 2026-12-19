@@ -43,7 +43,8 @@ the principal to confirm with the owner before merge.
   [FL-682](../flutter-limitations.md#fl-682)). `ButtonSegment(enabled:
   false)` is reported disabled, so `good-material` meets R6.
 - **Web**: the chosen state is written as `aria-current`, read as
-  "current item" ([FL-680](../flutter-limitations.md#fl-680),
+  "current item" and not announced when it changes (R5;
+  [FL-680](../flutter-limitations.md#fl-680),
   [FL-201](../flutter-limitations.md#fl-201)); a Cupertino control's own
   radio group has no name ([FL-046](../flutter-limitations.md#fl-046));
   and a one-choice `SegmentedButton` has a Tab stop per segment with arrow
@@ -112,9 +113,9 @@ which the label's text names.
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | One view at a time, Year disabled | `SegmentedButton<String>` of four `ButtonSegment`s with text labels, Year `enabled: false`, in `Semantics(container: true)` with its label | R1, R2, R6, R5 (R3, R4: limitation) |
-| `good-multi` | Material | Several styles at once, icon segments named by tooltip | `SegmentedButton<String>(multiSelectionEnabled: true, emptySelectionAllowed: true)`, each `ButtonSegment` an `icon` with a `tooltip` | R1, R2, R4, R5 (R3 as FL-201) |
-| `good-cupertino` | Cupertino | One view at a time, by the radio group's keyboard, Year disabled | `CupertinoSlidingSegmentedControl<String>` with `disabledChildren: {'year'}`, each child padded to a 48-point target, in `Semantics(container: true)` with its label | R1 (a group round its unnamed radio group), R2, R4, R5 (R3, R6: limitation) |
+| `good-material` | Material | One view at a time, Year disabled | `SegmentedButton<String>` of four `ButtonSegment`s with text labels, Year `enabled: false`, in `Semantics(container: true)` with its label | R1, R2, R6 (R3, R4, and R5 on the web: limitation) |
+| `good-multi` | Material | Several styles at once, icon segments named by tooltip | `SegmentedButton<String>(multiSelectionEnabled: true, emptySelectionAllowed: true)`, each `ButtonSegment` an `icon` with a `tooltip` | R1, R2, R4 (R3 as FL-201; R5 on the web: limitation) |
+| `good-cupertino` | Cupertino | One view at a time, by the radio group's keyboard, Year disabled | `CupertinoSlidingSegmentedControl<String>` with `disabledChildren: {'year'}`, each child padded to a 48-point target, in `Semantics(container: true)` with its label | R1 (a group round its unnamed radio group), R2, R4 (R3, R6, and R5 on the web: limitation) |
 
 No example is a custom solution: each is Flutter's widget through its
 documented parameters, with Flutter's own `Semantics(container: true)`
@@ -162,4 +163,85 @@ Not built, and why:
 
 ## 7. What the build found (Flutter 3.47.5)
 
-**Not done yet.** Written after the device runs.
+### The probe
+
+Before any example, a probe (`docs/evidence/probes/f17/`, its README
+lists the twenty fixtures) put each of Flutter's segmented controls on a
+page of its own and read it in widget tests (as Android and as iOS), in
+Chromium, on the Android emulator and in the iOS simulator, with a native
+`UISegmentedControl` beside them on iOS. It found every finding below
+before the examples were written: segments that are selected buttons on
+every platform (FL-680), the `SegmentedButton`'s keyboard (FL-681), the
+Cupertino disabled segment (FL-682), and that `Semantics(container: true)`
+round the label and the control names the group, round an unnamed radio
+group in the Cupertino controls (FL-046). Good examples existed on every
+platform (each meets R1 and R2, and either R4 or R6), so the build went
+ahead with all three platforms as limitations, to be confirmed with the
+owner.
+
+### The group, the names, the roles and the states
+
+Every layer agreed. The group is one node named by its visible label
+holding the segments: `group "Calendar view"` on the web, a node with that
+name on Android, an element with that label on iOS; in `good-cupertino`
+the control's own radio group is inside it with no name.
+`bad-group-unnamed`'s label is a text of its own beside the segments. A
+one-choice segment is a button that is selected or not, never a radio
+button: `role="button"` with `aria-current`, a `Button` that is selected,
+a button with the selected trait. A multi-choice segment is the same, in
+no exclusive group. `ButtonSegment.tooltip` names `good-multi`'s icon
+segments everywhere; `bad-icons-unnamed`'s have no name. `ToggleButtons`'
+segments are checkboxes, switches on iOS. `good-material`'s Year is
+disabled on every platform; `good-cupertino`'s is not reported disabled
+on any.
+
+### The keyboard
+
+As the probe found, at every layer: a `SegmentedButton` is a Tab stop per
+enabled segment; its arrow keys move focus without choosing on Android and
+iOS and do nothing on the web (FL-681); Space and Enter choose.
+`good-cupertino` is one Tab stop on the chosen segment, its arrow keys
+move the choice and go round past Year, and Space and Enter on the chosen
+segment do nothing: the APG radio group's keyboard.
+
+### The screen readers
+
+VoiceOver on iOS (`docs/evidence/F17/voiceover-ios.md`): "Day Button",
+"selected Week Button", "Month Button", and "Year dimmed Button" in the
+`SegmentedButton`s, "Year Button" in `good-cupertino` (FL-682); never a
+position, which a native `UISegmentedControl` gives ("Day Button 1 of 3",
+probe `ios.txt`; FL-680). `good-multi`'s segments are read by their
+tooltips, `bad-icons-unnamed`'s as "Button" and "selected Button", and
+`bad-toggle-buttons`' as "Day Switch button off". The move back from the
+first segment reads the label, "Calendar view", in every example: in
+`bad-group-unnamed` that is a text of its own, which VoiceOver reads the
+same, so on iOS that defect is in the tree, not in the speech. After
+XCUITest's double tap VoiceOver said nothing new, for the native control
+too; that tap is not VoiceOver's own gesture, so the change on iOS is
+recorded, not judged.
+
+VoiceOver on the web (`docs/evidence/F17/voiceover-web.md`): the first
+segment given focus is read with the group VoiceOver enters, "Day button
+Calendar view group"; the move back reads "Calendar view group" (in
+`bad-group-unnamed`, "Calendar view" alone, a selectable text); the chosen
+segment is "Week current item button" (FL-680, FL-201). `good-multi`'s
+segments, named by their tooltips, were read on each VO-Right move as the
+name twice and then the name alone ("Bold Bold", "Bold"), with no role and
+no state; given focus, "Bold button Text style group" then "Bold". Choosing
+a segment with VO-Space was not announced in any `SegmentedButton` or
+Cupertino example, and "checked" was in `bad-toggle-buttons`, the
+positive control in the same walk (FL-680). The first recording
+(`docs/evidence/probes/f17/voiceover-web-first-run.md.txt`) had the moves
+one off, since a segment given focus again was read again by the first
+VO-Right; the walk was changed to go from the move back's place, and the
+judge to the measured forms.
+
+TalkBack (`docs/evidence/F17/talkback-android.md`): written after the run.
+
+### Not built, and the open question
+
+The change is not announced on the web (R5). A `Semantics(liveRegion:
+true)` on the "Chosen:" line, which the owner's brief allows, would
+announce it; it was not added, since it is a second announcement beside
+the control's own on platforms that may already give one, and the
+principal is asked to decide (hand-off).
