@@ -157,8 +157,12 @@ left out if the entry starts with it, and its phrases judged as the row's
 first, marked `[logged]` in the record. A wrong one is held before the
 polling starts. Help in the entry is taken out sentence by sentence, and
 page speech after it is judged. An entry with a notification in it is
-kept whole, so the notification rules come first. Polled phrases that
-repeat the end of the log are counted once.
+kept whole, so the notification rules come first. Polling then starts
+from what the log ended on: only its first read may match the log's last
+phrase and not count; every change after that is new speech, a return to
+the phrase from before the action included. The row's phrases are the
+logged ones then the polled ones, never recomputed, and a wrong verdict,
+once held, is never replaced (Codex, F05 round 2).
 
 | Example | Row | Required (whole), Chromium | Required (whole), WebKit | Allowed besides |
 | --- | --- | --- | --- | --- |

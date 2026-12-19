@@ -346,7 +346,10 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 /**
  * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
  * awaits `wait()` in turn until `ms` have passed. `before` is the phrase
- * read just before the action, the baseline. Returns `{ phrases, last }`:
+ * read just before the action, the baseline; `tails()`, asked once after
+ * the action, gives the forms the end of Guidepup's log of the action can
+ * take, which replace the baseline when there are any: a first read equal
+ * to one is not new, and anything else is (logTails). Returns `{ phrases, last }`:
  * the new phrases, each change from the phrase read before it (the first
  * compared with `before`), empty reads and a phrase repeated straight after
  * itself left out; and the last phrase read. Only the leading unchanged
@@ -355,13 +358,25 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
  * the next wait or read, so that a wrong phrase is held even if the polling
  * or a later read throws.
  */
-export async function capture({ readPhrase, wait, action, ms, before, onPhrase = () => {}, now = Date.now }) {
+export async function capture({
+  readPhrase, wait, action, ms, before, tails = () => [], onPhrase = () => {}, now = Date.now,
+}) {
   await action();
+  // What VoiceOver last said when the polling starts: the end of what was
+  // logged during the action (`tails()`, asked once, after it), or, with
+  // nothing logged, the baseline. Only the first read may match it; after
+  // that each change is new, a return to the baseline included.
+  const seed = tails();
   const out = [];
-  let last = before;
+  let last = seed.length ? null : before;
+  let first = seed.length > 0;
   const end = now() + ms;
   while (now() < end) {
     const phrase = tidy(await readPhrase());
+    if (phrase && first) {
+      first = false;
+      if (seed.includes(phrase)) last = phrase;
+    }
     if (phrase && phrase !== last && phrase !== out[out.length - 1]) {
       out.push(phrase);
       onPhrase([...out]);
@@ -411,17 +426,16 @@ export function loggedPhrases(logged, before) {
 }
 
 /**
- * The phrases of a row: `logged`, from Guidepup's log of the action, then
- * `polled`, read after it, without a phrase counted twice: polled phrases
- * at the start that repeat the end of the logged ones are left out (the
- * last logged phrase is usually still VoiceOver's last phrase when polling
- * starts).
+ * The forms VoiceOver's last phrase can take when the polling starts after
+ * an action whose log gave `logged` (loggedPhrases): the last logged phrase,
+ * or the last few joined again with ". " (a help split into sentences is
+ * one phrase to VoiceOver). Empty with nothing logged. The boundary between
+ * the log and the polling is resolved once, on the first read (capture);
+ * the row's phrases are the logged ones then the polled ones, never
+ * recomputed, so a phrase held wrong stays in the row.
  */
-export function mergePhrases(logged, polled) {
-  for (let k = Math.min(logged.length, polled.length); k > 0; k--) {
-    if (logged.slice(-k).every((p, i) => p === polled[i])) return [...logged, ...polled.slice(k)];
-  }
-  return [...logged, ...polled];
+export function logTails(logged) {
+  return logged.map((_, k) => logged.slice(logged.length - k - 1).join('. '));
 }
 
 /** How a phrase heard after a row's capture ended is shown in its record. */
@@ -447,7 +461,7 @@ export function lateFault(slug, row, late) {
  * before anything else is awaited, so that a wrong phrase VoiceOver said
  * while the action was awaited is held even if the polling then throws;
  * then the capture (capture) from `before`, the row's verdict so far, over
- * the logged phrases and the polled ones together (mergePhrases), held
+ * the logged phrases and then the polled ones (logTails), held
  * under the row's name on every new phrase (judgeSoFar), its verdict held
  * as soon as the capture ends (rowVerdict),
  * then each of the page's readings (`observe`, name -> read function, in
@@ -460,7 +474,17 @@ export async function walkRow({
   browser, slug, row, log, readPhrase, readLogged, wait, action, ms, before, observe, now = Date.now,
 }) {
   let logged = [];
-  const held = (phrases) => log.hold(row, rowRecord(browser, slug, row, shownLogged(logged, phrases), '', judgeSoFar(slug, row, phrases, browser)));
+  // A wrong record, once held, is the row's for good (Wrong is final): no
+  // later hold or print replaces it.
+  let wrongRecord = null;
+  const keep = (record, verdict) => {
+    if (verdict.verdict === 'wrong' && wrongRecord === null) wrongRecord = record;
+    log.hold(row, wrongRecord ?? record);
+  };
+  const held = (phrases) => {
+    const verdict = judgeSoFar(slug, row, phrases, browser);
+    keep(rowRecord(browser, slug, row, shownLogged(logged, phrases), '', verdict), verdict);
+  };
   const { phrases: polled, last } = await capture({
     readPhrase,
     wait,
@@ -469,23 +493,27 @@ export async function walkRow({
       logged = loggedPhrases(await readLogged(), before);
       if (logged.length) held(logged);
     },
+    tails: () => logTails(logged),
     ms,
     before,
     now,
-    onPhrase: (sofar) => held(mergePhrases(logged, sofar)),
+    onPhrase: (sofar) => held([...logged, ...sofar]),
   });
-  const heard = mergePhrases(logged, polled);
+  const heard = [...logged, ...polled];
   const judged = judge(slug, row, heard, browser);
   const seen = {};
   const shown = shownLogged(logged, heard);
-  const hold = (done) => log.hold(row, rowRecord(browser, slug, row, shown, stateText(seen), rowVerdict(slug, row, judged, seen, done)));
+  const hold = (done) => {
+    const verdict = rowVerdict(slug, row, judged, seen, done);
+    keep(rowRecord(browser, slug, row, shown, stateText(seen), verdict), verdict);
+  };
   hold(false);
   for (const name of OBSERVED) {
     seen[name] = await observe[name]();
     hold(false);
   }
   hold(true);
-  return { browser, slug, row, heard: shown, judged, seen, last };
+  return { browser, slug, row, heard: shown, judged, seen, last, wrongRecord: () => wrongRecord };
 }
 
 /**
@@ -496,10 +524,16 @@ export async function walkRow({
  * returns its verdict. Synchronous: called before anything else is awaited.
  */
 export function finishRow(log, done, read) {
-  const { browser, slug, row, heard, judged, seen, last } = done;
+  const { browser, slug, row, heard, judged, seen, last, wrongRecord } = done;
   const late = read && read !== last ? [read] : [];
   const verdict = rowVerdict(slug, row, judged, seen, true);
   const final = verdict.verdict === 'wrong' ? verdict : (lateFault(slug, row, late) ?? verdict);
+  // A wrong record held during the row is printed whatever came after it.
+  const kept = wrongRecord?.() ?? null;
+  if (kept !== null && final.verdict !== 'wrong') {
+    log.print(kept, row);
+    return { verdict: 'wrong', reason: 'held wrong during the row' };
+  }
   log.print(rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), final), row);
   return final;
 }

@@ -95,7 +95,7 @@ function run(failAt) {
   log.hold = (k, l) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realHold(k, l); };
   log.print = (l, k) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realPrint(l, k); };
   const calls = []; let firstWrong = null; let seen = null;
-  let clock = 0; let row = null; let current = 'before'; let queue = [];
+  let clock = 0; let row = null; let current = 'before'; let queue = []; let acted = false;
   const count = (name, value) => async () => {
     if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
     calls.push(name);
@@ -106,15 +106,20 @@ function run(failAt) {
   const values = (r) => ({ ...w.STATE[slug][r], ...(sc.seen?.[r] ?? {}) });
   const isBad = (r, kind, what) => sc.observe.row === r && sc.observe.kind === kind && (what === undefined || sc.observe.what === what);
   const api = {
-    prepare: (r) => count('prepare', () => { row = r; return count('action', () => { queue = [...phrases(r)]; }); })(),
+    prepare: (r) => count('prepare', () => { row = r; acted = false; return count('action', () => { acted = true; queue = [...phrases(r)]; }); })(),
     readPhrase: () => count('read', () => {
-      if (seen === null && sc.observe.kind === 'phrase' && current === sc.observe.what && isBad(row, 'phrase')) seen = calls.length - 1;
+      if (seen === null && acted && sc.observe.kind === 'phrase' && current === sc.observe.what && isBad(row, 'phrase')) seen = calls.length - 1;
       if (seen === null && sc.observe.kind === 'late' && current === sc.observe.what) seen = calls.length - 1;
       return current;
     })(),
     readLogged: () => count('logged', () => {
       if (seen === null && isBad(row, 'logged')) seen = calls.length - 1;
-      return sc.logged?.[row] ?? '';
+      const entry = sc.logged?.[row] ?? '';
+      // VoiceOver's last phrase is then what Guidepup saw last (`vo`, or the
+      // entry's last phrase), unless the entry was only the baseline.
+      const tail = w.loggedPhrases(entry, current).at(-1);
+      if (tail !== undefined) current = sc.vo?.[row] ?? tail;
+      return entry;
     })(),
     wait: () => count('wait', () => { clock += 50; if (queue.length) current = queue.shift(); })(),
     observe: Object.fromEntries(w.OBSERVED.map((k, i) => [k, () => count(`observe:${k}`, () => {
@@ -234,6 +239,32 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
             with self.subTest(browser=browser, slug=slug, row=r):
                 self.check({"slug": slug, "browser": browser, "logged": {r: logged},
                             "observe": {"row": r, "kind": "logged"}}, "read")
+
+    def test_a_return_to_the_baseline_after_the_log_is_kept(self):
+        # Codex, round 2: the log moved on to the field, then the polling
+        # heard the heading from before the action again: on its first
+        # read (VoiceOver's last phrase already the heading), or later.
+        title = want("good-steps", "title")[0]
+        for vo, phrases in ((title, [FIELD_HELP]), (None, [title, FIELD_HELP])):
+            with self.subTest(first_read=vo is not None):
+                sc = {"slug": "good-steps", "logged": {"order": "Order number edit text"},
+                      "phrases": {"order": phrases}, "observe": {"row": "order", "kind": "phrase", "what": title}}
+                if vo:
+                    sc["vo"] = {"order": vo}
+                got = self.check(sc, "wait")
+                line = next(l for l in got["full"] if "good-steps-order [verdict" in l)
+                self.assertIn("[verdict wrong]", line)
+
+    def test_speech_repeating_the_log_after_the_boundary_stays_wrong(self):
+        # Codex, round 2: logged "group. Back button", then polled "group"
+        # and "Back button" again: the second group is new speech, wrong,
+        # and stays wrong after the second poll, whatever fails after it.
+        got = self.check({"slug": "good-steps", "logged": {"opened": "group. Back button"},
+                          "phrases": {"opened": ["group", "Back button"]},
+                          "observe": {"row": "opened", "kind": "phrase", "what": "group"}}, "wait")
+        line = next(l for l in got["full"] if "good-steps-opened [verdict" in l)
+        self.assertIn("[verdict wrong]", line)
+        self.assertIn("[logged] group / [logged] Back button / group", line)
 
     def test_help_prefixed_logged_speech_is_still_judged(self):
         # Help first in Guidepup's entry, then the wrong empty-field reading;
@@ -376,10 +407,29 @@ class GuidepupsLogIsSplitAndMerged(unittest.TestCase):
         self.assertEqual(self.phrases(NOTE), [NOTE])
         self.assertEqual(self.phrases("Order number edit text. " + NOTE), ["Order number edit text. " + NOTE])
 
-    def test_merged_without_counting_twice(self):
-        got = call(WALKS, "[w.mergePhrases(['A', 'H'], ['H', 'C']), w.mergePhrases(['A'], ['A']),"
-                   " w.mergePhrases([], ['A']), w.mergePhrases(['A'], ['B', 'A'])]")
-        self.assertEqual(got, [["A", "H", "C"], ["A"], ["A"], ["A", "B", "A"]])
+    def test_the_tails_of_the_log(self):
+        got = call(WALKS, "[w.logTails([]), w.logTails(['A']), w.logTails(['A', 'You are on X', 'To do, type.'])]")
+        self.assertEqual(got, [[], ["A"], ["To do, type.", "You are on X. To do, type.",
+                                           "A. You are on X. To do, type."]])
+
+    def capture(self, reads, before, tails):
+        code = (f"import * as w from {json.dumps(WALKS)};\n"
+                f"const reads = {json.dumps(reads)}; let i = 0; let clock = 0;\n"
+                f"const got = await w.capture({{ before: {json.dumps(before)}, tails: () => {json.dumps(tails)},\n"
+                f"  action: async () => {{}}, ms: 50 * reads.length, now: () => clock,\n"
+                "  readPhrase: async () => reads[Math.min(i, reads.length - 1)],\n"
+                "  wait: async () => { i += 1; clock += 50; } });\n"
+                "console.log(JSON.stringify(got.phrases));\n")
+        return json.loads(node(code).splitlines()[-1])
+
+    def test_the_boundary_is_resolved_on_the_first_read_only(self):
+        # The log's tail first: not new. The baseline after it: new. The
+        # tail again after a change: new.
+        self.assertEqual(self.capture(["A", "B", "A"], "B", ["A"]), ["B", "A"])
+        self.assertEqual(self.capture(["B", "H"], "B", ["A"]), ["B", "H"])
+        self.assertEqual(self.capture(["", "A", "H"], "B", ["A"]), ["H"])
+        # With nothing logged the baseline is the seed, as before.
+        self.assertEqual(self.capture(["B", "H", "B"], "B", []), ["H", "B"])
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -587,17 +637,20 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
         self.assertEqual(out["good-same-as-shipping checked"][1], "f05-good-same-as-shipping-same")
 
 
-def mutated(old, new):
+def mutated(old, new, *more):
     """A copy of the walks file in a temporary folder beside it, with `old`
-    replaced by `new` (which must be found)."""
+    replaced by `new` (which must be found), and each further (old, new)
+    pair in `more` likewise."""
     with open(WALKS) as f:
         text = f.read()
-    if old not in text:
-        raise AssertionError(f"not in the walks file: {old!r}")
+    for o, n in ((old, new), *more):
+        if o not in text:
+            raise AssertionError(f"not in the walks file: {o!r}")
+        text = text.replace(o, n)
     folder = tempfile.mkdtemp(dir=VO, prefix=".mutant-")
     path = os.path.join(folder, "f05_vo_walks.js")
     with open(path, "w") as f:
-        f.write(text.replace(old, new))
+        f.write(text)
     return folder, path
 
 
@@ -606,8 +659,8 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
     """Mutation checks on copies of the walks file: each break is one these
     tests catch."""
 
-    def run_mutant(self, old, new, scenario):
-        folder, path = mutated(old, new)
+    def run_mutant(self, old, new, scenario, *more):
+        folder, path = mutated(old, new, *more)
         try:
             return sweep(scenario, walks=path)
         finally:
@@ -663,6 +716,41 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
             {"slug": "good-steps", "logged": {"order": want("good-steps", "title")[0]},
              "observe": {"row": None, "kind": "none"}})
         self.assertIsNotNone(got["firstWrong"])
+
+    def test_seeding_the_polling_with_the_baseline_loses_a_return_to_it(self):
+        title = want("good-steps", "title")[0]
+        got = self.run_mutant(
+            "      if (seed.includes(phrase)) last = phrase;", "      if (seed.includes(phrase) || phrase === before) last = phrase;",
+            {"slug": "good-steps", "logged": {"order": "Order number edit text"}, "vo": {"order": title},
+             "phrases": {"order": [FIELD_HELP]}, "observe": {"row": "order", "kind": "phrase", "what": title}})
+        self.assertIsNone(got["firstWrong"])
+
+    OVERLAP = ("function ov(l, p) { for (let k = Math.min(l.length, p.length); k > 0; k--) "
+               "{ if (l.slice(-k).every((x, i) => x === p[i])) return [...l, ...p.slice(k)]; } return [...l, ...p]; }\n"
+               "export function logTails(logged) {")
+    REPEAT = {"slug": "good-steps", "logged": {"opened": "group. Back button"},
+              "phrases": {"opened": ["group", "Back button"]},
+              "observe": {"row": "opened", "kind": "phrase", "what": "group"}}
+
+    def overlap_mutant(self, *more):
+        return self.run_mutant(
+            "export function logTails(logged) {", self.OVERLAP, self.REPEAT,
+            ("onPhrase: (sofar) => held([...logged, ...sofar]),", "onPhrase: (sofar) => held(ov(logged, sofar)),"),
+            ("  const heard = [...logged, ...polled];", "  const heard = ov(logged, polled);"), *more)
+
+    def test_a_growing_overlap_without_the_wrong_guard_erases_a_held_wrong(self):
+        got = self.overlap_mutant(
+            ("    log.hold(row, wrongRecord ?? record);", "    log.hold(row, record);"),
+            ("  const kept = wrongRecord?.() ?? null;", "  const kept = null;"))
+        line = next(l for l in got["full"] if "good-steps-opened [verdict" in l)
+        self.assertIn("[verdict right]", line)
+        self.assertNotEqual(got["missing"], [])
+
+    def test_the_wrong_guard_alone_keeps_a_held_wrong_under_a_growing_overlap(self):
+        got = self.overlap_mutant()
+        line = next(l for l in got["full"] if "good-steps-opened [verdict" in l)
+        self.assertIn("[verdict wrong]", line)
+        self.assertEqual(got["missing"], [])
 
     def test_dropping_every_return_to_the_baseline_loses_speech(self):
         folder, path = mutated("if (phrase && phrase !== last && phrase !== out[out.length - 1])",
