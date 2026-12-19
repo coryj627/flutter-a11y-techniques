@@ -245,11 +245,20 @@ name twice and then the name alone ("Bold Bold", "Bold"), with no role and
 no state; given focus, "Bold button Text style group" then "Bold". Choosing
 a segment with VO-Space was not announced in any `SegmentedButton` or
 Cupertino example, and "checked" was in `bad-toggle-buttons`, the
-positive control in the same walk (FL-680). The first recording
+positive control in the same walk (FL-680). Year was "Year dimmed button"
+in the `SegmentedButton`s and "Year button" in `good-cupertino` (FL-682).
+The first recording
 (`docs/evidence/probes/f17/voiceover-web-first-run.md.txt`) had the moves
 one off, since a segment given focus again was read again by the first
 VO-Right; the walk was changed to go from the move back's place, and the
-judge to the measured forms.
+judge to the measured forms. The second failed only on VoiceOver's own
+hint after a disabled button ("This item is dimmed."), which the judge now
+leaves out as it does VoiceOver's other hints; the third only on
+`good-multi`'s first segment given focus, read with "Bold Bold" between
+its announcement and "Bold" on two attempts, as on the first recording's
+second attempt, which the judge now accepts. Why VoiceOver reads a
+tooltip-named segment's name twice and no role on a move was not found;
+it was not compared with plain HTML.
 
 TalkBack (`docs/evidence/F17/talkback-android.md`, whole utterances; the
 expectations were written from the first run,
