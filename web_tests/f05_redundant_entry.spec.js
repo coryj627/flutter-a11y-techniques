@@ -8,7 +8,7 @@
 // by the copy) is not in the page until the field is focused: the field's
 // `<input>` has an empty value, and so has Chromium's accessibility tree.
 // Flutter's web engine writes a field's text into its `<input>` only while
-// the field is being edited (FL-610; engine source read,
+// the field is being edited (FL-632, recorded in F12; engine source read,
 // `semantics/text_field.dart`). So each filled field is read before it is
 // focused, written to fail when Flutter starts writing the value, and again
 // once it is focused, where the value is there: that proves the app did
@@ -80,7 +80,7 @@ for (const slug of ['good-same-as-shipping', 'good-cupertino']) {
     await expect(same).toHaveAttribute('aria-checked', 'false');
   });
 
-  test(`${slug}: ticking copies the typed address; the billing fields are empty in the page until focused (FL-610)`, async ({ page }) => {
+  test(`${slug}: ticking copies the typed address; the billing fields are empty in the page until focused (FL-632)`, async ({ page }) => {
     await open(page, slug);
     await typeInto(page, id.shipStreet, STREET);
     await typeInto(page, id.shipPostal, POSTAL);
@@ -89,7 +89,7 @@ for (const slug of ['good-same-as-shipping', 'good-cupertino']) {
     await page.getByRole(role, { name: SAME, exact: true }).click();
     await page.waitForTimeout(300);
     await expect(page.getByRole(role, { name: SAME, exact: true })).toHaveAttribute('aria-checked', 'true');
-    // FL-610: the copy is not in the page. Written to fail when Flutter
+    // FL-632 (recorded in F12): the copy is not in the page. Written to fail when Flutter
     // writes the value into the input.
     await expect(input(page, id.billStreet)).toHaveValue('');
     await expect(input(page, id.billPostal)).toHaveValue('');
@@ -173,7 +173,7 @@ for (const [slug, carried] of Object.entries(CARRIED)) {
     const order = `f05-${slug}-confirm-order`;
     await expect(page.getByRole('textbox', { name: 'Order number', exact: true })).toHaveCount(1);
     await expect(page.getByRole('textbox', { name: 'Reason for return', exact: true })).toHaveCount(1);
-    // FL-610: before focus the page has no value, carried or not.
+    // FL-632 (recorded in F12): before focus the page has no value, carried or not.
     await expect(input(page, order)).toHaveValue('');
     expect(await axValue(page, 'Order number')).toBe('');
     await tabInto(page, order);

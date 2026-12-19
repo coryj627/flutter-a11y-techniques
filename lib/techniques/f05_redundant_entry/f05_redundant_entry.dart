@@ -27,7 +27,7 @@ final f05RedundantEntry = Technique(
       'A value the app fills in is not in the page until the field is '
       'focused: the field\'s input is empty, and so is the browser\'s '
       'accessibility tree, so a screen reader that reads the page without '
-      'moving focus finds the field empty (limitation FL-610). Focus, from '
+      'moving focus finds the field empty (limitation FL-632, recorded in F12). Focus, from '
       'Tab or a screen reader\'s cursor, puts the value there, but too late '
       'for VoiceOver in Chromium, which reads the field empty as its cursor '
       'first lands on it. There is no workaround in the SDK.',

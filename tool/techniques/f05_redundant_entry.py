@@ -58,7 +58,7 @@ VOICEOVER_WEB_METHOD = (
     "VoiceOver's activation presses; VO-Right twice, to the second step's title and onto its order "
     "number, then VO-Left and VO-Right again. VoiceOver's last phrase is read every 50 ms for 3 s "
     "after each (6 s as the step opens), and the page read after each: whether the box is checked, "
-    "the field's value in the page, what has focus, and the count. On a move whose first phrase is "
-    "VoiceOver's help, or where nothing new was read, the phrase Guidepup logged for the move is "
-    "used, marked [logged]"
+    "the field's value in the page, what has focus, and the count. What Guidepup logged while each "
+    "action was awaited is read at once after it, split at Guidepup's joins, and judged as the row's "
+    "first phrases, marked [logged], before the polling"
 )

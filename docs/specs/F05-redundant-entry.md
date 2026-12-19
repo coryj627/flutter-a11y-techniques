@@ -44,7 +44,7 @@ the field's name, and editable.
 - **iOS.** The value is the field's value, and VoiceOver reads it after
   the field's label: "Order number ORD-0042 Text field".
 - **Web.** A value the app filled in is not in the page until the field
-  is focused ([FL-610](../flutter-limitations.md#fl-610)): its `<input>`
+  is focused (FL-632, recorded in F12): its `<input>`
   is empty, and so is the browser's accessibility tree, so a screen reader
   that reads the page without moving focus finds the field empty (R3).
   Focus, from Tab or VoiceOver's cursor, writes the value, but too late
@@ -130,7 +130,7 @@ as `bad-asks-again` on a single screen.
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Guidelines, light and dark, before and after the copy or on the second step; no overflow at 200% text at 320 by 640, the second step too. Each field is a named, unobscured text field. Ticking copies the typed shipping address: the billing fields' semantics value, controller text and drawn text agree, and the copy is not counted as typing; the copy can be edited and unticking leaves it. Tab reaches the fields and the box in order, and Space on the box copies. On `good-steps` the second step's order number is the first step's, as its semantics value, editable, and sent; Back keeps the first step's number; Enter on Next opens the step, Tab goes to its Back button then the field, and Back puts focus on Next. `bad-asks-again`: the second step's field is empty and no node on the step holds the number, with `good-steps` through the same steps as its control. |
-| L3 web | Names and roles; the box is a checkbox and the switch a switch, `aria-checked` before and after a click and after Space. The copied billing values and the carried order number are empty in the `<input>` and in Chromium's accessibility tree before focus (FL-610, written to fail when fixed), and the values once Tab focuses each field; the bad example's field is empty then too. Enter on Next puts focus on the route's Back button; Back returns it to Next with the number kept. |
+| L3 web | Names and roles; the box is a checkbox and the switch a switch, `aria-checked` before and after a click and after Space. The copied billing values and the carried order number are empty in the `<input>` and in Chromium's accessibility tree before focus (FL-632 (recorded in F12), written to fail when fixed), and the values once Tab focuses each field; the bad example's field is empty then too. Enter on Next puts focus on the route's Back button; Back returns it to Next with the number kept. |
 | L3 Android | Each field is an `EditText` with its label in its hint text and no text; the box and the switch are checkable. After typing and a click on the box, the billing fields' text is the shipping address and the count did not move; unticking leaves it. The second step's order number has the first step's text on `good-steps` and none on `bad-asks-again`, and no node there holds it; a correction is accepted and sent. |
 | L3 iOS | Each field is a text field with its label and no value; the box and the switch are switches (FL-035). Typed values are read back first (key delivery). A tap on the box sets its value to 1 and the billing fields' values to the shipping address; untapping leaves them. The second step's order number has the first step's number on `good-steps` and none on `bad-asks-again`, and no element there holds it. |
 | L4 TalkBack | On each address example, the box before and after its click, the copied billing street address, and the count; on each step example, the second step's order number. Whole utterances (STRICT). |
@@ -150,23 +150,28 @@ hints, or nothing, is wrong.
 Required speech differs by browser where the recordings of 2026-12-19
 heard it differ; each browser's list is accepted only in that browser.
 On a move onto a text field VoiceOver replaces its reading with its help
-before its last phrase can be read; on a move whose first new phrase is
-that help, or where nothing new was read, the phrase Guidepup logged for
-the move stands for the reading, marked `[logged]` in the record, unless
-it is empty, help, or the phrase from before the move (then the row is
-wrong).
+before its last phrase can be read. Guidepup reads VoiceOver's speech
+while each action is awaited, so after every action its log entry is read
+at once, split at Guidepup's ". " joins, the phrase from before the action
+left out if the entry starts with it, and its phrases judged as the row's
+first, marked `[logged]` in the record. A wrong one is held before the
+polling starts. Help in the entry is taken out sentence by sentence, and
+page speech after it is judged. An entry with a notification in it is
+kept whole, so the notification rules come first. Polled phrases that
+repeat the end of the log are counted once.
 
 | Example | Row | Required (whole), Chromium | Required (whole), WebKit | Allowed besides |
 | --- | --- | --- | --- | --- |
 | `good-same-as-shipping` | `ticked` | "checked" | "checked Billing address same as shipping address checkbox" | Hints with a Control-Option command |
 | `good-cupertino` | `ticked` | "on" | "on Billing address same as shipping address switch" | Hints with a Control-Option command |
-| `good-same-as-shipping`, `good-cupertino` | `billing` | "Billing street address edit text" (FL-610: the value is not read) | "12 Test Lane contents selected Billing street address edit text" | Hints with a Control-Option command; "To enter text in this field, type." |
+| `good-same-as-shipping`, `good-cupertino` | `billing` | "Billing street address edit text" (FL-632: the value is not read) | "12 Test Lane contents selected Billing street address edit text" | Hints with a Control-Option command; "To enter text in this field, type." |
 | `good-same-as-shipping` | `back` | "Billing address same as shipping address checked checkbox" | the same | Hints with a Control-Option command |
 | `good-cupertino` | `back` | "Billing address same as shipping address on switch" | the same | Hints with a Control-Option command |
 | `good-same-as-shipping`, `good-cupertino` | `again` | "12 Test Lane contents selected Billing street address edit text" | the same | Hints with a Control-Option command; "To enter text in this field, type." |
-| `good-steps`, `bad-asks-again` | `opened` | "Back button" | the same | Hints with a Control-Option command |
+| `good-steps` | `opened` | "Back button"; or "group", "Back button"; or "empty group", "Back Back", "Back" (heard in Guidepup's log as the step opened: `docs/evidence/probes/f05/voiceover-web-opening.md`) | "Back button" | Hints with a Control-Option command |
+| `bad-asks-again` | `opened` | "Back button"; or "group", "Back button" | "Back button" | Hints with a Control-Option command |
 | `good-steps`, `bad-asks-again` | `title`, `back` | "heading level 1 Step 2 of 2: Confirm your return" | the same | Hints with a Control-Option command |
-| `good-steps` | `order` | "Order number edit text" (FL-610: the value is not read) | "ORD-0042 contents selected Order number edit text" | Hints with a Control-Option command; "To enter text in this field, type." |
+| `good-steps` | `order` | "Order number edit text" (FL-632: the value is not read) | "ORD-0042 contents selected Order number edit text" | Hints with a Control-Option command; "To enter text in this field, type." |
 | `good-steps` | `again` | "ORD-0042 contents selected Order number edit text" | the same | as `order` |
 | `bad-asks-again` | `order`, `again` | "Order number edit text" | the same | as `order` |
 
@@ -190,7 +195,7 @@ hint is allowed there.
 - **iOS: as required.** VoiceOver reads each filled field with its label
   and value ("Order number ORD-0042 Text field"), and the box as a switch
   (FL-035).
-- **Web: the value is not in the page until focus** (FL-610, new). The
+- **Web: the value is not in the page until focus** (FL-632, recorded in F12). The
   `<input>` and Chromium's accessibility tree read empty; focus writes the
   value at once in Chromium and about 50 ms later in WebKit. VoiceOver in
   Chromium still reads the field empty as its cursor first lands, and in
@@ -200,9 +205,10 @@ hint is allowed there.
 - **The live region on the count of requests sent was removed.** VoiceOver
   in Chromium read it, in place of the Back button that has focus, as the
   second step opened (first recording); the count line is plain text.
-- **VoiceOver's reading of a text field is lost to its help** on a move:
-  the web walk uses the phrase Guidepup logged for that move, as F06's
-  does.
+- **VoiceOver's reading of a text field is lost to its help** on a move,
+  before a 50 ms read of its last phrase can see it. The web walk reads
+  Guidepup's log of every action at once after it and judges it first
+  (Codex, F05 round 1).
 
 **Not done yet.** A list to select an earlier value
 (`DropdownButtonFormField`); a review step listing every value; values

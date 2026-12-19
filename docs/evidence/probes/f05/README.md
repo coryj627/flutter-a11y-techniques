@@ -68,7 +68,7 @@ Web (`web.txt`):
   HTML control has its value in both browsers, focused or not. Engine
   source read: the semantics text field never writes its value, only the
   text editing strategy does, while the field is edited. Recorded as
-  [FL-610](../../../flutter-limitations.md#fl-610).
+  FL-632 (recorded in F12).
 - The checkbox is a `checkbox` and the switch a `switch`, each with its
   name and `aria-checked`, "false" then "true" after a click.
 - Opening the second step put DOM focus on its Back button; Back returned
@@ -111,3 +111,10 @@ Android (`android.txt`):
   words." to its hint.
 - On the second step TalkBack said the screen's title ("Step two") when
   its focus first went into it, before the field.
+
+Web VoiceOver as the second step opens (`voiceover-web-opening.md`):
+
+- Not from the probe: records copied from a recording of the F05 web walk,
+  kept because they are the only ones of the speech VoiceOver gave in
+  Chromium while the step was being built ("group", "empty group", "Back
+  Back"), which the walk allows on the `opened` rows where it was heard.

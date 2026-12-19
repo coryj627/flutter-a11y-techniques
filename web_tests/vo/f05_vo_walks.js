@@ -47,15 +47,14 @@ export const ADDRESSES = ['good-same-as-shipping', 'good-cupertino'];
  * - `back`: one VO-Left from the field (the billing street address or the
  *   order number), onto the box, the switch or the second step's title.
  * - `again`: one VO-Right, back onto the same field, which now has had
- *   focus, so that its value is in the page (FL-610).
+ *   focus, so that its value is in the page (FL-632, recorded in F12).
  *
  * On a move onto a text field VoiceOver replaces its reading of the field
  * with its help at once, before a read of its last phrase can see it (F06's
- * walk, and the form techniques'). On a move (MOVES) whose first new
- * phrase is that help, or where nothing new was read, the phrase Guidepup
- * logged for the move is taken as the reading that was not read
- * (phraseForMove, vo_logic.js; wantsLogged), and shown in the record
- * marked LOGGED.
+ * walk, and the form techniques'). Guidepup reads VoiceOver's speech while
+ * each action is awaited and logs it: that log is read right after every
+ * action and its phrases are the row's first (loggedPhrases), judged and
+ * held before the polling starts, and shown in the record marked LOGGED.
  */
 const both = (lists) => ({ chromium: lists, webkit: lists });
 const CHROMIUM_EMPTY = 'Billing street address edit text';
@@ -65,7 +64,7 @@ const CARRIED = 'ORD-0042 contents selected Order number edit text';
 export const EXPECTED = {
   'good-same-as-shipping': {
     ticked: { chromium: [['checked']], webkit: [['checked Billing address same as shipping address checkbox']] },
-    // Chromium reads the filled field empty as the cursor lands (FL-610).
+    // Chromium reads the filled field empty as the cursor lands (FL-632, recorded in F12).
     billing: { chromium: [[CHROMIUM_EMPTY]], webkit: [[FILLED]] },
     back: both([['Billing address same as shipping address checked checkbox']]),
     again: both([[FILLED]]),
@@ -77,10 +76,16 @@ export const EXPECTED = {
     again: both([[FILLED]]),
   },
   'good-steps': {
-    opened: both([['Back button']]),
+    // In Chromium VoiceOver can read a group, then the Back button in the
+    // middle of being built, while the step opens (Guidepup's log of the
+    // activation; docs/evidence/probes/f05/voiceover-web-opening.md).
+    opened: {
+      chromium: [['Back button'], ['group', 'Back button'], ['empty group', 'Back Back', 'Back']],
+      webkit: [['Back button']],
+    },
     title: both([[TITLE]]),
     // Chromium reads the carried number's field empty as the cursor lands
-    // (FL-610): the same words as bad-asks-again's, told apart by the
+    // (FL-632, recorded in F12): the same words as bad-asks-again's, told apart by the
     // value reading and by `again`.
     order: { chromium: [['Order number edit text']], webkit: [[CARRIED]] },
     back: both([[TITLE]]),
@@ -88,7 +93,7 @@ export const EXPECTED = {
   },
   // The defect: the second step's order number is empty.
   'bad-asks-again': {
-    opened: both([['Back button']]),
+    opened: { chromium: [['Back button'], ['group', 'Back button']], webkit: [['Back button']] },
     title: both([[TITLE]]),
     order: both([['Order number edit text']]),
     back: both([[TITLE]]),
@@ -110,7 +115,7 @@ export const listsOf = (slug, row, browser) => EXPECTED[slug]?.[row]?.[browser];
  * ("(no count)" on the second step, which has none).
  *
  * A field the app filled in has no value in the page until it is focused
- * (FL-610): the billing street address after the tick, and the carried
+ * (FL-632, recorded in F12): the billing street address after the tick, and the carried
  * order number, read "" until VoiceOver's cursor or Tab gives them focus.
  */
 export const OBSERVED = ['checked', 'value', 'focus', 'count'];
@@ -369,40 +374,55 @@ export async function capture({ readPhrase, wait, action, ms, before, onPhrase =
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 
-/** The rows whose action is a move of VoiceOver's cursor (VO-Right or VO-Left). */
-export const MOVES = ['billing', 'title', 'order', 'back', 'again'];
+/** The phrases of a row for its record, those from Guidepup's log marked LOGGED. */
+const shownLogged = (logged, phrases) => phrases.map((p, i) => (i < logged.length ? LOGGED + p : p));
 
-/** How the phrase Guidepup logged for a move is shown in its row's record. */
+/** How a phrase from Guidepup's log of an action is shown in its row's record. */
 export const LOGGED = '[logged] ';
 
-/** VoiceOver's help, at the start of a phrase (VO_HELP in vo_logic.js). */
-const VO_HELP = /^You are currently (?:on|in) /;
+/** Guidepup's join of the phrases it logs, and a phrase's own sentences. */
+const JOIN = /\.\s+/;
 
 /**
- * Whether the phrase Guidepup logged is to be asked for on `row`: a move
- * whose first new phrase is VoiceOver's help, which replaced its reading,
- * or a move where no new phrase was read at all, which the recording of
- * 2026-12-19 met on `again` (the cursor and focus on the field, its last
- * phrase unchanged for the whole capture).
+ * The phrases Guidepup logged for an action, from `logged`, its log entry.
+ * Guidepup reads VoiceOver's last phrase while the action is awaited and
+ * joins each new one with ". " (VoiceOverClient.js, pollForSpokenPhrases),
+ * which cannot be told from a full stop inside a phrase, so the entry is
+ * split at every ". ": no phrase the examples say has one inside it, and
+ * each of VoiceOver's hint sentences is matched with or without its full
+ * stop, so help still comes out sentence by sentence and only help comes
+ * out (pageSpeech); page speech after a help in the same entry is judged.
+ * An entry with a notification's sender or hint in it is kept whole, so
+ * that the notification rules come first: a notification alone is left
+ * out, and one with anything else spoils the row (mixedNotification).
+ * The phrase from before the action, `before`, which Guidepup can log as
+ * new before the action's own speech, is left out when the entry starts
+ * with it: it is not the action's speech.
  */
-export const wantsLogged = (row, heard) => MOVES.includes(row) && (heard.length === 0 || VO_HELP.test(heard[0]));
-
-/**
- * The phrases of a move that wants Guidepup's log (wantsLogged), with
- * `logged`, the phrase Guidepup logged for the move, put before them as the
- * reading that was not read (phraseForMove): only when it is something,
- * not help itself, and not the baseline `before` (speech from before the
- * move). Otherwise the phrases as heard, which the judge then finds wrong.
- * A phrase logged for an earlier move is in none of the row's lists, so it
- * is wrong too. Returns `{ heard, filled }`.
- */
-export function withLogged(heard, logged, before) {
-  const phrase = tidy(logged ?? '');
-  if (!phrase || VO_HELP.test(phrase) || phrase === before) return { heard, filled: false };
-  return { heard: [phrase, ...heard], filled: true };
+export function loggedPhrases(logged, before) {
+  const entry = tidy(logged ?? '');
+  if (!entry) return [];
+  const split = (text) => (/\bClaude, |To open the notifications menu/.test(text)
+    ? [text] : text.split(JOIN).map(tidy).filter((p) => p !== ''));
+  const parts = split(entry);
+  const old = before ? split(tidy(before)) : [];
+  const same = old.length > 0 && old.every((p, i) => p.replace(/\.$/, '') === parts[i]?.replace(/\.$/, ''));
+  return same ? parts.slice(old.length) : parts;
 }
 
-const shownHeard = (heard, filled) => (filled ? [LOGGED + heard[0], ...heard.slice(1)] : heard);
+/**
+ * The phrases of a row: `logged`, from Guidepup's log of the action, then
+ * `polled`, read after it, without a phrase counted twice: polled phrases
+ * at the start that repeat the end of the logged ones are left out (the
+ * last logged phrase is usually still VoiceOver's last phrase when polling
+ * starts).
+ */
+export function mergePhrases(logged, polled) {
+  for (let k = Math.min(logged.length, polled.length); k > 0; k--) {
+    if (logged.slice(-k).every((p, i) => p === polled[i])) return [...logged, ...polled.slice(k)];
+  }
+  return [...logged, ...polled];
+}
 
 /** How a phrase heard after a row's capture ended is shown in its record. */
 export const LATE = '[late] ';
@@ -422,9 +442,14 @@ export function lateFault(slug, row, late) {
 }
 
 /**
- * One row of a walk: `action`, then the capture (capture) from `before`,
- * the row's verdict so far held under the row's name on every new phrase
- * (judgeSoFar), its verdict held as soon as the capture ends (rowVerdict),
+ * One row of a walk: `action`, then at once Guidepup's log of it
+ * (`readLogged`), whose phrases (loggedPhrases) are judged so far and held
+ * before anything else is awaited, so that a wrong phrase VoiceOver said
+ * while the action was awaited is held even if the polling then throws;
+ * then the capture (capture) from `before`, the row's verdict so far, over
+ * the logged phrases and the polled ones together (mergePhrases), held
+ * under the row's name on every new phrase (judgeSoFar), its verdict held
+ * as soon as the capture ends (rowVerdict),
  * then each of the page's readings (`observe`, name -> read function, in
  * the order of OBSERVED) read in turn and the verdict held again after
  * each, before the next read. Returns the row, to be finished (finishRow)
@@ -434,24 +459,25 @@ export function lateFault(slug, row, late) {
 export async function walkRow({
   browser, slug, row, log, readPhrase, readLogged, wait, action, ms, before, observe, now = Date.now,
 }) {
-  const { phrases: captured, last } = await capture({
+  let logged = [];
+  const held = (phrases) => log.hold(row, rowRecord(browser, slug, row, shownLogged(logged, phrases), '', judgeSoFar(slug, row, phrases, browser)));
+  const { phrases: polled, last } = await capture({
     readPhrase,
     wait,
-    action,
+    action: async () => {
+      await action();
+      logged = loggedPhrases(await readLogged(), before);
+      if (logged.length) held(logged);
+    },
     ms,
     before,
     now,
-    onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar, browser))),
+    onPhrase: (sofar) => held(mergePhrases(logged, sofar)),
   });
-  // Help first, or nothing read: what was not read is asked of Guidepup's
-  // log. Until it answers the row stays as held on its last phrase
-  // (judgeSoFar), which a help alone, or nothing, leaves incomplete.
-  const { heard, filled } = wantsLogged(row, captured)
-    ? withLogged(captured, await readLogged(), before)
-    : { heard: captured, filled: false };
+  const heard = mergePhrases(logged, polled);
   const judged = judge(slug, row, heard, browser);
   const seen = {};
-  const shown = shownHeard(heard, filled);
+  const shown = shownLogged(logged, heard);
   const hold = (done) => log.hold(row, rowRecord(browser, slug, row, shown, stateText(seen), rowVerdict(slug, row, judged, seen, done)));
   hold(false);
   for (const name of OBSERVED) {

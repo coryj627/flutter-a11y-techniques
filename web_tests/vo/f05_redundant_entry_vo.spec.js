@@ -80,8 +80,8 @@ for (const slug of ALL) {
       log,
       prepare: prepareOf(page, voiceOver, slug),
       readPhrase: lastPhrase,
-      // What Guidepup logged for the last move: read only where VoiceOver's
-      // help replaced its reading of a field (f05_vo_walks.js, withLogged).
+      // What Guidepup logged while the row's action was awaited: read right
+      // after every action (f05_vo_walks.js, walkRow, loggedPhrases).
       readLogged: () => voiceOver.lastSpokenPhrase(),
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page, slug),

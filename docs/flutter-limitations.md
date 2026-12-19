@@ -244,7 +244,6 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
-| [FL-610](#fl-610) | On the web a text field's value that the app set is not in the page until the field is focused: its `<input>` is empty, and so is the browser's accessibility tree | Web | Confirmed (source read) |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -9041,53 +9040,6 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
-
-## FL-610
-
-**On the web a text field's value that the app set is not in the page until the field is focused: its `<input>` is empty, and so is the browser's accessibility tree.**
-
-- Status: Confirmed, Flutter 3.47.5, Chromium and WebKit (Playwright's
-  builds), on macOS. Engine source read:
-  `lib/web_ui/lib/src/engine/semantics/text_field.dart`, where
-  `SemanticTextField.update()` sets the `<input>`'s label, required
-  state, description, disabled state and type, and never its value; the
-  value is written only by the text editing strategy, which the field
-  joins when it is focused. Found in the F05 probe
-  (`docs/evidence/probes/f05/web.txt`); asserted by
-  `web_tests/f05_redundant_entry.spec.js`, written to fail when the value
-  is in the page before focus.
-- What happens: every field whose text the app set reads as empty, both
-  as the `<input>`'s `value` and as the value in Chromium's accessibility
-  tree: a `TextFormField` with `initialValue`, a field whose controller's
-  text was set before the first frame, a `CupertinoTextField` with a
-  controller, a field filled by its controller when a checkbox or a
-  switch is ticked, and a field on a pushed route that takes the earlier
-  route's text as `initialValue`. A typed field has its value, until its
-  element is made again: after the route above it was popped, the field
-  typed into on the first route read empty too. Focus, by the element's
-  `focus()`, Tab or a click, writes the value at once in Chromium and 50
-  ms later in WebKit, and it stays once focus has left. The control, a
-  plain `<input value="ORD-0042">`, has its value in both.
-- WCAG: 4.1.2 Name, Role, Value; and 3.3.7 Redundant Entry where the
-  filled field is how the earlier entry is offered (F05).
-- Why it matters: a screen reader that reads the page without moving
-  focus to each field finds a field the app filled in empty, so the
-  user is led to type again what the app already holds. VoiceOver on
-  macOS moves focus onto a field as its cursor lands on it, which writes
-  the value, but in Chromium after VoiceOver has read the field: on its
-  first visit it says "Billing street address edit text" for the copied
-  billing street address, and "Order number edit text" for the carried
-  order number, the same words as F05's bad example, whose field is
-  empty. On a second visit, and in WebKit on the first, it reads the
-  value ("ORD-0042 contents selected Order number edit text"). Recorded
-  by F05's web walk (`web_tests/vo/f05_vo_walks.js`, rows `order`,
-  `billing` and `again`; `docs/evidence/F05/voiceover-web.md`).
-- Reproduce: `/t/F05/good-steps`: type an order number, Next, and read
-  the second step's order number's `<input>` before focusing it; or the
-  probe's fixtures p01 to p11.
-- Workaround: none in the SDK. Focusing the field writes the value, but
-  an app cannot focus every field it fills.
-- Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 

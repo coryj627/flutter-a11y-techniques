@@ -205,42 +205,53 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
 
     def test_the_bad_examples_speech_on_the_good_one_is_wrong(self):
         # good-steps's order number read empty once it has had focus, as
-        # bad-asks-again's is (on landing Chromium reads both empty, FL-610).
+        # bad-asks-again's is (on landing Chromium reads both empty, FL-632).
         self.check({"slug": "good-steps", "phrases": {"again": ["Order number edit text"]},
                     "observe": {"row": "again", "kind": "phrase", "what": "Order number edit text"}}, "wait")
 
     def test_a_silent_row(self):
-        # A silent move asks for Guidepup's logged phrase, and with nothing
-        # logged is wrong as soon as that answers; a silent activation is
-        # wrong when its capture ends.
-        moves = call(WALKS, "w.MOVES")
         for slug, rows in expected().items():
             for r in rows:
                 with self.subTest(slug=slug, row=r):
-                    kind = "logged" if r in moves else "silence"
-                    self.check({"slug": slug, "phrases": {r: []}, "observe": {"row": r, "kind": kind}},
+                    self.check({"slug": slug, "phrases": {r: []}, "observe": {"row": r, "kind": "silence"}},
                                "observe:checked")
 
     def test_a_row_with_only_help(self):
-        # Help first asks for Guidepup's logged phrase; with nothing logged
-        # the row is wrong as soon as that answers.
         self.check({"slug": "bad-asks-again", "phrases": {"order": [FIELD_HELP]},
-                    "observe": {"row": "order", "kind": "logged"}}, "observe:checked")
+                    "observe": {"row": "order", "kind": "silence"}}, "observe:checked")
 
-    def test_help_then_a_wrong_logged_phrase(self):
-        for slug, r, help_, logged in (("good-steps", "again", FIELD_HELP, "Order number edit text"),
-                                       ("bad-asks-again", "order", FIELD_HELP, "ORD-0042 Order number edit text"),
-                                       ("good-same-as-shipping", "billing", FIELD_HELP, "Back button"),
-                                       ("good-cupertino", "again", FIELD_HELP, FIELD_HELP),
-                                       ("good-steps", "title", HEADING_HELP, "Requests sent: 0")):
-            with self.subTest(slug=slug, row=r):
-                self.check({"slug": slug, "phrases": {r: [help_]}, "logged": {r: logged},
-                            "observe": {"row": r, "kind": "logged"}}, "observe:checked")
+    def test_wrong_logged_speech_then_right_polling(self):
+        # Guidepup logged a wrong reading while the action was awaited, and
+        # the polling then heard the right one: wrong, held before the first
+        # poll, so a failure in the polling and a passing retry still FAIL.
+        for browser, slug, r, logged in (("webkit", "good-steps", "order", "Order number edit text"),
+                                         ("chromium", "good-steps", "again", "Order number edit text"),
+                                         ("chromium", "bad-asks-again", "order", "ORD-0042 Order number edit text"),
+                                         ("chromium", "good-same-as-shipping", "billing", "Back button"),
+                                         ("chromium", "good-steps", "title", "Requests sent: 0"),
+                                         ("chromium", "good-steps", "opened", "Next button"),
+                                         ("chromium", "good-cupertino", "ticked", "off")):
+            with self.subTest(browser=browser, slug=slug, row=r):
+                self.check({"slug": slug, "browser": browser, "logged": {r: logged},
+                            "observe": {"row": r, "kind": "logged"}}, "read")
 
-    def test_help_then_the_baseline_logged_is_not_speech(self):
-        # Guidepup's log still holding the phrase from before the move.
-        self.check({"slug": "good-steps", "phrases": {"order": [FIELD_HELP]}, "logged": {"order": "before"},
-                    "observe": {"row": "order", "kind": "logged"}}, "observe:checked")
+    def test_help_prefixed_logged_speech_is_still_judged(self):
+        # Help first in Guidepup's entry, then the wrong empty-field reading;
+        # the polling hears help and the right reading.
+        carried = want("good-steps", "order", "webkit")
+        for logged in ("You are currently on a text field. Order number edit text",
+                       FIELD_HELP + ". Order number edit text"):
+            with self.subTest(logged=logged):
+                self.check({"slug": "good-steps", "browser": "webkit", "logged": {"order": logged},
+                            "phrases": {"order": [FIELD_HELP, *carried]},
+                            "observe": {"row": "order", "kind": "logged"}}, "read")
+
+    def test_a_phrase_logged_for_the_move_before_is_wrong(self):
+        # (The stand-in's baseline for `billing` is the `ticked` row's last
+        # phrase, so this is not the baseline.)
+        self.check({"slug": "good-same-as-shipping", "phrases": {"billing": []},
+                    "logged": {"billing": want("good-same-as-shipping", "back")[0]},
+                    "observe": {"row": "billing", "kind": "logged"}}, "read")
 
     def test_each_wrong_reading_of_each_row(self):
         wrong_values = {"checked": "mixed", "value": "ORD-9", "focus": "nowhere", "count": "Changes: 99"}
@@ -278,26 +289,34 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.assertIn("| 1 | incomplete", retried(text))
                 self.assertNotIn("| 1 | wrong", retried(text))
 
-    def test_help_then_the_right_logged_phrase_is_right_and_rescued(self):
+    def test_right_logged_speech_then_help_is_right_and_rescued(self):
+        # Each row's reading in Guidepup's log, then only help polled: right,
+        # and a failure anywhere is rescued.
         for slug, rows in expected().items():
-            moves = [r for r in rows if r in call(WALKS, "w.MOVES")]
             fields = call(WALKS, "w.FIELD_HINT_ROWS")[slug]
-            # On a field its help; elsewhere help that names no field.
-            phrases = {r: [FIELD_HELP if r in fields else HEADING_HELP] for r in moves}
-            logged = {r: rows[r]["chromium"][0][0] for r in moves}
+            phrases = {r: [FIELD_HELP if r in fields else HEADING_HELP] for r in rows}
+            logged = {r: rows[r]["chromium"][0][0] for r in rows}
             with self.subTest(slug=slug):
                 got = sweep({"slug": slug, "phrases": phrases, "logged": logged,
                              "observe": {"row": None, "kind": "none"}})
                 self.assertIsNone(got["firstWrong"])
                 printed = [l for l in got["full"] if "[attempt 1]" in l and "[aborted]" not in l]
                 self.assertEqual(len(printed), len(rows), printed)
-                self.assertTrue(all("[verdict right]" in l for l in printed), printed)
-                self.assertTrue(all("[logged] " in l for l in printed if any(f"-{m} [verdict" in l for m in moves)))
+                self.assertTrue(all("[verdict right]" in l and "[logged] " in l for l in printed), printed)
                 text, status = tool(got["lines"], slug)
                 self.assertTrue(result(text).startswith("Result: PASS"), result(text))
                 self.assertNotIn("| 1 | wrong", retried(text))
 
-    def test_nothing_read_then_the_right_logged_phrase_is_right(self):
+    def test_logged_speech_repeated_by_the_polling_is_counted_once(self):
+        for slug, rows in expected().items():
+            logged = {r: rows[r]["chromium"][0][0] for r in rows}
+            with self.subTest(slug=slug):
+                got = sweep({"slug": slug, "logged": logged, "observe": {"row": None, "kind": "none"}})
+                self.assertIsNone(got["firstWrong"])
+                printed = [l for l in got["full"] if "[attempt 1]" in l and "[aborted]" not in l]
+                self.assertTrue(all("[verdict right]" in l for l in printed), printed)
+
+    def test_nothing_polled_then_the_right_logged_phrase_is_right(self):
         got = sweep({"slug": "good-cupertino", "phrases": {"again": []},
                      "logged": {"again": want("good-cupertino", "again")[0]}, "observe": {"row": None, "kind": "none"}})
         self.assertIsNone(got["firstWrong"])
@@ -305,10 +324,22 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.assertIn("[verdict right]", line)
         self.assertIn("[logged] 12 Test Lane", line)
 
-    def test_a_phrase_logged_for_the_move_before_is_wrong(self):
-        self.check({"slug": "good-same-as-shipping", "phrases": {"again": []},
-                    "logged": {"again": want("good-same-as-shipping", "back")[0]},
-                    "observe": {"row": "again", "kind": "logged"}}, "observe:checked")
+    def test_the_baseline_logged_is_not_the_actions_speech(self):
+        # Guidepup's entry starting with the phrase from before the action:
+        # in the stand-in, the `title` row's last phrase.
+        title = want("good-steps", "title")[0]
+        for logged in (title, title + ". " + want("good-steps", "order")[0]):
+            with self.subTest(logged=logged):
+                got = sweep({"slug": "good-steps", "logged": {"order": logged}, "observe": {"row": None, "kind": "none"}})
+                self.assertIsNone(got["firstWrong"])
+
+    def test_a_logged_notification_alone_is_left_out_and_mixed_spoils(self):
+        got = sweep({"slug": "good-steps", "logged": {"order": NOTE}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+        got = sweep({"slug": "good-steps", "logged": {"order": MIXED}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+        line = next(l for l in got["full"] if "good-steps-order [verdict" in l)
+        self.assertIn("[verdict incomplete-notification]", line)
 
     def test_late_help_is_allowed_and_rescued(self):
         got = sweep({"slug": "good-steps", "late": {"order": FIELD_HELP}, "observe": {"row": None, "kind": "none"}})
@@ -317,32 +348,38 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "needs node")
-class TheLoggedPhraseOnlyWhereHelpReplacedAReading(unittest.TestCase):
-    """Guidepup's logged phrase is asked for only on a move whose first new
-    phrase is VoiceOver's help, or where nothing new was read, and put
-    first only when it is speech from the move."""
+class GuidepupsLogIsSplitAndMerged(unittest.TestCase):
+    """Guidepup's entry is split at its joins, the baseline it re-logged is
+    left out, a notification keeps the entry whole, and a polled phrase that
+    repeats the end of the log is counted once."""
 
-    def test_asked_only_on_a_move_that_starts_with_help_or_read_nothing(self):
-        got = call(WALKS, "[w.wantsLogged('order', [" + json.dumps(FIELD_HELP) + "]),"
-                   " w.wantsLogged('ticked', [" + json.dumps(FIELD_HELP) + "]),"
-                   " w.wantsLogged('opened', [" + json.dumps(BUTTON_HELP) + "]),"
-                   " w.wantsLogged('order', ['ORD-0042 Order number edit text', " + json.dumps(FIELD_HELP) + "]),"
-                   " w.wantsLogged('order', [])]")
-        self.assertEqual(got, [True, False, False, False, True])
-        self.assertFalse(call(WALKS, "w.wantsLogged('ticked', [])"))
+    def phrases(self, logged, before="B"):
+        return call(WALKS, f"w.loggedPhrases({json.dumps(logged)}, {json.dumps(before)})")
 
-    def test_put_first_only_when_it_is_speech_from_the_move(self):
-        help_ = json.dumps([FIELD_HELP])
-        got = call(WALKS, f"[w.withLogged({help_}, 'A', 'B'), w.withLogged({help_}, '', 'B'),"
-                   f" w.withLogged({help_}, 'B', 'B'), w.withLogged({help_}, {json.dumps(FIELD_HELP)}, 'B'),"
-                   f" w.withLogged({help_}, null, 'B')]")
-        self.assertEqual(got[0], {"heard": ["A", FIELD_HELP], "filled": True})
-        for g in got[1:]:
-            self.assertEqual(g, {"heard": [FIELD_HELP], "filled": False})
+    def test_split_at_the_joins(self):
+        self.assertEqual(self.phrases("Order number edit text. " + FIELD_HELP),
+                         ["Order number edit text", "You are currently on a text field, inside of web content",
+                          "To enter text in this field, type",
+                          "To exit this web area, press Control-Option-Shift-Up Arrow."])
+        self.assertEqual(self.phrases("You are currently on a text field. Order number edit text"),
+                         ["You are currently on a text field", "Order number edit text"])
+        self.assertEqual(self.phrases(""), [])
+        self.assertEqual(self.phrases(None), [])
 
-    def test_not_asked_when_the_reading_was_heard(self):
-        got = sweep({"slug": "good-steps", "observe": {"row": None, "kind": "none"}})
-        self.assertNotIn("[logged]", "\n".join(got["full"]))
+    def test_the_baseline_is_left_out_only_at_the_start(self):
+        self.assertEqual(self.phrases("B", "B"), [])
+        self.assertEqual(self.phrases("B. A", "B"), ["A"])
+        self.assertEqual(self.phrases("A. B", "B"), ["A", "B"])
+        self.assertEqual(self.phrases(FIELD_HELP + ". A", FIELD_HELP), ["A"])
+
+    def test_a_notification_keeps_the_entry_whole(self):
+        self.assertEqual(self.phrases(NOTE), [NOTE])
+        self.assertEqual(self.phrases("Order number edit text. " + NOTE), ["Order number edit text. " + NOTE])
+
+    def test_merged_without_counting_twice(self):
+        got = call(WALKS, "[w.mergePhrases(['A', 'H'], ['H', 'C']), w.mergePhrases(['A'], ['A']),"
+                   " w.mergePhrases([], ['A']), w.mergePhrases(['A'], ['B', 'A'])]")
+        self.assertEqual(got, [["A", "H", "C"], ["A"], ["A"], ["A", "B", "A"]])
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -433,7 +470,7 @@ class EachAllowanceOnlyWhereItWasMeasured(unittest.TestCase):
         self.assertEqual(judge("good-steps", "again", []), "wrong")
         # The bad example's empty field, and the good one's filled field,
         # are each other's wrong speech: on `again` in both browsers, and on
-        # `order` in WebKit (Chromium reads both empty there, FL-610).
+        # `order` in WebKit (Chromium reads both empty there, FL-632).
         for browser in ("chromium", "webkit"):
             self.assertEqual(judge("good-steps", "again", want("bad-asks-again", "again", browser), browser), "wrong")
             self.assertEqual(judge("bad-asks-again", "again", want("good-steps", "again", browser), browser), "wrong")
@@ -448,6 +485,25 @@ class EachAllowanceOnlyWhereItWasMeasured(unittest.TestCase):
         for slug in ("good-same-as-shipping", "good-cupertino"):
             self.assertEqual(judge(slug, "ticked", want(slug, "ticked", "webkit"), "chromium"), "wrong", slug)
         self.assertEqual(judge("good-steps", "order", want("good-steps", "order", "chromium"), "firefox"), "wrong")
+
+    def test_the_opening_groups_only_where_they_were_heard(self):
+        # Heard in Chromium as the step opened: "group" before "Back button"
+        # on both step examples, "empty group / Back Back / Back" on
+        # good-steps only.
+        late = ["empty group", "Back Back", "Back"]
+        self.assertEqual(judge("good-steps", "opened", ["group", "Back button"]), "right")
+        self.assertEqual(judge("bad-asks-again", "opened", ["group", "Back button"]), "right")
+        self.assertEqual(judge("good-steps", "opened", late), "right")
+        self.assertEqual(judge("bad-asks-again", "opened", late), "wrong")
+        for browser in ("webkit",):
+            self.assertEqual(judge("good-steps", "opened", ["group", "Back button"], browser), "wrong")
+            self.assertEqual(judge("good-steps", "opened", late, browser), "wrong")
+        # Never alone, never in another order, never on another row.
+        self.assertEqual(judge("good-steps", "opened", ["group"]), "wrong")
+        self.assertEqual(judge("good-steps", "opened", ["Back button", "group"]), "wrong")
+        self.assertEqual(judge("good-steps", "opened", ["empty group", "Back button"]), "wrong")
+        self.assertEqual(judge("good-steps", "title", ["group", want("good-steps", "title")[0]]), "wrong")
+        self.assertEqual(judge("good-same-as-shipping", "ticked", ["group", "checked"]), "wrong")
 
     def test_a_notification_alone_is_left_out_and_mixed_is_incomplete(self):
         w = want("good-steps", "title")
@@ -559,7 +615,7 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
 
     def test_holding_nothing_on_a_new_phrase_loses_it(self):
         got = self.run_mutant(
-            "onPhrase: (sofar) => log.hold(row,", "onPhrase: (sofar) => (() => {})(row,",
+            "onPhrase: (sofar) => held(", "onPhrase: (sofar) => (() => {})(",
             {"slug": "good-steps", "phrases": {"order": ["Back button, dimmed"]},
              "observe": {"row": "order", "kind": "phrase", "what": "Back button, dimmed"}})
         self.assertNotEqual(got["missing"], [])
@@ -577,22 +633,36 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
             {"slug": "good-steps", "late": {"title": "Changes: 0"}, "observe": {"kind": "late", "what": "Changes: 0"}})
         self.assertIsNone(got["firstWrong"])
 
-    def test_never_asking_the_log_leaves_help_alone_wrong(self):
+    def test_reading_the_log_after_the_polling_loses_a_wrong_logged_phrase(self):
         got = self.run_mutant(
-            "const { heard, filled } = wantsLogged(row, captured)", "const { heard, filled } = false",
-            {"slug": "good-steps", "phrases": {"order": [FIELD_HELP]},
-             "logged": {"order": "ORD-0042 Order number edit text"}, "observe": {"row": None, "kind": "none"}})
-        self.assertIsNotNone(got["firstWrong"])
-
-    def test_taking_the_baseline_from_the_log_lets_it_pass(self):
-        got = self.run_mutant(
-            " || phrase === before)", ")",
-            {"slug": "good-steps", "phrases": {"order": [FIELD_HELP]}, "logged": {"order": "before"},
+            "      logged = loggedPhrases(await readLogged(), before);\n      if (logged.length) held(logged);\n",
+            "",
+            {"slug": "good-steps", "browser": "webkit", "logged": {"order": "Order number edit text"},
              "observe": {"row": "order", "kind": "logged"}})
-        # 'before' is in no expected list, so the mutant still judges it
-        # wrong; the baseline check is what keeps it out of the heard speech.
-        line = next(l for l in got["full"] if "good-steps-order [verdict" in l)
-        self.assertIn("[logged] before", line)
+        self.assertIsNone(got["seen"])
+
+    def test_dropping_a_help_prefixed_entry_lets_its_wrong_speech_pass(self):
+        got = self.run_mutant(
+            "  if (!entry) return [];", "  if (!entry || /^You are currently/.test(entry)) return [];",
+            {"slug": "good-steps", "browser": "webkit",
+             "logged": {"order": "You are currently on a text field. Order number edit text"},
+             "phrases": {"order": [FIELD_HELP, "ORD-0042 contents selected Order number edit text"]},
+             "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+
+    def test_not_holding_the_logged_phrases_loses_them(self):
+        got = self.run_mutant(
+            "      if (logged.length) held(logged);\n", "",
+            {"slug": "good-steps", "browser": "webkit", "logged": {"order": "Order number edit text"},
+             "observe": {"row": "order", "kind": "logged"}})
+        self.assertNotEqual(got["missing"], [])
+
+    def test_keeping_the_relogged_baseline_makes_a_right_row_wrong(self):
+        got = self.run_mutant(
+            "  return same ? parts.slice(old.length) : parts;", "  return parts;",
+            {"slug": "good-steps", "logged": {"order": want("good-steps", "title")[0]},
+             "observe": {"row": None, "kind": "none"}})
+        self.assertIsNotNone(got["firstWrong"])
 
     def test_dropping_every_return_to_the_baseline_loses_speech(self):
         folder, path = mutated("if (phrase && phrase !== last && phrase !== out[out.length - 1])",
