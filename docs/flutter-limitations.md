@@ -248,6 +248,23 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-621](#fl-621) | A `RangeSlider`'s thumbs take keyboard focus and no key moves them | All | Confirmed |
 | [FL-622](#fl-622) | In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's | All (measured on iOS and in widget tests) | Confirmed (source read) |
 | [FL-623](#fl-623) | A slider's limits reach no platform | Android, Web | Confirmed |
+| [FL-630](#fl-630) | Flutter has no stepper or spin button widget, and its spin button role is not implemented: no widget sets a number by stepping it as one control | All | Confirmed |
+| [FL-631](#fl-631) | A number field between two step buttons, the nearest thing Flutter's widgets give to a spin button, reports no minimum or maximum, cannot be stepped by a screen reader, and takes none of the keys that step a spin button | All | Confirmed |
+| [FL-632](#fl-632) | On the web a text field's `<input>` has no value until the field is first focused, and keeps the value it had when it lost focus: a value set by the app is not in the page | Web | Confirmed |
+| [FL-633](#fl-633) | When the button that has keyboard focus is disabled, Flutter moves keyboard focus to the control focused before it, so the next Enter or Space presses that control: at a stepper's limit, the other step button | All | Confirmed |
+| [FL-634](#fl-634) | On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button | iOS | Observed |
+| [FL-670](#fl-670) | Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree | All | Confirmed |
+| [FL-671](#fl-671) | In Material's calendar only the arrow keys move between days: Home, End, Page Up, Page Down and Shift with Page Up or Page Down do nothing | All | Confirmed |
+| [FL-672](#fl-672) | The time picker's dial is out of the tree and takes no keys: its hour and minute take keyboard focus, but no key changes them | All | Confirmed |
+| [FL-673](#fl-673) | `CupertinoDatePicker`'s and `CupertinoTimerPicker`'s wheels take no keyboard focus, and have no names | All | Confirmed |
+| [FL-674](#fl-674) | On the web a date picker opened from the keyboard puts the browser's focus on its first button while Flutter's focus stays on the dialog: Enter and Space there do nothing until a Tab | Web | Confirmed |
+| [FL-675](#fl-675) | `showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside | All | Observed |
+| [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
+| [FL-677](#fl-677) | `CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen | All | Confirmed |
+| [FL-678](#fl-678) | Web VoiceOver's moves pass over the date picker's year button, which is in the tree | Web | Observed |
+| [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
+| [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
+| [FL-692](#fl-692) | On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is | Android | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -303,6 +320,7 @@ yet), **Fixed in x.y** (verified on that version).
   Verified on all three platforms in `/t/C01/good-cupertino` ("Delete dimmed
   Button", "Button. disabled", `aria-disabled="true"`). The stray tap action
   remains but does nothing.
+- Also in F12 (2026-12-18): `good-cupertino`'s Increase, disabled at its maximum, is enabled with its tap action on Android and iOS and has no `aria-disabled` on the web; asserted by every F12 tree layer. Flutter's keyboard focus still leaves it (FL-633).
 - Upstream issue: none found in three searches of flutter/flutter on
   2026-11-12. To be filed.
 
@@ -350,6 +368,7 @@ yet), **Fixed in x.y** (verified on that version).
   same test. C14 does not add C01's `Actions` wrapper: it would be a fill
   outside the widget's own parameters, and the web is a limitation for
   C14 in any case ([FL-775](#fl-775), [FL-776](#fl-776)).
+- Also in F12 (2026-12-18): Enter does nothing on `good-cupertino`'s step buttons on the web, and Space presses them; asserted by F12's web spec.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -536,6 +555,7 @@ yet), **Fixed in x.y** (verified on that version).
   TalkBack walks wait for the screen's own speech to finish.
 - Workaround: none applied. Not adding the live region until there is
   something to announce avoids it, at the cost of the first message.
+- Also in F12 (2026-12-18): `good-live-value`'s "Tickets: 4" is written to `flt-announcement-polite` when the screen opens, before any step; asserted by F12's web spec.
 - Upstream issue: not searched yet.
 
 ## FL-011
@@ -617,6 +637,7 @@ yet), **Fixed in x.y** (verified on that version).
   records every value the element is given.
 - Workaround: none applied. To be examined in I12 Announcements with a real
   screen reader.
+- Also in F12 (2026-12-18): F12's web spec asserts the timer for each step of `good-live-value`: the value written, then the element emptied 200 to 1000 ms later.
 - Upstream issue: not searched yet.
 
 ## FL-013
@@ -760,6 +781,7 @@ yet), **Fixed in x.y** (verified on that version).
   error. Found in F06 and asserted by `f06-good-form-email-filled` in
   `docs/evidence/F06/talkback-android.md`; see [FL-180](#fl-180) for why
   nothing else on the field carries the error.
+- Also in F12 (2026-12-18): a number field labelled Quantity, filled with 4, is read by TalkBack as "4 / Edit box" with no name; the label is the `EditText`'s hint only. Asserted by F12's Android test and TalkBack walk.
 - Upstream issue: not searched yet.
 
 ## FL-016
@@ -1252,6 +1274,21 @@ yet), **Fixed in x.y** (verified on that version).
   name in the value text with `semanticFormatterCallback`, which makes it
   part of `aria-valuetext` and not a name, and would change what Android
   and iOS say.
+- Also in F16 (Flutter 3.47.5): the time picker's hour and minute are such
+  sliders, `<input type="range">` with no name and `aria-valuetext`
+  "Select hours 9" and "Select minutes 30", and each wheel of a
+  `CupertinoDatePicker`, with `aria-valuetext` "January", "15", "2027"
+  (`web_tests/f16_date_time_pickers.spec.js`, "FL-028" and the
+  `bad-cupertino-wheel` tests; `docs/evidence/F16/voiceover-web.md`:
+  "January slider"). The pickers have no parameter that names them.
+- The same in F18 (2026-12-18): each of F18's four sliders, a
+  `Slider` merged with the text "Rating" (but `bad-unlabelled`'s), has an
+  `<input type="range">` with an empty accessible name in Chromium
+  (`web_tests/f18_rating_control.spec.js`, "the sliders"). F18's web
+  status rests on its radio group, `good-radio`, whose name arrives. So on
+  the web F18's `bad-percent` and `bad-no-value` carry this gap beside
+  their own defect, which the widget does not let them separate; their
+  defect texts say so.
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -2059,6 +2096,10 @@ yet), **Fixed in x.y** (verified on that version).
 - An earlier draft of this entry said the group could not be named at
   all. A review pointed out that the probes had only tried labels outside
   the group; the second probe corrected it.
+- The same in F18 (2026-12-18): `good-radio` puts the text "Rating"
+  inside the `RadioGroup`, beside five `RadioListTile`s, and it names the
+  group on the web and Android (`web_tests/f18_rating_control.spec.js`,
+  `F18RatingControlTest`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-047
@@ -2225,6 +2266,12 @@ yet), **Fixed in x.y** (verified on that version).
   well. Verified in the widget tests and on the web. The same for a
   custom slider through `FocusableActionDetector` (F10 `good-custom`).
   Page Up and Page Down, which the APG makes optional, are not built.
+- The same in F18 (2026-12-18): the four F18 sliders have no Home or
+  End keys, and on the web End and Home move three of them one star (the
+  F18 widget and web tests; `bad-no-value`'s stand-in range, in FL-125,
+  lets them move nothing). F18's sources do not ask for those keys, and the
+  `CallbackShortcuts` of F10 is not added, so that the examples stay the
+  framework's own.
 - Upstream issue: not searched yet (D25).
 
 ## FL-123
@@ -2310,6 +2357,19 @@ yet), **Fixed in x.y** (verified on that version).
   limits at all ([FL-623](#fl-623)).
 - Workaround: none. Give every slider value words that make sense alone
   (`semanticFormatterCallback`), since those are all that is real.
+- Also in F16 (Flutter 3.47.5): the time picker's hour and minute and
+  Cupertino's wheels have the same stand-in values on the web
+  (`docs/evidence/probes/f16/web.txt`).
+- The same in F18 (2026-12-18): each F18 slider's input has the
+  stand-ins 0, 1 and 2, and its rating only in `aria-valuetext`, "3 of 5
+  stars" (`web_tests/f18_rating_control.spec.js`). And with no value
+  (2026-12-19): `bad-no-value`'s `semanticFormatterCallback` returns the
+  empty string, so its increased and decreased values are empty too, and
+  the engine makes the stand-in range 1 to 1; Chromium, given an empty
+  `aria-valuetext`, reads the stand-in "1" as the value
+  (`docs/evidence/probes/f18/r10-empty-formatter-web.txt`). The arrow keys
+  still reach Flutter's `Slider` and move it; the browser's own End and
+  Home move nothing.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -2387,6 +2447,22 @@ yet), **Fixed in x.y** (verified on that version).
   event is lost (measured as above). First noticed in S01
   ([FL-028](#fl-028)).
 - Workaround: none in the SDK.
+- The same in F18 (2026-12-19), with the keyboard: in F18's web
+  VoiceOver walk (Chromium) each slider's input was given DOM focus, and
+  after VoiceOver had read it and been quiet for two seconds focus had
+  left the input every time: in each of the three sliders in the
+  committed recording (`docs/evidence/F18/voiceover-web.md`, "focus had
+  left the control"), and in all nine attempts of an earlier one. In the
+  first recording, which pressed the Right arrow without giving focus
+  again, the key changed nothing in any attempt. A
+  disabled input cannot keep focus, which fits the input being disabled by
+  pointer events, but the disabling itself was not read at that moment.
+  The walk now gives focus again before the key. Without a screen reader
+  (`web_tests/f18_rating_control.spec.js`) focus stays and the key works.
+  The walk reads where focus is before the key, in one browser call, and
+  says in the change's record when it had left the slider; it gives focus
+  again only on a slider. On the radio group (`good-radio`) focus must
+  not have moved, and the change is wrong if it has.
 - Upstream issue: not searched yet (D25).
 
 ## FL-140
@@ -3137,6 +3213,12 @@ yet), **Fixed in x.y** (verified on that version).
   `good-icon-button`). With `isSelected` kept beside `toggled`, TalkBack
   said the state three ways when it was on, "selected. checked. on. Bold.
   Switch" (`talkback-first-run.md.txt` in the C02 probe folder).
+- Also in F16 (Flutter 3.47.5): the chosen day of Material's calendar is
+  `Semantics(selected: true)`, and on the web `aria-current="true"`, every
+  other day `aria-current="false"`, with no `aria-selected`
+  (`web_tests/f16_date_time_pickers.spec.js`); VoiceOver says "15, Friday,
+  January 15, 2027 current item button" (`docs/evidence/F16/voiceover-web.md`).
+  On Android TalkBack says "selected" and on iOS the day is selected.
 - Upstream issue: not searched yet (D25).
 
 ## FL-202
@@ -6675,6 +6757,14 @@ yet), **Fixed in x.y** (verified on that version).
   before "Previous", and Tab, which goes Previous then Next, went Previous,
   Next, Previous, Next, and so on, and never left the page; Shift+Tab
   left it.
+- The same in F18 (2026-12-18), inside a radio group
+  (`web_tests/f18_rating_control.spec.js`, `good-radio`, written to fail
+  when Tab leaves the group): the group is Flutter's last control on the
+  screen. After the arrow keys left "4 stars" checked, Tab went to
+  "5 stars", the next radio button in the document, not checked, where
+  the APG radio group leaves the group. In the F18 probe (fixture r04) a
+  button followed the group and Tab went to it: a control after the group
+  keeps Tab out of the other radio buttons.
 - Upstream issue: not searched yet (D25).
 
 ## FL-422
@@ -7325,6 +7415,7 @@ yet), **Fixed in x.y** (verified on that version).
   taking focus away. Not applied in the I04 examples, which keep the
   default and its documented on-screen keyboard behaviour; where focus
   should go after an action is I03's subject.
+- Also in F12 (2026-12-18): at a stepper's limit keyboard focus is handed to its field (FL-633), so a keyboard user's next Enter is this done action and takes focus off every control.
 - Upstream issue: not searched yet (D25).
 
 ## FL-463
@@ -7865,6 +7956,12 @@ yet), **Fixed in x.y** (verified on that version).
   before they open a sheet from the keyboard, as C08's do.
 - See also [FL-482](#fl-482): the same handler, which a key reaches only
   on its way up from a focused node.
+- Also in F16 (Flutter 3.47.5, web, Chromium): with the mouse resting for
+  a second and a half on the date picker's Next month, whose tooltip then
+  shows, the first Escape left the picker open in 5 of 5 runs and a second
+  Escape closed it; with the mouse off the controls the first Escape
+  closed it in 3 of 3 (`docs/evidence/probes/f16/web_fl484.txt`). Kept as
+  the F16 web test "FL-484: with the mouse resting on Next month ...".
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-500 to FL-599: Wave 5, visual preferences. Entries in this range go below, in id order. -->
@@ -9236,6 +9333,599 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none in the SDK.
 - Upstream issue: not searched yet (D25).
 
+## FL-630
+
+**Flutter has no stepper or spin button widget, and its spin button role is not implemented: no widget sets a number by stepping it as one control.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F12
+  probe (`docs/evidence/probes/f12/`, SDK source read and fixtures n01 to
+  n07) and asserted by F12's widget test "FL-630:
+  SemanticsRole.spinButton throws", and by every F12 layer that reads the
+  tree: no node is a spin button, a slider, or adjustable, on any
+  example. Each is written to fail when Flutter gives one.
+- WCAG: 4.1.2 Name, Role, Value. The APG Spinbutton pattern is one
+  control with the `spinbutton` role, its value, minimum and maximum
+  (`aria-valuenow`, `aria-valuemin`, `aria-valuemax`), stepped with Up
+  and Down; HTML's `<input type="number">` is a spin button in Chromium's
+  tree; SwiftUI's `Stepper` takes its visible label as its name (the iOS
+  Steppers source). On iOS and Android the platform's counterpart of the
+  role is one adjustable control that VoiceOver's swipe up and down, or
+  TalkBack's adjust actions, step.
+- What Flutter ships (source read): no stepper or spin button in
+  Material, Cupertino or the widgets layer. Material's `Stepper` is a
+  multi-step wizard, not a number control. Cupertino has no counterpart
+  of UIKit's `UIStepper` or SwiftUI's `Stepper`; `CupertinoPicker` is a
+  wheel. The only framework controls with increase and decrease actions
+  are the sliders, `CupertinoPicker`, and the time picker's private hour
+  and minute controls.
+- `SemanticsRole.spinButton` exists and is not implemented: the
+  framework's role checks map it to `_unimplemented`, and in a debug build
+  `SemanticsNode` throws "Missing checks for role
+  SemanticsRole.spinButton" (`semantics/semantics.dart`, lines 196 and
+  4092; F12's widget test). The web engine falls back to the node's flags
+  ("TODO(chunhtai)", flutter/flutter#159741); Android's bridge gives its
+  `SPIN_BUTTON` role the generic configurator; the iOS engine has no
+  mention of it.
+- Tried, and why it is not offered: a hand-built adjustable node,
+  `Semantics(label:, value:, increasedValue:, decreasedValue:,
+  onIncrease:, onDecrease:)` over a value between two buttons, with the
+  row excluded (fixture n05). It is one node, and on iOS an adjustable
+  element that VoiceOver steps ("n05 Tickets 2 adjustable Swipe up or
+  down with one finger to adjust the value."). On Android it is a
+  `SeekBar` (TalkBack "2, n05 Tickets, Slider"), and on the web an
+  unnamed `<input type="range">` with a stand-in range of 0 to 2 (FL-028,
+  FL-125): a slider, not a spin button, on two of three platforms, and
+  hand-built, which the project does not offer as a good example. Its
+  excluded buttons kept keyboard focus with no node (FL-350).
+- Effect: a screen reader user gets two buttons and a field or a text,
+  three stops, where the pattern is one control they can step without
+  moving; what each example leaves unmet is FL-631.
+- Reproduce: any F12 example; the probe's fixtures.
+- Workaround: none through any widget's parameters. This is why F12 is a
+  limitation on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-631
+
+**A number field between two step buttons, the nearest thing Flutter's widgets give to a spin button, reports no minimum or maximum, cannot be stepped by a screen reader, and takes none of the keys that step a spin button.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F12
+  probe (fixtures n01 to n04, n06, n07) and asserted by F12's widget,
+  web, Android and iOS tests on every example, each written to fail when
+  Flutter changes it.
+- WCAG: 4.1.2 Name, Role, Value; the APG Spinbutton pattern's keyboard
+  (Up and Down step, Home and End go to the minimum and maximum, Page Up
+  and Page Down step further, optional).
+- What happens, for a `TextField` with `keyboardType:
+  TextInputType.number` and `FilteringTextInputFormatter.digitsOnly`, or
+  a `CupertinoTextField` with the same, between two `IconButton`s or
+  `CupertinoButton`s, and for a value text between two buttons:
+  - Range: no node has a minimum or a maximum. `SemanticsProperties` has
+    `minValue` and `maxValue`, but only the progress bar role reads them
+    (the web's `progress_bar.dart`, Android's
+    `ProgressBarRoleConfigurator.java`; no iOS file reads them), and a
+    text field or a button takes neither. On the web the field is a
+    `textbox` with no `aria-valuemin` or `aria-valuemax`; on Android an
+    `EditText` with no `RangeInfo`; on iOS a text field.
+  - Role: a text field and two buttons, or a text and two buttons: no
+    spin button role, no adjustable trait, no increase or decrease action
+    (FL-630). TalkBack's volume keys and adjust gestures, and VoiceOver's
+    swipe up and down, have nothing to act on.
+  - Keys: in the field Up, Down, Home, End, Page Up and Page Down move
+    the caret and never change the value (widget tests as Android and as
+    iOS, Android `input keyevent`, Chromium, iOS simulator). On a step
+    button Up and Down move keyboard focus to the nearest control up or
+    down (widget, Android, iOS), as on any button, and on the web they do
+    nothing.
+  - Typing: what is typed sets the value, but nothing keeps it in range
+    or marks it out of range: "4a9" becomes 49 with a maximum of 5, and
+    the field reports no invalid state. A `TextInputFormatter` that
+    clamps would change what the user typed with no announcement; none is
+    built.
+- The comparison bar: `<input type="number" min="1" max="5">` in
+  Chromium is `spinbutton "Quantity" value=2 valuemin=1 valuemax=5`, and
+  ArrowUp and ArrowDown step it; Home, End, Page Up and Page Down did
+  nothing there either (`docs/evidence/probes/f12/web.txt`).
+- Effect: a screen reader user hears a field and two buttons, not one
+  control with a range; they cannot step it in place, and learn the
+  limits only by meeting them. A keyboard user must Tab between three
+  stops and press a button to step.
+- Reproduce: any F12 example.
+- Workaround: none through the widgets' parameters. A hand-built
+  adjustable node is a slider on Android and the web (FL-630).
+- Upstream issue: not searched yet (D25).
+
+## FL-632
+
+**On the web a text field's `<input>` has no value until the field is first focused, and keeps the value it had when it lost focus: a value set by the app is not in the page.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium). Found in the F12
+  probe (round 2 of `docs/evidence/probes/f12/web.txt`) and asserted by
+  F12's web test "the field's value is not in the page until it is
+  focused, and stale after", written to fail when the `<input>` follows
+  the value. Engine source read: the semantics text field
+  (`semantics/text_field.dart`) never writes the node's value into its
+  `<input>`; the text editing strategy does, and only while the field is
+  being edited.
+- WCAG: 4.1.2 Name, Role, Value (the value is part of what must be
+  programmatically determinable).
+- What happens: F12 `good-material`'s field shows 4 when the screen
+  opens; its `<input>` has `value=""` and Chromium's `textbox` has no
+  value. After Increase is clicked the screen shows 5 and the `<input>`
+  is still empty. Focused, it takes "5"; blurred, and stepped twice to 3,
+  it keeps "5" while 3 is shown, and Chromium's tree says 5. Focused
+  again it takes 3. The same in `good-cupertino` and
+  `bad-unnamed-buttons`. Not seen in F01's fields, which the user fills
+  by typing, focused.
+- The control: a plain `<input type="number">` whose value a script sets
+  is at once `spinbutton "Quantity" value=3` in Chromium's tree
+  (`web.txt`, the comparison bar).
+- Effect: a screen reader that reads the page without focusing the field
+  (VoiceOver's cursor, a virtual buffer) reads it empty, or with an old
+  value, wherever the app sets a field's text from code: a stepper's
+  buttons, a reset, a value loaded later.
+- Reproduce: F12 `good-material` on the web.
+- Workaround: none found through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-633
+
+**When the button that has keyboard focus is disabled, Flutter moves keyboard focus to the control focused before it, so the next Enter or Space presses that control: at a stepper's limit, the other step button.**
+
+- Status: Confirmed, Flutter 3.47.5: widget tests as Android and as iOS,
+  Android (`input keyevent`), and the web (Chromium); asserted by F12's
+  widget, web, Android and iOS tests on every example, each written to
+  fail when focus stays. Framework source read: a disabled button's
+  `FocusNode` gets `canRequestFocus = false`, whose setter calls
+  `unfocus(disposition: UnfocusDisposition.previouslyFocusedChild)`
+  (`widgets/focus_manager.dart`, `FocusNode.canRequestFocus`).
+- WCAG: 2.4.3 Focus Order is the nearest: nothing the user did asked
+  for focus to move, and it moves to a control that acts.
+- What happens: Enter on Increase steps the value to its maximum, where
+  `onPressed: null` disables it. Keyboard focus goes to the control that
+  had it before Increase: reached by Tab from Decrease, Decrease, and the
+  next Enter presses Decrease and steps the value back down (F12
+  `good-live-value`, `bad-silent-value`: 4, 5, then 4); reached by Tab
+  from the field, the field (F12 `good-material`, `good-cupertino`,
+  `bad-unnamed-buttons`), whose next Enter is its done action, which
+  takes focus off every control (FL-461); reached by Shift+Tab from the
+  control after it, that control. On the web DOM focus moves the same
+  way, and VoiceOver's cursor follows it.
+- Not one widget's: the same with `IconButton`, `TextButton`, and
+  `CupertinoButton`, whose semantics report no disabled state (FL-001)
+  but whose focus node is changed all the same
+  (`docs/evidence/probes/f12/flutter_test_round2.txt`, fixtures n02, n03,
+  n08; `web.txt`, n03 and n08).
+- The control: a plain HTML `<button>` that sets `disabled` on itself
+  while focused, in Chromium, loses focus to the page (`document.body`);
+  the next Enter presses nothing, and the next Tab goes on to the control
+  after it (`web.txt`, "plain HTML button"). Flutter differs in moving
+  focus to a control, and back the way the user came. TalkBack's focus
+  stays on the disabled button (F12's TalkBack walk); VoiceOver's cursor
+  on iOS can go to the screen's Back (FL-634).
+- Effect: a keyboard user who presses Enter or Space repeatedly to reach
+  a limit steps the value the other way once they reach it, with no
+  warning, or, from a field, leaves every control.
+- Measured alternative: leaving the step buttons enabled at the limits,
+  doing nothing there (probe fixture n06), keeps focus on Increase on
+  every platform, but then nothing reports the limit: the button stays
+  enabled in every tree.
+- Reproduce: F12 `good-live-value`: Tab to Increase, Enter twice.
+- Workaround: none through the buttons' parameters. Leaving a button
+  enabled (n06) trades this for no disabled state at the limit.
+- Upstream issue: not searched yet (D25).
+
+## FL-634
+
+**On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button.**
+
+- Status: Observed, Flutter 3.47.5, iOS 27 simulator. Found in the F12
+  probe (`docs/evidence/probes/f12/ios.txt`, fixtures n01, n03, n04; the
+  control check in `ios_round2.txt`), and heard in F12's VoiceOver
+  recording on iOS in `good-live-value` and `bad-silent-value`, whose
+  test lets "Back Button" pass as the last thing said after the step, so
+  it does not fail when the cursor stays.
+- WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the control's state
+  change should be read where the user is).
+- What happens: with VoiceOver's cursor on Increase, a bare `IconButton`
+  in a `Semantics(identifier:)`, a double tap steps the value to its
+  maximum, where `onPressed: null` disables the button. VoiceOver then
+  says "Back Button": its cursor is on the screen's Back. Moving back from
+  there stays on Back. With a live region beside it (n04) the value is
+  spoken first ("Tickets: 5"), then "Back Button".
+- With a `TextButton` (probe n08) or a `CupertinoButton` (probe n02) in
+  its place, the cursor stays on Increase (`ios_round2.txt`). The disabled
+  `IconButton`'s and `TextButton`'s semantics nodes are both replaced by
+  new ones (their ids changed, `flutter_test_round2.txt`), so that alone
+  does not explain it; the `IconButton`, unlike the `TextButton`, is in a
+  `Tooltip`. No cause is given.
+- In F12's examples, each button in `TestId`'s `MergeSemantics`, whose
+  node keeps its id when the button is disabled (a widget test run for
+  this), the cursor went to Back in the two with a value text between
+  the buttons, `good-live-value` (after its live region said "Tickets:
+  5", on both recordings that reached it) and `bad-silent-value`, and
+  stayed on Increase in the three with a field, `good-material` (every
+  recording), `good-cupertino` and `bad-unnamed-buttons`
+  (`docs/evidence/F12/voiceover-ios.md`, and the failed recordings
+  `docs/evidence/probes/f12/voiceover-ios-round1-fail.md.txt` and
+  `voiceover-ios-round2-fail.md.txt`). In the probe a field example (n01)
+  went to Back too. So it is not the node's replacement alone, nor the
+  `Tooltip` alone; no cause is given.
+- Not the same on Android: TalkBack's focus stays on the disabled
+  button (F12's TalkBack walk). On the web VoiceOver follows DOM focus,
+  which FL-633 moves.
+- Effect: a VoiceOver user who reaches a limit is moved to the top of the
+  screen and must find their place again.
+- Reproduce: F12 `good-live-value` or `bad-silent-value`, or the probe's n03
+  (`probe.dart.txt`), with VoiceOver on: put the cursor on Increase,
+  double tap until the maximum.
+- Workaround: none through the button's parameters. Leaving it enabled at
+  the limit (probe n06) keeps the cursor but reports no limit.
+- Upstream issue: not searched yet (D25).
+
+## FL-670
+
+**Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "FL-670: the
+  weekday headers are not in the tree, and no node is a grid", the F16 web
+  test "FL-670: no grid, row or column header, and no weekday letter in
+  the tree" (Chromium), and the F16 Android and iOS tree tests (no node or
+  element labelled with a weekday letter). Seen first in the F16 probe
+  (`docs/evidence/probes/f16/`, fixtures `p1`, `p2`, `p13`). Framework
+  source read: `material/calendar_date_picker.dart`, where the weekday
+  header is wrapped in `ExcludeSemantics` and each day is a
+  `Semantics(button: true, selected:, excludeSemantics: true)` in a
+  `GridView` with no table semantics. Found in F16.
+- WCAG: 1.3.1 Info and Relationships; the APG's date picker, F16 R4.
+- What happens: the calendar's days are buttons in a plain group, one
+  after another, on every platform: on the web `role="button"` elements
+  in a `group` with no name, on Android `Button` nodes, on iOS buttons.
+  Nothing says which row or column a day is in, no screen reader table
+  command moves by week, and the letters S, M, T, W, T, F, S over the
+  columns are drawn but have no node. Each day's name carries what the
+  grid would: "15, Friday, January 15, 2027", "12, Tuesday, January 12,
+  2027, Today".
+- Effect: a screen reader user hears each date in full, so nothing is
+  lost about a day; but they move through the month one day at a time, as
+  a list of 28 to 31 buttons, and cannot move by week or read a column.
+- Workaround: none with the picker's parameters. A calendar with table
+  semantics would be hand-built, a custom solution; F16 builds none.
+- Upstream issue: not searched yet (D25).
+
+## FL-671
+
+**In Material's calendar only the arrow keys move between days: Home, End, Page Up, Page Down and Shift with Page Up or Page Down do nothing.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "FL-671: Home,
+  End, Page Up, Page Down and Shift with Page Up or Page Down move
+  nothing; an arrow key then does", the F16 web test of the same keys
+  (Chromium), the Android tree test
+  `homeEndAndPageKeysMoveNothingInTheCalendar`, and the iOS tree test
+  `testHomeEndAndPageKeysMoveNothingInTheCalendar`, where a stop is named
+  by what Space chooses. Seen first in the F16 probe (`p2`, widget tests,
+  `web_portrait.txt`, `ios.txt`). Framework source read:
+  `material/calendar_date_picker.dart`, whose day grid maps only the four
+  arrow keys to moves (`DirectionalFocusIntent`). In the widget test
+  Page Up and Page Down were reported handled, by something else (not
+  looked into), and focus did not move. Found in F16.
+- WCAG: 2.1.1 Keyboard (no failure: every day can still be reached);
+  the APG's date picker, F16 R6.
+- What happens: in a month, the arrow keys move focus a day and a week,
+  skip a day that cannot be chosen, and cross into the next or the
+  previous month, which the month and year button then names ("Select
+  year February 2027"). Space or Enter on a day chooses it. Home and End
+  (to the start and end of the week), Page Up and Page Down (a month),
+  and Shift with Page Up and Page Down (a year) leave focus where it is.
+- Effect: a keyboard user moves a month at a time only with Tab to Next
+  month and Enter, or by pressing Down four or five times, and a year at
+  a time only through the year button; the date picker's usual keys do
+  nothing, with no sign of it.
+- Workaround: none with the picker's parameters. The picker's typed
+  mode (its pencil button) lets a date be typed instead, which F16's good
+  example keeps.
+- Upstream issue: not searched yet (D25).
+
+## FL-672
+
+**The time picker's dial is out of the tree and takes no keys: its hour and minute take keyboard focus, but no key changes them.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "FL-672: on the
+  hour, the arrow keys, digits, Page Up and Page Down change nothing;
+  Space on PM does", the same in the F16 web test (Chromium), the Android
+  tree test `noKeyChangesTheTimeInTheDialOnlyPicker`, and the iOS tree
+  test `testNoKeyChangesTheTimeInTheDialOnlyPicker`. Seen first in the
+  F16 probe (`p4`, `p6`). Framework source read:
+  `material/time_picker.dart`, where the dial's `GestureDetector` has
+  `excludeFromSemantics: true`, and the hour and the minute above it are
+  `InkWell`s that take focus and act on a tap, with
+  `Semantics(value:, increasedValue:, decreasedValue:, onIncrease:,
+  onDecrease:)` and no key binding. Found in F16.
+- WCAG: 2.1.1 Keyboard, where the dial is the only way to set the time;
+  F16 R8.
+- What happens: Tab goes to the hour, the minute, AM and PM (in 12-hour
+  time), the keyboard button, Cancel and OK. On the hour and the minute
+  the arrow keys move focus between them, and no key, an arrow, a digit,
+  Page Up or Page Down, changes the time. A screen reader can change them:
+  each is adjustable ("Select hours 9", increase to 10), and TalkBack's
+  and VoiceOver's adjust gestures move them. On the web each is an
+  `<input type="range">` with no name (FL-028) and stand-in values
+  (FL-125), whose `aria-valuetext` is "Select hours 9".
+- Effect: with `TimePickerEntryMode.dialOnly`, which hides the keyboard
+  button, a keyboard user cannot set the time at all (F16
+  `bad-dial-only`).
+- Workaround, in the SDK: leave the keyboard button, the default
+  `TimePickerEntryMode.dial`, or start in `TimePickerEntryMode.input`:
+  the time is then typed in Hour and Minute fields. F16 `good-time` does.
+- Upstream issue: not searched yet (D25).
+
+## FL-673
+
+**`CupertinoDatePicker`'s and `CupertinoTimerPicker`'s wheels take no keyboard focus, and have no names.**
+
+- Status: Confirmed, Flutter 3.47.5, for `CupertinoDatePicker` in date
+  mode: the F16 widget test "FL-673: Tab goes from Back to Book, past the
+  wheels, and no key turns them", the same in the F16 web test, the
+  Android tree test `theKeyboardPassesTheWheels` and the iOS tree test
+  `testTheKeyboardPassesTheWheels`; and their tests of the wheels' names.
+  Observed for the time and date-and-time modes and for
+  `CupertinoTimerPicker` in the F16 probe (`p8`, `p9`, `p10`). Framework
+  source read: `cupertino/date_picker.dart` and `cupertino/picker.dart`,
+  where each column is a `CupertinoPicker` whose `ListWheelScrollView`
+  has no `Focus` and whose `Semantics` gives a value and increase and
+  decrease actions, and no label. Found in F16.
+- WCAG: 2.1.1 Keyboard; 4.1.2 Name, Role, Value; F16 R9.
+- What happens: Tab goes from the control before the picker to the
+  control after it, and no key turns a wheel. A screen reader adjusts
+  each wheel, which is read by its value only: "January", "15", "2027"
+  in date mode; "9 o'clock", "30 minutes", "AM" in time mode; "Fri Jan
+  15" in date-and-time mode; and "1hour", "30min.", "0sec." in the timer
+  picker, after a text node "hour min. sec.". On the web each wheel is an
+  `<input type="range">` with no name and stand-in values (FL-028,
+  FL-125).
+- Effect: a keyboard user cannot choose a date or a time with a Cupertino
+  picker; a screen reader user hears values with nothing saying which
+  part of the date each is.
+- Workaround: none with the pickers' parameters. A Material picker, or a
+  text field, is reachable from the keyboard.
+- Upstream issue: not searched yet (D25).
+
+## FL-674
+
+**On the web a date picker opened from the keyboard puts the browser's focus on its first button while Flutter's focus stays on the dialog: Enter and Space there do nothing until a Tab.**
+
+- Status: Confirmed, Flutter 3.47.5, in Chromium: the F16 web test
+  "FL-674: as it opens, DOM focus is on Switch to input and Enter and
+  Space there do nothing; Enter on it after Tab switches". Seen first in
+  the F16 probe (`web_portrait.txt`, `p2`: after Enter on the button, DOM
+  focus on Switch to input and Flutter's focus on the dialog's scope; the
+  first Tab left DOM focus where it was and gave Flutter's focus to the
+  same button). Engine source read, as for FL-702:
+  `lib/_engine/engine/semantics/route.dart`, where a route that no node
+  asks focus for gives the browser's focus to its first focusable node;
+  the framework is not told, so its focus stays on the route. Found in
+  F16.
+- WCAG: 2.4.3 Focus Order; 2.1.1 Keyboard (no failure: a Tab reaches the
+  button).
+- What happens: the date picker opens from the keyboard with the
+  browser's focus on its pencil button, Switch to input, which a screen
+  reader reads; Flutter draws no focus on it, and its keyboard focus is
+  on the dialog itself. Keys go to Flutter's focus, so Enter and Space do
+  nothing. The first Tab moves Flutter's focus onto Switch to input, where
+  the browser's focus already is, and Enter then switches to typing. A
+  click, and VoiceOver's activation, which clicks, act on the button.
+- Effect: a keyboard user who presses Enter or Space on what the browser
+  says has focus gets nothing; the first Tab seems to do nothing.
+- Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-675
+
+**`showDateRangePicker`'s dialog has no name, its days are not buttons on Android and iOS, and Escape does not close it once focus is inside.**
+
+- Status: Observed, Flutter 3.47.5, in the F16 probe
+  (`docs/evidence/probes/f16/`, fixture `p12`): widget tests as Android
+  and as iOS (`flutter_test.txt`, `range_test.dart.txt`) and Chromium
+  (`web.txt`). Found in F16; not built as an example (F16's spec,
+  section 5).
+- WCAG: 4.1.2 Name, Role, Value; 2.1.2 No Keyboard Trap is not failed
+  (Tab reaches Close, which closes it).
+- What happens:
+  - The dialog's node is focusable with the dialog role and no name, and
+    the route has none, as FL-700 says of other dialogs; on the web
+    `dialog ""`.
+  - Each day is a node with the tap action, selected or not, and no
+    button flag ("Start date 15, Friday, January 15, 2027", "End date 18,
+    Monday, January 18, 2027"): no button on Android or iOS.
+  - Escape right after it opens closes it. After one to four Tabs (Close,
+    Save, the pencil button, the start date), Escape was not handled and
+    the picker stayed open, in the widget test and in Chromium. A
+    `Dialog.fullscreen` with focus on a button, the control, closed on
+    Escape.
+- Effect: a screen reader user is not told what opened, nor that a day is
+  a control; a keyboard user who has moved into the picker must Tab to
+  Close.
+- Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-676
+
+**On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name.**
+
+- Status: Confirmed, Flutter 3.47.5, in Chromium: the F16 web test
+  "FL-676: as the time picker opens, and on the hour and the minute, the
+  browser's focus is on no element of it", where the date picker opened
+  the same way in the same launch puts it on Switch to input; and the F16
+  web VoiceOver transcript (`docs/evidence/F16/voiceover-web.md`,
+  `good-time-opened`), in two recordings on 2026-12-18. Engine source
+  read: `lib/web_ui/lib/src/engine/semantics/route.dart`, whose default
+  focus stops at the first node in traversal order whose role says it took
+  focus, and `incrementable.dart`, whose role says so for its
+  `<input type="range">`; the hour, a slider, is the first such node in the
+  time picker. Why the input then does not have the browser's focus was
+  not looked into. Found in F16.
+- WCAG: 2.4.3 Focus Order; 4.1.2 Name, Role, Value (the dialog is named,
+  but its name is not given as it opens).
+- What happens: after Enter on the button, or a click, or VoiceOver's
+  activation, `document.activeElement` is the `flutter-view`, not an
+  element of the picker, from 0.8 to 2.8 seconds later. The first two
+  Tabs give Flutter's focus to the two stops before AM (the hour and the
+  minute, whose focus the F16 widget test finds on no semantics node), and
+  the browser's focus stays on the `flutter-view`; the third Tab reaches
+  AM, whose element then has it. VoiceOver, after its
+  activation of the button, went to the barrier, "Dismiss" (once "Dismiss
+  group"), and said nothing of the dialog, whose element is named "Select
+  departure time" in Chromium's tree. TalkBack and VoiceOver on iOS are
+  moved into the picker and read its name.
+- Effect: on the web a screen reader user is not told the time picker
+  opened, and is left on its barrier; a keyboard user's first two Tabs
+  show focus on the hour and the minute while the browser reports focus on
+  nothing.
+- Workaround: none with the picker's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-677
+
+**`CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen.**
+
+- Status: Confirmed, Flutter 3.47.5: the F16 widget test "the 20th can be
+  chosen on the wheel (FL-677), and Book refuses it" and the F16 Android
+  tree test `theWheelReachesTheTwentiethAndBookRefusesIt`, where
+  `bad-cupertino-wheel`'s picker is given `selectableDayPredicate`
+  refusing January 20, 2027. Seen first in a widget test probe
+  (`docs/evidence/probes/f16/cupertino_predicate_test.dart.txt`): in date
+  mode a screen reader's increase on the 19th set the date to the 20th and
+  called `onDateTimeChanged` with it. (In date-and-time mode the day
+  column, "Tue Jan 19", had no increased value, and the probe stopped there;
+  not looked into.) Framework source read: `cupertino/date_picker.dart`, where only
+  `_CupertinoDatePickerDateTimeState` calls `_isSelectableDate`; the date
+  mode's day column (`_CupertinoDatePickerDateState`) checks only the
+  month's length and `minimumDate` and `maximumDate`. The parameter's
+  documentation, "full control over which [DateTime] can be selected",
+  names no mode. Found in F16.
+- WCAG: none directly (3.3.4 Error Prevention where the date matters).
+- What happens: the refused day is drawn and read like any other, can be
+  turned to with a finger or a screen reader's adjust, and is reported to
+  the app as chosen.
+- Effect: the app must check the date itself; `bad-cupertino-wheel`'s Book
+  does, and says "Booked: no. No ferry sails on Wednesday, January 20,
+  2027."
+- Workaround: check the date where it is used. In date-and-time mode the
+  source applies the parameter; not measured here.
+- Upstream issue: not searched yet (D25).
+
+## FL-678
+
+**Web VoiceOver's moves pass over the date picker's year button, which is in the tree.**
+
+- Status: Observed, Flutter 3.47.5, VoiceOver on macOS in Chromium. Found
+  in F16: in `showDatePicker`'s calendar, VO-Right from Switch to input
+  reads the header group's end, then Previous month; VO-Left from Previous
+  month reads the header group's end, then Switch to input. The year
+  button ("Select year January 2027") is never read, in either direction,
+  in two recordings.
+- Controls: the year button is in the DOM between the header group and
+  Previous month, a `role="button"` named by its text, a direct child of
+  the dialog; VoiceOver reads it when its cursor is put on it
+  ("Select year January 2027 button"); the plain Tab order reaches it
+  (Switch to input, the year, Previous month); iOS VoiceOver reaches it by
+  swipes. Probe: `docs/evidence/probes/f16/web_year_button.txt`.
+- WCAG: 4.1.2 Name, Role, Value and 2.1.1 Keyboard for a VoiceOver user
+  who moves with VoiceOver's keys: the control that changes the year is
+  not found that way. Tab and the rotor's form controls are other ways.
+- Cause: not established. The year button's node is created after the
+  dialog's other nodes (a far higher node id), which may matter; not
+  followed.
+- Effect here: F16's web VoiceOver rows `good-date-moves` and
+  `good-date-back` require the year to be passed over and fail once it is
+  read; `good-date-year` is the positive control in the same launch.
+- Workaround: none applied.
+- Upstream issue: not searched yet (D25).
+
+## FL-690
+
+**Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars.**
+
+- Status: Confirmed (source read), Flutter 3.47.5, all platforms. Found in
+  the F18 probe (`docs/evidence/probes/f18/`): no class in
+  `packages/flutter/lib/src` is a rating control, in the Material,
+  Cupertino or widgets library.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: Android's source technique (Android View: RatingBar
+  Controls) says to use the platform's `RatingBar`, a seek bar drawn as
+  stars, with `numStars`, `stepSize` and `rating`, which TalkBack reads as
+  a rating with its value. Flutter has nothing like it. A row of star
+  icons is what many apps draw, and Flutter's buttons give it no value or
+  state that says which star is the rating (F18 probe, fixture r07).
+- Effect: a rating built the way it looks, from stars, has no rating
+  semantics unless it is written by hand, which is a custom solution.
+- Workaround, in the SDK: two framework widgets carry a rating with their
+  own semantics. A Material `Slider` from 0 to the number of stars with
+  `divisions` and `semanticFormatterCallback` ("3 of 5 stars"), merged
+  with its text (F18 `good-slider`): Android and iOS read its name, role
+  and value; on the web its name is lost ([FL-028](#fl-028)). A
+  `RadioGroup` of `RadioListTile`s, one per number of stars, as the APG's
+  rating radio group (F18 `good-radio`): its group name, roles and checked
+  state reach all three platforms, with the radio caveats of
+  [FL-045](#fl-045) and [FL-047](#fl-047). Neither draws stars; the visible
+  value is text.
+- Not tried, and not a workaround here: drawing stars with hand-written
+  `Semantics` (S14 `good-rating` measured a rating that is only shown).
+- Upstream issue: not searched yet (D25).
+
+## FL-691
+
+**A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F18 probe
+  (`docs/evidence/probes/f18/`, fixture r03): the semantics value is "60%"
+  for 3 on a range of 0 to 5 in the widget test, and `aria-valuetext` is
+  "60%" on the web. Framework source read: `cupertino/slider.dart`, whose
+  render object sets `config.value` to the percentage, with no parameter
+  to change it; `Slider` has `semanticFormatterCallback` for this.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: whatever the slider's range and divisions, its value is
+  read as a percentage of the range. A rating, a count, or any value that
+  is not a proportion is announced in the wrong unit.
+- Effect: a screen reader user hears "60%" where the screen shows
+  "3 of 5 stars".
+- Workaround: none on a `CupertinoSlider` in the SDK. Use a Material
+  `Slider` with `semanticFormatterCallback` (F18 `good-slider`, F10
+  `good-value-text`). F18 has no Cupertino example for this reason and
+  for [FL-120](#fl-120).
+- Upstream issue: not searched yet (D25).
+
+## FL-692
+
+**On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is.**
+
+- Status: Observed, Flutter 3.47.5, Android 17 emulator (TalkBack off).
+  Found in F18 (`F18RatingControlTest`,
+  `tabReachesEachSliderAndTheArrowKeysMoveItAStar`).
+- WCAG: 2.4.7 Focus Visible (for an accessibility service that follows
+  keyboard focus), 4.1.2 Name, Role, Value.
+- What happens: keys sent with `input keyevent`. The first Tab puts
+  keyboard focus on the app bar's Back button, which reports `isFocused`.
+  The second Tab puts it on the slider: the Right arrow then moves the
+  slider a star, which the count of changes shows, in each of F18's four
+  sliders. But the slider's node (`android.widget.SeekBar`) does not
+  report `isFocused`, and Back still does: after every one of seven more
+  Tabs, Back was the one node that reported focus (first run, 2026-12-19).
+  In the same suite a `RadioListTile` in a `RadioGroup` reports its focus
+  (`tabReachesTheCheckedRadioButtonAndTheArrowKeysMoveTheRating`), so the
+  gap is the slider's. In the widget tests the slider's semantics node
+  has `isFocused` true with the same keys
+  (`test/techniques/f18_rating_control_test.dart`).
+- Effect: an accessibility service or a test that follows keyboard focus
+  through the accessibility tree is told focus is on Back while the keys
+  move the slider. The keys themselves work.
+- Workaround: none in the SDK found. The test shows Tab's reach by the
+  key path (Right after n Tabs changes the rating), as XCUITest must on
+  iOS.
+- Not looked into: whether TalkBack's own keyboard navigation is affected,
+  and other focusable widgets on Android.
+- Upstream issue: not searched yet (D25).
+
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 
 ## FL-700
@@ -9316,6 +10006,13 @@ yet), **Fixed in x.y** (verified on that version).
   `semanticLabel` is documented as the label "used by accessibility
   frameworks to announce screen transitions", which it is on Android; it
   is the web that does not use it for the dialog's name.
+- Also in F16 (Flutter 3.47.5): `showDatePicker`, `showTimePicker` and
+  `showDateRangePicker` name no route with their defaults; `helpText` is
+  the title drawn, not a name. The pickers' documented `builder` takes the
+  same fill, `Semantics(namesRoute: true, label:)` round the dialog: the
+  F16 widget, web and Android tests (the pane title "Select departure
+  date") and the transcripts. The range picker is not filled
+  ([FL-675](#fl-675)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-701

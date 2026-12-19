@@ -1,0 +1,461 @@
+# npx playwright test -c f12probe.config.js (Chromium), against fvm flutter build web -t lib/probe.dart, Flutter 3.47.5, 2026-12-18.
+# Every probe test in one run: round 1, round 2 (the field's value), the HTML comparison bar, and the control checks for focus at a limit (n03, n08, and a plain HTML button). This replaces an earlier copy of this file that held another technique's probe output by mistake.
+
+Running 14 tests using 3 workers
+
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n03-down">
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n03 Decrease tickets"
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n03-shown">
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n03-up">
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n03 Increase tickets"
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n03-value">
+F12WEB n03 element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n03-focus">
+F12WEB n03 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n03 ax: button "n03 Decrease tickets" value=undefined focusable=true
+F12WEB n03 ax: StaticText "n03 Tickets: 2" value=undefined 
+F12WEB n03 ax: button "n03 Increase tickets" value=undefined focusable=true
+F12WEB n03 ax: StaticText "n03 Decrease tickets" value=undefined 
+F12WEB n03 ax: InlineTextBox "n03 Tickets: 2" value=undefined 
+F12WEB n03 ax: StaticText "n03 Increase tickets" value=undefined 
+F12WEB n03 ax: InlineTextBox "Back" value=undefined 
+F12WEB n03 ax: InlineTextBox "n03 " value=undefined 
+F12WEB n03 ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n03 ax: InlineTextBox "tickets" value=undefined 
+F12WEB n03 ax: InlineTextBox "n03 " value=undefined 
+F12WEB n03 ax: InlineTextBox "Increase " value=undefined 
+F12WEB n03 ax: InlineTextBox "tickets" value=undefined 
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n01-down">
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n01 Decrease quantity"
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n01-field">
+F12WEB n01 element: <input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="n01 Quantity" type="text"> .value="" .type=text
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n01-up">
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n01 Increase quantity"
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n01-value">
+F12WEB n01 element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n01-focus">
+F12WEB n02 element: <flt-semantics id="flt-semantic-node-12" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n02 element: <flt-semantics id="flt-semantic-node-5" role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="n02-down"> text="n02 Decrease quantity"
+F12WEB n02 element: <flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="n02-field">
+F12WEB n02 element: <input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="n02 Quantity" type="text"> .value="" .type=text
+F12WEB n02 element: <flt-semantics id="flt-semantic-node-7" role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="n02-up"> text="n02 Increase quantity"
+F12WEB n02 element: <flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="n02-value">
+F12WEB n02 element: <flt-semantics id="flt-semantic-node-10" flt-semantics-identifier="n02-focus">
+F12WEB n01 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n01 ax: button "n01 Decrease quantity" value=undefined focusable=true
+F12WEB n01 ax: textbox "n01 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n01 ax: button "n01 Increase quantity" value=undefined focusable=true
+F12WEB n01 ax: StaticText "n01 Decrease quantity" value=undefined 
+F12WEB n01 ax: StaticText "n01 Increase quantity" value=undefined 
+F12WEB n01 ax: InlineTextBox "Back" value=undefined 
+F12WEB n01 ax: InlineTextBox "n01 " value=undefined 
+F12WEB n01 ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n01 ax: InlineTextBox "quantity" value=undefined 
+F12WEB n01 ax: InlineTextBox "n01 " value=undefined 
+F12WEB n01 ax: InlineTextBox "Increase " value=undefined 
+F12WEB n01 ax: InlineTextBox "quantity" value=undefined 
+F12WEB n02 ax: button "n02 Decrease quantity" value=undefined focusable=true
+F12WEB n02 ax: button "n02 Increase quantity" value=undefined focusable=true
+F12WEB n02 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n02 ax: StaticText "n02 Decrease quantity" value=undefined 
+F12WEB n02 ax: textbox "n02 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n02 ax: StaticText "n02 Increase quantity" value=undefined 
+F12WEB n02 ax: InlineTextBox "n02 " value=undefined 
+F12WEB n02 ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n02 ax: InlineTextBox "quantity" value=undefined 
+F12WEB n02 ax: InlineTextBox "n02 " value=undefined 
+F12WEB n02 ax: InlineTextBox "Increase " value=undefined 
+F12WEB n02 ax: InlineTextBox "quantity" value=undefined 
+F12WEB n02 ax: InlineTextBox "Back" value=undefined 
+F12WEB n03 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n03" > flt-semantics[role=button] "n03 Decrease tickets" > flt-semantics[role=button] "n03 Increase tickets" > flt-semantics[role=button] "After n03" > body "flutter typography measurementBackn03 pr" > flutter-view "Backn03 probeBefore n03n03 Decrease tick" > flt-semantics[role=button] "Back"
+F12WEB n01 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n01" > flt-semantics[role=button] "n01 Decrease quantity" > input[value=2] "n01 Quantity" > flt-semantics[role=button] "n01 Increase quantity" > flt-semantics[role=button] "After n01" > body "flutter typography measurementBackn01 pr" > flutter-view "Backn01 probeBefore n01n01 Decrease quan"
+F12WEB n02 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n02" > flt-semantics[role=button] "n02 Decrease quantity" > input[value=2] "n02 Quantity" > flt-semantics[role=button] "n02 Increase quantity" > flt-semantics[role=button] "After n02" > body "flutter typography measurementBackn02 pr" > flutter-view "Backn02 probeBefore n02n02 Decrease quan"
+F12WEB n01 field focused: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n02 field focused: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n01 field ArrowUp: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n02 field ArrowUp: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n01 field ArrowDown: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n02 field ArrowDown: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n01 field Home: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n02 field Home: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n01 field End: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n02 field End: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n01 field PageUp: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n01 field PageDown: input[value=2] "n01 Quantity" | n01 value: 2
+F12WEB n02 field PageUp: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n03 field: Tab never reached an input
+F12WEB n02 field PageDown: input[value=2] "n02 Quantity" | n02 value: 2
+F12WEB n01 field typed 4: input[value=4] "n01 Quantity" | n01 value: 4
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n01-down">
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n01 Decrease quantity"
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n01-field">
+F12WEB n01 typed element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n01 Quantity" type="text"> .value="4" .type=text
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n01-up">
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n01 Increase quantity"
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n01-value">
+F12WEB n01 typed element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n01-focus">
+F12WEB n02 field typed 4: input[value=4] "n02 Quantity" | n02 value: 4
+F12WEB n02 typed element: <flt-semantics id="flt-semantic-node-12" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n02 typed element: <flt-semantics id="flt-semantic-node-5" role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="n02-down"> text="n02 Decrease quantity"
+F12WEB n02 typed element: <flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="n02-field">
+F12WEB n02 typed element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n02 Quantity" type="text"> .value="4" .type=text
+F12WEB n02 typed element: <flt-semantics id="flt-semantic-node-7" role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="n02-up"> text="n02 Increase quantity"
+F12WEB n02 typed element: <flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="n02-value">
+F12WEB n02 typed element: <flt-semantics id="flt-semantic-node-10" flt-semantics-identifier="n02-focus">
+F12WEB n03 on Increase ArrowUp: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 2
+F12WEB n03 on Increase ArrowDown: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 2
+F12WEB n01 on Increase ArrowUp: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 2
+F12WEB n03 on Increase Home: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 2
+F12WEB n03 on Increase End: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 2
+F12WEB n01 on Increase ArrowDown: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 2
+F12WEB n02 on Increase ArrowUp: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n03 on Increase PageUp: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 2
+F12WEB n01 on Increase Home: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 2
+F12WEB n02 on Increase ArrowDown: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n03 on Increase PageDown: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 2
+F12WEB n01 on Increase End: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 2
+F12WEB n02 on Increase Home: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n01 on Increase PageUp: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 2
+F12WEB n02 on Increase End: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n01 on Increase PageDown: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 2
+F12WEB n02 on Increase PageUp: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n02 on Increase PageDown: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n03 Enter on Increase #1: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 3
+F12WEB n03 Enter on Increase #2: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 4
+F12WEB n01 Enter on Increase #1: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 3
+F12WEB n03 Enter on Increase #3: flt-semantics[role=button] "n03 Decrease tickets" | n03 value: 5
+F12WEB n01 Enter on Increase #2: flt-semantics[role=button] "n01 Increase quantity" | n01 value: 4
+F12WEB n03 Enter on Increase #4: flt-semantics[role=button] "n03 Decrease tickets" | n03 value: 4
+F12WEB n02 Enter on Increase #1: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n01 Enter on Increase #3: input[value=5] "n01 Quantity" | n01 value: 5
+F12WEB n03 Enter on Increase #5: flt-semantics[role=button] "n03 Decrease tickets" | n03 value: 3
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n03-down">
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n03 Decrease tickets"
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n03-shown">
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n03-up">
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n03 Increase tickets"
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n03-value">
+F12WEB n03 at max element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n03-focus">
+F12WEB n03 at max ax: button "Back" value=undefined focusable=true
+F12WEB n03 at max ax: button "n03 Decrease tickets" value=undefined focusable=true focused=true
+F12WEB n03 at max ax: StaticText "n03 Tickets: 3" value=undefined 
+F12WEB n03 at max ax: button "n03 Increase tickets" value=undefined focusable=true
+F12WEB n03 at max ax: StaticText "n03 Decrease tickets" value=undefined 
+F12WEB n03 at max ax: InlineTextBox "n03 Tickets: 3" value=undefined 
+F12WEB n03 at max ax: StaticText "n03 Increase tickets" value=undefined 
+F12WEB n03 at max ax: InlineTextBox "Back" value=undefined 
+F12WEB n03 at max ax: InlineTextBox "n03 " value=undefined 
+F12WEB n03 at max ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n03 at max ax: InlineTextBox "tickets" value=undefined 
+F12WEB n03 at max ax: InlineTextBox "n03 " value=undefined 
+F12WEB n03 at max ax: InlineTextBox "Increase " value=undefined 
+F12WEB n03 at max ax: InlineTextBox "tickets" value=undefined 
+F12WEB n02 Enter on Increase #2: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n03 Tab after max: flt-semantics[role=button] "n03 Increase tickets"
+F12WEB n01 Enter on Increase #4: flutter-view "Backn01 probeBefore n01n01 Decrease quan" | n01 value: 5
+F12WEB n02 Enter on Increase #3: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n01 Enter on Increase #5: flutter-view "Backn01 probeBefore n01n01 Decrease quan" | n01 value: 5
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n01-down">
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n01 Decrease quantity"
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n01-field">
+F12WEB n01 at max element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n01 Quantity" type="text"> .value="5" .type=text
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n01-up">
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" aria-disabled="true"> text="n01 Increase quantity"
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n01-value">
+F12WEB n01 at max element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n01-focus">
+F12WEB n01 at max ax: button "Back" value=undefined focusable=true
+F12WEB n01 at max ax: button "n01 Decrease quantity" value=undefined focusable=true
+F12WEB n01 at max ax: textbox "n01 Quantity" value="5" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n01 at max ax: button "n01 Increase quantity" value=undefined disabled=true focusable=true
+F12WEB n01 at max ax: StaticText "n01 Decrease quantity" value=undefined 
+F12WEB n01 at max ax: StaticText "n01 Increase quantity" value=undefined 
+F12WEB n01 at max ax: InlineTextBox "Back" value=undefined 
+F12WEB n01 at max ax: InlineTextBox "n01 " value=undefined 
+F12WEB n01 at max ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n01 at max ax: InlineTextBox "quantity" value=undefined 
+F12WEB n01 at max ax: InlineTextBox "n01 " value=undefined 
+F12WEB n01 at max ax: InlineTextBox "Increase " value=undefined 
+F12WEB n01 at max ax: InlineTextBox "quantity" value=undefined 
+F12WEB n01 at max ax: InlineTextBox "5" value=undefined editable="plaintext"
+F12WEB n02 Enter on Increase #4: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n01 Tab after max: flt-semantics[role=button] "Back"
+F12WEB n02 Enter on Increase #5: flt-semantics[role=button] "n02 Increase quantity" | n02 value: 2
+F12WEB n02 at max element: <flt-semantics id="flt-semantic-node-12" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n02 at max element: <flt-semantics id="flt-semantic-node-5" role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="n02-down"> text="n02 Decrease quantity"
+F12WEB n02 at max element: <flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="n02-field">
+F12WEB n02 at max element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n02 Quantity" type="text"> .value="2" .type=text
+F12WEB n02 at max element: <flt-semantics id="flt-semantic-node-7" role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="n02-up"> text="n02 Increase quantity"
+F12WEB n02 at max element: <flt-semantics id="flt-semantic-node-9" flt-semantics-identifier="n02-value">
+F12WEB n02 at max element: <flt-semantics id="flt-semantic-node-10" flt-semantics-identifier="n02-focus">
+F12WEB n02 at max ax: button "n02 Decrease quantity" value=undefined focusable=true
+F12WEB n02 at max ax: button "n02 Increase quantity" value=undefined focusable=true focused=true
+F12WEB n02 at max ax: button "Back" value=undefined focusable=true
+F12WEB n02 at max ax: StaticText "n02 Decrease quantity" value=undefined 
+F12WEB n02 at max ax: textbox "n02 Quantity" value="2" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n02 at max ax: StaticText "n02 Increase quantity" value=undefined 
+F12WEB n02 at max ax: InlineTextBox "n02 " value=undefined 
+F12WEB n02 at max ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n02 at max ax: InlineTextBox "quantity" value=undefined 
+F12WEB n02 at max ax: InlineTextBox "n02 " value=undefined 
+F12WEB n02 at max ax: InlineTextBox "Increase " value=undefined 
+F12WEB n02 at max ax: InlineTextBox "quantity" value=undefined 
+F12WEB n02 at max ax: InlineTextBox "Back" value=undefined 
+F12WEB n02 at max ax: InlineTextBox "2" value=undefined editable="plaintext"
+F12WEB n02 Tab after max: flt-semantics[role=button] "After n02"
+F12WEB n03 announcements after Enter on Increase: []
+F12WEB n03 aria-live elements: ["flt-announcement-polite aria-live=polite \"\"","flt-announcement-assertive aria-live=assertive \"\""]
+  ✓   2 f12_probe.spec.js:85:3 › n03 (17.1s)
+F12WEB n01 announcements after Enter on Increase: []
+F12WEB n01 aria-live elements: ["flt-announcement-polite aria-live=polite \"\"","flt-announcement-assertive aria-live=assertive \"\""]
+  ✓   3 f12_probe.spec.js:85:3 › n01 (18.1s)
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n04-down">
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n04 Decrease tickets"
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n04-shown">
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n04-up">
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n04 Increase tickets"
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n04-value">
+F12WEB n04 element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n04-focus">
+F12WEB n04 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n04 ax: button "n04 Decrease tickets" value=undefined focusable=true
+F12WEB n04 ax: StaticText "n04 Tickets: 2" value=undefined 
+F12WEB n04 ax: button "n04 Increase tickets" value=undefined focusable=true
+F12WEB n04 ax: StaticText "n04 Decrease tickets" value=undefined 
+F12WEB n04 ax: InlineTextBox "n04 Tickets: 2" value=undefined 
+F12WEB n04 ax: StaticText "n04 Increase tickets" value=undefined 
+F12WEB n04 ax: InlineTextBox "Back" value=undefined 
+F12WEB n04 ax: InlineTextBox "n04 " value=undefined 
+F12WEB n04 ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n04 ax: InlineTextBox "tickets" value=undefined 
+F12WEB n04 ax: InlineTextBox "n04 " value=undefined 
+F12WEB n04 ax: InlineTextBox "Increase " value=undefined 
+F12WEB n04 ax: InlineTextBox "tickets" value=undefined 
+F12WEB n02 announcements after Enter on Increase: []
+F12WEB n02 aria-live elements: ["flt-announcement-polite aria-live=polite \"\"","flt-announcement-assertive aria-live=assertive \"\""]
+  ✓   1 f12_probe.spec.js:85:3 › n02 (18.7s)
+F12WEB n05 element: <flt-semantics id="flt-semantic-node-10" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n05 element: <flt-semantics id="flt-semantic-node-5" aria-label="n05 Tickets" flt-semantics-identifier="n05-adjustable">
+F12WEB n05 element: <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="2" max="2" aria-valuemax="2" min="0" aria-valuemin="0"> .value="1" .type=range
+F12WEB n05 element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n05-value">
+F12WEB n05 element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n05-focus">
+F12WEB n05 ax: generic "n05 Tickets" value=undefined 
+F12WEB n05 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n05 ax: slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F12WEB n05 ax: InlineTextBox "Back" value=undefined 
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n06-down">
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n06 Decrease quantity"
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n06-field">
+F12WEB n06 element: <input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="n06 Quantity" type="text"> .value="" .type=text
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n06-up">
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n06 Increase quantity"
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n06-value">
+F12WEB n06 element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n06-focus">
+F12WEB n06 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n06 ax: button "n06 Decrease quantity" value=undefined focusable=true
+F12WEB n06 ax: textbox "n06 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n06 ax: button "n06 Increase quantity" value=undefined focusable=true
+F12WEB n06 ax: StaticText "n06 Decrease quantity" value=undefined 
+F12WEB n06 ax: StaticText "n06 Increase quantity" value=undefined 
+F12WEB n06 ax: InlineTextBox "Back" value=undefined 
+F12WEB n06 ax: InlineTextBox "n06 " value=undefined 
+F12WEB n06 ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n06 ax: InlineTextBox "quantity" value=undefined 
+F12WEB n06 ax: InlineTextBox "n06 " value=undefined 
+F12WEB n06 ax: InlineTextBox "Increase " value=undefined 
+F12WEB n06 ax: InlineTextBox "quantity" value=undefined 
+F12WEB n04 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n04" > flt-semantics[role=button] "n04 Decrease tickets" > flt-semantics[role=button] "n04 Increase tickets" > flt-semantics[role=button] "After n04" > body "flutter typography measurementBackn04 pr" > flutter-view "Backn04 probeBefore n04n04 Decrease tick" > flt-semantics[role=button] "Back"
+F12WEB n05 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n05" > flt-semantics[role=button] "Before n05" > flt-semantics[role=button] "Before n05" > flt-semantics[role=button] "After n05" > body "flutter typography measurementBackn05 pr" > flutter-view "Backn05 probeBefore n05After n05n05 valu" > flt-semantics[role=button] "Back"
+F12WEB n06 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n06" > flt-semantics[role=button] "n06 Decrease quantity" > input[value=2] "n06 Quantity" > flt-semantics[role=button] "n06 Increase quantity" > flt-semantics[role=button] "After n06" > body "flutter typography measurementBackn06 pr" > flutter-view "Backn06 probeBefore n06n06 Decrease quan"
+F12WEB n04 field: Tab never reached an input
+F12WEB n06 field focused: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n06 field ArrowUp: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n06 field ArrowDown: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n06 field Home: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n06 field End: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n05 field: Tab never reached an input
+F12WEB n06 field PageUp: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n06 field PageDown: input[value=2] "n06 Quantity" | n06 value: 2
+F12WEB n06 field typed 4: input[value=4] "n06 Quantity" | n06 value: 4
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n06-down">
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n06 Decrease quantity"
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n06-field">
+F12WEB n06 typed element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n06 Quantity" type="text"> .value="4" .type=text
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n06-up">
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n06 Increase quantity"
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n06-value">
+F12WEB n06 typed element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n06-focus">
+F12WEB n04 on Increase ArrowUp: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 2
+F12WEB n04 on Increase ArrowDown: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 2
+F12WEB n04 on Increase Home: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 2
+F12WEB n04 on Increase End: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 2
+F12WEB n04 on Increase PageUp: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 2
+F12WEB n04 on Increase PageDown: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 2
+F12WEB n06 on Increase ArrowUp: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 2
+F12WEB n06 on Increase ArrowDown: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 2
+F12WEB n05 Tab never reached Increase
+F12WEB n06 on Increase Home: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 2
+F12WEB n06 on Increase End: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 2
+F12WEB n06 on Increase PageUp: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 2
+F12WEB n06 on Increase PageDown: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 2
+F12WEB n04 Enter on Increase #1: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 3
+F12WEB n04 Enter on Increase #2: flt-semantics[role=button] "n04 Increase tickets" | n04 value: 4
+F12WEB n04 Enter on Increase #3: flt-semantics[role=button] "n04 Decrease tickets" | n04 value: 5
+F12WEB n04 Enter on Increase #4: flt-semantics[role=button] "n04 Decrease tickets" | n04 value: 4
+F12WEB n04 Enter on Increase #5: flt-semantics[role=button] "n04 Decrease tickets" | n04 value: 3
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n04-down">
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n04 Decrease tickets"
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n04-shown">
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n04-up">
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n04 Increase tickets"
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n04-value">
+F12WEB n04 at max element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n04-focus">
+F12WEB n04 at max ax: button "Back" value=undefined focusable=true
+F12WEB n04 at max ax: button "n04 Decrease tickets" value=undefined focusable=true focused=true
+F12WEB n04 at max ax: StaticText "n04 Tickets: 3" value=undefined 
+F12WEB n04 at max ax: button "n04 Increase tickets" value=undefined focusable=true
+F12WEB n04 at max ax: StaticText "n04 Decrease tickets" value=undefined 
+F12WEB n04 at max ax: InlineTextBox "n04 Tickets: 3" value=undefined 
+F12WEB n04 at max ax: StaticText "n04 Increase tickets" value=undefined 
+F12WEB n04 at max ax: InlineTextBox "Back" value=undefined 
+F12WEB n04 at max ax: InlineTextBox "n04 " value=undefined 
+F12WEB n04 at max ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n04 at max ax: InlineTextBox "tickets" value=undefined 
+F12WEB n04 at max ax: InlineTextBox "n04 " value=undefined 
+F12WEB n04 at max ax: InlineTextBox "Increase " value=undefined 
+F12WEB n04 at max ax: InlineTextBox "tickets" value=undefined 
+F12WEB n04 Tab after max: flt-semantics[role=button] "n04 Increase tickets"
+F12WEB n06 Enter on Increase #1: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 3
+  ✓   5 f12_probe.spec.js:85:3 › n05 (13.7s)
+F12WEB n06 Enter on Increase #2: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 4
+F12WEB n06 Enter on Increase #3: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 5
+F12WEB n06 Enter on Increase #4: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 5
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n07-down">
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable="">
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n07-field">
+F12WEB n07 element: <input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="n07 Quantity" type="text"> .value="" .type=text
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n07-up">
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable="">
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n07-value">
+F12WEB n07 element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n07-focus">
+F12WEB n07 ax: button "Back" value=undefined focusable=true focused=true
+F12WEB n07 ax: button "" value=undefined focusable=true
+F12WEB n07 ax: textbox "n07 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n07 ax: button "" value=undefined focusable=true
+F12WEB n07 ax: InlineTextBox "Back" value=undefined 
+F12WEB n06 Enter on Increase #5: flt-semantics[role=button] "n06 Increase quantity" | n06 value: 5
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n06-down">
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable=""> text="n06 Decrease quantity"
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n06-field">
+F12WEB n06 at max element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n06 Quantity" type="text"> .value="2" .type=text
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n06-up">
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable=""> text="n06 Increase quantity"
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n06-value">
+F12WEB n06 at max element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n06-focus">
+F12WEB n06 at max ax: button "Back" value=undefined focusable=true
+F12WEB n06 at max ax: button "n06 Decrease quantity" value=undefined focusable=true
+F12WEB n06 at max ax: textbox "n06 Quantity" value="2" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n06 at max ax: button "n06 Increase quantity" value=undefined focusable=true focused=true
+F12WEB n06 at max ax: StaticText "n06 Decrease quantity" value=undefined 
+F12WEB n06 at max ax: StaticText "n06 Increase quantity" value=undefined 
+F12WEB n06 at max ax: InlineTextBox "Back" value=undefined 
+F12WEB n06 at max ax: InlineTextBox "n06 " value=undefined 
+F12WEB n06 at max ax: InlineTextBox "Decrease " value=undefined 
+F12WEB n06 at max ax: InlineTextBox "quantity" value=undefined 
+F12WEB n06 at max ax: InlineTextBox "n06 " value=undefined 
+F12WEB n06 at max ax: InlineTextBox "Increase " value=undefined 
+F12WEB n06 at max ax: InlineTextBox "quantity" value=undefined 
+F12WEB n06 at max ax: InlineTextBox "2" value=undefined editable="plaintext"
+F12WEB n06 Tab after max: flt-semantics[role=button] "After n06"
+F12WEB n04 announcements after Enter on Increase: ["flt-announcement-polite: n04 Tickets: 3 "]
+F12WEB n04 aria-live elements: ["flt-announcement-polite aria-live=polite \"\"","flt-announcement-assertive aria-live=assertive \"\""]
+  ✓   4 f12_probe.spec.js:85:3 › n04 (16.9s)
+F12WEB html ax: LabelText "" value=undefined 
+F12WEB html ax: spinbutton "Quantity" value=2 invalid="false" focusable=true editable="plaintext" settable=true required=false valuemin=1 valuemax=5 valuetext="2" labelledby=undefined
+F12WEB html ax: button "After" value=undefined invalid="false" focusable=true
+F12WEB html ax: StaticText "Quantity" value=undefined 
+F12WEB html ax: InlineTextBox "Quantity" value=undefined 
+F12WEB html ArrowUp: 3
+F12WEB html ArrowDown: 2
+F12WEB html Home: 2
+F12WEB html End: 2
+F12WEB html PageUp: 2
+F12WEB html PageDown: 2
+F12WEB html ArrowUp at max: 5
+F12WEB html ax at max: spinbutton "Quantity" value=5 invalid="false" focusable=true focused=true editable="plaintext" settable=true required=false valuemin=1 valuemax=5 valuetext="5" labelledby=undefined
+  ✓   8 f12_probe.spec.js:164:1 › plain HTML input type=number (66ms)
+F12WEB n07 tab order: flt-semantics[role=button] "Back" > flt-semantics[role=button] "Before n07" > flt-semantics[role=button] "" > input[value=2] "n07 Quantity" > flt-semantics[role=button] "" > flt-semantics[role=button] "After n07" > body "flutter typography measurementBackn07 pr" > flutter-view "Backn07 probeBefore n07After n07n07 valu"
+F12WEB n01 round2 opened: input.value="" | n01 value: 2 | ax: textbox "n01 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n01 round2 after two clicks on Increase: input.value="" | n01 value: 4 | ax: textbox "n01 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n06 announcements after Enter on Increase: []
+F12WEB n06 aria-live elements: ["flt-announcement-polite aria-live=polite \"\"","flt-announcement-assertive aria-live=assertive \"\""]
+  ✓   6 f12_probe.spec.js:85:3 › n06 (17.9s)
+F12WEB n01 round2 field focused: input.value="4" | n01 value: 4 | ax: textbox "n01 Quantity" value="4" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n07 field focused: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB n07 field ArrowUp: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB n07 field ArrowDown: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB n01 round2 field blurred, one more click on Increase: input.value="4" | n01 value: 5 | ax: textbox "n01 Quantity" value="4" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+  ✓   9 f12_probe.spec.js:183:3 › n01 field value without focus (3.5s)
+F12WEB n07 field Home: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB html round2 after a click on Increase: 3 spinbutton "Quantity" value=3 invalid="false" focusable=true editable="plaintext" settable=true required=false valuemin=1 valuemax=5 valuetext="3" labelledby=undefined
+  ✓  11 f12_probe.spec.js:209:1 › plain HTML input set by script without focus (82ms)
+F12WEB n07 field End: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB n02 round2 opened: input.value="" | n02 value: 2 | ax: textbox "n02 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n07 field PageUp: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB n07 field PageDown: input[value=2] "n07 Quantity" | n07 value: 2
+F12WEB n07 field typed 4: input[value=4] "n07 Quantity" | n07 value: 4
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-14" role="button" tabindex="0" flt-tappable=""> text="Back"
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-5" flt-semantics-identifier="n07-down">
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable="">
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-7" flt-semantics-identifier="n07-field">
+F12WEB n07 typed element: <input spellcheck="false" autocorrect="on" autocomplete="off" data-semantics-role="text-field" aria-label="n07 Quantity" type="text"> .value="4" .type=text
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-8" flt-semantics-identifier="n07-up">
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-9" role="button" tabindex="0" flt-tappable="">
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-11" flt-semantics-identifier="n07-value">
+F12WEB n07 typed element: <flt-semantics id="flt-semantic-node-12" flt-semantics-identifier="n07-focus">
+F12WEB n02 round2 after two clicks on Increase: input.value="" | n02 value: 4 | ax: textbox "n02 Quantity" value=undefined invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n02 round2 field focused: input.value="4" | n02 value: 4 | ax: textbox "n02 Quantity" value="4" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F12WEB n02 round2 field blurred, one more click on Increase: input.value="4" | n02 value: 5 | ax: textbox "n02 Quantity" value="4" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+  ✓  10 f12_probe.spec.js:183:3 › n02 field value without focus (3.4s)
+F12WEB n03 round2 by Shift+Tab: flt-semantics[role=button] "n03 Increase tickets"
+F12WEB n03 round2 by Shift+Tab, Enter #1: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 3
+F12WEB n03 round2 by Shift+Tab, Enter #2: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 4
+F12WEB n03 round2 by Shift+Tab, Enter #3: flt-semantics[role=button] "After n03" | n03 value: 5
+F12WEB n03 round2 by Shift+Tab, Enter #4: flt-semantics[role=button] "After n03" | n03 value: 5
+F12WEB n07 Tab never reached Increase
+F12WEB n03 round2 by Shift+Tab, Enter #5: flt-semantics[role=button] "After n03" | n03 value: 5
+F12WEB n08 round2 by Shift+Tab: flt-semantics[role=button] "n08 Increase tickets"
+F12WEB n08 round2 by Shift+Tab, Enter #1: flt-semantics[role=button] "n08 Increase tickets" | n08 value: 3
+F12WEB n08 round2 by Shift+Tab, Enter #2: flt-semantics[role=button] "n08 Increase tickets" | n08 value: 4
+F12WEB n08 round2 by Shift+Tab, Enter #3: flt-semantics[role=button] "After n08" | n08 value: 5
+F12WEB n08 round2 by Shift+Tab, Enter #4: flt-semantics[role=button] "After n08" | n08 value: 5
+F12WEB n03 round2 by Tab, Enter #1: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 3
+F12WEB n08 round2 by Shift+Tab, Enter #5: flt-semantics[role=button] "After n08" | n08 value: 5
+F12WEB n03 round2 by Tab, Enter #2: flt-semantics[role=button] "n03 Increase tickets" | n03 value: 4
+F12WEB n03 round2 by Tab, Enter #3: flt-semantics[role=button] "n03 Decrease tickets" | n03 value: 5
+  ✓   7 f12_probe.spec.js:85:3 › n07 (14.0s)
+F12WEB n03 round2 by Tab, Enter #4: flt-semantics[role=button] "n03 Decrease tickets" | n03 value: 4
+F12WEB html round2 Enter #1: button#up value 3
+F12WEB n03 round2 by Tab, Enter #5: flt-semantics[role=button] "n03 Decrease tickets" | n03 value: 3
+  ✓  12 f12_probe.spec.js:221:3 › n03 focus at the limit by Shift+Tab (8.7s)
+F12WEB html round2 Enter #2: button#up value 4
+F12WEB html round2 Enter #3: body# value 5
+F12WEB html round2 Enter #4: body# value 5
+F12WEB html round2 Enter #5: body# value 5
+F12WEB html round2 Tab after: button#after
+  ✓  14 f12_probe.spec.js:242:1 › plain HTML button that disables itself while focused (1.1s)
+F12WEB n08 round2 by Tab, Enter #1: flt-semantics[role=button] "n08 Increase tickets" | n08 value: 3
+F12WEB n08 round2 by Tab, Enter #2: flt-semantics[role=button] "n08 Increase tickets" | n08 value: 4
+F12WEB n08 round2 by Tab, Enter #3: flt-semantics[role=button] "n08 Decrease tickets" | n08 value: 5
+F12WEB n08 round2 by Tab, Enter #4: flt-semantics[role=button] "n08 Decrease tickets" | n08 value: 4
+F12WEB n08 round2 by Tab, Enter #5: flt-semantics[role=button] "n08 Decrease tickets" | n08 value: 3
+  ✓  13 f12_probe.spec.js:221:3 › n08 focus at the limit by Shift+Tab (8.6s)
+
+  14 passed (49.1s)

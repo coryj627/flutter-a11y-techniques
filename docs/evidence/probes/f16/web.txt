@@ -1,0 +1,481 @@
+
+Running 17 tests using 1 worker
+
+F16PROBE web p1
+click: focus flt-semantics{role=button,label=,text=Switch to input} | KF: scope:Select date
+AX:
+  dialog "" [modal=true]
+  group "Select date Fri, Jan 15" []
+  button "Select year January 2027" [focusable=true]
+  button "Cancel" [focusable=true]
+  button "OK" [focusable=true]
+  button "Previous month" [focusable=true]
+  button "Next month" [focusable=true]
+  button "Switch to input" [focusable=true,focused=true]
+  group "" []
+  button "12, Tuesday, January 12, 2027, Today" [focusable=true]
+  button "20, Wednesday, January 20, 2027" [disabled=true]
+Tab x10:
+  flt-semantics{role=button,label=,text=Select year
+January 2027} KF: node:January 2027
+  flt-semantics{role=button,label=,text=Previous month} KF: node:?
+  flt-semantics{role=button,label=,text=Next month} KF: node:?
+  flt-semantics{role=button,label=,text=15, Friday, January 15, 2027} KF: node:15, Friday, January 15, 2027
+  flt-semantics{role=button,label=,text=Switch to input} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  flt-semantics{role=button,label=,text=Select year
+January 2027} KF: node:January 2027
+  flt-semantics{role=button,label=,text=Previous month} KF: node:?
+  flt-semantics{role=button,label=,text=Next month} KF: node:?
+Escape: focus flt-semantics{role=button,label=,text=open p1} | KF: node:open p1 | Log: p1 -> null
+keyboard reached open: true
+Enter: focus flt-semantics{role=button,label=,text=Switch to input} | KF: scope:Select date | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p1} | KF: node:open p1 | Log: p1 -> null
+F16PROBE web p2
+click: focus flt-semantics{role=button,label=,text=Switch to input} | KF: scope:Select date
+AX:
+  dialog "Select date" [modal=true]
+  group "Select date Fri, Jan 15" []
+  button "Select year January 2027" [focusable=true]
+  button "Cancel" [focusable=true]
+  button "OK" [focusable=true]
+  button "Previous month" [focusable=true]
+  button "Next month" [focusable=true]
+  button "Switch to input" [focusable=true,focused=true]
+  group "" []
+  button "12, Tuesday, January 12, 2027, Today" [focusable=true]
+  button "20, Wednesday, January 20, 2027" [disabled=true]
+Tab x10:
+  flt-semantics{role=button,label=,text=Select year
+January 2027} KF: node:January 2027
+  flt-semantics{role=button,label=,text=Previous month} KF: node:?
+  flt-semantics{role=button,label=,text=Next month} KF: node:?
+  flt-semantics{role=button,label=,text=15, Friday, January 15, 2027} KF: node:15, Friday, January 15, 2027
+  flt-semantics{role=button,label=,text=Switch to input} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  flt-semantics{role=button,label=,text=Select year
+January 2027} KF: node:January 2027
+  flt-semantics{role=button,label=,text=Previous month} KF: node:?
+  flt-semantics{role=button,label=,text=Next month} KF: node:?
+Escape: focus flt-semantics{role=button,label=,text=open p2} | KF: node:open p2 | Log: p2 -> null
+keyboard reached open: true
+Enter: focus flt-semantics{role=button,label=,text=Switch to input} | KF: scope:Select date | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p2} | KF: node:open p2 | Log: p2 -> null
+F16PROBE web p3
+click: focus input{role=,label=Enter Date,text=} | KF: node:?
+AX:
+  dialog "" [modal=true]
+  group "Select date Fri, Jan 15" []
+  form "" []
+  button "Cancel" [focusable=true]
+  button "OK" [focusable=true]
+  button "Switch to calendar" [focusable=true]
+  textbox "Enter Date" value="01/15/2027" [invalid="false",focusable=true,focused=true,editable="plaintext",settable=true,multiline=false,required=false]
+Tab x10:
+  flt-semantics{role=button,label=,text=Switch to calendar} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  input{role=,label=Enter Date,text=} KF: node:?
+  flt-semantics{role=button,label=,text=Switch to calendar} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  input{role=,label=Enter Date,text=} KF: node:?
+  flt-semantics{role=button,label=,text=Switch to calendar} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+Escape: focus flt-semantics{role=button,label=,text=open p3} | KF: node:open p3 | Log: p3 -> null
+keyboard reached open: true
+Enter: focus input{role=,label=Enter Date,text=} | KF: node:? | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p3} | KF: node:open p3 | Log: p3 -> null
+F16PROBE web p4
+click: focus flutter-view | KF: scope:9:30 AM
+AX:
+  dialog "" [modal=true]
+  group "" []
+  group "" []
+  form "" []
+  button "Switch to text input mode" [focusable=true]
+  button "Cancel" [focusable=true]
+  button "OK" [focusable=true]
+  group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab x10:
+  flutter-view KF: node:9
+  flutter-view KF: node:30
+  flt-semantics{role=radio,label=AM,text=} KF: node:AM
+  flt-semantics{role=radio,label=PM,text=} KF: node:PM
+  flt-semantics{role=button,label=,text=Switch to text input mode} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  flt-semantics{role=button,label=,text=OK} KF: node:9
+  flt-semantics{role=button,label=,text=OK} KF: node:30
+  flt-semantics{role=radio,label=AM,text=} KF: node:AM
+Escape: focus flt-semantics{role=button,label=,text=open p4} | KF: node:open p4 | Log: p4 -> null
+keyboard reached open: true
+Enter: focus flutter-view | KF: scope:9:30 AM | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p4} | KF: node:open p4 | Log: p4 -> null
+F16PROBE web p5
+click: focus flutter-view | KF: scope:Enter time
+AX:
+  dialog "" [modal=true]
+  group "" []
+  group "" []
+  form "" []
+  button "Switch to dial picker mode" [focusable=true]
+  button "Cancel" [focusable=true]
+  button "OK" [focusable=true]
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  textbox "Hour" [invalid="false",focusable=true,editable="plaintext",settable=true,multiline=true,required=false]
+  textbox "Minute" [invalid="false",focusable=true,editable="plaintext",settable=true,multiline=true,required=false]
+Tab x10:
+  textarea{role=,label=Hour,text=} KF: node:?
+  textarea{role=,label=Minute,text=} KF: node:?
+  flt-semantics{role=radio,label=AM,text=} KF: node:AM
+  flt-semantics{role=radio,label=PM,text=} KF: node:PM
+  flt-semantics{role=button,label=,text=Switch to dial picker mode} KF: node:?
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  textarea{role=,label=Hour,text=} KF: node:?
+  textarea{role=,label=Minute,text=} KF: node:?
+  flt-semantics{role=radio,label=AM,text=} KF: node:AM
+Escape: focus flt-semantics{role=button,label=,text=open p5} | KF: node:open p5 | Log: p5 -> null
+keyboard reached open: true
+Enter: focus flutter-view | KF: scope:Enter time | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p5} | KF: node:open p5 | Log: p5 -> null
+F16PROBE web p6
+click: focus flutter-view | KF: scope:9:30 AM
+AX:
+  dialog "" [modal=true]
+  group "" []
+  group "" []
+  form "" []
+  button "Cancel" [focusable=true]
+  button "OK" [focusable=true]
+  group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab x10:
+  flutter-view KF: node:9
+  flutter-view KF: node:30
+  flt-semantics{role=radio,label=AM,text=} KF: node:AM
+  flt-semantics{role=radio,label=PM,text=} KF: node:PM
+  flt-semantics{role=button,label=,text=Cancel} KF: node:Cancel
+  flt-semantics{role=button,label=,text=OK} KF: node:OK
+  flt-semantics{role=button,label=,text=OK} KF: node:9
+  flt-semantics{role=button,label=,text=OK} KF: node:30
+  flt-semantics{role=radio,label=AM,text=} KF: node:AM
+  flt-semantics{role=radio,label=PM,text=} KF: node:PM
+Escape: focus flt-semantics{role=button,label=,text=open p6} | KF: node:open p6 | Log: p6 -> null
+keyboard reached open: true
+Enter: focus flutter-view | KF: scope:9:30 AM | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p6} | KF: node:open p6 | Log: p6 -> null
+F16PROBE web p12
+click: focus flt-semantics{role=button,label=,text=Close} | KF: scope:S
+AX:
+  dialog "" [focusable=true,modal=true]
+  button "Close" [focusable=true,focused=true]
+  button "Switch to input" [focusable=true]
+  button "Save" [focusable=true]
+  group "" []
+  group "" []
+  button "12, Tuesday, January 12, 2027, Today" [focusable=true]
+  button "Start date 15, Friday, January 15, 2027" [focusable=true]
+  button "End date 18, Monday, January 18, 2027" [focusable=true]
+Tab x10:
+  flt-semantics{role=button,label=,text=Close} KF: node:?
+  flt-semantics{role=button,label=,text=Switch to input} KF: node:?
+  flt-semantics{role=button,label=,text=Save} KF: node:Save
+  flt-semantics{role=button,label=,text=Start date 15, Friday, January 15, 2027} KF: node:Start date 15, Friday, January 15, 2027
+  flt-semantics{role=button,label=,text=Close} KF: node:?
+  flt-semantics{role=button,label=,text=Switch to input} KF: node:?
+  flt-semantics{role=button,label=,text=Save} KF: node:Save
+  flt-semantics{role=button,label=,text=Start date 15, Friday, January 15, 2027} KF: node:Start date 15, Friday, January 15, 2027
+  flt-semantics{role=button,label=,text=Close} KF: node:?
+  flt-semantics{role=button,label=,text=Switch to input} KF: node:?
+Escape: focus flt-semantics{role=button,label=,text=Switch to input} | KF: node:? | Log: 
+keyboard reached open: true
+Enter: focus flt-semantics{role=button,label=,text=Close} | KF: scope:S | Log: 
+Escape: focus flt-semantics{role=button,label=,text=open p12} | KF: node:open p12 | Log: p12 -> null
+F16PROBE web p2 grid keys
+Enter: focus flt-semantics{role=button,label=,text=Switch to input} | KF: scope:Select date | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Previous month} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Next month} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=15, Friday, January 15, 2027} | KF: node:15, Friday, January 15, 2027 | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Switch to input} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowRight: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowRight: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowUp: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowLeft: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+Home: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+End: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+PageDown: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+PageUp: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+Shift+PageDown: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=Cancel} | KF: node:Cancel | Log: 
+Space: focus flt-semantics{role=button,label=,text=open p2} | KF: node:open p2 | Log: p2 -> null
+AX after Space:
+  heading "F16 probe" [level=2]
+Enter: focus flt-semantics{role=button,label=,text=Switch to input} | KF: scope:Select date | Log: p2 -> null
+Tab: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: p2 -> null
+Tab: focus flt-semantics{role=button,label=,text=Previous month} | KF: node:? | Log: p2 -> null
+Tab: focus flt-semantics{role=button,label=,text=Next month} | KF: node:? | Log: p2 -> null
+F16PROBE web p4 dial keys
+Enter: focus flutter-view | KF: scope:9:30 AM | Log: 
+Tab: focus flutter-view | KF: node:9 | Log: 
+ArrowUp: focus flutter-view | KF: node:9 | Log: 
+ArrowRight: focus flutter-view | KF: node:9 | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flutter-view | KF: node:30 | Log: 
+ArrowUp: focus flutter-view | KF: node:30 | Log: 
+ArrowRight: focus flutter-view | KF: node:30 | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=radio,label=AM,text=} | KF: node:AM | Log: 
+ArrowUp: focus flt-semantics{role=radio,label=AM,text=} | KF: node:AM | Log: 
+ArrowRight: focus flt-semantics{role=radio,label=AM,text=} | KF: node:AM | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,focused=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=radio,label=PM,text=} | KF: node:PM | Log: 
+ArrowUp: focus flt-semantics{role=radio,label=PM,text=} | KF: node:PM | Log: 
+ArrowRight: focus flt-semantics{role=radio,label=PM,text=} | KF: node:PM | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,focused=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+F16PROBE web p6 dial keys
+Enter: focus flutter-view | KF: scope:9:30 AM | Log: 
+Tab: focus flutter-view | KF: node:9 | Log: 
+ArrowUp: focus flutter-view | KF: node:9 | Log: 
+ArrowRight: focus flutter-view | KF: node:9 | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flutter-view | KF: node:30 | Log: 
+ArrowUp: focus flutter-view | KF: node:30 | Log: 
+ArrowRight: focus flutter-view | KF: node:30 | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=radio,label=AM,text=} | KF: node:AM | Log: 
+ArrowUp: focus flt-semantics{role=radio,label=AM,text=} | KF: node:AM | Log: 
+ArrowRight: focus flt-semantics{role=radio,label=AM,text=} | KF: node:AM | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,focused=true,checked="true"]
+  radio "PM" [focusable=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=radio,label=PM,text=} | KF: node:PM | Log: 
+ArrowUp: focus flt-semantics{role=radio,label=PM,text=} | KF: node:PM | Log: 
+ArrowRight: focus flt-semantics{role=radio,label=PM,text=} | KF: node:PM | Log: 
+  header: group "9:30 AM Select time" []
+  radio "AM" [focusable=true,checked="true"]
+  radio "PM" [focusable=true,focused=true,checked="false"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+F16PROBE web p7 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p7 page" [level=2]
+  group "" []
+  button "p7 After" [focusable=true]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=1,valuetext="1"]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+Tab: focus body | KF: scope:? | Log: 
+Tab: focus flutter-view | KF: scope:p7 label | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+Enter: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+Space: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+ArrowUp: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=p7 After} | KF: node:p7 After | Log: 
+AX after keys:
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=1,valuetext="1"]
+F16PROBE web p8 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p8 page" [level=2]
+  group "" []
+  button "p8 After" [focusable=true]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=1,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+Tab: focus body | KF: scope:? | Log: 
+Tab: focus flutter-view | KF: scope:p8 label | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+Enter: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+Space: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+ArrowUp: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=p8 After} | KF: node:p8 After | Log: 
+AX after keys:
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=1,valuemax=2,valuetext="1"]
+F16PROBE web p9 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p9 page" [level=2]
+  group "" []
+  button "p9 After" [focusable=true]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=1,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+Tab: focus body | KF: scope:? | Log: 
+Tab: focus flutter-view | KF: scope:p9 label | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+Enter: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+Space: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+ArrowUp: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=p9 After} | KF: node:p9 After | Log: 
+AX after keys:
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=1,valuemax=2,valuetext="1"]
+F16PROBE web p10 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p10 page" [level=2]
+  group "" []
+  group "hour min. sec." []
+  button "p10 After" [focusable=true]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+Tab: focus body | KF: scope:? | Log: 
+Tab: focus flutter-view | KF: scope:p10 label | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+Enter: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+Space: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+ArrowUp: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=p10 After} | KF: node:p10 After | Log: 
+AX after keys:
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+  slider "" value="1" [invalid="false",focusable=true,settable=true,orientation="horizontal",valuemin=0,valuemax=2,valuetext="1"]
+F16PROBE web p11 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p11 page" [level=2]
+  group "" []
+  textbox "p11 Departure date" [invalid="false",focusable=true,editable="plaintext",settable=true,multiline=false,required=false]
+  button "p11 After" [focusable=true]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus input{role=,label=p11 Departure date,text=} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p11 After} | KF: node:p11 After | Log: 
+Tab: focus body | KF: scope:? | Log: 
+Tab: focus flutter-view | KF: scope:p11 label | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus input{role=,label=p11 Departure date,text=} | KF: node:? | Log: 
+Enter: focus flutter-view | KF: scope:p11 label | Log: 
+Space: focus flutter-view | KF: scope:p11 label | Log: 
+ArrowUp: focus flutter-view | KF: scope:p11 label | Log: 
+ArrowDown: focus flutter-view | KF: scope:p11 label | Log: 
+AX after keys:
+  textbox "p11 Departure date" value="01/15/2027" [invalid="false",focusable=true,editable="plaintext",multiline=false,readonly=true,required=false]
+F16PROBE web p13 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p13 page" [level=2]
+  group "" []
+  button "Select year January 2027" [focusable=true]
+  button "p13 After" [focusable=true]
+  button "Previous month" [focusable=true]
+  button "Next month" [focusable=true]
+  group "" []
+  button "12, Tuesday, January 12, 2027, Today" [focusable=true]
+  button "20, Wednesday, January 20, 2027" [disabled=true]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Previous month} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Next month} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=15, Friday, January 15, 2027} | KF: node:15, Friday, January 15, 2027 | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p13 After} | KF: node:p13 After | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+Enter: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+Space: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+ArrowUp: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+ArrowDown: focus flt-semantics{role=button,label=,text=Select year
+January 2027} | KF: node:January 2027 | Log: 
+AX after keys:
+F16PROBE web p14 inline
+AX:
+  button "Back" [focusable=true,focused=true]
+  heading "p14 page" [level=2]
+  group "" []
+  form "" []
+  button "p14 After" [focusable=true]
+  textbox "Enter Date" [invalid="false",focusable=true,editable="plaintext",settable=true,multiline=false,required=false]
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus input{role=,label=Enter Date,text=} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=p14 After} | KF: node:p14 After | Log: 
+Tab: focus body | KF: scope:? | Log: 
+Tab: focus flutter-view | KF: scope:p14 label | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus flt-semantics{role=button,label=,text=Back} | KF: node:? | Log: 
+Tab: focus input{role=,label=Enter Date,text=} | KF: node:? | Log: 
+Enter: focus flutter-view | KF: scope:p14 label | Log: p14 -> 2027-1-15
+Space: focus flutter-view | KF: scope:p14 label | Log: p14 -> 2027-1-15
+ArrowUp: focus flutter-view | KF: scope:p14 label | Log: p14 -> 2027-1-15
+ArrowDown: focus flutter-view | KF: scope:p14 label | Log: p14 -> 2027-1-15
+AX after keys:
+  textbox "Enter Date" value="01/15/2027" [invalid="false",focusable=true,editable="plaintext",settable=true,multiline=false,required=false]
+
+  17 passed (3.0m)

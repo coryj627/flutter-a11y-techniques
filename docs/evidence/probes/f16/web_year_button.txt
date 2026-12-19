@@ -1,0 +1,34 @@
+F16 web probe, 2026-12-18 (review round 1), Flutter 3.47.5, fresh build/web,
+Chromium at 412 by 915: why web VoiceOver's moves never reached the date
+picker's year button (FL-678).
+
+1. DOM (a throwaway Playwright test, removed after the run, opened
+   good-date's picker and listed the dialog's children in DOM order):
+   - the header group "Select departure date Fri, Jan 15", holding the
+     Switch to input button;
+   - the year button, flt-semantic-node-75, role="button", no aria-label,
+     its name a text node "Select year\nJanuary 2027", a direct child of
+     the dialog (its node id far above its neighbours', 20 to 29: rebuilt
+     after the dialog appeared; a hypothesis, not followed);
+   - a container holding Previous month and Next month;
+   - the days.
+   So the year button is in the tree, after the header and before Previous
+   month, and not inside either.
+2. Plain keyboard: Tab goes Switch to input, the year button, Previous
+   month, Next month (web_tests/f16_date_time_pickers.spec.js, the Tab
+   order test, passes).
+3. iOS VoiceOver reaches it by swipes: "Select year January 2027 Button"
+   (docs/evidence/F16/voiceover-ios.md).
+4. Web VoiceOver, the round-1 evidence run of 2026-12-18 (rows
+   then recorded plain): with VoiceOver's cursor put on the year button it
+   read "Select year January 2027 button"; from Previous month, VO-Left
+   read "end of Select departure date Fri, Jan 15 group", and a second
+   VO-Left "Switch to input Switch to input / Switch to input". Forward,
+   VO-Right from Switch to input read "end of ... group" then "Previous
+   month" (the good-date-moves row, both recordings).
+
+Reading: not a walk bug (the same moves reach every other control in both
+directions, and Tab and iOS reach the year button); VoiceOver on macOS
+passes over a control that is in the tree. The cause is not established.
+Recorded as FL-678 and judged in the good-date-moves, good-date-year and
+good-date-back rows.

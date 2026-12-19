@@ -1,0 +1,140 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 23:50:20.714 29236 29236 I flutter : F18PROBE r01 focus: Root Focus Scope
+12-18 23:50:20.716 29236 29236 I flutter : F18PROBE r01 focus: scope _ModalScopeState<dynamic> Focus Scope
+r01 start node:  | android.widget.SeekBar | desc="3 of 5 stars, r01 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 1038, 667) [a11yfocus,click,scrollForward,scrollBackward]
+r01 start node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r01 start value line: r01 value: 3
+12-18 23:50:22.949 29236 29236 I flutter : F18PROBE r01 value: 4
+r01 scroll forward: true
+r01 after scroll forward node:  | android.widget.SeekBar | desc="4 of 5 stars, r01 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 1038, 667) [a11yfocus,click,scrollForward,scrollBackward]
+r01 after scroll forward node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r01 after scroll forward value line: r01 value: 4
+r01 click 4: true
+r01 after click 4 node:  | android.widget.SeekBar | desc="4 of 5 stars, r01 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 1038, 667) [a11yfocus,click,scrollForward,scrollBackward]
+r01 after click 4 node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r01 after click 4 value line: r01 value: 4
+12-18 23:50:26.268 29236 29236 I flutter : F18PROBE r02 focus: Root Focus Scope
+12-18 23:50:26.271 29236 29236 I flutter : F18PROBE r02 focus: scope _ModalScopeState<dynamic> Focus Scope
+r02 start node:  | android.widget.SeekBar | desc="60%, r02 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 1038, 667) [a11yfocus,click,scrollForward,scrollBackward]
+r02 start node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r02 start value line: r02 value: 3
+12-18 23:50:28.484 29236 29236 I flutter : F18PROBE r02 value: 4
+r02 scroll forward: true
+r02 after scroll forward node:  | android.widget.SeekBar | desc="80%, r02 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 1038, 667) [a11yfocus,click,scrollForward,scrollBackward]
+r02 after scroll forward node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r02 after scroll forward value line: r02 value: 4
+12-18 23:50:30.302 29236 29236 I flutter : F18PROBE r03 focus: Root Focus Scope
+12-18 23:50:30.306 29236 29236 I flutter : F18PROBE r03 focus: scope _ModalScopeState<dynamic> Focus Scope
+r03 start node:  | android.widget.SeekBar | desc="60%, r03 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 504, 657) [a11yfocus,click,scrollForward,scrollBackward]
+r03 start value line: r03 value: 3
+12-18 23:50:32.467 29236 29236 I flutter : F18PROBE r03 value: 4
+r03 scroll forward: true
+r03 after scroll forward node:  | android.widget.SeekBar | desc="80%, r03 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 504, 657) [a11yfocus,click,scrollForward,scrollBackward]
+r03 after scroll forward value line: r03 value: 4
+12-18 23:50:34.284 29236 29236 I flutter : F18PROBE r04 focus: Root Focus Scope
+12-18 23:50:34.286 29236 29236 I flutter : F18PROBE r04 focus: scope _ModalScopeState<dynamic> Focus Scope
+r04 start node:  | android.widget.RadioGroup | desc="r04 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 672, 720) [a11yfocus]
+r04 start node:  | android.widget.RadioButton | desc="1 star" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(42, 541 - 168, 720) [a11yfocus,click]
+r04 start node:  | android.widget.RadioButton | desc="2 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(168, 541 - 294, 720) [a11yfocus,click]
+r04 start node:  | android.widget.RadioButton | desc="3 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=true selected=false focusable=true enabled=true Rect(294, 541 - 420, 720) [a11yfocus,click]
+r04 start node:  | android.widget.RadioButton | desc="4 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(420, 541 - 546, 720) [a11yfocus,click]
+r04 start node:  | android.widget.RadioButton | desc="5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(546, 541 - 672, 720) [a11yfocus,click]
+r04 start value line: r04 value: 3
+12-18 23:50:36.505 29236 29236 I flutter : F18PROBE r04 value: 4
+r04 click 4: true
+r04 after click 4 node:  | android.widget.RadioGroup | desc="r04 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 672, 720) [a11yfocus]
+r04 after click 4 node:  | android.widget.RadioButton | desc="1 star" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(42, 541 - 168, 720) [a11yfocus,click]
+r04 after click 4 node:  | android.widget.RadioButton | desc="2 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(168, 541 - 294, 720) [a11yfocus,click]
+r04 after click 4 node:  | android.widget.RadioButton | desc="3 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(294, 541 - 420, 720) [a11yfocus,click]
+r04 after click 4 node:  | android.widget.RadioButton | desc="4 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=true selected=false focusable=true enabled=true Rect(420, 541 - 546, 720) [a11yfocus,click]
+r04 after click 4 node:  | android.widget.RadioButton | desc="5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(546, 541 - 672, 720) [a11yfocus,click]
+r04 after click 4 value line: r04 value: 4
+12-18 23:50:38.298 29236 29236 I flutter : F18PROBE r05 focus: Root Focus Scope
+12-18 23:50:38.301 29236 29236 I flutter : F18PROBE r05 focus: scope _ModalScopeState<dynamic> Focus Scope
+r05 start node:  | android.widget.RadioGroup | desc="r05 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 606, 641) [a11yfocus]
+r05 start node:  | android.widget.RadioButton | desc="1 star" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(42, 541 - 139, 641) [a11yfocus,click]
+r05 start node:  | android.widget.RadioButton | desc="2 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(139, 541 - 256, 641) [a11yfocus,click]
+r05 start node:  | android.widget.RadioButton | desc="3 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=true selected=false focusable=true enabled=true Rect(256, 541 - 373, 641) [a11yfocus,click]
+r05 start node:  | android.widget.RadioButton | desc="4 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(373, 541 - 489, 641) [a11yfocus,click]
+r05 start node:  | android.widget.RadioButton | desc="5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(489, 541 - 606, 641) [a11yfocus,click]
+r05 start value line: r05 value: 3
+12-18 23:50:40.515 29236 29236 I flutter : F18PROBE r05 value: 4
+r05 click 4: true
+r05 after click 4 node:  | android.widget.RadioGroup | desc="r05 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 606, 641) [a11yfocus]
+r05 after click 4 node:  | android.widget.RadioButton | desc="1 star" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(42, 541 - 139, 641) [a11yfocus,click]
+r05 after click 4 node:  | android.widget.RadioButton | desc="2 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(139, 541 - 256, 641) [a11yfocus,click]
+r05 after click 4 node:  | android.widget.RadioButton | desc="3 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(256, 541 - 373, 641) [a11yfocus,click]
+r05 after click 4 node:  | android.widget.RadioButton | desc="4 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=true selected=false focusable=true enabled=true Rect(373, 541 - 489, 641) [a11yfocus,click]
+r05 after click 4 node:  | android.widget.RadioButton | desc="5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=true checked=false selected=false focusable=true enabled=true Rect(489, 541 - 606, 641) [a11yfocus,click]
+r05 after click 4 value line: r05 value: 4
+12-18 23:50:42.301 29236 29236 I flutter : F18PROBE r06 focus: Root Focus Scope
+12-18 23:50:42.303 29236 29236 I flutter : F18PROBE r06 focus: scope _ModalScopeState<dynamic> Focus Scope
+r06 start node:  | android.view.View | desc="r06 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 216, 541) [a11yfocus]
+r06 start node:  | android.widget.Button | desc="1 star" text="" tooltip="1 star" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(42, 541 - 168, 667) [a11yfocus,click]
+r06 start node:  | android.widget.Button | desc="2 stars" text="" tooltip="2 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(168, 541 - 294, 667) [a11yfocus,click]
+r06 start node:  | android.widget.Button | desc="3 stars" text="" tooltip="3 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(294, 541 - 420, 667) [a11yfocus,click]
+r06 start node:  | android.widget.Button | desc="4 stars" text="" tooltip="4 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(420, 541 - 546, 667) [a11yfocus,click]
+r06 start node:  | android.widget.Button | desc="5 stars" text="" tooltip="5 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(546, 541 - 672, 667) [a11yfocus,click]
+r06 start value line: r06 value: 3
+12-18 23:50:44.523 29236 29236 I flutter : F18PROBE r06 value: 4
+r06 click 4: true
+r06 after click 4 node:  | android.view.View | desc="r06 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 216, 541) [a11yfocus]
+r06 after click 4 node:  | android.widget.Button | desc="1 star" text="" tooltip="1 star" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(42, 541 - 168, 667) [a11yfocus,click]
+r06 after click 4 node:  | android.widget.Button | desc="2 stars" text="" tooltip="2 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(168, 541 - 294, 667) [a11yfocus,click]
+r06 after click 4 node:  | android.widget.Button | desc="3 stars" text="" tooltip="3 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(294, 541 - 420, 667) [a11yfocus,click]
+r06 after click 4 node:  | android.widget.Button | desc="4 stars" text="" tooltip="4 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(420, 541 - 546, 667) [a11yfocus,click]
+r06 after click 4 node:  | android.widget.Button | desc="5 stars" text="" tooltip="5 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(546, 541 - 672, 667) [a11yfocus,click]
+r06 after click 4 value line: r06 value: 4
+12-18 23:50:46.325 29236 29236 I flutter : F18PROBE r07 focus: Root Focus Scope
+12-18 23:50:46.328 29236 29236 I flutter : F18PROBE r07 focus: scope _ModalScopeState<dynamic> Focus Scope
+r07 start node:  | android.view.View | desc="r07 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 216, 541) [a11yfocus]
+r07 start node:  | android.widget.Button | desc="1 star" text="" tooltip="1 star" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 541 - 168, 667) [a11yfocus,click]
+r07 start node:  | android.widget.Button | desc="2 stars" text="" tooltip="2 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(168, 541 - 294, 667) [a11yfocus,click]
+r07 start node:  | android.widget.Button | desc="3 stars" text="" tooltip="3 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(294, 541 - 420, 667) [a11yfocus,click]
+r07 start node:  | android.widget.Button | desc="4 stars" text="" tooltip="4 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(420, 541 - 546, 667) [a11yfocus,click]
+r07 start node:  | android.widget.Button | desc="5 stars" text="" tooltip="5 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(546, 541 - 672, 667) [a11yfocus,click]
+r07 start value line: r07 value: 3
+12-18 23:50:48.562 29236 29236 I flutter : F18PROBE r07 value: 4
+r07 click 4: true
+r07 after click 4 node:  | android.view.View | desc="r07 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 216, 541) [a11yfocus]
+r07 after click 4 node:  | android.widget.Button | desc="1 star" text="" tooltip="1 star" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 541 - 168, 667) [a11yfocus,click]
+r07 after click 4 node:  | android.widget.Button | desc="2 stars" text="" tooltip="2 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(168, 541 - 294, 667) [a11yfocus,click]
+r07 after click 4 node:  | android.widget.Button | desc="3 stars" text="" tooltip="3 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(294, 541 - 420, 667) [a11yfocus,click]
+r07 after click 4 node:  | android.widget.Button | desc="4 stars" text="" tooltip="4 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(420, 541 - 546, 667) [a11yfocus,click]
+r07 after click 4 node:  | android.widget.Button | desc="5 stars" text="" tooltip="5 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(546, 541 - 672, 667) [a11yfocus,click]
+r07 after click 4 value line: r07 value: 4
+12-18 23:50:50.360 29236 29236 I flutter : F18PROBE r08 focus: Root Focus Scope
+12-18 23:50:50.363 29236 29236 I flutter : F18PROBE r08 focus: scope _ModalScopeState<dynamic> Focus Scope
+r08 start node:  | android.view.View | desc="r08 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 216, 541) [a11yfocus]
+r08 start node:  | android.widget.Button | desc="1" text="" tooltip="1 star" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 541 - 210, 667) [a11yfocus,click]
+r08 start node:  | android.widget.Button | desc="2" text="" tooltip="2 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(210, 541 - 378, 667) [a11yfocus,click]
+r08 start node:  | android.widget.Button | desc="3" text="" tooltip="3 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(378, 541 - 546, 667) [a11yfocus,click]
+r08 start node:  | android.widget.Button | desc="4" text="" tooltip="4 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(546, 541 - 714, 667) [a11yfocus,click]
+r08 start node:  | android.widget.Button | desc="5" text="" tooltip="5 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(714, 541 - 882, 667) [a11yfocus,click]
+r08 start value line: r08 value: 3
+12-18 23:50:52.574 29236 29236 I flutter : F18PROBE r08 value: 4
+r08 click 4: true
+r08 after click 4 node:  | android.view.View | desc="r08 Rating" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 489 - 216, 541) [a11yfocus]
+r08 after click 4 node:  | android.widget.Button | desc="1" text="" tooltip="1 star" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(42, 541 - 210, 667) [a11yfocus,click]
+r08 after click 4 node:  | android.widget.Button | desc="2" text="" tooltip="2 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(210, 541 - 378, 667) [a11yfocus,click]
+r08 after click 4 node:  | android.widget.Button | desc="3" text="" tooltip="3 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(378, 541 - 546, 667) [a11yfocus,click]
+r08 after click 4 node:  | android.widget.Button | desc="4" text="" tooltip="4 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=true focusable=true enabled=true Rect(546, 541 - 714, 667) [a11yfocus,click]
+r08 after click 4 node:  | android.widget.Button | desc="5" text="" tooltip="5 stars" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(714, 541 - 882, 667) [a11yfocus,click]
+r08 after click 4 value line: r08 value: 4
+12-18 23:50:54.366 29236 29236 I flutter : F18PROBE r09 focus: Root Focus Scope
+12-18 23:50:54.369 29236 29236 I flutter : F18PROBE r09 focus: scope _ModalScopeState<dynamic> Focus Scope
+r09 start node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(42, 489 - 1038, 615) [a11yfocus]
+r09 start node:  | android.widget.SeekBar | desc="3 of 5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(563, 489 - 689, 615) [a11yfocus,click,scrollForward,scrollBackward]
+r09 start node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r09 start value line: r09 value: 3
+12-18 23:50:56.578 29236 29236 I flutter : F18PROBE r09 value: 4
+r09 scroll forward: true
+r09 after scroll forward node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(42, 489 - 1038, 615) [a11yfocus]
+r09 after scroll forward node:  | android.widget.SeekBar | desc="4 of 5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(735, 489 - 861, 615) [a11yfocus,click,scrollForward,scrollBackward]
+r09 after scroll forward node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r09 after scroll forward value line: r09 value: 4
+r09 click 4: true
+r09 after click 4 node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(42, 489 - 1038, 615) [a11yfocus]
+r09 after click 4 node:  | android.widget.SeekBar | desc="4 of 5 stars" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=true enabled=true Rect(735, 489 - 861, 615) [a11yfocus,click,scrollForward,scrollBackward]
+r09 after click 4 node:  | android.view.View | desc="" text="" tooltip="" state="" roleDesc="" range=none   checkable=false checked=false selected=false focusable=false enabled=true Rect(0, 0 - 1080, 2424) [a11yfocus]
+r09 after click 4 value line: r09 value: 4

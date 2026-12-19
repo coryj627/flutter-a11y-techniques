@@ -1,0 +1,279 @@
+npm notice run npx
+npm notice run 'playwright' test -c f18probe.config.js f18_probe.spec.js
+
+Running 11 tests using 3 workers
+
+F18WEB r02 element <flt-semantics id=flt-semantic-node-5 aria-label=r02 Rating aria-owns=flt-semantic-node-13> own text "" value= disabled=
+F18WEB r02 element <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=60% max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r01 element <flt-semantics id=flt-semantic-node-5 aria-label=r01 Rating aria-owns=flt-semantic-node-13> own text "" value= disabled=
+F18WEB r01 element <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=3 of 5 stars max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r03 element <flt-semantics id=flt-semantic-node-5 aria-label=r03 Rating> own text "" value= disabled=
+F18WEB r03 element <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=60% max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r02 ax slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F18WEB r01 ax slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F18WEB r03 ax slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F18WEB r03 keys: start flt-semantics[role=button] "Before r03" printed -, shown "r03 value: 3"
+F18WEB r02 keys: start flt-semantics[role=button] "Before r02" printed -, shown "r02 value: 3"
+F18WEB r01 keys: start flt-semantics[role=button] "Before r01" printed -, shown "r01 value: 3"
+F18WEB r03 keys: Tab -> flt-semantics[role=button] "After r03" | printed -, shown "r03 value: 3"
+F18WEB r03 element after keys <flt-semantics id=flt-semantic-node-5 aria-label=r03 Rating> own text "" value= disabled=
+F18WEB r03 element after keys <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=60% max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r02 keys: Tab -> flt-semantics[role=button] "Before r02" | printed -, shown "r02 value: 3"
+F18WEB r01 keys: Tab -> flt-semantics[role=button] "Before r01" | printed -, shown "r01 value: 3"
+F18WEB r03 ax after keys slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+  ✓   3 f18_probe.spec.js:99:3 › r03 (2.2s)
+F18WEB r02 keys: ArrowRight -> flt-semantics[role=button] "Before r02" | printed 4, shown "r02 value: 4"
+F18WEB r01 keys: ArrowRight -> flt-semantics[role=button] "Before r01" | printed 4, shown "r01 value: 4"
+F18WEB r01 keys: ArrowRight -> flt-semantics[role=button] "Before r01" | printed 5, shown "r01 value: 5"
+F18WEB r02 keys: ArrowRight -> flt-semantics[role=button] "Before r02" | printed 5, shown "r02 value: 5"
+F18WEB r02 keys: ArrowLeft -> flt-semantics[role=button] "Before r02" | printed 4, shown "r02 value: 4"
+F18WEB r01 keys: ArrowLeft -> flt-semantics[role=button] "Before r01" | printed 4, shown "r01 value: 4"
+F18WEB r04 element <flt-semantics id=flt-semantic-node-5 role=radiogroup aria-label=r04 Rating> own text "" value= disabled=
+F18WEB r04 element <flt-semantics id=flt-semantic-node-6 tabindex=0 aria-label=1 star aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r04 element <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=2 stars aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r04 element <flt-semantics id=flt-semantic-node-8 tabindex=0 aria-label=3 stars flt-tappable= role=radio aria-checked=true> own text "" value= disabled=
+F18WEB r04 element <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=4 stars aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r04 element <flt-semantics id=flt-semantic-node-10 tabindex=0 aria-label=5 stars aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r04 ax radiogroup "r04 Rating" value="" required=false
+F18WEB r04 ax radio "1 star" value="" focusable=true checked="false"
+F18WEB r04 ax radio "2 stars" value="" focusable=true checked="false"
+F18WEB r04 ax radio "3 stars" value="" focusable=true checked="true"
+F18WEB r04 ax radio "4 stars" value="" focusable=true checked="false"
+F18WEB r04 ax radio "5 stars" value="" focusable=true checked="false"
+F18WEB r04 keys: start flt-semantics[role=button] "Before r04" printed -, shown "r04 value: 3"
+F18WEB r02 keys: ArrowLeft -> flt-semantics[role=button] "Before r02" | printed 3, shown "r02 value: 3"
+F18WEB r01 keys: ArrowLeft -> flt-semantics[role=button] "Before r01" | printed 3, shown "r01 value: 3"
+F18WEB r02 keys: ArrowUp -> flt-semantics[role=button] "Before r02" | printed 4, shown "r02 value: 4"
+F18WEB r01 keys: ArrowUp -> flt-semantics[role=button] "Before r01" | printed 4, shown "r01 value: 4"
+F18WEB r04 keys: Tab -> flt-semantics[role=radio] "3 stars" | printed -, shown "r04 value: 3"
+F18WEB r02 keys: ArrowDown -> flt-semantics[role=button] "Before r02" | printed 3, shown "r02 value: 3"
+F18WEB r01 keys: ArrowDown -> flt-semantics[role=button] "Before r01" | printed 3, shown "r01 value: 3"
+F18WEB r04 keys: ArrowRight -> flt-semantics[role=radio] "4 stars" | printed 4, shown "r04 value: 4"
+F18WEB r01 keys: Home -> flt-semantics[role=button] "Before r01" | printed 3, shown "r01 value: 3"
+F18WEB r02 keys: Home -> flt-semantics[role=button] "Before r02" | printed 3, shown "r02 value: 3"
+F18WEB r04 keys: ArrowRight -> flt-semantics[role=radio] "5 stars" | printed 5, shown "r04 value: 5"
+F18WEB r01 keys: End -> flt-semantics[role=button] "Before r01" | printed 3, shown "r01 value: 3"
+F18WEB r02 keys: End -> flt-semantics[role=button] "Before r02" | printed 3, shown "r02 value: 3"
+F18WEB r04 keys: ArrowLeft -> flt-semantics[role=radio] "4 stars" | printed 4, shown "r04 value: 4"
+F18WEB r02 keys: Space -> flt-semantics[role=button] "Before r02" | printed 3, shown "r02 value: 3"
+F18WEB r01 keys: Space -> flt-semantics[role=button] "Before r01" | printed 3, shown "r01 value: 3"
+F18WEB r04 keys: ArrowLeft -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r04 value: 3"
+F18WEB r01 keys: Tab -> flt-semantics[role=button] "After r01" | printed 3, shown "r01 value: 3"
+F18WEB r02 keys: Tab -> flt-semantics[role=button] "After r02" | printed 3, shown "r02 value: 3"
+F18WEB r01 element after keys <flt-semantics id=flt-semantic-node-5 aria-label=r01 Rating aria-owns=flt-semantic-node-13> own text "" value= disabled=
+F18WEB r01 element after keys <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=3 of 5 stars max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r02 element after keys <flt-semantics id=flt-semantic-node-5 aria-label=r02 Rating aria-owns=flt-semantic-node-13> own text "" value= disabled=
+F18WEB r02 element after keys <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=60% max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r01 ax after keys slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F18WEB r02 ax after keys slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+  ✓   2 f18_probe.spec.js:99:3 › r02 (6.3s)
+  ✓   1 f18_probe.spec.js:99:3 › r01 (6.3s)
+F18WEB r04 keys: ArrowUp -> flt-semantics[role=radio] "2 stars" | printed 2, shown "r04 value: 2"
+F18WEB r04 keys: ArrowDown -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r04 value: 3"
+F18WEB r04 keys: Home -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r04 value: 3"
+F18WEB r04 keys: End -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r04 value: 3"
+F18WEB r06 element <flt-semantics id=flt-semantic-node-5> own text "" value= disabled=
+F18WEB r06 element <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 aria-current=true flt-tappable=> own text "1 star" value= disabled=
+F18WEB r06 element <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=true flt-tappable=> own text "2 stars" value= disabled=
+F18WEB r06 element <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=true flt-tappable=> own text "3 stars" value= disabled=
+F18WEB r06 element <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "4 stars" value= disabled=
+F18WEB r06 element <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 aria-current=false flt-tappable=> own text "5 stars" value= disabled=
+F18WEB r06 ax button "1 star" value="" focusable=true
+F18WEB r06 ax button "2 stars" value="" focusable=true
+F18WEB r06 ax button "3 stars" value="" focusable=true
+F18WEB r06 ax button "4 stars" value="" focusable=true
+F18WEB r06 ax button "5 stars" value="" focusable=true
+F18WEB r05 element <flt-semantics id=flt-semantic-node-5 role=radiogroup aria-label=r05 Rating> own text "" value= disabled=
+F18WEB r05 element <flt-semantics id=flt-semantic-node-6 tabindex=0 aria-label=1 star aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r05 element <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=2 stars aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r05 element <flt-semantics id=flt-semantic-node-8 tabindex=0 aria-label=3 stars flt-tappable= role=radio aria-checked=true> own text "" value= disabled=
+F18WEB r05 element <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=4 stars aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r05 element <flt-semantics id=flt-semantic-node-10 tabindex=0 aria-label=5 stars aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r05 ax radiogroup "r05 Rating" value="" required=false
+F18WEB r05 ax radio "1 star" value="" focusable=true checked="false"
+F18WEB r05 ax radio "2 stars" value="" focusable=true checked="false"
+F18WEB r05 ax radio "3 stars" value="" focusable=true checked="true"
+F18WEB r05 ax radio "4 stars" value="" focusable=true checked="false"
+F18WEB r05 ax radio "5 stars" value="" focusable=true checked="false"
+F18WEB r05 keys: start flt-semantics[role=button] "Before r05" printed -, shown "r05 value: 3"
+F18WEB r06 keys: start flt-semantics[role=button] "Before r06" printed -, shown "r06 value: 3"
+F18WEB r04 keys: Space -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r04 value: 3"
+F18WEB r06 keys: Tab -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r05 keys: Tab -> flt-semantics[role=radio] "3 stars" | printed -, shown "r05 value: 3"
+F18WEB r04 keys: Tab -> flt-semantics[role=button] "After r04" | printed 3, shown "r04 value: 3"
+F18WEB r04 element after keys <flt-semantics id=flt-semantic-node-5 role=radiogroup aria-label=r04 Rating> own text "" value= disabled=
+F18WEB r04 element after keys <flt-semantics id=flt-semantic-node-6 tabindex=0 aria-label=1 star aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r04 element after keys <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=2 stars flt-tappable= role=radio aria-checked=false aria-description=Not selected> own text "" value= disabled=
+F18WEB r04 element after keys <flt-semantics id=flt-semantic-node-8 tabindex=0 aria-label=3 stars flt-tappable= role=radio aria-checked=true> own text "" value= disabled=
+F18WEB r04 element after keys <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=4 stars flt-tappable= role=radio aria-checked=false aria-description=Not selected> own text "" value= disabled=
+F18WEB r04 element after keys <flt-semantics id=flt-semantic-node-10 tabindex=0 aria-label=5 stars flt-tappable= role=radio aria-checked=false aria-description=Not selected> own text "" value= disabled=
+F18WEB r04 ax after keys radiogroup "r04 Rating" value="" required=false
+F18WEB r04 ax after keys radio "1 star" value="" focusable=true checked="false"
+F18WEB r04 ax after keys radio "2 stars" value="" focusable=true checked="false"
+F18WEB r04 ax after keys radio "3 stars" value="" focusable=true checked="true"
+F18WEB r04 ax after keys radio "4 stars" value="" focusable=true checked="false"
+F18WEB r04 ax after keys radio "5 stars" value="" focusable=true checked="false"
+  ✓   4 f18_probe.spec.js:99:3 › r04 (6.1s)
+F18WEB r06 keys: ArrowRight -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r05 keys: ArrowRight -> flt-semantics[role=radio] "4 stars" | printed 4, shown "r05 value: 4"
+F18WEB r06 keys: ArrowRight -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r05 keys: ArrowRight -> flt-semantics[role=radio] "5 stars" | printed 5, shown "r05 value: 5"
+F18WEB r06 keys: ArrowLeft -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r05 keys: ArrowLeft -> flt-semantics[role=radio] "4 stars" | printed 4, shown "r05 value: 4"
+F18WEB r07 element <flt-semantics id=flt-semantic-node-5> own text "" value= disabled=
+F18WEB r07 element <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 flt-tappable=> own text "1 star" value= disabled=
+F18WEB r07 element <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "2 stars" value= disabled=
+F18WEB r07 element <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 flt-tappable=> own text "3 stars" value= disabled=
+F18WEB r07 element <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 flt-tappable=> own text "4 stars" value= disabled=
+F18WEB r07 element <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 flt-tappable=> own text "5 stars" value= disabled=
+F18WEB r07 ax button "1 star" value="" focusable=true
+F18WEB r07 ax button "2 stars" value="" focusable=true
+F18WEB r07 ax button "3 stars" value="" focusable=true
+F18WEB r07 ax button "4 stars" value="" focusable=true
+F18WEB r07 ax button "5 stars" value="" focusable=true
+F18WEB r06 keys: ArrowLeft -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r07 keys: start flt-semantics[role=button] "Before r07" printed -, shown "r07 value: 3"
+F18WEB r05 keys: ArrowLeft -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r05 value: 3"
+F18WEB r06 keys: ArrowUp -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r07 keys: Tab -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r05 keys: ArrowUp -> flt-semantics[role=radio] "2 stars" | printed 2, shown "r05 value: 2"
+F18WEB r06 keys: ArrowDown -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r07 keys: ArrowRight -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r05 keys: ArrowDown -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r05 value: 3"
+F18WEB r06 keys: Home -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r07 keys: ArrowRight -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r05 keys: Home -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r05 value: 3"
+F18WEB r06 keys: End -> flt-semantics[role=button] "1 star" | printed -, shown "r06 value: 3"
+F18WEB r07 keys: ArrowLeft -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r05 keys: End -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r05 value: 3"
+F18WEB r06 keys: Space -> flt-semantics[role=button] "1 star" | printed 1, shown "r06 value: 1"
+F18WEB r07 keys: ArrowLeft -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r05 keys: Space -> flt-semantics[role=radio] "3 stars" | printed 3, shown "r05 value: 3"
+F18WEB r06 keys: Tab -> flt-semantics[role=button] "2 stars" | printed 1, shown "r06 value: 1"
+F18WEB r07 keys: ArrowUp -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r05 keys: Tab -> flt-semantics[role=button] "After r05" | printed 3, shown "r05 value: 3"
+F18WEB r05 element after keys <flt-semantics id=flt-semantic-node-5 role=radiogroup aria-label=r05 Rating> own text "" value= disabled=
+F18WEB r05 element after keys <flt-semantics id=flt-semantic-node-6 tabindex=0 aria-label=1 star aria-description=Not selected flt-tappable= role=radio aria-checked=false> own text "" value= disabled=
+F18WEB r05 element after keys <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=2 stars flt-tappable= role=radio aria-checked=false aria-description=Not selected> own text "" value= disabled=
+F18WEB r05 element after keys <flt-semantics id=flt-semantic-node-8 tabindex=0 aria-label=3 stars flt-tappable= role=radio aria-checked=true> own text "" value= disabled=
+F18WEB r05 element after keys <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=4 stars flt-tappable= role=radio aria-checked=false aria-description=Not selected> own text "" value= disabled=
+F18WEB r05 element after keys <flt-semantics id=flt-semantic-node-10 tabindex=0 aria-label=5 stars flt-tappable= role=radio aria-checked=false aria-description=Not selected> own text "" value= disabled=
+F18WEB r05 ax after keys radiogroup "r05 Rating" value="" required=false
+F18WEB r05 ax after keys radio "1 star" value="" focusable=true checked="false"
+F18WEB r05 ax after keys radio "2 stars" value="" focusable=true checked="false"
+F18WEB r05 ax after keys radio "3 stars" value="" focusable=true checked="true"
+F18WEB r05 ax after keys radio "4 stars" value="" focusable=true checked="false"
+F18WEB r05 ax after keys radio "5 stars" value="" focusable=true checked="false"
+  ✓   5 f18_probe.spec.js:99:3 › r05 (6.1s)
+F18WEB r06 keys: Tab -> flt-semantics[role=button] "3 stars" | printed 1, shown "r06 value: 1"
+F18WEB r06 element after keys <flt-semantics id=flt-semantic-node-5> own text "" value= disabled=
+F18WEB r06 element after keys <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 aria-current=true flt-tappable=> own text "1 star" value= disabled=
+F18WEB r06 element after keys <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=false flt-tappable=> own text "2 stars" value= disabled=
+F18WEB r06 element after keys <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=false flt-tappable=> own text "3 stars" value= disabled=
+F18WEB r06 element after keys <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "4 stars" value= disabled=
+F18WEB r06 element after keys <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 aria-current=false flt-tappable=> own text "5 stars" value= disabled=
+F18WEB r07 keys: ArrowDown -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r06 ax after keys button "1 star" value="" focusable=true
+F18WEB r06 ax after keys button "2 stars" value="" focusable=true
+F18WEB r06 ax after keys button "3 stars" value="" focusable=true focused=true
+F18WEB r06 ax after keys button "4 stars" value="" focusable=true
+F18WEB r06 ax after keys button "5 stars" value="" focusable=true
+  ✓   6 f18_probe.spec.js:99:3 › r06 (6.5s)
+F18WEB r07 keys: Home -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r07 keys: End -> flt-semantics[role=button] "1 star" | printed -, shown "r07 value: 3"
+F18WEB r08 element <flt-semantics id=flt-semantic-node-5> own text "" value= disabled=
+F18WEB r08 element <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 aria-current=false flt-tappable=> own text "1 star\n1" value= disabled=
+F18WEB r08 element <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=false flt-tappable=> own text "2 stars\n2" value= disabled=
+F18WEB r08 element <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 aria-current=true flt-tappable=> own text "3 stars\n3" value= disabled=
+F18WEB r08 element <flt-semantics id=flt-semantic-node-12 role=button tabindex=0 aria-current=false flt-tappable=> own text "4 stars\n4" value= disabled=
+F18WEB r08 element <flt-semantics id=flt-semantic-node-14 role=button tabindex=0 aria-current=false flt-tappable=> own text "5 stars\n5" value= disabled=
+F18WEB r08 ax button "1 star 1" value="" focusable=true
+F18WEB r08 ax button "2 stars 2" value="" focusable=true
+F18WEB r08 ax button "3 stars 3" value="" focusable=true
+F18WEB r08 ax button "4 stars 4" value="" focusable=true
+F18WEB r08 ax button "5 stars 5" value="" focusable=true
+F18WEB r07 keys: Space -> flt-semantics[role=button] "1 star" | printed 1, shown "r07 value: 1"
+F18WEB r08 keys: start flt-semantics[role=button] "Before r08" printed -, shown "r08 value: 3"
+F18WEB r09 element <flt-semantics id=flt-semantic-node-5 aria-owns=flt-semantic-node-13> own text "" value= disabled=
+F18WEB r09 element <flt-semantics id=flt-semantic-node-6> own text "" value= disabled=
+F18WEB r09 element <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=3 of 5 stars max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r09 ax slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F18WEB r07 keys: Tab -> flt-semantics[role=button] "2 stars" | printed 1, shown "r07 value: 1"
+F18WEB r09 keys: start flt-semantics[role=button] "Before r09" printed -, shown "r09 value: 3"
+F18WEB r08 keys: Tab -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r07 keys: Tab -> flt-semantics[role=button] "3 stars" | printed 1, shown "r07 value: 1"
+F18WEB r07 element after keys <flt-semantics id=flt-semantic-node-5> own text "" value= disabled=
+F18WEB r07 element after keys <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 flt-tappable=> own text "1 star" value= disabled=
+F18WEB r07 element after keys <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "2 stars" value= disabled=
+F18WEB r07 element after keys <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 flt-tappable=> own text "3 stars" value= disabled=
+F18WEB r07 element after keys <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 flt-tappable=> own text "4 stars" value= disabled=
+F18WEB r07 element after keys <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 flt-tappable=> own text "5 stars" value= disabled=
+F18WEB r07 ax after keys button "1 star" value="" focusable=true
+F18WEB r07 ax after keys button "2 stars" value="" focusable=true
+F18WEB r07 ax after keys button "3 stars" value="" focusable=true focused=true
+F18WEB r07 ax after keys button "4 stars" value="" focusable=true
+F18WEB r07 ax after keys button "5 stars" value="" focusable=true
+  ✓   7 f18_probe.spec.js:99:3 › r07 (6.5s)
+F18WEB r09 keys: Tab -> flt-semantics[role=button] "Before r09" | printed -, shown "r09 value: 3"
+F18WEB r08 keys: ArrowRight -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB h01 ax LabelText "" value="" 
+F18WEB h01 ax slider "Rating" value=3 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=5 valuetext="3" labelledby=undefined
+F18WEB h01 keys: Tab -> input range value=3 checked=false
+F18WEB h01 keys: ArrowRight -> input range value=4 checked=false
+F18WEB h01 keys: ArrowLeft -> input range value=3 checked=false
+F18WEB h01 keys: Home -> input range value=0 checked=false
+F18WEB h01 keys: End -> input range value=5 checked=false
+F18WEB h01 keys: Tab -> button submit value= checked=undefined
+  ✓  10 f18_probe.spec.js:129:3 › h01 (59ms)
+F18WEB h02 ax radiogroup "Rating" value="" required=false labelledby=undefined
+F18WEB h02 ax radio "1 star" value="" invalid="false" focusable=true checked="false" labelledby=undefined
+F18WEB h02 ax radio "2 stars" value="" invalid="false" focusable=true checked="false" labelledby=undefined
+F18WEB h02 ax radio "3 stars" value="" invalid="false" focusable=true checked="true" labelledby=undefined
+F18WEB h02 ax radio "4 stars" value="" invalid="false" focusable=true checked="false" labelledby=undefined
+F18WEB h02 ax radio "5 stars" value="" invalid="false" focusable=true checked="false" labelledby=undefined
+F18WEB h02 keys: Tab -> input radio value=3 checked=true
+F18WEB h02 keys: ArrowRight -> input radio value=4 checked=true
+F18WEB h02 keys: ArrowLeft -> input radio value=3 checked=true
+F18WEB h02 keys: Home -> input radio value=3 checked=true
+F18WEB h02 keys: End -> input radio value=3 checked=true
+F18WEB h02 keys: Tab -> button submit value= checked=undefined
+  ✓  11 f18_probe.spec.js:129:3 › h02 (48ms)
+F18WEB r09 keys: ArrowRight -> flt-semantics[role=button] "Before r09" | printed 4, shown "r09 value: 4"
+F18WEB r08 keys: ArrowRight -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r09 keys: ArrowRight -> flt-semantics[role=button] "Before r09" | printed 5, shown "r09 value: 5"
+F18WEB r08 keys: ArrowLeft -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r09 keys: ArrowLeft -> flt-semantics[role=button] "Before r09" | printed 4, shown "r09 value: 4"
+F18WEB r08 keys: ArrowLeft -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r08 keys: ArrowUp -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r09 keys: ArrowLeft -> flt-semantics[role=button] "Before r09" | printed 3, shown "r09 value: 3"
+F18WEB r08 keys: ArrowDown -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r09 keys: ArrowUp -> flt-semantics[role=button] "Before r09" | printed 4, shown "r09 value: 4"
+F18WEB r08 keys: Home -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r09 keys: ArrowDown -> flt-semantics[role=button] "Before r09" | printed 3, shown "r09 value: 3"
+F18WEB r08 keys: End -> flt-semantics[role=button] "1 star\n1" | printed -, shown "r08 value: 3"
+F18WEB r09 keys: Home -> flt-semantics[role=button] "Before r09" | printed 3, shown "r09 value: 3"
+F18WEB r08 keys: Space -> flt-semantics[role=button] "1 star\n1" | printed 1, shown "r08 value: 1"
+F18WEB r09 keys: End -> flt-semantics[role=button] "Before r09" | printed 3, shown "r09 value: 3"
+F18WEB r08 keys: Tab -> flt-semantics[role=button] "2 stars\n2" | printed 1, shown "r08 value: 1"
+F18WEB r09 keys: Space -> flt-semantics[role=button] "Before r09" | printed 3, shown "r09 value: 3"
+F18WEB r09 keys: Tab -> flt-semantics[role=button] "After r09" | printed 3, shown "r09 value: 3"
+F18WEB r08 keys: Tab -> flt-semantics[role=button] "3 stars\n3" | printed 1, shown "r08 value: 1"
+F18WEB r09 element after keys <flt-semantics id=flt-semantic-node-5 aria-owns=flt-semantic-node-13> own text "" value= disabled=
+F18WEB r09 element after keys <flt-semantics id=flt-semantic-node-6> own text "" value= disabled=
+F18WEB r09 element after keys <input type=range role=slider tabindex=0 aria-valuenow=1 aria-valuetext=3 of 5 stars max=2 aria-valuemax=2 min=0 aria-valuemin=0> own text "" value=1 disabled=false
+F18WEB r08 element after keys <flt-semantics id=flt-semantic-node-5> own text "" value= disabled=
+F18WEB r08 element after keys <flt-semantics id=flt-semantic-node-6 role=button tabindex=0 aria-current=true flt-tappable=> own text "1 star\n1" value= disabled=
+F18WEB r08 element after keys <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=false flt-tappable=> own text "2 stars\n2" value= disabled=
+F18WEB r08 element after keys <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 aria-current=false flt-tappable=> own text "3 stars\n3" value= disabled=
+F18WEB r08 element after keys <flt-semantics id=flt-semantic-node-12 role=button tabindex=0 aria-current=false flt-tappable=> own text "4 stars\n4" value= disabled=
+F18WEB r08 element after keys <flt-semantics id=flt-semantic-node-14 role=button tabindex=0 aria-current=false flt-tappable=> own text "5 stars\n5" value= disabled=
+F18WEB r09 ax after keys slider "" value=1 invalid="false" focusable=true settable=true orientation="horizontal" valuemin=0 valuemax=2 valuetext="1"
+F18WEB r08 ax after keys button "1 star 1" value="" focusable=true
+F18WEB r08 ax after keys button "2 stars 2" value="" focusable=true
+F18WEB r08 ax after keys button "3 stars 3" value="" focusable=true focused=true
+F18WEB r08 ax after keys button "4 stars 4" value="" focusable=true
+F18WEB r08 ax after keys button "5 stars 5" value="" focusable=true
+  ✓   9 f18_probe.spec.js:99:3 › r09 (6.2s)
+  ✓   8 f18_probe.spec.js:99:3 › r08 (6.5s)
+
+  11 passed (19.5s)

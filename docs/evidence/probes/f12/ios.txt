@@ -1,0 +1,165 @@
+# sh ios_probe.sh under tool/with_devices.py, iPhone 17 simulator, iOS 27, 2026-12-18. testVoiceOver's last fixture, n07, failed at its second double tap (no element named 'n07 Increase'); its other lines are kept.
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+F12PROBE n01 start: type=49 label="n01 Quantity" value=Optional(2) placeholder=Optional("") id=n01-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n01 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n01 start: type=1 label="" value=Optional() placeholder=Optional("") id=n01-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n01 start: type=9 label="n01 Decrease quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n01 start: type=1 label="" value=Optional() placeholder=Optional("") id=n01-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n01 start: type=9 label="n01 Increase quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n01 after tap: n01 value: 3 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n01 after tap: type=49 label="n01 Quantity" value=Optional(3) placeholder=Optional("") id=n01-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n01 after tap: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n01 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n01-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n01 after tap: type=9 label="n01 Decrease quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n01 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n01-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n01 after tap: type=9 label="n01 Increase quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n01 at max: n01 value: 5 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n01 at max: type=49 label="n01 Quantity" value=Optional(5) placeholder=Optional("") id=n01-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n01 at max: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n01 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n01-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n01 at max: type=9 label="n01 Decrease quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n01 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n01-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n01 at max: type=9 label="n01 Increase quantity" value=Optional() placeholder=Optional("") id= enabled=false frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n02 start: type=9 label="n02 Decrease quantity" value=Optional() placeholder=Optional("") id=n02-down enabled=true frame=(16.0, 194.0, 60.40000406901041, 52.40000406901041)
+F12PROBE n02 start: type=49 label="n02 Quantity" value=Optional(2) placeholder=Optional("") id=n02-field enabled=true frame=(76.40000406901042, 203.19999186197916, 119.99999999999999, 34.0)
+F12PROBE n02 start: type=9 label="n02 Increase quantity" value=Optional() placeholder=Optional("") id=n02-up enabled=true frame=(196.39998372395834, 194.0, 60.40000406901041, 52.40000406901041)
+F12PROBE n02 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n02 after tap: n02 value: 3 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n02 after tap: type=9 label="n02 Decrease quantity" value=Optional() placeholder=Optional("") id=n02-down enabled=true frame=(16.0, 194.0, 60.40000406901041, 52.40000406901041)
+F12PROBE n02 after tap: type=49 label="n02 Quantity" value=Optional(3) placeholder=Optional("") id=n02-field enabled=true frame=(76.40000406901042, 203.19999186197916, 119.99999999999999, 34.0)
+F12PROBE n02 after tap: type=9 label="n02 Increase quantity" value=Optional() placeholder=Optional("") id=n02-up enabled=true frame=(196.39998372395834, 194.0, 60.40000406901041, 52.40000406901041)
+F12PROBE n02 after tap: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n02 at max: n02 value: 5 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n02 at max: type=9 label="n02 Decrease quantity" value=Optional() placeholder=Optional("") id=n02-down enabled=true frame=(16.0, 194.0, 60.40000406901041, 52.40000406901041)
+F12PROBE n02 at max: type=49 label="n02 Quantity" value=Optional(5) placeholder=Optional("") id=n02-field enabled=true frame=(76.40000406901042, 203.19999186197916, 119.99999999999999, 34.0)
+F12PROBE n02 at max: type=9 label="n02 Increase quantity" value=Optional() placeholder=Optional("") id=n02-up enabled=true frame=(196.39998372395834, 194.0, 60.40000406901041, 52.40000406901041)
+F12PROBE n02 at max: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n03 start: type=48 label="n03 Tickets: 2" value=Optional() placeholder=Optional("") id=n03-shown enabled=true frame=(64.0, 208.0, 97.3095703125, 20.0)
+F12PROBE n03 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n03 start: type=1 label="" value=Optional() placeholder=Optional("") id=n03-down enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n03 start: type=9 label="n03 Decrease tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n03 start: type=1 label="" value=Optional() placeholder=Optional("") id=n03-up enabled=true frame=(161.3095703125, 194.0, 48.0, 48.0)
+F12PROBE n03 start: type=9 label="n03 Increase tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(161.3095703125, 194.0, 48.0, 48.0)
+F12PROBE n03 after tap: n03 value: 3 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n03 after tap: type=48 label="n03 Tickets: 3" value=Optional() placeholder=Optional("") id=n03-shown enabled=true frame=(64.0, 208.0, 97.6376953125, 20.0)
+F12PROBE n03 after tap: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n03 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n03-down enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n03 after tap: type=9 label="n03 Decrease tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n03 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n03-up enabled=true frame=(161.6376953125, 194.0, 48.0, 48.0)
+F12PROBE n03 after tap: type=9 label="n03 Increase tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(161.6376953125, 194.0, 48.0, 48.0)
+F12PROBE n03 at max: n03 value: 5 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n03 at max: type=48 label="n03 Tickets: 5" value=Optional() placeholder=Optional("") id=n03-shown enabled=true frame=(64.0, 208.0, 97.5146484375, 20.0)
+F12PROBE n03 at max: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n03 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n03-down enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n03 at max: type=9 label="n03 Decrease tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n03 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n03-up enabled=true frame=(161.5146484375, 194.0, 48.0, 48.0)
+F12PROBE n03 at max: type=9 label="n03 Increase tickets" value=Optional() placeholder=Optional("") id= enabled=false frame=(161.5146484375, 194.0, 48.0, 48.0)
+F12PROBE n04 start: type=1 label="n04 Tickets: 2" value=Optional() placeholder=Optional("") id=n04-shown enabled=true frame=(64.0, 208.0, 97.5419921875, 20.0)
+F12PROBE n04 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n04 start: type=1 label="" value=Optional() placeholder=Optional("") id=n04-down enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n04 start: type=9 label="n04 Decrease tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n04 start: type=1 label="" value=Optional() placeholder=Optional("") id=n04-up enabled=true frame=(161.5419921875, 194.0, 48.0, 48.0)
+F12PROBE n04 start: type=9 label="n04 Increase tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(161.5419921875, 194.0, 48.0, 48.0)
+F12PROBE n04 after tap: n04 value: 3 | n04 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n04 after tap: type=1 label="n04 Tickets: 3" value=Optional() placeholder=Optional("") id=n04-shown enabled=true frame=(64.0, 208.0, 97.8701171875, 20.0)
+F12PROBE n04 after tap: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n04 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n04-down enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n04 after tap: type=9 label="n04 Decrease tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n04 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n04-up enabled=true frame=(161.8701171875, 194.0, 48.0, 48.0)
+F12PROBE n04 after tap: type=9 label="n04 Increase tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(161.8701171875, 194.0, 48.0, 48.0)
+F12PROBE n04 at max: n04 value: 5 | n04 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n04 at max: type=1 label="n04 Tickets: 5" value=Optional() placeholder=Optional("") id=n04-shown enabled=true frame=(64.0, 208.0, 97.7470703125, 20.0)
+F12PROBE n04 at max: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n04 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n04-down enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n04 at max: type=9 label="n04 Decrease tickets" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 194.0, 48.0, 48.0)
+F12PROBE n04 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n04-up enabled=true frame=(161.7470703125, 194.0, 48.0, 48.0)
+F12PROBE n04 at max: type=9 label="n04 Increase tickets" value=Optional() placeholder=Optional("") id= enabled=false frame=(161.7470703125, 194.0, 48.0, 48.0)
+F12PROBE n05 start: type=1 label="n05 Tickets" value=Optional(2) placeholder=Optional("") id=n05-adjustable enabled=true frame=(16.0, 194.0, 370.0, 48.0)
+F12PROBE n05 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n05 no element named n05 Increase
+F12PROBE n06 start: type=49 label="n06 Quantity" value=Optional(2) placeholder=Optional("") id=n06-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n06 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n06 start: type=1 label="" value=Optional() placeholder=Optional("") id=n06-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n06 start: type=9 label="n06 Decrease quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n06 start: type=1 label="" value=Optional() placeholder=Optional("") id=n06-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n06 start: type=9 label="n06 Increase quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n06 after tap: n06 value: 3 | n06 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n06 after tap: type=49 label="n06 Quantity" value=Optional(3) placeholder=Optional("") id=n06-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n06 after tap: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n06 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n06-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n06 after tap: type=9 label="n06 Decrease quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n06 after tap: type=1 label="" value=Optional() placeholder=Optional("") id=n06-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n06 after tap: type=9 label="n06 Increase quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n06 at max: n06 value: 5 | n06 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE n06 at max: type=49 label="n06 Quantity" value=Optional(5) placeholder=Optional("") id=n06-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n06 at max: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n06 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n06-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n06 at max: type=9 label="n06 Decrease quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n06 at max: type=1 label="" value=Optional() placeholder=Optional("") id=n06-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n06 at max: type=9 label="n06 Increase quantity" value=Optional() placeholder=Optional("") id= enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n07 start: type=49 label="n07 Quantity" value=Optional(2) placeholder=Optional("") id=n07-field enabled=true frame=(64.0, 194.0, 160.0, 56.0)
+F12PROBE n07 start: type=9 label="Back" value=Optional() placeholder=Optional("") id= enabled=true frame=(4.0, 66.0, 48.0, 48.0)
+F12PROBE n07 start: type=1 label="" value=Optional() placeholder=Optional("") id=n07-down enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n07 start: type=9 label="" value=Optional() placeholder=Optional("") id= enabled=true frame=(16.0, 198.0, 48.0, 48.0)
+F12PROBE n07 start: type=1 label="" value=Optional() placeholder=Optional("") id=n07-up enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n07 start: type=9 label="" value=Optional() placeholder=Optional("") id= enabled=true frame=(224.0, 198.0, 48.0, 48.0)
+F12PROBE n07 no element named n07 Increase
+Test Case '-[RunnerUITests.ProbeF12UITests testTree]' passed (77.348 seconds).
+== testKeys
+F12PROBE n01 key Up on Increase: n01 value: 2 | n01 focus: Before n01
+F12PROBE n01 Return on Increase #1: n01 value: 2 | n01 focus: n01 Increase
+F12PROBE n01 Return on Increase #2: n01 value: 2 | n01 focus: n01 Increase
+F12PROBE n01 Return on Increase #3: n01 value: 2 | n01 focus: n01 Increase
+F12PROBE n01 Return on Increase #4: n01 value: 2 | n01 focus: n01 Increase
+F12PROBE n02 key Up on Increase: n02 value: 2 | n02 focus: Before n02
+F12PROBE n02 Return on Increase #1: n02 value: 2 | n02 focus: n02 Increase
+F12PROBE n02 Return on Increase #2: n02 value: 2 | n02 focus: n02 Increase
+F12PROBE n02 Return on Increase #3: n02 value: 2 | n02 focus: n02 Increase
+F12PROBE n02 Return on Increase #4: n02 value: 2 | n02 focus: n02 Increase
+F12PROBE n03 key Up on Increase: n03 value: 2 | n03 focus: Before n03
+F12PROBE n03 Return on Increase #1: n03 value: 2 | n03 focus: n03 Increase
+F12PROBE n03 Return on Increase #2: n03 value: 2 | n03 focus: n03 Increase
+F12PROBE n03 Return on Increase #3: n03 value: 2 | n03 focus: n03 Increase
+F12PROBE n03 Return on Increase #4: n03 value: 2 | n03 focus: n03 Increase
+F12PROBE n06 key Up on Increase: n06 value: 2 | n06 focus: Before n06
+F12PROBE n06 Return on Increase #1: n06 value: 2 | n06 focus: n06 Increase
+F12PROBE n06 Return on Increase #2: n06 value: 2 | n06 focus: n06 Increase
+F12PROBE n06 Return on Increase #3: n06 value: 2 | n06 focus: n06 Increase
+F12PROBE n06 Return on Increase #4: n06 value: 2 | n06 focus: n06 Increase
+Test Case '-[RunnerUITests.ProbeF12UITests testKeys]' passed (116.215 seconds).
+== testVoiceOver
+F12PROBE VO n01 cursor on Before: Before n01 Button
+F12PROBE VO n01 forward from Before: n01 Decrease quantity Button // n01 Quantity 2 Text field Double tap to edit. // n01 Increase quantity Button // After n01 Button
+F12PROBE VO n01 cursor on Increase: n01 Increase quantity Button
+F12PROBE VO n01 after a double tap, 5 s: n01 Increase quantity Button | n01 value: 3 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n01 after two more double taps, 5 s: n01 Increase quantity Button / Back Button | n01 value: 5 | n01 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n01 back from there: Back Button // Back Button // Back Button
+F12PROBE VO n02 cursor on Before: Before n02 Button
+F12PROBE VO n02 forward from Before: n02 Decrease quantity Button // n02 Quantity 2 Text field Double tap to edit. // n02 Increase quantity Button // After n02 Button
+F12PROBE VO n02 cursor on Increase: n02 Increase quantity Button
+F12PROBE VO n02 after a double tap, 5 s: n02 Increase quantity Button | n02 value: 3 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n02 after two more double taps, 5 s: n02 Increase quantity Button | n02 value: 5 | n02 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n02 back from there: n02 Quantity 5 Text field Double tap to edit. // n02 Decrease quantity Button // Before n02 Button
+F12PROBE VO n03 cursor on Before: Before n03 Button
+F12PROBE VO n03 forward from Before: n03 Decrease tickets Button // n03 Tickets: 2 // n03 Increase tickets Button // After n03 Button
+F12PROBE VO n03 cursor on Increase: n03 Increase tickets Button
+F12PROBE VO n03 after a double tap, 5 s: n03 Increase tickets Button | n03 value: 3 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n03 after two more double taps, 5 s: n03 Increase tickets Button / Back Button | n03 value: 5 | n03 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n03 back from there: Back Button // Back Button // Back Button
+F12PROBE VO n04 cursor on Before: Before n04 Button
+F12PROBE VO n04 forward from Before: n04 Decrease tickets Button // n04 Tickets: 2 // n04 Increase tickets Button // After n04 Button
+F12PROBE VO n04 cursor on Increase: n04 Increase tickets Button
+F12PROBE VO n04 after a double tap, 5 s: n04 Increase tickets Button / n04 Tickets: 3 | n04 value: 3 | n04 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n04 after two more double taps, 5 s: n04 Tickets: 4 / n04 Tickets: 5 / Back Button | n04 value: 5 | n04 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n04 back from there: Back Button // Back Button // Back Button
+F12PROBE VO n05 cursor on Before: Before n05 Button
+F12PROBE VO n05 forward from Before: n05 Tickets 2 adjustable Swipe up or down with one finger to adjust the value. // After n05 Button // n05 value: 2 // n05 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n05 cursor on Increase: n05 Tickets 2 adjustable Swipe up or down with one finger to adjust the value.
+F12PROBE VO n05 after a double tap, 5 s: n05 Tickets 2 adjustable Swipe up or down with one finger to adjust the value. | n05 value: 3 | n05 focus: _ModalScopeState<dynamic> Focus Scope
+F12PROBE VO n05 back from there: Before n05 Button // n05 probe // Back Button
+F12PROBE VO n07 cursor on Before: Before n07 Button
+F12PROBE VO n07 forward from Before: Button // n07 Quantity 2 Text field Double tap to edit. // Button // After n07 Button
+F12PROBE VO n07 double tap at the up node: true
+F12PROBE VO n07 after a double tap, 5 s: After n07 Button | n07 value: 3 | n07 focus: _ModalScopeState<dynamic> Focus Scope
+Test Case '-[RunnerUITests.ProbeF12UITests testVoiceOver]' failed (234.301 seconds).
