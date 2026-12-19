@@ -6,8 +6,8 @@
 //
 // In each example the first segment is given DOM focus, which VoiceOver's
 // cursor follows (`<slug>-start`); one VO-Left reads what comes before it
-// (`<slug>-back`); the first segment is given focus again and VO-Right goes
-// to each other segment (`<slug>-moves`); then the first segment is given
+// (`<slug>-back`); from there VO-Right goes to each segment in turn, the
+// first included (`<slug>-moves`); then the first segment is given
 // focus once more and chosen with VO-Space (`<slug>-change`), and one VO-Left
 // after that capture shows that capture was live. Judged in f17_vo_walks.js.
 import { voiceOverTest as test } from '@guidepup/playwright';
@@ -84,10 +84,10 @@ for (const slug of ALL) {
     const onBack = judgeBack(slug, back);
     print(record(browserName, `${slug}-back`, back, onBack));
 
-    await heardAfter(page, () => first.focus(), 2000);
-    await waitUntilQuiet(page, 2000, 10000);
+    // From the move back's place, VO-Right reaches each segment in turn,
+    // the first included.
     const moves = [];
-    for (let i = 1; i < segments(slug).length; i++) moves.push(await heardAfter(page, () => voiceOver.next(), 2000));
+    for (let i = 0; i < segments(slug).length; i++) moves.push(await heardAfter(page, () => voiceOver.next(), 2000));
     const onMoves = judgeMoves(slug, moves);
     print(movesRecord(browserName, slug, moves, onMoves));
 

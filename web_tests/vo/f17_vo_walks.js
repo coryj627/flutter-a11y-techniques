@@ -36,54 +36,73 @@ export function values(slug) {
   return (slug === 'good-multi' || slug === 'bad-icons-unnamed' ? STYLES : segments(slug)).map((s) => s.toLowerCase());
 }
 
-/** The segment chosen when the example opens. */
-export const initial = (slug) => (slug === 'good-multi' || slug === 'bad-icons-unnamed' ? 1 : 1);
+/** The segment chosen when the example opens: Week, or Italic. */
+export const initial = () => 1;
 
 export const groupLabel = (slug) => (slug === 'good-multi' || slug === 'bad-icons-unnamed' ? 'Text style' : 'Calendar view');
 
+const MULTI = ['good-multi', 'bad-icons-unnamed'];
+
 /**
- * The announcement of segment `i` of `slug` as measured, chosen or not
- * (`on`). Filled from the first recording: see FORMS_NOTE in the spec doc.
+ * The phrases of segment `i` of `slug` reached by VO-Right, chosen or not
+ * (`on`), as F17's first recording measured them in Chromium (2026-12-18),
+ * each a whole phrase, in order:
+ * - a one-choice segment: "<name> button", and "<name> current item
+ *   button" when chosen (aria-current, FL-680, FL-201);
+ * - a segment of `good-multi`, named by its tooltip: "<name> <name>", then
+ *   "<name>" alone; no role and no state were heard on a move;
+ * - `bad-icons-unnamed`'s: "button", "current item button";
+ * - `bad-toggle-buttons`': "<name> checked checkbox" or "<name> unchecked
+ *   checkbox".
+ * Year, disabled, was not reached in the first recording: "Year dimmed
+ * button" in `good-material` and `bad-group-unnamed` (aria-disabled), and
+ * "Year button" in `good-cupertino` (FL-682).
  */
-export function segmentForm(slug, i, on) {
+export function segmentPhrases(slug, i, on) {
   const name = segments(slug)[i];
-  if (slug === 'bad-toggle-buttons') return `${name} ${on ? 'checked' : 'unchecked'} checkbox`;
-  const role = 'button';
-  // aria-current="true" is read as "current item" (FL-201, C02's
-  // recording); false is not read.
-  const state = on ? ' current item' : '';
-  return name === '' ? `${role}${state}` : `${name}${state} ${role}`;
+  if (slug === 'bad-toggle-buttons') return [`${name} ${on ? 'checked' : 'unchecked'} checkbox`];
+  if (slug === 'good-multi') return [`${name} ${name}`, name];
+  if (slug === 'bad-icons-unnamed') return [on ? 'current item button' : 'button'];
+  if (name === 'Year' && slug !== 'good-cupertino') return ['Year dimmed button'];
+  return [`${name}${on ? ' current item' : ''} button`];
 }
 
-/** What the move back from the first segment reads: what comes before it. */
+/** The one-phrase announcement of segment `i`, as segmentPhrases' first. */
+export const segmentForm = (slug, i, on) => segmentPhrases(slug, i, on)[0];
+
+/** What the move back from the first segment reads: the group, or bad-group-unnamed's text. */
 export function backForms(slug) {
   if (slug === 'bad-group-unnamed') return [groupLabel(slug)];
   return [`${groupLabel(slug)} group`];
 }
 
-/** The forms of the first segment given focus: entering the group with it, or not. */
+/**
+ * The first segment given focus, as measured: its announcement with the
+ * group VoiceOver enters, "<announcement> <label> group"; in
+ * `bad-group-unnamed` the announcement alone, or with the screen's
+ * unnamed group, "Day button group"; and in `good-multi` the tooltip's
+ * text after it, "Bold".
+ */
 export function startForms(slug) {
-  const first = segmentForm(slug, 0, false);
-  if (slug === 'bad-group-unnamed') return [first];
-  return [first, `${first} ${groupLabel(slug)} group`];
-}
-
-/** The forms of the move forward to segment `i` (1 and on). */
-export function moveForms(slug, i) {
-  const on = i === initial(slug);
-  return [segmentForm(slug, i, on)];
+  const name = segments(slug)[0];
+  if (slug === 'bad-group-unnamed') return ['Day button', 'Day button group'];
+  if (slug === 'good-multi') return [`${name} button ${groupLabel(slug)} group`, name];
+  return [`${segmentForm(slug, 0, false)} ${groupLabel(slug)} group`];
 }
 
 /**
- * What may be said when the first segment is chosen with VoiceOver's
- * cursor on it: its announcement again, now chosen, or nothing.
+ * The phrases of the move forward to segment `i`: from the move back's
+ * place, the first move reaches segment 0, and every move one more.
  */
-export function changeForms(slug) {
-  const multi = slug === 'good-multi' || slug === 'bad-icons-unnamed';
-  // In a multi-choice control the first segment is chosen with the one
-  // that was; in the others it alone is.
-  return [segmentForm(slug, 0, true), ...(multi ? [] : [])];
-}
+export const moveForms = (slug, i) => segmentPhrases(slug, i, i === initial(slug));
+
+/**
+ * What may be said when the first segment is chosen with VoiceOver's
+ * cursor on it, as measured: nothing for a segment whose state is
+ * aria-current (FL-680), and "checked" for `bad-toggle-buttons`'
+ * checkbox, the positive control in the same walk.
+ */
+export const changeForms = (slug) => (slug === 'bad-toggle-buttons' ? ['checked'] : []);
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element. Each
@@ -123,13 +142,11 @@ export const isOneOf = (raw, forms) => forms.map((f) => f.replace(/\.$/, '').rep
 
 /**
  * Words that contradict the page: a radio button or a "1 of 4" position,
- * which no segment has on web (FL-680); and "dimmed", which no segment
- * walked here is.
+ * which no segment has on web (FL-680).
  */
 const CONTRADICTIONS = [
   [/\bradio button\b/i, 'a radio button was announced'],
   [/\b\d+ of \d+\b/, 'a position was announced'],
-  [/\bdimmed\b/i, 'a segment was said to be dimmed'],
 ];
 
 export function contradiction(phrases) {
@@ -171,9 +188,9 @@ export function judgeAgainst(phrases, forms, what, { silentOk = false } = {}) {
 export const judgeStart = (slug, phrases) => judgeAgainst(phrases, startForms(slug), 'the first segment');
 export const judgeBack = (slug, phrases) => judgeAgainst(phrases, backForms(slug), 'the move back');
 export function judgeMoves(slug, moves) {
-  if (moves.length !== segments(slug).length - 1) return { verdict: 'incomplete', reason: `${moves.length} moves` };
+  if (moves.length !== segments(slug).length) return { verdict: 'incomplete', reason: `${moves.length} moves` };
   for (const [k, move] of moves.entries()) {
-    const j = judgeAgainst(move, moveForms(slug, k + 1), `move ${k + 1}`);
+    const j = judgeAgainst(move, moveForms(slug, k), `move ${k + 1}`);
     if (j.verdict !== 'right') return j;
   }
   return { verdict: 'right', reason: 'each move read the next segment as measured' };
@@ -186,11 +203,20 @@ export function judgeMoves(slug, moves) {
  * (`live`), which shows the capture was working.
  */
 export function judgeChange(slug, phrases, chosen, live) {
-  const expected = slug === 'good-multi' ? 'Chosen: Bold, Italic'
-    : slug === 'bad-icons-unnamed' ? 'Chosen: Bold, Italic' : 'Chosen: Day';
+  const expected = MULTI.includes(slug) ? 'Chosen: Bold, Italic' : 'Chosen: Day';
   if (chosen !== expected) return { verdict: 'incomplete', reason: `the segment was not chosen: "${chosen}", record again` };
   if (!live) return { verdict: 'incomplete', reason: 'no move after the capture was heard: the capture may not have been live, record again' };
-  return judgeAgainst(phrases, changeForms(slug), 'the change', { silentOk: false });
+  const forms = changeForms(slug);
+  if (forms.length === 0) {
+    // Written to fail when VoiceOver starts to announce the change.
+    const bad = spoiled(phrases);
+    if (bad) return bad;
+    const heard = heardOf(phrases);
+    return heard.length === 0
+      ? { verdict: 'right', reason: 'nothing was said for the change (FL-680), and the move after it was heard' }
+      : { verdict: 'wrong', reason: `the change was announced: "${heard.join(' / ')}"` };
+  }
+  return judgeAgainst(phrases, forms, 'the change');
 }
 
 /** Phrases in `observations` that differ from the one before. Copied from C16. */

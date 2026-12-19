@@ -85,7 +85,7 @@ class F17SegmentedControlTest : TechniqueTest("F17") {
         val nodes = screen(slug)
         if (hasIds(slug)) return nodes.first { it.viewIdResourceName == "f17-$slug-$value" }
         val name = options(slug).first { it.first == value }.second
-        val found = nodes.filter { it.name() == name && it.viewIdResourceName == null }
+        val found = nodes.filter { it.name() == name && it.viewIdResourceName.isNullOrEmpty() }
         assertEquals("$slug: nodes named $name", 1, found.size)
         return found.single()
     }
@@ -198,7 +198,7 @@ class F17SegmentedControlTest : TechniqueTest("F17") {
             }
             if (slug == "bad-group-unnamed") {
                 assertEquals("$slug: inside the label", emptyList<String>(), found)
-                assertEquals("$slug: the label's id", null, group.viewIdResourceName)
+                assertTrue("$slug: the label's id is ${group.viewIdResourceName}", group.viewIdResourceName.isNullOrEmpty())
             } else {
                 assertEquals("$slug: the group's id", "f17-$slug-group", group.viewIdResourceName)
                 val expected = (if (slug == "good-cupertino") listOf("radio group: ") else emptyList()) + segments
@@ -270,15 +270,16 @@ class F17SegmentedControlTest : TechniqueTest("F17") {
     fun aDisabledSegment() {
         open("good-material")
         val material = segment("good-material", "year")
+        // Android reports it focusable all the same (probe, p08); the widget
+        // tests show it takes no keyboard focus.
         assertFalse("good-material: Year enabled", material.isEnabled)
-        assertFalse("good-material: Year focusable", material.isFocusable)
+        assertFalse("good-material: Year clickable", material.hasClickAction())
 
         val slug = "good-cupertino"
         open(slug)
         val year = segment(slug, "year")
         assertTrue("$slug: Year enabled", year.isEnabled)
         assertTrue("$slug: Year clickable", year.hasClickAction())
-        assertFalse("$slug: Year focusable", year.isFocusable)
         year.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         Thread.sleep(1_000)
         assertEquals(slug, "Chosen: Week", chosenLine(slug))
@@ -357,7 +358,7 @@ class F17SegmentedControlTest : TechniqueTest("F17") {
     private fun segmentInAnyWindow(slug: String, value: String) = inAnyWindow(slug, value) { nodes ->
         if (hasIds(slug)) nodes.firstOrNull { it.viewIdResourceName == "f17-$slug-$value" }
         else options(slug).first { it.first == value }.second.let { name ->
-            nodes.firstOrNull { it.name() == name && it.viewIdResourceName == null }
+            nodes.firstOrNull { it.name() == name && it.viewIdResourceName.isNullOrEmpty() }
         }
     }
 

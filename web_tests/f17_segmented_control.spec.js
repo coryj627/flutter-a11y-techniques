@@ -287,19 +287,32 @@ test.describe('the keyboard', () => {
 test.describe('the VoiceOver judge', () => {
   test('each place accepts its measured forms whole, and nothing more', async () => {
     for (const slug of walks.ALL) {
-      const first = walks.segmentForm(slug, 0, false);
-      expect(walks.judgeStart(slug, [first]).verdict, slug).toBe('right');
-      expect(walks.judgeStart(slug, [`${first}. You are currently on a button, inside of web content.`]).verdict, slug).toBe('right');
+      const start = walks.startForms(slug);
+      expect(walks.judgeStart(slug, start.slice(0, 1)).verdict, slug).toBe('right');
+      expect(walks.judgeStart(slug, [`${start[0]}. You are currently on a button, inside of web content.`]).verdict, slug).toBe('right');
       // Another element's words in the same phrase.
-      expect(walks.judgeStart(slug, [`${first} Back button`]).verdict, slug).toBe('wrong');
+      expect(walks.judgeStart(slug, [`${start[0]} Back button`]).verdict, slug).toBe('wrong');
       expect(walks.judgeStart(slug, []).verdict, slug).toBe('wrong');
       expect(walks.judgeBack(slug, walks.backForms(slug)).verdict, slug).toBe('right');
       expect(walks.judgeBack(slug, ['Example heading level 2']).verdict, slug).toBe('wrong');
-      const moves = walks.segments(slug).slice(1).map((_, k) => walks.moveForms(slug, k + 1).slice(0, 1));
+      const moves = walks.segments(slug).map((_, k) => walks.moveForms(slug, k));
       expect(walks.judgeMoves(slug, moves).verdict, slug).toBe('right');
       expect(walks.judgeMoves(slug, moves.slice(1)).verdict, slug).toBe('incomplete');
       expect(walks.judgeMoves(slug, [...moves.slice(0, -1), ['Chosen: Week']]).verdict, slug).toBe('wrong');
+      // The moves one off, as the first recording's were: wrong.
+      expect(walks.judgeMoves(slug, [...moves.slice(1), moves[0]]).verdict, slug).toBe('wrong');
     }
+  });
+
+  test('the chosen segment is read with its state, the others without', async () => {
+    expect(walks.moveForms('good-material', 1)).toEqual(['Week current item button']);
+    expect(walks.moveForms('good-material', 0)).toEqual(['Day button']);
+    expect(walks.moveForms('good-material', 3)).toEqual(['Year dimmed button']);
+    expect(walks.moveForms('good-cupertino', 3)).toEqual(['Year button']);
+    expect(walks.moveForms('good-multi', 1)).toEqual(['Italic Italic', 'Italic']);
+    expect(walks.moveForms('bad-icons-unnamed', 1)).toEqual(['current item button']);
+    expect(walks.moveForms('bad-toggle-buttons', 1)).toEqual(['Week checked checkbox']);
+    expect(walks.judgeMoves('good-material', [['Day button'], ['Week button'], ['Month button'], ['Year dimmed button']]).verdict).toBe('wrong');
   });
 
   test('a radio button, a position or "dimmed" is wrong anywhere', async () => {
@@ -310,7 +323,7 @@ test.describe('the VoiceOver judge', () => {
 
   test('a notification spoils a capture; it is never right', async () => {
     const note = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';
-    const first = walks.segmentForm('good-material', 0, false);
+    const first = walks.startForms('good-material')[0];
     expect(walks.status(walks.judgeStart('good-material', [note]))).toBe('incomplete-notification');
     expect(walks.status(walks.judgeStart('good-material', [`${first} Claude, Done`]))).toBe('incomplete-notification');
     // A whole notification beside the page's speech is left out.
@@ -322,10 +335,16 @@ test.describe('the VoiceOver judge', () => {
       const multi = slug === 'good-multi' || slug === 'bad-icons-unnamed';
       const chosen = multi ? 'Chosen: Bold, Italic' : 'Chosen: Day';
       const said = walks.changeForms(slug);
-      expect(walks.judgeChange(slug, said.slice(0, 1), chosen, true).verdict, slug).toBe('right');
-      expect(walks.judgeChange(slug, said.slice(0, 1), multi ? 'Chosen: Italic' : 'Chosen: Week', true).verdict, slug).toBe('incomplete');
-      expect(walks.judgeChange(slug, said.slice(0, 1), chosen, false).verdict, slug).toBe('incomplete');
+      expect(walks.judgeChange(slug, said, chosen, true).verdict, slug).toBe('right');
+      expect(walks.judgeChange(slug, said, multi ? 'Chosen: Italic' : 'Chosen: Week', true).verdict, slug).toBe('incomplete');
+      expect(walks.judgeChange(slug, said, chosen, false).verdict, slug).toBe('incomplete');
     }
+    // Nothing is said for a segment whose state is aria-current (FL-680):
+    // an announcement makes the row wrong, to be looked at again.
+    expect(walks.judgeChange('good-material', ['Day current item button'], 'Chosen: Day', true).verdict).toBe('wrong');
+    expect(walks.judgeChange('good-material', ['You are currently on a button.'], 'Chosen: Day', true).verdict).toBe('right');
+    // The checkbox says "checked", the positive control.
+    expect(walks.judgeChange('bad-toggle-buttons', [], 'Chosen: Day', true).verdict).toBe('wrong');
   });
 
   test('records carry their status before the speech', async () => {

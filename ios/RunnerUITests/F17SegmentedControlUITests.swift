@@ -201,12 +201,16 @@ final class F17SegmentedControlUITests: XCTestCase, TechniqueUITest {
 
   // L4. With VoiceOver on, tap() puts its cursor on the first segment, which
   // it reads; one move back reads what comes before the segments (the
-  // group's name); then a move forward to each segment in turn. Then the
+  // group's name); then a move forward to each segment in turn, the first
+  // again included. Then the
   // cursor is put on the first segment again, which is not chosen, and
   // XCUITest's doubleTap() chooses it: what VoiceOver says in the next three
   // seconds is what the change gives without the cursor moving. XCUITest's
   // double tap is a tap at the element, not VoiceOver's own gesture, which
-  // XCUIVoiceOverService cannot make (C05).
+  // XCUIVoiceOverService cannot make (C05). In the first run VoiceOver said
+  // nothing new after it, for Flutter's controls as for a native
+  // UISegmentedControl (docs/evidence/probes/f17/ios.txt): what was heard is
+  // recorded, not judged.
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
@@ -238,8 +242,35 @@ final class F17SegmentedControlUITests: XCTestCase, TechniqueUITest {
       try voiceOver.disable()
       let chosen = chosenLine(slug)
       print("F17VO \(slug) | first: \(stops[0]) / back: \(before) / forward: \(stops.dropFirst().joined(separator: " / ")) / again: \(refocus) / chosen, heard: \(heard.joined(separator: " | ")) / \(chosen)")
-      // Judged once the first run has been read.
-      XCTAssertEqual(stops.count, options.count + 1, slug)
+      // The forms measured in F17's first run, each a whole utterance.
+      let names = options.map { $0.1 }
+      let chosenAtStart = Self.styleButtons.contains(slug) ? "Italic" : "Week"
+      func read(_ name: String, on: Bool, disabled: Bool) -> String {
+        if slug == "bad-toggle-buttons" {
+          return "\(name) Switch button \(on ? "on" : "off") Double tap to toggle setting."
+        }
+        // The defect of bad-icons-unnamed: no name, only the role.
+        let label = slug == "bad-icons-unnamed" ? "" : "\(name) "
+        return "\(on ? "selected " : "")\(label)\(disabled ? "dimmed " : "")Button"
+      }
+      // Year is read as dimmed only in the SegmentedButtons: good-cupertino's
+      // is read as the others (FL-682).
+      let dimmed = slug == "good-material" || slug == "bad-group-unnamed"
+      let expected = names.map { read($0, on: $0 == chosenAtStart, disabled: dimmed && $0 == "Year") }
+      XCTAssertEqual(stops[0], expected[0], slug)
+      XCTAssertEqual(Array(stops.dropFirst()), expected, slug)
+      // Back from the first segment: the label, in every example. In
+      // bad-group-unnamed it is a text of its own, which VoiceOver reads
+      // the same: on iOS that defect is in the tree, not in the speech.
+      XCTAssertEqual(before, Self.groupLabel(slug), slug)
+      XCTAssertEqual(refocus, expected[0], slug)
+      XCTAssertEqual(chosen, Self.styleButtons.contains(slug) ? "Chosen: Bold, Italic" : "Chosen: Day", slug)
+      // No position ("1 of 4") and no radio button, in any utterance
+      // (FL-680).
+      for spoken in stops + [before, refocus] + heard {
+        XCTAssertNil(spoken.range(of: #"\d+ of \d+"#, options: .regularExpression), "\(slug): \(spoken)")
+        XCTAssertFalse(spoken.lowercased().contains("radio"), "\(slug): \(spoken)")
+      }
     }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")
