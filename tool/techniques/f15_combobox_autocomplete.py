@@ -11,11 +11,54 @@ WEB_VO_SPEC = "f15_combobox_autocomplete_vo.spec.js"
 # tool/talkback.py: marker -> (phrases that must be spoken, phrases that
 # must not be). Every row is a whole-utterance form ("== A / B" in
 # tool/talkback.py's said()): the row's utterances exactly, in order, with
-# TalkBack's usage hint allowed once at the end.
+# TalkBack's usage hint allowed once at the end. Each row is as the
+# recording of 2026-12-19 heard it (docs/evidence/F15/talkback-android.md).
+# Autocomplete's rows `typed`, `emptied` and `refilled` are the letter
+# alone: nothing says the list opened, emptied or came back (FL-663,
+# FL-018); the DropdownMenu's `typed` says "fully expanded" and reads the
+# suggestions (its list as part of the field's change). `option` is
+# London with no state (FL-662); after `chosen` TalkBack goes to Back
+# (FL-668), which the Android test checks as well.
 TALKBACK_EXPECT = {
-    f"f15-{slug}-{row}": (["== (not recorded yet)"], [])
-    for slug in ("good-autocomplete", "good-dropdown-menu", "bad-no-label")
-    for row in ("field", "editing", "typed", "narrowed", "emptied", "refilled", "option", "chosen")
+    "f15-good-autocomplete-field": ([
+        "== Destination / Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view"
+    ], []),
+    "f15-good-autocomplete-editing": (["== Showing English (US) (QWERTY)"], []),
+    "f15-good-autocomplete-typed": (["== l"], []),
+    "f15-good-autocomplete-narrowed": (["== o"], []),
+    "f15-good-autocomplete-emptied": (["== x"], []),
+    "f15-good-autocomplete-refilled": (["== x deleted"], []),
+    "f15-good-autocomplete-option": (["== London / Button / Double-tap to activate"], []),
+    "f15-good-autocomplete-chosen": ([
+        "== London replaced lo. London / Back / Button / Double-tap to activate"
+    ], []),
+    "f15-good-dropdown-menu-field": ([
+        "== Destination / collapsed. Edit box / Double-tap to edit text. Actions available, use Tap "
+        "with 3 fingers to view"
+    ], []),
+    "f15-good-dropdown-menu-editing": (["== Showing English (US) (QWERTY)"], []),
+    "f15-good-dropdown-menu-typed": ([
+        "== fully expanded. Editing. / l / Edit box. / Lisbon / London / Lyon / l"
+    ], []),
+    "f15-good-dropdown-menu-narrowed": (["== o"], []),
+    "f15-good-dropdown-menu-emptied": (["== x"], []),
+    "f15-good-dropdown-menu-refilled": (["== x deleted"], []),
+    "f15-good-dropdown-menu-option": (["== London / Double-tap to activate"], []),
+    "f15-good-dropdown-menu-chosen": ([
+        "== collapsed / London replaced lo. London / Back / Button / Double-tap to activate"
+    ], []),
+    "f15-bad-no-label-field": ([
+        "== Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view"
+    ], []),
+    "f15-bad-no-label-editing": (["== Showing English (US) (QWERTY)"], []),
+    "f15-bad-no-label-typed": (["== l"], []),
+    "f15-bad-no-label-narrowed": (["== o"], []),
+    "f15-bad-no-label-emptied": (["== x"], []),
+    "f15-bad-no-label-refilled": (["== x deleted"], []),
+    "f15-bad-no-label-option": (["== London / Button / Double-tap to activate"], []),
+    "f15-bad-no-label-chosen": ([
+        "== London replaced lo. London / Back / Button / Double-tap to activate"
+    ], []),
 }
 
 TALKBACK_METHOD = (

@@ -39,10 +39,13 @@ def node(code):
 
 
 def expected(slug=SLUG):
-    """slug's rows and, for each, its first right list and its STATE."""
+    """slug's rows and, for each, its first right list, whether silence is
+    also right (a row heard silent in one recording and speaking in
+    another), and its STATE."""
     return node(f"const s = {json.dumps(slug)};\n"
                 "console.log(JSON.stringify(Object.fromEntries(w.rowsOf(s).map((r) => "
-                "[r, { said: w.EXPECTED[s][r][0], state: w.STATE[s][r] }]))));\n")
+                "[r, { said: w.EXPECTED[s][r][0], silentOk: w.EXPECTED[s][r].some((l) => l.length === 0), "
+                "state: w.STATE[s][r] }]))));\n")
 
 
 def judge(slug, row, phrases):
@@ -239,7 +242,7 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
 
     def test_a_silent_row_that_must_speak(self):
         for row, e in expected().items():
-            if not e["said"]:
+            if not e["said"] or e["silentOk"]:
                 continue
             with self.subTest(row=row):
                 self.check({"phrases": {row: []}, "observe": {"row": row, "kind": "silence"}}, "observe:status")
@@ -368,10 +371,19 @@ class OnlyTheRecordedFormsAreRight(unittest.TestCase):
     def test_a_hint_never_stands_in_for_required_speech(self):
         for slug in node("console.log(JSON.stringify(w.ALL));\n"):
             for row, e in expected(slug).items():
-                if not e["said"]:
+                if not e["said"] or e["silentOk"]:
                     continue
                 with self.subTest(slug=slug, row=row):
                     self.assertEqual(judge(slug, row, [HINT]), "wrong")
+
+    def test_emptied_is_the_text_or_nothing_and_never_an_announcement(self):
+        for slug in ("good-autocomplete", "good-dropdown-menu"):
+            with self.subTest(slug=slug):
+                self.assertEqual(judge(slug, "emptied", ["lox"]), "right")
+                self.assertEqual(judge(slug, "emptied", []), "right")
+                self.assertEqual(judge(slug, "emptied", ["No results found"]), "wrong")
+                self.assertEqual(judge(slug, "emptied", ["lox", "No results found"]), "wrong")
+                self.assertEqual(judge(slug, "emptied", ["x"]), "wrong")
 
     def test_another_examples_field_is_wrong(self):
         self.assertEqual(judge("bad-no-label", "field", ["Destination edit text"]), "wrong")

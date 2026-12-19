@@ -173,7 +173,7 @@ only when no page speech at all is heard. No other form is allowed.
 | `field` | "Destination edit text" | "Destination edit text" | "edit text blank" (the defect) |
 | `typed` | nothing (no letter, no "Search results found", FL-663) | nothing | nothing |
 | `narrowed` | "lo" | "lo" | not walked |
-| `emptied` | "lox" (no "No results found", FL-663) | "lox" | not walked |
+| `emptied` | "lox" or nothing (no "No results found", FL-663): the first recording heard the field's text, the second nothing (`voiceover-web-first.md` in the probe folder) | "lox" or nothing, the same | not walked |
 | `refilled` | "x" (no "Search results found") | "x" | not walked |
 | `moved` | nothing (FL-662) | "London", the field's new text | not walked |
 | `chosen` | nothing (hint only), DOM focus on no element (FL-664) | nothing (hint only), DOM focus on no element (FL-461) | not walked |

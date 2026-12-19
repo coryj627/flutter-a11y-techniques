@@ -43,8 +43,11 @@ export const ALL = ['good-autocomplete', 'good-dropdown-menu', 'bad-no-label'];
  * - `moved`: Down, passed to the page.
  * - `chosen`: Enter, passed to the page: London is chosen.
  *
- * An empty list is a silent row. Every list is from the recording of
- * 2026-12-19, the same in all three attempts of each walk.
+ * An empty list is a silent row. Every list is from the recordings of
+ * 2026-12-19, each the same in all three attempts of its walk. `emptied`
+ * has two: the first recording heard "lox" (VoiceOver reading the field's
+ * text, kept as docs/evidence/probes/f15/voiceover-web-first.md), the
+ * second nothing, in both good examples; neither says the list emptied.
  */
 export const EXPECTED = {
   'good-autocomplete': {
@@ -53,8 +56,8 @@ export const EXPECTED = {
     // Flutter writes to its live region (FL-663).
     typed: [[]],
     narrowed: [['lo']],
-    // Nor "No results found".
-    emptied: [['lox']],
+    // Nor "No results found": the field's text or nothing, as heard.
+    emptied: [['lox'], []],
     // Nor "Search results found" again: only the letter deleted.
     refilled: [['x']],
     // The highlight Down moves is said by nothing (FL-662).
@@ -66,7 +69,7 @@ export const EXPECTED = {
     field: [['Destination edit text']],
     typed: [[]],
     narrowed: [['lo']],
-    emptied: [['lox']],
+    emptied: [['lox'], []],
     refilled: [['x']],
     // Down writes London into the field, which VoiceOver reads as text.
     moved: [['London']],
