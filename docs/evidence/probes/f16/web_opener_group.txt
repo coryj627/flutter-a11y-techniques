@@ -29,9 +29,21 @@ flt-semantics id=flt-semantic-node-9 role=null label=null kids=1 text=""
 flt-semantics id=flt-semantic-node-4 role=group label=null kids=7 text=""
 ...
 
+Added after the third recording, which read "Departure date: ... button"
+without "group" but "... clickable text group" for the read-only field and
+"January slider group" for the wheel: the wheel's first slider, the same
+probe on bad-cupertino-wheel (input[type=range] up to the host):
+
+input id= role=slider label=null kids=0
+flt-semantics id=flt-semantic-node-11 role=null label=null kids=1
+flt-semantics id=flt-semantic-node-4 role=group label=null kids=12
+flt-semantics id=flt-semantic-node-3 role=null label=null kids=2
+...
+
 Reading: each opener is a child of the example screen's unnamed group
 (role="group", no label). VoiceOver says "group" after an element when its
 cursor enters a group from outside it; whether the cursor was already in
 the group after the heading click differs between runs. The VoiceOver judges
-take either whole utterance for the two openers, and nothing else
+take either whole utterance for the first control read on each screen (the
+two openers, the read-only field, the wheel), and nothing else
 (web_tests/vo/f16_vo_walks.js). F13's judges take the same pair.

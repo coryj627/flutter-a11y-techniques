@@ -53,16 +53,20 @@ export function dialogForm(phrase) {
  * of which must be the first the page gives; for a walk, `all`, whole
  * phrases each of which must be heard, in any order.
  */
+/**
+ * The first control read on an example screen, `phrase`, with and without
+ * VoiceOver's "group" after it. Each such control is a child of the
+ * screen's unnamed group (role="group", no label;
+ * docs/evidence/probes/f16/web_opener_group.txt), and VoiceOver adds
+ * "group" when its cursor comes into that group from outside it, which
+ * some recordings did and others did not, row by row. Both are whole
+ * utterances; nothing else is. Rows read inside a picker never take it.
+ */
+const enteringScreen = (phrase) => [phrase, `${phrase} group`];
+
 export const EXPECT = {
-  // VoiceOver reads a name and its role with no comma between them. The
-  // button is the first child of the example screen's unnamed group
-  // (role="group", no label; docs/evidence/probes/f16/web_opener_group.txt):
-  // VoiceOver adds "group" when its cursor comes into that group from
-  // outside it, which the second recording did and the first did not. Both
-  // are whole utterances; nothing else is.
-  'good-date-open': {
-    first: ['Departure date: Friday, January 15, 2027 button', 'Departure date: Friday, January 15, 2027 button group'],
-  },
+  // VoiceOver reads a name and its role with no comma between them.
+  'good-date-open': { first: enteringScreen('Departure date: Friday, January 15, 2027 button') },
   // The chosen day's state is aria-current, which VoiceOver reads as
   // "current item", not "selected" (FL-201).
   'good-date-chosen': { first: ['15, Friday, January 15, 2027 current item button'] },
@@ -86,16 +90,18 @@ export const EXPECT = {
     all: ['end of Select departure date Fri, Jan 15 group', 'Switch to input Switch to input'],
     never: 'Select year',
   },
-  'good-time-open': { first: ['Departure time: 9:30 AM button', 'Departure time: 9:30 AM button group'] },
+  'good-time-open': { first: enteringScreen('Departure time: 9:30 AM button') },
   // The hour, with VoiceOver's cursor put on it: the dialog's name, then
   // the slider, named by nothing but its value text (FL-028), then the
   // header's group.
   'good-time-hour': { first: ['Select departure time dialog Select hours 9 slider 9:30 AM Select departure time group'] },
   // The read-only field: its value, "contents selected", its label, and
   // "clickable text", not an edit field.
-  'bad-read-only-field-field': { first: ['Friday, January 15, 2027 contents selected Departure date clickable text'] },
+  'bad-read-only-field-field': {
+    first: enteringScreen('Friday, January 15, 2027 contents selected Departure date clickable text'),
+  },
   // A wheel: a slider named by nothing but its value (FL-673).
-  'bad-cupertino-wheel-month': { first: ['January slider'] },
+  'bad-cupertino-wheel-month': { first: enteringScreen('January slider') },
 };
 
 /**
