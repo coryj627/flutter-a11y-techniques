@@ -32,35 +32,9 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, PLAIN, abortedRecord, rowsOf, walkRow } from './f13_vo_walks.js';
+import { ALL, PLAIN, abortedRecord, observeOf, walkAll } from './f13_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="f13-${slug}-${name}"]`);
-
-const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
-
-/** What the status line says, or "(no status)" where it is not on the page. */
-const paidBy = async (page, slug) =>
-  ((await part(page, slug, 'status').count()) === 1 ? tidy(await part(page, slug, 'status').textContent()) : '(no status)');
-
-/** What has DOM focus: a part of the example, an item's label, 'slider', or 'outside'. */
-const focusOn = (page, slug) => page.evaluate((prefix) => {
-  const e = document.activeElement;
-  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
-  if (e.tagName === 'INPUT' && e.type === 'range') return 'slider';
-  const id = e.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier');
-  if (id?.startsWith(prefix)) return id.slice(prefix.length);
-  return (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) || e.tagName;
-}, `f13-${slug}-`);
-
-/** Each reading of the page after a row (OBSERVED in f13_vo_walks.js), one read each. */
-const observeOf = (page, slug) => ({
-  status: () => paidBy(page, slug),
-  menu: () => page.locator('[role=menu]').count(),
-  list: async () => (await page.getByRole('menuitem', { name: 'Voucher', exact: true }).count())
-    + (await page.getByRole('button', { name: 'Voucher', exact: true }).count()),
-  slider: () => page.getByRole('slider').count(),
-  focus: () => focusOn(page, slug),
-});
 
 /** The plain control (PLAIN in f13_vo_walks.js). */
 const PLAIN_HTML = {
@@ -115,22 +89,15 @@ for (const slug of [...ALL, ...PLAIN]) {
     // A real click, on inert text, puts keyboard focus in the page.
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
     await waitUntilQuiet(page, 2000, 10000);
-    const verdicts = [];
-    for (const row of rowsOf(slug)) {
-      const action = await ACTIONS[row](page, voiceOver, slug);
-      const judged = await walkRow({
-        browser: browserName,
-        slug,
-        row,
-        log,
-        readPhrase: lastPhrase,
-        wait: () => page.waitForTimeout(READ_EVERY_MS),
-        action,
-        ms: row === 'opened' ? 6000 : 3000,
-        observe: observeOf(page, slug),
-      });
-      verdicts.push([row, judged]);
-    }
+    const verdicts = await walkAll({
+      browser: browserName,
+      slug,
+      log,
+      prepare: (row) => ACTIONS[row](page, voiceOver, slug),
+      readPhrase: lastPhrase,
+      wait: () => page.waitForTimeout(READ_EVERY_MS),
+      observe: observeOf(page, slug),
+    });
     // Each row's verdict holds its speech and its readings: the chosen
     // value is the `chosen` row's status reading. Done only after every
     // check.

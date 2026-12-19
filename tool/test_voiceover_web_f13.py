@@ -356,5 +356,253 @@ class WrongIsFinal(unittest.TestCase):
         self.assertEqual(judge("good-form-field", "chosen", ["Dismiss group"]), "wrong")
 
 
+# A stand-in for Playwright's page: each awaited call (evaluate, count) is
+# counted, and `fail_after` calls in, every further one throws, as a page
+# that closed would. `count` answers 1 for each menu item named Voucher in
+# the locator (a leftover one) and 0 for anything else; `evaluate` answers
+# the status given (by default "Paying by: Card") or "control".
+FAKE_PAGE = """
+const fakePage = (failAfter, status = 'Paying by: Card') => {
+  const page = { calls: 0 };
+  const call = (value) => async () => {
+    page.calls += 1;
+    if (page.calls > failAfter) throw new Error('the page closed');
+    return value;
+  };
+  const loc = (what) => ({ count: call(what.split('|').filter((w) => w === 'menuitem:Voucher').length), or: (other) => loc(`${what}|${other.what}`), what });
+  page.locator = (sel) => loc(sel);
+  page.getByRole = (role, opts) => loc(`${role}:${opts?.name ?? ''}`);
+  page.evaluate = async (fn, arg) => { page.calls += 1; if (page.calls > failAfter) throw new Error('the page closed'); return String(arg).includes('status') ? status : 'control'; };
+  return page;
+};
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EachReadingIsOneBrowserCall(unittest.TestCase):
+    """Codex, F13 round 2: a reading made of two awaits loses its first
+    answer when the second throws. Each reading of observeOf is one call."""
+
+    def test_each_reading_makes_one_call(self):
+        code = (f"import * as w from {json.dumps(WALKS)};\n" + FAKE_PAGE +
+                "const out = {};\n"
+                "for (const name of w.OBSERVED) {\n"
+                "  const page = fakePage(Infinity);\n"
+                "  const value = await w.observeOf(page, 'good-form-field')[name]();\n"
+                "  out[name] = [page.calls, value];\n"
+                "}\n"
+                "console.log(JSON.stringify(out));\n")
+        out = json.loads(subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                                        check=True).stdout)
+        for name, (calls, _) in out.items():
+            self.assertEqual(calls, 1, f"{name} made {calls} calls")
+        # A leftover menu item named Voucher is counted in the same call.
+        self.assertEqual(out["list"][1], 1)
+
+    def test_a_leftover_item_then_a_failing_read_then_a_passing_retry_fails(self):
+        # Codex's case: on the closed `chosen` row a leftover menu item
+        # named Voucher makes the list reading 1 (wrong: 0 expected), and
+        # the page fails at its next call. The row is walked with the
+        # spec's own readings (observeOf) on a stand-in page; the wrong
+        # reading is printed, and a passing retry still gives FAIL.
+        code = (f"import * as w from {json.dumps(WALKS)};\n"
+                f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n" + FAKE_PAGE +
+                "const lines = []; const log0 = console.log; console.log = (l) => lines.push(String(l));\n"
+                "let hook = null; let retry = 0;\n"
+                "const begin = keepAttempts({ afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) }, w.abortedRecord);\n"
+                "const log = begin('chromium', 'good-form-field');\n"
+                "const page = fakePage(3, 'Paying by: Transfer');\n"  # status, menu, list answer; the next call throws
+                "const said = ['before', 'Dismiss group', 'Payment type Transfer collapsed button group']; let n = 0;\n"
+                "let clock = 0; let error = '';\n"
+                "try {\n"
+                "  await w.walkRow({ browser: 'chromium', slug: 'good-form-field', row: 'chosen', log, ms: 3000,\n"
+                "    now: () => clock, action: async () => {},\n"
+                "    readPhrase: async () => said[Math.min(n, said.length - 1)],\n"
+                "    wait: async () => { n += 1; clock += 50; },\n"
+                "    observe: w.observeOf(page, 'good-form-field') });\n"
+                "  log.done();\n"
+                "} catch (e) { error = e.message; }\n"
+                "await hook({}, { status: 'failed', error: { message: error } });\n"
+                "retry = 1;\n"
+                "for (const s of [...w.ALL, ...w.PLAIN]) {\n"
+                "  const l = begin('chromium', s);\n"
+                "  for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);\n"
+                "  l.done(); await hook({}, { status: 'passed' });\n"
+                "}\n"
+                "console.log = log0; console.log(JSON.stringify({ error, page: page.calls, lines }));\n")
+        out = json.loads(subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                                        check=True).stdout.strip().splitlines()[-1])
+        self.assertEqual(out["error"], "the page closed")
+        joined = "\n".join(out["lines"])
+        self.assertIn("good-form-field-chosen [verdict wrong] [attempt 1]", joined)
+        self.assertIn("(wrong: list: 1, expected 0)", joined)
+        text, status = generate("F13", out["lines"], returncode=0, failed=["good-form-field"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+
+    def test_a_leftover_item_with_a_failing_second_call_is_still_read(self):
+        # The list reading answers from its one call, even if the page
+        # fails at once after it.
+        code = (f"import * as w from {json.dumps(WALKS)};\n" + FAKE_PAGE +
+                "const page = fakePage(1);\n"
+                "console.log(await w.observeOf(page, 'good-form-field').list());\n")
+        out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.strip(), "1")
+
+
+# The real walk (walkAll in f13_vo_walks.js) of one example with stand-ins
+# for every awaited call: prepare (a row's setup), the action, VoiceOver's
+# reads, the polling waits, and each reading. Run once to find the call
+# whose answer makes a row wrong (`seen`) and the first call before which a
+# wrong record is held or printed; then once with each call failing in
+# turn, each followed by the attempt's afterEach and a passing retry.
+SWEEP = r"""
+import * as w from __WALKS__;
+import { keepAttempts } from __ATTEMPTS__;
+const sc = __SCENARIO__;
+const slug = sc.slug ?? 'good-form-field';
+const rows = w.rowsOf(slug);
+function run(failAt) {
+  const lines = [];
+  const log0 = console.log;
+  console.log = (l) => lines.push(String(l));
+  let hook = null; let retry = 0;
+  const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };
+  const begin = keepAttempts(test, w.abortedRecord);
+  const log = begin('chromium', slug);
+  let wrongHeld = false;
+  const realHold = log.hold; const realPrint = log.print;
+  log.hold = (k, l) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realHold(k, l); };
+  log.print = (l, k) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realPrint(l, k); };
+  const calls = []; let firstWrong = null; let seen = null;
+  let clock = 0; let row = null; let reads = 0;
+  const count = (name, value) => async () => {
+    if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
+    calls.push(name);
+    if (calls.length - 1 === failAt) throw new Error(`${name} failed`);
+    return typeof value === 'function' ? value() : value;
+  };
+  const phrases = (r) => sc.phrases?.[r] ?? w.EXPECTED[slug][r][0];
+  const values = (r) => ({ ...w.STATE[slug][r], ...(sc.seen?.[r] ?? {}) });
+  const isBad = (r, kind, what) => sc.observe.row === r && sc.observe.kind === kind && (what === undefined || sc.observe.what === what);
+  const api = {
+    prepare: (r) => count('prepare', () => { row = r; reads = 0; return count('action', null); })(),
+    readPhrase: () => count('read', () => {
+      const said = ['before', ...phrases(row)];
+      const p = said[Math.min(reads, said.length - 1)];
+      if (seen === null && isBad(row, 'phrase', p)) seen = calls.length - 1;
+      return p;
+    })(),
+    wait: () => count('wait', () => { reads += 1; clock += 50; })(),
+    observe: Object.fromEntries(w.OBSERVED.map((k) => [k, () => count(`observe:${k}`, () => {
+      if (seen === null && isBad(row, 'reading', k)) seen = calls.length - 1;
+      return values(row)[k];
+    })()])),
+  };
+  return (async () => {
+    let error = 'the test failed';
+    try {
+      await w.walkAll({ browser: 'chromium', slug, log, now: () => clock, ...api,
+        readPhrase: async () => { const p = await api.readPhrase(); if (reads === 0) reads = 1; return p; } });
+      log.done();
+    } catch (e) { error = e.message; }
+    if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
+    await hook({}, { status: 'failed', error: { message: error } });
+    retry = 1;
+    for (const s of [...w.ALL, ...w.PLAIN]) {
+      const l = begin('chromium', s);
+      for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
+      l.done();
+      await hook({}, { status: 'passed' });
+    }
+    console.log = log0;
+    return { lines, calls, firstWrong, seen };
+  })();
+}
+const full = await run(-1);
+let seen = full.seen;
+if (sc.observe.kind === 'silence') {
+  // A silent row is wrong once its capture ends: its last wait.
+  let r = -1; let last = null;
+  full.calls.forEach((c, i) => { if (c === 'prepare') r += 1; if (rows[r] === sc.observe.row && c === 'wait') last = i; });
+  seen = last;
+}
+const missing = []; const early = []; let failRight = null;
+for (let i = 0; i < full.calls.length; i++) {
+  const got = await run(i);
+  const first = got.lines.filter((l) => l.includes('[attempt 1]'));
+  const wrong = first.some((l) => l.includes('[verdict wrong]'));
+  if (seen !== null && i > seen && !wrong) missing.push([i, full.calls[i]]);
+  if ((seen === null || i <= seen) && wrong) early.push([i, full.calls[i]]);
+  if (i === (seen ?? 0) + 1) failRight = got.lines;
+}
+console.log(JSON.stringify({ n: full.calls.length, seen, firstWrong: full.firstWrong, nextCall: full.calls[seen + 1] ?? null,
+  missing, early, lines: failRight ?? full.lines }));
+"""
+
+
+def sweep(scenario):
+    code = (SWEEP.replace("__WALKS__", json.dumps(WALKS))
+            .replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
+            .replace("__SCENARIO__", json.dumps(scenario)))
+    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EveryAwaitOfTheWalkFails(unittest.TestCase):
+    """Codex, F13 round 2, as F11's and F17's: the real walk (walkAll) is
+    run with each awaited call failing in turn. For each wrong observation,
+    a wrong phrase, a silent row, or a wrong reading of the page, a failure
+    at any later call still prints it wrong, a failure at or before it
+    prints nothing wrong, and a failure right after it followed by a
+    passing retry gives Result FAIL."""
+
+    def check(self, scenario, next_call):
+        got = sweep(scenario)
+        self.assertIsNotNone(got["seen"])
+        self.assertEqual(got["firstWrong"], got["seen"], "held before the next await")
+        self.assertEqual(got["nextCall"], next_call)
+        self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
+        self.assertEqual(got["early"], [], "a wrong record before its observation")
+        text, status = generate("F13", got["lines"], returncode=0, failed=["good-form-field"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        return got
+
+    def test_a_wrong_phrase_on_the_control(self):
+        self.check({"phrases": {"control": ["Back button"]}, "observe": {"row": "control", "kind": "phrase", "what": "Back button"}},
+                   "wait")
+
+    def test_a_wrong_phrase_on_the_choice(self):
+        self.check({"phrases": {"chosen": ["Dismiss group", "Back"]},
+                    "observe": {"row": "chosen", "kind": "phrase", "what": "Back"}}, "wait")
+
+    def test_a_silent_row(self):
+        self.check({"phrases": {"moved": []}, "observe": {"row": "moved", "kind": "silence"}}, "observe:status")
+
+    def test_each_wrong_reading_of_each_row(self):
+        wrong_values = {"status": "Paying by: Voucher", "menu": 3, "list": 2, "slider": 2, "focus": "nowhere"}
+        following = {"status": "observe:menu", "menu": "observe:list", "list": "observe:slider",
+                     "slider": "observe:focus", "focus": "prepare"}
+        for r in ("control", "opened", "moved", "chosen"):
+            for name, value in wrong_values.items():
+                with self.subTest(row=r, reading=name):
+                    nxt = following[name] if not (r == "chosen" and name == "focus") else None
+                    self.check({"seen": {r: {name: value}}, "observe": {"row": r, "kind": "reading", "what": name}}, nxt)
+
+    def test_a_leftover_list_entry_on_a_closed_row(self):
+        self.check({"seen": {"chosen": {"list": 1}}, "observe": {"row": "chosen", "kind": "reading", "what": "list"}},
+                   "observe:slider")
+
+    def test_a_right_walk_is_never_wrong_and_a_stopped_one_is_rescued(self):
+        got = sweep({"observe": {"row": None, "kind": "none"}, "rightOnly": True})
+        self.assertIsNone(got["firstWrong"])
+        self.assertEqual(got["early"], [])
+        self.assertGreater(got["n"], 200)
+        text, status = generate("F13", got["lines"], returncode=0, failed=["good-form-field"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+
+
 if __name__ == "__main__":
     unittest.main()

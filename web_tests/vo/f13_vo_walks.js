@@ -409,6 +409,51 @@ export async function walkRow({
 }
 
 /**
+ * The walk of one example: for each of its rows, `prepare(row)` (which
+ * puts the page where the row starts and returns the row's action), then
+ * the row (walkRow). Returns [row, verdict] pairs. Every call the walk
+ * awaits is one of the functions passed in, so that
+ * tool/test_voiceover_web_f13.py can fail each in turn (EveryAwaitOfTheWalkFails).
+ */
+export async function walkAll({ browser, slug, log, prepare, readPhrase, wait, observe, now = Date.now }) {
+  const verdicts = [];
+  for (const row of rowsOf(slug)) {
+    const action = await prepare(row);
+    const ms = row === 'opened' ? 6000 : 3000;
+    verdicts.push([row, await walkRow({ browser, slug, row, log, readPhrase, wait, action, ms, observe, now })]);
+  }
+  return verdicts;
+}
+
+/**
+ * Each reading of the page after a row (OBSERVED), for Playwright's
+ * `page`. Each is one browser call, so that no reading has an answer that
+ * a second call could lose (Codex, F13 round 2): the status line and DOM
+ * focus are read in one `evaluate`, the list entries named Voucher, menu
+ * items and buttons, in one count of one locator.
+ */
+export const observeOf = (page, slug) => ({
+  status: () => page.evaluate((id) => {
+    const found = document.querySelectorAll(`[flt-semantics-identifier="${id}"]`);
+    if (found.length === 0) return '(no status)';
+    if (found.length > 1) return `(${found.length} status lines)`;
+    return found[0].textContent.replace(/\s+/g, ' ').trim();
+  }, `f13-${slug}-status`),
+  menu: () => page.locator('[role=menu]').count(),
+  list: () => page.getByRole('menuitem', { name: 'Voucher', exact: true })
+    .or(page.getByRole('button', { name: 'Voucher', exact: true })).count(),
+  slider: () => page.getByRole('slider').count(),
+  focus: () => page.evaluate((prefix) => {
+    const e = document.activeElement;
+    if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+    if (e.tagName === 'INPUT' && e.type === 'range') return 'slider';
+    const id = e.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier');
+    if (id?.startsWith(prefix)) return id.slice(prefix.length);
+    return (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) || e.tagName;
+  }, `f13-${slug}-`),
+});
+
+/**
  * One row's record: `F13VO <browser> <slug>-<row> [verdict <status>] |
  * <heard> [<state>] (<verdict>: <reason>)`. The status is a field before
  * the separator, which tool/voiceover_web.py reads; the speech after it
