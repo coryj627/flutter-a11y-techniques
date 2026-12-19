@@ -313,6 +313,11 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.moveForms('bad-icons-unnamed', 1)).toEqual(['current item button']);
     expect(walks.moveForms('bad-toggle-buttons', 1)).toEqual(['Week checked checkbox']);
     expect(walks.judgeMoves('good-material', [['Day button'], ['Week button'], ['Month button'], ['Year dimmed button']]).verdict).toBe('wrong');
+    // VoiceOver's hint after a disabled button is left out, as its others are.
+    expect(walks.judgeMoves('good-material', [['Day button'], ['Week current item button'], ['Month button'],
+      ['Year dimmed button', 'You are currently on a button. This item is dimmed.']]).verdict).toBe('right');
+    expect(walks.judgeMoves('good-material', [['Day button'], ['Week current item button'], ['Month button'],
+      ['Year dimmed button', 'This item is dimmed. Day button']]).verdict).toBe('wrong');
   });
 
   test('a radio button, a position or "dimmed" is wrong anywhere', async () => {

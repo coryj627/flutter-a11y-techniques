@@ -112,6 +112,10 @@ export const changeForms = (slug) => (slug === 'bad-toggle-buttons' ? ['checked'
 const HINT_SENTENCES = [
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|selectable text|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  // F17's own: the hint VoiceOver reads after a disabled button, measured
+  // on Year in F17's second recording ("You are currently on a button.
+  // This item is dimmed.").
+  /\bThis item is dimmed\.?/g,
 ];
 
 /** A macOS notification as VoiceOver reads it, whole. Copied from C16. */
