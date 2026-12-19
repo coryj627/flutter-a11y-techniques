@@ -123,7 +123,11 @@ final f13SelectPickerListbox = Technique(
       variant: ExampleVariant.material,
       defect:
           'On the web the control has no name and no value: a screen reader '
-          'hears an unnamed button.',
+          'hears an unnamed button (FL-642, 4.1.2). A documented exception to '
+          'one defect: the widget also lets Back leave the screen with its '
+          'list open (FL-481, no success criterion failed on its own, since '
+          'Escape closes the list), which no parameter removes and which '
+          'cannot be separated from it without a hand-built control.',
       builder: (_) => const BadSelectOnlyMenu(),
     ),
   ],

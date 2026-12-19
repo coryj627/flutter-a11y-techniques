@@ -38,21 +38,19 @@ RIGHT = {
 }
 
 
-def row(name, phrases, fail=None, prior=()):
-    """A node statement running walkRow on good-form-field's row `name`,
-    whose capture reads `phrases` one a poll after the phrase from before
-    the action, and `fail` throws: 'wait' (the polling, after the last
-    phrase), 'read' (VoiceOver's next read, after the last phrase), 'state'
-    (the read of the page after the capture), 'live' (the liveness capture
-    after a silent row), or None. `prior` rows (name, phrases) run first,
-    right and printed."""
-    lines = []
-    for n, p in prior:
-        lines.append(row(n, p))
-    lines.append(
+def row(name, phrases, fail=None, seen=None, slug="good-form-field"):
+    """A node statement running walkRow on `slug`'s row `name`, whose
+    capture reads `phrases` one a poll after the phrase from before the
+    action, and whose page readings are the row's STATE, with `seen` (name
+    -> value) in place of any of them. `fail` throws: 'wait' (the polling,
+    after the last phrase), 'read' (VoiceOver's next read, after the last
+    phrase), 'obs:<name>' (that reading of the page), 'after' (the next
+    await after the row, such as the next row's action), or None."""
+    return (
         "await (async () => {\n"
         f"  const said = ['before', ...{json.dumps(phrases)}];\n"
         f"  const fail = {json.dumps(fail)};\n"
+        f"  const values = {{ ...w.STATE[{json.dumps(slug)}][{json.dumps(name)}], ...{json.dumps(seen or {})} }};\n"
         "  let polls = 0; let clock = 0;\n"
         "  const readPhrase = async () => {\n"
         "    if (fail === 'read' && polls > said.length - 1) throw new Error('VoiceOver could not be read');\n"
@@ -62,14 +60,15 @@ def row(name, phrases, fail=None, prior=()):
         "    polls += 1; clock += 50;\n"
         "    if (fail === 'wait' && polls >= said.length) throw new Error('page.waitForTimeout: the page closed');\n"
         "  };\n"
-        "  await w.walkRow({ browser: 'chromium', slug: 'good-form-field', "
+        "  const observe = Object.fromEntries(w.OBSERVED.map((k) => [k, async () => {\n"
+        "    if (fail === `obs:${k}`) throw new Error(`locator: the page closed while reading ${k}`);\n"
+        "    return values[k];\n"
+        "  }]));\n"
+        f"  await w.walkRow({{ browser: 'chromium', slug: {json.dumps(slug)}, "
         f"row: {json.dumps(name)}, log, readPhrase, wait, action: async () => {{ polls = 1; }},\n"
-        "    ms: 50 * (said.length + 2), now: () => clock,\n"
-        "    readState: async () => { if (fail === 'state') throw new Error('locator.textContent: the page closed'); return 'state'; },\n"
-        "    proveLive: async () => { if (fail === 'live') throw new Error('the capture is not live'); return 'Pay button'; },\n"
-        "  });\n"
+        "    ms: 50 * (said.length + 2), now: () => clock, observe });\n"
+        "  if (fail === 'after') throw new Error('voiceOver.act: VoiceOver stopped');\n"
         "})();\n")
-    return "".join(lines)
 
 
 def run(first_attempt):
@@ -87,7 +86,7 @@ def run(first_attempt):
             "try {\n" + first_attempt + "} catch (e) { error = e.message; }\n"
             "await hook({}, { status: 'failed', error: { message: error } });\n"
             "retry = 1;\n"
-            "for (const slug of w.ALL) {\n"
+            "for (const slug of [...w.ALL, ...w.PLAIN]) {\n"
             "  log = begin('chromium', slug);\n"
             "  for (const r of w.rowsOf(slug)) log.print(w.rowRecord('chromium', slug, r, ['x'], 'state', right), r);\n"
             "  log.done();\n"
@@ -136,7 +135,7 @@ class WrongSpeechThenAFailureFails(unittest.TestCase):
         self.assert_fails(row("control", ["Back button"], fail="read"), "Back button")
 
     def test_a_wrong_capture_then_the_read_of_the_page_fails(self):
-        self.assert_fails(row("control", ["Card collapsed button"], fail="state"), "Card collapsed button")
+        self.assert_fails(row("control", ["Card collapsed button"], fail="obs:status"), "Card collapsed button")
 
     def test_a_right_phrase_then_a_wrong_one_then_the_polling_fails(self):
         self.assert_fails(row("control", ["Payment type Card collapsed button", "Back button"], fail="wait"),
@@ -149,12 +148,12 @@ class WrongSpeechThenAFailureFails(unittest.TestCase):
         self.assert_fails(row("control", ["Back button", MIXED], fail="wait"), f"Back button / {MIXED}")
 
     def test_a_wrong_phrase_then_a_notification_in_a_complete_capture_stays_wrong(self):
-        self.assert_fails(row("control", ["Back button", MIXED], fail="state"), f"Back button / {MIXED}")
+        self.assert_fails(row("control", ["Back button", MIXED], fail="obs:status"), f"Back button / {MIXED}")
 
     def test_missing_speech_in_a_finished_capture_then_the_read_of_the_page_fails(self):
         # The capture ended with the control never read: wrong, judged once
         # the capture is over, and held before the page is read.
-        text, status = run_tool(row("chosen", ["Dismiss group"], fail="state"))
+        text, status = run_tool(row("chosen", ["Dismiss group"], fail="obs:status"))
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertEqual(status, 1)
         self.assertIn("### `good-form-field-chosen` (chromium)", retried(text))
@@ -192,15 +191,16 @@ class RightSpeechThenAFailureIsRescued(unittest.TestCase):
         self.assert_rescued(row("control", RIGHT["control"], fail="read"))
 
     def test_a_right_capture_then_the_read_of_the_page_fails(self):
-        self.assert_rescued(row("control", RIGHT["control"], fail="state"))
+        self.assert_rescued(row("control", RIGHT["control"], fail="obs:status"))
+
+    def test_right_readings_then_a_later_reading_fails(self):
+        for k, nxt in (("status", "menu"), ("menu", "list"), ("list", "slider"), ("slider", "focus")):
+            with self.subTest(after=k):
+                self.assert_rescued(row("control", RIGHT["control"], fail=f"obs:{nxt}"))
 
     def test_missing_speech_is_not_judged_before_the_capture_ends(self):
         # "Dismiss group" alone may still be followed by the control.
         self.assert_rescued(row("chosen", ["Dismiss group"], fail="wait"), "good-form-field-chosen")
-
-    def test_a_silent_row_whose_liveness_check_fails(self):
-        # Nothing heard is not believed wrong until VoiceOver is shown heard.
-        self.assert_rescued(row("control", [], fail="live"))
 
     def test_a_right_capture_with_a_notification_is_incomplete(self):
         text, status = run_tool(row("control", [*RIGHT["control"], MIXED]))
@@ -210,15 +210,90 @@ class RightSpeechThenAFailureIsRescued(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "needs node")
-class APrintedRowStandsAsJudged(unittest.TestCase):
-    def test_a_silent_row_shown_live_is_wrong(self):
-        lines = run(row("control", []))
-        self.assertTrue(any(l.startswith("F13VO chromium good-form-field-control [verdict wrong] [attempt 1]")
-                            and 'capture live: "Pay button"' in l for l in lines), lines)
+class AWrongReadingThenAFailureFails(unittest.TestCase):
+    """A wrong reading of the page, then the next await fails, then a
+    passing retry: FAIL, at every boundary between readings."""
+
+    BOUNDARIES = (
+        ("status", "(no status)", "obs:menu"),
+        ("menu", 1, "obs:list"),
+        ("list", 1, "obs:slider"),
+        ("slider", 1, "obs:focus"),
+        ("focus", "outside", "after"),
+    )
+
+    def assert_fails(self, script, key="good-form-field-control"):
+        text, status = run_tool(script)
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn(f"### `{key}` (chromium)", retried(text))
+        self.assertIn("| 1 | wrong |", retried(text))
+
+    def test_each_wrong_reading_then_the_next_await_fails(self):
+        for name, value, fail in self.BOUNDARIES:
+            with self.subTest(reading=name):
+                self.assert_fails(row("control", RIGHT["control"], fail=fail, seen={name: value}))
+
+    def test_wrong_focus_after_choosing_then_the_next_await_fails(self):
+        script = row("chosen", RIGHT["chosen"], fail="after", seen={"focus": "outside"})
+        self.assert_fails(script, "good-form-field-chosen")
+
+    def test_a_wrong_chosen_value_then_the_next_await_fails(self):
+        script = row("chosen", RIGHT["chosen"], fail="obs:menu", seen={"status": "Paying by: Card"})
+        self.assert_fails(script, "good-form-field-chosen")
+
+    def test_a_silent_row_is_wrong_and_fails(self):
+        self.assert_fails(row("control", [], fail="after"))
+
+
+def printed(script):
+    """The verdicts of the rows `script` prints in the first attempt."""
+    return [l for l in run(script) if "[attempt 1]" in l and "[aborted]" not in l]
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EachReadingIsJudged(unittest.TestCase):
+    """With no failure at all, a row whose speech is right and one reading
+    wrong prints wrong; with every reading right it prints right."""
 
     def test_right_rows_print_right(self):
-        lines = run(row("control", RIGHT["control"]) + row("chosen", RIGHT["chosen"]))
-        self.assertEqual(sum("[verdict right] [attempt 1]" in l for l in lines), 2, lines)
+        lines = printed(row("control", RIGHT["control"]) + row("chosen", RIGHT["chosen"]))
+        self.assertEqual(sum("[verdict right]" in l for l in lines), 2, lines)
+
+    def test_every_wrong_reading_prints_wrong(self):
+        cases = {"status": "Paying by: Transfer", "menu": 1, "list": 1, "slider": 1, "focus": "next"}
+        for name, value in cases.items():
+            with self.subTest(reading=name):
+                lines = printed(row("control", RIGHT["control"], seen={name: value}))
+                self.assertEqual(len(lines), 1, lines)
+                self.assertIn("[verdict wrong]", lines[0])
+                self.assertIn(f"{name}: {json.dumps(value)}", lines[0])
+
+    def test_focus_left_outside_after_a_choice_prints_wrong(self):
+        lines = printed(row("chosen", RIGHT["chosen"], seen={"focus": "outside"}))
+        self.assertIn("[verdict wrong]", lines[0])
+
+    def test_the_menu_left_open_after_a_choice_prints_wrong(self):
+        lines = printed(row("chosen", RIGHT["chosen"], seen={"menu": 1, "list": 1}))
+        self.assertIn("[verdict wrong]", lines[0])
+
+    def test_a_silent_row_prints_wrong(self):
+        lines = printed(row("control", []))
+        self.assertIn("[verdict wrong]", lines[0])
+        self.assertIn("nothing was heard", lines[0])
+
+    def test_a_reading_with_no_expected_value_is_wrong(self):
+        code = (f"import * as w from {json.dumps(WALKS)};\n"
+                "console.log(w.judgeState('good-picker', 'opened', { status: 'x' }).verdict);\n")
+        out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.strip(), "wrong")
+
+    def test_the_plain_control_keeps_focus_on_its_slider(self):
+        lines = printed(row("control", ["Card slider Payment type group"], slug="plain-range"))
+        self.assertIn("[verdict right]", lines[0])
+        lines = printed(row("control", ["Card slider Payment type group"], slug="plain-range",
+                            seen={"focus": "outside"}))
+        self.assertIn("[verdict wrong]", lines[0])
 
 
 @unittest.skipUnless(NODE, "needs node")

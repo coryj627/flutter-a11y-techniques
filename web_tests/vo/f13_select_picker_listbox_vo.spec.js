@@ -15,19 +15,24 @@
 // (docs/evidence/probes/f13/web-voiceover-first-recording-popup.md; see the
 // spec's "Not done yet"). Keys that are not
 // VoiceOver's commands (Down, Up, Enter, Escape) are passed to the page, as
-// a person's are. A row where nothing was heard is followed by a move of
-// VoiceOver's cursor that must give fresh speech, so that a capture that
-// stopped is not judged as silence.
+// a person's are. No row may be silent: a row where nothing was heard is
+// wrong, so there is no liveness capture.
 //
-// Each row's verdict so far is held (vo_attempts.js) on every new phrase,
-// before the next read, and its whole verdict as soon as its capture ends,
-// before the page is read for its record: an attempt that stops prints
-// what it heard, and a wrong phrase fails the run even when a retry passes.
+// After each row's speech the page is read, one reading at a time (the
+// status line, menus, list entries, sliders, DOM focus), and judged with
+// the speech (STATE in f13_vo_walks.js). The row's verdict so far is held
+// (vo_attempts.js) on every new phrase and after every reading, before the
+// next await: an attempt that stops prints what it heard and read, and a
+// wrong phrase or reading fails the run even when a retry passes.
+//
+// plain-range is a control, not Flutter: a native range input in a group
+// named "Payment type", walked as good-picker's slider (`control`) and the
+// popup's (`picker`), to compare where DOM focus is under VoiceOver.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { READ_EVERY_MS, activateBrowser, assertCaptureIsLive, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, DROPDOWNS, abortedRecord, rowsOf, walkRow } from './f13_vo_walks.js';
+import { ALL, PLAIN, abortedRecord, rowsOf, walkRow } from './f13_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="f13-${slug}-${name}"]`);
 
@@ -47,12 +52,24 @@ const focusOn = (page, slug) => page.evaluate((prefix) => {
   return (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) || e.tagName;
 }, `f13-${slug}-`);
 
-/** The page's state after a row, for its record. */
-async function stateOf(page, slug) {
-  const menu = await page.locator('[role=menu]').count();
-  const slider = await page.getByRole('slider').count();
-  return `${await paidBy(page, slug)}; menu: ${menu}; slider: ${slider}; focus on ${await focusOn(page, slug)}`;
-}
+/** Each reading of the page after a row (OBSERVED in f13_vo_walks.js), one read each. */
+const observeOf = (page, slug) => ({
+  status: () => paidBy(page, slug),
+  menu: () => page.locator('[role=menu]').count(),
+  list: async () => (await page.getByRole('menuitem', { name: 'Voucher', exact: true }).count())
+    + (await page.getByRole('button', { name: 'Voucher', exact: true }).count()),
+  slider: () => page.getByRole('slider').count(),
+  focus: () => focusOn(page, slug),
+});
+
+/** The plain control (PLAIN in f13_vo_walks.js). */
+const PLAIN_HTML = {
+  'plain-range':
+    '<button>Back</button><h2>Example</h2><button id="open">Open</button>'
+    + '<div role="group" aria-label="Payment type">'
+    + '<input type="range" min="0" max="2" value="0" aria-valuetext="Card"></div>'
+    + '<button>Pay</button>',
+};
 
 /** The action of each row. */
 const ACTIONS = {
@@ -61,25 +78,36 @@ const ACTIONS = {
     await waitUntilQuiet(page, 2000, 10000);
     // One move back from Pay reaches only the end of the picker's group, so
     // the slider is given DOM focus, which VoiceOver's cursor follows.
-    if (slug === 'good-picker') return () => page.locator('input[type=range]').focus();
+    if (slug === 'good-picker' || slug === 'plain-range') return () => page.locator('input[type=range]').focus();
     return () => voiceOver.previous();
   },
   opened: async (page, voiceOver) => () => voiceOver.act(),
   moved: async (page, voiceOver) => () => voiceOver.press('ArrowDown'),
   chosen: async (page, voiceOver) => () => voiceOver.press('Enter'),
-  picker: async (page, voiceOver) => () => voiceOver.press('Tab'),
+  picker: async (page, voiceOver, slug) => {
+    // On the plain control, from Open, as from the popup's opening.
+    if (slug === 'plain-range') {
+      await page.locator('#open').focus();
+      await waitUntilQuiet(page, 2000, 10000);
+    }
+    return () => voiceOver.press('Tab');
+  },
 };
 
 // Each attempt's log (vo_attempts.js), as C14's: an attempt that stops
 // before it is done prints the records it holds and an aborted record.
 const begin = keepAttempts(test, abortedRecord);
 
-for (const slug of ALL) {
+for (const slug of [...ALL, ...PLAIN]) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only');
     const log = begin(browserName, slug);
-    await page.goto(`/#/t/F13/${slug}`, { waitUntil: 'load' });
-    await expect(part(page, slug, 'status')).toBeVisible();
+    if (PLAIN.includes(slug)) {
+      await page.setContent(PLAIN_HTML[slug]);
+    } else {
+      await page.goto(`/#/t/F13/${slug}`, { waitUntil: 'load' });
+      await expect(part(page, slug, 'status')).toBeVisible();
+    }
     await activateBrowser(browserName);
     await page.bringToFront();
     // A real click, on inert text, puts keyboard focus in the page.
@@ -97,15 +125,14 @@ for (const slug of ALL) {
         wait: () => page.waitForTimeout(READ_EVERY_MS),
         action,
         ms: row === 'opened' ? 6000 : 3000,
-        readState: () => stateOf(page, slug),
-        proveLive: () => assertCaptureIsLive(page, voiceOver),
+        observe: observeOf(page, slug),
       });
       verdicts.push([row, judged]);
     }
-    // What the rows did to the page, checked after the speech.
-    const chosen = DROPDOWNS.includes(slug) ? await paidBy(page, slug) : null;
-    log.done();
-    if (chosen !== null) expect(chosen, `${slug}: Enter chose Transfer`).toBe('Paying by: Transfer');
+    // Each row's verdict holds its speech and its readings: the chosen
+    // value is the `chosen` row's status reading. Done only after every
+    // check.
     for (const [row, judged] of verdicts) expect(judged.verdict, `${slug} ${row}: ${judged.reason}`).toBe('right');
+    log.done();
   });
 }

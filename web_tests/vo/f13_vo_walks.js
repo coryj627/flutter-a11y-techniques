@@ -13,8 +13,24 @@
 // and fails the run, even when a later read of the page or a later row
 // throws and a retry then passes (Codex, F11 rounds 1 and 2, F12, F17).
 // tool/test_voiceover_web_f13.py tests that through tool/voiceover_web.py.
+//
+// The page is judged with the speech: after each row, what the status line
+// says, whether a menu, a list and a slider are shown, and what has DOM
+// focus are read one at a time, each compared with what the row must leave
+// (STATE), and a wrong reading is held before the next read. A row is
+// right only when its speech and every reading are right. Every capture
+// is judged: there is no liveness capture, since no row may be silent, and
+// a silent row is wrong.
 
 export const ALL = ['good-form-field', 'good-picker', 'good-popup-picker', 'bad-no-label', 'bad-select-only-menu'];
+
+/**
+ * The plain HTML control (PLAIN_HTML in the spec), not Flutter: a native
+ * range input in a group named "Payment type", after a button, Open, and
+ * before Pay. Walked to compare DOM focus under VoiceOver with the Flutter
+ * pickers', whose slider does not keep it (STATE).
+ */
+export const PLAIN = ['plain-range'];
 
 /** The examples whose control is a DropdownButton. */
 export const DROPDOWNS = ['good-form-field', 'bad-no-label'];
@@ -72,12 +88,68 @@ export const EXPECTED = {
     opened: [['Payment type']],
     picker: [['Card slider Payment type group']],
   },
+  // As good-picker's slider, given DOM focus (`control`), and reached by Tab
+  // from Open (`picker`), as the popup's is.
+  'plain-range': {
+    control: [['Card slider Payment type group']],
+    picker: [['Card slider Payment type group']],
+  },
   // The defect: no name and no value, "collapsed button" (FL-642). Its
   // activation opens the list, read as a group of three buttons with no
   // state (FL-641).
   'bad-select-only-menu': {
     control: [['collapsed button']],
     opened: [['Card button Transfer button Voucher button expanded button, group']],
+  },
+};
+
+/**
+ * slug -> row -> what the page must show once the row's speech is
+ * captured, as the spec reads it (OBSERVED, in order): the status line
+ * ("(no status)" where the screen under an open menu or popup has left the
+ * tree), the number of menus, of list entries named Voucher (a menu item
+ * or a button), of sliders, and what has DOM focus (a part of the example,
+ * an item's name, 'slider', or 'outside' for no element). Each is the
+ * reading of the committed recordings for that example and row.
+ *
+ * Under VoiceOver the Flutter pickers' slider does not keep DOM focus: on
+ * good-picker focus given to it is 'outside' by the time it is read, and in
+ * the popup Tab leaves it 'outside', where the keyboard suite, without
+ * VoiceOver, finds it on the slider (web_tests/f13_select_picker_listbox.spec.js).
+ * plain-range is the control: a native range input, read the same way.
+ */
+export const OBSERVED = ['status', 'menu', 'list', 'slider', 'focus'];
+const closed = (status, focus, slider = 0) => ({ status, menu: 0, list: 0, slider, focus });
+export const STATE = {
+  'good-form-field': {
+    control: closed('Paying by: Card', 'control'),
+    opened: { status: '(no status)', menu: 1, list: 1, slider: 0, focus: 'Card' },
+    moved: { status: '(no status)', menu: 1, list: 1, slider: 0, focus: 'Transfer' },
+    chosen: closed('Paying by: Transfer', 'control'),
+  },
+  'bad-no-label': {
+    control: closed('Paying by: Card', 'control'),
+    opened: { status: '(no status)', menu: 1, list: 1, slider: 0, focus: 'Card' },
+    moved: { status: '(no status)', menu: 1, list: 1, slider: 0, focus: 'Transfer' },
+    chosen: closed('Paying by: Transfer', 'control'),
+  },
+  'good-picker': {
+    control: closed('Paying by: Card', 'outside', 1),
+  },
+  'good-popup-picker': {
+    control: closed('Paying by: Card', 'control'),
+    opened: closed('(no status)', 'outside', 1),
+    picker: closed('(no status)', 'outside', 1),
+  },
+  // DOM focus stays on Pay: the field has no element the browser can
+  // focus (FL-642). The open list is three buttons, no menu.
+  'bad-select-only-menu': {
+    control: closed('Paying by: Card', 'next'),
+    opened: { status: 'Paying by: Card', menu: 0, list: 1, slider: 0, focus: 'next' },
+  },
+  'plain-range': {
+    control: closed('(no status)', 'slider', 1),
+    picker: closed('(no status)', 'slider', 1),
   },
 };
 
@@ -235,17 +307,37 @@ export function judge(slug, row, heard) {
 }
 
 /**
- * The verdict to hold for a row whose capture has ended, until its record
- * is printed: its judgement where that is wrong on speech heard, and
- * otherwise incomplete. Right speech then a failure is incomplete, and may
- * be rescued by a retry; a capture that heard nothing is not believed wrong
- * until VoiceOver is shown to be heard (assertCaptureIsLive).
+ * The page's readings so far at `row` of `slug` (`seen`, name -> value, in
+ * the order of OBSERVED), judged: wrong at the first reading that is not
+ * the one STATE gives, or that STATE does not give at all; otherwise null.
+ * A wrong reading stays wrong whatever is read after it.
  */
-export function heldVerdict(judged, heard) {
-  if (judged.verdict === 'wrong' && heard.length > 0) return judged;
-  if (judged.verdict === 'incomplete-notification') return judged;
-  return { verdict: 'incomplete', reason: `the row's record was not printed: ${judged.verdict}, ${judged.reason}` };
+export function judgeState(slug, row, seen) {
+  const expected = STATE[slug]?.[row];
+  for (const [name, value] of Object.entries(seen)) {
+    if (!expected || !(name in expected)) return wrong(`no expected ${name} for ${slug} ${row}, read ${JSON.stringify(value)}`);
+    if (value !== expected[name]) return wrong(`${name}: ${JSON.stringify(value)}, expected ${JSON.stringify(expected[name])}`);
+  }
+  return null;
 }
+
+/**
+ * A row's verdict from its speech's judgement and its readings so far:
+ * wrong if the speech is wrong, then wrong if a reading is wrong, and
+ * otherwise the speech's verdict. When the readings are not all done
+ * (`done` false), a verdict that is not wrong is held as incomplete: right
+ * speech then a failure may be rescued by a retry.
+ */
+export function rowVerdict(slug, row, judged, seen, done) {
+  if (judged.verdict === 'wrong') return judged;
+  const state = judgeState(slug, row, seen);
+  if (state) return state;
+  if (done || judged.verdict === 'incomplete-notification') return judged;
+  return { verdict: 'incomplete', reason: `the row did not end: speech ${judged.verdict}, ${Object.keys(seen).length} of ${OBSERVED.length} readings done` };
+}
+
+/** The readings for a record: `status; menu: n; list: n; slider: n; focus: x`. */
+export const stateText = (seen) => Object.entries(seen).map(([k, v]) => (k === 'status' ? v : `${k}: ${v}`)).join('; ');
 
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
@@ -283,16 +375,17 @@ const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 /**
  * One row of a walk, as the spec runs it: `action`, then the capture
  * (capture), the row's verdict so far held under the row's name on every
- * new phrase (judgeSoFar), its whole verdict held as soon as the capture
- * ends (judge, heldVerdict), then `readState()` for the record, and where
- * nothing was heard `proveLive()` (assertCaptureIsLive), and the record
- * printed, which forgets the held one. Returns the judgement. Whatever
- * throws after a wrong phrase arrives, the attempt's afterEach prints the
- * held wrong record (vo_attempts.js). VoiceOver and the page are passed in,
- * so that tool/test_voiceover_web_f13.py can make each step fail.
+ * new phrase (judgeSoFar), its verdict held as soon as the capture ends
+ * (rowVerdict), then each of the page's readings (`observe`, name -> read
+ * function, in the order of OBSERVED) read in turn and the verdict held
+ * again after each, before the next read; then the record printed, which
+ * forgets the held one. Returns the row's verdict. Whatever throws after a
+ * wrong phrase or a wrong reading, the attempt's afterEach prints the held
+ * wrong record (vo_attempts.js). VoiceOver and the page are passed in, so
+ * that tool/test_voiceover_web_f13.py can make each step fail.
  */
 export async function walkRow({
-  browser, slug, row, log, readPhrase, wait, action, ms, readState, proveLive, now = Date.now,
+  browser, slug, row, log, readPhrase, wait, action, ms, observe, now = Date.now,
 }) {
   const heard = await capture({
     readPhrase,
@@ -303,11 +396,16 @@ export async function walkRow({
     onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar))),
   });
   const judged = judge(slug, row, heard);
-  log.hold(row, rowRecord(browser, slug, row, heard, '', heldVerdict(judged, heard)));
-  let state = await readState();
-  if (heard.length === 0) state += `; capture live: "${await proveLive()}"`;
-  log.print(rowRecord(browser, slug, row, heard, state, judged), row);
-  return judged;
+  const seen = {};
+  const hold = () => log.hold(row, rowRecord(browser, slug, row, heard, stateText(seen), rowVerdict(slug, row, judged, seen, false)));
+  hold();
+  for (const name of OBSERVED) {
+    seen[name] = await observe[name]();
+    hold();
+  }
+  const verdict = rowVerdict(slug, row, judged, seen, true);
+  log.print(rowRecord(browser, slug, row, heard, stateText(seen), verdict), row);
+  return verdict;
 }
 
 /**

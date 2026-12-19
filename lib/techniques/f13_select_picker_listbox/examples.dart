@@ -255,6 +255,11 @@ class BadSelectOnlyMenu extends StatelessWidget {
   // its documentation says to. On the web its node is a button with no name
   // and no value: the label and the chosen value are on a text field that
   // the web leaves out (FL-642), so a screen reader hears an unnamed button.
+  // `requestFocusOnTap` and no trailing icon make the field the keyboard
+  // stop off the web, a node whose value is the highlighted entry, so FL-643
+  // is not part of it. A documented exception to one defect: Back leaves
+  // the screen with the list open (FL-481), which comes with the widget and
+  // no parameter removes.
   @override
   Widget build(BuildContext context) => _Checkout(
     slug: 'bad-select-only-menu',
@@ -270,6 +275,8 @@ class BadSelectOnlyMenu extends StatelessWidget {
         label: const Text('Payment type'),
         initialSelection: form.paidBy,
         selectOnly: true,
+        requestFocusOnTap: true,
+        showTrailingIcon: false,
         onSelected: (value) => choose(value!),
         dropdownMenuEntries: [
           for (final type in paymentTypes)

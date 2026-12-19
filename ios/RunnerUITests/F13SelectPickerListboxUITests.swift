@@ -121,7 +121,7 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
   // Off the web a DropdownMenu with selectOnly has its label and its value.
   func testASelectOnlyMenuHasItsLabelAndValueOffTheWeb() {
     open("bad-select-only-menu")
-    let field = app.buttons["Payment type"]
+    let field = app.descendants(matching: .any)["Payment type"]
     XCTAssertTrue(field.exists)
     XCTAssertEqual(field.value as? String, "Card")
   }
@@ -216,7 +216,7 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
       try voiceOver.enable()
       defer { try? voiceOver.disable() }
       sleep(2)
-      let target = slug == "bad-select-only-menu" ? app.buttons["Payment type"] : control(slug, "control")
+      let target = slug == "bad-select-only-menu" ? app.descendants(matching: .any)["Payment type"] : control(slug, "control")
       target.tap()
       sleep(2)
       let onControl = now()

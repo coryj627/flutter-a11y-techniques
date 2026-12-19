@@ -137,15 +137,19 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
 
     /**
      * The control with keyboard focus, from one read of the screen: "back",
-     * a part of the example, the name of an item, or "none". Fails if two
-     * nodes have it.
+     * a part of the example, the name of an item, "field" for a
+     * DropdownMenu's text field (hint "Payment type"), or "none". Fails if
+     * two nodes have it.
      */
     private fun stop(slug: String): String {
-        val focused = screen(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+        val focused = screen(slug).filter {
+            it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty() || it.hintText != null)
+        }
         if (focused.isEmpty()) return "none"
         assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
         val node = focused.single()
         if (node.name() == "Back") return "back"
+        if (node.hintText?.toString() == "Payment type") return "field"
         val id = node.viewIdResourceName.orEmpty()
         if (id.startsWith("f13-$slug-")) return id.removePrefix("f13-$slug-")
         if (isItem(node)) return node.name()
@@ -449,30 +453,38 @@ class F13SelectPickerListboxTest : TechniqueTest("F13") {
         }
     }
 
-    // The first stop is the trailing icon, which has no node (FL-643): after
-    // Tab from Back no node of the field reports focus; Android leaves the
-    // flag on Back, which Flutter's focus has left, since Enter then opens
-    // the list and does not go back. Down moves a highlight while still no
-    // node has focus, and Enter chooses.
+    // With requestFocusOnTap and no trailing icon, the first stop after Back
+    // is the field itself, a node (not FL-643); Enter opens the list, Down
+    // moves the highlight, which the field's text says while focus stays on
+    // it, and Enter chooses. The list's entries still say nothing chosen
+    // (FL-641).
     @Test
-    fun aSelectOnlyMenusKeyboardStopHasNoNode() {
+    fun aSelectOnlyMenusKeyboardStopIsTheField() {
         val slug = "bad-select-only-menu"
         open(slug)
         appInFront(slug)
         assertTrue(tabTo(slug, "back"))
         key("TAB")
-        val after = stop(slug)
-        Log.i("F13", "after Tab from Back, the stop read is $after")
-        assertTrue("$slug: a node of the field has focus (FL-643): $after", after == "back" || after == "none")
+        assertEquals("$slug: Tab from Back", "field", stopWhen(slug, "field"))
         key("ENTER")
-        assertEquals("$slug: Enter acted on the field, not on Back", "list", showingWhen(slug, "list"))
+        assertEquals("$slug: Enter on the field", "list", showingWhen(slug, "list"))
         key("DPAD_DOWN")
-        val moved = stop(slug)
-        assertTrue("$slug: an entry has focus (FL-643): $moved", moved == "back" || moved == "none")
+        assertEquals("$slug: focus after Down", "field", stopWhen(slug, "field"))
+        val end = System.currentTimeMillis() + 3_000
+        var text = field(slug)?.text?.toString()
+        while (text != "Transfer" && System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            text = field(slug)?.text?.toString()
+        }
+        assertEquals("$slug: the field says the highlighted entry", "Transfer", text)
         key("ENTER")
         assertEquals(slug, "screen", showingWhen(slug, "screen"))
         assertEquals(slug, "Transfer", paidBy(slug, "Transfer"))
     }
+
+    /** The DropdownMenu's text field: the node whose hint is the label. */
+    private fun field(slug: String): AccessibilityNodeInfo? =
+        screen(slug).firstOrNull { it.hintText?.toString() == "Payment type" }
 
     /**
      * L4. Skips unless TalkBack is running. Every step is a row of the

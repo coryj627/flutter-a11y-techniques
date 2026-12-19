@@ -72,8 +72,8 @@ String _paidBy(WidgetTester tester, String slug) => tester
     .last;
 
 /// Where keyboard focus is: 'back', 'control', 'next', the label of an
-/// item ('Card', 'Transfer', 'Voucher'), 'none' when no node has it, or
-/// what else it is.
+/// item ('Card', 'Transfer', 'Voucher'), 'field' for a `DropdownMenu`'s
+/// text field, 'none' when no node has it, or what else it is.
 String _stop(WidgetTester tester, String slug) {
   final focused = semanticsNodes(tester)
       .where((d) => d.flagsCollection.isFocused == Tristate.isTrue)
@@ -86,6 +86,9 @@ String _stop(WidgetTester tester, String slug) {
     if (node.identifier == _id(slug, part)) return part;
   }
   if (paymentTypes.contains(node.label)) return node.label;
+  if (node.label == 'Payment type' && node.flagsCollection.isTextField) {
+    return 'field';
+  }
   return 'other: ${node.identifier} ${node.label}';
 }
 
@@ -561,31 +564,87 @@ void main() {
       handle.dispose();
     }, variant: _platforms);
 
-    testWidgets('bad-select-only-menu: the first stop is the trailing icon, '
-        'which has no node; Enter opens, Down moves a highlight and focus '
-        'stays, Enter chooses (FL-643)', (tester) async {
+    testWidgets('bad-select-only-menu: with requestFocusOnTap and no '
+        'trailing icon, the first stop is the field, which has a node; Enter '
+        'opens, Down moves the highlight, which the field\'s value says, and '
+        'Enter chooses (not FL-643)', (tester) async {
       final handle = tester.ensureSemantics();
       await _open(tester, 'bad-select-only-menu');
       expect(
         await _keys(tester, 'bad-select-only-menu', LogicalKeyboardKey.tab, 2),
-        ['back', 'none'],
+        ['back', 'field'],
       );
-      final icon = FocusManager.instance.primaryFocus!.context!;
-      expect(icon.findAncestorWidgetOfExactType<IconButton>(), isNotNull);
       await _key(tester, LogicalKeyboardKey.enter);
       expect(_items(tester), hasLength(3));
       await _key(tester, LogicalKeyboardKey.arrowDown);
-      // Focus stays on the icon: no item has focus, none is marked.
-      expect(_stop(tester, 'bad-select-only-menu'), 'none');
+      // Focus stays on the field, whose value is the highlighted entry; the
+      // items still say nothing chosen (FL-641).
+      expect(_stop(tester, 'bad-select-only-menu'), 'field');
       expect(
-        FocusManager.instance.primaryFocus!.context!
-            .findAncestorWidgetOfExactType<IconButton>(),
-        isNotNull,
+        semanticsNodes(tester)
+            .singleWhere((d) => d.label == 'Payment type')
+            .value,
+        'Transfer',
       );
       _expectNoItemChosen(tester);
       await _key(tester, LogicalKeyboardKey.enter);
       expect(_items(tester), isEmpty);
       expect(_paidBy(tester, 'bad-select-only-menu'), 'Transfer');
+      handle.dispose();
+    }, variant: _platforms);
+  });
+
+  // FL-643 belongs to a `DropdownMenu` with its default focus settings,
+  // which no example uses: bad-select-only-menu sets requestFocusOnTap and
+  // showTrailingIcon: false, which remove it. Shown here on the widget
+  // alone, as the probe p14 measured it.
+  group('limitations', () {
+    Widget defaults() => MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            TextButton(onPressed: () {}, child: const Text('Before')),
+            DropdownMenu<String>(
+              label: const Text('Payment type'),
+              initialSelection: 'Card',
+              selectOnly: true,
+              dropdownMenuEntries: [
+                for (final type in paymentTypes)
+                  DropdownMenuEntry(value: type, label: type),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    String? focusedLabel(WidgetTester tester) {
+      final focused = semanticsNodes(tester)
+          .where((d) => d.flagsCollection.isFocused == Tristate.isTrue)
+          .toList();
+      return focused.isEmpty ? null : focused.single.label;
+    }
+
+    testWidgets('FL-643: with its defaults, a selectOnly DropdownMenu\'s '
+        'first stop is the trailing icon, which has no node, and Down moves '
+        'a highlight while focus stays there', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(defaults());
+      await _key(tester, LogicalKeyboardKey.tab);
+      expect(focusedLabel(tester), 'Before');
+      await _key(tester, LogicalKeyboardKey.tab);
+      expect(focusedLabel(tester), isNull);
+      final icon = FocusManager.instance.primaryFocus!.context!;
+      expect(icon.findAncestorWidgetOfExactType<IconButton>(), isNotNull);
+      await _key(tester, LogicalKeyboardKey.enter);
+      expect(find.text('Voucher'), findsWidgets);
+      await _key(tester, LogicalKeyboardKey.arrowDown);
+      expect(focusedLabel(tester), isNull);
+      expect(
+        FocusManager.instance.primaryFocus!.context!
+            .findAncestorWidgetOfExactType<IconButton>(),
+        isNotNull,
+      );
       handle.dispose();
     }, variant: _platforms);
   });

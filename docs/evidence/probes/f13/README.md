@@ -24,6 +24,8 @@ Flutter's keyboard focus, printed with `debugPrint` on every change).
 | p11 | p03 with no value and a hint, "Choose one" |
 | p12 | p07 as `MergeSemantics(Semantics(label:))` |
 | p13 | p03 in `Semantics(role: SemanticsRole.comboBox)` (hand-built; measured, not a candidate) |
+| p14 | `DropdownMenu(selectOnly: true)` with its defaults, with `requestFocusOnTap: true`, with `showTrailingIcon: false`, and with both (widget test, as Android and as iOS) |
+| p15 | F13 `bad-select-only-menu` with both parameters, on the web (Chromium) |
 
 How each platform was looked at, and the raw output:
 
@@ -56,6 +58,20 @@ How each platform was looked at, and the raw output:
   walk that made them (Up and Escape passed to the page in the open
   popup) is no longer run: Up did not step the picker, Escape closed the
   popup.
+- p14: `p14_dropdownmenu_params_probe_test.dart.txt` (`p14_flutter_test.txt`,
+  lines `F13P14`): after two Tabs, the focus node and every semantics node
+  marked focused; after Enter and Down, the same; then `popRoute`. With
+  both parameters the field is the stop, "Payment type = Card" marked
+  focused, and after Down its value is Transfer (FL-643 gone); with the
+  defaults or one of them, no node is focused. `popRoute` is never
+  handled by the app and the list stays built (FL-481), whatever the
+  setting. (With `showTrailingIcon: false` alone, focus stayed on Before
+  and Enter pressed it, so the list was not opened there.)
+- p15: `f13_p15_probe.spec.js.txt` against `flutter build web` of the
+  example with both parameters (`web_p15.txt`, lines `F13P15`): the field
+  is still `role=button` with no name and no value (Chromium's tree:
+  `button ""`), the second Tab leaves DOM focus on Back, and Enter, Down
+  and Enter choose Transfer (FL-642 unchanged).
 
 ## Results, per requirement (section 4 of the spec)
 

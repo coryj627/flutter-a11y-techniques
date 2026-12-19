@@ -9178,11 +9178,12 @@ yet), **Fixed in x.y** (verified on that version).
 
 **A `DropdownMenu` moves a highlight through its list, not keyboard focus, and nothing says which entry is highlighted; its first keyboard stop is the trailing icon, which has no node.**
 
-- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
-  probe (p04 to p06) and asserted by the widget test as Android and as
-  iOS (`bad-select-only-menu`: Tab from Back puts focus on the
-  `IconButton`, which no node reports; Down moves the highlight while no
-  node has focus; Enter chooses Transfer) and the web spec. Framework
+- Status: Confirmed, Flutter 3.47.5, all platforms, with the widget's
+  default focus settings. Found in the F13 probe (p04 to p06, and p14)
+  and asserted by the F13 widget test as Android and as iOS ("limitations
+  FL-643", a `DropdownMenu` with `selectOnly` and its defaults: Tab from
+  Before puts focus on the `IconButton`, which no node reports; Down
+  moves the highlight while no node has focus). Framework
   source read: `material/dropdown_menu.dart`, which keeps the highlighted
   entry in `currentHighlight` and paints it, and puts the trailing
   `IconButton` in `ExcludeSemantics`.
@@ -9192,8 +9193,16 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens: as above.
 - Effect: a screen reader user hears nothing while the arrow keys move
   through the list.
-- Reproduce: F13 `bad-select-only-menu`.
-- Workaround: none through the widget's parameters.
+- Reproduce: a `DropdownMenu` with `selectOnly: true` and its default
+  `requestFocusOnTap` and `showTrailingIcon` (the F13 widget test's
+  limitations group; probe p14).
+- Workaround, off the web, through the widget's parameters:
+  `requestFocusOnTap: true` and `showTrailingIcon: false` make the field
+  the keyboard stop, a node reported focused, whose value is the
+  highlighted entry while the list is open (probe p14, all four
+  combinations; asserted on F13 `bad-select-only-menu` by the widget test
+  and the Android test). On the web it does not help: the field has no
+  element the browser can focus ([FL-642](#fl-642), probe p15).
 - Upstream issue: not searched yet (D25).
 
 ## FL-644
