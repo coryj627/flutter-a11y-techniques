@@ -123,14 +123,32 @@ export function judgeWalk(slug, stops, reachedEnd) {
     const extra = walked.slice(at + 1).find((h) => h.some((p) => p !== count && p !== END_OF_GROUP));
     if (extra) return { verdict: 'wrong', reason: `after the count VoiceOver said ${JSON.stringify(extra)}` };
   }
+  // A stop where only VoiceOver's help was caught: VoiceOver was on an
+  // element (it says help only after the element's own speech), but the
+  // capture missed that speech (F04's third recording, once, on "Accounts
+  // created: 0"). Such a stop is not judged; every other stop still is, so
+  // a plainly wrong stop elsewhere makes the walk wrong. If none is, the
+  // walk is incomplete, to record again: a defect that silences an element
+  // every time is incomplete on every attempt, and the run still fails.
+  const walkedRaw = stops.slice(start + 1);
+  const helpOnly = (i) => after[i] !== undefined && after[i].length === 0
+    && walkedRaw[i].some((p) => tidy(p) !== '' && isHint(tidy(p)));
+  let missed = null;
   for (let i = 0; i < Math.max(after.length, expected.length); i++) {
     const want = expected[i];
     const got = after[i];
     if (want === undefined) return { verdict: 'wrong', reason: `stop ${i + 1} after the heading was not expected: ${JSON.stringify(got)}` };
     if (got === undefined) return { verdict: 'wrong', reason: `stop ${i + 1} after the heading, "${want}", was never reached` };
+    if (helpOnly(i)) {
+      missed ??= i;
+      continue;
+    }
     if (got.length !== 1 || got[0] !== want) {
       return { verdict: 'wrong', reason: `stop ${i + 1} after the heading: expected exactly "${want}", heard ${JSON.stringify(got)}` };
     }
+  }
+  if (missed !== null) {
+    return { verdict: 'incomplete', reason: `at stop ${missed + 1} after the heading, "${expected[missed]}", only VoiceOver's help was caught; record again` };
   }
   return { verdict: 'right', reason: 'every stop was its whole expected announcement' };
 }

@@ -63,9 +63,13 @@ VOICEOVER_IOS_METHOD = (
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "focus the Back button, wait until VoiceOver has been quiet for two seconds, then move with "
-    "VO-Right to the end of the screen; after each move VoiceOver's last phrase is read every "
-    "50 ms for a second and a half and every new phrase is kept (\" + \" between the phrases of "
-    "one stop). Every stop after the \"Example\" heading must be exactly its expected phrase. "
-    "VoiceOver's cursor moving onto a field also focuses it, so each field is read as it is "
-    "while focused, when its autofill attributes are set"
+    "VO-Right to the end of the screen; after each move the phrase Guidepup logged for it is "
+    "taken first (on a field VoiceOver follows its speech at once with help, which then becomes "
+    "its last phrase), then VoiceOver's last phrase is read every 50 ms for a second and a half "
+    "and every new phrase is kept (\" + \" between the phrases of one stop). VoiceOver's help "
+    "sentences are shown but not judged. Every stop after the \"Example\" heading must be exactly its "
+    "expected phrase; after the change count only the count again or \"end of group\" may come. "
+    "A stop where only help was caught is not judged and makes the walk incomplete, to record "
+    "again, unless another stop is wrong. VoiceOver's cursor moving onto a field also focuses "
+    "it, so each field is read as it is while focused, when its autofill attributes are set"
 )

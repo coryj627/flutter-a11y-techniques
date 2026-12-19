@@ -228,6 +228,22 @@ test.describe('the web VoiceOver judge', () => {
     expect(heardOf(['  Full name   edit text ', HINT, ''])).toEqual(['Full name edit text']);
   });
 
+  test('a stop where only the help was caught is incomplete, unless another stop is wrong', () => {
+    const SELECTABLE = 'You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.';
+    const walk = right('good-new-account');
+    const at = walk.findIndex((s) => s[0] === 'Accounts created: 0');
+    const missed = walk.map((s, i) => (i === at ? [SELECTABLE] : s));
+    expect(judgeWalk('good-new-account', missed, true).verdict).toBe('incomplete');
+    // Nothing at all is not help: still wrong.
+    expect(judgeWalk('good-new-account', walk.map((s, i) => (i === at ? [] : s)), true).verdict).toBe('wrong');
+    // A plainly wrong stop elsewhere wins.
+    const email = walk.findIndex((s) => s[0] === 'Email edit text');
+    const both = missed.map((s, i) => (i === email ? ['Email'] : s));
+    expect(judgeWalk('good-new-account', both, true).verdict).toBe('wrong');
+    // A missing stop is still wrong.
+    expect(judgeWalk('good-new-account', missed.filter((_, i) => i !== email), true).verdict).toBe('wrong');
+  });
+
   test('a stop that is not exactly its phrase is wrong', () => {
     const walk = right('good-address');
     const at = walk.findIndex((s) => s[0] === 'City edit text');
