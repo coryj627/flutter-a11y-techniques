@@ -244,6 +244,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
+| [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -1248,6 +1250,11 @@ yet), **Fixed in x.y** (verified on that version).
   name in the value text with `semanticFormatterCallback`, which makes it
   part of `aria-valuetext` and not a name, and would change what Android
   and iOS say.
+- The same in F18 (2026-12-18): each of F18's three sliders, a
+  `Slider` with `semanticFormatterCallback` merged with the text "Rating",
+  has an `<input type="range">` with an empty accessible name in Chromium
+  (`web_tests/f18_rating_control.spec.js`, "the sliders"). F18's web
+  status rests on its radio group, `good-radio`, whose name arrives.
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -2037,6 +2044,10 @@ yet), **Fixed in x.y** (verified on that version).
 - An earlier draft of this entry said the group could not be named at
   all. A review pointed out that the probes had only tried labels outside
   the group; the second probe corrected it.
+- The same in F18 (2026-12-18): `good-radio` puts the text "Rating"
+  inside the `RadioGroup`, beside five `RadioListTile`s, and it names the
+  group on the web and Android (`web_tests/f18_rating_control.spec.js`,
+  `F18RatingControlTest`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-047
@@ -2203,6 +2214,11 @@ yet), **Fixed in x.y** (verified on that version).
   well. Verified in the widget tests and on the web. The same for a
   custom slider through `FocusableActionDetector` (F10 `good-custom`).
   Page Up and Page Down, which the APG makes optional, are not built.
+- The same in F18 (2026-12-18): the three F18 sliders have no Home or
+  End keys, and on the web End and Home move them one star (the F18
+  widget and web tests). F18's sources do not ask for those keys, and the
+  `CallbackShortcuts` of F10 is not added, so that the examples stay the
+  framework's own.
 - Upstream issue: not searched yet (D25).
 
 ## FL-123
@@ -2276,6 +2292,9 @@ yet), **Fixed in x.y** (verified on that version).
   affected.
 - Workaround: none. Give every slider value words that make sense alone
   (`semanticFormatterCallback`), since those are all that is real.
+- The same in F18 (2026-12-18): each F18 slider's input has the
+  stand-ins 0, 1 and 2, and its rating only in `aria-valuetext`, "3 of 5
+  stars" (`web_tests/f18_rating_control.spec.js`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -6627,6 +6646,14 @@ yet), **Fixed in x.y** (verified on that version).
   before "Previous", and Tab, which goes Previous then Next, went Previous,
   Next, Previous, Next, and so on, and never left the page; Shift+Tab
   left it.
+- The same in F18 (2026-12-18), inside a radio group
+  (`web_tests/f18_rating_control.spec.js`, `good-radio`, written to fail
+  when Tab leaves the group): the group is Flutter's last control on the
+  screen. After the arrow keys left "4 stars" checked, Tab went to
+  "5 stars", the next radio button in the document, not checked, where
+  the APG radio group leaves the group. In the F18 probe (fixture r04) a
+  button followed the group and Tab went to it: a control after the group
+  keeps Tab out of the other radio buttons.
 - Upstream issue: not searched yet (D25).
 
 ## FL-422
@@ -9029,6 +9056,59 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
+
+## FL-690
+
+**Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars.**
+
+- Status: Confirmed (source read), Flutter 3.47.5, all platforms. Found in
+  the F18 probe (`docs/evidence/probes/f18/`): no class in
+  `packages/flutter/lib/src` is a rating control, in the Material,
+  Cupertino or widgets library.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: Android's source technique (Android View: RatingBar
+  Controls) says to use the platform's `RatingBar`, a seek bar drawn as
+  stars, with `numStars`, `stepSize` and `rating`, which TalkBack reads as
+  a rating with its value. Flutter has nothing like it. A row of star
+  icons is what many apps draw, and Flutter's buttons give it no value or
+  state that says which star is the rating (F18 `bad-no-value`).
+- Effect: a rating built the way it looks, from stars, has no rating
+  semantics unless it is written by hand, which is a custom solution.
+- Workaround, in the SDK: two framework widgets carry a rating with their
+  own semantics. A Material `Slider` from 0 to the number of stars with
+  `divisions` and `semanticFormatterCallback` ("3 of 5 stars"), merged
+  with its text (F18 `good-slider`): Android and iOS read its name, role
+  and value; on the web its name is lost ([FL-028](#fl-028)). A
+  `RadioGroup` of `RadioListTile`s, one per number of stars, as the APG's
+  rating radio group (F18 `good-radio`): its group name, roles and checked
+  state reach all three platforms, with the radio caveats of
+  [FL-045](#fl-045) and [FL-047](#fl-047). Neither draws stars; the visible
+  value is text.
+- Not tried, and not a workaround here: drawing stars with hand-written
+  `Semantics` (S14 `good-rating` measured a rating that is only shown).
+- Upstream issue: not searched yet (D25).
+
+## FL-691
+
+**A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F18 probe
+  (`docs/evidence/probes/f18/`, fixture r03): the semantics value is "60%"
+  for 3 on a range of 0 to 5 in the widget test, and `aria-valuetext` is
+  "60%" on the web. Framework source read: `cupertino/slider.dart`, whose
+  render object sets `config.value` to the percentage, with no parameter
+  to change it; `Slider` has `semanticFormatterCallback` for this.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: whatever the slider's range and divisions, its value is
+  read as a percentage of the range. A rating, a count, or any value that
+  is not a proportion is announced in the wrong unit.
+- Effect: a screen reader user hears "60%" where the screen shows
+  "3 of 5 stars".
+- Workaround: none on a `CupertinoSlider` in the SDK. Use a Material
+  `Slider` with `semanticFormatterCallback` (F18 `good-slider`, F10
+  `good-value-text`). F18 has no Cupertino example for this reason and
+  for [FL-120](#fl-120).
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
 

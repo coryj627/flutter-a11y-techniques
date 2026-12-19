@@ -85,6 +85,7 @@ example is added without a decision.
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
 | [F09 Switch](#f09-switch) | 4 | 1 | 1 | 2 |
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
+| [F18 Rating control](#f18-rating-control) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
@@ -358,6 +359,15 @@ Flagged: `good-material`, `good-cupertino`, `good-custom`, `good-value-text`.
 | `good-cupertino` | The keyboard for a `CupertinoSlider`: `FocusableActionDetector` with the APG keys, a focus ring, and two buttons a step down and up | `CupertinoSlider` | No keyboard focus ([FL-120](flutter-limitations.md#fl-120)); moves only when its thumb is dragged ([FL-121](flutter-limitations.md#fl-121)) | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-custom` | A slider drawn by hand: `Semantics(slider: true, label:, value:, increasedValue:, decreasedValue:, onIncrease:, onDecrease:)` round a track that takes a tap and a drag, with the APG keys from `FocusableActionDetector` | `Slider`, `CupertinoSlider`; none for a drawn slider | none | R1, R2, R3, R4, R5: iOS Sliders, Android Compose Slider and RangeSlider Controls, APG Slider, MDN: input type=range, MDN, Android Compose Slider, G216 | custom |
 | `good-value-text` | The Home and End keys of `good-material`; the value text itself is the slider's own `semanticFormatterCallback` | `Slider` | No Home or End keys ([FL-122](flutter-limitations.md#fl-122)) | R3: APG Slider, Android Compose Slider | custom |
+
+## F18 Rating control
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-slider` | Nothing: a `Slider` with `divisions` and `semanticFormatterCallback`, merged with its text (`MergeSemantics`, through `TestId`), the visible value in `ExcludeSemantics` | `Slider`; Flutter has no rating widget ([FL-690](flutter-limitations.md#fl-690)) | none | R1, R2, R3, R4, R5: Android View: RatingBar Controls, APG Rating Radio Group, APG Slider | not custom |
+| `good-radio` | Nothing: `RadioGroup` round a `Text` and five `RadioListTile`s, as F08 `good-group` | `RadioGroup`, `RadioListTile`; no rating widget ([FL-690](flutter-limitations.md#fl-690)) | None filled (`RadioGroup` has no label parameter, [FL-046](flutter-limitations.md#fl-046); the text inside names it) | R1, R2, R3, R4, R5: Android View: RatingBar Controls, APG Rating Radio Group, APG Slider | not custom |
 
 ## I01 Focusable and clickable controls
 

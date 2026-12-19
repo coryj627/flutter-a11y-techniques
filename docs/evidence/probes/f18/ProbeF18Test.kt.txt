@@ -1,0 +1,159 @@
+// F18 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f18/ProbeF18Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). Each fixture shows "rNN value: N".
+//
+// tree(): every node of the rating, as UI Automator sees it, then the
+// scroll-forward action (what TalkBack's adjust sends) on each adjustable
+// node and the click action on the "4 stars" node, with the nodes again.
+// talkBack(): with TalkBack on, TalkBack focus on each node of the rating;
+// for an adjustable node the scroll-forward action after it, and focus on
+// it again.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF18Test : TechniqueTest("F18") {
+    private val tag = "F18PROBE"
+    private val ids = (1..9).map { "r%02d".format(it) }
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-value" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) collect(w.root, out)
+        return out
+    }
+
+    private fun textOf(id: String): String =
+        appNodes().firstOrNull { it.viewIdResourceName == id }?.name() ?: "(no node $id)"
+
+    private fun label(n: AccessibilityNodeInfo) = "${n.contentDescription ?: ""} ${n.text ?: ""} ${n.tooltipText ?: ""}"
+
+    /** The rating's nodes: everything between "Before rNN" and "After rNN". */
+    private fun mine(id: String): List<AccessibilityNodeInfo> {
+        val nodes = appNodes()
+        val start = nodes.indexOfFirst { label(it).contains("Before $id") }
+        val end = nodes.indexOfFirst { label(it).contains("After $id") }
+        if (start < 0 || end < 0) return emptyList()
+        return nodes.subList(start + 1, end)
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> "scrollForward"
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> "scrollBackward"
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id -> "setProgress"
+                else -> a.id.toString()
+            }
+        }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val range = n.rangeInfo?.let { "range=${it.min}..${it.max}@${it.current}" } ?: "range=none"
+        val coll = n.collectionInfo?.let { "collection=${it.rowCount}x${it.columnCount}" } ?: ""
+        val item = n.collectionItemInfo?.let { "item=${it.rowIndex},${it.columnIndex}" } ?: ""
+        val role = n.extras?.getCharSequence("AccessibilityNodeInfo.roleDescription")
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "tooltip=\"${q(n.tooltipText)}\" state=\"${q(n.stateDescription)}\" roleDesc=\"${q(role)}\" $range $coll $item " +
+            "checkable=${n.isCheckable} checked=${n.isChecked} selected=${n.isSelected} " +
+            "focusable=${n.isFocusable} enabled=${n.isEnabled} $r [$actions]"
+    }
+
+    private fun dump(id: String, when_: String) {
+        for (n in mine(id)) log("$id $when_ node: ${describe(n)}")
+        log("$id $when_ value line: ${textOf("$id-value")}")
+    }
+
+    private fun adjustable(id: String) = mine(id).filter { n ->
+        n.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }
+    }
+
+    private fun fourStars(id: String) = mine(id).firstOrNull { n ->
+        label(n).trim().let { it == "4 stars" || it.startsWith("4") || it.contains("4 stars") } && n.hasClickAction()
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            dump(id, "start")
+            for (n in adjustable(id)) {
+                log("$id scroll forward: ${n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}")
+                Thread.sleep(1_500)
+                dump(id, "after scroll forward")
+            }
+            val four = fourStars(id)
+            if (four != null) {
+                log("$id click 4: ${four.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+                Thread.sleep(1_500)
+                dump(id, "after click 4")
+            }
+        }
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in ids) {
+            launch(id)
+            Thread.sleep(5_000)
+            val count = mine(id).size
+            for (i in 0 until count) {
+                val n = mine(id).getOrNull(i) ?: continue
+                if (!(n.isFocusable || n.hasClickAction() || n.isScreenReaderFocusable || label(n).isNotBlank())) continue
+                if (n.contentDescription == null && n.text == null && n.tooltipText == null &&
+                    n.actionList.none { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }) continue
+                val marker = "$id-node$i"
+                Log.i(talkBackTag, "FOCUS $marker")
+                talkBackFocus(marker) { mine(id)[i] }
+                Thread.sleep(3_500)
+                if (n.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }) {
+                    Log.i(talkBackTag, "FOCUS $marker-after-forward")
+                    log("$id node$i scroll forward: ${mine(id)[i].performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}")
+                    Thread.sleep(3_500)
+                    log("$id node$i after forward: ${textOf("$id-value")}")
+                }
+            }
+            val four = fourStars(id)
+            if (four != null && adjustable(id).isEmpty()) {
+                val i = mine(id).indexOfFirst { label(it) == label(four) }
+                Log.i(talkBackTag, "FOCUS $id-click4")
+                log("$id click 4: ${mine(id)[i].performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+                Thread.sleep(3_500)
+                log("$id after click 4: ${textOf("$id-value")}")
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}
