@@ -32,7 +32,8 @@ async function typeInto(page, slug, name, text) {
 
 /**
  * The setup of the first row of `slug`, then its action; a later row's
- * setup does nothing, and its action is one VO-Right.
+ * setup does nothing, and its action is one VO-Left (`back`) or one
+ * VO-Right.
  */
 function prepareOf(page, voiceOver, slug) {
   return async (row) => {
@@ -52,6 +53,7 @@ function prepareOf(page, voiceOver, slug) {
       await waitUntilQuiet(page, 2000, 10000);
       return () => voiceOver.act();
     }
+    if (row === 'back') return () => voiceOver.previous();
     return () => voiceOver.next();
   };
 }
@@ -78,12 +80,15 @@ for (const slug of ALL) {
       log,
       prepare: prepareOf(page, voiceOver, slug),
       readPhrase: lastPhrase,
+      // What Guidepup logged for the last move: read only where VoiceOver's
+      // help replaced its reading of a field (f05_vo_walks.js, withLogged).
+      readLogged: () => voiceOver.lastSpokenPhrase(),
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page, slug),
     });
     // Each row's verdict holds its speech and its readings. Done only after
     // every check.
-    expect(verdicts.map(([row]) => row)).toEqual(ADDRESSES.includes(slug) ? ['ticked', 'billing'] : ['opened', 'title', 'order']);
+    expect(verdicts.map(([row]) => row)).toEqual(ADDRESSES.includes(slug) ? ['ticked', 'billing', 'back', 'again'] : ['opened', 'title', 'order', 'back', 'again']);
     for (const [row, judged] of verdicts) expect(judged.verdict, `${slug} ${row}: ${judged.reason}`).toBe('right');
     log.done();
   });

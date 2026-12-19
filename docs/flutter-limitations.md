@@ -9073,8 +9073,15 @@ yet), **Fixed in x.y** (verified on that version).
 - Why it matters: a screen reader that reads the page without moving
   focus to each field finds a field the app filled in empty, so the
   user is led to type again what the app already holds. VoiceOver on
-  macOS moves focus onto a field as its cursor lands on it (F04), which
-  writes the value; what it then says is in F05's web transcript.
+  macOS moves focus onto a field as its cursor lands on it, which writes
+  the value, but in Chromium after VoiceOver has read the field: on its
+  first visit it says "Billing street address edit text" for the copied
+  billing street address, and "Order number edit text" for the carried
+  order number, the same words as F05's bad example, whose field is
+  empty. On a second visit, and in WebKit on the first, it reads the
+  value ("ORD-0042 contents selected Order number edit text"). Recorded
+  by F05's web walk (`web_tests/vo/f05_vo_walks.js`, rows `order`,
+  `billing` and `again`; `docs/evidence/F05/voiceover-web.md`).
 - Reproduce: `/t/F05/good-steps`: type an order number, Next, and read
   the second step's order number's `<input>` before focusing it; or the
   probe's fixtures p01 to p11.

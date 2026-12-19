@@ -23,7 +23,6 @@ _EDIT_HINT = "Double-tap to edit text. Actions available, use Tap with 3 fingers
 # written to fail when the label starts being spoken, and the bad example's
 # empty field, read with its label, is the control. The unchecked box says
 # no state (FL-045); the box and the switch both say "checked" when pressed.
-_TITLE = "Step 2 of 2: Confirm your return"
 _SAME = "Billing address same as shipping address"
 TALKBACK_EXPECT = {
     "f05-good-same-as-shipping-same": ([f"== {_SAME} / Check box / Double-tap to toggle"], []),
@@ -34,9 +33,11 @@ TALKBACK_EXPECT = {
     "f05-good-cupertino-same-ticked": (["== checked"], []),
     "f05-good-cupertino-bill-street": ([f"== 12 Test Lane / Edit box / {_EDIT_HINT}"], []),
     "f05-good-cupertino-count": (["== Changes: 12"], []),
-    # TalkBack says the step's title as its focus first goes into it.
-    "f05-good-steps-confirm-order": ([f"== {_TITLE} / ORD-0042 / Edit box / {_EDIT_HINT}"], []),
-    "f05-bad-asks-again-confirm-order": ([f"== {_TITLE} / Order number / Edit box / {_EDIT_HINT}"], []),
+    # Next is pressed before the marker, so whatever TalkBack says as the
+    # second step opens is not credited here (the first recording heard no
+    # title at the field).
+    "f05-good-steps-confirm-order": ([f"== ORD-0042 / Edit box / {_EDIT_HINT}"], []),
+    "f05-bad-asks-again-confirm-order": ([f"== Order number / Edit box / {_EDIT_HINT}"], []),
 }
 
 TALKBACK_METHOD = (
@@ -47,4 +48,17 @@ TALKBACK_METHOD = (
     "put away and Next pressed with its click action; TalkBack's focus is then put on the second "
     "step's order number. A marker is logged before each, and what TalkBack says until the next "
     "marker is credited to it. Speech is read from TalkBack's verbose log"
+)
+
+VOICEOVER_WEB_METHOD = (
+    "On each address example the shipping address is typed with the keyboard and DOM focus put on "
+    "the box or the switch, which VoiceOver's activation (VO-Space) then ticks; VO-Right onto the "
+    "billing street address the tick filled in, VO-Left back onto the box, and VO-Right onto the "
+    "field again. On each step example the order number is typed, focus put on Next, which "
+    "VoiceOver's activation presses; VO-Right twice, to the second step's title and onto its order "
+    "number, then VO-Left and VO-Right again. VoiceOver's last phrase is read every 50 ms for 3 s "
+    "after each (6 s as the step opens), and the page read after each: whether the box is checked, "
+    "the field's value in the page, what has focus, and the count. On a move whose first phrase is "
+    "VoiceOver's help, or where nothing new was read, the phrase Guidepup logged for the move is "
+    "used, marked [logged]"
 )

@@ -222,9 +222,11 @@ class _ConfirmStepState extends State<_ConfirmStep> {
                       child: const Text('Send request'),
                     ),
                   ),
+                  // Not a live region: one would be announced as the step
+                  // opens, in place of where focus went (first web
+                  // VoiceOver recording, Chromium).
                   Semantics(
                     identifier: 'f05-$slug-sent',
-                    liveRegion: true,
                     child: Text('Requests sent: $_sent'),
                   ),
                 ],

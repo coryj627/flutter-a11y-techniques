@@ -13,6 +13,7 @@ import talkback as tb  # noqa: E402
 
 HINT = "Double-tap to edit text. Actions available, use Tap with 3 fingers to view"
 TITLE = "Step 2 of 2: Confirm your return"
+COUNT = "Changes: 12"
 
 
 def problems(ident, fragments):
@@ -29,24 +30,32 @@ class F05Rows(unittest.TestCase):
             self.assertTrue(must[0].startswith("== "), ident)
 
     def test_the_recorded_speech_passes(self):
-        self.assertEqual(problems("f05-good-steps-confirm-order", [TITLE, "ORD-0042", "Edit box", HINT]), [])
-        self.assertEqual(problems("f05-bad-asks-again-confirm-order", [TITLE, "Order number", "Edit box", HINT]), [])
+        # As the first recording heard them (docs/evidence/F05/talkback-android.md).
+        self.assertEqual(problems("f05-good-steps-confirm-order", ["ORD-0042", "Edit box", HINT]), [])
+        self.assertEqual(problems("f05-bad-asks-again-confirm-order", ["Order number", "Edit box", HINT]), [])
         self.assertEqual(problems("f05-good-same-as-shipping-bill-street", ["12 Test Lane", "Edit box", HINT]), [])
+        self.assertEqual(problems("f05-good-same-as-shipping-same-ticked", ["checked"]), [])
 
     def test_the_label_spoken_on_a_filled_field_fails(self):
         # Written to fail when FL-015 is fixed.
         self.assertNotEqual(problems("f05-good-steps-confirm-order",
-                                     [TITLE, "Order number", "ORD-0042", "Edit box", HINT]), [])
+                                     ["Order number", "ORD-0042", "Edit box", HINT]), [])
         self.assertNotEqual(problems("f05-good-same-as-shipping-bill-street",
                                      ["Billing street address", "12 Test Lane", "Edit box", HINT]), [])
 
     def test_the_bad_and_good_fields_are_not_each_other(self):
-        self.assertNotEqual(problems("f05-good-steps-confirm-order", [TITLE, "Order number", "Edit box", HINT]), [])
-        self.assertNotEqual(problems("f05-bad-asks-again-confirm-order", [TITLE, "ORD-0042", "Edit box", HINT]), [])
+        self.assertNotEqual(problems("f05-good-steps-confirm-order", ["Order number", "Edit box", HINT]), [])
+        self.assertNotEqual(problems("f05-bad-asks-again-confirm-order", ["ORD-0042", "Edit box", HINT]), [])
 
     def test_parts_missing_or_inside_other_speech_fail(self):
-        self.assertNotEqual(problems("f05-good-steps-confirm-order", ["ORD-0042", "Edit box", HINT]), [])
+        self.assertNotEqual(problems("f05-good-steps-confirm-order", ["ORD-0042", "Edit box"]), [])
+        self.assertNotEqual(problems("f05-good-steps-confirm-order", [TITLE, "ORD-0042", "Edit box", HINT]), [])
         self.assertNotEqual(problems("f05-good-same-as-shipping-count", ["Changes: 12 Changes: 12"]), [])
+        # Speech left over from typing, or a reading cut by the press, fails.
+        self.assertNotEqual(problems("f05-good-same-as-shipping-same",
+                                     [COUNT, "keyboard hidden", "Billing address same as shipping address"]), [])
+        self.assertNotEqual(problems("f05-good-same-as-shipping-same-ticked",
+                                     ["Check box", "Double-tap to toggle", "checked"]), [])
         self.assertNotEqual(problems("f05-good-same-as-shipping-same-ticked", ["not checked"]), [])
 
 

@@ -172,15 +172,18 @@ class F05RedundantEntryTest : TechniqueTest("F05") {
             before()
             Log.i(talkBackTag, "FOCUS $id")
             talkBackFocus(id) { nodeInAnyWindow(id) }
-            Thread.sleep(5_000)
+            Thread.sleep(6_000)
         }
+        // The change count is a live region: TalkBack reads it after the
+        // keys, then "keyboard hidden"; both are let finish before the next
+        // marker (the first recording heard them at the box).
         fun typeOne(id: String, text: String) {
             assertTrue("$id click", nodeInAnyWindow(id).performAction(AccessibilityNodeInfo.ACTION_CLICK))
             Thread.sleep(1_500)
             inst.sendStringSync(text)
             Thread.sleep(1_500)
             closeKeyboard()
-            Thread.sleep(2_000)
+            Thread.sleep(8_000)
         }
         for (slug in addresses) {
             openExampleInAnyWindow(slug) { it.viewIdResourceName == "f05-$slug-count" }
@@ -197,9 +200,8 @@ class F05RedundantEntryTest : TechniqueTest("F05") {
         for (slug in listOf("good-steps", "bad-asks-again")) {
             openExampleInAnyWindow(slug) { it.viewIdResourceName == "f05-$slug-count" }
             Thread.sleep(8_000)
-            // Next is pressed before the marker: TalkBack says the second
-            // step's title when its focus first goes into it (probe), which
-            // is the field's row.
+            // Next is pressed before the marker: what TalkBack says as the
+            // second step opens is not credited to the field.
             at("f05-$slug-confirm-order") {
                 typeOne("f05-$slug-order", ORDER)
                 assertTrue(nodeInAnyWindow("f05-$slug-next").performAction(AccessibilityNodeInfo.ACTION_CLICK))

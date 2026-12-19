@@ -30,11 +30,11 @@ export const ALL = ['good-same-as-shipping', 'good-steps', 'good-cupertino', 'ba
 export const ADDRESSES = ['good-same-as-shipping', 'good-cupertino'];
 
 /**
- * slug -> row -> the lists of phrases that are right, each list exactly as
- * heard in the recordings of that example and row, VoiceOver's hints taken
- * out (speech). Every list is one heard on the example and row it is
- * written under, in a recording committed in docs/evidence/F05/voiceover-web.md
- * (or, for the first recording, docs/evidence/probes/f05/), and on no other.
+ * slug -> row -> browser -> the lists of phrases that are right, each list
+ * exactly as heard in the recordings of that example, row and browser,
+ * VoiceOver's hints taken out (speech). Every list is one heard on the
+ * example, row and browser it is written under, in the recordings of
+ * 2026-12-19 (docs/evidence/F05/voiceover-web.md), and on no other.
  *
  * - `ticked`: VoiceOver's activation (VO-Space) on the box or the switch,
  *   which has DOM focus, after the shipping address was typed.
@@ -44,28 +44,60 @@ export const ADDRESSES = ['good-same-as-shipping', 'good-cupertino'];
  *   order number was typed: the second step opens.
  * - `title`: one VO-Right from where the second step put VoiceOver.
  * - `order`: one more VO-Right, onto the second step's order number.
+ * - `back`: one VO-Left from the field (the billing street address or the
+ *   order number), onto the box, the switch or the second step's title.
+ * - `again`: one VO-Right, back onto the same field, which now has had
+ *   focus, so that its value is in the page (FL-610).
+ *
+ * On a move onto a text field VoiceOver replaces its reading of the field
+ * with its help at once, before a read of its last phrase can see it (F06's
+ * walk, and the form techniques'). On a move (MOVES) whose first new
+ * phrase is that help, or where nothing new was read, the phrase Guidepup
+ * logged for the move is taken as the reading that was not read
+ * (phraseForMove, vo_logic.js; wantsLogged), and shown in the record
+ * marked LOGGED.
  */
+const both = (lists) => ({ chromium: lists, webkit: lists });
+const CHROMIUM_EMPTY = 'Billing street address edit text';
+const FILLED = '12 Test Lane contents selected Billing street address edit text';
+const TITLE = 'heading level 1 Step 2 of 2: Confirm your return';
+const CARRIED = 'ORD-0042 contents selected Order number edit text';
 export const EXPECTED = {
   'good-same-as-shipping': {
-    ticked: [['checked']],
-    billing: [['12 Test Lane Billing street address edit text']],
+    ticked: { chromium: [['checked']], webkit: [['checked Billing address same as shipping address checkbox']] },
+    // Chromium reads the filled field empty as the cursor lands (FL-610).
+    billing: { chromium: [[CHROMIUM_EMPTY]], webkit: [[FILLED]] },
+    back: both([['Billing address same as shipping address checked checkbox']]),
+    again: both([[FILLED]]),
   },
   'good-cupertino': {
-    ticked: [['on']],
-    billing: [['12 Test Lane Billing street address edit text']],
+    ticked: { chromium: [['on']], webkit: [['on Billing address same as shipping address switch']] },
+    billing: { chromium: [[CHROMIUM_EMPTY]], webkit: [[FILLED]] },
+    back: both([['Billing address same as shipping address on switch']]),
+    again: both([[FILLED]]),
   },
   'good-steps': {
-    opened: [['Back button']],
-    title: [['heading level 1 Step 2 of 2: Confirm your return']],
-    order: [['ORD-0042 Order number edit text']],
+    opened: both([['Back button']]),
+    title: both([[TITLE]]),
+    // Chromium reads the carried number's field empty as the cursor lands
+    // (FL-610): the same words as bad-asks-again's, told apart by the
+    // value reading and by `again`.
+    order: { chromium: [['Order number edit text']], webkit: [[CARRIED]] },
+    back: both([[TITLE]]),
+    again: both([[CARRIED]]),
   },
   // The defect: the second step's order number is empty.
   'bad-asks-again': {
-    opened: [['Back button']],
-    title: [['heading level 1 Step 2 of 2: Confirm your return']],
-    order: [['Order number edit text']],
+    opened: both([['Back button']]),
+    title: both([[TITLE]]),
+    order: both([['Order number edit text']]),
+    back: both([[TITLE]]),
+    again: both([['Order number edit text']]),
   },
 };
+
+/** The lists of phrases that are right at `row` of `slug` in `browser`, or undefined. */
+export const listsOf = (slug, row, browser) => EXPECTED[slug]?.[row]?.[browser];
 
 /**
  * slug -> row -> what the page must show once the row's speech is
@@ -87,20 +119,28 @@ export const STATE = {
   'good-same-as-shipping': {
     ticked: { checked: 'true', value: '', focus: 'same', count: TYPED },
     billing: { checked: 'true', value: '12 Test Lane', focus: 'bill-street', count: TYPED },
+    back: { checked: 'true', value: '12 Test Lane', focus: 'same', count: TYPED },
+    again: { checked: 'true', value: '12 Test Lane', focus: 'bill-street', count: TYPED },
   },
   'good-cupertino': {
     ticked: { checked: 'true', value: '', focus: 'same', count: TYPED },
     billing: { checked: 'true', value: '12 Test Lane', focus: 'bill-street', count: TYPED },
+    back: { checked: 'true', value: '12 Test Lane', focus: 'same', count: TYPED },
+    again: { checked: 'true', value: '12 Test Lane', focus: 'bill-street', count: TYPED },
   },
   'good-steps': {
     opened: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
     title: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
     order: { checked: '(none)', value: 'ORD-0042', focus: 'confirm-order', count: '(no count)' },
+    back: { checked: '(none)', value: 'ORD-0042', focus: 'confirm-order', count: '(no count)' },
+    again: { checked: '(none)', value: 'ORD-0042', focus: 'confirm-order', count: '(no count)' },
   },
   'bad-asks-again': {
     opened: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
     title: { checked: '(none)', value: '', focus: 'Back', count: '(no count)' },
     order: { checked: '(none)', value: '', focus: 'confirm-order', count: '(no count)' },
+    back: { checked: '(none)', value: '', focus: 'confirm-order', count: '(no count)' },
+    again: { checked: '(none)', value: '', focus: 'confirm-order', count: '(no count)' },
   },
 };
 
@@ -190,10 +230,10 @@ export const isHint = (phrase) => speech(phrase) === '';
  */
 const FIELD_HINT = /\bTo enter text in this field, type\.?/g;
 export const FIELD_HINT_ROWS = {
-  'good-same-as-shipping': ['billing'],
-  'good-cupertino': ['billing'],
-  'good-steps': ['order'],
-  'bad-asks-again': ['order'],
+  'good-same-as-shipping': ['billing', 'again'],
+  'good-cupertino': ['billing', 'again'],
+  'good-steps': ['order', 'again'],
+  'bad-asks-again': ['order', 'again'],
 };
 const fieldHintAllowed = (slug, row) => FIELD_HINT_ROWS[slug]?.includes(row) ?? false;
 
@@ -213,7 +253,8 @@ const wrong = (reason) => ({ verdict: 'wrong', reason });
 const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
 
 /**
- * What is already final in the phrases of a capture at `row` of `slug`,
+ * What is already final in the phrases of a capture at `row` of `slug` in
+ * `browser`,
  * however it goes on: wrong, with its reason, or null. A phrase with a
  * notification read together with page speech (mixedNotification) cannot
  * be judged, so it is set aside; the clean page speech is wrong if a phrase
@@ -221,9 +262,9 @@ const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
  * the first such phrase is the start of none of them. Either stays true as
  * phrases are added, so a wrong verdict never turns into anything else.
  */
-function finalWrong(slug, row, phrases) {
-  const lists = EXPECTED[slug]?.[row];
-  if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
+function finalWrong(slug, row, phrases, browser) {
+  const lists = listsOf(slug, row, browser);
+  if (!lists) return wrong(`no expected speech for ${slug} ${row} in ${browser}`);
   const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
   const clean = pageSpeech(slug, row, phrases.filter((p) => mixedNotification([p]) === null));
   const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
@@ -239,8 +280,8 @@ function finalWrong(slug, row, phrases) {
  * otherwise incomplete, since speech still missing is judged only when the
  * capture ends (judge).
  */
-export function judgeSoFar(slug, row, phrases) {
-  return finalWrong(slug, row, phrases)
+export function judgeSoFar(slug, row, phrases, browser) {
+  return finalWrong(slug, row, phrases, browser)
     ?? { verdict: 'incomplete', reason: `the capture did not end: ${shownOf(phrases)}` };
 }
 
@@ -251,12 +292,12 @@ export function judgeSoFar(slug, row, phrases) {
  * right when the page's speech is exactly one of the expected lists; wrong
  * otherwise (speech missing, hints alone, or nothing heard).
  */
-export function judge(slug, row, heard) {
-  const final = finalWrong(slug, row, heard);
+export function judge(slug, row, heard, browser) {
+  const final = finalWrong(slug, row, heard, browser);
   if (final) return final;
   const mixed = mixedNotification(heard);
   if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
-  const lists = EXPECTED[slug][row];
+  const lists = listsOf(slug, row, browser);
   if (lists.some((l) => same(l, pageSpeech(slug, row, heard)))) return { verdict: 'right', reason: 'as expected' };
   return wrong(heard.length === 0 ? `nothing was heard; expected ${shownLists(lists)}` : `expected ${shownLists(lists)}`);
 }
@@ -328,6 +369,41 @@ export async function capture({ readPhrase, wait, action, ms, before, onPhrase =
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 
+/** The rows whose action is a move of VoiceOver's cursor (VO-Right or VO-Left). */
+export const MOVES = ['billing', 'title', 'order', 'back', 'again'];
+
+/** How the phrase Guidepup logged for a move is shown in its row's record. */
+export const LOGGED = '[logged] ';
+
+/** VoiceOver's help, at the start of a phrase (VO_HELP in vo_logic.js). */
+const VO_HELP = /^You are currently (?:on|in) /;
+
+/**
+ * Whether the phrase Guidepup logged is to be asked for on `row`: a move
+ * whose first new phrase is VoiceOver's help, which replaced its reading,
+ * or a move where no new phrase was read at all, which the recording of
+ * 2026-12-19 met on `again` (the cursor and focus on the field, its last
+ * phrase unchanged for the whole capture).
+ */
+export const wantsLogged = (row, heard) => MOVES.includes(row) && (heard.length === 0 || VO_HELP.test(heard[0]));
+
+/**
+ * The phrases of a move that wants Guidepup's log (wantsLogged), with
+ * `logged`, the phrase Guidepup logged for the move, put before them as the
+ * reading that was not read (phraseForMove): only when it is something,
+ * not help itself, and not the baseline `before` (speech from before the
+ * move). Otherwise the phrases as heard, which the judge then finds wrong.
+ * A phrase logged for an earlier move is in none of the row's lists, so it
+ * is wrong too. Returns `{ heard, filled }`.
+ */
+export function withLogged(heard, logged, before) {
+  const phrase = tidy(logged ?? '');
+  if (!phrase || VO_HELP.test(phrase) || phrase === before) return { heard, filled: false };
+  return { heard: [phrase, ...heard], filled: true };
+}
+
+const shownHeard = (heard, filled) => (filled ? [LOGGED + heard[0], ...heard.slice(1)] : heard);
+
 /** How a phrase heard after a row's capture ended is shown in its record. */
 export const LATE = '[late] ';
 
@@ -356,27 +432,34 @@ export function lateFault(slug, row, late) {
  * row's whole verdict, but for speech that may still come late.
  */
 export async function walkRow({
-  browser, slug, row, log, readPhrase, wait, action, ms, before, observe, now = Date.now,
+  browser, slug, row, log, readPhrase, readLogged, wait, action, ms, before, observe, now = Date.now,
 }) {
-  const { phrases: heard, last } = await capture({
+  const { phrases: captured, last } = await capture({
     readPhrase,
     wait,
     action,
     ms,
     before,
     now,
-    onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar))),
+    onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar, browser))),
   });
-  const judged = judge(slug, row, heard);
+  // Help first, or nothing read: what was not read is asked of Guidepup's
+  // log. Until it answers the row stays as held on its last phrase
+  // (judgeSoFar), which a help alone, or nothing, leaves incomplete.
+  const { heard, filled } = wantsLogged(row, captured)
+    ? withLogged(captured, await readLogged(), before)
+    : { heard: captured, filled: false };
+  const judged = judge(slug, row, heard, browser);
   const seen = {};
-  const hold = (done) => log.hold(row, rowRecord(browser, slug, row, heard, stateText(seen), rowVerdict(slug, row, judged, seen, done)));
+  const shown = shownHeard(heard, filled);
+  const hold = (done) => log.hold(row, rowRecord(browser, slug, row, shown, stateText(seen), rowVerdict(slug, row, judged, seen, done)));
   hold(false);
   for (const name of OBSERVED) {
     seen[name] = await observe[name]();
     hold(false);
   }
   hold(true);
-  return { browser, slug, row, heard, judged, seen, last };
+  return { browser, slug, row, heard: shown, judged, seen, last };
 }
 
 /**
@@ -409,14 +492,14 @@ export const listenMs = (row) => (row === 'opened' ? 6000 : 3000);
  * (EveryAwaitOfTheWalkFails). Only the first row's `prepare` acts on the
  * page (the spec's); a later row's speech between rows is the row before's.
  */
-export async function walkAll({ browser, slug, log, prepare, readPhrase, wait, observe, now = Date.now }) {
+export async function walkAll({ browser, slug, log, prepare, readPhrase, readLogged, wait, observe, now = Date.now }) {
   const verdicts = [];
   let previous = null;
   for (const row of rowsOf(slug)) {
     const action = await prepare(row);
     const before = tidy(await readPhrase());
     if (previous) verdicts.push([previous.row, finishRow(log, previous, before)]);
-    previous = await walkRow({ browser, slug, row, log, readPhrase, wait, action, ms: listenMs(row), before, observe, now });
+    previous = await walkRow({ browser, slug, row, log, readPhrase, readLogged, wait, action, ms: listenMs(row), before, observe, now });
   }
   if (previous) verdicts.push([previous.row, finishRow(log, previous, tidy(await readPhrase()))]);
   return verdicts;

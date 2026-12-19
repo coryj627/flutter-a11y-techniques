@@ -47,8 +47,12 @@ the field's name, and editable.
   is focused ([FL-610](../flutter-limitations.md#fl-610)): its `<input>`
   is empty, and so is the browser's accessibility tree, so a screen reader
   that reads the page without moving focus finds the field empty (R3).
-  Focus, from Tab or VoiceOver's cursor, writes the value. No workaround
-  in the SDK.
+  Focus, from Tab or VoiceOver's cursor, writes the value, but too late
+  for VoiceOver in Chromium: as its cursor first lands on the copied
+  billing street address it says "Billing street address edit text", and
+  on the carried order number "Order number edit text", the bad example's
+  words; only on a second visit does it read the value. In WebKit it reads
+  the value at once. No workaround in the SDK.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -131,7 +135,7 @@ as `bad-asks-again` on a single screen.
 | L3 iOS | Each field is a text field with its label and no value; the box and the switch are switches (FL-035). Typed values are read back first (key delivery). A tap on the box sets its value to 1 and the billing fields' values to the shipping address; untapping leaves them. The second step's order number has the first step's number on `good-steps` and none on `bad-asks-again`, and no element there holds it. |
 | L4 TalkBack | On each address example, the box before and after its click, the copied billing street address, and the count; on each step example, the second step's order number. Whole utterances (STRICT). |
 | L4 VoiceOver iOS | After the setup, done with VoiceOver off: each address example from its heading to its count, and each second step from its title to its count, whole utterances, with or without VoiceOver's hint. |
-| L4 VoiceOver web | Rows (section 6.1): the activation of the box or the switch and the move onto the copied billing street address; the activation of Next, the move to the second step's title and onto its order number. Each row's speech and its page readings. |
+| L4 VoiceOver web | Rows (section 6.1): the activation of the box or the switch and the move onto the copied billing street address; the activation of Next, the move to the second step's title and onto its order number; then on every example one move back (`back`) and one forward onto the same field again (`again`). Each row's speech, per browser, and its page readings. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
 
@@ -143,13 +147,31 @@ has for the row's field, what has DOM focus, the count) is what `STATE`
 gives. Nothing allowed stands in for required speech: a row with only
 hints, or nothing, is wrong.
 
-| Example | Row | Required (whole) | Allowed besides |
-| --- | --- | --- | --- |
-| `good-same-as-shipping`, `good-cupertino` | `ticked` | Filled in from the recording (section 7) | Hints with a Control-Option command |
-| `good-same-as-shipping`, `good-cupertino` | `billing` | Filled in from the recording | Hints with a Control-Option command; "To enter text in this field, type." |
-| `good-steps`, `bad-asks-again` | `opened` | Filled in from the recording | Hints with a Control-Option command |
-| `good-steps`, `bad-asks-again` | `title` | Filled in from the recording | Hints with a Control-Option command |
-| `good-steps`, `bad-asks-again` | `order` | Filled in from the recording | Hints with a Control-Option command; "To enter text in this field, type." |
+Required speech differs by browser where the recordings of 2026-12-19
+heard it differ; each browser's list is accepted only in that browser.
+On a move onto a text field VoiceOver replaces its reading with its help
+before its last phrase can be read; on a move whose first new phrase is
+that help, or where nothing new was read, the phrase Guidepup logged for
+the move stands for the reading, marked `[logged]` in the record, unless
+it is empty, help, or the phrase from before the move (then the row is
+wrong).
+
+| Example | Row | Required (whole), Chromium | Required (whole), WebKit | Allowed besides |
+| --- | --- | --- | --- | --- |
+| `good-same-as-shipping` | `ticked` | "checked" | "checked Billing address same as shipping address checkbox" | Hints with a Control-Option command |
+| `good-cupertino` | `ticked` | "on" | "on Billing address same as shipping address switch" | Hints with a Control-Option command |
+| `good-same-as-shipping`, `good-cupertino` | `billing` | "Billing street address edit text" (FL-610: the value is not read) | "12 Test Lane contents selected Billing street address edit text" | Hints with a Control-Option command; "To enter text in this field, type." |
+| `good-same-as-shipping` | `back` | "Billing address same as shipping address checked checkbox" | the same | Hints with a Control-Option command |
+| `good-cupertino` | `back` | "Billing address same as shipping address on switch" | the same | Hints with a Control-Option command |
+| `good-same-as-shipping`, `good-cupertino` | `again` | "12 Test Lane contents selected Billing street address edit text" | the same | Hints with a Control-Option command; "To enter text in this field, type." |
+| `good-steps`, `bad-asks-again` | `opened` | "Back button" | the same | Hints with a Control-Option command |
+| `good-steps`, `bad-asks-again` | `title`, `back` | "heading level 1 Step 2 of 2: Confirm your return" | the same | Hints with a Control-Option command |
+| `good-steps` | `order` | "Order number edit text" (FL-610: the value is not read) | "ORD-0042 contents selected Order number edit text" | Hints with a Control-Option command; "To enter text in this field, type." |
+| `good-steps` | `again` | "ORD-0042 contents selected Order number edit text" | the same | as `order` |
+| `bad-asks-again` | `order`, `again` | "Order number edit text" | the same | as `order` |
+
+On `order` in Chromium the good and the bad example say the same words;
+the value reading (`ORD-0042` against empty) and `again` tell them apart.
 
 A macOS notification alone is left out; read together with page speech it
 makes the row incomplete, to record again. A phrase new after a row's
@@ -158,6 +180,30 @@ hint is allowed there.
 
 ## 7. What the build found (Flutter 3.47.5)
 
-Filled in after the build.
+- **Carrying values is plain app code.** A controller set from another
+  controller, or a pushed route's field given `initialValue`, is all it
+  takes; no custom widget was needed (`docs/custom-solutions.md`).
+- **Android: the label is lost** (FL-015). TalkBack reads the copied
+  billing street address as "12 Test Lane, Edit box" and the carried
+  order number as "ORD-0042, Edit box", without the field's name; the bad
+  example's empty field is read by its label.
+- **iOS: as required.** VoiceOver reads each filled field with its label
+  and value ("Order number ORD-0042 Text field"), and the box as a switch
+  (FL-035).
+- **Web: the value is not in the page until focus** (FL-610, new). The
+  `<input>` and Chromium's accessibility tree read empty; focus writes the
+  value at once in Chromium and about 50 ms later in WebKit. VoiceOver in
+  Chromium still reads the field empty as its cursor first lands, and in
+  WebKit reads the value; both read it on a second visit. Inherited:
+  F04's FL-600 (an `AutofillGroup` gives the page no `<form>`, recorded in
+  F04) means a browser cannot offer earlier entries either.
+- **The live region on the count of requests sent was removed.** VoiceOver
+  in Chromium read it, in place of the Back button that has focus, as the
+  second step opened (first recording); the count line is plain text.
+- **VoiceOver's reading of a text field is lost to its help** on a move:
+  the web walk uses the phrase Guidepup logged for that move, as F06's
+  does.
 
-**Not done yet.** Filled in after the build.
+**Not done yet.** A list to select an earlier value
+(`DropdownButtonFormField`); a review step listing every value; values
+kept across launches; the 3.3.7 exceptions as examples.

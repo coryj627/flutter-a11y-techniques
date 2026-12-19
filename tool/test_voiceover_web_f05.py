@@ -30,6 +30,7 @@ FIELD_HELP = ("You are currently on a text field, inside of web content. To ente
               "To exit this web area, press Control-Option-Shift-Up Arrow.")
 BUTTON_HELP = ("You are currently on a button, inside of web content. To click this button, press "
                "Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.")
+HEADING_HELP = "You are currently on a heading level 1."
 MIXED = "Claude, Review complete, Cancel button"
 NOTE = "Claude, Review complete, Your run finished group To open the notifications menu, press Control-Option-N."
 
@@ -49,17 +50,25 @@ def expected():
     return call(WALKS, "w.EXPECTED")
 
 
-def judge(slug, row, phrases, walks=WALKS):
-    return call(walks, f"w.judge({json.dumps(slug)}, {json.dumps(row)}, {json.dumps(phrases)})")["verdict"]
+def want(slug, row, browser="chromium"):
+    """The first right list of phrases at `row` of `slug` in `browser`."""
+    return expected()[slug][row][browser][0]
 
 
-def judge_so_far(slug, row, phrases, walks=WALKS):
-    return call(walks, f"w.judgeSoFar({json.dumps(slug)}, {json.dumps(row)}, {json.dumps(phrases)})")["verdict"]
+def judge(slug, row, phrases, browser="chromium", walks=WALKS):
+    return call(walks, f"w.judge({json.dumps(slug)}, {json.dumps(row)}, {json.dumps(phrases)}, "
+                       f"{json.dumps(browser)})")["verdict"]
+
+
+def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
+    return call(walks, f"w.judgeSoFar({json.dumps(slug)}, {json.dumps(row)}, {json.dumps(phrases)}, "
+                       f"{json.dumps(browser)})")["verdict"]
 
 
 # The real walk (walkAll) of one example with counted stand-ins for every
 # awaited call: prepare, the action, VoiceOver's reads, the polling waits,
-# and each reading of the page. VoiceOver's last phrase is `current`: an
+# the phrase Guidepup logged for a move (`logged`, by row; '' if not
+# given), and each reading of the page. VoiceOver's last phrase is `current`: an
 # action queues the row's phrases (by default its first expected list), one
 # of which arrives at each wait; after a row's last reading a late phrase
 # may arrive (`late`). Run once to find the call whose answer makes the walk
@@ -71,6 +80,7 @@ import * as w from __WALKS__;
 import { keepAttempts } from __ATTEMPTS__;
 const sc = __SCENARIO__;
 const slug = sc.slug;
+const browser = sc.browser ?? 'chromium';
 const rows = w.rowsOf(slug);
 function run(failAt) {
   const lines = [];
@@ -79,7 +89,7 @@ function run(failAt) {
   let hook = null; let retry = 0;
   const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };
   const begin = keepAttempts(test, w.abortedRecord);
-  const log = begin('chromium', slug);
+  const log = begin(browser, slug);
   let wrongHeld = false;
   const realHold = log.hold; const realPrint = log.print;
   log.hold = (k, l) => { if (l.includes('[verdict wrong]')) wrongHeld = true; realHold(k, l); };
@@ -92,7 +102,7 @@ function run(failAt) {
     if (calls.length - 1 === failAt) throw new Error(`${name} failed`);
     return typeof value === 'function' ? value() : value;
   };
-  const phrases = (r) => sc.phrases?.[r] ?? w.EXPECTED[slug][r][0];
+  const phrases = (r) => sc.phrases?.[r] ?? w.listsOf(slug, r, browser)[0];
   const values = (r) => ({ ...w.STATE[slug][r], ...(sc.seen?.[r] ?? {}) });
   const isBad = (r, kind, what) => sc.observe.row === r && sc.observe.kind === kind && (what === undefined || sc.observe.what === what);
   const api = {
@@ -101,6 +111,10 @@ function run(failAt) {
       if (seen === null && sc.observe.kind === 'phrase' && current === sc.observe.what && isBad(row, 'phrase')) seen = calls.length - 1;
       if (seen === null && sc.observe.kind === 'late' && current === sc.observe.what) seen = calls.length - 1;
       return current;
+    })(),
+    readLogged: () => count('logged', () => {
+      if (seen === null && isBad(row, 'logged')) seen = calls.length - 1;
+      return sc.logged?.[row] ?? '';
     })(),
     wait: () => count('wait', () => { clock += 50; if (queue.length) current = queue.shift(); })(),
     observe: Object.fromEntries(w.OBSERVED.map((k, i) => [k, () => count(`observe:${k}`, () => {
@@ -112,15 +126,15 @@ function run(failAt) {
   return (async () => {
     let error = 'the test failed';
     try {
-      await w.walkAll({ browser: 'chromium', slug, log, now: () => clock, ...api });
+      await w.walkAll({ browser, slug, log, now: () => clock, ...api });
       log.done();
     } catch (e) { error = e.message; }
     if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
     await hook({}, { status: 'failed', error: { message: error } });
     retry = 1;
     for (const s of w.ALL) {
-      const l = begin('chromium', s);
-      for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
+      const l = begin(browser, s);
+      for (const r of w.rowsOf(s)) l.print(w.rowRecord(browser, s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
       l.done();
       await hook({}, { status: 'passed' });
     }
@@ -190,20 +204,43 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                                 "observe": {"row": r, "kind": "phrase", "what": "Back button, dimmed"}}, "wait")
 
     def test_the_bad_examples_speech_on_the_good_one_is_wrong(self):
-        # good-steps's order number read empty, as bad-asks-again's is.
-        self.check({"slug": "good-steps", "phrases": {"order": ["Order number edit text"]},
-                    "observe": {"row": "order", "kind": "phrase", "what": "Order number edit text"}}, "wait")
+        # good-steps's order number read empty once it has had focus, as
+        # bad-asks-again's is (on landing Chromium reads both empty, FL-610).
+        self.check({"slug": "good-steps", "phrases": {"again": ["Order number edit text"]},
+                    "observe": {"row": "again", "kind": "phrase", "what": "Order number edit text"}}, "wait")
 
     def test_a_silent_row(self):
+        # A silent move asks for Guidepup's logged phrase, and with nothing
+        # logged is wrong as soon as that answers; a silent activation is
+        # wrong when its capture ends.
+        moves = call(WALKS, "w.MOVES")
         for slug, rows in expected().items():
             for r in rows:
                 with self.subTest(slug=slug, row=r):
-                    self.check({"slug": slug, "phrases": {r: []}, "observe": {"row": r, "kind": "silence"}},
+                    kind = "logged" if r in moves else "silence"
+                    self.check({"slug": slug, "phrases": {r: []}, "observe": {"row": r, "kind": kind}},
                                "observe:checked")
 
     def test_a_row_with_only_help(self):
+        # Help first asks for Guidepup's logged phrase; with nothing logged
+        # the row is wrong as soon as that answers.
         self.check({"slug": "bad-asks-again", "phrases": {"order": [FIELD_HELP]},
-                    "observe": {"row": "order", "kind": "silence"}}, "observe:checked")
+                    "observe": {"row": "order", "kind": "logged"}}, "observe:checked")
+
+    def test_help_then_a_wrong_logged_phrase(self):
+        for slug, r, help_, logged in (("good-steps", "again", FIELD_HELP, "Order number edit text"),
+                                       ("bad-asks-again", "order", FIELD_HELP, "ORD-0042 Order number edit text"),
+                                       ("good-same-as-shipping", "billing", FIELD_HELP, "Back button"),
+                                       ("good-cupertino", "again", FIELD_HELP, FIELD_HELP),
+                                       ("good-steps", "title", HEADING_HELP, "Requests sent: 0")):
+            with self.subTest(slug=slug, row=r):
+                self.check({"slug": slug, "phrases": {r: [help_]}, "logged": {r: logged},
+                            "observe": {"row": r, "kind": "logged"}}, "observe:checked")
+
+    def test_help_then_the_baseline_logged_is_not_speech(self):
+        # Guidepup's log still holding the phrase from before the move.
+        self.check({"slug": "good-steps", "phrases": {"order": [FIELD_HELP]}, "logged": {"order": "before"},
+                    "observe": {"row": "order", "kind": "logged"}}, "observe:checked")
 
     def test_each_wrong_reading_of_each_row(self):
         wrong_values = {"checked": "mixed", "value": "ORD-9", "focus": "nowhere", "count": "Changes: 99"}
@@ -241,10 +278,71 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.assertIn("| 1 | incomplete", retried(text))
                 self.assertNotIn("| 1 | wrong", retried(text))
 
+    def test_help_then_the_right_logged_phrase_is_right_and_rescued(self):
+        for slug, rows in expected().items():
+            moves = [r for r in rows if r in call(WALKS, "w.MOVES")]
+            fields = call(WALKS, "w.FIELD_HINT_ROWS")[slug]
+            # On a field its help; elsewhere help that names no field.
+            phrases = {r: [FIELD_HELP if r in fields else HEADING_HELP] for r in moves}
+            logged = {r: rows[r]["chromium"][0][0] for r in moves}
+            with self.subTest(slug=slug):
+                got = sweep({"slug": slug, "phrases": phrases, "logged": logged,
+                             "observe": {"row": None, "kind": "none"}})
+                self.assertIsNone(got["firstWrong"])
+                printed = [l for l in got["full"] if "[attempt 1]" in l and "[aborted]" not in l]
+                self.assertEqual(len(printed), len(rows), printed)
+                self.assertTrue(all("[verdict right]" in l for l in printed), printed)
+                self.assertTrue(all("[logged] " in l for l in printed if any(f"-{m} [verdict" in l for m in moves)))
+                text, status = tool(got["lines"], slug)
+                self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+                self.assertNotIn("| 1 | wrong", retried(text))
+
+    def test_nothing_read_then_the_right_logged_phrase_is_right(self):
+        got = sweep({"slug": "good-cupertino", "phrases": {"again": []},
+                     "logged": {"again": want("good-cupertino", "again")[0]}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+        line = next(l for l in got["full"] if "good-cupertino-again [verdict" in l)
+        self.assertIn("[verdict right]", line)
+        self.assertIn("[logged] 12 Test Lane", line)
+
+    def test_a_phrase_logged_for_the_move_before_is_wrong(self):
+        self.check({"slug": "good-same-as-shipping", "phrases": {"again": []},
+                    "logged": {"again": want("good-same-as-shipping", "back")[0]},
+                    "observe": {"row": "again", "kind": "logged"}}, "observe:checked")
+
     def test_late_help_is_allowed_and_rescued(self):
         got = sweep({"slug": "good-steps", "late": {"order": FIELD_HELP}, "observe": {"row": None, "kind": "none"}})
         self.assertIsNone(got["firstWrong"])
         self.assertTrue(any("[late] " in l and "[verdict right]" in l for l in got["full"]), got["full"])
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheLoggedPhraseOnlyWhereHelpReplacedAReading(unittest.TestCase):
+    """Guidepup's logged phrase is asked for only on a move whose first new
+    phrase is VoiceOver's help, or where nothing new was read, and put
+    first only when it is speech from the move."""
+
+    def test_asked_only_on_a_move_that_starts_with_help_or_read_nothing(self):
+        got = call(WALKS, "[w.wantsLogged('order', [" + json.dumps(FIELD_HELP) + "]),"
+                   " w.wantsLogged('ticked', [" + json.dumps(FIELD_HELP) + "]),"
+                   " w.wantsLogged('opened', [" + json.dumps(BUTTON_HELP) + "]),"
+                   " w.wantsLogged('order', ['ORD-0042 Order number edit text', " + json.dumps(FIELD_HELP) + "]),"
+                   " w.wantsLogged('order', [])]")
+        self.assertEqual(got, [True, False, False, False, True])
+        self.assertFalse(call(WALKS, "w.wantsLogged('ticked', [])"))
+
+    def test_put_first_only_when_it_is_speech_from_the_move(self):
+        help_ = json.dumps([FIELD_HELP])
+        got = call(WALKS, f"[w.withLogged({help_}, 'A', 'B'), w.withLogged({help_}, '', 'B'),"
+                   f" w.withLogged({help_}, 'B', 'B'), w.withLogged({help_}, {json.dumps(FIELD_HELP)}, 'B'),"
+                   f" w.withLogged({help_}, null, 'B')]")
+        self.assertEqual(got[0], {"heard": ["A", FIELD_HELP], "filled": True})
+        for g in got[1:]:
+            self.assertEqual(g, {"heard": [FIELD_HELP], "filled": False})
+
+    def test_not_asked_when_the_reading_was_heard(self):
+        got = sweep({"slug": "good-steps", "observe": {"row": None, "kind": "none"}})
+        self.assertNotIn("[logged]", "\n".join(got["full"]))
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -254,14 +352,17 @@ class EachReadingIsJudged(unittest.TestCase):
 
     def test_right_walks_print_right(self):
         for slug, rows in expected().items():
-            got = sweep({"slug": slug, "observe": {"row": None, "kind": "none"}})
-            printed = [l for l in got["full"] if "[attempt 1]" in l and "[aborted]" not in l]
-            self.assertEqual(len(printed), len(rows), printed)
-            self.assertTrue(all("[verdict right]" in l for l in printed), printed)
+            for browser in ("chromium", "webkit"):
+                with self.subTest(slug=slug, browser=browser):
+                    got = sweep({"slug": slug, "browser": browser, "observe": {"row": None, "kind": "none"}})
+                    printed = [l for l in got["full"] if "[attempt 1]" in l and "[aborted]" not in l]
+                    self.assertEqual(len(printed), len(rows), printed)
+                    self.assertTrue(all("[verdict right]" in l for l in printed), printed)
 
     def test_the_value_reading_is_judged(self):
         # The carried value missing from the page after focus, and a value on
-        # bad-asks-again's empty field, are both wrong.
+        # bad-asks-again's empty field, are both wrong: on `order`, where
+        # Chromium's speech is the same for both, the reading tells them apart.
         for slug, value in (("good-steps", ""), ("bad-asks-again", "ORD-0042")):
             got = sweep({"slug": slug, "seen": {"order": {"value": value}},
                          "observe": {"row": "order", "kind": "reading", "what": "value"}})
@@ -309,45 +410,57 @@ class EachAllowanceOnlyWhereItWasMeasured(unittest.TestCase):
     def test_the_field_hint_is_taken_out_on_a_field_row(self):
         for slug, r in (("good-steps", "order"), ("bad-asks-again", "order"),
                         ("good-same-as-shipping", "billing"), ("good-cupertino", "billing")):
-            want = expected()[slug][r][0]
-            self.assertEqual(judge(slug, r, [*want, FIELD_HELP]), "right", (slug, r))
+            for browser in ("chromium", "webkit"):
+                self.assertEqual(judge(slug, r, [*want(slug, r, browser), FIELD_HELP], browser), "right", (slug, r))
 
     def test_the_field_hint_is_refused_elsewhere(self):
         for slug, r in (("good-steps", "title"), ("good-steps", "opened"), ("good-same-as-shipping", "ticked"),
-                        ("good-cupertino", "ticked"), ("bad-asks-again", "title")):
-            want = expected()[slug][r][0]
-            self.assertEqual(judge(slug, r, [*want, FIELD_HELP]), "wrong", (slug, r))
+                        ("good-cupertino", "ticked"), ("bad-asks-again", "title"), ("good-cupertino", "back"),
+                        ("good-steps", "back")):
+            self.assertEqual(judge(slug, r, [*want(slug, r), FIELD_HELP]), "wrong", (slug, r))
 
     def test_the_field_hint_alone_is_never_the_fields_speech(self):
         self.assertEqual(judge("bad-asks-again", "order", [FIELD_HELP]), "wrong")
         self.assertEqual(judge("good-same-as-shipping", "billing", [FIELD_HELP]), "wrong")
 
     def test_help_with_a_control_option_command_is_taken_out_anywhere(self):
-        want = expected()["good-steps"]["opened"][0]
-        self.assertEqual(judge("good-steps", "opened", [*want, BUTTON_HELP]), "right")
+        self.assertEqual(judge("good-steps", "opened", [*want("good-steps", "opened"), BUTTON_HELP]), "right")
 
     def test_whole_utterances_only(self):
-        want = expected()["good-steps"]["order"][0]
-        self.assertEqual(judge("good-steps", "order", [want[0] + ", dimmed"]), "wrong")
-        self.assertEqual(judge("good-steps", "order", [*want, "ORD-0042"]), "wrong")
-        self.assertEqual(judge("good-steps", "order", []), "wrong")
+        w = want("good-steps", "again")
+        self.assertEqual(judge("good-steps", "again", [w[0] + ", dimmed"]), "wrong")
+        self.assertEqual(judge("good-steps", "again", [*w, "ORD-0042"]), "wrong")
+        self.assertEqual(judge("good-steps", "again", []), "wrong")
         # The bad example's empty field, and the good one's filled field,
-        # are each other's wrong speech.
-        self.assertEqual(judge("good-steps", "order", expected()["bad-asks-again"]["order"][0]), "wrong")
-        self.assertEqual(judge("bad-asks-again", "order", expected()["good-steps"]["order"][0]), "wrong")
+        # are each other's wrong speech: on `again` in both browsers, and on
+        # `order` in WebKit (Chromium reads both empty there, FL-610).
+        for browser in ("chromium", "webkit"):
+            self.assertEqual(judge("good-steps", "again", want("bad-asks-again", "again", browser), browser), "wrong")
+            self.assertEqual(judge("bad-asks-again", "again", want("good-steps", "again", browser), browser), "wrong")
+        self.assertEqual(judge("good-steps", "order", want("bad-asks-again", "order", "webkit"), "webkit"), "wrong")
+        self.assertEqual(judge("bad-asks-again", "order", want("good-steps", "order", "webkit"), "webkit"), "wrong")
+
+    def test_each_browsers_speech_only_in_that_browser(self):
+        # Chromium's empty reading of a filled field is wrong in WebKit, and
+        # WebKit's longer reading of the ticked box is wrong in Chromium.
+        for slug, r in (("good-steps", "order"), ("good-same-as-shipping", "billing"), ("good-cupertino", "billing")):
+            self.assertEqual(judge(slug, r, want(slug, r, "chromium"), "webkit"), "wrong", (slug, r))
+        for slug in ("good-same-as-shipping", "good-cupertino"):
+            self.assertEqual(judge(slug, "ticked", want(slug, "ticked", "webkit"), "chromium"), "wrong", slug)
+        self.assertEqual(judge("good-steps", "order", want("good-steps", "order", "chromium"), "firefox"), "wrong")
 
     def test_a_notification_alone_is_left_out_and_mixed_is_incomplete(self):
-        want = expected()["good-steps"]["title"][0]
-        self.assertEqual(judge("good-steps", "title", [*want, NOTE]), "right")
-        self.assertEqual(judge("good-steps", "title", [*want, MIXED]), "incomplete-notification")
+        w = want("good-steps", "title")
+        self.assertEqual(judge("good-steps", "title", [*w, NOTE]), "right")
+        self.assertEqual(judge("good-steps", "title", [*w, MIXED]), "incomplete-notification")
         self.assertEqual(judge("good-steps", "title", [NOTE]), "wrong")
 
 
 @unittest.skipUnless(NODE, "needs node")
 class WrongIsFinal(unittest.TestCase):
     def test_a_stray_phrase_is_wrong_so_far_whatever_follows(self):
-        want = expected()["good-steps"]["order"][0]
-        for tail in ([], [FIELD_HELP], [MIXED], want):
+        w = want("good-steps", "order")
+        for tail in ([], [FIELD_HELP], [MIXED], w):
             self.assertEqual(judge_so_far("good-steps", "order", ["Back button", *tail]), "wrong", tail)
             self.assertEqual(judge("good-steps", "order", ["Back button", *tail]), "wrong", tail)
 
@@ -358,7 +471,7 @@ class WrongIsFinal(unittest.TestCase):
         code = (f"import * as w from {json.dumps(WALKS)};\n"
                 "const lines = []; const log = { print: (l) => lines.push(l), hold() {} };\n"
                 "const row = (late) => w.finishRow(log, { browser: 'chromium', slug: 'good-steps', row: 'order',\n"
-                "  heard: w.EXPECTED['good-steps'].order[0], judged: { verdict: 'right', reason: 'r' },\n"
+                "  heard: w.listsOf('good-steps', 'order', 'chromium')[0], judged: { verdict: 'right', reason: 'r' },\n"
                 "  seen: w.STATE['good-steps'].order, last: 'x' }, late).verdict;\n"
                 f"console.log(JSON.stringify([row('x'), row({json.dumps(FIELD_HELP)}), row('Changes: 0'), row({json.dumps(MIXED)}), lines]));\n")
         got = json.loads(node(code).splitlines()[-1])
@@ -463,6 +576,23 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
             "const late = read && read !== last ? [read] : [];", "const late = [];",
             {"slug": "good-steps", "late": {"title": "Changes: 0"}, "observe": {"kind": "late", "what": "Changes: 0"}})
         self.assertIsNone(got["firstWrong"])
+
+    def test_never_asking_the_log_leaves_help_alone_wrong(self):
+        got = self.run_mutant(
+            "const { heard, filled } = wantsLogged(row, captured)", "const { heard, filled } = false",
+            {"slug": "good-steps", "phrases": {"order": [FIELD_HELP]},
+             "logged": {"order": "ORD-0042 Order number edit text"}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNotNone(got["firstWrong"])
+
+    def test_taking_the_baseline_from_the_log_lets_it_pass(self):
+        got = self.run_mutant(
+            " || phrase === before)", ")",
+            {"slug": "good-steps", "phrases": {"order": [FIELD_HELP]}, "logged": {"order": "before"},
+             "observe": {"row": "order", "kind": "logged"}})
+        # 'before' is in no expected list, so the mutant still judges it
+        # wrong; the baseline check is what keeps it out of the heard speech.
+        line = next(l for l in got["full"] if "good-steps-order [verdict" in l)
+        self.assertIn("[logged] before", line)
 
     def test_dropping_every_return_to_the_baseline_loses_speech(self):
         folder, path = mutated("if (phrase && phrase !== last && phrase !== out[out.length - 1])",
