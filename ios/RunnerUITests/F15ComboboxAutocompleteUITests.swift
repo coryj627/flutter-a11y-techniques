@@ -73,12 +73,27 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
     }
   }
 
+  /// Taps the field, so that the soft keyboard comes up, and scrolls the
+  /// screen up by a drag on the status line (with VoiceOver off): the field
+  /// brings itself into view at the keyboard's edge, with the room for its
+  /// list below it, out of view and so out of the tree. Drags to the end,
+  /// where the room is in view above the keyboard. Moves no focus.
+  private func focusWithRoomForTheList(_ slug: String) {
+    field.tap()
+    sleep(1)
+    let line = status(slug)
+    if line.exists {
+      line.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
+      sleep(1)
+    }
+  }
+
   /// Taps the field and types "l" into it; a typing XCUITest lost is tried
   /// once more. Fails unless the field then holds "l" and the list shows.
   private func typeL(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     XCTAssertEqual(app.textFields.count, 1, "\(slug): one text field", file: file, line: line)
-    field.tap()
-    sleep(1)
+    focusWithRoomForTheList(slug)
     field.typeText("l")
     if value != "l" {
       sleep(1)
@@ -181,7 +196,9 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  // L4. With VoiceOver on: tap() moves its cursor to the field (`field`),
+  // L4. First, with VoiceOver off, the field is tapped and the screen
+  // dragged so that the list's room is in view (focusWithRoomForTheList).
+  // Then with VoiceOver on: tap() moves its cursor to the field (`field`),
   // doubleTap() activates it (`editing`); "l", "o", "x" are typed and the
   // x deleted (`typed`, `narrowed`, `emptied`, `refilled`): the list
   // opens, narrows to London, empties and comes back. tap() moves the
@@ -216,6 +233,8 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
     let rows = ["field", "editing", "typed", "narrowed", "emptied", "refilled", "option", "chosen"]
     for slug in Self.all {
       open(slug)
+      // With VoiceOver off: the keyboard up, the list's room in view.
+      focusWithRoomForTheList(slug)
       try voiceOver.enable()
       defer { try? voiceOver.disable() }
       sleep(2)
@@ -269,7 +288,7 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
       "emptied": "No results found",
       "refilled": "Search results found",
       "option": "London Button",
-      "chosen": "ondon / Back Button",
+      "chosen": "ndon / Back Button",
     ],
     "good-dropdown-menu": [
       "field": "Destination Text field Collapsed Double tap to edit.",
@@ -279,7 +298,7 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
       "emptied": "x",
       "refilled": "(nothing new)",
       "option": "London",
-      "chosen": "ondon / Back Button",
+      "chosen": "ndon / Back Button",
     ],
     "bad-no-label": [
       "field": "Text field Double tap to edit.",
@@ -289,7 +308,7 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
       "emptied": "No results found",
       "refilled": "Search results found",
       "option": "London Button",
-      "chosen": "ondon / Back Button",
+      "chosen": "ndon / Back Button",
     ],
   ]
 }

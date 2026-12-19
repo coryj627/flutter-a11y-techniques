@@ -9168,21 +9168,26 @@ yet), **Fixed in x.y** (verified on that version).
   and only where `MediaQuery.supportsAnnounceOf` is true, which it is not
   on Android (FL-018). Asserted by the widget test (the announcements
   sent, with `supportsAnnounce` true and false) and the web spec (what
-  Flutter writes to its live region), and heard: VoiceOver on iOS and in
-  Chromium say "Search results found" as the list appears and "No
-  results found" as it empties, and nothing as it narrows from three
-  suggestions to one; TalkBack says only the letters typed. Nothing is
-  announced for a `DropdownMenu` on any platform (the same tests and
-  walks).
+  Flutter writes to its live region), and heard on iOS: VoiceOver says
+  "Search results found" as the list appears and "No results found" as
+  it empties, and nothing as it narrows from three suggestions to one;
+  TalkBack says only the letters typed. On the web, VoiceOver in
+  Chromium read none of them in F15's walk: not after "l" was typed (it
+  said nothing at all), nor after "x" emptied the list or Backspace
+  brought it back (it read only the text, "lox" and "x"), in all three
+  attempts of each example, though the web spec, without VoiceOver,
+  finds them written to the live region. Observed; the cause was not
+  looked for. Nothing is announced for a `DropdownMenu` on any platform
+  (the same tests and walks).
 - WCAG: 4.1.3 Status Messages. The APG combobox examples announce the
   number of results ("3 results available.", the probe's control);
   UIKit's search suggestions and Android's `AutoCompleteTextView` say
   the list appeared.
-- What happens: the count is never said; on Android not even that
-  suggestions exist.
+- What happens: the count is never said; on Android, and in the web
+  walk, not even that suggestions exist.
 - Effect: a screen reader user does not learn how many suggestions
-  there are, or, on Android, that there are any, without moving through
-  them.
+  there are, or, on Android and in the web walk, that there are any,
+  without moving through them.
 - Workaround: none in the widgets' parameters. A count line in a live
   region, which the probe measured (fixture `p09`), is a status message
   the widget does not give, written by hand; not built.

@@ -43,30 +43,39 @@ export const ALL = ['good-autocomplete', 'good-dropdown-menu', 'bad-no-label'];
  * - `moved`: Down, passed to the page.
  * - `chosen`: Enter, passed to the page: London is chosen.
  *
- * Filled in from the first recording (see the spec's section 7).
+ * An empty list is a silent row. Every list is from the recording of
+ * 2026-12-19, the same in all three attempts of each walk.
  */
 export const EXPECTED = {
   'good-autocomplete': {
-    field: [['(not recorded yet)']],
-    typed: [['(not recorded yet)']],
-    narrowed: [['(not recorded yet)']],
-    emptied: [['(not recorded yet)']],
-    refilled: [['(not recorded yet)']],
-    moved: [['(not recorded yet)']],
-    chosen: [['(not recorded yet)']],
+    field: [['Destination edit text']],
+    // VoiceOver read neither the letter nor "Search results found", which
+    // Flutter writes to its live region (FL-663).
+    typed: [[]],
+    narrowed: [['lo']],
+    // Nor "No results found".
+    emptied: [['lox']],
+    // Nor "Search results found" again: only the letter deleted.
+    refilled: [['x']],
+    // The highlight Down moves is said by nothing (FL-662).
+    moved: [[]],
+    // Enter chooses London; VoiceOver says nothing but its hint.
+    chosen: [[]],
   },
   'good-dropdown-menu': {
-    field: [['(not recorded yet)']],
-    typed: [['(not recorded yet)']],
-    narrowed: [['(not recorded yet)']],
-    emptied: [['(not recorded yet)']],
-    refilled: [['(not recorded yet)']],
-    moved: [['(not recorded yet)']],
-    chosen: [['(not recorded yet)']],
+    field: [['Destination edit text']],
+    typed: [[]],
+    narrowed: [['lo']],
+    emptied: [['lox']],
+    refilled: [['x']],
+    // Down writes London into the field, which VoiceOver reads as text.
+    moved: [['London']],
+    chosen: [[]],
   },
   'bad-no-label': {
-    field: [['(not recorded yet)']],
-    typed: [['(not recorded yet)']],
+    // No name: "blank".
+    field: [['edit text blank']],
+    typed: [[]],
   },
 };
 
@@ -125,6 +134,8 @@ export const STATE = {
 const HINT_SENTENCES = [
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  // F15's own, not in C14's copy: the hint on a text field.
+  /\bTo enter text in this field, type\./g,
 ];
 
 /**
@@ -427,6 +438,7 @@ const ABORTS = [
   [/^(\w+(?:\.\w+)*): Timeout (\d+)ms exceeded\b/, (m) => `${m[1]}: Timeout ${m[2]}ms exceeded`],
   [/^Test timeout of (\d+)ms exceeded\b/, (m) => `Test timeout of ${m[1]}ms exceeded`],
   [/^the test (failed|timedOut|interrupted|passed)$/, (m) => `the test ${m[1]}`],
+  [/^a row was not right$/, () => 'a row was not right (each row is printed with its verdict)'],
 ];
 
 /** Why an attempt stopped, from its error message, as ABORTS words it. */

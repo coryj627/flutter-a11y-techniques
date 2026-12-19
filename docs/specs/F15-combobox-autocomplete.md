@@ -30,7 +30,7 @@ activation.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Limitation: the field is a plain text field ([FL-660](../flutter-limitations.md#fl-660)); `Autocomplete` has no expanded state ([FL-661](../flutter-limitations.md#fl-661)); the suggestion the arrow keys reach is not conveyed ([FL-662](../flutter-limitations.md#fl-662)); nothing says that suggestions appeared, or how many ([FL-663](../flutter-limitations.md#fl-663), [FL-018](../flutter-limitations.md#fl-018)); after a choice TalkBack goes to Back ([FL-668](../flutter-limitations.md#fl-668)); Back leaves the screen with the list open ([FL-481](../flutter-limitations.md#fl-481)) | Limitation: FL-660; FL-661 (the `DropdownMenu` says "Collapsed" as a hint, [FL-260](../flutter-limitations.md#fl-260)); FL-662; `Autocomplete` announces "Search results found", never a count, and the `DropdownMenu` nothing (FL-663); FL-668 | Limitation: FL-660; no `aria-expanded` for either widget (FL-661, [FL-665](../flutter-limitations.md#fl-665)); FL-662; FL-663 as on iOS; after Enter the browser's focus leaves the field ([FL-664](../flutter-limitations.md#fl-664)); FL-481 |
+| Limitation: the field is a plain text field ([FL-660](../flutter-limitations.md#fl-660)); `Autocomplete` has no expanded state ([FL-661](../flutter-limitations.md#fl-661)); the suggestion the arrow keys reach is not conveyed ([FL-662](../flutter-limitations.md#fl-662)); nothing says that suggestions appeared, or how many ([FL-663](../flutter-limitations.md#fl-663), [FL-018](../flutter-limitations.md#fl-018)); after a choice TalkBack goes to Back ([FL-668](../flutter-limitations.md#fl-668)); Back leaves the screen with the list open ([FL-481](../flutter-limitations.md#fl-481)) | Limitation: FL-660; FL-661 (the `DropdownMenu` says "Collapsed" as a hint, [FL-260](../flutter-limitations.md#fl-260)); FL-662; `Autocomplete` announces "Search results found", never a count, and the `DropdownMenu` nothing (FL-663); FL-668 | Limitation: FL-660; no `aria-expanded` for either widget (FL-661, [FL-665](../flutter-limitations.md#fl-665)); FL-662; `Autocomplete` writes its two announcements to a live region, which VoiceOver in Chromium did not read in the walk (FL-663); after Enter the browser's focus leaves the field ([FL-664](../flutter-limitations.md#fl-664)); FL-481 |
 
 The two good examples are Flutter's own widgets through their own
 documented parameters. What each meets, per widget and platform; "yes"
@@ -42,7 +42,7 @@ the web spec on its platform, and heard in the screen reader walks:
 | R1: a name | Yes, on all three: `labelText` ("Destination") | Yes, on all three: `label` |
 | R2: says it is a combo box with suggestions | No, on all three: a text field (FL-660) | No, on all three (FL-660) |
 | R3: says whether the list is showing | No, on all three (FL-661) | Android: yes, collapsed and fully expanded. iOS: as a hint, "Collapsed" (FL-260). Web: no (FL-665) |
-| R4: suggestions announced, with how many | iOS and web: "Search results found" and "No results found", only as the list appears and empties, never a count. Android: nothing (FL-663, FL-018) | No, on all three (FL-663) |
+| R4: suggestions announced, with how many | iOS: "Search results found" and "No results found", only as the list appears and empties, never a count. Web: the same written to Flutter's live region, which VoiceOver in Chromium did not read in the walk. Android: nothing (FL-663, FL-018) | No, on all three (FL-663) |
 | R5: arrow keys move, focus stays, the suggestion reached is said | Move and focus: yes, on all three. Said: no, a highlight only (FL-662) | Move and focus: yes; Down writes the entry into the field, which is all a screen reader is given (FL-662) |
 | R6: Enter chooses, focus stays in the field | Android and iOS: yes, with `onEditingComplete` given ([FL-461](../flutter-limitations.md#fl-461)). Web: Flutter keeps focus, but the browser's leaves the field and a letter typed next is lost (FL-664) | Chooses: yes. Focus: no, on all three: it goes to no control, and `DropdownMenu` has no parameter for it (FL-461) |
 | R7: Escape closes the list, nothing chosen | Yes, on all three | Yes, on all three |
@@ -159,6 +159,25 @@ line says the new place.
 | L4 VoiceOver iOS | The same steps (`tap()` to move the cursor, `doubleTap()` to activate, `typeText` to type); each row every distinct utterance heard for five seconds, compared whole: "Search results found" and "No results found" in `Autocomplete`'s rows and nothing of the kind in the `DropdownMenu`'s (FL-663); after the choice the field's new text and then "Back Button" (FL-668) |
 | L4 VoiceOver web | Judged in `web_tests/vo/f15_vo_walks.js`, each row's phrases as a whole list, in order, VoiceOver's hints taken out: DOM focus given to the field (`field`); "l", "o", "x" typed with VoiceOver's keyboard and Backspace (`typed`, `narrowed`, `emptied`, `refilled`); Down and Enter passed to the page (`moved`, `chosen`; not in `bad-no-label`, whose defect is in its first rows). After the speech the page is read, one reading at a time, and judged with it: the status line, the suggestions shown, the field's value, its `aria-expanded` and what has DOM focus (`STATE`), so a row is right only when its speech and every reading are. Each row's verdict so far is held on every new phrase and after every reading, so a wrong phrase or reading fails the run even if a later step throws and a retry passes; speech that comes after a row's capture, before the next action, is judged with that row (`tool/test_voiceover_web_f15.py`). The required and allowed speech of each row is in the table below |
 
+Web VoiceOver, required and allowed speech per row, Chromium, from the
+recording of 2026-12-19 (`docs/evidence/F15/voiceover-web.md`). Each row
+must be exactly the list given, VoiceOver's hints taken out ("You are
+currently on a text field, inside of web content.", "To enter text in
+this field, type.", "To exit this web area, press …"); a hint is the only
+speech allowed besides the list, in every row of every example, and it
+never stands in for required speech. A silent row ("nothing") is right
+only when no page speech at all is heard. No other form is allowed.
+
+| Row | `good-autocomplete` | `good-dropdown-menu` | `bad-no-label` |
+| --- | --- | --- | --- |
+| `field` | "Destination edit text" | "Destination edit text" | "edit text blank" (the defect) |
+| `typed` | nothing (no letter, no "Search results found", FL-663) | nothing | nothing |
+| `narrowed` | "lo" | "lo" | not walked |
+| `emptied` | "lox" (no "No results found", FL-663) | "lox" | not walked |
+| `refilled` | "x" (no "Search results found") | "x" | not walked |
+| `moved` | nothing (FL-662) | "London", the field's new text | not walked |
+| `chosen` | nothing (hint only), DOM focus on no element (FL-664) | nothing (hint only), DOM focus on no element (FL-461) | not walked |
+
 ## 7. What the build found (Flutter 3.47.5)
 
 The probe that came first is in
@@ -180,8 +199,10 @@ box), and the SDK source read for each cause.
 - **Announcements** (FL-663): `RawAutocomplete` sends "Search results
   found" and "No results found" only as its options go from none to some
   and back, never with a count, and only where announcements are
-  supported, so not on Android (FL-018). `DropdownMenu` sends nothing.
-  The APG control says "3 results available.".
+  supported, so not on Android (FL-018). On the web Flutter writes them
+  to its live region, and VoiceOver in Chromium read neither in the walk,
+  where it read the typed text instead (Observed). `DropdownMenu` sends
+  nothing. The APG control says "3 results available.".
 - **The arrow keys** (FL-662): `Autocomplete` moves a highlight that only
   the eye sees; the `DropdownMenu` writes the entry's label into the
   field. Neither moves focus or sets an active descendant.

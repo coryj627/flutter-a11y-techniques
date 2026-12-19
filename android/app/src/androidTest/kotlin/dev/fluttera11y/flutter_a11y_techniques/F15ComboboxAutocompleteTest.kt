@@ -160,17 +160,26 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
      * two nodes have it.
      */
     private fun stop(slug: String): String {
-        val focused = screen(slug).filter { it.isFocused }
-        if (focused.isEmpty()) return "none"
-        assertEquals("$slug: nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
-        val node = focused.single()
-        return when {
-            node.isEditable -> "field"
-            node.name() == "Back" -> "back"
-            node.viewIdResourceName == "f15-$slug-next" -> "next"
-            isSuggestion(node) -> node.name()
-            else -> "other: ${node.viewIdResourceName} ${node.name()}"
+        // The app's own window view (a FrameLayout with no name, text or id)
+        // reports the Android view focus too; it is no control.
+        val focused = screen(slug).filter {
+            it.isFocused && (it.isEditable || !it.viewIdResourceName.isNullOrEmpty() || it.name().isNotEmpty() ||
+                !it.text.isNullOrEmpty())
         }
+        if (focused.isEmpty()) return "none"
+        // The field and the node that carries its test identifier can both
+        // report focus; they are one stop.
+        val stops = focused.map { node ->
+            when {
+                node.isEditable || node.viewIdResourceName == "f15-$slug-field" -> "field"
+                node.name() == "Back" -> "back"
+                node.viewIdResourceName == "f15-$slug-next" -> "next"
+                isSuggestion(node) -> node.name()
+                else -> "other: ${node.type()} ${node.viewIdResourceName} ${node.name()}"
+            }
+        }.distinct()
+        assertEquals("$slug: stops with focus: $stops", 1, stops.size)
+        return stops.single()
     }
 
     /** The stop once it is [expected], or the last one read after three seconds. */
@@ -199,6 +208,17 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
     private fun onThisDevice(state: String): String? = if (Build.VERSION.SDK_INT < 36) null else state
 
     /**
+     * Once the soft keyboard is up, scrolls the screen to its end, so that
+     * the room for the list under the field is in view: the field brings
+     * itself into view at the keyboard's edge, with its list below it, out
+     * of view and so out of the tree. Moves no focus.
+     */
+    private fun roomForTheList() {
+        Thread.sleep(1_500)
+        scrollToEnd()
+    }
+
+    /**
      * Focuses the field with the click action, as a tap does, and types
      * [text] key by key; fails unless the field has focus and the text.
      */
@@ -206,6 +226,7 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
         revealed("f15-$slug-field")
         assertTrue("$slug: click on the field", field(slug).performAction(AccessibilityNodeInfo.ACTION_CLICK))
         assertEquals("$slug: the field takes focus", "field", stopWhen(slug, "field"))
+        roomForTheList()
         inst.sendStringSync(text)
         val end = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < end && text(slug) != text) Thread.sleep(100)
@@ -373,7 +394,8 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
 
     // L4. Each step is a row: a marker is logged, the step is made, and
     // TalkBack is given six seconds. TalkBack's focus is put on the field
-    // (`field`), which is clicked, as a double tap does (`editing`); "l",
+    // (`field`), which is clicked, as a double tap does, and the screen is
+    // scrolled to its end so that the list will be in view (`editing`); "l",
     // "o", "x" are typed and the x deleted (`typed`, `narrowed`, `emptied`,
     // `refilled`): the list opens, narrows to London, empties and comes
     // back. TalkBack's focus is put on London (`option`), which is clicked
@@ -393,6 +415,7 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
             step("field") { talkBackFocus("$slug field") { field(slug) } }
             step("editing") {
                 assertTrue("$slug: click on the field", field(slug).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                roomForTheList()
             }
             step("typed") { inst.sendStringSync("l") }
             assertEquals("$slug: typed", "l", text(slug))

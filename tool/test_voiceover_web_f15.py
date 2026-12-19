@@ -124,7 +124,8 @@ function run(failAt) {
     let error = 'the test failed';
     try {
       const verdicts = await w.walkAll({ browser: 'chromium', slug, log, now: () => clock, ...api });
-      for (const [r, v] of verdicts) if (v.verdict !== 'right') throw new Error(`${r}: ${v.reason}`);
+      // As the spec: an error with no speech in it.
+      if (verdicts.some(([, v]) => v.verdict !== 'right')) throw new Error('a row was not right');
       log.done();
     } catch (e) { error = e.message; }
     if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
@@ -336,6 +337,48 @@ class WrongIsFinal(unittest.TestCase):
         self.assertEqual(judge(SLUG, "field", [*right, MIXED]), "incomplete-notification")
 
 
+@unittest.skipUnless(NODE, "needs node")
+class OnlyTheRecordedFormsAreRight(unittest.TestCase):
+    """Each row allows the one list its committed recording heard, and
+    VoiceOver's hints: an announcement where the recording heard none, the
+    hint alone where speech is required, or a list from another example's
+    row, is wrong."""
+
+    def test_no_announcement_where_none_was_heard(self):
+        cases = {"typed": "Search results found", "emptied": "No results found", "refilled": "Search results found"}
+        for slug in node("console.log(JSON.stringify(w.ALL));\n"):
+            rows = expected(slug)
+            for row, phrase in cases.items():
+                if row not in rows:
+                    continue
+                with self.subTest(slug=slug, row=row):
+                    self.assertEqual(judge(slug, row, [*rows[row]["said"], phrase]), "wrong")
+                    self.assertEqual(judge(slug, row, [phrase]), "wrong")
+
+    def test_silent_rows_allow_the_hint_and_nothing_else(self):
+        for slug in node("console.log(JSON.stringify(w.ALL));\n"):
+            for row, e in expected(slug).items():
+                if e["said"]:
+                    continue
+                with self.subTest(slug=slug, row=row):
+                    self.assertEqual(judge(slug, row, []), "right")
+                    self.assertEqual(judge(slug, row, [HINT]), "right")
+                    self.assertEqual(judge(slug, row, ["l"]), "wrong")
+
+    def test_a_hint_never_stands_in_for_required_speech(self):
+        for slug in node("console.log(JSON.stringify(w.ALL));\n"):
+            for row, e in expected(slug).items():
+                if not e["said"]:
+                    continue
+                with self.subTest(slug=slug, row=row):
+                    self.assertEqual(judge(slug, row, [HINT]), "wrong")
+
+    def test_another_examples_field_is_wrong(self):
+        self.assertEqual(judge("bad-no-label", "field", ["Destination edit text"]), "wrong")
+        self.assertEqual(judge("good-autocomplete", "field", ["edit text blank"]), "wrong")
+        self.assertEqual(judge("good-autocomplete", "moved", ["London"]), "wrong")
+
+
 # A stand-in for Playwright's page: each evaluate is counted, and after
 # `failAfter` calls every further one throws, as a page that closed would.
 FAKE_PAGE = """
@@ -377,6 +420,10 @@ class AbortedRecordsCarryNoSpeech(unittest.TestCase):
             "locator.focus: Timeout 30000ms exceeded.\nCall log: London":
                 "locator.focus: Timeout 30000ms exceeded",
             "Error: expected right, heard \"London\"":
+                "stopped on an error not recorded here (it may quote speech; see the run log)",
+            "a row was not right":
+                "a row was not right (each row is printed with its verdict)",
+            "a row was not right: London":
                 "stopped on an error not recorded here (it may quote speech; see the run log)",
         }
         for message, words in cases.items():

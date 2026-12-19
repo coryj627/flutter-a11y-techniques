@@ -87,9 +87,10 @@ class _TripState extends State<_Trip> {
 // #region good-autocomplete
 /// Material's `Autocomplete`, with its field built by `fieldViewBuilder`
 /// so that the field has a label, "Destination". Typing opens the list of
-/// suggestions below it; on iOS and the web the field announces "Search
-/// results found" when the list appears and "No results found" when it
-/// empties. Down and Up move through the list, Enter chooses, Escape
+/// suggestions below it; the field announces "Search results found" when
+/// the list appears and "No results found" when it empties (heard on iOS;
+/// on the web written to a live region that VoiceOver did not read, and
+/// not sent on Android, FL-663). Down and Up move through the list, Enter chooses, Escape
 /// closes it. `onEditingComplete`, given, keeps keyboard focus on the field
 /// after Enter, where a `TextFormField`'s default gives focus up.
 class GoodAutocomplete extends StatelessWidget {

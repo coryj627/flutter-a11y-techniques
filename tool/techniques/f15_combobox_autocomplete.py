@@ -21,7 +21,8 @@ TALKBACK_EXPECT = {
 TALKBACK_METHOD = (
     "Every step is a row, with a marker logged before it, and TalkBack is given six seconds after "
     "it. TalkBack's focus is put on the field (`field`), which is clicked, as a double tap does "
-    "(`editing`); \"l\", \"o\" and \"x\" are typed and the x deleted (`typed`, `narrowed`, "
+    "(`editing`), and the screen scrolled to its end, so that the list's room is in view above the "
+    "soft keyboard; \"l\", \"o\" and \"x\" are typed and the x deleted (`typed`, `narrowed`, "
     "`emptied`, `refilled`): the list opens, narrows to London, empties and comes back. TalkBack's "
     "focus is put on London (`option`), which is clicked (`chosen`); then the test checks where "
     "TalkBack's focus went. Speech is read from TalkBack's verbose log"
@@ -30,7 +31,8 @@ TALKBACK_METHOD = (
 # tool/voiceover_ios.py: (how the speech was captured, heading of the
 # transcript column).
 VOICEOVER_IOS_METHOD = (
-    "with VoiceOver on, `tap()` moves its cursor to the field (`field`) and `doubleTap()` activates "
+    "with VoiceOver off, the field is tapped and the screen dragged up from the status line, so that "
+    "the list's room is in view above the soft keyboard; then with VoiceOver on, `tap()` moves its cursor to the field (`field`) and `doubleTap()` activates "
     "it (`editing`); \"l\", \"o\" and \"x\" are typed with `typeText` and the x deleted "
     "(`typed`, `narrowed`, `emptied`, `refilled`); `tap()` moves the cursor to London (`option`) "
     "and `doubleTap()` chooses it (`chosen`). Each row is every distinct utterance read every "

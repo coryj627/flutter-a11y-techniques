@@ -61,7 +61,9 @@ for (const slug of ALL) {
     });
     // Each row's verdict holds its speech and its readings. Done only after
     // every check.
-    for (const [row, judged] of verdicts) expect(judged.verdict, `${slug} ${row}: ${judged.reason}`).toBe('right');
+    // The reasons are in the records; the error that ends the attempt
+    // carries no speech.
+    if (verdicts.some(([, judged]) => judged.verdict !== 'right')) throw new Error('a row was not right');
     log.done();
   });
 }

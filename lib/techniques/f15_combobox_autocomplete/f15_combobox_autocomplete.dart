@@ -13,7 +13,7 @@ final f15ComboboxAutocomplete = Technique(
       'says when suggestions appear, and lets the arrow keys move through '
       'them while the screen reader follows, with Enter to choose and '
       'Escape to close. Flutter\'s Autocomplete gives a named field, the '
-      'keys, and on iOS and the web an announcement that results were '
+      'keys, and on iOS an announcement that results were '
       'found; no Flutter widget says it is a combo box, Autocomplete never '
       'says whether its list is open, and the suggestion the arrow keys '
       'reach is not conveyed.',
@@ -41,9 +41,10 @@ final f15ComboboxAutocomplete = Technique(
       'The field is an input with no combobox role, aria-haspopup or '
       'aria-autocomplete (FL-660) and no aria-expanded, even for the '
       'DropdownMenu (FL-661, FL-665). No aria-activedescendant follows '
-      'the arrow keys (FL-662). Autocomplete announces "Search results '
-      'found" and "No results found", never how many, and the '
-      'DropdownMenu nothing (FL-663). After Enter the browser\'s focus '
+      'the arrow keys (FL-662). Autocomplete writes "Search results '
+      'found" and "No results found" to a live region, never how many, '
+      'and VoiceOver in Chromium read neither; the DropdownMenu sends '
+      'nothing (FL-663). After Enter the browser\'s focus '
       'leaves the field (FL-664), and the browser\'s Back leaves the '
       'screen with the list open (FL-481).',
     ),
