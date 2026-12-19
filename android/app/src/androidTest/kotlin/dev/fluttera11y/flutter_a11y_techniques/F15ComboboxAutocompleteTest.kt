@@ -17,6 +17,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.junit.Assert.assertEquals
@@ -150,6 +151,9 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
         device.executeShellCommand("input keyevent KEYCODE_$name")
         Thread.sleep(700)
     }
+
+    /** Whether the soft keyboard is on the screen: a window of the input method. */
+    private fun keyboardUp(): Boolean = automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
 
     private fun globalBack() {
         assertTrue("global Back", automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
@@ -373,14 +377,37 @@ class F15ComboboxAutocompleteTest : TechniqueTest("F15") {
     }
 
     // Escape closes the list with nothing chosen and leaves focus and the
-    // text in the field; a letter typed next lands in the field.
+    // text in the field; a letter typed next lands in the field. Where the
+    // soft keyboard is up, it may take the first Escape and hide itself,
+    // as it does Back: on CI's Android 15 emulator the list was still open
+    // after it, fewer suggestions in view as after Back, while on the local
+    // Android 17 emulator one Escape closes the list. So whether the first
+    // Escape hid the keyboard is read, and checked against what each of
+    // those devices does; where it did, the list must still be open and a
+    // second Escape must close it.
     @Test
     fun escapeClosesTheList() {
         for (slug in ALL) {
             open(slug)
             typeIn(slug, "l")
             assertEquals("$slug: suggestions for l", FOR_L, shownWhen(slug, FOR_L))
+            assertTrue("$slug: the soft keyboard is up before Escape", keyboardUp())
             key("ESCAPE")
+            val first = shownWhen(slug, emptyList())
+            val keyboardTookIt = !keyboardUp()
+            Log.i("F15Escape", "$slug: Android ${Build.VERSION.SDK_INT}: after the first Escape the list shows $first, the keyboard ${if (keyboardTookIt) "hidden" else "up"}")
+            val expected = when {
+                Build.VERSION.SDK_INT == 35 -> true
+                Build.VERSION.SDK_INT >= 37 -> false
+                else -> keyboardTookIt
+            }
+            assertEquals("$slug: the first Escape hid the soft keyboard (list after it: $first)", expected, keyboardTookIt)
+            if (keyboardTookIt) {
+                assertTrue("$slug: the list is still open after the Escape that hid the keyboard: $first",
+                    first.isNotEmpty() && FOR_L.take(first.size) == first)
+                assertEquals("$slug: nothing chosen by the first Escape", "not chosen", goingTo(slug))
+                key("ESCAPE")
+            }
             assertEquals("$slug: Escape closes the list", emptyList<String>(), shownWhen(slug, emptyList()))
             Thread.sleep(1_000)
             assertEquals("$slug: still closed a second later", emptyList<String>(), shown(slug))
