@@ -1,0 +1,1379 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart
+00:00 +0: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart: F16PROBE range Escape after 0 Tabs
+F16PROBE range: after Tabs [] Escape handled=true KF=node:open p12 log=p12 -> null
+00:00 +1: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p1 dialog
+F16PROBE android p1 showDatePicker calendar, defaults
+open by tap: KF=scope:Select date
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+            #33 [] "Select date Fri, Jan 15" 
+                #35 [button,focusable,tap] "" tooltip="Switch to input"
+              #37 [button,focusable,tap] "" tooltip="Previous month"
+              #38 [button,focusable,tap] "" tooltip="Next month"
+              #39 [focusable] "" 
+                  #87 [scrollLeft,scrollRight] "" 
+                          #55 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                          #56 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                          #57 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                          #58 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                          #59 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                          #60 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                          #61 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                          #62 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                          #63 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                          #64 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                          #65 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                          #66 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                          #67 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                          #68 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                          #69 [button,selected,focusable,tap] "15, Friday, January 15, 2027" 
+                          #70 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                          #71 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                          #72 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                          #73 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                          #74 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                          #75 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                          #76 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                          #77 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                          #78 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                          #79 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                          #80 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                          #81 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                          #82 [button,unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                          #83 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                          #84 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                          #85 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+            #88 [button,focusable,tap] "Select year January 2027" 
+            #89 [button,focusable,tap] "Cancel" 
+            #90 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Select date" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK > node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p1 -> null
+keyboard reached open: true
+Enter: KF=scope:Select date route=(none)
+Escape: KF=node:open p1 log=p1 -> null
+
+00:00 +2: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart: F16PROBE range Escape after 1 Tabs
+F16PROBE range: after Tabs [node:Close] Escape handled=false KF=node:Close log=
+00:00 +3: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p2 dialog
+00:00 +3: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart: F16PROBE range Escape after 2 Tabs
+F16PROBE range: after Tabs [node:Close > node:Save] Escape handled=false KF=node:Save log=
+00:00 +4: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p2 dialog
+F16PROBE android p2 showDatePicker calendar, builder Semantics(namesRoute, label)
+open by tap: KF=scope:Select date
+Behind in tree: false
+route name: Select date
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [namesRoute,role:dialog] "Select date" 
+            #33 [] "Select date Fri, Jan 15" 
+                #35 [button,focusable,tap] "" tooltip="Switch to input"
+              #37 [button,focusable,tap] "" tooltip="Previous month"
+              #38 [button,focusable,tap] "" tooltip="Next month"
+              #39 [focusable] "" 
+                  #87 [scrollLeft,scrollRight] "" 
+                          #55 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                          #56 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                          #57 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                          #58 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                          #59 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                          #60 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                          #61 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                          #62 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                          #63 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                          #64 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                          #65 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                          #66 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                          #67 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                          #68 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                          #69 [button,selected,focusable,tap] "15, Friday, January 15, 2027" 
+                          #70 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                          #71 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                          #72 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                          #73 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                          #74 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                          #75 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                          #76 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                          #77 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                          #78 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                          #79 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                          #80 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                          #81 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                          #82 [button,unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                          #83 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                          #84 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                          #85 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+            #88 [button,focusable,tap] "Select year January 2027" 
+            #89 [button,focusable,tap] "Cancel" 
+            #90 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Select date" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK > node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p2 -> null
+keyboard reached open: true
+Enter: KF=scope:Select date route=Select date
+Escape: KF=node:open p2 log=p2 -> null
+
+00:00 +5: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart: F16PROBE range Escape after 3 Tabs
+F16PROBE range: after Tabs [node:Close > node:Save > node:?] Escape handled=false KF=node:? log=
+00:01 +6: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p3 dialog
+00:01 +6: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart: F16PROBE range Escape after 4 Tabs
+F16PROBE range: after Tabs [node:Close > node:Save > node:? > node:Start date 15, Friday, January 15, 2027] Escape handled=false KF=node:Start date 15, Friday, January 15, 2027 log=
+00:01 +7: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p3 dialog
+F16PROBE android p3 showDatePicker input mode
+open by tap: KF=node:?
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+            #33 [] "Select date Fri, Jan 15" 
+                #35 [button,focusable,tap] "" tooltip="Switch to calendar"
+            #36 [role:form] "" 
+                #38 [textField,focused,tap] "Enter Date" value="01/15/2027"
+            #39 [button,focusable,tap] "Cancel" 
+            #40 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:?" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:Cancel > node:OK > node:? > node:? > node:Cancel > node:OK > node:? > node:? > node:Cancel > node:OK > node:? > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p3 -> null
+keyboard reached open: true
+Enter: KF=node:? route=(none)
+Escape: KF=node:open p3 log=p3 -> null
+
+00:01 +8: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/range_test.dart: F16PROBE range Escape on a Dialog.fullscreen with a button
+F16PROBE fullscreen with focus on a: handled=true shown=false
+00:01 +9: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p4 dialog
+F16PROBE android p4 showTimePicker dial, defaults
+open by tap: KF=scope:9:30 AM
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,focusable,tap] "AM" 
+                    #40 [button,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:9:30 AM" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK > node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p4 -> null
+keyboard reached open: true
+Enter: KF=scope:9:30 AM route=(none)
+Escape: KF=node:open p4 log=p4 -> null
+
+00:01 +10: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p5 dialog
+F16PROBE android p5 showTimePicker input mode
+open by tap: KF=scope:Enter time
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "Enter time" 
+                  #37 [textField,focusable,tap] "Hour" value="9"
+                  #38 [textField,focusable,tap] "Minute" value="30"
+                  #39 [button,focusable,tap] "AM" 
+                  #40 [button,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to dial picker mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Enter time" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:? > node:AM > node:PM > node:? > node:Cancel > node:OK > node:? > node:? > node:AM > node:PM > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p5 -> null
+keyboard reached open: true
+Enter: KF=scope:Enter time route=(none)
+Escape: KF=node:open p5 log=p5 -> null
+
+00:01 +11: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p6 dialog
+F16PROBE android p6 showTimePicker dialOnly
+open by tap: KF=scope:9:30 AM
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,focusable,tap] "AM" 
+                    #40 [button,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "Cancel" 
+                #42 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:9:30 AM" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:9 > node:30 > node:AM > node:PM > node:Cancel > node:OK > node:9 > node:30 > node:AM > node:PM > node:Cancel > node:OK > node:9 > node:30
+Escape: handled=true KF=scope:Behind log=p6 -> null
+keyboard reached open: true
+Enter: KF=scope:9:30 AM route=(none)
+Escape: KF=node:open p6 log=p6 -> null
+
+00:01 +12: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p12 dialog
+F16PROBE android p12 showDateRangePicker
+open by tap: KF=scope:S
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [focusable,role:dialog] "" 
+              #225 [scrollUp,scrollDown] "" 
+                      #53 [unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                      #54 [unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                      #57 [unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                      #58 [unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                      #59 [unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                      #60 [unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                      #61 [unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                      #62 [unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                      #63 [unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                      #66 [unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                      #67 [unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                      #68 [unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                      #69 [unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                      #70 [unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                      #71 [selected,focusable,tap] "Start date 15, Friday, January 15, 2027" 
+                      #72 [unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                      #75 [unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                      #76 [selected,focusable,tap] "End date 18, Monday, January 18, 2027" 
+                      #77 [unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                      #78 [unselected,focusable,tap] "20, Wednesday, January 20, 2027" 
+                      #79 [unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                      #80 [unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                      #81 [unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                      #84 [unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                      #85 [unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                      #86 [unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                      #87 [unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                      #88 [unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                      #89 [unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                      #90 [unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                      #93 [unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+                      #99 [unselected,focusable,tap] "1, Monday, February 1, 2027" 
+                      #100 [unselected,focusable,tap] "2, Tuesday, February 2, 2027" 
+                      #101 [unselected,focusable,tap] "3, Wednesday, February 3, 2027" 
+                      #102 [unselected,focusable,tap] "4, Thursday, February 4, 2027" 
+                      #103 [unselected,focusable,tap] "5, Friday, February 5, 2027" 
+                      #104 [unselected,focusable,tap] "6, Saturday, February 6, 2027" 
+                      #107 [unselected,focusable,tap] "7, Sunday, February 7, 2027" 
+                      #108 [unselected,focusable,tap] "8, Monday, February 8, 2027" 
+                      #109 [unselected,focusable,tap] "9, Tuesday, February 9, 2027" 
+                      #110 [unselected,focusable,tap] "10, Wednesday, February 10, 2027" 
+                      #111 [unselected,focusable,tap] "11, Thursday, February 11, 2027" 
+                      #112 [unselected,focusable,tap] "12, Friday, February 12, 2027" 
+                      #113 [unselected,focusable,tap] "13, Saturday, February 13, 2027" 
+                      #116 [unselected,focusable,tap] "14, Sunday, February 14, 2027" 
+                      #117 [unselected,focusable,tap] "15, Monday, February 15, 2027" 
+                      #118 [unselected,focusable,tap] "16, Tuesday, February 16, 2027" 
+                      #119 [unselected,focusable,tap] "17, Wednesday, February 17, 2027" 
+                      #120 [unselected,focusable,tap] "18, Thursday, February 18, 2027" 
+                      #121 [unselected,focusable,tap] "19, Friday, February 19, 2027" 
+                      #122 [unselected,focusable,tap] "20, Saturday, February 20, 2027" 
+                      #125 [unselected,focusable,tap] "21, Sunday, February 21, 2027" 
+                      #126 [unselected,focusable,tap] "22, Monday, February 22, 2027" 
+                      #127 [unselected,focusable,tap] "23, Tuesday, February 23, 2027" 
+                      #128 [unselected,focusable,tap] "24, Wednesday, February 24, 2027" 
+                      #129 [unselected,focusable,tap] "25, Thursday, February 25, 2027" 
+                      #130 [unselected,focusable,tap] "26, Friday, February 26, 2027" 
+                      #131 [unselected,focusable,tap] "27, Saturday, February 27, 2027" 
+                      #134 [unselected,focusable,tap] "28, Sunday, February 28, 2027" 
+                      #140 [unselected,focusable,tap] "1, Monday, March 1, 2027" 
+                      #141 [unselected,focusable,tap] "2, Tuesday, March 2, 2027" 
+                      #142 [unselected,focusable,tap] "3, Wednesday, March 3, 2027" 
+                      #143 [unselected,focusable,tap] "4, Thursday, March 4, 2027" 
+                      #144 [unselected,focusable,tap] "5, Friday, March 5, 2027" 
+                      #145 [unselected,focusable,tap] "6, Saturday, March 6, 2027" 
+                      #148 [unselected,focusable,tap] "7, Sunday, March 7, 2027" 
+                      #149 [unselected,focusable,tap] "8, Monday, March 8, 2027" 
+                      #150 [unselected,focusable,tap] "9, Tuesday, March 9, 2027" 
+                      #151 [unselected,focusable,tap] "10, Wednesday, March 10, 2027" 
+                      #152 [unselected,focusable,tap] "11, Thursday, March 11, 2027" 
+                      #153 [unselected,focusable,tap] "12, Friday, March 12, 2027" 
+                      #154 [unselected,focusable,tap] "13, Saturday, March 13, 2027" 
+                      #157 [unselected,focusable,tap] "14, Sunday, March 14, 2027" 
+                      #158 [unselected,focusable,tap] "15, Monday, March 15, 2027" 
+                      #159 [unselected,focusable,tap] "16, Tuesday, March 16, 2027" 
+                      #160 [unselected,focusable,tap] "17, Wednesday, March 17, 2027" 
+                      #161 [unselected,focusable,tap] "18, Thursday, March 18, 2027" 
+                      #162 [unselected,focusable,tap] "19, Friday, March 19, 2027" 
+                      #163 [unselected,focusable,tap] "20, Saturday, March 20, 2027" 
+                      #166 [unselected,focusable,tap] "21, Sunday, March 21, 2027" 
+                      #167 [unselected,focusable,tap] "22, Monday, March 22, 2027" 
+                      #168 [unselected,focusable,tap] "23, Tuesday, March 23, 2027" 
+                      #169 [unselected,focusable,tap] "24, Wednesday, March 24, 2027" 
+                      #170 [unselected,focusable,tap] "25, Thursday, March 25, 2027" 
+                      #171 [unselected,focusable,tap] "26, Friday, March 26, 2027" 
+                      #172 [unselected,focusable,tap] "27, Saturday, March 27, 2027" 
+                      #175 [unselected,focusable,tap] "28, Sunday, March 28, 2027" 
+                      #176 [unselected,focusable,tap] "29, Monday, March 29, 2027" 
+                      #177 [unselected,focusable,tap] "30, Tuesday, March 30, 2027" 
+                      #178 [unselected,focusable,tap] "31, Wednesday, March 31, 2027" 
+                      #185 [unselected,focusable,tap] "1, Tuesday, December 1, 2026" 
+                      #186 [unselected,focusable,tap] "2, Wednesday, December 2, 2026" 
+                      #187 [unselected,focusable,tap] "3, Thursday, December 3, 2026" 
+                      #188 [unselected,focusable,tap] "4, Friday, December 4, 2026" 
+                      #189 [unselected,focusable,tap] "5, Saturday, December 5, 2026" 
+                      #192 [unselected,focusable,tap] "6, Sunday, December 6, 2026" 
+                      #193 [unselected,focusable,tap] "7, Monday, December 7, 2026" 
+                      #194 [unselected,focusable,tap] "8, Tuesday, December 8, 2026" 
+                      #195 [unselected,focusable,tap] "9, Wednesday, December 9, 2026" 
+                      #196 [unselected,focusable,tap] "10, Thursday, December 10, 2026" 
+                      #197 [unselected,focusable,tap] "11, Friday, December 11, 2026" 
+                      #198 [unselected,focusable,tap] "12, Saturday, December 12, 2026" 
+                      #201 [unselected,focusable,tap] "13, Sunday, December 13, 2026" 
+                      #202 [unselected,focusable,tap] "14, Monday, December 14, 2026" 
+                      #203 [unselected,focusable,tap] "15, Tuesday, December 15, 2026" 
+                      #204 [unselected,focusable,tap] "16, Wednesday, December 16, 2026" 
+                      #205 [unselected,focusable,tap] "17, Thursday, December 17, 2026" 
+                      #206 [unselected,focusable,tap] "18, Friday, December 18, 2026" 
+                      #207 [unselected,focusable,tap] "19, Saturday, December 19, 2026" 
+                      #210 [unselected,focusable,tap] "20, Sunday, December 20, 2026" 
+                      #211 [unselected,focusable,tap] "21, Monday, December 21, 2026" 
+                      #212 [unselected,focusable,tap] "22, Tuesday, December 22, 2026" 
+                      #213 [unselected,focusable,tap] "23, Wednesday, December 23, 2026" 
+                      #214 [unselected,focusable,tap] "24, Thursday, December 24, 2026" 
+                      #215 [unselected,focusable,tap] "25, Friday, December 25, 2026" 
+                      #216 [unselected,focusable,tap] "26, Saturday, December 26, 2026" 
+                      #219 [unselected,focusable,tap] "27, Sunday, December 27, 2026" 
+                      #220 [unselected,focusable,tap] "28, Monday, December 28, 2026" 
+                      #221 [unselected,focusable,tap] "29, Tuesday, December 29, 2026" 
+                      #222 [unselected,focusable,tap] "30, Wednesday, December 30, 2026" 
+                      #223 [unselected,focusable,tap] "31, Thursday, December 31, 2026" 
+              #227 [button,focusable,tap] "Close" tooltip="Close"
+              #228 [button,focusable,tap] "Save" 
+              #229 [] "Select range Jan 15 to Jan 18, 2027" 
+              #230 [button,focusable,tap] "" tooltip="Switch to input"
+    #26 [] "KF: scope:S" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:Close > node:Save > node:? > node:Start date 15, Friday, January 15, 2027 > node:Close > node:Save > node:? > node:Start date 15, Friday, January 15, 2027 > node:Close > node:Save > node:? > node:Start date 15, Friday, January 15, 2027 > node:Close > node:Save
+Escape: handled=false KF=node:Save log=
+keyboard reached open: true
+Enter: KF=scope:S route=(none)
+Escape: KF=node:open p12 log=p12 -> null
+
+00:01 +13: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p15 dialog
+F16PROBE android p15 showTimePicker input, builder named
+open by tap: KF=scope:Select time
+Behind in tree: false
+route name: Select time
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [namesRoute,role:dialog] "Select time" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,focusable,tap] "AM" 
+                    #40 [button,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Select time" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK > node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p15 -> null
+keyboard reached open: true
+Enter: KF=scope:Select time route=Select time
+Escape: KF=node:open p15 log=p15 -> null
+
+00:02 +14: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p2 grid keys
+F16PROBE android p2 grid keys
+opened: KF=scope:Select date
+first day stop: node:January 2027
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Down: handled=true KF=node:15, Friday, January 15, 2027
+Up: handled=true KF=node:8, Friday, January 8, 2027
+Left: handled=true KF=node:7, Thursday, January 7, 2027
+Home: handled=false KF=node:7, Thursday, January 7, 2027
+End: handled=false KF=node:7, Thursday, January 7, 2027
+PageDown: handled=true KF=node:7, Thursday, January 7, 2027
+PageUp: handled=true KF=node:7, Thursday, January 7, 2027
+Shift+PageDown: handled=false KF=node:7, Thursday, January 7, 2027
+Down: handled=true KF=node:14, Thursday, January 14, 2027
+Down: handled=true KF=node:21, Thursday, January 21, 2027
+Down: handled=true KF=node:28, Thursday, January 28, 2027
+Space: KF=node:28, Thursday, January 28, 2027
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [namesRoute,role:dialog] "Select date" 
+            #33 [] "Select date Thu, Jan 28" 
+                #35 [button,focusable,tap] "" tooltip="Switch to input"
+              #37 [button,focusable,tap] "" tooltip="Previous month"
+              #38 [button,focusable,tap] "" tooltip="Next month"
+              #39 [focusable] "" 
+                  #87 [scrollLeft,scrollRight] "" 
+                          #55 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                          #56 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                          #57 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                          #58 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                          #59 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                          #60 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                          #61 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                          #62 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                          #63 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                          #64 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                          #65 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                          #66 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                          #67 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                          #68 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                          #69 [button,unselected,focusable,tap] "15, Friday, January 15, 2027" 
+                          #70 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                          #71 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                          #72 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                          #73 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                          #74 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                          #75 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                          #76 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                          #77 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                          #78 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                          #79 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                          #80 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                          #81 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                          #82 [button,selected,focused,tap] "28, Thursday, January 28, 2027" 
+                          #83 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                          #84 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                          #85 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+            #88 [button,focusable,tap] "Select year January 2027" 
+            #89 [button,focusable,tap] "Cancel" 
+            #90 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:28, Thursday, January 28, 2027" id=kf
+    #27 [] "Log: " id=log
+Enter: KF=node:28, Thursday, January 28, 2027 log=
+Tab x6: node:Cancel > node:OK > node:? > node:January 2027 > node:? > node:?
+reached OK: true
+after OK: KF=node:open p2 log=p2 -> 2027-1-28
+
+00:02 +15: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p4 dial keys and actions
+F16PROBE android p4 dial keys
+opened: KF=scope:9:30 AM
+stop node:9: Up handled=true Right handled=true KF after=node:30
+stop node:AM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,focused,tap] "AM" 
+                    #40 [button,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:AM" id=kf
+    #27 [] "Log: " id=log
+hour nodes: 1
+after increase: Select hours 10
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "10:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 10" inc="11" dec="9"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,focused,tap] "AM" 
+                    #40 [button,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:AM" id=kf
+    #27 [] "Log: " id=log
+
+00:02 +16: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p7 inline
+F16PROBE android p7 CupertinoDatePicker date, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p7 label" 
+              #33 [increase,decrease] "" value="January" inc="February" dec="December"
+              #44 [increase,decrease] "" value="15" inc="16" dec="14"
+              #55 [decrease] "" value="2027" dec="2026"
+              #67 [button,focusable,tap] "p7 After" 
+          #70 [button,focusable,tap] "Back" tooltip="Back"
+          #71 [namesRoute,header] "p7 page" 
+    #26 [] "KF: scope:p7 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:Back > node:p7 After > node:Back > node:p7 After > node:Back > node:p7 After > node:Back > node:p7 After
+Arrow Up: handled=true KF=node:Back log=
+Arrow Down: handled=true KF=node:p7 After log=
+Arrow Right: handled=true KF=node:p7 After log=
+increase #33: "January" -> "February" log=p7 -> 2027-2-15
+increase #44: "15" -> "16" log=p7 -> 2027-2-15 | p7 -> 2027-2-16
+
+00:02 +17: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p8 inline
+F16PROBE android p8 CupertinoDatePicker time, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p8 label" 
+              #33 [increase,decrease] "" value="9 o'clock" inc="10 o'clock" dec="8 o'clock"
+              #44 [increase,decrease] "" value="30 minutes" inc="31 minutes" dec="29 minutes"
+              #55 [increase] "" value="AM" inc="PM"
+              #60 [button,focusable,tap] "p8 After" 
+          #63 [button,focusable,tap] "Back" tooltip="Back"
+          #64 [namesRoute,header] "p8 page" 
+    #26 [] "KF: scope:p8 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:Back > node:p8 After > node:Back > node:p8 After > node:Back > node:p8 After > node:Back > node:p8 After
+Arrow Up: handled=true KF=node:Back log=
+Arrow Down: handled=true KF=node:p8 After log=
+Arrow Right: handled=true KF=node:p8 After log=
+increase #33: "9 o'clock" -> "10 o'clock" log=p8 -> 10:30
+increase #44: "30 minutes" -> "31 minutes" log=p8 -> 10:30 | p8 -> 10:31
+increase #55: "AM" -> "PM" log=p8 -> 10:30 | p8 -> 10:31 | p8 -> 22:31
+
+00:02 +18: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p9 inline
+F16PROBE android p9 CupertinoDatePicker dateAndTime, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p9 label" 
+              #33 [increase,decrease] "" value="Fri Jan 15" inc="Sat Jan 16" dec="Thu Jan 14"
+              #44 [increase,decrease] "" value="9 o'clock" inc="10 o'clock" dec="8 o'clock"
+              #55 [increase,decrease] "" value="30 minutes" inc="31 minutes" dec="29 minutes"
+              #66 [increase] "" value="AM" inc="PM"
+              #71 [button,focusable,tap] "p9 After" 
+          #74 [button,focusable,tap] "Back" tooltip="Back"
+          #75 [namesRoute,header] "p9 page" 
+    #26 [] "KF: scope:p9 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:Back > node:p9 After > node:Back > node:p9 After > node:Back > node:p9 After > node:Back > node:p9 After
+Arrow Up: handled=true KF=node:Back log=
+Arrow Down: handled=true KF=node:p9 After log=
+Arrow Right: handled=true KF=node:p9 After log=
+increase #33: "Fri Jan 15" -> "Sat Jan 16" log=p9 -> 1-16 9:30
+increase #44: "9 o'clock" -> "10 o'clock" log=p9 -> 1-16 9:30 | p9 -> 1-16 10:30
+increase #55: "30 minutes" -> "31 minutes" log=p9 -> 1-16 9:30 | p9 -> 1-16 10:30 | p9 -> 1-16 10:31
+increase #66: "AM" -> "PM" log=p9 -> 1-16 9:30 | p9 -> 1-16 10:30 | p9 -> 1-16 10:31 | p9 -> 1-16 22:31
+
+00:02 +19: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p10 inline
+F16PROBE android p10 CupertinoTimerPicker, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p10 label" 
+            #32 [] "hour min. sec." 
+              #33 [increase,decrease] "" value="1hour" inc="2hours" dec="0hours"
+              #41 [increase,decrease] "" value="30min." inc="31min." dec="29min."
+              #52 [increase,decrease] "" value="0sec." inc="1sec." dec="59sec."
+              #64 [button,focusable,tap] "p10 After" 
+          #67 [button,focusable,tap] "Back" tooltip="Back"
+          #68 [namesRoute,header] "p10 page" 
+    #26 [] "KF: scope:p10 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:Back > node:p10 After > node:Back > node:p10 After > node:Back > node:p10 After > node:Back > node:p10 After
+Arrow Up: handled=true KF=node:Back log=
+Arrow Down: handled=true KF=node:p10 After log=
+Arrow Right: handled=true KF=node:p10 After log=
+increase #33: "1hour" -> "2hours" log=p10 -> 150m
+increase #41: "30min." -> "31min." log=p10 -> 150m | p10 -> 151m
+increase #52: "0sec." -> "1sec." log=p10 -> 150m | p10 -> 151m | p10 -> 151m
+
+00:02 +20: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p13 inline
+F16PROBE android p13 CalendarDatePicker, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p13 label" 
+                #34 [button,focusable,tap] "" tooltip="Previous month"
+                #35 [button,focusable,tap] "" tooltip="Next month"
+                #36 [focusable] "" 
+                    #84 [scrollLeft,scrollRight] "" 
+                            #52 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                            #53 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                            #54 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                            #55 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                            #56 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                            #57 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                            #58 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                            #59 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                            #60 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                            #61 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                            #62 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                            #63 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                            #64 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                            #65 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                            #66 [button,selected,focusable,tap] "15, Friday, January 15, 2027" 
+                            #67 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                            #68 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                            #69 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                            #70 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                            #71 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                            #72 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                            #73 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                            #74 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                            #75 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                            #76 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                            #77 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                            #78 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                            #79 [button,unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                            #80 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                            #81 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                            #82 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+              #85 [button,focusable,tap] "Select year January 2027" 
+              #87 [button,focusable,tap] "p13 After" 
+          #90 [button,focusable,tap] "Back" tooltip="Back"
+          #91 [namesRoute,header] "p13 page" 
+    #26 [] "KF: scope:p13 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:Back > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:p13 After > node:Back > node:January 2027
+Arrow Up: handled=true KF=node:Back log=
+Arrow Down: handled=true KF=node:January 2027 log=
+Arrow Right: handled=true KF=node:? log=
+
+00:02 +21: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p14 inline
+F16PROBE android p14 InputDatePickerFormField, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p14 label" 
+              #33 [role:form] "" 
+                #34 [textField,focusable,tap] "Enter Date" value="01/15/2027"
+              #36 [button,focusable,tap] "p14 After" 
+          #39 [button,focusable,tap] "Back" tooltip="Back"
+          #40 [namesRoute,header] "p14 page" 
+    #26 [] "KF: scope:p14 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:Back > node:? > node:p14 After > node:Back > node:? > node:p14 After > node:Back > node:?
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:? log=
+Arrow Right: handled=true KF=node:? log=
+typed bad:
+      #29 [scopesRoute] "" 
+            #31 [] "p14 label" 
+              #33 [role:form] "" 
+                #34 [textField,focused,tap] "Enter Date" value="13/45/2027" hint="Invalid format."
+                  #41 [] "Invalid format." 
+              #36 [button,focusable,tap] "p14 After" 
+          #39 [button,focusable,tap] "Back" tooltip="Back"
+          #40 [namesRoute,header] "p14 page" 
+    #26 [] "KF: node:?" id=kf
+    #27 [] "Log: " id=log
+typed unselectable:
+      #29 [scopesRoute] "" 
+            #31 [] "p14 label" 
+              #33 [role:form] "" 
+                #34 [textField,focused,tap] "Enter Date" value="01/20/2027" hint="Out of range."
+                  #41 [] "Out of range." 
+              #36 [button,focusable,tap] "p14 After" 
+          #39 [button,focusable,tap] "Back" tooltip="Back"
+          #40 [namesRoute,header] "p14 page" 
+    #26 [] "KF: node:?" id=kf
+    #27 [] "Log: " id=log
+
+00:02 +22: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE android p11 read-only field
+F16PROBE android p11 read-only field
+      #29 [scopesRoute] "" 
+            #31 [] "p11 label" 
+            #32 [textField,readOnly,focusable] "p11 Departure date" value="01/15/2027"
+              #34 [button,focusable,tap] "p11 After" 
+          #37 [button,focusable,tap] "Back" tooltip="Back"
+          #38 [namesRoute,header] "p11 page" 
+    #26 [] "KF: scope:p11 label" id=kf
+    #27 [] "Log: " id=log
+Tab x2: node:Back > node:?
+field focus: KF=scope:p11 label log=
+Enter: handled=false KF=scope:p11 label log= route=p11 page
+Space: handled=false KF=scope:p11 label log= route=p11 page
+field node: textField,readOnly,focusable
+semantics tap: log= route=p11 page
+
+00:02 +23: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p1 dialog
+F16PROBE iOS p1 showDatePicker calendar, defaults
+open by tap: KF=scope:Select date
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+            #33 [] "Select date Fri, Jan 15" 
+                #35 [button,focusable,tap] "" tooltip="Switch to input"
+              #37 [button,focusable,tap] "" tooltip="Previous month"
+              #38 [button,focusable,tap] "" tooltip="Next month"
+              #39 [focusable] "" 
+                  #87 [scrollLeft,scrollRight] "" 
+                          #55 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                          #56 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                          #57 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                          #58 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                          #59 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                          #60 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                          #61 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                          #62 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                          #63 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                          #64 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                          #65 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                          #66 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                          #67 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                          #68 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                          #69 [button,selected,focusable,tap] "15, Friday, January 15, 2027" 
+                          #70 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                          #71 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                          #72 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                          #73 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                          #74 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                          #75 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                          #76 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                          #77 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                          #78 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                          #79 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                          #80 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                          #81 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                          #82 [button,unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                          #83 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                          #84 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                          #85 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+            #88 [button,focusable,tap] "Select year January 2027" 
+            #89 [button,focusable,tap] "Cancel" 
+            #90 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Select date" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK > node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p1 -> null
+keyboard reached open: true
+Enter: KF=scope:Select date route=(none)
+Escape: KF=node:open p1 log=p1 -> null
+
+00:02 +24: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p2 dialog
+F16PROBE iOS p2 showDatePicker calendar, builder Semantics(namesRoute, label)
+open by tap: KF=scope:Select date
+Behind in tree: false
+route name: Select date
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [namesRoute,role:dialog] "Select date" 
+            #33 [] "Select date Fri, Jan 15" 
+                #35 [button,focusable,tap] "" tooltip="Switch to input"
+              #37 [button,focusable,tap] "" tooltip="Previous month"
+              #38 [button,focusable,tap] "" tooltip="Next month"
+              #39 [focusable] "" 
+                  #87 [scrollLeft,scrollRight] "" 
+                          #55 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                          #56 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                          #57 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                          #58 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                          #59 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                          #60 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                          #61 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                          #62 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                          #63 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                          #64 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                          #65 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                          #66 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                          #67 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                          #68 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                          #69 [button,selected,focusable,tap] "15, Friday, January 15, 2027" 
+                          #70 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                          #71 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                          #72 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                          #73 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                          #74 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                          #75 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                          #76 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                          #77 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                          #78 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                          #79 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                          #80 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                          #81 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                          #82 [button,unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                          #83 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                          #84 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                          #85 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+            #88 [button,focusable,tap] "Select year January 2027" 
+            #89 [button,focusable,tap] "Cancel" 
+            #90 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Select date" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK > node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p2 -> null
+keyboard reached open: true
+Enter: KF=scope:Select date route=Select date
+Escape: KF=node:open p2 log=p2 -> null
+
+00:03 +25: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p3 dialog
+F16PROBE iOS p3 showDatePicker input mode
+open by tap: KF=node:?
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+            #33 [] "Select date Fri, Jan 15" 
+                #35 [button,focusable,tap] "" tooltip="Switch to calendar"
+            #36 [role:form] "" 
+                #38 [textField,focused,tap] "Enter Date" value="01/15/2027"
+            #39 [button,focusable,tap] "Cancel" 
+            #40 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:?" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:Cancel > node:OK > node:? > node:? > node:Cancel > node:OK > node:? > node:? > node:Cancel > node:OK > node:? > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p3 -> null
+keyboard reached open: true
+Enter: KF=node:? route=(none)
+Escape: KF=node:open p3 log=p3 -> null
+
+00:03 +26: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p4 dialog
+F16PROBE iOS p4 showTimePicker dial, defaults
+open by tap: KF=scope:9:30 AM
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,selected,focusable,tap] "AM" 
+                    #40 [button,unselected,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:9:30 AM" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK > node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p4 -> null
+keyboard reached open: true
+Enter: KF=scope:9:30 AM route=(none)
+Escape: KF=node:open p4 log=p4 -> null
+
+00:03 +27: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p5 dialog
+F16PROBE iOS p5 showTimePicker input mode
+open by tap: KF=scope:Enter time
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "Enter time" 
+                  #37 [textField,focusable,tap] "Hour" value="9"
+                  #38 [textField,focusable,tap] "Minute" value="30"
+                  #39 [button,selected,focusable,tap] "AM" 
+                  #40 [button,unselected,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to dial picker mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Enter time" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:? > node:AM > node:PM > node:? > node:Cancel > node:OK > node:? > node:? > node:AM > node:PM > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p5 -> null
+keyboard reached open: true
+Enter: KF=scope:Enter time route=(none)
+Escape: KF=node:open p5 log=p5 -> null
+
+00:03 +28: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p6 dialog
+F16PROBE iOS p6 showTimePicker dialOnly
+open by tap: KF=scope:9:30 AM
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,selected,focusable,tap] "AM" 
+                    #40 [button,unselected,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "Cancel" 
+                #42 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:9:30 AM" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:9 > node:30 > node:AM > node:PM > node:Cancel > node:OK > node:9 > node:30 > node:AM > node:PM > node:Cancel > node:OK > node:9 > node:30
+Escape: handled=true KF=scope:Behind log=p6 -> null
+keyboard reached open: true
+Enter: KF=scope:9:30 AM route=(none)
+Escape: KF=node:open p6 log=p6 -> null
+
+00:03 +29: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p12 dialog
+F16PROBE iOS p12 showDateRangePicker
+open by tap: KF=scope:S
+Behind in tree: false
+route name: (none)
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [focusable,role:dialog] "" 
+              #225 [scrollUp,scrollDown] "" 
+                      #53 [unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                      #54 [unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                      #57 [unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                      #58 [unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                      #59 [unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                      #60 [unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                      #61 [unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                      #62 [unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                      #63 [unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                      #66 [unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                      #67 [unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                      #68 [unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                      #69 [unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                      #70 [unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                      #71 [selected,focusable,tap] "Start date 15, Friday, January 15, 2027" 
+                      #72 [unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                      #75 [unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                      #76 [selected,focusable,tap] "End date 18, Monday, January 18, 2027" 
+                      #77 [unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                      #78 [unselected,focusable,tap] "20, Wednesday, January 20, 2027" 
+                      #79 [unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                      #80 [unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                      #81 [unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                      #84 [unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                      #85 [unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                      #86 [unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                      #87 [unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                      #88 [unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                      #89 [unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                      #90 [unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                      #93 [unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+                      #99 [unselected,focusable,tap] "1, Monday, February 1, 2027" 
+                      #100 [unselected,focusable,tap] "2, Tuesday, February 2, 2027" 
+                      #101 [unselected,focusable,tap] "3, Wednesday, February 3, 2027" 
+                      #102 [unselected,focusable,tap] "4, Thursday, February 4, 2027" 
+                      #103 [unselected,focusable,tap] "5, Friday, February 5, 2027" 
+                      #104 [unselected,focusable,tap] "6, Saturday, February 6, 2027" 
+                      #107 [unselected,focusable,tap] "7, Sunday, February 7, 2027" 
+                      #108 [unselected,focusable,tap] "8, Monday, February 8, 2027" 
+                      #109 [unselected,focusable,tap] "9, Tuesday, February 9, 2027" 
+                      #110 [unselected,focusable,tap] "10, Wednesday, February 10, 2027" 
+                      #111 [unselected,focusable,tap] "11, Thursday, February 11, 2027" 
+                      #112 [unselected,focusable,tap] "12, Friday, February 12, 2027" 
+                      #113 [unselected,focusable,tap] "13, Saturday, February 13, 2027" 
+                      #116 [unselected,focusable,tap] "14, Sunday, February 14, 2027" 
+                      #117 [unselected,focusable,tap] "15, Monday, February 15, 2027" 
+                      #118 [unselected,focusable,tap] "16, Tuesday, February 16, 2027" 
+                      #119 [unselected,focusable,tap] "17, Wednesday, February 17, 2027" 
+                      #120 [unselected,focusable,tap] "18, Thursday, February 18, 2027" 
+                      #121 [unselected,focusable,tap] "19, Friday, February 19, 2027" 
+                      #122 [unselected,focusable,tap] "20, Saturday, February 20, 2027" 
+                      #125 [unselected,focusable,tap] "21, Sunday, February 21, 2027" 
+                      #126 [unselected,focusable,tap] "22, Monday, February 22, 2027" 
+                      #127 [unselected,focusable,tap] "23, Tuesday, February 23, 2027" 
+                      #128 [unselected,focusable,tap] "24, Wednesday, February 24, 2027" 
+                      #129 [unselected,focusable,tap] "25, Thursday, February 25, 2027" 
+                      #130 [unselected,focusable,tap] "26, Friday, February 26, 2027" 
+                      #131 [unselected,focusable,tap] "27, Saturday, February 27, 2027" 
+                      #134 [unselected,focusable,tap] "28, Sunday, February 28, 2027" 
+                      #140 [unselected,focusable,tap] "1, Monday, March 1, 2027" 
+                      #141 [unselected,focusable,tap] "2, Tuesday, March 2, 2027" 
+                      #142 [unselected,focusable,tap] "3, Wednesday, March 3, 2027" 
+                      #143 [unselected,focusable,tap] "4, Thursday, March 4, 2027" 
+                      #144 [unselected,focusable,tap] "5, Friday, March 5, 2027" 
+                      #145 [unselected,focusable,tap] "6, Saturday, March 6, 2027" 
+                      #148 [unselected,focusable,tap] "7, Sunday, March 7, 2027" 
+                      #149 [unselected,focusable,tap] "8, Monday, March 8, 2027" 
+                      #150 [unselected,focusable,tap] "9, Tuesday, March 9, 2027" 
+                      #151 [unselected,focusable,tap] "10, Wednesday, March 10, 2027" 
+                      #152 [unselected,focusable,tap] "11, Thursday, March 11, 2027" 
+                      #153 [unselected,focusable,tap] "12, Friday, March 12, 2027" 
+                      #154 [unselected,focusable,tap] "13, Saturday, March 13, 2027" 
+                      #157 [unselected,focusable,tap] "14, Sunday, March 14, 2027" 
+                      #158 [unselected,focusable,tap] "15, Monday, March 15, 2027" 
+                      #159 [unselected,focusable,tap] "16, Tuesday, March 16, 2027" 
+                      #160 [unselected,focusable,tap] "17, Wednesday, March 17, 2027" 
+                      #161 [unselected,focusable,tap] "18, Thursday, March 18, 2027" 
+                      #162 [unselected,focusable,tap] "19, Friday, March 19, 2027" 
+                      #163 [unselected,focusable,tap] "20, Saturday, March 20, 2027" 
+                      #166 [unselected,focusable,tap] "21, Sunday, March 21, 2027" 
+                      #167 [unselected,focusable,tap] "22, Monday, March 22, 2027" 
+                      #168 [unselected,focusable,tap] "23, Tuesday, March 23, 2027" 
+                      #169 [unselected,focusable,tap] "24, Wednesday, March 24, 2027" 
+                      #170 [unselected,focusable,tap] "25, Thursday, March 25, 2027" 
+                      #171 [unselected,focusable,tap] "26, Friday, March 26, 2027" 
+                      #172 [unselected,focusable,tap] "27, Saturday, March 27, 2027" 
+                      #175 [unselected,focusable,tap] "28, Sunday, March 28, 2027" 
+                      #176 [unselected,focusable,tap] "29, Monday, March 29, 2027" 
+                      #177 [unselected,focusable,tap] "30, Tuesday, March 30, 2027" 
+                      #178 [unselected,focusable,tap] "31, Wednesday, March 31, 2027" 
+                      #185 [unselected,focusable,tap] "1, Tuesday, December 1, 2026" 
+                      #186 [unselected,focusable,tap] "2, Wednesday, December 2, 2026" 
+                      #187 [unselected,focusable,tap] "3, Thursday, December 3, 2026" 
+                      #188 [unselected,focusable,tap] "4, Friday, December 4, 2026" 
+                      #189 [unselected,focusable,tap] "5, Saturday, December 5, 2026" 
+                      #192 [unselected,focusable,tap] "6, Sunday, December 6, 2026" 
+                      #193 [unselected,focusable,tap] "7, Monday, December 7, 2026" 
+                      #194 [unselected,focusable,tap] "8, Tuesday, December 8, 2026" 
+                      #195 [unselected,focusable,tap] "9, Wednesday, December 9, 2026" 
+                      #196 [unselected,focusable,tap] "10, Thursday, December 10, 2026" 
+                      #197 [unselected,focusable,tap] "11, Friday, December 11, 2026" 
+                      #198 [unselected,focusable,tap] "12, Saturday, December 12, 2026" 
+                      #201 [unselected,focusable,tap] "13, Sunday, December 13, 2026" 
+                      #202 [unselected,focusable,tap] "14, Monday, December 14, 2026" 
+                      #203 [unselected,focusable,tap] "15, Tuesday, December 15, 2026" 
+                      #204 [unselected,focusable,tap] "16, Wednesday, December 16, 2026" 
+                      #205 [unselected,focusable,tap] "17, Thursday, December 17, 2026" 
+                      #206 [unselected,focusable,tap] "18, Friday, December 18, 2026" 
+                      #207 [unselected,focusable,tap] "19, Saturday, December 19, 2026" 
+                      #210 [unselected,focusable,tap] "20, Sunday, December 20, 2026" 
+                      #211 [unselected,focusable,tap] "21, Monday, December 21, 2026" 
+                      #212 [unselected,focusable,tap] "22, Tuesday, December 22, 2026" 
+                      #213 [unselected,focusable,tap] "23, Wednesday, December 23, 2026" 
+                      #214 [unselected,focusable,tap] "24, Thursday, December 24, 2026" 
+                      #215 [unselected,focusable,tap] "25, Friday, December 25, 2026" 
+                      #216 [unselected,focusable,tap] "26, Saturday, December 26, 2026" 
+                      #219 [unselected,focusable,tap] "27, Sunday, December 27, 2026" 
+                      #220 [unselected,focusable,tap] "28, Monday, December 28, 2026" 
+                      #221 [unselected,focusable,tap] "29, Tuesday, December 29, 2026" 
+                      #222 [unselected,focusable,tap] "30, Wednesday, December 30, 2026" 
+                      #223 [unselected,focusable,tap] "31, Thursday, December 31, 2026" 
+              #227 [button,focusable,tap] "" tooltip="Close"
+              #228 [button,focusable,tap] "Save" 
+              #229 [] "Select range Jan 15 to Jan 18, 2027" 
+              #230 [button,focusable,tap] "" tooltip="Switch to input"
+    #26 [] "KF: scope:S" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:? > node:Save > node:? > node:Start date 15, Friday, January 15, 2027 > node:? > node:Save > node:? > node:Start date 15, Friday, January 15, 2027 > node:? > node:Save > node:? > node:Start date 15, Friday, January 15, 2027 > node:? > node:Save
+Escape: handled=false KF=node:Save log=
+keyboard reached open: true
+Enter: KF=scope:S route=(none)
+Escape: KF=node:open p12 log=p12 -> null
+
+00:03 +30: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p15 dialog
+F16PROBE iOS p15 showTimePicker input, builder named
+open by tap: KF=scope:Select time
+Behind in tree: false
+route name: Select time
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [namesRoute,role:dialog] "Select time" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,selected,focusable,tap] "AM" 
+                    #40 [button,unselected,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: scope:Select time" id=kf
+    #27 [] "Log: " id=log
+Tab x14: node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK > node:9 > node:30 > node:AM > node:PM > node:? > node:Cancel > node:OK
+Escape: handled=true KF=scope:Behind log=p15 -> null
+keyboard reached open: true
+Enter: KF=scope:Select time route=Select time
+Escape: KF=node:open p15 log=p15 -> null
+
+00:03 +31: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p2 grid keys
+F16PROBE iOS p2 grid keys
+opened: KF=scope:Select date
+first day stop: node:January 2027
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Right: handled=true KF=node:?
+Down: handled=true KF=node:15, Friday, January 15, 2027
+Up: handled=true KF=node:8, Friday, January 8, 2027
+Left: handled=true KF=node:7, Thursday, January 7, 2027
+Home: handled=false KF=node:7, Thursday, January 7, 2027
+End: handled=false KF=node:7, Thursday, January 7, 2027
+PageDown: handled=true KF=node:7, Thursday, January 7, 2027
+PageUp: handled=true KF=node:7, Thursday, January 7, 2027
+Shift+PageDown: handled=false KF=node:7, Thursday, January 7, 2027
+Down: handled=true KF=node:14, Thursday, January 14, 2027
+Down: handled=true KF=node:21, Thursday, January 21, 2027
+Down: handled=true KF=node:28, Thursday, January 28, 2027
+Space: KF=node:28, Thursday, January 28, 2027
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [namesRoute,role:dialog] "Select date" 
+            #33 [] "Select date Thu, Jan 28" 
+                #35 [button,focusable,tap] "" tooltip="Switch to input"
+              #37 [button,focusable,tap] "" tooltip="Previous month"
+              #38 [button,focusable,tap] "" tooltip="Next month"
+              #39 [focusable] "" 
+                  #87 [scrollLeft,scrollRight] "" 
+                          #55 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                          #56 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                          #57 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                          #58 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                          #59 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                          #60 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                          #61 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                          #62 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                          #63 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                          #64 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                          #65 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                          #66 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                          #67 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                          #68 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                          #69 [button,unselected,focusable,tap] "15, Friday, January 15, 2027" 
+                          #70 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                          #71 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                          #72 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                          #73 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                          #74 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                          #75 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                          #76 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                          #77 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                          #78 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                          #79 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                          #80 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                          #81 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                          #82 [button,selected,focused,tap] "28, Thursday, January 28, 2027" 
+                          #83 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                          #84 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                          #85 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+            #88 [button,focusable,tap] "Select year January 2027" 
+            #89 [button,focusable,tap] "Cancel" 
+            #90 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:28, Thursday, January 28, 2027" id=kf
+    #27 [] "Log: " id=log
+Enter: KF=node:28, Thursday, January 28, 2027 log=
+Tab x6: node:Cancel > node:OK > node:? > node:January 2027 > node:? > node:?
+reached OK: true
+after OK: KF=node:open p2 log=p2 -> 2027-1-28
+
+00:03 +32: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p4 dial keys and actions
+F16PROBE iOS p4 dial keys
+opened: KF=scope:9:30 AM
+stop node:9: Up handled=true Right handled=true KF after=node:30
+stop node:AM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+stop node:PM: Up handled=true Right handled=true KF after=node:AM
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "9:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 9" inc="10" dec="8"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,selected,focused,tap] "AM" 
+                    #40 [button,unselected,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:AM" id=kf
+    #27 [] "Log: " id=log
+hour nodes: 1
+after increase: Select hours 10
+    #28 [tap,dismiss] "Dismiss" 
+      #30 [scopesRoute] "" 
+          #32 [role:dialog] "" 
+                #35 [role:form] "" 
+                  #36 [] "10:30 AM Select time" 
+                    #37 [increase,decrease] "" value="Select hours 10" inc="11" dec="9"
+                    #38 [increase,decrease] "" value="Select minutes 30" inc="31" dec="29"
+                    #39 [button,selected,focused,tap] "AM" 
+                    #40 [button,unselected,focusable,tap] "PM" 
+                #41 [button,focusable,tap] "" tooltip="Switch to text input mode"
+                #42 [button,focusable,tap] "Cancel" 
+                #43 [button,focusable,tap] "OK" 
+    #26 [] "KF: node:AM" id=kf
+    #27 [] "Log: " id=log
+
+00:03 +33: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p7 inline
+F16PROBE iOS p7 CupertinoDatePicker date, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p7 label" 
+              #33 [increase,decrease] "" value="January" inc="February" dec="December"
+              #44 [increase,decrease] "" value="15" inc="16" dec="14"
+              #55 [decrease] "" value="2027" dec="2026"
+              #67 [button,focusable,tap] "p7 After" 
+          #70 [button,focusable,tap] "" tooltip="Back"
+          #71 [header] "p7 page" 
+    #26 [] "KF: scope:p7 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:? > node:p7 After > node:? > node:p7 After > node:? > node:p7 After > node:? > node:p7 After
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:p7 After log=
+Arrow Right: handled=true KF=node:p7 After log=
+increase #33: "January" -> "February" log=p7 -> 2027-2-15
+increase #44: "15" -> "16" log=p7 -> 2027-2-15 | p7 -> 2027-2-16
+
+00:04 +34: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p8 inline
+F16PROBE iOS p8 CupertinoDatePicker time, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p8 label" 
+              #33 [increase,decrease] "" value="9 o'clock" inc="10 o'clock" dec="8 o'clock"
+              #44 [increase,decrease] "" value="30 minutes" inc="31 minutes" dec="29 minutes"
+              #55 [increase] "" value="AM" inc="PM"
+              #60 [button,focusable,tap] "p8 After" 
+          #63 [button,focusable,tap] "" tooltip="Back"
+          #64 [header] "p8 page" 
+    #26 [] "KF: scope:p8 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:? > node:p8 After > node:? > node:p8 After > node:? > node:p8 After > node:? > node:p8 After
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:p8 After log=
+Arrow Right: handled=true KF=node:p8 After log=
+increase #33: "9 o'clock" -> "10 o'clock" log=p8 -> 10:30
+increase #44: "30 minutes" -> "31 minutes" log=p8 -> 10:30 | p8 -> 10:31
+increase #55: "AM" -> "PM" log=p8 -> 10:30 | p8 -> 10:31 | p8 -> 22:31
+
+00:04 +35: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p9 inline
+F16PROBE iOS p9 CupertinoDatePicker dateAndTime, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p9 label" 
+              #33 [increase,decrease] "" value="Fri Jan 15" inc="Sat Jan 16" dec="Thu Jan 14"
+              #44 [increase,decrease] "" value="9 o'clock" inc="10 o'clock" dec="8 o'clock"
+              #55 [increase,decrease] "" value="30 minutes" inc="31 minutes" dec="29 minutes"
+              #66 [increase] "" value="AM" inc="PM"
+              #71 [button,focusable,tap] "p9 After" 
+          #74 [button,focusable,tap] "" tooltip="Back"
+          #75 [header] "p9 page" 
+    #26 [] "KF: scope:p9 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:? > node:p9 After > node:? > node:p9 After > node:? > node:p9 After > node:? > node:p9 After
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:p9 After log=
+Arrow Right: handled=true KF=node:p9 After log=
+increase #33: "Fri Jan 15" -> "Sat Jan 16" log=p9 -> 1-16 9:30
+increase #44: "9 o'clock" -> "10 o'clock" log=p9 -> 1-16 9:30 | p9 -> 1-16 10:30
+increase #55: "30 minutes" -> "31 minutes" log=p9 -> 1-16 9:30 | p9 -> 1-16 10:30 | p9 -> 1-16 10:31
+increase #66: "AM" -> "PM" log=p9 -> 1-16 9:30 | p9 -> 1-16 10:30 | p9 -> 1-16 10:31 | p9 -> 1-16 22:31
+
+00:04 +36: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p10 inline
+F16PROBE iOS p10 CupertinoTimerPicker, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p10 label" 
+            #32 [] "hour min. sec." 
+              #33 [increase,decrease] "" value="1hour" inc="2hours" dec="0hours"
+              #41 [increase,decrease] "" value="30min." inc="31min." dec="29min."
+              #52 [increase,decrease] "" value="0sec." inc="1sec." dec="59sec."
+              #64 [button,focusable,tap] "p10 After" 
+          #67 [button,focusable,tap] "" tooltip="Back"
+          #68 [header] "p10 page" 
+    #26 [] "KF: scope:p10 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:? > node:p10 After > node:? > node:p10 After > node:? > node:p10 After > node:? > node:p10 After
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:p10 After log=
+Arrow Right: handled=true KF=node:p10 After log=
+increase #33: "1hour" -> "2hours" log=p10 -> 150m
+increase #41: "30min." -> "31min." log=p10 -> 150m | p10 -> 151m
+increase #52: "0sec." -> "1sec." log=p10 -> 150m | p10 -> 151m | p10 -> 151m
+
+00:04 +37: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p13 inline
+F16PROBE iOS p13 CalendarDatePicker, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p13 label" 
+                #34 [button,focusable,tap] "" tooltip="Previous month"
+                #35 [button,focusable,tap] "" tooltip="Next month"
+                #36 [focusable] "" 
+                    #84 [scrollLeft,scrollRight] "" 
+                            #52 [button,unselected,focusable,tap] "1, Friday, January 1, 2027" 
+                            #53 [button,unselected,focusable,tap] "2, Saturday, January 2, 2027" 
+                            #54 [button,unselected,focusable,tap] "3, Sunday, January 3, 2027" 
+                            #55 [button,unselected,focusable,tap] "4, Monday, January 4, 2027" 
+                            #56 [button,unselected,focusable,tap] "5, Tuesday, January 5, 2027" 
+                            #57 [button,unselected,focusable,tap] "6, Wednesday, January 6, 2027" 
+                            #58 [button,unselected,focusable,tap] "7, Thursday, January 7, 2027" 
+                            #59 [button,unselected,focusable,tap] "8, Friday, January 8, 2027" 
+                            #60 [button,unselected,focusable,tap] "9, Saturday, January 9, 2027" 
+                            #61 [button,unselected,focusable,tap] "10, Sunday, January 10, 2027" 
+                            #62 [button,unselected,focusable,tap] "11, Monday, January 11, 2027" 
+                            #63 [button,unselected,focusable,tap] "12, Tuesday, January 12, 2027, Today" 
+                            #64 [button,unselected,focusable,tap] "13, Wednesday, January 13, 2027" 
+                            #65 [button,unselected,focusable,tap] "14, Thursday, January 14, 2027" 
+                            #66 [button,selected,focusable,tap] "15, Friday, January 15, 2027" 
+                            #67 [button,unselected,focusable,tap] "16, Saturday, January 16, 2027" 
+                            #68 [button,unselected,focusable,tap] "17, Sunday, January 17, 2027" 
+                            #69 [button,unselected,focusable,tap] "18, Monday, January 18, 2027" 
+                            #70 [button,unselected,focusable,tap] "19, Tuesday, January 19, 2027" 
+                            #71 [button,unselected,disabled] "20, Wednesday, January 20, 2027" 
+                            #72 [button,unselected,focusable,tap] "21, Thursday, January 21, 2027" 
+                            #73 [button,unselected,focusable,tap] "22, Friday, January 22, 2027" 
+                            #74 [button,unselected,focusable,tap] "23, Saturday, January 23, 2027" 
+                            #75 [button,unselected,focusable,tap] "24, Sunday, January 24, 2027" 
+                            #76 [button,unselected,focusable,tap] "25, Monday, January 25, 2027" 
+                            #77 [button,unselected,focusable,tap] "26, Tuesday, January 26, 2027" 
+                            #78 [button,unselected,focusable,tap] "27, Wednesday, January 27, 2027" 
+                            #79 [button,unselected,focusable,tap] "28, Thursday, January 28, 2027" 
+                            #80 [button,unselected,focusable,tap] "29, Friday, January 29, 2027" 
+                            #81 [button,unselected,focusable,tap] "30, Saturday, January 30, 2027" 
+                            #82 [button,unselected,focusable,tap] "31, Sunday, January 31, 2027" 
+              #85 [button,focusable,tap] "Select year January 2027" 
+              #87 [button,focusable,tap] "p13 After" 
+          #90 [button,focusable,tap] "" tooltip="Back"
+          #91 [header] "p13 page" 
+    #26 [] "KF: scope:p13 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:? > node:January 2027 > node:? > node:? > node:15, Friday, January 15, 2027 > node:p13 After > node:? > node:January 2027
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:January 2027 log=
+Arrow Right: handled=true KF=node:? log=
+
+00:04 +38: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p14 inline
+F16PROBE iOS p14 InputDatePickerFormField, inline
+      #29 [scopesRoute] "" 
+            #31 [] "p14 label" 
+              #33 [role:form] "" 
+                #34 [textField,focusable,tap] "Enter Date" value="01/15/2027"
+              #36 [button,focusable,tap] "p14 After" 
+          #39 [button,focusable,tap] "" tooltip="Back"
+          #40 [header] "p14 page" 
+    #26 [] "KF: scope:p14 label" id=kf
+    #27 [] "Log: " id=log
+Tab x8: node:? > node:? > node:p14 After > node:? > node:? > node:p14 After > node:? > node:?
+Arrow Up: handled=true KF=node:? log=
+Arrow Down: handled=true KF=node:? log=
+Arrow Right: handled=true KF=node:? log=
+typed bad:
+      #29 [scopesRoute] "" 
+            #31 [] "p14 label" 
+              #33 [role:form] "" 
+                #34 [textField,focused,tap] "Enter Date" value="13/45/2027" hint="Invalid format."
+                  #41 [] "Invalid format." 
+              #36 [button,focusable,tap] "p14 After" 
+          #39 [button,focusable,tap] "" tooltip="Back"
+          #40 [header] "p14 page" 
+    #26 [] "KF: node:?" id=kf
+    #27 [] "Log: " id=log
+typed unselectable:
+      #29 [scopesRoute] "" 
+            #31 [] "p14 label" 
+              #33 [role:form] "" 
+                #34 [textField,focused,tap] "Enter Date" value="01/20/2027" hint="Out of range."
+                  #41 [] "Out of range." 
+              #36 [button,focusable,tap] "p14 After" 
+          #39 [button,focusable,tap] "" tooltip="Back"
+          #40 [header] "p14 page" 
+    #26 [] "KF: node:?" id=kf
+    #27 [] "Log: " id=log
+
+00:04 +39: /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a8bcd0ca85a45a023/test/probe/probe_test.dart: F16PROBE iOS p11 read-only field
+F16PROBE iOS p11 read-only field
+      #29 [scopesRoute] "" 
+            #31 [] "p11 label" 
+            #32 [textField,readOnly,focusable] "p11 Departure date" value="01/15/2027"
+              #34 [button,focusable,tap] "p11 After" 
+          #37 [button,focusable,tap] "" tooltip="Back"
+          #38 [header] "p11 page" 
+    #26 [] "KF: scope:p11 label" id=kf
+    #27 [] "Log: " id=log
+Tab x2: node:? > node:?
+field focus: KF=scope:p11 label log=
+Enter: handled=false KF=scope:p11 label log= route=(none)
+Space: handled=false KF=scope:p11 label log= route=(none)
+field node: textField,readOnly,focusable
+semantics tap: log= route=(none)
+
+00:04 +40: All tests passed!
