@@ -247,7 +247,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-660](#fl-660) | No widget for a text field with suggestions has the role of a combo box: `Autocomplete`'s and an editable `DropdownMenu`'s field is a plain text field that says it opens nothing | All | Confirmed |
 | [FL-661](#fl-661) | `Autocomplete` says nothing about whether its list of suggestions is open: its field has no expanded state on any platform | All | Confirmed |
 | [FL-662](#fl-662) | The suggestion the arrow keys reach is conveyed to no assistive technology: `Autocomplete` moves a highlight only the eye sees, and an editable `DropdownMenu` writes the entry's label into the field | All | Confirmed |
-| [FL-663](#fl-663) | No widget says how many suggestions there are: `Autocomplete` announces only "Search results found" or "No results found", when its list goes from empty to not or back, and not on Android; `DropdownMenu` announces nothing | All | Confirmed |
+| [FL-663](#fl-663) | No widget says how many suggestions there are: `Autocomplete` announces only "Search results found" or "No results found", when its list goes from empty to not or back, and not on Android; `DropdownMenu` sends no announcement, and only TalkBack, as its list opens, says "fully expanded" and reads the suggestions | All | Confirmed |
 | [FL-664](#fl-664) | On the web, Enter in a text field moves the browser's focus off the field even when Flutter keeps its keyboard focus there: typing then goes nowhere, and a screen reader is left on no element | Web | Observed |
 | [FL-665](#fl-665) | On the web a text field never has an expanded state: a `DropdownMenu`'s field, open or closed, has no `aria-expanded` | Web | Confirmed |
 | [FL-666](#fl-666) | On the web, `MergeSemantics` round a `DropdownMenu` adds a keyboard stop on no element before its field, and a second stop on the field | Web | Observed |
@@ -853,7 +853,8 @@ yet), **Fixed in x.y** (verified on that version).
   announces "Search results found" and "No results found" only where
   `MediaQuery.supportsAnnounceOf` is true, so never on Android: F15's
   widget test sends them with `supportsAnnounce` true and not with it
-  false, and F15's TalkBack walk hears only the letters typed (FL-663).
+  false, and F15's TalkBack walk hears only the letters typed in its
+  `Autocomplete` examples (FL-663).
 - Upstream issue: not searched yet.
 
 ## FL-019
@@ -9095,8 +9096,9 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens: the field is a text field and nothing more. A screen
   reader says nothing to tell the user that typing offers suggestions.
 - Effect: a screen reader user learns of the suggestions only by finding
-  them, or, where it is sent, from the announcement that some were found
-  (FL-663).
+  them, from the announcement that some were found where it is sent, or,
+  for a `DropdownMenu` with TalkBack, from the suggestions read as the
+  list opens (FL-663).
 - Reproduce: F15's examples.
 - Workaround: none through the widgets' parameters. This is part of why
   F15 is a limitation on every platform.
@@ -9160,7 +9162,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-663
 
-**No widget says how many suggestions there are: `Autocomplete` announces only "Search results found" or "No results found", when its list goes from empty to not or back, and not on Android; `DropdownMenu` announces nothing.**
+**No widget says how many suggestions there are: `Autocomplete` announces only "Search results found" or "No results found", when its list goes from empty to not or back, and not on Android; `DropdownMenu` sends no announcement, and only TalkBack, as its list opens, says "fully expanded" and reads the suggestions.**
 
 - Status: Confirmed, Flutter 3.47.5. Framework source read:
   `widgets/autocomplete.dart`, `RawAutocomplete._announceSemantics`,
@@ -9171,24 +9173,38 @@ yet), **Fixed in x.y** (verified on that version).
   sent, with `supportsAnnounce` true and false) and the web spec (what
   Flutter writes to its live region), and heard on iOS: VoiceOver says
   "Search results found" as the list appears and "No results found" as
-  it empties, and nothing as it narrows from three suggestions to one;
-  TalkBack says only the letters typed. On the web, VoiceOver in
-  Chromium read none of them in F15's walk: not after "l" was typed (it
-  said nothing at all), nor after "x" emptied the list or Backspace
-  brought it back (it read only the text, "lox" and "x"), in all three
+  it empties, and nothing as it narrows from three suggestions to one.
+  On Android TalkBack says only the letters typed in `Autocomplete`
+  ("l", "o", "x", "x deleted", F15's TalkBack walk). On the web,
+  VoiceOver in Chromium read none of them in F15's walks: not after "l"
+  was typed (it said nothing at all), nor after "x" emptied the list (it
+  read the text, "lox", in the first recording and nothing in the
+  second) or Backspace brought it back (it read "x"), in all three
   attempts of each example, though the web spec, without VoiceOver,
   finds them written to the live region. Observed; the cause was not
-  looked for. Nothing is announced for a `DropdownMenu` on any platform
-  (the same tests and walks).
+  looked for. No announcement is sent for a `DropdownMenu` on any
+  platform (the widget test). What is heard of its list differs: on
+  Android, as "l" opens it, TalkBack says "fully expanded. Editing.",
+  the letter, "Edit box." and the three suggestions, "Lisbon",
+  "London", "Lyon", with focus still in the field (its expanded state
+  changing and the new nodes read, not an announcement); as the list
+  narrows to one, empties and comes back it says only the letters. On
+  iOS VoiceOver says only the letters; on the web, the same as for
+  `Autocomplete` (F15's TalkBack and VoiceOver walks).
 - WCAG: 4.1.3 Status Messages. The APG combobox examples announce the
   number of results ("3 results available.", the probe's control);
   UIKit's search suggestions and Android's `AutoCompleteTextView` say
   the list appeared.
-- What happens: the count is never said; on Android, and in the web
-  walk, not even that suggestions exist.
+- What happens: the count is never said, and no change after the list
+  first opens is said (narrowing to one, emptying, coming back) except
+  `Autocomplete`'s two announcements on iOS. That suggestions exist is
+  not said at all for `Autocomplete` on Android, for a `DropdownMenu` on
+  iOS, or for either in the web walk; for a `DropdownMenu` on Android
+  TalkBack reads them once, as the list opens.
 - Effect: a screen reader user does not learn how many suggestions
-  there are, or, on Android and in the web walk, that there are any,
-  without moving through them.
+  there are, or, where nothing is said, that there are any, without
+  moving through them; a `DropdownMenu`'s list that narrows or empties
+  is silent everywhere.
 - Workaround: none in the widgets' parameters. A count line in a live
   region, which the probe measured (fixture `p09`), is a status message
   the widget does not give, written by hand; not built.

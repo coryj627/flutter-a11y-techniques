@@ -19,12 +19,14 @@ final f15ComboboxAutocomplete = Technique(
       'reach is not conveyed.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
-      'The field is a plain text field: nothing says it has suggestions '
-      '(FL-660). Autocomplete has no expanded state (FL-661); the '
-      'DropdownMenu has one, "collapsed" and "fully expanded". The '
-      'suggestion the arrow keys reach is not conveyed (FL-662), and '
-      'nothing says that suggestions appeared or how many (FL-663, '
-      'FL-018). Back leaves the screen with the list open (FL-481), and '
+      'The field is a plain text field: nothing in it says it offers '
+      'suggestions (FL-660). Autocomplete has no expanded state (FL-661); '
+      'the DropdownMenu has one, "collapsed" and "fully expanded". The '
+      'suggestion the arrow keys reach is not conveyed (FL-662). Nothing '
+      'says how many suggestions there are; for Autocomplete TalkBack says '
+      'only the letters typed (FL-663, FL-018), and for the DropdownMenu '
+      'it reads the suggestions once, as the list opens, and nothing as '
+      'it narrows or empties (FL-663). Back leaves the screen with the list open (FL-481), and '
       'after a choice TalkBack goes to Back (FL-668). The DropdownMenu '
       'gives focus up on Enter (FL-461).',
     ),
@@ -33,7 +35,8 @@ final f15ComboboxAutocomplete = Technique(
       'about its list being open (FL-661); the DropdownMenu says '
       '"Collapsed" in a hint. Autocomplete announces "Search results '
       'found" and "No results found", never how many, and the '
-      'DropdownMenu nothing (FL-663). The suggestion the arrow keys reach '
+      'DropdownMenu nothing: VoiceOver says only the letters typed '
+      '(FL-663). The suggestion the arrow keys reach '
       'is not conveyed (FL-662), and after a choice VoiceOver goes to '
       'Back (FL-668). The DropdownMenu gives focus up on Enter (FL-461).',
     ),
