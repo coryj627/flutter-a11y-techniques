@@ -1,0 +1,52 @@
+// F16 probe, showDateRangePicker and Escape (throwaway; kept as
+// docs/evidence/probes/f16/range_test.dart.txt).
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String kf() => describeFocus(FocusManager.instance.primaryFocus);
+
+void main() {
+  for (final tabs in [0, 1, 2, 3, 4]) {
+    testWidgets('F16PROBE range Escape after $tabs Tabs', (tester) async {
+      probeLog.value = [];
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      await tester.pumpWidget(const ProbeApp());
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 40 && kf() != 'node:open p12'; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final stops = <String>[];
+      for (var i = 0; i < tabs; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        stops.add(kf());
+      }
+      final handled = await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      // ignore: avoid_print
+      print('F16PROBE range: after Tabs [${stops.join(' > ')}] Escape handled=$handled '
+          'KF=${kf()} log=${probeLog.value.join(' | ')}');
+    });
+  }
+  testWidgets('F16PROBE range Escape on a Dialog.fullscreen with a button', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) => TextButton(
+      onPressed: () => showDialog<void>(context: c, builder: (c) => Dialog.fullscreen(
+        child: Column(children: [TextButton(onPressed: () {}, child: const Text('a')),
+          TextButton(onPressed: () {}, child: const Text('b'))]))),
+      child: const Text('open')))));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final h = await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    // ignore: avoid_print
+    print('F16PROBE fullscreen with focus on a: handled=$h shown=${find.text('a').evaluate().isNotEmpty}');
+  });
+}
