@@ -133,6 +133,11 @@ lists each as not custom, with what it leaves as a limitation.
 
 Not built, and why:
 
+- **A widgets-layer example.** The widgets layer has no segmented
+  control; one would be a row of buttons with a role, state and keyboard
+  put together by hand, a custom solution, which the owner's rule leaves
+  out by default (framework widget first). The radio group the widgets
+  layer does have is [F08](F08-radio-group.md).
 - **`CupertinoSegmentedControl`.** Its tree, keyboard and disabled segment
   are the same as `CupertinoSlidingSegmentedControl`'s in every fixture
   of the probe (p09 to p11 against p12, p13); the sliding control is the
@@ -150,6 +155,16 @@ Not built, and why:
   (FL-682).
 
 ## 6. Assertions by layer
+
+The tests find a `SegmentedButton`'s segments by a `Semantics(identifier:)`
+put inside each segment's label or icon, the one place an app can reach a
+segment the widget builds. That is an identifier inside a control, which
+the checklist asks to avoid because it splits a button's name (FL-007);
+here each segment is a `MergeSemantics` of its own, so the identifier joins
+the segment's node and its name is kept, as the probe measured
+(`flutter_test_identifier.txt`) and every layer's name assertions confirm.
+The Cupertino and `ToggleButtons` segments, where an identifier would split
+the name, have none and are found by their names.
 
 | Layer | What is asserted |
 | --- | --- |
