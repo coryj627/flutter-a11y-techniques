@@ -330,6 +330,27 @@ test.describe('the web VoiceOver judges', () => {
     expect(judgeSoFar('good-material', 'start', ['$200 slider Price group']).verdict).toBe('incomplete');
   });
 
+  test('a capture with only VoiceOver\'s hint or a notification is incomplete, never right or silent', () => {
+    // Codex, F17 round 2, for F11: VoiceOver spoke, so the capture was
+    // live, but not the page's speech; silence (no phrase) stays wrong.
+    const hint = 'You are currently on a slider, inside of web content.';
+    const note = 'Claude, Done group, To open the notifications menu, press Control-Option-N.';
+    expect(judgeStart('good-material', [hint]).verdict).toBe('incomplete');
+    expect(judgeStart('good-material', [note]).verdict).toBe('incomplete-notification');
+    expect(judgeStart('good-material', [hint, note]).verdict).toBe('incomplete-notification');
+    expect(judgeTab('good-material', [hint]).verdict).toBe('incomplete');
+    expect(judgeTab('good-material', [note]).verdict).toBe('incomplete-notification');
+    expect(judgeMoves('good-material', [['$600 slider'], [hint], ['Changes: 0']]).verdict).toBe('incomplete');
+    expect(judgeMoves('good-material', [['$600 slider'], [note], ['Changes: 0']]).verdict).toBe('incomplete-notification');
+    expect(judgeMoves('good-material', [[hint], ['Back button']]).verdict).toBe('wrong');
+    expect(judgeStart('good-material', []).verdict).toBe('wrong');
+    expect(judgeTab('good-material', []).verdict).toBe('wrong');
+    expect(judgeMoves('good-material', [['$600 slider'], []]).verdict).toBe('wrong');
+    // With page speech, the hint is taken out and the speech judged.
+    expect(judgeTab('good-material', [`$600 slider ${hint}`]).verdict).toBe('right');
+    expect(judgeTab('good-material', [`$600 button ${hint}`]).verdict).toBe('wrong');
+  });
+
   test('records carry their verdict before the speech', () => {
     expect(record('chromium', 'good-material-start', ['$200 slider'], { verdict: 'right', reason: 'r' }))
       .toBe('F11VO chromium good-material-start [verdict right] | $200 slider (right: r)');

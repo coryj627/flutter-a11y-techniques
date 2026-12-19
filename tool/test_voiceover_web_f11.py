@@ -360,8 +360,15 @@ for (const slug of __SLUGS__) {
                   tab: thumbs.length > 1 ? [[one(1)]] : [] };
   lines.push(...(await attempt(right, 0, 1, slug)).lines);
 }
+// The actions the walk captures speech after (a capture reads the phrase
+// from before its action first), and those it does not.
+const ACTIONS = ['focusStart', 'next', 'pressTab'];
+const acts = full.trace.map((t, i) => [t, i]).filter(([t]) => ACTIONS.includes(t.name));
+const captured = acts.filter(([, i]) => full.trace[i - 1]?.name === 'read').map(([t]) => t.name);
+const uncaptured = acts.filter(([, i]) => full.trace[i - 1]?.name !== 'read').map(([t]) => t.name);
 console.log(JSON.stringify({ n, seen, firstWrong: full.firstWrong, missing, early, failNext,
-                             nextCall: full.trace[seen]?.name ?? null, lines }));
+                             nextCall: full.trace[seen]?.name ?? null, lines, fullLines: full.lines,
+                             captured, uncaptured }));
 """
 
 
@@ -443,6 +450,74 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.assertTrue(result(text).startswith("Result: PASS"), result(text))
         self.assertEqual(status, 0)
         self.assertIn("[aborted]", "\n".join(got["lines"]))
+
+
+# VoiceOver's hint on a slider, as the judge tests have it.
+SLIDER_HINT = "You are currently on a slider, inside of web content."
+NOTIFICATION = "Claude, Done group, To open the notifications menu, press Control-Option-N."
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EveryCaptureIsJudgedOnPageSpeech(unittest.TestCase):
+    """Codex, F17 round 2, for F11. (a) Every capture the walk makes is
+    judged: a wrong role in any of them is a wrong record under its key;
+    the start thumb given focus again before Tab is not captured, and its
+    speech is in no record. (b) A capture is live only on page speech: one
+    that heard only VoiceOver's hint or a notification is incomplete, so a
+    retry rescues it, and never right."""
+
+    def test_the_walk_captures_after_each_action_but_the_refocus(self):
+        got = sweep({})
+        self.assertEqual(got["captured"], ["focusStart", "next", "next", "next", "pressTab"])
+        self.assertEqual(got["uncaptured"], ["focusStart"])
+
+    def test_a_wrong_role_in_every_capture_is_judged_wrong(self):
+        right_moves = [["$600 slider"], ["end of Price group"], ["Changes: 0"]]
+        cases = [("start", {"focus": [["$200 button"], ["$200 slider"]]})]
+        for i in range(3):
+            moves = [list(m) for m in right_moves]
+            moves[i] = ["$600 button" if i == 0 else moves[i][0].replace("Price group", "Price button")
+                        if i == 1 else "Changes: 0 button"]
+            cases.append(("moves", {"moves": moves}))
+        cases.append(("tab", {"tab": [["$600 button"]]}))
+        for key, scenario in cases:
+            with self.subTest(key=key, scenario=scenario):
+                got = sweep(scenario)
+                wrong = [l for l in got["fullLines"] if "[verdict wrong]" in l]
+                self.assertEqual(len(wrong), 1, got["fullLines"])
+                self.assertIn(f"good-material-{key} [verdict wrong]", wrong[0])
+
+    def test_the_refocus_speech_is_in_no_record(self):
+        got = sweep({"focus": [["$200 slider Price group"], ["$200 button"]]})
+        self.assertFalse([l for l in got["fullLines"] if "$200 button" in l], got["fullLines"])
+
+    def check_incomplete(self, scenario, key, verdict):
+        got = sweep(scenario)
+        self.assertIsNone(got["firstWrong"], got["fullLines"])
+        self.assertTrue(any(f"good-material-{key} [verdict {verdict}]" in l for l in got["fullLines"]),
+                        got["fullLines"])
+        text, status = generate("F11", got["lines"], returncode=0, failed=["good-material"])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertEqual(status, 0)
+
+    def test_only_a_hint_on_the_start_thumb_is_incomplete(self):
+        self.check_incomplete({"focus": [[SLIDER_HINT], ["$200 slider"]]}, "start", "incomplete")
+
+    def test_only_a_notification_on_the_start_thumb_is_incomplete(self):
+        self.check_incomplete({"focus": [[NOTIFICATION], ["$200 slider"]]}, "start", "incomplete-notification")
+
+    def test_only_a_hint_on_a_move_is_incomplete(self):
+        self.check_incomplete({"moves": [["$600 slider"], [SLIDER_HINT], ["Changes: 0"]]}, "moves", "incomplete")
+
+    def test_only_a_notification_on_a_move_is_incomplete(self):
+        self.check_incomplete({"moves": [["$600 slider"], [NOTIFICATION], ["Changes: 0"]]}, "moves",
+                              "incomplete-notification")
+
+    def test_only_a_hint_after_tab_is_incomplete(self):
+        self.check_incomplete({"tab": [[SLIDER_HINT]]}, "tab", "incomplete")
+
+    def test_only_a_notification_after_tab_is_incomplete(self):
+        self.check_incomplete({"tab": [[NOTIFICATION]]}, "tab", "incomplete-notification")
 
 
 if __name__ == "__main__":

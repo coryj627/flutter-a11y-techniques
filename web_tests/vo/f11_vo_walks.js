@@ -55,8 +55,6 @@ const mayBeDimmed = (slug) => !slug.startsWith('plain-');
  */
 const TEXT_HINT = /You are currently on (?:a|an) selectable text(?:, inside of (?:web content|web area))?\.?/g;
 
-/** Whether `phrase` has VoiceOver's hint on a text element (TEXT_HINT). */
-const hasTextHint = (phrase) => new RegExp(TEXT_HINT.source).test(phrase);
 
 const HINT_SENTENCES = [
   TEXT_HINT,
@@ -107,6 +105,20 @@ const right = (reason) => ({ verdict: 'right', reason });
 const spoiled = (p) => ({ verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${p}"` });
 
 /**
+ * A capture that heard VoiceOver say something, but no page speech: only
+ * its hint sentences or a macOS notification. VoiceOver spoke, so the
+ * capture was live, but the page's own speech, if any, was missed or
+ * covered: incomplete (incomplete-notification for a notification), never
+ * right and never silence (Codex, F17 round 2, for F11).
+ */
+const unheard = (phrases) => {
+  const note = phrases.find(isNotification);
+  return note !== undefined
+    ? { verdict: 'incomplete-notification', reason: `only a notification was read, record again: "${note}"` }
+    : { verdict: 'incomplete', reason: `only VoiceOver's hint was read, not the page's speech: ${said(phrases)}` };
+};
+
+/**
  * The first clean phrase of `phrases` (cleanHeard) that is neither one of
  * `forms` nor the group read alone: page speech that no reading of the
  * place permits, wrong however the capture goes on.
@@ -147,6 +159,7 @@ export function judgeStart(slug, phrases, before = '') {
   const mixed = mixedNotification(phrases);
   if (mixed) return spoiled(mixed);
   const heard = heardOf(phrases);
+  if (heard.length === 0 && phrases.length > 0) return unheard(phrases);
   if (heard.length === 0) {
     return forms.includes(speech(before))
       ? { verdict: 'incomplete', reason: `nothing new was said, and the phrase before was the thumb's own: "${before}"` }
@@ -202,14 +215,15 @@ function reachable(places, at) {
  *
  * A move is judged on its clean page speech (cleanHeard), so a phrase read
  * clean in a move that a notification also spoiled still says where
- * VoiceOver is. A move with no clean page speech, because a notification
- * spoiled it or because it heard only VoiceOver's hint on a text element
- * (whose words the capture missed), is unknown: VoiceOver may have stayed
+ * VoiceOver is. A move with phrases but no clean page speech, because a
+ * notification was read or because it heard only VoiceOver's hint (on a
+ * text element, whose words the capture missed, or any other), is unknown:
+ * VoiceOver spoke, so the capture was live, but may have stayed
  * or read any place it could reach unheard, so every such position is
  * kept, and the judging goes on against all of them. A known move that no
  * kept position permits is wrong, whatever the unknown moves read: a
  * forbidden phrase after an unknown move stays wrong (Codex, F11 round 1).
- * A move with no page speech, no hint and no notification is wrong.
+ * A move with no phrase at all, silence, is wrong.
  *
  * Wrong is final: adding phrases to a move, or moves to the walk, never
  * turns a wrong walk into anything else, so the spec may hold a wrong
@@ -226,11 +240,11 @@ export function judgeMoves(slug, moves) {
   let spoiledBy = null;
   let unknown = false;
   for (const [n, move] of moves.entries()) {
-    const mixed = mixedNotification(move);
+    const mixed = mixedNotification(move) ?? move.find(isNotification) ?? null;
     if (mixed !== null && spoiledBy === null) spoiledBy = mixed;
     const heard = cleanHeard(move);
     if (heard.length === 0) {
-      if (mixed === null && !move.some(hasTextHint)) return wrong(`move ${n + 1} said nothing`);
+      if (move.length === 0) return wrong(`move ${n + 1} said nothing`);
       unknown = true;
       positions = new Set([...positions].flatMap((a) => [a, ...reachable(places, a).map((k) => k + 1)]));
       continue;
@@ -248,7 +262,7 @@ export function judgeMoves(slug, moves) {
     positions = next;
   }
   if (spoiledBy !== null) return spoiled(spoiledBy);
-  if (unknown) return { verdict: 'incomplete', reason: `a move heard only VoiceOver's hint on a text element, not the text: ${moves.map((m) => said(m)).join(' | ')}` };
+  if (unknown) return { verdict: 'incomplete', reason: `a move heard only VoiceOver's hint, not the page's speech: ${moves.map((m) => said(m)).join(' | ')}` };
   if (positions.size === 1 && positions.has(places.length)) return right(`moves: ${shown()}`);
   return { verdict: 'incomplete', reason: `the walk stopped before the count: ${shown()}` };
 }
@@ -289,6 +303,7 @@ export function judgeTab(slug, phrases) {
   const mixed = mixedNotification(phrases);
   if (mixed) return spoiled(mixed);
   const heard = heardOf(phrases);
+  if (heard.length === 0 && phrases.length > 0) return unheard(phrases);
   if (heard.length === 0) return wrong('nothing was said after Tab');
   const other = heard.find((p) => !forms.includes(p) && !GROUP_FORMS.includes(p));
   if (other !== undefined) return wrong(`something other than the end thumb (${forms[0]}) was read after Tab: "${other}"`);
@@ -338,8 +353,12 @@ export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {
  * VoiceOver passed in: `readPhrase` (VoiceOver's last phrase), `wait` (the
  * polling interval), `focusStart` (DOM focus to the start thumb), `next`
  * (VO-Right), `pressTab`, `settle` (wait until VoiceOver is quiet), `now`
- * (the clock). Every observation is VoiceOver's speech: the start thumb's
- * capture, each move's, Tab's. Each is held, judged so far, on every new
+ * (the clock). Every observation is VoiceOver's speech, in three kinds
+ * of capture, every one judged: the start thumb's, each move's, Tab's.
+ * When the start thumb is given focus again before Tab, its speech is not
+ * captured, judged or recorded (the same focus was judged on the start
+ * thumb); what VoiceOver last said there is only Tab's phrase from before
+ * the action, left out while it is unchanged (capture). Each is held, judged so far, on every new
  * phrase (holdCapture, holdMoves), and its record printed or held as soon
  * as its capture is complete, before the next await; so that whichever
  * await throws, what was already wrong is printed by the attempt's
