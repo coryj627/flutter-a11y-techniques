@@ -102,7 +102,7 @@ class AWrongStepCaptureSurvivesAFailedRead(unittest.TestCase):
         self.assertIn("| 1 | incomplete | Tickets: 5 / Decrease tickets", retried(text))
 
 
-def polled(slug, key, readings, fail_at):
+def polled(slug, key, readings, fail_at, before="Example heading level 2"):
     """A first-attempt capture through F12's own capture loop (captureHeld):
     VoiceOver's last phrase reads `readings` in turn, and the wait between
     reads throws on its `fail_at`-th call, as page.waitForTimeout did in
@@ -112,7 +112,7 @@ def polled(slug, key, readings, fail_at):
     return ("{\n"
             f"  const readings = {json.dumps(readings)}; let r = 0; let waits = 0;\n"
             "  try {\n"
-            "    await w.captureHeld({ before: 'Example heading level 2', act: async () => {},\n"
+            f"    await w.captureHeld({{ before: {json.dumps(before)}, act: async () => {{}},\n"
             "      read: async () => readings[Math.min(r++, readings.length - 1)],\n"
             f"      wait: async () => {{ if (++waits === {fail_at}) throw new Error('Target page, context or browser has been closed'); }},\n"
             f"      ms: 60000, every: 50, onPhrases: {hold} }});\n"
@@ -153,6 +153,40 @@ class SpeechHeardBeforeAFailedPollIsHeld(unittest.TestCase):
         text, status = generate("F12", run(script, slug="bad-silent-value"), returncode=0,
                                 failed=["bad-silent-value"])
         self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+
+
+    # Codex, F11 round 2, checked on F12: a capture that leaves the phrase
+    # heard before the action and comes back to it. Only the unchanged
+    # start is left out (newPhrases compares each reading with the one
+    # before it, not with the baseline), so the return is judged: here
+    # Increase, read again after the step in bad-silent-value, is wrong.
+    BACK_TO_BASELINE = ["Increase tickets button", "Decrease tickets button", "Increase tickets button"]
+
+    def test_a_return_to_the_baseline_is_kept_on_a_finished_capture(self):
+        lines = records_of(
+            "const phrases = await w.captureHeld({ before: 'Increase tickets button', act: async () => {},\n"
+            f"  read: (() => {{ const r = {json.dumps(self.BACK_TO_BASELINE)}; let i = 0; return async () => r[Math.min(i++, r.length - 1)]; }})(),\n"
+            "  wait: async () => {}, ms: 60000, every: 50, onPhrases: () => {},\n"
+            "  now: (() => { let t = 0; return () => (t += 10000); })() });\n"
+            "console.log(JSON.stringify(phrases));\n"
+            "console.log(w.judgeStepSpeech('bad-silent-value', phrases).verdict);\n")
+        self.assertEqual(lines, ['["Decrease tickets button","Increase tickets button"]', "wrong"])
+
+    def test_a_return_to_the_baseline_then_a_failed_poll_then_a_passing_retry_fails(self):
+        script = polled("bad-silent-value", "step", self.BACK_TO_BASELINE, fail_at=3,
+                        before="Increase tickets button")
+        text, status = generate("F12", run(script, slug="bad-silent-value"), returncode=0,
+                                failed=["bad-silent-value"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertIn("| 1 | wrong | Decrease tickets button / Increase tickets button", retried(text))
+
+
+def records_of(script):
+    """The lines a node script prints with F12's walks module as `w`."""
+    code = f"import * as w from {json.dumps(os.path.join(VO, 'f12_vo_walks.js'))};\n" + script
+    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                         check=True)
+    return out.stdout.splitlines()
 
 
 if __name__ == "__main__":
