@@ -19,35 +19,24 @@
 // rows are a control: two range inputs in a group named "Price", in the
 // shape Flutter gives them (no names), and as APG's example names them.
 // Judged in f11_vo_walks.js; every row printed with its attempt as soon
-// as its capture is complete.
+// as its capture is complete, and held, judged so far, on every new phrase
+// before then, so that an attempt that stops prints what it heard.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import {
-  ALL, COUNT, PLAIN, THUMBS, abortedRecord, judgeMoves, judgeStart, judgeTab, reachedCount, record,
+  ALL, COUNT, PLAIN, THUMBS, abortedRecord, capture, holdCapture, holdMoves, judgeMoves, judgeStart, judgeTab,
+  reachedCount, record,
 } from './f11_vo_walks.js';
 
-const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
-
 /**
- * Runs `action`, then reads VoiceOver's last phrase every READ_EVERY_MS
- * (50 ms) for `ms` and returns the phrase from before the action and each
- * new phrase after it, a phrase repeated straight after itself kept once.
- * Every read throws if VoiceOver cannot be read.
+ * capture (f11_vo_walks.js) with VoiceOver's last phrase read every
+ * READ_EVERY_MS (50 ms) for `ms`, `onPhrase` called on every new phrase.
  */
-async function captureAfter(page, action, ms = 3000) {
-  const before = tidy(await lastPhrase());
-  await action();
-  const phrases = [];
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    const now = tidy(await lastPhrase());
-    if (now !== '' && now !== before && now !== phrases[phrases.length - 1]) phrases.push(now);
-    await page.waitForTimeout(READ_EVERY_MS);
-  }
-  return { before, phrases };
-}
+const captureAfter = (page, action, ms = 3000, onPhrase = () => {}) => capture({
+  readPhrase: lastPhrase, wait: () => page.waitForTimeout(READ_EVERY_MS), action, ms, onPhrase,
+});
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -86,28 +75,33 @@ for (const slug of [...ALL, ...PLAIN]) {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await waitUntilQuiet(page, 2000, 10000);
 
-    const { before, phrases: start } = await captureAfter(page, () => thumbs.nth(0).focus(), 3000);
+    const hold = (key) => (phrases) => holdCapture({ browser: browserName, slug, key, phrases, log });
+    const { before, phrases: start } = await captureAfter(page, () => thumbs.nth(0).focus(), 3000, hold('start'));
     const onStart = judgeStart(slug, start, before);
-    log.print(record(browserName, `${slug}-start`, start, onStart));
+    log.print(record(browserName, `${slug}-start`, start, onStart), 'start');
     await waitUntilQuiet(page, 2000, 10000);
 
     // The walk goes on to the count even after a wrong move, so that the
-    // record shows everything VoiceOver read on the way.
+    // record shows everything VoiceOver read on the way. The moves so far
+    // are judged and held on every new phrase and after every capture
+    // (holdMoves), before anything else is awaited.
     const moves = [];
     for (let i = 0; i < 5 && !reachedCount(moves); i++) {
-      const { phrases } = await captureAfter(page, () => voiceOver.next(), 1500);
+      const { phrases } = await captureAfter(page, () => voiceOver.next(), 1500,
+        (sofar) => holdMoves({ browser: browserName, slug, moves: [...moves, sofar], log }));
       moves.push(phrases);
+      holdMoves({ browser: browserName, slug, moves, log });
     }
     const walk = judgeMoves(slug, moves);
-    log.print(record(browserName, `${slug}-moves`, moves.map((m) => m.join(' + ') || '(nothing)'), walk));
+    log.print(record(browserName, `${slug}-moves`, moves.map((m) => m.join(' + ') || '(nothing)'), walk), 'moves');
 
     let onTab = null;
     if (THUMBS[slug].length > 1) {
       await thumbs.nth(0).focus();
       await waitUntilQuiet(page, 2000, 10000);
-      const { phrases: tab } = await captureAfter(page, () => page.keyboard.press('Tab'), 3000);
+      const { phrases: tab } = await captureAfter(page, () => page.keyboard.press('Tab'), 3000, hold('tab'));
       onTab = judgeTab(slug, tab);
-      log.print(record(browserName, `${slug}-tab`, tab, onTab));
+      log.print(record(browserName, `${slug}-tab`, tab, onTab), 'tab');
     }
     log.done();
     expect(onStart.verdict, `${slug}: the start thumb: ${onStart.reason}`).toBe('right');

@@ -9200,10 +9200,11 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens: in a right-to-left layout the start thumb is drawn on the
   right, and its node's rectangle is on the left, round the end thumb;
   the end thumb's node is round the start thumb.
-- Effect: touch exploration (TalkBack's explore by touch, VoiceOver's
-  touch) on a thumb reads and adjusts the other one, and the screen
-  reader's focus outline is drawn round the wrong thumb. Not heard in F11,
-  whose examples are left to right; VoiceOver's swipe order on the iOS
+- Effect, expected from the rectangles and not measured: touch
+  exploration (TalkBack's explore by touch, VoiceOver's touch) on a thumb
+  would find the other thumb's node, read it and adjust it, and the screen
+  reader's focus outline would be drawn round the wrong thumb. Not heard
+  in F11, whose examples are left to right; VoiceOver's swipe order on the iOS
   probe read the end thumb first in right-to-left.
 - Workaround: none in the SDK.
 - Upstream issue: not searched yet (D25).

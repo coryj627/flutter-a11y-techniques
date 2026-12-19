@@ -107,6 +107,32 @@ const right = (reason) => ({ verdict: 'right', reason });
 const spoiled = (p) => ({ verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${p}"` });
 
 /**
+ * The first clean phrase of `phrases` (cleanHeard) that is neither one of
+ * `forms` nor the group read alone: page speech that no reading of the
+ * place permits, wrong however the capture goes on.
+ */
+const strayIn = (phrases, forms) => cleanHeard(phrases).find((p) => !forms.includes(p) && !GROUP_FORMS.includes(p));
+
+/**
+ * A capture so far, on the start thumb (`key` 'start') or after Tab
+ * ('tab'), judged only for what is already final: wrong if a clean phrase
+ * is stray (strayIn), and otherwise incomplete, since what is still missing
+ * is judged only when the capture ends (judgeStart, judgeTab). The spec
+ * holds it on every new phrase (holdCapture).
+ */
+export function judgeSoFar(slug, key, phrases) {
+  const forms = thumbForms(slug, key === 'start' ? 0 : 1);
+  const stray = strayIn(phrases, forms);
+  if (stray !== undefined) return wrong(`something other than the ${key === 'start' ? 'start' : 'end'} thumb (${forms[0]}) was read: "${stray}"`);
+  return { verdict: 'incomplete', reason: `the capture did not end: ${said(heardOf(phrases))}` };
+}
+
+/** Holds judgeSoFar's verdict on `phrases` under `key`, for the attempt's afterEach. */
+export function holdCapture({ browser, slug, key, phrases, log }) {
+  log.hold(key, record(browser, `${slug}-${key}`, phrases, judgeSoFar(slug, key, phrases)));
+}
+
+/**
  * Judges the capture after the start thumb is given DOM focus: at least
  * one phrase reads thumb 0 whole (thumbForms), and every other phrase is
  * that again or the group read alone. `before` is the phrase from before
@@ -115,10 +141,12 @@ const spoiled = (p) => ({ verdict: 'incomplete-notification', reason: `a notific
  * wrong.
  */
 export function judgeStart(slug, phrases, before = '') {
+  const forms = thumbForms(slug, 0);
+  const stray = strayIn(phrases, forms);
+  if (stray !== undefined) return wrong(`something other than the start thumb (${forms[0]}) was read: "${stray}"`);
   const mixed = mixedNotification(phrases);
   if (mixed) return spoiled(mixed);
   const heard = heardOf(phrases);
-  const forms = thumbForms(slug, 0);
   if (heard.length === 0) {
     return forms.includes(speech(before))
       ? { verdict: 'incomplete', reason: `nothing new was said, and the phrase before was the thumb's own: "${before}"` }
@@ -146,45 +174,104 @@ export function movePlaces(slug) {
 }
 
 /**
+ * The page speech of a capture that can be judged: its phrases, VoiceOver's
+ * hints taken out, without any phrase that has a macOS notification read
+ * together with page speech (mixedNotification), which cannot be split.
+ * The clean phrases of a spoiled capture are still page speech.
+ */
+const cleanHeard = (phrases) => heardOf(phrases.filter((p) => mixedNotification([p]) === null));
+
+/**
+ * The places a known move may read from position `at` (the index of the
+ * next place): `at` itself, and past each optional place the one after it,
+ * up to the first required place.
+ */
+function reachable(places, at) {
+  const out = [];
+  for (let k = at; k < places.length; k++) {
+    out.push(k);
+    if (!places[k].optional) break;
+  }
+  return out;
+}
+
+/**
  * Judges the moves forward (each an array of phrases) against movePlaces:
- * each move's page speech is one place's forms, whole, in order, the
- * optional one passed over or not, and the last move is the count. A move
- * with no page speech is wrong, except one that heard only VoiceOver's hint
- * on a text element, which makes the walk incomplete; a move that reads a
- * later place before an
- * earlier required one is wrong. Fewer moves than places, with every one
- * right, is incomplete.
+ * each move's page speech is one place's forms, whole, in order, an
+ * optional place passed over or not, and the last move is the count.
+ *
+ * A move is judged on its clean page speech (cleanHeard), so a phrase read
+ * clean in a move that a notification also spoiled still says where
+ * VoiceOver is. A move with no clean page speech, because a notification
+ * spoiled it or because it heard only VoiceOver's hint on a text element
+ * (whose words the capture missed), is unknown: VoiceOver may have stayed
+ * or read any place it could reach unheard, so every such position is
+ * kept, and the judging goes on against all of them. A known move that no
+ * kept position permits is wrong, whatever the unknown moves read: a
+ * forbidden phrase after an unknown move stays wrong (Codex, F11 round 1).
+ * A move with no page speech, no hint and no notification is wrong.
+ *
+ * Wrong is final: adding phrases to a move, or moves to the walk, never
+ * turns a wrong walk into anything else, so the spec may hold a wrong
+ * verdict as soon as the phrase that makes it arrives (holdMoves).
+ *
+ * A walk with a spoiled or unknown move and nothing wrong is incomplete
+ * (incomplete-notification where a notification was read), never right;
+ * fewer moves than places, with every one right, is incomplete.
  */
 export function judgeMoves(slug, moves) {
   const places = movePlaces(slug);
-  let at = 0;
+  const shown = () => moves.map((m) => said(heardOf(m))).join(' | ');
+  let positions = new Set([0]);
+  let spoiledBy = null;
+  let unknown = false;
   for (const [n, move] of moves.entries()) {
     const mixed = mixedNotification(move);
-    if (mixed) return spoiled(mixed);
-    const heard = heardOf(move);
-    // A move that heard only VoiceOver's hint on a text element reached a
-    // text whose own words the capture did not get (seen in F11's full run
-    // on the plain HTML control as well as on Flutter's page, the count
-    // read on the next move): where the walk is is not known, so the walk
-    // is incomplete, never right, and only a retry can rescue it.
-    if (heard.length === 0 && move.some(hasTextHint)) {
-      return { verdict: 'incomplete', reason: `move ${n + 1} heard only VoiceOver's hint on a text element, not the text: ${moves.map((m) => said(m)).join(' | ')}` };
+    if (mixed !== null && spoiledBy === null) spoiledBy = mixed;
+    const heard = cleanHeard(move);
+    if (heard.length === 0) {
+      if (mixed === null && !move.some(hasTextHint)) return wrong(`move ${n + 1} said nothing`);
+      unknown = true;
+      positions = new Set([...positions].flatMap((a) => [a, ...reachable(places, a).map((k) => k + 1)]));
+      continue;
     }
-    if (heard.length === 0) return wrong(`move ${n + 1} said nothing`);
-    let matched = -1;
-    for (let k = at; k < places.length; k++) {
-      if (heard.every((p) => places[k].forms.includes(p))) { matched = k; break; }
-      if (!places[k].optional) break;
+    const next = new Set();
+    for (const a of positions) {
+      for (const k of reachable(places, a)) {
+        if (heard.every((p) => places[k].forms.includes(p))) next.add(k + 1);
+      }
     }
-    if (matched < 0) return wrong(`move ${n + 1} read "${said(heard)}", where ${places[at]?.what ?? 'nothing more'} was expected`);
-    at = matched + 1;
-    if (at === places.length) {
-      return n === moves.length - 1
-        ? right(`moves: ${moves.map((m) => said(heardOf(m))).join(' | ')}`)
-        : wrong(`moves went on after the count: ${said(heardOf(moves[n + 1]))}`);
+    if (next.size === 0) {
+      const wants = [...new Set([...positions].map((a) => places[a]?.what ?? 'nothing more'))].join(' or ');
+      return wrong(`move ${n + 1} read "${said(heard)}", where ${wants} was expected`);
     }
+    positions = next;
   }
-  return { verdict: 'incomplete', reason: `the walk stopped before the count: ${moves.map((m) => said(heardOf(m))).join(' | ')}` };
+  if (spoiledBy !== null) return spoiled(spoiledBy);
+  if (unknown) return { verdict: 'incomplete', reason: `a move heard only VoiceOver's hint on a text element, not the text: ${moves.map((m) => said(m)).join(' | ')}` };
+  if (positions.size === 1 && positions.has(places.length)) return right(`moves: ${shown()}`);
+  return { verdict: 'incomplete', reason: `the walk stopped before the count: ${shown()}` };
+}
+
+/**
+ * Holds the moves so far, judged (judgeMoves), under 'moves'
+ * (vo_attempts.js): the spec calls it on every new phrase of a capture
+ * (with the capture so far as the last move) and after each completed
+ * capture, always before the next await. If anything later throws, a
+ * read of VoiceOver, the polling, the next move, the attempt's afterEach
+ * prints this record, so a wrong move fails the run even when a retry
+ * passes (Codex, F11 rounds 1 and 2; as F12's recordStep). Only a wrong
+ * verdict is held as it is; anything else is held incomplete, since the
+ * walk did not end. The spec prints the whole walk's record under the
+ * same key at its end.
+ */
+export function holdMoves({ browser, slug, moves, log }) {
+  const judged = judgeMoves(slug, moves);
+  const held = judged.verdict === 'wrong' || judged.verdict === 'incomplete-notification'
+    ? judged
+    : { verdict: 'incomplete', reason: `the walk did not end: after move ${moves.length}, ${judged.reason}` };
+  log.hold('moves', record(browser, `${slug}-moves`, moves.map((m) => m.join(' + ') || '(nothing)'), held));
+  return judged;
 }
 
 /** Whether the moves so far have reached the count (the walk can stop). */
@@ -196,15 +283,46 @@ export const reachedCount = (moves) => moves.some((m) => heardOf(m).includes(COU
  * thumbs.
  */
 export function judgeTab(slug, phrases) {
+  const forms = thumbForms(slug, 1);
+  const stray = strayIn(phrases, forms);
+  if (stray !== undefined) return wrong(`something other than the end thumb (${forms[0]}) was read after Tab: "${stray}"`);
   const mixed = mixedNotification(phrases);
   if (mixed) return spoiled(mixed);
   const heard = heardOf(phrases);
-  const forms = thumbForms(slug, 1);
   if (heard.length === 0) return wrong('nothing was said after Tab');
   const other = heard.find((p) => !forms.includes(p) && !GROUP_FORMS.includes(p));
   if (other !== undefined) return wrong(`something other than the end thumb (${forms[0]}) was read after Tab: "${other}"`);
   if (!heard.some((p) => forms.includes(p))) return wrong(`the end thumb was not read whole after Tab: ${said(heard)}`);
   return right(`Tab: ${said(heard)}`);
+}
+
+const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
+
+/**
+ * Runs `action`, then reads the last phrase with `readPhrase()` and awaits
+ * `wait()` in turn until `ms` have passed, and returns the phrase from
+ * before the action and each new phrase after it, a phrase repeated
+ * straight after itself kept once. `onPhrase(phrases)` is called on every
+ * new phrase, synchronously, before the next wait or read: the spec holds
+ * its verdict there, so that a wrong phrase is kept even if the polling or
+ * a later read throws (Codex, F11 round 2). Kept here, with VoiceOver and
+ * the page passed in, so that tool/test_voiceover_web_f11.py can make the
+ * polling fail.
+ */
+export async function capture({ readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
+  const before = tidy(await readPhrase());
+  await action();
+  const phrases = [];
+  const end = now() + ms;
+  while (now() < end) {
+    const phrase = tidy(await readPhrase());
+    if (phrase !== '' && phrase !== before && phrase !== phrases[phrases.length - 1]) {
+      phrases.push(phrase);
+      onPhrase([...phrases]);
+    }
+    await wait();
+  }
+  return { before, phrases };
 }
 
 /** A transcript record: `F11VO <browser> <key> [verdict <status>] | <spoken> (<status>: <reason>)`. */

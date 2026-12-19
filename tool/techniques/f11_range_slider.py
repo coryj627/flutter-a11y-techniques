@@ -64,7 +64,11 @@ TALKBACK_METHOD = (
 VOICEOVER_IOS_METHOD = (
     "`XCUIVoiceOverService.moveForward()` from the top of the screen to the change count, which "
     "is the last element of every example. What is shown is everything between the \"Example\" "
-    "heading and the count",
+    "heading and the count. Then, for each thumb of good-material, the example opened again: "
+    "VoiceOver's cursor moved forward to the thumb, and a one-finger swipe up and then down, "
+    "VoiceOver's adjust gesture, sent by XCUITest while VoiceOver is on; the test asserts that "
+    "the thumb moved a step up and back and the other did not. The `-adjust` rows show what "
+    "VoiceOver said on the thumb, and its last utterance after each swipe",
     "Spoken, in swipe order",
 )
 
@@ -78,8 +82,11 @@ VOICEOVER_WEB_METHOD = (
     "announcement the place permits (web_tests/vo/f11_vo_walks.js): a thumb as its value and "
     "\"slider\", \"dimmed\" allowed before \"slider\" for Flutter's thumbs (FL-127), each also with "
     "the group entered after it (\"Price group\"); the group alone; \"end of Price group\"; and the "
-    "count. A move that heard only VoiceOver's hint on a text element (\"You are currently on a "
-    "selectable text\"), and not the text, makes the walk incomplete, to be walked again. The "
-    "`plain-` rows are a control: plain HTML in the shape Flutter gives the thumbs, unnamed, and "
-    "with the names APG's example gives them"
+    "count. A move with no clean page speech, because it heard only VoiceOver's hint on a text "
+    "element (\"You are currently on a selectable text\") or a notification spoiled it, leaves "
+    "VoiceOver's place open and the walk at best incomplete, while any later phrase that no place "
+    "it could be at permits is still wrong. Each capture's verdict so far is held on every new "
+    "phrase and after every capture, so an attempt stopped by a failed read keeps a wrong phrase "
+    "it heard. The `plain-` rows are a control: plain HTML in the shape Flutter gives the thumbs, "
+    "unnamed, and with the names APG's example gives them"
 )

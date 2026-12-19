@@ -194,6 +194,36 @@ final class F11RangeSliderUITests: XCTestCase, CountedTechniqueUITest {
       XCTAssertNotNil(content, "\(example.slug): the walk did not run from the heading to the count: \(spoken)")
       XCTAssertTrue(Self.matches(content ?? [], example.content), "\(example.slug): \(content ?? []) is not \(example.content)")
     }
+    // Adjusting: with VoiceOver's cursor on each thumb of good-material in
+    // turn, a one-finger swipe up and then down, VoiceOver's adjust
+    // gesture, which XCUITest sends as a swipe while VoiceOver is on (the
+    // F11 probe, docs/evidence/probes/f11/ios-adjust.txt), moves that thumb
+    // one step up and back, and not the other. The example is opened again
+    // for each thumb: after an adjust the count's live announcement takes
+    // the next move's utterance. What VoiceOver said last after each swipe
+    // is printed for the transcript.
+    let start = ["$200", "$600"], up = [["$250", "$600"], ["$200", "$650"]]
+    for i in 0..<2 {
+      open("good-material")
+      try voiceOver.enable()
+      defer { try? voiceOver.disable() }
+      var on = ""
+      for _ in 0..<20 {
+        on = VoiceOverWalk.normalized((try? voiceOver.moveForward().utterance) ?? "")
+        if on.hasPrefix(start[i]) { break }
+      }
+      XCTAssertTrue(on.hasPrefix("\(start[i]) adjustable"), "VoiceOver's cursor reached thumb \(i): \(on)")
+      app.swipeUp()
+      expectValues(up[i], "a swipe up on thumb \(i) with VoiceOver")
+      expectCount("good-material", 1)
+      let afterUp = VoiceOverWalk.normalized((try? voiceOver.currentSpeech().utterance) ?? "(no speech)")
+      app.swipeDown()
+      expectValues(start, "a swipe down on thumb \(i) with VoiceOver")
+      expectCount("good-material", 2)
+      let afterDown = VoiceOverWalk.normalized((try? voiceOver.currentSpeech().utterance) ?? "(no speech)")
+      try voiceOver.disable()
+      print("F11VO good-material-thumb\(i)-adjust | on the thumb: \(on) / after a swipe up: \(afterUp) / after a swipe down: \(afterDown)")
+    }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")
     #endif

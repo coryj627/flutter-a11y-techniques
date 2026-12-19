@@ -81,8 +81,10 @@ one thumb, and nothing with two. So there is no Cupertino variant
 | R6 | A thumb can be set with a single pointer, without dragging: a tap or click on the track moves a thumb there | WCAG 2.5.7, [G216 Providing single point activation for a control slider](https://www.w3.org/WAI/WCAG22/Techniques/general/G216) |
 
 The APG pattern also warns that touch screen readers may not be able to
-operate a multi-thumb slider; that was measured here (section 7), and
-TalkBack and VoiceOver on iOS move each thumb. The Compose source records
+operate a multi-thumb slider; that was measured here (section 7): each
+thumb moves by the actions TalkBack's swipe up and down send (TalkBack's
+gesture itself was not sent), and by VoiceOver's swipe up and down on iOS,
+each without the other. The Compose source records
 Compose's `RangeSlider` as only partly accessible: no announcement without
 a state description, and a keyboard that is "not remediable". Its
 remedies are a content description and a state description, "x to y", on
@@ -167,7 +169,7 @@ Not built, and why:
 | L3 Android | In the two-thumb examples two `SeekBar`s inside the label's node "Price", each described by its value alone (FL-620), with no `RangeInfo` (FL-623), enabled and focusable; each thumb moved by its own scroll actions; a tap near each end of the track; `bad-merged` one `SeekBar` "$200, Price", its action moving the start thumb, a tap moving the end thumb, which no node reads; `bad-percent-value`'s percentages |
 | L3 iOS | The label's element "Price"; two elements with no label and the thumbs' values, each a 48-point square; no `XCUIElementTypeSlider`; a tap near each end of the track; with a hardware keyboard, no key moving either thumb, and Up then Space on each thumb pressing Back as the positive control; `bad-merged` one element "Price" with $200, a tap moving the end thumb, which no element reads; `bad-percent-value`'s percentages |
 | L4 TalkBack | "Price" on the label's node, then each thumb read as its value, twice, "Slider" and the usage hint, with no name; the count, focused while each thumb is increased with its scroll action, saying its new value; each thumb then read with its new value; all as whole utterances. `bad-merged` "$200, / $200, / Price / Slider" as one slider, and after an increase "$250," the same way |
-| L4 VoiceOver iOS | From the "Example" heading to the count: "Price", then each thumb as its value and "adjustable" with no name; `bad-merged` "Price $200 adjustable" and then the count |
+| L4 VoiceOver iOS | From the "Example" heading to the count: "Price", then each thumb as its value and "adjustable" with no name; `bad-merged` "Price $200 adjustable" and then the count. Then on each thumb of `good-material`, with VoiceOver's cursor on it, a swipe up and a swipe down: that thumb a step up and back, the other unchanged, the count 1 and 2 |
 | L4 VoiceOver web | The start thumb given focus, VoiceOver's moves from it to the count, and Tab to the end thumb, each phrase judged whole (`web_tests/vo/f11_vo_walks.js`), with plain HTML controls in the same shape, unnamed and named |
 
 ## 7. What the build found (Flutter 3.47.5)
@@ -220,12 +222,19 @@ focus line). A drag moves a thumb too.
 ### The screen readers
 
 - TalkBack reads "Price" on the label's node, then each thumb as its
-  value and "Slider", with its usage hint, and moves each thumb with its
-  own swipe up or down (the scroll actions); it reads `bad-merged` as one
+  value and "Slider", with its usage hint; it reads `bad-merged` as one
   slider, "$200, Price". See the transcript for the whole utterances.
+  Each thumb's scroll forward and backward actions, the ones TalkBack's
+  swipe up and down send, move that thumb a step and not the other (UI
+  Automator), and TalkBack then reads the new value; TalkBack's gesture
+  itself was not sent.
 - VoiceOver on iOS reads "Price", then "$200 adjustable" and "$600
   adjustable", with nothing that tells them apart; `bad-merged` "Price
-  $200 adjustable", then the count.
+  $200 adjustable", then the count. With VoiceOver's cursor on a thumb,
+  a one-finger swipe up and down, VoiceOver's adjust gesture, which
+  XCUITest sends as a swipe while VoiceOver is on, moves that thumb a step
+  up and back and not the other (`testVoiceOverSpeech`; the probe,
+  `docs/evidence/probes/f11/ios-adjust.txt`).
 - VoiceOver on macOS in Chromium reads the start thumb "$200 slider
   Price group" when it takes focus, then on its moves "$600 slider", "end
   of Price group" and the count; Tab from the start thumb reads "$600

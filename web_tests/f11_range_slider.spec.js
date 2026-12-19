@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
 import {
-  abortedRecord, judgeMoves, judgeStart, judgeTab, reachedCount, record,
+  abortedRecord, judgeMoves, judgeSoFar, judgeStart, judgeTab, reachedCount, record,
 } from './vo/f11_vo_walks.js';
 
 const { open, expectCount } = technique('F11', { countLabel: 'Changes' });
@@ -270,6 +270,20 @@ test.describe('the web VoiceOver judges', () => {
     expect(judgeMoves('bad-merged', [['end of Price group'], [textHint]]).verdict).toBe('incomplete');
     expect(judgeMoves('good-material', [['$600 slider'], [`Changes: 0 ${textHint}`]]).verdict).toBe('right');
     expect(judgeMoves('good-material', [['$600 slider'], [`Back button ${textHint}`]]).verdict).toBe('wrong');
+    // A forbidden phrase after an unknown move, a hint alone or a
+    // notification, is still wrong (Codex, F11 round 1); a phrase read
+    // clean in a spoiled move still says where VoiceOver is.
+    expect(judgeMoves('good-material', [['$600 slider'], [textHint], ['Back button'], ['Changes: 0']]).verdict).toBe('wrong');
+    expect(judgeMoves('good-material', [['$600 slider'], ['Claude, Done end of Price group'], ['Back button'], ['Changes: 0']]).verdict).toBe('wrong');
+    expect(judgeMoves('good-material', [['$600 slider'], ['Claude, Done end of Price group'], ['Changes: 0']]).verdict).toBe('incomplete-notification');
+    expect(judgeMoves('good-material', [['$600 slider', 'Claude, Done x'], ['Changes: 0']]).verdict).toBe('incomplete-notification');
+    expect(judgeMoves('good-material', [['Changes: 0', 'Claude, Done x']]).verdict).toBe('wrong');
+    // After an unknown move VoiceOver may have stayed or moved on: the end
+    // thumb or the count may follow, but nothing from before the start.
+    expect(judgeMoves('good-material', [[textHint], ['$600 slider'], ['Changes: 0']]).verdict).toBe('incomplete');
+    expect(judgeMoves('good-material', [[textHint], ['$200 slider']]).verdict).toBe('wrong');
+    // Wrong is final: more speech never turns it into anything else.
+    expect(judgeMoves('good-material', [['Back button', 'Claude, Done x']]).verdict).toBe('wrong');
     expect(judgeMoves('bad-merged', [['end of Price group'], ['Changes: 0']]).verdict).toBe('right');
     expect(judgeMoves('bad-merged', [['Changes: 0']]).verdict).toBe('right');
     expect(judgeMoves('bad-merged', [['$600 slider'], ['Changes: 0']]).verdict).toBe('wrong');
@@ -280,6 +294,14 @@ test.describe('the web VoiceOver judges', () => {
     expect(judgeTab('good-material', ['$600 dimmed slider']).verdict).toBe('right');
     expect(judgeTab('good-material', ['$200 dimmed slider']).verdict).toBe('wrong');
     expect(judgeTab('good-material', []).verdict).toBe('wrong');
+    // A stray phrase is wrong even with a notification in the capture.
+    expect(judgeTab('good-material', ['Back button', 'Claude, Done $600 slider']).verdict).toBe('wrong');
+    expect(judgeStart('good-material', ['Back button', 'Claude, Done $200 slider']).verdict).toBe('wrong');
+    expect(judgeTab('good-material', ['Claude, Done $600 slider']).verdict).toBe('incomplete-notification');
+    // So far, only what is already final is wrong; what is missing waits.
+    expect(judgeSoFar('good-material', 'tab', ['Price group']).verdict).toBe('incomplete');
+    expect(judgeSoFar('good-material', 'tab', ['$600 slider', 'Back button']).verdict).toBe('wrong');
+    expect(judgeSoFar('good-material', 'start', ['$200 slider Price group']).verdict).toBe('incomplete');
   });
 
   test('records carry their verdict before the speech', () => {

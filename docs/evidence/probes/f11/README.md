@@ -151,3 +151,18 @@ as speech, and judged the move wrong. It now takes that hint out, as
 C16's does, and a move that heard only it makes the walk incomplete, not
 right: the text's own words were not captured. That it happened on the
 plain HTML control shows it is VoiceOver's capture and not Flutter.
+
+## VoiceOver's adjust gesture on iOS (after the build)
+
+`ProbeVoiceOverSwipeAdjust.swift.txt`, run on the iPhone 17 simulator
+under the device lock, printed `ios-adjust.txt` (2026-12-18). With
+VoiceOver on and its cursor on good-material's start thumb ("$200
+adjustable"), XCUITest's `app.swipeUp()` moved the start thumb to $250
+and left the end thumb at $600, and `app.swipeDown()` moved it back: the
+synthesized swipe reaches VoiceOver as its adjust gesture. A short press
+and drag upward did nothing. After an adjust, a move forward returned the
+count's live announcement ("Changes: 2") and did not reach the end
+thumb, so the kept test (`testVoiceOverSpeech`) opens the example again
+for each thumb. `XCUIVoiceOverService` has no adjust command, and
+`XCUIElement.adjust(toNormalizedSliderPosition:)` drags the UI of an
+element of type slider only; the thumbs are type Other.
