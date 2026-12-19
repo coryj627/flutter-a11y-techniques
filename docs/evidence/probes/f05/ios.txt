@@ -1,0 +1,124 @@
+F05PROBE start p01 type=49 label=01 Prefilled order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE start p02 type=49 label=02 Controller order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE start p03 type=49 label=03 Typed order value=Optional() placeholder=Optional("") selected=false
+F05PROBE start p04 type=49 label=04 Empty order value=Optional() placeholder=Optional("") selected=false
+F05PROBE start p05 type=49 label=05 Cupertino order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE start p06 type=40 label=06 Copy typed order value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE start p07 type=49 label=07 Copied order value=Optional() placeholder=Optional("") selected=false
+F05PROBE start p08 type=9 label=08 Open step two value=Optional() placeholder=Optional("") selected=false
+F05PROBE start p10 type=40 label=10 Cupertino copy value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE start p11 type=49 label=11 Cupertino copied value=Optional() placeholder=Optional("") selected=false
+F05PROBE start p09 (not on screen)
+F05PROBE start p13 (not on screen)
+F05PROBE typed p01 type=49 label=01 Prefilled order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE typed p02 type=49 label=02 Controller order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE typed p03 type=49 label=03 Typed order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE typed p04 type=49 label=04 Empty order value=Optional() placeholder=Optional("") selected=false
+F05PROBE typed p05 type=49 label=05 Cupertino order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE typed p06 type=40 label=06 Copy typed order value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE typed p07 type=49 label=07 Copied order value=Optional() placeholder=Optional("") selected=false
+F05PROBE typed p08 type=9 label=08 Open step two value=Optional() placeholder=Optional("") selected=false
+F05PROBE typed p10 type=40 label=10 Cupertino copy value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE typed p11 type=49 label=11 Cupertino copied value=Optional() placeholder=Optional("") selected=false
+F05PROBE typed p09 (not on screen)
+F05PROBE typed p13 (not on screen)
+F05PROBE ticked p01 type=49 label=01 Prefilled order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE ticked p02 type=49 label=02 Controller order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE ticked p03 type=49 label=03 Typed order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE ticked p04 type=49 label=04 Empty order value=Optional() placeholder=Optional("") selected=false
+F05PROBE ticked p05 type=49 label=05 Cupertino order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE ticked p06 type=40 label=06 Copy typed order value=Optional(1) placeholder=Optional("") selected=false
+F05PROBE ticked p07 type=49 label=07 Copied order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE ticked p08 type=9 label=08 Open step two value=Optional() placeholder=Optional("") selected=false
+F05PROBE ticked p10 type=40 label=10 Cupertino copy value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE ticked p11 type=49 label=11 Cupertino copied value=Optional() placeholder=Optional("") selected=false
+F05PROBE ticked p09 (not on screen)
+F05PROBE ticked p13 (not on screen)
+F05PROBE switched p01 type=49 label=01 Prefilled order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE switched p02 type=49 label=02 Controller order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE switched p03 type=49 label=03 Typed order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE switched p04 type=49 label=04 Empty order value=Optional() placeholder=Optional("") selected=false
+F05PROBE switched p05 type=49 label=05 Cupertino order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE switched p06 type=40 label=06 Copy typed order value=Optional(1) placeholder=Optional("") selected=false
+F05PROBE switched p07 type=49 label=07 Copied order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE switched p08 type=9 label=08 Open step two value=Optional() placeholder=Optional("") selected=false
+F05PROBE switched p10 type=40 label=10 Cupertino copy value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE switched p11 type=49 label=11 Cupertino copied value=Optional() placeholder=Optional("") selected=false
+F05PROBE switched p09 (not on screen)
+F05PROBE switched p13 (not on screen)
+F05PROBE step-two p01 (not on screen)
+F05PROBE step-two p02 (not on screen)
+F05PROBE step-two p03 (not on screen)
+F05PROBE step-two p04 (not on screen)
+F05PROBE step-two p05 (not on screen)
+F05PROBE step-two p06 (not on screen)
+F05PROBE step-two p07 (not on screen)
+F05PROBE step-two p08 (not on screen)
+F05PROBE step-two p10 (not on screen)
+F05PROBE step-two p11 (not on screen)
+F05PROBE step-two p09 type=49 label=09 Carried order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE step-two p13 type=49 label=13 Not carried order value=Optional() placeholder=Optional("") selected=false
+Test Case '-[RunnerUITests.ProbeF05UITests testTree]' passed (21.282 seconds).
+F05PROBEVO start 0 03 Typed order Text field Double tap to edit.
+F05PROBEVO start 1 06 Copy typed order Switch button off Double tap to toggle setting.
+F05PROBEVO start 2 10 Cupertino copy Switch button off Double tap to toggle setting.
+F05PROBEVO start 3 08 Open step two Button
+F05PROBEVO start 4 07 Copied order Text field Double tap to edit.
+F05PROBEVO start 5 11 Cupertino copied Text field Double tap to edit.
+F05PROBEVO start 6 01 Prefilled order ORD-0042 Text field Double tap to edit.
+F05PROBEVO start 7 02 Controller order ORD-0042 Text field Double tap to edit.
+F05PROBEVO start 8 04 Empty order Text field Double tap to edit.
+F05PROBEVO start 9 05 Cupertino order ORD-0042 Text field Double tap to edit.
+F05PROBEVO start 10 12 End
+F05PROBEVO start 11 12 End
+F05PROBEVO start 12 12 End
+F05PROBEVO start 13 12 End
+F05PROBEVO start 14 12 End
+F05PROBEVO start 15 12 End
+F05PROBE before-walk-2 p01 type=49 label=01 Prefilled order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p02 type=49 label=02 Controller order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p03 type=49 label=03 Typed order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p04 type=49 label=04 Empty order value=Optional() placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p05 type=49 label=05 Cupertino order value=Optional(ORD-0042) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p06 type=40 label=06 Copy typed order value=Optional(1) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p07 type=49 label=07 Copied order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p08 type=9 label=08 Open step two value=Optional() placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p10 type=40 label=10 Cupertino copy value=Optional(0) placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p11 type=49 label=11 Cupertino copied value=Optional() placeholder=Optional("") selected=false
+F05PROBE before-walk-2 p09 (not on screen)
+F05PROBE before-walk-2 p13 (not on screen)
+F05PROBEVO copied 0 I Button
+F05PROBEVO copied 1 The Button
+F05PROBEVO copied 2 I’m Button
+F05PROBEVO copied 3 q Quebec
+F05PROBEVO copied 4 w Whiskey
+F05PROBEVO copied 5 e Echo
+F05PROBEVO copied 6 r Romeo
+F05PROBEVO copied 7 t Tango
+F05PROBEVO copied 8 y Yankee
+F05PROBEVO copied 9 u Uniform
+F05PROBEVO copied 10 i India
+F05PROBEVO copied 11 o Oscar
+F05PROBEVO copied 12 p Papa
+F05PROBEVO copied 13 a Alpha
+F05PROBEVO copied 14 s Sierra
+F05PROBEVO copied 15 d Delta
+F05PROBE step-two p01 (not on screen)
+F05PROBE step-two p02 (not on screen)
+F05PROBE step-two p03 (not on screen)
+F05PROBE step-two p04 (not on screen)
+F05PROBE step-two p05 (not on screen)
+F05PROBE step-two p06 (not on screen)
+F05PROBE step-two p07 (not on screen)
+F05PROBE step-two p08 (not on screen)
+F05PROBE step-two p10 (not on screen)
+F05PROBE step-two p11 (not on screen)
+F05PROBE step-two p09 type=49 label=09 Carried order value=Optional(ORD-7) placeholder=Optional("") selected=false
+F05PROBE step-two p13 type=49 label=13 Not carried order value=Optional() placeholder=Optional("") selected=false
+F05PROBEVO step-two 0 Step two
+F05PROBEVO step-two 1 09 Carried order ORD-7 Text field Double tap to edit.
+F05PROBEVO step-two 2 13 Not carried order Text field Double tap to edit.
+F05PROBEVO step-two 3 14 End of step two
+F05PROBEVO step-two 4 14 End of step two
+F05PROBEVO step-two 5 14 End of step two
+Test Case '-[RunnerUITests.ProbeF05UITests testVoiceOver]' passed (85.459 seconds).

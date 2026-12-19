@@ -1,0 +1,111 @@
+// F05 probe (throwaway, never committed; kept as
+// docs/evidence/probes/f05/ProbeF05Test.kt.txt). Run against the probe app
+// (lib/probe.dart). Logs, under the tag F05PROBE, every probe node's
+// properties at each stage; with TalkBack on (talkBackProbe), moves
+// TalkBack's focus to each field and logs a marker before it.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF05Test : TechniqueTest("F05") {
+    private val ids = listOf("p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p10", "p11", "p09", "p13")
+
+    private fun describe(n: AccessibilityNodeInfo): String =
+        "class=${n.className} text=${n.text} showingHint=${n.isShowingHintText} hint=${n.hintText} " +
+            "desc=${n.contentDescription} editable=${n.isEditable} checkable=${n.isCheckable} " +
+            "checked=${n.isChecked} focused=${n.isFocused} a11yFocused=${n.isAccessibilityFocused} " +
+            "state=${n.stateDescription} actions=${n.actionList.map { it.id }}"
+
+    private fun dump(stage: String) {
+        for (id in ids) {
+            val n = all().firstOrNull { it.viewIdResourceName == id }
+            Log.i("F05PROBE", "$stage $id ${n?.let { describe(it) } ?: "(not on screen)"}")
+        }
+    }
+
+    private fun closeKeyboard() {
+        if (automation.windows.none { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }) return
+        device.pressBack()
+        Thread.sleep(1_500)
+    }
+
+    @Test
+    fun tree() {
+        openExample("probe", By.res("p01"))
+        Thread.sleep(1_000)
+        dump("start")
+        type("p03", "ORD-7")
+        closeKeyboard()
+        dump("typed")
+        node("p06").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(1_000)
+        dump("ticked")
+        node("p10").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(1_000)
+        dump("switched")
+        node("p08").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(2_000)
+        dump("step-two")
+        device.pressBack()
+        Thread.sleep(2_000)
+        dump("back")
+    }
+
+    @Test
+    fun talkBackProbe() {
+        assumeTalkBack()
+        openExampleInAnyWindow("probe") { it.viewIdResourceName == "p01" }
+        Thread.sleep(8_000)
+        // Before anything is typed: the prefilled fields, never focused.
+        for (id in listOf("p01", "p02", "p04", "p05")) {
+            Log.i(talkBackTag, "FOCUS $id")
+            talkBackFocus(id) { nodeInAnyWindow(id) }
+            Thread.sleep(5_000)
+        }
+        // Type into p03, put the keyboard away, then tick p06 and read p07.
+        Log.i(talkBackTag, "END typing")
+        org.junit.Assert.assertTrue(nodeInAnyWindow("p03").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        Thread.sleep(1_500)
+        inst.sendStringSync("ORD-7")
+        Thread.sleep(1_500)
+        closeKeyboard()
+        Thread.sleep(3_000)
+        for (id in listOf("p03", "p06")) {
+            Log.i(talkBackTag, "FOCUS $id")
+            talkBackFocus(id) { nodeInAnyWindow(id) }
+            Thread.sleep(5_000)
+        }
+        // Tick with the click action, TalkBack's focus on the box.
+        Log.i(talkBackTag, "FOCUS p06-click")
+        nodeInAnyWindow("p06").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(5_000)
+        for (id in listOf("p07", "p10")) {
+            Log.i(talkBackTag, "FOCUS $id")
+            talkBackFocus(id) { nodeInAnyWindow(id) }
+            Thread.sleep(5_000)
+        }
+        Log.i(talkBackTag, "FOCUS p10-click")
+        nodeInAnyWindow("p10").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(5_000)
+        Log.i(talkBackTag, "FOCUS p11")
+        talkBackFocus("p11") { nodeInAnyWindow("p11") }
+        Thread.sleep(5_000)
+        // Step two, opened with the click action: what TalkBack says as it
+        // opens, then the carried field.
+        Log.i(talkBackTag, "FOCUS p08-click")
+        nodeInAnyWindow("p08").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(8_000)
+        for (id in listOf("p09", "p13")) {
+            Log.i(talkBackTag, "FOCUS $id")
+            talkBackFocus(id) { nodeInAnyWindow(id) }
+            Thread.sleep(5_000)
+        }
+        Log.i(talkBackTag, "END probe")
+    }
+}

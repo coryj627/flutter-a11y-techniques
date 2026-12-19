@@ -1,0 +1,89 @@
+# Tree (ProbeF05Test#tree), one line per fixture and stage; action ids left out
+start p01 class=android.widget.EditText text=ORD-0042 showingHint=false hint=01 Prefilled order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p02 class=android.widget.EditText text=ORD-0042 showingHint=false hint=02 Controller order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p03 class=android.widget.EditText text=null showingHint=false hint=03 Typed order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p04 class=android.widget.EditText text=null showingHint=false hint=04 Empty order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p05 class=android.widget.EditText text=ORD-0042 showingHint=false hint=05 Cupertino order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p06 class=android.widget.CheckBox text=null showingHint=false hint=null desc=06 Copy typed order editable=false checkable=true checked=false focused=false a11yFocused=false state=null
+start p07 class=android.widget.EditText text=null showingHint=false hint=07 Copied order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p08 class=android.widget.Button text=null showingHint=false hint=null desc=08 Open step two editable=false checkable=false checked=false focused=false a11yFocused=false state=null
+start p10 class=android.widget.Switch text=null showingHint=false hint=null desc=10 Cupertino copy editable=false checkable=true checked=false focused=false a11yFocused=false state=null
+start p11 class=android.widget.EditText text=null showingHint=false hint=11 Cupertino copied desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+start p09 (not on screen)
+start p13 (not on screen)
+typed p01 class=android.widget.EditText text=ORD-0042 showingHint=false hint=01 Prefilled order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+typed p02 class=android.widget.EditText text=ORD-0042 showingHint=false hint=02 Controller order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+typed p03 class=android.widget.EditText text=ORD-7 showingHint=false hint=03 Typed order desc=null editable=true checkable=false checked=false focused=true a11yFocused=false state=null
+typed p04 class=android.widget.EditText text=null showingHint=false hint=04 Empty order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+typed p05 class=android.widget.EditText text=ORD-0042 showingHint=false hint=05 Cupertino order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+typed p06 class=android.widget.CheckBox text=null showingHint=false hint=null desc=06 Copy typed order editable=false checkable=true checked=false focused=false a11yFocused=false state=null
+typed p07 class=android.widget.EditText text=null showingHint=false hint=07 Copied order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+typed p08 class=android.widget.Button text=null showingHint=false hint=null desc=08 Open step two editable=false checkable=false checked=false focused=false a11yFocused=false state=null
+typed p10 class=android.widget.Switch text=null showingHint=false hint=null desc=10 Cupertino copy editable=false checkable=true checked=false focused=false a11yFocused=false state=null
+typed p11 class=android.widget.EditText text=null showingHint=false hint=11 Cupertino copied desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+typed p09 (not on screen)
+typed p13 (not on screen)
+ticked p01 class=android.widget.EditText text=ORD-0042 showingHint=false hint=01 Prefilled order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p02 class=android.widget.EditText text=ORD-0042 showingHint=false hint=02 Controller order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p03 class=android.widget.EditText text=ORD-7 showingHint=false hint=03 Typed order desc=null editable=true checkable=false checked=false focused=true a11yFocused=false state=null
+ticked p04 class=android.widget.EditText text=null showingHint=false hint=04 Empty order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p05 class=android.widget.EditText text=ORD-0042 showingHint=false hint=05 Cupertino order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p06 class=android.widget.CheckBox text=null showingHint=false hint=null desc=06 Copy typed order editable=false checkable=true checked=true focused=false a11yFocused=false state=null
+ticked p07 class=android.widget.EditText text=ORD-7 showingHint=false hint=07 Copied order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p08 class=android.widget.Button text=null showingHint=false hint=null desc=08 Open step two editable=false checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p10 class=android.widget.Switch text=null showingHint=false hint=null desc=10 Cupertino copy editable=false checkable=true checked=false focused=false a11yFocused=false state=null
+ticked p11 class=android.widget.EditText text=null showingHint=false hint=11 Cupertino copied desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+ticked p09 (not on screen)
+ticked p13 (not on screen)
+switched p01 class=android.widget.EditText text=ORD-0042 showingHint=false hint=01 Prefilled order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+switched p02 class=android.widget.EditText text=ORD-0042 showingHint=false hint=02 Controller order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+switched p03 class=android.widget.EditText text=ORD-7 showingHint=false hint=03 Typed order desc=null editable=true checkable=false checked=false focused=true a11yFocused=false state=null
+switched p04 class=android.widget.EditText text=null showingHint=false hint=04 Empty order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+switched p05 class=android.widget.EditText text=ORD-0042 showingHint=false hint=05 Cupertino order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+switched p06 class=android.widget.CheckBox text=null showingHint=false hint=null desc=06 Copy typed order editable=false checkable=true checked=true focused=false a11yFocused=false state=null
+switched p07 class=android.widget.EditText text=ORD-7 showingHint=false hint=07 Copied order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+switched p08 class=android.widget.Button text=null showingHint=false hint=null desc=08 Open step two editable=false checkable=false checked=false focused=false a11yFocused=false state=null
+switched p10 class=android.widget.Switch text=null showingHint=false hint=null desc=10 Cupertino copy editable=false checkable=true checked=true focused=false a11yFocused=false state=null
+switched p11 class=android.widget.EditText text=ORD-7 showingHint=false hint=11 Cupertino copied desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+switched p09 (not on screen)
+switched p13 (not on screen)
+step-two p01 (not on screen)
+step-two p02 (not on screen)
+step-two p03 (not on screen)
+step-two p04 (not on screen)
+step-two p05 (not on screen)
+step-two p06 (not on screen)
+step-two p07 (not on screen)
+step-two p08 (not on screen)
+step-two p10 (not on screen)
+step-two p11 (not on screen)
+step-two p09 class=android.widget.EditText text=ORD-7 showingHint=false hint=09 Carried order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+step-two p13 class=android.widget.EditText text=null showingHint=false hint=13 Not carried order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+back p01 class=android.widget.EditText text=ORD-0042 showingHint=false hint=01 Prefilled order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+back p02 class=android.widget.EditText text=ORD-0042 showingHint=false hint=02 Controller order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+back p03 class=android.widget.EditText text=ORD-7 showingHint=false hint=03 Typed order desc=null editable=true checkable=false checked=false focused=true a11yFocused=false state=null
+back p04 (not on screen)
+back p05 (not on screen)
+back p06 class=android.widget.CheckBox text=null showingHint=false hint=null desc=06 Copy typed order editable=false checkable=true checked=true focused=false a11yFocused=false state=null
+back p07 class=android.widget.EditText text=ORD-7 showingHint=false hint=07 Copied order desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+back p08 class=android.widget.Button text=null showingHint=false hint=null desc=08 Open step two editable=false checkable=false checked=false focused=false a11yFocused=false state=null
+back p10 class=android.widget.Switch text=null showingHint=false hint=null desc=10 Cupertino copy editable=false checkable=true checked=true focused=false a11yFocused=false state=null
+back p11 class=android.widget.EditText text=ORD-7 showingHint=false hint=11 Cupertino copied desc=null editable=true checkable=false checked=false focused=false a11yFocused=false state=null
+back p09 (not on screen)
+back p13 (not on screen)
+
+# TalkBack (ProbeF05Test#talkBackProbe), parsed by tool/talkback.py's parse_speech: marker | utterances
+p01 | ORD-0042 / Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view
+p02 | ORD-0042 / Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view
+p04 | 04 Empty order / Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view
+p05 | ORD-0042 / Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view
+p03 | (nothing)
+p06 | 06 Copy typed order / Check box / Double-tap to toggle
+p06-click | checked
+p07 | ORD-7 / Edit box / Double-tap to edit text. Proofreading is available. 1 misspelled words. Swipe down with 3 fingers and use "Proofread" to view. Actions available, use Tap with 3 fingers to view
+p10 | off.  / 10 Cupertino copy / Switch / Double-tap to toggle
+p10-click | checked
+p11 | ORD-7 / Edit box / Double-tap to edit text. Proofreading is available. 1 misspelled words. Swipe down with 3 fingers and use "Proofread" to view. Actions available, use Tap with 3 fingers to view
+p08-click | (nothing)
+p09 | Step two / ORD-7 / Edit box / Double-tap to edit text. Proofreading is available. 1 misspelled words. Swipe down with 3 fingers and use "Proofread" to view. Actions available, use Tap with 3 fingers to view
+p13 | 13 Not carried order / Edit box / Double-tap to edit text. Actions available, use Tap with 3 fingers to view

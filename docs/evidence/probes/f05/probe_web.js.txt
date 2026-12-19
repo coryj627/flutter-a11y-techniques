@@ -1,0 +1,135 @@
+// F05 probe (throwaway, not committed). Prints, for every field of the
+// probe, what the page exposes: the input's value, its aria-label, the
+// semantics node's text, and DOM focus, at each stage; and Chromium's
+// accessibility tree for the fields; and the same for plain HTML inputs.
+import { test } from '@playwright/test';
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fields(page, stage) {
+  const rows = await page.evaluate(() => [...document.querySelectorAll('[flt-semantics-identifier]')].map((e) => {
+    const input = e.querySelector('input, textarea') ?? (e.matches('input, textarea') ? e : null);
+    return {
+      id: e.getAttribute('flt-semantics-identifier'),
+      role: e.getAttribute('role'),
+      label: e.getAttribute('aria-label'),
+      checked: e.getAttribute('aria-checked'),
+      text: e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60),
+      input: input && { tag: input.tagName, value: input.value, aria: input.getAttribute('aria-label'),
+        valueAttr: input.getAttribute('value'), readonly: input.readOnly, type: input.type },
+    };
+  }));
+  const focus = await page.evaluate(() => {
+    const a = document.activeElement;
+    return a ? `${a.tagName} ${a.getAttribute('aria-label') ?? ''} ${a.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier') ?? ''}`.trim() : 'none';
+  });
+  console.log(`F05PROBE ${test.info().project.name} ${stage} focus=${focus}`);
+  for (const r of rows) console.log(`F05PROBE ${test.info().project.name} ${stage} ${JSON.stringify(r)}`);
+}
+
+async function axTree(page, stage) {
+  if (test.info().project.name !== 'chromium') return;
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  for (const n of nodes) {
+    const role = n.role?.value;
+    if (!['textbox', 'checkbox', 'switch', 'button', 'heading', 'StaticText'].includes(role)) continue;
+    const name = n.name?.value ?? '';
+    if (role === 'StaticText' && !/^\d\d /.test(name)) continue;
+    const value = n.value?.value ?? '';
+    const props = (n.properties ?? []).map((p) => `${p.name}=${p.value?.value}`).join(',');
+    console.log(`F05PROBE chromium ${stage} AX ${role} name=${JSON.stringify(name)} value=${JSON.stringify(value)} ${props}`);
+  }
+}
+
+test('probe', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'load' });
+  await page.locator('flt-semantics-placeholder').evaluate((e) => e.click()).catch(() => {});
+  await byId(page, 'p01').waitFor();
+  await page.waitForTimeout(800);
+  await fields(page, 'start');
+  await axTree(page, 'start');
+  // Type into p03.
+  await byId(page, 'p03').locator('input, textarea').first().click().catch(async () => byId(page, 'p03').click());
+  await page.waitForTimeout(400);
+  await page.keyboard.type('ORD-7');
+  await page.waitForTimeout(400);
+  await fields(page, 'typed');
+  // Tick p06 with a click.
+  await byId(page, 'p06').click();
+  await page.waitForTimeout(600);
+  await fields(page, 'ticked');
+  await axTree(page, 'ticked');
+  // The Cupertino switch p10.
+  await byId(page, 'p10').click();
+  await page.waitForTimeout(600);
+  await fields(page, 'switched');
+  // Step two.
+  await byId(page, 'p08').click();
+  await page.waitForTimeout(1500);
+  await fields(page, 'step-two');
+  await axTree(page, 'step-two');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.waitForTimeout(1500);
+  await fields(page, 'back');
+  // Keyboard: Enter on p08, then where focus is.
+  await byId(page, 'p08').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1500);
+  await fields(page, 'step-two-by-enter');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await fields(page, 'step-two-tab');
+});
+
+async function valueOf(page, id) {
+  return page.evaluate((i) => document.querySelector(`[flt-semantics-identifier="${i}"] input, [flt-semantics-identifier="${i}"] textarea`)?.value ?? '(no input)', id);
+}
+
+test('focus fills the value', async ({ page }) => {
+  const name = test.info().project.name;
+  await page.goto('/', { waitUntil: 'load' });
+  await byId(page, 'p01').waitFor();
+  await page.waitForTimeout(800);
+  // DOM focus on the prefilled p01's input, as a screen reader's cursor gives it.
+  const input = (id) => byId(page, id).locator('input, textarea').first();
+  const seen = [];
+  await input('p01').evaluate((e) => e.focus());
+  for (const ms of [0, 50, 100, 200, 500, 1000]) {
+    if (ms) await page.waitForTimeout(ms === 50 ? 50 : ms - [0, 50, 100, 200, 500][[50, 100, 200, 500, 1000].indexOf(ms)]);
+    seen.push(`${ms}ms=${JSON.stringify(await valueOf(page, 'p01'))}`);
+  }
+  console.log(`F05PROBE ${name} focus-p01 ${seen.join(' ')}`);
+  // Move DOM focus on to p02, then read p01 again.
+  await input('p02').evaluate((e) => e.focus());
+  await page.waitForTimeout(600);
+  console.log(`F05PROBE ${name} after-leaving-p01 p01=${JSON.stringify(await valueOf(page, 'p01'))} p02=${JSON.stringify(await valueOf(page, 'p02'))}`);
+  // Tab on from p02 to p03; p01 and p02 again.
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(600);
+  console.log(`F05PROBE ${name} after-tab p01=${JSON.stringify(await valueOf(page, 'p01'))} p02=${JSON.stringify(await valueOf(page, 'p02'))} p03=${JSON.stringify(await valueOf(page, 'p03'))}`);
+  await page.keyboard.type('ORD-9');
+  await page.waitForTimeout(300);
+  await byId(page, 'p06').click();
+  await page.waitForTimeout(600);
+  console.log(`F05PROBE ${name} copied p07=${JSON.stringify(await valueOf(page, 'p07'))}`);
+  await input('p07').evaluate((e) => e.focus());
+  await page.waitForTimeout(600);
+  console.log(`F05PROBE ${name} copied-focused p07=${JSON.stringify(await valueOf(page, 'p07'))}`);
+  if (name === 'chromium') {
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    for (const n of nodes.filter((n) => n.role?.value === 'textbox')) {
+      console.log(`F05PROBE chromium copied-focused AX ${JSON.stringify(n.name?.value)} value=${JSON.stringify(n.value?.value ?? '')}`);
+    }
+  }
+});
+
+test('plain html', async ({ page }) => {
+  await page.setContent(`<label>P1 <input id=a value="ORD-0042"></label>
+    <input id=b aria-label="P2 order" value="ORD-0042">
+    <input id=c aria-label="P3 empty">`);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('input')].map((i) => ({ id: i.id, value: i.value })));
+  console.log(`F05PROBE ${test.info().project.name} plain ${JSON.stringify(rows)}`);
+  await axTree(page, 'plain');
+});

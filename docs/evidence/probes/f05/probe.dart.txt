@@ -1,0 +1,167 @@
+// F05 probe: a second entry point, never committed (kept as
+// docs/evidence/probes/f05/probe.dart.txt). How a value the app fills in
+// is exposed, next to the same field typed into and left empty.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'F05 probe',
+    debugShowCheckedModeBanner: false,
+    home: const ProbeHome(),
+  );
+}
+
+/// One locator per control, on the control's own node.
+Widget id(String id, Widget child) => MergeSemantics(
+  child: Semantics(identifier: id, child: child),
+);
+
+Widget field(
+  String ident,
+  String label, {
+  TextEditingController? controller,
+  String? initialValue,
+}) => id(
+  ident,
+  TextFormField(
+    controller: controller,
+    initialValue: initialValue,
+    decoration: InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+    ),
+  ),
+);
+
+class ProbeHome extends StatefulWidget {
+  const ProbeHome({super.key});
+
+  @override
+  State<ProbeHome> createState() => _ProbeHomeState();
+}
+
+class _ProbeHomeState extends State<ProbeHome> {
+  // p02: text set by the app before the first frame.
+  final _p02 = TextEditingController(text: 'ORD-0042');
+  // p03: typed into by the probe. p07: copied from p03 by p06.
+  final _p03 = TextEditingController();
+  final _p07 = TextEditingController();
+  // p05: a Cupertino field the app fills in.
+  final _p05 = TextEditingController(text: 'ORD-0042');
+  // p11: copied from p03 by the Cupertino switch p10.
+  final _p11 = TextEditingController();
+  bool _copy = false;
+  bool _cupertinoCopy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('F05 probe')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            // Typed into, ticked and pressed first, near the top, so that
+            // the keyboard does not cover them on iOS.
+            field('p03', '03 Typed order', controller: _p03),
+            id(
+              'p06',
+              CheckboxListTile(
+                value: _copy,
+                onChanged: (v) {
+                  setState(() => _copy = v!);
+                  if (v!) _p07.text = _p03.text;
+                },
+                title: const Text('06 Copy typed order'),
+              ),
+            ),
+            id(
+              'p10',
+              MergeSemantics(
+                child: CupertinoListTile(
+                  title: const Text('10 Cupertino copy'),
+                  trailing: CupertinoSwitch(
+                    value: _cupertinoCopy,
+                    onChanged: (v) {
+                      setState(() => _cupertinoCopy = v);
+                      if (v) _p11.text = _p03.text;
+                    },
+                  ),
+                ),
+              ),
+            ),
+            id(
+              'p08',
+              FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => StepTwo(order: _p03.text),
+                  ),
+                ),
+                child: const Text('08 Open step two'),
+              ),
+            ),
+            field('p07', '07 Copied order', controller: _p07),
+            id(
+              'p11',
+              Semantics(
+                label: '11 Cupertino copied',
+                child: CupertinoTextField(controller: _p11),
+              ),
+            ),
+
+            // p01: initialValue, never focused.
+            field('p01', '01 Prefilled order', initialValue: 'ORD-0042'),
+            field('p02', '02 Controller order', controller: _p02),
+            field('p04', '04 Empty order'),
+            id(
+              'p05',
+              Semantics(
+                label: '05 Cupertino order',
+                child: CupertinoTextField(controller: _p05),
+              ),
+            ),
+            const Text('12 End'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StepTwo extends StatelessWidget {
+  const StepTwo({super.key, required this.order});
+
+  final String order;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Step two')),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          // p09: carried from p03 by initialValue.
+          field('p09', '09 Carried order', initialValue: order),
+          field('p13', '13 Not carried order'),
+          const Text('14 End of step two'),
+        ],
+      ),
+    ),
+  );
+}

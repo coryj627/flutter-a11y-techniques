@@ -779,6 +779,17 @@ yet), **Fixed in x.y** (verified on that version).
   `docs/evidence/F06/talkback-android.md`; see [FL-180](#fl-180) for why
   nothing else on the field carries the error.
 - Also in F12 (2026-12-18): a number field labelled Quantity, filled with 4, is read by TalkBack as "4 / Edit box" with no name; the label is the `EditText`'s hint only. Asserted by F12's Android test and TalkBack walk.
+- The same in F05, for a value the app filled in. A field given its text
+  by `initialValue` or by its controller, never focused, is read the same
+  way: "ORD-0042", "Edit box" (F05 probe,
+  `docs/evidence/probes/f05/android.txt`). So the billing street address
+  the "same as shipping" box copied, and the order number carried into a
+  second step, are heard as values with no field name
+  (`f05-good-same-as-shipping-bill-street`, `f05-good-cupertino-bill-street`
+  and `f05-good-steps-confirm-order` in `docs/evidence/F05/talkback-android.md`,
+  written to fail when the label starts being spoken; the empty field of
+  `bad-asks-again` is read with its label). F05 is a limitation on Android
+  for this.
 - Upstream issue: not searched yet.
 
 ## FL-016
@@ -9411,6 +9422,41 @@ yet), **Fixed in x.y** (verified on that version).
   buttons, a reset, a value loaded later.
 - Reproduce: F12 `good-material` on the web.
 - Workaround: none found through the widget's parameters.
+- The same in F05 (Redundant entry): a value the app carries forward or
+  copies is not in the page until the field is focused, so it is not
+  offered as WCAG 3.3.7 asks to anything that reads the page without
+  moving focus. Found in the F05 probe (`docs/evidence/probes/f05/web.txt`,
+  fixtures p01 to p11, Chromium and WebKit, Playwright's builds, on macOS),
+  asserted by `web_tests/f05_redundant_entry.spec.js` (written to fail
+  when the value is in the page before focus).
+  - Every field whose text the app set reads empty, as the `<input>`'s
+    `value` and as the value in Chromium's accessibility tree: a
+    `TextFormField` with `initialValue`, a field whose controller's text
+    was set before the first frame, a `CupertinoTextField` with a
+    controller, a field filled through its controller when a checkbox or
+    a switch is ticked ("Billing address same as shipping address"), and
+    a field on a pushed route given the earlier route's text as
+    `initialValue`. A typed field has its value until its element is made
+    again: after the route above it was popped, the field typed into on
+    the first route read empty too. The control, a plain
+    `<input value="ORD-0042">`, has its value in both browsers.
+  - Focus, by the element's `focus()`, Tab or a click, writes the value at
+    once in Chromium and about 50 ms later in WebKit, and it stays once
+    focus has left.
+  - What VoiceOver on macOS says (`web_tests/vo/f05_vo_walks.js`, rows
+    `billing`, `order` and `again`; `docs/evidence/F05/voiceover-web.md`):
+    its cursor gives the field focus, which writes the value, but in
+    Chromium only after VoiceOver has read the field. On its first visit
+    it says "Billing street address edit text" for the copied billing
+    street address and "Order number edit text" for the carried order
+    number, the same words as F05's bad example, whose field is empty. On
+    a second visit (VO-Left, then VO-Right back onto the field), and in
+    WebKit on the first visit, it reads the value: "12 Test Lane contents
+    selected Billing street address edit text", "ORD-0042 contents
+    selected Order number edit text".
+  - Why it matters for 3.3.7: the filled field is how the earlier entry
+    is offered, so a user who hears it empty is led to type again what the
+    app already holds. F05's web status is a limitation for this reason.
 - Upstream issue: not searched yet (D25).
 
 ## FL-633
