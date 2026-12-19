@@ -71,7 +71,22 @@ class _TripState extends State<_Trip> {
           identifier: id('status'),
           child: Text('Going to: ${goingTo ?? 'not chosen'}'),
         ),
-        widget.field(context, this, (place) => setState(() => goingTo = place)),
+        // The field carries the test identifier on a container round it,
+        // not through `TestId`: `TestId`'s `MergeSemantics` round a field
+        // whose list is an overlay hides the list from TalkBack and
+        // VoiceOver on Android and iOS (FL-669), and on the web adds
+        // keyboard stops round a `DropdownMenu` (FL-666).
+        Semantics(
+          key: ValueKey<String>(id('field')),
+          identifier: id('field'),
+          container: true,
+          explicitChildNodes: true,
+          child: widget.field(
+            context,
+            this,
+            (place) => setState(() => goingTo = place),
+          ),
+        ),
         // Room for the list of suggestions, which opens below the field.
         const SizedBox(height: 220),
         TestId(
@@ -99,20 +114,17 @@ class GoodAutocomplete extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Trip(
     slug: 'good-autocomplete',
-    field: (context, form, choose) => TestId(
-      form.id('field'),
-      child: Autocomplete<String>(
-        optionsBuilder: (value) => suggestionsFor(value.text),
-        onSelected: choose,
-        fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
-            TextFormField(
-              controller: controller,
-              focusNode: focusNode,
-              decoration: const InputDecoration(labelText: 'Destination'),
-              onEditingComplete: () {},
-              onFieldSubmitted: (_) => onFieldSubmitted(),
-            ),
-      ),
+    field: (context, form, choose) => Autocomplete<String>(
+      optionsBuilder: (value) => suggestionsFor(value.text),
+      onSelected: choose,
+      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
+          TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            decoration: const InputDecoration(labelText: 'Destination'),
+            onEditingComplete: () {},
+            onFieldSubmitted: (_) => onFieldSubmitted(),
+          ),
     ),
   );
 }
@@ -140,25 +152,15 @@ class GoodDropdownMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Trip(
     slug: 'good-dropdown-menu',
-    // A container with the test identifier, not `TestId`: on the web its
-    // `MergeSemantics` round a `DropdownMenu` adds a keyboard stop on no
-    // element before the field and a second stop on the field (measured in
-    // the probe, docs/evidence/probes/f15, fixture p12).
-    field: (context, form, choose) => Semantics(
-      key: ValueKey<String>(form.id('field')),
-      identifier: form.id('field'),
-      container: true,
-      explicitChildNodes: true,
-      child: DropdownMenu<String>(
-        label: const Text('Destination'),
-        requestFocusOnTap: true,
-        enableFilter: true,
-        showTrailingIcon: false,
-        onSelected: (place) {
-          if (place != null) choose(place);
-        },
-        dropdownMenuEntries: _entries,
-      ),
+    field: (context, form, choose) => DropdownMenu<String>(
+      label: const Text('Destination'),
+      requestFocusOnTap: true,
+      enableFilter: true,
+      showTrailingIcon: false,
+      onSelected: (place) {
+        if (place != null) choose(place);
+      },
+      dropdownMenuEntries: _entries,
     ),
   );
 }
@@ -178,20 +180,17 @@ class BadNoLabel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Destination'),
-        TestId(
-          form.id('field'),
-          child: Autocomplete<String>(
-            optionsBuilder: (value) => suggestionsFor(value.text),
-            onSelected: choose,
-            fieldViewBuilder:
-                (context, controller, focusNode, onFieldSubmitted) =>
-                    TextFormField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      onEditingComplete: () {},
-                      onFieldSubmitted: (_) => onFieldSubmitted(),
-                    ),
-          ),
+        Autocomplete<String>(
+          optionsBuilder: (value) => suggestionsFor(value.text),
+          onSelected: choose,
+          fieldViewBuilder:
+              (context, controller, focusNode, onFieldSubmitted) =>
+                  TextFormField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    onEditingComplete: () {},
+                    onFieldSubmitted: (_) => onFieldSubmitted(),
+                  ),
         ),
       ],
     ),

@@ -281,7 +281,7 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
   /// nothing (FL-663). After a choice VoiceOver goes to Back (FL-668).
   private static let expected: [String: [String: String]] = [
     "good-autocomplete": [
-      "field": "Destination Text field Double tap to edit.",
+      "field": "Destination Text field Is editing Character mode insertion point at start",
       "editing": "(nothing new)",
       "typed": "Search results found",
       "narrowed": "o",
@@ -291,7 +291,7 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
       "chosen": "ndon / Back Button",
     ],
     "good-dropdown-menu": [
-      "field": "Destination Text field Collapsed Double tap to edit.",
+      "field": "Destination Text field Is editing Character mode insertion point at start Collapsed",
       "editing": "(nothing new)",
       "typed": "l",
       "narrowed": "o",
@@ -301,7 +301,7 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
       "chosen": "ndon / Back Button",
     ],
     "bad-no-label": [
-      "field": "Text field Double tap to edit.",
+      "field": "Text field Is editing Character mode insertion point at start",
       "editing": "(nothing new)",
       "typed": "Search results found",
       "narrowed": "o",

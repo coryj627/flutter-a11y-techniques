@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
+import 'package:flutter_a11y_techniques/catalog/test_id.dart';
 import 'package:flutter_a11y_techniques/techniques/f15_combobox_autocomplete/examples.dart';
 import 'package:flutter_a11y_techniques/techniques/f15_combobox_autocomplete/f15_combobox_autocomplete.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -455,6 +456,81 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(byId(_id(slug, 'field')), findsNothing);
+    });
+  });
+
+  // FL-669. Off the web, Flutter sends a node's children in traversal
+  // order, and an overlay's nodes hang from the node `OverlayPortal`
+  // marks round the field (its traversal parent). `TestId`'s
+  // `MergeSemantics` folds that node into the field's, so it is not sent,
+  // and Autocomplete's list reaches neither TalkBack nor VoiceOver (as the
+  // device tests measured with `TestId` round the field). A container with
+  // the identifier, as the examples use, leaves the node its own.
+  group('the test identifier round the field (FL-669)', () {
+    Future<SemanticsNode> listParent(WidgetTester tester, Widget field) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(children: [field, const SizedBox(height: 300)]),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextFormField), 'l');
+      await tester.pumpAndSettle();
+      expect(find.text('London'), findsOneWidget);
+      final found = <SemanticsNode>[];
+      void visit(SemanticsNode n) {
+        if (n.traversalParentIdentifier != null &&
+            n.getSemanticsData().label == 'Destination') {
+          found.add(n);
+        }
+        n.visitChildren((c) {
+          visit(c);
+          return true;
+        });
+      }
+
+      visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+      return found.single;
+    }
+
+    Widget autocomplete() => Autocomplete<String>(
+      optionsBuilder: (value) => suggestionsFor(value.text),
+      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
+          TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            decoration: const InputDecoration(labelText: 'Destination'),
+          ),
+    );
+
+    testWidgets('TestId folds the node the list hangs from into its own', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final node = await listParent(
+        tester,
+        TestId('pin', child: autocomplete()),
+      );
+      expect(node.isMergedIntoParent, isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('a container with the identifier leaves it its own node', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final node = await listParent(
+        tester,
+        Semantics(
+          identifier: 'pin',
+          container: true,
+          explicitChildNodes: true,
+          child: autocomplete(),
+        ),
+      );
+      expect(node.isMergedIntoParent, isFalse);
+      handle.dispose();
     });
   });
 }
