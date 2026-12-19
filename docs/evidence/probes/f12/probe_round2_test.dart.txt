@@ -1,0 +1,97 @@
+// F12 probe round 2 in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/f12/probe_round2_test.dart.txt): the control checks
+// for the focus hand-off at a limit. For IconButton (n03), CupertinoButton
+// (n02) and TextButton (n08): the semantics node id of Increase before and
+// after it is disabled; and where keyboard focus goes when Increase is
+// reached by Tab from Decrease, and by Shift+Tab from After.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('F12R2 $s');
+
+String line(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  return f.evaluate().isEmpty
+      ? '(no line)'
+      : (f.evaluate().first.widget as Text).data!;
+}
+
+Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+  await tester.sendKeyEvent(k);
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+Future<void> open(WidgetTester tester, String id) async {
+  tester.binding.platformDispatcher.defaultRouteNameTestValue = '/$id';
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpAndSettle();
+  await tester.pumpWidget(const ProbeApp());
+  await tester.pumpAndSettle();
+}
+
+int? increaseNodeId(WidgetTester tester, String id) {
+  int? found;
+  void visit(SemanticsNode n) {
+    final d = n.getSemanticsData();
+    if ('${d.label} ${d.tooltip}'.contains('$id Increase')) found = n.id;
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+  return found;
+}
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in ['n02', 'n03', 'n08']) {
+      testWidgets('${platform.name} $id', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final handle = tester.ensureSemantics();
+        final p = platform.name;
+
+        // Tab from Decrease.
+        await open(tester, id);
+        for (var i = 0; i < 10; i++) {
+          await key(tester, LogicalKeyboardKey.tab);
+          if (line(tester, id, 'focus').endsWith('$id Increase')) break;
+        }
+        log(
+          '$p $id by Tab: ${line(tester, id, 'focus')}, Increase node #${increaseNodeId(tester, id)}',
+        );
+        for (var i = 1; i <= 5; i++) {
+          await key(tester, LogicalKeyboardKey.enter);
+          log(
+            '$p $id by Tab, Enter #$i: ${line(tester, id, 'value')} | ${line(tester, id, 'focus')} | Increase node #${increaseNodeId(tester, id)}',
+          );
+        }
+
+        // Shift+Tab from After.
+        await open(tester, id);
+        for (var i = 0; i < 10; i++) {
+          await key(tester, LogicalKeyboardKey.tab);
+          if (line(tester, id, 'focus').endsWith('After $id')) break;
+        }
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await key(tester, LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+        log('$p $id by Shift+Tab: ${line(tester, id, 'focus')}');
+        for (var i = 1; i <= 5; i++) {
+          await key(tester, LogicalKeyboardKey.enter);
+          log(
+            '$p $id by Shift+Tab, Enter #$i: ${line(tester, id, 'value')} | ${line(tester, id, 'focus')}',
+          );
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

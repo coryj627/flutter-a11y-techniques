@@ -1,0 +1,49 @@
+F16 web probe, 2026-12-18 (review round 1), Flutter 3.47.5, fresh build/web,
+Chromium at 412 by 915. A throwaway Playwright test (removed after the run)
+opened each example with support/techniques.js openExample and walked up the
+DOM from the element with the example's identifier to flt-semantics-host,
+printing tag, id, role, aria-label, child count and first text node.
+
+Why: the second web VoiceOver recording read the openers as
+"Departure date: Friday, January 15, 2027 button group" and
+"Departure time: 9:30 AM button group"; the first read them without "group".
+
+Output:
+
+F16PROBE good-date
+flt-semantics id=flt-semantic-node-8 role=button label=null kids=0 text="Departure date: Friday, January 15, 2027"
+flt-semantics id=flt-semantic-node-4 role=group label=null kids=5 text=""
+flt-semantics id=flt-semantic-node-3 role=null label=null kids=2 text=""
+flt-semantics id=flt-semantic-node-2 role=null label=null kids=1 text=""
+flt-semantics id=flt-semantic-node-1 role=null label=null kids=1 text=""
+flt-semantics id=flt-semantic-node-0 role=null label=null kids=1 text=""
+F16PROBE good-time
+flt-semantics id=flt-semantic-node-8 role=button label=null kids=0 text="Departure time: 9:30 AM"
+flt-semantics id=flt-semantic-node-4 role=group label=null kids=4 text=""
+flt-semantics id=flt-semantic-node-3 role=null label=null kids=2 text=""
+flt-semantics id=flt-semantic-node-2 role=null label=null kids=1 text=""
+flt-semantics id=flt-semantic-node-1 role=null label=null kids=1 text=""
+flt-semantics id=flt-semantic-node-0 role=null label=null kids=1 text=""
+F16PROBE bad-read-only-field
+flt-semantics id=flt-semantic-node-9 role=null label=null kids=1 text=""
+flt-semantics id=flt-semantic-node-4 role=group label=null kids=7 text=""
+...
+
+Added after the third recording, which read "Departure date: ... button"
+without "group" but "... clickable text group" for the read-only field and
+"January slider group" for the wheel: the wheel's first slider, the same
+probe on bad-cupertino-wheel (input[type=range] up to the host):
+
+input id= role=slider label=null kids=0
+flt-semantics id=flt-semantic-node-11 role=null label=null kids=1
+flt-semantics id=flt-semantic-node-4 role=group label=null kids=12
+flt-semantics id=flt-semantic-node-3 role=null label=null kids=2
+...
+
+Reading: each opener is a child of the example screen's unnamed group
+(role="group", no label). VoiceOver says "group" after an element when its
+cursor enters a group from outside it; whether the cursor was already in
+the group after the heading click differs between runs. The VoiceOver judges
+take either whole utterance for the first control read on each screen (the
+two openers, the read-only field, the wheel), and nothing else
+(web_tests/vo/f16_vo_walks.js). F13's judges take the same pair.

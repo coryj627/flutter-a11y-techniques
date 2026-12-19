@@ -1,0 +1,46 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 12:43:15.118 24170 24170 I flutter : F12PROBE n01 focus: Root Focus Scope
+12-18 12:43:15.120 24170 24170 I flutter : F12PROBE n01 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:43:31.743 24170 24170 I flutter : F12PROBE n01 value: 3
+n01 click: true
+n01 after click: n01 value: 3 | n01 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="n01 Increase quantity" text="" hint="" tooltip="n01 Increase quantity" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(588, 499 - 714, 625) [clra11y,click]
+12-18 12:43:35.751 24170 24170 I flutter : F12PROBE n01 value: 4
+12-18 12:43:37.255 24170 24170 I flutter : F12PROBE n01 value: 5
+n01 at max: n01 value: 5 | n01 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="n01 Increase quantity" text="" hint="" tooltip="n01 Increase quantity" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(588, 499 - 714, 625) [clra11y]
+12-18 12:43:44.604 24170 24170 I flutter : F12PROBE n02 focus: Root Focus Scope
+12-18 12:43:44.607 24170 24170 I flutter : F12PROBE n02 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:44:00.818 24170 24170 I flutter : F12PROBE n02 value: 3
+n02 click: true
+n02 after click: n02 value: 3 | n02 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on: n02-up | android.widget.Button | desc="n02 Increase quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(516, 489 - 674, 626) [clra11y,click]
+12-18 12:44:04.830 24170 24170 I flutter : F12PROBE n02 value: 4
+12-18 12:44:06.333 24170 24170 I flutter : F12PROBE n02 value: 5
+n02 at max: n02 value: 5 | n02 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on: n02-up | android.widget.Button | desc="n02 Increase quantity" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(516, 489 - 674, 626) [clra11y,click]
+12-18 12:44:13.656 24170 24170 I flutter : F12PROBE n03 focus: Root Focus Scope
+12-18 12:44:13.659 24170 24170 I flutter : F12PROBE n03 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:44:29.921 24170 24170 I flutter : F12PROBE n03 value: 3
+n03 click: true
+n03 after click: n03 value: 3 | n03 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="n03 Increase tickets" text="" hint="" tooltip="n03 Increase tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(405, 489 - 531, 615) [clra11y,click]
+12-18 12:44:33.927 24170 24170 I flutter : F12PROBE n03 value: 4
+12-18 12:44:35.432 24170 24170 I flutter : F12PROBE n03 value: 5
+n03 at max: n03 value: 5 | n03 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="n03 Increase tickets" text="" hint="" tooltip="n03 Increase tickets" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(405, 489 - 531, 615) [clra11y]
+12-18 12:44:42.743 24170 24170 I flutter : F12PROBE n04 focus: Root Focus Scope
+12-18 12:44:42.745 24170 24170 I flutter : F12PROBE n04 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:44:59.011 24170 24170 I flutter : F12PROBE n04 value: 3
+n04 click: true
+n04 after click: n04 value: 3 | n04 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="n04 Increase tickets" text="" hint="" tooltip="n04 Increase tickets" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(405, 489 - 531, 615) [clra11y,click]
+12-18 12:45:03.020 24170 24170 I flutter : F12PROBE n04 value: 4
+12-18 12:45:04.533 24170 24170 I flutter : F12PROBE n04 value: 5
+n04 at max: n04 value: 5 | n04 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="n04 Increase tickets" text="" hint="" tooltip="n04 Increase tickets" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(405, 489 - 531, 615) [clra11y]
+12-18 12:45:11.832 24170 24170 I flutter : F12PROBE n05 focus: Root Focus Scope
+12-18 12:45:11.835 24170 24170 I flutter : F12PROBE n05 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:45:22.037 24170 24170 I flutter : F12PROBE n05 value: 3
+n05 scrollForward: true
+n05 after adjust: n05 value: 3 | n05 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:45:25.348 24170 24170 I flutter : F12PROBE n07 focus: Root Focus Scope
+12-18 12:45:25.352 24170 24170 I flutter : F12PROBE n07 focus: _ModalScopeState<dynamic> Focus Scope
+12-18 12:45:41.626 24170 24170 I flutter : F12PROBE n07 value: 3
+n07 click: true
+n07 after click: n07 value: 3 | n07 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=true editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(588, 499 - 714, 625) [clra11y,click]
+12-18 12:45:45.633 24170 24170 I flutter : F12PROBE n07 value: 4
+12-18 12:45:47.139 24170 24170 I flutter : F12PROBE n07 value: 5
+n07 at max: n07 value: 5 | n07 focus: _ModalScopeState<dynamic> Focus Scope; a11y focus on:  | android.widget.Button | desc="" text="" hint="" tooltip="" state="" range=none enabled=false editable=false inputType=0 focusable=true focused=false a11yFocused=true live=0 Rect(588, 499 - 714, 625) [clra11y]
